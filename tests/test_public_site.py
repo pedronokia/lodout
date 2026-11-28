@@ -7048,3 +7048,26 @@ def test_noticias_gravadas_coladas_saem_separadas(monkeypatch, tmp_path):
         {"titulo": "Counter-Strike 2 Update", "resumo": "\\InfernoFixed aFixed b",
          "url": None, "ts": 1.0}]}))
     assert steam_news.carregar_noticias()[0]["resumo"] == "Inferno · Fixed a · Fixed b"
+
+
+def test_pagina_sem_internet_e_o_service_worker(client):
+    """Auditoria 28/11: o app instalado, aberto sem internet, mostrava o
+    erro do navegador. Agora mostra /offline, que não tem preço nem nota
+    (o site continua sem guardar páginas com dados)."""
+    resp = client.get("/offline")
+    assert resp.status_code == 200
+    corpo = resp.data.decode("utf-8")
+    assert "Sem conexão com a internet" in corpo
+    assert "R$" not in corpo and "noindex" in corpo
+    sw = client.get("/sw.js").data.decode("utf-8")
+    assert 'const OFFLINE = "/offline";' in sw
+    assert 'event.request.mode === "navigate"' in sw
+    assert "cache.add(OFFLINE)" in sw
+
+
+def test_anuncios_da_valve_marcados_em_ingles():
+    from pathlib import Path
+    html = (Path(__file__).resolve().parents[1] / "lodout" / "public_site"
+            / "templates" / "novidades.html").read_text(encoding="utf-8")
+    assert '<span lang="en">{{ n.titulo }}</span>' in html
+    assert '<p class="novidade-texto" lang="en">{{ n.resumo }}</p>' in html

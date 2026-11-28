@@ -986,6 +986,15 @@ def create_app() -> Flask:
         resp.headers["Cache-Control"] = "public, max-age=2592000, immutable"
         return resp
 
+    @app.route("/offline")
+    def offline():
+        """Página mostrada pelo service worker quando o app abre sem
+        internet (28/11). Fica guardada no aparelho; não tem preço nem
+        nota, só o aviso."""
+        resp = make_response(render_template("offline.html"))
+        resp.headers["X-Robots-Tag"] = "noindex"
+        return resp
+
     @app.route("/sw.js")
     def service_worker():
         """Fora de `/static/` de propósito: um service worker só

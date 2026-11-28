@@ -29,6 +29,8 @@ ENTRADAS = [
             "Alto contraste do Windows: a categoria, o período e a visualização escolhidos ficam marcados (antes pareciam iguais aos outros), e o botão “Ver no Mercado da Steam” ganhou contorno.",
             "Tablet e janela estreita do computador: o topo não quebra mais em três linhas (o “Status” ficava sozinho embaixo); agora são duas linhas arrumadas, e de 881 px em diante uma só.",
             "Status: o selo do topo diz “Coleta atrasada”, em amarelo, quando os preços estão atrasados (antes dizia “Operacional” sempre).",
+            "App instalado sem internet: em vez do erro do navegador, aparece uma página do Lodout explicando que os preços precisam de conexão (o site continua sem guardar preços no aparelho, para não mostrar valor antigo).",
+            "Leitores de tela: os anúncios da Valve em Novidades, que vêm em inglês, agora são lidos com a pronúncia do inglês.",
         ],
     },
     {
