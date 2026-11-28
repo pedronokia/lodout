@@ -800,3 +800,22 @@ def test_alto_contraste_marca_o_escolhido():
         assert seletor in bloco
     assert "border: 2px solid Highlight;" in bloco
     assert ".botao-acao { border: 1px solid ButtonText; }" in bloco
+
+
+def test_topo_de_tablet_tem_lugar_para_a_busca():
+    """Auditoria 28/11: entre 641 e 960px o grid do topo era de antes da
+    busca; o menu quebrava em três linhas e o topo chegava a 166px."""
+    css = _css()
+    inicio = css.index("@media (min-width: 641px) and (max-width: 880px) {")
+    bloco = css[inicio:css.index("\n}", inicio)]
+    assert 'grid-template-areas: "logo busca conta" "nav nav nav";' in bloco
+    assert ".topo-linha > .topo-busca-grupo { grid-area: busca;" in bloco
+    assert "flex-wrap: nowrap;" in bloco
+    assert "@media (min-width: 881px) and (max-width: 960px) {" in css
+
+
+def test_status_nao_diz_operacional_com_coleta_atrasada():
+    from pathlib import Path
+    html = (Path(__file__).resolve().parents[1] / "lodout" / "public_site"
+            / "templates" / "status.html").read_text(encoding="utf-8")
+    assert "{% if coleta_atrasada %}" in html and "Coleta atrasada" in html

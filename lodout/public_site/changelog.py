@@ -27,6 +27,8 @@ ENTRADAS = [
             "Novidades: as notas de atualização da Valve apareciam com os itens colados (“…out of reachFixed some…”); agora cada item vem separado por “·”.",
             "Ranking, lista, Minha conta e Favoritos: as imagens pequenas dos itens carregam numa versão menor, do tamanho em que aparecem (o Ranking baixa cerca de 270 KB a menos).",
             "Alto contraste do Windows: a categoria, o período e a visualização escolhidos ficam marcados (antes pareciam iguais aos outros), e o botão “Ver no Mercado da Steam” ganhou contorno.",
+            "Tablet e janela estreita do computador: o topo não quebra mais em três linhas (o “Status” ficava sozinho embaixo); agora são duas linhas arrumadas, e de 881 px em diante uma só.",
+            "Status: o selo do topo diz “Coleta atrasada”, em amarelo, quando os preços estão atrasados (antes dizia “Operacional” sempre).",
         ],
     },
     {

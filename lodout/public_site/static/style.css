@@ -12446,6 +12446,53 @@ footer.rodape .rodape-marca-nome { gap: 0; }
    da coleta passava de 100 letras por linha). */
 .pagina-status > p { max-width: var(--largura-texto); }
 
+/* Status com a coleta atrasada (28/11): selo amarelo, sem o brilho de
+   "ao vivo" do verde. */
+.cabecalho-status-badge.cabecalho-status-badge-atrasada {
+  background: rgba(242, 187, 37, 0.12);
+  border-color: rgba(242, 187, 37, 0.32);
+  color: var(--warn);
+}
+.cabecalho-status-badge-atrasada .ponto-status-vivo {
+  background: var(--warn);
+  box-shadow: none;
+}
+
+/* Topo em tablet e janela estreita (641-880px), auditoria 28/11: o grid
+   de duas linhas era de antes da busca do topo, que ficava sem lugar; o
+   menu quebrava em três linhas ("Status" sozinho embaixo) e o topo tinha
+   114-166px. Agora: logo | busca | conta na 1ª linha e os 5 links numa
+   linha só na 2ª, com ou sem sessão. De 881px em diante cabe numa linha
+   (com sessão, o grid antigo de 641-960px também punha a busca numa 3ª). */
+@media (min-width: 881px) and (max-width: 960px) {
+  .topo-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+@media (min-width: 641px) and (max-width: 880px) {
+  .topo-linha,
+  .topo-linha:has(> .entrar-cta) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "logo busca conta" "nav nav nav";
+    align-items: center;
+    gap: 0 var(--sp-3);
+  }
+  .topo-linha > .titulo-logo { grid-area: logo; }
+  .topo-linha > .topo-busca-grupo { grid-area: busca; justify-self: end; }
+  .topo-linha > .barra-acoes,
+  .topo-linha > .entrar-cta { grid-area: conta; width: auto; }
+  .topo-linha > .nav-principal {
+    grid-area: nav;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: var(--sp-2);
+  }
+}
+
 /* ==========================================================================
    Consistência de interface — 26/11 (só aparência)
    Fecha as 20 melhorias pedidas sem tocar em dados, workers, Steam, CSP ou
