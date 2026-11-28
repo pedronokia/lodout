@@ -40,15 +40,28 @@ def record_if_changed(steamid: str, total: float,
     composição) mudou desde o último ponto.
 
     Chamado a cada visita a `/conta` -- sem o dedup, cada refresh da
-    página adicionaria um ponto idêntico ao anterior.
-    """
-    series = load_history(steamid, path=path)
+    página adicionaria um ponto idêntico ao anterior. Faz checagem rápida
+    só leitura antes de abrir `BEGIN IMMEDIATE` e revalida dentro da transação."""
+    valor = float(total)
     extra = composicao(itens) if itens is not None else {}
-    if series and series[-1].get("total") == float(total) and \
-            series[-1].get("comp") == extra.get("comp"):
-        return series
-    series.append({"ts": now if now is not None else time.time(),
-                   "total": float(total), **extra})
-    series = series[-_CAP:]
-    user_store.save_user_json(steamid, _KIND, series, path=path)
+    esperado_comp = extra.get("comp")
+
+    previa = load_history(steamid, path=path)
+    if (isinstance(previa, list) and previa
+            and previa[-1].get("total") == valor
+            and previa[-1].get("comp") == esperado_comp):
+        return previa
+
+    ts = now if now is not None else time.time()
+
+    def _mut(atual):
+        series = list(atual) if isinstance(atual, list) else []
+        if (series and series[-1].get("total") == valor
+                and series[-1].get("comp") == esperado_comp):
+            return False, series, series
+        series.append({"ts": ts, "total": valor, **extra})
+        series = series[-_CAP:]
+        return True, series, series
+
+    _, series = user_store.update_user_json(steamid, _KIND, list, _mut, path=path)
     return series

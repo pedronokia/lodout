@@ -19,8 +19,11 @@ decide o fallback (redirecionar pro CDN direto).
 """
 from __future__ import annotations
 
+import hashlib
 from io import BytesIO
 from pathlib import Path
+import threading
+import time
 
 from lodout._paths import DATA_DIR, atomic_write_bytes
 
@@ -33,6 +36,7 @@ _CDN_URL_TPL = (
 # 3 s (era 5): sem resposta, o v4 sai do v3 guardado -- não vale segurar
 # uma linha do servidor esperando o CDN.
 _TIMEOUT = 3.0
+_MAX_DOWNLOAD_BYTES = 2 * 1024 * 1024  # 2 MiB: ícones da Steam ficam abaixo de 200 KB
 # 192 é o tamanho original (único até 2026-11-08); 384 (exatamente 2x)
 # alimenta o `srcset` "2x" que todo template já declara -- até aqui
 # `icon_url_2x` era uma cópia do `icon_url` de 192px (achado da revisão
@@ -49,20 +53,104 @@ TAMANHO_PADRAO = 192
 _CHARS_HASH = frozenset(
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
 _MAX_HASH = 512
+# Em Linux, NAME_MAX é 255 bytes; `atomic_write_bytes` soma `.v4.384.webp`
+# (12 B) + `.XXXXXXXX.tmp` (13 B) = +25 B. Hashes reais da Steam (~200-212 B)
+# continuam com o nome direto (preserva cache existente); entradas maiores
+# que 220 B viram prefixo fixo SHA-256 para nunca gerar ENAMETOOLONG (500).
+_MAX_NOME_DIRETO = 220
+
+# Cache negativo em memória (chaveado por pasta + hash para isolar testes)
+# evita bombardear o CDN/disco em cache misses repetidos de hashes inválidos.
+_NEG_TTL_S = 300.0
+_NEG_MAX = 1000
+_NEG_LOCK = threading.Lock()
+_NEG_CACHE: dict[tuple[str, str], float] = {}
+
+# Trava por hash em voo: requisições concorrentes pro mesmo ícone sem cache
+# fazem um único download + encode WebP.
+_INFLIGHT_LOCK = threading.Lock()
+_INFLIGHT: dict[tuple[str, str], list] = {}
 
 
 def _sanitizar(hash_icone: str) -> str:
     return "".join(c for c in (hash_icone or "") if c in _CHARS_HASH)[:_MAX_HASH]
 
 
+def _chave_arquivo(hash_seguro: str) -> str:
+    if len(hash_seguro) <= _MAX_NOME_DIRETO:
+        return hash_seguro
+    digest = hashlib.sha256(hash_seguro.encode("ascii", "ignore")).hexdigest()[:32]
+    return f"h_{digest}"
+
+
 def _caminho(hash_icone: str, tamanho: int) -> Path:
-    return _CACHE_DIR / f"{_sanitizar(hash_icone)}.v4.{tamanho}.webp"
+    return _CACHE_DIR / f"{_chave_arquivo(_sanitizar(hash_icone))}.v4.{tamanho}.webp"
 
 
 def _caminho_antigo(hash_icone: str, tamanho: int) -> Path:
     """Cache v3 (sem enquadramento, WebP q80): só fonte de reserva pra
     gerar o v4 sem rede quando o CDN não responde."""
-    return _CACHE_DIR / f"{_sanitizar(hash_icone)}.v3.{tamanho}.webp"
+    return _CACHE_DIR / f"{_chave_arquivo(_sanitizar(hash_icone))}.v3.{tamanho}.webp"
+
+
+def _em_cache_negativo(hash_seguro: str) -> bool:
+    chave = (str(_CACHE_DIR), hash_seguro)
+    agora = time.monotonic()
+    with _NEG_LOCK:
+        ts = _NEG_CACHE.get(chave)
+        if ts is None:
+            return False
+        if (agora - ts) < _NEG_TTL_S:
+            return True
+        _NEG_CACHE.pop(chave, None)
+        return False
+
+
+def _registrar_negativo(hash_seguro: str) -> None:
+    chave = (str(_CACHE_DIR), hash_seguro)
+    agora = time.monotonic()
+    with _NEG_LOCK:
+        if len(_NEG_CACHE) >= _NEG_MAX:
+            expiradas = [k for k, ts in _NEG_CACHE.items() if (agora - ts) >= _NEG_TTL_S]
+            for k in expiradas:
+                _NEG_CACHE.pop(k, None)
+            if len(_NEG_CACHE) >= _NEG_MAX:
+                mais_antiga = min(_NEG_CACHE.items(), key=lambda par: par[1])[0]
+                _NEG_CACHE.pop(mais_antiga, None)
+        _NEG_CACHE[chave] = agora
+
+
+def limpar_cache_negativo() -> None:
+    with _NEG_LOCK:
+        _NEG_CACHE.clear()
+
+
+class _TravaHash:
+    def __init__(self, chave: tuple[str, str]):
+        self._chave = chave
+        self._lock: "threading.Lock | None" = None
+
+    def __enter__(self):
+        with _INFLIGHT_LOCK:
+            entrada = _INFLIGHT.get(self._chave)
+            if entrada is None:
+                entrada = [threading.Lock(), 0]
+                _INFLIGHT[self._chave] = entrada
+            entrada[1] += 1
+            self._lock = entrada[0]
+        self._lock.acquire()
+        return self
+
+    def __exit__(self, *exc):
+        if self._lock is not None:
+            self._lock.release()
+        with _INFLIGHT_LOCK:
+            entrada = _INFLIGHT.get(self._chave)
+            if entrada is not None:
+                entrada[1] -= 1
+                if entrada[1] <= 0:
+                    _INFLIGHT.pop(self._chave, None)
+        return False
 
 
 # v4 (2026-11-14): a Steam entrega a arte num quadro com margem
@@ -125,8 +213,16 @@ def _baixar_original(hash_seguro: str) -> "bytes | None":
         import httpx
         resp = httpx.get(_CDN_URL_TPL.format(hash=hash_seguro, tamanho=384),
                          timeout=_TIMEOUT, follow_redirects=True)
-        if resp.status_code == 200 and resp.content:
-            return resp.content
+        if resp.status_code != 200 or not resp.content:
+            return None
+        if len(resp.content) > _MAX_DOWNLOAD_BYTES:
+            return None
+        headers = getattr(resp, "headers", None)
+        if headers:
+            ct = headers.get("content-type") or headers.get("Content-Type") or ""
+            if ct and not str(ct).lower().split(";")[0].strip().startswith("image/"):
+                return None
+        return resp.content
     except Exception:
         pass
     return None
@@ -148,12 +244,11 @@ def _gerar(hash_seguro: str, tamanho: int, com_rede: bool) -> "bytes | None":
     if fonte is None:
         for tam in (384, tamanho):
             antigo = _caminho_antigo(hash_seguro, tam)
-            if antigo.exists():
-                try:
-                    fonte = antigo.read_bytes()
-                    break
-                except OSError:
-                    pass
+            try:
+                fonte = antigo.read_bytes()
+                break
+            except OSError:
+                pass
     if fonte is None:
         return None
     pedido = None
@@ -207,12 +302,23 @@ def obter(hash_icone: str, tamanho: int = TAMANHO_PADRAO) -> "bytes | None":
     if not hash_seguro:
         return None
     p = _caminho(hash_seguro, tamanho)
-    if p.exists():
+    try:
+        return p.read_bytes()
+    except OSError:
+        pass
+    if _em_cache_negativo(hash_seguro):
+        return None
+    with _TravaHash((str(_CACHE_DIR), hash_seguro)):
         try:
             return p.read_bytes()
         except OSError:
             pass
-    return _gerar(hash_seguro, tamanho, com_rede=True)
+        if _em_cache_negativo(hash_seguro):
+            return None
+        dados = _gerar(hash_seguro, tamanho, com_rede=True)
+        if dados is None:
+            _registrar_negativo(hash_seguro)
+        return dados
 
 
 _CACHE_MAX_ARQUIVOS = 4000

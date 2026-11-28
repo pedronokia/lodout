@@ -125,6 +125,8 @@
       }
       if (overlay.hidden) {
         if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !campoEmFoco()) {
+          var buscaConta = document.querySelector("[data-conta-busca]");
+          if (buscaConta && buscaConta.offsetParent) return;
           e.preventDefault();
           abrirSpotlight();
         }
