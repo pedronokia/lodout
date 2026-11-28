@@ -341,7 +341,19 @@ document.addEventListener("error", function (e) {
       selo.appendChild(document.createTextNode(" " + Math.abs(nota - antes)));
       celulaNota.appendChild(selo);
     });
-    if (Object.keys(atual).length) localStorage.setItem(CHAVE, JSON.stringify(atual));
+    if (Object.keys(atual).length) {
+      var combinado = {};
+      var chavesAnt = Object.keys(anterior);
+      for (var i = 0; i < chavesAnt.length; i++) combinado[chavesAnt[i]] = anterior[chavesAnt[i]];
+      var chavesAt = Object.keys(atual);
+      for (var j = 0; j < chavesAt.length; j++) combinado[chavesAt[j]] = atual[chavesAt[j]];
+      var todas = Object.keys(combinado);
+      if (todas.length > 500) {
+        var excesso = todas.length - 500;
+        for (var k = 0; k < excesso; k++) delete combinado[todas[k]];
+      }
+      localStorage.setItem(CHAVE, JSON.stringify(combinado));
+    }
   } catch (e) {}
 })();
 document.addEventListener("keydown", function (e) {

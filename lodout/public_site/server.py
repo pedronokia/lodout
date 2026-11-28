@@ -462,7 +462,8 @@ def create_app() -> Flask:
         def _marca(nome: str) -> None:
             _t.append((nome, _relogio()))
 
-        visits.registrar()
+        if request.method != "HEAD":
+            visits.registrar()
         _marca("visitas")
         scan = scan_store.load_last_scan()
         _marca("coleta")
@@ -1842,18 +1843,33 @@ def _disco_info() -> dict:
     except OSError:
         uso = None
         livre_pct = None
-    db_tamanho = (db_backup._DB_PATH.stat().st_size
-                 if db_backup._DB_PATH.exists() else 0)
-    backups_tamanho = sum(
-        p.stat().st_size for p in db_backup._BACKUP_DIR.glob("*") if p.is_file()
-    ) if db_backup._BACKUP_DIR.exists() else 0
-    catalogo_path = catalogo._caminho_banco()
-    catalogo_tamanho = catalogo_path.stat().st_size if catalogo_path.exists() else 0
-    notas_path = notas_historico._caminho()
-    notas_tamanho = notas_path.stat().st_size if notas_path.exists() else 0
-    icones_tamanho = sum(
-        p.stat().st_size for p in icon_cache._CACHE_DIR.glob("*") if p.is_file()
-    ) if icon_cache._CACHE_DIR.exists() else 0
+    def _tamanho_pasta(pasta: Path) -> int:
+        if not pasta.exists():
+            return 0
+        total_b = 0
+        try:
+            for p in pasta.iterdir():
+                try:
+                    if p.is_file():
+                        total_b += p.stat().st_size
+                except OSError:
+                    continue
+        except OSError:
+            return 0
+        return total_b
+
+    def _tamanho_arquivo(p: Path) -> int:
+        try:
+            return p.stat().st_size if p.exists() else 0
+        except OSError:
+            return 0
+
+    db_tamanho = _tamanho_arquivo(db_backup._DB_PATH)
+    backups_tamanho = _tamanho_pasta(db_backup._BACKUP_DIR)
+    catalogo_tamanho = _tamanho_arquivo(catalogo._caminho_banco())
+    notas_tamanho = _tamanho_arquivo(notas_historico._caminho())
+    icones_tamanho = _tamanho_pasta(icon_cache._CACHE_DIR)
+    og_cache_tamanho = _tamanho_pasta(og_cards._dir_cache())
     return {
         "livre_fmt": _tamanho_fmt(uso.free) if uso else "—",
         "total_fmt": _tamanho_fmt(uso.total) if uso else "—",
@@ -1863,6 +1879,7 @@ def _disco_info() -> dict:
         "catalogo_fmt": _tamanho_fmt(catalogo_tamanho),
         "notas_fmt": _tamanho_fmt(notas_tamanho),
         "icones_fmt": _tamanho_fmt(icones_tamanho),
+        "og_cache_fmt": _tamanho_fmt(og_cache_tamanho),
     }
 
 

@@ -152,11 +152,18 @@ jobs:
         if: inputs.etapa == 'ativar'
         run: |
           set -euo pipefail
-          $NOVA_SSH "cd ~/skinvault && git fetch origin && git reset --hard origin/main && \
-            SITE_DOMAIN='${SITE_DOMAIN}' LODOUT_ADMIN_DISCORD_WEBHOOK='${ADMIN_DISCORD_WEBHOOK}' \
-            LODOUT_ADMIN_PASSWORD='${ADMIN_PASSWORD}' LODOUT_BUILD_ID=\"migracao-\$(git rev-parse --short HEAD)\" \
-            sudo -E docker compose -f docker-compose.public-site.yml -f docker-compose.oracle.yml up -d web worker caddy && \
-            sudo docker compose -f docker-compose.public-site.yml -f docker-compose.oracle.yml ps"
+          # Passa segredos via stdin (delimitados por NUL) para não expor senha/webhook em argv/ps nem quebrar com aspas.
+          printf '%s\0%s\0%s\0' "${SITE_DOMAIN:-}" "${ADMIN_DISCORD_WEBHOOK:-}" "${ADMIN_PASSWORD:-}" \
+            | $NOVA_SSH 'bash -euo pipefail -c '\''
+              IFS= read -r -d "" SITE_DOMAIN
+              IFS= read -r -d "" LODOUT_ADMIN_DISCORD_WEBHOOK
+              IFS= read -r -d "" LODOUT_ADMIN_PASSWORD
+              export SITE_DOMAIN LODOUT_ADMIN_DISCORD_WEBHOOK LODOUT_ADMIN_PASSWORD
+              cd ~/skinvault && git fetch origin && git reset --hard origin/main
+              export LODOUT_BUILD_ID="migracao-$(git rev-parse --short HEAD)"
+              sudo -E docker compose -f docker-compose.public-site.yml -f docker-compose.oracle.yml up -d web worker caddy
+              sudo docker compose -f docker-compose.public-site.yml -f docker-compose.oracle.yml ps
+            '\'''
           echo "Pronto. Agora: no Cloudflare, aponte o registro A de ${SITE_DOMAIN:-lodout.com} para o IP da VM nova;"
           echo "no GitHub, troque ORACLE_HOST e ORACLE_SSH_KEY pelos valores da VM nova."
 
@@ -165,7 +172,13 @@ jobs:
         run: |
           set -euo pipefail
           $NOVA_SSH 'cd ~/skinvault && sudo docker compose -f docker-compose.public-site.yml -f docker-compose.oracle.yml stop worker web caddy' || true
-          $VELHA_SSH "cd ~/skinvault && SITE_DOMAIN='${SITE_DOMAIN}' LODOUT_ADMIN_DISCORD_WEBHOOK='${ADMIN_DISCORD_WEBHOOK}' \
-            LODOUT_ADMIN_PASSWORD='${ADMIN_PASSWORD}' \
-            sudo -E docker compose -f docker-compose.public-site.yml -f docker-compose.oracle.yml up -d web worker caddy"
+          printf '%s\0%s\0%s\0' "${SITE_DOMAIN:-}" "${ADMIN_DISCORD_WEBHOOK:-}" "${ADMIN_PASSWORD:-}" \
+            | $VELHA_SSH 'bash -euo pipefail -c '\''
+              IFS= read -r -d "" SITE_DOMAIN
+              IFS= read -r -d "" LODOUT_ADMIN_DISCORD_WEBHOOK
+              IFS= read -r -d "" LODOUT_ADMIN_PASSWORD
+              export SITE_DOMAIN LODOUT_ADMIN_DISCORD_WEBHOOK LODOUT_ADMIN_PASSWORD
+              cd ~/skinvault
+              sudo -E docker compose -f docker-compose.public-site.yml -f docker-compose.oracle.yml up -d web worker caddy
+            '\'''
           echo "VM antiga religada. Volte o registro A no Cloudflare para o IP antigo, se já tiver trocado."
