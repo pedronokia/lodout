@@ -31,6 +31,7 @@ ENTRADAS = [
             "Status: o selo do topo diz “Coleta atrasada”, em amarelo, quando os preços estão atrasados (antes dizia “Operacional” sempre).",
             "App instalado sem internet: em vez do erro do navegador, aparece uma página do Lodout explicando que os preços precisam de conexão (o site continua sem guardar preços no aparelho, para não mostrar valor antigo).",
             "Leitores de tela: os anúncios da Valve em Novidades, que vêm em inglês, agora são lidos com a pronúncia do inglês.",
+            "Mudanças: os itens antigos desta página passaram a seguir as regras de escrita do site (“para” em vez de “pra”, “Counter-Strike 2” por extenso). Citações de títulos e nomes antigos ficaram como eram.",
         ],
     },
     {
@@ -200,7 +201,7 @@ ENTRADAS = [
         "data": "2026-11-17",
         "titulo": "Página inicial mais clara, textos revisados e ícone novo",
         "itens": [
-            "A página inicial diz logo no topo o que é o Lodout (notas de 0 a 100 para skins de CS2, com o porquê de cada uma) e leva a “Como funciona”. O resumo do Top 20 ficou mais simples (“3 itens entraram no Top 20 desde ontem”) e o preço do destaque diz desde quando mudou.",
+            "A página inicial diz logo no topo o que é o Lodout (notas para skins de Counter-Strike 2, com o porquê de cada uma) e leva a “Como funciona”. O resumo do Top 20 ficou mais simples (“3 itens entraram no Top 20 desde ontem”) e o preço do destaque diz desde quando mudou.",
             "“Meus trades” agora guarda as suas trocas com outros jogadores: o que você deu, o que recebeu e quanto valia cada lado, com o saldo no dia da troca e com os preços de hoje. Vendas ficam em “Itens vendidos”, no Histórico; os registros de compra e venda que estavam em “Meus trades” foram para lá.",
             "Ao digitar o nome de um item (Watchlist, trocas e “Adicionar um item à mão”), aparecem sugestões em português ou inglês com o preço de hoje; não é mais preciso saber o nome exato do Mercado.",
             "Ranking novo: os itens que se mantêm com as melhores notas, pela nota média em 7 dias, 30 dias, 90 dias ou 1 ano (e não só pela nota de hoje, que muda bastante de uma coleta para outra). Embaixo, o que mudou no Top 20 desde ontem: quem entrou, saiu, subiu ou caiu, com “Ver mais” quando a lista é longa. Cada item do Ranking sugere um valor de encomenda: um centavo acima da maior encomenda que já existe na Steam, que é atendida primeiro. Um clique copia o valor, e o ícone da Steam ao lado abre o item no Mercado para colar; mudar o valor fica a seu critério. A página de cada item e a Watchlist mostram a mesma sugestão, também copiável, e os cartões da página inicial dizem “Encomendar por”.",
@@ -272,7 +273,7 @@ ENTRADAS = [
             "Na página do item, o “Por quê” vem logo abaixo da nota, a imagem ficou maior e as ações (SteamDB, Copiar nome, Favoritar) ficam numa linha só.",
             "No ranking, “↑ +1” e “=” viraram “↑ 1 posição” e “mesma posição”.",
             "Itens não perdem mais a imagem quando a Steam devolve o preço por um caminho mais curto, sem a foto: o site reaproveita a da coleta anterior.",
-            "A busca e os filtros agora procuram em todo o Mercado de CS2 (skins, facas, luvas, caixas, cápsulas e adesivos): primeiro os itens com nota, depois os outros com o preço do dia, marcados “sem nota ainda”. Cada um tem sua página com o preço e a conta da revenda.",
+            "A busca e os filtros agora procuram em todo o Mercado de Counter-Strike 2 (skins, facas, luvas, caixas, cápsulas e adesivos): primeiro os itens com nota, depois os outros com o preço do dia, marcados “sem nota ainda”. Cada um tem sua página com o preço e a conta da revenda.",
             "Na sua conta, itens do inventário fora dos acompanhados também ganham o preço do dia.",
             "A conta da revenda avisa que não dá para revender na hora: item comprado no Mercado só pode ser vendido depois da data que aparece nele, e item recebido por troca fica 7 dias protegido (regras oficiais da Steam).",
             "A página Status mostra o catálogo do Mercado: quantos itens, quando foi a última volta e se a Steam pediu pausa. O Glossário explica o que é “sem nota ainda”.",
@@ -290,12 +291,12 @@ ENTRADAS = [
         "data": "2026-11-14",
         "titulo": "Mais fácil de ler, de achar e de usar",
         "itens": [
-            "A tendência de preço (subindo/caindo) agora compara 7 dias de verdade. Antes, por uma mudança no formato dos dados da Steam, olhava só as últimas horas — e a nota de um item podia subir ou cair até 25 pontos de uma coleta pra outra por uma oscilação pequena.",
+            "A tendência de preço (subindo/caindo) agora compara 7 dias de verdade. Antes, por uma mudança no formato dos dados da Steam, olhava só as últimas horas — e a nota de um item podia subir ou cair até 25 pontos de uma coleta para outra por uma oscilação pequena.",
             "Verde, vermelho e laranja do site ficaram mais claros: no fundo escuro, os tons antigos eram difíceis de ler em letra pequena.",
             "Na página do item, o painel de preço, nota e caixa cabe numa linha (o nome da caixa aparecia enorme e o preço quebrava em duas linhas) e o “Por quê” mostra os pontos de cada fator numa etiqueta ao lado do texto.",
             "Busca sem resultado diz o que foi buscado e como acertar; as abas de categoria passam a contar só o que a busca encontra.",
             "Ao tentar comparar mais de 3 itens, a barra de comparação avisa o limite (antes a caixinha só não marcava).",
-            "A página inicial ganhou atalhos pra “Como a nota é calculada” e pro Glossário, e a home mostra 12 itens por página, fechando a grade.",
+            "A página inicial ganhou atalhos para “Como a nota é calculada” e para o Glossário, e a home mostra 12 itens por página, fechando a grade.",
             "Ícones das skins preenchem o quadro em vez de aparecer em miniatura, e o cartão de “Maiores mudanças” inteiro leva ao item.",
         ],
     },
@@ -312,7 +313,7 @@ ENTRADAS = [
         "titulo": "Acessibilidade e acabamento (auditoria de interface)",
         "itens": [
             "Navegando com Tab, o item em foco não fica mais escondido atrás do cabeçalho ou da barra de baixo do celular.",
-            "Leitores de tela passam a ouvir “Copiado” e quantos itens estão selecionados pra comparar.",
+            "Leitores de tela passam a ouvir “Copiado” e quantos itens estão selecionados para comparar.",
             "Barra do navegador no celular e tela de abertura do app instalado agora são escuras, como o site.",
             "Campos de formulário que só mudavam a borda ganharam o mesmo destaque laranja dos demais ao receber foco.",
             "Nomes de itens não são mais “traduzidos” pelo tradutor automático do navegador.",
@@ -326,7 +327,7 @@ ENTRADAS = [
         "titulo": "Novo nome e endereço: Lodout",
         "itens": [
             "O site agora se chama Lodout e passa a ficar em lodout.com.",
-            "O endereço antigo (galaseca.com) continua funcionando e vai passar a levar direto pro novo.",
+            "O endereço antigo (galaseca.com) continua funcionando e vai passar a levar direto para o novo.",
             "Favoritos, notas e comparações salvos no navegador ficam guardados por endereço: quem estava usando o endereço antigo começa do zero no novo.",
         ],
     },
@@ -338,7 +339,7 @@ ENTRADAS = [
             "Ranking: lista de quem saiu do Top 20 no período escolhido.",
             "Página do item: presença no Top 20 dia a dia nos últimos 30 dias, com a melhor posição.",
             "Página do item: outras versões da mesma skin (desgaste, StatTrak™, Souvenir), com preço mediano e vendas em 24 horas.",
-            "Nova página Novidades: mudanças nos arquivos do CS2 (drop semanal, Armory, caixas novas) e os anúncios oficiais da Valve.",
+            "Nova página Novidades: mudanças nos arquivos do Counter-Strike 2 (drop semanal, Armory, caixas novas) e os anúncios oficiais da Valve.",
             "Caixa que sai do Armory passa a ser marcada como aposentada sozinha, com a data da mudança nos arquivos do jogo; caixas e cápsulas novas entram na lista acompanhada sem precisar de ajuste manual.",
             "Coleta de preços: quando a Steam pede uma pausa, a coleta espera e continua, em vez de pular itens. O item que estava sendo buscado na hora é tentado de novo no fim.",
             "Coleta de preços: item que mesmo assim fica sem preço continua no site com o preço anterior, com um aviso, em vez de sumir por 6 horas.",
@@ -516,7 +517,7 @@ ENTRADAS = [
             "O Ranking passou a mostrar as 20 maiores notas de toda a coleta",
             "No celular, cada item vira um cartão com os rótulos de cada dado",
             "\"Só favoritos\" avisa quando o favorito está em outra página "
-            "da lista, com link pra ele",
+            "da lista, com link para ele",
         ],
     },
     {
@@ -586,14 +587,14 @@ ENTRADAS = [
         "titulo": "Tabela mais leve e o login explicado",
         "itens": [
             "Página principal mostra 10 itens por vez em vez de 20 -- "
-            "rola menos pra achar o botão \"Ver mais\"",
+            "rola menos para achar o botão \"Ver mais\"",
             "A nota pessoal por item some atrás de um ícone até você "
             "clicar nele, em vez de ocupar espaço em toda linha",
             "O selo de \"mudou desde sua última visita\" agora tem uma "
-            "forma diferente do ▲/▼ de preço, pra não confundir os dois",
+            "forma diferente do ▲/▼ de preço, para não confundir os dois",
             "\"Entrar com Steam\" ganhou uma frase explicando o que você "
             "ganha ao logar (portfólio, trades e watchlist)",
-            "Mais acessível pra quem usa leitor de tela nos formulários "
+            "Mais acessível para quem usa leitor de tela nos formulários "
             "de conta, trades, watchlist e login do painel interno",
         ],
     },
@@ -603,7 +604,7 @@ ENTRADAS = [
         "itens": [
             "Página de detalhe por item, comparador lado a lado, "
             "favoritos, buscas salvas, exportar CSV",
-            "Dá pra instalar o site como app no celular, e o painel interno passou a pedir senha de verdade",
+            "Dá para instalar o site como app no celular, e o painel interno passou a pedir senha de verdade",
             "Corrigido um erro que travava a coleta inteira quando um item não tinha preço médio",
             "Perguntas frequentes, exportar os seus próprios dados, e mais de 50 ajustes de acessibilidade, busca no Google e segurança",
         ],
@@ -613,11 +614,11 @@ ENTRADAS = [
         "titulo": "Ajustes de bastidores",
         "itens": [
             "Copiar nome do item com um clique, agrupar por categoria, "
-            "atalho de teclado \"/\" pra buscar",
-            "Expandir qualquer linha pra ver o cálculo completo da nota, "
+            "atalho de teclado \"/\" para buscar",
+            "Expandir qualquer linha para ver o cálculo completo da nota, "
             "não só os 3 motivos principais",
-            "Páginas mais leves e rápidas de carregar, mapa do site pro Google e uma página própria pra link quebrado",
-            "Esta página de mudanças e a documentação da API pública (pra quem quer usar os dados em outro programa)",
+            "Páginas mais leves e rápidas de carregar, mapa do site para o Google e uma página própria para link quebrado",
+            "Esta página de mudanças e a documentação da API pública (para quem quer usar os dados em outro programa)",
         ],
     },
     {
@@ -627,8 +628,8 @@ ENTRADAS = [
             "Visual novo (paleta azul escuro, inspirada na Steam)",
             "Busca por nome, ordenar clicando na coluna, filtros "
             "(categoria/nota/preço), paginação",
-            "Ícone de cada item, nome linkado pro Steam Market, "
-            "selo pra caixa descontinuada",
+            "Ícone de cada item, nome linkado para o Mercado da Steam, "
+            "selo para caixa descontinuada",
             "Página /status com histórico de scans (inclusive os que "
             "falharam) e contador de visitas",
             "Corrigido um erro em que a coleta seguia consultando a Steam por ~26 min mesmo depois de bloqueada, em vez de parar cedo",
