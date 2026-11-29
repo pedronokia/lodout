@@ -236,8 +236,8 @@ def cartao_item_em_cache(nome_fmt: str, nota, preco_fmt: str,
     ou preço novos geram arquivo novo; os velhos saem pelo teto."""
     chave = hashlib.sha1("|".join([
         nome_fmt, str(nota), preco_fmt, raridade or "",
-        hashlib.sha1(icone).hexdigest() if icone else "-",
-        "v7"]).encode("utf-8")).hexdigest()  # v7: números em Geist (27/11)
+        hashlib.sha1(icone, usedforsecurity=False).hexdigest() if icone else "-",
+        "v7"]).encode("utf-8"), usedforsecurity=False).hexdigest()  # v7: números em Geist (27/11)
     pasta = _dir_cache()
     caminho = pasta / f"{chave}.png"
     try:

@@ -136,7 +136,6 @@ def _acertar_lotes(lotes: "list[dict]", it: dict, agora: float) -> "list[dict]":
         valor pago, e depois as mais antigas. As que têm valor pago não
         somem: viram um lote marcado `fora_desde` (revisão 16/11).
     """
-    from lodout.public_site import user_portfolio
     qtd_inv = int(it.get("quantity") or 1)
     icone = it.get("icon")
     lotes = [{**l, "icon": icone or l.get("icon")} for l in lotes]

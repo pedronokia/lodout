@@ -278,3 +278,15 @@ def test_clear_alerts_log_oserror_ignored(tmp_path):
     bad = file_path / "log.json"
     alerts.clear_alerts_log(path=bad)
     # nao crashou
+
+
+def test_rotulos_de_alerta_no_formato_do_site():
+    """Auditoria 29/11: "R$ 1307,33" sem milhar e "Caiu -12.8% ... (1500.00)"
+    com ponto e sem moeda."""
+    from lodout import alerts
+    item = {"name": "X", "rules": {"price_below": 2000, "price_drop_pct": 10},
+            "baseline_price": 1500.0}
+    rotulos = [a["label"] for a in alerts.evaluate_item(item, 1307.33)]
+    assert "Preço chegou a R$ 1.307,33 (alerta abaixo de R$ 2.000,00)" in rotulos
+    assert ("Caiu 12,8% desde que você começou a acompanhar "
+            "(era R$ 1.500,00)") in rotulos

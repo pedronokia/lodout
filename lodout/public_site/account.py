@@ -6,20 +6,18 @@ acompanhar a própria carteira.
 """
 from __future__ import annotations
 
-import json
 import logging
 import math
 import secrets
 import time
 import urllib.parse
-from pathlib import Path
 
 from flask import (
     Blueprint, flash, jsonify, make_response, redirect, render_template, request,
     send_file, session, url_for,
 )
 
-from lodout import _paths, portfolio, scan_store
+from lodout import portfolio, scan_store
 from lodout.localization import localize_name
 from lodout.prices import PriceCache
 from lodout.public_site import (

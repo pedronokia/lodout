@@ -18,6 +18,13 @@ import time
 from pathlib import Path
 
 from lodout import signals
+
+
+def _brl(v: float) -> str:
+    """R$ 1.307,33 -- o mesmo formato do site (fmt.brl); local para o
+    módulo de domínio não depender do site. Auditoria 29/11: os rótulos
+    saíam "R$ 1307,33" e "(45.20)", sem milhar nem moeda."""
+    return f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 from lodout._paths import (
     DATA_DIR, atomic_write_text, load_json_record,
 )
@@ -43,7 +50,6 @@ def evaluate_item(
     """
     alerts: list[dict] = []
     rules = item.get("rules") or {}
-    name = item.get("name", "")
 
     # 1. Preco abaixo do alvo (regra explícita em `rules` vence o `target`
     # legado de criação, para editar/ajustar o alerta sempre funcionar)
@@ -51,8 +57,8 @@ def evaluate_item(
     if target and current_price is not None and current_price <= target:
         alerts.append({
             "rule": "price_below",
-            "label": (f"Preço chegou a R$ {current_price:.2f} "
-                      f"(alerta abaixo de R$ {target:.2f})").replace(".", ","),
+            "label": (f"Preço chegou a {_brl(current_price)} "
+                      f"(alerta abaixo de {_brl(target)})"),
             "value": current_price,
             "severity": "opportunity",
         })
@@ -65,8 +71,9 @@ def evaluate_item(
         if change <= -abs(drop_pct):
             alerts.append({
                 "rule": "price_drop_pct",
-                "label": (f"Caiu {change:.1f}% desde que começou a "
-                          f"acompanhar ({baseline:.2f})"),
+                "label": (f"Caiu {abs(change):.1f}%".replace(".", ",")
+                          + f" desde que você começou a acompanhar "
+                          f"(era {_brl(baseline)})"),
                 "value": change,
                 "severity": "opportunity",
             })

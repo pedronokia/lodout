@@ -11,7 +11,6 @@ ciclo de 6h sem sucesso mandaria outro alerta pro mesmo incidente.
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import time
 from pathlib import Path

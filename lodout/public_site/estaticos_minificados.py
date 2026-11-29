@@ -82,6 +82,6 @@ def conteudo(pasta: Path, nome: str) -> "tuple[bytes, str] | None":
         texto = caminho.read_text(encoding="utf-8")
         mini = minificar_css(texto) if nome.endswith(".css") else minificar_js(texto)
         dados = mini.encode("utf-8")
-        etag = hashlib.sha1(dados).hexdigest()[:20]
+        etag = hashlib.sha1(dados, usedforsecurity=False).hexdigest()[:20]
         _cache[nome] = (chave, dados, etag)
     return dados, etag

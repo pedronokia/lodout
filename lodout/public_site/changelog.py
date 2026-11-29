@@ -19,6 +19,7 @@ ENTRADAS = [
             "Glossário: “Preço típico” agora avisa que, desde 22/11, não entra mais na nota.",
             "Simular compra: a sugestão de encomenda diz de quando é a fila (“há 1 dia”) e, com a coleta atrasada, avisa para conferir a maior encomenda na Steam antes de encomendar. Comparar também diz de quando são os dados.",
             "Minha conta e Favoritos: dizem de quando são os preços (“Preços coletados há 1 dia”) e avisam quando a coleta está atrasada — antes, sem o inventário lido, “Vale hoje” aparecia sem data.",
+            "Alertas dos Favoritos (no site e no Discord): preços com ponto de milhar (“R$ 1.307,33”) e a queda escrita como “Caiu 12,8% desde que você começou a acompanhar (era R$ 1.500,00)” — antes saía “Caiu -12.8% … (1500.00)”.",
         ],
     },
     {
