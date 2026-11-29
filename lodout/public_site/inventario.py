@@ -260,7 +260,10 @@ def sincronizar_em_segundo_plano(steamid: str) -> bool:
                              "ts": time.time()})
                 _gravar_estado(steamid, est2)
             except Exception:
-                pass
+                # Sem isto a conta podia ficar em "Buscando seu inventário…"
+                # sem pista no log (auditoria técnica 29/11).
+                _logger.warning("Não foi possível gravar o erro da "
+                                "sincronização do inventário", exc_info=True)
         finally:
             with _trava:
                 _em_andamento.discard(steamid)

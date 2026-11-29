@@ -120,8 +120,9 @@ def evaluate_item(
 
 
 def record_alert(name: str, alert: dict,
-                 path: Path | str = _ALERTS_LOG_PATH) -> None:
+                 path: Path | str | None = None) -> None:
     """Persiste um alerta no log. Cap em _LOG_CAP entradas."""
+    path = _ALERTS_LOG_PATH if path is None else path
     p = Path(path)
     try:
         data = load_json_record(p, [])
@@ -146,8 +147,9 @@ def record_alert(name: str, alert: dict,
               file=__import__('sys').stderr)
 
 
-def load_alerts_log(path: Path | str = _ALERTS_LOG_PATH) -> list[dict]:
+def load_alerts_log(path: Path | str | None = None) -> list[dict]:
     """Retorna o log de alertas (mais recente por ultimo)."""
+    path = _ALERTS_LOG_PATH if path is None else path
     p = Path(path)
     data = load_json_record(p, [])
     return data if isinstance(data, list) else []

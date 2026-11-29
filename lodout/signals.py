@@ -199,8 +199,9 @@ _MIN_VOLUME_LIQUID = 50
 
 
 def record_item_price(name: str, price: float,
-                      path: Path | str = _DEFAULT_PATH) -> None:
+                      path: Path | str | None = None) -> None:
     """Registra um snapshot de preco pro item. Cap em 100 entradas."""
+    path = _DEFAULT_PATH if path is None else path
     p = Path(path)
     data = load_json_record(p, {})
     if not isinstance(data, dict):

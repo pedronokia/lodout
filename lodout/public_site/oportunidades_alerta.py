@@ -195,7 +195,10 @@ def verificar_e_enviar(resultados: list[dict],
                              agora - ts_ultimo, int(_INTERVALO_MIN_S))
                 return False
         except Exception:
-            pass
+            # Sem conseguir ler a marca do último envio, segue e envia; o
+            # log explica um alerta repetido (auditoria técnica 29/11).
+            _logger.warning("Não foi possível ler a marca do último alerta de "
+                            "oportunidades", exc_info=True)
 
     oportunidades = extrair_oportunidades(resultados)
     if not oportunidades.get("maior_nota"):
@@ -214,6 +217,7 @@ def verificar_e_enviar(resultados: list[dict],
             }
             atomic_write_text(caminho_dedup, json.dumps(registro))
         except Exception:
-            pass
+            _logger.warning("Não foi possível gravar a marca do alerta de "
+                            "oportunidades: o próximo pode repetir", exc_info=True)
 
     return sucesso

@@ -10,12 +10,14 @@ from lodout.portfolio import net_proceeds
 _DEFAULT_PATH = DATA_DIR / "trades.json"
 
 
-def load_trades(path: Path | str = _DEFAULT_PATH) -> list[dict]:
+def load_trades(path: Path | str | None = None) -> list[dict]:
+    path = _DEFAULT_PATH if path is None else path
     data = load_json_record(path, [])
     return data if isinstance(data, list) else []
 
 
-def save_trades(trades: list[dict], path: Path | str = _DEFAULT_PATH) -> None:
+def save_trades(trades: list[dict], path: Path | str | None = None) -> None:
+    path = _DEFAULT_PATH if path is None else path
     p = Path(path)
     try:
         atomic_write_text(p, json.dumps(trades, indent=2))
@@ -62,12 +64,13 @@ def record_trade(name: str, buy_cost: float, sell_price: float,
                  quantity: int = 1,
                  notes: str = "", tags: list[str] | None = None,
                  buy_ts: float | None = None,
-                 path: Path | str = _DEFAULT_PATH,
+                 path: Path | str | None = None,
                  source: str = "manual",
                  steam_event_id: str | None = None,
                  sell_ts: float | None = None) -> dict:
     """Registra trade. source distingue entrada manual de sync Steam (F10).
     steam_event_id identifica o evento original na Steam pra dedupe."""
+    path = _DEFAULT_PATH if path is None else path
     trade = build_trade(
         name, buy_cost, sell_price, quantity,
         notes=notes, tags=tags, buy_ts=buy_ts,

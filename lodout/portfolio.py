@@ -238,12 +238,14 @@ def containers(rows: list) -> list:
 
 
 # --- persistencia local -------------------------------------------------------
-def load_portfolio(path: Path | str = _DEFAULT_PATH) -> list[dict]:
+def load_portfolio(path: Path | str | None = None) -> list[dict]:
+    path = _DEFAULT_PATH if path is None else path
     data = load_json_record(path, [])
     return data if isinstance(data, list) else []
 
 
-def save_portfolio(positions: list[dict], path: Path | str = _DEFAULT_PATH) -> None:
+def save_portfolio(positions: list[dict], path: Path | str | None = None) -> None:
+    path = _DEFAULT_PATH if path is None else path
     p = Path(path)
     try:
         atomic_write_text(p, json.dumps(positions, indent=2))
@@ -252,7 +254,7 @@ def save_portfolio(positions: list[dict], path: Path | str = _DEFAULT_PATH) -> N
 
 
 def add_position(name: str, cost: "float | None", quantity: int = 1,
-                 path: Path | str = _DEFAULT_PATH,
+                 path: Path | str | None = None,
                  source: str = "manual") -> list[dict]:
     """Adiciona posicao. source distingue entrada manual de item vindo do
     inventario da Steam -- usado pra preservar cost manual em importacoes.
@@ -262,6 +264,7 @@ def add_position(name: str, cost: "float | None", quantity: int = 1,
     "foi drop": `has_cost_basis` devolve False pra None e o lucro fica de
     fora ate' o custo ser definido.
     """
+    path = _DEFAULT_PATH if path is None else path
     positions = load_portfolio(path)
     positions.append({"name": name,
                       "cost": None if cost is None else float(cost),
@@ -278,7 +281,7 @@ SOURCE_STEAM = "steam_sync"
 
 
 def update_position_cost(name: str, cost: float,
-                         path: Path | str = _DEFAULT_PATH):
+                         path: Path | str | None = None):
     """Define o custo de uma posicao existente (entrada pela UI).
 
     Troca `source` pra "manual" de proposito: `has_cost_basis` trata
@@ -287,6 +290,7 @@ def update_position_cost(name: str, cost: float,
     nao custou nada (ex.: drop) -- a distincao e' origem, nao valor.
     Devolve a lista de positions, ou None se o nome nao existe.
     """
+    path = _DEFAULT_PATH if path is None else path
     positions = load_portfolio(path)
     alvo = [p for p in positions if p.get("name") == name]
     if not alvo:
@@ -298,12 +302,13 @@ def update_position_cost(name: str, cost: float,
     return positions
 
 
-def remove_position(name: str, path: Path | str = _DEFAULT_PATH) -> bool:
+def remove_position(name: str, path: Path | str | None = None) -> bool:
     """Remove a(s) posicao(oes) com esse nome -- manual, CSV ou sincronizada
     da Steam, sem distincao: o usuario pode tirar um item indesejado direto
     da tela sem precisar reimportar/ressincronizar o inventario inteiro so'
     pra isso. Devolve False se o nome nao existia (nada foi salvo).
     """
+    path = _DEFAULT_PATH if path is None else path
     positions = load_portfolio(path)
     restantes = [p for p in positions if p.get("name") != name]
     if len(restantes) == len(positions):

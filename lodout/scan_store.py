@@ -29,9 +29,10 @@ _CACHE_SCAN: dict = {"chave": None, "dados": None}
 
 
 def save_last_scan(category: str, results: list,
-                   path: Path | str = _DEFAULT_PATH,
+                   path: Path | str | None = None,
                    now: float | None = None) -> None:
     """Grava o scan concluido. Falha de disco nao derruba o scan."""
+    path = _DEFAULT_PATH if path is None else path
     data = {"ts": time.time() if now is None else now,
             "category": category or "", "results": list(results or [])}
     try:
@@ -42,11 +43,12 @@ def save_last_scan(category: str, results: list,
         pass
 
 
-def load_last_scan(path: Path | str = _DEFAULT_PATH) -> "dict | None":
+def load_last_scan(path: Path | str | None = None) -> "dict | None":
     """{ts, category, results} ou None (ausente, ilegivel ou vazio).
 
     E' cache: arquivo ruim vira None em silencio, sem quarentena.
     """
+    path = _DEFAULT_PATH if path is None else path
     p = Path(path)
     try:
         st = p.stat()
