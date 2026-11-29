@@ -7158,3 +7158,25 @@ def test_paginas_aguentam_coleta_corrompida(client, monkeypatch, tmp_path):
     for u in ("/", "/?ver=lista", "/ranking", "/status", "/item/Glove%20Case",
               "/api/recommendations", "/api/health"):
         assert client.get(u).status_code < 500, u
+
+
+def test_sugestao_do_simulador_diz_a_idade_e_avisa_atraso(client, monkeypatch, tmp_path):
+    """Auditoria 29/11: com a coleta 1 dia atrasada, a sugestão de
+    encomenda e o "Copiar oferta" vinham sem dizer de quando eram."""
+    import time as _t
+    from lodout import prices
+    resultados = [{"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 100.0,
+                   "case_label": "", "pump_risk": {"level": "low"}, "breakdown": [],
+                   "encomenda": {"maior": 75.5, "pedidos": 1234}}]
+    p = tmp_path / "scanner_last.json"
+    velho = _t.time() - 30 * 3600
+    scan_store.save_last_scan("Rifles", resultados, path=p, now=velho)
+    original = scan_store.load_last_scan
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: original(path=p))
+    monkeypatch.setattr(scan_store, "ts_ultima_gravacao", lambda path=None: velho)
+    body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
+    assert "Sugestão: R$ 0,01" in body
+    assert "simulador-aviso-atraso" in body
+    assert "A coleta está atrasada e a fila na Steam pode ter mudado" in body
+    comp = client.get("/comparar?nomes=AK-47 | Redline (Field-Tested)").data.decode("utf-8")
+    assert "com os dados da última coleta (há 1 dia)" in comp

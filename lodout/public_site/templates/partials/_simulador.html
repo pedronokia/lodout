@@ -7,7 +7,11 @@
 <section class="conta-revenda simulador-unico" aria-labelledby="titulo-simulador">
   <h2 class="conta-revenda-titulo" id="titulo-simulador">Simular compra</h2>
   {% if encomenda_sugestao is mapping %}
-  <p class="simulador-sugestao">Sugestão: R$ 0,01 acima da maior <a href="{{ url_for('glossario') }}#termo-encomenda">encomenda</a> ({{ encomenda_sugestao.maior_fmt }}{% if encomenda_sugestao.pedidos %} · {{ "{:,}".format(encomenda_sugestao.pedidos).replace(",", ".") }} {{ "pedido" if encomenda_sugestao.pedidos == 1 else "pedidos" }}{% endif %}).</p>
+  <p class="simulador-sugestao">Sugestão: R$ 0,01 acima da maior <a href="{{ url_for('glossario') }}#termo-encomenda">encomenda</a> ({{ encomenda_sugestao.maior_fmt }}{% if encomenda_sugestao.pedidos %} · {{ "{:,}".format(encomenda_sugestao.pedidos).replace(",", ".") }} {{ "pedido" if encomenda_sugestao.pedidos == 1 else "pedidos" }}{% endif %}{% if preco_coletado_txt %}, {{ preco_coletado_txt }}{% endif %}).</p>
+  {#- Fila antiga (auditoria 29/11): com a coleta atrasada, a sugestão e o
+      "Copiar oferta" vinham de um dia antes sem aviso. Mesmo critério do
+      rodapé (`coleta_atrasada`). -#}
+  {% if coleta_atrasada %}<p class="simulador-sugestao simulador-aviso-atraso">A coleta está atrasada e a fila na Steam pode ter mudado. Confira a maior encomenda lá antes de encomendar.</p>{% endif %}
   {% else %}
   <p class="simulador-sugestao">Fila de encomendas da Steam não disponível na última coleta.</p>
   {% endif %}

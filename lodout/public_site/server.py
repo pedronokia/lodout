@@ -848,7 +848,11 @@ def create_app() -> Flask:
         for it in itens:
             it["preco_destaque"] = it.get("name") in menor_preco
             it["nota_destaque"] = it.get("name") in maior_nota
-        return render_template("comparar.html", itens=itens)
+        # Idade da coleta na frase do topo (auditoria 29/11: dizia só "da
+        # última coleta", sem quando).
+        return render_template(
+            "comparar.html", itens=itens,
+            idade_coleta=scan_store.idade_txt(scan["ts"]) if scan and scan.get("ts") else None)
 
     @app.route("/api/recommendations")
     @rate_limit.rate_limited(rate_limit.API_MAX_HITS, rate_limit.API_WINDOW_S)

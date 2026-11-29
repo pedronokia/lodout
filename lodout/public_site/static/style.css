@@ -12504,6 +12504,10 @@ footer.rodape .rodape-marca-nome { gap: 0; }
 }
 .card-label .card-label-termo:hover { color: var(--text); text-decoration-style: solid; }
 
+/* Simulador com a coleta atrasada (29/11): aviso em amarelo, logo abaixo
+   da sugestão que ele qualifica. */
+.simulador-aviso-atraso { color: var(--warn); }
+
 /* ==========================================================================
    Consistência de interface — 26/11 (só aparência)
    Fecha as 20 melhorias pedidas sem tocar em dados, workers, Steam, CSP ou

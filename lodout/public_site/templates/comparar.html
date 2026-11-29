@@ -22,7 +22,7 @@
   <main id="conteudo">
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">Comparar itens</h1>
-      <p class="descricao-pagina">Preço, nota e risco lado a lado, com os dados da última coleta.</p>
+      <p class="descricao-pagina">Preço, nota e risco lado a lado, com os dados da última coleta{% if idade_coleta %} ({{ idade_coleta }}){% endif %}.</p>
     </header>
 
     <p><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} Voltar à lista</a></p>
