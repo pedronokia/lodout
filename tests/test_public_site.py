@@ -7286,3 +7286,35 @@ def test_comparar_diz_a_janela_da_variacao(client, monkeypatch, tmp_path):
     linha = body.split("Preço desde a coleta anterior", 1)[1].split("</tr>", 1)[0]
     assert "caiu 10,0%" in linha and "—" in linha
     assert ">Tendência<" not in body
+
+
+def test_home_abas_mostram_as_maiores_e_guardam_o_resto():
+    """Crítica 29/11: 9 abas de categoria à vista. Ficam as 3 maiores e a
+    escolhida, na ordem de sempre; sobrando só 1, mostra todas."""
+    cats = ["Caixas", "Facas", "Luvas", "Pistolas", "Rifles", "SMGs"]
+    cont = {"Caixas": 2, "Facas": 9, "Luvas": 1, "Pistolas": 3, "Rifles": 4, "SMGs": 1}
+    r = server._abas_categoria(cats, cont, None)
+    assert r["abas_visiveis"] == ["Facas", "Pistolas", "Rifles"]
+    assert r["abas_extras"] == ["Caixas", "Luvas", "SMGs"]
+    r = server._abas_categoria(cats, cont, "Luvas")
+    assert "Luvas" in r["abas_visiveis"] and "Luvas" not in r["abas_extras"]
+    r = server._abas_categoria(cats[:4], {"Caixas": 2, "Facas": 9, "Luvas": 1, "Pistolas": 3}, None)
+    assert r["abas_extras"] == [] and len(r["abas_visiveis"]) == 4
+
+
+def test_home_sem_sobretitulo_e_abertura_curta(client, monkeypatch, tmp_path):
+    """Crítica 29/11: sem etiqueta em cima de título (DESIGN.md) e abertura
+    em 2 frases, mantendo o que a tese de 22/11 pediu."""
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "Item Alto", "score": 95, "price": 2.0, "case_label": "",
+         "pump_risk": {"level": "low"},
+         "breakdown": [{"factor": "x", "delta": 10, "label": "Preço baixo (+10)"}],
+         "reasons": ["Preço baixo (+10)"]},
+    ])
+    body = client.get("/").data.decode("utf-8")
+    assert "home-tese-selo" not in body and "Dados públicos da Steam</strong>" not in body
+    assert "não vende, compra nem intermedia skins" in body
+    assert "a nota não é previsão nem promessa de lucro" in body
+    hero = body.split('class="hero-destaque"', 1)[1].split("</section>", 1)[0]
+    titulo = hero.index('<h2 class="hero-destaque-titulo">')
+    assert hero.index("Item Alto", titulo) < hero.index('class="hero-destaque-quando">Destaque do dia', titulo)

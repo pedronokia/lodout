@@ -634,6 +634,9 @@ def create_app() -> Flask:
             ocultos_risco=ocultos_risco,
             categorias=sorted(set(scan_targets.SCAN_BY_CATEGORY.keys())
                               | set(contagem_abas.keys())),
+            **_abas_categoria(sorted(set(scan_targets.SCAN_BY_CATEGORY.keys())
+                                     | set(contagem_abas.keys())),
+                              contagem_abas, categoria),
             contagem_categorias=_contagem_por_categoria(scan),
             contagem_abas=contagem_abas,
             filtro_alem_da_categoria=bool(
@@ -1817,6 +1820,22 @@ def _busca_bate(nome: str, busca: "str | None") -> bool:
 
 
 _nome_para_busca = catalogo.nome_para_busca
+
+
+_ABAS_VISIVEIS = 3
+
+
+def _abas_categoria(categorias: list, contagem: dict, sel: "str | None") -> dict:
+    """Abas de categoria da home (crítica 29/11: 9 abas à vista). Ficam à
+    vista as 3 maiores e a escolhida, na ordem de sempre; o resto vai para
+    "Mais categorias". Sobrando só 1, mostra todas (o botão não vale)."""
+    abas = [c for c in categorias if contagem.get(c) or c == sel]
+    maiores = set(sorted(abas, key=lambda c: (-contagem.get(c, 0), c))[:_ABAS_VISIVEIS])
+    visiveis = [c for c in abas if c in maiores or c == sel]
+    extras = [c for c in abas if c not in visiveis]
+    if len(extras) <= 1:
+        visiveis, extras = abas, []
+    return {"abas_visiveis": visiveis, "abas_extras": extras}
 
 
 def _tendencia_do_historico(hist: list) -> "str | None":

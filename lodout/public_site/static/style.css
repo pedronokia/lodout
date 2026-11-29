@@ -7576,33 +7576,6 @@ circle.grafico-ponto-interativo:hover {
   vertical-align: middle;
 }
 
-/* 20. Hero Destaque Luxury Treatment */
-
-.hero-destaque-rotulo {
-  height: 24px;
-  padding: 0 10px 0 8px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  width: fit-content;
-  line-height: 1;
-}
-.hero-destaque-rotulo[hidden] { display: none; }
-
-.hero-destaque-rotulo::before {
-  content: "";
-  display: block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 6px rgba(77, 156, 255, 0.6);
-  flex-shrink: 0;
-}
-
 .hero-destaque-preco {
 
   flex-wrap: wrap;
@@ -10521,53 +10494,6 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   margin: 0 0 var(--sp-5);
 }
 
-.home-tese-selo {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 24px;
-  padding: 3px 11px 3px 9px;
-  margin-bottom: 14px;
-  border-radius: var(--radius-xs);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  color: rgba(220, 228, 240, 0.78);
-  font-size: var(--fs-2xs);
-  letter-spacing: -0.01em;
-  width: fit-content;
-  max-width: 100%;
-  line-height: 1;
-  transition: all 0.15s ease;
-}
-.home-tese-selo[hidden] { display: none; }
-
-.home-tese-selo:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-strong);
-}
-
-.home-tese-selo-ponto {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 7px var(--accent);
-  flex-shrink: 0;
-}
-
-.home-tese-selo-texto {
-  display: inline;
-}
-
-.home-tese-selo strong {
-  color: #ffffff;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
 .home-tese-titulo {
   font-size: clamp(1.75rem, 3.2vw, 2.375rem);
   font-weight: 700;
@@ -10706,21 +10632,6 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   }
 
   .hero-destaque-nota-num { font-size: 1.5rem; }
-}
-
-.hero-destaque-rotulo {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: var(--fs-2xs);
-  font-weight: 500;
-  text-transform: none;
-  letter-spacing: -0.01em;
-  color: #7BB9FF;
-  background: rgba(59, 130, 246, 0.14);
-  border-color: rgba(77, 156, 255, 0.32);
-  border-radius: 6px;
-  margin: 0 0 8px;
 }
 
 .hero-destaque-nome {
@@ -11593,9 +11504,11 @@ button.confira { min-height: 24px; padding-block: 3px; }
    sumia do cartão. A coluna mínima em rem cresce junto com a letra.
    Revisão 26/11: 8.5rem permitia QUATRO colunas de 146px em 640px e o
    preço em Geist Mono não cabia ao lado do botão; 11rem mantém duas
-   colunas no celular e três nessa largura intermediária. */
+   colunas no celular e três nessa largura intermediária. Crítica 29/11:
+   com 11rem (176px) o celular de 390px já caía para UMA coluna (2 × 176
+   + vão > 358px úteis), um cartão por tela; 10.5rem volta às duas. */
 @media (max-width: 640px) {
-  .grade-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
+  .grade-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); }
 }
 
 /* Busca rápida: o contorno de foco do campo acompanha o canto arredondado. */
@@ -11820,23 +11733,6 @@ button.confira { min-height: 24px; padding-block: 3px; }
    fixa de 24px, a frase quebrava e "skins" ficava espremido fora da
    pílula. Altura livre, cantos menores e entrelinha normal. */
 @media (max-width: 640px) {
-  .home-tese-selo {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: auto;
-    min-height: 23px;
-    padding: 2px 9px 2px 7px;
-    border-radius: var(--radius-pill);
-    font-size: var(--fs-2xs);
-    line-height: 1.25;
-    width: fit-content;
-    max-width: 100%;
-    margin-bottom: 12px;
-  }
-  .home-tese-selo-ponto {
-    margin-top: 0;
-  }
 }
 
 /* Conta (polimento 22/11): "remover" tinha 17px de altura, letra de 11px
@@ -12542,6 +12438,69 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   color: var(--text-muted);
   font-weight: 400;
   opacity: 1;
+}
+
+/* Home enxuta (crítica 29/11). Abas: "Todas" + 3 maiores à vista e o
+   resto em "Mais categorias", que abre numa linha embaixo. */
+.abas-categoria-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 5px;
+  min-width: 0;
+}
+
+.abas-categoria-grupo { margin-bottom: var(--sp-2); }
+
+/* As 4 abas e o "Mais categorias" quebram linha juntos (sem rolagem
+   lateral: com 4 abas, não precisa). */
+.abas-categoria-grupo > .abas-categoria { display: contents; }
+
+.abas-categoria-extras {
+  min-width: 0;
+  margin: 0;
+  padding: 2px 0;
+}
+
+.abas-mais { display: contents; }
+
+.abas-mais-botao {
+  list-style: none;
+  cursor: pointer;
+}
+
+.abas-mais-botao::-webkit-details-marker { display: none; }
+
+.abas-mais-botao .icone-ui {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s ease;
+}
+
+.abas-mais[open] .abas-mais-botao .icone-ui { transform: rotate(180deg); }
+
+.abas-categoria-extras { flex-basis: 100%; }
+
+/* Com o <details> em display: contents, o navegador não esconde mais o
+   conteúdo fechado sozinho. */
+.abas-mais:not([open]) .abas-categoria-extras { display: none; }
+
+@media (max-width: 640px) {
+  .abas-categoria-grupo { flex-wrap: wrap; }
+  .abas-categoria-extras { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; padding-right: 0; }
+}
+
+/* Destaque do dia: o nome é o título; "Destaque do dia" abre a linha do
+   motivo, embaixo, em vez de etiqueta em cima do nome. */
+.hero-destaque-titulo {
+  margin: 0 0 6px;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.hero-destaque-quando {
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* ==========================================================================

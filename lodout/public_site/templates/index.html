@@ -306,14 +306,13 @@
        saber o que é o Lodout (revisão 17/11). Agora é a tese em uma
        linha, com o link para o Método. #}
     <header class="home-tese">
-      <div class="home-tese-selo">
-        <span class="home-tese-selo-ponto" aria-hidden="true"></span>
-        <span class="home-tese-selo-texto"><strong>Dados públicos da Steam</strong></span>
-      </div>
       <h1 class="home-tese-titulo">Entenda o mercado de skins de Counter-Strike 2</h1>
+      {# Abertura em 2 frases (crítica 29/11: eram 5 linhas antes do
+         primeiro item). Mantém o que a tese de 22/11 pediu: dados públicos,
+         não vende/compra/intermedia, e nota sem promessa de lucro. #}
       {% set ns_risco = namespace(tem=false) %}
       {% for c in candidatos if c.pump_risk|risco_nivel != "low" %}{% set ns_risco.tem = true %}{% endfor %}
-      <p class="home-tese-texto">O Lodout é uma plataforma independente de análise: <strong>não vendemos, compramos nem intermediamos skins</strong>. Reunimos notas de mercado, preços e encomendas com dados públicos da Steam, e o motivo de cada nota para você entender o mercado antes de negociar. A nota não é previsão nem promessa de lucro.{% if ns_risco.tem %} O selo de risco indica possível alta artificial.{% endif %} <a class="link-com-seta" href="{{ url_for('metodo') }}">Como funciona {{ icone("seta-direita") }}</a></p>
+      <p class="home-tese-texto">Notas, preços e encomendas de cada skin, e o motivo de cada nota, a partir de dados públicos da Steam. O Lodout <strong>não vende, compra nem intermedia skins</strong>, e a nota não é previsão nem promessa de lucro.{% if ns_risco.tem %} O selo de risco indica possível alta artificial.{% endif %} <a class="link-com-seta" href="{{ url_for('metodo') }}">Como funciona {{ icone("seta-direita") }}</a></p>
       {# Guia para quem chega pela primeira vez (pedido do usuário, 26/11). #}
       <p class="home-tese-guia">Novo aqui? <a class="link-com-seta" href="{{ url_for('como_usar') }}">Veja como usar o Lodout {{ icone("seta-direita") }}</a></p>
     </header>
@@ -328,9 +327,10 @@
         {% endif %}
       </span>
       <div class="hero-destaque-corpo">
-        <h2 class="hero-destaque-rotulo">Destaque do dia</h2>
-        <a class="hero-destaque-nome" href="{{ url_for('item_detail', name=destaque_hero.name) }}" translate="no">{{ destaque_hero.name_fmt|titulo_sem_pipe_orfao }}</a>
-        <p class="hero-destaque-motivo">{{ destaque_hero.reasons[0]|motivo_fmt if destaque_hero.reasons else "Sem fator em destaque" }}</p>
+        {# Sem sobretítulo em cima do nome (crítica 29/11, DESIGN.md): o
+           "Destaque do dia" abre a linha do motivo, embaixo. #}
+        <h2 class="hero-destaque-titulo"><a class="hero-destaque-nome" href="{{ url_for('item_detail', name=destaque_hero.name) }}" translate="no">{{ destaque_hero.name_fmt|titulo_sem_pipe_orfao }}</a></h2>
+        <p class="hero-destaque-motivo"><span class="hero-destaque-quando">Destaque do dia</span> · {{ destaque_hero.reasons[0]|motivo_fmt if destaque_hero.reasons else "Sem fator em destaque" }}</p>
         {# Preço e variação como nos cartões (o destaque não mostrava). #}
         <p class="hero-destaque-preco cartao-item-preco">
           {{ destaque_hero.price_fmt }}
@@ -523,11 +523,25 @@
     {# Abas de categoria só com o nome e a contagem. Os pictogramas na
        frente do texto saíram a pedido (2026-11-11): a barra ficou mais
        limpa e o nome da categoria já basta para reconhecer o grupo. #}
-    <nav class="abas-categoria" aria-label="Categorias">
-      <a class="aba-categoria" href="{{ url_categoria(None) }}"{% if not categoria_sel %} aria-current="page"{% endif %}>Todas <span class="aba-contagem">{{ total_geral }}</span></a>
-      {% for cat in categorias if contagem_abas.get(cat) or cat == categoria_sel %}
+    {# Crítica 29/11: 9 abas + Vitrine/Lista + ordem = 14 escolhas antes do
+       primeiro item. À vista ficam "Todas", as 3 maiores e a escolhida; o
+       resto em "Mais categorias" (abre aberto se a escolhida estiver lá). #}
+    {% macro aba(cat) -%}
       <a class="aba-categoria" href="{{ url_categoria(cat) }}"{% if cat == categoria_sel %} aria-current="page"{% endif %}>{{ "Autógrafos" if cat == "Cápsulas de autógrafo" else cat }} <span class="aba-contagem">{{ contagem_abas.get(cat, 0) }}</span></a>
-      {% endfor %}
+    {%- endmacro %}
+    <nav class="abas-categoria-grupo" aria-label="Categorias">
+      <div class="abas-categoria">
+        <a class="aba-categoria" href="{{ url_categoria(None) }}"{% if not categoria_sel %} aria-current="page"{% endif %}>Todas <span class="aba-contagem">{{ total_geral }}</span></a>
+        {% for cat in abas_visiveis %}{{ aba(cat) }}{% endfor %}
+      </div>
+      {% if abas_extras %}
+      <details class="abas-mais"{% if categoria_sel in abas_extras %} open{% endif %}>
+        <summary class="aba-categoria abas-mais-botao">Mais categorias <span class="aba-contagem">{{ abas_extras|length }}</span>{{ icone("chevron-baixo") }}</summary>
+        <div class="abas-categoria abas-categoria-extras">
+          {% for cat in abas_extras %}{{ aba(cat) }}{% endfor %}
+        </div>
+      </details>
+      {% endif %}
     </nav>
     {% endif %}
 

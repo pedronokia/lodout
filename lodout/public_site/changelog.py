@@ -29,6 +29,7 @@ ENTRADAS = [
             "Simular compra: quando a última coleta não trouxe a fila de encomendas, o campo começa vazio e o lucro só aparece depois que você digita uma oferta (antes vinha um valor inventado e o lucro em verde).",
             "Ranking: no lugar de “sem dado”, a coluna da encomenda diz o motivo e leva à fila na Steam (“conferir na Steam”), ou avisa quando a maior encomenda já chega ao preço de hoje. “0 dias” no Top 20 virou “nenhum dia”, e “O que mudou no Top 20” mostra as datas comparadas quando o Top 20 não foi atualizado hoje.",
             "Comparar: a linha “Tendência” virou “Preço desde a coleta anterior” e mostra quanto subiu ou caiu, para não parecer que contradiz a tendência de 7 dias da página do item.",
+            "Página inicial mais enxuta: sem a etiqueta em cima do título, a abertura em duas frases e o “Destaque do dia” embaixo do nome do item. Nas categorias, ficam à vista “Todas” e as três maiores; as outras estão em “Mais categorias”. No celular, a vitrine volta a mostrar dois cartões por linha.",
             "Novo visual Cobalto & Grafite: fundo grafite-aço escuro e acento azul-cobalto em todo o site (incluindo cartões de compartilhamento e barra do aplicativo), pensados para leitura mais limpa de tabelas, notas e preços.",
         ],
     },

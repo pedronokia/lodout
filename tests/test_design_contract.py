@@ -280,9 +280,16 @@ def test_vitrine_tem_regua_vertical_unica():
     assert "flex-wrap: wrap;" in preco
     filhos = _bloco(css, ".grade-cards > .cartao-item .cartao-item-preco > *")
     assert "white-space: nowrap;" in filhos
-    # Coluna mínima no celular (11rem) evita quatro cartões estreitos em
-    # 640px, onde o preço em mono não cabia ao lado do botão.
-    assert "minmax(min(100%, 11rem), 1fr)" in css
+    # Coluna mínima no celular evita quatro cartões estreitos em 640px,
+    # onde o preço em mono não cabia ao lado do botão (26/11: 11rem). Desde
+    # 29/11 é 10.5rem (168px), para o celular de 390px voltar a 2 colunas
+    # (com 11rem caía para 1); a regra de 640px continua: no máximo 3.
+    m = re.search(r"minmax\(min\(100%, ([\d.]+)rem\), 1fr\)", css)
+    assert m, "coluna mínima da vitrine no celular"
+    coluna = float(m.group(1)) * 16
+    util_640, util_390, vao = 640 - 32, 390 - 32, 8
+    assert int((util_640 + vao) // (coluna + vao)) <= 3
+    assert int((util_390 + vao) // (coluna + vao)) == 2
 
     html = (STYLE.parent.parent / "templates" / "index.html").read_text(encoding="utf-8")
     assert 'class="cartao-item-preco-valor"' in html
