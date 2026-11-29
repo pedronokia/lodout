@@ -23,7 +23,7 @@
 
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">Favoritos</h1>
-      <p class="descricao-pagina">Itens que você favoritou e acompanha, com alertas de preço.</p>
+      <p class="descricao-pagina">Itens que você favoritou e acompanha, com alertas de preço.{% if idade_precos %} {{ idade_precos }}{% if coleta_atrasada %} A coleta está atrasada.{% endif %}{% endif %}</p>
     </header>
 
     {% include "partials/_subnav_conta.html" %}

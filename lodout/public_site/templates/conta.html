@@ -107,6 +107,12 @@
     {% else %}
     <p class="status-inventario"><span class="status-inventario-texto">Seus itens da Steam aparecem aqui a partir do próximo login.</span><span class="status-inventario-acoes">{{ atualizar_agora("Buscar inventário agora") }}</span></p>
     {% endif %}
+    {# De quando são os preços também sem inventário lido (auditoria
+       29/11: só a linha do "ok" dizia, e quem só adicionou à mão via
+       "Vale hoje" sem saber que era de ontem). #}
+    {% if idade_precos and inv.status != "ok" and not inv.em_andamento %}
+    <p class="status-muted conta-idade-precos">{{ idade_precos }}{% if coleta_atrasada %} A coleta está atrasada.{% endif %}</p>
+    {% endif %}
     {# O formulário do "Atualizar agora" fica fora do parágrafo (form não
        pode ficar dentro de <p>); os botões apontam pra ele com form=. #}
     <form id="form-atualizar-inventario" method="post" action="{{ url_for('account.atualizar_inventario') }}" hidden>

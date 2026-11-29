@@ -18,6 +18,7 @@ ENTRADAS = [
             "Minha conta → Baixar meus dados: a cópia (.json) passou a trazer também o endereço do alerta do Discord que você cadastrou, os alertas já enviados e a última atualização do inventário, como a página de Privacidade promete (“tudo o que guardamos”).",
             "Glossário: “Preço típico” agora avisa que, desde 22/11, não entra mais na nota.",
             "Simular compra: a sugestão de encomenda diz de quando é a fila (“há 1 dia”) e, com a coleta atrasada, avisa para conferir a maior encomenda na Steam antes de encomendar. Comparar também diz de quando são os dados.",
+            "Minha conta e Favoritos: dizem de quando são os preços (“Preços coletados há 1 dia”) e avisam quando a coleta está atrasada — antes, sem o inventário lido, “Vale hoje” aparecia sem data.",
         ],
     },
     {

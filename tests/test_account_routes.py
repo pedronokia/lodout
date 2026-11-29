@@ -1219,3 +1219,24 @@ def test_webhook_com_quebra_de_linha_no_fim_nao_passa():
     from lodout.public_site.discord_notify import url_valida
     assert url_valida("https://discord.com/api/webhooks/1/abc")
     assert not url_valida("https://discord.com/api/webhooks/1/abc\n")
+
+
+def test_conta_e_favoritos_dizem_de_quando_sao_os_precos(client, monkeypatch, tmp_path):
+    """Auditoria 29/11: sem o inventário lido, a conta mostrava "Vale hoje"
+    sem dizer de quando era o preço; os Favoritos também não diziam."""
+    import time as _t
+    from lodout import scan_store
+    p = tmp_path / "scanner_last.json"
+    scan_store.save_last_scan("Facas", [
+        {"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 10.0}],
+        path=p, now=_t.time() - 30 * 3600)
+    original = scan_store.load_last_scan
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: original(path=p))
+    _login(client, monkeypatch)
+    token = _csrf_token(client)
+    client.post("/conta/posicoes", data={"name": "AK-47 | Redline (Field-Tested)",
+                "cost": "5", "quantity": "1", "csrf_token": token})
+    conta = client.get("/conta").data.decode("utf-8")
+    assert "conta-idade-precos" in conta and "Preços coletados há 1 dia." in conta
+    fav = client.get("/conta/favoritos").data.decode("utf-8")
+    assert "Preços coletados há 1 dia." in fav
