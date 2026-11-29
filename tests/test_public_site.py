@@ -7180,3 +7180,11 @@ def test_sugestao_do_simulador_diz_a_idade_e_avisa_atraso(client, monkeypatch, t
     assert "A coleta está atrasada e a fila na Steam pode ter mudado" in body
     comp = client.get("/comparar?nomes=AK-47 | Redline (Field-Tested)").data.decode("utf-8")
     assert "com os dados da última coleta (há 1 dia)" in comp
+
+
+def test_grafico_escapa_aspas_no_atributo():
+    """Auditoria técnica 29/11: o rótulo ia para data-info="..." escapando
+    só <, > e &; aspas podiam fechar o atributo."""
+    from lodout.public_site import charts
+    import inspect
+    assert """_xml_escape(rotulo, {'"': '&quot;'})""" in inspect.getsource(charts)
