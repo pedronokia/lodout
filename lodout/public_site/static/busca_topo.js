@@ -29,6 +29,20 @@
       .replace(/'/g, "&#39;");
   }
 
+  // Mesmo desenho do filtro `nota_anel` do servidor (raio 16 numa caixa
+  // de 40): o anel pequeno de 28px, com o número no meio.
+  function anelNota(n) {
+    var s = Math.max(0, Math.min(100, n));
+    var circ = 2 * Math.PI * 16;
+    var dash = (circ * s / 100).toFixed(2);
+    return '<span class="nota nota-mini spotlight-item-nota' + (s >= 100 ? " nota-tres-digitos" : "") + " " + classeNota(s) +
+      '" role="img" aria-label="Nota ' + s + ' de 100">' +
+      '<svg class="nota-anel" viewBox="0 0 40 40" aria-hidden="true" focusable="false">' +
+      '<circle class="nota-anel-fundo" cx="20" cy="20" r="16"></circle>' +
+      '<circle class="nota-anel-progresso" cx="20" cy="20" r="16" stroke-dasharray="' + dash + " " + circ.toFixed(2) + '"></circle></svg>' +
+      '<span class="nota-numero" aria-hidden="true">' + s + "</span></span>";
+  }
+
   function classeNota(score) {
     if (score >= 70) return "nota-alta";
     if (score >= 45) return "nota-media";
@@ -219,9 +233,12 @@
               var imgHtml = item.icon_url
                 ? '<img class="spotlight-item-img" src="' + escapeHtml(item.icon_url) + '" alt="" width="36" height="36" loading="lazy">'
                 : '<span class="icone-item-placeholder"></span>';
+              // Crítica 29/11: a nota é sempre o anel (DESIGN.md), também
+              // aqui -- era uma pílula "Nota 82". Sem nota, "Sem nota" (era
+              // "Catálogo", palavra interna).
               var scoreHtml = (typeof item.score === "number")
-                ? '<span class="spotlight-item-score ' + classeNota(item.score) + '">Nota ' + Math.round(item.score) + "</span>"
-                : '<span class="spotlight-item-sem-score">Catálogo</span>';
+                ? anelNota(Math.round(item.score))
+                : '<span class="spotlight-item-sem-score">Sem nota</span>';
               var precoHtml = item.preco_fmt ? '<span class="spotlight-item-preco">' + escapeHtml(item.preco_fmt) + "</span>" : "";
               var rarClasse = item.raridade_classe ? " " + escapeHtml(item.raridade_classe) : "";
               html += '<a id="spotlight-opt-' + i + '" class="spotlight-item' + rarClasse + '" href="' + escapeHtml(item.url || ("/item/" + encodeURIComponent(item.nome))) + '" role="option" aria-selected="false">' +

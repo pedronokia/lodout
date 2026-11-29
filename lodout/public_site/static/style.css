@@ -2342,12 +2342,12 @@ table.tabela-candidatos td.celula-preco {
 
 .selo-confianca-baixa .icone-ui { width: 0.9em; height: 0.9em; }
 
+/* Quebra a linha em vez de cortar (crítica 29/11: saía "Descontinuada ·…"
+   na lista, e o resto só no title). */
 .selo-descontinuada {
   display: inline-block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 140px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   vertical-align: middle;
   padding: 2px 8px;
   border: 1px solid rgba(57, 194, 102, 0.28);
@@ -2527,9 +2527,10 @@ table.tabela-candidatos td.celula-preco {
 
 .link-ordenar .icone-ui { width: 14px; height: 14px; }
 
+/* Primeira linha da lista: realce neutro (crítica 29/11). O cobalto com
+   faixa lateral de 2px era cor de ação num lugar que não se clica. */
 .linha-destaque {
-  background: var(--accent-soft);
-  box-shadow: inset 2px 0 0 var(--accent);
+  background: var(--surface-hover);
 }
 
 .valor-positivo { color: var(--positive); }
@@ -2553,11 +2554,13 @@ table.tabela-candidatos td.celula-preco {
 
 .celula-sparkline { width: 130px; }
 
+/* Sem tendência, a linha é neutra (crítica 29/11: cobalto é só ação);
+   subindo/caindo, as cores de significado abaixo. */
 .mini-sparkline {
   display: block;
   width: 110px;
   height: 32px;
-  color: var(--accent);
+  color: var(--text-muted);
 }
 
 .link-historico.sparkline-alta .mini-sparkline { color: var(--positive); }
@@ -3409,9 +3412,11 @@ table.tabela-candidatos th.celula-comparar-cabecalho {
 
 .celula-comparar-cabecalho .icone-item-quadro { margin: 0 auto var(--sp-1); }
 
+/* "Maior nota / menor preço nesta linha" (Comparar): peso e fundo
+   neutro, sem o cobalto de ação (crítica 29/11). */
 .valor-destaque-linha {
-  background: var(--accent-soft);
-  
+  background: var(--surface-hover);
+  font-weight: 600;
 }
 
 .rotulo-destaque-linha {
@@ -6748,30 +6753,6 @@ font-size: var(--fs-sm);
 font-weight: 700;
 color: var(--text);
 font-variant-numeric: tabular-nums;
-}
-.spotlight-item-score {
-font-size: var(--fs-2xs);
-font-weight: 700;
-padding: 2px 7px;
-border-radius: 980px;
-background: rgba(77, 156, 255, 0.15);
-color: var(--accent);
-border: 1px solid rgba(77, 156, 255, 0.3);
-}
-.spotlight-item-score.nota-alta {
-background: rgba(57, 194, 102, 0.14);
-color: var(--positive);
-border-color: rgba(57, 194, 102, 0.32);
-}
-.spotlight-item-score.nota-media {
-background: rgba(242, 187, 37, 0.14);
-color: var(--warn);
-border-color: rgba(242, 187, 37, 0.32);
-}
-.spotlight-item-score.nota-baixa {
-background: rgba(255, 255, 255, 0.06);
-color: var(--text-muted);
-border-color: rgba(255, 255, 255, 0.14);
 }
 .spotlight-item-sem-score {
 font-size: var(--fs-2xs);
