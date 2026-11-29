@@ -88,44 +88,44 @@ def _bloco_apos(css: str, trecho: str) -> str:
 
 def test_tokens_de_superficie_opencode():
     css = _css()
-    # PRETO #080808 (cabeçalho) + #0F1012 no conteúdo (pedido 26/11):
-    # folha #1e1e1e, hover #252525, texto #e8e8e8, secundário #b3b3b3
-    # (4,5:1 no hover), bordas #4a4a4a.
-    assert "--bg: #0F1012" in css
-    assert "--bg-elevated: #1e1e1e" in css
-    assert "--surface: #1e1e1e" in css
-    assert "--surface-strong: #0a0a0a" in css
-    assert "--surface-sunken: #131313" in css
-    assert "--surface-escura: #0F1012" in css
-    assert "--text: #e8e8e8" in css
-    assert "--text-muted: #b3b3b3" in css
-    assert "--border: #4a4a4a" in css
+    # Tema Cobalto & Grafite (escolha do usuário, 29/11):
+    # topo #07090D, fundo #0B0E14, folha #121722, hover #182030, rebaixo
+    # #0E121B, texto #DCE4F0, secundário #9AA8BF (6,78:1 no hover), bordas #263248.
+    assert "--bg: #0B0E14" in css
+    assert "--bg-elevated: #121722" in css
+    assert "--surface: #121722" in css
+    assert "--surface-hover: #182030" in css
+    assert "--surface-strong: #07090D" in css
+    assert "--surface-sunken: #0E121B" in css
+    assert "--surface-escura: #0B0E14" in css
+    assert "--text: #DCE4F0" in css
+    assert "--text-muted: #9AA8BF" in css
+    assert "--border: #263248" in css
 
 
 def test_laranja_da_casa():
     css = _css()
-    # Laranja da casa (Claude Code): #f97316 nos botões/pílulas ativas (70%
-    # opacidade = rgba(249, 115, 22, 0.7)) e hover #b8480a. Links: eram
-    # #d0580c (4.5:1 no branco, do tema claro); no fundo escuro davam
-    # 4,0:1 -- agora o próprio #f97316 (5,9:1 em --surface; auditoria de
-    # acessibilidade com axe-core, 2026-11-14).
-    assert "--accent: #f97316" in css
-    assert "--accent-bright: #f97316" in css
-    assert "--accent-hover: #b8480a" in css
-    assert "background: rgba(184, 72, 10, 0.7);" in css
-    # Foco de teclado e item ativo das barras escuras acompanham o laranja.
-    assert "--focus: #f97316" in css
-    assert "--chrome-foco: #fb923c" in css
-    # Anel de foco dos formulários e selo "novo" acompanham o laranja.
-    assert "rgba(249, 115, 22, 0.28)" in css
-    assert "rgba(249, 115, 22, 0.1)" in css
+    # Acento Cobalto de mercado (escolha do usuário, 29/11):
+    # botões cheios em #2563EB (5,17:1 com texto branco) e hover #1D4ED8
+    # (6,70:1); links e marcadores em #5CA4FF (7,01:1 em --surface).
+    assert "--accent: #4D9CFF" in css
+    assert "--accent-bright: #5CA4FF" in css
+    assert "--accent-acao: #2563EB" in css
+    assert "--accent-hover: #1D4ED8" in css
+    assert "background: var(--accent-hover);" in css
+    # Foco de teclado e item ativo das barras escuras acompanham o cobalto.
+    assert "--focus: #4D9CFF" in css
+    assert "--chrome-foco: #7BB9FF" in css
+    # Anel de foco dos formulários e fundo suave acompanham o cobalto.
+    assert "rgba(77, 156, 255, 0.28)" in css
+    assert "rgba(59, 130, 246, 0.14)" in css
 
 
 def test_raios_da_apple():
     css = _css()
-    # Pílula de 980px (botões/chips) e cards com raio 18px.
+    # Pílula de 980px (botões de ação) e cards com raio 12px (Cobalto & Grafite).
     assert "--radius-pill: 980px" in css
-    assert "--radius-md: 18px" in css
+    assert "--radius-md: 12px" in css
     # A grade usa as medidas da Apple: 980px de conteúdo.
     assert "--largura-conteudo: 980px" in css
     # Pelo menos um botão/chip usa a pílula (não um raio menor).
@@ -229,8 +229,8 @@ def test_cartao_de_compartilhamento_usa_a_identidade_atual():
 
     img = _Img.open(io.BytesIO(og_cards.cartao_padrao())).convert("RGB")
     assert img.size == (og_cards.LARGURA, og_cards.ALTURA)
-    assert img.getpixel((0, 0)) == (22, 22, 22)
-    assert all(img.getpixel((x, 4)) == (22, 22, 22)
+    assert img.getpixel((0, 0)) == (11, 14, 20)
+    assert all(img.getpixel((x, 4)) == (11, 14, 20)
                for x in range(0, og_cards.LARGURA, 50))
     assert set(og_cards._FONTES) == {"outfit", "geist"}
 
@@ -340,15 +340,15 @@ def test_cards_sem_fio_com_elevacao_hover():
     css = _css()
     card = _bloco(css, ".cartao-item")
     # Card-tile: sem fio em repouso; elevação sutil (shadow-lg) + fio
-    # laranja 35% no hover/focus. Transição suave, respeita reduced-motion.
+    # cobalto 35% no hover/focus. Transição suave, respeita reduced-motion.
     assert "border: 0;" in card
     assert "border-radius: var(--radius-md);" in card
     assert "transition: box-shadow var(--dur-emphasis) var(--ease-standard), border-color var(--dur-emphasis) var(--ease-standard);" in card
     assert "box-shadow: var(--shadow-lg);" in css
-    assert "border: 1px solid rgba(249, 115, 22, 0.35);" in css
+    assert "border: 1px solid rgba(77, 156, 255, 0.35);" in css
     # Brilho diagonal animado no hover/focus (reduced-motion o esconde).
     assert ".cartao-item-brilho {" in css
-    assert "rgba(249, 115, 22, 0.12)" in css
+    assert "rgba(77, 156, 255, 0.12)" in css
     # Focus visível no card.
     assert ".cartao-item:focus-visible {" in css
     assert "outline: 2px solid var(--focus);" in css
@@ -358,11 +358,11 @@ def test_cards_sem_fio_com_elevacao_hover():
 
 
 def test_pagina_branca_com_faixa_borda_a_borda():
-    """A página inteira é o branco #ffffff e as seções grandes atravessam
+    """A página inteira é o fundo do tema e as seções grandes atravessam
     a tela de borda a borda (truque 100vw), com o conteúdo de volta na
     coluna dentro da faixa."""
     css = _css()
-    assert "background: var(--bg);" in css  # body na página branca
+    assert "background: var(--bg);" in css
     faixa = _bloco(css, ".faixa")
     assert "width: 100vw;" in faixa
     assert "margin-left: calc(50% - 50vw);" in faixa
@@ -374,38 +374,30 @@ def test_pagina_branca_com_faixa_borda_a_borda():
 def test_ficha_do_item_tile_branca():
     css = _css()
     ficha = _bloco(css, ".resumo-cards-item")
-    # Painel de métricas vira tile branca na página cinza, com o selo
-    # de Nota em caixinha cinza dentro (inverso do layout antigo).
+    # Painel de métricas vira tile na página, com o selo de Nota em
+    # superfície destacada dentro.
     assert "background: var(--surface);" in ficha
     selo = _bloco(css, ".resumo-cards-item .card-nota-destaque")
     assert "background: var(--surface-strong);" in selo
 
 
 def test_polimento_da_maquete_v4():
-    """Rodada 2026-11-12: laranja como identidade + polimento aprovado
-    na maquete v4 (pílulas, abas, faixa de informação, CTA do item e
-    rodapé alinhado)."""
+    """Polimento de controles (pílulas, abas, faixa de informação, CTA do
+    item e rodapé alinhado), com acento Cobalto (revisão 29/11)."""
     css = _css()
-    # Vitrine/Lista ativo ficou neutro em 2026-11-14 (o laranja fica só
-    # na aba de categoria; dois controles laranja lado a lado disputavam).
-    # 28/11: as conferências leem o valor que VALE (`_efetivo`, a última
-    # regra do seletor), não a primeira -- várias passavam com declarações
-    # que uma regra mais abaixo já tinha trocado.
+    # Vitrine/Lista ativo fica neutro (o acento fica só na aba de categoria).
     visao = _efetivo(css, '.seletor-visao a[aria-current="page"]')
     assert visao["background"] == "var(--surface-hover)"
-    assert "rgba(249, 115, 22" not in visao["background"]
-    # Abas de categoria: fantasma quando inativas (fundo branco quase
-    # transparente + fio fino), laranja na ativa. O que vale hoje é
-    # branco a 4% com fio a 8% (a regra "transparent" do começo da folha
-    # já era substituída mais abaixo).
+    assert "37, 99, 235" not in visao["background"]
+    # Abas de categoria: fantasma quando inativas, cobalto na ativa.
     aba = _efetivo(css, ".aba-categoria")
     fundo = re.fullmatch(r"rgba\(255, 255, 255, (0?\.\d+)\)", aba["background"])
     assert fundo and float(fundo.group(1)) <= 0.06, aba["background"]
     assert aba["border"].startswith("1px solid ")
     aba_ativa = _efetivo(css, '.aba-categoria[aria-current="page"]')
-    assert "rgba(249, 115, 22" in aba_ativa["background"]
-    # O laranja de ação virou token (auditoria 17/11), com o mesmo valor.
-    assert "--accent-acao: rgba(249, 115, 22, 0.7);" in css
+    assert "rgba(37, 99, 235" in aba_ativa["background"]
+    # O cobalto de ação é token em :root (#2563EB, 5,17:1 com texto branco).
+    assert "--accent-acao: #2563EB;" in css
     # Estado da coleta na home: linha leve com bolinha de status (revisão 20/11:
     # polimento compacto com fs-xs).
     linha = _efetivo(css, ".status-coleta")
@@ -586,14 +578,16 @@ def test_ajuste_fino_da_conta():
         assert seletor in css, seletor
 
 
-def test_superficies_sem_tom_azulado():
-    """Fundos ficaram azul-marinho em 19/11 (rgba(18, 24, 38)); o DESIGN.md
-    pede cinza neutro. Revisão 20/11: só o botão da Steam pode ser azul."""
+def test_superficies_sem_laranja_antigo():
+    """Revisão 29/11 (escolha do usuário, Cobalto & Grafite): o tema trocou o
+    cinza neutro + laranja (#f97316) por grafite-aço (#0B0E14/#121722) +
+    azul-cobalto (#2563EB/#4D9CFF/#5CA4FF). Nenhuma regra CSS fora de
+    comentários pode vazar o laranja antigo."""
     import re as _re
-    css = _css()
-    assert "rgba(18, 24, 38" not in css
-    for cor in ("#0d121c", "#111827"):
-        assert cor not in css.lower()
+    css = _re.sub(r"/\*.*?\*/", "", _css(), flags=_re.S)
+    for cor in ("#f97316", "#b8480a", "#fb923c", "#ea580c",
+                "249, 115, 22", "184, 72, 10"):
+        assert cor not in css.lower(), cor
 
 
 def _secao_consistencia() -> str:
@@ -606,9 +600,9 @@ def test_consistencia_de_interface_26_11():
     rodapé e estados interativos. A seção fica no fim da folha para valer
     sobre as regras antigas sem mudar regra de negócio."""
     secao = _secao_consistencia()
-    # Fundo pedido pelo usuário e a mesma rampa de tokens em toda a folha.
-    assert "--bg: #0F1012" in _css()
-    assert "--surface-escura: #0F1012" in _css()
+    # Fundo Cobalto & Grafite (escolha do usuário, 29/11) e mesma rampa de tokens.
+    assert "--bg: #0B0E14" in _css()
+    assert "--surface-escura: #0B0E14" in _css()
     # Cards: altura cheia e respiro lateral (há uma variante só no celular).
     assert "height: 100%;\n  padding-inline: 22px;" in secao
     sub = _bloco_apos(secao, ".resumo-cards-conta .card-sub {")
@@ -648,8 +642,6 @@ def test_consistencia_de_interface_26_11():
 def test_conta_compacta_sem_overflow_no_celular():
     """Chips mais discretos, colunas sem quebra e 390–640px sem rolagem
     horizontal: os seletores e valores precisam continuar na seção final."""
-    import re as _re
-    css = _css()
     secao = _secao_consistencia()
     chip = _bloco_apos(
         secao, ".tabela-conta .celula-item-conta-extra .item-exterior,"
@@ -663,12 +655,6 @@ def test_conta_compacta_sem_overflow_no_celular():
     movel = secao[secao.rindex("@media (max-width: 640px) {"):]
     assert "min-width: 0; max-width: 100%;" in movel
     assert ".conta-ferramentas .conta-filtro { white-space: nowrap; }" in movel
-    azuladas = []
-    for m in _re.finditer(r"rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)", css):
-        r, g, b = map(int, m.groups())
-        if b - r >= 12 and b >= g and max(r, g, b) < 60:
-            azuladas.append(m.group(0))
-    assert not azuladas, azuladas
 
 
 def test_um_verde_um_vermelho_um_amarelo_sem_cinza_azulado():

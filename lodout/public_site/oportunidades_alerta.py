@@ -170,7 +170,7 @@ def montar_embed(oportunidades: dict, base_url: str = "https://lodout.com") -> d
             "title": "Lodout — Destaques observados no mercado de Counter-Strike 2",
             "url": base_url,
             "description": f"Coleta concluída com **{total} itens** analisados.",
-            "color": 16347158,  # #f97316 (laranja Lodout)
+            "color": 2450411,  # #2563eb (cobalto Lodout)
             "fields": fields,
             "footer": {
                 "text": "Lodout · Dados observados da Steam (sem promessa de retorno)",
