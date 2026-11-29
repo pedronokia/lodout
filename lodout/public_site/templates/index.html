@@ -365,8 +365,11 @@
        repetia de novo. A linha fica com a idade e o ponto amarelo; a
        faixa explica; o rodapé, nesta página, só dá o horário. #}
     {% if scan and scan_desatualizado %}
-    <p class="banner-aviso">{{ icone("aviso") }} Preços atrasados, provavelmente por limite de acesso da Steam
-    (<a href="{{ url_for('status') }}">status</a>). Valores da última coleta completa.</p>
+    <div class="banner-aviso" role="status">
+      <span class="banner-aviso-icone" aria-hidden="true">{{ icone("aviso") }}</span>
+      <p class="banner-aviso-texto"><strong>Preços atrasados, provavelmente por limite de acesso da Steam.</strong> Valores da última coleta completa.</p>
+      <a class="banner-aviso-link" href="{{ url_for('status') }}">Ver status →</a>
+    </div>
     {% endif %}
 
     {% macro url_sem_filtro(remover) -%}
