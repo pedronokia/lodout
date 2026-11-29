@@ -7109,3 +7109,52 @@ def test_sugerir_busca_nao_mexe_no_que_ja_existe(monkeypatch):
     assert catalogo.sugerir_busca("redlin") is None      # já casa por pedaço
     assert catalogo.sugerir_busca("ak47") is None        # curta/sem parecida
     assert catalogo.sugerir_busca("a or b") is None
+
+
+_ITENS_ESTRANHOS = [
+    {"name": "Nota Texto", "score": "abc", "price": 10.0},
+    {"name": "Nota Nula", "score": None, "price": None},
+    {"name": "Nota Negativa", "score": -40, "price": -5},
+    {"name": "Nota Enorme", "score": 9999, "price": 1e12},
+    {"name": "Sem Campos"},
+    {"name": "★ Emoji 🔥 | Ünïcödé (Factory New)", "score": 50, "price": 1.0},
+    {"name": "Barra / e % e # e ?", "score": 50, "price": 1.0},
+    {"name": "x" * 400, "score": 50, "price": 1.0},
+    {"name": "Risco Texto", "score": 70, "price": 2.0, "pump_risk": "high",
+     "breakdown": "nada", "reasons": "texto"},
+    {"name": "Breakdown Ruim", "score": 70, "price": 2.0,
+     "breakdown": [{"factor": None}, "x", {"delta": "a"}], "reasons": [None, 3]},
+    {"name": "Categoria Nula", "score": 70, "price": 2.0, "category": None,
+     "case_label": None},
+]
+
+
+def test_paginas_aguentam_itens_com_dados_estranhos(client, monkeypatch, tmp_path):
+    """Auditoria 29/11 (robustez): nota em texto, preço negativo, campos
+    faltando, emoji e nomes enormes na coleta não derrubam nenhuma página
+    nem aparecem como "None"/"nan" na tela."""
+    import urllib.parse as up
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 10.0,
+         "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
+        *_ITENS_ESTRANHOS])
+    paginas = ["/", "/?ver=lista", "/?ordenar=preco", "/?q=a", "/ranking",
+               "/status", "/comparar?nomes=Nota%20Texto,Nota%20Nula,Sem%20Campos",
+               "/api/recommendations", "/api/sugestoes?q=no", "/feed.xml"]
+    paginas += ["/item/" + up.quote(i["name"], safe="") for i in _ITENS_ESTRANHOS]
+    for u in paginas:
+        r = client.get(u)
+        assert r.status_code < 500, u
+        if "html" in (r.content_type or ""):
+            corpo = r.data.decode("utf-8")
+            assert ">None<" not in corpo and "R$ nan" not in corpo, u
+
+
+def test_paginas_aguentam_coleta_corrompida(client, monkeypatch, tmp_path):
+    p = tmp_path / "scanner_last.json"
+    p.write_text("{isto não é json", encoding="utf-8")
+    original = scan_store.load_last_scan
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: original(path=p))
+    for u in ("/", "/?ver=lista", "/ranking", "/status", "/item/Glove%20Case",
+              "/api/recommendations", "/api/health"):
+        assert client.get(u).status_code < 500, u
