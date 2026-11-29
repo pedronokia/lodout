@@ -7,7 +7,7 @@
 <section class="conta-revenda simulador-unico" aria-labelledby="titulo-simulador">
   <h2 class="conta-revenda-titulo" id="titulo-simulador">Simular compra</h2>
   {% if encomenda_sugestao is mapping %}
-  <p class="simulador-sugestao">Sugestão: R$ 0,01 acima da maior encomenda ({{ encomenda_sugestao.maior_fmt }}{% if encomenda_sugestao.pedidos %} · {{ "{:,}".format(encomenda_sugestao.pedidos).replace(",", ".") }} {{ "pedido" if encomenda_sugestao.pedidos == 1 else "pedidos" }}{% endif %}).</p>
+  <p class="simulador-sugestao">Sugestão: R$ 0,01 acima da maior <a href="{{ url_for('glossario') }}#termo-encomenda">encomenda</a> ({{ encomenda_sugestao.maior_fmt }}{% if encomenda_sugestao.pedidos %} · {{ "{:,}".format(encomenda_sugestao.pedidos).replace(",", ".") }} {{ "pedido" if encomenda_sugestao.pedidos == 1 else "pedidos" }}{% endif %}).</p>
   {% else %}
   <p class="simulador-sugestao">Fila de encomendas da Steam não disponível na última coleta.</p>
   {% endif %}
@@ -30,6 +30,7 @@
       <div class="simulador-metrica-card">
         <span class="simulador-metrica-rotulo">Venda mínima</span>
         <strong class="simulador-metrica-val" id="sim-empate-val">{{ preco_empate }}</strong>
+        <span class="simulador-metrica-sub">Para vender sem prejuízo, já com a taxa</span>
       </div>
       <div class="simulador-metrica-card card-destaque-lucro">
         <span class="simulador-metrica-rotulo">Lucro hoje</span>
@@ -39,6 +40,6 @@
     </div>
   </div>
   <p class="visualmente-oculto" aria-live="polite" data-copiado></p>
-  <p class="conta-revenda-nota">Taxa da Steam de {{ taxa_steam_pct }}% incluída. Não é previsão. Revenda não é imediata: a Steam só libera o item após a data indicada no inventário (<a href="https://help.steampowered.com/pt-br/faqs/view/451E-96B3-D194-50FC" target="_blank" rel="noopener">regras da Steam</a>).</p>
+  <p class="conta-revenda-nota"><a href="{{ url_for('glossario') }}#termo-taxa">Taxa da Steam</a> de {{ taxa_steam_pct }}% incluída. Não é previsão. Revenda não é imediata: a Steam só libera o item após a data indicada no inventário (<a href="https://help.steampowered.com/pt-br/faqs/view/451E-96B3-D194-50FC" target="_blank" rel="noopener">regras da Steam</a>).</p>
 </section>
 {% endif %}

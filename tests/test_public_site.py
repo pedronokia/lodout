@@ -3024,6 +3024,8 @@ def test_index_banner_scan_desatualizado(client, monkeypatch, tmp_path):
     # rodapé não repetem.
     assert "atualização atrasada" not in body
     assert "Dados atrasados" not in body
+    # Nem a promessa "Próxima atualização: a qualquer momento" (28/11).
+    assert "Próxima atualização" not in body
 
 
 def test_index_sem_banner_quando_scan_recente(client, monkeypatch, tmp_path):
@@ -6343,7 +6345,9 @@ def test_item_mostra_preco_para_revender_sem_prejuizo(client, monkeypatch, tmp_p
     # 21/11: a conta fica no simulador ("Venda mínima").
     assert "Venda mínima" in body
     assert "R$ 115,00" in body
-    assert "Taxa da Steam de 15% incluída" in body
+    # 28/11: "Taxa da Steam" leva ao Glossário.
+    assert '<a href="/glossario#termo-taxa">Taxa da Steam</a> de 15% incluída' in body
+    assert "Para vender sem prejuízo, já com a taxa" in body
 
 
 def test_item_avisa_o_prazo_da_steam_para_revender(client, monkeypatch, tmp_path):
@@ -6401,7 +6405,11 @@ def test_item_home_mostram_comprar_por_encomenda(client, monkeypatch, tmp_path):
     # mesma sugestão do Ranking (frente da fila), copiável.
     assert "Simular compra" in body
     assert 'data-copiar-preco="75,51"' in body and 'value="75,51"' in body
-    assert "Sugestão: R$ 0,01 acima da maior encomenda (R$ 75,50 · 1.234 pedidos)." in body
+    assert ('Sugestão: R$ 0,01 acima da maior <a href="/glossario#termo-encomenda">'
+            'encomenda</a> (R$ 75,50 · 1.234 pedidos).') in body
+    # 28/11: rótulos da ficha levam ao Glossário.
+    for termo in ("termo-risco", "termo-caixa-descontinuada"):
+        assert f'class="card-label-termo" href="/glossario#{termo}"' in body
     assert "copiar_preco.js" in body and "data-copiado" in body
     # Página inicial: encomenda removida dos cartões para manter alinhamento limpo da vitrine
     home = client.get("/").data.decode("utf-8")

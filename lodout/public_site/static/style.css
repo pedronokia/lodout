@@ -12493,6 +12493,17 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   }
 }
 
+/* Rótulos da ficha do item que levam ao Glossário (auditoria 28/11): a
+   página que explica a nota usava "Risco", "Liquidez" e "Caixa/Cápsula"
+   sem dizer o que são. Mesma cor do rótulo, sublinhado pontilhado. */
+.card-label .card-label-termo {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 3px;
+}
+.card-label .card-label-termo:hover { color: var(--text); text-decoration-style: solid; }
+
 /* ==========================================================================
    Consistência de interface — 26/11 (só aparência)
    Fecha as 20 melhorias pedidas sem tocar em dados, workers, Steam, CSP ou

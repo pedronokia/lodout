@@ -8,6 +8,14 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-11-29",
+        "titulo": "Termos explicados na página do item",
+        "itens": [
+            "Página do item: “Caixa/Cápsula”, “Risco” e “Liquidez” levam à explicação no Glossário; no simulador, “encomenda” e “Taxa da Steam” também, e “Venda mínima” diz o que é (o preço para vender sem prejuízo, já com a taxa).",
+            "Página inicial: com a coleta atrasada, a linha de status não promete mais “Próxima atualização: a qualquer momento”; a faixa amarela explica o atraso.",
+        ],
+    },
+    {
         "data": "2026-11-28",
         "titulo": "Imagens dos itens na Minha conta",
         "itens": [
