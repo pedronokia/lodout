@@ -13,7 +13,9 @@
       rodapé (`coleta_atrasada`). -#}
   {% if coleta_atrasada %}<p class="simulador-sugestao simulador-aviso-atraso">A coleta está atrasada e a fila na Steam pode ter mudado. Confira a maior encomenda lá antes de encomendar.</p>{% endif %}
   {% else %}
-  <p class="simulador-sugestao">Fila de encomendas da Steam não disponível na última coleta.</p>
+  {#- Sem fila (crítica 29/11): o campo vinha com 85% do preço e o lucro
+      aparecia em verde sem ninguém ter digitado nada. Agora começa vazio. -#}
+  <p class="simulador-sugestao">A última coleta não trouxe a fila de encomendas deste item. Veja a maior encomenda na Steam e digite a sua oferta.</p>
   {% endif %}
   <div class="simulador-encomenda-box" data-preco-atual="{{ item.price or 0 }}" data-maior-encomenda="{{ fila_encomenda.maior if fila_encomenda and fila_encomenda.maior else (encomenda_sugestao.valor if encomenda_sugestao else 0) }}">
     <div class="simulador-controles">
@@ -22,13 +24,13 @@
         <div class="simulador-input-linha">
           <div class="simulador-input-wrap">
             <span class="simulador-moeda">R$</span>
-            <input type="text" inputmode="decimal" autocomplete="off" id="sim-input-encomenda" class="simulador-input" aria-label="Preço da sua oferta" aria-describedby="sim-fila" value="{{ ('%.2f'|format(encomenda_sugestao.valor if encomenda_sugestao else ((item.price or 10.0) * 0.85)))|replace('.', ',') }}">
+            <input type="text" inputmode="decimal" autocomplete="off" id="sim-input-encomenda" class="simulador-input" aria-label="Preço da sua oferta" aria-describedby="sim-fila" {% if encomenda_sugestao %}value="{{ ('%.2f'|format(encomenda_sugestao.valor))|replace('.', ',') }}"{% else %}value="" placeholder="ex.: 12,50"{% endif %}>
           </div>
-          <button type="button" id="btn-copiar-sim-oferta" class="copiar-preco btn-copiar-simulador" data-copiar-preco="{{ ('%.2f'|format(encomenda_sugestao.valor if encomenda_sugestao else ((item.price or 10.0) * 0.85)))|replace('.', ',') }}" title="Copiar oferta para colar na encomenda da Steam" aria-label="Copiar oferta">{{ icone("copiar") }}<span>Copiar oferta</span></button>
+          <button type="button" id="btn-copiar-sim-oferta" class="copiar-preco btn-copiar-simulador" {% if encomenda_sugestao %}data-copiar-preco="{{ ('%.2f'|format(encomenda_sugestao.valor))|replace('.', ',') }}" {% endif %}title="Copiar oferta para colar na encomenda da Steam" aria-label="Copiar oferta"{% if not encomenda_sugestao %} disabled{% endif %}>{{ icone("copiar") }}<span>Copiar oferta</span></button>
         </div>
       </div>
       <input type="range" id="sim-slider-encomenda" class="simulador-slider" min="{{ '%.2f'|format((item.price or 10.0) * 0.3) }}" max="{{ '%.2f'|format((item.price or 10.0) * 1.1) }}" step="0.01" value="{{ '%.2f'|format(encomenda_sugestao.valor if encomenda_sugestao else ((item.price or 10.0) * 0.85)) }}" aria-label="Ajustar oferta">
-      <p class="simulador-fila" id="sim-fila"><strong class="simulador-fila-status" id="sim-fila-status">—</strong> <span id="sim-fila-desc"></span></p>
+      <p class="simulador-fila" id="sim-fila"><strong class="simulador-fila-status" id="sim-fila-status">{{ "—" if encomenda_sugestao else "Fila desconhecida" }}</strong> <span id="sim-fila-desc">{{ "" if encomenda_sugestao else "Digite uma oferta para ver o lucro dela." }}</span></p>
     </div>
     <div class="simulador-metricas-grid">
       <div class="simulador-metrica-card">
@@ -38,8 +40,8 @@
       </div>
       <div class="simulador-metrica-card card-destaque-lucro">
         <span class="simulador-metrica-rotulo">Lucro hoje</span>
-        <strong class="simulador-metrica-val" id="sim-lucro-val">R$ 0,00</strong>
-        <span class="simulador-metrica-sub" id="sim-retorno-pct">0,0% depois da taxa</span>
+        <strong class="simulador-metrica-val" id="sim-lucro-val">{{ "R$ 0,00" if encomenda_sugestao else "—" }}</strong>
+        <span class="simulador-metrica-sub" id="sim-retorno-pct">{{ "0,0% depois da taxa" if encomenda_sugestao else "" }}</span>
       </div>
     </div>
   </div>

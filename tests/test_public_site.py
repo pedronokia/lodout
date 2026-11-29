@@ -1733,7 +1733,10 @@ def test_ranking_sugere_encomenda_da_frente_da_fila(client, monkeypatch, tmp_pat
     assert 'class="encomenda-steam" href="https://steamcommunity.com/market/listings/730/Faca%20Cara"' in faca
     assert 'target="_blank" rel="noopener"' in faca
     sem_fila = body.split(">Sem Fila<", 1)[1].split("</tr>", 1)[0]
-    assert "data-copiar-preco" not in sem_fila and ">sem dado<" in sem_fila
+    # 29/11 (crítica): em vez de "sem dado", diz o que fazer e leva à Steam.
+    assert "data-copiar-preco" not in sem_fila and "conferir na Steam" in sem_fila
+    assert 'class="encomenda-conferir" href="https://steamcommunity.com/market/listings/730/Sem%20Fila"' in sem_fila
+    assert "Para 1 item a última coleta não trouxe a fila de encomendas" in body
     assert "copiar_preco.js" in body and "data-copiado" in body
     assert 'aria-label="Nota de hoje 90 de 100"' in body
     # Nome longo corta com reticências no ranking, mas o completo fica no title.
@@ -2918,7 +2921,14 @@ def test_item_detail_sem_fila_tem_botao_copiar_encomenda(client, monkeypatch, tm
     body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
     # 21/11: o quadro de encomenda virou o simulador (página enxuta).
     assert 'btn-copiar-simulador' in body
-    assert 'data-copiar-preco="42,50"' in body
+    # 29/11 (crítica): sem fila, o campo começa vazio -- antes vinha com 85%
+    # do preço (42,50) e o lucro aparecia em verde sem ninguém digitar. O
+    # botão fica desligado até a pessoa digitar uma oferta.
+    assert 'data-copiar-preco="42,50"' not in body
+    assert 'value="" placeholder="ex.: 12,50"' in body
+    botao = body.split('id="btn-copiar-sim-oferta"', 1)[1].split(">", 1)[0]
+    assert "disabled" in botao and "data-copiar-preco" not in botao
+    assert ">Fila desconhecida<" in body
 
 
 def test_item_detail_fileira_de_stats_com_nota_em_destaque(
@@ -6708,7 +6718,7 @@ def test_item_detail_transparencia_sem_fila(client, monkeypatch, tmp_path):
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
     ])
     body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
-    assert "Fila de encomendas da Steam não disponível na última coleta" in body
+    assert "A última coleta não trouxe a fila de encomendas deste item" in body
     assert "Copiar oferta" in body
 
 
@@ -7191,3 +7201,88 @@ def test_tamanho_no_painel_com_virgula():
     assert _tamanho_fmt(1258291) == "1,2 MB"
     assert _tamanho_fmt(340 * 1024) == "340,0 KB"
     assert _tamanho_fmt(500) == "500 B"
+
+
+def test_ranking_com_top20_parado_data_a_comparacao(client, monkeypatch):
+    """Crítica 29/11: com a coleta parada, o título dizia "desde ontem" e o
+    texto "Top 20 de agora", comparando fotos de dois dias atrás."""
+    h = 3600.0
+    agora = time.time()
+    snaps = [
+        {"ts": agora - 74 * h, "items": [{"name": "X", "score": 70, "position": 1}]},
+        {"ts": agora - 48 * h, "items": [{"name": "X", "score": 80, "position": 1}]},
+    ]
+    monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda: snaps)
+    monkeypatch.setattr("lodout.public_site.server.ranking.latest_before",
+                        lambda ts: next((s for s in reversed(snaps) if s["ts"] < ts), None))
+    body = client.get("/ranking").data.decode("utf-8")
+    antes = server.fmt.dia_mes_br(agora - 74 * h)
+    depois = server.fmt.dia_mes_br(agora - 48 * h)
+    assert "O que mudou no Top 20 desde ontem" not in body
+    assert f"O que mudou no Top 20 de {antes} para {depois}" in body
+    assert f"Comparando o Top 20 de {depois} com o de {antes}: a coleta não atualizou" in body
+    assert "Top 20 de agora" not in body
+
+
+def test_ranking_diz_por_que_nao_ha_encomenda_sugerida(client, monkeypatch, tmp_path):
+    """Crítica 29/11: fila que já chega ao preço de hoje não é "sem dado"."""
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "Fila Cheia", "score": 90, "price": 10.0, "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": [],
+         "encomenda": {"maior": 10.0, "pedidos": 5}},
+    ])
+    agora = time.time()
+    snaps = [{"ts": agora - hh * 3600, "items": [{"name": "Fila Cheia", "score": 90, "position": 1}]}
+             for hh in (12, 6, 0)]
+    monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda *a, **k: snaps)
+    body = client.get("/ranking").data.decode("utf-8")
+    linha = body.split(">Fila Cheia<", 1)[1].split("</tr>", 1)[0]
+    assert "fila no preço de hoje" in linha and "conferir na Steam" not in linha
+    assert "a última coleta não trouxe a fila" not in body
+
+
+def test_item_por_que_mostra_a_conta_da_nota(client, monkeypatch, tmp_path):
+    """Crítica 29/11: os fatores somavam +35 e a nota era 85, sem dizer de
+    onde vinham os outros 50. O "Por quê" vira um extrato."""
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "Conta Certa", "score": 85, "price": 10.0, "case_label": "",
+         "pump_risk": {"level": "low"},
+         "breakdown": [{"factor": "spread", "delta": 25, "label": "Fácil de comprar e vender (+25)"},
+                       {"factor": "trend", "delta": 15, "label": "Preço subindo (+15)"},
+                       {"factor": "x", "delta": -5, "label": "Algo ruim (-5)"}]},
+        {"name": "Passou Do Limite", "score": 100, "price": 10.0, "case_label": "",
+         "pump_risk": {"level": "low"},
+         "breakdown": [{"factor": "spread", "delta": 25, "label": "A (+25)"},
+                       {"factor": "book", "delta": 20, "label": "B (+20)"},
+                       {"factor": "t", "delta": 15, "label": "C (+15)"}]},
+    ])
+    body = client.get("/item/Conta Certa").data.decode("utf-8")
+    porque = body.split(">Por quê<", 1)[1].split("Como a nota é calculada", 1)[0]
+    assert "Ponto de partida: todo item começa aqui" in porque
+    assert porque.index("Ponto de partida") < porque.index("Fácil de comprar") < porque.index("Nota de hoje")
+    assert ">= 85<" in porque and "a soma dá" not in porque
+    corte = client.get("/item/Passou Do Limite").data.decode("utf-8")
+    assert "a soma dá 110, mas a nota para no limite" in corte and ">= 100<" in corte
+
+
+def test_metodo_explica_o_ponto_de_partida(client):
+    body = client.get("/metodo").data.decode("utf-8")
+    assert "Todo item começa em 50" in body and "= nota 95" in body
+
+
+def test_comparar_diz_a_janela_da_variacao(client, monkeypatch, tmp_path):
+    """Crítica 29/11: "Tendência: caiu" no Comparar contradizia "+15 Preço
+    subindo nos últimos 7 dias" no item. A linha compara só as duas últimas
+    coletas: o rótulo diz isso e mostra quanto."""
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "Item A", "score": 80, "price": 9.0, "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": []},
+        {"name": "Item B", "score": 60, "price": 5.0, "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": []},
+    ])
+    hist = {"Item A": [{"price": 10.0, "ts": 1}, {"price": 9.0, "ts": 2}], "Item B": []}
+    monkeypatch.setattr(server.signals, "load_item_history", lambda n: hist.get(n, []))
+    body = client.get("/comparar?nomes=Item A,Item B").data.decode("utf-8")
+    linha = body.split("Preço desde a coleta anterior", 1)[1].split("</tr>", 1)[0]
+    assert "caiu 10,0%" in linha and "—" in linha
+    assert ">Tendência<" not in body

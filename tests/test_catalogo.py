@@ -425,7 +425,7 @@ def test_pagina_de_item_so_do_catalogo(client):
     # 21/11: mesmo simulador da página com nota; sem fila no catálogo, avisa
     # e nunca mostra a sugestão vazia (revisão 20/11: aparecia "…, , e %").
     assert "Simular compra" in body
-    assert "Fila de encomendas da Steam não disponível" in body
+    assert "A última coleta não trouxe a fila de encomendas deste item" in body
     assert 'data-copiar-preco=""' not in body
     assert "copiar_preco.js" in body
     assert ", , e" not in body

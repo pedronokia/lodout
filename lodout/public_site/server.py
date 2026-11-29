@@ -1402,9 +1402,21 @@ def create_app() -> Flask:
             atual_scan = por_nome_scan.get(it["name"])
             # Encomenda sugerida, copiável (escolha do usuário, 17/11): a
             # frente da fila. Mudar o valor fica a critério da pessoa.
+            sugestao_enc = encomenda.sugestao((atual_scan or {}).get("price"),
+                                              (atual_scan or {}).get("encomenda"))
+            fila = (atual_scan or {}).get("encomenda")
+            # Sem sugestão, diz por quê (29/11, crítica: "sem dado" em 19 de
+            # 20 linhas não dizia o motivo nem o que fazer).
+            if sugestao_enc:
+                motivo_enc = None
+            elif (isinstance(fila, dict) and isinstance(fila.get("maior"), (int, float))
+                  and fila["maior"] > 0):
+                motivo_enc = "frente_no_preco"
+            else:
+                motivo_enc = "sem_fila"
             lista.append({
-                "encomenda": encomenda.sugestao((atual_scan or {}).get("price"),
-                                                (atual_scan or {}).get("encomenda")),
+                "encomenda": sugestao_enc,
+                "encomenda_motivo": motivo_enc,
                 "preco_hoje_fmt": fmt.brl((atual_scan or {}).get("price")),
                 "market_url": _MARKET_LISTING_URL.format(
                     name=urllib.parse.quote(it["name"], safe="")),
@@ -1451,6 +1463,11 @@ def create_app() -> Flask:
             periodos=_PERIODOS_CONSISTENCIA,
             movimento=movimento,
             anterior_quando=(fmt.data_hora_br(anterior["ts"])[:5] if anterior else None),
+            # A foto "de agora" pode ser de outro dia quando a coleta para
+            # (29/11: título "desde ontem" com a foto de 28/11 contra 27/11).
+            atual_quando=(fmt.data_hora_br(atual["ts"])[:5] if atual else None),
+            top_de_hoje=bool(atual) and fmt.data_hora_br(atual["ts"])[:10] == fmt.data_hora_br(time.time())[:10],
+            sem_fila_n=sum(1 for it in lista if it["encomenda_motivo"] == "sem_fila"),
             tamanho_top=len((atual or {}).get("items") or []),
             visiveis_por_bloco=_MOVIMENTO_VISIVEIS,
         )
@@ -2717,6 +2734,16 @@ def _formatar_candidato(c: dict, *, com_icone: bool = False,
     # `breakdown` não-vazio: sem ele não dá pra confiar que bate com
     # `score` (ex.: dado sintético de teste que só define `score`).
     c["nota_margem"] = None
+    # Extrato do "Por quê" (29/11): ponto de partida 50 + os pontos COMO
+    # APARECEM (arredondados) = soma. Igual à nota, menos quando o corte
+    # do limite aconteceu (aí o template explica).
+    c["nota_soma"] = None
+    if isinstance(c.get("breakdown"), list):
+        try:
+            c["nota_soma"] = 50 + sum(round(float(b.get("delta") or 0))
+                                      for b in c["breakdown"] if isinstance(b, dict))
+        except (TypeError, ValueError):
+            c["nota_soma"] = None
     if c.get("breakdown"):
         margem = round(signals.raw_score(c["breakdown"])) - (c.get("score") or 0)
         c["nota_margem"] = margem if margem != 0 else None

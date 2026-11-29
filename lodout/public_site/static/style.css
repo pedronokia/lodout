@@ -2239,7 +2239,8 @@ table.tabela-itens th.celula-sparkline { white-space: nowrap; }
 .breakdown-texto { text-align: left; }
 
 .breakdown-pontos {
-  flex: 0 0 3.2em;
+  flex: 0 0 auto;
+  min-width: 3.2em;
   padding: 1px 0;
   border-radius: var(--radius-pill);
   background: var(--surface-strong);
@@ -12496,6 +12497,52 @@ footer.rodape .rodape-marca-nome { gap: 0; }
 /* Simulador com a coleta atrasada (29/11): aviso em amarelo, logo abaixo
    da sugestão que ele qualifica. */
 .simulador-aviso-atraso { color: var(--warn); }
+
+/* Extrato da nota no "Por quê" (29/11): ponto de partida apagado, total
+   separado por uma linha e em destaque, para a conta ler de cima a baixo. */
+.lista-motivos .extrato-partida { color: var(--text-muted); }
+
+.lista-motivos .extrato-total {
+  margin-top: var(--sp-1);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.extrato-total .breakdown-pontos {
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
+.extrato-limite {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* Ranking sem fila de encomendas (29/11): em vez de "sem dado", um link
+   discreto para conferir a fila na própria Steam. */
+.encomenda-conferir {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.encomenda-conferir:hover { color: var(--text); }
+
+.encomenda-conferir .icone-ui { width: 13px; height: 13px; }
+
+/* Campo vazio do simulador sem fila (29/11): o exemplo não pode parecer
+   um valor já preenchido. */
+.simulador-input::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+  opacity: 1;
+}
 
 /* ==========================================================================
    Consistência de interface — 26/11 (só aparência)
