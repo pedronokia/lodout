@@ -21,6 +21,10 @@ ENTRADAS = [
             "Minha conta e Favoritos: dizem de quando são os preços (“Preços coletados há 1 dia”) e avisam quando a coleta está atrasada — antes, sem o inventário lido, “Vale hoje” aparecia sem data.",
             "Alertas dos Favoritos (no site e no Discord): preços com ponto de milhar (“R$ 1.307,33”) e a queda escrita como “Caiu 12,8% desde que você começou a acompanhar (era R$ 1.500,00)” — antes saía “Caiu -12.8% … (1500.00)”.",
             "Página de caixa aposentada: “Aposentada há 2,3 anos” com vírgula (saía “2.3 anos”), contando o dia pelo horário do Brasil.",
+            "Minha conta: digitar um valor pago com ponto decimal (como “10.50”) não vira mais “1050,00” ao salvar, o atalho “/” foca o filtro do inventário sem abrir a busca do topo ao mesmo tempo, e clicar duas vezes em “desfazer venda” no Histórico não duplica o item na conta.",
+            "Minha conta: ao anunciar ou receber de volta apenas parte das unidades de um item com valor pago, a sincronização mantém o que ficou no inventário separado do que está fora; itens adicionados à mão também não escondem mais os lotes sincronizados da Steam.",
+            "Favoritos e alertas no Discord: vários alertas disparados ao mesmo tempo chegam agrupados em uma única mensagem, sem atrasar o carregamento da página.",
+            "Página inicial e notas: navegar entre páginas ou filtros não apaga mais as notas lembradas da sua última visita; o cálculo da diferença entre compra e venda e o aviso de subida rápida em 30 dias ficaram mais precisos e alinhados entre o selo de risco e a nota.",
         ],
     },
     {
