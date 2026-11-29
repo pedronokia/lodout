@@ -78,7 +78,7 @@ def verificar_e_alertar(historico_ciclos: list[dict],
 
     enviado = discord_notify.enviar(
         webhook,
-        f"⚠️ Lodout: o worker está há {horas_sem_sucesso:.1f}h sem "
+        f"⚠️ Lodout: o worker está há {horas_sem_sucesso:.1f}".replace(".", ",") + "h sem "
         "trazer nenhum item (provável bloqueio da Steam). Ver /status ou "
         "/admin pro histórico de ciclos.")
     if enviado:
@@ -120,7 +120,7 @@ def verificar_disco_e_alertar(now: "float | None" = None,
 
     enviado = discord_notify.enviar(
         webhook,
-        f"⚠️ Lodout: disco com só {livre_pct:.1f}% livre na VM. "
+        f"⚠️ Lodout: disco com só {livre_pct:.1f}".replace(".", ",") + "% livre na VM. "
         "Ver /admin pro tamanho do banco/backups.")
     if enviado:
         try:

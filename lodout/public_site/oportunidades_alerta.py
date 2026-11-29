@@ -128,7 +128,7 @@ def montar_embed(oportunidades: dict, base_url: str = "https://lodout.com") -> d
         pct = float(mq["variacao_pct"])
         fields.append({
             "name": "Maior queda recente",
-            "value": f"**[{nome}]({_url_item(mq['name'], base_url)})**\nVariação: `{pct:.1f}%` · Preço: `{preco}`",
+            "value": f"**[{nome}]({_url_item(mq['name'], base_url)})**\nVariação: `" + f"{pct:.1f}".replace(".", ",") + f"%` · Preço: `{preco}`",
             "inline": False,
         })
 
@@ -137,7 +137,8 @@ def montar_embed(oportunidades: dict, base_url: str = "https://lodout.com") -> d
         nome = _nome_exibicao(vol)
         preco = _preco_exibicao(vol)
         v_num = int(vol["volume"])
-        v_txt = f"{v_num / 1000:.1f}k / 24h" if v_num >= 1000 else f"{v_num} / 24h"
+        v_txt = (f"{v_num / 1000:.1f}".replace(".", ",") + " mil / 24h"
+                 if v_num >= 1000 else f"{v_num} / 24h")
         fields.append({
             "name": "Maior volume em 24 h",
             "value": f"**[{nome}]({_url_item(vol['name'], base_url)})**\nVolume: `{v_txt}` · Preço: `{preco}`",

@@ -1858,13 +1858,14 @@ def _motivo_fmt(texto: "str | None") -> str:
 
 
 def _tamanho_fmt(bytes_: int) -> str:
-    """"1.2 MB"/"340 KB" -- só pro painel admin, não precisa de precisão."""
+    """"1,2 MB"/"340 KB" -- só pro painel admin, não precisa de precisão."""
     valor = float(bytes_)
     for unidade in ("B", "KB", "MB", "GB"):
         if valor < 1024 or unidade == "GB":
-            return f"{valor:.1f} {unidade}" if unidade != "B" else f"{int(valor)} B"
+            return (f"{valor:.1f} {unidade}".replace(".", ",")
+                    if unidade != "B" else f"{int(valor)} B")
         valor /= 1024
-    return f"{valor:.1f} GB"
+    return f"{valor:.1f} GB".replace(".", ",")
 
 
 def _disco_info() -> dict:

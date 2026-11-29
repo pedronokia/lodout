@@ -3176,7 +3176,7 @@ def test_worker_alert_disco_abaixo_do_limite_manda(monkeypatch, tmp_path):
         lambda url, msg: chamadas.append(msg) or True)
     assert worker_alert.verificar_disco_e_alertar(
         path=tmp_path / "estado.json") is True
-    assert "5.0%" in chamadas[0]
+    assert "5,0%" in chamadas[0]  # vírgula decimal (29/11)
 
 
 def test_worker_alert_disco_dedup_nao_manda_de_novo(monkeypatch, tmp_path):
@@ -7184,3 +7184,10 @@ def test_grafico_escapa_aspas_no_atributo():
     from lodout.public_site import charts
     import inspect
     assert """_xml_escape(rotulo, {'"': '&quot;'})""" in inspect.getsource(charts)
+
+
+def test_tamanho_no_painel_com_virgula():
+    from lodout.public_site.server import _tamanho_fmt
+    assert _tamanho_fmt(1258291) == "1,2 MB"
+    assert _tamanho_fmt(340 * 1024) == "340,0 KB"
+    assert _tamanho_fmt(500) == "500 B"
