@@ -87,12 +87,10 @@
   --surface-strong: #0a0a0a;
   --surface-sunken: #131313;
   --surface-escura: #0F1012;
-  --surface-escura-2: #1e1e1e;
 
   /* Traços -- fio cinza #4a4a4a sobre o cinza escuro (3:1 mínimo UI). */
   --border: #4a4a4a;
   --border-strong: #5a5a5a;
-  --border-solido: #4a4a4a;
 
   /* Texto -- branco suave no cinza escuro, cinza médio secundário.
      --text-muted em #b3b3b3 garante 4.5:1 contra --surface-hover #252525. */
@@ -117,7 +115,6 @@
      (auditoria 17/11); o DESIGN.md chama de "Laranja de Ação". */
   --accent-acao: rgba(249, 115, 22, 0.7);
   --accent-halo: rgba(249, 115, 22, 0.28);
-  --accent-steel: #66c0f4;
   /* Paleta de estados (revisão de cor 2026-11-14): UMA cor por estado,
      todas na mesma família do laranja da marca -- luminosidade ~0,72 e
      saturação ~0,17 em OKLCH, mudando só o matiz. Antes: verde mais
@@ -141,7 +138,6 @@
   --danger-fundo: #d03739;
   --danger-bright: #b62324;
   --focus: #f97316;
-  --marca: #f97316;
 
   /* Barra de navegação -- PRETO PURO #080808, opaco, bem
      separado do #0F1012 do conteúdo. */
@@ -155,12 +151,10 @@
   /* Raridade do CS2 (sobrescrita pelas classes .raridade-*) */
   --rar-cor: #b0c3d9;
 
-  /* Raios -- pílula (980px) nos botões e chips, 18px nos cards,
-     28px nas caixas grandes. */
+  /* Raios -- pílula (980px) nos botões e chips, 18px nos cards. */
   --radius-xs: 8px;
   --radius-sm: 12px;
   --radius-md: 18px;
-  --radius-lg: 28px;
   --radius-pill: 980px;
 
   /* Sombras -- a Apple quase não usa sombra: só o suficiente para o
@@ -177,24 +171,17 @@
 
   /* Movimento -- easings e durações padronizados (Apple-style).
      --ease-out-expo: curva "swift" da Apple (0.25, 0.46, 0.45, 0.94).
-     --ease-standard: padrão Material/Apple (0.4, 0, 0.2, 1).
-     --ease-spring: resposta elástica sutil para micro-interações. */
+     --ease-standard: padrão Material/Apple (0.4, 0, 0.2, 1). */
   --ease-out-expo: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Durações -- base 150ms (rápido), 200ms (padrão), 300ms (ênfase),
-     400ms (entradas), 700ms (varreduras/brilhos). */
+  /* Durações -- base 150ms (rápido), 200ms (padrão), 300ms (ênfase). */
   --dur-fast: 150ms;
   --dur-base: 200ms;
   --dur-emphasis: 300ms;
-  --dur-enter: 400ms;
-  --dur-sweep: 700ms;
 
-  /* Stagger -- delay incremental para listas/grids (15ms, 20ms, 30ms). */
+  /* Stagger -- delay incremental para listas/grids (15ms). */
   --delay-stagger-xs: 15ms;
-  --delay-stagger-sm: 20ms;
-  --delay-stagger-md: 30ms;
 
   /* Tipografia -- Outfit nos títulos, Geist no corpo e Geist Mono nos
      dados (escolha 26/11). As três são auto-hospedadas: o site fica
@@ -226,7 +213,7 @@
   --fs-display: 4rem;
 
   /* Escala de espaçamento -- base 4px; adiciona degraus maiores
-     (40/48/56/64) pra layouts que precisam respirar mais. */
+     (40/48/56) pra layouts que precisam respirar mais. */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -237,7 +224,6 @@
   --sp-8: 40px;
   --sp-9: 48px;
   --sp-10: 56px;
-  --sp-11: 64px;
 }
 
 /* ── Base ─────────────────────────────────────────────── */
@@ -313,8 +299,6 @@ h3, .card-valor {
    desgaste e notas. `tnum` alinha as colunas; sem zero cortado nem
    fonte monoespaçada. Regra única para não espalhar
    font-feature-settings pela folha. */
-[data-price],
-[data-score],
 .cartao-item-preco,
 .icone-tendencia,
 .celula-preco,
@@ -323,7 +307,6 @@ h3, .card-valor {
 .nota-numero,
 .cartao-item-nota-numero,
 .hero-destaque-nota-num,
-.nota-texto,
 .nota-margem,
 .item-exterior,
 .preco-alvo,
@@ -1160,22 +1143,6 @@ footer.rodape .rodape-base a:hover {
 .raridade-dourado { --rar-cor: #e4ae39; }
 
 /* ── Destaque da home ────────────────────────────────── */
-
-/* Bloco principal da home: o item de nota mais alta. Fundo #0a0a0a
-   (surface-strong), fio laranja sutil, brilho diagonal no hover.
-   A nota em 3.5rem + /100 vira o "hero" visual. */
-/* Destaque (2026-11-14): mesma linguagem dos cartões -- brilho na cor
-   da raridade atrás da arte (sem a caixa preta), anel da nota em vez do
-   número laranja, preço e variação. */
-.hero-destaque {
-
-  border: 1px solid color-mix(in srgb, var(--rar-cor, var(--accent)) 28%, transparent);
-  
-  background:
-    radial-gradient(38% 120% at 10% 50%, color-mix(in srgb, var(--rar-cor, var(--accent)) 18%, transparent) 0%, transparent 100%),
-    var(--surface);
-
-}
 
 /* Efeito de varredura diagonal desativado para serenidade visual */
 .hero-destaque::before {
@@ -2816,7 +2783,6 @@ a.paginacao-passo:hover {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  image-rendering: -webkit-optimize-contrast;
 }
 
 .cartao-item:focus-within .cartao-item-icon {
@@ -3103,7 +3069,6 @@ a.paginacao-passo:hover {
 
 @media (max-width: 640px) {
   .grade-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--sp-2);
   }
 
@@ -3604,7 +3569,6 @@ table.tabela-candidatos th.celula-comparar-cabecalho {
 
 /* Conta, revisão de 2026-11-15 (inventário inteiro na lista). */
 .resumo-cards-conta .card-valor {
-  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
   white-space: nowrap;
 }
 
@@ -3640,11 +3604,6 @@ table.tabela-candidatos th.celula-comparar-cabecalho {
   padding: 0;
   font-size: var(--fs-xs);
 }
-
-.nota-texto { font-weight: 600; font-variant-numeric: tabular-nums; }
-.nota-texto.nota-alta { color: var(--positive); }
-.nota-texto.nota-media { color: var(--warn); }
-.nota-texto.nota-baixa { color: var(--text-muted); }
 
 .celula-numero { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -5328,8 +5287,6 @@ a.paginacao-passo:active {
   .tabela-conta .celula-venda-por { text-align: right; }
   .tabela-conta .linha-posicao:not(.linha-sem-custo) .venda-por-bloco {
     display: inline-grid;
-    /* Coluna do valor com largura mínima: rótulos alinham entre linhas. */
-    grid-template-columns: auto minmax(5.4em, auto);
     text-align: left;
   }
   .tabela-conta tbody tr { transition: background-color var(--dur-base) var(--ease-standard); }
@@ -5384,8 +5341,8 @@ table.tabela-conta .celula-item-conta-extra .form-remover { width: auto; }
   background: var(--bg-elevated);
   color: var(--text);
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+  overscroll-behavior: contain;
 }
-.dialogo-confirmar { overscroll-behavior: contain; }
 .dialogo-confirmar::backdrop { background: rgba(0, 0, 0, 0.6); }
 .dialogo-conteudo { padding: var(--sp-5); }
 .dialogo-titulo {
@@ -5943,8 +5900,6 @@ input, textarea { caret-color: var(--accent); }
 
 @media (min-width: 641px) and (max-width: 1000px) {
   .tabela-conta .campo-reais-cada .input-custo { width: 7.4em; padding-right: 38px; }
-}
-@media (min-width: 641px) and (max-width: 1000px) {
   .tabela-conta .confira { white-space: normal; }
   .tabela-conta .valor-cada { display: block; }
   .tabela-conta .valor-total { white-space: normal; }
@@ -6236,11 +6191,6 @@ table.tabela-conta .item-fora .botao-link { min-height: 24px; padding: 0; }
 .encomenda-linha { color: var(--text-muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
 .encomenda-linha strong { color: var(--text); font-weight: 600; }
 
-/* Tese do site no topo da home (revisão 17/11): o <h1> era oculto e
-   quem chegava pelo celular não via o que é o Lodout. Compacto, para o
-   cartão do destaque continuar na primeira tela. */
-.home-tese-titulo { font-size: var(--fs-lg); }
-
 /* Ranking pela nota média + "o que mudou desde ontem" (17/11). */
 .ranking-base { margin: 0 0 var(--sp-3); }
 .ranking-top20 { margin: 0 0 var(--sp-6); }
@@ -6265,9 +6215,6 @@ table.tabela-conta .item-fora .botao-link { min-height: 24px; padding: 0; }
 .ranking-bloco-saidas .ranking-bloco-titulo { color: var(--danger); }
 .movimento-lista { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
 .movimento-linha {    min-width: 0; }
-
-/* Até 2 linhas: cortar no meio escondia o desgaste ("Testada em Ca..."). */
-.movimento-linha-texto .link-item { display: -webkit-box; }
 .movimento-mais { margin: 0; }
 .movimento-mais > summary { display: inline-flex; align-items: center; min-height: 32px;    list-style: none; }
 .movimento-mais > summary::-webkit-details-marker { display: none; }
@@ -6340,18 +6287,15 @@ table.tabela-conta .item-fora .botao-link { min-height: 24px; padding: 0; }
   .tabela-top20 .frequencia strong { min-width: 0; text-align: left; }
   table.tabela-top20 tbody td.ranking-pos { display: none; }
   table.tabela-top20 tbody td.celula-item-top { justify-content: center; }
-  table.tabela-top20 tbody td.celula-item-top .celula-item-ranking { gap: var(--sp-2); }
   /* 27/11: o bloco do nome ocupava a largura do nome inteiro numa linha
      (até 390 px) e saía do cartão. Agora fica na largura da célula e o
      nome quebra linha (28/11, DESIGN.md). */
-  table.tabela-top20 tbody td.celula-item-top .celula-item-ranking { align-self: stretch; max-width: 100%; }
+  table.tabela-top20 tbody td.celula-item-top .celula-item-ranking { gap: var(--sp-2); align-self: stretch; max-width: 100%; }
   table.tabela-top20 tbody td.celula-item-top::before { display: none; }
   .ranking-pos-celular { display: inline; min-width: 2.2em; color: var(--text-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
-}
 
-/* Celular com letra ampliada e toque (auditoria da skill, 17/11): com o
-   texto a 200%, a página rolava de lado em 320/375 px. */
-@media (max-width: 640px) {
+  /* Celular com letra ampliada e toque (auditoria da skill, 17/11): com o
+     texto a 200%, a página rolava de lado em 320/375 px. */
   /* Barra de baixo: o rótulo encolhe com reticências em vez de empurrar. */
   .nav-inferior a { min-width: 0; }
   .nav-inferior a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -6367,11 +6311,8 @@ table.tabela-conta .item-fora .botao-link { min-height: 24px; padding: 0; }
      com letra grande. */
   .card { min-width: 0; }
   .card-valor,
-.resumo-cards-item .card-valor,
-.resumo-cards-item .card-label { white-space: normal; }
-  /* "Cores da borda" dentro da frase-guia (21 px de altura): área de
-     toque maior sem mudar o desenho. */
-
+  .resumo-cards-item .card-valor,
+  .resumo-cards-item .card-label { white-space: normal; }
 }
 
 .botao-link[hidden] { display: none; }
@@ -7181,11 +7122,6 @@ circle.grafico-ponto-interativo:hover {
 
 /* 2. Hero Destaque */
 
-.hero-destaque:hover {
-  border-color: color-mix(in srgb, var(--rar-cor, var(--accent)) 45%, transparent);
-  
-}
-
 .hero-destaque .icone-item-quadro .icone-item {
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -7558,12 +7494,6 @@ circle.grafico-ponto-interativo:hover {
   padding: 10px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   vertical-align: middle;
-}
-
-.tabela-candidatos .sparkline-svg polyline {
-  stroke: var(--accent);
-  stroke-width: 1.75;
-  filter: none;
 }
 
 /* 20. Hero Destaque Luxury Treatment */
@@ -9793,7 +9723,6 @@ table.tabela-comparar tbody tr:hover {
 
 table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto {
   border-color: color-mix(in srgb, var(--rar-cor, rgba(255, 255, 255, 0.15)) 75%, rgba(255, 255, 255, 0.15));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rar-cor, transparent) 40%, transparent), 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .celula-item-conta .link-item {
@@ -11661,10 +11590,8 @@ button.confira { min-height: 24px; padding-block: 3px; }
   .hero-item-acoes .botao-copiar,
   .hero-item-acoes .botao-compartilhar,
   .hero-item-acoes .botao-favorito { flex: 1 1 0; min-width: 0; padding: 0 8px; }
-}
 
-/* Resumo no celular: grade de 2 colunas compacta, sem os vãos de 120-200px. */
-@media (max-width: 640px) {
+  /* Resumo no celular: grade de 2 colunas compacta, sem os vãos de 120-200px. */
   main .resumo-cards.resumo-cards-item {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -11725,16 +11652,12 @@ button.confira { min-height: 24px; padding-block: 3px; }
   .cartao-item-rodape { flex-wrap: nowrap; }
   .cartao-item-rodape .cartao-item-preco { flex: 1 1 auto; }
   .cartao-item-rodape .botao-favorito { flex: none; }
-}
 
-@media (max-width: 640px) {
   /* Conta no celular: a linha que separa "Você pagou / Vale hoje" de
      "Lucro hoje / Venda por" tinha um vão no meio (o espaço entre as
      colunas). Sem o vão, a linha fica inteira; o respiro vem do padding. */
   table.tabela-conta tbody tr.linha-posicao { column-gap: 0; }
-}
 
-@media (max-width: 640px) {
   /* Formulários "Adicionar aos favoritos" e "Adicionar um item à mão" no
      celular: os campos ficam em coluna, então "alinhar no fim" empurrava
      cada campo para a direita e esticava o primeiro (~260px de vão). */
@@ -11742,9 +11665,7 @@ button.confira { min-height: 24px; padding-block: 3px; }
   .adicionar-manual .form-adicionar { align-items: stretch; }
   .card-adicionar-watchlist .form-adicionar > .campo-adicionar,
   .adicionar-manual .form-adicionar > .campo-adicionar { flex: none; }
-}
 
-@media (max-width: 640px) {
   /* Faixa da coleta no celular: em três linhas, a pílula (raio 9999px)
      cortava os cantos, a bolinha ficava no meio do bloco e as linhas 2 e
      3 começavam com "·". Aqui vira um quadro de cantos suaves, uma
@@ -11789,17 +11710,12 @@ button.confira { min-height: 24px; padding-block: 3px; }
     width: 210px;
     height: 210px;
   }
-}
 
-@media (max-width: 640px) {
   /* Celular: os quatro blocos do "O que mudou" um embaixo do outro. */
   .ranking-movimento { grid-template-columns: 1fr; }
-}
 
-/* Conta no celular (polimento 22/11): cada item já é um cartão; a moldura
-   da tabela em volta deles fazia "cartão dentro de cartão". E os botões de
-   "Baixar" não se partem mais no meio ("uma cópia dos / meus dados"). */
-@media (max-width: 640px) {
+  /* Conta no celular (polimento 22/11): cada item já é um cartão; a moldura
+     da tabela em volta deles fazia "cartão dentro de cartão". */
   .tabela-wrap:has(> .tabela-conta) {
     border: 0;
     border-radius: 0;
@@ -11910,13 +11826,11 @@ table.tabela-conta .separar-lote button[type="submit"]:hover { background: rgba(
 .tabela-conta .venda-por-bloco .copiar-preco:focus-visible .icone-copiar { opacity: 0.9; }
 @media (min-width: 641px) {
   .tabela-conta .venda-por-bloco .copiar-preco { justify-content: space-between; }
-}
 
-/* "informe quanto pagou" (polimento 22/11): no computador o campo do
-   valor pago fica na mesma linha, então a pílula repetida em cada item
-   sem valor (7 na conta real) vira um link discreto que leva ao campo.
-   No celular, onde o campo fica longe, continua pílula. */
-@media (min-width: 641px) {
+  /* "informe quanto pagou" (polimento 22/11): no computador o campo do
+     valor pago fica na mesma linha, então a pílula repetida em cada item
+     sem valor (7 na conta real) vira um link discreto que leva ao campo.
+     No celular, onde o campo fica longe, continua pílula. */
   .tabela-conta .venda-por-falta {
     display: inline-flex;
     align-items: center;
@@ -11954,20 +11868,17 @@ table.tabela-conta .separar-lote button[type="submit"]:hover { background: rgba(
   }
   .resumo-cards.resumo-cards-conta .card-sub { font-size: var(--fs-2xs); }
   .resumo-cards-conta .botao-preencher { height: 32px; padding: 0 12px; font-size: var(--fs-2xs); }
-}
-@media (max-width: 640px) {
+
   /* Em meia tela, a pílula "+R$" fica em cima e a frase embaixo, em vez
      de uma coluna estreita ao lado. Com 3 quadros, o último ocupa a
      largura toda (sem buraco no 2 x 2). */
   .resumo-cards.resumo-cards-conta .card-mudanca { display: block; }
   .resumo-cards.resumo-cards-conta .card-mudanca > span:first-child { display: inline-block; margin: 0 0 4px; }
   .resumo-cards.resumo-cards-conta .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
-}
 
-/* Ferramentas da conta no celular (polimento 22/11; aparecem com 8+
-   itens): busca na largura toda; "Ordenar" e "Como ler" na mesma linha;
-   os filtros numa linha só que desliza para o lado (eram três linhas). */
-@media (max-width: 640px) {
+  /* Ferramentas da conta no celular (polimento 22/11; aparecem com 8+
+     itens): busca na largura toda; "Ordenar" e "Como ler" na mesma linha;
+     os filtros numa linha só que desliza para o lado (eram três linhas). */
   .conta-ferramentas { gap: 10px; }
   .conta-ferramentas .conta-busca { flex: 1 1 100%; min-width: 0; }
   .conta-ferramentas .conta-ordem { margin-left: 0; flex: 1 1 0; min-width: 0; }
@@ -11982,8 +11893,7 @@ table.tabela-conta .separar-lote button[type="submit"]:hover { background: rgba(
   }
   .conta-ferramentas .conta-filtros::-webkit-scrollbar { display: none; }
   .conta-ferramentas .conta-filtro { flex: none; }
-}
-@media (max-width: 640px) {
+
   /* "Ordenar" some da vista (o leitor de tela continua lendo): o menu já
      diz "Mais valioso", "Maior lucro"... e precisa da largura. */
   .conta-ferramentas .conta-ordem-rotulo {
@@ -12081,9 +11991,6 @@ footer.rodape .rodape-marca-nome { gap: 0; }
    os chips/ações ficam agrupados sem aumentar a altura da linha; os
    números continuam alinhados à direita e os detalhes não quebram.
    ========================================================================== */
-.resumo-cards-conta {
-  align-items: stretch;
-}
 .resumo-cards-conta .card {
   min-width: 0;
 }
@@ -12593,11 +12500,9 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   .tabela-conta [data-campo="lucro-valor"],
   .tabela-conta .venda-por-falta { text-align: right; }
   .tabela-conta .venda-por-falta { justify-content: flex-end; }
-}
 
-/* 9. Filtros e ordenação: busca, pílulas e select alinhados na mesma faixa;
-   só a pílula ativa ganha fundo/contorno de ação. */
-@media (min-width: 641px) {
+  /* 9. Filtros e ordenação: busca, pílulas e select alinhados na mesma faixa;
+     só a pílula ativa ganha fundo/contorno de ação. */
   .conta-ferramentas { gap: 8px 12px; }
   .conta-ferramentas .conta-busca { flex: 1 1 200px; min-width: 0; }
   .conta-ferramentas .conta-filtros { flex-wrap: wrap; gap: 5px; }
@@ -13520,11 +13425,9 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     justify-content: space-between;
     padding: 4px 8px;
   }
-}
 
-/* 15. 390–640px: nada vaza para o lado. Títulos, rótulos e contadores
-   recebem largura mínima zero e corte/quebra controlados. */
-@media (max-width: 640px) {
+  /* 15. 390–640px: nada vaza para o lado. Títulos, rótulos e contadores
+     recebem largura mínima zero e corte/quebra controlados. */
   .resumo-cards-conta,
   .conta-ferramentas,
   .grade-cards,
