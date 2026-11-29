@@ -195,16 +195,6 @@ def price_level_band(price: "float | None") -> "tuple[int, str] | None":
     return None
 
 
-def price_band_labels() -> list[str]:
-    """Rotulos das faixas de preco absoluto, em ordem crescente.
-
-    Publica pra a UI montar um filtro por faixa usando as MESMAS bandas
-    que ja' entram no score (price_level_band), em vez de inventar cortes
-    novos e desalinhados do que o score considera.
-    """
-    return [rotulo for _, _, rotulo in _PRICE_LEVEL_BANDS]
-
-
 _MIN_VOLUME_LIQUID = 50
 
 
@@ -331,82 +321,6 @@ def supply_demand_ratio(volume: int | None, supply: int | None) -> dict:
     return {"ratio": round(ratio, 4), "label": label}
 
 
-def approx_liquidity_from_ssr(price_history: list[dict] | None,
-                              order_book: dict | None) -> dict:
-    """Oferta/demanda aproximada a partir de UMA resposta SSR.
-
-    Existe pra telas que so' tem price_history + order_book (a pagina de
-    listagem) e nao querem pagar uma segunda chamada ao priceoverview so'
-    pra ter o volume 24h real. Usa as `purchases` do ULTIMO DIA do
-    price_history (via daily_series) como proxy de volume.
-
-    Quem chama NUNCA deve gravar esse valor com record_item_volume: e'
-    uma unidade diferente do volume 24h real que Scanner/Market gravam,
-    e misturar as duas no mesmo volume_history.json contaminaria a
-    deteccao de anomalia deles. `supply` (sell_count do order_book) e' a
-    MESMA unidade em toda parte -- esse sim e' seguro compartilhar.
-
-    Retorna {sd_label, supply} ou {} se faltar order_book ou dado
-    suficiente pra montar a razao.
-    """
-    if not order_book:
-        return {}
-    supply = order_book.get("sell_count")
-    diario = daily_series(price_history) if price_history else []
-    approx_vol = diario[-1]["purchases"] if diario else None
-    sd = supply_demand_ratio(approx_vol, supply)
-    if not sd.get("ratio"):
-        return {}
-    return {"sd_label": sd["label"], "supply": supply}
-
-
-def market_breadth(trends: list[str]) -> dict:
-    """Retrato agregado de quantos itens escaneados sobem/caem/estao estaveis.
-
-    trends: lista de trend_verdict por item ('rising'/'falling'/'stable';
-    entradas vazias ou desconhecidas sao ignoradas).
-
-    Sinal factual sobre o LOTE escaneado, nao sobre o mercado todo -- so'
-    descreve a composicao do que ja' foi olhado, sem prever direcao futura.
-
-    Retorna {total, up, down, flat, pct_up, pct_down, pct_flat, tone,
-    label} ou {} se nao houver trend valido.
-    tone: 'up' se pct_up supera pct_down por >=10pp, 'down' no inverso,
-    'mixed' senao.
-    """
-    valid = [t for t in trends if t in ("rising", "falling", "stable")]
-    if not valid:
-        return {}
-    total = len(valid)
-    up = valid.count("rising")
-    down = valid.count("falling")
-    flat = total - up - down
-    pct_up = up / total * 100
-    pct_down = down / total * 100
-    pct_flat = flat / total * 100
-    if pct_up - pct_down >= 10:
-        tone = "up"
-        tone_label = "mercado em alta"
-    elif pct_down - pct_up >= 10:
-        tone = "down"
-        tone_label = "mercado em queda"
-    else:
-        tone = "mixed"
-        tone_label = "mercado misto"
-    return {
-        "total": total,
-        "up": up,
-        "down": down,
-        "flat": flat,
-        "pct_up": round(pct_up, 1),
-        "pct_down": round(pct_down, 1),
-        "pct_flat": round(pct_flat, 1),
-        "tone": tone,
-        "label": f"{tone_label} — {pct_up:.0f}% subindo, {pct_down:.0f}%"
-                 f" caindo, {pct_flat:.0f}% estável (n={total})",
-    }
-
-
 def liquidity_depth(supply: int | None, volume_history: list[dict],
                     window: int = 7) -> dict:
     """Profundidade de liquidez: dias de listagens pela frente no ritmo atual.
@@ -510,20 +424,6 @@ def trend(history: list[dict]) -> dict | None:
         "first_price": first,
         "last_price": last,
         "label": label,
-    }
-
-
-def liquidity_flag(volume: int | None) -> dict:
-    """Sinal de liquidez baseado no volume de 24h.
-
-    Retorna {level, flag}. level em {liquid, low, unknown}."""
-    if volume is None:
-        return {"level": "unknown", "flag": ""}
-    if volume >= _MIN_VOLUME_LIQUID:
-        return {"level": "liquid", "flag": ""}
-    return {
-        "level": "low",
-        "flag": f"Volume baixo ({volume}/dia) — pode ser difícil revender",
     }
 
 
@@ -793,60 +693,6 @@ def tendencia_7d(price_history: "list[dict] | None") -> "dict | None":
         "verdict": ("rising" if pct > _TENDENCIA_LIMIAR_PCT else
                     "falling" if pct < -_TENDENCIA_LIMIAR_PCT else "stable"),
         "dias": len(diario),
-    }
-
-
-def sma(values: list[float], period: int = 7) -> list[float | None]:
-    """Simple Moving Average. Retorna lista do mesmo tamanho com None nos primeiros period-1."""
-    if len(values) < period:
-        return [None] * len(values)
-    result: list[float | None] = [None] * (period - 1)
-    for i in range(period - 1, len(values)):
-        result.append(sum(values[i - period + 1:i + 1]) / period)
-    return result
-
-
-def find_support_resistance(
-    price_history: list[dict],
-    window: int = 5,
-    min_separation_pct: float = 1.0,
-) -> dict:
-    """Retorna {support, resistance} com niveis de suporte/resistencia do historico.
-
-    Detecta pontos de inflexao local (minimos/maximos) e agrupa niveis proximos.
-    window: quantos pontos de cada lado para comparar.
-    min_separation_pct: percentual minimo entre niveis agrupados.
-    """
-    prices = [p["price_median"] for p in price_history]
-    if len(prices) < window * 2 + 1:
-        return {"support": [], "resistance": []}
-
-    pivots_low: list[float] = []
-    pivots_high: list[float] = []
-    for i in range(window, len(prices) - window):
-        left = prices[i - window:i]
-        right = prices[i + 1:i + window + 1]
-        if prices[i] < min(left) and prices[i] < min(right):
-            pivots_low.append(prices[i])
-        if prices[i] > max(left) and prices[i] > max(right):
-            pivots_high.append(prices[i])
-
-    def _cluster(levels: list[float]) -> list[float]:
-        if not levels:
-            return []
-        sorted_lv = sorted(levels)
-        groups: list[list[float]] = [[sorted_lv[0]]]
-        for v in sorted_lv[1:]:
-            avg = sum(groups[-1]) / len(groups[-1])
-            if abs(v - avg) / max(avg, 1) * 100 < min_separation_pct:
-                groups[-1].append(v)
-            else:
-                groups.append([v])
-        return [round(sum(g) / len(g), 2) for g in groups]
-
-    return {
-        "support": _cluster(pivots_low),
-        "resistance": _cluster(pivots_high),
     }
 
 
@@ -1540,18 +1386,6 @@ def raw_score(breakdown: "list[dict] | None") -> float:
     return 50 + sum(b.get("delta", 0) for b in (breakdown or []))
 
 
-def scan_score(verdict: dict, volume: int | None = None,
-               supply: int | None = None,
-               multi_trend: dict | None = None,
-               price_history: list[dict] | None = None,
-               case_status: dict | None = None,
-               is_container: bool = False) -> int:
-    """Wrapper retornando apenas o score. Ver enhanced_score para breakdown."""
-    score, _ = enhanced_score(verdict, volume, supply, multi_trend,
-                              price_history, case_status, is_container)
-    return score
-
-
 def format_breakdown(breakdown: list[dict]) -> str:
     """Formata breakdown como texto multi-linha para tooltip."""
     if not breakdown:
@@ -1570,62 +1404,3 @@ def format_breakdown(breakdown: list[dict]) -> str:
         for b in neg:
             lines.append(f"  - {b['label']}")
     return "\n".join(lines)
-
-
-def is_score_stale(score_ts: float | None,
-                   max_age_days: int = 7) -> bool:
-    """True se score_ts e' None ou mais velho que max_age_days."""
-    if score_ts is None:
-        return True
-    age_days = (time.time() - score_ts) / 86400
-    return age_days > max_age_days
-
-
-def score_age_text(score_ts: float | None) -> str:
-    """Texto legivel da idade do score para tooltip."""
-    if score_ts is None:
-        return "nunca calculado"
-    age_s = time.time() - score_ts
-    if age_s < 60:
-        return "agora"
-    if age_s < 3600:
-        return f"{int(age_s / 60)}min atrás"
-    if age_s < 86400:
-        return f"{int(age_s / 3600)}h atrás"
-    days = age_s / 86400
-    if days < 30:
-        return f"{int(days)}d atrás"
-    return f"{int(days)}d atrás (desatualizado)"
-
-
-def discontinued_flag(name: str) -> dict:
-    """Sinal de oferta: o item E' um container descontinuado.
-
-    Retorna {is_discontinued, flag}. Apenas informativo.
-
-    Dispara so' quando o proprio item e' o container. `case_status` tambem
-    resolve SKIN -> caixa de origem, e usar isso aqui marcaria toda skin de
-    caixa antiga como "descontinuada" -- outra afirmacao, que mudaria o
-    significado do sinal.
-    """
-    alvo = (name or "").strip().lower()
-    if not alvo:
-        return {"is_discontinued": False, "flag": ""}
-    from lodout import cases
-    # `case_status` casa por nome exato; canonicaliza antes pra "clutch case"
-    # continuar valendo, como valia com o match case-insensitive antigo.
-    canonico = name
-    for catalogo in (cases._CASES, cases._CAPSULES,
-                     cases._AUTOGRAPH_CAPSULES):
-        achado = next((k for k in catalogo if k.lower() == alvo), None)
-        if achado:
-            canonico = achado
-            break
-    st = cases.case_status(canonico)
-    container = (st.get("case") or "").strip().lower()
-    if st.get("is_discontinued") and container == canonico.strip().lower():
-        return {
-            "is_discontinued": True,
-            "flag": "Caixa descontinuada — oferta não cresce mais",
-        }
-    return {"is_discontinued": False, "flag": ""}

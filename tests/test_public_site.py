@@ -4523,14 +4523,6 @@ def test_disco_info_nao_quebra_sem_dados():
     assert "livre_fmt" in info
 
 
-def test_contagem_usuarios_sem_banco_e_zero(monkeypatch, tmp_path):
-    from lodout.public_site.server import _contagem_usuarios
-    monkeypatch.setattr(
-        "lodout.public_site.server.db_backup._DB_PATH",
-        tmp_path / "nao_existe.db")
-    assert _contagem_usuarios() == 0
-
-
 # ── Guarda contra comentário CSS não fechado (achado 2026-10-26) ──
 
 def test_style_css_comentarios_balanceados():

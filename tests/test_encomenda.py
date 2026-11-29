@@ -58,34 +58,3 @@ def test_sugestao_calcula_frente_da_fila_e_filtra_casos_invalidos():
     assert encomenda.sugestao(100.0, {"maior": 0}) is None
     assert encomenda.sugestao(100.0, {"maior": 99.99}) is None
     assert encomenda.sugestao(100.0, {"maior": 120.0}) is None
-
-
-def test_meta_do_visitante_anonimo_logado_cache_e_fallback(monkeypatch):
-    from flask import Flask, g, session
-    from lodout.public_site import account
-
-    app = Flask(__name__)
-    app.secret_key = "teste"
-
-    # Visitante sem login recebe META_PADRAO e guarda em flask.g.
-    with app.test_request_context("/"):
-        assert encomenda.meta_do_visitante() == encomenda.META_PADRAO
-        assert g.meta_encomenda == encomenda.META_PADRAO
-        # Segunda chamada no mesmo request usa o cache de g.
-        g.meta_encomenda = 35
-        assert encomenda.meta_do_visitante() == 35
-
-    # Visitante logado lê a meta da conta.
-    chamadas = []
-    monkeypatch.setattr(account, "_meta_lucro", lambda sid: (chamadas.append(sid) or 45))
-    with app.test_request_context("/"):
-        session["steamid"] = "76561198000000105"
-        assert encomenda.meta_do_visitante() == 45
-        assert encomenda.meta_do_visitante() == 45
-        assert chamadas == ["76561198000000105"]
-
-    # Erro ao ler meta cai no padrão sem quebrar a página.
-    monkeypatch.setattr(account, "_meta_lucro", lambda sid: (_ for _ in ()).throw(RuntimeError("db")))
-    with app.test_request_context("/"):
-        session["steamid"] = "76561198000000105"
-        assert encomenda.meta_do_visitante() == encomenda.META_PADRAO

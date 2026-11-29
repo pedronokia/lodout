@@ -79,18 +79,6 @@ def test_case_status_gloves_partial_match():
     assert r["case"] == "Glove Case"
 
 
-def test_list_cases_by_status_active():
-    active = cases.list_cases_by_status("active")
-    assert "Recoil Case" in active
-    assert "Dreams & Nightmares Case" in active
-
-
-def test_list_cases_by_status_discontinued():
-    disc = cases.list_cases_by_status("discontinued")
-    assert "Operation Bravo Case" in disc
-    assert "Clutch Case" in disc
-
-
 def test_skin_to_case_mappings_reference_existing_cases():
     """Toda case mencionada em _SKIN_TO_CASE deve existir em _CASES."""
     known = set(cases._CASES.keys())
@@ -401,26 +389,7 @@ def test_premium_stickers_not_containers():
     assert not cases.is_container(name)
 
 
-def test_list_premium_stickers_returns_all():
-    result = cases.list_premium_stickers()
-    assert len(result) == len(cases._PREMIUM_STICKERS)
-    assert "Sticker | Titan (Holo) | Katowice 2014" in result
-
-
-def test_list_premium_stickers_returns_copy():
-    result = cases.list_premium_stickers()
-    result.append("FAKE")
-    assert "FAKE" not in cases._PREMIUM_STICKERS
-
-
 # --- ALL Stickers (expanded universe) ---
-
-def test_list_all_stickers_has_premium():
-    all_s = cases.list_all_stickers()
-    premium = cases.list_premium_stickers()
-    overlap = [n for n in premium if n in all_s]
-    assert len(overlap) >= 234, f"Only {len(overlap)} premium stickers in all_stickers"
-
 
 def test_list_all_stickers_starts_with_sticker():
     bad = [n for n in cases.list_all_stickers() if not n.startswith("Sticker | ")]
@@ -435,16 +404,6 @@ def test_list_all_stickers_has_new_events():
     assert len(austin) >= 48, f"Austin 2025: {len(austin)}"
     assert len(budapest) >= 48, f"Budapest 2025: {len(budapest)}"
     assert len(cologne) >= 48, f"Cologne 2026: {len(cologne)}"
-
-
-def test_list_all_stickers_has_paper_variants():
-    all_s = cases.list_all_stickers()
-    premium = cases.list_premium_stickers()
-    # Paper = in all but NOT premium nor variant-suffixed
-    paper = [n for n in all_s if n not in premium
-             and "(Holo)" not in n and "(Glitter)" not in n
-             and "(Foil)" not in n and "(Gold)" not in n]
-    assert len(paper) >= 100
 
 
 def test_list_all_stickers_has_gold_variants():

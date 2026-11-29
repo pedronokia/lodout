@@ -46,54 +46,6 @@ def max_buy_price(sell_price: float, margin_pct: float = 0.0,
     return liquido / (1.0 + margin_pct / 100.0)
 
 
-def sell_guidance(current_price: float | None,
-                  cost: float | None = None,
-                  lowest: float | None = None,
-                  fee_rate: float = STEAM_FEE) -> dict:
-    """Por quanto vender ESTE item, e o que sobra em cada cenario.
-
-    `current_price` e' a referencia de venda (a mediana serve melhor que a
-    menor listagem: a menor e' quem esta' com pressa).
-    `lowest` e' a menor listagem ativa, pra dar o cenario "vender hoje".
-    `cost` None = posicao sem base de custo (veio do sync) -- ai' nao ha'
-    lucro a calcular, so' quanto entra no bolso.
-
-    Todos os precos sao de LISTAGEM (o que o comprador paga). O liquido
-    ja' desconta a taxa, que na Steam incide sobre o valor do vendedor:
-    lista 115 -> recebe 100.
-    """
-    out = {
-        "break_even_list": None,   # preco de listagem pra empatar
-        "target_list": None,       # alvo realista (a mediana)
-        "net_at_target": None,     # o que entra no bolso vendendo no alvo
-        "profit_at_target": None,  # lucro no alvo (None sem custo)
-        "fast_list": None,         # vender hoje: cobre a menor listagem
-        "net_at_fast": None,
-        "clears": None,            # o alvo cobre o custo?
-        "gap_pct": None,           # quanto o preco precisa subir pra empatar
-    }
-    if cost is not None and cost > 0:
-        out["break_even_list"] = round(break_even_price(cost, fee_rate), 2)
-
-    if current_price and current_price > 0:
-        out["target_list"] = round(current_price, 2)
-        liquido = net_proceeds(current_price, fee_rate)
-        out["net_at_target"] = round(liquido, 2)
-        if cost is not None and cost > 0:
-            out["profit_at_target"] = round(liquido - cost, 2)
-            out["clears"] = liquido >= cost
-            be = out["break_even_list"]
-            out["gap_pct"] = round((be / current_price - 1) * 100, 1)
-
-    if lowest and lowest > 0:
-        # Pra vender rapido a pratica e' cobrir a menor listagem por 1
-        # centavo. Nao ha' magica: o liquido cai junto.
-        rapido = max(0.01, round(lowest - 0.01, 2))
-        out["fast_list"] = rapido
-        out["net_at_fast"] = round(net_proceeds(rapido, fee_rate), 2)
-    return out
-
-
 def position_pnl(cost: float, current_price: float, quantity: int = 1,
                  fee_rate: float = STEAM_FEE) -> dict:
     """Breakdown honesto de UMA posicao. 'market' e' o bruto (o que aparenta
@@ -249,60 +201,6 @@ _PREFIXO_CATEGORIA = (
 )
 
 
-def classify_item(name: str) -> str:
-    """Categoria do item pelo NOME cru (market_hash_name).
-
-    Descritivo, nao analitico: serve pra dizer onde a carteira esta'
-    concentrada. O que nao casa com nenhuma regra vira "Outros" em vez de
-    ser empurrado pra uma categoria vizinha -- item novo da Valve aparece
-    todo mes, e chutar a categoria dele seria afirmar o que nao se sabe.
-    """
-    from lodout import cases
-
-    nome = (name or "").strip()
-    if not nome:
-        return "Outros"
-    # Facas e luvas antes do teste de "|": elas tambem tem barra no nome.
-    if nome.startswith("★"):
-        return "Facas e luvas"
-    for prefixo, categoria in _PREFIXO_CATEGORIA:
-        if nome.startswith(prefixo):
-            return categoria
-    if cases.is_container(nome):
-        return "Caixas e cápsulas"
-    if "|" in nome:
-        return "Skins"
-    return "Outros"
-
-
-def composition(rows: list[dict]) -> list[dict]:
-    """Agrupa linhas avaliadas por categoria.
-
-    Conta SEMPRE e soma valor SO' onde ha' preco, em campos separados. Com
-    a Steam racionada o valor vem zerado e a contagem continua valendo --
-    um total unico faria a carteira inteira parecer vazia.
-    """
-    grupos: dict = {}
-    for r in rows or []:
-        if not isinstance(r, dict):
-            continue
-        cat = classify_item(r.get("name") or "")
-        g = grupos.setdefault(
-            cat, {"label": cat, "count": 0, "value": 0.0, "priced": 0})
-        try:
-            qty = int(r.get("quantity") or 1)
-        except (TypeError, ValueError):
-            qty = 1
-        g["count"] += qty
-        valor = r.get("market")
-        if valor is not None:
-            g["value"] += valor
-            g["priced"] += 1
-    out = list(grupos.values())
-    out.sort(key=lambda g: (g["value"], g["count"]), reverse=True)
-    return out
-
-
 def containers(rows: list) -> list:
     """Containers da carteira com o estado de drop de cada um.
 
@@ -412,33 +310,3 @@ def remove_position(name: str, path: Path | str = _DEFAULT_PATH) -> bool:
         return False
     save_portfolio(restantes, path)
     return True
-
-
-def simulate_trade(buy_price: float, sell_price: float, quantity: int = 1,
-                   fee_rate: float = STEAM_FEE) -> dict:
-    """Simula uma transacao buy->sell e retorna breakdown completo pra UI.
-
-    Diferente de position_pnl, foca em campos legiveis pelo simulador:
-    cost_total, gross_sale, steam_fee, net_received, pnl, roi_pct,
-    break_even_price (preco minimo de listagem pra empatar).
-    """
-    cost_total = buy_price * quantity
-    gross_sale = sell_price * quantity
-    net = net_proceeds(sell_price, fee_rate) * quantity
-    fee = gross_sale - net
-    pnl = net - cost_total
-    return {
-        "buy_price": buy_price,
-        "sell_price": sell_price,
-        "quantity": quantity,
-        "cost_total": round(cost_total, 2),
-        "gross_sale": round(gross_sale, 2),
-        "steam_fee": round(fee, 2),
-        "net_received": round(net, 2),
-        "pnl": round(pnl, 2),
-        "roi_pct": round((pnl / cost_total * 100) if cost_total else 0.0, 2),
-        "break_even_price": round(break_even_price(buy_price, fee_rate), 2),
-        "is_profit": pnl > 0.005,
-        "is_loss": pnl < -0.005,
-    }
-

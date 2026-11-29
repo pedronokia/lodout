@@ -1902,24 +1902,6 @@ def _disco_info() -> dict:
     }
 
 
-def _contagem_usuarios() -> int:
-    """Quantas contas Steam já logaram ao menos uma vez -- 0 se o banco
-    ainda não existe (site sem nenhum login ainda)."""
-    if not db_backup._DB_PATH.exists():
-        return 0
-    conn = None
-    try:
-        conn = sqlite3.connect(str(db_backup._DB_PATH), timeout=3.0)
-        conn.execute("PRAGMA busy_timeout=3000")
-        n = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-        return int(n)
-    except sqlite3.Error:
-        return 0
-    finally:
-        if conn is not None:
-            conn.close()
-
-
 def _resumo_usuarios_admin(
     path: "Path | str | None" = None,
     now: "float | None" = None,

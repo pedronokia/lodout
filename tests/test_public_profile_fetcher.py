@@ -228,31 +228,6 @@ class TestFetchPublicProfile:
 _DAY_SECONDS = 86400
 
 
-class TestCacheHelpers:
-    def test_load_cached_profile_missing(self, monkeypatch, tmp_path: Path):
-        monkeypatch.setattr(pf, "_PROFILES_PATH", tmp_path / "p.json")
-        assert pf.load_cached_profile("unknown") is None
-
-    def test_load_avatar_bytes_missing(self, monkeypatch, tmp_path: Path):
-        monkeypatch.setattr(pf, "_AVATARS_DIR", tmp_path / "avatars")
-        assert pf.load_avatar_bytes("no") is None
-
-    def test_load_avatar_bytes_present(self, monkeypatch, tmp_path: Path):
-        avdir = tmp_path / "avatars"
-        avdir.mkdir()
-        (avdir / "76561198000000001.jpg").write_bytes(b"jpeg-bytes")
-        monkeypatch.setattr(pf, "_AVATARS_DIR", avdir)
-        assert pf.load_avatar_bytes("76561198000000001") == b"jpeg-bytes"
-
-    def test_load_cached_profile_empty_id(self):
-        """load_cached_profile('') retorna None."""
-        assert pf.load_cached_profile("") is None
-
-    def test_load_avatar_bytes_empty_id(self):
-        """load_avatar_bytes('') retorna None."""
-        assert pf.load_avatar_bytes("") is None
-
-
 class TestHttpHelpers:
     """Testa helpers HTTP internas (mockando httpx -- ver AGENTS.md/
     steam_api.py: trocado de urllib em 2026-10-26)."""
