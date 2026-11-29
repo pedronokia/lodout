@@ -2284,11 +2284,15 @@ def _tempo_desde_aposentadoria(data_iso: "str | None") -> "str | None":
         dia = date.fromisoformat(data_iso)
     except ValueError:
         return None
-    dias = (date.today() - dia).days
+    # Dia de hoje no Brasil (o servidor roda em UTC) e vírgula decimal
+    # (auditoria técnica 29/11: saía "2.3 anos").
+    hoje = datetime.now(fmt.FUSO_BR).date()
+    dias = (hoje - dia).days
     if dias < 0:
         return None
     anos = dias / 365.25
-    return f"{anos:.1f} anos" if anos >= 1 else f"{dias} dia{'s' if dias != 1 else ''}"
+    return (f"{anos:.1f} anos".replace(".", ",") if anos >= 1
+            else f"{dias} dia{'s' if dias != 1 else ''}")
 
 
 # Quantos itens aparecem nos cards de "maiores mudanças de nota" (home).

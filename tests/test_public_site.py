@@ -3656,7 +3656,11 @@ def test_item_detail_mostra_tempo_de_aposentadoria(client, monkeypatch, tmp_path
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
     resp = client.get("/item/Chroma 2 Case")
-    assert "Aposentada há" in resp.data.decode("utf-8")
+    corpo = resp.data.decode("utf-8")
+    assert "Aposentada há" in corpo
+    # Vírgula decimal (auditoria técnica 29/11: saía "6.9 anos").
+    import re as _re
+    assert _re.search(r"\d+,\d anos", corpo) and not _re.search(r"\d+\.\d anos", corpo)
 
 
 def test_item_detail_sem_data_aposentadoria_nao_mostra_card(client, monkeypatch, tmp_path):
