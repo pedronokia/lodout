@@ -992,20 +992,111 @@ footer.rodape .rodape-base a:hover {
 .status-scan-desatualizado { border-left-color: var(--warn); }
 
 .banner-aviso {
-  margin: var(--sp-2) 0 var(--sp-4);
-  padding: 12px 14px;
-  border: 1px solid rgba(242, 187, 37, 0.28);
-  border-radius: var(--radius-sm);
-  background: rgba(242, 187, 37, 0.06);
-  color: var(--warn);
-  font-size: var(--fs-base);
-  max-width: 62ch;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 var(--sp-5);
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: 9px;
+  background: linear-gradient(90deg, rgba(242, 187, 37, 0.08) 0%, var(--surface) 38%);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
 }
 
-.banner-aviso a {
-  color: var(--accent-bright);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.status-coleta + .banner-aviso {
+  margin-top: calc(var(--sp-3) * -1);
+}
+
+.banner-aviso-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: rgba(242, 187, 37, 0.12);
+  border: 1px solid rgba(242, 187, 37, 0.24);
+  color: var(--warn);
+  flex-shrink: 0;
+}
+
+.banner-aviso-icone[hidden] { display: none; }
+
+.banner-aviso-icone .icone-ui,
+.banner-aviso-icone .icone-ui-aviso {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+
+.banner-aviso-texto {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.banner-aviso-texto strong {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.banner-aviso-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 12px;
+  margin-left: auto;
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.banner-aviso-link:hover,
+.banner-aviso-link:focus-visible {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .banner-aviso {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 12px;
+    padding: 12px;
+  }
+
+  .banner-aviso-icone {
+    grid-row: 1;
+    grid-column: 1;
+    margin-top: 1px;
+  }
+
+  .banner-aviso-texto {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .banner-aviso-link {
+    grid-row: 2;
+    grid-column: 2;
+    margin-left: 0;
+    justify-self: start;
+  }
 }
 
 /* Estados vazios: um bloco central, sem ícone gigante. */
