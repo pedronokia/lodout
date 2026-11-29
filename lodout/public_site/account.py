@@ -1056,6 +1056,22 @@ def exportar_tabela():
     return resp
 
 
+# Tipos que já saem acima com nome próprio (os carregadores tratam
+# formato antigo e migração); o resto sai cru em "outros_dados".
+_TIPOS_EXPORTADOS = {"portfolio", "trocas", "trades", "watchlist", "history",
+                     "vendidos", "preferencias"}
+
+
+def _outros_dados(steamid: str) -> dict:
+    """Auditoria 29/11: a exportação deixava de fora o webhook do Discord
+    que a pessoa cadastrou, os alertas já enviados e o estado da
+    sincronização do inventário. Agora sai todo tipo guardado."""
+    outros = {kind: user_store.load_user_json(steamid, kind, None)
+              for kind in user_store.tipos_do_usuario(steamid)
+              if kind not in _TIPOS_EXPORTADOS}
+    return {"outros_dados": outros} if outros else {}
+
+
 @bp.route("/conta/exportar")
 @login_required
 def exportar_dados():
@@ -1073,6 +1089,7 @@ def exportar_dados():
         "historico_valor": user_history.load_history(steamid),
         "vendidos": user_vendidos.load(steamid),
         "preferencias": user_store.load_user_json(steamid, "preferencias", {}),
+        **_outros_dados(steamid),
     })
     resp.headers["Content-Disposition"] = (
         f'attachment; filename="lodout-dados-{steamid}.json"')

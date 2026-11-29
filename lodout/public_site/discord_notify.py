@@ -23,7 +23,7 @@ _TIMEOUT = 5.0
 # `/conta/watchlist` com um alerta disparado -- achado em auditoria,
 # 2026-10-26.
 _WEBHOOK_RE = re.compile(
-    r"^https://(discord|discordapp)\.com/api/webhooks/\d+/[\w.-]+/?$")
+    r"^https://(discord|discordapp)\.com/api/webhooks/\d+/[\w.-]+/?\Z")
 
 
 def url_valida(url: str) -> bool:

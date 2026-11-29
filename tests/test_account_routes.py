@@ -1197,3 +1197,25 @@ def test_nome_desconhecido_avisa_e_sugere(client, monkeypatch, tmp_path):
         follow_redirects=True).data.decode("utf-8")
     assert "Caixa Z entrou na sua lista." in pagina
     assert "não está no Mercado" not in pagina
+
+
+def test_exportar_traz_todo_dado_guardado(client, monkeypatch):
+    """Auditoria 29/11: a Privacidade promete "tudo o que guardamos", mas
+    o webhook do Discord, os alertas enviados e o estado do inventário
+    ficavam fora do .json."""
+    from lodout.public_site import user_store, user_webhook
+    _login(client, monkeypatch)
+    steamid = "76561198000000000"
+    user_webhook.set_webhook_url(steamid, "https://discord.com/api/webhooks/1/abc")
+    user_store.save_user_json(steamid, "inventario_sync", {"ultima": 123})
+    dados = client.get("/conta/exportar").get_json()
+    outros = dados["outros_dados"]
+    assert outros["webhook"] == {"url": "https://discord.com/api/webhooks/1/abc"}
+    assert outros["inventario_sync"] == {"ultima": 123}
+    assert "portfolio" not in outros   # já sai com nome próprio
+
+
+def test_webhook_com_quebra_de_linha_no_fim_nao_passa():
+    from lodout.public_site.discord_notify import url_valida
+    assert url_valida("https://discord.com/api/webhooks/1/abc")
+    assert not url_valida("https://discord.com/api/webhooks/1/abc\n")

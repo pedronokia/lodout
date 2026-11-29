@@ -176,6 +176,18 @@ def update_user_json(
         conn.close()
 
 
+def tipos_do_usuario(steamid: str, path: "Path | str | None" = None) -> "list[str]":
+    """Todos os tipos de dado guardados para essa conta (para a exportação
+    completa: a página de Privacidade promete "tudo o que guardamos")."""
+    conn = db.connect(path)
+    try:
+        return [r[0] for r in conn.execute(
+            "SELECT kind FROM user_data WHERE steamid = ? ORDER BY kind",
+            (steamid,))]
+    finally:
+        conn.close()
+
+
 def delete_user(steamid: str, path: "Path | str | None" = None) -> None:
     """Apaga a conta e TODO dado pessoal (portfólio/trades/watchlist/
     histórico) desse steamid -- usado por `/conta/excluir`. Irreversível:
