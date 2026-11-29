@@ -16,6 +16,7 @@ ENTRADAS = [
             "Busca com erro de digitação: quando nada aparece, o site sugere a palavra certa (“asimov” → “Você quis dizer “asiimov”?”), e a busca rápida (Ctrl+K) já mostra os itens da palavra corrigida.",
             "Minha conta: ao adicionar um item à mão com um nome que não existe no Mercado, o site avisa na hora que ele vai ficar sem preço e sugere o nome certo (por exemplo, “AWP | Asimov” → “AWP | Asiimov”, no mesmo desgaste).",
             "Minha conta → Baixar meus dados: a cópia (.json) passou a trazer também o endereço do alerta do Discord que você cadastrou, os alertas já enviados e a última atualização do inventário, como a página de Privacidade promete (“tudo o que guardamos”).",
+            "Glossário: “Preço típico” agora avisa que, desde 22/11, não entra mais na nota.",
         ],
     },
     {

@@ -29,7 +29,7 @@
       {"@type": "DefinedTerm", "name": "Float", "description": "O desgaste exato de um item, de 0 a 1. O Lodout mostra o preço por faixa de desgaste, não por float."},
       {"@type": "DefinedTerm", "name": "Nota", "description": "Resumo dos dados de mercado do item; quanto maior, mais fatores positivos. Não é previsão."},
       {"@type": "DefinedTerm", "name": "Sem nota ainda", "description": "Item com preço do dia, mas ainda sem histórico suficiente para a nota. Outros itens entram aos poucos."},
-      {"@type": "DefinedTerm", "name": "Preço típico", "description": "A mediana dos preços recentes do item. Mostra se o preço atual está acima ou abaixo do normal."},
+      {"@type": "DefinedTerm", "name": "Preço típico", "description": "A mediana dos preços recentes do item. Mostra se o preço atual está acima ou abaixo do normal. Desde 22/11 não entra na nota."},
       {"@type": "DefinedTerm", "name": "Caixa descontinuada", "description": "Caixa que parou de ser sorteada no jogo (saiu do drop pool). No histórico medido, caixas assim valorizaram mais que as ainda ativas, o que não garante o que vai acontecer."},
       {"@type": "DefinedTerm", "name": "Risco", "description": "A chance de uma alta recente ter sido rápida demais e possivelmente artificial. Não mede outros riscos."},
       {"@type": "DefinedTerm", "name": "Liquidez", "description": "Quantos dias o estoque à venda levaria para acabar no ritmo atual. Menos dias, venda mais rápida."},
@@ -120,7 +120,7 @@
 
       <div class="termo-glossario">
       <dt id="termo-preco-tipico"><strong>Preço típico</strong></dt>
-      <dd>A mediana dos preços recentes do item. Mostra se o preço atual está acima ou abaixo do normal.</dd>
+      <dd>A mediana dos preços recentes do item. Mostra se o preço atual está acima ou abaixo do normal. Desde 22/11 não entra na nota: veja <a href="{{ url_for('metodo') }}">como funciona</a>.</dd>
       </div>
 
       <div class="termo-glossario">
