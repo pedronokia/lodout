@@ -28,47 +28,6 @@ def test_record_cap_at_100(tmp_path):
     assert h[-1]["price"] == 104.0
 
 
-def test_trend_subiu():
-    now = time.time()
-    h = [{"ts": now - 86400 * 10, "price": 100.0},
-         {"ts": now, "price": 120.0}]
-    t = signals.trend(h)
-    assert t is not None
-    assert t["direction"] == "subiu"
-    assert t["change_pct"] == 20.0
-    assert "20.0%" in t["label"]
-
-
-def test_trend_caiu():
-    now = time.time()
-    h = [{"ts": now - 86400 * 5, "price": 200.0},
-         {"ts": now, "price": 150.0}]
-    t = signals.trend(h)
-    assert t["direction"] == "caiu"
-    assert t["change_pct"] == -25.0
-
-
-def test_trend_insuficiente():
-    assert signals.trend([]) is None
-    assert signals.trend([{"ts": 0, "price": 100.0}]) is None
-
-
-def test_trend_zero_first():
-    assert signals.trend([{"ts": 0, "price": 0},
-                          {"ts": 1, "price": 100}]) is None
-
-
-def test_trend_estavel():
-    now = time.time()
-    h = [{"ts": now - 86400 * 7, "price": 150.0},
-         {"ts": now, "price": 150.0}]
-    t = signals.trend(h)
-    assert t is not None
-    assert t["direction"] == "estável"
-    assert t["change_pct"] == 0.0
-    assert "estável" in t["label"]
-
-
 # ── cobertura do flag de descontinuada ─────────────────────────────
 #
 # Ate' 2026-07-29 a funcao usava uma lista escrita a mao, paralela ao

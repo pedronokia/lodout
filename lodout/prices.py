@@ -1,10 +1,8 @@
-"""Cache de precos + backoff -- pra avaliar o inventario INTEIRO sem morrer no
-rate-limit do Steam (~20 req/min).
+"""Cache de preços em JSON (`data/prices.json`).
 
-Ideia central: preco de portfolio nao precisa ser real-time. Um TTL de 6h corta
-drasticamente as chamadas, e o cache **persiste entre execucoes** -- entao a 2a
-rodada e' quase instantanea e o inventario inteiro vai sendo preenchido. So'
-dormimos (throttle) em cache MISS; hit e' de graca.
+Mantém um cache simples nome -> {price, ts} com TTL configurável (6h para
+preços válidos, 1h para entradas sem preço) e cache em memória pela identidade
+do arquivo para evitar reler o JSON a cada requisição.
 """
 from __future__ import annotations
 

@@ -1,20 +1,17 @@
-"""Recomendações -- cruza o último scan com o portfólio.
+"""Recomendações -- filtra e ordena candidatos do último scan.
 
-Compra: melhores notas do último scan (Scanner) que você ainda não tem,
-descontando alerta de subida rápida. Venda: posições que você já tem e
-que estão perto do maior preço já registrado, ou com o mesmo alerta de
-subida rápida.
+Retorna as melhores notas do último scan, descontando itens já presentes
+no portfólio e alertas de subida rápida acima do limite escolhido.
 
 Não inventa sinal novo: só reusa o que `signals.py`/`cases.py` já
-calculam e o que o Scanner/"Validar score" já persistem. Mesma regra do
-resto do projeto -- nunca prever futuro, só descrever dados (AGENTS.md).
+calculam. Mesma regra do resto do projeto -- nunca prever futuro, só
+descrever dados (AGENTS.md).
 """
 from __future__ import annotations
 
 from lodout import signals
 
 _RISK_ORDER = {"low": 0, "medium": 1, "high": 2}
-_EXIT_LEVEL_ORDER = {"baixo": 0, "meio": 1, "alto": 2, "topo": 3}
 
 
 def buy_candidates(scan_results: list[dict],
