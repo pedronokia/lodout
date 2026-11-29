@@ -1165,3 +1165,35 @@ def test_conta_js_limpar_custo_e_meta_multiquantidade():
 
 
 
+
+
+def test_nome_desconhecido_avisa_e_sugere(client, monkeypatch, tmp_path):
+    """Auditoria 29/11: nome digitado errado entrava calado e ficava "sem
+    preço". Agora avisa na hora e sugere o nome certo do catálogo."""
+    from lodout.public_site import account, catalogo
+    banco = tmp_path / "catalogo.db"
+    banco.write_bytes(b"")
+    monkeypatch.setattr(catalogo, "_caminho_banco", lambda: banco)
+    monkeypatch.setattr(catalogo, "item", lambda nome: None)
+    monkeypatch.setattr(catalogo, "_vocabulario",
+                        lambda: frozenset({"awp", "asiimov", "dragon", "lore"}))
+    monkeypatch.setattr(catalogo, "parecidos", lambda nome, limite=6: [
+        {"nome": "AWP | Dragon Lore (Field-Tested)"},   # só "awp": não serve
+        {"nome": "AWP | Asiimov (Battle-Scarred)"},
+        {"nome": "AWP | Asiimov (Field-Tested)"}])
+    _login(client, monkeypatch)
+    token = _csrf_token(client)
+    pagina = client.post("/conta/posicoes", data={
+        "name": "AWP | Asimov (Field-Tested)", "cost": "1", "quantity": "1",
+        "csrf_token": token}, follow_redirects=True).data.decode("utf-8")
+    assert "não está no Mercado da Steam" in pagina
+    # Palavra corrigida e mesmo desgaste.
+    assert "Você quis dizer “AWP | Asiimov (Testada em Campo)”?" in pagina
+    assert 'class="status status-info"' in pagina
+    # Nome que existe no catálogo: confirmação normal, sem aviso.
+    monkeypatch.setattr(catalogo, "item", lambda nome: {"nome": nome})
+    pagina = client.post("/conta/posicoes", data={
+        "name": "Caixa Z", "cost": "1", "quantity": "1", "csrf_token": token},
+        follow_redirects=True).data.decode("utf-8")
+    assert "Caixa Z entrou na sua lista." in pagina
+    assert "não está no Mercado" not in pagina

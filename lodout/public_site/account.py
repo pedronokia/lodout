@@ -759,9 +759,62 @@ def adicionar_posicao():
         return redirect(url_for("account.conta"))
 
     user_portfolio.add_position(steamid, name, cost, quantity)
-    flash(f"{localize_name(name)} entrou na sua lista. Se aparecer “sem preço”, confira o nome.",
-          "success")
+    aviso = _aviso_nome_desconhecido(name)
+    if aviso:
+        flash(aviso, "info")
+    else:
+        flash(f"{localize_name(name)} entrou na sua lista.", "success")
     return redirect(url_for("account.conta"))
+
+
+def _nome_parecido(name: str) -> "str | None":
+    """O nome do catálogo que corresponde ao digitado com erro: corrige a
+    palavra ("asimov" -> "asiimov"), exige TODAS as palavras no nome
+    sugerido (o `parecidos` sozinho vai tirando palavras e devolveria "uma
+    AWP qualquer") e prefere o mesmo desgaste."""
+    import re as _re
+    desgaste = _re.search(r"\([^)]*\)\s*$", name)
+    sem_desgaste = _re.sub(r"\([^)]*\)", " ", name)
+    alvo = catalogo.sugerir_busca(sem_desgaste) or sem_desgaste
+    palavras = catalogo._palavras(alvo)
+    if not palavras:
+        return None
+    bons = []
+    for linha in catalogo.parecidos(alvo, limite=12):
+        nome_s = linha.get("nome") or ""
+        texto = catalogo.texto_busca(nome_s + " " + localize_name(nome_s))
+        if all(p in texto for p in palavras):
+            bons.append(nome_s)
+    if desgaste:
+        for nome_s in bons:
+            if nome_s.endswith(desgaste.group(0).strip()):
+                return nome_s
+    return bons[0] if bons else None
+
+
+def _aviso_nome_desconhecido(name: str) -> "str | None":
+    """Nome que não está na coleta nem no catálogo do Mercado (auditoria
+    29/11): o item entra, mas ficaria "sem preço" sem explicação. Diz isso
+    na hora e, quando acha, sugere o nome certo. Só o banco local."""
+    scan = scan_store.load_last_scan() or {}
+    if any(r.get("name") == name for r in scan.get("results") or []):
+        return None
+    # Sem o banco do catálogo não dá para afirmar que o nome não existe.
+    if not catalogo._caminho_banco().exists():
+        return None
+    try:
+        if catalogo.item(name) is not None:
+            return None
+        sugestao = _nome_parecido(name)
+    except Exception:  # noqa: BLE001 -- sem catálogo, segue sem sugestão
+        _logger.warning("sugestão de nome falhou", exc_info=True)
+        return None
+    base = (f"{localize_name(name)} entrou na sua lista, mas esse nome não "
+            "está no Mercado da Steam, então o item vai ficar sem preço.")
+    if sugestao:
+        return (f"{base} Você quis dizer “{localize_name(sugestao)}”? "
+                "Remova este e adicione com o nome certo.")
+    return f"{base} Confira o nome nas sugestões que aparecem enquanto você digita."
 
 
 @bp.route("/conta/posicoes/<path:name>/custo", methods=["POST"])
