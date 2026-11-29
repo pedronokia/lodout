@@ -7079,3 +7079,33 @@ def test_anuncios_da_valve_marcados_em_ingles():
             / "templates" / "novidades.html").read_text(encoding="utf-8")
     assert '<span lang="en">{{ n.titulo }}</span>' in html
     assert '<p class="novidade-texto" lang="en">{{ n.resumo }}</p>' in html
+
+
+def test_busca_com_erro_de_digitacao_sugere_e_a_rapida_corrige(
+        client, monkeypatch, tmp_path):
+    """Auditoria 29/11: "asimov" não achava nada (nem na busca rápida)."""
+    from lodout.public_site import catalogo
+    monkeypatch.setattr(catalogo, "_vocabulario", lambda: frozenset())
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "AWP | Asiimov (Field-Tested)", "score": 80, "price": 10.0,
+         "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
+    ])
+    body = client.get("/?q=asimov").data.decode("utf-8")
+    assert "Você quis dizer" in body and "q=asiimov" in body
+    # A busca rápida já devolve o item da palavra corrigida.
+    nomes = [i["nome"] for i in client.get("/api/sugestoes?q=asimov").get_json()]
+    assert "AWP | Asiimov (Field-Tested)" in nomes
+    # Sem nada parecido, sem sugestão.
+    body = client.get("/?q=zzzzqq").data.decode("utf-8")
+    assert "Você quis dizer" not in body
+
+
+def test_sugerir_busca_nao_mexe_no_que_ja_existe(monkeypatch):
+    from lodout.public_site import catalogo
+    monkeypatch.setattr(catalogo, "_vocabulario",
+                        lambda: frozenset({"asiimov", "redline", "luvas"}))
+    assert catalogo.sugerir_busca("asimov") == "asiimov"
+    assert catalogo.sugerir_busca("luvaz") == "luvas"
+    assert catalogo.sugerir_busca("redlin") is None      # já casa por pedaço
+    assert catalogo.sugerir_busca("ak47") is None        # curta/sem parecida
+    assert catalogo.sugerir_busca("a or b") is None

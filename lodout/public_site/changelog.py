@@ -13,6 +13,7 @@ ENTRADAS = [
         "itens": [
             "Página do item: “Caixa/Cápsula”, “Risco” e “Liquidez” levam à explicação no Glossário; no simulador, “encomenda” e “Taxa da Steam” também, e “Venda mínima” diz o que é (o preço para vender sem prejuízo, já com a taxa).",
             "Página inicial: com a coleta atrasada, a linha de status não promete mais “Próxima atualização: a qualquer momento”; a faixa amarela explica o atraso.",
+            "Busca com erro de digitação: quando nada aparece, o site sugere a palavra certa (“asimov” → “Você quis dizer “asiimov”?”), e a busca rápida (Ctrl+K) já mostra os itens da palavra corrigida.",
         ],
     },
     {

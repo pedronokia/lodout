@@ -556,6 +556,12 @@ def create_app() -> Flask:
                 contagem_abas[cat] = contagem_abas.get(cat, 0) + n
                 total_geral += n
         total_itens = len(todos) + total_cat
+        # Busca vazia por erro de digitação: "Você quis dizer" (29/11).
+        sugestao_busca = None
+        if busca and not total_itens:
+            sugestao_busca = catalogo.sugerir_busca(busca, [
+                _texto_busca(_nome_para_busca(r["name"], localize_name(r["name"])))
+                for r in (scan or {}).get("results") or [] if r.get("name")])
         total_paginas = max(1, -(-total_itens // _PAGINA_TAMANHO))
         # Link antigo (?pagina=15 depois que a lista encolheu) ou digitado
         # à mão: mostra a última página que existe em vez de uma lista
@@ -621,6 +627,7 @@ def create_app() -> Flask:
             proximo_scan=(scan_store.proxima_txt(scan["ts"], intervalo_horas)
                          if scan else None),
             scan_desatualizado=scan_desatualizado,
+            sugestao_busca=sugestao_busca,
             # A faixa de atraso já aparece; o rodapé não repete (28/11).
             aviso_atraso_na_pagina=bool(scan and scan_desatualizado),
             ocultos_risco=ocultos_risco,
@@ -1027,77 +1034,90 @@ def create_app() -> Flask:
         q = (request.args.get("q") or "").strip()[:80]
         if len(q) < 2 or not catalogo._termos_busca_or(q):
             return jsonify([])
-        grupos_busca = _compilar_busca(q)
-        candidatos: list = []
-        vistos: set = set()
         scan = scan_store.load_last_scan() or {}
-        for r in scan.get("results") or []:
-            nome = r.get("name") or ""
-            if not nome or nome in vistos:
-                continue
-            nome_pt = localize_name(nome)
-            if _busca_bate_compilada(
-                    _texto_busca(_nome_para_busca(nome, nome_pt)),
-                    grupos_busca):
-                score = r.get("score")
-                tem_score = isinstance(score, (int, float))
+
+        def buscar(q: str) -> list:
+            grupos_busca = _compilar_busca(q)
+            candidatos: list = []
+            vistos: set = set()
+            for r in scan.get("results") or []:
+                nome = r.get("name") or ""
+                if not nome or nome in vistos:
+                    continue
+                nome_pt = localize_name(nome)
+                if _busca_bate_compilada(
+                        _texto_busca(_nome_para_busca(nome, nome_pt)),
+                        grupos_busca):
+                    score = r.get("score")
+                    tem_score = isinstance(score, (int, float))
+                    candidatos.append((
+                        catalogo.relevancia_busca(nome, nome_pt, q),
+                        0 if tem_score else 1,
+                        -float(score) if tem_score else 1.0,
+                        0,
+                        nome.lower(),
+                        "scan",
+                        nome,
+                        nome_pt,
+                        r,
+                    ))
+                    vistos.add(nome)
+            _total, linhas = catalogo.consultar(
+                {"busca": q}, list(vistos), ordenar="relevancia",
+                limite=24, contar=False,
+            )
+            for linha in linhas:
+                nome_cat = linha["nome"]
+                if not nome_cat or nome_cat in vistos:
+                    continue
+                vistos.add(nome_cat)
+                nome_pt_cat = localize_name(nome_cat)
+                a_venda = int(linha.get("a_venda") or 0)
                 candidatos.append((
-                    catalogo.relevancia_busca(nome, nome_pt, q),
-                    0 if tem_score else 1,
-                    -float(score) if tem_score else 1.0,
-                    0,
-                    nome.lower(),
-                    "scan",
-                    nome,
-                    nome_pt,
-                    r,
+                    catalogo.relevancia_busca(nome_cat, nome_pt_cat, q),
+                    1,
+                    1.0,
+                    -a_venda,
+                    nome_cat.lower(),
+                    "catalogo",
+                    nome_cat,
+                    nome_pt_cat,
+                    linha,
                 ))
-                vistos.add(nome)
-        _total, linhas = catalogo.consultar(
-            {"busca": q}, list(vistos), ordenar="relevancia",
-            limite=24, contar=False,
-        )
-        for linha in linhas:
-            nome_cat = linha["nome"]
-            if not nome_cat or nome_cat in vistos:
-                continue
-            vistos.add(nome_cat)
-            nome_pt_cat = localize_name(nome_cat)
-            a_venda = int(linha.get("a_venda") or 0)
-            candidatos.append((
-                catalogo.relevancia_busca(nome_cat, nome_pt_cat, q),
-                1,
-                1.0,
-                -a_venda,
-                nome_cat.lower(),
-                "catalogo",
-                nome_cat,
-                nome_pt_cat,
-                linha,
-            ))
-        candidatos.sort(key=lambda c: c[:5])
-        out = []
-        for _rk, _ts, _sc, _av, _nl, origem, nome, nome_pt, dado in candidatos[:8]:
-            if origem == "scan":
-                preco_num = dado.get("price") if isinstance(dado.get("price"), (int, float)) else None
-                h = dado.get("icon")
-                score = dado.get("score")
-                rar_cls = raridade.raridade_classe(dado)
-            else:
-                preco_num = dado.get("preco")
-                h = dado.get("icon")
-                score = None
-                rar_cls = f"raridade-{dado['raridade']}" if dado.get("raridade") else ""
-            out.append({
-                "nome": nome,
-                "nome_pt": nome_pt,
-                "preco": preco_num,
-                "preco_fmt": fmt.brl(preco_num) if preco_num is not None else None,
-                "score": score,
-                "icon_url": url_for("icone_cache", hash_icone=h, v=3) if h else None,
-                "raridade_classe": rar_cls,
-                "url": url_for("item_detail", name=nome),
-            })
+            candidatos.sort(key=lambda c: c[:5])
+            out = []
+            for _rk, _ts, _sc, _av, _nl, origem, nome, nome_pt, dado in candidatos[:8]:
+                if origem == "scan":
+                    preco_num = dado.get("price") if isinstance(dado.get("price"), (int, float)) else None
+                    h = dado.get("icon")
+                    score = dado.get("score")
+                    rar_cls = raridade.raridade_classe(dado)
+                else:
+                    preco_num = dado.get("preco")
+                    h = dado.get("icon")
+                    score = None
+                    rar_cls = f"raridade-{dado['raridade']}" if dado.get("raridade") else ""
+                out.append({
+                    "nome": nome,
+                    "nome_pt": nome_pt,
+                    "preco": preco_num,
+                    "preco_fmt": fmt.brl(preco_num) if preco_num is not None else None,
+                    "score": score,
+                    "icon_url": url_for("icone_cache", hash_icone=h, v=3) if h else None,
+                    "raridade_classe": rar_cls,
+                    "url": url_for("item_detail", name=nome),
+                })
+            return out
+
+        out = buscar(q)
+        if not out:
+            # Erro de digitação ("asimov"): tenta a palavra mais parecida
+            # dos nomes que o site conhece (auditoria 29/11).
+            corrigida = catalogo.sugerir_busca(
+                q, [_texto_busca(_nome_para_busca(r.get("name") or "", localize_name(r.get("name") or "")))
+                    for r in scan.get("results") or []])
+            if corrigida:
+                out = buscar(corrigida)
         resp = jsonify(out)
         resp.headers["Cache-Control"] = "private, max-age=300"
         return resp

@@ -905,6 +905,67 @@ def parecidos(nome: str, limite: int = 6) -> "list[dict]":
     return []
 
 
+# Palavras dos nomes do catálogo, para "você quis dizer" (auditoria 29/11:
+# "asimov" não achava "Asiimov"). Refeito quando o banco muda.
+_VOCAB: dict = {"chave": None, "palavras": frozenset()}
+
+
+def _palavras(texto: str) -> "list[str]":
+    return [p for p in re.split(r"[^0-9a-z]+", texto_busca(texto or "")) if len(p) >= 3]
+
+
+def _vocabulario() -> frozenset:
+    try:
+        chave = _caminho_banco().stat().st_mtime
+    except OSError:
+        return frozenset()
+    if _VOCAB["chave"] == chave:
+        return _VOCAB["palavras"]
+    conn = _conectar_leitura()
+    if conn is None:
+        return frozenset()
+    palavras: set = set()
+    try:
+        for (busca,) in conn.execute("SELECT busca FROM itens"):
+            palavras.update(_palavras(busca))
+    except sqlite3.Error:
+        return frozenset()
+    finally:
+        conn.close()
+    _VOCAB.update(chave=chave, palavras=frozenset(palavras))
+    return _VOCAB["palavras"]
+
+
+def sugerir_busca(busca: str, extras: "list[str]" = ()) -> "str | None":
+    """Busca sem resultado com erro de digitação: troca cada palavra que
+    não aparece em nenhum nome pela mais parecida ("asimov" -> "asiimov",
+    "redlin" já acha "redline" sozinho). None quando não há o que trocar.
+    Só roda quando a busca volta vazia: o difflib percorre o vocabulário."""
+    import difflib
+    if not busca or len(busca) > 60 or len(_termos_busca_or(busca)) != 1:
+        return None
+    vocab = set(_vocabulario())
+    for texto in extras:
+        vocab.update(_palavras(texto))
+    if not vocab:
+        return None
+    palavras = [p for p in re.split(r"\s+", texto_busca(busca).strip()) if p]
+    if not palavras or len(palavras) > 5:
+        return None
+    saida, trocou = [], False
+    for p in palavras:
+        if len(p) < 4 or any(p in v for v in vocab):
+            saida.append(p)
+            continue
+        parecida = difflib.get_close_matches(p, vocab, n=1, cutoff=0.8)
+        if parecida:
+            saida.append(parecida[0])
+            trocou = True
+        else:
+            saida.append(p)
+    return " ".join(saida) if trocou else None
+
+
 def contar_por_categoria(filtros: dict, excluir: "list[str]" = ()) -> dict:
     conn = _conectar_leitura()
     if conn is None:
