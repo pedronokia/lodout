@@ -6,38 +6,46 @@ Não é analytics de verdade, é um termômetro.
 """
 from __future__ import annotations
 
-import contextlib
 import datetime
-import json
+import sqlite3
 import threading
 import time
 from pathlib import Path
 
 from lodout import _paths
-from lodout._paths import atomic_write_text, load_json_record
+from lodout._paths import load_json_record
 from lodout.public_site.fmt import FUSO_BR
-
-try:
-    import fcntl
-except ImportError:
-    fcntl = None
 
 # Override opcional para testes antigos que fazem monkeypatch em `_DEFAULT_PATH`.
 # Quando None, o caminho é resolvido dinamicamente a partir de `_paths.DATA_DIR`.
 _DEFAULT_PATH: "Path | None" = None
 _DIAS_MANTIDOS = 60
 _LOCK = threading.Lock()
-# Cache em memória pela identidade do arquivo (caminho, mtime_ns, tamanho):
+# Cache em memória pela identidade do banco/WAL (caminho, stat db, stat wal):
 # `_inject_visitas_no_rodape()` consulta `serie_por_dia()` e `total()` em toda
-# página HTML -- sem cache, visitas.json era lido e decodificado 2-4x por visita.
+# página HTML -- sem cache, abriria conexão SQLite 2-4x por visita.
 # Tupla imutável (chave, total, serie) evita leitura parcial entre threads.
-_CACHE: "tuple[tuple[str, int, int], int, tuple[tuple[str, int], ...]] | None" = None
+_CACHE: "tuple[tuple, int, tuple[tuple[str, int], ...]] | None" = None
 
 
-def _caminho_padrao() -> Path:
-    if _DEFAULT_PATH is not None:
-        return Path(_DEFAULT_PATH)
-    return Path(_paths.DATA_DIR) / "visitas.json"
+def _resolver_caminhos(path: "Path | str | None" = None) -> "tuple[Path, Path | None]":
+    """Retorna `(db_path, legacy_json_path)`.
+
+    Aceita tanto caminhos `.sqlite3` quanto `.json` (testes e fixtures antigas
+    passam `visitas.json`), derivando o banco ao lado e preservando o JSON
+    legado para migração única na primeira escrita ou leitura antes de migrar."""
+    if path is None:
+        if _DEFAULT_PATH is not None:
+            p = Path(_DEFAULT_PATH)
+        else:
+            p = Path(_paths.DATA_DIR) / "visitas.sqlite3"
+    else:
+        p = Path(path)
+    if p.suffix == ".json":
+        return p.with_suffix(".sqlite3"), p
+    if p.suffix == ".sqlite3":
+        return p, p.with_suffix(".json")
+    return p, None
 
 
 def limpar_cache() -> None:
@@ -46,49 +54,102 @@ def limpar_cache() -> None:
     _CACHE = None
 
 
-def _chave_arquivo(p: Path) -> "tuple[str, int, int] | None":
+def _stat_par(p: Path) -> "tuple[int, int] | None":
     try:
         st = p.stat()
+        return (st.st_mtime_ns, st.st_size)
     except OSError:
         return None
-    return (str(p.resolve()), st.st_mtime_ns, st.st_size)
 
 
-def _ler(p: Path) -> "tuple[int, tuple[tuple[str, int], ...]]":
-    global _CACHE
-    chave = _chave_arquivo(p)
-    if chave is None:
-        return 0, ()
-    cached = _CACHE
-    if cached is not None and cached[0] == chave:
-        return cached[1], cached[2]
-    data = load_json_record(p, {"total": 0, "por_dia": {}})
+def _chave_banco(db_path: Path) -> "tuple | None":
+    db_st = _stat_par(db_path)
+    if db_st is None:
+        return None
+    wal_st = _stat_par(Path(f"{db_path}-wal"))
+    return (str(db_path.resolve()), db_st, wal_st)
+
+
+def _conectar(db_path: Path) -> sqlite3.Connection:
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(db_path), timeout=5.0, isolation_level=None)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA synchronous=NORMAL")
+    conn.execute("PRAGMA busy_timeout=5000")
+    return conn
+
+
+def _garantir_schema(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS visits_meta ("
+        "key TEXT PRIMARY KEY, val INTEGER NOT NULL)"
+    )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS visits_daily ("
+        "day TEXT PRIMARY KEY, count INTEGER NOT NULL)"
+    )
+
+
+def _ler_legado_json(legacy_json: Path) -> "tuple[int, tuple[tuple[str, int], ...]]":
+    data = load_json_record(legacy_json, {"total": 0, "por_dia": {}})
     if not isinstance(data, dict):
         return 0, ()
     total_val = int(data.get("total") or 0)
     por_dia = data.get("por_dia") or {}
-    serie_val = tuple(sorted(por_dia.items())) if isinstance(por_dia, dict) else ()
-    # Só guarda no cache se o arquivo não foi movido para quarentena.
-    if _chave_arquivo(p) == chave:
-        _CACHE = (chave, total_val, serie_val)
-    return total_val, serie_val
+    if not isinstance(por_dia, dict):
+        return total_val, ()
+    itens = sorted(
+        (str(d), int(c)) for d, c in por_dia.items()
+        if isinstance(d, str) and isinstance(c, (int, float)) and int(c) > 0
+    )
+    return total_val, tuple(itens[-_DIAS_MANTIDOS:])
 
 
-@contextlib.contextmanager
-def _lock_arquivo(alvo: Path):
-    """Serializa leitura-modificação-escrita entre threads e workers do gunicorn."""
-    with _LOCK:
-        if fcntl is None:
-            yield
-            return
-        lock_path = Path(f"{alvo}.lock")
-        lock_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(lock_path, "a") as f:
-            fcntl.flock(f, fcntl.LOCK_EX)
-            try:
-                yield
-            finally:
-                fcntl.flock(f, fcntl.LOCK_UN)
+def _ler_sqlite(db_path: Path) -> "tuple[int, tuple[tuple[str, int], ...]]":
+    conn = sqlite3.connect(str(db_path), timeout=5.0)
+    try:
+        conn.execute("PRAGMA busy_timeout=5000")
+        row = conn.execute(
+            "SELECT val FROM visits_meta WHERE key = 'total'"
+        ).fetchone()
+        total_val = int(row[0]) if row else 0
+        rows = conn.execute(
+            "SELECT day, count FROM visits_daily ORDER BY day ASC"
+        ).fetchall()
+        serie = tuple((str(d), int(c)) for d, c in rows)
+        return total_val, serie
+    except sqlite3.Error:
+        return 0, ()
+    finally:
+        conn.close()
+
+
+def _ler(db_path: Path, legacy_json: "Path | None") -> "tuple[int, tuple[tuple[str, int], ...]]":
+    global _CACHE
+    chave = _chave_banco(db_path)
+    if chave is not None:
+        cached = _CACHE
+        if cached is not None and cached[0] == chave:
+            return cached[1], cached[2]
+        total_val, serie_val = _ler_sqlite(db_path)
+        nova_chave = _chave_banco(db_path)
+        if nova_chave is not None:
+            _CACHE = (nova_chave, total_val, serie_val)
+        return total_val, serie_val
+
+    if legacy_json is not None and legacy_json.exists():
+        st_leg = _stat_par(legacy_json)
+        chave_leg = ("json", str(legacy_json.resolve()), st_leg) if st_leg else None
+        cached = _CACHE
+        if chave_leg is not None and cached is not None and cached[0] == chave_leg:
+            return cached[1], cached[2]
+        total_val, serie_val = _ler_legado_json(legacy_json)
+        # Só guarda no cache se o JSON legado não foi movido para quarentena.
+        if chave_leg is not None and _stat_par(legacy_json) == st_leg:
+            _CACHE = (chave_leg, total_val, serie_val)
+        return total_val, serie_val
+
+    return 0, ()
 
 
 def dia_local(ts: "float | None" = None) -> str:
@@ -104,45 +165,79 @@ def dia_local(ts: "float | None" = None) -> str:
 
 def registrar(path: "Path | str | None" = None,
               now: "float | None" = None) -> int:
-    """Soma 1 (total e no dia de hoje) e grava. Devolve o total atualizado.
-
-    `path=None` é resolvido aqui dentro, não como default de parâmetro,
-    para que testes possam apontar para um arquivo isolado.
-    """
+    """Soma 1 (total e no dia de hoje) em SQLite WAL (sem fsync por visita).
+    Migra automaticamente `visitas.json` legado na primeira gravação."""
     global _CACHE
-    p = Path(path) if path is not None else _caminho_padrao()
-    with _lock_arquivo(p):
-        data = load_json_record(p, {"total": 0, "por_dia": {}})
-        total_val = int(data.get("total") or 0) + 1
-        por_dia = data.get("por_dia") or {}
-        hoje = dia_local(now)
-        por_dia[hoje] = int(por_dia.get(hoje, 0)) + 1
-        # Mantém só os últimos N dias -- série de visitas não precisa crescer
-        # sem limite (diferente do histórico de ciclos, que já tem cap próprio).
-        if len(por_dia) > _DIAS_MANTIDOS:
-            for dia_antigo in sorted(por_dia)[:-_DIAS_MANTIDOS]:
-                del por_dia[dia_antigo]
+    db_path, legacy_json = _resolver_caminhos(path)
+    hoje = dia_local(now)
+    with _LOCK:
+        conn = None
         try:
-            atomic_write_text(p, json.dumps({"total": total_val, "por_dia": por_dia}))
-            nova_chave = _chave_arquivo(p)
-            if nova_chave is not None:
-                _CACHE = (nova_chave, total_val, tuple(sorted(por_dia.items())))
-            else:
-                _CACHE = None
-        except OSError:
-            pass
-        return total_val
+            conn = _conectar(db_path)
+            _garantir_schema(conn)
+            conn.execute("BEGIN IMMEDIATE")
+            tem_total = conn.execute(
+                "SELECT val FROM visits_meta WHERE key = 'total'"
+            ).fetchone()
+            if tem_total is None and legacy_json is not None and legacy_json.exists():
+                leg_total, leg_serie = _ler_legado_json(legacy_json)
+                if leg_total > 0 or leg_serie:
+                    conn.execute(
+                        "INSERT OR REPLACE INTO visits_meta (key, val) VALUES ('total', ?)",
+                        (leg_total,),
+                    )
+                    conn.executemany(
+                        "INSERT OR REPLACE INTO visits_daily (day, count) VALUES (?, ?)",
+                        leg_serie,
+                    )
+            conn.execute(
+                "INSERT INTO visits_meta (key, val) VALUES ('total', 1) "
+                "ON CONFLICT(key) DO UPDATE SET val = val + 1"
+            )
+            conn.execute(
+                "INSERT INTO visits_daily (day, count) VALUES (?, 1) "
+                "ON CONFLICT(day) DO UPDATE SET count = count + 1",
+                (hoje,),
+            )
+            conn.execute(
+                "DELETE FROM visits_daily WHERE day NOT IN ("
+                "SELECT day FROM visits_daily ORDER BY day DESC LIMIT ?)",
+                (_DIAS_MANTIDOS,),
+            )
+            total_val = int(conn.execute(
+                "SELECT val FROM visits_meta WHERE key = 'total'"
+            ).fetchone()[0])
+            rows = conn.execute(
+                "SELECT day, count FROM visits_daily ORDER BY day ASC"
+            ).fetchall()
+            conn.execute("COMMIT")
+            conn.close()
+            conn = None
+            serie_val = tuple((str(d), int(c)) for d, c in rows)
+            nova_chave = _chave_banco(db_path)
+            _CACHE = (nova_chave, total_val, serie_val) if nova_chave is not None else None
+            return total_val
+        except (sqlite3.Error, OSError):
+            if conn is not None and conn.in_transaction:
+                try:
+                    conn.execute("ROLLBACK")
+                except sqlite3.Error:
+                    pass
+            return 0
+        finally:
+            if conn is not None:
+                conn.close()
 
 
 def total(path: "Path | str | None" = None) -> int:
     """Total atual, sem incrementar."""
-    p = Path(path) if path is not None else _caminho_padrao()
-    total_val, _serie = _ler(p)
+    db_path, legacy_json = _resolver_caminhos(path)
+    total_val, _serie = _ler(db_path, legacy_json)
     return total_val
 
 
 def serie_por_dia(path: "Path | str | None" = None) -> list[tuple[str, int]]:
     """[(dia, contagem)] em ordem cronológica, mais antigo primeiro."""
-    p = Path(path) if path is not None else _caminho_padrao()
-    _total, serie = _ler(p)
+    db_path, legacy_json = _resolver_caminhos(path)
+    _total, serie = _ler(db_path, legacy_json)
     return list(serie)

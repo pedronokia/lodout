@@ -65,30 +65,29 @@ def test_serie_por_dia_mantem_so_ultimos_60_dias(tmp_path):
 
 
 def test_cache_evita_reler_disco_e_invalida_ao_mudar(tmp_path, monkeypatch):
-    p = tmp_path / "visitas.json"
+    p = tmp_path / "visitas.sqlite3"
     visits.registrar(p, now=1700000000.0)
     visits.limpar_cache()
 
     leituras = []
-    real_load = visits.load_json_record
+    real_load = visits._ler_sqlite
 
-    def espia(path, default):
+    def espia(path):
         leituras.append(path)
-        return real_load(path, default)
+        return real_load(path)
 
-    monkeypatch.setattr(visits, "load_json_record", espia)
+    monkeypatch.setattr(visits, "_ler_sqlite", espia)
     assert visits.total(p) == 1
     assert len(visits.serie_por_dia(p)) == 1
     assert visits.total(p) == 1
-    # Uma leitura de disco basta para total() e serie_por_dia().
+    # Uma leitura de SQLite basta para total() e serie_por_dia().
     assert len(leituras) == 1
 
-    # registrar() atualiza o cache imediatamente: leituras seguintes não relêem disco.
+    # registrar() atualiza o cache imediatamente: leituras seguintes não reabrem o banco.
     visits.registrar(p, now=1700000010.0)
-    assert len(leituras) == 2
     assert visits.total(p) == 2
     assert visits.serie_por_dia(p)[0][1] == 2
-    assert len(leituras) == 2
+    assert len(leituras) == 1
 
     # Mutar a lista devolvida não contamina o cache.
     serie = visits.serie_por_dia(p)
@@ -103,7 +102,7 @@ def test_caminho_padrao_segue_data_dir_dinamicamente(tmp_path, monkeypatch):
     monkeypatch.setattr(_paths, "DATA_DIR", novo_dir)
     monkeypatch.setattr(visits, "_DEFAULT_PATH", None)
     assert visits.registrar() == 1
-    assert (novo_dir / "visitas.json").exists()
+    assert (novo_dir / "visitas.sqlite3").exists()
     assert visits.total() == 1
 
 

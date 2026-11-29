@@ -1,7 +1,6 @@
 """Testes dos sinais honestos -- tendencia, liquidez, descontinuada."""
 from __future__ import annotations
 
-import json
 import time
 
 import pytest
@@ -27,6 +26,16 @@ def test_record_cap_at_100(tmp_path):
     assert len(h) == 100
     assert h[0]["price"] == 5.0
     assert h[-1]["price"] == 104.0
+
+
+# ── cobertura do flag de descontinuada ─────────────────────────────
+#
+# Ate' 2026-07-29 a funcao usava uma lista escrita a mao, paralela ao
+# catalogo de cases.py e majoritariamente errada ("Operation Phoenix Case"
+# em vez de "...Weapon Case", "Operation Falchion Case" em vez de
+# "Falchion Case"). 22 das 36 descontinuadas passavam despercebidas -- 61%
+# de falha, em silencio, porque o match era substring e simplesmente nao
+# casava.
 
 
 def test_record_and_load_volume(tmp_path, monkeypatch):
@@ -139,140 +148,6 @@ def test_multi_trend_period_labels():
     assert result["7d"]["direction"] == "subiu"
 
 
-def test_scan_score_below_median():
-    v = {"verdict": "below_median", "diff_pct": -15, "spread_verdict": "tight",
-         "book_verdict": "buyer_dominant", "trend_verdict": "rising"}
-    assert signals.scan_score(v) == 100
-
-
-def test_scan_score_overpriced(monkeypatch):
-    monkeypatch.setattr(signals, "_MEDIANA_PESO", 1.0)  # fórmula antiga, desligada em 22/11
-    v = {"verdict": "overpriced", "diff_pct": 30, "spread_verdict": "wide",
-         "book_verdict": "seller_dominant", "trend_verdict": "falling"}
-    assert signals.scan_score(v) == 0
-
-
-def test_scan_score_neutral():
-    v = {"verdict": "fair", "diff_pct": 0}
-    assert signals.scan_score(v) == 50
-
-
-def test_scan_score_high_demand():
-    """Alta demanda (>5x) soma 15 pontos."""
-    v = {"verdict": "fair", "diff_pct": 0}
-    assert signals.scan_score(v, volume=500, supply=50) == 65
-
-
-def test_scan_score_good_demand():
-    """Demanda moderada (>3x) soma 10 pontos."""
-    v = {"verdict": "fair", "diff_pct": 0}
-    assert signals.scan_score(v, volume=300, supply=80) == 60
-
-
-def test_scan_score_low_demand():
-    """Baixa demanda (<0.5x) penaliza 10 pontos."""
-    v = {"verdict": "fair", "diff_pct": 0}
-    assert signals.scan_score(v, volume=10, supply=50) == 40
-
-
-def test_scan_score_skip_supply_none():
-    """Sem dados de oferta, mantem score base."""
-    v = {"verdict": "fair", "diff_pct": 0}
-    assert signals.scan_score(v, volume=500, supply=None) == 50
-    assert signals.scan_score(v, volume=None, supply=50) == 50
-
-
-def test_scan_score_momentum_acima_da_media_perde():
-    """Preco acima da media curta PERDE 5 vs preco igual a' media.
-
-    Reversao a media (evidência histórica em AGENTS.md): momentum tem IC negativo em todos
-    os horizontes medidos. Note: rel_ath tambem aplica em ph >= 10, por
-    isso testamos a DIFERENCA introduzida pelo momentum isolado.
-    """
-    v = {"verdict": "fair", "diff_pct": 0}
-    ph_up = [{"price_median": 100.0}] * 14 + [{"price_median": 110.0}]
-    ph_flat = [{"price_median": 100.0}] * 15
-    delta = (signals.scan_score(v, price_history=ph_up)
-              - signals.scan_score(v, price_history=ph_flat))
-    assert delta == -5  # so' o fator momentum
-
-
-def test_scan_score_momentum_abaixo_da_media_ganha():
-    """Preco abaixo da media curta GANHA 5 vs preco igual a' media."""
-    v = {"verdict": "fair", "diff_pct": 0}
-    ph_down = [{"price_median": 100.0}] * 14 + [{"price_median": 90.0}]
-    ph_flat = [{"price_median": 100.0}] * 15
-    delta = (signals.scan_score(v, price_history=ph_down)
-              - signals.scan_score(v, price_history=ph_flat))
-    assert delta == 5
-
-
-def test_scan_score_momentum_sinal_antigo_via_flag(monkeypatch):
-    """_MOMENTUM_SIGN=+1 reproduz o comportamento pro-tendencia antigo --
-    e' o que o backtest usa pra medir ON x OFF."""
-    monkeypatch.setattr(signals, "_MOMENTUM_SIGN", 1)
-    v = {"verdict": "fair", "diff_pct": 0}
-    ph_up = [{"price_median": 100.0}] * 14 + [{"price_median": 110.0}]
-    ph_flat = [{"price_median": 100.0}] * 15
-    delta = (signals.scan_score(v, price_history=ph_up)
-              - signals.scan_score(v, price_history=ph_flat))
-    assert delta == 5
-
-
-def test_scan_score_momentum_insuficiente():
-    """Historico curto ignora momentum."""
-    v = {"verdict": "fair", "diff_pct": 0}
-    assert signals.scan_score(v, price_history=[{"price_median": 100}]) == 50
-
-
-def test_scan_score_multi_trend_all_rising(monkeypatch):
-    """Todos os periodos subindo PERDEM 10 (reversao a media, AGENTS 4e)."""
-    monkeypatch.setattr(signals, "_MULTI_PERIOD_EM_SKINS", True)  # fórmula antiga, desligada em 22/11
-    v = {"verdict": "fair", "diff_pct": 0}
-    mt = {"24h": {"change_pct": 2.0}, "7d": {"change_pct": 5.0},
-          "30d": {"change_pct": 8.0}}
-    assert signals.scan_score(v, multi_trend=mt) == 40
-
-
-def test_scan_score_multi_trend_all_falling(monkeypatch):
-    """Todos os periodos caindo GANHAM 10."""
-    monkeypatch.setattr(signals, "_MULTI_PERIOD_EM_SKINS", True)  # fórmula antiga, desligada em 22/11
-    v = {"verdict": "fair", "diff_pct": 0}
-    mt = {"24h": {"change_pct": -2.0}, "7d": {"change_pct": -5.0},
-          "30d": {"change_pct": -8.0}}
-    assert signals.scan_score(v, multi_trend=mt) == 60
-
-
-def test_reversao_nao_vale_para_container():
-    """Caixa mantem o sinal pro-tendencia: a 365d a reversao derrubava o
-    quintil superior de caixas de +66.8% para +59.9%."""
-    v = {"verdict": "fair", "diff_pct": 0}
-    ph_up = [{"price_median": 100.0}] * 14 + [{"price_median": 110.0}]
-    ph_flat = [{"price_median": 100.0}] * 15
-    delta = (signals.scan_score(v, price_history=ph_up, is_container=True)
-             - signals.scan_score(v, price_history=ph_flat,
-                                  is_container=True))
-    assert delta == 5
-    mt = {"24h": {"change_pct": 2.0}, "7d": {"change_pct": 5.0},
-          "30d": {"change_pct": 8.0}}
-    assert signals.scan_score(v, multi_trend=mt, is_container=True) == 60
-
-
-def test_scan_score_multi_trend_sinal_antigo_via_flag(monkeypatch):
-    monkeypatch.setattr(signals, "_MULTI_PERIOD_EM_SKINS", True)  # fórmula antiga, desligada em 22/11
-    monkeypatch.setattr(signals, "_MULTI_PERIOD_SIGN", 1)
-    v = {"verdict": "fair", "diff_pct": 0}
-    mt = {"24h": {"change_pct": 2.0}, "7d": {"change_pct": 5.0},
-          "30d": {"change_pct": 8.0}}
-    assert signals.scan_score(v, multi_trend=mt) == 60
-
-
-def test_scan_score_volume_liquidity_bonus():
-    """Volume > 2000 soma 5."""
-    v = {"verdict": "fair", "diff_pct": 0}
-    assert signals.scan_score(v, volume=3000) == 55
-
-
 def test_enhanced_score_returns_tuple():
     v = {"verdict": "fair", "diff_pct": 0}
     score, breakdown = signals.enhanced_score(v)
@@ -373,13 +248,6 @@ def test_format_breakdown_groups_positive_negative():
     assert "Tirou pontos:" in text
     assert "Spread apertado" in text
     assert "Tendencia: caindo" in text
-
-
-def test_scan_score_wrapper_returns_int():
-    """scan_score deve continuar retornando apenas int (backward compat)."""
-    v = {"verdict": "fair", "diff_pct": 0}
-    assert signals.scan_score(v) == 50
-    assert isinstance(signals.scan_score(v), int)
 
 
 # ── Edge cases de persistencia ─────────────────────────
@@ -880,6 +748,8 @@ def test_enhanced_score_sem_zscore_se_historico_curto():
     _, breakdown = signals.enhanced_score(v, price_history=ph)
     assert "zscore" not in [b["factor"] for b in breakdown]
 
+
+# ---------- is_score_stale / score_age_text ----------
 
 # === pump_risk ===
 

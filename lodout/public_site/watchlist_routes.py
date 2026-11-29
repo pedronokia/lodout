@@ -9,9 +9,11 @@ princípio da Fase 1.
 from __future__ import annotations
 
 import math
+import threading
 
 from flask import (
-    Blueprint, flash, redirect, render_template, request, session, url_for,
+    Blueprint, current_app, flash, has_app_context, redirect, render_template,
+    request, session, url_for,
 )
 
 from lodout import alerts, scan_store, signals
@@ -141,28 +143,57 @@ def _rules_do_form() -> dict:
     return rules
 
 
+def _montar_texto_alertas(items: list[dict]) -> str:
+    if len(items) == 1:
+        it = items[0]
+        return (f"Lodout: {it['name_fmt']} disparou um alerta — "
+                f"{'; '.join(a['label'] for a in it['alertas'])}")
+    linhas = [
+        f"- {it['name_fmt']}: {'; '.join(a['label'] for a in it['alertas'])}"
+        for it in items[:10]
+    ]
+    if len(items) > 10:
+        linhas.append(f"... e mais {len(items) - 10} itens")
+    return (f"Lodout: {len(items)} alertas disparados nos seus favoritos:\n"
+            + "\n".join(linhas))
+
+
 def _notificar_discord(steamid: str, items_avaliados: list[dict],
                        url: str) -> None:
-    """Manda os alertas disparados AGORA pro Discord do próprio usuário,
-    um item de cada vez, respeitando o dedup de 1h (user_webhook). Falha
-    de rede/URL ausente nunca derruba a página -- `discord_notify.enviar`
-    já devolve False em qualquer erro, sem levantar.
+    """Agrupa os alertas disparados agora em UMA única mensagem pro Discord
+    do usuário, com reserva atômica (dedup de 1h) e backoff curto em falha.
 
-    `url` vem de fora (não busca sozinho) -- `listar()` já precisa do
-    mesmo valor pro template, e cada `get_webhook_url` é uma conexão
-    SQLite nova (`user_store.load_user_json` via `db.connect`); buscar
-    duas vezes na mesma requisição dobrava a leitura à toa."""
+    Em produção envia em thread daemon para nunca segurar a resposta HTTP de
+    `/conta/watchlist`; em testes (`TESTING=True`) executa de forma síncrona."""
     if not url:
         return
-    for it in items_avaliados:
-        if not it["disparado"]:
-            continue
-        if not user_webhook.deve_notificar(steamid, it["name"]):
-            continue
-        texto = (f"Lodout: {it['name_fmt']} disparou um alerta — "
-                 f"{'; '.join(a['label'] for a in it['alertas'])}")
-        if discord_notify.enviar(url, texto):
-            user_webhook.marcar_notificado(steamid, it["name"])
+    disparados = [it for it in items_avaliados if it["disparado"]]
+    if not disparados:
+        return
+    reservados = user_webhook.reservar_notificacoes(
+        steamid, [it["name"] for it in disparados])
+    if not reservados:
+        return
+    por_nome: dict[str, dict] = {}
+    for it in disparados:
+        por_nome.setdefault(it["name"], it)
+    a_enviar = [por_nome[nome] for nome in reservados if nome in por_nome]
+    if not a_enviar:
+        return
+    texto = _montar_texto_alertas(a_enviar)
+    nomes_enviados = [it["name"] for it in a_enviar]
+
+    def _enviar_e_tratar() -> None:
+        if not discord_notify.enviar(url, texto):
+            user_webhook.registrar_falha(steamid, nomes_enviados)
+
+    sincrono = not has_app_context() or bool(current_app.config.get("TESTING"))
+    if sincrono:
+        _enviar_e_tratar()
+    else:
+        threading.Thread(
+            target=_enviar_e_tratar, daemon=True, name="watchlist-discord",
+        ).start()
 
 
 @bp.route("/conta/watchlist")
@@ -174,8 +205,13 @@ def listar():
     avaliados = _avaliar(items)
     webhook_url = user_webhook.get_webhook_url(steamid)
     _notificar_discord(steamid, avaliados, webhook_url)
+    # De quando são os preços (auditoria 29/11: a página não dizia).
+    scan = scan_store.load_last_scan()
+    idade_precos = (f"Preços coletados {scan_store.idade_txt(scan['ts'])}."
+                    if scan and scan.get("ts") else None)
     return render_template(
         "conta_watchlist.html", items=avaliados,
+        idade_precos=idade_precos,
         csrf_token=csrf_token(),
         webhook_url=webhook_url,
         erro_webhook=bool(request.args.get("erro_webhook")),
@@ -220,6 +256,14 @@ def adicionar():
     if not math.isfinite(target) or target < 0 or target > _MAX_PRECO:
         flash(
             "O preço-alvo precisa ser um número válido e igual ou maior que zero.",
+            "error",
+        )
+        return redirect(url_for("watchlist.listar"))
+
+    if len(user_watchlist.load_items(steamid)) >= user_watchlist.MAX_ITEMS:
+        flash(
+            f"Limite de {user_watchlist.MAX_ITEMS} itens nos favoritos atingido. "
+            "Remova algum antes de adicionar outro.",
             "error",
         )
         return redirect(url_for("watchlist.listar"))

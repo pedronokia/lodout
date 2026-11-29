@@ -39,6 +39,15 @@
   }
   Array.prototype.forEach.call(document.querySelectorAll('.form-meta-lucro [name="meta"]'), pintarBarra);
 
+  // Mesmo parser de fmt.ler_reais no servidor: aceita "10,50", "10.50",
+  // "R$ 1.234,56" e "1.234,56" sem apagar o ponto decimal de "10.50".
+  function lerReais(texto) {
+    var v = String(texto || "").replace(/R\$/g, "").replace(/[\s\u00a0]/g, "");
+    if (!v) return NaN;
+    if (v.indexOf(",") !== -1) v = v.replace(/\./g, "").replace(",", ".");
+    return Number(v);
+  }
+
   function aplicarMeta(meta) {
     Array.prototype.forEach.call(document.querySelectorAll('.form-meta-lucro input[name="meta"]'), pintarBarra);
     Array.prototype.forEach.call(document.querySelectorAll("[data-meta-lucro-valor]"), function (el) {
@@ -60,7 +69,7 @@
       titulosVenda(tr);
       var pnl = lucroDe(tr);
       var campoCusto = tr.querySelector('input[name="cost"]');
-      var custo = campoCusto ? Number(campoCusto.value.replace(/\./g, "").replace(",", ".")) : 0;
+      var custo = campoCusto ? (lerReais(campoCusto.value) || 0) : 0;
       var qtd = Math.max(1, Number(tr.getAttribute("data-qtd") || 1));
       var custoTotal = custo * qtd;
       var atingiu = false;
@@ -861,7 +870,7 @@
       if (aviso) aviso.classList.remove("custo-erro");
       // "20" vira "20,00", como as outras linhas (nunca quando o campo foi limpo).
       if (!limpar && valor) {
-        var numero = Number(valor.replace(/R\$|\s/g, "").replace(/\./g, "").replace(",", "."));
+        var numero = lerReais(valor);
         if (campo && isFinite(numero) && campo.value.trim() === valor) {
           campo.value = numero.toFixed(2).replace(".", ",");
           form.setAttribute("data-ultimo", campo.value);
@@ -983,11 +992,7 @@
     var taxaVendi = Number((tabelaVendi && tabelaVendi.getAttribute("data-taxa")) || 15) / 100;
     var origemVendi = null;
     var custoVendi = null;
-    var lerPreco = function () {
-      var v = campoPreco.value.replace(/R\$/g, "").replace(/[\s\u00a0]/g, "");
-      if (v.indexOf(",") !== -1) v = v.replace(/\./g, "").replace(",", ".");
-      return Number(v);
-    };
+    var lerPreco = function () { return lerReais(campoPreco.value); };
     var contarVenda = function () {
       var preco = lerPreco();
       var qtd = Math.max(1, parseInt(campoQtd.value, 10) || 1);
@@ -1135,11 +1140,7 @@
     var taxaAnuncio = Number((tabelaAnuncio && tabelaAnuncio.getAttribute("data-taxa")) || 15) / 100;
     var formLinha = null;
     var origemAnuncio = null;
-    var lerAnuncio = function () {
-      var v = campoAnuncio.value.replace(/R\$/g, "").replace(/[\s\u00a0]/g, "");
-      if (v.indexOf(",") !== -1) v = v.replace(/\./g, "").replace(",", ".");
-      return Number(v);
-    };
+    var lerAnuncio = function () { return lerReais(campoAnuncio.value); };
     var contarAnuncio = function () {
       contaAnuncio.textContent = "";
       var preco = lerAnuncio();

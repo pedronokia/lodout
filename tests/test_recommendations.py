@@ -97,3 +97,6 @@ def test_buy_candidates_ignora_linha_sem_name():
     rows = [{"score": 90}, _scan_row("A", 80)]
     out = rec.buy_candidates(rows)
     assert [r["name"] for r in out] == ["A"]
+
+
+# ── missing_validation ───────────────────────────────────────────

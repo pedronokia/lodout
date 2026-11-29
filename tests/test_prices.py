@@ -1,5 +1,7 @@
-"""Testes do cache de preco (PriceCache)."""
+"""Testes do cache de preco + avaliacao do inventario (rede e cache mockados)."""
 from __future__ import annotations
+
+
 
 from lodout import prices
 
@@ -89,4 +91,3 @@ def test_price_cache_resolve_data_dir_dinamicamente(tmp_path, monkeypatch):
     prices.PriceCache().put("Caixa Teste", 7.5, now=2000.0)
     assert (novo_dir / "prices.json").exists()
     assert prices.PriceCache().get("Caixa Teste", now=2001.0) == 7.5
-

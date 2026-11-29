@@ -1222,11 +1222,6 @@ def _container_status_dict(container_name: str, meta: dict,
     }
 
 
-def list_cases_by_status(status: str) -> list[str]:
-    """Lista nomes de cases por status."""
-    return [name for name, meta in _CASES.items() if meta.get("status") == status]
-
-
 def list_capsules() -> list[str]:
     """Lista todas as capsulas catalogadas.
 
@@ -1243,21 +1238,6 @@ def list_autograph_capsules() -> list[str]:
     escassez estrutural das Sticker Capsules pos-Cologne 2026.
     """
     return list(_AUTOGRAPH_CAPSULES.keys())
-
-
-def list_premium_stickers() -> list[str]:
-    """Lista stickers premium curados (Holo/Glitter de Majors 2014-2024).
-
-    Stickers individuais sao items de score puramente baseado em price_history
-    e signals (nao tem case_status como containers). A coluna Risco visual
-    ajuda a mitigar pump groups.
-
-    ~386 stickers de todos os 20 Majors 2014-2024:
-    - Variante Holo para 2014-2019 e 2024+
-    - Variante Glitter para 2021-2023 (Valorant-style)
-    - Legends + Challengers + Contenders por Major
-    """
-    return list(_PREMIUM_STICKERS.keys())
 
 
 _CONTAINER_SUFFIXES = (

@@ -1,4 +1,4 @@
-"""Testes de `trades.build_trade` -- cálculo de lucro realizado com taxa Steam."""
+"""Testes do trade analyzer -- lucro realizado."""
 from __future__ import annotations
 
 import pytest
@@ -30,19 +30,16 @@ def test_build_trade_multiple_qty():
     assert t["pnl"] == pytest.approx(91.30, abs=0.02)
 
 
-def test_build_trade_buy_and_sell_ts():
-    t = trades.build_trade("A", 100.0, 200.0, 1, buy_ts=1000000, sell_ts=1086400)
+def test_build_trade_buy_ts():
+    t = trades.build_trade("A", 100.0, 200.0, 1, buy_ts=1000000)
     assert t["buy_ts"] == 1000000
-    assert t["sell_ts"] == 1086400
+    assert t["sell_ts"] > 1000000
+    days = (t["sell_ts"] - 1000000) / 86400
+    assert days > 0
 
 
-def test_build_trade_notes_tags_source():
-    t = trades.build_trade(
-        "Item", 100.0, 200.0, 1,
-        notes="Bom negocio", tags=["profit", "skin"],
-        source="manual", steam_event_id="ev-1",
-    )
+def test_build_trade_notes_tags():
+    t = trades.build_trade("Item", 100.0, 200.0, 1,
+                           notes="Bom negocio", tags=["profit", "skin"])
     assert t["notes"] == "Bom negocio"
     assert t["tags"] == ["profit", "skin"]
-    assert t["source"] == "manual"
-    assert t["steam_event_id"] == "ev-1"

@@ -23,6 +23,8 @@ def test_break_even_e_15_por_cento():
     assert portfolio.break_even_price(100.0) == pytest.approx(115.0)
 
 
+# ── sell_guidance ──────────────────────────────────────────────────
+
 # ── max_buy_price ──────────────────────────────────────────────────
 
 def test_maximo_de_compra_sem_margem_e_o_ponto_de_indiferenca():

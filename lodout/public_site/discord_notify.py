@@ -10,8 +10,10 @@ pode travar nem quebrar o carregamento de `/conta/watchlist`.
 """
 from __future__ import annotations
 
+import logging
 import re
 
+_log = logging.getLogger(__name__)
 _TIMEOUT = 5.0
 
 # Formato oficial de webhook do Discord (discord.com ou o domínio legado
@@ -23,7 +25,7 @@ _TIMEOUT = 5.0
 # `/conta/watchlist` com um alerta disparado -- achado em auditoria,
 # 2026-10-26.
 _WEBHOOK_RE = re.compile(
-    r"^https://(discord|discordapp)\.com/api/webhooks/\d+/[\w.-]+/?$")
+    r"\Ahttps://(?:discord|discordapp)\.com/api/webhooks/\d+/[A-Za-z0-9_-]+/?\Z")
 
 
 def url_valida(url: str) -> bool:
@@ -45,10 +47,14 @@ def enviar(webhook_url: str, mensagem: str) -> bool:
     except ImportError:
         return False
     try:
-        with httpx.Client(timeout=_TIMEOUT) as client:
+        with httpx.Client(timeout=_TIMEOUT, follow_redirects=False) as client:
             resp = client.post(webhook_url, json={"content": mensagem[:2000]})
-            return resp.status_code in (200, 204)
-    except Exception:
+            if resp.status_code in (200, 204):
+                return True
+            _log.warning("discord webhook retornou HTTP %s", resp.status_code)
+            return False
+    except Exception as exc:
+        _log.warning("discord webhook falhou: %s", type(exc).__name__)
         return False
 
 
@@ -61,8 +67,12 @@ def enviar_embed(webhook_url: str, payload: dict) -> bool:
     except ImportError:
         return False
     try:
-        with httpx.Client(timeout=_TIMEOUT) as client:
+        with httpx.Client(timeout=_TIMEOUT, follow_redirects=False) as client:
             resp = client.post(webhook_url, json=payload)
-            return resp.status_code in (200, 204)
-    except Exception:
+            if resp.status_code in (200, 204):
+                return True
+            _log.warning("discord webhook embed retornou HTTP %s", resp.status_code)
+            return False
+    except Exception as exc:
+        _log.warning("discord webhook embed falhou: %s", type(exc).__name__)
         return False

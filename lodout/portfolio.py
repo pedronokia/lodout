@@ -1,10 +1,8 @@
-"""Cálculos fee-aware de portfólio -- quanto paguei / quanto devo vender.
+"""Portfolio fee-aware -- a verdade do 'quanto paguei / quanto devo vender'.
 
-O pulo do gato é a taxa de ~15% do Steam. Você lista por P, mas recebe ~P/1.15.
-Logo, 'vale mais do que paguei' NÃO é lucro -- só é lucro DEPOIS da taxa. Este
-módulo concentra essas contas puras (a persistência por conta fica em
-`lodout.public_site.user_portfolio`). Obs: o 'lucro' aqui é em saldo Steam (a
-Wallet não saca pra conta) -- a ferramenta é pra quem opera dentro do Steam.
+O pulo do gato e' a taxa de ~15% do Steam. Voce lista por P, mas recebe ~P/1.15.
+Logo, 'vale mais do que paguei' NAO e' lucro -- so' e' lucro DEPOIS da taxa. Este
+modulo faz essa conta honesta + o preco de break-even.
 """
 from __future__ import annotations
 

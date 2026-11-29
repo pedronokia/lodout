@@ -111,7 +111,9 @@ def montar_embed(oportunidades: dict, base_url: str = "https://lodout.com") -> d
     fields = []
 
     mn = oportunidades.get("maior_nota")
+    vistos: set[str] = set()
     if mn:
+        vistos.add(mn["name"])
         nome = _nome_exibicao(mn)
         preco = _preco_exibicao(mn)
         score = int(mn.get("score") or 0)
@@ -123,21 +125,24 @@ def montar_embed(oportunidades: dict, base_url: str = "https://lodout.com") -> d
 
     mq = oportunidades.get("maior_queda")
     if mq:
+        vistos.add(mq["name"])
         nome = _nome_exibicao(mq)
         preco = _preco_exibicao(mq)
         pct = float(mq["variacao_pct"])
         fields.append({
             "name": "Maior queda recente",
-            "value": f"**[{nome}]({_url_item(mq['name'], base_url)})**\nVariação: `{pct:.1f}%` · Preço: `{preco}`",
+            "value": f"**[{nome}]({_url_item(mq['name'], base_url)})**\nVariação: `" + f"{pct:.1f}".replace(".", ",") + f"%` · Preço: `{preco}`",
             "inline": False,
         })
 
     vol = oportunidades.get("mais_negociado")
-    if vol and vol != mn:
+    if vol and vol["name"] not in vistos:
+        vistos.add(vol["name"])
         nome = _nome_exibicao(vol)
         preco = _preco_exibicao(vol)
         v_num = int(vol["volume"])
-        v_txt = f"{v_num / 1000:.1f}k / 24h" if v_num >= 1000 else f"{v_num} / 24h"
+        v_txt = (f"{v_num / 1000:.1f}".replace(".", ",") + " mil / 24h"
+                 if v_num >= 1000 else f"{v_num} / 24h")
         fields.append({
             "name": "Maior volume em 24 h",
             "value": f"**[{nome}]({_url_item(vol['name'], base_url)})**\nVolume: `{v_txt}` · Preço: `{preco}`",
@@ -145,7 +150,8 @@ def montar_embed(oportunidades: dict, base_url: str = "https://lodout.com") -> d
         })
 
     dc = oportunidades.get("destaque_container")
-    if dc and dc not in (mn, mq, vol):
+    if dc and dc["name"] not in vistos:
+        vistos.add(dc["name"])
         nome = _nome_exibicao(dc)
         preco = _preco_exibicao(dc)
         score = int(dc.get("score") or 0)
@@ -195,7 +201,10 @@ def verificar_e_enviar(resultados: list[dict],
                              agora - ts_ultimo, int(_INTERVALO_MIN_S))
                 return False
         except Exception:
-            pass
+            # Sem conseguir ler a marca do último envio, segue e envia; o
+            # log explica um alerta repetido (auditoria técnica 29/11).
+            _logger.warning("Não foi possível ler a marca do último alerta de "
+                            "oportunidades", exc_info=True)
 
     oportunidades = extrair_oportunidades(resultados)
     if not oportunidades.get("maior_nota"):
@@ -214,6 +223,7 @@ def verificar_e_enviar(resultados: list[dict],
             }
             atomic_write_text(caminho_dedup, json.dumps(registro))
         except Exception:
-            pass
+            _logger.warning("Não foi possível gravar a marca do alerta de "
+                            "oportunidades: o próximo pode repetir", exc_info=True)
 
     return sucesso

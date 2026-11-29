@@ -25,12 +25,22 @@ ARQUIVOS = {
     "popover.js": "text/javascript",
 }
 
-_cache: "dict[str, tuple[tuple[int, int], bytes, str]]" = {}
+_cache: "dict[tuple[str, str], tuple[tuple[int, int], bytes, str]]" = {}
 _trava = threading.Lock()
 
-# Texto entre aspas (content: "...", url("..."), nomes de fonte) passa
-# intacto; só o que está fora das aspas é compactado.
-_STRING_CSS = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
+# Tokenizador único para CSS: casa strings ("...", '...') e comentários /*...*/
+# na mesma passagem para nunca remover /*...*/ de dentro de content: "..." ou url().
+_TOKEN_CSS = re.compile(
+    r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*.*?\*/',
+    re.DOTALL,
+)
+
+# Palavras-chave JS depois das quais `/` abre expressão regular (não divisão).
+_PALAVRAS_ANTES_REGEX = frozenset((
+    "return", "case", "typeof", "void", "delete", "in", "of", "new",
+    "else", "do", "throw", "yield", "await",
+))
+_PONTUACAO_ANTES_REGEX = frozenset("([{,;:!=?&|^~+-*%<>")
 
 
 def _compactar_fora_de_strings(trecho: str) -> str:
@@ -45,22 +55,130 @@ def _compactar_fora_de_strings(trecho: str) -> str:
 def minificar_css(texto: str) -> str:
     """Tira comentários, quebras de linha e espaços que o navegador
     ignora, sem nunca mexer dentro de aspas."""
-    texto = re.sub(r"/\*.*?\*/", "", texto, flags=re.DOTALL)
-    partes, pos = [], 0
-    for m in _STRING_CSS.finditer(texto):
-        partes.append(_compactar_fora_de_strings(texto[pos:m.start()]))
-        partes.append(m.group(0))
+    partes: list[str] = []
+    fora: list[str] = []
+    pos = 0
+    for m in _TOKEN_CSS.finditer(texto):
+        fora.append(texto[pos:m.start()])
+        tok = m.group(0)
+        if tok.startswith("/*"):
+            fora.append(" ")
+        else:
+            if fora:
+                partes.append(_compactar_fora_de_strings("".join(fora)))
+                fora.clear()
+            partes.append(tok)
         pos = m.end()
-    partes.append(_compactar_fora_de_strings(texto[pos:]))
+    fora.append(texto[pos:])
+    if fora:
+        partes.append(_compactar_fora_de_strings("".join(fora)))
     return "".join(partes).strip() + "\n"
 
 
+def _pode_abrir_regex(anterior_char: str, anterior_palavra: str) -> bool:
+    if not anterior_char:
+        return True
+    if anterior_char in _PONTUACAO_ANTES_REGEX or anterior_char == "\n":
+        return True
+    return anterior_palavra in _PALAVRAS_ANTES_REGEX
+
+
+def _remover_comentarios_js(texto: str) -> str:
+    """Remove comentários `/* ... */` e linhas puras `// ...` preservando
+    strings (`"`, `'`, `` ` ``) e literais de regex (`/.../`)."""
+    out: list[str] = []
+    n = len(texto)
+    i = 0
+    ultimo_sig = ""
+    ultima_palavra = ""
+    while i < n:
+        c = texto[i]
+        # Strings simples, duplas e template literals
+        if c in ('"', "'", "`"):
+            inicio = i
+            aspas = c
+            i += 1
+            while i < n:
+                ch = texto[i]
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == aspas:
+                    i += 1
+                    break
+                i += 1
+            out.append(texto[inicio:i])
+            ultimo_sig = aspas
+            ultima_palavra = ""
+            continue
+        if c == "/" and i + 1 < n:
+            prox = texto[i + 1]
+            # Comentário de bloco /* ... */
+            if prox == "*":
+                fim = texto.find("*/", i + 2)
+                bloco = texto[i:n if fim == -1 else fim + 2]
+                out.append("\n" if "\n" in bloco else " ")
+                i = n if fim == -1 else fim + 2
+                continue
+            # Comentário de linha // ...
+            if prox == "/":
+                fim = texto.find("\n", i + 2)
+                if fim == -1:
+                    break
+                i = fim
+                continue
+            # Literal de expressão regular /.../flags
+            if _pode_abrir_regex(ultimo_sig, ultima_palavra):
+                inicio = i
+                i += 1
+                em_classe = False
+                while i < n:
+                    ch = texto[i]
+                    if ch == "\\":
+                        i += 2
+                        continue
+                    if ch == "[":
+                        em_classe = True
+                    elif ch == "]":
+                        em_classe = False
+                    elif ch == "/" and not em_classe:
+                        i += 1
+                        while i < n and texto[i].isalpha():
+                            i += 1
+                        break
+                    elif ch == "\n":
+                        break
+                    i += 1
+                out.append(texto[inicio:i])
+                ultimo_sig = "/"
+                ultima_palavra = ""
+                continue
+        # Identificador (para reconhecer return/case/... antes de regex)
+        if c.isalpha() or c in ("_", "$"):
+            inicio = i
+            i += 1
+            while i < n and (texto[i].isalnum() or texto[i] in ("_", "$")):
+                i += 1
+            palavra = texto[inicio:i]
+            out.append(palavra)
+            ultimo_sig = palavra[-1]
+            ultima_palavra = palavra
+            continue
+        out.append(c)
+        if c == "\n":
+            if ultimo_sig not in _PONTUACAO_ANTES_REGEX:
+                ultimo_sig = "\n"
+                ultima_palavra = ""
+        elif not c.isspace():
+            ultimo_sig = c
+            ultima_palavra = ""
+        i += 1
+    return "".join(out)
+
+
 def minificar_js(texto: str) -> str:
-    # Só bloco /* */ e linha que COMEÇA com "//": um "//" no meio da
-    # linha pode estar dentro de string ("http://...").
-    texto = re.sub(r"/\*.*?\*/", "", texto, flags=re.DOTALL)
-    linhas = [linha.rstrip() for linha in texto.splitlines()
-              if not linha.strip().startswith("//")]
+    limpo = _remover_comentarios_js(texto)
+    linhas = [linha.rstrip() for linha in limpo.splitlines()]
     return "\n".join(linha for linha in linhas if linha.strip()) + "\n"
 
 
@@ -69,19 +187,24 @@ def conteudo(pasta: Path, nome: str) -> "tuple[bytes, str] | None":
     Refaz só quando o arquivo muda (mtime/tamanho)."""
     if nome not in ARQUIVOS:
         return None
-    caminho = Path(pasta) / nome
+    pasta_res = Path(pasta).resolve()
+    caminho = pasta_res / nome
     try:
         st = caminho.stat()
     except OSError:
         return None
-    chave = (st.st_mtime_ns, st.st_size)
-    guardado = _cache.get(nome)
-    if guardado and guardado[0] == chave:
+    chave_arquivo = (st.st_mtime_ns, st.st_size)
+    chave_cache = (str(pasta_res), nome)
+    guardado = _cache.get(chave_cache)
+    if guardado and guardado[0] == chave_arquivo:
         return guardado[1], guardado[2]
     with _trava:
+        guardado = _cache.get(chave_cache)
+        if guardado and guardado[0] == chave_arquivo:
+            return guardado[1], guardado[2]
         texto = caminho.read_text(encoding="utf-8")
         mini = minificar_css(texto) if nome.endswith(".css") else minificar_js(texto)
         dados = mini.encode("utf-8")
-        etag = hashlib.sha1(dados).hexdigest()[:20]
-        _cache[nome] = (chave, dados, etag)
+        etag = hashlib.sha1(dados, usedforsecurity=False).hexdigest()[:20]
+        _cache[chave_cache] = (chave_arquivo, dados, etag)
     return dados, etag

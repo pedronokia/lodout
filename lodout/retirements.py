@@ -138,15 +138,3 @@ def record_from_events(events: list, path: "Path | str | None" = None) -> list:
         if record(nome, quando, CHANNEL_ARMORY, fonte, path=path):
             gravados.append(nome)
     return gravados
-
-
-def years_since(reg: Optional[dict], now: Optional[float] = None) -> Optional[float]:
-    """Anos (fracionarios) desde a aposentadoria; None sem registro."""
-    if not reg:
-        return None
-    dia = _iso_day(reg.get("date"))
-    if not dia:
-        return None
-    ref = datetime.fromtimestamp(time.time() if now is None else now,
-                                 tz=timezone.utc).date()
-    return (ref - date.fromisoformat(dia)).days / 365.25

@@ -66,13 +66,19 @@ services:
     mem_limit: 512m
     pids_limit: 64
     healthcheck:
-      test: ["CMD", "python", "-c", "import os; assert os.access('/data', os.W_OK)"]
+      test: ["CMD", "test", "-w", "/data"]
       interval: 60s
       timeout: 5s
       retries: 3
       start_period: 15s
     environment:
       - LODOUT_WORKER_INTERVAL_HORAS=6
+      # 2 ciclos (12 h) + folga de 1 h: o padrão de 3 h disparava alerta falso
+      # depois de uma única falha com intervalo normal de 6 h.
+      - LODOUT_WORKER_ALERT_HORAS=13
+      # Modo de 1 requisição por item (listing page); worker._fonte_do_ciclo
+      # mantém trava automática pela validação sombra antes de ativar.
+      - LODOUT_SCAN_FONTE=pagina
       # 100 itens extras (~283 alvos no total). Em 19/11 subiu para 350
       # (~533) e cerca de metade das coletas passou a parar por limite da
       # Steam (429); em 25/11 voltou de 200 (~383) para 100 depois de 4 dos

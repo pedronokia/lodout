@@ -15,6 +15,7 @@ nos números (desde 27/11, como no site: sem a Geist Mono).
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import io
 from pathlib import Path
@@ -49,6 +50,7 @@ _CORES_RARIDADE = {
 _CACHE_MAX_ARQUIVOS = 800
 
 
+@functools.lru_cache(maxsize=64)
 def _fonte(tamanho: int, peso: int = 400,
            familia: str = "geist") -> ImageFont.FreeTypeFont:
     """Fonte do cartão. Cada número aparece sozinho (nota, preço), então
@@ -87,16 +89,33 @@ _LOGO = Path(__file__).parent / "static" / "logo-escura-og.png"
 _SIMBOLO = Path(__file__).parent / "static" / "logo-L.png"
 
 
+@functools.lru_cache(maxsize=8)
+def _carregar_logo(largura: int) -> Image.Image:
+    with Image.open(_LOGO) as raw:
+        logo = raw.convert("RGBA")
+    out = logo.resize((largura, round(logo.height * largura / logo.width)), Image.LANCZOS)
+    out.load()
+    return out
+
+
+@functools.lru_cache(maxsize=8)
+def _carregar_simbolo(altura: int, opacidade: float = 1.0) -> Image.Image:
+    with Image.open(_SIMBOLO) as raw:
+        simbolo = raw.convert("RGBA")
+    largura = round(simbolo.width * altura / simbolo.height)
+    out = simbolo.resize((largura, altura), Image.LANCZOS)
+    if opacidade < 1:
+        out.putalpha(out.getchannel("A").point(lambda a: round(a * opacidade)))
+    out.load()
+    return out
+
+
 def _simbolo(img: Image.Image, x: int, y: int, altura: int,
              opacidade: float = 1.0) -> None:
     """Símbolo de reserva: inicial l do monograma do site (static/logo-L.svg
     em PNG transparente), usada só quando o item não tem ícone em cache.
     (x, y) é o canto de cima à esquerda e `altura` a altura em pixels."""
-    simbolo = Image.open(_SIMBOLO).convert("RGBA")
-    largura = round(simbolo.width * altura / simbolo.height)
-    simbolo = simbolo.resize((largura, altura), Image.LANCZOS)
-    if opacidade < 1:
-        simbolo.putalpha(simbolo.getchannel("A").point(lambda a: round(a * opacidade)))
+    simbolo = _carregar_simbolo(altura, opacidade)
     img.paste(simbolo, (x, y), simbolo)
 
 
@@ -124,9 +143,7 @@ def cartao_padrao() -> bytes:
     brilhos: o texto e a marca são os únicos elementos."""
     img = Image.new("RGB", (LARGURA, ALTURA), _FUNDO)
     d = ImageDraw.Draw(img)
-    logo = Image.open(_LOGO).convert("RGBA")
-    larg = 500
-    logo = logo.resize((larg, round(logo.height * larg / logo.width)), Image.LANCZOS)
+    logo = _carregar_logo(500)
     img.paste(logo, (100, 100), logo)
     d.text((100, 350), "Entenda o mercado de skins",
            font=_fonte(64, 800, "outfit"), fill=_TEXTO)
@@ -159,7 +176,8 @@ def cartao_item(nome_fmt: str, nota: "int | None", preco_fmt: str,
                         fill=_SUPERFICIE, outline=cor_rar, width=4)
     if icone:
         try:
-            ic = Image.open(io.BytesIO(icone)).convert("RGBA")
+            with Image.open(io.BytesIO(icone)) as raw_ic:
+                ic = raw_ic.convert("RGBA")
             ic.thumbnail((qt - 60, qt - 60), Image.LANCZOS)
             img.paste(ic, (qx + (qt - ic.width) // 2,
                            qy + (qt - ic.height) // 2), ic)
@@ -168,10 +186,8 @@ def cartao_item(nome_fmt: str, nota: "int | None", preco_fmt: str,
     if not icone:
         # Sem ícone do item: o símbolo da marca, apagado, no lugar.
         alt = 150
-        with Image.open(_SIMBOLO) as s:
-            larg = round(alt * s.width / s.height)
-        _simbolo(img, qx + (qt - larg) // 2, qy + (qt - alt) // 2, alt,
-                 opacidade=0.3)
+        simb = _carregar_simbolo(alt, 0.3)
+        img.paste(simb, (qx + (qt - simb.width) // 2, qy + (qt - alt) // 2), simb)
 
     x = qx + qt + 60
     largura_txt = LARGURA - x - 70
@@ -209,11 +225,8 @@ def cartao_item(nome_fmt: str, nota: "int | None", preco_fmt: str,
                font=_fonte(tam, 700), fill=_TEXTO)
 
     # Rodapé com a mesma marca do cartão padrão, sem TM.
-    marca = Image.open(_LOGO).convert("RGBA")
     larg_marca = 150
-    marca = marca.resize((larg_marca,
-                          round(marca.height * larg_marca / marca.width)),
-                         Image.LANCZOS)
+    marca = _carregar_logo(larg_marca)
     y_rod = ALTURA - 96
     img.paste(marca, (x, y_rod), marca)
     tx = x + larg_marca + 16
@@ -236,8 +249,8 @@ def cartao_item_em_cache(nome_fmt: str, nota, preco_fmt: str,
     ou preço novos geram arquivo novo; os velhos saem pelo teto."""
     chave = hashlib.sha1("|".join([
         nome_fmt, str(nota), preco_fmt, raridade or "",
-        hashlib.sha1(icone).hexdigest() if icone else "-",
-        "v7"]).encode("utf-8")).hexdigest()  # v7: números em Geist (27/11)
+        hashlib.sha1(icone, usedforsecurity=False).hexdigest() if icone else "-",
+        "v7"]).encode("utf-8"), usedforsecurity=False).hexdigest()  # v7: números em Geist (27/11)
     pasta = _dir_cache()
     caminho = pasta / f"{chave}.png"
     try:
@@ -248,9 +261,19 @@ def cartao_item_em_cache(nome_fmt: str, nota, preco_fmt: str,
     try:
         pasta.mkdir(parents=True, exist_ok=True)
         atomic_write_bytes(caminho, dados)
-        arquivos = sorted(pasta.glob("*.png"), key=lambda p: p.stat().st_mtime)
-        for velho in arquivos[:-_CACHE_MAX_ARQUIVOS]:
-            velho.unlink(missing_ok=True)
+        arquivos = []
+        for p in pasta.glob("*.png"):
+            try:
+                arquivos.append((p.stat().st_mtime, p))
+            except OSError:
+                continue
+        if len(arquivos) > _CACHE_MAX_ARQUIVOS:
+            arquivos.sort(key=lambda par: par[0])
+            for _mtime, velho in arquivos[:-_CACHE_MAX_ARQUIVOS]:
+                try:
+                    velho.unlink(missing_ok=True)
+                except OSError:
+                    pass
     except OSError:
         pass
     return dados

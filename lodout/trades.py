@@ -1,3 +1,4 @@
+"""Montagem de registro de venda encerrada (usado por `public_site/user_vendidos.py`)."""
 from __future__ import annotations
 
 import time
@@ -12,7 +13,7 @@ def build_trade(name: str, buy_cost: float, sell_price: float,
                 source: str = "manual",
                 steam_event_id: str | None = None,
                 sell_ts: float | None = None) -> dict:
-    """Monta o registro de venda/trade já com taxa da Steam descontada."""
+    """Monta o registro de venda com líquido descontando a taxa da Steam."""
     cost_total = buy_cost * quantity
     net = net_proceeds(sell_price) * quantity
     pnl = net - cost_total

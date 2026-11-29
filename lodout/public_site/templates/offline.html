@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sem internet — Lodout</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ static_v('favicon-32.png') }}">
+  <link rel="stylesheet" href="{{ static_v('style.css') }}">
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  {# Página que o service worker mostra quando o app abre sem internet
+     (auditoria 28/11). Sem preço nem nota de propósito: o site não guarda
+     páginas no aparelho para não mostrar valor antigo como se fosse de
+     agora. Sem o link da conta, que depende da sessão. #}
+  <header class="topo">
+    <div class="topo-linha">
+      <div class="titulo-logo">{% include "partials/_logo.html" %}</div>
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-texto">
+    <header class="cabecalho-pagina">
+      <h1 class="titulo-pagina">Sem conexão com a internet</h1>
+      <p class="descricao-pagina">Os preços e as notas do Lodout vêm da internet. Para não mostrar valores antigos como se fossem de agora, o site não guarda as páginas no aparelho.</p>
+    </header>
+    <p>Quando a conexão voltar, abra de novo:</p>
+    <div class="acoes-erro">
+      <a class="acao-texto" href="{{ url_for('index') }}">Página inicial</a>
+      <a class="acao-texto" href="{{ url_for('ranking_page') }}">Ranking</a>
+    </div>
+  </main>
+</body>
+</html>

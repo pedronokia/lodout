@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import time
 
-from flask import Blueprint, flash, redirect, render_template, session, url_for
+from flask import (
+    Blueprint, flash, redirect, render_template, request, session, url_for,
+)
 
 from lodout.localization import localize_name
 from lodout.public_site import fmt, user_vendidos
@@ -36,6 +38,7 @@ def listar():
         pnl = v.get("pnl") or 0
         vendidos.append({
             "index": i,
+            "venda_id": v.get("id") or "",
             "nome": localize_name(v.get("name") or ""),
             "nome_steam": v.get("name") or "",
             "quantidade": int(v.get("quantity") or 1),
@@ -73,7 +76,17 @@ def desfazer_venda(index: int):
     16/11, rodada 2; antes só dava para apagar, e o item sumia de vez)."""
     from lodout.public_site import recuperar_posicoes, user_portfolio
     steamid = session["steamid"]
-    tirado = user_vendidos.remover(steamid, index)
+    venda_id = (request.form.get("venda_id") or "").strip() or None
+    venda_name = (request.form.get("venda_name") or "").strip() or None
+    venda_ts_raw = (request.form.get("venda_ts") or "").strip()
+    venda_ts = None
+    if venda_ts_raw:
+        try:
+            venda_ts = float(venda_ts_raw)
+        except ValueError:
+            venda_ts = None
+    tirado = user_vendidos.remover(
+        steamid, index, venda_id=venda_id, sell_ts=venda_ts, name=venda_name)
     if not tirado:
         return redirect(url_for("history.listar"))
     nome = tirado.get("name") or ""

@@ -11,21 +11,18 @@ ciclo de 6h sem sucesso mandaria outro alerta pro mesmo incidente.
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import time
 from pathlib import Path
 
-from lodout._paths import DATA_DIR, atomic_write_text, load_json_record
+from lodout import _paths
+from lodout._paths import atomic_write_text, load_json_record
 from lodout.public_site import catalogo, db_backup, discord_notify
 from lodout._ambiente import ambiente
 
-_ESTADO_PATH = DATA_DIR / "worker_alert_state.json"
 _HORAS_LIMITE_DEFAULT = 3.0
 _DEDUP_HORAS = 6.0
 
-_ESTADO_DISCO_PATH = DATA_DIR / "disk_alert_state.json"
-_ESTADO_QUALIDADE_PATH = DATA_DIR / "scan_quality_alert_state.json"
 # Cobertura (itens com preço novo / alvos) abaixo disto num ciclo que
 # "deu certo" é scan degradado -- o alerta de atraso acima não vê isso.
 _COBERTURA_MIN_PCT = 85.0
@@ -33,14 +30,12 @@ _DEDUP_QUALIDADE_HORAS = 24.0
 _DISCO_LIVRE_PCT_LIMITE = 10.0
 _DEDUP_DISCO_HORAS = 24.0
 
-_ESTADO_BACKUP_PATH = DATA_DIR / "backup_alert_state.json"
 # Os três grupos renovam a cada ~20h (db_backup._INTERVALO_MIN_S); 48h é
 # 2x essa janela -- margem pra 1 ciclo perdido (Steam bloqueando, VM
 # reiniciando) não virar alarme falso.
 _BACKUP_IDADE_LIMITE_H = 48.0
 _DEDUP_BACKUP_HORAS = 24.0
 
-_ESTADO_CATALOGO_PATH = DATA_DIR / "catalogo_alert_state.json"
 # Uma volta completa renova a cada ~24h (catalogo._INTERVALO_RODADA_H_
 # PADRAO); 72h é 3x essa janela -- margem pra 1-2 voltas perdidas por
 # bloqueio real da Steam não virarem alarme falso.
@@ -50,6 +45,12 @@ _DEDUP_CATALOGO_HORAS = 24.0
 # volta completa. Com 3+ fatias perdidas, avisa na hora em vez de esperar
 # as 72h do alerta genérico (25/11: 10 fatias puladas e "completa" no ar).
 _CATALOGO_404_FATIAS_ALERTA = 3
+
+
+def _caminho_estado(nome: str, path: "Path | str | None" = None) -> Path:
+    if path is not None:
+        return Path(path)
+    return Path(_paths.DATA_DIR) / nome
 
 
 def verificar_e_alertar(historico_ciclos: list[dict],
@@ -70,7 +71,7 @@ def verificar_e_alertar(historico_ciclos: list[dict],
     if horas_sem_sucesso < limite_horas:
         return False
 
-    p = Path(path) if path is not None else _ESTADO_PATH
+    p = _caminho_estado("worker_alert_state.json", path)
     estado = load_json_record(p, {})
     if not isinstance(estado, dict):
         estado = {}
@@ -79,7 +80,7 @@ def verificar_e_alertar(historico_ciclos: list[dict],
 
     enviado = discord_notify.enviar(
         webhook,
-        f"⚠️ Lodout: o worker está há {horas_sem_sucesso:.1f}h sem "
+        f"⚠️ Lodout: o worker está há {horas_sem_sucesso:.1f}".replace(".", ",") + "h sem "
         "trazer nenhum item (provável bloqueio da Steam). Ver /status ou "
         "/admin pro histórico de ciclos.")
     if enviado:
@@ -102,7 +103,7 @@ def verificar_disco_e_alertar(now: "float | None" = None,
     if not webhook:
         return False
     try:
-        uso = shutil.disk_usage(DATA_DIR)
+        uso = shutil.disk_usage(_paths.DATA_DIR)
     except OSError:
         return False
     if not uso.total:
@@ -112,7 +113,7 @@ def verificar_disco_e_alertar(now: "float | None" = None,
         return False
 
     agora = time.time() if now is None else now
-    p = Path(path) if path is not None else _ESTADO_DISCO_PATH
+    p = _caminho_estado("disk_alert_state.json", path)
     estado = load_json_record(p, {})
     if not isinstance(estado, dict):
         estado = {}
@@ -121,7 +122,7 @@ def verificar_disco_e_alertar(now: "float | None" = None,
 
     enviado = discord_notify.enviar(
         webhook,
-        f"⚠️ Lodout: disco com só {livre_pct:.1f}% livre na VM. "
+        f"⚠️ Lodout: disco com só {livre_pct:.1f}".replace(".", ",") + "% livre na VM. "
         "Ver /admin pro tamanho do banco/backups.")
     if enviado:
         try:
@@ -183,7 +184,7 @@ def verificar_qualidade_e_alertar(historico_ciclos: list[dict],
         return False  # zero item já é do alerta de atraso
 
     agora = time.time() if now is None else now
-    p = Path(path) if path is not None else _ESTADO_QUALIDADE_PATH
+    p = _caminho_estado("scan_quality_alert_state.json", path)
     estado = load_json_record(p, {})
     if not isinstance(estado, dict):
         estado = {}
@@ -227,7 +228,7 @@ def verificar_backup_e_alertar(now: "float | None" = None,
     if not atrasados:
         return False
 
-    p = Path(path) if path is not None else _ESTADO_BACKUP_PATH
+    p = _caminho_estado("backup_alert_state.json", path)
     estado = load_json_record(p, {})
     if not isinstance(estado, dict):
         estado = {}
@@ -261,13 +262,24 @@ def verificar_catalogo_e_alertar(now: "float | None" = None,
         return False
     resumo = catalogo.resumo()
     agora = time.time() if now is None else now
+    p = _caminho_estado("catalogo_alert_state.json", path)
+    estado = load_json_record(p, {})
+    if not isinstance(estado, dict):
+        estado = {}
+    ultimo_alerta = float(estado.get("ultimo_alerta_ts") or 0)
+    if agora - ultimo_alerta < _DEDUP_CATALOGO_HORAS * 3600:
+        return False
+
     puladas = int(resumo.get("erros_404_fatias_rodada") or 0)
     fim_rodada = float(resumo.get("fim_ultima_rodada_ts") or 0)
     falha_404 = (resumo.get("motivo") == "incompleta_404"
                  and puladas >= _CATALOGO_404_FATIAS_ALERTA
                  and fim_rodada > 0)
+    # A mesma rodada 404 já alertada não dispara o aviso 404 de novo,
+    # mas continua caindo na checagem de idade (>72h) da última volta completa.
+    alertar_404 = falha_404 and fim_rodada > ultimo_alerta
     idade_h = 0.0
-    if not falha_404:
+    if not alertar_404:
         ultima = resumo.get("ultima_completa_ts")
         if not ultima:
             return False
@@ -275,19 +287,7 @@ def verificar_catalogo_e_alertar(now: "float | None" = None,
         if idade_h <= _CATALOGO_IDADE_LIMITE_H:
             return False
 
-    p = Path(path) if path is not None else _ESTADO_CATALOGO_PATH
-    estado = load_json_record(p, {})
-    if not isinstance(estado, dict):
-        estado = {}
-    ultimo_alerta = float(estado.get("ultimo_alerta_ts") or 0)
-    if agora - ultimo_alerta < _DEDUP_CATALOGO_HORAS * 3600:
-        return False
-    # A mesma rodada já alertada não dispara de novo só porque o worker
-    # conferiu outra vez no mesmo dia.
-    if falha_404 and fim_rodada <= ultimo_alerta:
-        return False
-
-    if falha_404:
+    if alertar_404:
         texto = (
             f"⚠️ Lodout: catálogo amplo terminou uma rodada com "
             f"{puladas} categoria(s) sem acesso (404) e só "

@@ -2,7 +2,6 @@
 nenhuma conclusão sobre o modelo. Series sintéticas, sem rede."""
 from __future__ import annotations
 
-import time
 
 import pytest
 
@@ -213,20 +212,6 @@ def test_avaliar_vazio_sem_itens():
     relatorio = backtest.avaliar([], horizon_days=90)
     assert relatorio == {"n": 0, "spearman": None, "pearson": None,
                          "horizon_days": 90}
-
-
-def test_comparar_on_off_chama_ligar_e_desligar_na_ordem_certa():
-    chamadas = []
-    serie = _serie_diaria(60, lambda i: 100.0 - i * 0.3)
-    itens = [{"name": "AK-47 | Redline (Field-Tested)",
-             "price_history": serie, "is_container": False}]
-    resultado = backtest.comparar_on_off(
-        itens, horizon_days=10,
-        ligar=lambda: chamadas.append("on"),
-        desligar=lambda: chamadas.append("off"),
-        intervalo_dias=5.0, agora=serie[-1]["time"])
-    assert chamadas == ["off", "on", "off"]
-    assert "on" in resultado and "off" in resultado
 
 
 # ── split_itens: holdout item-level, estratificado ──────────────

@@ -461,7 +461,7 @@ def test_parse_volume_with_commas():
     assert steam_api._parse_volume("1,234") == 1234
 
 
-# ── get_market_overview ────────────────────────────────────────────
+# ── get_market_overview ─────────────────────────────────────────────
 
 
 def _fake_http(code, body):
@@ -474,9 +474,8 @@ def test_get_market_overview_no_data(monkeypatch):
 
 
 def test_get_market_overview_not_successful(monkeypatch):
-    monkeypatch.setattr(
-        "lodout.steam_api._http_get",
-        _fake_http(200, '{"success": false}'))
+    monkeypatch.setattr("lodout.steam_api._http_get",
+                        _fake_http(200, '{"success": false}'))
     assert steam_api.get_market_overview("AK") is None
 
 
@@ -715,6 +714,9 @@ def test_fetch_inventory_paginacao_dorme_entre_paginas_nao_antes_da_1a(monkeypat
     assert status == "ok"
     assert len(chamadas) == 2
     assert sonos == [steam_api.RATE_LIMIT_DELAY_S]
+
+
+# ── fetch_public_inventory wrapper ─────────────────────────────────
 
 
 # ── _js_unescape adicional ─────────────────────────────────────────

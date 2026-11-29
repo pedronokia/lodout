@@ -26,12 +26,13 @@ _CACHE_SNAPSHOTS: dict = {"chave": None, "dados": []}
 
 
 def save_snapshot(results: list[dict],
-                  path: Path | str = _RANKINGS_PATH) -> dict:
+                  path: Path | str | None = None) -> dict:
     """Grava snapshot dos resultados de um scan.
 
     results: lista de {name, score, ...} ordenada por score desc.
     Retorna o snapshot gravado.
     """
+    path = _RANKINGS_PATH if path is None else path
     # Desempate pela nota bruta (antes do clamp em 100) -- mesmo
     # motivo de recommendations.buy_candidates: sem isso, itens
     # empatados em 100 (comum: o modelo não tem teto antes do clamp)
@@ -64,8 +65,9 @@ def save_snapshot(results: list[dict],
     return snapshot
 
 
-def load_snapshots(path: Path | str = _RANKINGS_PATH) -> list[dict]:
+def load_snapshots(path: Path | str | None = None) -> list[dict]:
     """Retorna todos os snapshots (mais recente por ultimo)."""
+    path = _RANKINGS_PATH if path is None else path
     p = Path(path)
     try:
         st = p.stat()
@@ -79,8 +81,9 @@ def load_snapshots(path: Path | str = _RANKINGS_PATH) -> list[dict]:
     return list(_CACHE_SNAPSHOTS["dados"])
 
 
-def latest_before(ts: float, path: Path | str = _RANKINGS_PATH) -> dict | None:
+def latest_before(ts: float, path: Path | str | None = None) -> dict | None:
     """Retorna o snapshot mais recente anterior a ts (ex: snapshot de uma semana atras)."""
+    path = _RANKINGS_PATH if path is None else path
     snaps = load_snapshots(path)
     candidates = [s for s in snaps if s.get("ts", 0) < ts]
     return candidates[-1] if candidates else None

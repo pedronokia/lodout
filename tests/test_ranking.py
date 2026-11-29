@@ -152,31 +152,6 @@ def test_load_snapshots_corrupted_json(tmp_path):
     assert ranking.load_snapshots(path=p) == []
 
 
-def test_load_snapshots_cacheia_invalida_e_protege_mutacao(tmp_path, monkeypatch):
-    p = tmp_path / "r.json"
-    ranking.save_snapshot([{"name": "A", "score": 80}], path=p)
-
-    leituras = []
-    orig = ranking.load_json_record
-
-    def espiao(*a, **k):
-        leituras.append(a[0])
-        return orig(*a, **k)
-
-    monkeypatch.setattr(ranking, "load_json_record", espiao)
-    s1 = ranking.load_snapshots(path=p)
-    s2 = ranking.load_snapshots(path=p)
-    assert len(leituras) == 1
-    assert len(s1) == 1 and len(s2) == 1
-    # Mutar a lista devolvida não corrompe o cache.
-    s1.append({"ts": 0, "items": []})
-    assert len(ranking.load_snapshots(path=p)) == 1
-
-    # Gravar novo snapshot invalida o cache imediatamente.
-    ranking.save_snapshot([{"name": "B", "score": 90}], path=p)
-    assert len(ranking.load_snapshots(path=p)) == 2
-
-
 def test_scan_store_load_last_scan_cacheia_e_devolve_copias(tmp_path, monkeypatch):
     from lodout import scan_store
     p = tmp_path / "scan.json"

@@ -76,25 +76,31 @@ def ignorados(steamid: str) -> "set[str]":
     return {n for n in lista if isinstance(n, str)} if isinstance(lista, list) else set()
 
 
-def _gravar_ignorados(steamid: str, nomes: "set[str]") -> None:
-    prefs = user_store.load_user_json(steamid, "preferencias", {}) or {}
-    if not isinstance(prefs, dict):
-        prefs = {}
-    prefs[_CHAVE_IGNORAR] = sorted(nomes)
-    user_store.save_user_json(steamid, "preferencias", prefs)
+def _mutar_ignorados(steamid: str, operacao) -> None:
+    def _mut(atual):
+        prefs = dict(atual) if isinstance(atual, dict) else {}
+        lista = prefs.get(_CHAVE_IGNORAR)
+        atuais = {n for n in lista if isinstance(n, str)} if isinstance(lista, list) else set()
+        novos = operacao(atuais)
+        if novos == atuais:
+            return False, prefs, None
+        prefs[_CHAVE_IGNORAR] = sorted(novos)
+        return True, prefs, None
+
+    user_store.update_user_json(steamid, "preferencias", dict, _mut)
 
 
 def ignorar(steamid: str, nomes) -> None:
     novos = {n for n in nomes if n}
-    atuais = ignorados(steamid)
-    if not novos <= atuais:
-        _gravar_ignorados(steamid, atuais | novos)
+    if not novos:
+        return
+    _mutar_ignorados(steamid, lambda atuais: atuais | novos)
 
 
 def deixar_de_ignorar(steamid: str, nome: str) -> None:
-    atuais = ignorados(steamid)
-    if nome in atuais:
-        _gravar_ignorados(steamid, atuais - {nome})
+    if not nome:
+        return
+    _mutar_ignorados(steamid, lambda atuais: atuais - {nome})
 
 
 def planejar(steamid: str, atuais: "list[dict]", backups: "list[Path]",

@@ -182,6 +182,7 @@ jobs:
           python scripts/smoke_test.py "https://${dominio}"
 
       - name: Rollback automático do web em caso de falha na validação
+        id: rollback
         if: ${{ failure() && steps.deploy_web.outcome == 'success' }}
         uses: appleboy/ssh-action@v1.2.5
         env:
@@ -240,10 +241,12 @@ jobs:
             echo "Rollback concluído para ${PREV_SHA:0:7}."
 
       - name: Avisa no Discord se o deploy falhou
-        if: ${{ failure() && steps.deploy_web.outcome == 'success' }}
+        if: ${{ failure() }}
         env:
           ADMIN_DISCORD_WEBHOOK: ${{ secrets.ADMIN_DISCORD_WEBHOOK }}
           COMMIT_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          DEPLOY_WEB_OUTCOME: ${{ steps.deploy_web.outcome }}
+          ROLLBACK_OUTCOME: ${{ steps.rollback.outcome }}
         run: |
           python3 -c '
           import json, os, urllib.request
@@ -251,7 +254,14 @@ jobs:
           if not url:
               raise SystemExit(0)
           sha = os.environ["COMMIT_SHA"][:7]
-          msg = f"🚨 Lodout: deploy do commit `{sha}` falhou em /readyz ou smoke_test e o web foi revertido automaticamente para a versão anterior."
+          deploy_web = os.environ.get("DEPLOY_WEB_OUTCOME", "")
+          rollback = os.environ.get("ROLLBACK_OUTCOME", "")
+          if deploy_web != "success":
+              msg = f"🚨 Lodout: deploy do commit `{sha}` falhou na etapa de subir o web na VM (SSH/Docker). Confira os logs do Actions."
+          elif rollback == "success":
+              msg = f"🚨 Lodout: deploy do commit `{sha}` falhou em /readyz ou smoke_test e o web foi revertido automaticamente para a versão anterior."
+          else:
+              msg = f"🚨 Lodout: CRÍTICO — deploy do commit `{sha}` falhou na validação e o rollback automático também falhou (`{rollback}`). Ação manual necessária."
           req = urllib.request.Request(
               url,
               data=json.dumps({"content": msg}).encode("utf-8"),

@@ -47,32 +47,54 @@ def adicionar(steamid: str, deu: "list[dict]", recebeu: "list[dict]",
         "recebeu": [dict(i) for i in recebeu][:MAX_ITENS_POR_LADO],
         "notas": (notas or "")[:300],
     }
-    registros = load(steamid, path=path)
-    registros.append(troca)
-    user_store.save_user_json(steamid, _KIND, registros, path=path)
-    return troca
+
+    def _mut(atual):
+        registros = list(atual) if isinstance(atual, list) else []
+        registros.append(troca)
+        return True, registros, troca
+
+    _, salva = user_store.update_user_json(steamid, _KIND, list, _mut, path=path)
+    return salva
 
 
 def remover(steamid: str, index: int, path: "Path | str | None" = None) -> "dict | None":
-    registros = load(steamid, path=path)
-    if not (0 <= index < len(registros)):
-        return None
-    tirado = registros.pop(index)
-    user_store.save_user_json(steamid, _KIND, registros, path=path)
+    def _mut(atual):
+        registros = list(atual) if isinstance(atual, list) else []
+        if not (0 <= index < len(registros)):
+            return False, registros, None
+        tirado = registros.pop(index)
+        return True, registros, tirado
+
+    _, tirado = user_store.update_user_json(steamid, _KIND, list, _mut, path=path)
     return tirado
 
 
 def migrar_trades_antigos(steamid: str, path: "Path | str | None" = None) -> int:
     """Leva os registros antigos de compra e venda ("Meus trades" até
     17/11) para "Itens vendidos". Devolve quantos foram movidos (0 se não
-    havia nada). Executa numa única transação `BEGIN IMMEDIATE` para que
-    duas abas concorrentes nunca dupliquem as vendas migradas."""
+    havia nada). Faz leitura leve primeiro para não adquirir lock de escrita
+    em GET quando já não há nada a migrar; só abre `BEGIN IMMEDIATE` quando
+    há dados antigos, relendo dentro da transação para evitar duplicidade."""
     import json
     from lodout.public_site import db
 
     conn = db.connect(path)
-    conn.isolation_level = None
     try:
+        # Caminho rápido só leitura (99,9% das visitas): evita BEGIN IMMEDIATE em GET.
+        row_prev = conn.execute(
+            "SELECT payload FROM user_data WHERE steamid = ? AND kind = ?",
+            (steamid, _KIND_ANTIGO),
+        ).fetchone()
+        if row_prev is None:
+            return 0
+        try:
+            prev_antigos = json.loads(row_prev[0])
+        except ValueError:
+            return 0
+        if not isinstance(prev_antigos, list) or not prev_antigos:
+            return 0
+
+        conn.isolation_level = None
         conn.execute("BEGIN IMMEDIATE")
         row_ant = conn.execute(
             "SELECT payload FROM user_data WHERE steamid = ? AND kind = ?",
