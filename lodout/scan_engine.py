@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import inspect
 import json
 import sys
 import math
@@ -89,7 +90,8 @@ def _mediana_volume_24h(price_history: "list | None") -> "tuple[float | None, in
 def scan_item(name: str, category: str | None = None,
              price_cache: "PriceCache | None" = None,
              fonte: str = "ambas",
-             fator_preco: "float | None" = None) -> dict | None:
+             fator_preco: "float | None" = None,
+             ritmo: float = 1.0) -> dict | None:
     """Avalia um item: preço, veredito, score + breakdown, riscos.
 
     `category` alimenta a exclusão de `pump_risk` por evento da Valve
@@ -106,6 +108,7 @@ def scan_item(name: str, category: str | None = None,
     as 2 requisições de sempre.
     """
     overview_real = False
+    fator_ritmo = max(1.0, float(ritmo or 1.0))
     try:
         if steam_api.has_cached_page_data(name):
             # Página emprestada de um desgaste "irmão" (mesmo payload da
@@ -119,15 +122,21 @@ def scan_item(name: str, category: str | None = None,
             overview_real = overview is not None
         elif fonte == "pagina" and fator_preco:
             page = steam_api.get_market_page_data(name)
+            if page is None and steam_api.em_cooldown("market_listings"):
+                return None
             overview = _overview_da_pagina(page, fator_preco)
             if overview is None:
-                time.sleep(steam_api.RATE_LIMIT_DELAY_S)
+                time.sleep(steam_api.RATE_LIMIT_DELAY_S * fator_ritmo)
                 overview = steam_api.get_market_overview(name)
                 overview_real = overview is not None
         else:
             overview = steam_api.get_market_overview(name)
             overview_real = overview is not None
-            time.sleep(steam_api.RATE_LIMIT_DELAY_S)
+            # Se priceoverview acabou de levar 429, não faz a 2ª requisição
+            # (market_listings) em seguida — evita duplicar 429 no mesmo item.
+            if overview is None and steam_api.em_cooldown("priceoverview"):
+                return None
+            time.sleep(steam_api.RATE_LIMIT_DELAY_S * fator_ritmo)
             page = steam_api.get_market_page_data(name)
     except Exception as e:
         print(f"WARNING: scan_item({name}) failed: {e}", file=sys.stderr)
@@ -719,10 +728,16 @@ def run_full_scan(categories: "dict[str, list[str]] | None" = None,
         # sort é estável: empate mantém a ordem das categorias.
         items.sort(key=lambda it: prioridade.get(it[0], 0.0))
 
-    # Só repassa a fonte quando não é a padrão (os fakes de teste de
-    # scan_item não conhecem os parâmetros novos).
+    # Só repassa parâmetros extras quando não são o padrão (os fakes de
+    # teste de scan_item podem não conhecer fonte/fator_preco/ritmo).
     extra_item = ({"fonte": fonte, "fator_preco": fator_preco}
                   if fonte != "ambas" else {})
+    if ritmo > 1.0:
+        try:
+            if "ritmo" in inspect.signature(scan_item).parameters:
+                extra_item["ritmo"] = ritmo
+        except (TypeError, ValueError):
+            pass
 
     results: list[dict] = []
     sem_resultado: list[str] = []

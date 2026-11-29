@@ -737,9 +737,21 @@ def espera_ate_proximo_ciclo(intervalo_horas: float,
 _RETENTATIVA_VAZIO_H = (1.0, 2.0, 4.0)
 
 
-def _espera_apos_ciclo(intervalo_horas: float, vazios_seguidos: int) -> float:
-    """Segundos até o próximo ciclo depois de um ciclo terminar."""
+def _espera_apos_ciclo(intervalo_horas: float, vazios_seguidos: int,
+                       por_429: bool = False) -> float:
+    """Segundos até o próximo ciclo depois de um ciclo terminar.
+
+    Quando o ciclo terminou vazio por bloqueio 429 da Steam, aguarda o
+    intervalo cheio (ex. 6 h) para o IP esfriar em vez de tentar de novo em
+    1 h e perpetuar a cadeia de bloqueios."""
     if vazios_seguidos <= 0:
+        return intervalo_horas * 3600
+    if por_429:
+        _logger.info(
+            "Ciclo sem nenhum item por bloqueio 429 (%d seguido(s)): "
+            "aguardando intervalo cheio de %.1f h",
+            vazios_seguidos, intervalo_horas,
+        )
         return intervalo_horas * 3600
     idx = min(vazios_seguidos, len(_RETENTATIVA_VAZIO_H)) - 1
     horas = min(intervalo_horas, _RETENTATIVA_VAZIO_H[idx])
@@ -1007,7 +1019,7 @@ def _manutencao_pos_ciclo(data_dir: "Path | None" = None) -> dict[str, int]:
     pasta = Path(data_dir) if data_dir is not None else Path(_paths.DATA_DIR)
     checkpoints = 0
     for nome in ("public_site.db", "notas_historico.sqlite3",
-                 "catalogo.sqlite3", "online.sqlite3"):
+                 "catalogo.sqlite3", "online.sqlite3", "visitas.sqlite3"):
         caminho = pasta / nome
         if not caminho.is_file():
             continue
@@ -1095,8 +1107,13 @@ def main(intervalo_horas: "float | None" = None) -> None:
                 if _parar:
                     return
                 vazios_seguidos = 0 if trouxe else vazios_seguidos + 1
+                por_429 = False
+                if not trouxe:
+                    hist = scan_store.load_historico_ciclos()
+                    if hist:
+                        por_429 = bool(hist[-1].get("encerrou_por_429"))
                 _dormir_com_rodadas_top(
-                    _espera_apos_ciclo(intervalo_horas, vazios_seguidos),
+                    _espera_apos_ciclo(intervalo_horas, vazios_seguidos, por_429=por_429),
                     permitido=trouxe)
     except RuntimeError as e:
         _logger.error("worker encerrado: %s", e)

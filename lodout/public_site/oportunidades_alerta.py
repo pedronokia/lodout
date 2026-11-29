@@ -111,7 +111,9 @@ def montar_embed(oportunidades: dict, base_url: str = "https://lodout.com") -> d
     fields = []
 
     mn = oportunidades.get("maior_nota")
+    vistos: set[str] = set()
     if mn:
+        vistos.add(mn["name"])
         nome = _nome_exibicao(mn)
         preco = _preco_exibicao(mn)
         score = int(mn.get("score") or 0)
@@ -123,6 +125,7 @@ def montar_embed(oportunidades: dict, base_url: str = "https://lodout.com") -> d
 
     mq = oportunidades.get("maior_queda")
     if mq:
+        vistos.add(mq["name"])
         nome = _nome_exibicao(mq)
         preco = _preco_exibicao(mq)
         pct = float(mq["variacao_pct"])
@@ -133,7 +136,8 @@ def montar_embed(oportunidades: dict, base_url: str = "https://lodout.com") -> d
         })
 
     vol = oportunidades.get("mais_negociado")
-    if vol and vol != mn:
+    if vol and vol["name"] not in vistos:
+        vistos.add(vol["name"])
         nome = _nome_exibicao(vol)
         preco = _preco_exibicao(vol)
         v_num = int(vol["volume"])
@@ -145,7 +149,8 @@ def montar_embed(oportunidades: dict, base_url: str = "https://lodout.com") -> d
         })
 
     dc = oportunidades.get("destaque_container")
-    if dc and dc not in (mn, mq, vol):
+    if dc and dc["name"] not in vistos:
+        vistos.add(dc["name"])
         nome = _nome_exibicao(dc)
         preco = _preco_exibicao(dc)
         score = int(dc.get("score") or 0)
