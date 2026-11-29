@@ -1,13 +1,22 @@
 // Service worker mínimo, só pra cumprir o requisito de instalabilidade
 // (Chrome exige um SW com handler de "fetch" pra contar como PWA
-// "installable"). Nunca cacheia HTML/API -- o scan muda, e uma página
-// em cache mostraria preço velho como se fosse de agora. Só os
+// "installable"). Nunca cacheia HTML/API com dados -- o scan muda, e uma
+// página em cache mostraria preço velho como se fosse de agora (a única
+// página guardada é a "Sem internet", sem dado nenhum). Só os
 // estáticos versionados (?v=<build>, ver server.py:static_v) entram no
 // cache: o próprio nome da URL já muda a cada deploy, então cachear
 // agressivo aqui não tem risco de servir versão errada.
 const CACHE = "lodout-static-v1";
+// Página "Sem internet" (28/11): a única página guardada, e ela não tem
+// preço nem nota -- só avisa que o site precisa de conexão. Antes, o app
+// instalado aberto sem internet mostrava o erro do navegador.
+const OFFLINE = "/offline";
 
 self.addEventListener("install", function (event) {
+  event.waitUntil(
+    caches.open(CACHE).then(function (cache) { return cache.add(OFFLINE); })
+      .catch(function () {})
+  );
   self.skipWaiting();
 });
 
@@ -25,6 +34,15 @@ self.addEventListener("activate", function (event) {
 
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") {
+    return;
+  }
+  // Navegação de página: sempre a rede; sem rede, a página "Sem internet".
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request).catch(function () {
+        return caches.match(OFFLINE).then(function (r) { return r || Response.error(); });
+      })
+    );
     return;
   }
   var url = new URL(event.request.url);

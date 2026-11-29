@@ -18,6 +18,13 @@ import time
 from pathlib import Path
 
 from lodout import signals
+
+
+def _brl(v: float) -> str:
+    """R$ 1.307,33 -- o mesmo formato do site (fmt.brl); local para o
+    módulo de domínio não depender do site. Auditoria 29/11: os rótulos
+    saíam "R$ 1307,33" e "(45.20)", sem milhar nem moeda."""
+    return f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 from lodout._paths import (
     DATA_DIR, atomic_write_text, load_json_record,
 )
@@ -43,7 +50,6 @@ def evaluate_item(
     """
     alerts: list[dict] = []
     rules = item.get("rules") or {}
-    name = item.get("name", "")
 
     # 1. Preco abaixo do alvo (regra explícita em `rules` vence o `target`
     # legado de criação, para editar/ajustar o alerta sempre funcionar)
@@ -51,8 +57,8 @@ def evaluate_item(
     if target and current_price is not None and current_price <= target:
         alerts.append({
             "rule": "price_below",
-            "label": (f"Preço chegou a R$ {current_price:.2f} "
-                      f"(alerta abaixo de R$ {target:.2f})").replace(".", ","),
+            "label": (f"Preço chegou a {_brl(current_price)} "
+                      f"(alerta abaixo de {_brl(target)})"),
             "value": current_price,
             "severity": "opportunity",
         })
@@ -65,8 +71,9 @@ def evaluate_item(
         if change <= -abs(drop_pct):
             alerts.append({
                 "rule": "price_drop_pct",
-                "label": (f"Caiu {change:.1f}% desde que começou a "
-                          f"acompanhar ({baseline:.2f})"),
+                "label": (f"Caiu {abs(change):.1f}%".replace(".", ",")
+                          + f" desde que você começou a acompanhar "
+                          f"(era {_brl(baseline)})"),
                 "value": change,
                 "severity": "opportunity",
             })
@@ -112,27 +119,10 @@ def evaluate_item(
     return alerts
 
 
-def diff_new_alerts(item: dict, fresh: list[dict]) -> list[dict]:
-    """Retorna apenas alertas que ainda nao foram disparados no estado atual.
-
-    Usa item['triggered_rules'] como conjunto de regras ja notificadas.
-    Mutates item['triggered_rules'].
-    """
-    triggered = set(item.get("triggered_rules") or [])
-    new_alerts = []
-    rules_now = set()
-    for a in fresh:
-        rules_now.add(a["rule"])
-        if a["rule"] not in triggered:
-            new_alerts.append(a)
-    # Reseta triggers que nao estao mais ativos (auto-rearm)
-    item["triggered_rules"] = sorted(rules_now)
-    return new_alerts
-
-
 def record_alert(name: str, alert: dict,
-                 path: Path | str = _ALERTS_LOG_PATH) -> None:
+                 path: Path | str | None = None) -> None:
     """Persiste um alerta no log. Cap em _LOG_CAP entradas."""
+    path = _ALERTS_LOG_PATH if path is None else path
     p = Path(path)
     try:
         data = load_json_record(p, [])
@@ -157,20 +147,12 @@ def record_alert(name: str, alert: dict,
               file=__import__('sys').stderr)
 
 
-def load_alerts_log(path: Path | str = _ALERTS_LOG_PATH) -> list[dict]:
+def load_alerts_log(path: Path | str | None = None) -> list[dict]:
     """Retorna o log de alertas (mais recente por ultimo)."""
+    path = _ALERTS_LOG_PATH if path is None else path
     p = Path(path)
     data = load_json_record(p, [])
     return data if isinstance(data, list) else []
-
-
-def clear_alerts_log(path: Path | str = _ALERTS_LOG_PATH) -> None:
-    """Limpa o log de alertas."""
-    try:
-        atomic_write_text(path, "[]")
-    except OSError as e:
-        print(f"WARNING: failed to clear alerts log: {e}",
-              file=__import__('sys').stderr)
 
 
 def format_rules_summary(rules: dict | None) -> str:

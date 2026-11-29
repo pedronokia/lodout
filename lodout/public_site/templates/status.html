@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Status — Lodout</title>
   <meta name="description" content="Últimas coletas de preços, tempo no ar e visitas do Lodout.">
+  <meta property="og:title" content="Status — Lodout">
+  <meta property="og:description" content="Últimas coletas de preços, tempo no ar e visitas do Lodout.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta name="twitter:title" content="Status — Lodout">
+  <meta name="twitter:description" content="Últimas coletas de preços, tempo no ar e visitas do Lodout.">
   <meta property="og:locale" content="pt_BR">
   <link rel="canonical" href="{{ request.base_url }}">
   {% include "partials/_head_pwa.html" %}
@@ -36,10 +42,20 @@
         <h1 class="titulo-pagina">Status</h1>
         <p class="descricao-pagina">A coleta de preços, inclusive quando falha.</p>
       </div>
-      <div class="cabecalho-status-badge" role="status" aria-label="Sistema operacional">
+      {# O selo segue o estado real da coleta (auditoria 28/11): era
+         "Operacional" fixo, em verde, mesmo com os preços 17 h atrasados.
+         Mesmo critério do rodapé (`coleta_atrasada`: 2x o intervalo). #}
+      {% if coleta_atrasada %}
+      <div class="cabecalho-status-badge cabecalho-status-badge-atrasada" role="status">
+        <span class="ponto-status-vivo" aria-hidden="true"></span>
+        <span>Coleta atrasada</span>
+      </div>
+      {% else %}
+      <div class="cabecalho-status-badge" role="status">
         <span class="ponto-status-vivo" aria-hidden="true"></span>
         <span>Operacional</span>
       </div>
+      {% endif %}
     </header>
     <section class="resumo-cards resumo-cards-status">
       <div class="card"><span class="card-label">No ar</span><span class="card-valor">{{ no_ar_desde_txt }}</span></div>

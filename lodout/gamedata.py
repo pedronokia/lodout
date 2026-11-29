@@ -317,19 +317,22 @@ def fetch_localization(ref: str = "master") -> "dict[str, str]":
 # Persistencia + ciclo de checagem
 # ---------------------------------------------------------------------------
 
-def load_state(path: "Path | str" = _STATE_PATH) -> "Optional[dict]":
+def load_state(path: "Path | str | None" = None) -> "Optional[dict]":
+    path = _STATE_PATH if path is None else path
     p = Path(path)
     data = load_json_record(p, None)
     return data if isinstance(data, dict) else None
 
 
-def save_state(state: dict, path: "Path | str" = _STATE_PATH) -> None:
+def save_state(state: dict, path: "Path | str | None" = None) -> None:
+    path = _STATE_PATH if path is None else path
     p = Path(path)
     atomic_write_text(p, json.dumps(state, indent=2))
 
 
 def log_events(events: "list[dict]",
-               path: "Path | str" = _EVENTS_LOG_PATH) -> None:
+               path: "Path | str | None" = None) -> None:
+    path = _EVENTS_LOG_PATH if path is None else path
     if not events:
         return
     p = Path(path)
@@ -342,7 +345,8 @@ def log_events(events: "list[dict]",
     atomic_write_text(p, json.dumps(data, indent=2))
 
 
-def load_events_log(path: "Path | str" = _EVENTS_LOG_PATH) -> "list[dict]":
+def load_events_log(path: "Path | str | None" = None) -> "list[dict]":
+    path = _EVENTS_LOG_PATH if path is None else path
     p = Path(path)
     data = load_json_record(p, [])
     return data if isinstance(data, list) else []
@@ -379,13 +383,15 @@ def record_events_as_alerts(events: "list[dict]",
     return recorded
 
 
-def check_for_updates(state_path: "Path | str" = _STATE_PATH,
-                      log_path: "Path | str" = _EVENTS_LOG_PATH) -> dict:
+def check_for_updates(state_path: "Path | str | None" = None,
+                      log_path: "Path | str | None" = None) -> dict:
     """Ciclo completo: novo commit? -> baixa, extrai, diffa, persiste, loga.
 
     Retorna {"changed": bool, "events": [...], "commit": {...} | None,
     "error": str | None}. Na primeira execucao grava baseline sem eventos.
     """
+    log_path = _EVENTS_LOG_PATH if log_path is None else log_path
+    state_path = _STATE_PATH if state_path is None else state_path
     commits = fetch_recent_commits(n=1)
     if not commits:
         return {"changed": False, "events": [], "commit": None,

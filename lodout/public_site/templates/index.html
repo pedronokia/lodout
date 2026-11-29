@@ -159,7 +159,7 @@
         {% endif %}
       </a>
       <div class="cartao-item-nota-area">
-        <span class="cartao-item-nota nota-{{ c.score|nota_classe }}" role="img" title="Nota {{ c.score }} de 100" aria-label="Nota {{ c.score }} de 100">{{ c.score|nota_anel|safe }}<span class="cartao-item-nota-numero" aria-hidden="true">{{ c.score }}</span></span>
+        <span class="cartao-item-nota nota-{{ c.score|nota_classe }}" role="img" title="Nota {{ c.score }}" aria-label="Nota {{ c.score }} de 100">{{ c.score|nota_anel|safe }}<span class="cartao-item-nota-numero" aria-hidden="true">{{ c.score }}</span></span>
         {% if c.nota_margem %}<span class="cartao-item-margem" title="A soma dos fatores passou do limite da nota: sem o corte, a nota seria {{ c.score + c.nota_margem }}.">{{ "%+d"|format(c.nota_margem) }}</span>{% endif %}
       </div>
       <label class="cartao-item-comparar-alvo" title="Comparar (até 3 itens)">
@@ -212,7 +212,7 @@
         {% if c.case_label %}
         <span class="cartao-item-caixa" title="{{ c.case_label|rotulo_caixa(c.name) }}">{{ c.case_label|rotulo_caixa_curto(c.name) }}</span>
         {% endif %}
-        <a class="cartao-item-steam" href="{{ c.market_url }}" target="_blank" rel="noopener">Steam {{ icone("seta-direita") }}</a>
+        <a class="cartao-item-steam" href="{{ c.market_url }}" target="_blank" rel="noopener" aria-label="Steam: abrir {{ c.name_fmt }} no Mercado (nova aba)">Steam {{ icone("seta-direita") }}</a>
       </div>
     </div>
   </li>
@@ -244,7 +244,7 @@
       </div>
       <div class="cartao-item-selos">
         <span class="cartao-item-caixa">Preço do dia</span>
-        <a class="cartao-item-steam" href="{{ c.market_url }}" target="_blank" rel="noopener">Steam {{ icone("seta-direita") }}</a>
+        <a class="cartao-item-steam" href="{{ c.market_url }}" target="_blank" rel="noopener" aria-label="Steam: abrir {{ c.name_fmt }} no Mercado (nova aba)">Steam {{ icone("seta-direita") }}</a>
       </div>
     </div>
   </li>
@@ -257,7 +257,7 @@
         <span class="icone-item-quadro{{ ' icone-item-quadro-com-imagem' if c.icon_url else '' }}{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}" aria-hidden="true"{% if c.raridade_titulo %} title="{{ c.raridade_titulo }}"{% endif %}>
           <span class="icone-item-placeholder"></span>
         {% if c.icon_url %}
-          <img class="icone-item" src="{{ c.icon_url }}" alt="" aria-hidden="true" loading="lazy" width="40" height="40">
+          <img class="icone-item" src="{{ c.icon_url|icone_mini }}" srcset="{{ c.icon_url|icone_mini }} 2x, {{ c.icon_url }} 3x" alt="" aria-hidden="true" loading="lazy" width="40" height="40">
         {% endif %}
         </span>
         <a class="link-item" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt }}</a>
@@ -267,7 +267,7 @@
     <td class="celula-sparkline" data-label="Histórico">—</td>
     <td class="celula-nota" data-label="Nota"><span class="selo-sem-nota">sem nota ainda</span></td>
     <td data-label="Caixa/Cápsula">—</td>
-    <td data-label="Por quê">{{ c.a_venda }} à venda · <a href="{{ c.market_url }}" target="_blank" rel="noopener">Ver na Steam</a></td>
+    <td data-label="Por quê">{{ c.a_venda }} à venda · <a href="{{ c.market_url }}" target="_blank" rel="noopener" aria-label="Ver na Steam: {{ c.name_fmt }} (nova aba)">Ver na Steam</a></td>
   </tr>
   {% endmacro %}
 
@@ -354,13 +354,19 @@
        duas barras laranja pra duas frases curtas. #}
     <p class="status-coleta {{ 'status-scan-desatualizado' if scan_desatualizado else 'status-scan-recente' }}">
       <span class="status-coleta-ponto" aria-hidden="true"></span>
-      {% if scan %}<span>{{ scan.results|length }} {{ "item" if scan.results|length == 1 else "itens" }}, atualizados {{ idade }}{% if ocultos_risco %} ({{ ocultos_risco }} {{ "oculto" if ocultos_risco == 1 else "ocultos" }} por <a href="{{ url_for('glossario') }}#termo-risco" title="Itens com risco alto de alta artificial ficam fora da lista">risco alto</a>){% endif %}{% if scan_desatualizado %} — <strong class="status-scan-alerta">atualização atrasada</strong>{% endif %}</span>{% if proximo_scan %}<span class="badge-cooldown" title="A coleta é automática e não depende de visitas, para não sobrecarregar a Steam">Próxima atualização: {{ proximo_scan }}</span>{% endif %}{% endif %}
+      {% if scan %}<span>{{ scan.results|length }} {{ "item" if scan.results|length == 1 else "itens" }}, coleta completa {{ idade }}{% if ocultos_risco %} ({{ ocultos_risco }} {{ "oculto" if ocultos_risco == 1 else "ocultos" }} por <a href="{{ url_for('glossario') }}#termo-risco" title="Itens com risco alto de alta artificial ficam fora da lista">risco alto</a>){% endif %}</span>{# Com a coleta atrasada, "Próxima atualização: a qualquer momento"
+         prometia o que não vinha (auditoria 28/11: ficou assim por 20 h);
+         a faixa abaixo explica o atraso. #}{% if proximo_scan and not scan_desatualizado %}<span class="badge-cooldown" title="A coleta é automática e não depende de visitas, para não sobrecarregar a Steam">Próxima atualização: {{ proximo_scan }}</span>{% endif %}{% endif %}
       {% if resumo_do_dia %}<span class="resumo-do-dia">{% if resumo_do_dia.novos_no_top == 0 %}Nenhum item novo entrou no Top 20{% elif resumo_do_dia.novos_no_top == 1 %}1 item entrou no Top 20{% else %}{{ resumo_do_dia.novos_no_top }} itens entraram no Top 20{% endif %} {{ resumo_do_dia.desde }}</span>{% endif %}
     </p>
     {% endif %}
+    {# Atraso dito uma vez só (auditoria 28/11): antes, a linha acima
+       dizia "atualização atrasada", esta faixa repetia e o rodapé
+       repetia de novo. A linha fica com a idade e o ponto amarelo; a
+       faixa explica; o rodapé, nesta página, só dá o horário. #}
     {% if scan and scan_desatualizado %}
     <p class="banner-aviso">{{ icone("aviso") }} Preços atrasados, provavelmente por limite de acesso da Steam
-    (<a href="{{ url_for('status') }}">status</a>). Valores da última coleta.</p>
+    (<a href="{{ url_for('status') }}">status</a>). Valores da última coleta completa.</p>
     {% endif %}
 
     {% macro url_sem_filtro(remover) -%}
@@ -614,7 +620,7 @@
       {# Diz o que foi buscado, quantos itens o site acompanha e como acertar
          a busca -- "Nenhum candidato com esses filtros" era jargão e não
          ajudava a sair do vazio. #}
-      <p class="status status-vazio"><span class="status-vazio-icone" aria-hidden="true">{{ icone("lupa") }}</span>{% if busca_sel %}Nenhum item com “{{ busca_sel }}”{% if categoria_sel %} em {{ categoria_sel }}{% endif %}{% if nota_min_sel or preco_max_sel or liquidez_min_sel %} com esses filtros{% endif %}. Tente parte do nome, como “AK-47” ou “Caixa”.{% else %}Nenhum item com esses filtros.{% endif %} <a href="{{ url_for('index', ordenar=ordenar_sel, ver=ver_sel) }}">Limpar {{ "busca e filtros" if busca_sel and (categoria_sel or nota_min_sel or preco_max_sel or liquidez_min_sel) else ("busca" if busca_sel else "filtros") }}</a></p>
+      <p class="status status-vazio"><span class="status-vazio-icone" aria-hidden="true">{{ icone("lupa") }}</span>{% if busca_sel %}Nenhum item com “{{ busca_sel }}”{% if categoria_sel %} em {{ categoria_sel }}{% endif %}{% if nota_min_sel or preco_max_sel or liquidez_min_sel %} com esses filtros{% endif %}.{% if sugestao_busca %} Você quis dizer <a href="{{ url_for('index', q=sugestao_busca, categoria=categoria_sel, ver=ver_sel) }}">“{{ sugestao_busca }}”</a>?{% else %} Tente parte do nome, como “AK-47” ou “Caixa”.{% endif %}{% else %}Nenhum item com esses filtros.{% endif %} <a href="{{ url_for('index', ordenar=ordenar_sel, ver=ver_sel) }}">Limpar {{ "busca e filtros" if busca_sel and (categoria_sel or nota_min_sel or preco_max_sel or liquidez_min_sel) else ("busca" if busca_sel else "filtros") }}</a></p>
     {% else %}
       <section class="status status-vazio">
         <span class="status-vazio-icone" aria-hidden="true">{{ icone("grafico") }}</span>

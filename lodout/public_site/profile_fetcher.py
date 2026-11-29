@@ -245,13 +245,6 @@ def caminho_avatar(steamid: str) -> "Path | None":
     return path if path.is_file() else None
 
 
-def load_cached_profile(steamid: str) -> dict | None:
-    """Le do cache sem bater na rede. Util pra UI no startup."""
-    if not steamid:
-        return None
-    return _load_cache().get(steamid)
-
-
 def apagar_perfil_cache(steamid: str) -> None:
     """Remove o avatar em disco + a entrada do cache desse steamid --
     achado 2026-10-26: `/conta/excluir` apagava o banco (portfólio/
@@ -275,14 +268,3 @@ def apagar_perfil_cache(steamid: str) -> None:
         (_AVATARS_DIR / f"{steamid}.jpg").unlink(missing_ok=True)
     except OSError:
         pass
-
-
-def load_avatar_bytes(steamid: str) -> bytes | None:
-    """Le avatar em disco se existir."""
-    if not steamid:
-        return None
-    path = _AVATARS_DIR / f"{steamid}.jpg"
-    try:
-        return path.read_bytes()
-    except OSError:
-        return None

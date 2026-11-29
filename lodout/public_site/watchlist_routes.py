@@ -205,8 +205,13 @@ def listar():
     avaliados = _avaliar(items)
     webhook_url = user_webhook.get_webhook_url(steamid)
     _notificar_discord(steamid, avaliados, webhook_url)
+    # De quando são os preços (auditoria 29/11: a página não dizia).
+    scan = scan_store.load_last_scan()
+    idade_precos = (f"Preços coletados {scan_store.idade_txt(scan['ts'])}."
+                    if scan and scan.get("ts") else None)
     return render_template(
         "conta_watchlist.html", items=avaliados,
+        idade_precos=idade_precos,
         csrf_token=csrf_token(),
         webhook_url=webhook_url,
         erro_webhook=bool(request.args.get("erro_webhook")),

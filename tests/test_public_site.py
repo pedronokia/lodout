@@ -3019,8 +3019,13 @@ def test_index_banner_scan_desatualizado(client, monkeypatch, tmp_path):
     body = resp.data.decode("utf-8")
     assert "Preços atrasados, provavelmente por limite de acesso da Steam" in body
     assert "status-scan-desatualizado" in body
-    assert "1 item, atualizados" in body
-    assert "atualização atrasada" in body
+    assert "1 item, coleta completa" in body
+    # Atraso dito uma vez (28/11): só a faixa; a linha de status e o
+    # rodapé não repetem.
+    assert "atualização atrasada" not in body
+    assert "Dados atrasados" not in body
+    # Nem a promessa "Próxima atualização: a qualquer momento" (28/11).
+    assert "Próxima atualização" not in body
 
 
 def test_index_sem_banner_quando_scan_recente(client, monkeypatch, tmp_path):
@@ -3171,7 +3176,7 @@ def test_worker_alert_disco_abaixo_do_limite_manda(monkeypatch, tmp_path):
         lambda url, msg: chamadas.append(msg) or True)
     assert worker_alert.verificar_disco_e_alertar(
         path=tmp_path / "estado.json") is True
-    assert "5.0%" in chamadas[0]
+    assert "5,0%" in chamadas[0]  # vírgula decimal (29/11)
 
 
 def test_worker_alert_disco_dedup_nao_manda_de_novo(monkeypatch, tmp_path):
@@ -3651,7 +3656,11 @@ def test_item_detail_mostra_tempo_de_aposentadoria(client, monkeypatch, tmp_path
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
     resp = client.get("/item/Chroma 2 Case")
-    assert "Aposentada há" in resp.data.decode("utf-8")
+    corpo = resp.data.decode("utf-8")
+    assert "Aposentada há" in corpo
+    # Vírgula decimal (auditoria técnica 29/11: saía "6.9 anos").
+    import re as _re
+    assert _re.search(r"\d+,\d anos", corpo) and not _re.search(r"\d+\.\d anos", corpo)
 
 
 def test_item_detail_sem_data_aposentadoria_nao_mostra_card(client, monkeypatch, tmp_path):
@@ -4150,13 +4159,13 @@ def test_sem_preload_de_fonte_custom(client, monkeypatch):
     monkeypatch.setattr(scan_store, "load_last_scan", lambda: None)
     body = client.get("/").data.decode("utf-8")
     assert "Poppins" not in body
-    # Os preloads das três fontes oficiais (referenciadas pelo @font-face
-    # do CSS) são intencionais: aceleram o LCP. O que não pode existir é
-    # preload de fonte não usada (Poppins).
+    # Os preloads das fontes de títulos e corpo são intencionais:
+    # aceleram o LCP. O que não pode existir é preload de fonte não usada
+    # (Poppins; e a Geist Mono, só de código desde 26/11 -- 28/11).
     assert 'Poppins' not in body
-    for nome in ("outfit-latin.woff2", "geist-latin.woff2",
-                 "geist-mono-latin.woff2"):
+    for nome in ("outfit-latin.woff2", "geist-latin.woff2"):
         assert nome in body
+    assert "geist-mono-latin.woff2" not in body
     # Não deve haver preload de arquivo de fonte Poppins.
     assert not any(
         'rel="preload"' in linha and 'Poppins' in linha
@@ -4516,14 +4525,6 @@ def test_disco_info_nao_quebra_sem_dados():
     from lodout.public_site.server import _disco_info
     info = _disco_info()
     assert "livre_fmt" in info
-
-
-def test_contagem_usuarios_sem_banco_e_zero(monkeypatch, tmp_path):
-    from lodout.public_site.server import _contagem_usuarios
-    monkeypatch.setattr(
-        "lodout.public_site.server.db_backup._DB_PATH",
-        tmp_path / "nao_existe.db")
-    assert _contagem_usuarios() == 0
 
 
 # ── Guarda contra comentário CSS não fechado (achado 2026-10-26) ──
@@ -5720,7 +5721,7 @@ def test_app_js_anuncia_mudancas_pro_leitor_de_tela():
         encoding="utf-8")
     assert 'setAttribute("aria-live", "polite")' in js
     assert 'anunciar("Copiado")' in js
-    assert "selecionados pra comparar" in js
+    assert "selecionados para comparar" in js
 
 
 def test_css_acabamento_toque_e_tipografia():
@@ -6102,8 +6103,8 @@ def test_pagina_alem_do_fim_mostra_a_ultima(client, monkeypatch, tmp_path):
 
 def test_preload_das_fontes_tem_o_mesmo_endereco_do_css(client):
     """Preload e @font-face com URLs diferentes = a fonte baixada duas
-    vezes (Lighthouse, 2026-11-14: 73 KB a mais por visita). Desde 26/11
-    são três fontes (títulos, corpo e dados); os três endereços precisam
+    vezes (Lighthouse, 2026-11-14: 73 KB a mais por visita). Desde 28/11
+    são duas fontes com preload (títulos e corpo); os endereços precisam
     bater exatamente."""
     import re
     from pathlib import Path
@@ -6112,8 +6113,7 @@ def test_preload_das_fontes_tem_o_mesmo_endereco_do_css(client):
     corpo = client.get("/").data.decode("utf-8")
     preloads = re.findall(
         r'rel="preload" as="font"[^>]*href="([^"]+)"', corpo)
-    for nome in ("outfit-latin.woff2", "geist-latin.woff2",
-                 "geist-mono-latin.woff2"):
+    for nome in ("outfit-latin.woff2", "geist-latin.woff2"):
         no_css = re.search(
             r'url\("(fonts/' + re.escape(nome) + r'[^"]*)"\)', css).group(1)
         assert "/static/" + no_css in preloads
@@ -6181,7 +6181,7 @@ def test_index_status_conta_itens_ocultos_por_risco_alto(
          "pump_risk": {"level": "high"}, "breakdown": []},
     ])
     body = client.get("/").data.decode("utf-8")
-    assert "2 itens, atualizados" in body
+    assert "2 itens, coleta completa" in body
     assert "(1 oculto por <a" in body
     assert "#termo-risco" in body
 
@@ -6341,7 +6341,9 @@ def test_item_mostra_preco_para_revender_sem_prejuizo(client, monkeypatch, tmp_p
     # 21/11: a conta fica no simulador ("Venda mínima").
     assert "Venda mínima" in body
     assert "R$ 115,00" in body
-    assert "Taxa da Steam de 15% incluída" in body
+    # 28/11: "Taxa da Steam" leva ao Glossário.
+    assert '<a href="/glossario#termo-taxa">Taxa da Steam</a> de 15% incluída' in body
+    assert "Para vender sem prejuízo, já com a taxa" in body
 
 
 def test_item_avisa_o_prazo_da_steam_para_revender(client, monkeypatch, tmp_path):
@@ -6399,7 +6401,11 @@ def test_item_home_mostram_comprar_por_encomenda(client, monkeypatch, tmp_path):
     # mesma sugestão do Ranking (frente da fila), copiável.
     assert "Simular compra" in body
     assert 'data-copiar-preco="75,51"' in body and 'value="75,51"' in body
-    assert "Sugestão: R$ 0,01 acima da maior encomenda (R$ 75,50 · 1.234 pedidos)." in body
+    assert ('Sugestão: R$ 0,01 acima da maior <a href="/glossario#termo-encomenda">'
+            'encomenda</a> (R$ 75,50 · 1.234 pedidos).') in body
+    # 28/11: rótulos da ficha levam ao Glossário.
+    for termo in ("termo-risco", "termo-caixa-descontinuada"):
+        assert f'class="card-label-termo" href="/glossario#{termo}"' in body
     assert "copiar_preco.js" in body and "data-copiado" in body
     # Página inicial: encomenda removida dos cartões para manter alinhamento limpo da vitrine
     home = client.get("/").data.decode("utf-8")
@@ -6407,9 +6413,10 @@ def test_item_home_mostram_comprar_por_encomenda(client, monkeypatch, tmp_path):
 
 
 def test_icones_pequenos_nao_baixam_a_versao_grande():
-    """Revisão 17/11 (Lighthouse): ícone mostrado com até 56 px não leva
-    srcset 2x -- a imagem de 192 px já é nítida até em tela de
-    densidade 3, e a de 384 pesava o dobro à toa no celular."""
+    """Revisão 17/11 (Lighthouse): ícone mostrado com até 56 px não baixa
+    a versão de 384 px -- a de 192 já é nítida até em tela de densidade 3,
+    e a de 384 pesava o dobro à toa no celular. Desde 28/11 o quadro de
+    40 px usa a miniatura de 96 (`icone_mini`) e só a tela 3x pede a de 192."""
     import re
     from pathlib import Path
     pasta = Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates"
@@ -6417,7 +6424,9 @@ def test_icones_pequenos_nao_baixam_a_versao_grande():
         for tag in re.findall(r"<img [^>]*>", arq.read_text(encoding="utf-8")):
             w = re.search(r'width="(\d+)"', tag)
             if w and int(w.group(1)) <= 56 and "/icone/" not in tag and "icon_url" in tag:
-                assert "srcset" not in tag, f"{arq.name}: {tag[:90]}"
+                assert "icon_url_2x" not in tag and "384" not in tag, f"{arq.name}: {tag[:90]}"
+                if w.group(1) == "40":
+                    assert "|icone_mini" in tag, f"{arq.name}: {tag[:90]}"
 
 
 def test_desde_txt_diz_ontem_ou_a_data():
@@ -6910,3 +6919,275 @@ def test_app_js_atalhos_respeitam_modificadores_e_sem_style_inline(client):
 
 
 
+
+
+# ── Auditoria 2 (28/11) ─────────────────────────────────────────────
+
+def test_paginas_publicas_tem_previa_de_compartilhamento(client):
+    """Ranking, Método, FAQ etc. não tinham og:title/og:description: ao
+    compartilhar no WhatsApp, a prévia vinha sem título próprio."""
+    import re
+    for caminho in ("/ranking", "/metodo", "/faq", "/glossario", "/status",
+                    "/changelog", "/como-usar", "/api", "/sobre",
+                    "/novidades", "/privacidade"):
+        body = client.get(caminho).data.decode("utf-8")
+        titulo = re.search(r"<title>([^<]*)</title>", body).group(1)
+        assert f'<meta property="og:title" content="{titulo}">' in body, caminho
+        assert '<meta property="og:description" content="' in body, caminho
+        assert '<meta name="twitter:title" content="' in body, caminho
+        assert body.count('property="og:image"') == 1, caminho
+
+
+def test_json_ld_do_item_e_valido_e_aponta_para_a_steam(
+        client, monkeypatch, tmp_path):
+    """O "&" do endereço da imagem saía como "&amp;" dentro do JSON, e a
+    oferta apontava para o Lodout, que não vende nada (28/11)."""
+    import json
+    import re
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "AK-47 | Redline (Field-Tested)", "score": 85, "price": 50.0,
+         "icon": "skin-icon-hash", "case_label": "", "category": "Rifles",
+         "pump_risk": {"level": "low"}, "breakdown": []},
+    ])
+    body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
+    blocos = [json.loads(b) for b in re.findall(
+        r'<script type="application/ld\+json">(.*?)</script>', body, re.S)]
+    produto = next(b for b in blocos if b.get("@type") == "Product")
+    assert "&amp;" not in produto["image"]
+    oferta = produto["offers"]
+    assert oferta["url"].startswith("https://steamcommunity.com/market/")
+    assert "Steam" in oferta["seller"]["name"]
+
+
+def test_links_da_steam_na_vitrine_dizem_qual_item(client, monkeypatch, tmp_path):
+    """12 links "Steam" iguais na vitrine: o leitor de tela não sabia de
+    qual item era cada um (28/11)."""
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 1.0,
+         "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
+    ])
+    body = client.get("/").data.decode("utf-8")
+    assert 'aria-label="Steam: abrir AK-47' in body
+    lista = client.get("/?ver=lista").data.decode("utf-8")
+    assert 'aria-label="Ver na Steam: AK-47' in lista or "Ver na Steam" not in lista
+
+
+def test_simulador_avisa_valor_invalido():
+    """"abc" ou "0" deixavam na tela o resultado do valor anterior (28/11)."""
+    from pathlib import Path
+    js = (Path(__file__).resolve().parents[1] / "lodout" / "public_site"
+          / "static" / "app.js").read_text(encoding="utf-8")
+    assert '"Valor inválido"' in js
+    assert 'setAttribute("aria-invalid"' in js
+    assert "btnCopiarSimOferta.disabled = sim" in js
+
+
+def test_filtros_do_topo_levam_o_foco_para_o_painel():
+    """Abrir os filtros pelo topo rolava a página, mas o Tab seguia pelo
+    topo (28/11): o foco agora entra no painel e volta ao fechar."""
+    from pathlib import Path
+    js = (Path(__file__).resolve().parents[1] / "lodout" / "public_site"
+          / "static" / "busca_topo.js").read_text(encoding="utf-8")
+    assert "primeiro.focus(" in js
+    assert "function devolverFoco()" in js
+
+
+def test_icone_de_96_sai_do_v4_em_disco_sem_rede(monkeypatch, tmp_path):
+    """Miniatura para os quadros de 40px (28/11): reduz o v4 de 384 que já
+    está em disco, sem ir ao CDN da Steam."""
+    from io import BytesIO
+
+    from PIL import Image
+    monkeypatch.setattr(icon_cache, "_CACHE_DIR", tmp_path)
+    buf = BytesIO()
+    Image.new("RGBA", (384, 384), (200, 100, 50, 255)).save(buf, format="WEBP")
+    icon_cache._caminho("abc123", 384).write_bytes(buf.getvalue())
+
+    def _boom(*a, **kw):
+        raise AssertionError("miniatura não pode ir à rede com o v4 em disco")
+
+    import httpx
+    monkeypatch.setattr(httpx, "get", _boom)
+    dados = icon_cache.obter("abc123", 96)
+    with Image.open(BytesIO(dados)) as im:
+        assert im.size == (96, 96)
+    assert icon_cache._caminho("abc123", 96).exists()
+
+
+def test_filtro_icone_mini():
+    from lodout.public_site.server import _icone_mini
+    assert _icone_mini("/icone/abc.webp?v=3") == "/icone/abc.webp?v=3&tam=96"
+    assert _icone_mini("/icone/abc.webp") == "/icone/abc.webp?tam=96"
+    # Já com tamanho, de fora do site ou vazio: volta igual.
+    assert _icone_mini("/icone/abc.webp?v=3&tam=384") == "/icone/abc.webp?v=3&tam=384"
+    assert _icone_mini("https://community.steamstatic.com/x") == "https://community.steamstatic.com/x"
+    assert _icone_mini(None) is None
+
+
+def test_noticias_da_steam_separam_itens_colados():
+    """Desde nov/2026 a Steam manda as notas com os itens colados e "\\"
+    entre as seções (28/11)."""
+    from lodout import steam_news
+    bruto = ("\\CobblestoneFixed a spot where the bomb could be thrown out of "
+             "reachFixed some bad wall bang locations\\Updated slow reload "
+             "animation for the AWPOptimized ground burn decals")
+    limpo = steam_news._texto_limpo(bruto)
+    assert limpo == ("Cobblestone · Fixed a spot where the bomb could be thrown "
+                     "out of reach · Fixed some bad wall bang locations · Updated "
+                     "slow reload animation for the AWP · Optimized ground burn decals")
+    # Idempotente, e não quebra nomes nem texto normal.
+    assert steam_news._separar_itens(limpo) == limpo
+    assert steam_news._separar_itens("Added CSPrecache.IsServerLoading") == \
+        "Added CSPrecache.IsServerLoading"
+    assert steam_news._separar_itens("Watch it on YouTube. Fixed bugs.") == \
+        "Watch it on YouTube. Fixed bugs."
+
+
+def test_noticias_gravadas_coladas_saem_separadas(monkeypatch, tmp_path):
+    from lodout import steam_news
+    from lodout._paths import atomic_write_text
+    import json
+    monkeypatch.setattr(steam_news, "_caminho", lambda: tmp_path / "n.json")
+    atomic_write_text(tmp_path / "n.json", json.dumps({"itens": [
+        {"titulo": "Counter-Strike 2 Update", "resumo": "\\InfernoFixed aFixed b",
+         "url": None, "ts": 1.0}]}))
+    assert steam_news.carregar_noticias()[0]["resumo"] == "Inferno · Fixed a · Fixed b"
+
+
+def test_pagina_sem_internet_e_o_service_worker(client):
+    """Auditoria 28/11: o app instalado, aberto sem internet, mostrava o
+    erro do navegador. Agora mostra /offline, que não tem preço nem nota
+    (o site continua sem guardar páginas com dados)."""
+    resp = client.get("/offline")
+    assert resp.status_code == 200
+    corpo = resp.data.decode("utf-8")
+    assert "Sem conexão com a internet" in corpo
+    assert "R$" not in corpo and "noindex" in corpo
+    sw = client.get("/sw.js").data.decode("utf-8")
+    assert 'const OFFLINE = "/offline";' in sw
+    assert 'event.request.mode === "navigate"' in sw
+    assert "cache.add(OFFLINE)" in sw
+
+
+def test_anuncios_da_valve_marcados_em_ingles():
+    from pathlib import Path
+    html = (Path(__file__).resolve().parents[1] / "lodout" / "public_site"
+            / "templates" / "novidades.html").read_text(encoding="utf-8")
+    assert '<span lang="en">{{ n.titulo }}</span>' in html
+    assert '<p class="novidade-texto" lang="en">{{ n.resumo }}</p>' in html
+
+
+def test_busca_com_erro_de_digitacao_sugere_e_a_rapida_corrige(
+        client, monkeypatch, tmp_path):
+    """Auditoria 29/11: "asimov" não achava nada (nem na busca rápida)."""
+    from lodout.public_site import catalogo
+    monkeypatch.setattr(catalogo, "_vocabulario", lambda: frozenset())
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "AWP | Asiimov (Field-Tested)", "score": 80, "price": 10.0,
+         "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
+    ])
+    body = client.get("/?q=asimov").data.decode("utf-8")
+    assert "Você quis dizer" in body and "q=asiimov" in body
+    # A busca rápida já devolve o item da palavra corrigida.
+    nomes = [i["nome"] for i in client.get("/api/sugestoes?q=asimov").get_json()]
+    assert "AWP | Asiimov (Field-Tested)" in nomes
+    # Sem nada parecido, sem sugestão.
+    body = client.get("/?q=zzzzqq").data.decode("utf-8")
+    assert "Você quis dizer" not in body
+
+
+def test_sugerir_busca_nao_mexe_no_que_ja_existe(monkeypatch):
+    from lodout.public_site import catalogo
+    monkeypatch.setattr(catalogo, "_vocabulario",
+                        lambda: frozenset({"asiimov", "redline", "luvas"}))
+    assert catalogo.sugerir_busca("asimov") == "asiimov"
+    assert catalogo.sugerir_busca("luvaz") == "luvas"
+    assert catalogo.sugerir_busca("redlin") is None      # já casa por pedaço
+    assert catalogo.sugerir_busca("ak47") is None        # curta/sem parecida
+    assert catalogo.sugerir_busca("a or b") is None
+
+
+_ITENS_ESTRANHOS = [
+    {"name": "Nota Texto", "score": "abc", "price": 10.0},
+    {"name": "Nota Nula", "score": None, "price": None},
+    {"name": "Nota Negativa", "score": -40, "price": -5},
+    {"name": "Nota Enorme", "score": 9999, "price": 1e12},
+    {"name": "Sem Campos"},
+    {"name": "★ Emoji 🔥 | Ünïcödé (Factory New)", "score": 50, "price": 1.0},
+    {"name": "Barra / e % e # e ?", "score": 50, "price": 1.0},
+    {"name": "x" * 400, "score": 50, "price": 1.0},
+    {"name": "Risco Texto", "score": 70, "price": 2.0, "pump_risk": "high",
+     "breakdown": "nada", "reasons": "texto"},
+    {"name": "Breakdown Ruim", "score": 70, "price": 2.0,
+     "breakdown": [{"factor": None}, "x", {"delta": "a"}], "reasons": [None, 3]},
+    {"name": "Categoria Nula", "score": 70, "price": 2.0, "category": None,
+     "case_label": None},
+]
+
+
+def test_paginas_aguentam_itens_com_dados_estranhos(client, monkeypatch, tmp_path):
+    """Auditoria 29/11 (robustez): nota em texto, preço negativo, campos
+    faltando, emoji e nomes enormes na coleta não derrubam nenhuma página
+    nem aparecem como "None"/"nan" na tela."""
+    import urllib.parse as up
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 10.0,
+         "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
+        *_ITENS_ESTRANHOS])
+    paginas = ["/", "/?ver=lista", "/?ordenar=preco", "/?q=a", "/ranking",
+               "/status", "/comparar?nomes=Nota%20Texto,Nota%20Nula,Sem%20Campos",
+               "/api/recommendations", "/api/sugestoes?q=no", "/feed.xml"]
+    paginas += ["/item/" + up.quote(i["name"], safe="") for i in _ITENS_ESTRANHOS]
+    for u in paginas:
+        r = client.get(u)
+        assert r.status_code < 500, u
+        if "html" in (r.content_type or ""):
+            corpo = r.data.decode("utf-8")
+            assert ">None<" not in corpo and "R$ nan" not in corpo, u
+
+
+def test_paginas_aguentam_coleta_corrompida(client, monkeypatch, tmp_path):
+    p = tmp_path / "scanner_last.json"
+    p.write_text("{isto não é json", encoding="utf-8")
+    original = scan_store.load_last_scan
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: original(path=p))
+    for u in ("/", "/?ver=lista", "/ranking", "/status", "/item/Glove%20Case",
+              "/api/recommendations", "/api/health"):
+        assert client.get(u).status_code < 500, u
+
+
+def test_sugestao_do_simulador_diz_a_idade_e_avisa_atraso(client, monkeypatch, tmp_path):
+    """Auditoria 29/11: com a coleta 1 dia atrasada, a sugestão de
+    encomenda e o "Copiar oferta" vinham sem dizer de quando eram."""
+    import time as _t
+    from lodout import prices
+    resultados = [{"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 100.0,
+                   "case_label": "", "pump_risk": {"level": "low"}, "breakdown": [],
+                   "encomenda": {"maior": 75.5, "pedidos": 1234}}]
+    p = tmp_path / "scanner_last.json"
+    velho = _t.time() - 30 * 3600
+    scan_store.save_last_scan("Rifles", resultados, path=p, now=velho)
+    original = scan_store.load_last_scan
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: original(path=p))
+    monkeypatch.setattr(scan_store, "ts_ultima_gravacao", lambda path=None: velho)
+    body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
+    assert "Sugestão: R$ 0,01" in body
+    assert "simulador-aviso-atraso" in body
+    assert "A coleta está atrasada e a fila na Steam pode ter mudado" in body
+    comp = client.get("/comparar?nomes=AK-47 | Redline (Field-Tested)").data.decode("utf-8")
+    assert "com os dados da última coleta (há 1 dia)" in comp
+
+
+def test_grafico_escapa_aspas_no_atributo():
+    """Auditoria técnica 29/11: o rótulo ia para data-info="..." escapando
+    só <, > e &; aspas podiam fechar o atributo."""
+    from lodout.public_site import charts
+    import inspect
+    assert """_xml_escape(rotulo, {'"': '&quot;'})""" in inspect.getsource(charts)
+
+
+def test_tamanho_no_painel_com_virgula():
+    from lodout.public_site.server import _tamanho_fmt
+    assert _tamanho_fmt(1258291) == "1,2 MB"
+    assert _tamanho_fmt(340 * 1024) == "340,0 KB"
+    assert _tamanho_fmt(500) == "500 B"

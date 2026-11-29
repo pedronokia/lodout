@@ -12,30 +12,8 @@ escolhe. Aqui o site mostra:
 """
 from __future__ import annotations
 
-from flask import g, session
-
 from lodout import portfolio
 from lodout.public_site import fmt
-
-META_PADRAO = 20
-
-
-def meta_do_visitante() -> int:
-    """A meta de lucro da conta, ou 20% para quem não entrou. Lida uma vez
-    por página (a home chama para cada cartão)."""
-    if "meta_encomenda" in g:
-        return g.meta_encomenda
-    meta = META_PADRAO
-    steamid = session.get("steamid")
-    if steamid:
-        from lodout.public_site import account
-        try:
-            meta = int(account._meta_lucro(steamid))
-        except Exception:
-            meta = META_PADRAO
-    g.meta_encomenda = meta
-    return meta
-
 
 def info(preco_hoje: "float | None", dado_scan: "dict | None", meta: int) -> "dict | None":
     """Textos do bloco "Comprar por encomenda". None sem preço de hoje."""

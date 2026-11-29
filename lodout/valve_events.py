@@ -71,31 +71,6 @@ EVENTS: list[dict] = [
 ]
 
 
-def events_for_category(
-    category: str,
-    *,
-    since_days: int = 365,
-    reference_date: Optional[date] = None,
-) -> list[dict]:
-    """Eventos da Valve que afetam `category` nos ultimos `since_days`.
-
-    Ordenados do mais recente para o mais antigo. Eventos futuros (data >
-    reference_date) sao ignorados.
-    """
-    ref = reference_date or date.today()
-    out: list[dict] = []
-    for ev in EVENTS:
-        if category not in ev["categories"]:
-            continue
-        delta = (ref - ev["date"]).days
-        if delta < 0:
-            continue
-        if delta > since_days:
-            continue
-        out.append(ev)
-    return sorted(out, key=lambda e: e["date"], reverse=True)
-
-
 def latest_regime_change(
     category: str,
     *,

@@ -1165,3 +1165,78 @@ def test_conta_js_limpar_custo_e_meta_multiquantidade():
 
 
 
+
+
+def test_nome_desconhecido_avisa_e_sugere(client, monkeypatch, tmp_path):
+    """Auditoria 29/11: nome digitado errado entrava calado e ficava "sem
+    preço". Agora avisa na hora e sugere o nome certo do catálogo."""
+    from lodout.public_site import account, catalogo
+    banco = tmp_path / "catalogo.db"
+    banco.write_bytes(b"")
+    monkeypatch.setattr(catalogo, "_caminho_banco", lambda: banco)
+    monkeypatch.setattr(catalogo, "item", lambda nome: None)
+    monkeypatch.setattr(catalogo, "_vocabulario",
+                        lambda: frozenset({"awp", "asiimov", "dragon", "lore"}))
+    monkeypatch.setattr(catalogo, "parecidos", lambda nome, limite=6: [
+        {"nome": "AWP | Dragon Lore (Field-Tested)"},   # só "awp": não serve
+        {"nome": "AWP | Asiimov (Battle-Scarred)"},
+        {"nome": "AWP | Asiimov (Field-Tested)"}])
+    _login(client, monkeypatch)
+    token = _csrf_token(client)
+    pagina = client.post("/conta/posicoes", data={
+        "name": "AWP | Asimov (Field-Tested)", "cost": "1", "quantity": "1",
+        "csrf_token": token}, follow_redirects=True).data.decode("utf-8")
+    assert "não está no Mercado da Steam" in pagina
+    # Palavra corrigida e mesmo desgaste.
+    assert "Você quis dizer “AWP | Asiimov (Testada em Campo)”?" in pagina
+    assert 'class="status status-info"' in pagina
+    # Nome que existe no catálogo: confirmação normal, sem aviso.
+    monkeypatch.setattr(catalogo, "item", lambda nome: {"nome": nome})
+    pagina = client.post("/conta/posicoes", data={
+        "name": "Caixa Z", "cost": "1", "quantity": "1", "csrf_token": token},
+        follow_redirects=True).data.decode("utf-8")
+    assert "Caixa Z entrou na sua lista." in pagina
+    assert "não está no Mercado" not in pagina
+
+
+def test_exportar_traz_todo_dado_guardado(client, monkeypatch):
+    """Auditoria 29/11: a Privacidade promete "tudo o que guardamos", mas
+    o webhook do Discord, os alertas enviados e o estado do inventário
+    ficavam fora do .json."""
+    from lodout.public_site import user_store, user_webhook
+    _login(client, monkeypatch)
+    steamid = "76561198000000000"
+    user_webhook.set_webhook_url(steamid, "https://discord.com/api/webhooks/1/abc")
+    user_store.save_user_json(steamid, "inventario_sync", {"ultima": 123})
+    dados = client.get("/conta/exportar").get_json()
+    outros = dados["outros_dados"]
+    assert outros["webhook"] == {"url": "https://discord.com/api/webhooks/1/abc"}
+    assert outros["inventario_sync"] == {"ultima": 123}
+    assert "portfolio" not in outros   # já sai com nome próprio
+
+
+def test_webhook_com_quebra_de_linha_no_fim_nao_passa():
+    from lodout.public_site.discord_notify import url_valida
+    assert url_valida("https://discord.com/api/webhooks/1/abc")
+    assert not url_valida("https://discord.com/api/webhooks/1/abc\n")
+
+
+def test_conta_e_favoritos_dizem_de_quando_sao_os_precos(client, monkeypatch, tmp_path):
+    """Auditoria 29/11: sem o inventário lido, a conta mostrava "Vale hoje"
+    sem dizer de quando era o preço; os Favoritos também não diziam."""
+    import time as _t
+    from lodout import scan_store
+    p = tmp_path / "scanner_last.json"
+    scan_store.save_last_scan("Facas", [
+        {"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 10.0}],
+        path=p, now=_t.time() - 30 * 3600)
+    original = scan_store.load_last_scan
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: original(path=p))
+    _login(client, monkeypatch)
+    token = _csrf_token(client)
+    client.post("/conta/posicoes", data={"name": "AK-47 | Redline (Field-Tested)",
+                "cost": "5", "quantity": "1", "csrf_token": token})
+    conta = client.get("/conta").data.decode("utf-8")
+    assert "conta-idade-precos" in conta and "Preços coletados há 1 dia." in conta
+    fav = client.get("/conta/favoritos").data.decode("utf-8")
+    assert "Preços coletados há 1 dia." in fav

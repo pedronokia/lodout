@@ -136,7 +136,6 @@ def _acertar_lotes(lotes: "list[dict]", it: dict, agora: float) -> "list[dict]":
         valor pago, e depois as mais antigas. As que têm valor pago não
         somem: viram um lote marcado `fora_desde` (revisão 16/11).
     """
-    from lodout.public_site import user_portfolio
     qtd_inv = int(it.get("quantity") or 1)
     icone = it.get("icon")
     lotes = [{**l, "icon": icone or l.get("icon")} for l in lotes]
@@ -261,7 +260,10 @@ def sincronizar_em_segundo_plano(steamid: str) -> bool:
                              "ts": time.time()})
                 _gravar_estado(steamid, est2)
             except Exception:
-                pass
+                # Sem isto a conta podia ficar em "Buscando seu inventário…"
+                # sem pista no log (auditoria técnica 29/11).
+                _logger.warning("Não foi possível gravar o erro da "
+                                "sincronização do inventário", exc_info=True)
         finally:
             with _trava:
                 _em_andamento.discard(steamid)

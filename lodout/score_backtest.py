@@ -388,27 +388,6 @@ def avaliar(itens: "list[dict]", horizon_days: float,
     return resultado
 
 
-def comparar_on_off(itens: "list[dict]", horizon_days: float,
-                    ligar: Callable[[], None],
-                    desligar: Callable[[], None],
-                    **kwargs) -> dict:
-    """Roda `avaliar()` duas vezes, ligando/desligando um fator entre as
-    rodadas -- mesmo método ON x OFF dos comentários de signals.py.
-
-    `ligar`/`desligar`: funções que mudam uma constante de módulo (ex.
-    `lambda: setattr(signals, "_PRICE_LEVEL_ENABLED", True)`) e a
-    restauram depois. Quem chama é responsável por deixar o estado como
-    encontrou, mesmo em caso de erro -- este helper não faz isso sozinho
-    de propósito: side effect em constante de módulo é coisa séria
-    demais pra esconder atrás de um context manager implícito."""
-    desligar()
-    off = avaliar(itens, horizon_days, **kwargs)
-    ligar()
-    on = avaliar(itens, horizon_days, **kwargs)
-    desligar()
-    return {"on": on, "off": off}
-
-
 def split_itens(itens: "list[dict]", fracao_confirmacao: float = 0.3,
                 seed: "int | None" = None) -> "tuple[list[dict], list[dict]]":
     """Divide `itens` em (calibração, confirmação), por ITEM -- nunca por

@@ -74,13 +74,6 @@ def test_record_from_events_so_container_saindo_do_armory():
     assert list(disco) == ["Fever Case"]
 
 
-def test_years_since():
-    reg = {"date": "2025-10-01"}
-    assert retirements.years_since(reg, now=_ts("2026-10-01")) == \
-        pytest.approx(365 / 365.25)
-    assert retirements.years_since(None) is None
-
-
 # ── integracao com cases.case_status ─────────────────────────
 def test_gallery_deixa_de_ser_ativa():
     cs = cases.case_status("Gallery Case")

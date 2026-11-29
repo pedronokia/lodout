@@ -395,6 +395,7 @@ def create_app() -> Flask:
     # ser registrado uma vez pra ficar disponível em todos os templates,
     # ao contrário de uma macro Jinja (que exige `{% import %}` em cada
     # arquivo).
+    app.jinja_env.filters["icone_mini"] = _icone_mini
     app.jinja_env.filters["nota_classe"] = _nota_classe
     app.jinja_env.filters["nota_anel"] = _nota_anel
     app.jinja_env.filters["risco_nivel"] = _risco_nivel
@@ -556,6 +557,12 @@ def create_app() -> Flask:
                 contagem_abas[cat] = contagem_abas.get(cat, 0) + n
                 total_geral += n
         total_itens = len(todos) + total_cat
+        # Busca vazia por erro de digitação: "Você quis dizer" (29/11).
+        sugestao_busca = None
+        if busca and not total_itens:
+            sugestao_busca = catalogo.sugerir_busca(busca, [
+                _texto_busca(_nome_para_busca(r["name"], localize_name(r["name"])))
+                for r in (scan or {}).get("results") or [] if r.get("name")])
         total_paginas = max(1, -(-total_itens // _PAGINA_TAMANHO))
         # Link antigo (?pagina=15 depois que a lista encolheu) ou digitado
         # à mão: mostra a última página que existe em vez de uma lista
@@ -621,6 +628,9 @@ def create_app() -> Flask:
             proximo_scan=(scan_store.proxima_txt(scan["ts"], intervalo_horas)
                          if scan else None),
             scan_desatualizado=scan_desatualizado,
+            sugestao_busca=sugestao_busca,
+            # A faixa de atraso já aparece; o rodapé não repete (28/11).
+            aviso_atraso_na_pagina=bool(scan and scan_desatualizado),
             ocultos_risco=ocultos_risco,
             categorias=sorted(set(scan_targets.SCAN_BY_CATEGORY.keys())
                               | set(contagem_abas.keys())),
@@ -839,7 +849,11 @@ def create_app() -> Flask:
         for it in itens:
             it["preco_destaque"] = it.get("name") in menor_preco
             it["nota_destaque"] = it.get("name") in maior_nota
-        return render_template("comparar.html", itens=itens)
+        # Idade da coleta na frase do topo (auditoria 29/11: dizia só "da
+        # última coleta", sem quando).
+        return render_template(
+            "comparar.html", itens=itens,
+            idade_coleta=scan_store.idade_txt(scan["ts"]) if scan and scan.get("ts") else None)
 
     @app.route("/api/recommendations")
     @rate_limit.rate_limited(rate_limit.API_MAX_HITS, rate_limit.API_WINDOW_S)
@@ -984,6 +998,15 @@ def create_app() -> Flask:
         resp.headers["Cache-Control"] = "public, max-age=2592000, immutable"
         return resp
 
+    @app.route("/offline")
+    def offline():
+        """Página mostrada pelo service worker quando o app abre sem
+        internet (28/11). Fica guardada no aparelho; não tem preço nem
+        nota, só o aviso."""
+        resp = make_response(render_template("offline.html"))
+        resp.headers["X-Robots-Tag"] = "noindex"
+        return resp
+
     @app.route("/sw.js")
     def service_worker():
         """Fora de `/static/` de propósito: um service worker só
@@ -1016,77 +1039,90 @@ def create_app() -> Flask:
         q = (request.args.get("q") or "").strip()[:80]
         if len(q) < 2 or not catalogo._termos_busca_or(q):
             return jsonify([])
-        grupos_busca = _compilar_busca(q)
-        candidatos: list = []
-        vistos: set = set()
         scan = scan_store.load_last_scan() or {}
-        for r in scan.get("results") or []:
-            nome = r.get("name") or ""
-            if not nome or nome in vistos:
-                continue
-            nome_pt = localize_name(nome)
-            if _busca_bate_compilada(
-                    _texto_busca(_nome_para_busca(nome, nome_pt)),
-                    grupos_busca):
-                score = r.get("score")
-                tem_score = isinstance(score, (int, float))
+
+        def buscar(q: str) -> list:
+            grupos_busca = _compilar_busca(q)
+            candidatos: list = []
+            vistos: set = set()
+            for r in scan.get("results") or []:
+                nome = r.get("name") or ""
+                if not nome or nome in vistos:
+                    continue
+                nome_pt = localize_name(nome)
+                if _busca_bate_compilada(
+                        _texto_busca(_nome_para_busca(nome, nome_pt)),
+                        grupos_busca):
+                    score = r.get("score")
+                    tem_score = isinstance(score, (int, float))
+                    candidatos.append((
+                        catalogo.relevancia_busca(nome, nome_pt, q),
+                        0 if tem_score else 1,
+                        -float(score) if tem_score else 1.0,
+                        0,
+                        nome.lower(),
+                        "scan",
+                        nome,
+                        nome_pt,
+                        r,
+                    ))
+                    vistos.add(nome)
+            _total, linhas = catalogo.consultar(
+                {"busca": q}, list(vistos), ordenar="relevancia",
+                limite=24, contar=False,
+            )
+            for linha in linhas:
+                nome_cat = linha["nome"]
+                if not nome_cat or nome_cat in vistos:
+                    continue
+                vistos.add(nome_cat)
+                nome_pt_cat = localize_name(nome_cat)
+                a_venda = int(linha.get("a_venda") or 0)
                 candidatos.append((
-                    catalogo.relevancia_busca(nome, nome_pt, q),
-                    0 if tem_score else 1,
-                    -float(score) if tem_score else 1.0,
-                    0,
-                    nome.lower(),
-                    "scan",
-                    nome,
-                    nome_pt,
-                    r,
+                    catalogo.relevancia_busca(nome_cat, nome_pt_cat, q),
+                    1,
+                    1.0,
+                    -a_venda,
+                    nome_cat.lower(),
+                    "catalogo",
+                    nome_cat,
+                    nome_pt_cat,
+                    linha,
                 ))
-                vistos.add(nome)
-        _total, linhas = catalogo.consultar(
-            {"busca": q}, list(vistos), ordenar="relevancia",
-            limite=24, contar=False,
-        )
-        for linha in linhas:
-            nome_cat = linha["nome"]
-            if not nome_cat or nome_cat in vistos:
-                continue
-            vistos.add(nome_cat)
-            nome_pt_cat = localize_name(nome_cat)
-            a_venda = int(linha.get("a_venda") or 0)
-            candidatos.append((
-                catalogo.relevancia_busca(nome_cat, nome_pt_cat, q),
-                1,
-                1.0,
-                -a_venda,
-                nome_cat.lower(),
-                "catalogo",
-                nome_cat,
-                nome_pt_cat,
-                linha,
-            ))
-        candidatos.sort(key=lambda c: c[:5])
-        out = []
-        for _rk, _ts, _sc, _av, _nl, origem, nome, nome_pt, dado in candidatos[:8]:
-            if origem == "scan":
-                preco_num = dado.get("price") if isinstance(dado.get("price"), (int, float)) else None
-                h = dado.get("icon")
-                score = dado.get("score")
-                rar_cls = raridade.raridade_classe(dado)
-            else:
-                preco_num = dado.get("preco")
-                h = dado.get("icon")
-                score = None
-                rar_cls = f"raridade-{dado['raridade']}" if dado.get("raridade") else ""
-            out.append({
-                "nome": nome,
-                "nome_pt": nome_pt,
-                "preco": preco_num,
-                "preco_fmt": fmt.brl(preco_num) if preco_num is not None else None,
-                "score": score,
-                "icon_url": url_for("icone_cache", hash_icone=h, v=3) if h else None,
-                "raridade_classe": rar_cls,
-                "url": url_for("item_detail", name=nome),
-            })
+            candidatos.sort(key=lambda c: c[:5])
+            out = []
+            for _rk, _ts, _sc, _av, _nl, origem, nome, nome_pt, dado in candidatos[:8]:
+                if origem == "scan":
+                    preco_num = dado.get("price") if isinstance(dado.get("price"), (int, float)) else None
+                    h = dado.get("icon")
+                    score = dado.get("score")
+                    rar_cls = raridade.raridade_classe(dado)
+                else:
+                    preco_num = dado.get("preco")
+                    h = dado.get("icon")
+                    score = None
+                    rar_cls = f"raridade-{dado['raridade']}" if dado.get("raridade") else ""
+                out.append({
+                    "nome": nome,
+                    "nome_pt": nome_pt,
+                    "preco": preco_num,
+                    "preco_fmt": fmt.brl(preco_num) if preco_num is not None else None,
+                    "score": score,
+                    "icon_url": url_for("icone_cache", hash_icone=h, v=3) if h else None,
+                    "raridade_classe": rar_cls,
+                    "url": url_for("item_detail", name=nome),
+                })
+            return out
+
+        out = buscar(q)
+        if not out:
+            # Erro de digitação ("asimov"): tenta a palavra mais parecida
+            # dos nomes que o site conhece (auditoria 29/11).
+            corrigida = catalogo.sugerir_busca(
+                q, [_texto_busca(_nome_para_busca(r.get("name") or "", localize_name(r.get("name") or "")))
+                    for r in scan.get("results") or []])
+            if corrigida:
+                out = buscar(corrigida)
         resp = jsonify(out)
         resp.headers["Cache-Control"] = "private, max-age=300"
         return resp
@@ -1823,13 +1859,14 @@ def _motivo_fmt(texto: "str | None") -> str:
 
 
 def _tamanho_fmt(bytes_: int) -> str:
-    """"1.2 MB"/"340 KB" -- só pro painel admin, não precisa de precisão."""
+    """"1,2 MB"/"340 KB" -- só pro painel admin, não precisa de precisão."""
     valor = float(bytes_)
     for unidade in ("B", "KB", "MB", "GB"):
         if valor < 1024 or unidade == "GB":
-            return f"{valor:.1f} {unidade}" if unidade != "B" else f"{int(valor)} B"
+            return (f"{valor:.1f} {unidade}".replace(".", ",")
+                    if unidade != "B" else f"{int(valor)} B")
         valor /= 1024
-    return f"{valor:.1f} GB"
+    return f"{valor:.1f} GB".replace(".", ",")
 
 
 def _disco_info() -> dict:
@@ -1881,24 +1918,6 @@ def _disco_info() -> dict:
         "icones_fmt": _tamanho_fmt(icones_tamanho),
         "og_cache_fmt": _tamanho_fmt(og_cache_tamanho),
     }
-
-
-def _contagem_usuarios() -> int:
-    """Quantas contas Steam já logaram ao menos uma vez -- 0 se o banco
-    ainda não existe (site sem nenhum login ainda)."""
-    if not db_backup._DB_PATH.exists():
-        return 0
-    conn = None
-    try:
-        conn = sqlite3.connect(str(db_backup._DB_PATH), timeout=3.0)
-        conn.execute("PRAGMA busy_timeout=3000")
-        n = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-        return int(n)
-    except sqlite3.Error:
-        return 0
-    finally:
-        if conn is not None:
-            conn.close()
 
 
 def _resumo_usuarios_admin(
@@ -2213,6 +2232,15 @@ def _data_extenso(iso: str) -> str:
     return f"{d.day} de {_MESES_PT[d.month - 1]} de {d.year}"
 
 
+def _icone_mini(url: "str | None") -> "str | None":
+    """Endereço do ícone em 96px para quadros de 40px (28/11). Só mexe nos
+    ícones servidos pelo próprio site (`/icone/...` sem `tam`); qualquer
+    outro endereço volta igual."""
+    if not url or "/icone/" not in url or "tam=" in url:
+        return url
+    return url + ("&" if "?" in url else "?") + "tam=96"
+
+
 def _nota_classe(score: "int | float | None") -> str:
     """"alta"/"media"/"baixa" -- mesma faixa repetida em 4 templates
     (index/item/comparar/ranking) até 2026-10-26; centralizado aqui como
@@ -2274,11 +2302,15 @@ def _tempo_desde_aposentadoria(data_iso: "str | None") -> "str | None":
         dia = date.fromisoformat(data_iso)
     except ValueError:
         return None
-    dias = (date.today() - dia).days
+    # Dia de hoje no Brasil (o servidor roda em UTC) e vírgula decimal
+    # (auditoria técnica 29/11: saía "2.3 anos").
+    hoje = datetime.now(fmt.FUSO_BR).date()
+    dias = (hoje - dia).days
     if dias < 0:
         return None
     anos = dias / 365.25
-    return f"{anos:.1f} anos" if anos >= 1 else f"{dias} dia{'s' if dias != 1 else ''}"
+    return (f"{anos:.1f} anos".replace(".", ",") if anos >= 1
+            else f"{dias} dia{'s' if dias != 1 else ''}")
 
 
 # Quantos itens aparecem nos cards de "maiores mudanças de nota" (home).
@@ -2709,12 +2741,12 @@ def _formatar_candidato(c: dict, *, com_icone: bool = False,
                 f"Nota calculada com só {n} ponto{'s' if n != 1 else ''} de "
                 f"histórico da Steam, o mais recente de {age:.0f} dia"
                 f"{'s' if round(age) != 1 else ''} atrás — alguns fatores "
-                "podem não ter tido dado suficiente pra entrar no cálculo.")
+                "podem não ter tido dado suficiente para entrar no cálculo.")
         else:
             c["confianca_baixa_titulo"] = (
-                "Nota calculada sem histórico de preço da Steam pra esse "
+                "Nota calculada sem histórico de preço da Steam para esse "
                 "item — a maioria dos fatores não tinha dado suficiente "
-                "pra entrar no cálculo.")
+                "para entrar no cálculo.")
     # icon_url_2x pede 384px (2x de 192) -- até 2026-11-08 era cópia
     # do icon_url de 192px (achado da revisão de direção visual: o
     # hero/vitrine mostra esse ícone bem maior que o nativo, perda
