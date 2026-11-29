@@ -76,54 +76,42 @@
 :root {
   color-scheme: dark;
 
-  /* Superfícies -- PRETO PURO (#080808) no cabeçalho + #0F1012 no
-     conteúdo (pedido do usuário, 26/11). A folha fica um degrau acima
-     (#1e1e1e) e o hover outro (#252525): uma rampa neutra só, sem
-     camadas azuladas soltas. A borda #4a4a4a faz a separação. */
-  --bg: #0F1012;
-  --bg-elevated: #1e1e1e;
-  --surface: #1e1e1e;
-  --surface-hover: #252525;
-  --surface-strong: #0a0a0a;
-  --surface-sunken: #131313;
-  --surface-escura: #0F1012;
+  /* Superfícies -- tema Cobalto & Grafite (escolha do usuário, 29/11):
+     topo #07090D, fundo grafite-aço #0B0E14, cartões #121722, hover
+     #182030 e rebaixo #0E121B, com divisórias frias #263248. */
+  --bg: #0B0E14;
+  --bg-elevated: #121722;
+  --surface: #121722;
+  --surface-hover: #182030;
+  --surface-strong: #07090D;
+  --surface-sunken: #0E121B;
+  --surface-escura: #0B0E14;
 
-  /* Traços -- fio cinza #4a4a4a sobre o cinza escuro (3:1 mínimo UI). */
-  --border: #4a4a4a;
-  --border-strong: #5a5a5a;
+  /* Traços -- fio grafite-aço #263248 e destaque #3B4C6B. */
+  --border: #263248;
+  --border-strong: #3B4C6B;
 
-  /* Texto -- branco suave no cinza escuro, cinza médio secundário.
-     --text-muted em #b3b3b3 garante 4.5:1 contra --surface-hover #252525. */
-  --text: #e8e8e8;
+  /* Texto -- branco-gelo #DCE4F0 no grafite-aço, secundário #9AA8BF
+     (6,78:1 contra --surface-hover #182030). */
+  --text: #DCE4F0;
   --text-bright: #ffffff;
-  --text-muted: #b3b3b3;
-  --text-fraco: rgba(232, 232, 232, 0.56);
+  --text-muted: #9AA8BF;
+  --text-fraco: rgba(220, 228, 240, 0.58);
 
-  /* Marca e estados -- o laranja da casa (Claude Code): botões em #f97316 com texto
-     branco (contraste 4.5:1 no cinza escuro), links em #d0580c e hover #b8480a
-     (4.5:1 no branco). O #f97316 fica para os marcadores da marca; o #66c0f4 é o
-     azul da Steam, guardado para pontos que identificam a Steam. */
-  --accent: #f97316;
-  /* Cor de TEXTO dos links. Era #d0580c (tom de tema claro): 4,0:1
-     sobre --surface, abaixo dos 4,5:1. O laranja da marca dá 5,9:1
-     (5,1:1 sobre o card em hover). */
-  --accent-bright: #f97316;
-  --accent-hover: #b8480a;
-  --accent-soft: rgba(249, 115, 22, 0.1);
-  /* Laranja de ação (fundo de botão principal e do item escolhido) e o
-     halo laranja de foco/destaque: eram escritos à mão 7x cada
-     (auditoria 17/11); o DESIGN.md chama de "Laranja de Ação". */
-  --accent-acao: rgba(249, 115, 22, 0.7);
-  --accent-halo: rgba(249, 115, 22, 0.28);
-  /* Paleta de estados (revisão de cor 2026-11-14): UMA cor por estado,
-     todas na mesma família do laranja da marca -- luminosidade ~0,72 e
-     saturação ~0,17 em OKLCH, mudando só o matiz. Antes: verde mais
-     escuro e apagado que o laranja (L 0,62), dois verdes e dois vermelhos
-     de origens diferentes na mesma tela, e o âmbar de alerta a 10° do
-     laranja da marca (alerta parecia botão). Agora: verde h150, vermelho
-     h22, amarelo h86 (bem longe do laranja h48). Todas >= 4,5:1 contra
-     --bg, --surface, --surface-hover e o próprio fundo tingido a 14%
-     (testado em test_design_contract.py). */
+  /* Marca e estados -- azul-cobalto de mercado (escolha do usuário, 29/11):
+     botões principais em #2563EB com texto branco (5,17:1) e hover #1D4ED8
+     (6,70:1); links e marcadores em #5CA4FF (7,01:1 em --surface e 6,37:1
+     em --surface-hover). O #66c0f4 segue reservado ao botão da Steam. */
+  --accent: #4D9CFF;
+  --accent-bright: #5CA4FF;
+  --accent-hover: #1D4ED8;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  /* Cobalto de ação (fundo de botão principal e aba ativa) e halo de foco. */
+  --accent-acao: #2563EB;
+  --accent-halo: rgba(77, 156, 255, 0.28);
+  /* Paleta de estados: UMA cor por estado (verde alta, amarelo atenção,
+     vermelho queda). Todas >= 4,5:1 contra --bg, --surface, --surface-hover
+     e o próprio fundo tingido a 14% (testado em test_design_contract.py). */
   --positive: #39c266;
   --warn: #f2bb25;
   /* Risco médio = o mesmo amarelo de atenção (era um segundo amarelo). */
@@ -137,24 +125,24 @@
      são pra TEXTO sobre o escuro e dariam ~3,3:1 com branco por cima. */
   --danger-fundo: #d03739;
   --danger-bright: #b62324;
-  --focus: #f97316;
+  --focus: #4D9CFF;
 
-  /* Barra de navegação -- PRETO PURO #080808, opaco, bem
-     separado do #0F1012 do conteúdo. */
-  --chrome-fundo: #080808;
-  --chrome-fundo-forte: #080808;
-  --chrome-texto: rgba(255, 255, 255, 0.82);
+  /* Barra de navegação -- grafite profundo #07090D, opaco, bem
+     separado do #0B0E14 do conteúdo. */
+  --chrome-fundo: #07090D;
+  --chrome-fundo-forte: #07090D;
+  --chrome-texto: rgba(220, 228, 240, 0.84);
   --chrome-texto-forte: #ffffff;
-  --chrome-linha: rgba(255, 255, 255, 0.14);
-  --chrome-foco: #fb923c;
+  --chrome-linha: rgba(148, 174, 214, 0.16);
+  --chrome-foco: #7BB9FF;
 
   /* Raridade do CS2 (sobrescrita pelas classes .raridade-*) */
   --rar-cor: #b0c3d9;
 
-  /* Raios -- pílula (980px) nos botões e chips, 18px nos cards. */
+  /* Raios -- pílula (980px) nos botões de ação, 12px nos cards e 8px nos controles. */
   --radius-xs: 8px;
-  --radius-sm: 12px;
-  --radius-md: 18px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
   --radius-pill: 980px;
 
   /* Sombras -- a Apple quase não usa sombra: só o suficiente para o
@@ -338,7 +326,7 @@ a {
 
 /* Link da casa: #9a3412 no corpo, escurece no hover. */
 a:hover {
-  color: #fb923c;
+  color: #7BB9FF;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -955,7 +943,7 @@ footer.rodape .rodape-base a:hover {
   height: 44px;
   border: 1px solid var(--border);
   border-radius: 50%;
-  background: rgba(10, 10, 10, 0.82);
+  background: rgba(11, 14, 20, 0.82);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
   color: var(--text-bright);
@@ -965,7 +953,7 @@ footer.rodape .rodape-base a:hover {
 }
 
 .botao-topo:hover {
-  background: rgba(30, 30, 30, 0.92);
+  background: rgba(24, 32, 48, 0.92);
 }
 
 .botao-topo .icone-ui { width: 20px; height: 20px; }
@@ -1365,7 +1353,7 @@ footer.rodape .rodape-base a:hover {
   transition: background-color var(--dur-base) var(--ease-standard);
 }
 
-.form-filtros button:hover { background: rgba(184, 72, 10, 0.7); }
+.form-filtros button:hover { background: var(--accent-hover); }
 
 .form-filtros button:focus-visible {
   outline: 2px solid var(--focus);
@@ -2191,7 +2179,7 @@ table.tabela-itens th.celula-sparkline { white-space: nowrap; }
   padding: 2px 9px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: rgba(249, 115, 22, 0.1);
+  background: rgba(77, 156, 255, 0.1);
   color: var(--accent);
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -2587,7 +2575,7 @@ a.paginacao-passo:hover {
 .paginacao-numero[aria-current="page"] {
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.35);
+  box-shadow: 0 2px 8px rgba(77, 156, 255, 0.35);
 }
 
 .paginacao-reticencias {
@@ -2613,7 +2601,7 @@ a.paginacao-passo:hover {
   padding: 8px 10px 8px 18px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  background: rgba(10, 10, 10, 0.92);
+  background: rgba(11, 14, 20, 0.92);
   color: var(--text);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
   -webkit-backdrop-filter: blur(12px);
@@ -2708,7 +2696,7 @@ a.paginacao-passo:hover {
   background: linear-gradient(
     110deg,
     transparent 40%,
-    rgba(249, 115, 22, 0.12) 50%,
+    rgba(77, 156, 255, 0.12) 50%,
     transparent 60%
   );
   transform: translateX(-100%);
@@ -2737,14 +2725,14 @@ a.paginacao-passo:hover {
 /* Hover/focus do card: elevação + fio laranja sutil. */
 .cartao-item:focus-within {
   box-shadow: var(--shadow-lg);
-  border: 1px solid rgba(249, 115, 22, 0.35);
+  border: 1px solid rgba(77, 156, 255, 0.35);
   z-index: 1;
 }
 
 @media (hover: hover) {
   .cartao-item:hover {
     box-shadow: var(--shadow-lg);
-    border: 1px solid rgba(249, 115, 22, 0.35);
+    border: 1px solid rgba(77, 156, 255, 0.35);
     z-index: 1;
     transform: translateY(-2px);
   }
@@ -2829,7 +2817,7 @@ a.paginacao-passo:hover {
   height: 38px;
   place-items: center;
   border-radius: 50%;
-  background: rgba(14, 14, 14, 0.85);
+  background: rgba(11, 14, 20, 0.85);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   transition: transform var(--dur-base) var(--ease-standard), box-shadow var(--dur-base) var(--ease-standard);
 }
@@ -2883,7 +2871,7 @@ a.paginacao-passo:hover {
   min-height: 24px;
   padding: 0 9px 0 7px;
   border-radius: var(--radius-pill);
-  background: rgba(14, 14, 14, 0.70);
+  background: rgba(11, 14, 20, 0.70);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -2907,7 +2895,7 @@ a.paginacao-passo:hover {
 }
 
 .cartao-item-comparar-alvo:hover {
-  background: rgba(24, 24, 24, 0.90);
+  background: rgba(18, 23, 34, 0.90);
   border-color: rgba(255, 255, 255, 0.28);
   color: #ffffff;
   transform: scale(1.02);
@@ -2916,10 +2904,10 @@ a.paginacao-passo:hover {
 .cartao-item-comparar-alvo:has(:checked) {
   opacity: 1;
   transform: scale(1);
-  background: rgba(249, 115, 22, 0.22);
-  border-color: rgba(249, 115, 22, 0.55);
+  background: rgba(77, 156, 255, 0.22);
+  border-color: rgba(77, 156, 255, 0.55);
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: 0 2px 8px rgba(77, 156, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 @media (hover: none) {
@@ -3288,7 +3276,7 @@ a.paginacao-passo:hover {
   background-size: 9px 9px;
   background-position: center;
   background-repeat: no-repeat;
-  box-shadow: 0 0 6px rgba(249, 115, 22, 0.4) !important;
+  box-shadow: 0 0 6px rgba(77, 156, 255, 0.4) !important;
 }
 
 .checkbox-comparar:checked {
@@ -3524,7 +3512,7 @@ table.tabela-candidatos th.celula-comparar-cabecalho {
   align-items: center;
   padding: 3px 9px;
   border-radius: var(--radius-pill);
-  background: rgba(14, 14, 14, 0.55);
+  background: rgba(11, 14, 20, 0.55);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
@@ -3821,7 +3809,7 @@ table.tabela-conta th { white-space: normal; }
   transition: background-color var(--dur-base) var(--ease-standard);
 }
 
-.form-adicionar button:hover { background: rgba(184, 72, 10, 0.7); }
+.form-adicionar button:hover { background: var(--accent-hover); }
 
 /* Botão de texto no estilo Apple: laranja, sem caixa, sublinhado só no
    hover. min-height 44px para touch targets (WCAG). */
@@ -4348,7 +4336,7 @@ table.tabela-conta th { white-space: normal; }
 }
 
 .botao-acao:hover {
-  background: rgba(184, 72, 10, 0.7);
+  background: var(--accent-hover);
   color: var(--text-bright);
   text-decoration: none;
 }
@@ -6540,7 +6528,7 @@ display: none !important;
 .spotlight-modal {
 width: 92%;
 max-width: 620px;
-background: #141414;
+background: var(--surface-sunken);
 border: 1px solid rgba(255, 255, 255, 0.14);
 border-radius: var(--radius-md);
 box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
@@ -6674,9 +6662,9 @@ font-size: var(--fs-2xs);
 font-weight: 700;
 padding: 2px 7px;
 border-radius: 980px;
-background: rgba(249, 115, 22, 0.15);
+background: rgba(77, 156, 255, 0.15);
 color: var(--accent);
-border: 1px solid rgba(249, 115, 22, 0.3);
+border: 1px solid rgba(77, 156, 255, 0.3);
 }
 .spotlight-item-score.nota-alta {
 background: rgba(57, 194, 102, 0.14);
@@ -6796,8 +6784,8 @@ display: flex;
 flex-direction: column;
 }
 .card-destaque-lucro {
-border-color: rgba(249, 115, 22, 0.4);
-background: rgba(249, 115, 22, 0.04);
+border-color: rgba(77, 156, 255, 0.4);
+background: rgba(77, 156, 255, 0.04);
 }
 .simulador-metrica-rotulo {
 font-size: var(--fs-2xs);
@@ -6936,7 +6924,7 @@ circle.grafico-ponto-interativo {
 circle.grafico-ponto-interativo:hover {
   stroke: var(--accent);
   stroke-width: 2px;
-  fill: rgba(249, 115, 22, 0.4);
+  fill: rgba(77, 156, 255, 0.4);
 }
 
 .toast-notificacao {
@@ -6945,7 +6933,7 @@ circle.grafico-ponto-interativo:hover {
   left: 50%;
   transform: translateX(-50%) translateY(20px);
   opacity: 0;
-  background: rgba(30, 30, 30, 0.95);
+  background: rgba(24, 32, 48, 0.95);
   backdrop-filter: blur(10px);
   border: 1px solid var(--accent);
   color: var(--text-bright);
@@ -7015,7 +7003,7 @@ circle.grafico-ponto-interativo:hover {
 
 .input-custo:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25);
+  box-shadow: 0 0 0 2px rgba(77, 156, 255, 0.25);
   outline: none;
 }
 
@@ -7057,7 +7045,7 @@ circle.grafico-ponto-interativo:hover {
 .conta-busca input:focus {
   border-color: var(--accent);
   background: var(--surface);
-  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
+  box-shadow: 0 0 0 2px rgba(77, 156, 255, 0.2);
   outline: none;
 }
 
@@ -7073,7 +7061,7 @@ circle.grafico-ponto-interativo:hover {
   font-size: var(--fs-2xs);
   font-weight: 600;
   border-radius: var(--radius-pill);
-  background: rgba(249, 115, 22, 0.15);
+  background: rgba(77, 156, 255, 0.15);
   border: 1px solid var(--accent);
   color: var(--accent);
   cursor: pointer;
@@ -7091,7 +7079,7 @@ circle.grafico-ponto-interativo:hover {
 
 /* 1. Identidade & Cabeçalho Global */
 #conteudo {
-  background: radial-gradient(ellipse 70% 360px at 50% 0%, rgba(249, 115, 22, 0.05) 0%, transparent 70%);
+  background: radial-gradient(ellipse 70% 360px at 50% 0%, rgba(77, 156, 255, 0.05) 0%, transparent 70%);
 }
 
 .home-tese h1 {
@@ -7100,7 +7088,7 @@ circle.grafico-ponto-interativo:hover {
 }
 
 .topo {
-  background: rgba(22, 22, 22, 0.88);
+  background: rgba(18, 23, 34, 0.88);
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
@@ -7189,8 +7177,8 @@ circle.grafico-ponto-interativo:hover {
 }
 
 .cartao-item-rodape .botao-favorito:hover {
-  background: rgba(249, 115, 22, 0.15);
-  border-color: rgba(249, 115, 22, 0.45);
+  background: rgba(77, 156, 255, 0.15);
+  border-color: rgba(77, 156, 255, 0.45);
   color: var(--accent);
   transform: scale(1.08);
 }
@@ -7218,8 +7206,8 @@ circle.grafico-ponto-interativo:hover {
 
 .subnav-conta-link.subnav-conta-ativo {
 
-  border-color: rgba(249, 115, 22, 0.4);
-  border-bottom-color: rgba(249, 115, 22, 0.4);
+  border-color: rgba(77, 156, 255, 0.4);
+  border-bottom-color: rgba(77, 156, 255, 0.4);
 
 }
 
@@ -7243,7 +7231,7 @@ circle.grafico-ponto-interativo:hover {
 
 /* 8. Seleção Global & Barra de Rolagem */
 ::selection {
-  background: rgba(249, 115, 22, 0.35);
+  background: rgba(77, 156, 255, 0.35);
   color: #ffffff;
 }
 
@@ -7312,8 +7300,8 @@ circle.grafico-ponto-interativo:hover {
 }
 
 .barra-periodo-ranking .seletor-periodo a[aria-current="true"] {
-  background: rgba(249, 115, 22, 0.2);
-  border: 1px solid rgba(249, 115, 22, 0.4);
+  background: rgba(77, 156, 255, 0.2);
+  border: 1px solid rgba(77, 156, 255, 0.4);
   color: #ffffff;
   font-weight: 600;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
@@ -7335,7 +7323,7 @@ circle.grafico-ponto-interativo:hover {
 
 /* 12. Simulador Interativo & Presets da Ficha do Item */
 .simulador-encomenda-box {
-  background: linear-gradient(180deg, rgba(28, 28, 28, 0.8) 0%, rgba(18, 18, 18, 0.95) 100%);
+  background: linear-gradient(180deg, rgba(24, 32, 48, 0.8) 0%, rgba(18, 23, 34, 0.95) 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
   padding: var(--sp-5);
@@ -7451,7 +7439,7 @@ circle.grafico-ponto-interativo:hover {
 }
 
 .metodo-achado-card {
-  background: linear-gradient(180deg, rgba(32, 32, 32, 0.7) 0%, rgba(20, 20, 20, 0.9) 100%);
+  background: linear-gradient(180deg, rgba(24, 32, 48, 0.7) 0%, rgba(18, 23, 34, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-sm);
   padding: 20px;
@@ -7461,7 +7449,7 @@ circle.grafico-ponto-interativo:hover {
 
 .metodo-achado-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(249, 115, 22, 0.35);
+  border-color: rgba(77, 156, 255, 0.35);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px rgba(0, 0, 0, 0.4);
 }
 
@@ -7519,7 +7507,7 @@ circle.grafico-ponto-interativo:hover {
   height: 6px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 6px rgba(249, 115, 22, 0.6);
+  box-shadow: 0 0 6px rgba(77, 156, 255, 0.6);
   flex-shrink: 0;
 }
 
@@ -7577,17 +7565,17 @@ circle.grafico-ponto-interativo:hover {
 }
 
 .aba-categoria[aria-current="page"] {
-  background: linear-gradient(180deg, rgba(249, 115, 22, 0.92) 0%, rgba(225, 95, 12, 0.98) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.96) 0%, rgba(29, 78, 216, 1) 100%);
+  border: 1px solid rgba(147, 197, 253, 0.35);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   transform: none;
 }
 .aba-categoria[aria-current="page"]:hover {
-  background: linear-gradient(180deg, rgba(255, 125, 35, 0.96) 0%, rgba(235, 105, 18, 1) 100%);
-  border-color: rgba(255, 255, 255, 0.3);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.98) 0%, rgba(37, 99, 235, 1) 100%);
+  border-color: rgba(147, 197, 253, 0.48);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .aba-contagem {
@@ -7697,8 +7685,8 @@ circle.grafico-ponto-interativo:hover {
 
 .campo-busca:focus {
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(249, 115, 22, 0.5);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border-color: rgba(77, 156, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(77, 156, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   outline: none;
 }
 
@@ -7723,7 +7711,7 @@ circle.grafico-ponto-interativo:hover {
 .ranking-bloco-entraram::before { background: var(--positive); }
 .ranking-bloco-subiram::before { background: var(--positive); }
 .ranking-bloco-saidas::before { background: var(--danger); }
-.ranking-bloco-cairam::before { background: var(--accent); }
+.ranking-bloco-cairam::before { background: var(--danger); }
 
 .ranking-bloco:hover::before {
   opacity: 1;
@@ -7732,7 +7720,7 @@ circle.grafico-ponto-interativo:hover {
 .ranking-bloco-entraram:hover { border-color: rgba(57, 194, 102, 0.4); }
 .ranking-bloco-subiram:hover { border-color: rgba(57, 194, 102, 0.4); }
 .ranking-bloco-saidas:hover { border-color: rgba(255, 110, 112, 0.4); }
-.ranking-bloco-cairam:hover { border-color: rgba(249, 115, 22, 0.4); }
+.ranking-bloco-cairam:hover { border-color: rgba(255, 110, 112, 0.4); }
 
 .tabela-top20 tbody tr:nth-child(1) .ranking-pos-num {
 
@@ -7771,7 +7759,7 @@ circle.grafico-ponto-interativo:hover {
 
 /* 24. Mobile Bottom Dock Floating Polish */
 .nav-inferior {
-  background: rgba(14, 14, 14, 0.88);
+  background: rgba(11, 14, 20, 0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -7926,8 +7914,8 @@ h3,
 }
 
 .seletor-periodo a[aria-current="true"] {
-  background: rgba(249, 115, 22, 0.18);
-  border-color: rgba(249, 115, 22, 0.45);
+  background: rgba(77, 156, 255, 0.18);
+  border-color: rgba(77, 156, 255, 0.45);
   color: #ffffff;
   font-weight: 650;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
@@ -7958,7 +7946,7 @@ h3,
 }
 
 .tabela-top20 thead th {
-  background: rgba(18, 18, 18, 0.9);
+  background: rgba(18, 23, 34, 0.9);
   padding: 12px 16px;
   font-size: var(--fs-2xs);
   letter-spacing: 0.04em;
@@ -8052,7 +8040,7 @@ h3,
 }
 
 .frequencia-barra {
-  filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.3));
+  filter: drop-shadow(0 0 4px rgba(77, 156, 255, 0.3));
 }
 
 .frequencia-fundo {
@@ -8079,8 +8067,8 @@ h3,
 }
 
 .tabela-top20 .copiar-preco {
-  background: rgba(249, 115, 22, 0.08);
-  border: 1px solid rgba(249, 115, 22, 0.25);
+  background: rgba(77, 156, 255, 0.08);
+  border: 1px solid rgba(77, 156, 255, 0.25);
   color: #ffffff;
   font-weight: 650;
   font-size: var(--fs-sm);
@@ -8095,8 +8083,8 @@ h3,
 }
 
 .tabela-top20 .copiar-preco:hover {
-  background: rgba(249, 115, 22, 0.2);
-  border-color: rgba(249, 115, 22, 0.5);
+  background: rgba(77, 156, 255, 0.2);
+  border-color: rgba(77, 156, 255, 0.5);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   color: #ffffff;
   transform: translateY(-1px);
@@ -8275,8 +8263,8 @@ h3,
 }
 
 .topo-busca-grupo:focus-within {
-  border-color: rgba(249, 115, 22, 0.45);
-  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.15), 0 2px 12px rgba(0, 0, 0, 0.35);
+  border-color: rgba(77, 156, 255, 0.45);
+  box-shadow: 0 0 0 2px rgba(77, 156, 255, 0.15), 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
 .topo-busca-divisor {
@@ -8362,7 +8350,7 @@ h3,
 
 .topo-busca-grupo .botao-filtro-topo.ativo,
 .topo-busca-grupo .botao-filtro-topo[aria-expanded="true"] {
-  background: rgba(249, 115, 22, 0.22);
+  background: rgba(77, 156, 255, 0.22);
   color: #ffffff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
@@ -8406,7 +8394,7 @@ h3,
 
 .botao-filtro-topo:hover {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 100%);
-  border-color: rgba(249, 115, 22, 0.45);
+  border-color: rgba(77, 156, 255, 0.45);
   color: #ffffff;
   box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 6px rgba(0, 0, 0, 0.4);
   transform: translateY(-0.5px);
@@ -8419,10 +8407,10 @@ h3,
 
 .botao-filtro-topo.ativo,
 .botao-filtro-topo[aria-expanded="true"] {
-  background: rgba(249, 115, 22, 0.15);
-  border-color: rgba(249, 115, 22, 0.55);
+  background: rgba(77, 156, 255, 0.15);
+  border-color: rgba(77, 156, 255, 0.55);
   color: #fff;
-  box-shadow: 0 0 12px rgba(249, 115, 22, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 12px rgba(77, 156, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .botao-filtro-topo.ativo .icone-ui,
@@ -8472,7 +8460,7 @@ h3,
 
 .spotlight-filtro-btn:hover {
   background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(249, 115, 22, 0.4);
+  border-color: rgba(77, 156, 255, 0.4);
   color: #fff;
 }
 
@@ -8514,7 +8502,7 @@ h3,
 
 .botao-spotlight-gatilho:hover {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 100%);
-  border-color: rgba(249, 115, 22, 0.45);
+  border-color: rgba(77, 156, 255, 0.45);
   color: #ffffff;
   box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 6px rgba(0, 0, 0, 0.4);
   transform: translateY(-0.5px);
@@ -8548,7 +8536,7 @@ h3,
 
 .botao-spotlight-gatilho:hover .spotlight-gatilho-kbd {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.07) 100%);
-  border-color: rgba(249, 115, 22, 0.35);
+  border-color: rgba(77, 156, 255, 0.35);
   color: #ffffff;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
@@ -8587,8 +8575,8 @@ h3,
 }
 
 .conta-pill[aria-current="page"] {
-  border-color: rgba(249, 115, 22, 0.5);
-  background: linear-gradient(180deg, rgba(249, 115, 22, 0.14) 0%, rgba(249, 115, 22, 0.04) 100%);
+  border-color: rgba(77, 156, 255, 0.5);
+  background: linear-gradient(180deg, rgba(77, 156, 255, 0.14) 0%, rgba(77, 156, 255, 0.04) 100%);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
@@ -8683,7 +8671,7 @@ h3,
 
 .filtros-mais[open] {
   margin: 8px 0 24px;
-  background: rgba(22, 22, 24, 0.90);
+  background: rgba(18, 23, 34, 0.90);
   backdrop-filter: blur(24px) saturate(1.4);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -8784,8 +8772,8 @@ h3,
 
 .botao-filtro-favorito-item[aria-pressed="true"],
 .botao-filtro-favorito-item.ativo {
-  background: rgba(249, 115, 22, 0.15);
-  border-color: rgba(249, 115, 22, 0.5);
+  background: rgba(77, 156, 255, 0.15);
+  border-color: rgba(77, 156, 255, 0.5);
   color: #ffffff;
 }
 
@@ -8835,8 +8823,8 @@ h3,
 }
 
 .form-filtros button#botao-favoritos[aria-pressed="true"] {
-  background: rgba(249, 115, 22, 0.15);
-  border-color: rgba(249, 115, 22, 0.5);
+  background: rgba(77, 156, 255, 0.15);
+  border-color: rgba(77, 156, 255, 0.5);
   color: #ffffff;
 }
 
@@ -8931,7 +8919,7 @@ h3,
 .filtros-mais-corpo select:focus {
   border-color: var(--accent);
   outline: none;
-  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
+  box-shadow: 0 0 0 2px rgba(77, 156, 255, 0.2);
 }
 
 .filtros-mais-acoes {
@@ -8963,7 +8951,7 @@ h3,
 }
 
 .botao-aplicar-filtros:hover {
-  background: #ea580c;
+  background: #1D4ED8;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
   transform: translateY(-0.5px);
 }
@@ -9035,7 +9023,7 @@ h3,
 }
 
 .cabecalho-pagina .descricao-pagina a:hover {
-  color: var(--accent-bright, #ea580c);
+  color: var(--accent-bright, #1D4ED8);
   text-decoration: underline;
 }
 
@@ -9134,8 +9122,8 @@ h3,
 }
 
 .subnav-conta-link.subnav-conta-ativo {
-  background: linear-gradient(180deg, rgba(249, 115, 22, 0.22) 0%, rgba(249, 115, 22, 0.10) 100%);
-  border: 1px solid rgba(249, 115, 22, 0.45);
+  background: linear-gradient(180deg, rgba(77, 156, 255, 0.22) 0%, rgba(77, 156, 255, 0.10) 100%);
+  border: 1px solid rgba(77, 156, 255, 0.45);
   color: #ffffff;
   font-weight: 600;
   box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
@@ -9231,19 +9219,19 @@ h3,
 }
 
 .resumo-cards-conta .card-progresso::-webkit-progress-value {
-  background: linear-gradient(90deg, var(--accent) 0%, #fb923c 100%);
+  background: linear-gradient(90deg, var(--accent) 0%, #7BB9FF 100%);
   border-radius: 9999px;
 }
 
 .resumo-cards-conta .card-progresso::-moz-progress-bar {
-  background: linear-gradient(90deg, var(--accent) 0%, #fb923c 100%);
+  background: linear-gradient(90deg, var(--accent) 0%, #7BB9FF 100%);
   border-radius: 9999px;
 }
 
 /* Card Sem valor pago com botão de ação */
 .resumo-cards-conta .card.card-falta {
-  border-color: rgba(249, 115, 22, 0.25);
-  background: linear-gradient(180deg, rgba(249, 115, 22, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border-color: rgba(77, 156, 255, 0.25);
+  background: linear-gradient(180deg, rgba(77, 156, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
 }
 
 .resumo-cards-conta .botao-preencher {
@@ -9255,8 +9243,8 @@ h3,
   padding: 0 14px;
   margin-top: auto;
   border-radius: 9999px;
-  background: linear-gradient(180deg, rgba(249, 115, 22, 0.22) 0%, rgba(249, 115, 22, 0.12) 100%);
-  border: 1px solid rgba(249, 115, 22, 0.45);
+  background: linear-gradient(180deg, rgba(77, 156, 255, 0.22) 0%, rgba(77, 156, 255, 0.12) 100%);
+  border: 1px solid rgba(77, 156, 255, 0.45);
   color: #ffffff;
   font-size: var(--fs-2xs);
   font-weight: 600;
@@ -9273,8 +9261,8 @@ h3,
 }
 
 .resumo-cards-conta .botao-preencher:hover {
-  background: linear-gradient(180deg, rgba(249, 115, 22, 0.35) 0%, rgba(249, 115, 22, 0.20) 100%);
-  border-color: rgba(249, 115, 22, 0.65);
+  background: linear-gradient(180deg, rgba(77, 156, 255, 0.35) 0%, rgba(77, 156, 255, 0.20) 100%);
+  border-color: rgba(77, 156, 255, 0.65);
   box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
 }
 
@@ -9440,7 +9428,7 @@ h3,
 .conta-busca input[type="search"]:focus {
   background-color: rgba(255, 255, 255, 0.08);
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+  box-shadow: 0 0 0 3px rgba(77, 156, 255, 0.15);
   outline: none;
 }
 
@@ -9480,8 +9468,8 @@ h3,
 }
 
 .conta-filtro[aria-pressed="true"] {
-  background: rgba(249, 115, 22, 0.15);
-  border-color: rgba(249, 115, 22, 0.45);
+  background: rgba(77, 156, 255, 0.15);
+  border-color: rgba(77, 156, 255, 0.45);
   color: #ffffff;
   font-weight: 600;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
@@ -9513,7 +9501,7 @@ h3,
 }
 
 .conta-filtro[aria-pressed="true"] span[data-conta-contagem] {
-  background: rgba(249, 115, 22, 0.32);
+  background: rgba(77, 156, 255, 0.32);
   color: #ffffff;
 }
 
@@ -9565,7 +9553,7 @@ h3,
 
 .conta-ordem select:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
+  box-shadow: 0 0 0 2px rgba(77, 156, 255, 0.2);
 }
 
 .conta-ordem select option {
@@ -9617,7 +9605,7 @@ table.tabela-comparar {
 table.tabela-conta th,
 table.tabela-conta-lista th,
 table.tabela-comparar th {
-  background: #121212;
+  background: var(--surface);
   padding: 12px 14px;
   font-size: var(--fs-2xs);
   font-weight: 600;
@@ -9820,8 +9808,8 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   white-space: nowrap;
   padding: 2px 9px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(180deg, rgba(249, 115, 22, 0.20) 0%, rgba(249, 115, 22, 0.10) 100%);
-  border: 1px solid rgba(249, 115, 22, 0.38);
+  background: linear-gradient(180deg, rgba(77, 156, 255, 0.20) 0%, rgba(77, 156, 255, 0.10) 100%);
+  border: 1px solid rgba(77, 156, 255, 0.38);
   color: var(--accent-bright);
   font-size: var(--fs-2xs);
   font-weight: 600;
@@ -9831,8 +9819,8 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 }
 
 .tabela-conta .item-fora .vendi > summary:hover {
-  background: linear-gradient(180deg, rgba(249, 115, 22, 0.32) 0%, rgba(249, 115, 22, 0.18) 100%);
-  border-color: rgba(249, 115, 22, 0.60);
+  background: linear-gradient(180deg, rgba(77, 156, 255, 0.32) 0%, rgba(77, 156, 255, 0.18) 100%);
+  border-color: rgba(77, 156, 255, 0.60);
   text-decoration: none;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
@@ -9928,7 +9916,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 .tabela-conta .input-custo:focus {
   background: rgba(255, 255, 255, 0.08);
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18);
+  box-shadow: 0 0 0 3px rgba(77, 156, 255, 0.18);
   outline: none;
 }
 
@@ -10016,8 +10004,8 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 }
 
 .tabela-conta .copiar-preco:hover {
-  background: rgba(249, 115, 22, 0.12);
-  border-color: rgba(249, 115, 22, 0.40);
+  background: rgba(77, 156, 255, 0.12);
+  border-color: rgba(77, 156, 255, 0.40);
   color: #ffffff;
   box-shadow: none;
 }
@@ -10066,7 +10054,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 
 .tabela-conta .form-separar .input-quantidade:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
+  box-shadow: 0 0 0 2px rgba(77, 156, 255, 0.2);
   outline: none;
 }
 
@@ -10084,7 +10072,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 }
 
 .tabela-conta .form-separar .botao-link:hover {
-  background: var(--accent-bright, #ea580c);
+  background: var(--accent-bright, #1D4ED8);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
@@ -10147,7 +10135,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 }
 
 .adicionar-manual > summary:hover::before {
-  background: rgba(249, 115, 22, 0.25);
+  background: rgba(77, 156, 255, 0.25);
   color: var(--accent-bright);
 }
 
@@ -10187,7 +10175,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 .campo-adicionar input:focus {
   background: rgba(255, 255, 255, 0.08);
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18);
+  box-shadow: 0 0 0 3px rgba(77, 156, 255, 0.18);
   outline: none;
 }
 
@@ -10211,7 +10199,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 }
 
 .adicionar-manual .botao-acao:hover {
-  background: rgba(184, 72, 10, 0.7);
+  background: var(--accent-hover);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
@@ -10384,7 +10372,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 .alerta-discord .input-webhook:focus {
   background: rgba(255, 255, 255, 0.08);
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18);
+  box-shadow: 0 0 0 3px rgba(77, 156, 255, 0.18);
   outline: none;
 }
 
@@ -10427,7 +10415,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 }
 
 .link-com-seta:hover {
-  color: var(--accent-bright, #ea580c);
+  color: var(--accent-bright, #1D4ED8);
   transform: translateX(-2px);
 }
 
@@ -10448,13 +10436,13 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   min-height: 24px;
   padding: 3px 11px 3px 9px;
   margin-bottom: 14px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  border: 1px solid var(--border);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: rgba(220, 228, 240, 0.78);
   font-size: var(--fs-2xs);
   letter-spacing: -0.01em;
   width: fit-content;
@@ -10465,8 +10453,8 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 .home-tese-selo[hidden] { display: none; }
 
 .home-tese-selo:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
 }
 
 .home-tese-selo-ponto {
@@ -10525,7 +10513,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   transform: translateX(2px);
 }
 
-/* Hero Destaque (#1 do dia) - Apple Frosted Glass */
+/* Hero Destaque (#1 do dia) - Cobalto & Grafite */
 .hero-destaque {
   position: relative;
   display: flex;
@@ -10533,19 +10521,19 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   gap: 28px;
   margin: 0 0 var(--sp-5);
   padding: 24px 32px;
-  border-radius: 20px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.045) 0%, rgba(20, 20, 20, 0.8) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, #151C2A 0%, #101520 100%);
+  border: 1px solid #263248;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   overflow: hidden;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .hero-destaque:hover {
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border-color: #3B4C6B;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transform: translateY(-2px);
 }
 
@@ -10556,9 +10544,9 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
-  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.04) 0%, transparent 72%);
-  border: 0;
+  border-radius: 9px;
+  background: radial-gradient(circle at center, rgba(77, 156, 255, 0.08) 0%, #0D111A 75%);
+  border: 1px solid #1E283B;
   padding: 0;
   overflow: visible;
 }
@@ -10636,7 +10624,10 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   font-weight: 500;
   text-transform: none;
   letter-spacing: -0.01em;
-  color: rgba(255, 255, 255, 0.90);
+  color: #7BB9FF;
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(77, 156, 255, 0.32);
+  border-radius: 6px;
   margin: 0 0 8px;
 }
 
@@ -10700,7 +10691,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   flex-shrink: 0;
 }
 
-/* Telemetria do Mercado (Status da Coleta) - Apple Frosted Capsule */
+/* Telemetria do Mercado (Status da Coleta) - Cobalto & Grafite */
 .status-coleta {
   position: relative;
   display: flex;
@@ -10708,14 +10699,14 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   flex-wrap: wrap;
   gap: 6px 14px;
   padding: 8px 18px 8px 30px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 9px;
+  background: #111621;
+  border: 1px solid #222C40;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.04);
   margin: 0 0 var(--sp-5);
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(220, 228, 240, 0.78);
   font-size: var(--fs-xs);
   line-height: 1.4;
 }
@@ -10805,7 +10796,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 .filtros-mais-corpo input:focus,
 .filtros-mais-corpo select:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.20);
+  box-shadow: 0 0 0 3px rgba(77, 156, 255, 0.20);
   outline: none;
 }
 
@@ -10866,8 +10857,8 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 
 .ranking-controles a[aria-current="page"],
 .ranking-controles button.ativo {
-  background: rgba(249, 115, 22, 0.14);
-  border-color: rgba(249, 115, 22, 0.45);
+  background: rgba(77, 156, 255, 0.14);
+  border-color: rgba(77, 156, 255, 0.45);
   color: #ffffff;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
@@ -10953,8 +10944,8 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 .metodo-disclaimer-card {
   padding: 18px 22px;
   border-radius: 12px;
-  background: rgba(249, 115, 22, 0.05);
-  border: 1px solid rgba(249, 115, 22, 0.20);
+  background: rgba(77, 156, 255, 0.05);
+  border: 1px solid rgba(77, 156, 255, 0.20);
   color: rgba(255, 255, 255, 0.85);
   font-size: var(--fs-sm);
   line-height: 1.55;
@@ -11120,7 +11111,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   margin: 0 0 var(--sp-5);
   padding: 24px 28px;
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(30, 30, 30, 0.65) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(24, 32, 48, 0.65) 100%);
   border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   overflow: hidden;
@@ -11314,7 +11305,7 @@ footer.rodape a:hover {
 .hero-destaque-nota {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  background-color: rgba(12, 12, 12, 0.82);
+  background-color: rgba(11, 14, 20, 0.82);
 }
 .ranking-bloco,
 .hero-destaque,
@@ -11774,7 +11765,7 @@ table.tabela-conta .separar-lote button[type="submit"] {
   font-weight: 600;
 }
 table.tabela-conta .form-separar button[type="submit"]:hover,
-table.tabela-conta .separar-lote button[type="submit"]:hover { background: rgba(184, 72, 10, 0.7); }
+table.tabela-conta .separar-lote button[type="submit"]:hover { background: var(--accent-hover); }
 
 /* Favoritos (polimento 22/11): no celular o campo do webhook do Discord
    esticava para ~320px de altura (flex-basis numa coluna); e "+ Favoritar"
@@ -12664,8 +12655,8 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   box-shadow: none;
 }
 .conta-ferramentas .conta-filtro[aria-pressed="true"] {
-  background: rgba(249, 115, 22, 0.18);
-  border-color: rgba(249, 115, 22, 0.62);
+  background: rgba(77, 156, 255, 0.18);
+  border-color: rgba(77, 156, 255, 0.62);
   color: var(--text-bright);
   box-shadow: none;
 }
@@ -12674,7 +12665,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   color: var(--text-muted);
 }
 .conta-ferramentas .conta-filtro[aria-pressed="true"] span[data-conta-contagem] {
-  background: rgba(249, 115, 22, 0.34);
+  background: rgba(77, 156, 255, 0.34);
   color: var(--text-bright);
 }
 
@@ -12939,8 +12930,8 @@ table.tabela-conta .separar-lote[open] {
 table.tabela-conta .separar-lote[open] > summary.acao-texto {
   margin-left: 0;
   margin-bottom: 8px;
-  background: rgba(249, 115, 22, 0.15);
-  border-color: rgba(249, 115, 22, 0.45);
+  background: rgba(77, 156, 255, 0.15);
+  border-color: rgba(77, 156, 255, 0.45);
   color: var(--text-bright);
 }
 table.tabela-conta .form-separar {
@@ -13097,9 +13088,9 @@ table.tabela-conta .item-fora .vendi > summary {
   height: 26px;
   min-height: 26px;
   padding: 0 11px;
-  border: 1px solid rgba(249, 115, 22, 0.52);
+  border: 1px solid rgba(77, 156, 255, 0.52);
   border-radius: var(--radius-pill);
-  background: rgba(249, 115, 22, 0.20);
+  background: rgba(77, 156, 255, 0.20);
   color: var(--text-bright);
   font-size: var(--fs-2xs);
   font-weight: 600;
@@ -13158,12 +13149,12 @@ table.tabela-conta .input-custo:hover {
 table.tabela-conta .input-custo:focus {
   background: var(--bg);
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.22);
+  box-shadow: 0 0 0 2px rgba(77, 156, 255, 0.22);
 }
 table.tabela-conta .linha-sem-custo .input-custo {
   border-style: dashed;
   border-color: rgba(255, 255, 255, 0.20);
-  background: rgba(15, 16, 18, 0.65);
+  background: rgba(11, 14, 20, 0.65);
 }
 table.tabela-conta .linha-sem-custo .input-custo:hover,
 table.tabela-conta .linha-sem-custo .input-custo:focus {
@@ -13262,8 +13253,8 @@ table.tabela-conta .venda-por-bloco .copiar-preco.preco-alvo .icone-copiar {
 }
 table.tabela-conta .venda-por-bloco .copiar-preco.preco-alvo:hover,
 table.tabela-conta .venda-por-bloco .copiar-preco.preco-alvo:focus-visible {
-  background: rgba(249, 115, 22, 0.15);
-  border-color: rgba(249, 115, 22, 0.48);
+  background: rgba(77, 156, 255, 0.15);
+  border-color: rgba(77, 156, 255, 0.48);
   color: var(--text-bright);
 }
 table.tabela-conta .venda-por-bloco .copiar-preco:hover .icone-copiar,
@@ -13314,8 +13305,8 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   table.tabela-conta .venda-por-falta:hover,
   table.tabela-conta .venda-por-falta:focus-visible {
     border-style: solid;
-    background: rgba(249, 115, 22, 0.14);
-    border-color: rgba(249, 115, 22, 0.46);
+    background: rgba(77, 156, 255, 0.14);
+    border-color: rgba(77, 156, 255, 0.46);
     color: var(--text-bright);
   }
 }

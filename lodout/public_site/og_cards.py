@@ -31,14 +31,15 @@ _FONTES = {
     "geist": Path(__file__).parent / "static" / "fonts" / "geist-latin.woff2",
 }
 
-# Mesmas cores do tema (style.css :root e .raridade-*, .nota-*).
-_FUNDO = (22, 22, 22)          # --bg #161616
-_SUPERFICIE = (30, 30, 30)     # --surface #1e1e1e
+# Mesmas cores do tema Cobalto & Grafite (style.css :root e .raridade-*, .nota-*).
+_FUNDO = (11, 14, 20)           # --bg #0B0E14
+_SUPERFICIE = (18, 23, 34)      # --surface #121722
 _TEXTO = (255, 255, 255)
-_TEXTO_FRACO = (179, 179, 179)  # --text-muted
-_LARANJA = (249, 115, 22)      # --accent
+_TEXTO_FRACO = (154, 168, 191)  # --text-muted #9AA8BF
+_ACENTO = (92, 164, 255)        # --accent-bright #5CA4FF
+_LARANJA = _ACENTO              # compatibilidade com importadores internos
 _CORES_NOTA = {"alta": (57, 194, 102), "media": (242, 187, 37),
-               "baixa": (179, 179, 179)}
+               "baixa": (154, 168, 191)}
 _CORES_RARIDADE = {
     "consumer": (176, 195, 217), "industrial": (94, 152, 217),
     "milspec": (75, 105, 255), "restricted": (136, 71, 255),
@@ -138,8 +139,8 @@ def _png(img: Image.Image) -> bytes:
 
 
 def cartao_padrao() -> bytes:
-    """Cartão padrão: fundo #161616, marca oficial sem TM, título curto
-    em Outfit e uma linha de dados em Geist. Sem faixas ou
+    """Cartão padrão: fundo #0B0E14 (Cobalto & Grafite), marca oficial sem TM,
+    título curto em Outfit e uma linha de dados em Geist. Sem faixas ou
     brilhos: o texto e a marca são os únicos elementos."""
     img = Image.new("RGB", (LARGURA, ALTURA), _FUNDO)
     d = ImageDraw.Draw(img)

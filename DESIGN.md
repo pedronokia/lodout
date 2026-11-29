@@ -1,26 +1,27 @@
 ---
 name: Lodout
-description: Notas de 0 a 100 explicadas para skins de CS2, num caderno escuro e calmo.
+description: Notas explicadas para skins de Counter-Strike 2, em tema Cobalto & Grafite de mercado.
 colors:
   preto-marca: "#000000"
   branco-marca: "#ffffff"
-  laranja-interface: "#f97316"
-  laranja-acao: "rgba(249, 115, 22, 0.7)"
-  laranja-pressionado: "#b8480a"
+  cobalto-interface: "#4D9CFF"
+  cobalto-link: "#5CA4FF"
+  cobalto-acao: "#2563EB"
+  cobalto-pressionado: "#1D4ED8"
   azul-steam: "#66c0f4"
   verde-alta: "#39c266"
   amarelo-media: "#f2bb25"
   vermelho-queda: "#ff6e70"
-  fundo-caderno: "#0F1012"
-  folha: "#1e1e1e"
-  folha-hover: "#252525"
-  rebaixo: "#131313"
-  moldura: "#080808"
-  linha: "#4a4a4a"
-  linha-forte: "#5a5a5a"
-  texto: "#e8e8e8"
+  fundo-caderno: "#0B0E14"
+  folha: "#121722"
+  folha-hover: "#182030"
+  rebaixo: "#0E121B"
+  moldura: "#07090D"
+  linha: "#263248"
+  linha-forte: "#3B4C6B"
+  texto: "#DCE4F0"
   texto-forte: "#ffffff"
-  texto-apagado: "#b3b3b3"
+  texto-apagado: "#9AA8BF"
 typography:
   display:
     fontFamily: "Outfit, sans-serif"
@@ -70,9 +71,8 @@ typography:
     fontFeature: "tnum"
 rounded:
   xs: "8px"
-  sm: "12px"
-  md: "18px"
-  lg: "28px"
+  sm: "10px"
+  md: "12px"
   pill: "980px"
 spacing:
   sp-1: "4px"
@@ -85,17 +85,16 @@ spacing:
   sp-8: "40px"
   sp-9: "48px"
   sp-10: "56px"
-  sp-11: "64px"
 components:
   button-primary:
-    backgroundColor: "{colors.laranja-acao}"
+    backgroundColor: "{colors.cobalto-acao}"
     textColor: "{colors.texto-forte}"
     typography: "{typography.small}"
     rounded: "{rounded.pill}"
     padding: "8px 20px"
     height: "44px"
   button-primary-hover:
-    backgroundColor: "{colors.laranja-pressionado}"
+    backgroundColor: "{colors.cobalto-pressionado}"
   button-ghost:
     backgroundColor: "transparent"
     textColor: "{colors.texto-apagado}"
@@ -112,7 +111,7 @@ components:
     padding: "5px 13px"
     height: "34px"
   segmented-item-active:
-    backgroundColor: "{colors.laranja-acao}"
+    backgroundColor: "{colors.cobalto-acao}"
     textColor: "{colors.texto-forte}"
   card:
     backgroundColor: "{colors.folha}"
@@ -120,7 +119,7 @@ components:
     padding: "16px 18px"
   card-hero:
     backgroundColor: "{colors.folha}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.md}"
     padding: "24px"
   input:
     backgroundColor: "{colors.fundo-caderno}"
@@ -143,36 +142,36 @@ components:
 
 ## Overview
 
-**Creative North Star: "O Caderno do Mercado"**
+**Creative North Star: "Terminal de Mercado — Cobalto & Grafite" (revisão 2026-11-29, escolha do usuário)**
 
-O Lodout é um caderno escuro e calmo aberto sobre o Mercado da Steam: cada página anota números observados e, ao lado de cada um, a conta de onde ele veio. Quem chega é iniciante e precisa decidir o que comprar e por quanto; o visual existe para que o número certo seja lido primeiro e a explicação esteja sempre a um olhar de distância, nunca para impressionar.
+O Lodout é uma plataforma independente e calma de leitura do Mercado da Steam: cada página mostra números observados e, ao lado de cada um, a conta de onde ele veio. Quem chega é iniciante e precisa decidir o que comprar e por quanto; o visual existe para que o número certo seja lido primeiro e a explicação esteja sempre a um olhar de distância, nunca para impressionar.
 
-O clima é escuro, calmo e confiável. O fundo quase preto e as folhas cinza-escuras deixam o conteúdo em primeiro plano; a cor aparece pouco e sempre com significado: um único laranja para ação e marca, e verde, amarelo e vermelho só para dizer se uma nota ou um movimento é alto, médio ou de queda. Nada pisca sem motivo, e a idade dos dados fica à vista. A densidade é média: tabelas que viram cartões no celular, números grandes com tabulação alinhada e texto explicativo em medida de leitura.
+O clima é escuro, frio, preciso e confiável. O fundo grafite-aço (`#0B0E14`) e os cartões em camadas limpas (`#121722` / `#182030`) deixam as artes das skins e os números em primeiro plano; a cor aparece pouco e sempre com significado: um único azul-cobalto para ação e marca (`#2563EB` nos botões cheios, `#4D9CFF` / `#5CA4FF` em links, foco e marcadores), e verde, amarelo e vermelho só para dizer se uma nota ou um movimento é alto, médio ou de queda. Nada pisca sem motivo, e a idade dos dados fica à vista. A densidade é média: tabelas que viram cartões no celular, números grandes com tabulação alinhada e texto explicativo em medida de leitura.
 
-A tipografia usa três famílias auto-hospedadas (escolha do usuário em 26/11): Outfit nos títulos, em peso 700, tracking -0,025em e entrelinha 1,15; Geist no corpo (450); nos preços, variações, desgastes e notas, a própria Geist com algarismos tabulares (revisão de 26/11, pedido do usuário: a Geist Mono nos números dava "cara de IA genérica" e vazava para textos como o nome da caixa); a Geist Mono ficou só para código. Nada vem do Google Fonts em runtime: o CSP de produção só aceita `self`. Os rótulos de dado são pequenos, em caixa alta e espaçados, como cabeçalhos de coluna de um caderno.
+A tipografia usa três famílias auto-hospedadas (escolha do usuário em 26/11): Outfit nos títulos, em peso 700, tracking -0,025em e entrelinha 1,15; Geist no corpo (450); nos preços, variações, desgastes e notas, a própria Geist com algarismos tabulares (revisão de 26/11, pedido do usuário: a Geist Mono nos números dava "cara de IA genérica" e vazava para textos como o nome da caixa); a Geist Mono ficou só para código. Nada vem do Google Fonts em runtime: o CSP de produção só aceita `self`. Os rótulos de dado são pequenos, em caixa alta e espaçados, como cabeçalhos de coluna de uma mesa de mercado.
 
 **Key Characteristics:**
-- Fundo quase preto em camadas tonais (moldura, caderno, folha, rebaixo), com borda fina em vez de sombra.
-- Um único laranja de ação e marca; verde/amarelo/vermelho reservados a significado.
+- Fundo grafite-aço em camadas tonais (`#07090D` moldura, `#0B0E14` fundo, `#121722` folha, `#182030` hover, `#0E121B` rebaixo), com borda precisa `#263248`.
+- Um único azul-cobalto de ação e marca (`#2563EB` / `#4D9CFF` / `#5CA4FF`); verde/amarelo/vermelho reservados a significado.
 - A nota como figurinha: anel colorido com o número no centro, sempre o mesmo em todo o site.
 - Números tabulares e grandes onde a decisão acontece (preço, encomenda, nota).
 - Explicação sempre ao lado do número, em português simples.
 
 ## Colors
 
-Paleta neutra escura com um único laranja de voz e três cores de significado.
+Paleta grafite-aço escura com um único azul-cobalto de voz e três cores de significado (escolha do usuário em 29/11, substituindo o cinza neutro + laranja de 26/11).
 
 ### Primary
-- **Preto da marca** (#000000): o fundo do bloco da logomarca. Só nela — o fundo das páginas é #0F1012 (26/11).
-- **Branco da marca** (#ffffff): as letras da logomarca e a inicial do símbolo. Não é cor de interface.
-- **Laranja da interface** (#f97316): links de destaque, anel de foco e o trecho preenchido de barras e medidores. Nunca para texto corrido.
-- **Logomarca oficial "Escura Alto Contraste"** (26/11, escolha do usuário): "lodout" minúsculo em branco (Outfit 800), sobre bloco #1A1D24 chanfrado com contorno branco 45%, sem TM. O SVG exato está em `templates/partials/_logo_svg.html` e vai inline no topo (`_logo.html`, 32px; 28px no celular) e no rodapé (`_rodape_links.html`, 34px). O mesmo desenho vale para o cartão de compartilhamento: `logo-escura-og.png` sai do partial via `scripts/gerar_assets_marca.py` e é usado por `og_cards.py`. A marca antiga de 25/11 segue em `static/logo-lodout.svg` só como histórico. O cartão de compartilhamento segue com fundo #161616 (asset gerado na CI, fora da rampa da página), título em Outfit e dados em Geist (sem Geist Mono desde 27/11). Não há versão 3D da marca: relevo, sombra, brilho e extrusão são usos proibidos.
+- **Preto da marca** (#000000): reservado a usos isolados de marca.
+- **Branco da marca** (#ffffff): as letras da logomarca e a inicial do símbolo.
+- **Cobalto da interface** (#4D9CFF) e **Cobalto de link** (#5CA4FF): links de destaque (7,01:1 sobre `#121722` e 6,37:1 sobre `#182030`), anel de foco e trecho preenchido de barras e medidores. Nunca para texto corrido.
+- **Logomarca oficial "Escura Alto Contraste"** (26/11, escolha do usuário): "lodout" minúsculo em branco (Outfit 800), sobre bloco #1A1D24 chanfrado com contorno branco 45%, sem TM. O SVG exato está em `templates/partials/_logo_svg.html` e vai inline no topo (`_logo.html`, 32px; 28px no celular) e no rodapé (`_rodape_links.html`, 34px). O mesmo desenho vale para o cartão de compartilhamento: `logo-escura-og.png` sai do partial via `scripts/gerar_assets_marca.py` e é usado por `og_cards.py`. A marca antiga de 25/11 segue em `static/logo-lodout.svg` só como histórico. O cartão de compartilhamento usa o fundo `#0B0E14` do tema Cobalto & Grafite, título em Outfit e dados em Geist (sem Geist Mono desde 27/11). Não há versão 3D da marca: relevo, sombra, brilho e extrusão são usos proibidos.
 - **Ícones da aba e do app** (26/11): a mesma silhueta chanfrada sai de dois SVGs em `static/`. `favicon.svg` traz o monograma `l` em Outfit 800, bem centrado, e gera `favicon.ico` (16/32/48 px) e `favicon-16/32/48.png` com fundo transparente — é o que vale em abas e marcadores. `logo-escura-app.svg` traz `lodout` centralizado em um quadrado #080808 com margem de segurança, e gera `apple-touch-icon.png` (180 px), `icon-192.png` e `icon-512.png`. Todos os rasterizados vêm de `scripts/gerar_assets_marca.py`; nenhum PNG/ICO é editado à mão. No manifest, o ícone `any` usa a marca completa (`logo-escura-app.svg`) e os tamanhos fixos usam os PNGs gerados; no `<head>`, o monograma vale para abas e o PNG de 180 px para o iOS. Todos com `?v=` no manifest para furar o cache de 1 ano do `/static`. O CSP continua `default-src 'self'` e o service worker não foi alterado.
-- **Laranja de Ação** (rgba(249, 115, 22, 0.7)): fundo do botão principal e do item escolhido no seletor de período; o laranja translúcido sobre o preto dá contraste com texto branco sem gritar.
-- **Laranja Pressionado** (#b8480a): hover do botão principal.
+- **Cobalto de Ação** (#2563EB): fundo do botão principal e da aba/período escolhido (5,17:1 com texto branco `#FFFFFF`).
+- **Cobalto Pressionado** (#1D4ED8): hover do botão principal (6,70:1 com texto branco).
 
 ### Secondary
-- **Azul Steam** (#66c0f4): referências à própria Steam (ícone e links que levam ao Mercado), para separar o que é do Lodout do que é da Steam.
+- **Azul Steam** (#66c0f4): reservado ao botão "Entrar com Steam" e referências diretas à própria Steam.
 
 ### Tertiary
 - **Verde Alta** (#39c266): nota alta, item que entrou ou subiu, lucro, confirmação ("copiado").
@@ -180,16 +179,16 @@ Paleta neutra escura com um único laranja de voz e três cores de significado.
 - **Vermelho Queda** (#ff6e70): nota baixa, item que caiu ou saiu, prejuízo e erros.
 
 ### Neutral
-- **Moldura** (#080808): barra do topo e navegação do celular.
-- **Fundo do Caderno** (#0F1012): fundo da página e de campos de texto (26/11).
-- **Folha** (#1e1e1e): cartões, quadros e a tabela.
-- **Folha em Foco** (#252525): hover de linhas e botões discretos; trilho de barras.
-- **Rebaixo** (#131313): cabeçalho de tabela, fundo do seletor de período e do rodapé.
-- **Linha** (#4a4a4a) e **Linha Forte** (#5a5a5a): bordas de cartões, divisórias e campos.
-- **Texto** (#e8e8e8), **Texto Forte** (#ffffff) e **Texto Apagado** (#b3b3b3, 4,5:1 sobre #252525): corpo, títulos/números e legendas/rótulos.
+- **Moldura** (#07090D): barra do topo e navegação do celular.
+- **Fundo Grafite** (#0B0E14): fundo da página e de campos de texto (29/11).
+- **Folha** (#121722): cartões, quadros e a tabela.
+- **Folha em Foco** (#182030): hover de linhas e botões discretos; trilho de barras.
+- **Rebaixo** (#0E121B): cabeçalho de tabela, fundo do seletor de período e do rodapé.
+- **Linha** (#263248) e **Linha Forte** (#3B4C6B): bordas de cartões, divisórias e campos.
+- **Texto** (#DCE4F0), **Texto Forte** (#ffffff) e **Texto Apagado** (#9AA8BF, 6,78:1 sobre #182030): corpo, títulos/números e legendas/rótulos.
 
 ### Named Rules
-**The One Orange Rule.** O laranja é a única cor de ação. Se algo laranja não é clicável, não é um medidor, troque a cor — a marca oficial é alto contraste, sem laranja.
+**The One Cobalt Rule.** O azul-cobalto (`#2563EB` / `#4D9CFF` / `#5CA4FF`) é a única cor de ação. Se algo cobalto não é clicável nem marcador ativo/medidor, troque a cor.
 
 **The Meaning Colors Rule.** Verde, amarelo e vermelho só aparecem quando dizem alto/médio/baixo, subiu/caiu ou deu certo/errado. Nunca como decoração.
 

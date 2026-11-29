@@ -25,6 +25,7 @@ ENTRADAS = [
             "Minha conta: ao anunciar ou receber de volta apenas parte das unidades de um item com valor pago, a sincronização mantém o que ficou no inventário separado do que está fora; itens adicionados à mão também não escondem mais os lotes sincronizados da Steam.",
             "Favoritos e alertas no Discord: vários alertas disparados ao mesmo tempo chegam agrupados em uma única mensagem, sem atrasar o carregamento da página.",
             "Página inicial e notas: navegar entre páginas ou filtros não apaga mais as notas lembradas da sua última visita; o cálculo da diferença entre compra e venda e o aviso de subida rápida em 30 dias ficaram mais precisos e alinhados entre o selo de risco e a nota.",
+            "Novo visual Cobalto & Grafite: fundo grafite-aço escuro e acento azul-cobalto em todo o site (incluindo cartões de compartilhamento e barra do aplicativo), pensados para leitura mais limpa de tabelas, notas e preços.",
         ],
     },
     {

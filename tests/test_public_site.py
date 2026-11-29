@@ -5682,13 +5682,13 @@ def test_fonte_do_ciclo_usa_nota_com_pagina_quando_mediana_fora_da_nota(monkeypa
 
 def test_theme_color_e_do_tema_escuro(client):
     body = client.get("/sobre").data.decode("utf-8")
-    assert '<meta name="theme-color" content="#080808">' in body
+    assert '<meta name="theme-color" content="#07090D">' in body
     import json as _json
     from pathlib import Path as _P
     manifest = _json.loads((_P(server.__file__).parent / "static"
                             / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["theme_color"] == "#080808"
-    assert manifest["background_color"] == "#0F1012"
+    assert manifest["theme_color"] == "#07090D"
+    assert manifest["background_color"] == "#0B0E14"
 
 
 def test_nome_do_item_nao_e_traduzido_pelo_navegador(client, monkeypatch, tmp_path):
@@ -6658,9 +6658,9 @@ def test_previa_de_compartilhamento_usa_a_logomarca():
         pass  # No Windows, FreeType varia levemente o rendering da fonte variável
     else:
         assert bbox is None
-    # Fundo do tema em toda a faixa de cima: nada de barra decorativa.
-    assert novo.getpixel((0, 0)) == (22, 22, 22)
-    assert all(novo.getpixel((x, 4)) == (22, 22, 22)
+    # Fundo do tema Cobalto & Grafite (#0B0E14) em toda a faixa de cima.
+    assert novo.getpixel((0, 0)) == (11, 14, 20)
+    assert all(novo.getpixel((x, 4)) == (11, 14, 20)
                for x in range(0, og_cards.LARGURA, 25))
     # Letras brancas da marca no bloco chanfrado, sem o laranja antigo.
     marca = novo.crop((100, 100, 610, 320))
