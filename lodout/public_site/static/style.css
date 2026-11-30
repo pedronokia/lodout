@@ -13914,4 +13914,10 @@ table.tabela-conta .venda-por-bloco .copiar-preco.venda-por-valor .icone-copiar 
 }
 .metodo-exemplo-extrato {
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.conta-ferramentas .conta-ordem select {
+  line-height: 32px;
+  padding: 0 28px 0 12px;
 }
