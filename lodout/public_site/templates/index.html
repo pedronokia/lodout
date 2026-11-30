@@ -126,7 +126,7 @@
            última coisa visível quando fechado, "recolher" é a última
            quando aberto. Fora do <summary> (só ele alterna o `open`
            nativamente), então precisa de JS pra fechar (ver app.js). #}
-        <button type="button" class="botao-recolher-motivo">recolher {{ icone("chevron-cima") }}</button>
+        <button type="button" class="botao-recolher-motivo" aria-label="Recolher">recolher {{ icone("chevron-cima") }}</button>
         {% endif %}
       </details>
     </td>
@@ -182,7 +182,7 @@
           <li class="{{ 'delta-positivo' if b.delta and b.delta > 0 else ('delta-negativo' if b.delta and b.delta < 0 else '') }}">{{ b.label|motivo_fmt }}</li>
           {% endfor %}
         </ul>
-        <button type="button" class="botao-recolher-motivo">recolher {{ icone("chevron-cima") }}</button>
+        <button type="button" class="botao-recolher-motivo" aria-label="Recolher">recolher {{ icone("chevron-cima") }}</button>
         {% endif %}
       </details>
       {# Alertas (risco, dado limitado, preço antigo) ficam junto do motivo,

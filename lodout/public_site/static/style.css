@@ -2194,9 +2194,11 @@ table.tabela-itens th.celula-sparkline { white-space: nowrap; }
 .botao-recolher-motivo { display: none; }
 
 .js-ativo .botao-recolher-motivo {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   margin: 2px -4px -4px;
-  padding: 10px 4px 4px;
+  padding: 10px 4px;
   border: 0;
   background: none;
   color: var(--accent-bright);
@@ -6673,6 +6675,11 @@ border: none;
 cursor: pointer;
 color: var(--text-muted);
 padding: 2px;
+min-height: 44px;
+min-width: 44px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
 }
 .spotlight-fechar kbd {
 font-size: 0.6875rem;
@@ -7584,7 +7591,7 @@ circle.grafico-ponto-interativo:hover {
 .aba-categoria {
   display: inline-flex;
   align-items: center;
-  height: 30px;
+  min-height: 44px;
   padding: 0 11px;
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.04);

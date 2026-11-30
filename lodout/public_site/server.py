@@ -928,6 +928,19 @@ def create_app() -> Flask:
             return jsonify({"ready": False, "motivos": motivos}), 503
         return jsonify({"ready": True})
 
+
+    @app.route("/pricing")
+    @app.route("/como-funciona")
+    @app.route("/simulador")
+    def _redirects_legado():
+        """URLs antigas/externas: redireciona para destinos atuais."""
+        destino = {
+            "/pricing": url_for("metodo"),
+            "/como-funciona": url_for("metodo"),
+            "/simulador": url_for("index"),
+        }.get(request.path, url_for("index"))
+        return redirect(destino, code=301)
+
     @app.route("/api/health")
     def api_health():
         """Versão detalhada do /healthz -- pensada pra quem consome a API
