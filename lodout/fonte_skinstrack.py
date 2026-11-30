@@ -535,13 +535,22 @@ def comparar(saida=sys.stdout) -> dict:
     return resumo
 
 
-if __name__ == "__main__":  # pragma: no cover - uso pela manutenção da VM
+def _principal(args: "list[str]") -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    if sys.argv[1:] == ["comparar"]:
+    if args == ["comparar"]:
         comparar()
-    elif sys.argv[1:] == ["estado"]:
+    elif args == ["estado"]:
         e = _ler_estado()
         print(json.dumps({k: v for k, v in e.items() if k != "ajustes"},
                          ensure_ascii=False, indent=1))
     else:
         print("uso: python -m lodout.fonte_skinstrack comparar|estado")
+
+
+if __name__ == "__main__":  # pragma: no cover - uso pela manutenção da VM
+    # Com `python -m`, este arquivo roda como `__main__` e o scan_engine
+    # importa OUTRA cópia (`lodout.fonte_skinstrack`): o contexto preparado
+    # aqui ficaria invisível para a nota (30/11, comparação com 0 itens).
+    # Chama a cópia que o scan_engine enxerga.
+    from lodout import fonte_skinstrack as _modulo
+    _modulo._principal(sys.argv[1:])

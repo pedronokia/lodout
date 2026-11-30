@@ -347,3 +347,26 @@ def test_worker_skinstrack_sem_rodada_rapida(monkeypatch):
     monkeypatch.setattr(worker, "rodada_top", lambda: chamou.append(1))
     worker._dormir_com_rodadas_top(6 * 3600)
     assert chamou == []
+
+
+def test_rodar_como_modulo_usa_a_copia_do_scan_engine(dados, monkeypatch):
+    """`python -m lodout.fonte_skinstrack comparar` (30/11): o arquivo roda
+    como __main__, mas o contexto tem de ficar na cópia que o scan_engine
+    importa -- senão a comparação sai com 0 itens."""
+    import runpy
+    import sys
+    _preparar_cenario(dados, monkeypatch)
+    vistos = []
+    monkeypatch.setattr(fs, "comparar", lambda: vistos.append(fs._CONTEXTO))
+    monkeypatch.setattr(sys, "argv", ["x", "comparar"])
+    runpy.run_module("lodout.fonte_skinstrack", run_name="__main__")
+    assert vistos == [fs._CONTEXTO]
+
+
+def test_principal_estado_e_uso(dados, capsys):
+    fs._gravar_estado({"cambio_base": 5.5, "ajustes": {"A": 1.0}})
+    fs._principal(["estado"])
+    saida = capsys.readouterr().out
+    assert "5.5" in saida and "ajustes" not in saida
+    fs._principal([])
+    assert "uso:" in capsys.readouterr().out
