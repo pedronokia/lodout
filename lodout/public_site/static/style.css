@@ -12549,6 +12549,45 @@ footer.rodape .rodape-marca-nome { gap: 0; }
    o ícone do acordeão do FAQ tem display próprio. */
 .faq-chevron[hidden] { display: none; }
 
+/* Texto (detector, crítica 29/11, 3ª rodada): linhas de 88-96 caracteres
+   na abertura da home, no exemplo do Método e nos resumos de Novidades;
+   e palavras sozinhas na última linha de itens curtos. ~65-75 caracteres
+   por linha e quebra equilibrada nos itens curtos. */
+/* "ch" é a largura do zero, maior que a letra média da Geist: 58-60ch
+   dão ~75 caracteres por linha (medido: 64ch/72ch ainda davam ~90). */
+.metodo-exemplo-intro,
+.novidade-texto { max-width: 60ch; }
+.pagina-texto li,
+.pagina-texto li > p,
+.faq-resposta p,
+.novidade-texto { text-wrap: balance; }
+
+/* Busca da página 404: campo e botão na mesma linha (no celular, o botão
+   desce inteiro). */
+.form-404 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  max-width: var(--largura-texto);
+  margin: 0 0 var(--sp-4);
+}
+
+.form-404 input {
+  flex: 1 1 16rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.form-404 input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.form-404 .botao-acao { flex: 0 0 auto; min-height: 44px; }
+
 /* ==========================================================================
    Consistência de interface — 26/11 (só aparência)
    Fecha as 20 melhorias pedidas sem tocar em dados, workers, Steam, CSP ou
@@ -13958,3 +13997,23 @@ table.tabela-conta .venda-por-bloco .copiar-preco.venda-por-valor .icone-copiar 
   line-height: 32px;
   padding: 0 28px 0 12px;
 }
+
+/* /conta com texto ampliado (crítica 29/11, 3ª rodada, WCAG 1.4.4): com a
+   letra a 200%, os cartões de 210px fixos encostavam os valores ("R$
+   162,76R$ 135,30") e o corte em 2 linhas escondia dado ("recebe R$
+   141,53…"). A coluna mínima cresce com a letra e o apoio nunca é cortado. */
+.resumo-cards.resumo-cards-conta {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.resumo-cards.resumo-cards-conta .card > .card-sub {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
+}
+
+/* Abertura da home com ~75 caracteres por linha (detector, crítica 29/11):
+   a regra de .pagina-inicial com 720px (~93 por linha) vem antes. 54ch
+   dá ~613px, abaixo de 80 caracteres por linha em 17px. */
+.pagina-inicial .home-tese-texto { max-width: 54ch; }

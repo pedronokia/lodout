@@ -43,16 +43,13 @@
     </section>
     {% endif %}
 
-    <div class="resumo-cards">
-      <div class="card">
-        <form class="form-filtros" method="get" action="{{ url_for('index') }}">
-          <label>Buscar
-            <input type="text" name="q" placeholder="Nome do item" id="campo-busca"{% if item_procurado %} value="{{ item_procurado_fmt }}"{% endif %}>
-          </label>
-          <button type="submit" class="botao-acao">Buscar</button>
-        </form>
-      </div>
-    </div>
+    {# Formulário próprio (crítica 29/11, 3ª rodada): o .form-filtros da home
+       dentro de um cartão deixava metade vazia, um recuo para ícone que não
+       existia e "Buscar" duas vezes. #}
+    <form class="form-404" method="get" action="{{ url_for('index') }}" role="search">
+      <input type="search" name="q" id="busca-404" aria-label="Nome do item" placeholder="Nome do item, em português ou inglês" autocomplete="off"{% if item_procurado %} value="{{ item_procurado_fmt }}"{% endif %}>
+      <button type="submit" class="botao-acao">Buscar</button>
+    </form>
 
     {# Uma ação principal (Buscar); a página inicial vira link de texto,
        como nas páginas 403, 429 e 500 (polimento 22/11). #}

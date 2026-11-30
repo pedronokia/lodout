@@ -55,9 +55,21 @@ _VERBOS_ITEM = (
 _COLADO = re.compile(r"(?<=[\w.)\]])(?=(?:" + _VERBOS_ITEM + r")\b)")
 
 
+# Fim de item colado no começo do próximo quando o próximo não começa por
+# um verbo conhecido ("...viewer updatesStability fixes", "downloadsCamera
+# controls"; crítica 29/11). Só quando a palavra da esquerda é toda
+# minúscula, com 3+ letras e começa uma palavra, e a da direita é Maiúscula
+# + minúsculas: "YouTube", "IsServerLoading", "iPhone" e "macOS" ficam.
+_COLADO_GERAL = re.compile(r"(?<![A-Za-z])([a-z]{3,})(?=[A-Z][a-z]{2,})")
+# "improvements:Added" -> "improvements: Added".
+_DOIS_PONTOS_COLADO = re.compile(r":(?=[A-Z])")
+
+
 def _separar_itens(t: str) -> str:
     t = re.sub(r"\s*\\+\s*", " · ", t or "").strip(" ·")
     t = _COLADO.sub(" · ", t)
+    t = _COLADO_GERAL.sub(r"\1 · ", t)
+    t = _DOIS_PONTOS_COLADO.sub(": ", t)
     return re.sub(r"(?: · )+", " · ", t)
 
 

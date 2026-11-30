@@ -7476,3 +7476,13 @@ def test_ranking_sem_aviso_quando_as_saidas_tem_a_fila(client, monkeypatch, tmp_
     monkeypatch.setattr("lodout.public_site.server.ranking.latest_before",
                         lambda ts: next((s for s in reversed(snaps) if s["ts"] < ts), None))
     assert "ranking-aviso-sem-fatores" not in client.get("/ranking").data.decode("utf-8")
+
+
+def test_steam_news_separa_palavras_coladas_sem_quebrar_nomes():
+    """Crítica 29/11 (3ª rodada): "updatesStability", "downloadsCamera" e
+    "improvements:Added" nos resumos de Novidades."""
+    from lodout.steam_news import _separar_itens
+    assert _separar_itens("viewer improvements:Added new downloadsCamera controls updatesStability fixes") == (
+        "viewer improvements: Added new downloads · Camera controls updates · Stability fixes")
+    assert _separar_itens("YouTube and IsServerLoading on macOS and iPhone") == (
+        "YouTube and IsServerLoading on macOS and iPhone")
