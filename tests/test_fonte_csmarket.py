@@ -136,7 +136,7 @@ def test_preparar_busca_calibra_e_monta_a_pagina(dados, monkeypatch):
     ctx = fc.preparar(nomes, AGORA)
     assert ctx["cambio"] == pytest.approx(5.0)
     estado = fc._ler_estado()
-    assert estado["cambio_base"] == 5.0 and estado["calibrado_itens"] == 30
+    assert estado["cambio_fonte"] == "ptax" and estado["cambio_ultimo"] == 5.0
     assert estado["ultimo_ciclo"]["listagens"] == 30 and estado["ultimo_ciclo"]["historicos"] == 30
     page, overview = fc.pagina_e_overview(NOME)
     assert overview == {"lowest": 10.0, "median": 9.75, "volume": 300}
@@ -194,9 +194,18 @@ def test_historico_semanal_busca_so_o_fim(dados, monkeypatch):
     assert inicios and all(i != fc._HIST_INICIO for i in inicios)
 
 
-def test_sem_calibracao_nao_monta_ciclo(dados, monkeypatch):
+def test_cotacao_e_a_ptax_e_sem_ela_a_ultima(dados, monkeypatch):
+    """30/11: a calibração pelo histórico dava 5,89 com a PTAX em 5,55."""
     _api(monkeypatch)
+    # Estado antigo com a calibração: ignorado.
+    fc._gravar_json(fc._arq_estado(), {"cambio_base": 5.89, "ptax_base": 5.54,
+                                       "cambio_ultimo": 5.89})
+    monkeypatch.setattr(fs, "cotacao_ptax", lambda agora=None: None)
     assert fc.preparar([NOME], AGORA) is None
+    monkeypatch.setattr(fs, "cotacao_ptax", lambda agora=None: 5.55)
+    assert fc.preparar([NOME], AGORA)["cambio"] == 5.55
+    monkeypatch.setattr(fs, "cotacao_ptax", lambda agora=None: None)
+    assert fc.preparar([NOME], AGORA + 3600)["cambio"] == 5.55
 
 
 def test_item_sem_anuncio_agora_fica_de_fora(dados, monkeypatch):
@@ -221,7 +230,9 @@ def test_scan_item_com_livro_e_volume_sem_steam(dados, monkeypatch):
     assert r["volume"] == 3000 and r["supply"] == 50
     assert r["encomenda"] == {"maior": 9.95, "pedidos": 600}
     fatores = {b["factor"] for b in r["breakdown"]}
-    assert {"spread", "book", "supply_demand", "liquidity"} <= fatores
+    assert {"spread", "book", "liquidity"} <= fatores
+    # Oferta x vendas só em caixas e cápsulas (30/11): em skins caía em quase todas.
+    assert "supply_demand" not in fatores
     assert r["coletado_em"] == pytest.approx(1796119200.0)
     assert len(scan_engine._ler_pagina_guardada(NOME)[1]["price_history"]) == 40
 
@@ -353,3 +364,24 @@ def test_fonte_precos_sem_scan_ou_steam(monkeypatch):
     monkeypatch.setattr(scan_store, "load_last_scan",
                         lambda: {"results": [{"name": "A", "score": 1}]})
     assert server._fonte_precos() is None
+
+
+def test_caixa_mantem_o_fator_de_oferta(dados, monkeypatch):
+    nome = "Glove Case"
+    _copia_steam(nome)
+    _api(monkeypatch, listagem=_listagem(anuncios=100, vendas=1000))
+    fc.preparar([nome], AGORA)
+    r = scan_engine.scan_item(nome, category="Caixas", fonte="csmarket")
+    assert "supply_demand" in {b["factor"] for b in r["breakdown"]}
+
+
+def test_diagnostico_de_oferta(dados, monkeypatch):
+    nomes = _calibravel(monkeypatch)
+    scan_engine._guardar_pagina("Glove Case", {
+        "price_history": [{"time": AGORA - 3600, "price_median": 1.0, "purchases": 50}],
+        "order_book": {"sell_count": 10}}, AGORA)
+    _api(monkeypatch)
+    fc.preparar(nomes + ["Glove Case"], AGORA)
+    d = fc._diagnostico_oferta({n: {} for n in nomes + ["Glove Case"]})
+    assert d["caixas_com_oferta"] == 1 and d["skins_sem"] == 30
+    assert d["volume_aqui_sobre_steam"]["itens"] >= 1

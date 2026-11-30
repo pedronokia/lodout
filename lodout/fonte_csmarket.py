@@ -345,17 +345,14 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
         _gravar_json(_arq_listagens(), listagens)
         _logger.info("CSMarketAPI: %s", gastos)
     estado = _ler_estado()
-    if not isinstance(estado.get("cambio_base"), (int, float)):
-        cal = calibrar(nomes)
-        if "cambio" not in cal:
-            _logger.warning("CSMarketAPI: sem cotação calibrada (%d itens)", cal["itens"])
-            _CONTEXTO.clear()
-            return None
-        estado.update(cambio_base=cal["cambio"], calibrado_itens=cal["itens"],
-                      calibrado_ts=agora,
-                      ptax_base=_st.cotacao_ptax(cal["dia_ts"] or agora))
+    # Cotação = PTAX do dia (30/11). A calibração pelo histórico de vendas
+    # (`calibrar`) deu 5,89 com a PTAX em 5,55: os preços saíam ~7% altos
+    # (Redline TC R$ 156 contra R$ 145 na Steam em 27/11; pela PTAX, R$ 147).
+    # Sem PTAX, a última usada.
     ptax = _st.cotacao_ptax(agora)
-    cambio = _st.cambio_do_dia(estado, ptax)
+    ultima = estado.get("cambio_ultimo") if estado.get("cambio_fonte") == "ptax" else None
+    cambio = ptax or (float(ultima) if isinstance(ultima, (int, float)) else None)
+    estado["cambio_fonte"] = "ptax"
     if not cambio:
         _CONTEXTO.clear()
         return None
@@ -482,9 +479,41 @@ def comparar(saida=sys.stdout) -> dict:
                       "fatores": [b["label"] for b in r.get("breakdown") or []]}
                      for n, r in sorted(novos.items(), key=lambda kv: -kv[1]["score"])[:12]],
     }
+    resumo["diagnostico_oferta"] = _diagnostico_oferta(atuais)
     _gravar_json(_pasta() / "comparacao.json", resumo)
     print(json.dumps(resumo, ensure_ascii=False, indent=1), file=saida)
     return resumo
+
+
+def _diagnostico_oferta(itens: dict) -> dict:
+    """A Steam dava a quantidade à venda (cSellOrders) de skins, ou só de
+    caixas e cápsulas? E o volume de 24 h daqui bate com o da Steam? Lido
+    das cópias guardadas da Steam, sem consulta."""
+    from lodout import cases, scan_engine
+    cont = {"caixas_com_oferta": 0, "caixas_sem": 0, "skins_com_oferta": 0, "skins_sem": 0}
+    razoes_volume = []
+    for nome in itens:
+        copia = scan_engine._ler_pagina_guardada(nome)
+        if not copia:
+            continue
+        livro = copia[1].get("order_book") or {}
+        tipo = "caixas" if cases.is_container(nome) else "skins"
+        tem = isinstance(livro.get("sell_count"), (int, float))
+        cont[f"{tipo}_com_oferta" if tem else f"{tipo}_sem"] += 1
+        hist = [p for p in copia[1].get("price_history") or []
+                if isinstance(p.get("time"), (int, float))]
+        lst = (_CONTEXTO.get("listagens") or {}).get(nome) or {}
+        if hist and lst.get("vendas_24h"):
+            fim = max(p["time"] for p in hist)
+            v_steam = sum(int(p.get("purchases") or 0) for p in hist if p["time"] > fim - 86400)
+            if v_steam:
+                razoes_volume.append(lst["vendas_24h"] / v_steam)
+    if razoes_volume:
+        r = sorted(razoes_volume)
+        cont["volume_aqui_sobre_steam"] = {"itens": len(r), "p25": round(r[len(r) // 4], 2),
+                                          "mediana": round(r[len(r) // 2], 2),
+                                          "p75": round(r[3 * len(r) // 4], 2)}
+    return cont
 
 
 def _principal(args: "list[str]") -> None:

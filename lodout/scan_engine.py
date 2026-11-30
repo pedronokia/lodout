@@ -219,8 +219,12 @@ def scan_item(name: str, category: str | None = None,
     is_cont = cases.is_container(name)
     vol_hist = signals.load_item_volume(name)
 
+    # CSMarketAPI (30/11): a fonte dá a quantidade à venda de toda skin, e
+    # "Muito mais à venda do que se vende (-10)" caía em 270 de 273 itens.
+    # O fator fica só em caixas e cápsulas (ver o diagnóstico da comparação).
+    supply_nota = (supply if (fonte != "csmarket" or is_cont) else None)
     score, breakdown = signals.enhanced_score(
-        verdict, volume, supply,
+        verdict, volume, supply_nota,
         multi_trend=multi,
         price_history=page.get("price_history") if page else None,
         case_status=cs,
