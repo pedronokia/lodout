@@ -1237,6 +1237,6 @@ def test_conta_e_favoritos_dizem_de_quando_sao_os_precos(client, monkeypatch, tm
     client.post("/conta/posicoes", data={"name": "AK-47 | Redline (Field-Tested)",
                 "cost": "5", "quantity": "1", "csrf_token": token})
     conta = client.get("/conta").data.decode("utf-8")
-    assert "conta-idade-precos" in conta and "Preços coletados há 1 dia." in conta
+    assert "conta-idade-precos" in conta and "Preços coletados há 1 dia e 6 h." in conta
     fav = client.get("/conta/favoritos").data.decode("utf-8")
-    assert "Preços coletados há 1 dia." in fav
+    assert "Preços coletados há 1 dia e 6 h." in fav

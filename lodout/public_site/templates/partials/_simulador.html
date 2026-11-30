@@ -18,7 +18,9 @@
       o controle deslizante só aparece depois do primeiro valor (2ª rodada:
       ele marcava um valor que o campo não mostrava), e o exemplo fica na
       faixa do preço do item. -#}
-  <p class="simulador-sugestao">A última coleta não trouxe a fila de encomendas deste item. Veja a maior encomenda na Steam e digite a sua oferta.</p>
+  {#- Livro de outro desgaste (crítica 29/11, 3ª rodada): a nota usava a
+      fila de outro desgaste e o simulador só dizia "não trouxe a fila". -#}
+  <p class="simulador-sugestao">{% if item.order_book_approx %}A última coleta não trouxe a fila de encomendas deste desgaste (a nota usou a de outro desgaste do mesmo skin).{% else %}A última coleta não trouxe a fila de encomendas deste item.{% endif %} Veja a maior encomenda na Steam e digite a sua oferta.</p>
   {% endif %}
   <div class="simulador-encomenda-box" data-preco-atual="{{ item.price or 0 }}" data-maior-encomenda="{{ fila_encomenda.maior if fila_encomenda and fila_encomenda.maior else (encomenda_sugestao.valor if encomenda_sugestao else 0) }}">
     <div class="simulador-controles">

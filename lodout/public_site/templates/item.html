@@ -147,7 +147,7 @@
       {% endif %}
       {% for b in item.breakdown %}
       {% set pts = b.delta|pontos_fmt %}
-      <li class="{{ 'delta-positivo' if pts.startswith('+') else ('delta-neutro' if pts == '0' else 'delta-negativo') }}"><span class="breakdown-pontos" aria-label="{{ pts|replace('−', 'menos ') }} pontos">{{ pts }}</span><span class="breakdown-texto">{{ b.label|motivo_sem_pontos }}</span></li>
+      <li class="{{ 'delta-positivo' if pts.startswith('+') else ('delta-neutro' if pts == '0' else 'delta-negativo') }}"><span class="breakdown-pontos" aria-label="{{ pts|replace('−', 'menos ') }} pontos">{{ pts }}</span><span class="breakdown-texto">{{ b.label|motivo_sem_pontos }}{% if item.order_book_approx and b.factor in ("book", "spread") %}<span class="extrato-limite"> · pela fila de outro desgaste do mesmo skin, porque a deste não veio</span>{% endif %}</span></li>
       {% endfor %}
       {% if item.nota_soma is not none %}
       <li class="extrato-total"><span class="breakdown-pontos" aria-label="igual a {{ item.score }}">= {{ item.score }}</span><span class="breakdown-texto">Nota de hoje{% if item.nota_soma != item.score %}<span class="extrato-limite">: a soma dá {{ item.nota_soma }}, mas a nota para no limite</span>{% endif %}</span></li>

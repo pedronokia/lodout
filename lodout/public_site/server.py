@@ -397,6 +397,7 @@ def create_app() -> Flask:
     # arquivo).
     app.jinja_env.filters["icone_mini"] = _icone_mini
     app.jinja_env.filters["nota_classe"] = _nota_classe
+    app.jinja_env.filters["rotulo_caixa_partes"] = _rotulo_caixa_partes
     app.jinja_env.filters["nota_anel"] = _nota_anel
     app.jinja_env.filters["risco_nivel"] = _risco_nivel
     app.jinja_env.filters["risco_label"] = _risco_label
@@ -1453,9 +1454,14 @@ def create_app() -> Flask:
                 })
         movimento = None
         if anterior is not None:
+            saidas = _saidas_do_top(atual, anterior, por_nome_scan, com_pagina)
             movimento = {
                 "entraram": [it for it in itens if it.get("label") == "NOVO"],
-                "saidas": _saidas_do_top(atual, anterior, por_nome_scan, com_pagina),
+                "saidas": saidas,
+                # Coleta sem fila (crítica 29/11, 3ª rodada): 15 saídas "nota
+                # era 100 -> 50" pareciam colapso do mercado. Conta quantas
+                # saíram com a nota de hoje sem nenhum fator.
+                "saidas_sem_fatores": sum(1 for it in saidas if it["sem_fatores"]),
                 "subiram": sorted([it for it in itens if it.get("delta", 0) > 0],
                                   key=lambda it: (-it["delta"], it["position"])),
                 "cairam": sorted([it for it in itens if it.get("delta", 0) < 0],
@@ -2214,6 +2220,23 @@ def _rotulo_caixa(case_label: "str | None",
     return localize_name(nome) + sep + resto
 
 
+def _rotulo_caixa_partes(case_label: "str | None",
+                         item_name: "str | None" = None) -> "tuple[str, str]":
+    """(nome da caixa, "Descontinuada · 2019") para a lista: o selo guarda
+    só o status, e o nome fica em texto comum ao lado (crítica 29/11, 3ª
+    rodada: o selo com "Caixa Prisma (descontinuada, 2019)" inteiro partia
+    "descontinuad/a" na coluna estreita). Nome vazio quando o item é a
+    própria caixa."""
+    if not case_label:
+        return "", ""
+    nome, _sep, resto = case_label.partition(" (")
+    status, _, ano = resto.rstrip(")").partition(", ")
+    status_limpo = status.strip().lower()
+    texto = _STATUS_PT.get(status_limpo, status[:1].upper() + status[1:]) if status else ""
+    status_txt = f"{texto} · {ano}" if (texto and ano) else texto
+    return ("" if (item_name and nome == item_name) else localize_name(nome)), status_txt
+
+
 def _rotulo_caixa_curto(case_label: "str | None",
                         item_name: "str | None" = None) -> str:
     """Versão concisa de `_rotulo_caixa` para cartões da vitrine onde o espaço
@@ -2521,11 +2544,11 @@ _EVENTOS_JOGO = {
     "xpshop_removed": (
         "saiu do Armory",
         "Deixou de poder ser resgatado no Armory. Quando é uma caixa, "
-        "o lodout passa a tratá-la como aposentada nesta data."),
+        "o Lodout passa a tratá-la como aposentada nesta data."),
     "new_container": (
         "apareceu nos arquivos do jogo",
         "Caixa nova nos arquivos do jogo. Pode ainda não estar à venda "
-        "no Market."),
+        "no Mercado da Steam."),
 }
 _EVENTOS_JOGO_MAX = 30
 
@@ -2561,9 +2584,12 @@ def _eventos_do_jogo(nomes_no_site: "set[str]",
             continue
         ts = _data_do_evento(ev)
         verbo, explicacao = _EVENTOS_JOGO[ev["type"]]
+        # Código interno dos arquivos ("crate_souvenirs_singapore2026_all")
+        # quando a Valve ainda não deu nome público (crítica 29/11).
+        interno = bool(re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)+", nome))
         out.append({
             "nome": nome,
-            "nome_fmt": localize_name(nome),
+            "nome_fmt": "Item ainda sem nome público" if interno else localize_name(nome),
             "verbo": verbo,
             "explicacao": explicacao,
             "ts": ts or 0.0,
@@ -2658,6 +2684,9 @@ def _saidas_do_top(atual: "dict | None", anterior: "dict | None",
             "prev_pos": it.get("position"),
             "prev_score": it.get("score"),
             "score": agora.get("score") if agora else None,
+            # Saiu porque a nota de hoje ficou no ponto de partida (nenhum
+            # fator): falta de dado, não mudança de mercado (crítica 29/11).
+            "sem_fatores": bool(agora) and agora.get("breakdown") == [],
             "tem_pagina": it["name"] in com_pagina,
             **_icone_raridade(agora),
         })

@@ -183,6 +183,12 @@ def idade_txt(ts: float, now: float | None = None) -> str:
     if seg < 86400:
         return f"há {int(seg // 3600)} h"
     dias = int(seg // 86400)
+    # Até 3 dias, as horas que sobram contam (crítica 29/11, 3ª rodada:
+    # 47 h aparecia como "há 1 dia", e seis linhas do Status diziam o
+    # mesmo "há 1 dia" sem dar para distinguir).
+    horas = int((seg % 86400) // 3600)
+    if dias < 3 and horas:
+        return f"há {dias} dia{'s' if dias != 1 else ''} e {horas} h"
     return f"há {dias} dia{'s' if dias != 1 else ''}"
 
 

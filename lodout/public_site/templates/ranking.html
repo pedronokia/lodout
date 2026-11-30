@@ -163,10 +163,14 @@
     {% if movimento %}
     {% set novos = movimento.entraram|length %}
     <h2 class="secao-titulo ranking-mudou-titulo">O que mudou no Top 20{% if top_de_hoje %} desde ontem{% else %} de {{ anterior_quando }} para {{ atual_quando }}{% endif %}</h2>
-    <p class="status-muted ranking-base">Comparando o Top 20 de {{ "agora" if top_de_hoje else atual_quando }} com o de {{ anterior_quando }}{% if not top_de_hoje %}: a coleta não atualizou o Top 20 depois disso{% endif %}.{% if novos %} {{ novos }} {{ "dos" if novos > 1 else "de" }} {{ tamanho_top }} itens {{ "são novos" if novos > 1 else "é novo" }}.{% endif %} Aqui conta a nota de cada atualização, que varia muito de um dia para outro; a lista de cima usa a média do período, por isso um item pode aparecer aqui e não lá.</p>
+    <p class="status-muted ranking-base">{% if top_de_hoje %}Comparando o Top 20 de agora com o de {{ anterior_quando }}.{% else %}Comparando o Top 20 de {{ anterior_quando }} com o de {{ atual_quando }}; a coleta não atualizou o Top 20 depois disso.{% endif %}{% if novos %} {{ novos }} {{ "dos" if novos > 1 else "de" }} {{ tamanho_top }} itens {{ "são novos" if novos > 1 else "é novo" }}.{% endif %} Aqui conta a nota de cada atualização, que varia muito de um dia para outro; a lista de cima usa a média do período, por isso um item pode aparecer aqui e não lá.</p>
     {# Entraram ao lado de Saíram, Subiram ao lado de Caíram; cada bloco
        mostra até `visiveis_por_bloco` e guarda o resto em "Ver mais"
        (17/11: 17 entradas num dia deixavam um bloco 3x mais alto). #}
+    {% set sf = movimento.saidas_sem_fatores %}
+    {% if sf >= 3 and sf * 2 >= movimento.saidas|length %}
+    <p class="ranking-aviso-sem-fatores">{{ sf }} {{ "das saídas são itens" if sf > 1 else "saída é de um item" }} cuja nota de hoje ficou no ponto de partida, sem nenhum fator, porque a coleta não trouxe a fila de encomendas. Essas mudanças vêm da falta de dado, não do mercado.</p>
+    {% endif %}
     <div class="ranking-movimento">
       {% for chave, titulo, vazio in (("entraram", "Entraram", "Ninguém entrou no Top 20."), ("saidas", "Saíram", "Ninguém saiu do Top 20."), ("subiram", "Subiram", "Ninguém subiu de posição."), ("cairam", "Caíram", "Ninguém caiu de posição.")) %}
       {% set itens_bloco = movimento[chave] %}

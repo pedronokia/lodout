@@ -238,7 +238,7 @@
               // "Catálogo", palavra interna).
               var scoreHtml = (typeof item.score === "number")
                 ? anelNota(Math.round(item.score))
-                : '<span class="spotlight-item-sem-score">Sem nota</span>';
+                : '<span class="spotlight-item-sem-score">Sem nota hoje</span>';
               var precoHtml = item.preco_fmt ? '<span class="spotlight-item-preco">' + escapeHtml(item.preco_fmt) + "</span>" : "";
               var rarClasse = item.raridade_classe ? " " + escapeHtml(item.raridade_classe) : "";
               html += '<a id="spotlight-opt-' + i + '" class="spotlight-item' + rarClasse + '" href="' + escapeHtml(item.url || ("/item/" + encodeURIComponent(item.nome))) + '" role="option" aria-selected="false">' +

@@ -2512,7 +2512,8 @@ def test_status_ciclo_antigo_sem_cobertura_nao_quebra(client, monkeypatch):
                   "sucesso": True}])
     body = client.get("/status").data.decode("utf-8")
     assert "vieram com preço novo" not in body
-    assert "<td>178</td>" in body
+    # 30/11: a célula ganhou classe e data-label (tabela no celular).
+    assert '>178</td>' in body
 
 
 def test_item_avisa_quando_dado_e_do_ciclo_anterior(
@@ -6196,7 +6197,8 @@ def test_index_status_conta_itens_ocultos_por_risco_alto(
     ])
     body = client.get("/").data.decode("utf-8")
     assert "2 itens, coleta completa" in body
-    assert "(1 oculto por <a" in body
+    # 29/11: "oculto" colidia com a raridade "Oculto" do Glossário.
+    assert "(1 fora da lista por <a" in body
     assert "#termo-risco" in body
 
 
@@ -6208,7 +6210,7 @@ def test_index_status_sem_ocultos_nao_fala_em_risco(
     ])
     body = client.get("/").data.decode("utf-8")
     assert "#termo-risco" not in body
-    assert "oculto por" not in body and "ocultos por" not in body
+    assert "fora da lista por" not in body
 
 
 def test_cartao_alertas_ficam_acima_do_preco(client, monkeypatch, tmp_path):
@@ -7189,7 +7191,7 @@ def test_sugestao_do_simulador_diz_a_idade_e_avisa_atraso(client, monkeypatch, t
     assert "simulador-aviso-atraso" in body
     assert "A coleta está atrasada e a fila na Steam pode ter mudado" in body
     comp = client.get("/comparar?nomes=AK-47 | Redline (Field-Tested)").data.decode("utf-8")
-    assert "com os dados da última coleta (há 1 dia)" in comp
+    assert "com os dados da última coleta (há 1 dia e 6 h)" in comp
 
 
 def test_grafico_escapa_aspas_no_atributo():
@@ -7224,7 +7226,7 @@ def test_ranking_com_top20_parado_data_a_comparacao(client, monkeypatch):
     depois = server.fmt.dia_mes_br(agora - 48 * h)
     assert "O que mudou no Top 20 desde ontem" not in body
     assert f"O que mudou no Top 20 de {antes} para {depois}" in body
-    assert f"Comparando o Top 20 de {depois} com o de {antes}: a coleta não atualizou" in body
+    assert f"Comparando o Top 20 de {antes} com o de {depois}; a coleta não atualizou" in body
     assert "Top 20 de agora" not in body
 
 
@@ -7271,7 +7273,8 @@ def test_item_por_que_mostra_a_conta_da_nota(client, monkeypatch, tmp_path):
 
 def test_metodo_explica_o_ponto_de_partida(client):
     body = client.get("/metodo").data.decode("utf-8")
-    assert "Todo item começa em 50" in body and "= nota 95" in body
+    # 30/11 (outra sessão): o exemplo virou um extrato visual como o do item.
+    assert "Todo item começa em 50" in body and "Ponto de partida" in body
 
 
 def test_comparar_diz_a_janela_da_variacao(client, monkeypatch, tmp_path):
@@ -7402,3 +7405,56 @@ def test_status_conta_a_historia_antes_dos_numeros(client, monkeypatch):
     assert body.index('class="status-resumo"') < coletas
     if '<h2 class="secao-titulo">Visitas por dia' in body:
         assert coletas < body.index('<h2 class="secao-titulo">Visitas por dia')
+
+
+def test_novidades_nao_mostra_codigo_interno_do_jogo(monkeypatch):
+    """Crítica 29/11 (3ª rodada): "crate_souvenirs_singapore2026_all" aparecia
+    como nome em Novidades."""
+    monkeypatch.setattr(server.gamedata, "load_events_log", lambda: [
+        {"type": "new_container", "name": "crate_souvenirs_singapore2026_all", "ts": 1.0},
+        {"type": "new_container", "name": "Fracture Case", "ts": 2.0}])
+    ev = {e["nome"]: e for e in server._eventos_do_jogo(set())}
+    assert ev["crate_souvenirs_singapore2026_all"]["nome_fmt"] == "Item ainda sem nome público"
+    assert ev["Fracture Case"]["nome_fmt"] != "Item ainda sem nome público"
+    assert "no Mercado da Steam" in ev["Fracture Case"]["explicacao"]
+
+
+def test_idade_conta_as_horas_ate_3_dias():
+    """Crítica 29/11 (3ª rodada): 47 h aparecia como "há 1 dia"."""
+    agora = 1_000_000.0
+    assert scan_store.idade_txt(agora - 47 * 3600, now=agora) == "há 1 dia e 23 h"
+    assert scan_store.idade_txt(agora - 24 * 3600, now=agora) == "há 1 dia"
+    assert scan_store.idade_txt(agora - 80 * 3600, now=agora) == "há 3 dias"
+
+
+def test_extrato_marca_fator_de_outro_desgaste(client, monkeypatch, tmp_path):
+    """Crítica 29/11 (3ª rodada): +20 pela fila enquanto o simulador dizia
+    que a fila não veio -- o livro era de outro desgaste."""
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "Aprox", "score": 70, "price": 3.7, "case_label": "",
+         "pump_risk": {"level": "low"}, "order_book_approx": True,
+         "breakdown": [{"factor": "book", "delta": 20, "label": "Mais gente querendo comprar (+20)"}]},
+    ])
+    body = client.get("/item/Aprox").data.decode("utf-8")
+    assert "pela fila de outro desgaste do mesmo skin" in body
+    assert "a nota usou a de outro desgaste do mesmo skin" in body
+
+
+def test_ranking_explica_saidas_por_falta_de_dado(client, monkeypatch, tmp_path):
+    """Crítica 29/11 (3ª rodada): saídas "nota era 100 -> 50" pareciam colapso
+    do mercado; vinham da coleta sem fila (nota de hoje sem fatores)."""
+    nomes = ["A", "B", "C", "D"]
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": n, "score": 50, "price": 1.0, "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": []} for n in nomes])
+    agora = time.time()
+    snaps = [
+        {"ts": agora - 25 * 3600, "items": [{"name": n, "score": 100, "position": i + 1} for i, n in enumerate(nomes)]},
+        {"ts": agora, "items": [{"name": "Z", "score": 90, "position": 1}]},
+    ]
+    monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda: snaps)
+    monkeypatch.setattr("lodout.public_site.server.ranking.latest_before",
+                        lambda ts: next((s for s in reversed(snaps) if s["ts"] < ts), None))
+    body = client.get("/ranking").data.decode("utf-8")
+    assert "4 das saídas são itens cuja nota de hoje ficou no ponto de partida" in body
+    assert "Essas mudanças vêm da falta de dado, não do mercado." in body

@@ -826,7 +826,7 @@ def test_polimento_29_11_cobalto_so_em_acao_e_nota_em_anel():
     assert selo.get("white-space") != "nowrap" and "text-overflow" not in selo
     js = (STYLE.parent / "busca_topo.js").read_text(encoding="utf-8")
     assert "function anelNota" in js and "nota-anel-progresso" in js
-    assert ">Catálogo<" not in js and "'\">Nota ' +" not in js
+    assert ">Catálogo<" not in js and ">Sem nota hoje<" in js and "'\">Nota ' +" not in js
     assert ".spotlight-item-score" not in css
     base = STYLE.parent.parent / "templates"
     assert '<span class="texto-copiar">Copiar nome</span>' in (base / "item.html").read_text(encoding="utf-8")

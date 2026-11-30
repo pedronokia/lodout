@@ -1732,7 +1732,9 @@ table.tabela-candidatos {
 }
 
 /* Abaixo disso a tabela rola dentro do .tabela-wrap. */
-table.tabela-itens { min-width: 1040px; }
+/* 940px = a coluna de conteúdo (crítica 29/11, 3ª rodada: com 1040px a
+   tabela passava 100px da coluna e, em 1024px, rolava a página de lado). */
+table.tabela-itens { min-width: 940px; }
 
 table.tabela-candidatos th,
 table.tabela-candidatos td {
@@ -12511,6 +12513,41 @@ footer.rodape .rodape-marca-nome { gap: 0; }
 
 .botao-copiar,
 .botao-compartilhar { white-space: nowrap; }
+
+/* Ranking no bloqueio (crítica 29/11, 3ª rodada): "sem fatores" aparece
+   também no computador (a legenda "hoje" fica só no celular, onde o
+   cabeçalho some) e quebra dentro do cartão; e o aviso de que as saídas
+   vêm da falta de dado. */
+.nota-hoje-legenda.nota-hoje-sem-fatores {
+  display: block;
+  max-width: 100%;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+}
+
+.tabela-top20 td.celula-hoje { white-space: normal; }
+
+.ranking-aviso-sem-fatores {
+  max-width: var(--largura-texto);
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 1px solid var(--warn);
+  background: var(--surface);
+  border-radius: var(--radius-xs);
+  font-size: var(--fs-sm);
+}
+
+/* Lista: nome da caixa em texto comum e, embaixo, o selo só com o status
+   ("Descontinuada · 2019"). */
+.texto-caixa-lista { display: block; margin-bottom: 4px; }
+
+/* Guarda do [hidden] (teste test_classes_com_hidden_tem_guarda_display_none):
+   o ícone do acordeão do FAQ tem display próprio. */
+.faq-chevron[hidden] { display: none; }
 
 /* ==========================================================================
    Consistência de interface — 26/11 (só aparência)
