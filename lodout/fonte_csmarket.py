@@ -491,7 +491,7 @@ def _diagnostico_oferta(itens: dict) -> dict:
     das cópias guardadas da Steam, sem consulta."""
     from lodout import cases, scan_engine
     cont = {"caixas_com_oferta": 0, "caixas_sem": 0, "skins_com_oferta": 0, "skins_sem": 0}
-    razoes_volume = []
+    razoes_volume, razoes_oferta, razoes_encomendas = [], [], []
     for nome in itens:
         copia = scan_engine._ler_pagina_guardada(nome)
         if not copia:
@@ -503,16 +503,24 @@ def _diagnostico_oferta(itens: dict) -> dict:
         hist = [p for p in copia[1].get("price_history") or []
                 if isinstance(p.get("time"), (int, float))]
         lst = (_CONTEXTO.get("listagens") or {}).get(nome) or {}
+        if tem and livro["sell_count"] and isinstance(lst.get("anuncios"), (int, float)):
+            razoes_oferta.append(lst["anuncios"] / livro["sell_count"])
+        if (isinstance(livro.get("buy_count"), (int, float)) and livro["buy_count"]
+                and isinstance(lst.get("encomendas"), (int, float))):
+            razoes_encomendas.append(lst["encomendas"] / livro["buy_count"])
         if hist and lst.get("vendas_24h"):
             fim = max(p["time"] for p in hist)
             v_steam = sum(int(p.get("purchases") or 0) for p in hist if p["time"] > fim - 86400)
             if v_steam:
                 razoes_volume.append(lst["vendas_24h"] / v_steam)
-    if razoes_volume:
-        r = sorted(razoes_volume)
-        cont["volume_aqui_sobre_steam"] = {"itens": len(r), "p25": round(r[len(r) // 4], 2),
-                                          "mediana": round(r[len(r) // 2], 2),
-                                          "p75": round(r[3 * len(r) // 4], 2)}
+    for chave, valores in (("volume_aqui_sobre_steam", razoes_volume),
+                           ("oferta_aqui_sobre_steam", razoes_oferta),
+                           ("encomendas_aqui_sobre_steam", razoes_encomendas)):
+        if valores:
+            r = sorted(valores)
+            cont[chave] = {"itens": len(r), "p25": round(r[len(r) // 4], 2),
+                           "mediana": round(r[len(r) // 2], 2),
+                           "p75": round(r[3 * len(r) // 4], 2)}
     return cont
 
 
