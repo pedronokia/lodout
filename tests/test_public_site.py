@@ -7456,5 +7456,23 @@ def test_ranking_explica_saidas_por_falta_de_dado(client, monkeypatch, tmp_path)
     monkeypatch.setattr("lodout.public_site.server.ranking.latest_before",
                         lambda ts: next((s for s in reversed(snaps) if s["ts"] < ts), None))
     body = client.get("/ranking").data.decode("utf-8")
-    assert "4 das saídas são itens cuja nota de hoje ficou no ponto de partida" in body
+    assert "4 das 4 saídas são de itens que perderam os pontos da fila de encomendas" in body
     assert "Essas mudanças vêm da falta de dado, não do mercado." in body
+
+
+def test_ranking_sem_aviso_quando_as_saidas_tem_a_fila(client, monkeypatch, tmp_path):
+    nomes = ["A", "B", "C", "D"]
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": n, "score": 60, "price": 1.0, "case_label": "",
+         "pump_risk": {"level": "low"},
+         "breakdown": [{"factor": "spread", "delta": 25, "label": "Fácil (+25)"},
+                       {"factor": "trend", "delta": -15, "label": "Caindo (-15)"}]} for n in nomes])
+    agora = time.time()
+    snaps = [
+        {"ts": agora - 25 * 3600, "items": [{"name": n, "score": 90, "position": i + 1} for i, n in enumerate(nomes)]},
+        {"ts": agora, "items": [{"name": "Z", "score": 90, "position": 1}]},
+    ]
+    monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda: snaps)
+    monkeypatch.setattr("lodout.public_site.server.ranking.latest_before",
+                        lambda ts: next((s for s in reversed(snaps) if s["ts"] < ts), None))
+    assert "ranking-aviso-sem-fatores" not in client.get("/ranking").data.decode("utf-8")

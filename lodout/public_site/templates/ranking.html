@@ -169,7 +169,7 @@
        (17/11: 17 entradas num dia deixavam um bloco 3x mais alto). #}
     {% set sf = movimento.saidas_sem_fatores %}
     {% if sf >= 3 and sf * 2 >= movimento.saidas|length %}
-    <p class="ranking-aviso-sem-fatores">{{ sf }} {{ "das saídas são itens" if sf > 1 else "saída é de um item" }} cuja nota de hoje ficou no ponto de partida, sem nenhum fator, porque a coleta não trouxe a fila de encomendas. Essas mudanças vêm da falta de dado, não do mercado.</p>
+    <p class="ranking-aviso-sem-fatores">{{ sf }} das {{ movimento.saidas|length }} saídas são de itens que perderam os pontos da fila de encomendas (os maiores da nota), porque a coleta não trouxe a fila deles. Essas mudanças vêm da falta de dado, não do mercado.</p>
     {% endif %}
     <div class="ranking-movimento">
       {% for chave, titulo, vazio in (("entraram", "Entraram", "Ninguém entrou no Top 20."), ("saidas", "Saíram", "Ninguém saiu do Top 20."), ("subiram", "Subiram", "Ninguém subiu de posição."), ("cairam", "Caíram", "Ninguém caiu de posição.")) %}
