@@ -21,7 +21,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, aliviar, religar, swap]
+        options: [estado, logs, aliviar, religar, swap]
         required: true
 
 permissions:
@@ -84,6 +84,20 @@ jobs:
                 sudo sysctl -q -p /etc/sysctl.d/90-lodout-swap.conf
                 echo "Swap de 4 GB criado e ligado."
               fi
+            fi
+            if [ "$ACAO" = "logs" ]; then
+              # Só leitura (30/11): as últimas linhas do worker, para ver o
+              # que a Steam respondeu. O log da tarefa é público no GitHub:
+              # webhooks, tokens e chaves são trocados por [oculto].
+              W=$(sudo docker ps -a --format '{{.Names}}' | grep -E 'worker' | head -1)
+              echo "--- container: ${W:-nenhum}"
+              if [ -n "$W" ]; then
+                sudo docker inspect -f 'status={{.State.Status}} iniciado={{.State.StartedAt}} reinicios={{.RestartCount}}' "$W"
+                echo "--- últimas 150 linhas do worker"
+                sudo docker logs --tail 150 "$W" 2>&1 \
+                  | sed -E 's#https://(discord(app)?\.com)/api/webhooks/[^ "]*#[oculto]#g; s#([Tt]oken|[Kk]ey|[Cc]have|[Ss]enha|[Pp]assword|[Ss]ecret)[=: ]+[^ ,"]+#\1=[oculto]#g; s#steamLoginSecure=[^; ]*#[oculto]#g'
+              fi
+              exit 0
             fi
             echo "--- memória"; free -h
             echo "--- swap"; sudo swapon --show || true
