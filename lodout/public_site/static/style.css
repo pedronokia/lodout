@@ -13615,6 +13615,97 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     margin-left: 0;
     margin-top: 4px;
   }
+
+  /* Crítica de design (29/11, rodada 4): /status, /ranking e /conta mobile. */
+  /* /ranking: "hoje · sem fatores" quebra dentro da coluna de 72px sem vazar a borda. */
+  table.tabela-top20.tabela-cards-mobile tbody td.celula-hoje .nota-hoje-legenda {
+    max-width: 100%;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.2;
+  }
+
+  /* /status: tabela de histórico vira cartões de 2 colunas no celular (sem cortar Duração/Resultado). */
+  .pagina-status .dica-rolagem-tabela {
+    display: none;
+  }
+  .tabela-wrap:has(.tabela-status) {
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  table.tabela-status thead {
+    display: none;
+  }
+  table.tabela-status,
+  table.tabela-status tbody {
+    display: grid;
+    gap: var(--sp-2);
+    width: 100%;
+    min-width: 0;
+  }
+  table.tabela-status tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  table.tabela-status tbody td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    font-size: var(--fs-sm);
+  }
+  table.tabela-status tbody td::before {
+    content: attr(data-label);
+    color: var(--text-muted);
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  table.tabela-status tbody td.status-col-quando {
+    order: 1;
+  }
+  table.tabela-status tbody td.status-col-resultado {
+    order: 2;
+    align-items: flex-end;
+    text-align: right;
+  }
+  table.tabela-status tbody td.status-col-itens {
+    order: 3;
+  }
+  table.tabela-status tbody td.status-col-duracao {
+    order: 4;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  /* /conta mobile: KPI LUCRO HOJE sem truncar subtítulo, select centralizado e fade nos filtros. */
+  .resumo-cards.resumo-cards-conta .card > .card-sub {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    overflow: visible;
+  }
+  .conta-ferramentas .conta-ordem select {
+    height: 38px;
+    min-height: 38px;
+    line-height: 36px;
+    padding: 0 28px 0 12px;
+  }
+  .conta-ferramentas .conta-filtros {
+    padding-right: 24px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -13750,4 +13841,77 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     padding: 3px;
     gap: 0;
   }
+}
+
+/* ── Polimento crítica de design (29/11, rodada 4) ─────────── */
+
+/* 1. Alinhar largura das caixas de aviso de /ranking e /status à coluna da seção. */
+.ranking-nota-encomenda,
+.pagina-status > .status-resumo {
+  max-width: 100%;
+}
+
+/* 2. /conta desktop: compactar controles de itens anunciados, padronizar
+   botão de copiar em "Sem prejuízo" e integrar aviso de idade dos preços. */
+.tabela-conta .item-fora .form-anunciado {
+  flex-basis: auto;
+}
+table.tabela-conta .item-fora {
+  gap: 4px 5px;
+}
+table.tabela-conta .venda-por-bloco .copiar-preco.venda-por-valor {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(255, 255, 255, 0.10);
+  color: var(--text);
+}
+table.tabela-conta .venda-por-bloco .copiar-preco.venda-por-valor .icone-copiar {
+  opacity: 0.55;
+}
+.conta-idade-precos {
+  margin: -4px 0 var(--sp-3);
+  font-size: var(--fs-xs);
+}
+
+/* 3. /faq: acordeão nativo limpo, mantendo H2 semântico no summary. */
+.faq-item {
+  padding: 0;
+}
+.faq-acordeao {
+  width: 100%;
+}
+.faq-pergunta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  cursor: pointer;
+  list-style: none;
+}
+.faq-pergunta::-webkit-details-marker {
+  display: none;
+}
+.faq-pergunta .secao-titulo {
+  margin: 0;
+}
+.faq-chevron {
+  flex: none;
+  display: inline-flex;
+  color: var(--text-muted);
+  transition: transform var(--dur-base) var(--ease-standard), color var(--dur-base) var(--ease-standard);
+}
+.faq-acordeao[open] .faq-chevron {
+  transform: rotate(180deg);
+  color: var(--text-bright);
+}
+.faq-acordeao .faq-resposta {
+  padding: 0 var(--sp-5) var(--sp-4);
+}
+
+/* 4. /metodo: mini extrato visual no exemplo de cálculo da nota. */
+.metodo-exemplo-intro {
+  margin: 0 0 var(--sp-3);
+}
+.metodo-exemplo-extrato {
+  margin: 0;
 }

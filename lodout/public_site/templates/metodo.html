@@ -79,10 +79,15 @@
         preço.</li>
         <li><strong>Alta rápida demais</strong>: conta como risco, não bônus.</li>
       </ul>
-      <p class="metodo-exemplo">Todo item começa em 50, e cada fator soma ou tira pontos.
-      Exemplo: 50 + <em>"Mais gente querendo comprar" (+20)</em> + <em>"Fácil de
-      comprar e vender" (+25)</em> = nota 95. A conta completa de cada item fica
-      em “Por quê”, na página dele.</p>
+      <div class="metodo-exemplo">
+        <p class="metodo-exemplo-intro">Todo item começa em 50, e cada fator soma ou tira pontos. A conta completa de cada item fica em “Por quê”, na página dele:</p>
+        <ul class="lista-breakdown metodo-exemplo-extrato" aria-label="Exemplo de cálculo de nota">
+          <li class="delta-neutro extrato-partida"><span class="breakdown-pontos">50</span><span class="breakdown-texto">Ponto de partida</span></li>
+          <li class="delta-positivo"><span class="breakdown-pontos">+20</span><span class="breakdown-texto">Mais gente querendo comprar</span></li>
+          <li class="delta-positivo"><span class="breakdown-pontos">+25</span><span class="breakdown-texto">Fácil de comprar e vender</span></li>
+          <li class="extrato-total"><span class="breakdown-pontos">= 95</span><span class="breakdown-texto">Nota do item</span></li>
+        </ul>
+      </div>
     </section>
 
     <aside class="metodo-secao metodo-disclaimer-card" aria-label="O que ela não é">
@@ -110,9 +115,9 @@
     <ul>
       <li>Vale só para os itens que o Lodout acompanha.</li>
       <li>“Risco” mede apenas alta rápida e possivelmente artificial.</li>
-      <li>Os pesos podem mudar conforme os dados crescem. Em 22/11, o preço
-      abaixo ou acima do típico saiu da nota: no histórico, os itens “baratos”
-      continuaram caindo em vez de se recuperar.</li>
+      <li>Os pesos podem mudar conforme os dados crescem. O preço abaixo ou
+      acima do típico foi removido da nota após testes no histórico: itens
+      “baratos” continuavam caindo em vez de se recuperar.</li>
       <li>Quando a soma passa do limite, a nota para no máximo e um número ao
       lado (ex.: “+23”) mostra o excedente.</li>
       <li>Com pouco histórico, a nota usa menos fatores e mostra “Dado limitado”.
