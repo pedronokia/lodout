@@ -102,6 +102,8 @@ jobs:
                   python -m lodout.fonte_skinstrack comparar
               else
                 sudo docker exec "$W" python -m lodout.fonte_skinstrack estado
+                echo "--- arquivos (dono e permissão)"
+                sudo docker exec "$W" ls -la /data/skinstrack
               fi
               exit 0;;
             esac
