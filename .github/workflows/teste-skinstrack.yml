@@ -1,0 +1,58 @@
+# Teste da fonte de preços Skinstrack (30/11): a Steam barra o Mercado para
+# redes de servidores desde 28/11. O plano grátis do Skinstrack devolve os
+# preços da Steam do catálogo inteiro numa chamada (50 chamadas/mês).
+# Rodado à mão; gasta 1 chamada. Mostra só um resumo: a chave
+# (segredo SKINSTRACK_API_KEY) nunca é impressa, e os dados não são salvos.
+name: teste-skinstrack
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Uma chamada ao endpoint grátis (BRL) e resumo
+        env:
+          CHAVE: ${{ secrets.SKINSTRACK_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CHAVE:-}" ]; then echo "Falta o segredo SKINSTRACK_API_KEY."; exit 1; fi
+          code=$(curl -s -o /tmp/resp.json -w '%{http_code}' --compressed --max-time 120 \
+            -H "X-API-KEY: ${CHAVE}" 'https://api.skinstrack.com/v2/free/items?currency=BRL')
+          echo "HTTP ${code}, $(wc -c < /tmp/resp.json) bytes"
+          python3 - <<'PY'
+          import json, collections
+          raw = open('/tmp/resp.json', encoding='utf-8').read()
+          try:
+              d = json.loads(raw)
+          except ValueError:
+              print("Resposta não é JSON. Início:", raw[:300]); raise SystemExit(1)
+          if not isinstance(d, dict) or 'items' not in d:
+              print("Resposta sem 'items':", json.dumps(d)[:500]); raise SystemExit(1)
+          for k, v in d.items():
+              if k.startswith('__'): print(k, '=', v)
+          itens = d['items']
+          print('moeda:', d.get('currency'), '| itens:', len(itens))
+          campos_item = collections.Counter(k for it in itens for k in it)
+          print('campos do item:', dict(campos_item))
+          precos = [p for it in itens for p in (it.get('prices') or [])]
+          print('preços:', len(precos), '| provedores:', dict(collections.Counter(p.get('provider') for p in precos)))
+          print('campos do preço:', dict(collections.Counter(k for p in precos for k in p)))
+          meta = collections.Counter(k for p in precos for k in (p.get('meta') or {}))
+          print('campos em meta:', dict(meta) or 'nenhum')
+          com_bo = sum(1 for p in precos if (p.get('meta') or {}).get('buy_order'))
+          print('preços com maior encomenda (buy_order):', com_bo)
+          datas = sorted(p.get('updated_at') or '' for p in precos if p.get('updated_at'))
+          if datas: print('updated_at: mais antigo', datas[0], '| mais novo', datas[-1])
+          por_nome = {it.get('market_hash_name'): it for it in itens}
+          for n in ('Glove Case', 'Fracture Case', 'Prisma Case', 'AK-47 | Uncharted (Field-Tested)',
+                    'AK-47 | Redline (Field-Tested)', '★ Karambit | Fade (Factory New)'):
+              it = por_nome.get(n)
+              if not it: print(f'- {n}: não veio'); continue
+              print(f"- {n}: liquidez={it.get('liquidity')} preços={json.dumps(it.get('prices'), ensure_ascii=False)}")
+          PY
