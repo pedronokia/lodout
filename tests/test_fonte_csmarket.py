@@ -1,0 +1,355 @@
+"""Fonte de preços CSMarketAPI (30/11-01/12): listagem com livro e volume,
+histórico diário de vendas, cotação medida contra a cópia da Steam e a nota
+montada sem consultar a Steam."""
+from __future__ import annotations
+
+import io
+import json
+import logging
+
+import httpx
+import pytest
+
+from lodout import _paths, fonte_csmarket as fc, fonte_skinstrack as fs, scan_engine, scan_store, signals
+
+DIA = 86400
+AGORA = 1_796_100_000.0  # 2026-12-01
+NOME = "AK-47 | Teste (Field-Tested)"
+
+
+class _Resp:
+    def __init__(self, status, dados):
+        self.status_code = status
+        self._dados = dados
+
+    def json(self):
+        if isinstance(self._dados, Exception):
+            raise self._dados
+        return self._dados
+
+
+def _listagem(ask=2.0, bid=1.9, anuncios=50, encomendas=600, vendas=300, disponivel=True):
+    return {"market_hash_name": NOME, "listings": [
+        {"market": "CSFLOAT", "ask_price": 1.0},
+        {"market": "STEAMCOMMUNITY", "ask_price": ask, "bid_price": bid,
+         "listings": anuncios, "bid_volume": encomendas, "volume_24h": vendas,
+         "median_price": 1.95, "available": disponivel,
+         "timestamp": "2026-12-01T10:00:00Z"}]}
+
+
+def _dias(n=40, preco=2.0):
+    import time as _t
+    out = []
+    for d in range(n):
+        dia = _t.strftime("%Y-%m-%d", _t.gmtime(AGORA - (n - d) * DIA))
+        out.append({"day": dia, "sales": [
+            {"market": "STEAMCOMMUNITY", "median_price": preco, "volume": 100},
+            {"market": "OUTRA", "median_price": 9.9, "volume": 1}]})
+    return out[::-1]  # a API devolve do mais novo para o mais velho
+
+
+@pytest.fixture
+def dados(tmp_path, monkeypatch):
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(scan_store, "_DEFAULT_PATH", tmp_path / "scanner_last.json")
+    monkeypatch.setenv("LODOUT_CSMARKET_KEY", "chave-secreta")
+    monkeypatch.setattr(fc.time, "sleep", lambda s: None)
+    monkeypatch.setattr(fs, "cotacao_ptax", lambda agora=None: 5.0)
+    fc._CONTEXTO.clear()
+    yield tmp_path
+    fc._CONTEXTO.clear()
+
+
+def _api(monkeypatch, restante=5000, listagem=None, vendas=None, chamadas=None,
+         status_listagem=200):
+    def falso(url, params=None, **kw):
+        if chamadas is not None:
+            chamadas.append((url, dict(params or {})))
+        if url.endswith("/v2/account"):
+            return _Resp(200, {"plan": "free", "usage": {"remaining": restante}})
+        if url.endswith("/v2/listings/latest/aggregate"):
+            return _Resp(status_listagem, listagem if listagem is not None else _listagem())
+        if url.endswith("/v2/sales/history/aggregate"):
+            return _Resp(200, vendas if vendas is not None else _dias())
+        raise AssertionError(url)
+    monkeypatch.setattr(fc, "_http_get", falso)
+
+
+def _copia_steam(nome=NOME, preco_brl=10.0, dias=40):
+    hist = [{"time": AGORA - (dias - d) * DIA, "price_median": preco_brl, "purchases": 20}
+            for d in range(dias)]
+    scan_engine._guardar_pagina(nome, {"price_history": hist,
+                                       "meta": {"icon_url": "abc"}}, AGORA - 3 * DIA)
+
+
+def _calibravel(monkeypatch, n=30):
+    """`n` itens com cópia da Steam a R$ 10 e vendas daqui a US$ 2: 5,0."""
+    nomes = [NOME] + [f"Item {i}" for i in range(n - 1)]
+    for nome in nomes:
+        _copia_steam(nome)
+    return nomes
+
+
+def test_listagem_e_vendas_so_do_mercado_da_steam(dados, monkeypatch):
+    _api(monkeypatch)
+    status, lst = fc.buscar_listagem(NOME)
+    assert status == 200
+    assert lst["ask"] == 2.0 and lst["encomendas"] == 600 and lst["vendas_24h"] == 300
+    assert lst["disponivel"] is True and lst["ts"] == pytest.approx(1796119200.0)
+    status, dias = fc.buscar_vendas(NOME, "2013-01-01")
+    assert len(dias) == 40 and all(m == 2.0 and v == 100 for _d, m, v in dias)
+
+
+def test_listagem_sem_steam_e_erros(dados, monkeypatch):
+    _api(monkeypatch, listagem={"listings": [{"market": "CSFLOAT"}]})
+    assert fc.buscar_listagem(NOME) == (200, {})
+    _api(monkeypatch, status_listagem=404, listagem={"detail": "x"})
+    assert fc.buscar_listagem(NOME) == (404, None)
+
+    def rede(url, **kw):
+        raise httpx.ConnectError("x")
+    monkeypatch.setattr(fc, "_http_get", rede)
+    assert fc.buscar_listagem(NOME) == (0, None)
+    assert fc.creditos_restantes() is None
+
+
+def test_chave_vai_como_parametro_e_nao_no_log(dados, monkeypatch, caplog):
+    chamadas = []
+    _api(monkeypatch, chamadas=chamadas)
+    with caplog.at_level(logging.DEBUG):
+        fc.buscar_listagem(NOME)
+    assert chamadas[0][1]["key"] == "chave-secreta"
+    assert chamadas[0][1]["markets"] == "STEAMCOMMUNITY"
+    assert "chave-secreta" not in caplog.text
+    assert logging.getLogger("httpx").level == logging.WARNING
+
+
+def test_preparar_sem_chave(dados, monkeypatch):
+    monkeypatch.delenv("LODOUT_CSMARKET_KEY")
+    assert fc.preparar([NOME], AGORA) is None
+
+
+def test_preparar_busca_calibra_e_monta_a_pagina(dados, monkeypatch):
+    nomes = _calibravel(monkeypatch)
+    chamadas = []
+    _api(monkeypatch, chamadas=chamadas)
+    ctx = fc.preparar(nomes, AGORA)
+    assert ctx["cambio"] == pytest.approx(5.0)
+    estado = fc._ler_estado()
+    assert estado["cambio_base"] == 5.0 and estado["calibrado_itens"] == 30
+    assert estado["ultimo_ciclo"]["listagens"] == 30 and estado["ultimo_ciclo"]["historicos"] == 30
+    page, overview = fc.pagina_e_overview(NOME)
+    assert overview == {"lowest": 10.0, "median": 9.75, "volume": 300}
+    assert page["order_book"] == {"best_ask": 10.0, "sell_count": 50, "buy_count": 600,
+                                  "best_bid": 9.5, "spread": 0.5}
+    assert len(page["price_history"]) == 40
+    assert page["price_history"][-1]["price_median"] == 10.0
+    assert page["price_history"][-1]["purchases"] == 100
+    assert page["meta"]["icon_url"] == "abc"
+    # Segunda vez no mesmo dia: nada de novo a buscar.
+    chamadas.clear()
+    fc.preparar(nomes, AGORA + 3600)
+    assert [u for u, _p in chamadas if not u.endswith("/v2/account")] == []
+
+
+def test_preparar_respeita_os_creditos(dados, monkeypatch):
+    nomes = _calibravel(monkeypatch)
+    chamadas = []
+    _api(monkeypatch, restante=fc._RESERVA + 3, chamadas=chamadas)
+    fc.preparar(nomes, AGORA)
+    gastas = [u for u, _p in chamadas if not u.endswith("/v2/account")]
+    assert len(gastas) == 3
+
+
+def test_preparar_conta_sem_resposta_usa_so_o_guardado(dados, monkeypatch):
+    nomes = _calibravel(monkeypatch)
+    _api(monkeypatch)
+    fc.preparar(nomes, AGORA)
+    chamadas = []
+
+    def so_conta_falha(url, params=None, **kw):
+        chamadas.append(url)
+        return _Resp(500, {})
+    monkeypatch.setattr(fc, "_http_get", so_conta_falha)
+    ctx = fc.preparar(nomes, AGORA + 25 * 3600)
+    assert ctx is not None and chamadas == [fc.URL_API + "/v2/account"]
+
+
+def test_preparar_para_no_429(dados, monkeypatch):
+    nomes = _calibravel(monkeypatch)
+    chamadas = []
+    _api(monkeypatch, status_listagem=429, listagem={"detail": "limite"}, chamadas=chamadas)
+    assert fc.preparar(nomes, AGORA) is None
+    assert len([u for u, _p in chamadas if u.endswith("aggregate")]) == 1
+
+
+def test_historico_semanal_busca_so_o_fim(dados, monkeypatch):
+    nomes = _calibravel(monkeypatch)
+    _api(monkeypatch)
+    fc.preparar(nomes, AGORA)
+    chamadas = []
+    _api(monkeypatch, chamadas=chamadas)
+    fc.preparar(nomes, AGORA + 8 * DIA)
+    inicios = [p["start"] for u, p in chamadas if u.endswith("/v2/sales/history/aggregate")]
+    assert inicios and all(i != fc._HIST_INICIO for i in inicios)
+
+
+def test_sem_calibracao_nao_monta_ciclo(dados, monkeypatch):
+    _api(monkeypatch)
+    assert fc.preparar([NOME], AGORA) is None
+
+
+def test_item_sem_anuncio_agora_fica_de_fora(dados, monkeypatch):
+    nomes = _calibravel(monkeypatch)
+    _api(monkeypatch, listagem=_listagem(disponivel=False))
+    fc.preparar(nomes, AGORA)
+    assert fc.pagina_e_overview(NOME) == (None, None)
+    assert fc.pagina_e_overview("Nunca visto") == (None, None)
+
+
+def test_scan_item_com_livro_e_volume_sem_steam(dados, monkeypatch):
+    nomes = _calibravel(monkeypatch)
+    _api(monkeypatch, listagem=_listagem(ask=2.0, bid=1.99, anuncios=50, encomendas=600, vendas=3000))
+    fc.preparar(nomes, AGORA)
+
+    def proibido(*a, **k):
+        raise AssertionError("não pode consultar a Steam")
+    monkeypatch.setattr(scan_engine.steam_api, "get_market_page_data", proibido)
+    monkeypatch.setattr(scan_engine.steam_api, "get_market_overview", proibido)
+    r = scan_engine.scan_item(NOME, category="Rifles", fonte="csmarket")
+    assert r["fonte"] == "csmarket" and r["price"] == 10.0
+    assert r["volume"] == 3000 and r["supply"] == 50
+    assert r["encomenda"] == {"maior": 9.95, "pedidos": 600}
+    fatores = {b["factor"] for b in r["breakdown"]}
+    assert {"spread", "book", "supply_demand", "liquidity"} <= fatores
+    assert r["coletado_em"] == pytest.approx(1796119200.0)
+    assert len(scan_engine._ler_pagina_guardada(NOME)[1]["price_history"]) == 40
+
+
+def test_comparar(dados, monkeypatch):
+    from lodout.public_site import notas_historico
+    nomes = _calibravel(monkeypatch)
+    resultados = [{"name": n, "score": 40, "price": 10.0, "fonte": "skinstrack"} for n in nomes]
+    scan_store.save_last_scan("Todas", resultados, now=AGORA - DIA)
+    monkeypatch.setattr(notas_historico, "snapshot_ate", lambda ts: {
+        "ts": AGORA - 4 * DIA, "items": [{"name": n, "score": 60, "position": i}
+                                         for i, n in enumerate(nomes)]})
+    _api(monkeypatch)
+    gravou = []
+    monkeypatch.setattr(signals, "record_item_price", lambda *a, **k: gravou.append(a))
+    saida = io.StringIO()
+    resumo = fc.comparar(saida=saida)
+    assert resumo["itens_com_dado"] == 30
+    assert resumo["contra_steam_27_11"]["itens"] == 30
+    assert resumo["contra_skinstrack"]["itens"] == 30
+    assert resumo["nota_media"]["steam"] == 60.0 and resumo["nota_media"]["skinstrack"] == 40.0
+    assert gravou == []
+    assert "chave-secreta" not in saida.getvalue()
+    assert json.loads(saida.getvalue())["itens_no_scan"] == 30
+
+
+def test_comparar_sem_dado(dados, monkeypatch):
+    _api(monkeypatch)
+    saida = io.StringIO()
+    assert fc.comparar(saida=saida) == {}
+    assert "Sem dado" in saida.getvalue()
+
+
+def test_principal(dados, capsys):
+    fc._gravar_json(fc._arq_estado(), {"cambio_base": 5.5})
+    fc._principal(["estado"])
+    assert "5.5" in capsys.readouterr().out
+    fc._principal([])
+    assert "uso:" in capsys.readouterr().out
+
+
+# ── worker e site ────────────────────────────────────────────────────
+
+def test_worker_fonte_csmarket(monkeypatch):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "csmarket")
+    assert worker._fonte_do_ciclo([]) == ("csmarket", None)
+    assert worker._fonte_externa() == "csmarket"
+
+
+def test_worker_csmarket_sem_dado_nao_roda(monkeypatch):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "csmarket")
+    monkeypatch.delenv("LODOUT_SKINSTRACK_KEY", raising=False)
+    monkeypatch.setattr(worker.fonte_csmarket, "preparar", lambda nomes: None)
+
+    def nao(*a, **k):
+        raise AssertionError("não devia escanear")
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", nao)
+    assert worker.run_once({"Facas": ["A"]}) == []
+
+
+def test_worker_csmarket_roda_e_usa_skinstrack_no_catalogo(monkeypatch, tmp_path):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "csmarket")
+    monkeypatch.setenv("LODOUT_SKINSTRACK_KEY", "x")
+    chamadas = []
+    monkeypatch.setattr(worker.fonte_skinstrack, "preparar",
+                        lambda: {"itens": {"A": {"usd": 1}}, "ts": 3.0})
+    monkeypatch.setattr(worker.fonte_skinstrack, "atualizar_catalogo",
+                        lambda itens, ts: chamadas.append(("catalogo", ts)))
+    monkeypatch.setattr(worker.fonte_csmarket, "preparar",
+                        lambda nomes: chamadas.append(("csmarket", list(nomes))) or {"ok": 1})
+    anterior = {"ts": 1.0, "results": [
+        {"name": "Velho Skinstrack", "score": 99, "fonte": "skinstrack",
+         "coletado_em": __import__("time").time() - 3600}]}
+    monkeypatch.setattr(worker.scan_store, "load_last_scan", lambda: anterior)
+    recebido = {}
+
+    def falso(categories, **kw):
+        recebido.update(kw)
+        return [{"name": "A", "score": 70, "fonte": "csmarket"}]
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", falso)
+    gravado = {}
+    monkeypatch.setattr(worker.scan_store, "save_last_scan",
+                        lambda cat, res: gravado.update(res=res))
+    monkeypatch.setattr(worker.scan_store, "registrar_ciclo", lambda *a, **k: None)
+    monkeypatch.setattr(worker.ranking, "save_snapshot", lambda res: gravado.update(top=res))
+    monkeypatch.setattr(worker.notas_historico, "gravar_snapshot", lambda snap: None)
+    monkeypatch.setattr(worker, "_caminho_sem_anuncio", lambda: tmp_path / "s.json")
+    worker.run_once({"Rifles": ["A", "Velho Skinstrack"]})
+    assert chamadas[0] == ("catalogo", 3.0)
+    assert chamadas[1][0] == "csmarket" and set(chamadas[1][1]) == {"A", "Velho Skinstrack"}
+    assert recebido["fonte"] == "csmarket" and recebido["tinham_historico"] is None
+    velho = next(r for r in gravado["res"] if r["name"] == "Velho Skinstrack")
+    assert velho["fora_da_fonte"] is True
+    assert [r["name"] for r in gravado["top"]] == ["A"]
+
+
+def test_site_textos_com_csmarket(monkeypatch, tmp_path):
+    from lodout.public_site import server
+    from lodout.public_site.server import create_app
+    p = tmp_path / "scanner_last.json"
+    base = {"case_label": "", "pump_risk": {"level": "low"}, "breakdown": []}
+    scan_store.save_last_scan("Todas", [
+        {**base, "name": "A", "score": 70, "price": 10.0, "fonte": "csmarket"},
+        {**base, "name": "B", "score": 70, "price": 10.0, "fonte": "csmarket"},
+        {**base, "name": "C", "score": 50, "price": 1.0, "fonte": "skinstrack",
+         "mantido_do_ciclo_anterior": True, "fora_da_fonte": True}], path=p)
+    original = scan_store.load_last_scan
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: original(path=p))
+    assert server._fonte_precos() == "csmarket"
+    assert server._fonte_skinstrack_ativa() is False
+    app = create_app()
+    app.config["TESTING"] = True
+    c = app.test_client()
+    metodo = c.get("/metodo").data.decode("utf-8")
+    assert "CSMarketAPI" in metodo and "a\n      nota usa todos os fatores" in metodo
+    status = c.get("/status").data.decode("utf-8")
+    assert "chegam pelo CSMarketAPI" in status
+    item = c.get("/item/A").data.decode("utf-8")
+    assert "não trazem quantas encomendas" not in item
+
+
+def test_fonte_precos_sem_scan_ou_steam(monkeypatch):
+    from lodout.public_site import server
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: None)
+    assert server._fonte_precos() is None
+    monkeypatch.setattr(scan_store, "load_last_scan",
+                        lambda: {"results": [{"name": "A", "score": 1}]})
+    assert server._fonte_precos() is None

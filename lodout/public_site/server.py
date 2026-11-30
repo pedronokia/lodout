@@ -413,6 +413,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["data_extenso"] = _data_extenso
     app.jinja_env.globals["encomenda_sugestao"] = encomenda.sugestao
     app.jinja_env.globals["fonte_skinstrack_ativa"] = _fonte_skinstrack_ativa
+    app.jinja_env.globals["fonte_precos"] = _fonte_precos
 
     @app.before_request
     def _marcar_inicio_latencia():
@@ -2339,12 +2340,26 @@ def _idade_do_preco(item: dict, hist: "list[dict] | None") -> "str | None":
     return scan_store.idade_txt(hist[-1]["ts"]) if hist else None
 
 
-def _fonte_skinstrack_ativa() -> bool:
-    """Os preços da última coleta vieram do Skinstrack (30/11/2026)? Lido
-    do próprio scan (o web não tem a variável do worker); load_last_scan
-    tem cache por data do arquivo, então chamar em cada página é barato."""
+def _fonte_precos() -> "str | None":
+    """De onde vieram os preços da última coleta: "csmarket" (01/12),
+    "skinstrack" (30/11) ou None (Steam direto). Lido do próprio scan (o web
+    não tem a variável do worker): a fonte da maioria dos itens que vieram
+    nesta coleta. load_last_scan tem cache por data do arquivo, então chamar
+    em cada página é barato."""
     scan = scan_store.load_last_scan() or {}
-    return any(r.get("fonte") == "skinstrack" for r in scan.get("results") or [])
+    contagem: "dict[str, int]" = {}
+    for r in scan.get("results") or []:
+        if not r.get("mantido_do_ciclo_anterior"):
+            f = r.get("fonte") or "steam"
+            contagem[f] = contagem.get(f, 0) + 1
+    if not contagem:
+        return None
+    fonte = max(contagem, key=contagem.get)
+    return None if fonte == "steam" else fonte
+
+
+def _fonte_skinstrack_ativa() -> bool:
+    return _fonte_precos() == "skinstrack"
 
 
 def _data_extenso(iso: str) -> str:

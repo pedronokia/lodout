@@ -90,7 +90,19 @@
       </div>
     </section>
 
-    {% if fonte_skinstrack_ativa() %}
+    {% if fonte_precos() == "csmarket" %}
+    <section class="metodo-secao" id="fonte">
+      <h2 class="secao-titulo">De onde vêm os preços agora</h2>
+      <p>Desde 28/11, a Steam recusa as consultas vindas do servidor do
+      Lodout. Os dados do Mercado da Steam passaram a chegar pelo
+      CSMarketAPI, um serviço que os coleta de hora em hora; o site os busca
+      uma vez por dia. Vêm o menor anúncio, a maior encomenda, quantas
+      encomendas existem, as vendas do dia e o histórico de vendas, então a
+      nota usa todos os fatores, como antes.</p>
+      <p>Em 30/11, com outra fonte, três fatores ficaram de fora por um dia:
+      as notas desse dia não se comparam com as de outros dias.</p>
+    </section>
+    {% elif fonte_skinstrack_ativa() %}
     <section class="metodo-secao" id="fonte">
       <h2 class="secao-titulo">De onde vêm os preços agora</h2>
       <p>Desde 28/11, a Steam recusa as consultas vindas do servidor do

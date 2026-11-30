@@ -1,0 +1,498 @@
+"""Preços do Mercado da Steam pelo CSMarketAPI (desde 01/12/2026).
+
+Por quê: a Steam barra o Mercado para a VM desde 28/11, e o Skinstrack
+(`fonte_skinstrack`, 30/11) não traz o NÚMERO de encomendas nem as vendas de
+24 h, nem as cápsulas de adesivo; três fatores tinham saído da nota. O
+CSMarketAPI (plano grátis: 20 mil créditos por mês, 10 consultas por
+segundo) traz, por item e no Mercado da Steam (`STEAMCOMMUNITY`):
+  - `/v2/listings/latest/aggregate` (1 crédito): menor anúncio (`ask_price`),
+    maior encomenda (`bid_price`), anúncios (`listings`), NÚMERO de
+    encomendas (`bid_volume`, o mesmo `cBuyOrders` que a Steam dava) e vendas
+    de 24 h (`volume_24h`), com dado de hora em hora;
+  - `/v2/sales/history/aggregate` (1 crédito): mediana e volume de vendas
+    por dia, desde 2013 -- o histórico de preço que a listing page dava.
+Testado em 30/11 (workflow `teste-csmarketapi`).
+
+Gasto: 1 crédito por item por dia (listagem) + o histórico de cada item
+uma vez e depois 1x por semana. ~300 itens: ~10.500 créditos por mês. Antes
+de gastar, `/v2/account` (grátis) diz quanto resta; o ciclo para
+`_RESERVA` créditos antes do fim.
+
+Preços em dólar (a API não tem real), convertidos pela cotação da Steam:
+medida uma vez comparando a mediana diária em reais da cópia guardada da
+Steam com a mediana diária em dólar daqui, nos mesmos dias, e depois
+acompanhada pela PTAX (como no Skinstrack). O histórico inteiro usa a
+cotação do dia: muda a escala, não a forma da série.
+
+A chave fica no segredo CSMARKETAPI_KEY do GitHub e chega ao worker como
+`LODOUT_CSMARKET_KEY`; vai na URL (`key=`, como a API pede), então nenhuma
+URL desta API vai para log.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import sqlite3
+import statistics
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import httpx
+
+from lodout import _paths
+from lodout._ambiente import ambiente
+
+_logger = logging.getLogger(__name__)
+# httpx loga a URL de cada pedido em INFO, e a URL desta API leva a chave
+# (`key=`): sem isto ela iria para o log do worker (docker logs).
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
+URL_API = "https://api.csmarketapi.com"
+MERCADO = "STEAMCOMMUNITY"
+_RENOVA_H = 20.0
+_HIST_RENOVA_DIAS = 7.0
+_HIST_INICIO = "2013-01-01"
+_PAUSA_S = 0.15          # 10 consultas/s no plano grátis
+_RESERVA = 1000          # créditos que o ciclo não gasta
+_CALIBRA_MIN = 30
+_CALIBRA_DIAS = 10
+_CAMBIO_FAIXA = (3.0, 9.0)
+_TIMEOUT_S = 60.0
+
+_CONTEXTO: dict = {}
+
+
+def ligado() -> bool:
+    return str(ambiente("FONTE_PRECOS", "steam")).strip().lower() == "csmarket"
+
+
+def _chave() -> str:
+    return str(ambiente("CSMARKET_KEY", "") or "").strip()
+
+
+def _pasta() -> Path:
+    return _paths.DATA_DIR / "csmarket"
+
+
+def _arq_estado() -> Path:
+    return _pasta() / "estado.json"
+
+
+def _arq_listagens() -> Path:
+    return _pasta() / "listagens.json"
+
+
+def _arq_historico() -> Path:
+    return _pasta() / "historico.sqlite3"
+
+
+def _ler_estado() -> dict:
+    dados = _paths.load_json_record(_arq_estado(), {})
+    return dados if isinstance(dados, dict) else {}
+
+
+def _gravar_json(arq: Path, dados) -> None:
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    _paths.atomic_write_text(arq, json.dumps(dados, ensure_ascii=False))
+
+
+def _ts_iso(texto) -> "float | None":
+    if not isinstance(texto, str) or not texto:
+        return None
+    try:
+        return datetime.fromisoformat(texto.replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def _num(v) -> "float | None":
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    return float(v)
+
+
+# ── Rede ─────────────────────────────────────────────────────────────
+
+def _http_get(url: str, **kw) -> httpx.Response:
+    """Ponto único de rede (os testes trocam por um falso)."""
+    return httpx.get(url, **kw)
+
+
+def _get(caminho: str, params: dict) -> "tuple[int, object]":
+    """(status, json ou None). 0 = erro de rede. Nunca loga a URL (tem a chave)."""
+    try:
+        resp = _http_get(URL_API + caminho, params={**params, "key": _chave()},
+                         timeout=_TIMEOUT_S)
+    except httpx.HTTPError as e:
+        _logger.warning("CSMarketAPI %s: rede (%s)", caminho, type(e).__name__)
+        return 0, None
+    try:
+        dados = resp.json()
+    except ValueError:
+        dados = None
+    return resp.status_code, dados
+
+
+def creditos_restantes() -> "int | None":
+    """Quanto resta no mês (`/v2/account`, não gasta crédito)."""
+    status, dados = _get("/v2/account", {})
+    if status != 200 or not isinstance(dados, dict):
+        return None
+    resta = (dados.get("usage") or {}).get("remaining")
+    return int(resta) if isinstance(resta, (int, float)) else None
+
+
+def buscar_listagem(nome: str) -> "tuple[int, dict | None]":
+    status, dados = _get("/v2/listings/latest/aggregate", {
+        "market_hash_name": nome, "markets": MERCADO, "currency": "USD"})
+    if status != 200 or not isinstance(dados, dict):
+        return status, None
+    steam = next((l for l in dados.get("listings") or []
+                  if isinstance(l, dict) and l.get("market") == MERCADO), None)
+    if not steam:
+        return status, {}
+    return status, {
+        "ask": _num(steam.get("ask_price")),
+        "bid": _num(steam.get("bid_price")),
+        "anuncios": steam.get("listings"),
+        "encomendas": steam.get("bid_volume"),
+        "vendas_24h": steam.get("volume_24h"),
+        "mediana": _num(steam.get("median_price")),
+        "disponivel": bool(steam.get("available")),
+        "ts": _ts_iso(steam.get("timestamp")),
+    }
+
+
+def buscar_vendas(nome: str, inicio: str) -> "tuple[int, list | None]":
+    """[(dia 'AAAA-MM-DD', mediana em dólar, volume)] do Mercado da Steam."""
+    status, dados = _get("/v2/sales/history/aggregate", {
+        "market_hash_name": nome, "markets": MERCADO, "start": inicio,
+        "currency": "USD"})
+    if status != 200 or not isinstance(dados, list):
+        return status, None
+    out = []
+    for d in dados:
+        if not isinstance(d, dict) or not isinstance(d.get("day"), str):
+            continue
+        venda = next((v for v in d.get("sales") or []
+                      if isinstance(v, dict) and v.get("market") == MERCADO), None)
+        if not venda:
+            continue
+        mediana = _num(venda.get("median_price"))
+        if mediana and mediana > 0:
+            vol = venda.get("volume")
+            out.append((d["day"], mediana, int(vol) if isinstance(vol, (int, float)) else 0))
+    return status, out
+
+
+# ── Histórico de vendas (SQLite) ─────────────────────────────────────
+
+_ESQUEMA = """
+CREATE TABLE IF NOT EXISTS vendas (
+    nome TEXT NOT NULL, dia TEXT NOT NULL, mediana REAL NOT NULL,
+    volume INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (nome, dia)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS buscas (nome TEXT PRIMARY KEY, ts REAL NOT NULL);
+"""
+
+
+def _conectar() -> sqlite3.Connection:
+    arq = _arq_historico()
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(arq), timeout=30)
+    conn.execute("PRAGMA busy_timeout=30000")
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.executescript(_ESQUEMA)
+    return conn
+
+
+def gravar_vendas(nome: str, dias: list, ts: float) -> None:
+    conn = _conectar()
+    try:
+        with conn:
+            conn.executemany(
+                "INSERT OR REPLACE INTO vendas (nome, dia, mediana, volume) VALUES (?, ?, ?, ?)",
+                [(nome, d, m, v) for d, m, v in dias])
+            conn.execute("INSERT OR REPLACE INTO buscas (nome, ts) VALUES (?, ?)", (nome, ts))
+    finally:
+        conn.close()
+
+
+def vendas(nome: str) -> "list[tuple[str, float, int]]":
+    if not _arq_historico().exists():
+        return []
+    conn = _conectar()
+    try:
+        return [tuple(r) for r in conn.execute(
+            "SELECT dia, mediana, volume FROM vendas WHERE nome = ? ORDER BY dia", (nome,))]
+    finally:
+        conn.close()
+
+
+def _buscas() -> "dict[str, float]":
+    if not _arq_historico().exists():
+        return {}
+    conn = _conectar()
+    try:
+        return dict(conn.execute("SELECT nome, ts FROM buscas"))
+    finally:
+        conn.close()
+
+
+def _ultimo_dia(nome: str) -> "str | None":
+    conn = _conectar()
+    try:
+        r = conn.execute("SELECT MAX(dia) FROM vendas WHERE nome = ?", (nome,)).fetchone()
+        return r[0] if r else None
+    finally:
+        conn.close()
+
+
+def _dia_ts(dia: str) -> float:
+    return datetime.strptime(dia, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
+
+
+# ── Cotação ──────────────────────────────────────────────────────────
+
+def calibrar(nomes: "list[str]") -> dict:
+    """Reais por dólar da Steam: para cada item com cópia guardada da Steam
+    e histórico daqui, a mediana das razões (mediana diária em reais da
+    Steam ÷ mediana diária em dólar daqui) nos últimos `_CALIBRA_DIAS` dias
+    que os dois têm; depois a mediana entre itens."""
+    from lodout import scan_engine, signals
+    por_item, ultimo_ts = [], 0.0
+    for nome in nomes:
+        copia = scan_engine._ler_pagina_guardada(nome)
+        if not copia:
+            continue
+        brl = {time.strftime("%Y-%m-%d", time.gmtime(p["time"])): p["price_median"]
+               for p in signals.daily_series(copia[1].get("price_history") or [])}
+        usd = {d: m for d, m, _v in vendas(nome)}
+        comuns = sorted(set(brl) & set(usd))[-_CALIBRA_DIAS:]
+        razoes = [brl[d] / usd[d] for d in comuns if usd[d] > 0 and brl[d] > 0]
+        if len(razoes) >= 3:
+            por_item.append(statistics.median(razoes))
+            ultimo_ts = max(ultimo_ts, _dia_ts(comuns[-1]))
+    out: dict = {"itens": len(por_item), "dia_ts": ultimo_ts or None}
+    if len(por_item) >= _CALIBRA_MIN:
+        c = statistics.median(por_item)
+        if _CAMBIO_FAIXA[0] <= c <= _CAMBIO_FAIXA[1]:
+            out["cambio"] = round(c, 4)
+    return out
+
+
+# ── Preparar o ciclo ─────────────────────────────────────────────────
+
+def _carregar_listagens() -> dict:
+    dados = _paths.load_json_record(_arq_listagens(), {})
+    return dados if isinstance(dados, dict) else {}
+
+
+def preparar(nomes: "list[str]", agora: "float | None" = None,
+             gastar: bool = True) -> "dict | None":
+    """Busca a listagem do dia (e o histórico, 1x por semana) dos `nomes`,
+    na ordem dada, dentro dos créditos que restam. None sem chave, sem
+    cotação ou sem nenhuma listagem recente."""
+    from lodout import fonte_skinstrack as _st  # cotacao_ptax, a mesma
+    agora = time.time() if agora is None else agora
+    if not _chave():
+        _logger.warning("CSMarketAPI: sem chave (LODOUT_CSMARKET_KEY)")
+        return None
+    listagens = _carregar_listagens()
+    buscas = _buscas()
+    gastos = {"listagens": 0, "historicos": 0, "erros": 0}
+    if gastar:
+        resta = creditos_restantes()
+        if resta is None:
+            _logger.warning("CSMarketAPI: conta não respondeu; só dado guardado")
+            orcamento = 0
+        else:
+            orcamento = max(0, resta - _RESERVA)
+        for nome in nomes:
+            if orcamento <= 0:
+                break
+            if agora - float((listagens.get(nome) or {}).get("busca_ts") or 0) >= _RENOVA_H * 3600:
+                status, lst = buscar_listagem(nome)
+                time.sleep(_PAUSA_S)
+                if status == 429:
+                    _logger.warning("CSMarketAPI: limite (429); parando o ciclo de busca")
+                    break
+                if lst is not None:
+                    listagens[nome] = {**lst, "busca_ts": agora}
+                    orcamento -= 1
+                    gastos["listagens"] += 1
+                else:
+                    gastos["erros"] += 1
+            if orcamento > 0 and agora - float(buscas.get(nome) or 0) >= _HIST_RENOVA_DIAS * 86400:
+                ultimo = _ultimo_dia(nome)
+                inicio = (time.strftime("%Y-%m-%d", time.gmtime(_dia_ts(ultimo) - 3 * 86400))
+                          if ultimo else _HIST_INICIO)
+                status, dias = buscar_vendas(nome, inicio)
+                time.sleep(_PAUSA_S)
+                if status == 429:
+                    break
+                if dias is not None:
+                    gravar_vendas(nome, dias, agora)
+                    orcamento -= 1
+                    gastos["historicos"] += 1
+        _gravar_json(_arq_listagens(), listagens)
+        _logger.info("CSMarketAPI: %s", gastos)
+    estado = _ler_estado()
+    if not isinstance(estado.get("cambio_base"), (int, float)):
+        cal = calibrar(nomes)
+        if "cambio" not in cal:
+            _logger.warning("CSMarketAPI: sem cotação calibrada (%d itens)", cal["itens"])
+            _CONTEXTO.clear()
+            return None
+        estado.update(cambio_base=cal["cambio"], calibrado_itens=cal["itens"],
+                      calibrado_ts=agora,
+                      ptax_base=_st.cotacao_ptax(cal["dia_ts"] or agora))
+    ptax = _st.cotacao_ptax(agora)
+    cambio = _st.cambio_do_dia(estado, ptax)
+    if not cambio:
+        _CONTEXTO.clear()
+        return None
+    if ptax:
+        estado["ptax_ultimo"] = ptax
+    estado["cambio_ultimo"] = cambio
+    estado["ultimo_ciclo"] = {"ts": agora, **gastos}
+    _gravar_json(_arq_estado(), estado)
+    recentes = {n: l for n, l in listagens.items()
+                if agora - float(l.get("busca_ts") or 0) < 36 * 3600}
+    if not recentes:
+        _CONTEXTO.clear()
+        return None
+    _CONTEXTO.clear()
+    _CONTEXTO.update(ts=agora, cambio=cambio, listagens=recentes)
+    return dict(_CONTEXTO)
+
+
+def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":
+    """(page, overview) no formato do `steam_api`, com o dado do ciclo.
+    (None, None) se o item não veio ou está sem anúncio agora."""
+    ctx = _CONTEXTO
+    lst = (ctx.get("listagens") or {}).get(name)
+    c = ctx.get("cambio")
+    if not lst or not c or not lst.get("disponivel") or not lst.get("ask"):
+        return None, None
+    menor = round(lst["ask"] * c, 2)
+    lance = round(lst["bid"] * c, 2) if lst.get("bid") else None
+    livro = {"best_ask": menor, "sell_count": lst.get("anuncios"),
+             "buy_count": lst.get("encomendas")}
+    if lance:
+        livro["best_bid"] = lance
+        livro["spread"] = round(menor - lance, 2)
+    hist = [{"time": _dia_ts(d), "price_median": round(m * c, 4), "purchases": v}
+            for d, m, v in vendas(name)]
+    from lodout import scan_engine
+    copia = scan_engine._ler_pagina_guardada(name)
+    meta = dict((copia[1].get("meta") if copia else None) or {})
+    page = {"price_history": hist, "order_book": livro, "order_book_approx": False,
+            "meta": meta, "coletado_em": lst.get("ts") or lst.get("busca_ts")}
+    overview = {"lowest": menor,
+                "median": round(lst["mediana"] * c, 2) if lst.get("mediana") else None,
+                "volume": lst.get("vendas_24h")}
+    return page, overview
+
+
+# ── Comparação antes de ligar ────────────────────────────────────────
+
+def comparar(saida=sys.stdout) -> dict:
+    """Notas daqui ao lado das notas da Steam de 27/11 (histórico de notas)
+    e das notas de agora (Skinstrack). Gasta créditos (listagem + histórico
+    dos itens do scan); não grava scan nem ranking."""
+    from lodout import scan_engine, scan_store, signals
+    from lodout.public_site import notas_historico
+
+    scan = scan_store.load_last_scan() or {}
+    atuais = {r["name"]: r for r in scan.get("results") or [] if r.get("name")}
+    ctx = preparar(list(atuais))
+    if not ctx:
+        print("Sem dado do CSMarketAPI (veja a chave e os créditos).", file=saida)
+        return {}
+    corte = datetime(2026, 11, 28, tzinfo=timezone.utc).timestamp()
+    foto = notas_historico.snapshot_ate(corte) or {"items": []}
+    steam = {i["name"]: i["score"] for i in foto["items"]}
+    gravadores = ("record_item_price", "record_item_volume", "record_item_supply")
+    originais = {g: getattr(signals, g) for g in gravadores}
+    for g in gravadores:
+        setattr(signals, g, lambda *a, **k: None)
+    novos = {}
+    try:
+        for nome, r in atuais.items():
+            try:
+                n = scan_engine.scan_item(nome, category=r.get("category"), fonte="csmarket")
+            except Exception as e:
+                print(f"erro em {nome}: {type(e).__name__}", file=saida)
+                n = None
+            if n:
+                novos[nome] = n
+    finally:
+        for g, f in originais.items():
+            setattr(signals, g, f)
+
+    def _dif(ref: dict) -> dict:
+        difs = [novos[n]["score"] - ref[n] for n in novos if isinstance(ref.get(n), (int, float))]
+        if not difs:
+            return {}
+        s = sorted(difs)
+        return {"itens": len(difs), "media": round(statistics.mean(difs), 1),
+                "mediana": s[len(s) // 2], "ate_5": sum(1 for d in difs if abs(d) <= 5),
+                "mais_de_15": sum(1 for d in difs if abs(d) > 15)}
+
+    def _top(notas: dict) -> list:
+        return [n for n, _s in sorted(notas.items(), key=lambda kv: -kv[1])[:20]]
+
+    def _fatores(rs) -> dict:
+        c: dict = {}
+        for r in rs:
+            for b in r.get("breakdown") or []:
+                c[b["factor"]] = c.get(b["factor"], 0) + 1
+        return c
+
+    notas_novas = {n: r["score"] for n, r in novos.items()}
+    em_steam = {n: s for n, s in steam.items() if n in notas_novas}
+    agora_sk = {n: r.get("score") for n, r in atuais.items()
+                if r.get("fonte") == "skinstrack" and n in notas_novas}
+    resumo = {
+        "cambio": ctx["cambio"],
+        "estado": {k: v for k, v in _ler_estado().items() if k != "ajustes"},
+        "itens_no_scan": len(atuais), "itens_com_dado": len(novos),
+        "sem_dado": sorted(set(atuais) - set(novos)),
+        "foto_steam_ts": foto.get("ts"),
+        "contra_steam_27_11": _dif(steam),
+        "contra_skinstrack": _dif({n: r.get("score") for n, r in atuais.items()
+                                   if r.get("fonte") == "skinstrack"}),
+        "nota_media": {"steam": round(statistics.mean(em_steam.values()), 1) if em_steam else None,
+                       "skinstrack": round(statistics.mean(agora_sk.values()), 1) if agora_sk else None,
+                       "csmarket": round(statistics.mean(notas_novas.values()), 1) if notas_novas else None},
+        "top20_em_comum_com_steam": len(set(_top(em_steam)) & set(_top(notas_novas))),
+        "top20_steam": _top(em_steam), "top20_csmarket": _top(notas_novas),
+        "fatores_csmarket": _fatores(novos.values()),
+        "fatores_skinstrack": _fatores(r for n, r in atuais.items() if r.get("fonte") == "skinstrack"),
+        "exemplos": [{"item": n, "steam": steam.get(n), "skinstrack": (atuais.get(n) or {}).get("score"),
+                      "csmarket": r["score"], "preco": r["price"],
+                      "fatores": [b["label"] for b in r.get("breakdown") or []]}
+                     for n, r in sorted(novos.items(), key=lambda kv: -kv[1]["score"])[:12]],
+    }
+    _gravar_json(_pasta() / "comparacao.json", resumo)
+    print(json.dumps(resumo, ensure_ascii=False, indent=1), file=saida)
+    return resumo
+
+
+def _principal(args: "list[str]") -> None:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    if args == ["comparar"]:
+        comparar()
+    elif args == ["estado"]:
+        print(json.dumps(_ler_estado(), ensure_ascii=False, indent=1))
+    else:
+        print("uso: python -m lodout.fonte_csmarket comparar|estado")
+
+
+if __name__ == "__main__":  # pragma: no cover - uso pela manutenção da VM
+    from lodout import fonte_csmarket as _modulo  # a cópia que o scan_engine vê
+    _modulo._principal(sys.argv[1:])

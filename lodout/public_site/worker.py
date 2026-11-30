@@ -25,7 +25,19 @@ from lodout import (
     gamedata, ranking, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
-from lodout import _paths, fonte_skinstrack
+from lodout import _paths, fonte_csmarket, fonte_skinstrack
+
+# Fontes de fora da Steam (que barra a VM desde 28/11): nenhuma consulta à
+# Steam, ciclo diário, sem rodada rápida do Top 20.
+_EXTERNAS = ("skinstrack", "csmarket")
+
+
+def _fonte_externa() -> "str | None":
+    if fonte_csmarket.ligado():
+        return "csmarket"
+    if fonte_skinstrack.ligado():
+        return "skinstrack"
+    return None
 from lodout._paths import atomic_write_text, load_json_record
 from lodout.public_site import (
     backtest_diario, catalogo, db_backup, inventario, itens_extras, notas_historico,
@@ -181,7 +193,7 @@ _MANTER_FORA_DA_FONTE_H = 30 * 24.0
 def _manter_do_ciclo_anterior(novos: "list[dict]", anterior: "dict | None",
                               alvos: "set[str]",
                               agora: "float | None" = None,
-                              fora_da_fonte: bool = False) -> "list[dict]":
+                              fora_da_fonte: "bool | str" = False) -> "list[dict]":
     """Resultados do scan anterior pros itens-alvo que NÃO voltaram neste
     ciclo, marcados com `mantido_do_ciclo_anterior`. Sem isto, um item
     que falhou uma vez sumia do site por 6h e aparecia como "saiu do Top
@@ -198,9 +210,11 @@ def _manter_do_ciclo_anterior(novos: "list[dict]", anterior: "dict | None",
         if nome in vieram or nome not in alvos:
             continue
         coletado = r.get("coletado_em") or anterior.get("ts") or 0
-        # Só o dado da Steam (régua antiga) vira "fora da fonte"; item do
-        # próprio Skinstrack que faltou um dia segue a regra de sempre.
-        fora = fora_da_fonte and r.get("fonte") != "skinstrack"
+        # Só dado de outra fonte (régua antiga) vira "fora da fonte"; item
+        # da fonte atual que faltou um dia segue a regra de sempre.
+        # `fora_da_fonte` é o nome da fonte atual (True = "skinstrack").
+        atual = "skinstrack" if fora_da_fonte is True else fora_da_fonte
+        fora = bool(atual) and r.get("fonte") != atual
         if coletado < (limite_fora if fora else limite_normal):
             continue
         mantido = {**r, "coletado_em": coletado,
@@ -533,6 +547,23 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                 alvos.update(nomes)
         except Exception:
             _logger.warning("itens novos do Skinstrack não entraram", exc_info=True)
+    if fonte == "csmarket":
+        # CSMarketAPI (01/12): livro, volume e histórico por item, 1 crédito
+        # cada. O Skinstrack, se tem chave, segue no preço do catálogo inteiro.
+        if fonte_skinstrack._chave():
+            try:
+                ctx_sk = fonte_skinstrack.preparar()
+                if ctx_sk:
+                    fonte_skinstrack.atualizar_catalogo(ctx_sk["itens"], ctx_sk["ts"])
+            except Exception:
+                _logger.warning("catálogo pelo Skinstrack falhou", exc_info=True)
+        ordem = [n for nomes in _ordenar_por_nota_anterior(categories).values()
+                 for n in nomes]
+        prioridade = _prioridade_do_scan_anterior()
+        ordem.sort(key=lambda n: prioridade.get(n, 0.0))
+        if not fonte_csmarket.preparar(ordem):
+            _logger.warning("CSMarketAPI sem dado recente: ciclo não rodou")
+            return []
     if ritmo > 1.0:
         _logger.info("Ciclo anterior levou 429: ritmo %.2fx", ritmo)
     inicio = time.time()
@@ -556,7 +587,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                 _mesclar_relatorios(relatorio_anterior, relatorio))
     # Quem tinha histórico no ciclo anterior: página sem histórico agora,
     # em sequência, é suspeita de throttle silencioso (scan_engine).
-    tinham_historico = None if fonte == "skinstrack" else {
+    tinham_historico = None if fonte in _EXTERNAS else {
         r["name"] for r in (anterior or {}).get("results") or []
         if ((r.get("data_quality") or {}).get("n") or 0) > 0}
     steam_api.limpar_cache_paginas()
@@ -589,7 +620,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         _logger.warning("Throttle silencioso detectado %d vez(es)",
                         relatorio["throttle_silencioso"])
     sem_preco = relatorio.get("sem_preco") or []
-    if fonte == "skinstrack":
+    if fonte in _EXTERNAS:
         # Item fora da lista do Skinstrack não é "sem anúncio" na Steam:
         # fica com o dado anterior, sem entrar em espera.
         sem_preco = []
@@ -616,7 +647,8 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         # Ciclo sem NENHUM item novo (Steam bloqueando tudo) não regrava
         # nada: o scan anterior continua valendo inteiro, como antes.
         mantidos = (_manter_do_ciclo_anterior(
-            novos, anterior, alvos, fora_da_fonte=fonte == "skinstrack")
+            novos, anterior, alvos,
+            fora_da_fonte=fonte if fonte in _EXTERNAS else False)
                     if novos else [])
         completados = _completar_metadados_do_anterior(novos, anterior)
         if completados:
@@ -640,7 +672,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
             # Skinstrack: nota com régua de hoje só entre itens da mesma
             # fonte; o preço guardado da Steam não entra no Top 20.
             na_disputa = ([r for r in resultados if not r.get("fora_da_fonte")]
-                          if fonte == "skinstrack" else resultados)
+                          if fonte in _EXTERNAS else resultados)
             ordenados = sorted(
                 na_disputa, key=lambda r: (
                     -r.get("score", 0), -signals.raw_score(r.get("breakdown"))))
@@ -786,7 +818,8 @@ def _skinstrack_ao_subir() -> None:
     do último download guardado, se ainda não foram (nenhuma chamada nova).
     Sem isto, um deploy que muda essa parte só valeria no ciclo seguinte,
     até 24 h depois."""
-    if not fonte_skinstrack.ligado():
+    if not (fonte_skinstrack.ligado()
+            or (fonte_csmarket.ligado() and fonte_skinstrack._chave())):
         return
     try:
         ctx = fonte_skinstrack.preparar(baixar_se_preciso=False)
@@ -801,8 +834,9 @@ def _scan_velho_com_skinstrack(intervalo_horas: float,
                                now: "float | None" = None) -> bool:
     """Ao ligar o Skinstrack (30/11), o histórico de ciclos tem tentativas
     recentes que a Steam barrou: sem isto, o primeiro ciclo esperaria o
-    intervalo inteiro contado da última tentativa, com o site parado."""
-    if not fonte_skinstrack.ligado():
+    intervalo inteiro contado da última tentativa, com o site parado.
+    Vale também ao trocar para o CSMarketAPI (01/12)."""
+    if not _fonte_externa():
         return False
     scan = scan_store.load_last_scan()
     agora = time.time() if now is None else now
@@ -871,8 +905,9 @@ def _fonte_do_ciclo(historico: "list[dict]") -> "tuple[str, float | None]":
     não há priceoverview pra comparar). Quando o histórico de ciclos não
     tiver mais nenhuma comparação boa, um ciclo volta ao modo completo e
     mede de novo -- o modo se revalida sozinho."""
-    if fonte_skinstrack.ligado():
-        return "skinstrack", None
+    externa = _fonte_externa()
+    if externa:
+        return externa, None
     if str(ambiente("SCAN_FONTE", "ambas")).strip().lower() != "pagina":
         return "ambas", None
     for c in reversed(historico):
@@ -1064,7 +1099,7 @@ def _dormir_com_rodadas_top(espera_s: float, permitido: bool = True) -> None:
         horas = float(ambiente("TOP_RAPIDO_HORAS", _TOP_RAPIDO_HORAS_DEFAULT))
     except (TypeError, ValueError):
         horas = _TOP_RAPIDO_HORAS_DEFAULT
-    if fonte_skinstrack.ligado():
+    if _fonte_externa():
         horas = 0  # a rodada rápida consulta a Steam, que barra a VM
     if not permitido or horas <= 0:
         _esperar(espera_s, permitido)

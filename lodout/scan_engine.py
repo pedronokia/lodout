@@ -10,7 +10,8 @@ import math
 import time
 from typing import Callable
 
-from lodout import _paths, cases, discovery, fonte_skinstrack, scan_targets, signals, steam_api
+from lodout import (_paths, cases, discovery, fonte_csmarket, fonte_skinstrack,
+                    scan_targets, signals, steam_api)
 from lodout.prices import PriceCache
 from lodout import textos
 
@@ -109,12 +110,15 @@ def scan_item(name: str, category: str | None = None,
     """
     overview_real = False
     fator_ritmo = max(1.0, float(ritmo or 1.0))
+    # Fontes de fora (a Steam barra a VM desde 28/11): nenhuma consulta à
+    # Steam. Skinstrack (30/11): histórico guardado da Steam + 1 ponto por
+    # dia, sem volume. CSMarketAPI (01/12): livro, volume e histórico diário.
+    externa = fonte in ("skinstrack", "csmarket")
     skinstrack = fonte == "skinstrack"
     try:
-        if skinstrack:
-            # Preço do dia pelo Skinstrack (30/11/2026): nenhuma consulta à
-            # Steam; o histórico é o guardado da Steam + 1 ponto por dia.
-            page, overview = fonte_skinstrack.pagina_e_overview(name)
+        if externa:
+            modulo = fonte_skinstrack if skinstrack else fonte_csmarket
+            page, overview = modulo.pagina_e_overview(name)
             if overview is None:
                 return None
             fator_preco = 1.0
@@ -236,8 +240,8 @@ def scan_item(name: str, category: str | None = None,
     )
 
     ob_approx = bool(page.get("order_book_approx")) if page else False
-    if not skinstrack:
-        # A cópia guardada é o histórico da Steam; o do Skinstrack fica à parte.
+    if not externa:
+        # A cópia guardada é o histórico da Steam; o das fontes de fora fica à parte.
         _guardar_copia_da_pagina(name, page)
     # Só mede comparação página vs priceoverview quando o priceoverview foi
     # realmente consultado; no modo `fonte="pagina"` com overview sintetizado
@@ -254,8 +258,8 @@ def scan_item(name: str, category: str | None = None,
         # Momento da coleta deste item -- o worker usa pra manter o dado
         # do ciclo anterior (marcado) quando o item falha no ciclo atual.
         "coletado_em": ((page or {}).get("coletado_em") or time.time()
-                        if skinstrack else time.time()),
-        **({"fonte": "skinstrack"} if skinstrack else {}),
+                        if externa else time.time()),
+        **({"fonte": fonte} if externa else {}),
         "price": lowest,
         "median": median,
         "score": score,
@@ -832,7 +836,7 @@ def run_full_scan(categories: "dict[str, list[str]] | None" = None,
                     relatorio["abortado"] = True
                 sem_resultado.extend(n for n, _c in items[i + 1:])
                 break
-        if fonte != "skinstrack":
+        if fonte not in ("skinstrack", "csmarket"):
             time.sleep(steam_api.RATE_LIMIT_DELAY_S * ritmo)
 
     _libera_suspeitos()

@@ -281,11 +281,13 @@ jobs:
           FORCE_REBUILD: ${{ inputs.force_rebuild == true || contains(github.event.workflow_run.head_commit.message, '[rebuild]') }}
           # Preços pelo Skinstrack (30/11): só o worker usa a chave.
           SKINSTRACK_API_KEY: ${{ secrets.SKINSTRACK_API_KEY }}
+          # Preços pelo CSMarketAPI (01/12): também só o worker.
+          CSMARKETAPI_KEY: ${{ secrets.CSMARKETAPI_KEY }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: opc
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          envs: SITE_DOMAIN,ADMIN_DISCORD_WEBHOOK,ADMIN_PASSWORD,FORCE_REBUILD,SKINSTRACK_API_KEY
+          envs: SITE_DOMAIN,ADMIN_DISCORD_WEBHOOK,ADMIN_PASSWORD,FORCE_REBUILD,SKINSTRACK_API_KEY,CSMARKETAPI_KEY
           script: |
             set -euo pipefail
             cd ~/skinvault
@@ -307,6 +309,7 @@ jobs:
               LODOUT_ADMIN_DISCORD_WEBHOOK="${ADMIN_DISCORD_WEBHOOK:-}" \
               LODOUT_ADMIN_PASSWORD="${ADMIN_PASSWORD:-}" \
               LODOUT_SKINSTRACK_KEY="${SKINSTRACK_API_KEY:-}" \
+              LODOUT_CSMARKET_KEY="${CSMARKETAPI_KEY:-}" \
               sudo -E docker compose \
               -f docker-compose.public-site.yml -f docker-compose.oracle.yml \
               up $BUILD_FLAG -d --force-recreate worker

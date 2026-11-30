@@ -20,6 +20,11 @@
 #             (segredo SKINSTRACK_API_KEY) entra só no processo da
 #             comparação e não aparece no log.
 #   skinstrack-estado -> chamadas do mês, cotação e último download.
+#   csmarket-comparar -> (30/11) busca no CSMarketAPI a listagem e o histórico
+#             dos itens do scan (~1 crédito cada, dos 20 mil do mês) e mostra
+#             as notas ao lado das da Steam de 27/11 e das do Skinstrack. Não
+#             grava scan nem ranking. Chave: segredo CSMARKETAPI_KEY.
+#   csmarket-estado -> cotação e gasto do último ciclo do CSMarketAPI.
 name: manutencao-vm
 
 on:
@@ -28,7 +33,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado]
+        options: [estado, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
         required: true
 
 permissions:
@@ -48,11 +53,12 @@ jobs:
         env:
           ACAO: ${{ inputs.acao }}
           SKINSTRACK_API_KEY: ${{ secrets.SKINSTRACK_API_KEY }}
+          CSMARKETAPI_KEY: ${{ secrets.CSMARKETAPI_KEY }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: opc
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          envs: ACAO,SKINSTRACK_API_KEY
+          envs: ACAO,SKINSTRACK_API_KEY,CSMARKETAPI_KEY
           command_timeout: 10m
           script: |
             set -euo pipefail
@@ -93,6 +99,18 @@ jobs:
                 echo "Swap de 4 GB criado e ligado."
               fi
             fi
+            case "$ACAO" in csmarket-*)
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
+              if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
+              if [ "$ACAO" = "csmarket-comparar" ]; then
+                export LODOUT_CSMARKET_KEY="${CSMARKETAPI_KEY:-}"
+                sudo --preserve-env=LODOUT_CSMARKET_KEY docker exec -u lodout -e LODOUT_CSMARKET_KEY "$W" \
+                  python -m lodout.fonte_csmarket comparar
+              else
+                sudo docker exec -u lodout "$W" python -m lodout.fonte_csmarket estado
+              fi
+              exit 0;;
+            esac
             case "$ACAO" in skinstrack-*)
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi

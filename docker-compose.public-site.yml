@@ -100,6 +100,9 @@ services:
       # SKINSTRACK_API_KEY do GitHub via deploy.yml -- nunca escrita aqui.
       # Só é usada com LODOUT_FONTE_PRECOS=skinstrack.
       - LODOUT_SKINSTRACK_KEY=${LODOUT_SKINSTRACK_KEY:-}
+      # Chave do CSMarketAPI (lodout/fonte_csmarket.py), do secret
+      # CSMARKETAPI_KEY via deploy.yml. Só com LODOUT_FONTE_PRECOS=csmarket.
+      - LODOUT_CSMARKET_KEY=${LODOUT_CSMARKET_KEY:-}
     volumes:
       - skinvault_data:/data
       - ./lodout:/app/lodout:ro
