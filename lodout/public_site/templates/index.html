@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="cartao-item-corpo">
-      <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt }}</a>
+      <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</a>
       <details class="detalhe-motivo detalhe-motivo-cartao">
         <summary>
           <span class="texto-motivo">{{ c.reasons[0]|motivo_fmt if c.reasons else "Sem fator em destaque" }}</span>
@@ -237,7 +237,7 @@
       </div>
     </div>
     <div class="cartao-item-corpo">
-      <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt }}</a>
+      <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</a>
       <p class="detalhe-motivo-cartao cartao-item-a-venda">{{ c.a_venda }} à venda na Steam</p>
       <div class="cartao-item-rodape">
         <span class="cartao-item-preco"><span class="cartao-item-preco-valor">{{ c.price_fmt }}</span></span>
@@ -329,7 +329,7 @@
       <div class="hero-destaque-corpo">
         {# Sem sobretítulo em cima do nome (crítica 29/11, DESIGN.md): o
            "Destaque do dia" abre a linha do motivo, embaixo. #}
-        <h2 class="hero-destaque-titulo"><a class="hero-destaque-nome" href="{{ url_for('item_detail', name=destaque_hero.name) }}" translate="no">{{ destaque_hero.name_fmt|titulo_sem_pipe_orfao }}</a></h2>
+        <h2 class="hero-destaque-titulo"><a class="hero-destaque-nome" href="{{ url_for('item_detail', name=destaque_hero.name) }}" translate="no">{{ destaque_hero.name_fmt|titulo_com_desgaste }}</a></h2>
         <p class="hero-destaque-motivo"><span class="hero-destaque-quando">{% if destaque_dia %}Destaque de {{ destaque_dia }}, a última coleta{% else %}Destaque do dia{% endif %}</span> · {{ destaque_hero.reasons[0]|motivo_fmt if destaque_hero.reasons else "Sem fator em destaque" }}</p>
         {# Preço e variação como nos cartões (o destaque não mostrava). #}
         <p class="hero-destaque-preco cartao-item-preco">
@@ -554,15 +554,13 @@
         <a href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver='vitrine') }}"{% if ver_sel == 'vitrine' %} aria-current="page"{% endif %}>Vitrine</a>
         <a href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver='lista') }}"{% if ver_sel == 'lista' %} aria-current="page"{% endif %}>Lista</a>
       </div>
-      {% if ver_sel == 'vitrine' %}
-      <div class="ordenar-vitrine" role="group" aria-label="Ordenar itens">
+      <div class="ordenar-vitrine{{ ' ordenar-lista-mobile' if ver_sel == 'lista' else '' }}" role="group" aria-label="Ordenar itens">
         <span class="ordenar-vitrine-rotulo">Ordenar por:</span>
         <div class="seletor-ordenar">
-          <a href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver='vitrine') }}"{% if ordenar_sel == 'nota' %} aria-current="page"{% endif %}>Nota</a>
-          <a href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver='vitrine') }}"{% if ordenar_sel == 'preco' %} aria-current="page"{% endif %}>Preço</a>
+          <a href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver=ver_sel) }}"{% if ordenar_sel == 'nota' %} aria-current="page"{% endif %}>Nota</a>
+          <a href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver=ver_sel) }}"{% if ordenar_sel == 'preco' %} aria-current="page"{% endif %}>Preço</a>
         </div>
       </div>
-      {% endif %}
       {% include "partials/_legenda_raridade.html" %}
     </nav>
     {% endif %}

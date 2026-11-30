@@ -407,6 +407,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["motivo_fmt"] = _motivo_fmt
     app.jinja_env.filters["liquidez_label"] = _liquidez_label
     app.jinja_env.filters["titulo_sem_pipe_orfao"] = _titulo_sem_pipe_orfao
+    app.jinja_env.filters["titulo_com_desgaste"] = _titulo_com_desgaste
     app.jinja_env.filters["nome_pt"] = localize_name
     app.jinja_env.filters["data_extenso"] = _data_extenso
     app.jinja_env.globals["encomenda_sugestao"] = encomenda.sugestao
@@ -2274,6 +2275,25 @@ def _titulo_sem_pipe_orfao(nome_fmt: "str | None") -> Markup:
         return Markup.escape(nome_fmt)
     pedaco = Markup('<span class="pipe-colado">|\xa0{}</span>').format(palavra)
     return Markup("{}{}{}{}").format(antes, pedaco, " " if resto else "", resto)
+
+
+_DESGASTE_RE = re.compile(
+    r"\s+(\((?:Nova de Fábrica|Pouco Usada|Testada em Campo|Bem Desgastada|Veterana de Guerra)\))$"
+)
+
+
+def _titulo_com_desgaste(nome_fmt: "str | None") -> Markup:
+    """Aplica `_titulo_sem_pipe_orfao` e separa o desgaste final em
+    `<span class="titulo-desgaste">` para hierarquia tipográfica mais limpa
+    na Vitrine e no hero do item, mantendo o texto completo no DOM."""
+    if not nome_fmt:
+        return Markup("")
+    m = _DESGASTE_RE.search(nome_fmt)
+    if not m:
+        return _titulo_sem_pipe_orfao(nome_fmt)
+    base = _titulo_sem_pipe_orfao(nome_fmt[:m.start()])
+    desgaste = m.group(1)
+    return Markup('{0} <span class="titulo-desgaste">{1}</span>').format(base, desgaste)
 
 
 _MESES_PT = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",

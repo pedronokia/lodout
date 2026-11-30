@@ -96,7 +96,7 @@
   --text: #DCE4F0;
   --text-bright: #ffffff;
   --text-muted: #9AA8BF;
-  --text-fraco: rgba(220, 228, 240, 0.58);
+  --text-fraco: rgba(220, 228, 240, 0.74);
 
   /* Marca e estados -- azul-cobalto de mercado (escolha do usuário, 29/11):
      botões principais em #2563EB com texto branco (5,17:1) e hover #1D4ED8
@@ -1811,12 +1811,12 @@ table.tabela-itens tbody tr:nth-child(10) { animation-delay: calc(var(--delay-st
 /* Larguras travadas no <colgroup>, nunca em style="" inline. */
 table.tabela-itens { table-layout: fixed; }
 
-.col-item { width: 30%; }
+.col-item { width: 28%; }
 .col-preco { width: 11%; }
 .col-historico { width: 13%; }
 .col-nota { width: 10%; }
-.col-caixa { width: 15%; }
-.col-porque { width: 21%; }
+.col-caixa { width: 18%; }
+.col-porque { width: 20%; }
 
 table.tabela-itens th.cabecalho-nota { white-space: nowrap; }
 table.tabela-itens th.cabecalho-preco { text-align: right; }
@@ -13539,6 +13539,82 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   .rodape-base .versao { max-width: 100%; overflow-wrap: anywhere; }
   .conta-ferramentas .conta-filtro { white-space: nowrap; }
   .conta-ferramentas .conta-filtros { overflow-x: auto; }
+
+  /* Crítica de design (29/11, rodada 3): ajustes mobile. */
+  /* Hero do item: CTA principal em largura total e 3 secundárias dividindo a linha. */
+  .hero-item-acoes {
+    align-items: stretch;
+  }
+  .hero-item-acoes .botao-acao {
+    width: 100%;
+    justify-content: center;
+  }
+  .hero-item-acoes-secundarias {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  .hero-item-acoes-secundarias .botao-copiar,
+  .hero-item-acoes-secundarias .botao-compartilhar,
+  .hero-item-acoes-secundarias .botao-favorito {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 8px;
+  }
+
+  /* Alvos de toque >= 44px no topo mobile sem engordar o header visual. */
+  .topo-busca-grupo .botao-spotlight-gatilho,
+  .topo-busca-grupo .botao-filtro-topo,
+  .conta-pill,
+  .conta-sair {
+    position: relative;
+  }
+  .topo-busca-grupo .botao-spotlight-gatilho::after,
+  .topo-busca-grupo .botao-filtro-topo::after,
+  .conta-pill::after,
+  .conta-sair::after {
+    content: "";
+    position: absolute;
+    inset: -8px -4px;
+  }
+
+  /* Vitrine mobile: "Comparar" discreto (só caixinha) em repouso, expandindo
+     o rótulo quando marcado; e rodapé do card sem cortar o ano de "Descontinuada". */
+  .cartao-item-comparar-alvo:not(:has(:checked)) {
+    padding: 0 6px;
+    gap: 0;
+    background: rgba(11, 14, 20, 0.56);
+  }
+  .cartao-item-comparar-alvo:not(:has(:checked)) .comparar-rotulo {
+    display: none;
+  }
+  .cartao-item-selos {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+  .cartao-item-caixa {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  /* Lista mobile: elimina vão invisível de .celula-item-acoes e alinha a
+     pílula de variação (↓ 1,8%) rente à esquerda logo abaixo do preço. */
+  .pagina-inicial table.tabela-itens .celula-item-acoes {
+    margin-top: 6px;
+    gap: 4px;
+  }
+  .pagina-inicial table.tabela-itens .celula-item-acoes > * {
+    opacity: 1;
+  }
+  .pagina-inicial table.tabela-itens tbody td.celula-item {
+    padding-bottom: 6px;
+  }
+  .pagina-inicial table.tabela-itens .celula-preco .icone-tendencia.tendencia-alta,
+  .pagina-inicial table.tabela-itens .celula-preco .icone-tendencia.tendencia-baixa {
+    margin-left: 0;
+    margin-top: 4px;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -13586,3 +13662,92 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
 .tabela-conta .celula-numero [data-campo="lucro-valor"] { font-size: var(--fs-xs); }
 .tabela-conta .celula-numero .valor-total,
 .tabela-conta .celula-numero .lucro-pct { font-size: var(--fs-2xs); }
+
+/* ── Polimento crítica de design (29/11, rodada 3) ─────────── */
+
+/* 1. Vitrine: align-items: start evita que abrir "ver mais" em um cartão
+   estique os cartões irmãos da fileira criando buracos vazios. */
+.grade-cards {
+  align-items: start;
+}
+
+/* 2. Contraste de metadados dos cartões da Vitrine (era rgba 0.50). */
+.cartao-item-caixa,
+.cartao-item-steam {
+  color: var(--text-muted);
+}
+
+/* 3. Hierarquia visual do desgaste nos títulos (Vitrine e hero do item). */
+.titulo-desgaste {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+.titulo-item .titulo-desgaste {
+  margin-top: 4px;
+  font-size: var(--fs-base);
+  font-weight: 500;
+}
+
+/* 4. Hero da página do item: CTA principal em destaque na 1ª linha e as 3
+   ações secundárias agrupadas na 2ª linha, sem "Favoritar" órfão. */
+.hero-item-acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.hero-item-acoes-secundarias {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 5. Topo da Home mais enxuto para o catálogo começar mais alto acima da dobra,
+   e fusão visual de .status-coleta + .banner-aviso quando há atraso. */
+.pagina-inicial .home-tese {
+  margin-bottom: var(--sp-3);
+}
+.pagina-inicial .home-tese-texto {
+  margin-bottom: 6px;
+}
+.pagina-inicial .home-tese-guia {
+  margin-top: 0;
+}
+.pagina-inicial .hero-destaque {
+  padding-top: var(--sp-4);
+  padding-bottom: var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+.status-coleta.status-scan-desatualizado:has(+ .banner-aviso) {
+  margin-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: transparent;
+}
+.status-coleta.status-scan-desatualizado + .banner-aviso {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* 6. Ordenação na visão Lista: oculta no desktop (cabeçalhos da tabela já
+   ordenam), visível no celular onde a tabela vira cartões empilhados. */
+@media (min-width: 641px) {
+  .ordenar-vitrine.ordenar-lista-mobile {
+    display: none;
+  }
+}
+
+/* 8. Avatar circular sem sobra à direita no topo estreito (<= 400px). */
+@media (max-width: 400px) {
+  .conta-pill:has(.conta-avatar) {
+    padding: 3px;
+    gap: 0;
+  }
+}
