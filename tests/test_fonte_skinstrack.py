@@ -3,6 +3,7 @@ a nota montada sem nenhuma consulta à Steam."""
 from __future__ import annotations
 
 import io
+import time
 import json
 
 import httpx
@@ -349,6 +350,7 @@ def test_worker_skinstrack_sem_rodada_rapida(monkeypatch):
     assert chamou == []
 
 
+@pytest.mark.filterwarnings("ignore::RuntimeWarning")
 def test_rodar_como_modulo_usa_a_copia_do_scan_engine(dados, monkeypatch):
     """`python -m lodout.fonte_skinstrack comparar` (30/11): o arquivo roda
     como __main__, mas o contexto tem de ficar na cópia que o scan_engine
@@ -370,3 +372,94 @@ def test_principal_estado_e_uso(dados, capsys):
     assert "5.5" in saida and "ajustes" not in saida
     fs._principal([])
     assert "uso:" in capsys.readouterr().out
+
+
+# ── ligar no ar (30/11): encomenda, itens fora da fonte, avisos ─────
+
+def test_calibrar_encomenda_mede_a_razao():
+    itens = {f"I{i}": {"usd": 2.0, "encomenda_usd": 1.0} for i in range(20)}
+    scan = {"results": [{"name": f"I{i}", "price": 10.0, "encomenda": {"maior": 5.25}}
+                        for i in range(20)]}
+    assert fs.calibrar_encomenda(itens, scan, 5.0) == {"pares": 20, "fator": 1.05}
+    assert fs.calibrar_encomenda(itens, {"results": scan["results"][:3]}, 5.0)["fator"] is None
+    longe = {"results": [{**r, "encomenda": {"maior": 50.0}} for r in scan["results"]]}
+    assert fs.calibrar_encomenda(itens, longe, 5.0)["fator"] == fs._ENCOMENDA_FAIXA[1]
+
+
+def test_preparar_aplica_o_fator_da_encomenda(dados, monkeypatch):
+    nome, _ = _preparar_cenario(dados, monkeypatch)
+    scan = scan_store.load_last_scan()
+    for r in scan["results"]:
+        r["encomenda"] = {"maior": 9.975}
+    scan_store.save_last_scan("Todas", scan["results"], now=scan["ts"])
+    _rede(monkeypatch, _Resp(200, _resposta(
+        [_item(nome, 2.0, bo=1.9, count=50)] + [])))
+    # Enchimentos sem encomenda: só o item conta, abaixo do mínimo de pares.
+    fs.preparar(AGORA)
+    assert fs._ler_estado()["fator_encomenda"] == 1.0
+    estado = fs._ler_estado()
+    estado.pop("fator_encomenda")
+    fs._gravar_estado(estado)
+    monkeypatch.setattr(fs, "_ENCOMENDA_MIN_PARES", 1)
+    fs.preparar(AGORA)
+    assert fs._ler_estado()["fator_encomenda"] == 1.05
+    page, _ = fs.pagina_e_overview(nome)
+    assert page["order_book"]["best_bid"] == pytest.approx(9.98, abs=0.01)
+
+
+def test_worker_mantem_item_fora_da_fonte_por_30_dias():
+    from lodout.public_site import worker
+    agora = AGORA
+    anterior = {"ts": agora - 4 * DIA, "results": [
+        {"name": "Cápsula", "score": 70, "coletado_em": agora - 4 * DIA},
+        {"name": "Faltou hoje", "score": 60, "fonte": "skinstrack",
+         "coletado_em": agora - 3 * DIA},
+        {"name": "Velha demais", "score": 60, "coletado_em": agora - 31 * DIA}]}
+    alvos = {"Cápsula", "Faltou hoje", "Velha demais"}
+    sem = worker._manter_do_ciclo_anterior([], anterior, alvos, agora=agora)
+    assert sem == []
+    com = worker._manter_do_ciclo_anterior([], anterior, alvos, agora=agora,
+                                           fora_da_fonte=True)
+    assert [(r["name"], r.get("fora_da_fonte")) for r in com] == [("Cápsula", True)]
+
+
+def test_worker_top20_sem_itens_fora_da_fonte(monkeypatch, tmp_path):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "skinstrack")
+    monkeypatch.setattr(worker.fonte_skinstrack, "preparar", lambda: {"ok": 1})
+    anterior = {"ts": time.time() - 3600, "results": [
+        {"name": "Cápsula", "score": 99, "coletado_em": time.time() - 3600}]}
+    monkeypatch.setattr(worker.scan_store, "load_last_scan", lambda: anterior)
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan",
+                        lambda categories, **kw: [{"name": "A", "score": 50,
+                                                   "fonte": "skinstrack"}])
+    gravado = {}
+    monkeypatch.setattr(worker.scan_store, "save_last_scan",
+                        lambda cat, res: gravado.update(res=res))
+    monkeypatch.setattr(worker.scan_store, "registrar_ciclo", lambda *a, **k: None)
+    monkeypatch.setattr(worker.ranking, "save_snapshot",
+                        lambda res: gravado.update(top=res))
+    monkeypatch.setattr(worker.notas_historico, "gravar_snapshot",
+                        lambda snap: gravado.update(hist=snap))
+    monkeypatch.setattr(worker, "_caminho_sem_anuncio", lambda: tmp_path / "s.json")
+    worker.run_once({"Caixas": ["A", "Cápsula"]})
+    assert [r["name"] for r in gravado["res"]] == ["A", "Cápsula"]
+    assert gravado["res"][1]["fora_da_fonte"] is True
+    assert [r["name"] for r in gravado["top"]] == ["A"]
+    assert [r["name"] for r in gravado["hist"]["items"]] == ["A"]
+
+
+def test_worker_ciclo_na_hora_quando_liga_o_skinstrack(monkeypatch):
+    from lodout.public_site import worker
+    agora = AGORA
+    monkeypatch.setattr(worker.scan_store, "load_last_scan",
+                        lambda: {"ts": agora - 3 * DIA, "results": []})
+    monkeypatch.delenv("LODOUT_FONTE_PRECOS", raising=False)
+    assert worker._scan_velho_com_skinstrack(24, now=agora) is False
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "skinstrack")
+    assert worker._scan_velho_com_skinstrack(24, now=agora) is True
+    monkeypatch.setattr(worker.scan_store, "load_last_scan",
+                        lambda: {"ts": agora - 3600, "results": []})
+    assert worker._scan_velho_com_skinstrack(24, now=agora) is False
+    monkeypatch.setattr(worker.scan_store, "load_last_scan", lambda: None)
+    assert worker._scan_velho_com_skinstrack(24, now=agora) is True

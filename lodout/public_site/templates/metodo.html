@@ -90,6 +90,24 @@
       </div>
     </section>
 
+    {% if fonte_skinstrack_ativa() %}
+    <section class="metodo-secao" id="fonte">
+      <h2 class="secao-titulo">De onde vêm os preços agora</h2>
+      <p>Desde 28/11, a Steam recusa as consultas vindas do servidor do
+      Lodout. Os preços do Mercado da Steam passaram a chegar pelo
+      Skinstrack, um serviço que os coleta, uma vez por dia e com algumas
+      horas de atraso. O histórico de cada item continua o da Steam até essa
+      data, com um ponto por dia a partir dela.</p>
+      <p>Essa fonte não traz quantas encomendas existem nem quantas vendas
+      houve. Por isso, três fatores estão fora da nota por enquanto: “Mais
+      gente querendo comprar” (ou vender), “Vende muito perto do que tem à
+      venda” e “Muito negociado”. As notas ficaram, em média, mais baixas que
+      antes, e não dá para comparar uma nota de hoje com uma de antes de
+      30/11. Cápsulas de adesivo e alguns itens raros não vêm nessa fonte:
+      ficam com o último preço da Steam, marcado, e fora do Top 20.</p>
+    </section>
+    {% endif %}
+
     <aside class="metodo-secao metodo-disclaimer-card" aria-label="O que ela não é">
       <h2 class="secao-titulo">O que ela não é</h2>
       <p>Previsão. A nota descreve o passado e não promete retorno.</p>

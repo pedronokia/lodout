@@ -11,6 +11,9 @@ services:
   web:
     environment:
       - LODOUT_PUBLIC_SITE_SECURE_COOKIES=1
+      # Mesmo intervalo do worker: o aviso de "dados atrasados" aparece com
+      # 2 intervalos sem coleta (com 6 h, apareceria todo dia às 12 h).
+      - LODOUT_WORKER_INTERVAL_HORAS=24
 
   # Catálogo amplo (plans/archive/catalogo-grande.md): só em produção. Para
   # desligar, troque por 0 e faça deploy com [restart-worker].
@@ -27,6 +30,13 @@ services:
       - LODOUT_INVENTARIO_DIARIO=1
       # Backtest diário da nota (só cálculo, sem consulta à Steam).
       - LODOUT_BACKTEST_DIARIO=1
+      # Preços pelo Skinstrack desde 30/11 (lodout/fonte_skinstrack.py): a
+      # Steam barra o Mercado para a VM desde 28/11. 1 chamada por dia (o
+      # plano grátis dá 50 por mês), então 1 ciclo por dia; sem a rodada
+      # rápida do Top 20. Para voltar à Steam: tire as duas linhas e faça
+      # deploy com [restart-worker]. Aprovado pelo usuário em 30/11.
+      - LODOUT_FONTE_PRECOS=skinstrack
+      - LODOUT_WORKER_INTERVAL_HORAS=24
 
   caddy:
     image: caddy:2-alpine

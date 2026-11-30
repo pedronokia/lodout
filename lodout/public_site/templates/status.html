@@ -84,9 +84,17 @@
     {% if top20_falhas_recentes %}
     <p class="status-muted">Nas últimas {{ top20_total_recentes }} rodadas do Top 20, {{ top20_falhas_recentes }} {{ 'não completou' if top20_falhas_recentes == 1 else 'não completaram' }}.</p>
     {% endif %}
+    {% if fonte_skinstrack_ativa() %}
+    <p>Uma vez por dia, os preços do Mercado da Steam chegam pelo
+    Skinstrack, um serviço que os coleta, com algumas horas de atraso. A
+    Steam passou a recusar as consultas vindas do servidor do Lodout em
+    28/11. Sem dado novo, o site tenta de novo em 1 hora e, enquanto isso,
+    mostra os valores guardados.</p>
+    {% else %}
     <p>A cada 6 horas, os preços são atualizados. Se a Steam pede pausa, a
     coleta espera; após 45 minutos, termina e os itens restantes mantêm o
     preço anterior. Sem resposta da Steam, tenta de novo em 1 hora.</p>
+    {% endif %}
 
     {% if ciclos %}
     <div class="saude-ciclos" aria-hidden="true">

@@ -412,6 +412,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["nome_pt"] = localize_name
     app.jinja_env.filters["data_extenso"] = _data_extenso
     app.jinja_env.globals["encomenda_sugestao"] = encomenda.sugestao
+    app.jinja_env.globals["fonte_skinstrack_ativa"] = _fonte_skinstrack_ativa
 
     @app.before_request
     def _marcar_inicio_latencia():
@@ -2324,6 +2325,14 @@ def _titulo_com_desgaste(nome_fmt: "str | None") -> Markup:
 
 _MESES_PT = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
              "agosto", "setembro", "outubro", "novembro", "dezembro")
+
+
+def _fonte_skinstrack_ativa() -> bool:
+    """Os preços da última coleta vieram do Skinstrack (30/11/2026)? Lido
+    do próprio scan (o web não tem a variável do worker); load_last_scan
+    tem cache por data do arquivo, então chamar em cada página é barato."""
+    scan = scan_store.load_last_scan() or {}
+    return any(r.get("fonte") == "skinstrack" for r in scan.get("results") or [])
 
 
 def _data_extenso(iso: str) -> str:

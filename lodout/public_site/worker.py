@@ -171,11 +171,17 @@ def _ordenar_por_nota_anterior(
 # com o dado do ciclo anterior (marcado como tal). Depois disso some --
 # preço de dois dias atrás já não é "o preço" de nada.
 _MANTER_ANTERIOR_MAX_H = 48.0
+# Com os preços pelo Skinstrack (30/11), item que essa fonte não traz
+# (cápsulas de adesivo, algumas facas e luvas) não volta no ciclo seguinte:
+# fica com o último preço da Steam, marcado, por até 30 dias, fora do Top 20
+# e do histórico da nota (a régua era outra).
+_MANTER_FORA_DA_FONTE_H = 30 * 24.0
 
 
 def _manter_do_ciclo_anterior(novos: "list[dict]", anterior: "dict | None",
                               alvos: "set[str]",
-                              agora: "float | None" = None) -> "list[dict]":
+                              agora: "float | None" = None,
+                              fora_da_fonte: bool = False) -> "list[dict]":
     """Resultados do scan anterior pros itens-alvo que NÃO voltaram neste
     ciclo, marcados com `mantido_do_ciclo_anterior`. Sem isto, um item
     que falhou uma vez sumia do site por 6h e aparecia como "saiu do Top
@@ -184,17 +190,24 @@ def _manter_do_ciclo_anterior(novos: "list[dict]", anterior: "dict | None",
         return []
     agora = time.time() if agora is None else agora
     vieram = {r["name"] for r in novos}
-    limite = agora - _MANTER_ANTERIOR_MAX_H * 3600
+    limite_normal = agora - _MANTER_ANTERIOR_MAX_H * 3600
+    limite_fora = agora - _MANTER_FORA_DA_FONTE_H * 3600
     mantidos = []
     for r in anterior.get("results") or []:
         nome = r.get("name")
         if nome in vieram or nome not in alvos:
             continue
         coletado = r.get("coletado_em") or anterior.get("ts") or 0
-        if coletado < limite:
+        # Só o dado da Steam (régua antiga) vira "fora da fonte"; item do
+        # próprio Skinstrack que faltou um dia segue a regra de sempre.
+        fora = fora_da_fonte and r.get("fonte") != "skinstrack"
+        if coletado < (limite_fora if fora else limite_normal):
             continue
-        mantidos.append({**r, "coletado_em": coletado,
-                         "mantido_do_ciclo_anterior": True})
+        mantido = {**r, "coletado_em": coletado,
+                   "mantido_do_ciclo_anterior": True}
+        if fora:
+            mantido["fora_da_fonte"] = True
+        mantidos.append(mantido)
     return mantidos
 
 
@@ -587,7 +600,8 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                          relatorio["comparacao_fontes"])
         # Ciclo sem NENHUM item novo (Steam bloqueando tudo) não regrava
         # nada: o scan anterior continua valendo inteiro, como antes.
-        mantidos = (_manter_do_ciclo_anterior(novos, anterior, alvos)
+        mantidos = (_manter_do_ciclo_anterior(
+            novos, anterior, alvos, fora_da_fonte=fonte == "skinstrack")
                     if novos else [])
         completados = _completar_metadados_do_anterior(novos, anterior)
         if completados:
@@ -608,8 +622,12 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
             # nota bruta (antes do clamp em 100) também aqui -- sem isso,
             # o corte em 20 podia excluir por acaso um item com nota bruta
             # maior que um dos 20 escolhidos, só por ordem de chegada.
+            # Skinstrack: nota com régua de hoje só entre itens da mesma
+            # fonte; o preço guardado da Steam não entra no Top 20.
+            na_disputa = ([r for r in resultados if not r.get("fora_da_fonte")]
+                          if fonte == "skinstrack" else resultados)
             ordenados = sorted(
-                resultados, key=lambda r: (
+                na_disputa, key=lambda r: (
                     -r.get("score", 0), -signals.raw_score(r.get("breakdown"))))
             ranking.save_snapshot(ordenados[:_TOP_RANKING])
             # Nota de TODOS os itens, para o gráfico da nota (até 1 ano) e o
@@ -746,6 +764,18 @@ def espera_ate_proximo_ciclo(intervalo_horas: float,
 # depois do intervalo normal. Cada tentativa custa poucas requisições
 # (o ciclo aborta cedo se a Steam segue fora -- ver scan_engine).
 _RETENTATIVA_VAZIO_H = (1.0, 2.0, 4.0)
+
+
+def _scan_velho_com_skinstrack(intervalo_horas: float,
+                               now: "float | None" = None) -> bool:
+    """Ao ligar o Skinstrack (30/11), o histórico de ciclos tem tentativas
+    recentes que a Steam barrou: sem isto, o primeiro ciclo esperaria o
+    intervalo inteiro contado da última tentativa, com o site parado."""
+    if not fonte_skinstrack.ligado():
+        return False
+    scan = scan_store.load_last_scan()
+    agora = time.time() if now is None else now
+    return not scan or agora - float(scan.get("ts") or 0) > intervalo_horas * 3600
 
 
 def _espera_apos_ciclo(intervalo_horas: float, vazios_seguidos: int,
@@ -1105,6 +1135,10 @@ def main(intervalo_horas: "float | None" = None) -> None:
         with lock_ctx:
             signal.signal(signal.SIGTERM, _ao_receber_sigterm)
             espera = espera_ate_proximo_ciclo(intervalo_horas)
+            if espera > 0 and _scan_velho_com_skinstrack(intervalo_horas):
+                _logger.info("Preços pelo Skinstrack e coleta guardada velha: "
+                             "ciclo agora")
+                espera = 0
             if espera > 0 and _carregar_checkpoint(time.time()):
                 _logger.info("Há um ciclo interrompido recente: retomando agora")
                 espera = 0

@@ -7486,3 +7486,44 @@ def test_steam_news_separa_palavras_coladas_sem_quebrar_nomes():
         "viewer improvements: Added new downloads · Camera controls updates · Stability fixes")
     assert _separar_itens("YouTube and IsServerLoading on macOS and iPhone") == (
         "YouTube and IsServerLoading on macOS and iPhone")
+
+
+# ── Preços pelo Skinstrack (30/11) ───────────────────────────
+
+def _scan_skinstrack(tmp_path, monkeypatch, com_fonte=True):
+    base = {"case_label": "", "pump_risk": {"level": "low"},
+            "breakdown": [{"factor": "spread", "delta": 25,
+                           "label": "Fácil de comprar e vender (+25)"}]}
+    _salva_scan(tmp_path, monkeypatch, [
+        {**base, "name": "Nova Fonte", "score": 75, "price": 10.0,
+         **({"fonte": "skinstrack"} if com_fonte else {})},
+        {**base, "name": "Capsula Velha", "score": 60, "price": 3.0,
+         "mantido_do_ciclo_anterior": True, "fora_da_fonte": True},
+    ])
+
+
+def test_skinstrack_avisos_no_item_metodo_e_status(client, monkeypatch, tmp_path):
+    _scan_skinstrack(tmp_path, monkeypatch)
+    item = client.get("/item/Nova Fonte").data.decode("utf-8")
+    porque = item.split(">Por quê<", 1)[1].split("Como a nota é calculada", 1)[0]
+    assert "não trazem quantas encomendas existem" in porque
+    assert "valores da última coleta na Steam" not in item
+    capsula = client.get("/item/Capsula Velha").data.decode("utf-8")
+    assert "A fonte de preços atual não traz este item" in capsula
+    assert "não trazem quantas encomendas" not in capsula
+    metodo = client.get("/metodo").data.decode("utf-8")
+    assert 'id="fonte"' in metodo and "Skinstrack" in metodo
+    assert "CS2" not in metodo
+    status = client.get("/status").data.decode("utf-8")
+    assert "chegam pelo\n    Skinstrack" in status and "A cada 6 horas" not in status
+    home = client.get("/").data.decode("utf-8")
+    assert "A fonte de preços atual não traz este item. Este é o último preço da Steam" in home
+
+
+def test_sem_skinstrack_textos_de_sempre(client, monkeypatch, tmp_path):
+    _scan_skinstrack(tmp_path, monkeypatch, com_fonte=False)
+    assert server._fonte_skinstrack_ativa() is False
+    assert 'id="fonte"' not in client.get("/metodo").data.decode("utf-8")
+    assert "A cada 6 horas" in client.get("/status").data.decode("utf-8")
+    item = client.get("/item/Nova Fonte").data.decode("utf-8")
+    assert "não trazem quantas encomendas" not in item

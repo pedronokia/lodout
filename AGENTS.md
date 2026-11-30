@@ -159,6 +159,28 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   soma os trechos ao retomar (`_mesclar_relatorios`). Acima de ~500 a volta
   do catálogo passa de 1,5 dia. O rodízio (histórico 1x/dia) foi medido e
   descartado: a nota muda demais com cópia velha.
+- **Preços pelo Skinstrack desde 30/11** (`lodout/fonte_skinstrack.py`,
+  `LODOUT_FONTE_PRECOS=skinstrack` em `docker-compose.oracle.yml`, aprovado
+  pelo usuário). Desde 28/11 a Steam responde 429 a TODA consulta do Mercado
+  que sai de rede de servidor (VM, IP novo, Cloudflare); `api.steampowered.com`
+  segue ok e o navegador de casa também. Não tente contornar com proxy
+  público nem com a internet do usuário (ele joga; recusado). O plano grátis
+  (`/v2/free/items`, chave no segredo SKINSTRACK_API_KEY -> worker como
+  `LODOUT_SKINSTRACK_KEY`) dá 50 chamadas/mês: 1 por dia, ciclo de 24 h, sem
+  rodada rápida do Top 20; `estado.json` conta as chamadas e para em 45.
+  A chamada é em DÓLAR (a encomenda vem sempre em dólar) e a cotação foi
+  medida uma vez contra a última coleta da Steam (5,58) e segue a PTAX do
+  Banco Central; a encomenda tem fator próprio medido do mesmo jeito (~5%).
+  Sem volume nem NÚMERO de encomendas: book, supply_demand e liquidity saem
+  da nota (média caiu de 53,5 para 41,9; só 3 do Top 20 iguais; usuário viu
+  e aprovou). Histórico = cópia guardada da Steam (até 27/11) + 1 ponto/dia
+  (`data/skinstrack/historico.json.gz`) vezes `ajuste` = mediana/menor
+  preço da última coleta. 106 itens (cápsulas de adesivo, algumas facas e
+  luvas) não vêm: ficam com o preço da Steam por até 30 dias, `fora_da_fonte`,
+  fora do Top 20 e do histórico da nota. Comparar/ver estado sem mexer no site:
+  workflow `manutencao-vm` -> `skinstrack-comparar` / `skinstrack-estado`.
+  Termos: pode usar em projeto que agrega valor; não revender dado cru nem
+  montar API concorrente.
 - Cache de variantes SSR (2026-11-19, Pilar 1): cada página de listagem traz o
   SSR de até 10 variantes irmãs do mesmo skin (wears x Normal/StatTrak/Souvenir).
   O worker semeia `_PAGE_CACHE` em `steam_api` (TTL 2 h, limpo no início de cada

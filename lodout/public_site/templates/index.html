@@ -67,7 +67,7 @@
     </td>
     <td class="celula-preco" data-label="Preço">
       {{ c.price_fmt }}
-      {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" title="A Steam não enviou preço novo na última coleta. Este é o anterior{% if c.coletado_txt %} ({{ c.coletado_txt }}){% endif %}; a próxima coleta tenta de novo.">Preço anterior</span>{% endif %}
+      {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" title="{% if c.fora_da_fonte %}A fonte de preços atual não traz este item. Este é o último preço da Steam{% if c.coletado_txt %} ({{ c.coletado_txt }}){% endif %}.{% else %}A Steam não enviou preço novo na última coleta. Este é o anterior{% if c.coletado_txt %} ({{ c.coletado_txt }}){% endif %}; a próxima coleta tenta de novo.{% endif %}">Preço anterior</span>{% endif %}
       {% if c.tendencia in ("alta", "baixa") %}
       {% set pct_txt = ("%.1f"|format(c.variacao_pct|abs))|replace(".", ",") ~ "%" if c.variacao_pct is number else "" %}
       {% set verbo = "subiu" if c.tendencia == "alta" else "caiu" %}
@@ -196,7 +196,7 @@
         {% if c.confianca_baixa %}
         <span class="selo-confianca-baixa" title="{{ c.confianca_baixa_titulo }}">{{ icone("dado-limitado") }}Dado limitado</span>
         {% endif %}
-        {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" title="A Steam não enviou preço novo na última coleta. Este é o anterior{% if c.coletado_txt %} ({{ c.coletado_txt }}){% endif %}; a próxima coleta tenta de novo.">Preço anterior</span>{% endif %}
+        {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" title="{% if c.fora_da_fonte %}A fonte de preços atual não traz este item. Este é o último preço da Steam{% if c.coletado_txt %} ({{ c.coletado_txt }}){% endif %}.{% else %}A Steam não enviou preço novo na última coleta. Este é o anterior{% if c.coletado_txt %} ({{ c.coletado_txt }}){% endif %}; a próxima coleta tenta de novo.{% endif %}">Preço anterior</span>{% endif %}
       </div>
       {% endif %}
       <div class="cartao-item-rodape">

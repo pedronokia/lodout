@@ -70,6 +70,11 @@ _HIST_DIAS = 400
 _AJUSTE_FAIXA = (0.75, 1.05)
 _CAMBIO_FAIXA = (3.0, 9.0)
 _CALIBRA_MIN_PARES = 30
+# Encomenda: a maior encomenda daqui veio ~5% abaixo da medida na Steam em
+# 27/11 com o menor preço igual (comparação de 30/11, 49 itens, mediana
+# 0,952). Corrigida pela razão medida uma vez, como a cotação.
+_ENCOMENDA_MIN_PARES = 15
+_ENCOMENDA_FAIXA = (0.9, 1.15)
 _TIMEOUT_S = 120.0
 
 # Contexto do ciclo em curso (preenchido por `preparar`).
@@ -304,6 +309,24 @@ def calibrar(itens: "dict[str, dict]", scan: "dict | None") -> dict:
     return out
 
 
+def calibrar_encomenda(itens: "dict[str, dict]", scan: "dict | None",
+                       cambio: float) -> dict:
+    """Razão maior encomenda da última coleta na Steam ÷ encomenda daqui
+    (já em reais pela cotação base), nos itens que têm as duas."""
+    razoes = []
+    for r in _resultados_da_steam(scan):
+        maior = (r.get("encomenda") or {}).get("maior")
+        it = itens.get(r.get("name"))
+        if (isinstance(maior, (int, float)) and maior > 0 and it
+                and it.get("encomenda_usd")):
+            razoes.append(float(maior) / (it["encomenda_usd"] * cambio))
+    fator = None
+    if len(razoes) >= _ENCOMENDA_MIN_PARES:
+        f = statistics.median(razoes)
+        fator = round(min(_ENCOMENDA_FAIXA[1], max(_ENCOMENDA_FAIXA[0], f)), 4)
+    return {"pares": len(razoes), "fator": fator}
+
+
 def cambio_do_dia(estado: dict, ptax: "float | None") -> "float | None":
     base = estado.get("cambio_base")
     if not isinstance(base, (int, float)):
@@ -385,6 +408,12 @@ def preparar(agora: "float | None" = None, baixar_se_preciso: bool = True) -> "d
         estado.update(cambio_base=cal["cambio"], calibrado_ts=agora,
                       calibrado_pares=cal["pares"], ajustes=cal["ajustes"],
                       ptax_base=cotacao_ptax(agora))
+    if "fator_encomenda" not in estado:
+        from lodout import scan_store
+        enc = calibrar_encomenda(itens, scan_store.load_last_scan(),
+                                 float(estado["cambio_base"]))
+        estado["fator_encomenda"] = enc["fator"] or 1.0
+        estado["fator_encomenda_pares"] = enc["pares"]
     ptax = cotacao_ptax(agora) if novo or "cambio_ultimo" not in estado else None
     cambio = cambio_do_dia(estado, ptax)
     if not cambio:
@@ -399,6 +428,7 @@ def preparar(agora: "float | None" = None, baixar_se_preciso: bool = True) -> "d
     _CONTEXTO.clear()
     _CONTEXTO.update(ts=float(ultimo["ts"]), novo=novo, cambio=cambio,
                      itens=itens, ajustes=estado.get("ajustes") or {},
+                     fator_encomenda=float(estado.get("fator_encomenda") or 1.0),
                      historico=carregar_historico())
     return dict(_CONTEXTO)
 
@@ -414,7 +444,8 @@ def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":
     if not it or not cambio:
         return None, None
     menor = round(it["usd"] * cambio, 2)
-    encomenda = (round(it["encomenda_usd"] * cambio, 2)
+    encomenda = (round(it["encomenda_usd"] * cambio
+                       * float(ctx.get("fator_encomenda") or 1.0), 2)
                  if it.get("encomenda_usd") else None)
 
     from lodout import scan_engine  # import tardio: scan_engine importa este

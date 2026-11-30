@@ -121,7 +121,9 @@
       {% endif %}
       {# A idade do preço já aparece embaixo do preço ("há 4 h"); esta linha
          só aparece quando o preço não foi atualizado na última coleta. #}
-      {% if item.mantido_do_ciclo_anterior %}
+      {% if item.fora_da_fonte %}
+      <p class="card-coleta">A fonte de preços atual não traz este item; valores da última coleta na Steam.</p>
+      {% elif item.mantido_do_ciclo_anterior %}
       <p class="card-coleta">Sem preço novo na última coleta; valores anteriores.</p>
       {% endif %}
     </section>
@@ -153,6 +155,11 @@
       <li class="extrato-total"><span class="breakdown-pontos" aria-label="igual a {{ item.score }}">= {{ item.score }}</span><span class="breakdown-texto">Nota de hoje{% if item.nota_soma != item.score %}<span class="extrato-limite">: a soma dá {{ item.nota_soma }}, mas a nota para no limite</span>{% endif %}</span></li>
       {% endif %}
     </ul>
+    {% if item.fonte == "skinstrack" %}
+    {# Preços pelo Skinstrack (30/11/2026): sem o número de encomendas nem
+       o de vendas, três fatores não entram. Dito aqui, perto da conta. #}
+    <p class="status-muted">Os preços de hoje não trazem quantas encomendas existem nem quantas vendas houve. Por isso, “Mais gente querendo comprar”, “Vende muito perto do que tem à venda” e “Muito negociado” estão fora da nota por enquanto.</p>
+    {% endif %}
     {% endif %}
     <p><a class="link-com-seta" href="{{ url_for('metodo') }}">Como a nota é calculada {{ icone("seta-direita") }}</a></p>
 
