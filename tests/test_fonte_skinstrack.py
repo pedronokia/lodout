@@ -573,3 +573,24 @@ def test_worker_skinstrack_falha_do_catalogo_nao_para_o_ciclo(monkeypatch, tmp_p
     monkeypatch.setattr(worker.ranking, "save_snapshot", lambda *a, **k: None)
     monkeypatch.setattr(worker, "_caminho_sem_anuncio", lambda: tmp_path / "s.json")
     assert worker.run_once({"Rifles": ["A"]}) == [{"name": "A", "score": 70}]
+
+
+def test_worker_ao_subir_usa_o_download_guardado(monkeypatch):
+    from lodout.public_site import worker
+    chamadas = []
+    monkeypatch.setattr(worker.fonte_skinstrack, "preparar",
+                        lambda baixar_se_preciso=True: chamadas.append(baixar_se_preciso)
+                        or {"itens": {}, "ts": 7.0})
+    monkeypatch.setattr(worker.fonte_skinstrack, "atualizar_catalogo",
+                        lambda itens, ts: chamadas.append(ts))
+    monkeypatch.delenv("LODOUT_FONTE_PRECOS", raising=False)
+    worker._skinstrack_ao_subir()
+    assert chamadas == []
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "skinstrack")
+    worker._skinstrack_ao_subir()
+    assert chamadas == [False, 7.0]
+
+    def quebra(**k):
+        raise RuntimeError("x")
+    monkeypatch.setattr(worker.fonte_skinstrack, "preparar", quebra)
+    worker._skinstrack_ao_subir()  # só avisa no log

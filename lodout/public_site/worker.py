@@ -781,6 +781,22 @@ def espera_ate_proximo_ciclo(intervalo_horas: float,
 _RETENTATIVA_VAZIO_H = (1.0, 2.0, 4.0)
 
 
+def _skinstrack_ao_subir() -> None:
+    """Com o Skinstrack, ao subir: grava o histórico e o preço do catálogo
+    do último download guardado, se ainda não foram (nenhuma chamada nova).
+    Sem isto, um deploy que muda essa parte só valeria no ciclo seguinte,
+    até 24 h depois."""
+    if not fonte_skinstrack.ligado():
+        return
+    try:
+        ctx = fonte_skinstrack.preparar(baixar_se_preciso=False)
+        if ctx:
+            fonte_skinstrack.atualizar_catalogo(ctx["itens"], ctx["ts"])
+    except Exception:
+        _logger.warning("Skinstrack ao subir: histórico/catálogo não gravados",
+                        exc_info=True)
+
+
 def _scan_velho_com_skinstrack(intervalo_horas: float,
                                now: "float | None" = None) -> bool:
     """Ao ligar o Skinstrack (30/11), o histórico de ciclos tem tentativas
@@ -1149,6 +1165,7 @@ def main(intervalo_horas: "float | None" = None) -> None:
         lock_ctx = _lock_instancia()
         with lock_ctx:
             signal.signal(signal.SIGTERM, _ao_receber_sigterm)
+            _skinstrack_ao_subir()
             espera = espera_ate_proximo_ciclo(intervalo_horas)
             if espera > 0 and _scan_velho_com_skinstrack(intervalo_horas):
                 _logger.info("Preços pelo Skinstrack e coleta guardada velha: "
