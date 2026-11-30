@@ -98,10 +98,13 @@ jobs:
               if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
               if [ "$ACAO" = "skinstrack-comparar" ]; then
                 export LODOUT_SKINSTRACK_KEY="${SKINSTRACK_API_KEY:-}"
-                sudo --preserve-env=LODOUT_SKINSTRACK_KEY docker exec -e LODOUT_SKINSTRACK_KEY "$W" \
+                # -u lodout: o mesmo usuário do worker. Como root (padrão do
+                # docker exec), os arquivos novos ficavam ilegíveis para o
+                # worker (30/11: perdeu a contagem de chamadas do mês).
+                sudo --preserve-env=LODOUT_SKINSTRACK_KEY docker exec -u lodout -e LODOUT_SKINSTRACK_KEY "$W" \
                   python -m lodout.fonte_skinstrack comparar
               else
-                sudo docker exec "$W" python -m lodout.fonte_skinstrack estado
+                sudo docker exec -u lodout "$W" python -m lodout.fonte_skinstrack estado
                 echo "--- arquivos (dono e permissão)"
                 sudo docker exec "$W" ls -la /data/skinstrack
               fi

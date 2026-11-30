@@ -210,6 +210,13 @@ def baixar(agora: "float | None" = None) -> dict:
     chave = _chave()
     if not chave:
         return {"ok": False, "erro": "sem chave (LODOUT_SKINSTRACK_KEY)"}
+    arq = _arq_estado()
+    if arq.exists() and not os.access(arq, os.R_OK | os.W_OK):
+        # 30/11: a comparação rodada como root (docker exec) deixou o
+        # estado ilegível para o worker, que leu {} e perdeu a contagem do
+        # mês. Sem ler a contagem, não arrisca passar da cota.
+        _logger.error("Skinstrack: estado.json sem permissão; download recusado")
+        return {"ok": False, "erro": "estado sem permissão"}
     estado = _ler_estado()
     usadas = chamadas_no_mes(estado, agora)
     if usadas >= LIMITE_MES - _RESERVA_MES:

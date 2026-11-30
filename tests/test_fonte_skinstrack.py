@@ -611,3 +611,14 @@ def test_worker_ao_subir_usa_o_download_guardado(monkeypatch):
         raise RuntimeError("x")
     monkeypatch.setattr(worker.fonte_skinstrack, "preparar", quebra)
     worker._skinstrack_ao_subir()  # só avisa no log
+
+
+def test_baixar_recusa_com_estado_sem_permissao(dados, monkeypatch):
+    """30/11: estado.json do root ficou ilegível para o worker, que leu {}
+    e zerou a contagem do mês. Arquivo existe e não dá para ler: não baixa."""
+    fs._gravar_estado({"chamadas": {fs._mes(AGORA): 3}})
+    chamadas = []
+    _rede(monkeypatch, _Resp(200, _resposta()), chamadas=chamadas)
+    monkeypatch.setattr(fs.os, "access", lambda p, modo: False)
+    assert fs.baixar(AGORA) == {"ok": False, "erro": "estado sem permissão"}
+    assert chamadas == []
