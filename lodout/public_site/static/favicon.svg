@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="titulo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="titulo">
   <title id="titulo">Lodout — símbolo da marca oficial</title>
-  <g transform="translate(128 128) scale(0.82 1.576) translate(-130 -60)">
-    <path d="M84 14H242C247.523 14 252 18.4772 252 24V64.3431C252 66.9953 250.946 69.5389 249.071 71.4142L217.414 103.071C215.539 104.946 212.995 106 210.343 106H18C12.4772 106 8 101.523 8 96V58.6569C8 56.0047 9.05357 53.4611 10.9289 51.5858L76.9289 16.9289C78.8043 15.0536 81.3478 14 84 14Z" fill="#1A1D24" stroke="rgba(255,255,255,0.45)" stroke-width="10" stroke-linejoin="round"/>
-  </g>
-  <text x="128" y="180" fill="#FFFFFF" font-family="Outfit, sans-serif" font-size="150" font-weight="800" text-anchor="middle" letter-spacing="-6">l</text>
+  <circle cx="32" cy="32" r="30" fill="#0F172A"/>
+  <circle cx="32" cy="32" r="24.5" stroke="#1E3A5F" stroke-width="7"/>
+  <path d="M32 7.5 A24.5 24.5 0 1 1 10.5 43.8" stroke="#3B82F6" stroke-width="7" stroke-linecap="round"/>
+  <path d="M32 7.5 A24.5 24.5 0 0 1 53.5 20.5" stroke="#60A5FA" stroke-width="7" stroke-linecap="round"/>
+  <path d="M23 19H31.5V38.5H45L41.5 46H23V19Z" fill="#FFFFFF"/>
 </svg>

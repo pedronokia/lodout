@@ -1515,7 +1515,7 @@ def test_index_aba_todas_bate_com_total_mostrado(client, monkeypatch, tmp_path):
 
 
 def test_index_logo_no_topo(client, monkeypatch, tmp_path):
-    """Marca oficial "Escura Alto Contraste" (26/11, escolha do usuário):
+    """Marca oficial "Anel de Nota Vibrante" (30/11, escolha do usuário):
     o SVG exato, inline, no topo e no rodapé. Sem TM e sem imagem solta;
     o nome completo fica no aria-label do link."""
     _salva_scan(tmp_path, monkeypatch, [])
@@ -1524,10 +1524,11 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     rodape = body.split('class="rodape-marca-nome"', 1)[1].split("</a>", 1)[0]
     assert 'aria-label="Lodout — página inicial"' in body
     for bloco in (topo, rodape):
-        assert '<svg' in bloco and 'viewBox="0 0 260 112"' in bloco
-        assert 'fill="#1A1D24"' in bloco
-        assert 'stroke="rgba(255,255,255,0.45)"' in bloco
-        assert 'font-weight="800"' in bloco and '>lodout</text>' in bloco
+        assert '<svg' in bloco and 'viewBox="0 0 248 76"' in bloco
+        assert 'fill="#0F172A"' in bloco
+        assert 'stroke="#3B82F6"' in bloco
+        assert 'stroke="#60A5FA"' in bloco
+        assert 'font-weight="700"' in bloco and '>Lodout</text>' in bloco
         assert '™' not in bloco and 'TM' not in bloco
     assert 'class="logo-marca"' in topo
     assert 'class="rodape-marca-logo"' in rodape
@@ -4105,28 +4106,28 @@ def test_manifest_json_tem_icones_png(client):
 
 
 def test_manifest_any_usa_a_marca_completa(client):
-    """26/11: o ícone `any` antes era o monograma das abas; no app vale
-    a mesma marca completa dos PNGs, com o cache quebrado por `?v=`."""
+    """30/11: o ícone `any` no app usa a marca completa dos PNGs, com o
+    cache quebrado por `?v=3`."""
     data = client.get("/static/manifest.json").get_json()
     any_icon = next(i for i in data["icons"] if i["sizes"] == "any")
-    assert any_icon["src"] == "/static/logo-escura-app.svg?v=2"
+    assert any_icon["src"] == "/static/logo-escura-app.svg?v=3"
     resp = client.get(any_icon["src"])
     assert resp.status_code == 200
     assert resp.mimetype == "image/svg+xml"
 
 
 def test_icones_do_site_usam_a_marca_oficial(client):
-    """26/11: a mesma silhueta chanfrada #1A1D24 com contorno branco 45%
-    e Outfit 800, sem TM. No SVG pequeno vai o monograma `l`; nos PNGs
-    grandes vai `lodout` dentro da margem de segurança do quadrado."""
+    """30/11: emblema 'Anel de Nota Vibrante' em cobalto (#3B82F6 / #60A5FA)
+    com L geométrico branco em vetor puro no favicon; nos PNGs grandes vai
+    emblema + Lodout em Outfit 700 dentro da margem de segurança."""
     import xml.dom.minidom
     svg = client.get("/static/favicon.svg").data.decode("utf-8").lower()
     xml.dom.minidom.parseString(svg)           # SVG válido (sem "--" em comentário)
-    for trecho in ('fill="#1a1d24"', 'stroke="rgba(255,255,255,0.45)"',
-                   'font-family="outfit, sans-serif"', 'font-weight="800"',
-                   ">l</text>"):
+    for trecho in ('fill="#0f172a"', 'stroke="#1e3a5f"',
+                   'stroke="#3b82f6"', 'stroke="#60a5fa"',
+                   'fill="#ffffff"'):
         assert trecho in svg
-    for proibido in ('™', 'tm', '#0e0e10', '#17171b', '#fe540c'):
+    for proibido in ('™', 'tm', '#0e0e10', '#17171b', '#fe540c', '<text'):
         assert proibido not in svg
 
     from PIL import Image
@@ -4137,15 +4138,15 @@ def test_icones_do_site_usam_a_marca_oficial(client):
         assert img.size == (lado, lado)
         px = img.load()
         total = lado * lado
-        # Fundo #080808 (theme-color), bloco #1A1D24 e letras brancas.
+        # Fundo #0B0E14 (grafite do tema), anel cobalto e "Lodout" em branco.
         diferentes = [(x, y) for y in range(lado) for x in range(lado)
-                      if px[x, y] != (8, 8, 8)]
+                      if px[x, y] != (11, 14, 20)]
         brancos = sum(1 for y in range(lado) for x in range(lado)
                       if min(px[x, y]) > 200)
         laranjas = sum(1 for y in range(lado) for x in range(lado)
                        if px[x, y][0] > 90 and px[x, y][0] - px[x, y][2] > 80)
-        assert len(diferentes) > total * 0.10   # bloco chanfrado presente
-        assert brancos > total * 0.015          # "lodout" em branco
+        assert len(diferentes) > total * 0.05   # emblema + wordmark presentes
+        assert brancos > total * 0.015          # "Lodout" e L em branco
         assert laranjas == 0                    # sem laranja na marca
         # Safe zone: a marca não encosta na borda da máscara arredondada.
         esq = min(x for x, _ in diferentes)

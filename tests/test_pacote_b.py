@@ -93,7 +93,7 @@ def test_headers_cache_admin_export_avatar_sw_sitemap(client, tmp_path, monkeypa
     (tmp_path / "avatars" / f"{sid}.jpg").write_bytes(b"\xff\xd8\xff\xd9")
     r_av = client.get("/conta/avatar.jpg")
     assert r_av.status_code == 200
-    assert r_av.headers.get("Cache-Control") == "private, no-cache"
+    assert r_av.headers.get("Cache-Control") == "private, max-age=300"
 
     # Públicos: /sw.js e /sitemap.xml
     r_sw = client.get("/sw.js")

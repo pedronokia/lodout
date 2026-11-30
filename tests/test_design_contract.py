@@ -296,35 +296,29 @@ def test_vitrine_tem_regua_vertical_unica():
 
 
 def test_svgs_dos_icones_sao_a_marca_oficial():
-    """26/11: os ícones saem dos mesmos SVG da marca chanfrada usada no
-    topo/rodapé -- #1A1D24, contorno branco 45%, Outfit 800 e sem TM.
-    Pequeno leva o monograma; grande leva `lodout` em quadrado seguro."""
+    """30/11 (escolha do usuário): marca oficial 'Anel de Nota Vibrante' --
+    arco cobalto (#3B82F6 / #60A5FA) sobre trilho #1E3A5F com L geométrico
+    branco e 'Lodout' em Outfit 700, sem TM. O favicon é vetor puro 64x64;
+    o app traz emblema + Lodout em quadrado seguro #0B0E14."""
     static = STYLE.parent
     caminho = static / "favicon.svg"
     svg = caminho.read_text(encoding="utf-8")
     app = (static / "logo-escura-app.svg").read_text(encoding="utf-8")
 
-    silhueta = (
-        'd="M84 14H242C247.523 14 252 18.4772 252 24V64.3431'
-        'C252 66.9953 250.946 69.5389 249.071 71.4142'
-        'L217.414 103.071C215.539 104.946 212.995 106 210.343 106'
-        'H18C12.4772 106 8 101.523 8 96V58.6569'
-        'C8 56.0047 9.05357 53.4611 10.9289 51.5858'
-        'L76.9289 16.9289C78.8043 15.0536 81.3478 14 84 14Z"'
-    )
     for fonte in (svg, app):
-        assert silhueta in fonte
-        assert 'fill="#1A1D24"' in fonte
-        assert 'stroke="rgba(255,255,255,0.45)"' in fonte
-        assert 'font-family="Outfit, sans-serif"' in fonte
-        assert 'font-weight="800"' in fonte
+        assert 'fill="#0F172A"' in fonte
+        assert 'stroke="#1E3A5F"' in fonte
+        assert 'stroke="#3B82F6"' in fonte
+        assert 'stroke="#60A5FA"' in fonte
+        assert 'fill="#FFFFFF"' in fonte
         assert "TM" not in fonte and "™" not in fonte
 
-    assert 'viewBox="0 0 256 256"' in svg and ">l</text>" in svg
-    assert 'viewBox="0 0 512 512"' in app and ">lodout</text>" in app
-    # Fundo escuro do sistema e margem de segurança no quadrado do app.
-    assert '<rect width="512" height="512" fill="#080808"/>' in app
-    assert 'scale(1.64) translate(-130 -60)' in app
+    assert 'viewBox="0 0 64 64"' in svg and "<text" not in svg
+    assert 'viewBox="0 0 512 512"' in app and ">Lodout</text>" in app
+    assert 'font-family="Outfit, sans-serif"' in app
+    assert 'font-weight="700"' in app
+    # Fundo escuro do tema e margem de segurança no quadrado do app.
+    assert '<rect width="512" height="512" fill="#0B0E14"/>' in app
 
     gerador = (Path(__file__).resolve().parents[1] / "scripts"
                / "gerar_assets_marca.py").read_text(encoding="utf-8")

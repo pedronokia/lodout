@@ -17,6 +17,7 @@ ENTRADAS = [
             "Busca do Mercado inteiro: os preços dos itens sem nota, parados desde 23/11, voltam a ser atualizados uma vez por dia, pela mesma fonte.",
             "Mais itens com nota com o tempo: o site passou a guardar o preço diário de todo o Mercado. Um item que ainda não tem nota ganha uma quando junta 30 dias de histórico.",
             "Página do item: “coletado há…” passou a dizer quando o preço foi pego na Steam (algumas horas antes), e não quando o site o recebeu.",
+            "Nova logomarca e ícone da aba: um anel cobalto em volta do L branco (como o anel das notas do site) ao lado de “Lodout” no topo, no rodapé, no ícone do celular e na imagem de compartilhamento.",
         ],
     },
     {

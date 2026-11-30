@@ -57,7 +57,7 @@ def _html(svg: str, fundo: str | None) -> str:
         + css_fundo
         + ";}"
         "svg{display:block;width:100vw;height:100vh;}"
-        "svg text{font-family:Outfit,sans-serif;font-weight:800;}"
+        "svg text{font-family:Outfit,sans-serif;font-weight:700;}"
         "</style></head><body>" + svg + "</body></html>"
     )
 
@@ -73,7 +73,7 @@ def _render(pagina, svg: str, largura: int, altura: int,
         "RGBA" if fundo is None else "RGB")
     if fator == 1:
         return img
-    # Renderizar em 4x e reduzir com LANCZOS mantém a borda fina e o "l"
+    # Renderizar em 4x e reduzir com LANCZOS mantém o anel e o "L"
     # legíveis em 16px, onde um raster direto ficava com escada.
     return img.resize((largura, altura), LANCZOS)
 
@@ -95,9 +95,9 @@ def main(apenas_marca_og: bool = False) -> None:
         navegador = p.chromium.launch()
         pagina = navegador.new_page(device_scale_factor=1)
 
-        # Cartão de compartilhamento: a marca oficial "Escura Alto
-        # Contraste", com o mesmo SVG chanfrado e sem TM do site.
-        _salvar_png(_render(pagina, marca_oficial, 1040, 448, fator=1),
+        # Cartão de compartilhamento: marca oficial "Anel de Nota Vibrante"
+        # + Lodout em Outfit 700, sem TM, proporção exata 4x do viewBox 248x76.
+        _salvar_png(_render(pagina, marca_oficial, 992, 304, fator=1),
                     "logo-escura-og.png")
         if apenas_marca_og:
             navegador.close()
@@ -108,18 +108,18 @@ def main(apenas_marca_og: bool = False) -> None:
         _salvar_png(_render(pagina, simbolo_og, 440, 440, fator=1),
                     "logo-L.png")
 
-        # Aba e marcadores: monograma chanfrado, fundo transparente.
+        # Aba e marcadores: emblema Anel de Nota Vibrante, fundo transparente.
         for lado in (16, 32, 48):
             _salvar_png(_render(pagina, simbolo, lado, lado),
                         f"favicon-{lado}.png")
 
-        # iOS/Android não contam com transparência: fundo escuro sólido e
-        # a marca completa dentro da margem de segurança do quadrado.
-        _salvar_png(_render(pagina, aplicativo, 180, 180, fundo="#080808"),
+        # iOS/Android não contam com transparência: fundo escuro do tema
+        # (#0B0E14) e a marca completa dentro da margem de segurança.
+        _salvar_png(_render(pagina, aplicativo, 180, 180, fundo="#0B0E14"),
                     "apple-touch-icon.png", modo="RGB")
         for lado in (192, 512):
             _salvar_png(_render(pagina, aplicativo, lado, lado,
-                                fundo="#080808"),
+                                fundo="#0B0E14"),
                         f"icon-{lado}.png", modo="RGB")
 
         # ICO com os três tamanhos usados pelo Windows.
