@@ -188,6 +188,18 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   workflow `manutencao-vm` -> `skinstrack-comparar` / `skinstrack-estado`.
   Termos: pode usar em projeto que agrega valor; não revender dado cru nem
   montar API concorrente.
+- **CSMarketAPI (`lodout/fonte_csmarket.py`), PRONTO E DESLIGADO em 30/11.**
+  Traz o que o Skinstrack não traz: NÚMERO de encomendas (`bid_volume` =
+  `cBuyOrders`), vendas 24 h, cápsulas e histórico diário de vendas desde
+  2013 (teste `teste-csmarketapi`, 30/11). Plano grátis: 20 mil
+  créditos/mês, 1 por item por consulta; segredo CSMARKETAPI_KEY ->
+  `LODOUT_CSMARKET_KEY`. A chave vai na URL: httpx fica em WARNING.
+  Próximo passo: ler o resultado de `manutencao-vm` -> `csmarket-comparar`
+  (rodada 46497976384), mostrar ao usuário as notas ao lado das da Steam de
+  27/11 e das do Skinstrack e, com o ok dele, ligar:
+  `LODOUT_FONTE_PRECOS=csmarket` no worker em `docker-compose.oracle.yml`,
+  item no changelog e commit com `[restart-worker]`. O Skinstrack segue só
+  no catálogo. Conferência agendada para 01/12 ~19:15 UTC.
 - Cache de variantes SSR (2026-11-19, Pilar 1): cada página de listagem traz o
   SSR de até 10 variantes irmãs do mesmo skin (wears x Normal/StatTrak/Souvenir).
   O worker semeia `_PAGE_CACHE` em `steam_api` (TTL 2 h, limpo no início de cada
