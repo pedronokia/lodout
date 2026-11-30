@@ -12479,6 +12479,24 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   font-weight: 600;
 }
 
+/* Simulador sem fila: o controle deslizante só aparece depois do
+   primeiro valor digitado (crítica 29/11, 2ª rodada). */
+.simulador-slider[hidden] { display: none; }
+
+/* Status (crítica 29/11, 2ª rodada): a frase-resumo do atraso abre a
+   página; o gráfico de visitas é contexto, em cinza (cobalto é só ação). */
+.status-resumo {
+  max-width: var(--largura-texto);
+  margin: 0 0 var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border-left: 1px solid var(--warn);
+  background: var(--surface);
+  border-radius: var(--radius-xs);
+  color: var(--text);
+}
+
+.pagina-status .grafico-barras { color: var(--text-muted); }
+
 /* ==========================================================================
    Consistência de interface — 26/11 (só aparência)
    Fecha as 20 melhorias pedidas sem tocar em dados, workers, Steam, CSP ou

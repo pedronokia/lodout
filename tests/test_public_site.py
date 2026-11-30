@@ -2925,7 +2925,9 @@ def test_item_detail_sem_fila_tem_botao_copiar_encomenda(client, monkeypatch, tm
     # do preço (42,50) e o lucro aparecia em verde sem ninguém digitar. O
     # botão fica desligado até a pessoa digitar uma oferta.
     assert 'data-copiar-preco="42,50"' not in body
-    assert 'value="" placeholder="ex.: 12,50"' in body
+    assert 'value="" placeholder="ex.: 45,00"' in body
+    slider = body.split('id="sim-slider-encomenda"', 1)[1].split(">", 1)[0]
+    assert " hidden" in slider
     botao = body.split('id="btn-copiar-sim-oferta"', 1)[1].split(">", 1)[0]
     assert "disabled" in botao and "data-copiar-preco" not in botao
     assert ">Fila desconhecida<" in body
@@ -5330,7 +5332,9 @@ def test_status_mostra_ritmo_e_itens_em_espera(client, monkeypatch):
                   "falhas": [], "ritmo": 1.25, "pausas_429": 0,
                   "em_espera": ["Kilowatt Case"]}])
     body = client.get("/status").data.decode("utf-8")
-    assert "1,25× o intervalo normal" in body
+    # Crítica 29/11: "1,25× o intervalo normal entre itens" virou linguagem
+    # de iniciante.
+    assert "andou 1,25 vez mais devagar que o normal" in body
     assert "Itens em espera (1)" in body
     assert "Caixa Kilowatt" in body
 
@@ -7377,3 +7381,24 @@ def test_home_data_o_destaque_com_a_coleta_atrasada(client, monkeypatch, tmp_pat
     monkeypatch.setattr(scan_store, "load_last_scan", lambda: {**original(), "ts": ts})
     hero = client.get("/").data.decode("utf-8").split('class="hero-destaque', 1)[1].split("</section>", 1)[0]
     assert f"Destaque de {server.fmt.dia_mes_br(ts)}, a última coleta" in hero
+
+
+def test_status_conta_a_historia_antes_dos_numeros(client, monkeypatch):
+    """Crítica 29/11 (2ª rodada): a Status abria com visitas, não dizia numa
+    frase por que os preços estão parados e o título da lista dizia 40 itens
+    sem preço quando eram 288 (o registro só guarda 40 nomes)."""
+    agora = time.time()
+    monkeypatch.setattr(scan_store, "load_historico_ciclos", lambda *a, **k: [
+        {"ts": agora - 3600, "itens": 0, "alvos": 288, "mantidos": 0,
+         "duracao_min": 31.2, "sucesso": False, "encerrou_por_429": True,
+         "pausas_429": 6, "falhas": [f"Item {i}" for i in range(40)]}])
+    monkeypatch.setattr(scan_store, "ts_ultima_gravacao", lambda *a, **k: agora - 3 * 86400)
+    body = client.get("/status").data.decode("utf-8")
+    assert "Os preços do site foram atualizados pela última vez há 3 dias" in body
+    assert "a Steam recusou as consultas e nenhum preço novo chegou" in body
+    assert "Itens que ficaram sem preço novo (288)" in body
+    assert "A lista mostra os primeiros 40." in body
+    coletas = body.index('<h2 class="secao-titulo">Últimas coletas de preços')
+    assert body.index('class="status-resumo"') < coletas
+    if '<h2 class="secao-titulo">Visitas por dia' in body:
+        assert coletas < body.index('<h2 class="secao-titulo">Visitas por dia')

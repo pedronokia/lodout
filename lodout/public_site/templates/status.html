@@ -57,17 +57,16 @@
       </div>
       {% endif %}
     </header>
+    {# Uma frase com a história, antes dos números (crítica 29/11). #}
+    {% if coleta_atrasada %}
+    {% set tentativa = ciclos[0] if ciclos else None %}
+    <p class="status-resumo">Os preços do site foram atualizados pela última vez {{ coleta_quando }}.{% if tentativa and not tentativa.itens and (tentativa.encerrou_por_429 or tentativa.pausas_429) %} Na última tentativa ({{ tentativa.quando }}), a Steam recusou as consultas e nenhum preço novo chegou.{% endif %} Enquanto isso, o site mostra os valores guardados e avisa o atraso nas páginas.</p>
+    {% endif %}
     <section class="resumo-cards resumo-cards-status">
       <div class="card"><span class="card-label">No ar</span><span class="card-valor">{{ no_ar_desde_txt }}</span></div>
       {% if rodada_top %}<div class="card"><span class="card-label">Última atualização do Top 20</span><span class="card-valor">{{ rodada_top.quando }}</span></div>{% endif %}
       <div class="card"><span class="card-label">Visitas ao site</span><span class="card-valor">{{ visitas_fmt or visitas }}</span></div>
     </section>
-
-    {% if grafico_visitas %}
-      <h2 class="secao-titulo">Visitas por dia</h2>
-      <div class="card grafico-card">{{ grafico_visitas|safe }}</div>
-      {% if grafico_visitas_legenda %}<p class="status-muted">{{ grafico_visitas_legenda }}</p>{% endif %}
-    {% endif %}
 
     <h2 class="secao-titulo">Últimas coletas de preços</h2>
     {% if estado_scan.rodando %}
@@ -103,7 +102,7 @@
     {% if ultimo.alvos %}
     <p class="cobertura-ciclo">Na última coleta, <strong>{{ ultimo.itens }} de {{ ultimo.alvos }}</strong> itens vieram com preço novo{% if ultimo.mantidos %}; {{ ultimo.mantidos }} {{ "mantém" if ultimo.mantidos == 1 else "mantêm" }} o preço anterior, com aviso{% endif %}.</p>
     {% if ultimo.ritmo and ultimo.ritmo > 1 %}
-    <p class="status-muted">Esta coleta andou mais devagar ({{ "%.2f"|format(ultimo.ritmo)|replace(".", ",") }}× o intervalo normal entre itens) porque a anterior teve pausas da Steam. O ritmo volta ao normal depois de coletas sem pausa.</p>
+    {% set vezes = ("%.2f"|format(ultimo.ritmo)).rstrip("0").rstrip(".")|replace(".", ",") %}<p class="status-muted">Esta coleta andou {{ vezes }} {{ "vez" if ultimo.ritmo < 1.95 else "vezes" }} mais devagar que o normal, com mais espera entre um item e outro, porque a anterior teve pausas da Steam. O ritmo volta ao normal depois de coletas sem pausa.</p>
     {% endif %}
     {% if ultimo.em_espera %}
     <details class="falhas-ciclo">
@@ -116,8 +115,11 @@
     {% endif %}
     {% if ultimo.falhas %}
     <details class="falhas-ciclo">
-      <summary>Itens que ficaram sem preço novo ({{ ultimo.falhas|length }})</summary>
-      <p class="status-muted">A Steam não enviou preço para estes itens nesta coleta (pausa ou ninguém vendendo). A próxima coleta tenta de novo.</p>
+      {# O registro guarda no máximo 40 nomes (scan_store._FALHAS_MAX): com 0
+         de 288, o título dizia 40 (crítica 29/11). Conta pelo total. #}
+      {% set sem_preco = [ultimo.alvos - ultimo.itens - (ultimo.mantidos or 0), ultimo.falhas|length]|max if ultimo.alvos else ultimo.falhas|length %}
+      <summary>Itens que ficaram sem preço novo ({{ sem_preco }})</summary>
+      <p class="status-muted">A Steam não enviou preço para estes itens nesta coleta (pausa ou ninguém vendendo). A próxima coleta tenta de novo.{% if sem_preco > ultimo.falhas|length %} A lista mostra os primeiros {{ ultimo.falhas|length }}.{% endif %}</p>
       <ul>
         {% for nome in ultimo.falhas %}<li>{{ nome|nome_pt }}</li>{% endfor %}
       </ul>
@@ -150,6 +152,14 @@
     </div>
     {% else %}
       <p class="status status-vazio">Ainda não há histórico de coletas registrado.</p>
+    {% endif %}
+
+    {# Visitas por último (crítica 29/11, 2ª rodada): a página é sobre a
+       coleta, e as visitas abriam a página. #}
+    {% if grafico_visitas %}
+      <h2 class="secao-titulo">Visitas por dia</h2>
+      <div class="card grafico-card">{{ grafico_visitas|safe }}</div>
+      {% if grafico_visitas_legenda %}<p class="status-muted">{{ grafico_visitas_legenda }}</p>{% endif %}
     {% endif %}
   </main>
 

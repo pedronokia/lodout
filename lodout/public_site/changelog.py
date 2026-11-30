@@ -34,6 +34,8 @@ ENTRADAS = [
             "Página do item: o medidor de Liquidez voltou a acender as barras (“Líquida” aparecia com as quatro apagadas); quando nenhum fator mexe na nota, o “Por quê” mostra a conta mesmo assim e diz o motivo (normalmente, a coleta não trouxe a fila de encomendas).",
             "Ranking: quando a nota de hoje ficou só no ponto de partida, a coluna diz “sem fatores”; “O que mudou no Top 20” mostra a hora quando as duas atualizações comparadas são do mesmo dia, e explica por que um item pode estar nessa lista e não na de cima.",
             "Página inicial: com a coleta atrasada, o destaque diz de que dia é a nota (“Destaque de 27/11, a última coleta”). Títulos não quebram mais palavras com hífen no celular.",
+            "Status: abre com uma frase que conta a situação (“Os preços do site foram atualizados pela última vez há 2 dias. Na última tentativa, a Steam recusou as consultas…”), mostra a coleta antes das visitas (agora em cinza), conta certo os itens sem preço novo (a lista mostra os primeiros 40) e explica o ritmo em palavras (“andou 2 vezes mais devagar que o normal”).",
+            "Simular compra sem fila: o controle deslizante só aparece depois que você digita um valor, e o exemplo do campo fica na faixa do preço do item.",
             "Novo visual Cobalto & Grafite: fundo grafite-aço escuro e acento azul-cobalto em todo o site (incluindo cartões de compartilhamento e barra do aplicativo), pensados para leitura mais limpa de tabelas, notas e preços.",
         ],
     },

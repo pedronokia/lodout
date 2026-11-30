@@ -580,6 +580,7 @@ if ("serviceWorker" in navigator) {
       var val = lerValor(input.value);
       if (!isNaN(val) && val > 0) {
         invalido(false);
+        slider.hidden = false;
         slider.value = val;
         calcular(val);
       } else {
