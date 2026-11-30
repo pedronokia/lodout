@@ -46,7 +46,7 @@ concurrency:
 jobs:
   manutencao:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - name: ${{ inputs.acao }}
         uses: appleboy/ssh-action@v1.2.5
@@ -59,7 +59,8 @@ jobs:
           username: opc
           key: ${{ secrets.ORACLE_SSH_KEY }}
           envs: ACAO,SKINSTRACK_API_KEY,CSMARKETAPI_KEY
-          command_timeout: 10m
+          # 35 min: a comparação do CSMarketAPI busca ~560 dados (30/11: passou de 10).
+          command_timeout: 35m
           script: |
             set -euo pipefail
             EXTRAS="pmie_farm pmlogger_farm pmie pmlogger pmcd libstoragemgmt rpcbind rpcbind.socket gssproxy dtprobed"
@@ -107,7 +108,9 @@ jobs:
                 sudo --preserve-env=LODOUT_CSMARKET_KEY docker exec -u lodout -e LODOUT_CSMARKET_KEY "$W" \
                   python -m lodout.fonte_csmarket comparar
               else
-                sudo docker exec -u lodout "$W" python -m lodout.fonte_csmarket estado
+                export LODOUT_CSMARKET_KEY="${CSMARKETAPI_KEY:-}"
+                sudo --preserve-env=LODOUT_CSMARKET_KEY docker exec -u lodout -e LODOUT_CSMARKET_KEY "$W" \
+                  python -m lodout.fonte_csmarket estado
               fi
               exit 0;;
             esac

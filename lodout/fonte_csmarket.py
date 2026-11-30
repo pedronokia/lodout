@@ -323,6 +323,11 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
                     listagens[nome] = {**lst, "busca_ts": agora}
                     orcamento -= 1
                     gastos["listagens"] += 1
+                    # Grava aos poucos: uma parada no meio (30/11: a
+                    # comparação passou dos 10 min da manutenção) não joga
+                    # fora os créditos já gastos.
+                    if gastos["listagens"] % 25 == 0:
+                        _gravar_json(_arq_listagens(), listagens)
                 else:
                     gastos["erros"] += 1
             if orcamento > 0 and agora - float(buscas.get(nome) or 0) >= _HIST_RENOVA_DIAS * 86400:
@@ -488,7 +493,11 @@ def _principal(args: "list[str]") -> None:
     if args == ["comparar"]:
         comparar()
     elif args == ["estado"]:
-        print(json.dumps(_ler_estado(), ensure_ascii=False, indent=1))
+        estado = _ler_estado()
+        estado["creditos_restantes"] = creditos_restantes() if _chave() else "sem chave aqui"
+        estado["itens_com_listagem"] = len(_carregar_listagens())
+        estado["itens_com_historico"] = len(_buscas())
+        print(json.dumps(estado, ensure_ascii=False, indent=1))
     else:
         print("uso: python -m lodout.fonte_csmarket comparar|estado")
 
