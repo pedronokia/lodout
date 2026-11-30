@@ -40,22 +40,21 @@
           <input type="text" name="target" inputmode="decimal" pattern="(R\$ ?)?[0-9]{1,3}(\.?[0-9]{3})*([.,][0-9]{1,2})?" maxlength="12" autocomplete="off" placeholder="ex.: 35,10" title="Valor em reais, por exemplo 35,10"></label>
         <button type="submit" class="botao-acao">+ Favoritar</button>
       </form>
+      <details class="adicionar-manual alerta-discord"{% if erro_webhook %} open{% endif %}>
+        <summary>Receber os alertas no Discord (opcional)</summary>
+        <div class="alerta-discord-corpo">
+        <p class="status">Cole o webhook de um canal seu. No máximo uma mensagem por item por hora.</p>
+        {% if erro_webhook %}
+        <p class="status status-erro" role="alert">Essa URL não parece um webhook do Discord (precisa começar com <code>https://discord.com/api/webhooks/</code>) e não foi salva.</p>
+        {% endif %}
+        <form class="form-adicionar" method="post" action="{{ url_for('watchlist.salvar_webhook') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="url" name="webhook_url" class="input-webhook" placeholder="https://discord.com/api/webhooks/…" value="{{ webhook_url }}" pattern="https://(discord|discordapp)\.com/api/webhooks/.+" title="Precisa ser uma URL de webhook do Discord" aria-label="URL do webhook do Discord"{% if erro_webhook %} aria-invalid="true"{% endif %}>
+          <button type="submit" class="botao-acao">Salvar</button>
+        </form>
+        </div>
+      </details>
     </div>
-
-    <details class="adicionar-manual alerta-discord"{% if erro_webhook %} open{% endif %}>
-      <summary>Receber os alertas no Discord (opcional)</summary>
-      <div class="alerta-discord-corpo">
-      <p class="status">Cole o webhook de um canal seu. No máximo uma mensagem por item por hora.</p>
-      {% if erro_webhook %}
-      <p class="status status-erro" role="alert">Essa URL não parece um webhook do Discord (precisa começar com <code>https://discord.com/api/webhooks/</code>) e não foi salva.</p>
-      {% endif %}
-      <form class="form-adicionar" method="post" action="{{ url_for('watchlist.salvar_webhook') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <input type="url" name="webhook_url" class="input-webhook" placeholder="https://discord.com/api/webhooks/…" value="{{ webhook_url }}" pattern="https://(discord|discordapp)\.com/api/webhooks/.+" title="Precisa ser uma URL de webhook do Discord" aria-label="URL do webhook do Discord"{% if erro_webhook %} aria-invalid="true"{% endif %}>
-        <button type="submit" class="botao-acao">Salvar</button>
-      </form>
-      </div>
-    </details>
 
     <h2 class="secao-titulo">Itens favoritos</h2>
     {% if items %}

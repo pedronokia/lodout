@@ -13782,6 +13782,92 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
     mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
   }
+
+  /* Crítica de design (30/11, rodada 5): /comparar, /conta e /como-usar mobile. */
+  /* /conta mobile: iguala altura de "Como ler esta tabela" (38px) ao select vizinho. */
+  .conta-ferramentas > .como-ler summary {
+    height: 38px;
+    min-height: 38px;
+  }
+
+  /* /como-usar mobile: recuo menor na timeline e nas listas para dar largura de leitura. */
+  .pagina-como-usar .passo-uso {
+    padding-left: 36px;
+  }
+  .pagina-como-usar .passo-uso::before {
+    width: 26px;
+    height: 26px;
+    font-size: var(--fs-xs);
+  }
+  .pagina-como-usar .passo-uso:not(:last-child)::after {
+    left: 12.5px;
+    top: 34px;
+  }
+  .pagina-como-usar .passo-uso ul {
+    padding-left: 16px;
+  }
+
+  /* /comparar mobile: itens lado a lado sem coluna lateral comendo metade da tela. */
+  .dica-rolagem-tabela:has(+ .tabela-wrap > .tabela-comparar) {
+    display: none;
+  }
+  .tabela-wrap:has(> .tabela-comparar) {
+    overflow: visible;
+  }
+  table.tabela-comparar,
+  table.tabela-comparar thead,
+  table.tabela-comparar tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  table.tabela-comparar thead tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  table.tabela-comparar thead th:first-child {
+    display: none;
+  }
+  table.tabela-comparar thead th:not(:first-child) {
+    padding: 12px 10px;
+    border-bottom: 0;
+    min-width: 0;
+  }
+  table.tabela-comparar thead th:not(:first-child) + th {
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  table.tabela-comparar tbody tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  table.tabela-comparar tbody tr:last-child {
+    border-bottom: 0;
+  }
+  table.tabela-comparar tbody td:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 10px 12px 4px;
+    border-bottom: 0;
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  table.tabela-comparar tbody td:not(:first-child) {
+    padding: 6px 10px 12px;
+    border-bottom: 0;
+    min-width: 0;
+    font-size: var(--fs-sm);
+    overflow-wrap: break-word;
+  }
+  table.tabela-comparar tbody td:not(:first-child) + td {
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -14018,3 +14104,38 @@ table.tabela-conta .venda-por-bloco .copiar-preco.venda-por-valor .icone-copiar 
    a regra de .pagina-inicial com 720px (~93 por linha) vem antes. 54ch
    dá ~613px, abaixo de 80 caracteres por linha em 17px. */
 .pagina-inicial .home-tese-texto { max-width: 54ch; }
+
+/* ── Polimento crítica de design (30/11, rodada 5) ─────────── */
+
+/* 1. /comparar desktop: alinha cabeçalhos de item à esquerda igual às células
+   de dados abaixo e elimina a borda dupla à direita do wrapper. */
+.tabela-wrap:has(> .tabela-comparar) table.tabela-comparar {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+table.tabela-comparar thead th:not(:first-child) {
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: var(--fs-sm);
+}
+table.tabela-comparar thead th:not(:first-child) .icone-item-quadro {
+  margin: 0 0 8px;
+}
+
+/* 2. /conta/favoritos: iguala altura do botão "+ Favoritar" aos inputs no desktop
+   e integra o bloco opcional de alerta do Discord no rodapé do card. */
+@media (min-width: 641px) {
+  .card-adicionar-watchlist .form-adicionar button.botao-acao {
+    height: 38px;
+    min-height: 38px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+.card-adicionar-watchlist .alerta-discord {
+  margin: var(--sp-4) 0 0;
+  padding-top: var(--sp-3);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}

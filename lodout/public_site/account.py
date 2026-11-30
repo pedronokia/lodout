@@ -368,7 +368,7 @@ def avatar():
     if path is None:
         return "", 404
     resp = send_file(path, mimetype="image/jpeg", max_age=0)
-    resp.headers["Cache-Control"] = "private, no-cache"
+    resp.headers["Cache-Control"] = "private, max-age=300"
     return resp
 
 
