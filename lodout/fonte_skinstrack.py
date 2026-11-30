@@ -19,7 +19,10 @@ O que a resposta traz e o que não traz (medido em 30/11, 15.924 itens):
     inventado no lugar.
   - Nenhum histórico: o histórico de cada item é o da Steam guardado até o
     bloqueio (`scan_engine._ler_pagina_guardada`) mais 1 ponto por dia
-    daqui (`historico.json.gz`).
+    daqui, do mercado INTEIRO (`historico.sqlite3`; ~15.700 itens por dia,
+    então SQLite em vez de JSON, que não caberia na memória do worker).
+    Item sem cópia da Steam ganha nota quando junta `_DIAS_PARA_NOTA` dias
+    (`alvos_com_historico`).
 
 Cotação: reais por dólar medidos uma vez contra a última coleta feita na
 Steam (mediana de preço em reais ÷ preço em dólar daqui, nos itens dos dois)
@@ -42,6 +45,8 @@ from __future__ import annotations
 import gzip
 import json
 import logging
+import os
+import sqlite3
 import statistics
 import sys
 import time
@@ -91,8 +96,13 @@ def _arq_ultimo() -> Path:
     return _pasta() / "ultimo.json.gz"
 
 
-def _arq_historico() -> Path:
+def _arq_historico_gz() -> Path:
+    """Formato do primeiro dia (30/11), importado para o SQLite."""
     return _pasta() / "historico.json.gz"
+
+
+def _arq_historico() -> Path:
+    return _pasta() / "historico.sqlite3"
 
 
 def _arq_estado() -> Path:
@@ -344,33 +354,165 @@ def _dia(ts: float) -> int:
     return int(ts // 86400)
 
 
+_ESQUEMA_HIST = """
+CREATE TABLE IF NOT EXISTS nomes (id INTEGER PRIMARY KEY, nome TEXT UNIQUE NOT NULL);
+CREATE TABLE IF NOT EXISTS pontos (
+    item INTEGER NOT NULL,
+    dia INTEGER NOT NULL,
+    ts INTEGER NOT NULL,
+    preco REAL NOT NULL,
+    encomenda REAL,
+    anuncios INTEGER,
+    PRIMARY KEY (item, dia)
+) WITHOUT ROWID;
+"""
+
+
+def _conectar_historico() -> sqlite3.Connection:
+    arq = _arq_historico()
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(arq), timeout=30)
+    conn.execute("PRAGMA busy_timeout=30000")
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA synchronous=NORMAL")
+    conn.executescript(_ESQUEMA_HIST)
+    _migrar_gz(conn)
+    return conn
+
+
+def _gravar_pontos(conn: sqlite3.Connection,
+                   pontos: "list[tuple[str, list]]") -> None:
+    """[(nome, [ts, reais, encomenda_reais, anuncios])] -> banco, 1 por dia."""
+    with conn:
+        conn.executemany("INSERT OR IGNORE INTO nomes (nome) VALUES (?)",
+                         [(n,) for n, _p in pontos])
+        ids = dict(conn.execute("SELECT nome, id FROM nomes"))
+        conn.executemany(
+            "INSERT OR REPLACE INTO pontos (item, dia, ts, preco, encomenda, anuncios)"
+            " VALUES (?, ?, ?, ?, ?, ?)",
+            [(ids[n], _dia(p[0]), int(p[0]), p[1], p[2], p[3]) for n, p in pontos])
+
+
+def _migrar_gz(conn: sqlite3.Connection) -> None:
+    """O primeiro dia (30/11) foi gravado em JSON compactado: importa uma
+    vez e renomeia o arquivo (fica como cópia, `.importado`)."""
+    gz = _arq_historico_gz()
+    if not gz.exists():
+        return
+    hist = _ler_gz(gz)
+    if isinstance(hist, dict):
+        _gravar_pontos(conn, [(nome, p) for nome, serie in hist.items()
+                              for p in serie or []
+                              if isinstance(p, list) and len(p) >= 4])
+    os.replace(gz, gz.with_name(gz.name + ".importado"))
+
+
 def atualizar_historico(itens: "dict[str, dict]", cambio: float,
                         ts: float) -> int:
-    """Um ponto por item por dia (UTC): [ts, reais, encomenda_reais, anuncios].
-    Um segundo download no mesmo dia substitui o ponto do dia."""
-    hist = _ler_gz(_arq_historico())
-    if not isinstance(hist, dict):
-        hist = {}
-    corte = ts - _HIST_DIAS * 86400
+    """Um ponto por item por dia (UTC): ts, reais, encomenda em reais (sem
+    o fator de correção) e anúncios. Um segundo download no mesmo dia
+    substitui o ponto do dia. Guarda `_HIST_DIAS` dias."""
+    pontos = []
     for nome, it in itens.items():
         t = it.get("atualizado") or ts
-        ponto = [round(t), round(it["usd"] * cambio, 2),
-                 (round(it["encomenda_usd"] * cambio, 2)
-                  if it.get("encomenda_usd") else None),
-                 it.get("anuncios")]
-        serie = [p for p in hist.get(nome) or []
-                 if isinstance(p, list) and len(p) >= 2 and p[0] >= corte
-                 and _dia(p[0]) != _dia(ponto[0])]
-        serie.append(ponto)
-        serie.sort(key=lambda p: p[0])
-        hist[nome] = serie
-    _gravar_gz(_arq_historico(), hist)
-    return len(hist)
+        pontos.append((nome, [round(t), round(it["usd"] * cambio, 2),
+                              (round(it["encomenda_usd"] * cambio, 2)
+                               if it.get("encomenda_usd") else None),
+                              it.get("anuncios")]))
+    conn = _conectar_historico()
+    try:
+        _gravar_pontos(conn, pontos)
+        with conn:
+            conn.execute("DELETE FROM pontos WHERE dia < ?",
+                         (_dia(ts) - _HIST_DIAS,))
+    finally:
+        conn.close()
+    return len(pontos)
 
 
-def carregar_historico() -> dict:
-    hist = _ler_gz(_arq_historico())
-    return hist if isinstance(hist, dict) else {}
+def serie(nome: str) -> "list[list]":
+    """[[ts, reais, encomenda, anuncios], ...] do item, do mais antigo."""
+    if not _arq_historico().exists() and not _arq_historico_gz().exists():
+        return []
+    conn = _conectar_historico()
+    try:
+        return [list(r) for r in conn.execute(
+            "SELECT p.ts, p.preco, p.encomenda, p.anuncios FROM pontos p"
+            " JOIN nomes n ON n.id = p.item WHERE n.nome = ? ORDER BY p.dia",
+            (nome,))]
+    finally:
+        conn.close()
+
+
+def dias_por_item(minimo: int = 1) -> "dict[str, int]":
+    """{nome: dias com ponto} dos itens com pelo menos `minimo` dias."""
+    if not _arq_historico().exists():
+        return {}
+    conn = _conectar_historico()
+    try:
+        return dict(conn.execute(
+            "SELECT n.nome, COUNT(*) FROM pontos p JOIN nomes n ON n.id = p.item"
+            " GROUP BY p.item HAVING COUNT(*) >= ?", (minimo,)))
+    finally:
+        conn.close()
+
+
+# ── Catálogo e itens novos com nota ──────────────────────────────────
+
+# Item sem histórico da Steam guardado: só ganha nota com isto de dias
+# daqui. Antes disso a nota seria quase só "Fácil de comprar e vender"
+# (tendência pede 5 dias; média de 15 dias e maior preço, 10; topo
+# recente, 30).
+_DIAS_PARA_NOTA = 30
+_NOVOS_PADRAO = 200
+_NOVOS_MAX = 600
+
+
+def atualizar_catalogo(itens: "dict[str, dict]", ts: float) -> int:
+    """Preço (em dólar, como o catálogo guarda) e anúncios do dia nos itens
+    que o catálogo já tem. Feito 1x por download (`estado["catalogo_ts"]`)."""
+    estado = _ler_estado()
+    if estado.get("catalogo_ts") == ts:
+        return 0
+    from lodout.public_site import catalogo
+    n = catalogo.atualizar_precos(
+        {nome: (it["usd"], it.get("anuncios")) for nome, it in itens.items()},
+        agora=ts)
+    estado["catalogo_ts"] = ts
+    estado["catalogo_itens"] = n
+    _gravar_estado(estado)
+    _logger.info("Skinstrack: %d preços do catálogo atualizados", n)
+    return n
+
+
+def quantidade_novos() -> int:
+    try:
+        n = int(ambiente("SKINSTRACK_NOVOS", str(_NOVOS_PADRAO)))
+    except (TypeError, ValueError):
+        n = _NOVOS_PADRAO
+    return max(0, min(_NOVOS_MAX, n))
+
+
+def alvos_com_historico(ja: "set[str]") -> "dict[str, list[str]]":
+    """{categoria: [nomes]} dos itens que já juntaram `_DIAS_PARA_NOTA`
+    dias aqui e não estão na coleta: os mais anunciados do catálogo, nas
+    categorias com nota, a partir de R$ 1."""
+    n = quantidade_novos()
+    if n <= 0:
+        return {}
+    prontos = dias_por_item(_DIAS_PARA_NOTA)
+    if not prontos:
+        return {}
+    from lodout.public_site import itens_extras
+    out: "dict[str, list[str]]" = {}
+    total = 0
+    for nome, cat in itens_extras._candidatos(ja, len(prontos) + n):
+        if nome in prontos:
+            out.setdefault(cat, []).append(nome)
+            total += 1
+            if total >= n:
+                break
+    return out
 
 
 # ── Preparar o ciclo ─────────────────────────────────────────────────
@@ -423,13 +565,14 @@ def preparar(agora: "float | None" = None, baixar_se_preciso: bool = True) -> "d
         estado["ptax_ultimo"] = ptax
     estado["cambio_ultimo"] = cambio
     _gravar_estado(estado)
-    if novo or not carregar_historico():
+    if estado.get("historico_ts") != ultimo["ts"]:
         atualizar_historico(itens, cambio, float(ultimo["ts"]))
+        estado["historico_ts"] = ultimo["ts"]
+        _gravar_estado(estado)
     _CONTEXTO.clear()
     _CONTEXTO.update(ts=float(ultimo["ts"]), novo=novo, cambio=cambio,
                      itens=itens, ajustes=estado.get("ajustes") or {},
-                     fator_encomenda=float(estado.get("fator_encomenda") or 1.0),
-                     historico=carregar_historico())
+                     fator_encomenda=float(estado.get("fator_encomenda") or 1.0))
     return dict(_CONTEXTO)
 
 
@@ -457,7 +600,7 @@ def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":
     ajuste = float((ctx.get("ajustes") or {}).get(name) or 1.0)
     novos = [{"time": float(p[0]), "price_median": round(p[1] * ajuste, 4),
               "purchases": None}
-             for p in (ctx.get("historico") or {}).get(name) or []
+             for p in serie(name)
              if p[0] > fim_steam and isinstance(p[1], (int, float))]
     livro = {"best_ask": menor, "sell_count": it.get("anuncios"),
              "buy_count": None}

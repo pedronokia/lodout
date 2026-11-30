@@ -14,6 +14,8 @@ ENTRADAS = [
             "Desde 28/11, a Steam recusa as consultas vindas do servidor do Lodout, e os preços pararam. Agora eles chegam do Mercado da Steam pelo Skinstrack, uma vez por dia e com algumas horas de atraso.",
             "Essa fonte não traz quantas encomendas existem nem quantas vendas houve: “Mais gente querendo comprar”, “Vende muito perto do que tem à venda” e “Muito negociado” ficam fora da nota por enquanto. As notas ficaram mais baixas em média, e o Top 20 mudou bastante; não compare uma nota de hoje com uma de antes de 30/11. O Método explica.",
             "Cápsulas de adesivo e alguns itens raros não vêm nessa fonte: ficam com o último preço da Steam, marcado como “Preço anterior”, e fora do Top 20.",
+            "Busca do Mercado inteiro: os preços dos itens sem nota, parados desde 23/11, voltam a ser atualizados uma vez por dia, pela mesma fonte.",
+            "Mais itens com nota com o tempo: o site passou a guardar o preço diário de todo o Mercado. Um item que ainda não tem nota ganha uma quando junta 30 dias de histórico.",
         ],
     },
     {

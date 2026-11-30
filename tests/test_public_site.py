@@ -7514,8 +7514,11 @@ def test_skinstrack_avisos_no_item_metodo_e_status(client, monkeypatch, tmp_path
     metodo = client.get("/metodo").data.decode("utf-8")
     assert 'id="fonte"' in metodo and "Skinstrack" in metodo
     assert "CS2" not in metodo
+    monkeypatch.setattr(scan_store, "load_rodada_top",
+                        lambda: {"ts": 1.0, "itens": 20, "alvos": 20})
     status = client.get("/status").data.decode("utf-8")
     assert "chegam pelo\n    Skinstrack" in status and "A cada 6 horas" not in status
+    assert "Última atualização do Top 20" not in status
     home = client.get("/").data.decode("utf-8")
     assert "A fonte de preços atual não traz este item. Este é o último preço da Steam" in home
 
@@ -7524,6 +7527,9 @@ def test_sem_skinstrack_textos_de_sempre(client, monkeypatch, tmp_path):
     _scan_skinstrack(tmp_path, monkeypatch, com_fonte=False)
     assert server._fonte_skinstrack_ativa() is False
     assert 'id="fonte"' not in client.get("/metodo").data.decode("utf-8")
-    assert "A cada 6 horas" in client.get("/status").data.decode("utf-8")
+    monkeypatch.setattr(scan_store, "load_rodada_top",
+                        lambda: {"ts": 1.0, "itens": 20, "alvos": 20})
+    status = client.get("/status").data.decode("utf-8")
+    assert "A cada 6 horas" in status and "Última atualização do Top 20" in status
     item = client.get("/item/Nova Fonte").data.decode("utf-8")
     assert "não trazem quantas encomendas" not in item

@@ -515,9 +515,24 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         # Preços pelo Skinstrack (30/11/2026): 1 chamada por dia, nenhuma
         # consulta à Steam. Sem dado recente, o ciclo não grava nada e o
         # site segue com a coleta anterior (nova tentativa em 1 h, 2 h, 4 h).
-        if not fonte_skinstrack.preparar():
+        ctx = fonte_skinstrack.preparar()
+        if not ctx:
             _logger.warning("Skinstrack sem dado recente: ciclo não rodou")
             return []
+        # Mesma chamada, mercado inteiro: preço do catálogo do dia (pedido
+        # do usuário, 30/11) e, com 30 dias de histórico, nota para itens
+        # que nunca tiveram cópia da Steam.
+        try:
+            fonte_skinstrack.atualizar_catalogo(ctx["itens"], ctx["ts"])
+        except Exception:
+            _logger.warning("catálogo não atualizado pelo Skinstrack", exc_info=True)
+        try:
+            ja = {n for nomes in categories.values() for n in nomes}
+            for cat, nomes in fonte_skinstrack.alvos_com_historico(ja).items():
+                categories[cat] = list(categories.get(cat, [])) + nomes
+                alvos.update(nomes)
+        except Exception:
+            _logger.warning("itens novos do Skinstrack não entraram", exc_info=True)
     if ritmo > 1.0:
         _logger.info("Ciclo anterior levou 429: ritmo %.2fx", ritmo)
     inicio = time.time()

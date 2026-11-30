@@ -174,10 +174,17 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   Sem volume nem NÚMERO de encomendas: book, supply_demand e liquidity saem
   da nota (média caiu de 53,5 para 41,9; só 3 do Top 20 iguais; usuário viu
   e aprovou). Histórico = cópia guardada da Steam (até 27/11) + 1 ponto/dia
-  (`data/skinstrack/historico.json.gz`) vezes `ajuste` = mediana/menor
+  (SQLite, abaixo) vezes `ajuste` = mediana/menor
   preço da última coleta. 106 itens (cápsulas de adesivo, algumas facas e
   luvas) não vêm: ficam com o preço da Steam por até 30 dias, `fora_da_fonte`,
-  fora do Top 20 e do histórico da nota. Comparar/ver estado sem mexer no site:
+  fora do Top 20 e do histórico da nota. A mesma chamada atualiza o preço
+  (dólar) e os anúncios dos itens que o catálogo já tem
+  (`catalogo.atualizar_precos`, 1x por download) e grava 1 ponto/dia do
+  mercado INTEIRO em `data/skinstrack/historico.sqlite3` (~15.700 itens/dia,
+  400 dias; JSON não caberia nos 512 MB do worker). Item sem cópia da Steam
+  entra na coleta com 30 dias de pontos (`alvos_com_historico`, os mais
+  anunciados do catálogo, até `LODOUT_SKINSTRACK_NOVOS`, padrão 200).
+  Comparar/ver estado sem mexer no site:
   workflow `manutencao-vm` -> `skinstrack-comparar` / `skinstrack-estado`.
   Termos: pode usar em projeto que agrega valor; não revender dado cru nem
   montar API concorrente.

@@ -228,6 +228,26 @@ def gravar(conn: sqlite3.Connection, fatia: str, itens: "list[dict]",
     return len(linhas)
 
 
+def atualizar_precos(precos: "dict[str, tuple[float, int | None]]",
+                     agora: "float | None" = None) -> int:
+    """{nome: (preço em dólar, anúncios)} -> só os itens que o catálogo já
+    tem (categoria e nome em português vêm da busca da Steam). Usado com os
+    preços do Skinstrack desde 30/11, sem consulta nenhuma à Steam."""
+    agora = time.time() if agora is None else agora
+    linhas = [(usd, anuncios, agora, nome) for nome, (usd, anuncios) in precos.items()
+              if isinstance(usd, (int, float)) and usd > 0]
+    conn = conectar()
+    try:
+        antes = conn.total_changes
+        with conn:
+            conn.executemany(
+                "UPDATE itens SET preco = ?, a_venda = COALESCE(?, a_venda),"
+                " atualizado_em = ? WHERE nome = ?", linhas)
+        return conn.total_changes - antes
+    finally:
+        conn.close()
+
+
 def contar(conn: sqlite3.Connection) -> int:
     return conn.execute("SELECT COUNT(*) FROM itens").fetchone()[0]
 

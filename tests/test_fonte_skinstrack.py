@@ -165,7 +165,7 @@ def test_historico_um_ponto_por_dia(dados):
     fs.atualizar_historico(itens, 5.0, AGORA)
     fs.atualizar_historico({"A": {**itens["A"], "usd": 3.0, "atualizado": AGORA + 60}}, 5.0, AGORA + 60)
     fs.atualizar_historico({"A": {**itens["A"], "atualizado": AGORA + DIA}}, 5.0, AGORA + DIA)
-    serie = fs.carregar_historico()["A"]
+    serie = fs.serie("A")
     assert [p[1] for p in serie] == [15.0, 10.0]
     assert serie[0][2] == 7.5 and serie[0][3] == 3
 
@@ -463,3 +463,113 @@ def test_worker_ciclo_na_hora_quando_liga_o_skinstrack(monkeypatch):
     assert worker._scan_velho_com_skinstrack(24, now=agora) is False
     monkeypatch.setattr(worker.scan_store, "load_last_scan", lambda: None)
     assert worker._scan_velho_com_skinstrack(24, now=agora) is True
+
+
+# ── histórico do mercado inteiro e catálogo (pedido de 30/11) ───────
+
+def test_historico_migra_o_json_do_primeiro_dia(dados):
+    fs._gravar_gz(fs._arq_historico_gz(), {"A": [[int(AGORA), 10.0, 9.0, 3]]})
+    assert fs.serie("A") == [[int(AGORA), 10.0, 9.0, 3]]
+    assert not fs._arq_historico_gz().exists()
+    assert (dados / "skinstrack" / "historico.json.gz.importado").exists()
+
+
+def test_historico_apaga_o_que_passou_do_limite(dados):
+    item = {"A": {"usd": 1.0, "atualizado": None}}
+    fs.atualizar_historico(item, 5.0, AGORA - (fs._HIST_DIAS + 2) * DIA)
+    fs.atualizar_historico(item, 5.0, AGORA)
+    assert len(fs.serie("A")) == 1
+    assert fs.dias_por_item(1) == {"A": 1} and fs.dias_por_item(2) == {}
+    assert fs.serie("Não existe") == []
+
+
+def test_sem_banco_de_historico(dados):
+    assert fs.serie("A") == [] and fs.dias_por_item() == {}
+
+
+def test_atualizar_catalogo_so_itens_que_ja_existem_e_uma_vez(dados):
+    from lodout.public_site import catalogo
+    conn = catalogo.conectar()
+    catalogo.gravar(conn, "Rifles", [{"hash_name": "AK-47 | Teste (Field-Tested)",
+                                      "price": 9.0, "listings": 4}], agora=AGORA - DIA)
+    conn.close()
+    itens = {"AK-47 | Teste (Field-Tested)": {"usd": 2.5, "anuncios": 40},
+             "Novo Item": {"usd": 1.0, "anuncios": 1}}
+    assert fs.atualizar_catalogo(itens, AGORA) == 1
+    linha = catalogo.item("AK-47 | Teste (Field-Tested)")
+    assert linha["a_venda"] == 40 and linha["atualizado_em"] == AGORA
+    assert catalogo._precos_usd(["AK-47 | Teste (Field-Tested)"]) == {
+        "AK-47 | Teste (Field-Tested)": 2.5}
+    assert fs.atualizar_catalogo(itens, AGORA) == 0
+    assert fs._ler_estado()["catalogo_itens"] == 1
+
+
+def test_itens_novos_so_com_30_dias(dados, monkeypatch):
+    from lodout.public_site import itens_extras
+    monkeypatch.setattr(itens_extras, "_candidatos", lambda ja, limite: [
+        ("Pronto", "Rifles"), ("Recente", "Rifles"), ("Outro Pronto", "Pistolas")])
+    for d in range(fs._DIAS_PARA_NOTA):
+        fs.atualizar_historico({"Pronto": {"usd": 1.0}, "Outro Pronto": {"usd": 2.0}},
+                               5.0, AGORA - d * DIA)
+    fs.atualizar_historico({"Recente": {"usd": 1.0}}, 5.0, AGORA)
+    assert fs.alvos_com_historico(set()) == {"Rifles": ["Pronto"], "Pistolas": ["Outro Pronto"]}
+    monkeypatch.setenv("LODOUT_SKINSTRACK_NOVOS", "1")
+    assert fs.alvos_com_historico(set()) == {"Rifles": ["Pronto"]}
+    monkeypatch.setenv("LODOUT_SKINSTRACK_NOVOS", "0")
+    assert fs.alvos_com_historico(set()) == {}
+    monkeypatch.setenv("LODOUT_SKINSTRACK_NOVOS", "x")
+    assert fs.quantidade_novos() == fs._NOVOS_PADRAO
+
+
+def test_item_novo_sem_copia_da_steam_usa_so_o_historico_daqui(dados, monkeypatch):
+    nome, _ = _preparar_cenario(dados, monkeypatch)
+    fs.preparar(AGORA)
+    for d in range(1, 12):
+        fs.atualizar_historico({"Enchimento 3": {"usd": 1.0 + d / 100}}, 5.0, AGORA - d * DIA)
+    page, overview = fs.pagina_e_overview("Enchimento 3")
+    assert len(page["price_history"]) == 12 and page["meta"] == {}
+    r = scan_engine.scan_item("Enchimento 3", fonte="skinstrack")
+    assert r["price"] == overview["lowest"] and r["fonte"] == "skinstrack"
+
+
+def test_worker_skinstrack_atualiza_catalogo_e_soma_itens_novos(monkeypatch, tmp_path):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "skinstrack")
+    monkeypatch.setattr(worker.fonte_skinstrack, "preparar",
+                        lambda: {"itens": {"X": {"usd": 1}}, "ts": 5.0})
+    catalogo_chamado = []
+    monkeypatch.setattr(worker.fonte_skinstrack, "atualizar_catalogo",
+                        lambda itens, ts: catalogo_chamado.append(ts))
+    monkeypatch.setattr(worker.fonte_skinstrack, "alvos_com_historico",
+                        lambda ja: {"Rifles": ["Novo"]})
+    recebido = {}
+
+    def falso(categories, **kw):
+        recebido["cats"] = categories
+        return [{"name": "A", "score": 70, "fonte": "skinstrack"}]
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", falso)
+    for alvo in ("save_last_scan", "registrar_ciclo"):
+        monkeypatch.setattr(worker.scan_store, alvo, lambda *a, **k: None)
+    monkeypatch.setattr(worker.ranking, "save_snapshot", lambda *a, **k: None)
+    monkeypatch.setattr(worker, "_caminho_sem_anuncio", lambda: tmp_path / "s.json")
+    worker.run_once({"Rifles": ["A"]})
+    assert catalogo_chamado == [5.0]
+    assert recebido["cats"]["Rifles"] == ["A", "Novo"]
+
+
+def test_worker_skinstrack_falha_do_catalogo_nao_para_o_ciclo(monkeypatch, tmp_path):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "skinstrack")
+    monkeypatch.setattr(worker.fonte_skinstrack, "preparar", lambda: {"itens": {}, "ts": 1.0})
+
+    def quebra(*a, **k):
+        raise RuntimeError("x")
+    monkeypatch.setattr(worker.fonte_skinstrack, "atualizar_catalogo", quebra)
+    monkeypatch.setattr(worker.fonte_skinstrack, "alvos_com_historico", quebra)
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan",
+                        lambda categories, **kw: [{"name": "A", "score": 70}])
+    for alvo in ("save_last_scan", "registrar_ciclo"):
+        monkeypatch.setattr(worker.scan_store, alvo, lambda *a, **k: None)
+    monkeypatch.setattr(worker.ranking, "save_snapshot", lambda *a, **k: None)
+    monkeypatch.setattr(worker, "_caminho_sem_anuncio", lambda: tmp_path / "s.json")
+    assert worker.run_once({"Rifles": ["A"]}) == [{"name": "A", "score": 70}]
