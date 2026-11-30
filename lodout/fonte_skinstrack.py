@@ -491,6 +491,18 @@ def comparar(saida=sys.stdout) -> dict:
                 c[b["factor"]] = c.get(b["factor"], 0) + 1
         return c
 
+    def _pares_fator(prs, fator):
+        """Quantos itens tinham cada ponto do fator antes x agora."""
+        c: dict = {}
+        for a, n in prs:
+            da = next((b["delta"] for b in a.get("breakdown") or []
+                       if b.get("factor") == fator), 0)
+            dn = next((b["delta"] for b in n.get("breakdown") or []
+                       if b.get("factor") == fator), 0)
+            chave = f"{da:+g} -> {dn:+g}"
+            c[chave] = c.get(chave, 0) + 1
+        return dict(sorted(c.items(), key=lambda kv: -kv[1]))
+
     def _q(vals, q):
         if not vals:
             return None
@@ -506,7 +518,11 @@ def comparar(saida=sys.stdout) -> dict:
         "cambio": ctx["cambio"],
         "itens_antes": len(antigos),
         "itens_com_dado": len(novos),
-        "sem_dado": sorted(set(antigos) - set(novos))[:30],
+        "sem_dado": sorted(set(antigos) - set(novos)),
+        "fora_do_skinstrack": sorted(n for n in set(antigos) - set(novos)
+                                     if n not in ctx["itens"]),
+        "spread_antes_agora": _pares_fator(pares, "spread"),
+        "book_antes": _pares_fator(pares, "book"),
         "dif_nota": {"media": round(statistics.mean(difs), 1) if difs else None,
                      "mediana": _q(difs, 0.5),
                      "p10": _q(difs, 0.1), "p90": _q(difs, 0.9),
