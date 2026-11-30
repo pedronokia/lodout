@@ -13822,15 +13822,15 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     min-width: 0;
   }
   table.tabela-comparar thead tr {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-    gap: 0;
+    display: flex;
+    width: 100%;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
   table.tabela-comparar thead th:first-child {
     display: none;
   }
   table.tabela-comparar thead th:not(:first-child) {
+    flex: 1 1 0;
     padding: 12px 10px;
     border-bottom: 0;
     min-width: 0;
@@ -13839,16 +13839,17 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     border-left: 1px solid rgba(255, 255, 255, 0.06);
   }
   table.tabela-comparar tbody tr {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
   table.tabela-comparar tbody tr:last-child {
     border-bottom: 0;
   }
   table.tabela-comparar tbody td:first-child {
-    grid-column: 1 / -1;
-    width: auto;
+    flex: 0 0 100%;
+    width: 100%;
     padding: 10px 12px 4px;
     border-bottom: 0;
     font-size: var(--fs-2xs);
@@ -13859,6 +13860,7 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     background: rgba(255, 255, 255, 0.02);
   }
   table.tabela-comparar tbody td:not(:first-child) {
+    flex: 1 1 0;
     padding: 6px 10px 12px;
     border-bottom: 0;
     min-width: 0;
