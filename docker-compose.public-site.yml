@@ -96,6 +96,10 @@ services:
       # ADMIN_DISCORD_WEBHOOK do GitHub via deploy.yml -- nunca escrito
       # aqui. Vazio = sem alerta.
       - LODOUT_ADMIN_DISCORD_WEBHOOK=${LODOUT_ADMIN_DISCORD_WEBHOOK:-}
+      # Chave do Skinstrack (lodout/fonte_skinstrack.py), do secret
+      # SKINSTRACK_API_KEY do GitHub via deploy.yml -- nunca escrita aqui.
+      # Só é usada com LODOUT_FONTE_PRECOS=skinstrack.
+      - LODOUT_SKINSTRACK_KEY=${LODOUT_SKINSTRACK_KEY:-}
     volumes:
       - skinvault_data:/data
       - ./lodout:/app/lodout:ro

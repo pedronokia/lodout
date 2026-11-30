@@ -1,0 +1,349 @@
+"""Fonte de preços Skinstrack (30/11/2026): download, cotação, histórico e
+a nota montada sem nenhuma consulta à Steam."""
+from __future__ import annotations
+
+import io
+import json
+
+import httpx
+import pytest
+
+from lodout import _paths, fonte_skinstrack as fs, scan_engine, scan_store, signals
+
+DIA = 86400
+AGORA = 1_796_000_000.0  # 2026-11-30
+
+
+class _Resp:
+    def __init__(self, status, dados):
+        self.status_code = status
+        self._dados = dados
+
+    def json(self):
+        if isinstance(self._dados, Exception):
+            raise self._dados
+        return self._dados
+
+
+def _item(nome, usd, bo=None, count=100, upd="2026-11-30T12:00:00Z"):
+    meta = {"buy_order": bo} if bo is not None else {}
+    return {"market_hash_name": nome, "slug": "x", "icon_url": "i", "type": "t",
+            "liquidity": 70,
+            "prices": [{"price": usd, "count": count, "volume": 0, "meta": meta,
+                        "provider": "steam", "updated_at": upd}]}
+
+
+def _resposta(extra=()):
+    itens = [_item(f"Enchimento {i}", 1.0 + i / 100) for i in range(1000)]
+    itens += list(extra)
+    return {"currency": "USD", "items": itens}
+
+
+@pytest.fixture
+def dados(tmp_path, monkeypatch):
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(scan_store, "_DEFAULT_PATH", tmp_path / "scanner_last.json")
+    monkeypatch.setenv("LODOUT_SKINSTRACK_KEY", "chave-de-teste")
+    fs._CONTEXTO.clear()
+    yield tmp_path
+    fs._CONTEXTO.clear()
+
+
+def _rede(monkeypatch, resposta, ptax=5.0, chamadas=None):
+    def falso(url, **kw):
+        if chamadas is not None:
+            chamadas.append((url, kw))
+        if url == fs.URL_PTAX:
+            if ptax is None:
+                raise httpx.ConnectError("sem rede")
+            return _Resp(200, {"value": [
+                {"cotacaoVenda": ptax - 0.1, "dataHoraCotacao": "2026-11-27 13:00"},
+                {"cotacaoVenda": ptax, "dataHoraCotacao": "2026-11-28 13:00"}]})
+        return resposta() if callable(resposta) else resposta
+    monkeypatch.setattr(fs, "_http_get", falso)
+
+
+def test_resumir_resposta_so_steam_com_preco():
+    dados = {"items": [
+        _item("A", 2.0, bo=1.9, count=7),
+        _item("Sem preço", 0),
+        {"market_hash_name": "Outra loja", "prices": [{"price": 1, "provider": "x"}]},
+        "lixo",
+    ]}
+    r = fs.resumir_resposta(dados)
+    assert list(r) == ["A"]
+    assert r["A"]["usd"] == 2.0 and r["A"]["encomenda_usd"] == 1.9
+    assert r["A"]["anuncios"] == 7 and r["A"]["liquidez"] == 70
+    assert r["A"]["atualizado"] == pytest.approx(1796040000.0)
+
+
+def test_baixar_sem_chave_nao_chama(dados, monkeypatch):
+    monkeypatch.delenv("LODOUT_SKINSTRACK_KEY")
+    chamadas = []
+    _rede(monkeypatch, _Resp(200, _resposta()), chamadas=chamadas)
+    assert fs.baixar(AGORA) == {"ok": False, "erro": "sem chave (LODOUT_SKINSTRACK_KEY)"}
+    assert chamadas == []
+
+
+def test_baixar_ok_conta_a_chamada_e_pede_dolar(dados, monkeypatch):
+    chamadas = []
+    _rede(monkeypatch, _Resp(200, _resposta()), chamadas=chamadas)
+    r = fs.baixar(AGORA)
+    assert r == {"ok": True, "itens": 1000}
+    url, kw = chamadas[0]
+    assert url == fs.URL and kw["params"] == {"currency": "USD"}
+    assert kw["headers"]["X-API-KEY"] == "chave-de-teste"
+    estado = fs._ler_estado()
+    assert fs.chamadas_no_mes(estado, AGORA) == 1
+    assert "chave-de-teste" not in json.dumps(estado)
+    assert fs.carregar_ultimo()["ts"] == AGORA
+
+
+@pytest.mark.parametrize("resposta, erro", [
+    (_Resp(500, {}), "HTTP 500"),
+    (_Resp(200, ValueError("não é json")), "resposta inesperada"),
+    (_Resp(200, {"currency": "BRL", "items": []}), "resposta inesperada"),
+    (_Resp(200, {"currency": "USD", "items": [_item("A", 1)]}), "só 1 itens"),
+])
+def test_baixar_falha_gasta_cota_e_nao_grava(dados, monkeypatch, resposta, erro):
+    _rede(monkeypatch, resposta)
+    assert fs.baixar(AGORA) == {"ok": False, "erro": erro}
+    assert fs.chamadas_no_mes(fs._ler_estado(), AGORA) == 1
+    assert fs.carregar_ultimo() is None
+
+
+def test_baixar_erro_de_rede(dados, monkeypatch):
+    def falha(url, **kw):
+        raise httpx.ConnectTimeout("lento")
+    monkeypatch.setattr(fs, "_http_get", falha)
+    assert fs.baixar(AGORA)["erro"] == "rede: ConnectTimeout"
+
+
+def test_baixar_respeita_a_cota_do_mes(dados, monkeypatch):
+    fs._gravar_estado({"chamadas": {fs._mes(AGORA): fs.LIMITE_MES - fs._RESERVA_MES}})
+    chamadas = []
+    _rede(monkeypatch, _Resp(200, _resposta()), chamadas=chamadas)
+    assert fs.baixar(AGORA)["ok"] is False
+    assert chamadas == []
+
+
+def test_cotacao_ptax(dados, monkeypatch):
+    _rede(monkeypatch, None, ptax=5.4)
+    assert fs.cotacao_ptax(AGORA) == 5.4
+    _rede(monkeypatch, None, ptax=None)
+    assert fs.cotacao_ptax(AGORA) is None
+    _rede(monkeypatch, None, ptax=50.0)
+    assert fs.cotacao_ptax(AGORA) is None
+
+
+def test_calibrar_usa_so_coleta_da_steam():
+    itens = {f"I{i}": {"usd": 2.0} for i in range(40)}
+    scan = {"results": [
+        {"name": f"I{i}", "price": 10.0 + (i % 3) * 0.1, "median": 9.5}
+        for i in range(40)] + [
+        {"name": "I0", "price": 99.0, "fonte": "skinstrack"},
+        {"name": "Velho", "price": 1.0, "median": 0.1}]}
+    cal = fs.calibrar(itens, scan)
+    assert cal["pares"] == 40
+    assert cal["cambio"] == pytest.approx(5.05)
+    assert cal["ajustes"]["I0"] == 0.95
+    assert cal["ajustes"]["Velho"] == fs._AJUSTE_FAIXA[0]
+    assert "cambio" not in fs.calibrar(itens, {"results": scan["results"][:5]})
+
+
+def test_cambio_do_dia_segue_a_ptax():
+    estado = {"cambio_base": 5.3, "ptax_base": 5.0}
+    assert fs.cambio_do_dia(estado, 5.5) == pytest.approx(5.83)
+    assert fs.cambio_do_dia({**estado, "cambio_ultimo": 5.6}, None) == 5.6
+    assert fs.cambio_do_dia({"cambio_base": 5.3}, 5.5) == 5.3
+    assert fs.cambio_do_dia({}, 5.5) is None
+
+
+def test_historico_um_ponto_por_dia(dados):
+    itens = {"A": {"usd": 2.0, "encomenda_usd": 1.5, "anuncios": 3, "atualizado": AGORA}}
+    fs.atualizar_historico(itens, 5.0, AGORA)
+    fs.atualizar_historico({"A": {**itens["A"], "usd": 3.0, "atualizado": AGORA + 60}}, 5.0, AGORA + 60)
+    fs.atualizar_historico({"A": {**itens["A"], "atualizado": AGORA + DIA}}, 5.0, AGORA + DIA)
+    serie = fs.carregar_historico()["A"]
+    assert [p[1] for p in serie] == [15.0, 10.0]
+    assert serie[0][2] == 7.5 and serie[0][3] == 3
+
+
+def _preparar_cenario(dados, monkeypatch, nome="AK-47 | Teste (Field-Tested)"):
+    """Última coleta da Steam (preço 10 em reais, mediana 9.5), cópia da
+    listing page com 40 dias de histórico, e o Skinstrack trazendo o item a
+    2 dólares com encomenda de 1.9."""
+    hist = [{"time": AGORA - (40 - d) * DIA, "price_median": 9.0 + d * 0.01,
+             "purchases": 20} for d in range(40)]
+    scan_engine._guardar_pagina(nome, {"price_history": hist,
+                                       "meta": {"icon_url": "abc", "rarity_id": "x"}},
+                                AGORA - 3 * DIA)
+    resultados = [{"name": nome, "price": 10.0, "median": 9.5, "score": 60,
+                   "category": "Rifles"}]
+    resultados += [{"name": f"Enchimento {i}", "price": 5.0 * (1.0 + i / 100),
+                    "median": 5.0, "score": 50} for i in range(40)]
+    scan_store.save_last_scan("Todas", resultados, now=AGORA - 3 * DIA)
+    _rede(monkeypatch, _Resp(200, _resposta([_item(nome, 2.0, bo=1.9, count=50)])))
+    return nome, hist
+
+
+def test_preparar_calibra_e_monta_a_pagina(dados, monkeypatch):
+    nome, hist = _preparar_cenario(dados, monkeypatch)
+    ctx = fs.preparar(AGORA)
+    assert ctx["novo"] is True and ctx["cambio"] == pytest.approx(5.0)
+    estado = fs._ler_estado()
+    assert estado["cambio_base"] == pytest.approx(5.0) and estado["ptax_base"] == 5.0
+    page, overview = fs.pagina_e_overview(nome)
+    assert overview == {"lowest": 10.0, "median": None, "volume": None}
+    assert page["price_history"][:40] == hist
+    novo = page["price_history"][-1]
+    assert novo["price_median"] == pytest.approx(10.0 * 0.95)
+    assert page["order_book"] == {"best_ask": 10.0, "sell_count": 50, "buy_count": None,
+                                  "best_bid": 9.5, "spread": 0.5}
+    assert page["meta"]["icon_url"] == "abc"
+    assert fs.pagina_e_overview("Não existe") == (None, None)
+
+
+def test_preparar_reaproveita_download_recente(dados, monkeypatch):
+    _preparar_cenario(dados, monkeypatch)
+    fs.preparar(AGORA)
+    chamadas = []
+    _rede(monkeypatch, _Resp(500, {}), chamadas=chamadas)
+    ctx = fs.preparar(AGORA + 3600)
+    assert ctx["novo"] is False
+    assert [u for u, _k in chamadas if u == fs.URL] == []
+
+
+def test_preparar_sem_dado_valido(dados, monkeypatch):
+    _rede(monkeypatch, _Resp(500, {}))
+    assert fs.preparar(AGORA) is None
+    assert fs.pagina_e_overview("x") == (None, None)
+
+
+def test_preparar_sem_calibracao_possivel(dados, monkeypatch):
+    _rede(monkeypatch, _Resp(200, _resposta()))
+    assert fs.preparar(AGORA) is None
+
+
+def test_preparar_dado_velho_demais(dados, monkeypatch):
+    _preparar_cenario(dados, monkeypatch)
+    fs.preparar(AGORA)
+    _rede(monkeypatch, _Resp(500, {}))
+    assert fs.preparar(AGORA + 40 * 3600) is None
+
+
+def test_scan_item_com_skinstrack_sem_volume_nem_steam(dados, monkeypatch):
+    nome, _ = _preparar_cenario(dados, monkeypatch)
+    fs.preparar(AGORA)
+
+    def proibido(*a, **k):
+        raise AssertionError("não pode consultar a Steam")
+    monkeypatch.setattr(scan_engine.steam_api, "get_market_page_data", proibido)
+    monkeypatch.setattr(scan_engine.steam_api, "get_market_overview", proibido)
+    r = scan_engine.scan_item(nome, category="Rifles", fonte="skinstrack")
+    assert r["price"] == 10.0 and r["fonte"] == "skinstrack"
+    assert r["volume"] is None and r["supply"] == 50
+    assert r["encomenda"] == {"maior": 9.5, "pedidos": None}
+    fatores = {b["factor"] for b in r["breakdown"]}
+    assert not fatores & {"supply_demand", "liquidity", "book"}
+    assert r["coletado_em"] == pytest.approx(1796040000.0)
+    assert r["_sombra"] is None
+    # A cópia da Steam não é sobrescrita com o histórico emendado.
+    assert len(scan_engine._ler_pagina_guardada(nome)[1]["price_history"]) == 40
+    assert scan_engine.scan_item("Não existe", fonte="skinstrack") is None
+
+
+def test_run_full_scan_skinstrack_sem_pausa(dados, monkeypatch):
+    nome, _ = _preparar_cenario(dados, monkeypatch)
+    fs.preparar(AGORA)
+
+    def sem_dormir(_s):
+        raise AssertionError("não precisa esperar entre itens")
+    monkeypatch.setattr(scan_engine.time, "sleep", sem_dormir)
+    falhas = []
+    out = scan_engine.run_full_scan({"Rifles": [nome, "Faca rara"]},
+                                    fonte="skinstrack", falhas=falhas)
+    assert [r["name"] for r in out] == [nome]
+    assert falhas == ["Faca rara"]
+
+
+def test_comparar_mostra_antes_e_agora_sem_gravar(dados, monkeypatch):
+    nome, _ = _preparar_cenario(dados, monkeypatch)
+    antes = scan_store.load_last_scan()
+    gravou = []
+    monkeypatch.setattr(signals, "record_item_price", lambda *a, **k: gravou.append(a))
+    saida = io.StringIO()
+    resumo = fs.comparar(saida=saida)
+    assert resumo["itens_com_dado"] == 41 and resumo["cambio"] == pytest.approx(5.0)
+    assert len(resumo["top20_agora"]) == 20 and resumo["dif_nota"]["mediana"] is not None
+    assert resumo["preco_novo_sobre_antigo"]["mediana"] == pytest.approx(1.0)
+    assert gravou == []
+    assert scan_store.load_last_scan() == antes
+    assert json.loads(saida.getvalue())["itens_antes"] == 41
+    assert (dados / "skinstrack" / "comparacao.json").exists()
+
+
+def test_comparar_sem_dado(dados, monkeypatch):
+    _rede(monkeypatch, _Resp(500, {}))
+    saida = io.StringIO()
+    assert fs.comparar(saida=saida) == {}
+    assert "Sem dado" in saida.getvalue()
+
+
+def test_ligado_pela_variavel(monkeypatch):
+    monkeypatch.delenv("LODOUT_FONTE_PRECOS", raising=False)
+    assert fs.ligado() is False
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "Skinstrack")
+    assert fs.ligado() is True
+
+
+# ── worker no modo Skinstrack ────────────────────────────────────────
+
+def test_worker_fonte_skinstrack_quando_ligado(monkeypatch):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "skinstrack")
+    assert worker._fonte_do_ciclo([]) == ("skinstrack", None)
+
+
+def test_worker_sem_dado_do_skinstrack_nao_roda_o_ciclo(monkeypatch):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "skinstrack")
+    monkeypatch.setattr(worker.fonte_skinstrack, "preparar", lambda: None)
+
+    def nao_roda(*a, **k):
+        raise AssertionError("não devia escanear")
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", nao_roda)
+    monkeypatch.setattr(worker.scan_store, "save_last_scan", nao_roda)
+    assert worker.run_once({"Facas": ["A"]}) == []
+
+
+def test_worker_skinstrack_roda_sem_throttle_nem_sem_anuncio(monkeypatch, tmp_path):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "skinstrack")
+    monkeypatch.setattr(worker.fonte_skinstrack, "preparar", lambda: {"ok": 1})
+    recebido = {}
+
+    def falso(categories, relatorio=None, **kw):
+        recebido.update(kw)
+        relatorio["sem_preco"] = ["B"]
+        return [{"name": "A", "score": 70}]
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", falso)
+    monkeypatch.setattr(worker.scan_store, "save_last_scan", lambda *a, **k: None)
+    monkeypatch.setattr(worker.scan_store, "registrar_ciclo", lambda *a, **k: None)
+    monkeypatch.setattr(worker.ranking, "save_snapshot", lambda *a, **k: None)
+    monkeypatch.setattr(worker, "_caminho_sem_anuncio", lambda: tmp_path / "sem.json")
+    worker.run_once({"Facas": ["A", "B"]})
+    assert recebido["fonte"] == "skinstrack"
+    assert recebido["tinham_historico"] is None
+    assert json.loads((tmp_path / "sem.json").read_text()) == {}
+
+
+def test_worker_skinstrack_sem_rodada_rapida(monkeypatch):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "skinstrack")
+    monkeypatch.setenv("LODOUT_TOP_RAPIDO_HORAS", "2")
+    monkeypatch.setattr(worker.time, "sleep", lambda s: None)
+    chamou = []
+    monkeypatch.setattr(worker, "rodada_top", lambda: chamou.append(1))
+    worker._dormir_com_rodadas_top(6 * 3600)
+    assert chamou == []

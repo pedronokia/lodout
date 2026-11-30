@@ -25,7 +25,7 @@ from lodout import (
     gamedata, ranking, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
-from lodout import _paths
+from lodout import _paths, fonte_skinstrack
 from lodout._paths import atomic_write_text, load_json_record
 from lodout.public_site import (
     backtest_diario, catalogo, db_backup, inventario, itens_extras, notas_historico,
@@ -498,6 +498,13 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
     if fonte == "pagina":
         _logger.info("Modo 1 requisição por item (fator de preço %s)",
                      fator_preco)
+    if fonte == "skinstrack":
+        # Preços pelo Skinstrack (30/11/2026): 1 chamada por dia, nenhuma
+        # consulta à Steam. Sem dado recente, o ciclo não grava nada e o
+        # site segue com a coleta anterior (nova tentativa em 1 h, 2 h, 4 h).
+        if not fonte_skinstrack.preparar():
+            _logger.warning("Skinstrack sem dado recente: ciclo não rodou")
+            return []
     if ritmo > 1.0:
         _logger.info("Ciclo anterior levou 429: ritmo %.2fx", ritmo)
     inicio = time.time()
@@ -521,7 +528,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                 _mesclar_relatorios(relatorio_anterior, relatorio))
     # Quem tinha histórico no ciclo anterior: página sem histórico agora,
     # em sequência, é suspeita de throttle silencioso (scan_engine).
-    tinham_historico = {
+    tinham_historico = None if fonte == "skinstrack" else {
         r["name"] for r in (anterior or {}).get("results") or []
         if ((r.get("data_quality") or {}).get("n") or 0) > 0}
     steam_api.limpar_cache_paginas()
@@ -554,6 +561,10 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         _logger.warning("Throttle silencioso detectado %d vez(es)",
                         relatorio["throttle_silencioso"])
     sem_preco = relatorio.get("sem_preco") or []
+    if fonte == "skinstrack":
+        # Item fora da lista do Skinstrack não é "sem anúncio" na Steam:
+        # fica com o dado anterior, sem entrar em espera.
+        sem_preco = []
     # Falha em massa (rede da VM fora, Steam mudou a página) não é "item
     # sem anúncio": só conta quando o ciclo trouxe preço pra maioria.
     # Sem esta trava, 3 ciclos sem rede punham o site inteiro em espera.
@@ -799,6 +810,8 @@ def _fonte_do_ciclo(historico: "list[dict]") -> "tuple[str, float | None]":
     não há priceoverview pra comparar). Quando o histórico de ciclos não
     tiver mais nenhuma comparação boa, um ciclo volta ao modo completo e
     mede de novo -- o modo se revalida sozinho."""
+    if fonte_skinstrack.ligado():
+        return "skinstrack", None
     if str(ambiente("SCAN_FONTE", "ambas")).strip().lower() != "pagina":
         return "ambas", None
     for c in reversed(historico):
@@ -990,6 +1003,8 @@ def _dormir_com_rodadas_top(espera_s: float, permitido: bool = True) -> None:
         horas = float(ambiente("TOP_RAPIDO_HORAS", _TOP_RAPIDO_HORAS_DEFAULT))
     except (TypeError, ValueError):
         horas = _TOP_RAPIDO_HORAS_DEFAULT
+    if fonte_skinstrack.ligado():
+        horas = 0  # a rodada rápida consulta a Steam, que barra a VM
     if not permitido or horas <= 0:
         _esperar(espera_s, permitido)
         return

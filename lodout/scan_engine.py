@@ -10,7 +10,7 @@ import math
 import time
 from typing import Callable
 
-from lodout import _paths, cases, discovery, scan_targets, signals, steam_api
+from lodout import _paths, cases, discovery, fonte_skinstrack, scan_targets, signals, steam_api
 from lodout.prices import PriceCache
 from lodout import textos
 
@@ -109,8 +109,16 @@ def scan_item(name: str, category: str | None = None,
     """
     overview_real = False
     fator_ritmo = max(1.0, float(ritmo or 1.0))
+    skinstrack = fonte == "skinstrack"
     try:
-        if steam_api.has_cached_page_data(name):
+        if skinstrack:
+            # Preço do dia pelo Skinstrack (30/11/2026): nenhuma consulta à
+            # Steam; o histórico é o guardado da Steam + 1 ponto por dia.
+            page, overview = fonte_skinstrack.pagina_e_overview(name)
+            if overview is None:
+                return None
+            fator_preco = 1.0
+        elif steam_api.has_cached_page_data(name):
             # Página emprestada de um desgaste "irmão" (mesmo payload da
             # listing page): economiza a requisição pesada, mas o book é de
             # outro desgaste e o histórico não diz o preço de AGORA. Mesma
@@ -161,6 +169,11 @@ def scan_item(name: str, category: str | None = None,
             median = m_24 if m_24 is not None else lowest
         if volume is None:
             volume = v_24
+
+    if skinstrack:
+        # Sem volume no Skinstrack: 0 viraria "Muito mais à venda do que se
+        # vende (-10)" para todo item. Sem dado, sem fator.
+        volume = None
 
     if lowest is None:
         return None
@@ -223,7 +236,9 @@ def scan_item(name: str, category: str | None = None,
     )
 
     ob_approx = bool(page.get("order_book_approx")) if page else False
-    _guardar_copia_da_pagina(name, page)
+    if not skinstrack:
+        # A cópia guardada é o histórico da Steam; o do Skinstrack fica à parte.
+        _guardar_copia_da_pagina(name, page)
     # Só mede comparação página vs priceoverview quando o priceoverview foi
     # realmente consultado; no modo `fonte="pagina"` com overview sintetizado
     # da própria página, gravar `_sombra` mascararia a revalidação do modo.
@@ -238,7 +253,9 @@ def scan_item(name: str, category: str | None = None,
         "name": name,
         # Momento da coleta deste item -- o worker usa pra manter o dado
         # do ciclo anterior (marcado) quando o item falha no ciclo atual.
-        "coletado_em": time.time(),
+        "coletado_em": ((page or {}).get("coletado_em") or time.time()
+                        if skinstrack else time.time()),
+        **({"fonte": "skinstrack"} if skinstrack else {}),
         "price": lowest,
         "median": median,
         "score": score,
@@ -815,7 +832,8 @@ def run_full_scan(categories: "dict[str, list[str]] | None" = None,
                     relatorio["abortado"] = True
                 sem_resultado.extend(n for n, _c in items[i + 1:])
                 break
-        time.sleep(steam_api.RATE_LIMIT_DELAY_S * ritmo)
+        if fonte != "skinstrack":
+            time.sleep(steam_api.RATE_LIMIT_DELAY_S * ritmo)
 
     _libera_suspeitos()
     for name, cat in adiados:

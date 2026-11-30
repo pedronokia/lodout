@@ -13,6 +13,13 @@
 #             libstoragemgmt, rpcbind, gssproxy, dtprobed). Pedido do
 #             usuário em 23/11, para sobrar memória na VM de 1 GB.
 #   religar -> desfaz o "aliviar" (liga os mesmos serviços de novo).
+#   skinstrack-comparar -> (30/11) baixa os preços do dia no Skinstrack
+#             (1 das 50 chamadas do mês, se o download do dia ainda não foi
+#             feito) e mostra as notas novas ao lado das últimas notas da
+#             Steam. Não grava scan nem ranking; o site não muda. A chave
+#             (segredo SKINSTRACK_API_KEY) entra só no processo da
+#             comparação e não aparece no log.
+#   skinstrack-estado -> chamadas do mês, cotação e último download.
 name: manutencao-vm
 
 on:
@@ -21,7 +28,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, logs, aliviar, religar, swap]
+        options: [estado, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado]
         required: true
 
 permissions:
@@ -40,11 +47,12 @@ jobs:
         uses: appleboy/ssh-action@v1.2.5
         env:
           ACAO: ${{ inputs.acao }}
+          SKINSTRACK_API_KEY: ${{ secrets.SKINSTRACK_API_KEY }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: opc
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          envs: ACAO
+          envs: ACAO,SKINSTRACK_API_KEY
           command_timeout: 10m
           script: |
             set -euo pipefail
@@ -85,6 +93,18 @@ jobs:
                 echo "Swap de 4 GB criado e ligado."
               fi
             fi
+            case "$ACAO" in skinstrack-*)
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
+              if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
+              if [ "$ACAO" = "skinstrack-comparar" ]; then
+                export LODOUT_SKINSTRACK_KEY="${SKINSTRACK_API_KEY:-}"
+                sudo --preserve-env=LODOUT_SKINSTRACK_KEY docker exec -e LODOUT_SKINSTRACK_KEY "$W" \
+                  python -m lodout.fonte_skinstrack comparar
+              else
+                sudo docker exec "$W" python -m lodout.fonte_skinstrack estado
+              fi
+              exit 0;;
+            esac
             if [ "$ACAO" = "logs" ]; then
               # Só leitura (30/11): as últimas linhas do worker, para ver o
               # que a Steam respondeu. O log da tarefa é público no GitHub:

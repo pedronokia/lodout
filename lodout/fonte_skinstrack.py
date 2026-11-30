@@ -1,0 +1,547 @@
+"""Preços do Mercado da Steam pelo Skinstrack (desde 30/11/2026).
+
+Por quê: desde 28/11 a Steam responde 429 a toda consulta do Mercado que sai
+de rede de servidor (VM da Oracle, IP novo, Cloudflare); do navegador de uma
+casa a mesma página abre normal. O plano grátis do Skinstrack
+(`/v2/free/items`) devolve, numa chamada só, o menor preço, quantos anúncios
+há e a maior encomenda de cada item do Mercado da Steam, com até 4 h de
+atraso. Limite: 50 chamadas por mês; o worker faz 1 por dia.
+
+O que a resposta traz e o que não traz (medido em 30/11, 15.924 itens):
+  - `price` e `count` (menor preço e anúncios à venda);
+  - `meta.buy_order`, a maior encomenda, que vem SEMPRE em dólar, mesmo
+    pedindo `currency=BRL`. Por isso a chamada é em dólar e tudo é
+    convertido aqui pela mesma cotação (a diferença entre anúncio e
+    encomenda não depende dela);
+  - `volume` vem 0 e não há o NÚMERO de encomendas: os fatores de volume
+    ("Vende muito perto do que tem à venda", "Muito negociado") e o do livro
+    de ofertas ("Mais gente querendo comprar") ficam sem dado. Nada é
+    inventado no lugar.
+  - Nenhum histórico: o histórico de cada item é o da Steam guardado até o
+    bloqueio (`scan_engine._ler_pagina_guardada`) mais 1 ponto por dia
+    daqui (`historico.json.gz`).
+
+Cotação: reais por dólar medidos uma vez contra a última coleta feita na
+Steam (mediana de preço em reais ÷ preço em dólar daqui, nos itens dos dois)
+-- é a conversão da própria Steam -- e depois acompanhada pela PTAX do Banco
+Central (`cotacao_ptax`), que é pública e grátis.
+
+Junção do histórico: a Steam guarda a MEDIANA das vendas; daqui vem o MENOR
+ANÚNCIO, que costuma ficar um pouco acima. Para não criar uma "subida" falsa
+na emenda, cada item guarda `ajuste` = mediana ÷ menor preço da sua última
+coleta na Steam (mesmo instante), e os pontos novos do histórico usam
+`preço × ajuste`. O preço mostrado no site continua o menor anúncio.
+
+Termos do Skinstrack: o uso em projeto que acrescenta valor é permitido;
+revender os dados crus ou montar uma API concorrente, não. A chave fica no
+segredo SKINSTRACK_API_KEY do GitHub e chega ao worker como
+`LODOUT_SKINSTRACK_KEY`; nunca vai para log nem para o disco.
+"""
+from __future__ import annotations
+
+import gzip
+import json
+import logging
+import statistics
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import httpx
+
+from lodout import _paths
+from lodout._ambiente import ambiente
+
+_logger = logging.getLogger(__name__)
+
+URL = "https://api.skinstrack.com/v2/free/items"
+URL_PTAX = ("https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/"
+            "CotacaoDolarPeriodo(dataInicial=@dataInicial,"
+            "dataFinalCotacao=@dataFinalCotacao)")
+
+LIMITE_MES = 50
+# Sobra do mês para testes à mão e para uma falha ou outra.
+_RESERVA_MES = 5
+_RENOVA_H_PADRAO = 20.0
+# Dado do Skinstrack mais velho que isto não vira coleta nova.
+_VALIDADE_H = 36.0
+_HIST_DIAS = 400
+_AJUSTE_FAIXA = (0.75, 1.05)
+_CAMBIO_FAIXA = (3.0, 9.0)
+_CALIBRA_MIN_PARES = 30
+_TIMEOUT_S = 120.0
+
+# Contexto do ciclo em curso (preenchido por `preparar`).
+_CONTEXTO: dict = {}
+
+
+# ── Caminhos e estado ────────────────────────────────────────────────
+
+def _pasta() -> Path:
+    return _paths.DATA_DIR / "skinstrack"
+
+
+def _arq_ultimo() -> Path:
+    return _pasta() / "ultimo.json.gz"
+
+
+def _arq_historico() -> Path:
+    return _pasta() / "historico.json.gz"
+
+
+def _arq_estado() -> Path:
+    return _pasta() / "estado.json"
+
+
+def ligado() -> bool:
+    return str(ambiente("FONTE_PRECOS", "steam")).strip().lower() == "skinstrack"
+
+
+def _chave() -> str:
+    return str(ambiente("SKINSTRACK_KEY", "") or "").strip()
+
+
+def _ler_estado() -> dict:
+    dados = _paths.load_json_record(_arq_estado(), {})
+    return dados if isinstance(dados, dict) else {}
+
+
+def _gravar_estado(estado: dict) -> None:
+    _pasta().mkdir(parents=True, exist_ok=True)
+    _paths.atomic_write_text(_arq_estado(), json.dumps(estado, ensure_ascii=False))
+
+
+def _ler_gz(arq: Path):
+    try:
+        return json.loads(gzip.decompress(arq.read_bytes()).decode("utf-8"))
+    except FileNotFoundError:
+        return None
+    except Exception:
+        _logger.warning("arquivo ilegível do Skinstrack: %s", arq.name)
+        return None
+
+
+def _gravar_gz(arq: Path, dados) -> None:
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    _paths.atomic_write_bytes(arq, gzip.compress(
+        json.dumps(dados, ensure_ascii=False, separators=(",", ":")).encode("utf-8")))
+
+
+def _mes(agora: float) -> str:
+    return time.strftime("%Y-%m", time.gmtime(agora))
+
+
+def chamadas_no_mes(estado: dict, agora: float) -> int:
+    return int((estado.get("chamadas") or {}).get(_mes(agora)) or 0)
+
+
+def _ts_iso(texto) -> "float | None":
+    if not isinstance(texto, str) or not texto:
+        return None
+    try:
+        return datetime.fromisoformat(texto.replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+# ── Download (1 chamada) ─────────────────────────────────────────────
+
+def _http_get(url: str, **kw) -> httpx.Response:
+    """Ponto único de rede (os testes trocam por um falso)."""
+    return httpx.get(url, **kw)
+
+
+def _numero(v) -> "float | None":
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    return float(v) if v > 0 else None
+
+
+def resumir_resposta(dados: dict) -> "dict[str, dict]":
+    """Resposta da API -> {nome: {usd, anuncios, encomenda_usd, liquidez,
+    atualizado}}, só com preço da Steam."""
+    out: "dict[str, dict]" = {}
+    for it in dados.get("items") or []:
+        if not isinstance(it, dict):
+            continue
+        nome = it.get("market_hash_name")
+        if not isinstance(nome, str) or not nome:
+            continue
+        steam = next((p for p in it.get("prices") or []
+                      if isinstance(p, dict) and p.get("provider") == "steam"), None)
+        if not steam:
+            continue
+        usd = _numero(steam.get("price"))
+        if usd is None:
+            continue
+        anuncios = steam.get("count")
+        out[nome] = {
+            "usd": usd,
+            "anuncios": (int(anuncios) if isinstance(anuncios, (int, float))
+                         and not isinstance(anuncios, bool) else None),
+            "encomenda_usd": _numero((steam.get("meta") or {}).get("buy_order")),
+            "liquidez": it.get("liquidity") if isinstance(it.get("liquidity"), (int, float)) else None,
+            "atualizado": _ts_iso(steam.get("updated_at")),
+        }
+    return out
+
+
+def baixar(agora: "float | None" = None) -> dict:
+    """Faz a chamada do dia e guarda o resumo em `ultimo.json.gz`.
+    Devolve {"ok", "itens"|"erro"}. Conta a chamada antes de fazê-la (uma
+    falha também gasta a cota)."""
+    agora = time.time() if agora is None else agora
+    chave = _chave()
+    if not chave:
+        return {"ok": False, "erro": "sem chave (LODOUT_SKINSTRACK_KEY)"}
+    estado = _ler_estado()
+    usadas = chamadas_no_mes(estado, agora)
+    if usadas >= LIMITE_MES - _RESERVA_MES:
+        return {"ok": False, "erro": f"cota do mês: {usadas} chamadas"}
+    chamadas = dict(estado.get("chamadas") or {})
+    chamadas = {m: n for m, n in chamadas.items() if m >= _mes(agora - 62 * 86400)}
+    chamadas[_mes(agora)] = usadas + 1
+    estado["chamadas"] = chamadas
+    estado["ultima_tentativa_ts"] = agora
+    _gravar_estado(estado)
+    try:
+        resp = _http_get(URL, params={"currency": "USD"},
+                         headers={"X-API-KEY": chave, "Accept": "application/json"},
+                         timeout=_TIMEOUT_S)
+    except httpx.HTTPError as e:
+        erro = f"rede: {type(e).__name__}"
+        estado["ultimo_erro"] = erro
+        _gravar_estado(estado)
+        return {"ok": False, "erro": erro}
+    if resp.status_code != 200:
+        erro = f"HTTP {resp.status_code}"
+        estado["ultimo_erro"] = erro
+        _gravar_estado(estado)
+        return {"ok": False, "erro": erro}
+    try:
+        dados = resp.json()
+    except ValueError:
+        dados = None
+    if not isinstance(dados, dict) or str(dados.get("currency") or "USD").upper() != "USD":
+        estado["ultimo_erro"] = "resposta inesperada"
+        _gravar_estado(estado)
+        return {"ok": False, "erro": "resposta inesperada"}
+    itens = resumir_resposta(dados)
+    if len(itens) < 1000:
+        estado["ultimo_erro"] = f"só {len(itens)} itens"
+        _gravar_estado(estado)
+        return {"ok": False, "erro": f"só {len(itens)} itens"}
+    _gravar_gz(_arq_ultimo(), {"ts": agora, "itens": itens})
+    estado["ultimo_ok_ts"] = agora
+    estado["ultimo_itens"] = len(itens)
+    estado.pop("ultimo_erro", None)
+    _gravar_estado(estado)
+    _logger.info("Skinstrack: %d itens baixados (%d chamadas no mês)",
+                 len(itens), usadas + 1)
+    return {"ok": True, "itens": len(itens)}
+
+
+def carregar_ultimo() -> "dict | None":
+    dados = _ler_gz(_arq_ultimo())
+    if not isinstance(dados, dict) or not isinstance(dados.get("itens"), dict):
+        return None
+    return dados
+
+
+# ── Cotação ──────────────────────────────────────────────────────────
+
+def cotacao_ptax(agora: "float | None" = None) -> "float | None":
+    """Dólar PTAX (venda) mais recente dos últimos 7 dias, do Banco Central.
+    None se a consulta falhar."""
+    agora = time.time() if agora is None else agora
+    fim = datetime.fromtimestamp(agora, timezone.utc)
+    ini = fim - timedelta(days=7)
+    params = {
+        "@dataInicial": ini.strftime("'%m-%d-%Y'"),
+        "@dataFinalCotacao": fim.strftime("'%m-%d-%Y'"),
+        "$format": "json",
+        "$select": "cotacaoVenda,dataHoraCotacao",
+    }
+    try:
+        resp = _http_get(URL_PTAX, params=params, timeout=30.0)
+        valores = [v for v in (resp.json().get("value") or [])
+                   if isinstance(v, dict)] if resp.status_code == 200 else []
+    except (httpx.HTTPError, ValueError, AttributeError):
+        return None
+    if not valores:
+        return None
+    ultimo = max(valores, key=lambda v: str(v.get("dataHoraCotacao") or ""))
+    v = _numero(ultimo.get("cotacaoVenda"))
+    return v if v and _CAMBIO_FAIXA[0] <= v <= _CAMBIO_FAIXA[1] else None
+
+
+def _resultados_da_steam(scan: "dict | None") -> list:
+    return [r for r in (scan or {}).get("results") or []
+            if isinstance(r, dict) and r.get("fonte") != "skinstrack"
+            and not r.get("mantido_do_ciclo_anterior")]
+
+
+def calibrar(itens: "dict[str, dict]", scan: "dict | None") -> dict:
+    """Mede, uma vez, a cotação da Steam (reais do último scan feito na
+    Steam ÷ dólar daqui) e o `ajuste` mediana/menor preço de cada item."""
+    razoes, ajustes = [], {}
+    for r in _resultados_da_steam(scan):
+        nome, preco, mediana = r.get("name"), r.get("price"), r.get("median")
+        if not isinstance(preco, (int, float)) or preco <= 0:
+            continue
+        it = itens.get(nome)
+        if it and it.get("usd"):
+            razoes.append(float(preco) / it["usd"])
+        if isinstance(mediana, (int, float)) and mediana > 0:
+            k = float(mediana) / float(preco)
+            ajustes[nome] = round(min(_AJUSTE_FAIXA[1], max(_AJUSTE_FAIXA[0], k)), 4)
+    out: dict = {"pares": len(razoes), "ajustes": ajustes}
+    if len(razoes) >= _CALIBRA_MIN_PARES:
+        cambio = statistics.median(razoes)
+        if _CAMBIO_FAIXA[0] <= cambio <= _CAMBIO_FAIXA[1]:
+            out["cambio"] = round(cambio, 4)
+    return out
+
+
+def cambio_do_dia(estado: dict, ptax: "float | None") -> "float | None":
+    base = estado.get("cambio_base")
+    if not isinstance(base, (int, float)):
+        return None
+    base_ptax = estado.get("ptax_base")
+    if ptax and isinstance(base_ptax, (int, float)) and base_ptax > 0:
+        return round(float(base) * ptax / float(base_ptax), 4)
+    ultimo = estado.get("cambio_ultimo")
+    return float(ultimo) if isinstance(ultimo, (int, float)) else float(base)
+
+
+# ── Histórico diário ─────────────────────────────────────────────────
+
+def _dia(ts: float) -> int:
+    return int(ts // 86400)
+
+
+def atualizar_historico(itens: "dict[str, dict]", cambio: float,
+                        ts: float) -> int:
+    """Um ponto por item por dia (UTC): [ts, reais, encomenda_reais, anuncios].
+    Um segundo download no mesmo dia substitui o ponto do dia."""
+    hist = _ler_gz(_arq_historico())
+    if not isinstance(hist, dict):
+        hist = {}
+    corte = ts - _HIST_DIAS * 86400
+    for nome, it in itens.items():
+        t = it.get("atualizado") or ts
+        ponto = [round(t), round(it["usd"] * cambio, 2),
+                 (round(it["encomenda_usd"] * cambio, 2)
+                  if it.get("encomenda_usd") else None),
+                 it.get("anuncios")]
+        serie = [p for p in hist.get(nome) or []
+                 if isinstance(p, list) and len(p) >= 2 and p[0] >= corte
+                 and _dia(p[0]) != _dia(ponto[0])]
+        serie.append(ponto)
+        serie.sort(key=lambda p: p[0])
+        hist[nome] = serie
+    _gravar_gz(_arq_historico(), hist)
+    return len(hist)
+
+
+def carregar_historico() -> dict:
+    hist = _ler_gz(_arq_historico())
+    return hist if isinstance(hist, dict) else {}
+
+
+# ── Preparar o ciclo ─────────────────────────────────────────────────
+
+def preparar(agora: "float | None" = None, baixar_se_preciso: bool = True) -> "dict | None":
+    """Deixa o contexto do ciclo pronto: baixa se o último download tiver
+    mais de `LODOUT_SKINSTRACK_RENOVA_H` horas (padrão 20), calibra a
+    cotação na primeira vez e grava o ponto do dia. None se não há dado
+    recente o bastante para uma coleta."""
+    agora = time.time() if agora is None else agora
+    try:
+        renova_h = float(ambiente("SKINSTRACK_RENOVA_H", _RENOVA_H_PADRAO))
+    except (TypeError, ValueError):
+        renova_h = _RENOVA_H_PADRAO
+    ultimo = carregar_ultimo()
+    novo = False
+    if baixar_se_preciso and (not ultimo or agora - float(ultimo["ts"]) >= renova_h * 3600):
+        r = baixar(agora)
+        if r.get("ok"):
+            ultimo, novo = carregar_ultimo(), True
+        else:
+            _logger.warning("Skinstrack: download falhou (%s)", r.get("erro"))
+    if not ultimo or agora - float(ultimo["ts"]) > _VALIDADE_H * 3600:
+        _CONTEXTO.clear()
+        return None
+    itens = ultimo["itens"]
+    estado = _ler_estado()
+    if not isinstance(estado.get("cambio_base"), (int, float)):
+        from lodout import scan_store
+        cal = calibrar(itens, scan_store.load_last_scan())
+        if "cambio" not in cal:
+            _logger.warning("Skinstrack: sem cotação calibrada (%d pares)", cal["pares"])
+            _CONTEXTO.clear()
+            return None
+        estado.update(cambio_base=cal["cambio"], calibrado_ts=agora,
+                      calibrado_pares=cal["pares"], ajustes=cal["ajustes"],
+                      ptax_base=cotacao_ptax(agora))
+    ptax = cotacao_ptax(agora) if novo or "cambio_ultimo" not in estado else None
+    cambio = cambio_do_dia(estado, ptax)
+    if not cambio:
+        _CONTEXTO.clear()
+        return None
+    if ptax:
+        estado["ptax_ultimo"] = ptax
+    estado["cambio_ultimo"] = cambio
+    _gravar_estado(estado)
+    if novo or not carregar_historico():
+        atualizar_historico(itens, cambio, float(ultimo["ts"]))
+    _CONTEXTO.clear()
+    _CONTEXTO.update(ts=float(ultimo["ts"]), novo=novo, cambio=cambio,
+                     itens=itens, ajustes=estado.get("ajustes") or {},
+                     historico=carregar_historico())
+    return dict(_CONTEXTO)
+
+
+# ── Dados de um item no formato da listing page ──────────────────────
+
+def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":
+    """(page, overview) como `steam_api` devolveria, montados com o dado do
+    ciclo (`preparar`). (None, None) se o item não veio."""
+    ctx = _CONTEXTO
+    it = (ctx.get("itens") or {}).get(name)
+    cambio = ctx.get("cambio")
+    if not it or not cambio:
+        return None, None
+    menor = round(it["usd"] * cambio, 2)
+    encomenda = (round(it["encomenda_usd"] * cambio, 2)
+                 if it.get("encomenda_usd") else None)
+
+    from lodout import scan_engine  # import tardio: scan_engine importa este
+    guardada = scan_engine._ler_pagina_guardada(name)
+    pagina_steam = guardada[1] if guardada else {}
+    hist_steam = [p for p in pagina_steam.get("price_history") or []
+                  if isinstance(p, dict) and isinstance(p.get("time"), (int, float))]
+    fim_steam = max((p["time"] for p in hist_steam), default=0)
+    ajuste = float((ctx.get("ajustes") or {}).get(name) or 1.0)
+    novos = [{"time": float(p[0]), "price_median": round(p[1] * ajuste, 4),
+              "purchases": None}
+             for p in (ctx.get("historico") or {}).get(name) or []
+             if p[0] > fim_steam and isinstance(p[1], (int, float))]
+    livro = {"best_ask": menor, "sell_count": it.get("anuncios"),
+             "buy_count": None}
+    if encomenda:
+        livro["best_bid"] = encomenda
+        livro["spread"] = round(menor - encomenda, 2)
+    meta = dict(pagina_steam.get("meta") or {})
+    page = {"price_history": hist_steam + novos, "order_book": livro,
+            "order_book_approx": False, "meta": meta,
+            "coletado_em": it.get("atualizado") or ctx.get("ts")}
+    overview = {"lowest": menor, "median": None, "volume": None}
+    return page, overview
+
+
+# ── Comparação antes de ligar ────────────────────────────────────────
+
+def comparar(saida=sys.stdout) -> dict:
+    """Notas com o Skinstrack ao lado das últimas notas da Steam, para o
+    usuário ver antes de ligar. Não grava scan nem ranking; o único efeito
+    é o download do dia (se preciso) e o histórico do Skinstrack."""
+    from lodout import scan_engine, scan_store, signals
+
+    ctx = preparar()
+    if not ctx:
+        print("Sem dado do Skinstrack (veja a chave e a cota).", file=saida)
+        return {}
+    scan = scan_store.load_last_scan() or {}
+    antigos = {r["name"]: r for r in scan.get("results") or [] if r.get("name")}
+    gravadores = ("record_item_price", "record_item_volume", "record_item_supply")
+    originais = {g: getattr(signals, g) for g in gravadores}
+    for g in gravadores:
+        setattr(signals, g, lambda *a, **k: None)
+    novos = {}
+    try:
+        for nome, r in antigos.items():
+            try:
+                novo = scan_engine.scan_item(nome, category=r.get("category"),
+                                             fonte="skinstrack")
+            except Exception as e:  # um item ruim não derruba a comparação
+                print(f"erro em {nome}: {type(e).__name__}", file=saida)
+                novo = None
+            if novo:
+                novos[nome] = novo
+    finally:
+        for g, f in originais.items():
+            setattr(signals, g, f)
+
+    pares = [(antigos[n], novos[n]) for n in novos]
+    difs = [nv["score"] - av.get("score", 0) for av, nv in pares
+            if isinstance(av.get("score"), (int, float))]
+    razao_preco = [nv["price"] / av["price"] for av, nv in pares
+                   if isinstance(av.get("price"), (int, float)) and av["price"] > 0]
+    razao_enc = [nv["encomenda"]["maior"] / av["encomenda"]["maior"]
+                 for av, nv in pares
+                 if (av.get("encomenda") or {}).get("maior")
+                 and (nv.get("encomenda") or {}).get("maior")]
+
+    def _fatores(rs):
+        c: dict = {}
+        for r in rs:
+            for b in r.get("breakdown") or []:
+                c[b["factor"]] = c.get(b["factor"], 0) + 1
+        return c
+
+    def _q(vals, q):
+        if not vals:
+            return None
+        s = sorted(vals)
+        return round(s[min(len(s) - 1, int(q * len(s)))], 3)
+
+    def _top(rs):
+        return [r["name"] for r in sorted(rs, key=lambda r: -(r.get("score") or 0))[:20]]
+
+    top_antigo = _top([a for a, _n in pares])
+    top_novo = _top([n for _a, n in pares])
+    resumo = {
+        "cambio": ctx["cambio"],
+        "itens_antes": len(antigos),
+        "itens_com_dado": len(novos),
+        "sem_dado": sorted(set(antigos) - set(novos))[:30],
+        "dif_nota": {"media": round(statistics.mean(difs), 1) if difs else None,
+                     "mediana": _q(difs, 0.5),
+                     "p10": _q(difs, 0.1), "p90": _q(difs, 0.9),
+                     "iguais": sum(1 for d in difs if d == 0),
+                     "ate_5": sum(1 for d in difs if abs(d) <= 5),
+                     "mais_de_15": sum(1 for d in difs if abs(d) > 15)},
+        "nota_media": {"antes": round(statistics.mean(a.get("score") or 0 for a, _ in pares), 1) if pares else None,
+                       "agora": round(statistics.mean(n["score"] for _, n in pares), 1) if pares else None},
+        "preco_novo_sobre_antigo": {"p10": _q(razao_preco, 0.1), "mediana": _q(razao_preco, 0.5),
+                                    "p90": _q(razao_preco, 0.9)},
+        "encomenda_nova_sobre_antiga": {"itens": len(razao_enc), "p10": _q(razao_enc, 0.1),
+                                        "mediana": _q(razao_enc, 0.5), "p90": _q(razao_enc, 0.9)},
+        "fatores_antes": _fatores([a for a, _ in pares]),
+        "fatores_agora": _fatores([n for _, n in pares]),
+        "top20_antes": top_antigo,
+        "top20_agora": top_novo,
+        "top20_em_comum": len(set(top_antigo) & set(top_novo)),
+        "exemplos": [{"item": a["name"], "antes": a.get("score"), "agora": n["score"],
+                      "preco_antes": a.get("price"), "preco_agora": n["price"],
+                      "fatores_agora": [b["label"] for b in n.get("breakdown") or []]}
+                     for a, n in sorted(pares, key=lambda p: -(p[1]["score"]))[:10]],
+    }
+    _paths.atomic_write_text(_pasta() / "comparacao.json",
+                             json.dumps(resumo, ensure_ascii=False, indent=1))
+    print(json.dumps(resumo, ensure_ascii=False, indent=1), file=saida)
+    return resumo
+
+
+if __name__ == "__main__":  # pragma: no cover - uso pela manutenção da VM
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if sys.argv[1:] == ["comparar"]:
+        comparar()
+    elif sys.argv[1:] == ["estado"]:
+        e = _ler_estado()
+        print(json.dumps({k: v for k, v in e.items() if k != "ajustes"},
+                         ensure_ascii=False, indent=1))
+    else:
+        print("uso: python -m lodout.fonte_skinstrack comparar|estado")
