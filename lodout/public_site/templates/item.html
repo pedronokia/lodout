@@ -127,15 +127,21 @@
     {% include "partials/_na_sua_conta.html" %}
     {% include "partials/_simulador.html" %}
     <h2 class="secao-titulo">Por quê</h2>
-    {% if not item.breakdown %}
+    {#- Sem fatores (crítica 29/11, 2ª rodada): a nota 50 parecia uma nota
+        média, mas era o ponto de partida sem nada somado -- muitas vezes
+        porque a coleta não trouxe a fila. O extrato aparece igual, dizendo
+        isso. Sem breakdown nenhum (dado antigo), fica o texto de antes. -#}
+    {% if not item.breakdown and item.nota_soma is none %}
     <p>{{ item.reasons|join("; ") if item.reasons else "Sem fator em destaque" }}</p>
-    {% endif %}
-    {% if item.breakdown %}
+    {% else %}
     {# Extrato (29/11): a conta inteira, para a nota não parecer arbitrária
        -- ponto de partida, cada fator e o total que dá a nota de hoje. #}
     <ul class="lista-breakdown lista-motivos">
       {% if item.nota_soma is not none %}
       <li class="delta-neutro extrato-partida"><span class="breakdown-pontos" aria-label="50 pontos">50</span><span class="breakdown-texto">Ponto de partida: todo item começa aqui</span></li>
+      {% endif %}
+      {% if not item.breakdown %}
+      <li class="delta-neutro extrato-vazio"><span class="breakdown-pontos" aria-label="0 pontos">0</span><span class="breakdown-texto">Nenhum fator somou ou tirou pontos{% if not fila_encomenda %}: a última coleta não trouxe a fila de encomendas, que costuma dar os maiores pontos{% endif %}</span></li>
       {% endif %}
       {% for b in item.breakdown %}
       {% set pts = b.delta|pontos_fmt %}

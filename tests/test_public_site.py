@@ -7318,3 +7318,62 @@ def test_home_sem_sobretitulo_e_abertura_curta(client, monkeypatch, tmp_path):
     hero = body.split('class="hero-destaque"', 1)[1].split("</section>", 1)[0]
     titulo = hero.index('<h2 class="hero-destaque-titulo">')
     assert hero.index("Item Alto", titulo) < hero.index('class="hero-destaque-quando">Destaque do dia', titulo)
+
+
+def test_medidor_de_liquidez_usa_as_faixas_do_sinal():
+    """Crítica 29/11 (2ª rodada): o CSS tinha raso/medio/profundo e o
+    template gera as faixas de signals.liquidity_depth; "Líquida" aparecia
+    com 0 de 4 barras."""
+    from pathlib import Path
+    css = (Path(server.__file__).parent / "static" / "style.css").read_text(encoding="utf-8")
+    for faixa in server._LIQUIDEZ_LABELS:
+        assert f".gauge-liquidez-{faixa.replace('_', '-')} " in css, faixa
+    assert "gauge-liquidez-raso" not in css and "gauge-liquidez-profundo" not in css
+
+
+def test_ranking_mesmo_dia_mostra_a_hora():
+    """Crítica 29/11: as fotos comparadas caíam no mesmo dia e saía
+    "de 27/11 para 27/11"."""
+    import datetime as _dt
+    base = _dt.datetime(2026, 11, 27, 1, 5, tzinfo=server.fmt.FUSO_BR).timestamp()
+    r = server._quando_comparacao({"ts": base + 22 * 3600}, {"ts": base})
+    assert r == {"atual_quando": "27/11, 23h05", "anterior_quando": "27/11, 1h05"}
+    r = server._quando_comparacao({"ts": base + 26 * 3600}, {"ts": base})
+    assert r == {"atual_quando": "28/11", "anterior_quando": "27/11"}
+
+
+def test_item_sem_fatores_mostra_o_extrato_e_o_motivo(client, monkeypatch, tmp_path):
+    """Crítica 29/11: a nota 50 sem fatores parecia nota média."""
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "Neutro", "score": 50, "price": 3.7, "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": []},
+    ])
+    porque = client.get("/item/Neutro").data.decode("utf-8").split(">Por quê<", 1)[1].split("Como a nota", 1)[0]
+    assert "Ponto de partida" in porque and ">= 50<" in porque
+    assert "Nenhum fator somou ou tirou pontos: a última coleta não trouxe a fila" in porque
+
+
+def test_ranking_marca_nota_de_hoje_sem_fatores(client, monkeypatch, tmp_path):
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "Neutro", "score": 50, "price": 3.7, "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": []},
+    ])
+    agora = time.time()
+    snaps = [{"ts": agora - hh * 3600, "items": [{"name": "Neutro", "score": 90, "position": 1}]}
+             for hh in (12, 6, 0)]
+    monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda *a, **k: snaps)
+    body = client.get("/ranking").data.decode("utf-8")
+    assert "hoje · sem fatores" in body
+
+
+def test_home_data_o_destaque_com_a_coleta_atrasada(client, monkeypatch, tmp_path):
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "Item Alto", "score": 95, "price": 2.0, "case_label": "",
+         "pump_risk": {"level": "low"},
+         "breakdown": [{"factor": "x", "delta": 45, "label": "A (+45)"}]},
+    ])
+    ts = time.time() - 3 * 86400
+    original = scan_store.load_last_scan
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: {**original(), "ts": ts})
+    hero = client.get("/").data.decode("utf-8").split('class="hero-destaque', 1)[1].split("</section>", 1)[0]
+    assert f"Destaque de {server.fmt.dia_mes_br(ts)}, a última coleta" in hero

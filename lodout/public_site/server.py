@@ -628,6 +628,9 @@ def create_app() -> Flask:
             proximo_scan=(scan_store.proxima_txt(scan["ts"], intervalo_horas)
                          if scan else None),
             scan_desatualizado=scan_desatualizado,
+            # Coleta atrasada: o destaque diz de que dia é a nota (escolha do
+            # usuário, 29/11: "manter e datar").
+            destaque_dia=(fmt.dia_mes_br(scan["ts"]) if scan and scan_desatualizado else None),
             sugestao_busca=sugestao_busca,
             # A faixa de atraso já aparece; o rodapé não repete (28/11).
             aviso_atraso_na_pagina=bool(scan and scan_desatualizado),
@@ -1428,6 +1431,9 @@ def create_app() -> Flask:
                 "name_fmt": localize_name(it["name"]),
                 "media_int": int(round(it["media"])),
                 "nota_hoje": atual_scan.get("score") if atual_scan else None,
+                # Nota de hoje sem nenhum fator = só o ponto de partida (crítica
+                # 29/11: 7 de 20 itens com "50" que parecia nota média).
+                "nota_hoje_sem_fatores": bool(atual_scan) and atual_scan.get("breakdown") == [],
                 "tem_pagina": it["name"] in com_pagina,
                 **_icone_raridade(atual_scan),
             })
@@ -1465,10 +1471,9 @@ def create_app() -> Flask:
             periodo_sel=periodo,
             periodos=_PERIODOS_CONSISTENCIA,
             movimento=movimento,
-            anterior_quando=(fmt.data_hora_br(anterior["ts"])[:5] if anterior else None),
+            **_quando_comparacao(atual, anterior),
             # A foto "de agora" pode ser de outro dia quando a coleta para
             # (29/11: título "desde ontem" com a foto de 28/11 contra 27/11).
-            atual_quando=(fmt.data_hora_br(atual["ts"])[:5] if atual else None),
             top_de_hoje=bool(atual) and fmt.data_hora_br(atual["ts"])[:10] == fmt.data_hora_br(time.time())[:10],
             sem_fila_n=sum(1 for it in lista if it["encomenda_motivo"] == "sem_fila"),
             tamanho_top=len((atual or {}).get("items") or []),
@@ -1820,6 +1825,23 @@ def _busca_bate(nome: str, busca: "str | None") -> bool:
 
 
 _nome_para_busca = catalogo.nome_para_busca
+
+
+def _quando_comparacao(atual: "dict | None", anterior: "dict | None") -> dict:
+    """Datas das duas fotos do Top 20 comparadas no Ranking. Crítica 29/11:
+    as fotos ficam a ~22-24 h uma da outra e podem cair no mesmo dia --
+    saía "de 27/11 para 27/11". No mesmo dia, vai também a hora."""
+    def dia(snap):
+        return fmt.data_hora_br(snap["ts"])[:5] if snap else None
+
+    def dia_hora(snap):
+        d = fmt.data_hora_br(snap["ts"])
+        return f"{d[:5]}, {int(d[11:13])}h{d[14:16]}"
+
+    a, b = dia(atual), dia(anterior)
+    if a and b and a == b:
+        a, b = dia_hora(atual), dia_hora(anterior)
+    return {"atual_quando": a, "anterior_quando": b}
 
 
 _ABAS_VISIVEIS = 3
@@ -2762,6 +2784,11 @@ def _formatar_candidato(c: dict, *, com_icone: bool = False,
             c["nota_soma"] = 50 + sum(round(float(b.get("delta") or 0))
                                       for b in c["breakdown"] if isinstance(b, dict))
         except (TypeError, ValueError):
+            c["nota_soma"] = None
+        # Conta que não bate com a nota (dado antigo ou parcial): sem extrato,
+        # para nunca mostrar uma soma que não dá a nota da tela.
+        if (c["nota_soma"] is not None and isinstance(c.get("score"), (int, float))
+                and max(0, min(100, c["nota_soma"])) != round(c["score"])):
             c["nota_soma"] = None
     if c.get("breakdown"):
         margem = round(signals.raw_score(c["breakdown"])) - (c.get("score") or 0)

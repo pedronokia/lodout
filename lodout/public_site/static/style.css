@@ -5217,7 +5217,7 @@ a, button, summary, select, label, input[type="checkbox"], [role="button"] {
 /* ── Acabamento (skill make-interfaces-feel-better, 2026-11-13) ───── */
 
 /* Títulos sem palavra sozinha na última linha; parágrafos sem órfã. */
-h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; hyphens: manual; }
 p { text-wrap: pretty; }
 /* Texto justificado (páginas de texto) não combina com `pretty`: a linha
    encurtada pra evitar a órfã é esticada até a margem e abre buracos
@@ -6958,7 +6958,7 @@ box-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
 
 .gauge-risco-medium .gauge-seg:nth-child(1),
 .gauge-risco-medium .gauge-seg:nth-child(2) {
-  background: #f59e0b;
+  background: var(--warn);
   box-shadow: none;
 }
 
@@ -6967,25 +6967,20 @@ box-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
   box-shadow: none;
 }
 
-.gauge-liquidez-raso .gauge-seg:nth-child(1) {
+/* Liquidez em barras (crítica 29/11: as classes eram de faixas antigas --
+   raso/medio/profundo --, e o template gera as de signals.liquidity_depth:
+   iliquido, fino, moderado, liquido, muito-liquido. Só "fino" acendia; um
+   item "Líquida" aparecia com 0 de 4 barras). Muito líquida 4, Líquida 3,
+   Moderada 2, Baixa 1 e Ilíquida 1 apagada. Cobalto: trecho preenchido
+   de medidor (DESIGN.md). */
+.gauge-liquidez-iliquido .gauge-seg:nth-child(1) {
   background: var(--text-muted);
 }
 
 .gauge-liquidez-fino .gauge-seg:nth-child(1),
-.gauge-liquidez-fino .gauge-seg:nth-child(2) {
-  background: var(--accent);
-  box-shadow: none;
-}
-
-.gauge-liquidez-medio .gauge-seg:nth-child(1),
-.gauge-liquidez-medio .gauge-seg:nth-child(2),
-.gauge-liquidez-medio .gauge-seg:nth-child(3) {
-  background: var(--accent);
-  box-shadow: none;
-}
-
-.gauge-liquidez-profundo .gauge-seg,
-.gauge-liquidez-muito-liquida .gauge-seg {
+.gauge-liquidez-moderado .gauge-seg:nth-child(-n+2),
+.gauge-liquidez-liquido .gauge-seg:nth-child(-n+3),
+.gauge-liquidez-muito-liquido .gauge-seg {
   background: var(--accent);
   box-shadow: none;
 }

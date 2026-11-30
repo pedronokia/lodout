@@ -246,8 +246,8 @@ Cantos suaves e consistentes por escala: 8px em controles pequenos e campos, 12p
 
 ### Buttons
 - **Shape:** pílula (980px).
-- **Primary:** Laranja de Ação com texto branco, 44px de altura, 8px 20px; hover em Laranja Pressionado. Um por área de decisão ("Ver no Steam Market", "Devolver com o valor pago").
-- **Hover / Focus:** transição de cor em 200ms (cubic-bezier(0.4, 0, 0.2, 1)); foco com anel laranja da interface de 2px.
+- **Primary:** Cobalto de Ação (#2563EB) com texto branco, 44px de altura, 8px 20px; hover em Cobalto Pressionado (#1D4ED8). Um por área de decisão ("Ver no Steam Market", "Devolver com o valor pago").
+- **Hover / Focus:** transição de cor em 200ms (cubic-bezier(0.4, 0, 0.2, 1)); foco com anel cobalto da interface (#4D9CFF) de 2px.
 - **Ghost:** texto apagado sem fundo, borda fina em pílula ("Cores da borda"); ações de texto sublinhadas para ações secundárias ("Ver mais", "apagar").
 
 ### Chips
@@ -263,15 +263,15 @@ Cantos suaves e consistentes por escala: 8px em controles pequenos e campos, 12p
 
 ### Inputs / Fields
 - **Style:** fundo do caderno, borda 1px Linha, cantos de 8px, texto em 1.0625rem para não dar zoom no celular.
-- **Focus:** anel laranja da interface visível.
+- **Focus:** anel cobalto da interface (#4D9CFF) visível; no topo escuro, o cobalto claro (#7BB9FF).
 - **Error / Disabled:** mensagem em Vermelho Queda logo abaixo, dizendo o problema e como resolver.
 
 ### Navigation
 - **Desktop:** barra Moldura (#080808) com a marca à esquerda, links centrais em texto translúcido e "Entrar com Steam" à direita. A página atual fica com o texto aceso: branco forte e um brilho leve, sem traço embaixo (pedido do usuário, 23/11) e sem negrito, para os vizinhos não mudarem de lugar; nos links da conta, o atual fica em texto forte.
-- **Celular:** barra fixa no rodapé com cinco itens (ícone + texto), o atual em laranja.
+- **Celular:** barra fixa no rodapé com cinco itens (ícone + texto), o atual em cobalto.
 
 ### Segmented Control (seletor de período)
-Trilho Rebaixo com borda fina e cantos de 12px; cada opção é um texto apagado de 34px de altura, e a escolhida ganha o fundo Laranja de Ação com texto branco. Usado para período do Ranking, do gráfico e da nota.
+Trilho Rebaixo com borda fina e cantos de 12px; cada opção é um texto apagado de 34px de altura, e a escolhida ganha o fundo Cobalto de Ação com texto branco. Usado para período do Ranking, do gráfico e da nota.
 
 ### A Figurinha da Nota (signature)
 A nota de 0 a 100 é sempre um anel: trilho cinza e arco de progresso na cor de significado (verde ≥ alto, amarelo médio, cinza baixo), com o número em peso 600 no centro. 40px nas listas, 28–32px em linhas compactas, 72px no item. Nunca aparece como número solto quando é a nota do Lodout.
@@ -307,10 +307,10 @@ dados, cálculo, workers, chamadas à Steam, CSP ou Caddyfile:
 - **Vitrine:** régua vertical de 8 px entre imagem, nome, motivo, preço e
   rodapé; nenhum filho acrescenta margem vertical a essa régua.
 - **Filtros da conta:** busca, pílulas e ordenação alinhados na mesma faixa;
-  só a pílula ativa recebe o laranja de ação.
+  só a pílula ativa recebe o cobalto de ação.
 - **Telas estreitas (390–640 px):** largura mínima zero e truncamento
   controlado em títulos, rótulos e contadores, sem rolagem horizontal.
-- **Interação:** `:focus-visible` com contorno de 2 px em `#f97316` e
+- **Interação:** `:focus-visible` com contorno de 2 px em `#4D9CFF` e
   deslocamento de 3 px; `:hover` discreto em botões, links, abas e linhas,
   sem mudar a cor dos números.
 - **Rodapé:** três colunas com o mesmo intervalo, marca oficial chanfrada sem
@@ -323,7 +323,7 @@ da marca oficial, com fundo `#161616`; ela não faz parte da rampa da página.
 
 ### Do:
 - **Do** usar o anel colorido sempre que mostrar a nota do Lodout, do mesmo jeito em todas as páginas.
-- **Do** manter um único laranja (#f97316) como voz de ação, e o laranja translúcido (rgba(249, 115, 22, 0.7)) como fundo de botão principal; a marca é preto e branco.
+- **Do** manter um único cobalto como voz de ação (#2563EB no fundo do botão principal, #4D9CFF / #5CA4FF em links, foco e marcadores); a marca é preto e branco.
 - **Do** separar quadros com borda fina (#4a4a4a) e tom (#1e1e1e sobre #0F1012).
 - **Do** usar algarismos tabulares em preços, notas e porcentagens.
 - **Do** transformar tabelas em cartões no celular, com rótulo em caixa alta acima de cada valor.
@@ -338,9 +338,9 @@ da marca oficial, com fundo `#161616`; ela não faz parte da rampa da página.
 - **Don't** usar fonte monoespaçada em preços, notas ou textos de dado (dá cara de terminal/IA genérica); números usam Geist com algarismos tabulares (`--font-num`), e a Geist Mono fica só para código.
 - **Don't** usar cores fora do sistema para texto (ex.: cinza-azulado #64748b, que reprova contraste); texto apagado é #b3b3b3.
 - **Don't** escrever jargão ("pontuação algorítmica", "giro", "retorno líquido"): o público é iniciante, ver PRODUCT.md.
-- **Don't** usar brilho colorido em volta de botões, ícones ou números (sombra laranja sem deslocamento); sombra é sempre escura e com deslocamento. O anel de foco (`outline` de 2px em `#f97316`, deslocado 3px) é a única exceção.
+- **Don't** usar brilho colorido em volta de botões, ícones ou números (sombra colorida sem deslocamento); sombra é sempre escura e com deslocamento. O anel de foco (`outline` de 2px em `#4D9CFF`) é a única exceção.
 - **Don't** usar texto em degradê; destaque vem do peso e do tamanho.
 - **Don't** pôr faixa colorida grossa (mais de 1px) na lateral de quadros, avisos ou itens de lista.
 - **Don't** pôr um cartão dentro de outro; dentro de um quadro, separe partes com um fio de 1px.
 - **Don't** justificar texto nem partir palavras com hífen automático; texto corrido é alinhado à esquerda.
-- **Don't** usar fundo azulado (azul-marinho, ardósia) em quadros, cartões ou tabelas; superfícies são #0F1012, #1e1e1e, #252525 e #131313. O único azul é o do botão "Entrar com Steam", que é a cor da Steam. Selos, etiquetas e medidores também não usam azul: neutro (cinza claro) ou laranja.
+- **Don't** usar azul saturado de fundo em quadros, cartões ou tabelas; as superfícies são as do grafite-aço (#0B0E14, #121722, #182030, #07090D). O cobalto fica para ação, marcador ativo e o trecho preenchido de medidores (One Cobalt Rule); selos e etiquetas usam neutro ou as cores de significado.

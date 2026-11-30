@@ -330,7 +330,7 @@
         {# Sem sobretítulo em cima do nome (crítica 29/11, DESIGN.md): o
            "Destaque do dia" abre a linha do motivo, embaixo. #}
         <h2 class="hero-destaque-titulo"><a class="hero-destaque-nome" href="{{ url_for('item_detail', name=destaque_hero.name) }}" translate="no">{{ destaque_hero.name_fmt|titulo_sem_pipe_orfao }}</a></h2>
-        <p class="hero-destaque-motivo"><span class="hero-destaque-quando">Destaque do dia</span> · {{ destaque_hero.reasons[0]|motivo_fmt if destaque_hero.reasons else "Sem fator em destaque" }}</p>
+        <p class="hero-destaque-motivo"><span class="hero-destaque-quando">{% if destaque_dia %}Destaque de {{ destaque_dia }}, a última coleta{% else %}Destaque do dia{% endif %}</span> · {{ destaque_hero.reasons[0]|motivo_fmt if destaque_hero.reasons else "Sem fator em destaque" }}</p>
         {# Preço e variação como nos cartões (o destaque não mostrava). #}
         <p class="hero-destaque-preco cartao-item-preco">
           {{ destaque_hero.price_fmt }}
