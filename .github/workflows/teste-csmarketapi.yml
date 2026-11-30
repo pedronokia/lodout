@@ -1,0 +1,67 @@
+# Teste da fonte CSMarketAPI (30/11), rodado à mão. O Skinstrack (fonte atual)
+# não traz o NÚMERO de encomendas nem as vendas de 24 h, e não traz as
+# cápsulas de adesivo. Aqui: 4 itens no Mercado da Steam (4 créditos) e o
+# histórico de vendas de uma cápsula (1 crédito); o plano grátis tem 20 mil
+# por mês. A chave (segredo CSMARKETAPI_KEY) vai como parâmetro e nunca é
+# impressa; e-mail e nome da conta também não.
+name: teste-csmarketapi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conta, 4 itens na Steam e histórico de uma cápsula
+        env:
+          CHAVE: ${{ secrets.CSMARKETAPI_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CHAVE:-}" ]; then echo "Falta o segredo CSMARKETAPI_KEY."; exit 1; fi
+          API=https://api.csmarketapi.com
+          curl -s -G --max-time 60 "$API/v2/account" --data-urlencode "key=${CHAVE}" -o conta.json -w 'conta: HTTP %{http_code}\n'
+          i=0
+          for nome in "Glove Case" "AK-47 | Redline (Field-Tested)" "Paris 2023 Legends Sticker Capsule" "★ Karambit | Fade (Factory New)"; do
+            i=$((i+1))
+            curl -s -G --max-time 60 "$API/v2/listings/latest/aggregate" \
+              --data-urlencode "key=${CHAVE}" --data-urlencode "market_hash_name=${nome}" \
+              --data-urlencode "markets=STEAMCOMMUNITY" --data-urlencode "currency=USD" \
+              -o "item$i.json" -w "item $i: HTTP %{http_code}\n"
+          done
+          curl -s -G --max-time 60 "$API/v2/sales/history/aggregate" \
+            --data-urlencode "key=${CHAVE}" --data-urlencode "market_hash_name=Paris 2023 Legends Sticker Capsule" \
+            --data-urlencode "markets=STEAMCOMMUNITY" --data-urlencode "start=2026-10-01" --data-urlencode "currency=USD" \
+            -o vendas.json -w 'vendas: HTTP %{http_code}\n'
+          python3 - <<'PY'
+          import json
+          def ler(n):
+              try:
+                  return json.load(open(n, encoding="utf-8"))
+              except Exception as e:
+                  return {"erro_leitura": str(e), "inicio": open(n, encoding="utf-8").read()[:300]}
+          conta = ler("conta.json")
+          print("plano:", conta.get("plan"), "| uso:", json.dumps(conta.get("usage"), ensure_ascii=False))
+          for i in range(1, 5):
+              d = ler(f"item{i}.json")
+              print(f"\n--- {d.get('market_hash_name')}")
+              lst = d.get("listings")
+              if not isinstance(lst, list):
+                  print("resposta:", json.dumps(d, ensure_ascii=False)[:400]); continue
+              for l in lst:
+                  print(json.dumps({k: l.get(k) for k in ("market", "ask_price", "bid_price", "listings",
+                        "bid_volume", "volume_24h", "median_price", "available", "timestamp")}, ensure_ascii=False))
+          v = ler("vendas.json")
+          dias = v if isinstance(v, list) else (v.get("items") or v.get("sales"))
+          print("\n--- histórico de vendas da cápsula: chaves", list(v)[:10] if isinstance(v, dict) else type(v).__name__)
+          if isinstance(dias, list):
+              print("dias:", len(dias))
+              for d in dias[-5:]:
+                  print(json.dumps(d, ensure_ascii=False)[:300])
+          else:
+              print(json.dumps(v, ensure_ascii=False)[:600])
+          PY
