@@ -1461,7 +1461,10 @@ def create_app() -> Flask:
                 # Coleta sem fila (crítica 29/11, 3ª rodada): 15 saídas "nota
                 # era 100 -> 50" pareciam colapso do mercado. Conta quantas
                 # saíram com a nota de hoje sem nenhum fator.
-                "saidas_sem_fatores": sum(1 for it in saidas if it["sem_fila"]),
+                # Só as que ficaram sem NENHUM fator (30/11: as outras saídas
+                # mantinham a fila e caíram por preço caindo/oferta alta, que é
+                # mercado -- dizer "falta de dado" para todas seria falso).
+                "saidas_sem_fatores": sum(1 for it in saidas if it["sem_fatores"]),
                 "subiram": sorted([it for it in itens if it.get("delta", 0) > 0],
                                   key=lambda it: (-it["delta"], it["position"])),
                 "cairam": sorted([it for it in itens if it.get("delta", 0) < 0],
@@ -2687,12 +2690,6 @@ def _saidas_do_top(atual: "dict | None", anterior: "dict | None",
             # Saiu porque a nota de hoje ficou no ponto de partida (nenhum
             # fator): falta de dado, não mudança de mercado (crítica 29/11).
             "sem_fatores": bool(agora) and agora.get("breakdown") == [],
-            # Sem os fatores da fila (spread +25 / book +20): a coleta não
-            # trouxe o livro de ofertas, e é isso que derruba a nota (30/11:
-            # das 15 saídas, só 5 ficaram em 50; as outras perderam a fila).
-            "sem_fila": bool(agora) and isinstance(agora.get("breakdown"), list) and not any(
-                isinstance(b, dict) and b.get("factor") in ("spread", "book")
-                for b in agora["breakdown"]),
             "tem_pagina": it["name"] in com_pagina,
             **_icone_raridade(agora),
         })

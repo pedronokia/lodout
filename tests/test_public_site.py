@@ -7456,8 +7456,8 @@ def test_ranking_explica_saidas_por_falta_de_dado(client, monkeypatch, tmp_path)
     monkeypatch.setattr("lodout.public_site.server.ranking.latest_before",
                         lambda ts: next((s for s in reversed(snaps) if s["ts"] < ts), None))
     body = client.get("/ranking").data.decode("utf-8")
-    assert "4 das 4 saídas são de itens que perderam os pontos da fila de encomendas" in body
-    assert "Essas mudanças vêm da falta de dado, não do mercado." in body
+    assert "4 das 4 saídas são de itens que ficaram sem nenhum fator na última coleta" in body
+    assert "Nesses, a queda vem da falta de dado, não do mercado." in body
 
 
 def test_ranking_sem_aviso_quando_as_saidas_tem_a_fila(client, monkeypatch, tmp_path):
