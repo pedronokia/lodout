@@ -14001,9 +14001,10 @@ table.tabela-conta .venda-por-bloco .copiar-preco.venda-por-valor .icone-copiar 
 /* /conta com texto ampliado (crítica 29/11, 3ª rodada, WCAG 1.4.4): com a
    letra a 200%, os cartões de 210px fixos encostavam os valores ("R$
    162,76R$ 135,30") e o corte em 2 linhas escondia dado ("recebe R$
-   141,53…"). A coluna mínima cresce com a letra e o apoio nunca é cortado. */
+   141,53…"). A coluna mínima cresce com a letra (9.5rem: 2x2 no celular,
+   4 no computador, 2 com a letra a 200%) e o apoio nunca é cortado. */
 .resumo-cards.resumo-cards-conta {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
 }
 
 .resumo-cards.resumo-cards-conta .card > .card-sub {
