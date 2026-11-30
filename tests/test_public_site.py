@@ -7523,6 +7523,26 @@ def test_skinstrack_avisos_no_item_metodo_e_status(client, monkeypatch, tmp_path
     assert "A fonte de preços atual não traz este item. Este é o último preço da Steam" in home
 
 
+def test_skinstrack_item_diz_a_hora_do_dado(client, monkeypatch, tmp_path):
+    """30/11: "coletado há 2 min" era a hora do ciclo; o preço da fonte é de
+    horas antes. Item do Skinstrack mostra a hora do próprio dado."""
+    base = {"case_label": "", "pump_risk": {"level": "low"}, "breakdown": []}
+    _salva_scan(tmp_path, monkeypatch, [
+        {**base, "name": "Da Fonte", "score": 50, "price": 10.0,
+         "fonte": "skinstrack", "coletado_em": time.time() - 6 * 3600}])
+    monkeypatch.setattr(server.signals, "load_item_history",
+                        lambda nome, *a, **k: [{"ts": time.time() - 60, "price": 10.0}])
+    body = client.get("/item/Da Fonte").data.decode("utf-8")
+    assert "coletado há 6 h" in body
+
+
+def test_idade_do_preco_sem_skinstrack_usa_o_historico():
+    agora = time.time()
+    hist = [{"ts": agora - 7200, "price": 1.0}]
+    assert server._idade_do_preco({"coletado_em": agora - 99999}, hist) == scan_store.idade_txt(agora - 7200)
+    assert server._idade_do_preco({}, []) is None
+
+
 def test_sem_skinstrack_textos_de_sempre(client, monkeypatch, tmp_path):
     _scan_skinstrack(tmp_path, monkeypatch, com_fonte=False)
     assert server._fonte_skinstrack_ativa() is False

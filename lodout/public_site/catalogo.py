@@ -228,14 +228,19 @@ def gravar(conn: sqlite3.Connection, fatia: str, itens: "list[dict]",
     return len(linhas)
 
 
-def atualizar_precos(precos: "dict[str, tuple[float, int | None]]",
+def atualizar_precos(precos: "dict[str, tuple]",
                      agora: "float | None" = None) -> int:
-    """{nome: (preço em dólar, anúncios)} -> só os itens que o catálogo já
-    tem (categoria e nome em português vêm da busca da Steam). Usado com os
-    preços do Skinstrack desde 30/11, sem consulta nenhuma à Steam."""
+    """{nome: (preço em dólar, anúncios[, hora do preço])} -> só os itens
+    que o catálogo já tem (categoria e nome em português vêm da busca da
+    Steam). Usado com os preços do Skinstrack desde 30/11, sem consulta
+    nenhuma à Steam. Sem hora do preço, vale `agora`."""
     agora = time.time() if agora is None else agora
-    linhas = [(usd, anuncios, agora, nome) for nome, (usd, anuncios) in precos.items()
-              if isinstance(usd, (int, float)) and usd > 0]
+    linhas = []
+    for nome, valores in precos.items():
+        usd, anuncios = valores[0], valores[1]
+        hora = valores[2] if len(valores) > 2 and isinstance(valores[2], (int, float)) else agora
+        if isinstance(usd, (int, float)) and usd > 0:
+            linhas.append((usd, anuncios, hora, nome))
     conn = conectar()
     try:
         antes = conn.total_changes

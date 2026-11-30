@@ -774,8 +774,10 @@ def create_app() -> Flask:
             # scan é coletado em instantes diferentes dentro do ciclo de
             # ~25min (ver scan_engine.run_full_scan), então isto é mais
             # preciso que a idade do scan como um todo.
-            preco_coletado_txt=(
-                scan_store.idade_txt(hist[-1]["ts"]) if hist else None),
+            # Pelo Skinstrack (30/11) a hora certa é a do dado (quando a
+            # fonte pegou o preço na Steam, algumas horas antes), não a do
+            # ciclo que o gravou no histórico.
+            preco_coletado_txt=_idade_do_preco(item, hist),
         ), na_conta)
 
     def _na_sua_conta(name: str):
@@ -2325,6 +2327,16 @@ def _titulo_com_desgaste(nome_fmt: "str | None") -> Markup:
 
 _MESES_PT = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
              "agosto", "setembro", "outubro", "novembro", "dezembro")
+
+
+def _idade_do_preco(item: dict, hist: "list[dict] | None") -> "str | None":
+    """"há 6 h" do preço do item: a hora do dado quando ele vem do
+    Skinstrack (`coletado_em` = updated_at da fonte); senão, o último
+    ponto do histórico, como sempre."""
+    coletado = item.get("coletado_em")
+    if item.get("fonte") == "skinstrack" and isinstance(coletado, (int, float)):
+        return scan_store.idade_txt(coletado)
+    return scan_store.idade_txt(hist[-1]["ts"]) if hist else None
 
 
 def _fonte_skinstrack_ativa() -> bool:

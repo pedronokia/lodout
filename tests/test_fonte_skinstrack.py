@@ -504,6 +504,23 @@ def test_atualizar_catalogo_so_itens_que_ja_existem_e_uma_vez(dados):
     assert fs._ler_estado()["catalogo_itens"] == 1
 
 
+def test_catalogo_guarda_a_hora_de_cada_preco(dados):
+    """30/11: a página do item do catálogo dizia "coletado há 52 min" com o
+    preço da fonte de horas antes. Cada item guarda a hora do próprio dado."""
+    from lodout.public_site import catalogo
+    conn = catalogo.conectar()
+    catalogo.gravar(conn, "Rifles", [{"hash_name": "A", "price": 9.0, "listings": 4},
+                                     {"hash_name": "B", "price": 9.0, "listings": 4}],
+                    agora=AGORA - DIA)
+    conn.close()
+    # Estado da 1ª versão (só `catalogo_ts`): refaz com a hora de cada item.
+    fs._gravar_estado({"catalogo_ts": AGORA})
+    fs.atualizar_catalogo({"A": {"usd": 2.0, "anuncios": 1, "atualizado": AGORA - 6 * 3600},
+                           "B": {"usd": 2.0, "anuncios": 1, "atualizado": None}}, AGORA)
+    assert catalogo.item("A")["atualizado_em"] == AGORA - 6 * 3600
+    assert catalogo.item("B")["atualizado_em"] == AGORA
+
+
 def test_itens_novos_so_com_30_dias(dados, monkeypatch):
     from lodout.public_site import itens_extras
     monkeypatch.setattr(itens_extras, "_candidatos", lambda ja, limite: [

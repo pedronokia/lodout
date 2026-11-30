@@ -470,15 +470,20 @@ _NOVOS_MAX = 600
 
 def atualizar_catalogo(itens: "dict[str, dict]", ts: float) -> int:
     """Preço (em dólar, como o catálogo guarda) e anúncios do dia nos itens
-    que o catálogo já tem. Feito 1x por download (`estado["catalogo_ts"]`)."""
+    que o catálogo já tem, com a hora em que a fonte pegou cada preço na
+    Steam. Feito 1x por download (`estado["catalogo_feito"]`)."""
     estado = _ler_estado()
-    if estado.get("catalogo_ts") == ts:
+    # `catalogo_feito` (não mais `catalogo_ts`): a 1ª versão (30/11) gravou
+    # a hora do download em todos; a chave nova refaz uma vez com a hora de
+    # cada item.
+    if estado.get("catalogo_feito") == ts:
         return 0
     from lodout.public_site import catalogo
     n = catalogo.atualizar_precos(
-        {nome: (it["usd"], it.get("anuncios")) for nome, it in itens.items()},
+        {nome: (it["usd"], it.get("anuncios"), it.get("atualizado"))
+         for nome, it in itens.items()},
         agora=ts)
-    estado["catalogo_ts"] = ts
+    estado["catalogo_feito"] = ts
     estado["catalogo_itens"] = n
     _gravar_estado(estado)
     _logger.info("Skinstrack: %d preços do catálogo atualizados", n)
