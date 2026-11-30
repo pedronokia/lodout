@@ -832,3 +832,16 @@ def test_polimento_29_11_cobalto_so_em_acao_e_nota_em_anel():
     assert '<span class="texto-copiar">Copiar nome</span>' in (base / "item.html").read_text(encoding="utf-8")
     # Nome acessível contém o texto visível ("Buscar"), para comando de voz.
     assert 'aria-label="Buscar skin ou caixa"' in (base / "partials" / "_conta_link.html").read_text(encoding="utf-8")
+
+
+def test_quebras_do_celular_29_11():
+    """Crítica 29/11, 2ª rodada: o selo quebrava "descontinuad/a", o botão
+    de voltar ao topo cobria a estrela dos cartões ao rolar para baixo e
+    "Copiar nome" quebrava em duas linhas."""
+    css = _css()
+    selo = _efetivo(css, ".selo-descontinuada")
+    assert selo.get("overflow-wrap") == "break-word"
+    assert "h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; hyphens: manual; }" in css
+    assert ".botao-copiar,\n.botao-compartilhar { white-space: nowrap; }" in css
+    js = (STYLE.parent / "app.js").read_text(encoding="utf-8")
+    assert "y < ultimoY - 4" in js and "y > ultimoY + 4" in js

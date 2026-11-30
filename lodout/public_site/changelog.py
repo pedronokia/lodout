@@ -36,6 +36,7 @@ ENTRADAS = [
             "Página inicial: com a coleta atrasada, o destaque diz de que dia é a nota (“Destaque de 27/11, a última coleta”). Títulos não quebram mais palavras com hífen no celular.",
             "Status: abre com uma frase que conta a situação (“Os preços do site foram atualizados pela última vez há 2 dias. Na última tentativa, a Steam recusou as consultas…”), mostra a coleta antes das visitas (agora em cinza), conta certo os itens sem preço novo (a lista mostra os primeiros 40) e explica o ritmo em palavras (“andou 2 vezes mais devagar que o normal”).",
             "Simular compra sem fila: o controle deslizante só aparece depois que você digita um valor, e o exemplo do campo fica na faixa do preço do item.",
+            "Celular: o botão de voltar ao topo aparece só quando você rola para cima (rolando para baixo, ele cobria a estrela dos cartões); no Ranking, “sem nota hoje” fica no canto do cartão sem desmontar a linha; “Copiar nome” cabe numa linha; o selo “Descontinuada” quebra entre palavras, nunca no meio.",
             "Novo visual Cobalto & Grafite: fundo grafite-aço escuro e acento azul-cobalto em todo o site (incluindo cartões de compartilhamento e barra do aplicativo), pensados para leitura mais limpa de tabelas, notas e preços.",
         ],
     },

@@ -2343,11 +2343,13 @@ table.tabela-candidatos td.celula-preco {
 .selo-confianca-baixa .icone-ui { width: 0.9em; height: 0.9em; }
 
 /* Quebra a linha em vez de cortar (crítica 29/11: saía "Descontinuada ·…"
-   na lista, e o resto só no title). */
+   na lista, e o resto só no title). Quebra entre palavras, nunca no meio
+   ("descontinuad/a", 2ª rodada): break-word só parte a palavra que não
+   cabe sozinha na linha. */
 .selo-descontinuada {
   display: inline-block;
   max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   vertical-align: middle;
   padding: 2px 8px;
   border: 1px solid rgba(57, 194, 102, 0.28);
@@ -12496,6 +12498,19 @@ footer.rodape .rodape-marca-nome { gap: 0; }
 }
 
 .pagina-status .grafico-barras { color: var(--text-muted); }
+
+/* Celular, quebras da 2ª crítica de 29/11:
+   - Ranking: "sem nota hoje" tem a largura do anel, para o cartão não
+     desmontar (o texto era mais largo e descia de linha, empurrando a
+     encomenda para baixo);
+   - "Copiar nome" numa linha só dentro da pílula. */
+@media (max-width: 640px) {
+  table.tabela-top20.tabela-cards-mobile tbody td.celula-hoje { flex: 0 0 72px; max-width: 72px; padding-inline: 0; }
+  .sem-nota-hoje { max-width: 100%; font-size: var(--fs-2xs); }
+}
+
+.botao-copiar,
+.botao-compartilhar { white-space: nowrap; }
 
 /* ==========================================================================
    Consistência de interface — 26/11 (só aparência)

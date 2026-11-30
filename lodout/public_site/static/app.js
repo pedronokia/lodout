@@ -391,8 +391,16 @@ if ("serviceWorker" in navigator) {
 (function () {
   var botao = document.getElementById("botao-topo");
   if (!botao) return;
+  // Aparece só ao rolar para CIMA (crítica 29/11, 2ª rodada): rolando
+  // para baixo, ele ficava por cima da estrela dos cartões no celular.
+  // Quem sobe a página é quem quer voltar ao topo.
+  var ultimoY = window.scrollY;
   function atualizar() {
-    botao.hidden = window.scrollY < 600;
+    var y = window.scrollY;
+    if (y < 600) botao.hidden = true;
+    else if (y < ultimoY - 4) botao.hidden = false;
+    else if (y > ultimoY + 4) botao.hidden = true;
+    ultimoY = y;
   }
   document.addEventListener("scroll", atualizar, { passive: true });
   botao.addEventListener("click", function () {
