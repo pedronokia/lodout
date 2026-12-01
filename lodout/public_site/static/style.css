@@ -8586,6 +8586,15 @@ h3,
   transition: all 0.18s ease;
 }
 
+/* Guarda do [hidden] (mesmo padrão do .topo-busca-divisor acima): a classe
+   define `display`, que ganha do `[hidden]` da UA stylesheet. O kbd é
+   `aria-hidden` (o atalho já está no `title`/`aria-label` do botão e o texto
+   "Ctrl K" não pode entrar no nome acessível -- regra label-in-name do
+   axe), então ele entra na varredura do teste de guardas. */
+.spotlight-gatilho-kbd[hidden] {
+  display: none;
+}
+
 .botao-spotlight-gatilho:hover .spotlight-gatilho-kbd {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.07) 100%);
   border-color: rgba(77, 156, 255, 0.35);
@@ -8848,6 +8857,13 @@ h3,
   font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1;
+}
+
+/* Guarda do [hidden] (teste de guardas): o badge do topo é `aria-hidden`
+   (o número não entra no nome acessível do botão de filtros), o que o
+   coloca na varredura de classes usadas junto de `hidden`. */
+.badge-contagem-filtros[hidden] {
+  display: none;
 }
 
 /* Botão Só favoritos */

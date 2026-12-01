@@ -8,6 +8,15 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-01",
+        "titulo": "Mais fácil de tocar no celular e de ouvir no leitor de tela",
+        "itens": [
+            "No celular, os alvos de toque ficaram maiores: as abas de categoria da página inicial, o “recolher” do porquê da nota e o botão de fechar a busca rápida agora têm pelo menos 44 pixels de altura, o tamanho recomendado para o dedo.",
+            "Leitores de tela e comandos de voz: o botão de busca do topo se chama “Buscar skin ou caixa” (o “Ctrl K” não entra mais no nome), o botão de filtros se chama “Filtros”, sem o número de filtros ativos no nome, e os botões “recolher” da lista têm nome próprio. Antes, o nome anunciado não correspondia ao texto que aparece na tela.",
+            "Endereços antigos continuam funcionando: /pricing e /como-funciona levam ao Método, e /simulador leva à página inicial.",
+        ],
+    },
+    {
         "data": "2026-11-30",
         "titulo": "Preços voltam a atualizar, por outra fonte",
         "itens": [
