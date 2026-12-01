@@ -143,6 +143,22 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `item`, filtro de preço) converte com `catalogo.cambio()`, medida pela
   mediana reais (coleta) ÷ dólar (catálogo) dos itens nos dois. Não leia
   a coluna `preco` direto como reais.
+  **Estado medido em 01/12 (varredura segue DESLIGADA):** `itens_no_banco` =
+  32.542; o Skinstrack atualiza o preço de **15.161 (47%)**
+  (`manutencao-vm` -> `skinstrack-estado` -> `catalogo_itens`); os outros
+  **17.381 (53%)** ficam com preço/anúncios de 23-27/11, e item lançado
+  depois de 23/11 não entra (a última rodada completa foi 23/11; a de 26/11
+  deu 404 nas 10 fatias e inseriu 0). **CSMarketAPI NÃO paga o catálogo
+  inteiro:** 1 crédito/item/dia × 32.542 = ~32,5 mil créditos/DIA contra 20
+  mil/MÊS do plano grátis. **Achado de apresentação (01/12):** com busca ou
+  filtro (`usa_catalogo` no index), `catalogo.consultar` não filtra frescor
+  e os macros `cartao_catalogo`/`linha_catalogo` (index.html) mostram
+  **"Preço do dia"** para TODO item, sem usar `atualizado_em` -- item
+  parado desde 27/11 aparece como preço do dia. O destino do catálogo
+  (A: assumir o tamanho que a fonte cobre; B: reduzir aos ~15 mil com preço
+  fresco; C: terceira fonte de metadados) foi apresentado ao usuário em
+  01/12 e segue sem escolha; mostrar a data real do preço é correção
+  independente e pequena.
 - Itens a mais com nota (`public_site/itens_extras.py`, 2026-11-16; degrau 2 em
   2026-11-19; volta a 100 em 2026-11-25): os mais anunciados do catálogo (sem
   adesivos, a partir de R$ 1) somam-se aos alvos da coleta;
@@ -223,6 +239,23 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   backtest -> para_frente), que mede justamente spread+book; se depois disso
   fizer sentido (teto de nota, dedup por skin), calibrar e confirmar com
   `score_backtest.split_itens()` e mostrar ao usuário antes.
+  **1ª coleta real (01/12 18:43 UTC, 4,6 min, 0 pausas 429):** 274 com dado
+  novo + 8 mantidos = 282 no ar; 14 falhas (as 8 previstas + 6 novas: as 3
+  cápsulas Singapore 2026, EMS Katowice 2014 Legends, ★ Hand Wraps Cobalt
+  Skull e MAC-10 Neon Rider BS -- as Singapore são itens novos que a fonte
+  ainda não cobre). Top 20 ao vivo: média 93,5, 4 itens em 100, 11 com 95+,
+  8 AK-47 (4 o mesmo skin Elite Build), 3 M4A1-S, 1 caixa. **O problema não
+  é o teto**: só 3 itens têm `nota_soma` > 100 (107/105/105); é spread+book
+  (+45) disparando para quase todos. Exemplo didático: Desert Eagle Blaze
+  FN (R$ 3.332) com **1 venda em 24 h** e **1.399 encomendas** a R$ 3.329
+  (spread de R$ 3,45) recebe +45 de liquidez -- a fila diz "muito
+  procurada", a venda diz o contrário. **Dedup por skin (apresentação, não
+  muda a nota) simulado com o dado ao vivo:** sairiam 4 variantes repetidas
+  e entrariam ★ M9 Bayonet Doppler (85), Prisma Case (85), MP7 Neon Ply
+  (82) e AK-47 Safari Mesh (80); média 93,5 -> 91,0. Proposta apresentada
+  ao usuário em 01/12, sem aplicar. `/api/recommendations` devolve só o Top
+  20 (`_LIMIT_CANDIDATOS`); a lista (`/?ver=lista`) traz
+  `data-nome`/`data-nota` por linha, útil para simulações assim.
 - Cache de variantes SSR (2026-11-19, Pilar 1): cada página de listagem traz o
   SSR de até 10 variantes irmãs do mesmo skin (wears x Normal/StatTrak/Souvenir).
   O worker semeia `_PAGE_CACHE` em `steam_api` (TTL 2 h, limpo no início de cada
