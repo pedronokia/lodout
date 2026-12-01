@@ -9,8 +9,11 @@ from __future__ import annotations
 ENTRADAS = [
     {
         "data": "2026-12-01",
-        "titulo": "Mais fácil de tocar no celular e de ouvir no leitor de tela",
+        "titulo": "Preços completos de novo, e um site mais fácil de usar",
         "itens": [
+            "Os dados do Mercado voltam a chegar completos, agora pelo CSMarketAPI: quantas encomendas existem e quantas vendas houve no dia. “Mais gente querendo comprar”, “Vende muito perto do que tem à venda” e “Muito negociado” voltam para a nota, e as cápsulas de adesivo voltam a ter preço novo.",
+            "As notas ficam, em média, mais altas que as de 30/11 e o Top 20 muda bastante: vários itens chegam perto da nota máxima e aparecem desgastes diferentes do mesmo skin. A fórmula da nota não mudou; estamos medindo se o topo está exagerado antes de mexer nela.",
+            "Alguns itens raros (algumas facas e luvas, e a M4A4 Howl) não vêm nessa fonte: ficam com o último preço, marcado, e fora do Top 20.",
             "No celular, os alvos de toque ficaram maiores: as abas de categoria da página inicial, o “recolher” do porquê da nota e o botão de fechar a busca rápida agora têm pelo menos 44 pixels de altura, o tamanho recomendado para o dedo.",
             "Leitores de tela e comandos de voz: o botão de busca do topo se chama “Buscar skin ou caixa” (o “Ctrl K” não entra mais no nome), o botão de filtros se chama “Filtros”, sem o número de filtros ativos no nome, e os botões “recolher” da lista têm nome próprio. Antes, o nome anunciado não correspondia ao texto que aparece na tela.",
             "Endereços antigos continuam funcionando: /pricing e /como-funciona levam ao Método, e /simulador leva à página inicial.",

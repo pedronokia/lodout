@@ -30,12 +30,19 @@ services:
       - LODOUT_INVENTARIO_DIARIO=1
       # Backtest diário da nota (só cálculo, sem consulta à Steam).
       - LODOUT_BACKTEST_DIARIO=1
-      # Preços pelo Skinstrack desde 30/11 (lodout/fonte_skinstrack.py): a
-      # Steam barra o Mercado para a VM desde 28/11. 1 chamada por dia (o
-      # plano grátis dá 50 por mês), então 1 ciclo por dia; sem a rodada
-      # rápida do Top 20. Para voltar à Steam: tire as duas linhas e faça
-      # deploy com [restart-worker]. Aprovado pelo usuário em 30/11.
-      - LODOUT_FONTE_PRECOS=skinstrack
+      # Preços pelo CSMarketAPI desde 01/12 (lodout/fonte_csmarket.py): a
+      # Steam barra o Mercado para a VM desde 28/11, e o Skinstrack (30/11)
+      # não traz o NÚMERO de encomendas, as vendas de 24 h nem as cápsulas.
+      # Aqui voltam os fatores book/supply_demand/liquidity e as cápsulas.
+      # 1 ciclo por dia (~10.500 dos 20 mil créditos grátis por mês). O
+      # Skinstrack segue só no preço do catálogo inteiro (worker._ciclo).
+      # Aprovado pelo usuário em 01/12 após a comparação (manutencao-vm ->
+      # csmarket-comparar, run 46672485530): nota média 53,6 contra 54,4 da
+      # Steam de 27/11 e 44,4 do Skinstrack, encomendas com razão mediana
+      # 1,00; ressalva registrada no AGENTS.md (topo saturado, 8 raros sem
+      # dado). Para voltar à Steam: tire as duas linhas e faça deploy com
+      # [restart-worker].
+      - LODOUT_FONTE_PRECOS=csmarket
       - LODOUT_WORKER_INTERVAL_HORAS=24
 
   caddy:

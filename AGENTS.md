@@ -159,9 +159,11 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   soma os trechos ao retomar (`_mesclar_relatorios`). Acima de ~500 a volta
   do catálogo passa de 1,5 dia. O rodízio (histórico 1x/dia) foi medido e
   descartado: a nota muda demais com cópia velha.
-- **Preços pelo Skinstrack desde 30/11** (`lodout/fonte_skinstrack.py`,
-  `LODOUT_FONTE_PRECOS=skinstrack` em `docker-compose.oracle.yml`, aprovado
-  pelo usuário). Desde 28/11 a Steam responde 429 a TODA consulta do Mercado
+- **Preços pelo Skinstrack de 30/11 a 01/12** (`lodout/fonte_skinstrack.py`;
+  foi `LODOUT_FONTE_PRECOS=skinstrack` em `docker-compose.oracle.yml`,
+  aprovado pelo usuário; **desde 01/12 a nota vem do CSMarketAPI, bullet
+  seguinte, e o Skinstrack segue só no preço do catálogo inteiro**).
+  Desde 28/11 a Steam responde 429 a TODA consulta do Mercado
   que sai de rede de servidor (VM, IP novo, Cloudflare); `api.steampowered.com`
   segue ok e o navegador de casa também. Não tente contornar com proxy
   público nem com a internet do usuário (ele joga; recusado). O plano grátis
@@ -188,18 +190,39 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   workflow `manutencao-vm` -> `skinstrack-comparar` / `skinstrack-estado`.
   Termos: pode usar em projeto que agrega valor; não revender dado cru nem
   montar API concorrente.
-- **CSMarketAPI (`lodout/fonte_csmarket.py`), PRONTO E DESLIGADO em 30/11.**
+- **CSMarketAPI (`lodout/fonte_csmarket.py`), LIGADO desde 01/12** (aprovado
+  pelo usuário em 01/12, após a comparação; `LODOUT_FONTE_PRECOS=csmarket` no
+  worker em `docker-compose.oracle.yml`, deploy com `[restart-worker]`).
   Traz o que o Skinstrack não traz: NÚMERO de encomendas (`bid_volume` =
   `cBuyOrders`), vendas 24 h, cápsulas e histórico diário de vendas desde
   2013 (teste `teste-csmarketapi`, 30/11). Plano grátis: 20 mil
-  créditos/mês, 1 por item por consulta; segredo CSMARKETAPI_KEY ->
-  `LODOUT_CSMARKET_KEY`. A chave vai na URL: httpx fica em WARNING.
-  Próximo passo: ler o resultado de `manutencao-vm` -> `csmarket-comparar`
-  (rodada 46497976384), mostrar ao usuário as notas ao lado das da Steam de
-  27/11 e das do Skinstrack e, com o ok dele, ligar:
-  `LODOUT_FONTE_PRECOS=csmarket` no worker em `docker-compose.oracle.yml`,
-  item no changelog e commit com `[restart-worker]`. O Skinstrack segue só
-  no catálogo. Conferência agendada para 01/12 ~19:15 UTC.
+  créditos/mês, 1 por item por consulta (~10.500/mês para ~300 itens, reserva
+  de 1.000); segredo CSMARKETAPI_KEY -> `LODOUT_CSMARKET_KEY`.
+  A chave vai na URL: httpx fica em WARNING.
+  Listagem renova a cada 20 h e histórico 1x/semana; câmbio = PTAX (a
+  calibração pelo histórico de vendas deu 5,89 com a PTAX em 5,55 e deixava
+  os preços ~7% altos, então ficou a PTAX). O Skinstrack segue só no preço
+  do catálogo inteiro: com `fonte == "csmarket"` o worker chama
+  `fonte_skinstrack.preparar()` + `atualizar_catalogo` antes do scan.
+  **Comparação de 01/12 (`manutencao-vm` -> `csmarket-comparar`, run
+  46672485530; a de 30/11, 46497976384, morreu no timeout SSH de 10 min e
+  virou 35 min no commit c002e26):** 273/281 itens com dado; nota média
+  53,6 (Steam 27/11: 54,4; Skinstrack: 44,4); encomendas com razão mediana
+  1,00 sobre a Steam (volume 24 h 0,89x; oferta 1,05x); book em 251 itens,
+  supply_demand 140, liquidity 23, spread 137 (Skinstrack: 0/0/0 e spread
+  59); `order_book_approx=False` (na Steam era aproximado, de um só wear).
+  **Ressalvas registradas, não resolvidas:** (a) o topo satura -- 4 itens
+  com nota 100 e vários 95-97, quase todos base 50 + spread 25 + book 20;
+  (b) o Top 20 fica concentrado (8 AK-47, sendo 4 o MESMO skin em 4
+  desgastes; só 1 caixa; 4/20 em comum com a Steam de 27/11); (c) contra
+  27/11 a mediana do desvio é 0, mas só 76/270 ficam a ±5 e 106/270 desviam
+  >15 (3 dias de mercado entre as fotos); (d) 8 itens sem dado (6 facas e
+  luvas ★, M4A4 Howl, EMS Katowice 2014 Challengers), mantidos do ciclo
+  anterior com `fora_da_fonte` e fora do Top 20. **Não mexer em pesos por
+  causa disso antes do teste para a frente de 17/12** (`/api/health` ->
+  backtest -> para_frente), que mede justamente spread+book; se depois disso
+  fizer sentido (teto de nota, dedup por skin), calibrar e confirmar com
+  `score_backtest.split_itens()` e mostrar ao usuário antes.
 - Cache de variantes SSR (2026-11-19, Pilar 1): cada página de listagem traz o
   SSR de até 10 variantes irmãs do mesmo skin (wears x Normal/StatTrak/Souvenir).
   O worker semeia `_PAGE_CACHE` em `steam_api` (TTL 2 h, limpo no início de cada
