@@ -157,8 +157,11 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   parado desde 27/11 aparece como preço do dia. O destino do catálogo
   (A: assumir o tamanho que a fonte cobre; B: reduzir aos ~15 mil com preço
   fresco; C: terceira fonte de metadados) foi apresentado ao usuário em
-  01/12 e segue sem escolha; mostrar a data real do preço é correção
-  independente e pequena.
+  01/12 e segue sem escolha. **Rótulo corrigido em 01/12:**
+  `_cartao_do_catalogo` devolve `preco_rotulo` ("Preço do dia" só se
+  `atualizado_em` < 36 h; senão "Preço atualizado {idade_txt}") e os macros
+  mostram a idade também na lista (`.preco-catalogo-idade`) e no título do
+  selo "sem nota ainda".
 - Itens a mais com nota (`public_site/itens_extras.py`, 2026-11-16; degrau 2 em
   2026-11-19; volta a 100 em 2026-11-25): os mais anunciados do catálogo (sem
   adesivos, a partir de R$ 1) somam-se aos alvos da coleta;
@@ -252,8 +255,13 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   procurada", a venda diz o contrário. **Dedup por skin (apresentação, não
   muda a nota) simulado com o dado ao vivo:** sairiam 4 variantes repetidas
   e entrariam ★ M9 Bayonet Doppler (85), Prisma Case (85), MP7 Neon Ply
-  (82) e AK-47 Safari Mesh (80); média 93,5 -> 91,0. Proposta apresentada
-  ao usuário em 01/12, sem aplicar. `/api/recommendations` devolve só o Top
+  (82) e AK-47 Safari Mesh (80); média 93,5 -> 91,0. **Dedup APLICADO em
+  01/12** (`_candidatos_filtrados(..., dedup_skin=True)` + `_skin_base`:
+  tira StatTrak/Souvenir/★ e o desgaste), só no ranking por nota da home e
+  em `/api/recommendations`; busca, `exterior`, `versao` e `ordenar=preco`
+  seguem mostrando todas as variantes, e o sitemap/RSS não mudam. O peso de
+  spread+book continua intocado até a leitura do para-frente.
+  `/api/recommendations` devolve só o Top
   20 (`_LIMIT_CANDIDATOS`); a lista (`/?ver=lista`) traz
   `data-nome`/`data-nota` por linha, útil para simulações assim.
 - Cache de variantes SSR (2026-11-19, Pilar 1): cada página de listagem traz o

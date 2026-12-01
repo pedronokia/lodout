@@ -6345,8 +6345,11 @@ def test_filtros_como_os_do_mercado_da_steam(client, monkeypatch, tmp_path):
     assert nomes(versao="souvenir") == {"Dragon Lore"}
     assert nomes(raridade="covert") == {"Dragon Lore"}
     assert nomes(raridade="restricted", versao="normal") == {"Redline (Testada em Campo)"}
-    # Valor inválido na URL é ignorado (mostra tudo).
-    assert len(nomes(exterior="xyz")) == 4
+    # Valor inválido na URL é ignorado: o filtro não esconde nada. Ordenando
+    # por preço, as 4 variantes aparecem; no ranking por nota, as duas
+    # Redline (mesmo skin) dividem UMA vaga desde 01/12 (dedup por skin).
+    assert len(nomes(exterior="xyz")) == 3
+    assert len(nomes(exterior="xyz", ordenar="preco")) == 4
 
     body = client.get("/?exterior=ft&pagina=1").data.decode("utf-8")
     # Filtro aplicado aparece em "Filtrando por" e abre o "Mais filtros".
@@ -6885,6 +6888,79 @@ def test_home_busca_ordena_catalogo_por_relevancia(client, monkeypatch, tmp_path
     body_preco = client.get("/?q=gamma+case&ordenar=preco").data.decode("utf-8")
     nomes_preco = re.findall(r'data-nome="([^"]+)"', body_preco)
     assert nomes_preco[:3] == ["Gamma 2 Case", "Gamma Case Especial", "Gamma Case"]
+
+
+def test_top20_uma_vaga_por_skin(client, monkeypatch, tmp_path):
+    """01/12, com o CSMarketAPI trazendo livro de ofertas para quase todos:
+    4 desgastes da mesma AK não são 4 recomendações. No ranking por nota
+    (vitrine, categoria e /api/recommendations) cada skin aparece UMA vez,
+    na sua melhor variante -- sem mudar a nota de nenhuma. Com busca ou
+    ordenando por preço, a pessoa está explorando variantes: todas ficam."""
+    base = {"price": 20.0, "case_label": "", "pump_risk": {"level": "low"},
+            "breakdown": []}
+    _salva_scan(tmp_path, monkeypatch, [
+        {**base, "name": "AK-47 | Elite Build (Well-Worn)", "score": 95,
+         "category": "Rifles"},
+        {**base, "name": "AK-47 | Elite Build (Minimal Wear)", "score": 90,
+         "category": "Rifles"},
+        {**base, "name": "StatTrak™ AK-47 | Elite Build (Factory New)",
+         "score": 85, "category": "Rifles"},
+        {**base, "name": "M4A1-S | Night Terror (Field-Tested)", "score": 80,
+         "category": "Rifles"},
+        {**base, "name": "M4A1-S | Night Terror (Battle-Scarred)", "score": 75,
+         "category": "Rifles"},
+        {**base, "name": "M4A1-S | Decimator (Field-Tested)", "score": 70,
+         "category": "Rifles"},
+    ])
+
+    def nomes(url):
+        body = client.get(url).data.decode("utf-8")
+        return re.findall(r'data-nome="([^"]+)"', body)
+
+    esperado = ["AK-47 | Elite Build (Well-Worn)",
+                "M4A1-S | Night Terror (Field-Tested)",
+                "M4A1-S | Decimator (Field-Tested)"]
+    assert nomes("/") == esperado
+    assert nomes("/?categoria=Rifles") == esperado
+    # StatTrak e o 2º desgaste de cada skin não repetem vaga na vitrine.
+    assert len(nomes("/")) == 3
+    dados = client.get("/api/recommendations").json["candidatos"]
+    assert [c["name"] for c in dados] == esperado
+    # Exploração continua mostrando todas as variantes.
+    assert len([n for n in nomes("/?q=Elite+Build") if "Elite Build" in n]) == 3
+    assert len([n for n in nomes("/?ordenar=preco") if "Elite Build" in n]) == 3
+
+
+def test_catalogo_mostra_a_data_real_do_preco(client, monkeypatch, tmp_path):
+    """01/12: só ~47% do catálogo recebe preço diário (Skinstrack); o resto
+    está parado desde 23-27/11. Antes, TODO cartão dizia "Preço do dia".
+    Agora o fresco diz "Preço do dia" e o parado mostra a idade real."""
+    from lodout.public_site import catalogo
+    monkeypatch.setattr(catalogo, "CAMBIO_FIXO", 1.0)
+    base = {"price": 20.0, "case_label": "", "pump_risk": {"level": "low"},
+            "breakdown": []}
+    _salva_scan(tmp_path, monkeypatch, [
+        {**base, "name": "AK-47 | Slate (Field-Tested)", "score": 80},
+    ])
+    agora = time.time()
+    conn = catalogo.conectar()
+    catalogo.gravar(conn, "Caixas e cápsulas", [
+        {"hash_name": "Gamma Case", "price": 7.0, "listings": 5},
+    ], agora=agora - 5 * 86400)
+    catalogo.gravar(conn, "Caixas e cápsulas", [
+        {"hash_name": "Gamma 2 Case", "price": 5.0, "listings": 8},
+    ], agora=agora)
+    conn.close()
+
+    body = client.get("/?q=gamma").data.decode("utf-8")
+    assert "Preço do dia" in body
+    assert "Preço atualizado há 5 dias" in body
+    cartao_velho = body.split('data-nome="Gamma Case"', 1)[1].split("</li>", 1)[0]
+    assert "Preço do dia" not in cartao_velho
+    assert "Preço atualizado há 5 dias" in cartao_velho
+    lista = client.get("/?q=gamma&ver=lista").data.decode("utf-8")
+    assert "Preço atualizado há 5 dias" in lista
+    assert "cada um com a data do próprio preço" in lista
 
 
 def test_candidatos_filtrados_formatar_false_e_enriquecer_formatacao():

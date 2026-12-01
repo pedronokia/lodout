@@ -9,9 +9,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ item.name_fmt }} — Lodout</title>
-  <meta name="description" content="{{ item.name_fmt }}: {{ item.price_fmt }} hoje no Mercado da Steam, {{ item.a_venda }} à venda.">
+  <meta name="description" content="{{ item.name_fmt }}: {{ item.price_fmt }} no Mercado da Steam, {{ item.a_venda }} à venda{% if item.atualizado_txt %} (atualizado {{ item.atualizado_txt }}){% endif %}.">
   <meta property="og:title" content="{{ item.name_fmt }} — Lodout">
-  <meta property="og:description" content="{{ item.price_fmt }} hoje · {{ item.a_venda }} à venda no Mercado da Steam">
+  <meta property="og:description" content="{{ item.price_fmt }} · {{ item.a_venda }} à venda no Mercado da Steam">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ request.base_url }}">
   <meta property="og:locale" content="pt_BR">
@@ -55,7 +55,7 @@
 
     <section class="resumo-cards resumo-cards-item" aria-label="Resumo do item">
       <div class="card"><span class="card-label">Nota</span><span class="card-valor card-valor-texto">Sem nota ainda</span></div>
-      <div class="card"><span class="card-label">Preço hoje</span><span class="card-valor">{{ item.price_fmt }}</span></div>
+      <div class="card"><span class="card-label">Preço</span><span class="card-valor">{{ item.price_fmt }}</span></div>
       <div class="card"><span class="card-label">À venda na Steam</span><span class="card-valor">{{ item.a_venda }}</span></div>
       {% if item.atualizado_txt %}<p class="card-coleta">Menor anúncio no Mercado da Steam, coletado {{ item.atualizado_txt }}.</p>{% endif %}
     </section>

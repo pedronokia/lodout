@@ -519,10 +519,17 @@ def create_app() -> Flask:
         # mesma lista filtrada (busca, nota, preço, liquidez), só sem a
         # categoria. Filtra uma vez só (sem formatar os ~270 itens fora da
         # página) e deriva a aba selecionada da própria lista.
+        # Uma vaga por skin no ranking por nota (01/12): 4 desgastes da mesma
+        # AK não são 4 recomendações. Com busca, ou filtrando um desgaste ou
+        # uma versão (StatTrak/Souvenir), a pessoa está procurando variantes
+        # de propósito -- aí a lista continua mostrando todas.
+        dedup_ativo = (ordenar == "nota" and not busca
+                       and not exterior and not versao)
         sem_categoria = _candidatos_filtrados(
             scan, None, nota_min, preco_max, busca, ordenar, liquidez_min,
             com_historico=False, com_icone=False, formatar=False,
-            base_candidatos=base_candidatos, **filtros_steam)
+            base_candidatos=base_candidatos, dedup_skin=dedup_ativo,
+            **filtros_steam)
         todos = ([c for c in sem_categoria if c.get("category") == categoria]
                  if categoria else sem_categoria)
         total_geral = len(sem_categoria)
@@ -878,8 +885,8 @@ def create_app() -> Flask:
     def api_recommendations():
         scan = scan_store.load_last_scan()
         candidatos = _candidatos_filtrados(
-            scan, com_historico=False, com_icone=False,
-            formatar=False)[:_LIMIT_CANDIDATOS]
+            scan, com_historico=False, com_icone=False, formatar=False,
+            dedup_skin=True)[:_LIMIT_CANDIDATOS]
         _enriquecer_formatacao(candidatos)
         _enriquecer_com_historico(candidatos)
         _enriquecer_com_icone(candidatos)
@@ -2818,9 +2825,15 @@ _versao_do_item = catalogo.versao_do_item
 
 def _cartao_do_catalogo(r: dict) -> dict:
     """Item do catálogo amplo (sem nota) no formato que os templates
-    usam: nome, preço do dia, quantos à venda, imagem e raridade."""
+    usam: nome, preço e a data dele, quantos à venda, imagem e raridade."""
     icon = r.get("icon")
     suf = r.get("raridade") or ""
+    atualizado = r.get("atualizado_em")
+    idade_txt = scan_store.idade_txt(atualizado) if atualizado else None
+    # 36 h: a fonte renova o preço 1x/dia (20-24 h), com folga. Desde 01/12
+    # só ~47% do catálogo recebe preço diário; o resto está parado desde
+    # 23-27/11 e NÃO pode aparecer como "Preço do dia".
+    fresco = bool(atualizado) and (time.time() - float(atualizado)) < 36 * 3600
     return {
         "catalogo": True,
         "name": r["nome"],
@@ -2839,8 +2852,10 @@ def _cartao_do_catalogo(r: dict) -> dict:
                             if suf in raridade._RARIDADE_LABELS else ""),
         "market_url": _MARKET_LISTING_URL.format(
             name=urllib.parse.quote(r["nome"], safe="")),
-        "atualizado_txt": (scan_store.idade_txt(r["atualizado_em"])
-                           if r.get("atualizado_em") else None),
+        "atualizado_txt": idade_txt,
+        "preco_rotulo": ("Preço do dia" if fresco else
+                         (f"Preço atualizado {idade_txt}" if idade_txt
+                          else "Preço sem data")),
     }
 
 
@@ -2983,6 +2998,26 @@ def _candidato_por_nome(scan: "dict | None", name: str) -> "dict | None":
     return _formatar_candidato(dict(base[0]), com_icone=False, com_historico=False)
 
 
+_SUFIXO_DESGASTE_RE = re.compile(
+    r"\s*\((?:Factory New|Minimal Wear|Field-Tested|Well-Worn|"
+    r"Battle-Scarred)\)\s*$")
+
+
+def _skin_base(nome: str) -> str:
+    """O MESMO skin, ignorando variante (StatTrak/Souvenir/★) e desgaste.
+
+    Usado para o Top 20 não gastar 4 das 20 vagas com 4 desgastes da mesma
+    AK-47 (01/12, com o CSMarketAPI trazendo livro de ofertas para quase
+    todos). A nota de cada variante não muda: só a vitrine agrupa.
+    """
+    n = (nome or "").strip()
+    for prefixo in ("StatTrak™ ", "Souvenir ", "★ "):
+        if n.startswith(prefixo):
+            n = n[len(prefixo):]
+            break
+    return _SUFIXO_DESGASTE_RE.sub("", n).strip().lower()
+
+
 def _candidatos_filtrados(
         scan: "dict | None", categoria: "str | None" = None,
         nota_min: "float | None" = None,
@@ -2996,7 +3031,8 @@ def _candidatos_filtrados(
         raridade_sel: "str | None" = None,
         versao: "str | None" = None,
         base_candidatos: "list[dict] | None" = None,
-        formatar: bool = True) -> list[dict]:
+        formatar: bool = True,
+        dedup_skin: bool = False) -> list[dict]:
     """Candidatos públicos: sem dono (sem login ainda), já filtrados.
 
     Sem limite aqui de propósito -- a paginação é responsabilidade de quem
@@ -3070,6 +3106,17 @@ def _candidatos_filtrados(
     if ordenar == "preco":
         out.sort(key=lambda c: c.get("price") if c.get("price") is not None
                  else float("inf"))
+    if dedup_skin:
+        # Uma vaga por skin: a lista já vem ordenada (nota desc, desempate
+        # pela nota crua), então a 1ª variante de cada skin é a melhor.
+        vistos, unicos = set(), []
+        for c in out:
+            base = _skin_base(c.get("name") or "")
+            if base in vistos:
+                continue
+            vistos.add(base)
+            unicos.append(c)
+        out = unicos
     return out
 
 

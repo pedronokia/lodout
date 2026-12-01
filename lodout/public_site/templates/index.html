@@ -235,7 +235,7 @@
         {% endif %}
       </a>
       <div class="cartao-item-nota-area">
-        <span class="selo-sem-nota" title="Este item ainda não tem nota, só o preço do dia">sem nota ainda</span>
+        <span class="selo-sem-nota" title="Este item ainda não tem nota, só o preço{% if c.atualizado_txt %} (atualizado {{ c.atualizado_txt }}){% endif %}">sem nota ainda</span>
       </div>
     </div>
     <div class="cartao-item-corpo">
@@ -245,7 +245,7 @@
         <span class="cartao-item-preco"><span class="cartao-item-preco-valor">{{ c.price_fmt }}</span></span>
       </div>
       <div class="cartao-item-selos">
-        <span class="cartao-item-caixa">Preço do dia</span>
+        <span class="cartao-item-caixa"{% if c.atualizado_txt %} title="Menor preço à venda, atualizado {{ c.atualizado_txt }}"{% endif %}>{{ c.preco_rotulo }}</span>
         <a class="cartao-item-steam" href="{{ c.market_url }}" target="_blank" rel="noopener" aria-label="Steam: abrir {{ c.name_fmt }} no Mercado (nova aba)">Steam {{ icone("seta-direita") }}</a>
       </div>
     </div>
@@ -265,7 +265,7 @@
         <a class="link-item" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt }}</a>
       </div>
     </td>
-    <td class="celula-preco" data-label="Preço">{{ c.price_fmt }}</td>
+    <td class="celula-preco" data-label="Preço">{{ c.price_fmt }}<span class="preco-catalogo-idade">{{ c.preco_rotulo }}</span></td>
     <td class="celula-sparkline" data-label="Histórico">—</td>
     <td class="celula-nota" data-label="Nota"><span class="selo-sem-nota">sem nota ainda</span></td>
     <td data-label="Caixa/Cápsula">—</td>
@@ -592,7 +592,7 @@
       <tbody>
         {% for c in candidatos %}{{ linha_candidato(c, pagina == 1 and loop.first) }}{% endfor %}
         {% if itens_catalogo %}
-        <tr class="linha-divisor-catalogo"><td colspan="6">Sem nota ainda: outros itens da busca, com o preço do dia.</td></tr>
+        <tr class="linha-divisor-catalogo"><td colspan="6">Sem nota ainda: outros itens da busca, cada um com a data do próprio preço.</td></tr>
         {% for c in itens_catalogo %}{{ linha_catalogo(c) }}{% endfor %}
         {% endif %}
       </tbody>
@@ -605,7 +605,7 @@
     <ul class="grade-cards" aria-label="Vitrine de itens">
       {% for c in candidatos %}{{ cartao_candidato(c, loop.index0) }}{% endfor %}
       {% if itens_catalogo %}
-      <li class="divisor-catalogo">Sem nota ainda: outros itens da busca, com o preço do dia.</li>
+      <li class="divisor-catalogo">Sem nota ainda: outros itens da busca, cada um com a data do próprio preço.</li>
       {% for c in itens_catalogo %}{{ cartao_catalogo(c) }}{% endfor %}
       {% endif %}
     </ul>
