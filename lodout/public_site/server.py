@@ -578,8 +578,14 @@ def create_app() -> Flask:
         itens_catalogo_pagina: list = []
         falta = _PAGINA_TAMANHO - len(candidatos_pagina)
         if usa_catalogo and falta > 0 and total_cat:
+            # Com busca, o bloco do catálogo (os itens "sem nota ainda") vai por
+            # relevância: o nome exato que a pessoa digitou vem antes dos itens
+            # mais anunciados -- como nas sugestões (item #2 do plano). A ordem
+            # por preço (escolha da pessoa) continua mandando.
+            ordenar_cat = ("relevancia" if busca and ordenar == "nota"
+                           else ordenar)
             _total_ignorado, linhas = catalogo.consultar(
-                filtros_cat, nomes_com_nota, ordenar, limite=falta,
+                filtros_cat, nomes_com_nota, ordenar_cat, limite=falta,
                 offset=max(0, inicio - len(todos)), contar=False)
             itens_catalogo_pagina = [_cartao_do_catalogo(r) for r in linhas]
         _marca("filtro")

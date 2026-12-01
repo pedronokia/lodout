@@ -6821,6 +6821,41 @@ def test_api_sugestoes_mescla_fontes_dedupa_e_prioriza_exato_do_catalogo(
     assert client.get("/api/sugestoes?q=ak%25").json == []
 
 
+def test_home_busca_ordena_catalogo_por_relevancia(client, monkeypatch, tmp_path):
+    """Continuação do item #2 do plano: na home, o bloco do catálogo (itens
+    "sem nota ainda") também começa pelo nome exato, não pelos mais anunciados.
+
+    Em 27/11 a ordem por relevância foi aplicada só nas sugestões; a busca da
+    home continuava em `a_venda` (mais anúncios), o que escondia o nome exato
+    que a pessoa digitou atrás de itens mais popularizados."""
+    from lodout.public_site import catalogo
+    monkeypatch.setattr(catalogo, "CAMBIO_FIXO", 1.0)
+
+    base = {"price": 20.0, "case_label": "", "pump_risk": {"level": "low"},
+            "breakdown": []}
+    _salva_scan(tmp_path, monkeypatch, [
+        {**base, "name": "AK-47 | Slate (Field-Tested)", "score": 80},
+    ])
+
+    conn = catalogo.conectar()
+    catalogo.gravar(conn, "Caixas e cápsulas", [
+        {"hash_name": "Gamma Case", "price": 7.0, "listings": 5},
+        {"hash_name": "Gamma Case Especial", "price": 6.0, "listings": 12},
+        {"hash_name": "Gamma 2 Case", "price": 5.0, "listings": 5000},
+    ])
+    conn.close()
+
+    body = client.get("/?q=gamma+case").data.decode("utf-8")
+    nomes = re.findall(r'data-nome="([^"]+)"', body)
+    # Exato, depois prefixo, e só então o mais anunciado.
+    assert nomes[:3] == ["Gamma Case", "Gamma Case Especial", "Gamma 2 Case"]
+
+    # A ordem que a pessoa escolheu (preço) continua mandando.
+    body_preco = client.get("/?q=gamma+case&ordenar=preco").data.decode("utf-8")
+    nomes_preco = re.findall(r'data-nome="([^"]+)"', body_preco)
+    assert nomes_preco[:3] == ["Gamma 2 Case", "Gamma Case Especial", "Gamma Case"]
+
+
 def test_candidatos_filtrados_formatar_false_e_enriquecer_formatacao():
     from lodout.public_site import server
 

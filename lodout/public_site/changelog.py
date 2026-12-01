@@ -14,6 +14,7 @@ ENTRADAS = [
             "No celular, os alvos de toque ficaram maiores: as abas de categoria da página inicial, o “recolher” do porquê da nota e o botão de fechar a busca rápida agora têm pelo menos 44 pixels de altura, o tamanho recomendado para o dedo.",
             "Leitores de tela e comandos de voz: o botão de busca do topo se chama “Buscar skin ou caixa” (o “Ctrl K” não entra mais no nome), o botão de filtros se chama “Filtros”, sem o número de filtros ativos no nome, e os botões “recolher” da lista têm nome próprio. Antes, o nome anunciado não correspondia ao texto que aparece na tela.",
             "Endereços antigos continuam funcionando: /pricing e /como-funciona levam ao Método, e /simulador leva à página inicial.",
+            "Busca na página inicial: quando você digita o nome de um item, os itens “sem nota ainda” agora começam pelo nome exato que você digitou, e não pelo item com mais anúncios.",
         ],
     },
     {

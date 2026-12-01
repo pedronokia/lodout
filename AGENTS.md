@@ -272,6 +272,13 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   código aleatório do sessionStorage, sem cookie; `online.py` guarda só
   código e hora por 10 min. Não use esse código para rastrear ninguém.
 - Ações destrutivas pedem confirmação antes de enviar a requisição.
+- A busca da home (`/?q=`) mostra primeiro os itens com nota (por nota) e depois
+  o bloco do catálogo ("sem nota ainda"). Com busca e sem a escolha de ordenar
+  por preço, esse bloco do catálogo vai por **relevância** (`ordenar=
+  "relevancia"`): o nome exato digitado vem antes dos itens mais anunciados
+  (`a_venda`). É a mesma ordem das sugestões (`/api/sugestoes`), completada em
+  01/12 (item #2 do plano de aprimoramento da busca). A ordem por preço
+  escolhida pela pessoa continua mandando.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 
