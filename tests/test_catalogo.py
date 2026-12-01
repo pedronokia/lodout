@@ -2,6 +2,8 @@
 Steam é sempre substituída por uma função falsa."""
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from lodout import steam_api
@@ -123,6 +125,35 @@ def test_inserir_novos_mapeia_adesivos_para_a_aba_do_catalogo():
                              (nome,)).fetchone()[0]
     conn.close()
     assert categoria == "Adesivos"
+
+
+def test_validade_30_dias_esconde_da_busca_e_devolve_quando_atualiza(
+        monkeypatch):
+    """Aprovado pelo usuário em 01/12: preço parado há mais de 30 dias SAI
+    da busca (não é apagado; a página do item continua abrindo) e o item
+    volta sozinho quando a fonte cobrir de novo."""
+    monkeypatch.setattr(catalogo, "CAMBIO_FIXO", 1.0)
+    agora = time.time()
+    conn = catalogo.conectar()
+    catalogo.gravar(conn, "Caixas e cápsulas", [
+        {"hash_name": "Glove Case", "price": 3.0, "listings": 4},
+    ], agora=agora - 40 * 86400)
+    catalogo.gravar(conn, "Caixas e cápsulas", [
+        {"hash_name": "Prisma Case", "price": 2.0, "listings": 8},
+    ], agora=agora - 3600)
+    conn.close()
+
+    _total, itens = catalogo.consultar({"busca": "case"})
+    assert [i["nome"] for i in itens] == ["Prisma Case"]
+    assert catalogo.contar_por_categoria({"busca": "case"}) == {"Caixas": 1}
+    # Não foi apagado: a página do item continua abrindo, com o preço velho.
+    assert catalogo.item("Glove Case") is not None
+
+    # A fonte cobriu de novo: volta para a busca sozinho.
+    catalogo.atualizar_precos({"Glove Case": (3.2, 6, agora)}, agora=agora)
+    _total, itens = catalogo.consultar({"busca": "case"})
+    assert {i["nome"] for i in itens} == {"Glove Case", "Prisma Case"}
+    assert catalogo.contar_por_categoria({"busca": "case"}) == {"Caixas": 2}
 
 
 def test_varrer_completa_todas_as_fatias(monkeypatch, sem_pausa):

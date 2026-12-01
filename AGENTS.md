@@ -174,6 +174,16 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   para quando houver fonte de metadados. Isto NÃO decide o destino dos
   17.381 itens parados (A/B/C continua aberto): só impede o catálogo de
   congelar no tempo.
+  **Validade de 30 dias na busca (escolha A, aprovada pelo usuário em
+  01/12):** `_where(..., validade_dias=_VALIDADE_DIAS)` aplicado em
+  `consultar` e `contar_por_categoria`. Item com `atualizado_em` mais velho
+  que 30 dias SAI da busca (não é apagado) e volta sozinho quando a fonte
+  cobrir de novo; `item()` e `parecidos` NÃO filtram, então a página do
+  item continua abrindo com a data real do preço. O divisor da busca avisa
+  a regra. **Efeito prático se nenhuma fonte nova aparecer: os 17.381
+  parados desde 23-27/11 saem da busca entre 23 e 27/12.** Revisão da
+  cobertura agendada para 18/12, antes do 1º corte, para confirmar ou
+  adiar; o prazo pode ser mudado em `_VALIDADE_DIAS`.
 - Itens a mais com nota (`public_site/itens_extras.py`, 2026-11-16; degrau 2 em
   2026-11-19; volta a 100 em 2026-11-25): os mais anunciados do catálogo (sem
   adesivos, a partir de R$ 1) somam-se aos alvos da coleta;

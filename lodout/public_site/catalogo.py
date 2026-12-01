@@ -919,9 +919,20 @@ def _ordem_relevancia(busca: str) -> "tuple[str, list]":
     return sql, args_ex + args_pr
 
 
-def _where(filtros: dict, excluir: "list[str]") -> "tuple[str, list]":
+# Validade do preço no catálogo (01/12, aprovado pelo usuário): com a
+# varredura da Steam parada, ~53% do banco ficou sem atualização. Item sem
+# preço novo há mais de 30 dias SAI da busca (não é apagado) e volta sozinho
+# quando a fonte cobrir de novo. A página do item continua abrindo, com a
+# data real do preço. Revisão da cobertura agendada para 18/12, antes do 1º
+# corte (23-27/12).
+_VALIDADE_DIAS = 30
+
+
+def _where(filtros: dict, excluir: "list[str]",
+           validade_dias: "int | None" = None) -> "tuple[str, list]":
     """Cláusula WHERE para os filtros da busca (mesma regra de busca do
-    site: palavras em qualquer ordem, sem acento; "a OR b")."""
+    site: palavras em qualquer ordem, sem acento; "a OR b"). Com
+    `validade_dias`, só itens com preço atualizado dentro desse prazo."""
     partes, args = [], []
     busca = (filtros.get("busca") or "").strip()
     if busca:
@@ -953,6 +964,9 @@ def _where(filtros: dict, excluir: "list[str]") -> "tuple[str, list]":
         partes.append("preco <= ?")
         # O banco está em dólar; o filtro chega em reais.
         args.append(float(filtros["preco_max"]) / taxa if taxa else -1.0)
+    if validade_dias is not None:
+        partes.append("atualizado_em >= ?")
+        args.append(time.time() - validade_dias * 86400)
     partes.append("preco IS NOT NULL")
     if excluir:
         partes.append(f"nome NOT IN ({','.join('?' * len(excluir))})")
@@ -971,7 +985,8 @@ def consultar(filtros: dict, excluir: "list[str]" = (), ordenar: str = "a_venda"
     if conn is None:
         return 0, []
     try:
-        where, args = _where(filtros, list(excluir))
+        where, args = _where(filtros, list(excluir),
+                             validade_dias=_VALIDADE_DIAS)
         total = conn.execute(f"SELECT COUNT(*) FROM itens WHERE {where}",
                              args).fetchone()[0] if contar else 0
         ordem_args: list = []
@@ -1079,7 +1094,8 @@ def contar_por_categoria(filtros: dict, excluir: "list[str]" = ()) -> dict:
     if conn is None:
         return {}
     try:
-        where, args = _where({**filtros, "categoria": None}, list(excluir))
+        where, args = _where({**filtros, "categoria": None}, list(excluir),
+                             validade_dias=_VALIDADE_DIAS)
         return {r[0]: r[1] for r in conn.execute(
             f"SELECT categoria, COUNT(*) FROM itens WHERE {where} "
             "GROUP BY categoria", args)}
