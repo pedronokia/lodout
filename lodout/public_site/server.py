@@ -984,6 +984,9 @@ def create_app() -> Flask:
                 "itens": len(scan["results"]) if scan else 0,
             },
             "ultimo_ciclo_worker": ultimo_ciclo,
+            # Cobertura da coleta (01/12): quantos vieram com preço novo e
+            # quanto a fonte gastou, pra medir saúde sem olhar o container.
+            "cobertura": _cobertura_coleta(ultimo_ciclo),
             # Catálogo amplo (plans/archive/catalogo-grande.md): tamanho,
             # páginas, bloqueios e tamanho real da página da Steam.
             "catalogo": catalogo.resumo(),
@@ -1732,6 +1735,7 @@ def create_app() -> Flask:
         return render_template(
             "status.html",
             rodada_top=rodada_top,
+            cobertura=_cobertura_coleta(ciclos[0] if ciclos else None),
             estado_scan=_estado_do_scan(
                 scan_progress.carregar(), ciclos,
                 float(ambiente("WORKER_INTERVAL_HORAS",
@@ -2364,6 +2368,37 @@ def _idade_do_preco(item: dict, hist: "list[dict] | None") -> "str | None":
     if item.get("fonte") == "skinstrack" and isinstance(coletado, (int, float)):
         return scan_store.idade_txt(coletado)
     return scan_store.idade_txt(hist[-1]["ts"]) if hist else None
+
+
+def _cobertura_coleta(ultimo_ciclo: "dict | None") -> dict:
+    """Cobertura da última coleta + gasto da fonte, sem precisar de SSH.
+
+    Responde duas perguntas do dia a dia: quantos itens vieram com preço
+    novo (e quantos ficaram de fora) e se o plano grátis aguenta o ritmo.
+    `ultimo_ciclo` no formato do histórico de ciclos do worker."""
+    if not ultimo_ciclo:
+        return {}
+    from lodout import fonte_csmarket
+    alvos = int(ultimo_ciclo.get("alvos") or 0)
+    itens = int(ultimo_ciclo.get("itens") or 0)
+    mantidos = int(ultimo_ciclo.get("mantidos") or 0)
+    falhas = ultimo_ciclo.get("falhas") or []
+    gasto = fonte_csmarket._ler_estado().get("ultimo_ciclo") or {}
+    gastos = int(gasto.get("listagens") or 0) + int(gasto.get("historicos") or 0)
+    cobertura = round(100 * itens / alvos, 1) if alvos else None
+    estimado = gastos * 30 if gastos else None
+    return {
+        "alvos": alvos,
+        "itens_com_dado_novo": itens,
+        "mantidos_do_ciclo_anterior": mantidos,
+        "falhas": len(falhas),
+        "cobertura_pct": cobertura,
+        "abaixo_de_97_pct": cobertura is not None and cobertura < 97,
+        "creditos_ultimo_ciclo": gastos or None,
+        "creditos_estimados_mes": estimado,
+        "plano_creditos_mes": 20000,
+        "estimativa_acima_do_plano": estimado is not None and estimado > 20000,
+    }
 
 
 def _fonte_precos() -> "str | None":

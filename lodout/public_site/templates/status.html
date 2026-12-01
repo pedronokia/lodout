@@ -84,6 +84,9 @@
     {% if top20_falhas_recentes %}
     <p class="status-muted">Nas últimas {{ top20_total_recentes }} rodadas do Top 20, {{ top20_falhas_recentes }} {{ 'não completou' if top20_falhas_recentes == 1 else 'não completaram' }}.</p>
     {% endif %}
+    {% if cobertura and cobertura.alvos %}
+    <p class="status-muted">Última coleta: {{ cobertura.itens_com_dado_novo }} de {{ cobertura.alvos }} itens com preço novo ({{ "%.1f"|format(cobertura.cobertura_pct) }}%){% if cobertura.mantidos_do_ciclo_anterior %}, {{ cobertura.mantidos_do_ciclo_anterior }} mantidos do ciclo anterior{% endif %}{% if cobertura.falhas %}, {{ cobertura.falhas }} sem dado{% endif %}.{% if cobertura.creditos_estimados_mes %} No ritmo atual, a fonte usa ~{{ "{:,}".format(cobertura.creditos_estimados_mes)|replace(",", ".") }} dos {{ "{:,}".format(cobertura.plano_creditos_mes)|replace(",", ".") }} créditos mensais.{% endif %}{% if cobertura.abaixo_de_97_pct %} <strong>Cobertura abaixo de 97%.</strong>{% endif %}{% if cobertura.estimativa_acima_do_plano %} <strong>Estimativa de créditos acima do plano grátis.</strong>{% endif %}</p>
+    {% endif %}
     {% if fonte_precos() == "csmarket" %}
     <p>Uma vez por dia, os preços, as encomendas e as vendas do Mercado da
     Steam chegam pelo CSMarketAPI, um serviço que os coleta de hora em hora.

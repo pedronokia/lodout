@@ -6963,6 +6963,29 @@ def test_catalogo_mostra_a_data_real_do_preco(client, monkeypatch, tmp_path):
     assert "cada um com a data do próprio preço" in lista
 
 
+def test_cobertura_coleta_resume_itens_e_creditos(monkeypatch):
+    """Painel de cobertura (01/12): quantos vieram com preço novo, quantos
+    ficaram de fora e se o plano grátis aguenta o ritmo -- sem SSH."""
+    from lodout import fonte_csmarket
+    monkeypatch.setattr(fonte_csmarket, "_ler_estado", lambda: {
+        "ultimo_ciclo": {"listagens": 281, "historicos": 40, "erros": 6}})
+    c = server._cobertura_coleta({
+        "alvos": 288, "itens": 274, "mantidos": 8, "falhas": ["x"] * 14})
+    assert c["cobertura_pct"] == 95.1
+    assert c["itens_com_dado_novo"] == 274 and c["alvos"] == 288
+    assert c["mantidos_do_ciclo_anterior"] == 8 and c["falhas"] == 14
+    assert c["creditos_ultimo_ciclo"] == 321
+    assert c["creditos_estimados_mes"] == 321 * 30
+    assert c["plano_creditos_mes"] == 20000
+    assert c["abaixo_de_97_pct"] is True
+    assert c["estimativa_acima_do_plano"] is False
+    assert server._cobertura_coleta(None) == {}
+
+
+def test_health_expoe_cobertura_da_coleta(client):
+    assert "cobertura" in client.get("/api/health").json
+
+
 def test_candidatos_filtrados_formatar_false_e_enriquecer_formatacao():
     from lodout.public_site import server
 
