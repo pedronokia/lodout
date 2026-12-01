@@ -395,7 +395,10 @@
         <div class="filtros-mais-corpo">
           <div class="filtros-cabecalho-popover">
             <span class="filtros-popover-titulo">{{ icone("filtro") }} Filtros do catálogo</span>
-            <button type="button" class="filtros-fechar-popover" id="fechar-filtros-popover" aria-label="Fechar filtros">×</button>
+            {# O "×" é decorativo (o nome vem do aria-label): com ele solto no
+               conteúdo, o axe marcava a regra label-content-name-mismatch
+               como "incompleta" por não saber julgar um símbolo sozinho. #}
+            <button type="button" class="filtros-fechar-popover" id="fechar-filtros-popover" aria-label="Fechar filtros"><span aria-hidden="true">×</span></button>
           </div>
 
           <div class="filtros-favoritos-linha">
@@ -464,44 +467,51 @@
     {% if categoria_sel or nota_min_sel is not none or preco_max_sel is not none or liquidez_min_sel or busca_sel or exterior_sel or raridade_filtro_sel or versao_sel %}
     <nav class="filtros-ativos" aria-label="Filtros aplicados">
       <span class="filtros-ativos-titulo">Filtrando por:</span>
+      {# Chips SEM aria-label (01/12): o nome acessível vem do próprio
+         conteúdo, então sempre contém o texto visível -- WCAG 2.5.3 "label
+         in name" e a regra label-content-name-mismatch do axe. Antes o chip
+         mostrava "Preço máximo: R$ 100,00" e se chamava "Remover preço
+         máximo", e o comando de voz não o encontrava pelo texto na tela. A
+         ação fica no span .visualmente-oculto ("— remover filtro"), que
+         entra no nome sem aparecer; o "×" continua fora do nome. #}
       {% if busca_sel %}
-      <a class="chip-filtro" data-filtro="q" href="{{ url_sem_filtro('q') }}" aria-label="Remover filtro de busca: {{ busca_sel }}">
-        Busca: {{ busca_sel }} <span aria-hidden="true">×</span>
+      <a class="chip-filtro" data-filtro="q" href="{{ url_sem_filtro('q') }}">
+        Busca: {{ busca_sel }} <span class="visualmente-oculto">— remover filtro</span> <span aria-hidden="true">×</span>
       </a>
       {% endif %}
       {% if categoria_sel %}
-      <a class="chip-filtro" data-filtro="categoria" href="{{ url_sem_filtro('categoria') }}" aria-label="Remover filtro de categoria: {{ categoria_sel }}">
-        Categoria: {{ categoria_sel }} <span aria-hidden="true">×</span>
+      <a class="chip-filtro" data-filtro="categoria" href="{{ url_sem_filtro('categoria') }}">
+        Categoria: {{ categoria_sel }} <span class="visualmente-oculto">— remover filtro</span> <span aria-hidden="true">×</span>
       </a>
       {% endif %}
       {% if nota_min_sel is not none %}
-      <a class="chip-filtro" data-filtro="nota_min" href="{{ url_sem_filtro('nota_min') }}" aria-label="Remover nota mínima de {{ nota_min_sel|int }}">
-        Nota mínima: {{ nota_min_sel|int }} <span aria-hidden="true">×</span>
+      <a class="chip-filtro" data-filtro="nota_min" href="{{ url_sem_filtro('nota_min') }}">
+        Nota mínima: {{ nota_min_sel|int }} <span class="visualmente-oculto">— remover filtro</span> <span aria-hidden="true">×</span>
       </a>
       {% endif %}
       {% if preco_max_sel is not none %}
-      <a class="chip-filtro" data-filtro="preco_max" href="{{ url_sem_filtro('preco_max') }}" aria-label="Remover preço máximo">
-        Preço máximo: R$ {{ "%.2f"|format(preco_max_sel)|replace(".", ",") }} <span aria-hidden="true">×</span>
+      <a class="chip-filtro" data-filtro="preco_max" href="{{ url_sem_filtro('preco_max') }}">
+        Preço máximo: R$ {{ "%.2f"|format(preco_max_sel)|replace(".", ",") }} <span class="visualmente-oculto">— remover filtro</span> <span aria-hidden="true">×</span>
       </a>
       {% endif %}
       {% if liquidez_min_sel %}
-      <a class="chip-filtro" data-filtro="liquidez_min" href="{{ url_sem_filtro('liquidez_min') }}" aria-label="Remover filtro de liquidez mínima: {{ liquidez_min_sel|liquidez_label }}">
-        Liquidez: {{ liquidez_min_sel|liquidez_label }} ou melhor <span aria-hidden="true">×</span>
+      <a class="chip-filtro" data-filtro="liquidez_min" href="{{ url_sem_filtro('liquidez_min') }}">
+        Liquidez: {{ liquidez_min_sel|liquidez_label }} ou melhor <span class="visualmente-oculto">— remover filtro</span> <span aria-hidden="true">×</span>
       </a>
       {% endif %}
       {% if exterior_sel %}
-      <a class="chip-filtro" data-filtro="exterior" href="{{ url_sem_filtro('exterior') }}" aria-label="Remover filtro de exterior: {{ exterior_opcoes[exterior_sel] }}">
-        Exterior: {{ exterior_opcoes[exterior_sel] }} <span aria-hidden="true">×</span>
+      <a class="chip-filtro" data-filtro="exterior" href="{{ url_sem_filtro('exterior') }}">
+        Exterior: {{ exterior_opcoes[exterior_sel] }} <span class="visualmente-oculto">— remover filtro</span> <span aria-hidden="true">×</span>
       </a>
       {% endif %}
       {% if raridade_filtro_sel %}
-      <a class="chip-filtro" data-filtro="raridade" href="{{ url_sem_filtro('raridade') }}" aria-label="Remover filtro de raridade: {{ raridade_opcoes[raridade_filtro_sel] }}">
-        Raridade: {{ raridade_opcoes[raridade_filtro_sel] }} <span aria-hidden="true">×</span>
+      <a class="chip-filtro" data-filtro="raridade" href="{{ url_sem_filtro('raridade') }}">
+        Raridade: {{ raridade_opcoes[raridade_filtro_sel] }} <span class="visualmente-oculto">— remover filtro</span> <span aria-hidden="true">×</span>
       </a>
       {% endif %}
       {% if versao_sel %}
-      <a class="chip-filtro" data-filtro="versao" href="{{ url_sem_filtro('versao') }}" aria-label="Remover filtro de versão: {{ versao_opcoes[versao_sel] }}">
-        Versão: {{ versao_opcoes[versao_sel] }} <span aria-hidden="true">×</span>
+      <a class="chip-filtro" data-filtro="versao" href="{{ url_sem_filtro('versao') }}">
+        Versão: {{ versao_opcoes[versao_sel] }} <span class="visualmente-oculto">— remover filtro</span> <span aria-hidden="true">×</span>
       </a>
       {% endif %}
       <a id="limpar-filtros-ativos" class="botao-link" href="{{ url_for('index', ordenar=ordenar_sel, ver=ver_sel) }}">Limpar todos</a>

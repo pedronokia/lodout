@@ -867,6 +867,37 @@ def test_index_filtros_ativos_removem_um_filtro_preservando_os_demais(
     assert set(query_limpa) == {"ordenar", "ver"}
 
 
+def test_chips_filtro_nome_acessivel_contem_o_texto_visivel(
+        client, monkeypatch, tmp_path):
+    """WCAG 2.5.3 (label in name) / axe label-content-name-mismatch, achado
+    ao vivo em 01/12: o chip mostrava "Preço máximo: R$ 100,00" e tinha
+    aria-label="Remover preço máximo" -- o nome acessível não continha o
+    texto visível, então comando de voz e o axe falhavam. Agora o nome vem
+    do conteúdo (sem aria-label) e a ação fica num span
+    .visualmente-oculto, que entra no nome sem aparecer na tela."""
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "AK-47 | Redline (Field-Tested)", "score": 80,
+         "price": 10.0, "case_label": "", "pump_risk": {"level": "low"},
+         "breakdown": []},
+    ])
+    body = client.get(
+        "/?categoria=Facas&nota_min=70&preco_max=20&q=AK-47").data.decode()
+    chips = re.findall(r'<a class="chip-filtro".*?</a>', body, flags=re.S)
+    assert len(chips) == 4
+    for chip in chips:
+        assert "aria-label" not in chip
+        assert ('<span class="visualmente-oculto">— remover filtro</span>'
+                in chip)
+        # Nome acessível = texto do conteúdo (o "×" é aria-hidden e sai);
+        # texto visível = o mesmo, sem o span só de leitor de tela.
+        nome = re.sub(r"<[^>]+>", "",
+                      chip.replace('<span aria-hidden="true">×</span>', ""))
+        visivel = " ".join(re.sub(
+            r'<span class="visualmente-oculto">.*?</span>', "", nome,
+            flags=re.S).split())
+        assert visivel and visivel in " ".join(nome.split())
+
+
 def test_index_sem_atalhos_de_filtro(client, monkeypatch, tmp_path):
     """Pedido do usuário 2026-11-09: remove as pílulas de atalho
     (nota/liquidez/preço) adicionadas na pesquisa de referência

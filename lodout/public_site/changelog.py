@@ -16,6 +16,7 @@ ENTRADAS = [
             "Alguns itens raros (algumas facas e luvas, e a M4A4 Howl) não vêm nessa fonte: ficam com o último preço, marcado, e fora do Top 20.",
             "No celular, os alvos de toque ficaram maiores: as abas de categoria da página inicial, o “recolher” do porquê da nota e o botão de fechar a busca rápida agora têm pelo menos 44 pixels de altura, o tamanho recomendado para o dedo.",
             "Leitores de tela e comandos de voz: o botão de busca do topo se chama “Buscar skin ou caixa” (o “Ctrl K” não entra mais no nome), o botão de filtros se chama “Filtros”, sem o número de filtros ativos no nome, e os botões “recolher” da lista têm nome próprio. Antes, o nome anunciado não correspondia ao texto que aparece na tela.",
+            "Filtros aplicados: cada chip (“Preço máximo: R$ 100,00 ×”) agora se chama pelo texto que aparece na tela, seguido de “remover filtro”. Antes o leitor de tela anunciava outro nome (“Remover preço máximo”), e quem usa comando de voz não conseguia mirar o chip pelo texto visível.",
             "Endereços antigos continuam funcionando: /pricing e /como-funciona levam ao Método, e /simulador leva à página inicial.",
             "Busca na página inicial: quando você digita o nome de um item, os itens “sem nota ainda” agora começam pelo nome exato que você digitou, e não pelo item com mais anúncios.",
         ],
