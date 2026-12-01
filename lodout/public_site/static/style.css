@@ -15453,6 +15453,28 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   table.tabela-comparar tbody td:not(:first-child) + td {
     border-left: 1px solid rgba(255, 255, 255, 0.06);
   }
+
+  /* Crítica de design (30/11, rodada 6): filtros mobile e /comparar 3 itens. */
+  /* Filtros mobile: selects numa linha só sem cortar texto e 1 coluna quando estreito. */
+  .filtros-mais-corpo select {
+    height: 40px;
+    min-height: 40px;
+    line-height: 38px;
+    padding: 0 28px 0 10px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .filtros-mais-acoes {
+    flex-wrap: nowrap;
+  }
+
+  /* /comparar mobile com 3 itens: tipografia um degrau mais compacta e hifenização limpa. */
+  table.tabela-comparar tbody tr:has(td:nth-child(4)) td:not(:first-child) {
+    font-size: var(--fs-2xs);
+    padding: 6px 8px 10px;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -15723,4 +15745,70 @@ table.tabela-comparar thead th:not(:first-child) .icone-item-quadro {
   margin: var(--sp-4) 0 0;
   padding-top: var(--sp-3);
   border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* ── Polimento crítica de design (30/11, rodada 6) ─────────── */
+
+/* 1. Painel de filtros: elimina borda fantasma dupla no topo do <details>
+   e impede "Limpar filtros" de quebrar em duas linhas. */
+.form-filtros .filtros-mais[open] {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.botao-limpar-filtros {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 2. Modal "Vendi": alinha o valor à esquerda logo após o prefixo R$. */
+#dialogo-vendi .campo-reais .input-venda {
+  text-align: left;
+}
+
+/* 3. Tablet (641px–900px): KPIs da /conta em 2×2, resumo de 5 métricas do
+   /item em grade 3+2 equilibrada e respiro na tabela do /ranking. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .resumo-cards.resumo-cards-conta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .resumo-cards.resumo-cards-item {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .resumo-cards.resumo-cards-item .card {
+    grid-column: span 2;
+    flex: none;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .resumo-cards.resumo-cards-item .card:nth-child(3) {
+    border-right: 0;
+  }
+  .resumo-cards.resumo-cards-item .card:nth-child(4),
+  .resumo-cards.resumo-cards-item .card:nth-child(5) {
+    grid-column: span 3;
+    border-bottom: 0;
+  }
+  .resumo-cards.resumo-cards-item .card:nth-child(5) {
+    border-right: 0;
+  }
+
+  table.tabela-top20 th,
+  table.tabela-top20 td {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  table.tabela-top20 th.th-encomenda {
+    white-space: normal;
+  }
+  table.tabela-top20 td.celula-no-top {
+    padding-right: 16px;
+    white-space: nowrap;
+  }
 }

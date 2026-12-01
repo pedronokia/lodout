@@ -386,7 +386,7 @@
     <form class="form-filtros" method="get" action="{{ url_for('index') }}">
       <input type="hidden" name="q" value="{{ busca_sel or '' }}">
 
-      <details class="filtros-mais"{% if nota_min_sel is not none or preco_max_sel is not none or liquidez_min_sel or exterior_sel or raridade_filtro_sel or versao_sel %} open{% endif %} aria-expanded="{% if nota_min_sel is not none or preco_max_sel is not none or liquidez_min_sel or exterior_sel or raridade_filtro_sel or versao_sel %}true{% else %}false{% endif %}">
+      <details class=" filtros-mais\ aria-expanded=alse\>
         <summary class="filtros-mais-toggle-nativo visualmente-oculto">Mais filtros {{ icone("chevron-baixo") }}</summary>
         <div class="filtros-mais-corpo">
           <div class="filtros-cabecalho-popover">
