@@ -162,6 +162,18 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `atualizado_em` < 36 h; senão "Preço atualizado {idade_txt}") e os macros
   mostram a idade também na lista (`.preco-catalogo-idade`) e no título do
   selo "sem nota ainda".
+  **Itens novos entram pelo Skinstrack desde 01/12** (deploy com
+  `[restart-worker]`): `catalogo.inserir_novos`, chamado em
+  `fonte_skinstrack.atualizar_catalogo` com o mesmo dicionário de preços.
+  Só entra o que o NOME classifica -- caixas/cápsulas pelo próprio nome
+  (`categoria_do_item("Caixas e cápsulas", nome)`); o resto só se já constar
+  em `scan_targets.SCAN_BY_CATEGORY`, passando pelo mapa
+  `_CATEGORIA_DA_COLETA` (as 4 categorias de adesivo da coleta viram a aba
+  única "Adesivos" do catálogo). Desconhecido fica de fora e é contado em
+  `sem_categoria`, em vez de errar a aba; imagem e cor de raridade ficam
+  para quando houver fonte de metadados. Isto NÃO decide o destino dos
+  17.381 itens parados (A/B/C continua aberto): só impede o catálogo de
+  congelar no tempo.
 - Itens a mais com nota (`public_site/itens_extras.py`, 2026-11-16; degrau 2 em
   2026-11-19; volta a 100 em 2026-11-25): os mais anunciados do catálogo (sem
   adesivos, a partir de R$ 1) somam-se aos alvos da coleta;

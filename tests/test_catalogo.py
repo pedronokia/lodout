@@ -70,6 +70,61 @@ def test_gravar_deriva_categoria_raridade_exterior_versao_e_busca():
     conn.close()
 
 
+def test_inserir_novos_entra_pelo_nome_sem_inventar_aba():
+    """01/12: com a varredura da Steam parada, os itens novos chegam pelo
+    download do Skinstrack. Caixa/cápsula o nome resolve; nome conhecido da
+    coleta também; desconhecido fica de fora em vez de errar a aba."""
+    agora = 1_800_000_000.0
+    conn = catalogo.conectar()
+    catalogo.gravar(conn, "Caixas e cápsulas", [
+        {"hash_name": "Glove Case", "price": 3.0, "listings": 4},
+    ], agora=agora - 100)
+    conn.close()
+
+    novos = catalogo.inserir_novos({
+        "Singapore 2026 Sticker Capsule": (2.5, 100, agora - 50),
+        "Copenhagen 2024 Legends Autograph Capsule": (1.5, 200, agora - 60),
+        "AK-47 | Redline (Field-Tested)": (25.0, 300, agora - 70),
+        "Sticker | Nome Que Nao Existe | Paris 2023": (0.5, 10, agora - 80),
+        "Glove Case": (3.5, 999, agora),      # já existe: não duplica
+        "Sem Preco Case": (0, 5, agora),      # sem preço válido: não entra
+    }, agora=agora)
+    assert novos == {"inseridos": 3, "sem_categoria": 1}
+
+    conn = catalogo.conectar()
+    linhas = {r["nome"]: r for r in conn.execute("SELECT * FROM itens")}
+    assert set(linhas) == {"Glove Case", "Singapore 2026 Sticker Capsule",
+                           "Copenhagen 2024 Legends Autograph Capsule",
+                           "AK-47 | Redline (Field-Tested)"}
+    sing = linhas["Singapore 2026 Sticker Capsule"]
+    assert sing["categoria"] == "Cápsulas"
+    assert sing["preco"] == 2.5 and sing["a_venda"] == 100
+    assert sing["atualizado_em"] == agora - 50
+    assert sing["icon"] is None and "capsula" in sing["busca"]
+    assert (linhas["Copenhagen 2024 Legends Autograph Capsule"]["categoria"]
+            == "Cápsulas de autógrafo")
+    assert linhas["AK-47 | Redline (Field-Tested)"]["categoria"] == "Rifles"
+    # Quem já existia não foi tocado por inserir_novos.
+    assert linhas["Glove Case"]["preco"] == 3.0
+    assert linhas["Glove Case"]["a_venda"] == 4
+    conn.close()
+
+
+def test_inserir_novos_mapeia_adesivos_para_a_aba_do_catalogo():
+    """As 4 categorias de adesivo da coleta viram a única aba "Adesivos" do
+    catálogo -- sem criar aba que o site não tem."""
+    from lodout import scan_targets
+    nome = next(n for n in scan_targets.SCAN_BY_CATEGORY["Adesivos de torneio"])
+    agora = 1_800_000_000.0
+    novos = catalogo.inserir_novos({nome: (1.0, 10, agora)}, agora=agora)
+    assert novos["inseridos"] == 1
+    conn = catalogo.conectar()
+    categoria = conn.execute("SELECT categoria FROM itens WHERE nome = ?",
+                             (nome,)).fetchone()[0]
+    conn.close()
+    assert categoria == "Adesivos"
+
+
 def test_varrer_completa_todas_as_fatias(monkeypatch, sem_pausa):
     monkeypatch.setattr(catalogo, "FATIAS", (("Rifles", "R"), ("Adesivos", "S")))
     chamadas = []

@@ -486,14 +486,18 @@ def atualizar_catalogo(itens: "dict[str, dict]", ts: float) -> int:
     if estado.get("catalogo_feito") == ts:
         return 0
     from lodout.public_site import catalogo
-    n = catalogo.atualizar_precos(
-        {nome: (it["usd"], it.get("anuncios"), it.get("atualizado"))
-         for nome, it in itens.items()},
-        agora=ts)
+    precos = {nome: (it["usd"], it.get("anuncios"), it.get("atualizado"))
+              for nome, it in itens.items()}
+    n = catalogo.atualizar_precos(precos, agora=ts)
+    # Com a varredura da Steam parada, é por aqui que item NOVO entra no
+    # catálogo (01/12: cápsulas Singapore 2026), sem consulta à Steam.
+    novos = catalogo.inserir_novos(precos, agora=ts)
     estado["catalogo_feito"] = ts
     estado["catalogo_itens"] = n
+    estado["catalogo_novos"] = novos
     _gravar_estado(estado)
-    _logger.info("Skinstrack: %d preços do catálogo atualizados", n)
+    _logger.info("Skinstrack: %d preços do catálogo atualizados; novos: %s",
+                 n, novos)
     return n
 
 

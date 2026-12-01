@@ -257,6 +257,89 @@ def contar(conn: sqlite3.Connection) -> int:
     return conn.execute("SELECT COUNT(*) FROM itens").fetchone()[0]
 
 
+# Abas do catálogo x categorias da coleta (`scan_targets`): as abas juntam
+# todos os adesivos numa só ("Adesivos"), e a coleta separa em 4. Sem esse
+# mapa, um item novo criaria uma aba que não existe no site.
+_CATEGORIA_DA_COLETA = {
+    "Rifles": "Rifles", "Pistolas": "Pistolas", "Facas": "Facas",
+    "Luvas": "Luvas", "SMGs": "SMGs", "Caixas": "Caixas",
+    "Cápsulas": "Cápsulas", "Cápsulas de autógrafo": "Cápsulas de autógrafo",
+    "Adesivos de torneio": "Adesivos", "Adesivos de autógrafo": "Adesivos",
+    "Adesivos da comunidade": "Adesivos", "Adesivos de evento": "Adesivos",
+}
+_INDICE_COLETA: "dict[str, str] | None" = None
+
+
+def _categoria_sem_varredura(nome: str) -> "str | None":
+    """Categoria derivada do NOME, sem a faceta da busca da Steam.
+
+    Caixas/cápsulas o nome resolve ("... Case", "... Capsule", autógrafos);
+    o resto só entra se for um nome que a coleta já conhece
+    (`scan_targets.SCAN_BY_CATEGORY`). Desconhecido volta None: melhor
+    deixar de fora do que mostrar o item na aba errada."""
+    if "Capsule" in nome or "Autograph" in nome or nome.endswith(" Case"):
+        return categoria_do_item("Caixas e cápsulas", nome)
+    global _INDICE_COLETA
+    if _INDICE_COLETA is None:
+        from lodout import scan_targets
+        _INDICE_COLETA = {
+            n: _CATEGORIA_DA_COLETA[cat]
+            for cat, nomes in scan_targets.SCAN_BY_CATEGORY.items()
+            if cat in _CATEGORIA_DA_COLETA
+            for n in nomes
+        }
+    return _INDICE_COLETA.get(nome)
+
+
+def inserir_novos(precos: "dict[str, tuple]",
+                  agora: "float | None" = None) -> dict:
+    """Insere os itens que a fonte traz e o banco ainda NÃO tem.
+
+    Com a varredura da Steam parada desde 26/11, o catálogo só envelhecia:
+    item lançado depois de 23/11 não entrava (01/12: as cápsulas Singapore
+    2026). A fonte traz o mercado inteiro 1x/dia, então os novos chegam por
+    ela, no MESMO formato de `atualizar_precos` (preço em dólar). Sem
+    inventar ficha: categoria só quando o nome a define, e imagem/cor de
+    raridade ficam para quando houver fonte de metadados (o card já usa o
+    placeholder e mostra a data real do preço)."""
+    agora = time.time() if agora is None else agora
+    conn = conectar()
+    try:
+        existentes = {r[0] for r in conn.execute("SELECT nome FROM itens")}
+        linhas, sem_categoria = [], 0
+        for nome, valores in precos.items():
+            if nome in existentes:
+                continue
+            usd = valores[0]
+            anuncios = valores[1] if len(valores) > 1 else None
+            hora = (valores[2] if len(valores) > 2
+                    and isinstance(valores[2], (int, float)) else agora)
+            if not (isinstance(usd, (int, float)) and usd > 0):
+                continue
+            categoria = _categoria_sem_varredura(nome)
+            if not categoria:
+                sem_categoria += 1
+                continue
+            nome_pt = localize_name(nome)
+            linhas.append((
+                nome, nome_pt, texto_busca(nome_para_busca(nome, nome_pt)),
+                usd, int(anuncios or 0), categoria,
+                _raridade_do_item(nome, None), exterior_do_item(nome),
+                versao_do_item(nome), None, hora,
+            ))
+        if linhas:
+            with conn:
+                conn.executemany(
+                    """INSERT INTO itens (nome, nome_pt, busca, preco, a_venda,
+                           categoria, raridade, exterior, versao, icon,
+                           atualizado_em)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                       ON CONFLICT(nome) DO NOTHING""", linhas)
+        return {"inseridos": len(linhas), "sem_categoria": sem_categoria}
+    finally:
+        conn.close()
+
+
 # ── Estado da varredura ──────────────────────────────────────────────
 
 def ler_estado() -> dict:
