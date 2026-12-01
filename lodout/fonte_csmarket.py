@@ -291,10 +291,20 @@ def _carregar_listagens() -> dict:
 
 
 def preparar(nomes: "list[str]", agora: "float | None" = None,
-             gastar: bool = True) -> "dict | None":
+             gastar: bool = True, renovar_h: "float | None" = None,
+             com_historico: bool = True,
+             registrar_em: str = "ultimo_ciclo") -> "dict | None":
     """Busca a listagem do dia (e o histórico, 1x por semana) dos `nomes`,
     na ordem dada, dentro dos créditos que restam. None sem chave, sem
-    cotação ou sem nenhuma listagem recente."""
+    cotação ou sem nenhuma listagem recente.
+
+    `renovar_h` muda a janela de reutilização da listagem (padrão
+    `_RENOVA_H`, 20 h): a rodada rápida do Top 20 passa uma janela menor
+    para trazer preço novo a cada poucas horas. `com_historico=False` pula
+    o histórico semanal (a rodada rápida custa só 1 crédito por item).
+    `registrar_em` escolhe a chave do estado que recebe o gasto -- a rodada
+    rápida grava em `ultima_rodada_top` para não apagar o `ultimo_ciclo`
+    que o painel de cobertura lê."""
     from lodout import fonte_skinstrack as _st  # cotacao_ptax, a mesma
     agora = time.time() if agora is None else agora
     if not _chave():
@@ -302,6 +312,7 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
         return None
     listagens = _carregar_listagens()
     buscas = _buscas()
+    renova = _RENOVA_H if renovar_h is None else float(renovar_h)
     gastos = {"listagens": 0, "historicos": 0, "erros": 0}
     if gastar:
         resta = creditos_restantes()
@@ -313,7 +324,7 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
         for nome in nomes:
             if orcamento <= 0:
                 break
-            if agora - float((listagens.get(nome) or {}).get("busca_ts") or 0) >= _RENOVA_H * 3600:
+            if agora - float((listagens.get(nome) or {}).get("busca_ts") or 0) >= renova * 3600:
                 status, lst = buscar_listagem(nome)
                 time.sleep(_PAUSA_S)
                 if status == 429:
@@ -330,7 +341,9 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
                         _gravar_json(_arq_listagens(), listagens)
                 else:
                     gastos["erros"] += 1
-            if orcamento > 0 and agora - float(buscas.get(nome) or 0) >= _HIST_RENOVA_DIAS * 86400:
+            if (com_historico and orcamento > 0
+                    and agora - float(buscas.get(nome) or 0)
+                    >= _HIST_RENOVA_DIAS * 86400):
                 ultimo = _ultimo_dia(nome)
                 inicio = (time.strftime("%Y-%m-%d", time.gmtime(_dia_ts(ultimo) - 3 * 86400))
                           if ultimo else _HIST_INICIO)
@@ -359,7 +372,7 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
     if ptax:
         estado["ptax_ultimo"] = ptax
     estado["cambio_ultimo"] = cambio
-    estado["ultimo_ciclo"] = {"ts": agora, **gastos}
+    estado[registrar_em] = {"ts": agora, **gastos}
     _gravar_json(_arq_estado(), estado)
     recentes = {n: l for n, l in listagens.items()
                 if agora - float(l.get("busca_ts") or 0) < 36 * 3600}

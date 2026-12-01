@@ -964,6 +964,12 @@ def _prioridade_do_scan_anterior() -> "dict[str, float]":
 # coleta completa -- 20 itens frescos contra 165 de horas atrás não
 # formam um Top 20 justo.
 _TOP_RAPIDO_HORAS_DEFAULT = 2.0
+# Com o CSMarketAPI (01/12) a rodada rápida volta: 6 h custam ~2.400
+# créditos/mês (20 itens × 4 rodadas × 30 dias) dentro do plano grátis.
+_TOP_RAPIDO_HORAS_CSMARKET = 6.0
+# Janela de reutilização da listagem na rodada rápida: menor que o passo de
+# 6 h, para cada rodada trazer preço novo em vez de repetir a do ciclo.
+_TOP_CSMARKET_RENOVA_H = 5.0
 # Não começa rodada rápida se a coleta completa estiver a menos disto.
 _TOP_RAPIDO_MARGEM_S = 30 * 60
 
@@ -989,6 +995,17 @@ def rodada_top() -> "list[dict]":
     tinham_historico = {
         n for n in nomes
         if ((por_nome[n].get("data_quality") or {}).get("n") or 0) > 0}
+    fonte_rapida = None
+    if fonte_csmarket.ligado():
+        # Rodada rápida pelo CSMarketAPI (01/12): 1 crédito por item, sem
+        # histórico novo e sem apagar o `ultimo_ciclo` do painel de
+        # cobertura (o gasto fica em `ultima_rodada_top` no estado).
+        if not fonte_csmarket.preparar(
+                nomes, renovar_h=_TOP_CSMARKET_RENOVA_H,
+                com_historico=False, registrar_em="ultima_rodada_top"):
+            _logger.info("Rodada rápida: CSMarketAPI sem dado recente")
+            return []
+        fonte_rapida = "csmarket"
     inicio = time.time()
     _logger.info("Rodada rápida do Top 20: %d itens", len(nomes))
     relatorio: dict = {}
@@ -998,7 +1015,7 @@ def rodada_top() -> "list[dict]":
             categorias, on_progress=_logger.info,
             ritmo=_ritmo_do_ciclo(scan_store.load_historico_ciclos()),
             relatorio=relatorio, tinham_historico=tinham_historico,
-            cancelled=lambda: _parar)
+            cancelled=lambda: _parar, fonte=fonte_rapida or "ambas")
     finally:
         _escaneando = False
     duracao = (time.time() - inicio) / 60
@@ -1099,8 +1116,14 @@ def _dormir_com_rodadas_top(espera_s: float, permitido: bool = True) -> None:
         horas = float(ambiente("TOP_RAPIDO_HORAS", _TOP_RAPIDO_HORAS_DEFAULT))
     except (TypeError, ValueError):
         horas = _TOP_RAPIDO_HORAS_DEFAULT
-    if _fonte_externa():
-        horas = 0  # a rodada rápida consulta a Steam, que barra a VM
+    if fonte_csmarket.ligado():
+        # CSMarketAPI tem listagem por item: a rodada rápida volta (01/12),
+        # em 6 h por padrão (~2.400 créditos/mês). TOP_RAPIDO_HORAS segue
+        # mandando quando definido explicitamente.
+        if not (ambiente("TOP_RAPIDO_HORAS", "") or "").strip():
+            horas = _TOP_RAPIDO_HORAS_CSMARKET
+    elif _fonte_externa():
+        horas = 0  # Skinstrack não tem listagem por item; a Steam barra a VM
     if not permitido or horas <= 0:
         _esperar(espera_s, permitido)
         return

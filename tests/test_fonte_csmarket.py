@@ -183,6 +183,31 @@ def test_preparar_para_no_429(dados, monkeypatch):
     assert len([u for u, _p in chamadas if u.endswith("aggregate")]) == 1
 
 
+def test_preparar_rodada_top_janela_curta_sem_historico_e_gasto_a_parte(
+        dados, monkeypatch):
+    """Rodada rápida (01/12): a janela curta de renovação traz preço novo
+    entre os ciclos diários, sem histórico e sem apagar o `ultimo_ciclo`
+    que o painel de cobertura lê."""
+    nomes = _calibravel(monkeypatch)
+    _api(monkeypatch)
+    fc.preparar(nomes, AGORA)
+    antes = fc._ler_estado()["ultimo_ciclo"]
+
+    chamadas = []
+    _api(monkeypatch, chamadas=chamadas)
+    # 1 h depois: o ciclo diário NÃO buscaria de novo, a rodada rápida sim.
+    ctx = fc.preparar(nomes[:3], AGORA + 3600, renovar_h=0.5,
+                      com_historico=False, registrar_em="ultima_rodada_top")
+    assert ctx is not None
+    gastas = [u for u, _p in chamadas if "aggregate" in u]
+    assert len(gastas) == 3
+    assert all("listings" in u for u in gastas)  # nenhum histórico
+    estado = fc._ler_estado()
+    assert estado["ultimo_ciclo"] == antes
+    assert estado["ultima_rodada_top"]["listagens"] == 3
+    assert estado["ultima_rodada_top"]["historicos"] == 0
+
+
 def test_historico_semanal_busca_so_o_fim(dados, monkeypatch):
     nomes = _calibravel(monkeypatch)
     _api(monkeypatch)

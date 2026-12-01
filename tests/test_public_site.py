@@ -5980,6 +5980,93 @@ def test_rodada_top_atualiza_so_o_top_20_sem_mexer_no_ranking(
     assert registro == {"itens": 1, "alvos": 1}
 
 
+def test_rodada_top_usa_csmarket_quando_ligado(monkeypatch, tmp_path):
+    """Rodada rápida com o CSMarketAPI (01/12): prepara a listagem só dos
+    itens do Top 20, sem histórico e com o gasto registrado à parte, e o
+    scan roda com fonte="csmarket" em vez de consultar a Steam."""
+    original_save = scan_store.save_last_scan
+    original_load = scan_store.load_last_scan
+    scan_path = tmp_path / "scan.json"
+    original_save("Todas", [
+        {"name": "Top", "score": 90, "price": 10.0, "category": "Facas",
+         "data_quality": {"n": 30}},
+    ], path=scan_path, now=1000.0)
+    monkeypatch.setattr(worker.scan_store, "load_last_scan",
+                        lambda: original_load(path=scan_path))
+    monkeypatch.setattr(
+        worker.scan_store, "save_last_scan",
+        lambda cat, res, now=None: original_save(cat, res, path=scan_path,
+                                                 now=now))
+    monkeypatch.setattr(worker.ranking, "load_snapshots", lambda: [
+        {"ts": 1, "items": [{"name": "Top", "score": 90, "position": 1}]}])
+    monkeypatch.setattr(worker.scan_store, "registrar_resultado_rodada_top",
+                        lambda *a, **k: None)
+    monkeypatch.setattr(worker.scan_store, "registrar_rodada_top",
+                        lambda *a, **k: None)
+    monkeypatch.setattr(worker.fonte_csmarket, "ligado", lambda: True)
+    preparado = {}
+
+    def _preparar(nomes, **kw):
+        preparado.update(nomes=list(nomes), kw=kw)
+        return {"cambio": 5.5, "listagens": {}}
+    monkeypatch.setattr(worker.fonte_csmarket, "preparar", _preparar)
+    recebido = {}
+
+    def _fake(categories, **kw):
+        recebido.update(categories=categories, kw=kw)
+        return [{"name": "Top", "score": 95, "price": 12.0}]
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", _fake)
+
+    novos = worker.rodada_top()
+    assert [r["name"] for r in novos] == ["Top"]
+    assert preparado["nomes"] == ["Top"]
+    assert preparado["kw"]["com_historico"] is False
+    assert preparado["kw"]["registrar_em"] == "ultima_rodada_top"
+    assert (preparado["kw"]["renovar_h"] == worker._TOP_CSMARKET_RENOVA_H)
+    assert recebido["kw"]["fonte"] == "csmarket"
+
+
+def test_rodada_top_nao_roda_sem_dado_do_csmarket(monkeypatch, tmp_path):
+    original_save = scan_store.save_last_scan
+    original_load = scan_store.load_last_scan
+    scan_path = tmp_path / "scan.json"
+    original_save("Todas", [
+        {"name": "Top", "score": 90, "price": 10.0, "category": "Facas"},
+    ], path=scan_path, now=1000.0)
+    monkeypatch.setattr(worker.scan_store, "load_last_scan",
+                        lambda: original_load(path=scan_path))
+    monkeypatch.setattr(worker.ranking, "load_snapshots", lambda: [
+        {"ts": 1, "items": [{"name": "Top", "score": 90, "position": 1}]}])
+    monkeypatch.setattr(worker.fonte_csmarket, "ligado", lambda: True)
+    monkeypatch.setattr(worker.fonte_csmarket, "preparar",
+                        lambda *a, **k: None)
+
+    def _nao_pode_chamar(*a, **kw):
+        raise AssertionError("sem dado, o scan não deveria rodar")
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", _nao_pode_chamar)
+    assert worker.rodada_top() == []
+
+
+def test_dormir_com_rodadas_csmarket_usa_6h(monkeypatch):
+    """Com o CSMarketAPI a rodada rápida volta em 6 h (~2.400 créditos/mês);
+    TOP_RAPIDO_HORAS continua mandando quando definido."""
+    monkeypatch.delenv("LODOUT_TOP_RAPIDO_HORAS", raising=False)
+    monkeypatch.setattr(worker.fonte_csmarket, "ligado", lambda: True)
+    relogio = {"t": 0.0}
+    dormidas, rodadas = [], []
+    monkeypatch.setattr(worker.time, "time", lambda: relogio["t"])
+
+    def _sleep(s):
+        dormidas.append(s)
+        relogio["t"] += s
+    monkeypatch.setattr(worker.time, "sleep", _sleep)
+    monkeypatch.setattr(worker, "rodada_top",
+                        lambda: rodadas.append(relogio["t"]) or [])
+    worker._dormir_com_rodadas_top(18 * 3600)
+    assert rodadas == [6 * 3600, 12 * 3600]
+    assert sum(dormidas) == 18 * 3600
+
+
 def test_status_mostra_rodada_top(client, monkeypatch):
     monkeypatch.setattr(scan_store, "load_rodada_top",
                         lambda: {"ts": time.time() - 600, "itens": 20,

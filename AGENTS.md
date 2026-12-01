@@ -264,6 +264,19 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   backtest -> para_frente), que mede justamente spread+book; se depois disso
   fizer sentido (teto de nota, dedup por skin), calibrar e confirmar com
   `score_backtest.split_itens()` e mostrar ao usuário antes.
+  **Rodada rápida do Top 20 voltou em 01/12 (6 h):** `worker.rodada_top`
+  chama `fonte_csmarket.preparar(nomes, renovar_h=5.0, com_historico=False,
+  registrar_em="ultima_rodada_top")` e `run_full_scan(fonte="csmarket")`;
+  `_dormir_com_rodadas_top` usa `_TOP_RAPIDO_HORAS_CSMARKET = 6.0` quando o
+  CSMarketAPI está ligado (`TOP_RAPIDO_HORAS` continua mandando se
+  definido). Custo ~20 créditos por rodada × 4/dia ≈ 2.400/mês, somados aos
+  ~10.500 do ciclo diário (plano de 20 mil). O gasto da rodada fica em
+  `ultima_rodada_top` no estado, SEM apagar o `ultimo_ciclo` do painel.
+  **Painel de cobertura (01/12):** `/api/health` -> `cobertura` e o
+  parágrafo no /status (`_cobertura_coleta`): alvos, itens com preço novo,
+  mantidos, falhas, cobertura %, créditos do último ciclo e projeção de 30
+  dias contra os 20 mil do plano, com aviso abaixo de 97% ou acima do
+  plano.
   **1ª coleta real (01/12 18:43 UTC, 4,6 min, 0 pausas 429):** 274 com dado
   novo + 8 mantidos = 282 no ar; 14 falhas (as 8 previstas + 6 novas: as 3
   cápsulas Singapore 2026, EMS Katowice 2014 Legends, ★ Hand Wraps Cobalt
