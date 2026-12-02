@@ -1,17 +1,1 @@
 <link rel="stylesheet" href="{{ static_v('style.css') }}">
-{% set _ep = request.endpoint or '' %}
-{% if _ep == 'index' %}
-<link rel="stylesheet" href="{{ static_v('page-home.css') }}">
-{% elif _ep == 'ranking_page' %}
-<link rel="stylesheet" href="{{ static_v('page-ranking.css') }}">
-{% elif _ep == 'metodo' %}
-<link rel="stylesheet" href="{{ static_v('page-metodo.css') }}">
-{% elif _ep == 'faq' %}
-<link rel="stylesheet" href="{{ static_v('page-faq.css') }}">
-{% elif _ep == 'status' %}
-<link rel="stylesheet" href="{{ static_v('page-status.css') }}">
-{% elif _ep in ('item_detail',) %}
-<link rel="stylesheet" href="{{ static_v('page-item.css') }}">
-{% elif _ep in ('glossario', 'novidades', 'sobre', 'changelog_page') %}
-<link rel="stylesheet" href="{{ static_v('page-glossario-inst.css') }}">
-{% endif %}
