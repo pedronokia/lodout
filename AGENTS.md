@@ -298,6 +298,16 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   O gancho `signals._REGUA_LIQUIDEZ` (None por padrão) só é usado pelo
   replay para testar as réguas V1-V4: produção inalterada, e `notas_do_dia`
   restaura a régua ao sair (teste cobre isso).
+  **Diagnóstico das 14 falhas (02/12, workflow teste-csmarketapi, run
+  46922045163):** 13 itens com `404 {"detail": "No listings found"}` (a API
+  não tem o item na base) e 2 com `available: false` (★ Karambit Fade e ★
+  Moto Gloves Spearmint: o item EXISTE na API, mas está sem anúncio ativo
+  agora). Não é bug nosso nem erro de nome: o `market_hash_name` precisa do
+  ★ (sem ele, Karambit também dá 404). As cápsulas Singapore 2026 ainda não
+  estão na base do CSMarketAPI, mas chegam ao catálogo pelo Skinstrack. A
+  página do item já avisa "A fonte de preços atual não traz este item;
+  valores da última coleta na Steam" (item.html:124), então nenhuma mensagem
+  nova é necessária.
   **1ª coleta real (01/12 18:43 UTC, 4,6 min, 0 pausas 429):** 274 com dado
   novo + 8 mantidos = 282 no ar; 14 falhas (as 8 previstas + 6 novas: as 3
   cápsulas Singapore 2026, EMS Katowice 2014 Legends, ★ Hand Wraps Cobalt
