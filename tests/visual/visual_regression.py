@@ -315,6 +315,34 @@ def _semear(data_dir: Path) -> None:
             shutil.copyfile(
                 origem, cache_dir / f"{hash_icone}.v3.{tamanho}.webp")
 
+    # Cotação fixa do catálogo (dólar → reais): sem ela o preço do item sem
+    # nota sairia vazio quando a medição não tem pares suficientes.
+    (data_dir / "catalogo_cambio.json").write_text(json.dumps(
+        {"cambio": 5.58, "pares": 140, "ts": AGORA_FIXO}), encoding="utf-8")
+
+def _semear_catalogo(data_dir: Path) -> None:
+    """Catálogo amplo (01/12): itens "sem nota ainda" com preço parado há 8
+    dias e um fresco, para a regressão visual do rótulo de data.
+
+    Roda DEPOIS de apontar LODOUT_DATA_DIR: importar `catalogo` antes disso
+    fixa `_paths.DATA_DIR` no data/ do repositório (foi o que esvaziou a
+    primeira execução -- o app lia o data/ real em vez do dataset)."""
+    from lodout.public_site import catalogo
+    conn = catalogo.conectar(data_dir / "catalogo.sqlite3")
+    try:
+        catalogo.gravar(conn, "Adesivos", [
+            {"hash_name": "Sticker | ENCE | Paris 2023", "price": 0.05,
+             "listings": 1200, "name_color": "4b69ff", "icon": None},
+            {"hash_name": "Sticker | FaZe Clan | Paris 2023", "price": 0.08,
+             "listings": 900, "name_color": "4b69ff", "icon": None},
+        ], agora=AGORA_FIXO - 8 * 86400)
+        catalogo.gravar(conn, "Adesivos", [
+            {"hash_name": "Sticker | Vitality | Paris 2023", "price": 0.12,
+             "listings": 700, "name_color": "4b69ff", "icon": None},
+        ], agora=AGORA_FIXO - 3600)
+    finally:
+        conn.close()
+
 
 # Conta de exemplo (2026-11-17): itens com e sem valor pago, um fora do
 # inventário e um anunciado. Gravada no banco do site, então precisa rodar
@@ -431,6 +459,13 @@ CAPTURAS = [
     ("item-desktop", "/item/" + urllib.parse.quote(_ITEM_HERO, safe=""),
      1280, 900),
     ("home-celular", "/", 390, 844),
+    # 01/12: chips de filtro ativo (nome acessível = texto visível) e o
+    # catálogo com a data real do preço (parado x fresco).
+    ("home-filtros-desktop", "/?preco_max=2000", 1280, 900),
+    ("home-filtros-celular", "/?preco_max=2000", 390, 844),
+    ("catalogo-busca-desktop", "/?q=sticker", 1280, 900),
+    ("catalogo-busca-celular", "/?q=sticker", 390, 844),
+    ("catalogo-busca-lista-desktop", "/?q=sticker&ver=lista", 1280, 900),
     ("ranking-celular", "/ranking", 390, 844),
     ("item-celular", "/item/" + urllib.parse.quote(_ITEM_HERO, safe=""),
      390, 844),
@@ -658,6 +693,7 @@ def main() -> int:
         _semear(temp)
         os.environ["LODOUT_DATA_DIR"] = str(temp)
         os.environ.pop("SKINVAULT_DATA_DIR", None)  # fallback nunca vaza
+        _semear_catalogo(temp)
         _semear_conta()
 
         _congelar_relogio()
