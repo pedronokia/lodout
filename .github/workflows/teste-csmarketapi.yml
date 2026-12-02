@@ -8,6 +8,12 @@ name: teste-csmarketapi
 
 on:
   workflow_dispatch:
+    inputs:
+      itens:
+        description: "Itens a consultar (um por linha; vazio = os 4 do teste original)"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -25,18 +31,28 @@ jobs:
           if [ -z "${CHAVE:-}" ]; then echo "Falta o segredo CSMARKETAPI_KEY."; exit 1; fi
           API=https://api.csmarketapi.com
           curl -s -G --max-time 60 "$API/v2/account" --data-urlencode "key=${CHAVE}" -o conta.json -w 'conta: HTTP %{http_code}\n'
+          if [ -n "${{ inputs.itens }}" ]; then
+            cat > itens.txt <<'ITENS'
+${{ inputs.itens }}
+ITENS
+          else
+            printf '%s\n' "Glove Case" "AK-47 | Redline (Field-Tested)" "Paris 2023 Legends Sticker Capsule" "★ Karambit | Fade (Factory New)" > itens.txt
+          fi
           i=0
-          for nome in "Glove Case" "AK-47 | Redline (Field-Tested)" "Paris 2023 Legends Sticker Capsule" "★ Karambit | Fade (Factory New)"; do
+          while IFS= read -r nome; do
+            [ -z "$nome" ] && continue
             i=$((i+1))
             curl -s -G --max-time 60 "$API/v2/listings/latest/aggregate" \
               --data-urlencode "key=${CHAVE}" --data-urlencode "market_hash_name=${nome}" \
               --data-urlencode "markets=STEAMCOMMUNITY" --data-urlencode "currency=USD" \
               -o "item$i.json" -w "item $i: HTTP %{http_code}\n"
-          done
-          curl -s -G --max-time 60 "$API/v2/sales/history/aggregate" \
-            --data-urlencode "key=${CHAVE}" --data-urlencode "market_hash_name=Paris 2023 Legends Sticker Capsule" \
-            --data-urlencode "markets=STEAMCOMMUNITY" --data-urlencode "start=2026-10-01" --data-urlencode "currency=USD" \
-            -o vendas.json -w 'vendas: HTTP %{http_code}\n'
+          done < itens.txt
+          if [ -z "${{ inputs.itens }}" ]; then
+            curl -s -G --max-time 60 "$API/v2/sales/history/aggregate" \
+              --data-urlencode "key=${CHAVE}" --data-urlencode "market_hash_name=Paris 2023 Legends Sticker Capsule" \
+              --data-urlencode "markets=STEAMCOMMUNITY" --data-urlencode "start=2026-10-01" --data-urlencode "currency=USD" \
+              -o vendas.json -w 'vendas: HTTP %{http_code}\n'
+          fi
           python3 - <<'PY'
           import json
           def ler(n):
@@ -46,22 +62,26 @@ jobs:
                   return {"erro_leitura": str(e), "inicio": open(n, encoding="utf-8").read()[:300]}
           conta = ler("conta.json")
           print("plano:", conta.get("plan"), "| uso:", json.dumps(conta.get("usage"), ensure_ascii=False))
-          for i in range(1, 5):
+          nomes = [l.strip() for l in open("itens.txt", encoding="utf-8") if l.strip()]
+          for i, nome in enumerate(nomes, 1):
               d = ler(f"item{i}.json")
-              print(f"\n--- {d.get('market_hash_name')}")
+              print(f"\n--- {nome}")
               lst = d.get("listings")
               if not isinstance(lst, list):
                   print("resposta:", json.dumps(d, ensure_ascii=False)[:400]); continue
+              if not lst:
+                  print("listings vazio:", json.dumps(d, ensure_ascii=False)[:400])
               for l in lst:
                   print(json.dumps({k: l.get(k) for k in ("market", "ask_price", "bid_price", "listings",
                         "bid_volume", "volume_24h", "median_price", "available", "timestamp")}, ensure_ascii=False))
-          v = ler("vendas.json")
-          dias = v if isinstance(v, list) else (v.get("items") or v.get("sales"))
-          print("\n--- histórico de vendas da cápsula: chaves", list(v)[:10] if isinstance(v, dict) else type(v).__name__)
-          if isinstance(dias, list):
-              print("dias:", len(dias))
-              for d in dias[-5:]:
-                  print(json.dumps(d, ensure_ascii=False)[:300])
-          else:
-              print(json.dumps(v, ensure_ascii=False)[:600])
+          if not nomes or len(nomes) == 4 and "${{ inputs.itens }}" == "":
+              v = ler("vendas.json")
+              dias = v if isinstance(v, list) else (v.get("items") or v.get("sales"))
+              print("\n--- histórico de vendas da cápsula: chaves", list(v)[:10] if isinstance(v, dict) else type(v).__name__)
+              if isinstance(dias, list):
+                  print("dias:", len(dias))
+                  for d in dias[-5:]:
+                      print(json.dumps(d, ensure_ascii=False)[:300])
+              else:
+                  print(json.dumps(v, ensure_ascii=False)[:600])
           PY
