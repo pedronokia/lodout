@@ -75,7 +75,9 @@ jobs:
               for l in lst:
                   print(json.dumps({k: l.get(k) for k in ("market", "ask_price", "bid_price", "listings",
                         "bid_volume", "volume_24h", "median_price", "available", "timestamp")}, ensure_ascii=False))
-          if os.environ.get("CUSTOM") != "1":
+          if nomes == ["Glove Case", "AK-47 | Redline (Field-Tested)",
+                       "Paris 2023 Legends Sticker Capsule",
+                       "★ Karambit | Fade (Factory New)"] and os.path.exists("vendas.json"):
               v = ler("vendas.json")
               dias = v if isinstance(v, list) else (v.get("items") or v.get("sales"))
               print("\n--- histórico de vendas da cápsula: chaves", list(v)[:10] if isinstance(v, dict) else type(v).__name__)
