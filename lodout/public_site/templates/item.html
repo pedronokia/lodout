@@ -55,7 +55,7 @@
   </script>
   {% include "partials/_head_pwa.html" %}
   <link rel="alternate" type="application/rss+xml" title="Lodout — Preços e notas" href="{{ url_for('feed') }}">
-  <link rel="stylesheet" href="{{ static_v('style.css') }}">
+  {% include "partials/_styles.html" %}
 </head>
 <body>
   <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
