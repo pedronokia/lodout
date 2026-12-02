@@ -2,6 +2,7 @@
 Steam é sempre substituída por uma função falsa."""
 from __future__ import annotations
 
+import json
 import time
 
 import pytest
@@ -154,6 +155,33 @@ def test_validade_30_dias_esconde_da_busca_e_devolve_quando_atualiza(
     _total, itens = catalogo.consultar({"busca": "case"})
     assert {i["nome"] for i in itens} == {"Glove Case", "Prisma Case"}
     assert catalogo.contar_por_categoria({"busca": "case"}) == {"Caixas": 2}
+
+
+def test_resumo_do_catalogo_nao_vaza_url_nem_body_do_404():
+    """01/12: o /api/health precisa do ponto da falha (fatia, start, tag),
+    não da URL completa nem do HTML da Steam."""
+    detalhe = {
+        "url": "https://steamcommunity.com/market/search/render/?appid=730&start=2960",
+        "body": "<!DOCTYPE html><html>conteúdo da Steam</html>",
+        "start": 2960, "fatia": 0, "nome": "Rifles", "tag": "CSGO_Type_Rifle",
+        "total": 0, "ts": 1795726651.59,
+    }
+    catalogo._salvar_estado({
+        "fatias_puladas": [{"detalhe_404": detalhe, "fatia": 0,
+                            "nome": "Rifles", "start": 2960,
+                            "tag": "CSGO_Type_Rifle", "ts": 1.0}],
+        "retomar": {"detalhe_404": detalhe, "fatia": 0, "nome": "Rifles",
+                    "start": 2960, "tag": "CSGO_Type_Rifle", "ts": 1.0},
+        "itens_no_banco": 10,
+    })
+    saida = catalogo.resumo()
+    texto = json.dumps(saida, ensure_ascii=False)
+    assert "steamcommunity.com" not in texto
+    assert "body" not in texto and "url" not in texto
+    fp = saida["fatias_puladas"][0]["detalhe_404"]
+    assert fp["start"] == 2960 and fp["nome"] == "Rifles"
+    assert fp["tag"] == "CSGO_Type_Rifle" and fp["total"] == 0
+    assert saida["retomar"]["detalhe_404"]["start"] == 2960
 
 
 def test_varrer_completa_todas_as_fatias(monkeypatch, sem_pausa):

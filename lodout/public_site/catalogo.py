@@ -777,6 +777,17 @@ def varrer(ate_ts: float, deve_parar=lambda: False) -> dict:
     return estado
 
 
+def _detalhe_404_publico(detalhe) -> dict:
+    """O necessário para localizar a falha, sem a URL nem o HTML da Steam.
+
+    O estado guarda `url` e um trecho do `body` para depuração interna
+    (26/11), mas isso descreve nossa estratégia de coleta em detalhe e não
+    precisa sair no /api/health público (revisão de 01/12)."""
+    if not isinstance(detalhe, dict):
+        return detalhe
+    return {k: detalhe.get(k) for k in ("start", "fatia", "nome", "tag", "ts", "total")}
+
+
 def resumo() -> dict:
     """O que o /api/health mostra do catálogo (só leitura, sem rede)."""
     estado = ler_estado()
@@ -810,6 +821,16 @@ def resumo() -> dict:
             saida["cotacao_ts"] = salvo.get("ts")
         except Exception:
             pass
+    # 01/12: sem URL nem body da Steam no endpoint público.
+    saida["fatias_puladas"] = [
+        {**f, "detalhe_404": _detalhe_404_publico(f.get("detalhe_404"))}
+        for f in saida["fatias_puladas"]]
+    if isinstance(saida.get("retomar"), dict):
+        saida["retomar"] = {
+            **saida["retomar"],
+            "detalhe_404": _detalhe_404_publico(
+                saida["retomar"].get("detalhe_404")),
+        }
     return saida
 
 

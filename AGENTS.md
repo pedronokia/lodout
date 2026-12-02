@@ -121,7 +121,12 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   Desde 26/11 `fatias_puladas` também guarda o `total` conhecido da fatia e um
   trecho curto do body do 404 (`steam_api.ultimo_404_busca()`); sem isso, depois
   de um restart do worker, só a posição da falha sobrevivia e não dava para
-  distinguir manutenção/WAF de 404 legítimo.
+  distinguir manutenção/WAF de 404 legítimo. **Desde 01/12 o `/api/health`
+  público redige isso** (`catalogo._detalhe_404_publico`): devolve só
+  `start`, `fatia`, `nome`, `tag`, `ts` e `total`, sem `url` nem `body`,
+  para não expor a estratégia de coleta em detalhe. O estado interno segue
+  com o body para depuração; o `backtest` continua público por decisão do
+  usuário (a nota é explicável e auditável).
   **Teste de 26/11 (pedido do usuário): catálogo DESLIGADO por ~3 dias**
   (`LODOUT_CATALOGO=0` em `docker-compose.oracle.yml`). Diagnóstico: desde
   23/11 a busca deu 404 nas 10 fatias, inclusive em `start=0` (sinal de
