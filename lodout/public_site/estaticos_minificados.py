@@ -45,10 +45,13 @@ _PONTUACAO_ANTES_REGEX = frozenset("([{,;:!=?&|^~+-*%<>")
 
 def _compactar_fora_de_strings(trecho: str) -> str:
     trecho = re.sub(r"\s+", " ", trecho)
-    # Espaço em volta de { } ; , > não muda nada no CSS. ":" fica de
-    # fora de propósito: "a :hover" (descendente) é diferente de
-    # "a:hover"; "+" e "~" também ficam, por causa do calc().
+    # Espaço em volta de { } ; , > não muda nada no CSS. Remove espaço
+    # depois de ":" (seguro em declarações e pseudo-seletores), mas NÃO
+    # antes de ":" para não colar descendentes/pseudo-seletores de forma
+    # ambígua em padrões raros. "+" e "~" ficam, por causa do calc().
     trecho = re.sub(r"\s*([{};,>])\s*", r"\1", trecho)
+    trecho = re.sub(r":\s+", ":", trecho)
+    trecho = re.sub(r"\s+!", "!", trecho)
     return trecho.replace(";}", "}")
 
 

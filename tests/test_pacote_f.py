@@ -92,7 +92,7 @@ def test_uptime_segue_data_dir_dinamicamente_e_cacheia(tmp_path, monkeypatch):
 def test_minificador_preserva_comentarios_em_strings_regex_e_isola_pastas(tmp_path):
     css = '/* fora */ .a { content: "/* dentro */"; /* outro */ color: red; }'
     mini_css = estaticos_minificados.minificar_css(css)
-    assert 'content: "/* dentro */"' in mini_css
+    assert 'content:"/* dentro */"' in mini_css
     assert "fora" not in mini_css and "outro" not in mini_css
 
     js = (

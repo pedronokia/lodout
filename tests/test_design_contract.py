@@ -767,8 +767,16 @@ def test_minify_css_mantem_as_regras():
         for m in _re.finditer(r"([^{}]*)\{([^{}]*)\}", fora):
             seletor = " ".join(m.group(1).split())
             seletor = _re.sub(r"\s*([,>])\s*", r"\1", seletor)
-            decls = tuple(_re.sub(r"\s*([,>])\s*", r"\1", " ".join(d.split()))
-                          for d in m.group(2).split(";") if d.strip())
+            seletor = _re.sub(r":\s+", ":", seletor)
+            decls = []
+            for d in m.group(2).split(";"):
+                d = " ".join(d.split())
+                d = _re.sub(r"\s*([,>])\s*", r"\1", d)
+                d = _re.sub(r":\s+", ":", d)
+                d = _re.sub(r"\s+!", "!", d)
+                if d.strip():
+                    decls.append(d)
+            decls = tuple(decls)
             blocos.append((seletor, decls))
         return blocos
 

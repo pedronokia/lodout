@@ -105,7 +105,7 @@ def test_rodape_link_da_pagina_atual_nao_tem_classe_propria(client):
 def test_movimento_reduzido_respeitado_no_css_e_no_botao_de_topo(client):
     css = client.get("/static/style.css").data.decode("utf-8")
     js = client.get("/static/app.js").data.decode("utf-8")
-    assert "@media (prefers-reduced-motion: reduce)" in css
+    assert "@media (prefers-reduced-motion:reduce)" in css
     assert '(prefers-reduced-motion: reduce)' in js
     assert 'behavior: reduzirMovimento ? "auto" : "smooth"' in js
 
@@ -6764,7 +6764,7 @@ def test_css_e_js_saem_sem_comentarios_com_cache_e_etag(client):
     spec.loader.exec_module(mod)
     css = client.get("/static/style.css").data.decode("utf-8")
     assert css == mod.minify_css((pasta / "style.css").read_text(encoding="utf-8"))
-    assert "@media (prefers-reduced-motion: reduce)" in css
+    assert "@media (prefers-reduced-motion:reduce)" in css
     assert css.count("{") == css.count("}")
     # arquivos que não estão na lista seguem o caminho normal do Flask
     assert client.get("/static/manifest.json").status_code == 200
