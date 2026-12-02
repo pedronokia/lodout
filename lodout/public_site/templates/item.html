@@ -142,17 +142,17 @@
        -- ponto de partida, cada fator e o total que dá a nota de hoje. #}
     <ul class="lista-breakdown lista-motivos">
       {% if item.nota_soma is not none %}
-      <li class="delta-neutro extrato-partida"><span class="breakdown-pontos" aria-label="50 pontos">50</span><span class="breakdown-texto">Ponto de partida: todo item começa aqui</span></li>
+      <li class="delta-neutro extrato-partida"><span class="breakdown-pontos" role="img" aria-label="50 pontos">50</span><span class="breakdown-texto">Ponto de partida: todo item começa aqui</span></li>
       {% endif %}
       {% if not item.breakdown %}
-      <li class="delta-neutro extrato-vazio"><span class="breakdown-pontos" aria-label="0 pontos">0</span><span class="breakdown-texto">Nenhum fator somou ou tirou pontos{% if not fila_encomenda %}: a última coleta não trouxe a fila de encomendas, que costuma dar os maiores pontos{% endif %}</span></li>
+      <li class="delta-neutro extrato-vazio"><span class="breakdown-pontos" role="img" aria-label="0 pontos">0</span><span class="breakdown-texto">Nenhum fator somou ou tirou pontos{% if not fila_encomenda %}: a última coleta não trouxe a fila de encomendas, que costuma dar os maiores pontos{% endif %}</span></li>
       {% endif %}
       {% for b in item.breakdown %}
       {% set pts = b.delta|pontos_fmt %}
-      <li class="{{ 'delta-positivo' if pts.startswith('+') else ('delta-neutro' if pts == '0' else 'delta-negativo') }}"><span class="breakdown-pontos" aria-label="{{ pts|replace('−', 'menos ') }} pontos">{{ pts }}</span><span class="breakdown-texto">{{ b.label|motivo_sem_pontos }}{% if item.order_book_approx and b.factor in ("book", "spread") %}<span class="extrato-limite"> · pela fila de outro desgaste do mesmo skin, porque a deste não veio</span>{% endif %}</span></li>
+      <li class="{{ 'delta-positivo' if pts.startswith('+') else ('delta-neutro' if pts == '0' else 'delta-negativo') }}"><span class="breakdown-pontos" role="img" aria-label="{{ pts|replace('−', 'menos ') }} pontos">{{ pts }}</span><span class="breakdown-texto">{{ b.label|motivo_sem_pontos }}{% if item.order_book_approx and b.factor in ("book", "spread") %}<span class="extrato-limite"> · pela fila de outro desgaste do mesmo skin, porque a deste não veio</span>{% endif %}</span></li>
       {% endfor %}
       {% if item.nota_soma is not none %}
-      <li class="extrato-total"><span class="breakdown-pontos" aria-label="igual a {{ item.score }}">= {{ item.score }}</span><span class="breakdown-texto">Nota de hoje{% if item.nota_soma != item.score %}<span class="extrato-limite">: a soma dá {{ item.nota_soma }}, mas a nota para no limite</span>{% endif %}</span></li>
+      <li class="extrato-total"><span class="breakdown-pontos" role="img" aria-label="igual a {{ item.score }}">= {{ item.score }}</span><span class="breakdown-texto">Nota de hoje{% if item.nota_soma != item.score %}<span class="extrato-limite">: a soma dá {{ item.nota_soma }}, mas a nota para no limite</span>{% endif %}</span></li>
       {% endif %}
     </ul>
     {% if item.fonte == "skinstrack" %}

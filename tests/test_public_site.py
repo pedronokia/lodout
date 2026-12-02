@@ -5045,7 +5045,8 @@ def test_item_detail_nao_repete_motivos(client, monkeypatch, tmp_path):
     # Texto e pontos separados: a etiqueta "+20" leva a cor (com sinal,
     # não só cor) e a frase fica neutra.
     assert main.count("Preço 18% abaixo do típico") == 1
-    assert '<span class="breakdown-pontos" aria-label="+20 pontos">+20</span>' in main
+    assert ('<span class="breakdown-pontos" role="img" aria-label="+20 pontos">'
+            '+20</span>' in main)
     assert '<span class="breakdown-texto">Preço 18% abaixo do típico</span>' in main
 
 
