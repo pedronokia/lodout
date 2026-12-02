@@ -13,14 +13,26 @@ import io
 import re
 from pathlib import Path
 
-STYLE = (
-    Path(__file__).resolve().parents[1]
-    / "lodout" / "public_site" / "static" / "style.css"
-)
+STATIC = Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "static"
+STYLE = STATIC / "style.css"
 
 
 def _css() -> str:
-    return STYLE.read_text(encoding="utf-8")
+    # Inclui chunks por página: seletores movidos do global no split de CSS.
+    parts = [STYLE.read_text(encoding="utf-8")]
+    for nome in (
+        "page-home.css",
+        "page-ranking.css",
+        "page-metodo.css",
+        "page-faq.css",
+        "page-status.css",
+        "page-item.css",
+        "page-glossario-inst.css",
+    ):
+        p = STATIC / nome
+        if p.exists():
+            parts.append(p.read_text(encoding="utf-8"))
+    return "\n".join(parts)
 
 
 def _bloco(css: str, seletor: str) -> str:

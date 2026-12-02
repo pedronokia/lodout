@@ -17,6 +17,13 @@ from pathlib import Path
 
 ARQUIVOS = {
     "style.css": "text/css",
+    "page-home.css": "text/css",
+    "page-ranking.css": "text/css",
+    "page-metodo.css": "text/css",
+    "page-faq.css": "text/css",
+    "page-status.css": "text/css",
+    "page-item.css": "text/css",
+    "page-glossario-inst.css": "text/css",
     "app.js": "text/javascript",
     "busca_topo.js": "text/javascript",
     "conta.js": "text/javascript",
