@@ -88,8 +88,13 @@ preço, não para estes.
    um dia pelo mesmo `scan_engine.scan_item(fonte="csmarket")`, alimentado
    por `contexto_do_dia(dia)` — sem rede e sem tocar no scan publicado.
    Antes disso só existia a listagem mais recente, então o replay era
-   impossível. Próximo passo: o avaliador (Spearman + retorno do Top 20) e
-   o gancho das variantes em `signals` (inerte por padrão).
+   impossível. **Avaliador implementado em 01/12:**
+   `replay_liquidez.avaliar` (Spearman nota × retorno a 30 dias, por
+   skins/containers, e a mediana do retorno do Top 20) e
+   `avaliar_variantes(dias, nomes, split_seed=...)` (V0–V4 com split por
+   item). O gancho `signals._REGUA_LIQUIDEZ` fica `None` em produção e só é
+   usado pelo replay (com restauração ao sair). Resta: rodar a avaliação em
+   18/12, com o baseline do para-frente, e apresentar a confirmação.
 4. **Split por item** (`score_backtest.split_itens`, seed `_FATORES_SEED`,
    70/30, estratificado por `is_container`): variantes são calibradas em
    calibração; a escolhida é avaliada **uma única vez** em confirmação.

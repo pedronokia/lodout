@@ -313,6 +313,32 @@ def load_item_supply(name: str) -> list[dict]:
     return _load_metric_history(name, _SUPPLY_PATH)
 
 
+# Régua de liquidez do replay (plans/experimento-liquidez-fila.md).
+# None = comportamento atual, sem nenhuma mudança. Só o replay define uma
+# função (fator, pontos, volume_24h, media_volume) para testar variantes de
+# spread/book. Não é configuração de produção nem muda peso nenhum.
+_REGUA_LIQUIDEZ = None
+
+
+def _regua_liquidez(fator: str, pontos: float, volume_24h: "float | None",
+                    media_volume: "float | None") -> float:
+    if _REGUA_LIQUIDEZ is None:
+        return pontos
+    return _REGUA_LIQUIDEZ(fator, pontos, volume_24h, media_volume)
+
+
+def _media_volume_diaria(price_history: "list[dict] | None") -> "float | None":
+    """Média de vendas/dia no histórico do item (para a régua V4 do replay).
+    No CSMarketAPI, `purchases` é o volume de vendas do dia."""
+    if not price_history:
+        return None
+    volumes = [p.get("purchases") for p in price_history
+               if isinstance(p.get("purchases"), (int, float))]
+    if not volumes:
+        return None
+    return sum(volumes) / len(volumes)
+
+
 def supply_demand_ratio(volume: int | None, supply: int | None) -> dict:
     """Razao oferta/demanda. Quanto maior, mais demanda por anuncio."""
     if volume is None or supply is None or supply == 0:
@@ -1033,17 +1059,25 @@ def enhanced_score(verdict: dict, volume: int | None = None,
     # checkout) -- pedido explícito do usuário, ciente disso. Se algum
     # dia houver como remedir, vale conferir se o degrau fazia falta.
 
+    # Só o replay calcula a média diária (para as variantes de liquidez);
+    # com _REGUA_LIQUIDEZ = None nem esse cálculo acontece.
+    media_volume = (_media_volume_diaria(price_history)
+                    if _REGUA_LIQUIDEZ is not None else None)
     sv = verdict.get("spread_verdict", "")
     if sv == "tight":
-        _add("spread", 25, "Fácil de comprar e vender (+25)")
+        _add("spread", _regua_liquidez("spread", 25, volume, media_volume),
+             "Fácil de comprar e vender (+25)")
     elif sv == "wide":
-        _add("spread", -15, "Difícil de vender sem perder (-15)")
+        _add("spread", _regua_liquidez("spread", -15, volume, media_volume),
+             "Difícil de vender sem perder (-15)")
 
     bv = verdict.get("book_verdict", "")
     if bv == "buyer_dominant":
-        _add("book", 20, "Mais gente querendo comprar (+20)")
+        _add("book", _regua_liquidez("book", 20, volume, media_volume),
+             "Mais gente querendo comprar (+20)")
     elif bv == "seller_dominant":
-        _add("book", -15, "Mais gente querendo vender (-15)")
+        _add("book", _regua_liquidez("book", -15, volume, media_volume),
+             "Mais gente querendo vender (-15)")
 
     tv = verdict.get("trend_verdict", "")
     if tv == "rising":

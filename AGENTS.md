@@ -286,6 +286,13 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   recalcula a nota pelo mesmo `scan_engine.scan_item(fonte="csmarket")`,
   sem rede. Detalhe: `busca_ts` é a hora em que a API forneceu o dado, não
   a da gravação.
+  **Avaliador do experimento (01/12):** `replay_liquidez.avaliar`
+  (Spearman nota × retorno a 30 dias, geral e por skins/containers, e a
+  mediana do retorno do Top 20) e `avaliar_variantes(dias, nomes,
+  split_seed=...)` (V0..V4, com split por item calibração/confirmação).
+  O gancho `signals._REGUA_LIQUIDEZ` (None por padrão) só é usado pelo
+  replay para testar as réguas V1-V4: produção inalterada, e `notas_do_dia`
+  restaura a régua ao sair (teste cobre isso).
   **1ª coleta real (01/12 18:43 UTC, 4,6 min, 0 pausas 429):** 274 com dado
   novo + 8 mantidos = 282 no ar; 14 falhas (as 8 previstas + 6 novas: as 3
   cápsulas Singapore 2026, EMS Katowice 2014 Legends, ★ Hand Wraps Cobalt
