@@ -100,8 +100,10 @@ def _sem_catalogo_de_outro_teste():
     from lodout.public_site import catalogo
     catalogo.CAMBIO_FIXO = 1.0
     catalogo._cambio_cache.update(ts=0.0, valor=None)
+    catalogo._tem_dados_cache.update(ts=0.0, valor=False)
     yield
     catalogo.CAMBIO_FIXO = None
+    catalogo._tem_dados_cache.update(ts=0.0, valor=False)
     import lodout._paths as paths
     for nome in ("catalogo.sqlite3", "catalogo.sqlite3-wal",
                  "catalogo.sqlite3-shm", "catalogo_estado.json", "catalogo_cambio.json"):
@@ -117,9 +119,10 @@ def _sem_historico_de_notas_nem_online_de_outro_teste():
     yield
     import lodout._paths as paths
     from lodout import prices, signals
-    from lodout.public_site import icon_cache, notas_historico, uptime, visits
+    from lodout.public_site import icon_cache, notas_historico, online, uptime, visits
     notas_historico.limpar_cache()
     visits.limpar_cache()
+    online.limpar_cache()
     uptime.limpar_cache()
     icon_cache.limpar_cache_negativo()
     prices.limpar_cache()

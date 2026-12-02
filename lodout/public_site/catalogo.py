@@ -225,6 +225,8 @@ def gravar(conn: sqlite3.Connection, fatia: str, itens: "list[dict]",
                    icon=COALESCE(excluded.icon, itens.icon),
                    atualizado_em=excluded.atualizado_em""",
             linhas)
+    if linhas:
+        _tem_dados_cache_invalidar()
     return len(linhas)
 
 
@@ -248,7 +250,10 @@ def atualizar_precos(precos: "dict[str, tuple]",
             conn.executemany(
                 "UPDATE itens SET preco = ?, a_venda = COALESCE(?, a_venda),"
                 " atualizado_em = ? WHERE nome = ?", linhas)
-        return conn.total_changes - antes
+        alterados = conn.total_changes - antes
+        if alterados:
+            _tem_dados_cache_invalidar()
+        return alterados
     finally:
         conn.close()
 
@@ -335,6 +340,7 @@ def inserir_novos(precos: "dict[str, tuple]",
                            atualizado_em)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                        ON CONFLICT(nome) DO NOTHING""", linhas)
+            _tem_dados_cache_invalidar()
         return {"inseridos": len(linhas), "sem_categoria": sem_categoria}
     finally:
         conn.close()
@@ -1180,6 +1186,14 @@ _CAMBIO_TTL_S = 600
 _CAMBIO_MIN_PARES = 10
 _CAMBIO_FAIXA = (2.0, 15.0)
 _cambio_cache: dict = {"ts": 0.0, "valor": None}
+_TEM_DADOS_TTL_S = 60.0
+_tem_dados_cache: dict = {"ts": 0.0, "valor": False}
+
+
+def _tem_dados_cache_invalidar() -> None:
+    _tem_dados_cache.update(ts=0.0, valor=False)
+
+
 # Testes fixam a cotação (conftest); em produção fica None.
 CAMBIO_FIXO: "float | None" = None
 
@@ -1274,12 +1288,17 @@ def precos(nomes: "list[str]") -> "dict[str, float]":
 
 
 def tem_dados() -> bool:
+    agora = time.time()
+    if agora - _tem_dados_cache["ts"] < _TEM_DADOS_TTL_S:
+        return bool(_tem_dados_cache["valor"])
     conn = _conectar_leitura()
     if conn is None:
         return False
     try:
-        return conn.execute("SELECT 1 FROM itens LIMIT 1").fetchone() is not None
+        valor = conn.execute("SELECT 1 FROM itens LIMIT 1").fetchone() is not None
     except sqlite3.Error:
-        return False
+        return bool(_tem_dados_cache["valor"])
     finally:
         conn.close()
+    _tem_dados_cache.update(ts=agora, valor=valor)
+    return valor
