@@ -33,8 +33,10 @@ jobs:
           curl -s -G --max-time 60 "$API/v2/account" --data-urlencode "key=${CHAVE}" -o conta.json -w 'conta: HTTP %{http_code}\n'
           if [ -n "${{ inputs.itens }}" ]; then
             printf '%s\n' "${{ inputs.itens }}" > itens.txt
+            echo "CUSTOM=1" >> "$GITHUB_ENV"
           else
             printf '%s\n' "Glove Case" "AK-47 | Redline (Field-Tested)" "Paris 2023 Legends Sticker Capsule" "★ Karambit | Fade (Factory New)" > itens.txt
+            echo "CUSTOM=0" >> "$GITHUB_ENV"
           fi
           i=0
           while IFS= read -r nome; do
@@ -53,6 +55,7 @@ jobs:
           fi
           python3 - <<'PY'
           import json
+          import os
           def ler(n):
               try:
                   return json.load(open(n, encoding="utf-8"))
@@ -72,7 +75,7 @@ jobs:
               for l in lst:
                   print(json.dumps({k: l.get(k) for k in ("market", "ask_price", "bid_price", "listings",
                         "bid_volume", "volume_24h", "median_price", "available", "timestamp")}, ensure_ascii=False))
-          if not nomes or len(nomes) == 4 and "${{ inputs.itens }}" == "":
+          if os.environ.get("CUSTOM") != "1":
               v = ler("vendas.json")
               dias = v if isinstance(v, list) else (v.get("items") or v.get("sales"))
               print("\n--- histórico de vendas da cápsula: chaves", list(v)[:10] if isinstance(v, dict) else type(v).__name__)
