@@ -32,9 +32,7 @@ jobs:
           API=https://api.csmarketapi.com
           curl -s -G --max-time 60 "$API/v2/account" --data-urlencode "key=${CHAVE}" -o conta.json -w 'conta: HTTP %{http_code}\n'
           if [ -n "${{ inputs.itens }}" ]; then
-            cat > itens.txt <<'ITENS'
-${{ inputs.itens }}
-ITENS
+            printf '%s\n' "${{ inputs.itens }}" > itens.txt
           else
             printf '%s\n' "Glove Case" "AK-47 | Redline (Field-Tested)" "Paris 2023 Legends Sticker Capsule" "★ Karambit | Fade (Factory New)" > itens.txt
           fi
