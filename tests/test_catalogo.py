@@ -184,6 +184,22 @@ def test_resumo_do_catalogo_nao_vaza_url_nem_body_do_404():
     assert saida["retomar"]["detalhe_404"]["start"] == 2960
 
 
+def test_resumo_do_catalogo_nao_inventa_nulls_no_detalhe_404():
+    """No formato real da varredura (detalhe_404 tem só body/url/start/ts),
+    a redação não pode criar chaves com null: fica só o que existe."""
+    detalhe = {"body": "<html>...</html>", "start": 2960, "ts": 1.5,
+                   "url": "https://steamcommunity.com/market/search/render/?x=1"}
+    catalogo._salvar_estado({
+        "fatias_puladas": [{"detalhe_404": detalhe, "fatia": 0,
+                            "nome": "Rifles", "start": 2960,
+                            "tag": "CSGO_Type_Rifle", "total": 0, "ts": 1.0}],
+    })
+    saida = catalogo.resumo()
+    redigido = saida["fatias_puladas"][0]["detalhe_404"]
+    assert redigido == {"start": 2960, "ts": 1.5}
+    assert "url" not in redigido and "body" not in redigido
+
+
 def test_varrer_completa_todas_as_fatias(monkeypatch, sem_pausa):
     monkeypatch.setattr(catalogo, "FATIAS", (("Rifles", "R"), ("Adesivos", "S")))
     chamadas = []

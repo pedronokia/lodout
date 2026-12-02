@@ -785,7 +785,10 @@ def _detalhe_404_publico(detalhe) -> dict:
     precisa sair no /api/health público (revisão de 01/12)."""
     if not isinstance(detalhe, dict):
         return detalhe
-    return {k: detalhe.get(k) for k in ("start", "fatia", "nome", "tag", "ts", "total")}
+    # Só as chaves presentes (o detalhe guardado pela varredura tem só
+    # body/url/start/ts): sem inventar nulls no JSON público.
+    return {k: detalhe[k] for k in ("start", "fatia", "nome", "tag", "ts", "total")
+            if k in detalhe}
 
 
 def resumo() -> dict:
