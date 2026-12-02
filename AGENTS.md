@@ -277,6 +277,15 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   mantidos, falhas, cobertura %, créditos do último ciclo e projeção de 30
   dias contra os 20 mil do plano, com aviso abaixo de 97% ou acima do
   plano.
+  **Livro de ofertas diário (01/12, base do experimento de liquidez):**
+  `preparar` grava `livro_diario.sqlite3` (tabela `livro(dia, nome, dados,
+  ts)`, um registro por item por dia, idempotente -- a rodada rápida só
+  enriquece). Sem ele só existia a listagem mais recente e o replay era
+  impossível. `contexto_do_dia(dia)` devolve {ts, cambio, listagens} no
+  formato de `preparar`, e `lodout/replay_liquidez.notas_do_dia(dia, nomes)`
+  recalcula a nota pelo mesmo `scan_engine.scan_item(fonte="csmarket")`,
+  sem rede. Detalhe: `busca_ts` é a hora em que a API forneceu o dado, não
+  a da gravação.
   **1ª coleta real (01/12 18:43 UTC, 4,6 min, 0 pausas 429):** 274 com dado
   novo + 8 mantidos = 282 no ar; 14 falhas (as 8 previstas + 6 novas: as 3
   cápsulas Singapore 2026, EMS Katowice 2014 Legends, ★ Hand Wraps Cobalt

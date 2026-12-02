@@ -81,11 +81,15 @@ preço, não para estes.
    para-frente: Spearman geral e por categoria, retorno mediano do Top 20 e
    os casos extremos (DE Blaze e similares) a 30 dias.
 3. **Replay em vez de esperar 30 dias por variante.** As notas são
-   determinísticas a partir dos dados gravados (`data/csmarket/listagens.json`
-   + `historico.sqlite3` + as cópias guardadas da Steam). Vou recalcular as
-   notas de cada dia com cada variante **sobre o mesmo período do baseline**
-   e comparar com o preço 30 dias depois. Isso troca ~30 dias de espera por
-   uma tarde de computação — e usa o MESMO dado, então a comparação é justa.
+   determinísticas a partir dos dados gravados. **Implementado em 01/12:**
+   `preparar` passa a gravar o livro de ofertas por item por dia em
+   `data/csmarket/livro_diario.sqlite3` (tabela `livro`), e
+   `lodout/replay_liquidez.notas_do_dia(dia, nomes)` recalcula a nota de
+   um dia pelo mesmo `scan_engine.scan_item(fonte="csmarket")`, alimentado
+   por `contexto_do_dia(dia)` — sem rede e sem tocar no scan publicado.
+   Antes disso só existia a listagem mais recente, então o replay era
+   impossível. Próximo passo: o avaliador (Spearman + retorno do Top 20) e
+   o gancho das variantes em `signals` (inerte por padrão).
 4. **Split por item** (`score_backtest.split_itens`, seed `_FATORES_SEED`,
    70/30, estratificado por `is_container`): variantes são calibradas em
    calibração; a escolhida é avaliada **uma única vez** em confirmação.

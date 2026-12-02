@@ -88,6 +88,84 @@ def _arq_historico() -> Path:
     return _pasta() / "historico.sqlite3"
 
 
+def _arq_livro_diario() -> Path:
+    return _pasta() / "livro_diario.sqlite3"
+
+
+def _conectar_livro() -> sqlite3.Connection:
+    """Banco do livro de ofertas por dia (para o replay do experimento de
+    liquidez, plans/experimento-liquidez-fila.md). WAL: o worker grava e o
+    replay lê, sem se bloquear."""
+    arq = _arq_livro_diario()
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(arq), timeout=10)
+    conn.execute("PRAGMA busy_timeout=10000")
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("""CREATE TABLE IF NOT EXISTS livro (
+        dia TEXT NOT NULL,
+        nome TEXT NOT NULL,
+        dados TEXT NOT NULL,
+        ts REAL,
+        PRIMARY KEY (dia, nome)
+    )""")
+    return conn
+
+
+def gravar_livro_do_dia(listagens: dict, agora: "float | None" = None) -> int:
+    """Grava o livro de ofertas do dia por item (ask, bid, encomendas,
+    anúncios, vendas 24 h), para o replay.
+
+    Sem isto só existia a listagem MAIS RECENTE de cada item: não havia como
+    recalcular a nota de um dia passado com outra regra de liquidez. O dia é
+    o de `agora` em UTC e a escrita é idempotente -- a última listagem do dia
+    fica, então a rodada rápida só enriquece o dado."""
+    if not listagens:
+        return 0
+    agora = time.time() if agora is None else agora
+    dia = time.strftime("%Y-%m-%d", time.gmtime(agora))
+    conn = _conectar_livro()
+    try:
+        with conn:
+            conn.executemany(
+                "INSERT INTO livro (dia, nome, dados, ts) VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(dia, nome) DO UPDATE SET dados=excluded.dados, "
+                "ts=excluded.ts",
+                [(dia, nome, json.dumps(lst, ensure_ascii=False),
+                  float((lst or {}).get("busca_ts") or agora))
+                 for nome, lst in listagens.items()])
+        return len(listagens)
+    finally:
+        conn.close()
+
+
+def contexto_do_dia(dia: str) -> "dict | None":
+    """Contexto no formato de `preparar`, mas de um dia passado, para o
+    replay: {ts, cambio, listagens} com a listagem mais recente daquele dia.
+
+    O câmbio é o atual (PTAX): muda a escala da nota, não a forma -- e deixa
+    a comparação entre variantes livre de confundimento cambial."""
+    conn = _conectar_livro()
+    try:
+        linhas = conn.execute(
+            "SELECT nome, dados, ts FROM livro WHERE dia = ?", (dia,)).fetchall()
+    finally:
+        conn.close()
+    if not linhas:
+        return None
+    listagens = {}
+    ts = 0.0
+    for nome, dados, ts_item in linhas:
+        lst = json.loads(dados)
+        lst["busca_ts"] = ts_item
+        listagens[nome] = lst
+        ts = max(ts, float(ts_item or 0))
+    estado = _ler_estado()
+    cambio = estado.get("cambio_ultimo")
+    if not isinstance(cambio, (int, float)) or cambio <= 0:
+        return None
+    return {"ts": ts, "cambio": cambio, "listagens": listagens}
+
+
 def _ler_estado() -> dict:
     dados = _paths.load_json_record(_arq_estado(), {})
     return dados if isinstance(dados, dict) else {}
@@ -379,6 +457,13 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
     if not recentes:
         _CONTEXTO.clear()
         return None
+    try:
+        # O livro do dia alimenta o replay do experimento de liquidez
+        # (plans/experimento-liquidez-fila.md); a falha aqui não pode
+        # derrubar a coleta.
+        gravar_livro_do_dia(recentes, agora)
+    except Exception:
+        _logger.warning("livro diário não gravado", exc_info=True)
     _CONTEXTO.clear()
     _CONTEXTO.update(ts=agora, cambio=cambio, listagens=recentes)
     return dict(_CONTEXTO)

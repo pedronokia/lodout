@@ -183,6 +183,54 @@ def test_preparar_para_no_429(dados, monkeypatch):
     assert len([u for u, _p in chamadas if u.endswith("aggregate")]) == 1
 
 
+def test_livro_diario_grava_e_contexto_do_dia_devolve_o_mesmo_livro(dados):
+    """O livro diário é a base do replay (plans/experimento-liquidez-fila.md):
+    grava por dia, é idempotente e devolve o contexto no formato do scan."""
+    agora = 1_800_000_000.0
+    dia = fc.time.strftime("%Y-%m-%d", fc.time.gmtime(agora))
+    lst = {"ask": 2.0, "bid": 1.9, "anuncios": 50, "encomendas": 600,
+           "vendas_24h": 300, "mediana": 1.95, "disponivel": True,
+           "busca_ts": agora}
+    assert fc.gravar_livro_do_dia({NOME: lst}, agora) == 1
+    # A rodada rápida reescreve no mesmo dia: fica a listagem mais recente.
+    fc.gravar_livro_do_dia({NOME: {**lst, "ask": 2.2}}, agora + 3600)
+    fc._gravar_json(fc._arq_estado(), {"cambio_ultimo": 5.0})
+    ctx = fc.contexto_do_dia(dia)
+    assert ctx["cambio"] == 5.0
+    assert ctx["listagens"][NOME]["ask"] == 2.2
+    assert ctx["listagens"][NOME]["encomendas"] == 600
+    # busca_ts é a hora em que a API forneceu o dado, não a da gravação.
+    assert ctx["listagens"][NOME]["busca_ts"] == agora
+    assert fc.contexto_do_dia("1999-01-01") is None
+
+
+def test_preparar_grava_o_livro_do_dia(dados, monkeypatch):
+    nomes = _calibravel(monkeypatch)
+    _api(monkeypatch)
+    fc.preparar(nomes, AGORA)
+    dia = fc.time.strftime("%Y-%m-%d", fc.time.gmtime(AGORA))
+    ctx = fc.contexto_do_dia(dia)
+    assert ctx is not None and len(ctx["listagens"]) == len(nomes)
+
+
+def test_notas_do_dia_replay_sem_rede(dados, monkeypatch):
+    """O replay recalcula a nota de um dia com os dados gravados, sem rede,
+    pelo mesmo caminho do scan ao vivo (scan_engine.scan_item)."""
+    from lodout import replay_liquidez
+    nomes = _calibravel(monkeypatch)
+    _api(monkeypatch)
+    fc.preparar(nomes, AGORA)
+    dia = fc.time.strftime("%Y-%m-%d", fc.time.gmtime(AGORA))
+
+    def _sem_rede(url, **kw):
+        raise AssertionError("o replay não pode fazer rede")
+    monkeypatch.setattr(fc, "_http_get", _sem_rede)
+    monkeypatch.setattr(fc.time, "sleep", lambda s: None)
+    notas = replay_liquidez.notas_do_dia(dia, [NOME])
+    assert notas[NOME]["score"] > 0
+    assert replay_liquidez.notas_do_dia("1999-01-01", [NOME]) == {}
+
+
 def test_preparar_rodada_top_janela_curta_sem_historico_e_gasto_a_parte(
         dados, monkeypatch):
     """Rodada rápida (01/12): a janela curta de renovação traz preço novo
