@@ -458,10 +458,22 @@
     }
     // Clicar no título da coluna ordena (Lucro alterna entre maior lucro
     // e maior prejuízo); o seletor "Ordenar" acompanha.
+    function sincronizarAriaSort() {
+      Array.prototype.forEach.call(document.querySelectorAll(".tabela-conta th[data-ordenar-coluna]"), function (th) {
+        var col = th.getAttribute("data-ordenar-coluna");
+        var ativo = estado.ordem === col || (col === "lucro" && estado.ordem === "prejuizo");
+        if (!ativo) {
+          th.setAttribute("aria-sort", "none");
+        } else {
+          th.setAttribute("aria-sort", estado.ordem === "prejuizo" ? "ascending" : "descending");
+        }
+      });
+    }
     function escolherOrdem(valor) {
       estado.ordem = valor;
       if (ordem) ordem.value = valor;
       try { window.localStorage.setItem("lodout-conta-ordem", valor); } catch (erro) { /* ignora */ }
+      sincronizarAriaSort();
       aplicar();
     }
     Array.prototype.forEach.call(document.querySelectorAll(".tabela-conta th[data-ordenar-coluna]"), function (th) {
@@ -488,13 +500,16 @@
     if (ordem) ordem.addEventListener("change", function () {
       estado.ordem = ordem.value;
       try { window.localStorage.setItem("lodout-conta-ordem", ordem.value); } catch (erro) { /* ignora */ }
+      sincronizarAriaSort();
       aplicar();
     });
     var limpar = document.querySelector("[data-conta-limpar]");
     if (limpar) limpar.addEventListener("click", function () {
       limparBusca();
       escolherFiltro("todos");
+      if (busca && !busca.hidden) busca.focus();
     });
+    sincronizarAriaSort();
     aplicar();
   }
 
@@ -524,13 +539,36 @@
     var botao = e.target.closest && e.target.closest("[data-copiar]");
     if (!botao) return;
     var numero = (botao.textContent.match(/[\d.]+,\d{2}/) || [""])[0];
-    if (!numero || !navigator.clipboard) return;
-    navigator.clipboard.writeText(numero).then(function () {
-      botao.classList.add("copiado");
-      botao.setAttribute("data-dica", "copiado · cole em “O comprador paga”");
-      if (avisoCopia) avisoCopia.textContent = "Copiado: " + numero + ". Na Steam, cole no campo O comprador paga.";
-      setTimeout(function () { botao.classList.remove("copiado"); botao.removeAttribute("data-dica"); }, 2600);
-    }, function () {});
+    if (!numero) return;
+    var avisar = function (ok) {
+      botao.classList.toggle("copiado", ok);
+      botao.setAttribute("data-dica", ok ? "copiado · cole em “O comprador paga”" : "não deu: copie à mão");
+      if (avisoCopia) avisoCopia.textContent = ok
+        ? "Copiado: " + numero + ". Na Steam, cole no campo O comprador paga."
+        : "Não foi possível copiar. O valor é " + numero + ".";
+      clearTimeout(botao._copiadoT);
+      botao._copiadoT = setTimeout(function () {
+        botao.classList.remove("copiado");
+        botao.removeAttribute("data-dica");
+      }, ok ? 2600 : 3500);
+    };
+    var fallback = function () {
+      var campo = document.createElement("textarea");
+      campo.value = numero;
+      campo.setAttribute("readonly", "");
+      campo.className = "visualmente-oculto";
+      document.body.appendChild(campo);
+      campo.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (erro) { ok = false; }
+      document.body.removeChild(campo);
+      avisar(ok);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(numero).then(function () { avisar(true); }, fallback);
+    } else {
+      fallback();
+    }
   });
 
   // Dica do preço de venda: o que o comprador paga e o que sobra para
