@@ -17779,3 +17779,147 @@ main > header.cabecalho-pagina .descricao-pagina {
   border-radius: 2px;
   background: var(--accent);
 }
+
+
+/* === BLOCO 11: Institucionais, documentação /api, erros e páginas de leitura === */
+
+/* 51 & 52. Páginas de erro (404, 403, 429, 500) e offline: busca 7px,
+   lista de itens parecidos com fios finos e preços tabulares. */
+.form-404 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--sp-2);
+  max-width: 560px;
+  margin: var(--sp-4) 0;
+}
+
+.form-404 input[type="search"] {
+  flex: 1 1 260px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface-sunken);
+  color: var(--text-bright);
+  font-size: var(--fs-sm);
+}
+
+.form-404 input[type="search"]:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.form-404 .botao-acao {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 7px;
+}
+
+.pagina-404-parecidos {
+  margin: var(--sp-4) 0 var(--sp-5);
+  max-width: 640px;
+}
+
+.lista-parecidos-404 {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.lista-parecidos-404 li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.lista-parecidos-404 a {
+  color: var(--text-bright);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.lista-parecidos-404 a:hover {
+  color: var(--accent-bright);
+}
+
+.lista-parecidos-404-preco {
+  font-family: var(--font-num);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.acoes-erro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+
+.acoes-erro .botao-acao,
+.acoes-erro .acao-texto {
+  border-radius: 7px;
+}
+
+/* 53. Documentação /api: blocos de código técnicos (6px, fundo profundo, mono). */
+.bloco-codigo {
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  color: var(--text-bright);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+  overflow-x: auto;
+  box-shadow: none;
+}
+
+/* 54 & 55. Páginas de leitura editorial (/sobre, /privacidade, /faq,
+   /metodo, /como-usar, /glossario): ritmo vertical limpo e medida confortável. */
+.pagina-texto > section + section {
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-5);
+  border-top: 1px solid rgba(38, 50, 72, 0.55);
+}
+
+.pagina-texto .secao-titulo {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+  color: var(--text-bright);
+}
+
+.pagina-texto code:not(.bloco-codigo code) {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-bright);
+}
+
+.pagina-texto .faq-item,
+.pagina-texto details.faq-pergunta {
+  border-radius: 8px;
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.pagina-texto dl dt {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.pagina-texto dl dd {
+  color: var(--text-muted);
+  max-width: 65ch;
+}
