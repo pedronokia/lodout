@@ -19040,3 +19040,64 @@ table.tabela-top20 .celula-no-top {
   font-variant-numeric: tabular-nums;
 }
 
+/* === BLOCO 24: Performance CSS, Spotlight e polimento final Wave 4 === */
+/* 116. Elimina backdrop-filter residual em superfícies estáticas para rolagem mais leve. */
+.hero-destaque,
+.resumo-cards:not(.resumo-cards-item) .card,
+.resumo-cards-conta .card,
+.ranking-bloco,
+.status-resumo .card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 117. Seleção de teclado no Spotlight: filete lateral Cobalto 2px e resposta imediata. */
+.spotlight-resultado,
+.spotlight-item {
+  border-radius: 6px;
+  border-left: 2px solid transparent;
+  transition: background-color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard);
+}
+
+.spotlight-resultado[aria-selected="true"],
+.spotlight-item[aria-selected="true"],
+.spotlight-item.ativo,
+.spotlight-resultado.ativo {
+  border-left-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+/* 118. Hierarquia de subtítulos de tabela e estados vazios sem ruído visual. */
+.th-sub {
+  display: block;
+  font-size: var(--fs-2xs);
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.status-vazio {
+  border-radius: 8px;
+  border: 1px dashed var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* 119. Contorno de foco acessível em contêineres de tabela roláveis via teclado. */
+.tabela-wrap:focus-visible,
+.conta-tabela-wrap:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* 120. Micro-acabamento em legendas de nota e cobertura. */
+.nota-hoje-legenda,
+.ranking-base {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
