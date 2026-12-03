@@ -1581,7 +1581,7 @@ footer.rodape .rodape-base a:hover {
 /* No Ranking a legenda fica no fim da barra Vitrine/Lista: o quadro
    abre alinhado à direita, pra não sair da tela. */
 .barra-visao .popover-legenda { margin: 0; }
-.barra-visao .popover-legenda .popover-legenda-toggle { min-height: 32px; font-size: var(--fs-xs); }
+.barra-visao .popover-legenda .popover-legenda-toggle { min-height: 44px; font-size: var(--fs-xs); }
 .barra-visao .popover-legenda-conteudo { right: 0; left: auto; }
 
 /* position: static faz o quadro da legenda se ancorar no parágrafo
@@ -1592,8 +1592,8 @@ footer.rodape .rodape-base a:hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  min-height: 32px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 14px;
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: var(--radius-pill);
@@ -1657,7 +1657,7 @@ footer.rodape .rodape-base a:hover {
 
 .seletor-visao a {
   display: inline-flex;
-  min-height: 34px;
+  min-height: 44px;
   align-items: center;
   gap: 6px;
   padding: 5px 16px;
@@ -1692,13 +1692,14 @@ footer.rodape .rodape-base a:hover {
 
 .ordenar-vitrine a {
   display: inline-flex;
-  min-height: 34px;
+  min-height: 44px;
   align-items: center;
   padding: 4px 12px;
   border-radius: var(--radius-pill);
   color: var(--text-muted);
   text-decoration: none;
   font-weight: 500;
+  font-size: var(--fs-sm);
 }
 
 .ordenar-vitrine a:hover {
@@ -2471,7 +2472,7 @@ table.tabela-candidatos td.celula-preco {
 .link-historico {
   display: inline-flex;
   min-width: 44px;
-  min-height: 36px;
+  min-height: 44px;
   align-items: center;
   border-radius: var(--radius-xs);
 }
@@ -2610,8 +2611,8 @@ table.tabela-candidatos td.celula-preco {
 
 .paginacao-passo {
   display: inline-flex;
-  height: 32px;
-  min-height: 32px;
+  height: 44px;
+  min-height: 44px;
   align-items: center;
   gap: 6px;
   padding: 0 12px;
@@ -2649,10 +2650,10 @@ a.paginacao-passo:hover {
 
 .paginacao-numero {
   display: inline-flex;
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  min-height: 32px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   padding: 0;
@@ -3310,7 +3311,7 @@ a.paginacao-passo:hover {
 
 .seletor-periodo a {
   
-  min-height: 34px;
+  min-height: 44px;
 
 }
 
@@ -8384,8 +8385,8 @@ h3,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  min-height: 26px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 10px 0 8px;
   background: transparent;
   border: 0;
@@ -8430,8 +8431,8 @@ h3,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  min-height: 32px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 11px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.025) 100%);
   border: 1px solid rgba(255, 255, 255, 0.12);
