@@ -18650,3 +18650,106 @@ table.tabela-vendidos .botao-remover {
   white-space: nowrap;
 }
 
+/* === BLOCO 20: Pagina /comparar em linguagem editorial === */
+/* 96. Tabela de comparação: moldura 8px e primeira coluna de atributos firme na rolagem lateral. */
+table.tabela-comparar {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+table.tabela-comparar tbody th[scope="row"] {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--bg-elevated);
+  border-right: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* 97. Cabeçalho de cada skin comparada: quadro de ícone 6px e hierarquia limpa. */
+table.tabela-comparar thead th.celula-comparar-cabecalho {
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-strong);
+  vertical-align: bottom;
+  padding: var(--sp-3) var(--sp-3);
+}
+
+.celula-comparar-cabecalho .icone-item-quadro {
+  border-radius: 6px;
+}
+
+.celula-comparar-cabecalho a {
+  color: var(--text-bright);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.celula-comparar-cabecalho a:hover {
+  color: var(--accent-bright);
+}
+
+/* 98. Destaque de melhor valor por linha: filete discreto e régua tabular. */
+table.tabela-comparar td {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--border);
+}
+
+table.tabela-comparar .valor-destaque-linha {
+  background: rgba(59, 130, 246, 0.08);
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+table.tabela-comparar .rotulo-destaque-linha {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* 99. Aviso contextual (.ajuda-nota) e dica de rolagem (.dica-rolagem-tabela). */
+.ajuda-nota {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  padding: 10px 14px;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.dica-rolagem-tabela {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  margin-bottom: var(--sp-2);
+}
+
+/* 100. Realce sutil de linha em /comparar para leitura rápida lado a lado. */
+table.tabela-comparar tbody tr:hover td {
+  background: var(--surface-hover);
+}
+
+table.tabela-comparar tbody tr:hover td.valor-destaque-linha {
+  background: rgba(59, 130, 246, 0.13);
+}
+
+table.tabela-comparar tbody tr:hover th[scope="row"] {
+  color: var(--text-bright);
+}
+
