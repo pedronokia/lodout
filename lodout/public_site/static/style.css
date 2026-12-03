@@ -16644,3 +16644,122 @@ body.pagina-conta .conta-rodape-acoes .conta-exportar {
   padding-bottom: 0;
   margin: 0;
 }
+
+/* ── Bloco 4 (16-20/30): Home, Header global e Busca Ctrl K ──── */
+
+/* 16. Toolbar da Home: geometria limpa (6–8px) em categorias, Vitrine/Lista,
+   Ordenar por e Cores da borda. */
+.abas-categoria .aba-categoria,
+.abas-mais .abas-mais-botao {
+  border-radius: 7px;
+  padding: 6px 11px;
+}
+.abas-categoria .aba-contagem,
+.abas-mais .aba-contagem {
+  border-radius: 4px;
+  background: transparent;
+  padding: 0;
+  color: var(--text-muted);
+}
+.abas-categoria .aba-categoria[aria-current="page"] .aba-contagem {
+  color: rgba(255, 255, 255, 0.85);
+}
+.seletor-visao,
+.seletor-ordenar {
+  border-radius: 8px;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.seletor-visao a,
+.seletor-ordenar a {
+  border-radius: 6px;
+}
+.popover-legenda-toggle {
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.popover-legenda-conteudo {
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* 17. Painel "Filtros do catálogo" em linguagem de terminal (7–10px). */
+.filtros-mais-corpo {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.filtros-mais-corpo input[type="number"],
+.filtros-mais-corpo select {
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.form-filtros button#botao-favoritos,
+.botao-aplicar-filtros,
+.botao-limpar-filtros,
+.chip-filtro {
+  border-radius: 7px;
+}
+
+/* 18. Cartões da Vitrine: cantos 10px mais precisos e hover contido. */
+.grade-cards > .cartao-item {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--border);
+  transition: box-shadow 0.16s ease, background-color 0.16s ease;
+}
+.grade-cards > .cartao-item:hover {
+  transform: none;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.cartao-item-comparar-alvo {
+  border-radius: 6px;
+}
+
+/* 19. Header global (.topo): barra Buscar|Filtros e ações com cantos 8px. */
+.topo-busca-grupo {
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.topo-busca-grupo:hover {
+  border-color: var(--border-strong);
+}
+.spotlight-gatilho-kbd {
+  border-radius: 4px;
+}
+.conta-pill,
+.conta-sair,
+.conta-link-entrar {
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+/* 20. Modal Ctrl K: backdrop firme, cantos 10px e seleção de teclado nítida. */
+.spotlight-overlay {
+  background: rgba(7, 9, 13, 0.78);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.spotlight-modal {
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+.spotlight-filtro-btn,
+.spotlight-fechar {
+  border-radius: 6px;
+}
+.spotlight-item[aria-selected="true"],
+.spotlight-item:hover {
+  background: var(--surface-hover);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
