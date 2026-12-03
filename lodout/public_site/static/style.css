@@ -16912,3 +16912,179 @@ body.pagina-conta .conta-rodape-acoes .conta-exportar {
   color: var(--text-bright);
   text-decoration: none;
 }
+
+/* ── Bloco 6 (26-30/30): /ranking, /status, /comparar e Editoriais ── */
+
+/* 26. Cabeçalhos abertos e uniformes em /ranking, /status, /comparar e editoriais
+   (sem caixas com gradiente nem sombra pesada). */
+.cabecalho-pagina,
+.hero-base.pagina-ranking,
+.hero-status.pagina-status {
+  margin: 0 0 var(--sp-5);
+  padding: var(--sp-2) 0 var(--sp-4);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+.hero-base.pagina-ranking .hero-base-topo,
+.hero-status.pagina-status .hero-base-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.hero-base.pagina-ranking .hero-title,
+.hero-status.pagina-status .hero-title {
+  margin: 0 0 4px;
+  font-size: var(--fs-titulo);
+  letter-spacing: -0.025em;
+  color: var(--text-bright);
+}
+.hero-base.pagina-ranking .hero-subtitle,
+.hero-status.pagina-status .hero-subtitle {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.cabecalho-status-badge {
+  border-radius: 6px;
+}
+
+/* 27. /ranking: seletor de período reto (7px), tabela em sentence case e
+   blocos de movimento limpos (10px / 7px). */
+.seletor-periodo {
+  border-radius: 8px;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.seletor-periodo a {
+  border-radius: 6px;
+}
+.ranking-base,
+.ranking-nota-encomenda {
+  border-radius: 8px;
+  box-shadow: none;
+}
+.tabela-wrap:has(> .tabela-top20) {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+table.tabela-top20 thead th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.tabela-top20 .copiar-preco,
+.tabela-top20 .encomenda-steam {
+  border-radius: 6px;
+}
+.ranking-bloco {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.movimento-linha {
+  border-radius: 7px;
+}
+.ranking-bloco-n {
+  border-radius: 4px;
+}
+
+/* 28. /status: KPIs em faixa unificada de fios finos, tabela em sentence case
+   e selos retos (5px). */
+.resumo-cards.resumo-cards-status {
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: none;
+}
+.resumo-cards.resumo-cards-status .card {
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.resumo-cards.resumo-cards-status .card:last-child {
+  border-right: 0;
+}
+.resumo-cards.resumo-cards-status .card-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+.tabela-wrap:has(.tabela-status) {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+table.tabela-status thead th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+.selo-resultado {
+  border-radius: 5px;
+}
+.falhas-ciclo {
+  border-radius: 8px;
+}
+
+/* 29. /comparar: moldura 10px sem sombra excessiva e rótulos em sentence case. */
+.tabela-wrap:has(> .tabela-comparar) {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+table.tabela-comparar tbody td:first-child {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+table.tabela-comparar .valor-destaque-linha {
+  background: rgba(77, 156, 255, 0.06);
+}
+
+/* 30. Acabamento editorial e micro-interações globais (/faq, /metodo, /glossario,
+   reduced-motion e foco consistente). */
+.faq-item,
+.metodo-secao,
+.metodo-achado-card,
+.glossario-card {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.glossario-indice a {
+  border-radius: 6px;
+}
+summary:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .meta-lucro-barra::-webkit-slider-thumb,
+  .simulador-slider::-webkit-slider-thumb,
+  .subnav-conta-link,
+  .grade-cards > .cartao-item,
+  .faq-chevron {
+    transition: none !important;
+  }
+}
