@@ -5,6 +5,59 @@
 (function () {
   "use strict";
 
+  // ============================================================
+  // Focus Trap Utility (WCAG 2.4.3, 2.1.1)
+  // Reutilizável por dialogs/modals customizados.
+  // ============================================================
+  function setupFocusTrap(container, initialFocusSelector) {
+    if (!container) return;
+
+    var focusableSelector = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    var lastFocusedElement = null;
+
+    function getFocusableElements() {
+      return Array.prototype.slice.call(container.querySelectorAll(focusableSelector))
+        .filter(function (el) { return el.offsetWidth > 0 || el.offsetHeight > 0; });
+    }
+
+    function trapFocus(e) {
+      if (e.key !== "Tab") return;
+      var focusable = getFocusableElements();
+      if (focusable.length === 0) return;
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !container.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last || !container.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    container.addEventListener("keydown", trapFocus);
+
+    var cleanup = function () {
+      container.removeEventListener("keydown", trapFocus);
+      if (lastFocusedElement) lastFocusedElement.focus();
+    };
+
+    return {
+      activate: function () {
+        lastFocusedElement = document.activeElement;
+        var initialFocus = initialFocusSelector
+          ? container.querySelector(initialFocusSelector)
+          : getFocusableElements()[0];
+        if (initialFocus) initialFocus.focus();
+      },
+      deactivate: cleanup
+    };
+  }
+
   var overlay = document.getElementById("spotlight-overlay");
   var input = document.getElementById("spotlight-input");
   var resultados = document.getElementById("spotlight-resultados");
@@ -78,6 +131,8 @@
       resultados.innerHTML = '<div class="' + classe + '"><p class="spotlight-dica-texto">' + escapeHtml(texto) + "</p></div>";
     }
 
+    var focusTrap = setupFocusTrap(overlay, "#spotlight-input");
+
     function abrirSpotlight() {
       cancelarBuscaPendente();
       var estreita = window.matchMedia && window.matchMedia("(max-width: 640px)").matches;
@@ -89,7 +144,7 @@
         "spotlight-dica-inicial",
         "Digite o nome em português ou inglês para buscar instantaneamente no catálogo e nas notas do Lodout."
       );
-      setTimeout(function () { input.focus(); }, 50);
+      focusTrap.activate();
     }
 
     function fecharSpotlight() {
@@ -98,7 +153,7 @@
       input.setAttribute("aria-expanded", "false");
       overlay.hidden = true;
       overlay.setAttribute("aria-hidden", "true");
-      if (gatilhoBtn) gatilhoBtn.focus();
+      focusTrap.deactivate();
     }
 
     if (gatilhoBtn) {
@@ -151,27 +206,7 @@
         fecharSpotlight();
         return;
       }
-      // Tab fica dentro da busca aberta (janela modal): do último item volta
-      // para o primeiro, e Shift+Tab faz o caminho inverso (27/11).
-      if (e.key === "Tab") {
-        var focaveis = Array.prototype.filter.call(
-          overlay.querySelectorAll("input, button, a[href]"),
-          function (el) { return el.offsetParent !== null && !el.disabled; }
-        );
-        if (focaveis.length) {
-          var primeiro = focaveis[0];
-          var ultimo = focaveis[focaveis.length - 1];
-          var dentro = overlay.contains(document.activeElement);
-          if (e.shiftKey && (document.activeElement === primeiro || !dentro)) {
-            e.preventDefault();
-            ultimo.focus();
-          } else if (!e.shiftKey && (document.activeElement === ultimo || !dentro)) {
-            e.preventDefault();
-            primeiro.focus();
-          }
-        }
-        return;
-      }
+      // Tab trap agora gerenciado por setupFocusTrap()
       var itens = resultados.querySelectorAll(".spotlight-item");
       if (!itens.length) return;
       if (e.key === "ArrowDown") {

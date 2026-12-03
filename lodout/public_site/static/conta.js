@@ -9,6 +9,56 @@
   // Com JS, o botão "aplicar" da meta some e a meta aplica ao escolher
   // (mesma regra do app.js, que esta página não carrega).
   document.documentElement.classList.add("js-ativo");
+
+  // ============================================================
+  // Focus Trap Utility (WCAG 2.4.3 Focus Order, 2.1.1 Keyboard)
+  // Reutilizável por todos os <dialog> da página.
+  // ============================================================
+  function setupFocusTrap(dialog, initialFocusSelector) {
+    if (!dialog || typeof dialog.showModal !== "function") return;
+
+    var focusableSelector = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    var lastFocusedElement = null;
+
+    function getFocusableElements() {
+      return Array.prototype.slice.call(dialog.querySelectorAll(focusableSelector))
+        .filter(function (el) { return el.offsetWidth > 0 || el.offsetHeight > 0; });
+    }
+
+    function trapFocus(e) {
+      if (e.key !== "Tab") return;
+      var focusable = getFocusableElements();
+      if (focusable.length === 0) return;
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    dialog.addEventListener("keydown", trapFocus);
+
+    dialog.addEventListener("show", function () {
+      lastFocusedElement = document.activeElement;
+      var initialFocus = initialFocusSelector
+        ? dialog.querySelector(initialFocusSelector)
+        : getFocusableElements()[0];
+      if (initialFocus) initialFocus.focus();
+    });
+
+    dialog.addEventListener("close", function () {
+      dialog.removeEventListener("keydown", trapFocus);
+      if (lastFocusedElement) lastFocusedElement.focus();
+    });
+  }
   document.addEventListener("change", function (e) {
     var campo = e.target;
     if (!campo.matches || !campo.matches("[data-enviar-ao-mudar]") || !campo.form) return;
@@ -683,6 +733,7 @@
   var formPendente = null;
   var botaoDeOrigem = null;
   if (dialogo && typeof dialogo.showModal === "function") {
+    setupFocusTrap(dialogo, "button[value=remover]");
     dialogo.addEventListener("close", function () {
       var form = formPendente;
       formPendente = null;
@@ -984,6 +1035,7 @@
   // formulário abre na própria linha (o <details>).
   var dialogoVendi = document.getElementById("dialogo-vendi");
   if (dialogoVendi && typeof dialogoVendi.showModal === "function") {
+    setupFocusTrap(dialogoVendi, '[data-janela-vendi-qtd]');
     var formVendi = dialogoVendi.querySelector("[data-janela-vendi-form]");
     var campoQtd = formVendi.querySelector("[data-janela-vendi-qtd]");
     var campoPreco = formVendi.querySelector("[data-janela-vendi-preco]");
@@ -1132,6 +1184,7 @@
   // Desmarcar envia direto. Sem <dialog>, o campo aparece na linha.
   var dialogoAnuncio = document.getElementById("dialogo-anuncio");
   if (dialogoAnuncio && typeof dialogoAnuncio.showModal === "function") {
+    setupFocusTrap(dialogoAnuncio, '[data-janela-anuncio-preco]');
     var formJanela = dialogoAnuncio.querySelector("[data-janela-anuncio-form]");
     var campoAnuncio = formJanela.querySelector("[data-janela-anuncio-preco]");
     var contaAnuncio = formJanela.querySelector("[data-janela-anuncio-conta]");
