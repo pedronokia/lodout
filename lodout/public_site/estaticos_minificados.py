@@ -179,10 +179,45 @@ def _remover_comentarios_js(texto: str) -> str:
     return "".join(out)
 
 
+def _strip_indent_js(texto: str) -> str:
+    """Remove indentação inicial de linhas fora de template literals (`...`),
+    preservando quebras de linha (seguro para ASI e regex)."""
+    linhas_out: list[str] = []
+    em_template = False
+    for linha in texto.splitlines():
+        if not em_template:
+            linha = linha.strip()
+            if not linha:
+                continue
+        else:
+            linha = linha.rstrip()
+        linhas_out.append(linha)
+        i = 0
+        n = len(linha)
+        aspas = None
+        while i < n:
+            ch = linha[i]
+            if ch == "\\":
+                i += 2
+                continue
+            if em_template:
+                if ch == "`":
+                    em_template = False
+            elif aspas:
+                if ch == aspas:
+                    aspas = None
+            else:
+                if ch in ('"', "'"):
+                    aspas = ch
+                elif ch == "`":
+                    em_template = True
+            i += 1
+    return "\n".join(linhas_out) + "\n"
+
+
 def minificar_js(texto: str) -> str:
     limpo = _remover_comentarios_js(texto)
-    linhas = [linha.rstrip() for linha in limpo.splitlines()]
-    return "\n".join(linha for linha in linhas if linha.strip()) + "\n"
+    return _strip_indent_js(limpo)
 
 
 def conteudo(pasta: Path, nome: str) -> "tuple[bytes, str] | None":
