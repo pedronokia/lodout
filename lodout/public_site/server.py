@@ -1207,7 +1207,9 @@ def create_app() -> Flask:
         texto = (
             "User-agent: *\nAllow: /\nDisallow: /admin\n"
             f"Sitemap: {request.url_root}sitemap.xml\n")
-        return Response(texto, mimetype="text/plain")
+        resp = Response(texto, mimetype="text/plain")
+        resp.headers["Cache-Control"] = "public, max-age=3600"
+        return resp
 
     @app.route("/api/csp-report", methods=["POST"])
     @rate_limit.rate_limited(
