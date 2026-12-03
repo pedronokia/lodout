@@ -218,8 +218,8 @@
                   <form method="post" action="{{ url_for('account.separar_lote', name=row.name) }}" class="form-separar">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     {% if row.lote %}<input type="hidden" name="lote" value="{{ row.lote }}">{% endif %}
-                    <label>Separar
-                      <input type="number" name="quantidade" min="1" max="{{ row.quantity - 1 }}" value="1" inputmode="numeric" class="input-compacto input-quantidade" aria-describedby="explica-separar-{{ loop.index }}">
+                    <label for="separar-qtd-{{ row.name|urlencode }}-{{ loop.index }}">Separar
+                      <input type="number" id="separar-qtd-{{ row.name|urlencode }}-{{ loop.index }}" name="quantidade" min="1" max="{{ row.quantity - 1 }}" value="1" inputmode="numeric" class="input-compacto input-quantidade" aria-describedby="explica-separar-{{ loop.index }}">
                       de {{ row.quantity }}</label>
                     <button type="submit" class="botao-link">separar</button>
                     <span class="explica-separar" id="explica-separar-{{ loop.index }}">As unidades separadas ganham linha e valor próprios.</span>
@@ -245,8 +245,8 @@
                   <form method="post" action="{{ url_for('account.separar_lote', name=row.name) }}" class="form-separar">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     {% if row.lote %}<input type="hidden" name="lote" value="{{ row.lote }}">{% endif %}
-                    <label>Separar
-                      <input type="number" name="quantidade" min="1" max="{{ row.quantity - 1 }}" value="1" inputmode="numeric" class="input-compacto input-quantidade" aria-describedby="explica-separar-{{ loop.index }}">
+                    <label for="separar-qtd-{{ row.name|urlencode }}-{{ loop.index }}">Separar
+                      <input type="number" id="separar-qtd-{{ row.name|urlencode }}-{{ loop.index }}" name="quantidade" min="1" max="{{ row.quantity - 1 }}" value="1" inputmode="numeric" class="input-compacto input-quantidade" aria-describedby="explica-separar-{{ loop.index }}">
                       de {{ row.quantity }}</label>
                     <button type="submit" class="botao-link">separar</button>
                     <span class="explica-separar" id="explica-separar-{{ loop.index }}">As unidades separadas ganham linha e valor próprios.</span>
@@ -284,8 +284,8 @@
                 <form method="post" action="{{ url_for('account.marcar_anunciado', name=row.name) }}" class="form-anunciado" data-anuncio data-anuncio-nome="{{ row.name_fmt }}" data-anuncio-atual="{{ row.anuncio_preco_campo or '' }}" data-anuncio-preco-hoje="{{ ('%.2f'|format(row.price))|replace('.', ',') if row.price else '' }}" data-anuncio-custo="{{ '%.4f'|format(row.cost) if row.has_cost else '' }}">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                   {% if row.lote %}<input type="hidden" name="lote" value="{{ row.lote }}">{% endif %}
-                  <label class="caixa-marcar"><input type="checkbox" name="anunciado" value="1"{{ ' checked' if row.anunciado else '' }}> Está anunciado<span class="visualmente-oculto"> ({{ row.name_fmt }})</span></label>
-                  <label class="anuncio-preco-sem-js">por R$ <input type="text" name="anuncio_preco" inputmode="decimal" maxlength="12" autocomplete="off" value="{{ sugestao }}" class="input-compacto input-venda"></label>
+                  <label class="caixa-marcar" for="anunciado-{{ row.name|urlencode }}"><input type="checkbox" id="anunciado-{{ row.name|urlencode }}" name="anunciado" value="1"{{ ' checked' if row.anunciado else '' }}> Está anunciado<span class="visualmente-oculto"> ({{ row.name_fmt }})</span></label>
+                  <label class="anuncio-preco-sem-js" for="anuncio-preco-{{ row.name|urlencode }}">por R$ <input type="text" id="anuncio-preco-{{ row.name|urlencode }}" name="anuncio_preco" inputmode="decimal" maxlength="12" autocomplete="off" value="{{ sugestao }}" class="input-compacto input-venda"></label>
                   <button type="submit" class="botao-link botao-filtrar-sem-js">salvar</button>
                   {% if row.anunciado %}<button type="button" class="acao-texto botao-mudar-anuncio" data-mudar-anuncio hidden>{{ "mudar preço" if row.anuncio_preco_fmt else "informar preço" }}</button>{% endif %}
                 </form>
@@ -295,10 +295,10 @@
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     {% if row.lote %}<input type="hidden" name="lote" value="{{ row.lote }}">{% endif %}
                     {% if row.quantity and row.quantity > 1 %}
-                    <label>Unidades <input type="number" name="quantidade" min="1" max="{{ row.quantity }}" value="{{ row.quantity }}" inputmode="numeric" class="input-compacto input-quantidade"></label>
+                    <label for="vendi-qtd-{{ row.name|urlencode }}">Unidades <input type="number" id="vendi-qtd-{{ row.name|urlencode }}" name="quantidade" min="1" max="{{ row.quantity }}" value="{{ row.quantity }}" inputmode="numeric" class="input-compacto input-quantidade"></label>
                     {% else %}<input type="hidden" name="quantidade" value="1">{% endif %}
-                    <label>Comprador pagou R$ <input type="text" name="sell_price" inputmode="decimal" required maxlength="12" autocomplete="off" value="{{ sugestao }}" class="input-compacto input-venda"> cada</label>
-                    <label class="caixa-marcar"><input type="checkbox" name="confirmado" value="1" required> Confirmo que vendi</label>
+                    <label for="vendi-preco-{{ row.name|urlencode }}">Comprador pagou R$ <input type="text" id="vendi-preco-{{ row.name|urlencode }}" name="sell_price" inputmode="decimal" required maxlength="12" autocomplete="off" value="{{ sugestao }}" class="input-compacto input-venda"> cada</label>
+                    <label class="caixa-marcar" for="vendi-confirmado-{{ row.name|urlencode }}"><input type="checkbox" id="vendi-confirmado-{{ row.name|urlencode }}" name="confirmado" value="1" required> Confirmo que vendi</label>
                     <button type="submit" class="botao-link botao-confirmar-venda">Confirmar venda</button>
                   </form>
                 </details>
@@ -391,11 +391,11 @@
         {# Rótulos visíveis (revisão 2026-11-16): no celular o campo de
            quantidade era só um "1" solto. #}
         <label class="campo-adicionar campo-adicionar-nome"><span>Item (comece a digitar o nome)</span>
-          <input type="text" name="name" data-sugerir autocomplete="off" spellcheck="false" placeholder="ex.: AK-47 | Redline (Field-Tested)" title="O nome exato do Mercado da Steam, com o desgaste entre parênteses" maxlength="200" required></label>
-        <label class="campo-adicionar"><span>Você pagou, cada (opcional)</span>
-          <input type="text" name="cost" inputmode="decimal" enterkeyhint="next" pattern="(R\$ ?)?[0-9]{1,3}(\.?[0-9]{3})*([.,][0-9]{1,2})?" maxlength="12" autocomplete="off" placeholder="ex.: 35,10" title="Valor em reais, por exemplo 35,10"></label>
-        <label class="campo-adicionar"><span>Quantidade</span>
-          <input type="number" name="quantity" min="1" value="1"></label>
+          <input type="text" id="adicionar-name" name="name" data-sugerir autocomplete="off" spellcheck="false" placeholder="ex.: AK-47 | Redline (Field-Tested)" title="O nome exato do Mercado da Steam, com o desgaste entre parênteses" maxlength="200" required></label>
+        <label class="campo-adicionar" for="adicionar-cost"><span>Você pagou, cada (opcional)</span>
+          <input type="text" id="adicionar-cost" name="cost" inputmode="decimal" enterkeyhint="next" pattern="(R\$ ?)?[0-9]{1,3}(\.?[0-9]{3})*([.,][0-9]{1,2})?" maxlength="12" autocomplete="off" placeholder="ex.: 35,10" title="Valor em reais, por exemplo 35,10"></label>
+        <label class="campo-adicionar" for="adicionar-quantity"><span>Quantidade</span>
+          <input type="number" id="adicionar-quantity" name="quantity" min="1" value="1"></label>
         <button type="submit" class="botao-acao">+ Adicionar</button>
       </form>
     </details>

@@ -110,26 +110,26 @@
               <summary>Editar alertas<span class="visualmente-oculto"> de {{ it.name_fmt }}</span></summary>
               <form method="post" action="{{ url_for('watchlist.editar_regras', name=it.name) }}" class="form-regras">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <label>Avisar quando o preço cair abaixo de (R$)
-                  <input type="number" name="price_below" step="0.01" min="0.01" value="{{ '%.2f'|format(it.preco_abaixo|float) if it.preco_abaixo else '' }}">
+                <label for="watch-price-below-{{ it.name|urlencode }}">Avisar quando o preço cair abaixo de (R$)
+                  <input type="number" id="watch-price-below-{{ it.name|urlencode }}" name="price_below" step="0.01" min="0.01" value="{{ '%.2f'|format(it.preco_abaixo|float) if it.preco_abaixo else '' }}">
                 </label>
-                <label>Avisar quando cair (%) desde o preço base
-                  <input type="number" name="price_drop_pct" step="0.1" min="0.1" max="100" value="{{ it.rules.price_drop_pct if it.rules else '' }}">
+                <label for="watch-price-drop-{{ it.name|urlencode }}">Avisar quando cair (%) desde o preço base
+                  <input type="number" id="watch-price-drop-{{ it.name|urlencode }}" name="price_drop_pct" step="0.1" min="0.1" max="100" value="{{ it.rules.price_drop_pct if it.rules else '' }}">
                 </label>
-                <label>Preço base (R$, opcional: em branco usa o de hoje)
-                  <input type="number" name="baseline_price" step="0.01" min="0.01" value="{{ it.baseline_price or '' }}">
+                <label for="watch-baseline-{{ it.name|urlencode }}">Preço base (R$, opcional: em branco usa o de hoje)
+                  <input type="number" id="watch-baseline-{{ it.name|urlencode }}" name="baseline_price" step="0.01" min="0.01" value="{{ it.baseline_price or '' }}">
                 </label>
-                <label>Avisar quando a nota chegar a
-                  <input type="number" name="score_above" step="1" min="1" max="100" value="{{ it.rules.score_above if it.rules else '' }}">
+                <label for="watch-score-{{ it.name|urlencode }}">Avisar quando a nota chegar a
+                  <input type="number" id="watch-score-{{ it.name|urlencode }}" name="score_above" step="1" min="1" max="100" value="{{ it.rules.score_above if it.rules else '' }}">
                 </label>
                 <details class="alertas-avancados"{% if it.rules and (it.rules.volume_spike or it.rules.supply_drop) %} open{% endif %}>
                   <summary>Mais opções (vendas e anúncios)</summary>
-                  <label>Avisar quando as vendas do dia passarem de (vezes o normal)
-                    <input type="number" name="volume_spike" step="0.1" min="0.1" value="{{ it.rules.volume_spike if it.rules else '' }}" aria-describedby="explica-vendas-{{ loop.index }}">
+                  <label for="watch-volume-{{ it.name|urlencode }}">Avisar quando as vendas do dia passarem de (vezes o normal)
+                    <input type="number" id="watch-volume-{{ it.name|urlencode }}" name="volume_spike" step="0.1" min="0.1" value="{{ it.rules.volume_spike if it.rules else '' }}" aria-describedby="explica-vendas-{{ loop.index }}">
                   </label>
                   <span class="explica-alerta" id="explica-vendas-{{ loop.index }}">Ex.: 2 = o dobro de vendas de um dia comum. Pode indicar mais procura.</span>
-                  <label>Avisar quando os anúncios à venda caírem (vezes abaixo do normal)
-                    <input type="number" name="supply_drop" step="0.1" min="0.1" value="{{ it.rules.supply_drop if it.rules else '' }}" aria-describedby="explica-anuncios-{{ loop.index }}">
+                  <label for="watch-supply-{{ it.name|urlencode }}">Avisar quando os anúncios à venda caírem (vezes abaixo do normal)
+                    <input type="number" id="watch-supply-{{ it.name|urlencode }}" name="supply_drop" step="0.1" min="0.1" value="{{ it.rules.supply_drop if it.rules else '' }}" aria-describedby="explica-anuncios-{{ loop.index }}">
                   </label>
                   <span class="explica-alerta" id="explica-anuncios-{{ loop.index }}">Ex.: 2 = metade dos anúncios de um dia comum. Menos gente vendendo.</span>
                 </details>
