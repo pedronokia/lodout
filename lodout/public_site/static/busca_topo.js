@@ -159,7 +159,8 @@
     if (gatilhoBtn) {
       gatilhoBtn.addEventListener("click", function (e) {
         e.preventDefault();
-        abrirSpotlight();
+        if (overlay.hidden) abrirSpotlight();
+        else fecharSpotlight();
       });
     }
     if (fecharBtn) {

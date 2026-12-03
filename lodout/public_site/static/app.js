@@ -403,10 +403,17 @@ if ("serviceWorker" in navigator) {
     ultimoY = y;
   }
   document.addEventListener("scroll", atualizar, { passive: true });
-  botao.addEventListener("click", function () {
+  botao.addEventListener("click", function (e) {
     var reduzirMovimento = window.matchMedia
       && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: reduzirMovimento ? "auto" : "smooth" });
+    if (e && e.detail === 0) {
+      var alvo = document.getElementById("conteudo");
+      if (alvo) {
+        if (!alvo.hasAttribute("tabindex")) alvo.setAttribute("tabindex", "-1");
+        alvo.focus({ preventScroll: true });
+      }
+    }
   });
   try { atualizar(); } catch (e) {}
 })();
@@ -435,6 +442,7 @@ if ("serviceWorker" in navigator) {
     if (e.key !== "f" && e.key !== "F") return;
     var spot = document.getElementById("spotlight-overlay");
     if (spot && !spot.hidden) return;
+    if (document.querySelector("dialog[open]")) return;
     var ativo = document.activeElement;
     var campoAberto = ativo && (ativo.tagName === "INPUT"
       || ativo.tagName === "TEXTAREA" || ativo.tagName === "SELECT"

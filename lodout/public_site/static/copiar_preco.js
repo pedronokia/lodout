@@ -11,6 +11,7 @@
     if (!numero) return;
     var avisar = function (ok) {
       botao.classList.toggle("copiado", ok);
+      botao.setAttribute("aria-pressed", ok ? "true" : "false");
       botao.setAttribute("data-dica", ok ? "copiado" : "não deu: copie à mão");
       if (aviso) aviso.textContent = ok
         ? "Copiado: " + numero + ". Na Steam, cole no preço da encomenda."
@@ -18,6 +19,7 @@
       clearTimeout(botao._copiadoT);
       botao._copiadoT = setTimeout(function () {
         botao.classList.remove("copiado");
+        botao.removeAttribute("aria-pressed");
         botao.removeAttribute("data-dica");
       }, ok ? 2000 : 3500);
     };

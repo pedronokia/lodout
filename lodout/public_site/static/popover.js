@@ -19,4 +19,11 @@
       if (tinhaFoco && resumo) resumo.focus();
     });
   });
+  document.addEventListener("toggle", function (e) {
+    var alvo = e.target;
+    if (!alvo || !alvo.open || !alvo.classList || !alvo.classList.contains("menu-acoes-item")) return;
+    document.querySelectorAll(".menu-acoes-item[open]").forEach(function (outro) {
+      if (outro !== alvo) outro.open = false;
+    });
+  }, true);
 })();
