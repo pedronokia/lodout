@@ -110,3 +110,27 @@ def test_minificador_otimizado_preserva_strings_calc_e_template_literals():
     assert "        linha2`;" in out_js
     assert "\nfunction f() {" in "\n" + out_js
     assert "\nreturn /abc/.test(s);" in out_js
+def test_todas_as_paginas_tem_landmarks_aria_skip_link_e_viewport():
+    paginas = sorted(p for p in TEMPLATES.glob("*.html"))
+    assert len(paginas) >= 20
+    for pagina in paginas:
+        html = pagina.read_text(encoding="utf-8")
+        assert 'lang="pt-BR"' in html, f"{pagina.name} sem lang=pt-BR"
+        assert 'name="viewport"' in html, f"{pagina.name} sem meta viewport"
+        assert 'id="conteudo"' in html, f"{pagina.name} sem id=conteudo"
+        assert "link-pular-conteudo" in html, f"{pagina.name} sem skip-link"
+        assert "<main" in html, f"{pagina.name} sem <main>"
+
+
+def test_nenhum_target_blank_sem_noopener():
+    for pagina in sorted(TEMPLATES.rglob("*.html")):
+        html = pagina.read_text(encoding="utf-8")
+        for tag in re.findall(r'<a\b[^>]*target=["\']_blank["\'][^>]*>', html):
+            assert "noopener" in tag, f"target=_blank sem noopener em {pagina.name}: {tag}"
+
+
+def test_css_suporta_alto_contraste_forced_colors_e_reduced_motion():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    assert "@media (prefers-contrast: more)" in css
+    assert "@media (forced-colors: active)" in css
+    assert "scroll-behavior: auto;" in css
