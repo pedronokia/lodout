@@ -18553,3 +18553,100 @@ table.tabela-vendidos .botao-remover {
     page-break-inside: avoid;
   }
 }
+
+/* === BLOCO 19: Limpeza final de pills, menus inline e micro-barras === */
+/* 91. Botão ir para busca e gatilhos de ajuda (.como-ler > summary): geometria reta 6px. */
+.botao-ir-busca,
+.como-ler > summary {
+  border-radius: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+}
+
+.como-ler > summary {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  transition: border-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard),
+              background-color var(--dur-fast) var(--ease-standard);
+}
+
+.como-ler > summary:hover,
+.como-ler[open] > summary {
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+  background: var(--surface-hover);
+}
+
+/* 92. Menu de ações "⋯" dos itens (.menu-acoes-item): painel reto 8px e gatilho firme. */
+.menu-acoes-item > summary {
+  border-radius: 6px;
+  border: 1px solid transparent;
+  transition: border-color var(--dur-fast) var(--ease-standard),
+              background-color var(--dur-fast) var(--ease-standard);
+}
+
+.menu-acoes-item > summary:hover,
+.menu-acoes-item[open] > summary {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.menu-acoes-item-lista {
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.menu-acoes-item-lista a,
+.menu-acoes-item-lista button {
+  border-radius: 5px;
+  font-size: var(--fs-xs);
+}
+
+/* 93. Selos de status, confiança, novidade e meta: etiquetas técnicas 4px (sem cápsula). */
+.selo-meta-atingida,
+.selo-novo,
+.selo-confianca-baixa,
+.selo-resultado {
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  box-shadow: none;
+}
+
+/* 94. Barra de frequência no ranking: linha técnica reta de 2px–4px. */
+.frequencia-barra,
+.frequencia-fundo,
+.frequencia-cheio {
+  border-radius: 2px;
+}
+
+.frequencia-fundo {
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+}
+
+/* 95. Indicadores numéricos de tendência e variação de nota: alinhamento tabular estável. */
+.tendencia-alta,
+.tendencia-baixa,
+.variacao-nota,
+.movimento-linha-nota,
+.movimento-linha-numeros {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
