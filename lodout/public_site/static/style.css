@@ -18472,3 +18472,84 @@ table.tabela-vendidos .botao-remover {
     padding: var(--sp-4);
   }
 }
+
+
+/* === BLOCO 18: Acessibilidade WCAG 2.2, micro-feedback e impressão (@media print) === */
+
+/* 86. Legibilidade de metadados, legendas e timestamps em dark mode. */
+.status-muted,
+.conta-idade-precos,
+.card-coleta {
+  color: var(--text-muted);
+}
+
+/* 87. Foco visível universal consistente em controles de tabela, abas e ações. */
+.copiar-preco:focus-visible,
+.paginacao-numero:focus-visible,
+.paginacao-passo:focus-visible,
+.chip-filtro:focus-visible,
+.subnav-conta-link:focus-visible,
+.acao-texto:focus-visible,
+.botao-topo:focus-visible,
+.nav-inferior a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 88. Micro-feedback de carregamento e salvamento inline na /conta. */
+.status-inventario.status-inventario-buscando {
+  border-left: 3px solid var(--accent);
+}
+
+.custo-salvo {
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  color: var(--positive);
+  transition: opacity 0.18s ease;
+}
+
+/* 89. Folha de impressão (@media print) limpa para /conta e /comparar (PDF). */
+@media print {
+  header.topo,
+  footer.rodape,
+  .nav-inferior,
+  .barra-comparar,
+  .botao-topo,
+  .conta-ferramentas,
+  .conta-rodape-acoes,
+  .adicionar-manual,
+  .subnav-conta,
+  .status-inventario-acoes,
+  .hero-item-acoes,
+  .paginacao {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #111827;
+  }
+
+  .card,
+  .conta-kpi,
+  .conta-tabela-wrap,
+  table.tabela-conta,
+  table.tabela-comparar {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+
+  .conta-tabela-wrap {
+    overflow: visible !important;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+  }
+}
