@@ -15515,6 +15515,97 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     gap: var(--sp-4);
     overflow-x: auto;
   }
+
+  /* === BLOCO 12: Polimento mobile <= 640px (inserido no último @media) === */
+
+  /* 56. Header e busca no celular (360px-390px): sem aperto ou desalinhamento. */
+  .topo-busca-grupo {
+    gap: 4px;
+    border-radius: 7px;
+  }
+
+  .topo-busca-grupo .botao-spotlight-gatilho,
+  .topo-busca-grupo .botao-filtro-topo {
+    min-height: 36px;
+    border-radius: 6px;
+  }
+
+  /* 57. Tabs, slider Quero lucrar e busca de /conta no celular. */
+  .subnav-conta-link {
+    min-height: 40px;
+    padding-block: 8px;
+  }
+
+  .conta-lista-cabecalho .form-meta-lucro {
+    width: 100%;
+    justify-content: space-between;
+    border-radius: 7px;
+  }
+
+  .conta-busca input[type="search"] {
+    min-height: 40px;
+    border-radius: 7px;
+  }
+
+  /* 58. Cards mobile da tabela /conta: destaque em Lucro hoje e ações legíveis. */
+  .tabela-conta tbody td[data-campo="lucro"] {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabela-conta .item-fora {
+    gap: 6px 8px;
+  }
+
+  .tabela-conta .item-fora .botao-mudar-anuncio,
+  .tabela-conta .item-fora .vendi > summary,
+  .tabela-conta .item-fora .botao-remover {
+    min-height: 32px;
+    padding: 4px 10px;
+  }
+
+  .tabela-conta .venda-por-bloco {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .tabela-conta .venda-por-linha {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  /* 59. Paginação, barra de comparação e busca 404 com toque >= 38px e sem corte. */
+  .paginacao-linha {
+    max-width: 100%;
+    padding: 4px;
+  }
+
+  .paginacao-passo,
+  .paginacao-numero {
+    min-height: 38px;
+    height: 38px;
+  }
+
+  .paginacao-numero {
+    min-width: 38px;
+    width: 38px;
+  }
+
+  .barra-comparar {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    max-width: calc(100% - 24px);
+  }
+
+  .form-404 {
+    flex-direction: column;
+  }
+
+  .form-404 input[type="search"],
+  .form-404 .botao-acao {
+    width: 100%;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
