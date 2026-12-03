@@ -454,14 +454,38 @@ if ("serviceWorker" in navigator) {
 })();
 (function () {
   var jaPrefetchado = {};
-  document.addEventListener("mouseover", function (e) {
-    var link = e.target.closest('a.link-item[href^="/item/"], a.cartao-item-nome[href^="/item/"], a.cartao-item-imagem-link[href^="/item/"]');
-    if (!link || jaPrefetchado[link.href]) return;
+  var totalPrefetch = 0;
+  var MAX_PREFETCH = 15;
+  var timerIntencao = null;
+  var SELETOR = 'a.link-item[href^="/item/"], a.cartao-item-nome[href^="/item/"], a.cartao-item-imagem-link[href^="/item/"]';
+  function economizarDados() {
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!conn) return false;
+    if (conn.saveData) return true;
+    return conn.effectiveType === "slow-2g" || conn.effectiveType === "2g";
+  }
+  function disparar(link) {
+    if (!link || totalPrefetch >= MAX_PREFETCH || economizarDados()) return;
+    if (jaPrefetchado[link.href]) return;
     jaPrefetchado[link.href] = true;
+    totalPrefetch += 1;
     var tag = document.createElement("link");
     tag.rel = "prefetch";
     tag.href = link.href;
     document.head.appendChild(tag);
+  }
+  document.addEventListener("mouseover", function (e) {
+    var link = e.target.closest && e.target.closest(SELETOR);
+    if (!link || jaPrefetchado[link.href]) return;
+    clearTimeout(timerIntencao);
+    timerIntencao = setTimeout(function () { disparar(link); }, 65);
+  });
+  document.addEventListener("mouseout", function (e) {
+    if (e.target.closest && e.target.closest(SELETOR)) clearTimeout(timerIntencao);
+  });
+  document.addEventListener("focusin", function (e) {
+    var link = e.target.closest && e.target.closest(SELETOR);
+    if (link) disparar(link);
   });
 })();
 (function () {
@@ -469,14 +493,18 @@ if ("serviceWorker" in navigator) {
   barra.className = "barra-carregamento";
   barra.setAttribute("aria-hidden", "true");
   document.body.prepend(barra);
+  var barraFailsafe = null;
   function iniciarCarregamento() {
     var reduzirMovimento = window.matchMedia
       && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     barra.classList.toggle("sem-animacao", !!reduzirMovimento);
     void barra.offsetWidth;
     barra.classList.add("ativa");
+    clearTimeout(barraFailsafe);
+    barraFailsafe = setTimeout(function () { barra.classList.remove("ativa"); }, 10000);
   }
   window.addEventListener("pageshow", function () {
+    clearTimeout(barraFailsafe);
     barra.classList.remove("ativa");
   });
   document.addEventListener("click", function (e) {
