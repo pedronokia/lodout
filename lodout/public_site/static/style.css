@@ -1765,6 +1765,8 @@ table.tabela-candidatos tbody tr:last-child td { border-bottom: 0; }
 
 table.tabela-candidatos tbody tr {
   transition: background-color var(--dur-base) var(--ease-standard);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
 }
 
 /* Hover: destaque da linha inteira + elevação sutil. */
@@ -1799,6 +1801,8 @@ table.tabela-candidatos tbody tr:hover {
 
 table.tabela-itens tbody tr {
   animation: linha-entra var(--dur-emphasis) var(--ease-standard) backwards;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
 }
 
 table.tabela-itens tbody tr:nth-child(1) { animation-delay: var(--delay-stagger-xs); }
@@ -2786,6 +2790,8 @@ a.paginacao-passo:hover {
   border-radius: var(--radius-md);
   background: var(--surface);
   transition: box-shadow var(--dur-emphasis) var(--ease-standard), border-color var(--dur-emphasis) var(--ease-standard);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
 }
 
 /* Brilho diagonal (Apple-style specular highlight): mantido para contrato, desativado visualmente para serenidade */
@@ -4291,6 +4297,8 @@ table.tabela-conta th { white-space: normal; }
 .tabela-status tbody tr {
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   transition: background-color 0.15s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
 }
 
 .tabela-status tbody tr:last-child {
@@ -4701,6 +4709,8 @@ table.tabela-conta th { white-space: normal; }
     border-radius: var(--radius-md);
     background: var(--bg-elevated);
     box-shadow: var(--shadow-sm);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 120px;
   }
 
   .pagina-inicial table.tabela-itens tbody td {
@@ -5395,7 +5405,7 @@ a.paginacao-passo:active {
     display: inline-grid;
     text-align: left;
   }
-  .tabela-conta tbody tr { transition: background-color var(--dur-base) var(--ease-standard); }
+  .tabela-conta tbody tr { transition: background-color var(--dur-base) var(--ease-standard); content-visibility: auto; contain-intrinsic-size: auto 72px; }
   .tabela-conta tbody tr:hover { background: var(--surface-hover); }
   .tabela-conta tbody tr:last-child td { border-bottom: 0; }
   .tabela-conta td:first-child,
@@ -5519,7 +5529,7 @@ table.tabela-conta .celula-item-conta-extra .form-remover { width: auto; }
 @media (min-width: 641px) {
   .tabela-conta-lista .col-num,
   .tabela-conta-lista .celula-numero { text-align: right; }
-  .tabela-conta-lista tbody tr { transition: background-color var(--dur-base) var(--ease-standard); }
+  .tabela-conta-lista tbody tr { transition: background-color var(--dur-base) var(--ease-standard); content-visibility: auto; contain-intrinsic-size: auto 68px; }
   .tabela-conta-lista tbody tr:not(.linha-regras):hover { background: var(--surface-hover); }
 }
 .grafico-card + .status-muted { margin: var(--sp-2) 0 var(--sp-6); }
@@ -7432,6 +7442,8 @@ circle.grafico-ponto-interativo:hover {
 /* 13. Tabela no Modo Lista (Grade de Dados) */
 .tabela-candidatos tbody tr {
   transition: background-color 0.15s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 68px;
 }
 
 .tabela-candidatos tbody tr:hover {
@@ -8026,6 +8038,8 @@ h3,
   background: rgba(255, 255, 255, 0.012);
   transition: background-color 0.15s ease, transform 0.15s ease;
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 68px;
 }
 
 .tabela-top20 tbody tr:hover {
@@ -9737,6 +9751,8 @@ table.tabela-conta tbody tr,
 table.tabela-conta-lista tbody tr,
 table.tabela-comparar tbody tr {
   transition: background-color 0.15s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
 }
 
 table.tabela-conta tbody tr:hover,
