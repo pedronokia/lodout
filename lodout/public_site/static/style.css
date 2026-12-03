@@ -18185,3 +18185,105 @@ main > header.cabecalho-pagina .descricao-pagina {
   color: var(--text-muted);
   text-align: center;
 }
+
+
+/* === BLOCO 15: Simulador de revenda (_simulador.html) === */
+
+/* 71. Moldura principal do simulador (.simulador-unico): limpa 8px sem sombra difusa. */
+.conta-revenda.simulador-unico {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.conta-revenda-titulo {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+  color: var(--text-bright);
+}
+
+/* 72. Cards de métrica do simulador: fios limpos e destaque por filete lateral 3px. */
+.simulador-metrica-card {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.simulador-metrica-card.card-destaque-lucro {
+  background: var(--surface-sunken);
+  border-color: var(--border-strong);
+  border-left: 3px solid var(--accent);
+  box-shadow: none;
+}
+
+/* 73. Inputs e botão de copiar do simulador: geometria 6px e fonte numérica tabular. */
+.simulador-input-wrap {
+  border-radius: 6px;
+  border-color: var(--border-strong);
+  background: var(--surface-sunken);
+}
+
+.simulador-input-wrap:focus-within {
+  border-color: var(--accent);
+}
+
+.simulador-input {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.simulador-label {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.copiar-preco.btn-copiar-simulador {
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-bright);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.copiar-preco.btn-copiar-simulador:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+/* 74. Caixa de encomenda e fila: micro-extrato técnico sem caixas aninhadas pesadas. */
+.simulador-encomenda-box {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  box-shadow: none;
+}
+
+.simulador-fila,
+.simulador-fila-status {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 75. Aviso de atraso e nota de taxa Steam: discretos e alinhados ao extrato. */
+.simulador-aviso-atraso {
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  background: var(--surface-sunken);
+  font-size: var(--fs-2xs);
+}
+
+.conta-revenda-nota {
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+  border-top: 1px solid rgba(38, 50, 72, 0.65);
+  padding-top: var(--sp-3);
+}
