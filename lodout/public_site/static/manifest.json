@@ -9,9 +9,60 @@
   "theme_color": "#07090D",
   "lang": "pt-BR",
   "icons": [
-    { "src": "/static/logo-escura-app.svg?v=3", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/static/apple-touch-icon.png?v=3", "sizes": "180x180", "type": "image/png", "purpose": "any" },
-    { "src": "/static/icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/static/icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "/static/logo-escura-app.svg?v=3",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/apple-touch-icon.png?v=3",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icon-192.png?v=3",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icon-512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/",
+  "categories": [
+    "games",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Ranking",
+      "short_name": "Ranking",
+      "description": "Ver as skins mais bem pontuadas do scan atual",
+      "url": "/ranking"
+    },
+    {
+      "name": "Minha conta",
+      "short_name": "Conta",
+      "description": "Abrir inventário e metas na sua conta",
+      "url": "/conta"
+    },
+    {
+      "name": "Comparar",
+      "short_name": "Comparar",
+      "description": "Comparar skins lado a lado",
+      "url": "/comparar"
+    },
+    {
+      "name": "Status da coleta",
+      "short_name": "Status",
+      "description": "Verificar a saúde do scan do Mercado Steam",
+      "url": "/status"
+    }
   ]
 }

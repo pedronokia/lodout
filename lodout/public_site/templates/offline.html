@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sem internet — Lodout</title>
   <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#07090D">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ static_v('favicon-32.png') }}">
   {% include "partials/_styles.html" %}
 </head>
@@ -27,8 +28,9 @@
     </header>
     <p>Quando a conexão voltar, abra de novo:</p>
     <div class="acoes-erro">
-      <a class="acao-texto" href="{{ url_for('index') }}">Página inicial</a>
+      <a class="botao-acao" href="{{ url_for('index') }}">Tentar novamente</a>
       <a class="acao-texto" href="{{ url_for('ranking_page') }}">Ranking</a>
+      <a class="acao-texto" href="{{ url_for('status') }}">Status</a>
     </div>
   </main>
 </body>
