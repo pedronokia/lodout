@@ -19306,3 +19306,99 @@ table.tabela-top20 .celula-no-top {
   font-size: var(--fs-xs);
 }
 
+/* === BLOCO 27: Pagina /item - gauges, extrato e novidades === */
+/* 131. Segmentos de medidor de liquidez e risco (.gauge-barras / .gauge-seg): retos 2px. */
+.gauge-barras {
+  gap: 3px;
+}
+
+.gauge-seg {
+  border-radius: 2px;
+}
+
+/* 132. Extrato de composição da nota (.lista-breakdown): pontos alinhados em mono tabular. */
+.lista-breakdown {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.lista-breakdown li {
+  border-bottom: 1px solid var(--border);
+}
+
+.lista-breakdown li:last-child {
+  border-bottom: 0;
+}
+
+.breakdown-pontos,
+.extrato-partida .pts,
+.extrato-total .pts {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.extrato-total {
+  border-top: 1px solid var(--border-strong);
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.extrato-limite,
+.extrato-vazio {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* 133. Faixa de KPIs do /item (.resumo-cards-item): molduras 8px homogêneas sem blur. */
+.resumo-cards-item .card {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.resumo-cards-item .card-label,
+.resumo-cards-item .card-label-termo {
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+}
+
+.resumo-cards-item .card-valor {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 134. Feed de novidades/eventos do item (.lista-novidades): hairline e datas mono. */
+.lista-novidades .novidade {
+  border-bottom: 1px solid var(--border);
+}
+
+.lista-novidades .novidade-data {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.lista-novidades .novidade-titulo {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+/* 135. Badge de cooldown: etiqueta técnica reta 4px consistente com demais selos. */
+.badge-cooldown {
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
