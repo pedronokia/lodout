@@ -16500,3 +16500,147 @@ dialog.dialogo-confirmar .dialogo-acoes button {
   padding: 0 16px;
   font-size: var(--fs-sm);
 }
+
+/* ── Bloco 3 (11-15/30): Polimento cirúrgico da /conta ───────── */
+
+/* 11. Micro-barra horizontal mais enxuta em itens anunciados (reduz altura das linhas). */
+body.pagina-conta table.tabela-conta .item-fora {
+  gap: 4px;
+  margin-top: 4px;
+}
+body.pagina-conta table.tabela-conta .item-fora .form-anunciado {
+  gap: 4px;
+}
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar,
+body.pagina-conta table.tabela-conta .item-fora .botao-mudar-anuncio,
+body.pagina-conta table.tabela-conta .item-fora .vendi > summary,
+body.pagina-conta table.tabela-conta .item-fora .botao-link.botao-fora-remover {
+  height: 24px;
+  min-height: 24px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar {
+  padding-left: 6px;
+  padding-right: 8px;
+  gap: 5px;
+}
+body.pagina-conta table.tabela-conta .item-fora .botao-mudar-anuncio {
+  padding-left: 7px;
+  padding-right: 7px;
+}
+body.pagina-conta table.tabela-conta .item-fora .vendi > summary {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+/* 12. Fundir visualmente .status-inventario + .conta-idade-precos numa faixa única. */
+body.pagina-conta .status-inventario:has(+ .conta-idade-precos) {
+  margin-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+body.pagina-conta .status-inventario + .conta-idade-precos {
+  margin: 0 0 var(--sp-3);
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  background: rgba(14, 18, 27, 0.72);
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+}
+
+/* 13. Slider customizado em "Quero lucrar" (e reutilizável no simulador). */
+.meta-lucro-barra,
+.simulador-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.meta-lucro-barra::-webkit-slider-runnable-track,
+.simulador-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.meta-lucro-barra::-webkit-slider-thumb,
+.simulador-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--accent);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+.meta-lucro-barra:hover::-webkit-slider-thumb,
+.simulador-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+  background: var(--accent-bright);
+}
+.meta-lucro-barra::-moz-range-track,
+.simulador-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.meta-lucro-barra::-moz-range-thumb,
+.simulador-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* 14. Campo "Você pagou" estilo planilha: tracejado quando vazio, limpo quando preenchido. */
+body.pagina-conta table.tabela-conta .input-custo:placeholder-shown {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: transparent;
+}
+body.pagina-conta table.tabela-conta .input-custo:not(:placeholder-shown) {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.03);
+}
+body.pagina-conta table.tabela-conta .input-custo:hover {
+  border-style: solid;
+  border-color: var(--border-strong);
+  background: var(--bg);
+}
+body.pagina-conta table.tabela-conta .input-custo:focus {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+/* 15. Rodapé de ações da /conta mais coeso e proporcional. */
+body.pagina-conta .conta-rodape-acoes {
+  margin-top: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+body.pagina-conta .conta-rodape-acoes .conta-exportar {
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 0;
+  padding-bottom: 0;
+  margin: 0;
+}
