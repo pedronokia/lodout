@@ -18920,3 +18920,123 @@ table.tabela-status .status-col-itens {
   padding: 1px 5px;
 }
 
+/* === BLOCO 23: Hierarquia de /ranking e telemetria de /status === */
+/* 111. Blocos de movimento em /ranking (.ranking-bloco, .movimento-linha): editorial 8px/6px. */
+.ranking-bloco {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.ranking-bloco-titulo {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--sp-2);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ranking-bloco-n {
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.movimento-linha {
+  border-radius: 6px;
+  border: 1px solid transparent;
+  transition: background-color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard);
+}
+
+.movimento-linha:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+}
+
+/* 112. Tabela Top 20 (/ranking): números tabulares e cabeçalho nítido. */
+table.tabela-top20 thead th {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+table.tabela-top20 .ranking-pos-num,
+table.tabela-top20 .celula-valor-ranking,
+table.tabela-top20 .celula-hoje,
+table.tabela-top20 .celula-no-top {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 901px) {
+  table.tabela-top20 thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg-elevated);
+  }
+}
+
+/* 113. Controles de período e aviso contextual no /ranking. */
+.barra-periodo-ranking {
+  gap: var(--sp-2);
+}
+
+.barra-periodo-ranking-rotulo {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.aviso-periodo-ranking,
+.ranking-aviso-sem-fatores {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  color: var(--text);
+}
+
+/* 114. Indicador de estado do worker em /status: moldura 8px, marcador quadrado e barra reta. */
+.estado-scan {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.estado-scan-ponto {
+  border-radius: 2px;
+}
+
+.estado-scan-barra {
+  border-radius: 2px;
+}
+
+.estado-scan-proximo {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 115. Faixa de saúde de ciclos em /status (.saude-ciclos): blocos técnicos retos 3px. */
+.saude-ciclo {
+  border-radius: 3px;
+}
+
+.cobertura-ciclo,
+.falhas-ciclo {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
