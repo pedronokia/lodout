@@ -16333,3 +16333,170 @@ body.pagina-conta .conta-exportar a,
 body.pagina-conta .botao-excluir-conta {
   border-radius: 6px;
 }
+
+/* ── Bloco 2 (6-10/30): Favoritos, Histórico, empty states e modais ── */
+
+/* 6. Cabeçalho editorial aberto idêntico em Favoritos e Histórico. */
+.hero-base.pagina-watchlist,
+.hero-historico.pagina-historico {
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-2) 0 var(--sp-3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+.hero-base.pagina-watchlist .hero-base-topo,
+.hero-historico.pagina-historico .hero-base-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.hero-base.pagina-watchlist .hero-title,
+.hero-historico.pagina-historico .hero-title {
+  margin: 0 0 4px;
+  font-size: var(--fs-titulo);
+  letter-spacing: -0.025em;
+  color: var(--text-bright);
+}
+.hero-base.pagina-watchlist .hero-subtitle,
+.hero-historico.pagina-historico .hero-subtitle {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.hero-acoes .conta-acao-topo {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+}
+.hero-acoes .conta-acao-topo:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text-bright);
+  text-decoration: none;
+}
+
+/* 7. Formulário "Adicionar aos favoritos" e gaveta Discord (cantos 7–10px). */
+.card-adicionar-watchlist {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+.card-adicionar-watchlist .form-adicionar input {
+  height: 38px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.card-adicionar-watchlist .form-adicionar button.botao-acao,
+.alerta-discord .form-adicionar button.botao-acao {
+  border-radius: 7px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.card-adicionar-watchlist .alerta-discord > summary {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+  padding: 6px 12px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.card-adicionar-watchlist .alerta-discord > summary:hover {
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+}
+.card-adicionar-watchlist .alerta-discord .input-webhook {
+  height: 38px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+/* 8. Tabelas de Favoritos e Histórico alinhadas à Mesa de Posição. */
+.tabela-wrap:has(> .tabela-conta-lista) {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+table.tabela-conta-lista thead th {
+  background: var(--surface-sunken);
+  padding: 10px 14px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+table.tabela-conta-lista tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+table.tabela-conta-lista .item-quantidade,
+table.tabela-conta-lista .badge-disparado {
+  border-radius: 4px;
+}
+table.tabela-conta-lista .copiar-preco,
+table.tabela-conta-lista .botao-desfazer-venda,
+table.tabela-conta-lista .botao-remover {
+  border-radius: 6px;
+}
+
+/* 9. Empty states limpos e acionáveis em Favoritos e Histórico. */
+main > .status.status-vazio,
+.conta-inventario-bloco .status.status-vazio {
+  padding: var(--sp-6) var(--sp-5);
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-muted);
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+main > .status.status-vazio a,
+.conta-inventario-bloco .status.status-vazio a {
+  color: var(--accent-bright);
+  font-weight: 600;
+}
+
+/* 10. Modais da conta (Vendi, Anunciado, Remover): cantos 10px, botões 7px,
+   backdrop firme e input R$ alinhado à esquerda. */
+dialog.dialogo-confirmar {
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+dialog.dialogo-confirmar::backdrop {
+  background: rgba(7, 9, 13, 0.78);
+  backdrop-filter: blur(4px);
+}
+dialog.dialogo-confirmar .input-venda,
+dialog.dialogo-confirmar .input-quantidade {
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  text-align: left;
+}
+dialog.dialogo-confirmar .dialogo-acoes button {
+  border-radius: 7px;
+  min-height: 36px;
+  padding: 0 16px;
+  font-size: var(--fs-sm);
+}

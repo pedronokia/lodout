@@ -22,12 +22,11 @@
     {{ hero_centered(
     title="Histórico de vendas",
     subtitle="Itens que você vendeu e o lucro de cada venda.",
-    eyebrow="Histórico",
+    eyebrow=none,
     image=none,
     badge=none,
     actions=[
-        {'label': 'Ver no Mercado da Steam', 'href': 'https://steamcommunity.com/my/inventory/#730', 'target': '_blank', 'rel': 'noopener', 'class': 'botao-acao', 'aria-label': 'Ver inventário no Steam Market'},
-        {'label': 'Ver inventário', 'href': url_for('account.conta'), 'class': 'acao-texto', 'aria-label': 'Ver inventário'},
+        {'label': 'Abrir na Steam', 'href': 'https://steamcommunity.com/my/inventory/#730', 'target': '_blank', 'rel': 'noopener', 'class': 'conta-acao-topo', 'aria-label': 'Abrir seu inventário na Steam (nova aba)'},
     ],
     variant="historico",
     classes_extra="pagina-historico",
