@@ -17088,3 +17088,176 @@ input:focus-visible {
     transition: none !important;
   }
 }
+
+
+/* === BLOCO 7: Limpeza de pills, uppercase residual e Home Lista === */
+
+/* 31. Paginação reta (6px) com números tabulares, sem cápsula 9999px nem blur. */
+.paginacao-linha {
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.paginacao-passo {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+a.paginacao-passo:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+  color: var(--text-bright);
+}
+
+.paginacao-passo[aria-disabled="true"] {
+  color: var(--text-fraco);
+}
+
+.paginacao-numero {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-family: var(--font-num);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+a.paginacao-numero:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+  color: var(--text-bright);
+}
+
+.paginacao-numero[aria-current="page"],
+.paginacao-numero.atual,
+.paginacao-numero-atual {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text-bright);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+/* 32. Popover de filtros: remover 9999px residuais e normalizar rótulos. */
+.form-filtros button.filtros-fechar-popover {
+  border-radius: 6px !important;
+}
+
+.botao-filtro-favorito-item,
+.form-filtros button#botao-favoritos {
+  border-radius: 6px;
+}
+
+.botao-aplicar-filtros,
+.botao-limpar-filtros {
+  border-radius: 7px;
+}
+
+.filtro-campo-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* 33. Home modo Lista e doca flutuante de comparação (.barra-comparar). */
+table.tabela-itens {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+table.tabela-itens thead th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.barra-comparar {
+  background: var(--surface-escura);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.barra-comparar .botao-acao,
+.barra-comparar .acao-texto {
+  border-radius: 6px;
+}
+
+/* 34. Banners de aviso e popover de legenda de raridade. */
+.banner-aviso {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.banner-aviso.banner-aviso-alerta,
+.banner-aviso[data-tipo="alerta"] {
+  border-left-color: var(--warn);
+}
+
+.popover-legenda-conteudo {
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-escura);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.popover-legenda-titulo {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-bright);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* 35. Sentence case em rótulos residuais de tabelas, badges e simulador. */
+.pagina-inicial table.tabela-itens tbody td::before,
+table.tabela-cards-mobile tbody td::before,
+table.tabela-status tbody td::before,
+table.tabela-comparar tbody td:first-child,
+.tabela-candidatos th,
+.tabela-top20 thead th,
+.como-ler-lista dt,
+.simulador-metrica-rotulo {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.badge-disparado {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  border-radius: 4px;
+  font-weight: 600;
+}
