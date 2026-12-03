@@ -24,7 +24,7 @@
     </header>
 
     <div class="resumo-cards">
-      <div class="card card-aviso">
+      <div class="card card-aviso conta-excluir-painel">
         <p><strong>Isto é irreversível.</strong> Ao confirmar, o Lodout apaga:</p>
       <ul>
         <li>Seu nome e sua foto da Steam guardados aqui</li>
@@ -35,11 +35,13 @@
       </ul>
       <p>Sua conta da Steam e os seus itens lá <strong>não</strong> são afetados: o Lodout só lê o seu inventário público.</p>
       <p>Quer guardar antes? Baixe <a href="{{ url_for('account.exportar_tabela') }}">a tabela (planilha .csv)</a> ou <a href="{{ url_for('account.exportar_dados') }}">uma cópia dos seus dados (arquivo .json)</a>. Se entrar de novo com a Steam, a conta recomeça do zero.</p>
-      <form method="post" action="{{ url_for('account.excluir') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button type="submit" class="botao-perigo">Sim, excluir minha conta e todos os meus dados</button>
-      </form>
-      <p><a href="{{ url_for('account.conta') }}">Cancelar e voltar</a></p>
+      <div class="conta-excluir-acoes">
+        <form method="post" action="{{ url_for('account.excluir') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="botao-perigo">Sim, excluir minha conta e todos os meus dados</button>
+        </form>
+        <a class="acao-texto" href="{{ url_for('account.conta') }}">Cancelar e voltar</a>
+      </div>
       </div>
     </div>
   </main>

@@ -17261,3 +17261,219 @@ table.tabela-comparar tbody td:first-child,
   border-radius: 4px;
   font-weight: 600;
 }
+
+
+/* === BLOCO 8: /conta profundo, sticky thead, _na_sua_conta e conta_excluir === */
+
+/* 36. Cabeçalho fixo nas tabelas de /conta em desktop: colunas sempre visíveis
+   ao rolar inventários longos, sem backdrop-filter borrado. */
+@media (min-width: 901px) {
+  .conta-tabela-wrap {
+    overflow: visible;
+  }
+
+  .tabela-conta thead.cabecalho-fixo-conta th {
+    position: sticky;
+    top: var(--altura-topo);
+    z-index: 6;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: 0 1px 0 var(--border);
+  }
+}
+
+/* 37. Compactar sub-ações de itens fora do inventário/anunciados nas linhas de /conta. */
+.tabela-conta .item-fora {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(38, 50, 72, 0.75);
+}
+
+.tabela-conta .item-fora .form-anunciado {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.tabela-conta .item-fora .caixa-marcar {
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+  gap: 5px;
+}
+
+.tabela-conta .item-fora .botao-mudar-anuncio,
+.tabela-conta .item-fora .vendi > summary,
+.tabela-conta .item-fora .botao-remover {
+  min-height: 26px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: var(--fs-2xs);
+  line-height: 1.2;
+}
+
+.tabela-conta .item-fora .vendi > summary {
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.tabela-conta .item-fora .vendi > summary:hover {
+  border-color: var(--accent);
+  color: var(--text-bright);
+}
+
+/* 38. Coluna Venda por (Sem prejuízo / Lucrar X%): leitura tabular e largura estável. */
+.tabela-conta .venda-por-bloco {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.tabela-conta .venda-por-linha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tabela-conta .venda-por-linha .copiar-preco {
+  min-width: 98px;
+  min-height: 28px;
+  padding: 3px 8px;
+  justify-content: space-between;
+  gap: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+  color: var(--text-bright);
+  font-family: var(--font-num);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela-conta .venda-por-linha .copiar-preco:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.tabela-conta .venda-por-linha.venda-por-meta .copiar-preco {
+  border-color: rgba(77, 156, 255, 0.35);
+}
+
+.tabela-conta .venda-por-falta {
+  border-radius: 6px;
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  padding: 5px 10px;
+}
+
+.tabela-conta .venda-por-falta:hover {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--text-bright);
+}
+
+/* 39. Card "Na sua conta" na página /item alinhado à Mesa de Posição. */
+.na-sua-conta {
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.na-sua-conta-titulo {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-bright);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.na-sua-conta-lotes {
+  font-variant-numeric: tabular-nums;
+}
+
+.na-sua-conta-qtd {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+}
+
+.selo-meta-atingida {
+  border-radius: 4px;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.na-sua-conta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--accent-bright);
+}
+
+/* 40. Página de exclusão de conta (conta_excluir.html): zona crítica sóbria. */
+.conta-excluir-painel {
+  max-width: 680px;
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--danger);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.conta-excluir-painel ul {
+  margin: var(--sp-3) 0 var(--sp-4);
+  padding-left: var(--sp-5);
+  color: var(--text);
+}
+
+.conta-excluir-painel li + li {
+  margin-top: 6px;
+}
+
+.conta-excluir-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+
+.conta-excluir-acoes .botao-perigo {
+  border-radius: 7px;
+  min-height: 40px;
+  padding: 0 16px;
+  font-weight: 600;
+}
+
+.conta-excluir-acoes .acao-texto {
+  border-radius: 7px;
+  min-height: 40px;
+}
