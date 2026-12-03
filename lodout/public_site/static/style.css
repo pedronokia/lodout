@@ -18287,3 +18287,109 @@ main > header.cabecalho-pagina .descricao-pagina {
   border-top: 1px solid rgba(38, 50, 72, 0.65);
   padding-top: var(--sp-3);
 }
+
+
+/* === BLOCO 16: Diálogos da conta, toast, watchlist e tabela de vendidos === */
+
+/* 76. Anatomia unificada dos diálogos (.dialogo-vendi, .dialogo-conta). */
+dialog.dialogo-confirmar.dialogo-vendi,
+dialog.dialogo-conta {
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-escura);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65);
+}
+
+.dialogo-vendi .dialogo-titulo,
+.dialogo-conta .dialogo-titulo {
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+  color: var(--text-bright);
+}
+
+.dialogo-acoes {
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+
+.dialogo-acoes .botao-acao,
+.dialogo-acoes .botao-secundario {
+  border-radius: 7px;
+  min-height: 38px;
+}
+
+/* 77. Campos monetários e dicas nos diálogos: altura uniforme e números tabulares. */
+.dialogo-campo-rotulo {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.dialogo-campos input[type="text"],
+.dialogo-campos input[type="number"] {
+  min-height: 38px;
+  border-radius: 6px;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.dialogo-dica {
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+}
+
+/* 78. Toast de notificação (.toast-notificacao): barra nítida 6px com filete Cobalto. */
+.toast-notificacao {
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface-escura);
+  color: var(--text-bright);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 79. Watchlist avançada (.card-adicionar-watchlist, .alerta-discord, .alerta-motivo). */
+.card-adicionar-watchlist {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.alerta-discord {
+  border-top: 1px solid var(--border);
+}
+
+.alerta-motivo {
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 80. Tabela de vendidos em /conta/historico: datas mono e lucro alinhado. */
+table.tabela-vendidos thead th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+table.tabela-vendidos .celula-data {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+table.tabela-vendidos .botao-desfazer-venda,
+table.tabela-vendidos .botao-remover {
+  border-radius: 5px;
+  font-size: var(--fs-2xs);
+}
