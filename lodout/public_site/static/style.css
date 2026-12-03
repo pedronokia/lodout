@@ -19488,3 +19488,101 @@ table.tabela-vendidos .celula-data {
   font-size: var(--fs-xs);
 }
 
+/* === BLOCO 29: Rodape, barra de comparacao e controles de lista === */
+/* 141. Rodapé e selo de frescor dos dados: linha superior sutil e leitura compacta. */
+.rodape {
+  border-top: 1px solid var(--border);
+}
+
+.rodape-frescor {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rodape-frescor-atrasada {
+  color: var(--warn);
+}
+
+/* 142. Dock flutuante de comparação (.barra-comparar): 8px firme, contagem mono e CTA 6px. */
+.barra-comparar {
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.contagem-comparar {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.barra-comparar .link-comparar {
+  border-radius: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.aviso-comparar {
+  font-size: var(--fs-xs);
+  color: var(--warn);
+}
+
+/* 143. Alvos de seleção (comparar / favoritar) na lista: 5px nítidos e foco acessível. */
+.checkbox-comparar-alvo,
+.botao-favorito {
+  border-radius: 5px;
+  transition: border-color var(--dur-fast) var(--ease-standard),
+              background-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+}
+
+.checkbox-comparar-alvo:focus-visible,
+.botao-favorito:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 144. Input de tag local e botão copiar na lista: alinhados em 5px. */
+.input-tag-local {
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+  color: var(--text-bright);
+  font-size: var(--fs-xs);
+}
+
+.input-tag-local:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.botao-copiar {
+  border-radius: 5px;
+  font-size: var(--fs-xs);
+}
+
+/* 145. Banner de aviso operacional (.banner-aviso): barra editorial com filete 3px. */
+.banner-aviso {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  background: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.banner-aviso-texto {
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.banner-aviso-link {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
