@@ -19833,3 +19833,22 @@ table.tabela-conta tbody tr td {
   }
 }
 
+/* === BLOCO 52: Cobertura completa de prefers-reduced-motion === */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cartao-item,
+  .spotlight-item,
+  .movimento-linha,
+  .toast-notificacao,
+  .barra-carregamento,
+  .rodape-online-mudou,
+  .botao-favorito.favoritando {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
