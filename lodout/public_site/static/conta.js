@@ -194,7 +194,8 @@
     };
     fetch(form.action, {
       method: "POST", body: new FormData(form),
-      headers: { "Accept": "application/json" }, credentials: "same-origin"
+      headers: { "Accept": "application/json" }, credentials: "same-origin",
+      keepalive: true
     }).then(function (resp) {
       return resp.ok ? resp.json() : Promise.reject();
     }).then(function (d) {
@@ -955,6 +956,7 @@
     var aviso = form.querySelector(".custo-salvo");
     var botao = form.querySelector("button[type=submit]");
     if (botao) botao.disabled = true;
+    form.setAttribute("aria-busy", "true");
     texto(aviso, "salvando…");
     // redirect "manual": login expirado responde com redirecionamento para
     // entrar (que vai à Steam); seguir daria erro de rede. Revisão
@@ -965,7 +967,8 @@
       body: dadosForm,
       headers: { "Accept": "application/json" },
       credentials: "same-origin",
-      redirect: "manual"
+      redirect: "manual",
+      keepalive: true
     }).then(function (resp) {
       if (resp.type === "opaqueredirect" || resp.status === 401 || resp.status === 403) return { falha: "login" };
       if (resp.status === 429) return { falha: "pressa" };
@@ -974,6 +977,7 @@
         return { ok: resp.ok, dados: dados };
       }, function () { return { falha: "servidor" }; });
     }, function () { return { falha: "rede" }; }).then(function (r) {
+      form.removeAttribute("aria-busy");
       if (r.falha || !r.ok || !r.dados || !r.dados.ok) {
         form.removeAttribute("data-ultimo");
         avisarFalha(aviso, r);
