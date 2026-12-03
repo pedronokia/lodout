@@ -2802,10 +2802,11 @@ _MOVIMENTO_VISIVEIS = 5
 _HISTORICO_CURTO_LIMIAR = 5
 
 
-def _sparkline_do_historico(hist: list) -> str:
+def _sparkline_do_historico(hist: list, nome_item: str = "") -> str:
     pontos = [{"total": p["price"]} for p in hist[-20:] if p.get("price")]
+    aria = f"Histórico de preço de {nome_item}" if nome_item else "Histórico de preço"
     return charts.line_chart_svg(
-        pontos, width=120, height=28, padding=2, css_class="mini-sparkline")
+        pontos, width=120, height=28, padding=2, css_class="mini-sparkline", aria_label=aria)
 
 
 def _enriquecer_com_icone(candidatos: list[dict]) -> None:
@@ -2839,7 +2840,7 @@ def _enriquecer_com_historico(candidatos: list[dict]) -> None:
         hist = signals.load_item_history(c.get("name") or "")
         c["tendencia"] = _tendencia_do_historico(hist)
         c["variacao_pct"] = _variacao_pct_do_historico(hist)
-        c["sparkline"] = _sparkline_do_historico(hist)
+        c["sparkline"] = _sparkline_do_historico(hist, c["name"])
         # Com poucos pontos a linha fica tão "confiante" quanto uma de
         # 20 -- sem aviso, parece preço estável em vez de "ainda não
         # temos dado suficiente" (achado 2026-11-02, pesquisa de

@@ -81,7 +81,7 @@
       <span class="selo-historico-curto" title="Só {{ c.historico_pontos }} {{ 'coleta registrada' if c.historico_pontos == 1 else 'coletas registradas' }} até agora — a linha pode não refletir bem a tendência ainda">histórico curto</span>
       {% endif %}
       {% else %}
-      <span class="texto-sem-dado">sem histórico</span>
+      <span class="texto-sem-dado" aria-label="Sem histórico de preço para {{ c.name_fmt }}">sem histórico</span>
       {% endif %}
     </td>
     <td class="celula-nota" data-label="Nota">

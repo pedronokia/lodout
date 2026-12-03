@@ -7,7 +7,8 @@ from xml.sax.saxutils import escape as _xml_escape
 def line_chart_svg(series: "list[dict]", width: int = 640, height: int = 160,
                    padding: int = 12, css_class: str = "grafico-historico",
                    area_fill: bool = False,
-                   rotulos: "list[str] | None" = None) -> str:
+                   rotulos: "list[str] | None" = None,
+                   aria_label: str = "") -> str:
     """SVG de linha a partir de uma série [{ts, total}].
 
     "" se a série tiver menos de 2 pontos -- nada pra traçar uma linha.
@@ -30,6 +31,8 @@ def line_chart_svg(series: "list[dict]", width: int = 640, height: int = 160,
     atributo `style=""`; posicionar um tooltip flutuante exigiria
     estilo inline de um jeito ou de outro). `fill="transparent"` (não
     `"none"`) de propósito -- `none` não captura clique/hover nenhum.
+
+    `aria_label` (opcional): label acessível para o SVG (role=img).
     """
     valores = [p["total"] for p in series]
     if len(valores) < 2:
@@ -73,9 +76,14 @@ def line_chart_svg(series: "list[dict]", width: int = 640, height: int = 160,
             f'<title>{_xml_escape(rotulo)}</title></circle>'
             for i, (v, rotulo) in enumerate(zip(valores, rotulos)))
 
+    # Build SVG with accessibility attributes
+    svg_attrs = f'viewBox="0 0 {width} {height}" class="{css_class}" '
+    if aria_label:
+        svg_attrs += f'role="img" aria-label="{aria_label}" '
+    svg_attrs += f'preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"'
+
     return (
-        f'<svg viewBox="0 0 {width} {height}" class="{css_class}" '
-        f'preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">'
+        f'<svg {svg_attrs}>'
         f'{defs_svg}{area_svg}'
         f'<polyline points="{pontos}" fill="none" stroke="currentColor" '
         f'stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
