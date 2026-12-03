@@ -18118,3 +18118,70 @@ main > header.cabecalho-pagina .descricao-pagina {
 .sparkline-baixa {
   stroke: var(--danger);
 }
+
+
+/* === BLOCO 14: Gráficos e visualização de dados === */
+
+/* 66. Moldura editorial dos gráficos (.grafico-card, .grafico-historico). */
+.grafico-card,
+.grafico-historico {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.grafico-card svg,
+.grafico-historico svg {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 67. Gráficos de barras e erros (/status e /item): alinhamento mono tabular. */
+.grafico-barras,
+.grafico-erros {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+  box-shadow: none;
+}
+
+/* 68. Pontos interativos de gráfico: foco preciso sem aura exagerada. */
+.grafico-ponto-interativo {
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.grafico-ponto-interativo:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 69. Controles acoplados acima de gráficos: botões retos 6px e alinhamento limpo. */
+.grafico-card .seletor-periodo,
+.grafico-historico .seletor-periodo {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+}
+
+.grafico-card .seletor-periodo a,
+.grafico-historico .seletor-periodo a {
+  border-radius: 5px;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 70. Estados vazios de gráfico / histórico curto: moldura tracejada técnica. */
+.grafico-vazio,
+.grafico-card .status-muted:only-child,
+.grafico-historico .status-muted:only-child {
+  padding: var(--sp-5);
+  border: 1px dashed var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  text-align: center;
+}
