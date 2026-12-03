@@ -631,6 +631,23 @@ if ("serviceWorker" in navigator) {
         invalido(true);
       }
     });
+    input.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      var atual = lerValor(input.value);
+      if (isNaN(atual) || atual <= 0) atual = parseFloat(slider.value) || 0;
+      var passo = e.shiftKey ? 1 : 0.1;
+      var proximo = Math.max(0.01, atual + (e.key === "ArrowUp" ? passo : -passo));
+      e.preventDefault();
+      input.value = escreverValor(proximo);
+      slider.hidden = false;
+      slider.value = proximo;
+      invalido(false);
+      calcular(proximo);
+    });
+    input.addEventListener("blur", function () {
+      var val = lerValor(input.value);
+      if (!isNaN(val) && val > 0) input.value = escreverValor(val);
+    });
     slider.addEventListener("input", function () {
       var val = parseFloat(slider.value);
       input.value = escreverValor(val);
