@@ -179,7 +179,7 @@
         {% if itens_bloco %}
         <ul class="movimento-lista">{% for it in itens_bloco[:visiveis_por_bloco] %}{{ linha_movimento(it, chave == "saidas") }}{% endfor %}</ul>
         {% if itens_bloco|length > visiveis_por_bloco %}
-        <details class="movimento-mais">
+        <details class="movimento-mais" aria-expanded="false">
           <summary>Ver mais {{ itens_bloco|length - visiveis_por_bloco }}</summary>
           <ul class="movimento-lista">{% for it in itens_bloco[visiveis_por_bloco:] %}{{ linha_movimento(it, chave == "saidas") }}{% endfor %}</ul>
         </details>

@@ -50,7 +50,7 @@
           <input type="checkbox" id="comparar-{{ c.name|urlencode }}" class="checkbox-comparar" data-comparar="{{ c.name }}" title="Comparar (até 3 itens)" aria-label="Comparar {{ c.name_fmt }}">
         </label>
         <button type="button" class="botao-favorito" data-favorito="{{ c.name }}" data-favorito-label="{{ c.name_fmt }}" aria-pressed="false" title="Favoritar (fica só neste navegador)" aria-label="Favoritar {{ c.name_fmt }}">{{ icone("favorito") }}</button>
-        <details class="menu-acoes-item">
+        <details class="menu-acoes-item" aria-expanded="false">
           <summary class="menu-acoes-item-toggle" aria-label="Mais ações para {{ c.name_fmt }}" title="Mais ações">
             {{ icone("mais") }}
           </summary>
@@ -107,11 +107,11 @@
       {# O resumo (texto-motivo) já mostra c.reasons[0] -- repeti-lo
          como primeiro item da lista abaixo criava uma linha idêntica
          logo após o resumo. Clicar nela (achando que fecharia o
-         <details>, igual clicar no resumo) não fazia nada, porque só
+         <details aria-expanded="false">, igual clicar no resumo) não fazia nada, porque só
          <summary> alterna o `open`: parecia que não dava pra recolher
          mais. `extras` tira só esse motivo repetido. #}
       {% set extras = (c.breakdown|rejectattr('label', 'equalto', c.reasons[0])|list) if (c.breakdown and c.reasons) else (c.breakdown or []) %}
-      <details class="detalhe-motivo">
+      <details class="detalhe-motivo" aria-expanded="false">
         <summary>
           <span class="texto-motivo">{{ c.reasons[0]|motivo_fmt if c.reasons else "Sem fator em destaque" }}</span>
           {% if extras %}<span class="dica-expandir" aria-hidden="true">ver mais {{ icone("chevron-baixo") }}</span>{% endif %}
@@ -171,7 +171,7 @@
     </div>
     <div class="cartao-item-corpo">
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</a>
-      <details class="detalhe-motivo detalhe-motivo-cartao">
+      <details class="detalhe-motivo detalhe-motivo-cartao" aria-expanded="false">
         <summary>
           <span class="texto-motivo">{{ c.reasons[0]|motivo_fmt if c.reasons else "Sem fator em destaque" }}</span>
           {% if extras %}<span class="dica-expandir" aria-hidden="true">ver mais {{ icone("chevron-baixo") }}</span>{% endif %}
@@ -390,7 +390,7 @@
     <form class="form-filtros" method="get" action="{{ url_for('index') }}">
       <input type="hidden" name="q" value="{{ busca_sel or '' }}">
 
-      <details class="filtros-mais"{% if nota_min_sel is not none or preco_max_sel is not none or liquidez_min_sel or exterior_sel or raridade_filtro_sel or versao_sel %} open{% endif %}>
+      <details class="filtros-mais"{% if nota_min_sel is not none or preco_max_sel is not none or liquidez_min_sel or exterior_sel or raridade_filtro_sel or versao_sel %} open{% endif %} aria-expanded="{% if nota_min_sel is not none or preco_max_sel is not none or liquidez_min_sel or exterior_sel or raridade_filtro_sel or versao_sel %}true{% else %}false{% endif %}">
         <summary class="filtros-mais-toggle-nativo visualmente-oculto">Mais filtros {{ icone("chevron-baixo") }}</summary>
         <div class="filtros-mais-corpo">
           <div class="filtros-cabecalho-popover">
@@ -547,7 +547,7 @@
         {% for cat in abas_visiveis %}{{ aba(cat) }}{% endfor %}
       </div>
       {% if abas_extras %}
-      <details class="abas-mais"{% if categoria_sel in abas_extras %} open{% endif %}>
+      <details class="abas-mais"{% if categoria_sel in abas_extras %} open{% endif %} aria-expanded="{% if categoria_sel in abas_extras %}true{% else %}false{% endif %}">
         <summary class="aba-categoria abas-mais-botao">Mais categorias <span class="aba-contagem">{{ abas_extras|length }}</span>{{ icone("chevron-baixo") }}</summary>
         <div class="abas-categoria abas-categoria-extras">
           {% for cat in abas_extras %}{{ aba(cat) }}{% endfor %}

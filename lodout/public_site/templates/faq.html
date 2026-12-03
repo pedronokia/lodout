@@ -54,7 +54,7 @@
 
     <div class="faq-lista">
       <article class="faq-item">
-        <details class="faq-acordeao" open>
+        <details class="faq-acordeao" open aria-expanded="true">
           <summary class="faq-pergunta"><h2 class="secao-titulo">O que é o Lodout?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
           <p>Um site que analisa o mercado de skins de Counter-Strike 2 com dados públicos da Steam: notas com o motivo, preços e encomendas.</p>
@@ -63,7 +63,7 @@
       </article>
 
       <article class="faq-item">
-        <details class="faq-acordeao" open>
+        <details class="faq-acordeao" open aria-expanded="true">
           <summary class="faq-pergunta"><h2 class="secao-titulo">É seguro usar?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
           <p>Sim. O login é opcional e usa o <strong>Steam OpenID</strong>: você entra pelo site da Steam e nunca digita sua senha aqui. Detalhes em <a href="{{ url_for('privacidade') }}">privacidade</a>.</p>
@@ -72,7 +72,7 @@
       </article>
 
       <article class="faq-item">
-        <details class="faq-acordeao">
+        <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">Preciso de conta para usar?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
           <p>Não. O login só é necessário para Minha conta (Inventário, Favoritos e Histórico de vendas).</p>
@@ -81,7 +81,7 @@
       </article>
 
       <article class="faq-item">
-        <details class="faq-acordeao">
+        <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">O Lodout vê o meu inventário da Steam?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
           <p>Só o inventário <strong>público</strong>: ao entrar, ao clicar em “Atualizar agora” e uma vez por dia. Nunca pede senha nem chave, não vê suas compras (por isso você digita o valor pago) e não age na sua conta. Detalhes em <a href="{{ url_for('privacidade') }}">privacidade</a>.</p>
@@ -90,7 +90,7 @@
       </article>
 
       <article class="faq-item">
-        <details class="faq-acordeao">
+        <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">Anunciei um item no Mercado. O que acontece na minha conta?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
           <p>A Steam tira o item anunciado do inventário público. Se ele tem valor pago, fica na sua conta como “fora do inventário”, e você escolhe:</p>
@@ -104,7 +104,7 @@
       </article>
 
       <article class="faq-item">
-        <details class="faq-acordeao">
+        <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">A nota é recomendação de investimento?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
           <p>Não. A nota descreve o passado e não prevê o futuro. A decisão é sua. Veja os limites em <a href="{{ url_for('metodo') }}">como a nota funciona</a>.</p>
@@ -113,7 +113,7 @@
       </article>
 
       <article class="faq-item">
-        <details class="faq-acordeao">
+        <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">De onde vêm os preços?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
           <p>Do Mercado da Steam, os mesmos preços públicos que você vê lá. O Lodout não é afiliado à Valve.</p>
@@ -122,7 +122,7 @@
       </article>
 
       <article class="faq-item">
-        <details class="faq-acordeao">
+        <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">Por que os dados às vezes atrasam?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
           <p>A Steam limita as consultas por minuto. Quando o limite é atingido, a coleta pausa e o site avisa no topo. Detalhes em <a href="{{ url_for('status') }}">status</a>.</p>
@@ -131,7 +131,7 @@
       </article>
 
       <article class="faq-item">
-        <details class="faq-acordeao">
+        <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">Posso instalar o Lodout como app no celular?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
           <p>Sim. No menu do navegador, use “Adicionar à tela inicial”.</p>
@@ -140,7 +140,7 @@
       </article>
 
       <article class="faq-item">
-        <details class="faq-acordeao">
+        <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">O Lodout é gratuito?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
           <p>Sim.</p>
@@ -149,7 +149,7 @@
       </article>
 
       <article class="faq-item">
-        <details class="faq-acordeao">
+        <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">Quem mantém o Lodout?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
           <p>Um projeto independente de uma pessoa, com código aberto no GitHub. Veja <a href="{{ url_for('sobre') }}">sobre</a>.</p>

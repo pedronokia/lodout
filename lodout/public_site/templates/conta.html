@@ -160,7 +160,7 @@
     <button type="button" class="botao-topo botao-ir-busca" data-ir-busca hidden>{{ icone("lupa") }}<span>Buscar</span></button>
     {% endif %}
     {# Para iniciantes: o que cada coluna quer dizer (2026-11-15). #}
-    <details class="como-ler">
+    <details class="como-ler" aria-expanded="false">
       <summary><span class="como-ler-icone" aria-hidden="true">{{ icone("ajuda") }}</span>Como ler esta tabela</summary>
       <dl class="como-ler-lista">
         <div><dt>Venda por</dt><dd>Preço por unidade, com a taxa de {{ taxa_steam_pct }}%. Na Steam, cole em “O <strong>comprador paga</strong>”.</dd></div>
@@ -213,7 +213,7 @@
                 {% if row.lotes_total and row.lotes_total > 1 %}<span class="item-lote" title="Unidades deste item separadas por valor pago">lote {{ row.lote_numero }} de {{ row.lotes_total }}</span>{% endif %}
                 {% if row.anunciado %}<span class="item-etiqueta-fora item-etiqueta-anunciado" title="Fora do seu inventário da Steam desde {{ row.fora_quando }}">anunciado{% if row.anuncio_preco_fmt %} por {{ row.anuncio_preco_fmt }}{% endif %}</span>{% elif row.fora_desde %}<span class="item-etiqueta-fora" title="Não aparece no seu inventário público da Steam: anunciado no Mercado ou vendido">fora do inventário desde {{ row.fora_quando }}</span>{% endif %}
                 {% if not tem_acao_lote and row.quantity and row.quantity > 1 and not row.fora_desde %}
-                <details class="separar-lote">
+                <details class="separar-lote" aria-expanded="false">
                   <summary class="acao-texto">valores diferentes?<span class="visualmente-oculto"> Separar unidades de {{ row.name_fmt }}</span></summary>
                   <form method="post" action="{{ url_for('account.separar_lote', name=row.name) }}" class="form-separar">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -240,7 +240,7 @@
               {% if tem_acao_lote %}
               <span class="celula-item-conta-acoes">
                 {% if row.quantity and row.quantity > 1 and not row.fora_desde %}
-                <details class="separar-lote">
+                <details class="separar-lote" aria-expanded="false">
                   <summary class="acao-texto">valores diferentes?<span class="visualmente-oculto"> Separar unidades de {{ row.name_fmt }}</span></summary>
                   <form method="post" action="{{ url_for('account.separar_lote', name=row.name) }}" class="form-separar">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -289,7 +289,7 @@
                   <button type="submit" class="botao-link botao-filtrar-sem-js">salvar</button>
                   {% if row.anunciado %}<button type="button" class="acao-texto botao-mudar-anuncio" data-mudar-anuncio hidden>{{ "mudar preço" if row.anuncio_preco_fmt else "informar preço" }}</button>{% endif %}
                 </form>
-                <details class="vendi" data-vendi data-vendi-acao="{{ url_for('account.marcar_vendido', name=row.name) }}" data-vendi-lote="{{ row.lote or '' }}" data-vendi-nome="{{ row.name_fmt }}" data-vendi-nome-curto="{{ row.nome_curto }}" data-vendi-exterior="{{ row.exterior_fmt or '' }}" data-vendi-icone="{{ row.icon_url or '' }}" data-vendi-raridade="{{ row.raridade_classe or '' }}" data-vendi-anuncio="{{ row.anuncio_preco_campo or '' }}" data-vendi-qtd="{{ row.quantity or 1 }}" data-vendi-preco="{{ ('%.2f'|format(row.price))|replace('.', ',') if row.price else '' }}" data-vendi-custo="{{ '%.4f'|format(row.cost) if row.has_cost else '' }}">
+                <details class="vendi" data-vendi data-vendi-acao="{{ url_for('account.marcar_vendido', name=row.name) }}" data-vendi-lote="{{ row.lote or '' }}" data-vendi-nome="{{ row.name_fmt }}" data-vendi-nome-curto="{{ row.nome_curto }}" data-vendi-exterior="{{ row.exterior_fmt or '' }}" data-vendi-icone="{{ row.icon_url or '' }}" data-vendi-raridade="{{ row.raridade_classe or '' }}" data-vendi-anuncio="{{ row.anuncio_preco_campo or '' }}" data-vendi-qtd="{{ row.quantity or 1 }}" data-vendi-preco="{{ ('%.2f'|format(row.price))|replace('.', ',') if row.price else '' }}" data-vendi-custo="{{ '%.4f'|format(row.cost) if row.has_cost else '' }}" aria-expanded="false">
                   <summary class="acao-texto">Vendi<span class="visualmente-oculto"> {{ row.name_fmt }}</span></summary>
                   <form method="post" action="{{ url_for('account.marcar_vendido', name=row.name) }}" class="form-vendi">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -384,7 +384,7 @@
 
     {# O inventário vem sozinho; adicionar à mão fica recolhido, no fim. #}
     <section class="conta-rodape-acoes" aria-label="Ações da conta">
-      <details class="adicionar-manual">
+      <details class="adicionar-manual" aria-expanded="false">
       <summary><span class="adicionar-manual-icone" aria-hidden="true">+</span> Adicionar um item à mão</summary>
       <form class="form-adicionar" method="post" action="{{ url_for('account.adicionar_posicao') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

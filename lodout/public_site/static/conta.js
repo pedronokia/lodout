@@ -59,6 +59,33 @@
       if (lastFocusedElement) lastFocusedElement.focus();
     });
   }
+
+  // ============================================================
+  // Details/Summary aria-expanded management (WCAG 4.1.2)
+  // Gerencia aria-expanded em todos os <details> da página.
+  // ============================================================
+  function setupDetailsAriaExpanded() {
+    Array.prototype.forEach.call(document.querySelectorAll("details"), function (details) {
+      var summary = details.querySelector("summary");
+      if (!summary) return;
+      // Inicializa com o estado atual (open attribute)
+      details.setAttribute("aria-expanded", details.hasAttribute("open") ? "true" : "false");
+      // Toggle no click do summary
+      summary.addEventListener("click", function (e) {
+        // Pequeno delay para deixar o browser processar o toggle nativo
+        setTimeout(function () {
+          details.setAttribute("aria-expanded", details.hasAttribute("open") ? "true" : "false");
+        }, 0);
+      });
+      // Também sincroniza se o open for mudado via JS
+      var observer = new MutationObserver(function () {
+        details.setAttribute("aria-expanded", details.hasAttribute("open") ? "true" : "false");
+      });
+      observer.observe(details, { attributes: true, attributeFilter: ["open"] });
+    });
+  }
+  document.addEventListener("DOMContentLoaded", setupDetailsAriaExpanded);
+
   document.addEventListener("change", function (e) {
     var campo = e.target;
     if (!campo.matches || !campo.matches("[data-enviar-ao-mudar]") || !campo.form) return;

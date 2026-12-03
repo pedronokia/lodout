@@ -48,7 +48,7 @@
       {% for entrada in entradas[:6] %}{{ entrada_changelog(entrada) }}{% endfor %}
     </div>
     {% if entradas|length > 6 %}
-    <details class="changelog-antigas">
+    <details class="changelog-antigas" aria-expanded="false">
       <summary>Ver mudanças mais antigas ({{ entradas|length - 6 }})</summary>
       <div class="changelog-timeline">
         {% for entrada in entradas[6:] %}{{ entrada_changelog(entrada) }}{% endfor %}

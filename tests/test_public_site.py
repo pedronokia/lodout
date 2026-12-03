@@ -1359,7 +1359,7 @@ def test_changelog_data_por_extenso_e_antigas_recolhidas(client):
     assert "de novembro de 2026" in body
     assert f'id="em-{primeira}"' in body
     if len(changelog.ENTRADAS) > 6:
-        assert '<details class="changelog-antigas">' in body
+        assert '<details class="changelog-antigas" aria-expanded="false">' in body
         assert f"Ver mudanças mais antigas ({len(changelog.ENTRADAS) - 6})" in body
 
 
@@ -1852,7 +1852,7 @@ def test_ranking_o_que_mudou_guarda_o_excesso_em_ver_mais(client, monkeypatch, t
     mudou = body.split("O que mudou no Top 20 desde ontem", 1)[1]
     assert "17 dos 20 itens são novos" in mudou
     entraram = mudou.split('id="titulo-entraram"', 1)[1].split("</section>", 1)[0]
-    visiveis, escondidos = entraram.split('<details class="movimento-mais">', 1)
+    visiveis, escondidos = entraram.split('<details class="movimento-mais" aria-expanded="false">', 1)
     assert visiveis.count('class="movimento-linha"') == 5
     assert "<summary>Ver mais 12</summary>" in escondidos
     assert escondidos.count('class="movimento-linha"') == 12
@@ -6443,7 +6443,7 @@ def test_filtros_como_os_do_mercado_da_steam(client, monkeypatch, tmp_path):
     # Filtro aplicado aparece em "Filtrando por" e abre o "Mais filtros".
     assert 'data-filtro="exterior"' in body
     assert "Exterior: Testada em Campo" in body
-    assert '<details class="filtros-mais" open>' in body
+    assert '<details class="filtros-mais" open aria-expanded="true">' in body
     # Os links da página (paginação, ordem, abas) mantêm o filtro.
     assert "exterior=ft" in body.split('class="abas-categoria"', 1)[1]
 
