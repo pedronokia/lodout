@@ -16763,3 +16763,152 @@ body.pagina-conta .conta-rodape-acoes .conta-exportar {
   background: var(--surface-hover);
   box-shadow: inset 2px 0 0 var(--accent);
 }
+
+/* ── Bloco 5 (21-25/30): Página /item e Simulador de Compra ── */
+
+/* 21. Hero do /item: cantos 10px, raridade em tag reta 4px, CTA 7px e
+   ações secundárias alinhadas em micro-botões 6px. */
+.hero-item {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.hero-item .hero-subtitle,
+.hero-item .hero-item-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-sunken);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+.hero-item .hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--sp-4);
+}
+.hero-item .hero-acoes .botao-acao {
+  border-radius: 7px;
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.hero-item .hero-acoes .botao-copiar,
+.hero-item .hero-acoes .botao-compartilhar,
+.hero-item .hero-acoes .botao-favorito {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.hero-item .hero-acoes .botao-copiar:hover,
+.hero-item .hero-acoes .botao-compartilhar:hover,
+.hero-item .hero-acoes .botao-favorito:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+}
+.hero-item .hero-acoes .botao-favorito.favoritado {
+  color: var(--warn);
+  border-color: rgba(242, 187, 37, 0.45);
+}
+
+/* 22. Faixa de 5 KPIs do /item no estilo régua unificada (sentence case). */
+.resumo-cards.resumo-cards-item {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+.resumo-cards.resumo-cards-item .card-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* 23. Simulador de compra: cantos 7–10px, separação clara entre input e resultado. */
+.simulador-unico {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+.simulador-input-wrap,
+.btn-copiar-simulador {
+  border-radius: 7px;
+}
+.simulador-metrica-rotulo {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+.conta-revenda-nota {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+/* 24. Extrato "Por quê" mais compacto e tabular, com divisória de somatório. */
+.lista-breakdown.lista-motivos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lista-breakdown.lista-motivos > li {
+  border-radius: 7px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.lista-breakdown.lista-motivos .breakdown-pontos {
+  min-width: 52px;
+  border-radius: 5px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.lista-breakdown.lista-motivos > li.extrato-total {
+  margin-top: 4px;
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+/* 25. Link contextual "← Voltar à lista" bem ancorado no topo da página do item. */
+.pagina-item > p:first-child {
+  margin: 0 0 var(--sp-3);
+}
+.pagina-item > p:first-child .link-com-seta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  margin-left: -8px;
+  border-radius: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.pagina-item > p:first-child .link-com-seta:hover {
+  background: var(--surface);
+  color: var(--text-bright);
+  text-decoration: none;
+}
