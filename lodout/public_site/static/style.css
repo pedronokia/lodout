@@ -11719,7 +11719,249 @@ button.confira { min-height: 24px; padding-block: 3px; }
   .hero-item-acoes .botao-favorito { font-size: var(--fs-xs); padding: 0 10px; }
 }
 
+/* ==========================================================================
+   Hero Base — macro unificada para todos os heróis do site
+   ========================================================================== */
+
+.hero-base {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-6) var(--sp-5);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, var(--surface) 100%);
+  border: 1px solid var(--border);
+}
+
+.hero-base-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.hero-base-titulos {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.hero-eyebrow {
+  margin: 0 0 var(--sp-1);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.hero-title {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-bright);
+}
+
+.hero-subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.hero-extra {
+  margin-top: var(--sp-3);
+}
+
+.hero-extra-bottom {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}
+
+.hero-acoes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.hero-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.hero-acao:hover {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+}
+
+.hero-acao-com-icone {
+  gap: var(--sp-1);
+}
+
+.hero-imagem {
+  flex-shrink: 0;
+}
+
+.hero-imagem-side {
+  width: 280px;
+  min-width: 280px;
+}
+
+.hero-imagem-split {
+  width: 320px;
+  min-width: 320px;
+}
+
+.hero-imagem-quadro {
+  flex-shrink: 0;
+  width: 280px;
+  height: 280px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-imagem-quadro .icone-item-placeholder {
+  color: var(--text-fraco);
+  font-size: var(--fs-lg);
+}
+
+.hero-imagem-quadro.hero-imagem-quadro-com-imagem .icone-item-placeholder {
+  display: none;
+}
+
+.hero-imagem-item {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--sp-2);
+}
+
+.hero-base-centered {
+  text-align: center;
+}
+
+.hero-base-centered .hero-base-topo {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero-base-centered .hero-acoes {
+  justify-content: center;
+}
+
+.hero-base-side {
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+}
+
+.hero-base-side .hero-base-titulos {
+  flex: 1 1 300px;
+}
+
+.hero-base-side .hero-imagem {
+  order: 2;
+}
+
+.hero-base-split {
+  flex-direction: row;
+  align-items: center;
+}
+
+.hero-base-split .hero-base-titulos {
+  flex: 1 1 400px;
+}
+
+.hero-base-split .hero-imagem {
+  order: 2;
+}
+
+/* Mobile adjustments for hero-base */
+@media (max-width: 640px) {
+  .hero-base {
+    padding: var(--sp-4);
+    border-radius: var(--radius-md);
+  }
+  .hero-base-topo {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-base-centered .hero-base-topo {
+    align-items: center;
+    text-align: center;
+  }
+  .hero-base-side {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-base-side .hero-imagem {
+    order: -1;
+    width: 100%;
+    min-width: 0;
+  }
+  .hero-imagem-side,
+  .hero-imagem-split {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+  }
+  .hero-imagem-quadro {
+    width: 200px;
+    height: 200px;
+    margin: 0 auto;
+  }
+  .hero-acoes {
+    width: 100%;
+    justify-content: center;
+  }
+  .hero-base-centered .hero-acoes {
+    width: 100%;
+    justify-content: center;
+  }
+  .hero-title {
+    font-size: var(--fs-titulo);
+  }
+  .hero-eyebrow {
+    font-size: var(--fs-2xs);
+  }
+}
+
+/* Hero badge (nota) mobile */
+@media (max-width: 640px) {
+  .hero-badge .nota {
+    width: 60px;
+    height: 60px;
+    font-size: var(--fs-copy);
+  }
+}
+
 /* Perguntas do FAQ: "balance" quebrava no meio exato da frase e deixava
+   palavras soltas no fim d
    palavras soltas no fim da linha ("…Mercado. O / que acontece…").
    "pretty" enche a linha e só evita a última linha curta demais. */
 .faq-item .secao-titulo { text-wrap: pretty; }

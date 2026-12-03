@@ -320,36 +320,32 @@
     </header>
 
     {% if destaque_hero %}
-    <section class="hero-destaque{{ ' ' ~ destaque_hero.raridade_classe if destaque_hero.raridade_classe else '' }}" aria-label="Destaque do dia">
-      <span class="hero-destaque-halo{{ ' ' ~ destaque_hero.raridade_classe if destaque_hero.raridade_classe else '' }}" aria-hidden="true"></span>
-      <span class="icone-item-quadro{{ ' icone-item-quadro-com-imagem' if destaque_hero.icon_url else '' }}{{ ' ' ~ destaque_hero.raridade_classe if destaque_hero.raridade_classe else '' }}" aria-hidden="true">
-        <span class="icone-item-placeholder"></span>
-        {% if destaque_hero.icon_url %}
-        <img class="icone-item" src="{{ destaque_hero.icon_url_2x or destaque_hero.icon_url }}" srcset="{{ destaque_hero.icon_url_2x or destaque_hero.icon_url }} 1x, {{ destaque_hero.icon_url_2x or destaque_hero.icon_url }} 2x" alt="" aria-hidden="true" width="260" height="260" fetchpriority="high" decoding="async">
-        {% endif %}
-      </span>
-      <div class="hero-destaque-corpo">
-        {# Sem sobretítulo em cima do nome (crítica 29/11, DESIGN.md): o
-           "Destaque do dia" abre a linha do motivo, embaixo. #}
-        <h2 class="hero-destaque-titulo"><a class="hero-destaque-nome" href="{{ url_for('item_detail', name=destaque_hero.name) }}" translate="no">{{ destaque_hero.name_fmt|titulo_com_desgaste }}</a></h2>
-        <p class="hero-destaque-motivo"><span class="hero-destaque-quando">{% if destaque_dia %}Destaque de {{ destaque_dia }}, a última coleta{% else %}Destaque do dia{% endif %}</span> · {{ destaque_hero.reasons[0]|motivo_fmt if destaque_hero.reasons else "Sem fator em destaque" }}</p>
-        {# Preço e variação como nos cartões (o destaque não mostrava). #}
-        <p class="hero-destaque-preco cartao-item-preco">
-          {{ destaque_hero.price_fmt }}
-          {% if destaque_hero.tendencia in ("alta", "baixa") %}
-          {% set pct_txt = ("%.1f"|format(destaque_hero.variacao_pct|abs))|replace(".", ",") ~ "%" if destaque_hero.variacao_pct is number else "" %}
-          {% set verbo = "subiu" if destaque_hero.tendencia == "alta" else "caiu" %}
-          <span class="icone-tendencia tendencia-{{ destaque_hero.tendencia }}" title="Preço {{ verbo }} {{ pct_txt }} desde a coleta anterior" aria-label="Preço {{ verbo }} {{ pct_txt }} desde a coleta anterior">{{ icone("seta-cima" if destaque_hero.tendencia == "alta" else "seta-baixo") }} {{ pct_txt or verbo|capitalize }}</span>
-          {# Visível (revisão 17/11): no celular não há "passar o mouse". #}
-          <span class="hero-destaque-desde" aria-hidden="true">desde a última coleta</span>
-          {% endif %}
-        </p>
-      </div>
-      {# Mesmo anel dos cartões, grande: a cor diz a faixa (era o número em
-         laranja, a cor de ação, enquanto o cartão mostrava verde). #}
-      <span class="hero-destaque-nota nota-{{ destaque_hero.score|nota_classe }}" role="img" aria-label="Nota {{ destaque_hero.score }} de 100">{{ destaque_hero.score|nota_anel|safe }}<span class="hero-destaque-nota-num" aria-hidden="true">{{ destaque_hero.score }}</span></span>
-    </section>
-    {% endif %}
+    {% from "partials/_hero_base.html" import hero_base %}
+    {{ hero_base(
+        title=destaque_hero.name_fmt|titulo_com_desgaste,
+        subtitle=(("Destaque de " ~ destaque_dia ~ ", a última coleta") if destaque_dia else "Destaque do dia") ~ " · " ~ (destaque_hero.reasons[0]|motivo_fmt if destaque_hero.reasons else "Sem fator em destaque"),
+        eyebrow="Destaque do dia",
+        image={
+            'url': destaque_hero.icon_url,
+            'url_2x': destaque_hero.icon_url_2x or destaque_hero.icon_url,
+            'alt': '',
+            'classe': destaque_hero.raridade_classe,
+            'width': 260,
+            'height': 260,
+            'fetchpriority': 'high',
+            'decoding': 'async'
+        } if destaque_hero.icon_url else none,
+        badge={
+            'score': destaque_hero.score,
+            'classe': destaque_hero.score|nota_classe,
+            'label': 'Nota'
+        },
+        layout="centered",
+        variant="destaque",
+        title_link=url_for('item_detail', name=destaque_hero.name),
+        title_link_attrs='translate="no"'
+    ) }}
+{% endif %}
 
     {% if scan or resumo_do_dia %}
     {# Estado da coleta numa linha leve (2026-11-14) -- era uma caixa com

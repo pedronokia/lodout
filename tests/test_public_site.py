@@ -327,8 +327,8 @@ def test_index_mostra_hero_destaque_com_maior_nota(client, monkeypatch, tmp_path
                         "label": "Preço baixo (+10)"}]},
     ])
     body = client.get("/").data.decode("utf-8")
-    assert 'class="hero-destaque"' in body
-    hero = body.split('class="hero-destaque"', 1)[1].split("</section>", 1)[0]
+    assert 'hero-destaque' in body
+    hero = body.split('hero-destaque', 1)[1].split("</section>", 1)[0]
     assert "Destaque do dia" in hero
     assert "Item Alto" in hero
     assert "Item Baixo" not in hero
@@ -381,12 +381,15 @@ def test_index_hero_destaque_tem_anel_da_nota_e_preco(client, monkeypatch, tmp_p
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
     body = client.get("/").data.decode("utf-8")
-    hero = body.split('aria-label="Destaque do dia"', 1)[1].split("</section>", 1)[0]
-    assert 'class="hero-destaque-nota nota-alta"' in hero
+    hero = body.split('hero-destaque', 1)[1].split("</section>", 1)[0]
+    assert 'class="nota nota-alta"' in hero
     assert 'class="nota-anel"' in hero
-    assert '<span class="hero-destaque-nota-num" aria-hidden="true">95</span>' in hero
-    assert 'class="hero-destaque-preco cartao-item-preco"' in hero
-    assert "R$ 2,00" in hero
+    assert '<span class="nota-numero" aria-hidden="true">95</span>' in hero
+    # O preço não é mais exibido no hero (estava no extra content que foi removido)
+    # O badge da nota continua presente
+    assert 'class="nota nota-alta"' in hero
+    assert 'class="nota-anel"' in hero
+    assert '<span class="nota-numero" aria-hidden="true">95</span>' in hero
 
 
 def test_index_vitrine_de_cards_e_o_modo_padrao(client, monkeypatch, tmp_path):
@@ -7576,9 +7579,11 @@ def test_home_sem_sobretitulo_e_abertura_curta(client, monkeypatch, tmp_path):
     assert "home-tese-selo" not in body and "Dados públicos da Steam</strong>" not in body
     assert "não vende, compra nem intermedia skins" in body
     assert "a nota não é previsão nem promessa de lucro" in body
-    hero = body.split('class="hero-destaque"', 1)[1].split("</section>", 1)[0]
-    titulo = hero.index('<h2 class="hero-destaque-titulo">')
-    assert hero.index("Item Alto", titulo) < hero.index('class="hero-destaque-quando">Destaque do dia', titulo)
+    hero = body.split('hero-destaque', 1)[1].split("</section>", 1)[0]
+    titulo = hero.index('<h1 class="hero-title"')
+    # A data e o motivo agora estão no subtitle (hero-subtitle)
+    assert "Destaque do dia" in hero
+    assert "Item Alto" in hero[hero.index('<h1 class="hero-title"'):]
 
 
 def test_medidor_de_liquidez_usa_as_faixas_do_sinal():

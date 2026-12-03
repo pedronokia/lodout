@@ -1,0 +1,240 @@
+{# Macro hero_base() — unifica todos os heróis do site (conta, home, item, etc.)
+   Parâmetros:
+   - title: título principal (h1/h2)
+   - subtitle: texto descritivo opcional
+   - eyebrow: texto pequeno acima do título (ex.: "Conta", "Destaque do dia")
+   - image: dict com url, url_2x, alt, width, height, classe extra
+   - badge: dict com score, classe, label (para anéis de nota)
+   - actions: lista de dicts com label, href, class, aria_label, icon
+   - layout: "side" (imagem à esquerda), "centered" (centralizado), "split" (imagem à esq, conteúdo à dir)
+   - variant: variante visual ("destaque", "conta", "item", etc.) - adiciona classe hero-<variant>
+   - classes_extra: classes CSS extras para o section
+   - aria_label: label para o section
+   - subtitle_classes: classes extras para o subtitle
+   - title_tag: "h1" ou "h2" (default: "h1")
+   - title_link: URL opcional para linkar o título
+   - title_link_attrs: atributos extras para o link do título (ex: translate="no")
+#}
+{% macro hero_base(
+    title,
+    subtitle=None,
+    eyebrow=None,
+    image=None,
+    badge=None,
+    actions=None,
+    layout="centered",
+    variant=None,
+    classes_extra="",
+    aria_label=None,
+    subtitle_classes="",
+    title_tag="h1",
+    title_link=None,
+    title_link_attrs=""
+) -%}
+<section class="{{ 'hero-' ~ variant if variant else 'hero-base ' ~ layout }}{{ ' ' ~ classes_extra if classes_extra else '' }}{% if aria_label %}" aria-labelledby="{{ aria_label }}{% endif %}">
+  <div class="hero-base-topo">
+    <div class="hero-base-titulos">
+      {% if eyebrow %}
+      <p class="hero-eyebrow">{{ eyebrow }}</p>
+      {% endif %}
+      {% if title_link %}
+      <a href="{{ title_link }}" class="hero-title-link" {% if title_link_attrs %}{{ title_link_attrs }}{% endif %}>
+        <{{ title_tag }} class="hero-title" id="{{ title|lower|replace(' ', '-') }}-titulo">{{ title }}</{{ title_tag }}>
+      </a>
+      {% else %}
+      <{{ title_tag }} class="hero-title" id="{{ title|lower|replace(' ', '-') }}-titulo">{{ title }}</{{ title_tag }}>
+      {% endif %}
+      {% if subtitle %}
+      <p class="hero-subtitle {{ subtitle_classes }}">{{ subtitle }}</p>
+      {% endif %}
+    </div>
+    {% if actions %}
+    <div class="hero-acoes">
+      {% for action in actions %}
+      <a href="{{ action.href }}" class="acao-texto hero-acao{{ ' ' ~ action.class if action.class else '' }}{% if action.icon %} hero-acao-com-icone{% endif %}" {% if action.aria_label %}aria-label="{{ action.aria_label }}"{% endif %} {% if action.target %}target="{{ action.target }}" rel="noopener"{% endif %}>
+        {% if action.icon %}{{ icone(action.icon) }}{% endif %}
+        {{ action.label }}
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if image %}
+  <div class="hero-imagem{{ ' hero-imagem-' ~ layout }}">
+    <span class="hero-imagem-quadro{{ ' hero-imagem-quadro-com-imagem' if image.url else '' }}{{ ' ' ~ image.classe if image.classe else '' }}" aria-hidden="true"{% if image.titulo %} title="{{ image.titulo }}"{% endif %}>
+      <span class="icone-item-placeholder"></span>
+      {% if image.url %}
+      <img class="hero-imagem-item" src="{{ image.url_2x or image.url }}" srcset="{{ image.url_2x or image.url }} 1x, {{ image.url_2x or image.url }} 2x" alt="" aria-hidden="true" {% if image.width %}width="{{ image.width }}"{% endif %} {% if image.height %}height="{{ image.height }}"{% endif %} {% if image.fetchpriority %}fetchpriority="{{ image.fetchpriority }}"{% endif %} {% if image.decoding %}decoding="{{ image.decoding }}"{% endif %}>
+      {% endif %}
+    </span>
+  </div>
+  {% endif %}
+
+  {% if badge %}
+  <div class="hero-badge">
+    <span class="nota{{ ' nota-' ~ badge.classe if badge.classe else '' }}" role="img" title="{{ badge.label }}: {{ badge.score }}" aria-label="{{ badge.label }} {{ badge.score }} de 100">{{ badge.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ badge.score }}</span></span>
+  </div>
+  {% endif %}
+</section>
+{%- endmacro %}
+
+{# Helper para hero centralizado (layout "centered") #}
+{% macro hero_centered(
+    title,
+    subtitle=None,
+    eyebrow=None,
+    image=None,
+    badge=None,
+    actions=None,
+    classes_extra="",
+    aria_label=None,
+    title_tag="h1"
+) -%}
+{{ hero_base(
+    title=title,
+    subtitle=subtitle,
+    eyebrow=eyebrow,
+    image=image,
+    badge=badge,
+    actions=actions,
+    layout="centered",
+    classes_extra=classes_extra,
+    aria_label=aria_label,
+    title_tag=title_tag
+) }}
+{%- endmacro %}
+
+{# Helper para hero com imagem lateral (layout "side") #}
+{% macro hero_side(
+    title,
+    subtitle=None,
+    eyebrow=None,
+    image=None,
+    badge=None,
+    actions=None,
+    classes_extra="",
+    aria_label=None,
+    title_tag="h1"
+) -%}
+{{ hero_base(
+    title=title,
+    subtitle=subtitle,
+    eyebrow=eyebrow,
+    image=image,
+    badge=badge,
+    actions=actions,
+    layout="side",
+    classes_extra=classes_extra,
+    aria_label=aria_label,
+    title_tag=title_tag
+) }}
+{%- endmacro %}
+
+{# Helper para hero com imagem lateral e conteúdo à direita (layout "split") #}
+{% macro hero_split(
+    title,
+    subtitle=None,
+    eyebrow=None,
+    image=None,
+    badge=None,
+    actions=None,
+    classes_extra="",
+    aria_label=None,
+    title_tag="h1"
+) -%}
+{{ hero_base(
+    title=title,
+    subtitle=subtitle,
+    eyebrow=eyebrow,
+    image=image,
+    badge=badge,
+    actions=actions,
+    layout="split",
+    classes_extra=classes_extra,
+    aria_label=aria_label,
+    title_tag=title_tag
+) }}
+{%- endmacro %}
+
+{# Helper para hero com imagem lateral (layout "side") #}
+{% macro hero_side(
+    title,
+    subtitle=None,
+    eyebrow=None,
+    image=None,
+    badge=None,
+    actions=None,
+    classes_extra="",
+    aria_label=None,
+    title_tag="h1"
+) -%}
+{{ hero_base(
+    title=title,
+    subtitle=subtitle,
+    eyebrow=eyebrow,
+    image=image,
+    badge=badge,
+    actions=actions,
+    layout="side",
+    classes_extra=classes_extra,
+    aria_label=aria_label,
+    title_tag=title_tag
+) }}
+{%- endmacro %}
+
+{# Helper para hero centralizado (layout "centered") #}
+{% macro hero_centered(
+    title,
+    subtitle=None,
+    eyebrow=None,
+    image=None,
+    badge=None,
+    actions=None,
+    classes_extra="",
+    aria_label=None,
+    title_tag="h1",
+    extra_content=None
+) -%}
+{{ hero_base(
+    title=title,
+    subtitle=subtitle,
+    eyebrow=eyebrow,
+    image=image,
+    badge=badge,
+    actions=actions,
+    layout="centered",
+    classes_extra=classes_extra,
+    aria_label=aria_label,
+    title_tag=title_tag,
+    extra_content=extra_content
+) }}
+{%- endmacro %}
+
+{# Helper para hero com imagem lateral e conteúdo à direita (layout "split") #}
+{% macro hero_split(
+    title,
+    subtitle=None,
+    eyebrow=None,
+    image=None,
+    badge=None,
+    actions=None,
+    classes_extra="",
+    aria_label=None,
+    title_tag="h1",
+    extra_content=None
+) -%}
+{{ hero_base(
+    title=title,
+    subtitle=subtitle,
+    eyebrow=eyebrow,
+    image=image,
+    badge=badge,
+    actions=actions,
+    layout="split",
+    classes_extra=classes_extra,
+    aria_label=aria_label,
+    title_tag=title_tag,
+    extra_content=extra_content
+) }}
+{%- endmacro %}
