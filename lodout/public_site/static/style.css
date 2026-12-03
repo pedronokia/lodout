@@ -15606,6 +15606,44 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   .form-404 .botao-acao {
     width: 100%;
   }
+
+  /* 81 & 82. Barra inferior mobile (.nav-inferior): ancorada, borda nítida e toque >= 48px. */
+  .nav-inferior {
+    background: var(--surface-escura);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.45);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .nav-inferior a {
+    min-height: 48px;
+    border-radius: 0;
+    position: relative;
+    color: var(--text-muted);
+    font-size: var(--fs-2xs);
+  }
+
+  .nav-inferior a[aria-current="page"] {
+    color: var(--text-bright);
+    background: transparent;
+  }
+
+  .nav-inferior a[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 20%;
+    right: 20%;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  /* 85 (mobile). Botão voltar ao topo acima da .nav-inferior. */
+  .botao-topo {
+    border-radius: 7px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -18392,4 +18430,45 @@ table.tabela-vendidos .botao-desfazer-venda,
 table.tabela-vendidos .botao-remover {
   border-radius: 5px;
   font-size: var(--fs-2xs);
+}
+
+
+/* === BLOCO 17: Navegação inferior mobile, tablet (641-900px) e botão topo === */
+
+/* 85. Botão voltar ao topo (.botao-topo): quadrado técnico 7px sem bolinha genérica. */
+.botao-topo {
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-escura);
+  color: var(--text-bright);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.botao-topo:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+/* 83 & 84. Tablet (641px-900px): proporção equilibrada em Vitrine, /item, /conta, /ranking e /comparar. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .grade-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-3);
+  }
+
+  .conta-ferramentas {
+    gap: var(--sp-2);
+  }
+
+  .conta-ferramentas .conta-busca {
+    flex: 1 1 220px;
+  }
+
+  .grafico-card,
+  .grafico-historico,
+  .conta-revenda.simulador-unico {
+    padding: var(--sp-4);
+  }
 }
