@@ -15857,6 +15857,9 @@ table.tabela-comparar thead th:not(:first-child) .icone-item-quadro {
 
 /* 1. Topo aberto direto sobre o fundo (sem caixa de hero, sem gradiente). */
 body.pagina-conta .conta-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   margin: 0 0 var(--sp-5);
   padding: var(--sp-2) 0 0;
   border: 0;
@@ -15969,6 +15972,7 @@ body.pagina-conta .conta-kpis {
   overflow: hidden;
 }
 body.pagina-conta .conta-kpi {
+  min-width: 0;
   min-height: 0;
   padding: 18px 20px;
   gap: 4px;
@@ -16008,7 +16012,7 @@ body.pagina-conta .conta-kpi .card-valor {
   line-height: 1.15;
 }
 body.pagina-conta .conta-kpi-principal .card-valor {
-  font-size: var(--fs-display);
+  font-size: var(--fs-headline);
 }
 body.pagina-conta .conta-kpi .card-sub {
   margin-top: 2px;
@@ -16303,4 +16307,17 @@ body.pagina-conta table.tabela-conta .venda-por-bloco .copiar-preco {
   body.pagina-conta .conta-kpi:nth-last-child(-n+2) {
     border-bottom: 0;
   }
+}
+
+/* 7. Controles de rodapé da /conta na mesma geometria 6–8px. */
+body.pagina-conta .adicionar-manual > summary {
+  border-radius: 8px;
+}
+body.pagina-conta .conta-rodape-acoes,
+body.pagina-conta .conta-exportar {
+  border-radius: 8px;
+}
+body.pagina-conta .conta-exportar a,
+body.pagina-conta .botao-excluir-conta {
+  border-radius: 6px;
 }
