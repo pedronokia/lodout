@@ -273,13 +273,17 @@ document.addEventListener("error", function (e) {
     var link = barra.querySelector(".link-comparar");
     if (link) link.href = "/comparar?nomes=" + lista.map(encodeURIComponent).join(",");
   }
-  try {
-    var selecionados = ler();
-    document.querySelectorAll(".checkbox-comparar").forEach(function (cb) {
-      cb.checked = selecionados.indexOf(cb.getAttribute("data-comparar")) !== -1;
-    });
-    atualizarBarra();
-  } catch (e) {}
+  function sincronizarComparar() {
+    try {
+      var selecionados = ler();
+      document.querySelectorAll(".checkbox-comparar").forEach(function (cb) {
+        cb.checked = selecionados.indexOf(cb.getAttribute("data-comparar")) !== -1;
+      });
+      atualizarBarra();
+    } catch (e) {}
+  }
+  sincronizarComparar();
+  window.addEventListener("pageshow", sincronizarComparar);
   document.addEventListener("change", function (e) {
     if (!e.target.classList || !e.target.classList.contains("checkbox-comparar")) return;
     var lista = ler();
