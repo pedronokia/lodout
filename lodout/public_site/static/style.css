@@ -18014,3 +18014,107 @@ main > header.cabecalho-pagina .descricao-pagina {
   color: var(--text-muted);
   max-width: 65ch;
 }
+
+
+/* === BLOCO 13: Vitrine da Home, chips de filtro e sparklines === */
+
+/* 61. Remover brilho difuso nos cartões da Vitrine: filete técnico na cor da raridade. */
+.cartao-item-brilho {
+  opacity: 0;
+  display: none;
+}
+
+.cartao-item {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--rar-cor, var(--border-strong));
+  background: var(--surface);
+  box-shadow: none;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.cartao-item:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  border-top-color: var(--rar-cor, var(--accent));
+  box-shadow: none;
+}
+
+/* 62. Hierarquia interna da Vitrine: leitura tabular limpa de preço, margem e oferta. */
+.cartao-item-nome {
+  color: var(--text-bright);
+  letter-spacing: -0.01em;
+}
+
+.cartao-item-a-venda,
+.cartao-item-margem,
+.cartao-item-caixa {
+  font-variant-numeric: tabular-nums;
+}
+
+.cartao-item-alertas {
+  border-radius: 4px;
+}
+
+/* 63. Alvo de comparação na Vitrine: geometria reta 5px com seleção Cobalto nítida. */
+.cartao-item-comparar-alvo {
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.cartao-item-comparar-alvo:hover {
+  border-color: var(--accent);
+}
+
+/* 64. Chips de filtros ativos (.chip-filtro): etiquetas retas 5px sem cápsula inflada. */
+.chip-filtro {
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-2xs);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.chip-filtro:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  color: var(--text-bright);
+}
+
+/* 65. Cabeçalho fixo na Home modo Lista (desktop) e nitidez em sparklines. */
+@media (min-width: 901px) {
+  .pagina-inicial .tabela-wrap {
+    overflow: visible;
+  }
+
+  .pagina-inicial table.tabela-itens thead th {
+    position: sticky;
+    top: var(--altura-topo);
+    z-index: 5;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: 0 1px 0 var(--border);
+  }
+}
+
+.celula-sparkline {
+  vertical-align: middle;
+}
+
+.mini-sparkline {
+  display: block;
+  overflow: visible;
+}
+
+.sparkline-alta {
+  stroke: var(--positive);
+}
+
+.sparkline-baixa {
+  stroke: var(--danger);
+}
