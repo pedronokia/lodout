@@ -386,7 +386,7 @@
     <form class="form-filtros" method="get" action="{{ url_for('index') }}">
       <input type="hidden" name="q" value="{{ busca_sel or '' }}">
 
-      <details class=" filtros-mais\ aria-expanded=alse\>
+      <details class="filtros-mais" {% if n_filtros > 0 %}open{% endif %} aria-expanded="{{ 'true' if n_filtros > 0 else 'false' }}">
         <summary class="filtros-mais-toggle-nativo visualmente-oculto">Mais filtros {{ icone("chevron-baixo") }}</summary>
         <div class="filtros-mais-corpo">
           <div class="filtros-cabecalho-popover">
