@@ -4897,7 +4897,7 @@ table.tabela-conta th { white-space: normal; }
   }
   .nav-inferior a:focus-visible { outline-offset: -2px; }
 
-  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
 
   .botao-topo { bottom: calc(76px + env(safe-area-inset-bottom)); }
 
