@@ -454,6 +454,9 @@ def create_app() -> Flask:
                 and request.cookies.get(app.config["SESSION_COOKIE_NAME"])
                 and (session.get("steamid") or _admin_ativo())):
             resp.headers["Cache-Control"] = "private, no-store"
+        # HTML para usuários anônimos: não cachear, sempre revalidar
+        elif resp.mimetype == "text/html" and "Cache-Control" not in resp.headers:
+            resp.headers["Cache-Control"] = "no-cache, must-revalidate"
         return resp
 
     @app.route("/")
