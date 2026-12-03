@@ -88,3 +88,25 @@ def test_api_docs_tem_botao_copiar_url():
     assert "data-copiar-texto" in html
     assert "copiar_preco.js" in html
     assert "data-copiar-texto" in js
+def test_minificador_otimizado_preserva_strings_calc_e_template_literals():
+    from lodout.public_site.estaticos_minificados import minificar_css, minificar_js
+
+    css = "a { padding: calc(100% - 12px); content: \"( keep )\"; margin: 0 ; }"
+    out_css = minificar_css(css)
+    assert "calc(100% - 12px)" in out_css
+    assert '"( keep )"' in out_css
+    assert "margin:0}" in out_css
+
+    js = """
+    // comentario
+    function f() {
+      var s = `linha1
+        linha2`;
+      return /abc/.test(s);
+    }
+    """
+    out_js = minificar_js(js)
+    assert "comentario" not in out_js
+    assert "        linha2`;" in out_js
+    assert "\nfunction f() {" in "\n" + out_js
+    assert "\nreturn /abc/.test(s);" in out_js
