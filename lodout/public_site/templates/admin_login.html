@@ -26,7 +26,7 @@
     <div class="resumo-cards">
       <div class="card">
         <form class="form-adicionar" method="post" action="{{ url_for('admin_login') }}">
-          <input type="password" name="senha" placeholder="Senha" aria-label="Senha" autofocus required{% if erro %} aria-invalid="true"{% endif %}>
+          <input type="password" name="senha" placeholder="Senha" aria-label="Senha" autocomplete="current-password" autofocus required{% if erro %} aria-invalid="true"{% endif %}>
           <button type="submit" class="botao-acao">Entrar</button>
         </form>
         {% if erro %}
