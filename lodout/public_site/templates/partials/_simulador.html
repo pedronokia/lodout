@@ -29,7 +29,7 @@
         <div class="simulador-input-linha">
           <div class="simulador-input-wrap">
             <span class="simulador-moeda">R$</span>
-            <input type="text" inputmode="decimal" autocomplete="off" id="sim-input-encomenda" class="simulador-input" aria-label="Preço da sua oferta" aria-describedby="sim-fila" {% if encomenda_sugestao %}value="{{ ('%.2f'|format(encomenda_sugestao.valor))|replace('.', ',') }}"{% else %}value="" placeholder="ex.: {{ ('%.2f'|format((item.price or 10.0) * 0.9))|replace('.', ',') }}"{% endif %}>
+            <input type="text" inputmode="decimal" autocomplete="off" id="sim-input-encomenda" class="simulador-input" enterkeyhint="done" aria-label="Preço da sua oferta" aria-describedby="sim-fila" {% if encomenda_sugestao %}value="{{ ('%.2f'|format(encomenda_sugestao.valor))|replace('.', ',') }}"{% else %}value="" placeholder="ex.: {{ ('%.2f'|format((item.price or 10.0) * 0.9))|replace('.', ',') }}"{% endif %}>
           </div>
           <button type="button" id="btn-copiar-sim-oferta" class="copiar-preco btn-copiar-simulador" {% if encomenda_sugestao %}data-copiar-preco="{{ ('%.2f'|format(encomenda_sugestao.valor))|replace('.', ',') }}" {% endif %}title="Copiar oferta para colar na encomenda da Steam" aria-label="Copiar oferta"{% if not encomenda_sugestao %} disabled{% endif %}>{{ icone("copiar") }}<span>Copiar oferta</span></button>
         </div>

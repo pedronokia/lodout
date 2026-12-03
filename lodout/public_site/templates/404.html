@@ -47,7 +47,7 @@
        dentro de um cartão deixava metade vazia, um recuo para ícone que não
        existia e "Buscar" duas vezes. #}
     <form class="form-404" method="get" action="{{ url_for('index') }}" role="search">
-      <input type="search" name="q" id="busca-404" aria-label="Nome do item" placeholder="Nome do item, em português ou inglês" autocomplete="off"{% if item_procurado %} value="{{ item_procurado_fmt }}"{% endif %}>
+      <input type="search" name="q" id="busca-404" enterkeyhint="search" aria-label="Nome do item" placeholder="Nome do item, em português ou inglês" autocomplete="off"{% if item_procurado %} value="{{ item_procurado_fmt }}"{% endif %}>
       <button type="submit" class="botao-acao">Buscar</button>
     </form>
 
