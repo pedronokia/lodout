@@ -19101,3 +19101,111 @@ table.tabela-top20 .celula-no-top {
   color: var(--text-muted);
 }
 
+/* === BLOCO 25: Spotlight (Ctrl+K) de alta precisao === */
+/* 121. Modal Spotlight: moldura 10px firme, topo hairline e botão fechar 6px. */
+.spotlight-modal {
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+}
+
+.spotlight-topo {
+  border-bottom: 1px solid var(--border);
+}
+
+.spotlight-input {
+  font-size: var(--fs-base);
+  color: var(--text-bright);
+}
+
+.spotlight-fechar {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  transition: border-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard),
+              background-color var(--dur-fast) var(--ease-standard);
+}
+
+.spotlight-fechar:hover {
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+  background: var(--surface-hover);
+}
+
+.spotlight-fechar kbd {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+}
+
+/* 122. Itens do Spotlight: quadro de ícone 5px e destaque ativo/hover com filete Cobalto. */
+.spotlight-item-img-wrap {
+  border-radius: 5px;
+}
+
+.spotlight-item:hover,
+.spotlight-item.spotlight-item-ativo {
+  border-left-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.spotlight-item-nome {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.spotlight-item-sub {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* 123. Valores à direita no Spotlight: régua numérica tabular e etiqueta sem nota. */
+.spotlight-item-preco {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.spotlight-item-sem-score {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+  border-radius: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+}
+
+/* 124. Botão de filtro dentro do Spotlight: reto 6px acoplado ao topo. */
+.spotlight-filtro-btn {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  transition: border-color var(--dur-fast) var(--ease-standard),
+              background-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+}
+
+.spotlight-filtro-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text-bright);
+}
+
+/* 125. Estados inicial e vazio do Spotlight: respiro editorial e contraste limpo. */
+.spotlight-dica-inicial,
+.spotlight-sem-resultado {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.spotlight-dica-texto {
+  margin: 0;
+  color: var(--text-muted);
+}
+
