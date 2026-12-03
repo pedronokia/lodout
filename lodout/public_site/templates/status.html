@@ -146,22 +146,22 @@
 
     <p class="dica-rolagem-tabela">Deslize a tabela para ver mais colunas.</p>
     <div class="tabela-wrap" role="region" tabindex="0" aria-label="Tabela das últimas coletas de preços, com rolagem lateral">
-    <table class="tabela-candidatos tabela-status">
+    <table role="grid" class="tabela-candidatos tabela-status">
       <thead>
-        <tr>
-          <th>Quando</th>
-          <th>Itens avaliados</th>
-          <th>Duração</th>
-          <th>Resultado</th>
+        <tr role="row">
+          <th role="columnheader" scope="col">Quando</th>
+          <th role="columnheader" scope="col">Itens avaliados</th>
+          <th role="columnheader" scope="col">Duração</th>
+          <th role="columnheader" scope="col">Resultado</th>
         </tr>
       </thead>
       <tbody>
         {% for c in ciclos %}
-        <tr>
-          <td class="status-col-quando" data-label="Quando">{{ c.quando }}</td>
-          <td class="status-col-itens" data-label="Itens avaliados">{{ c.itens }}{% if c.alvos %} de {{ c.alvos }}{% endif %}{% if c.mantidos %} <span class="status-muted">(+{{ c.mantidos }} mantidos)</span>{% endif %}</td>
-          <td class="status-col-duracao" data-label="Duração">{{ "%.1f"|format(c.duracao_min or 0)|replace(".", ",") }} min</td>
-          <td class="status-col-resultado" data-label="Resultado"><span class="selo-resultado {{ 'ok' if c.sucesso else 'falha' }}">{% if c.sucesso %}Sucesso{% elif c.abortado %}Steam sem resposta (encerrada cedo){% else %}Sem sucesso (bloqueado){% endif %}</span></td>
+        <tr role="row">
+          <td role="cell" class="status-col-quando" data-label="Quando">{{ c.quando }}</td>
+          <td role="cell" class="status-col-itens" data-label="Itens avaliados">{{ c.itens }}{% if c.alvos %} de {{ c.alvos }}{% endif %}{% if c.mantidos %} <span class="status-muted">(+{{ c.mantidos }} mantidos)</span>{% endif %}</td>
+          <td role="cell" class="status-col-duracao" data-label="Duração">{{ "%.1f"|format(c.duracao_min or 0)|replace(".", ",") }} min</td>
+          <td role="cell" class="status-col-resultado" data-label="Resultado"><span class="selo-resultado {{ 'ok' if c.sucesso else 'falha' }}">{% if c.sucesso %}Sucesso{% elif c.abortado %}Steam sem resposta (encerrada cedo){% else %}Sem sucesso (bloqueado){% endif %}</span></td>
         </tr>
         {% endfor %}
       </tbody>

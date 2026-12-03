@@ -32,28 +32,28 @@
     {% if vendidos %}
     <p class="status-muted">Lucro somado das vendas: <strong class="{{ vendidos_total_classe }}">{{ vendidos_total_fmt }}</strong>, já sem a taxa da Steam.</p>
     <div class="tabela-wrap tabela-wrap-cards" role="region" tabindex="0" aria-label="Tabela de itens vendidos, com rolagem lateral">
-    <table class="tabela-candidatos tabela-cards-mobile tabela-conta-lista tabela-vendidos">
+    <table role="grid" class="tabela-candidatos tabela-cards-mobile tabela-conta-lista tabela-vendidos">
       <thead>
-        <tr>
-          <th>Item</th>
-          <th>Vendido em</th>
-          <th class="col-num">Pagou (cada)</th>
-          <th class="col-num">Vendeu (cada)</th>
-          <th class="col-num">Recebeu</th>
-          <th class="col-num">Lucro</th>
-          <th><span class="visualmente-oculto">Ações</span></th>
+        <tr role="row">
+          <th role="columnheader" scope="col">Item</th>
+          <th role="columnheader" scope="col">Vendido em</th>
+          <th role="columnheader" scope="col" class="col-num">Pagou (cada)</th>
+          <th role="columnheader" scope="col" class="col-num">Vendeu (cada)</th>
+          <th role="columnheader" scope="col" class="col-num">Recebeu</th>
+          <th role="columnheader" scope="col" class="col-num">Lucro</th>
+          <th role="columnheader" scope="col"><span class="visualmente-oculto">Ações</span></th>
         </tr>
       </thead>
       <tbody>
         {% for v in vendidos %}
-        <tr>
-          <td data-label="Item" translate="no"><a class="link-item" href="{{ url_for('item_detail', name=v.nome_steam) }}">{{ v.nome }}</a>{% if v.quantidade > 1 %} <span class="item-quantidade">×{{ v.quantidade }}</span>{% endif %}</td>
-          <td data-label="Vendido em" class="celula-data">{{ v.data }}</td>
-          <td data-label="Pagou (cada)" class="celula-numero">{{ v.pagou_fmt }}</td>
-          <td data-label="Vendeu (cada)" class="celula-numero">{{ v.vendeu_fmt }}</td>
-          <td data-label="Recebeu" class="celula-numero">{{ v.recebeu_fmt }}</td>
-          <td data-label="Lucro" class="celula-numero {{ v.lucro_classe }}">{{ v.lucro_fmt }}</td>
-          <td data-label="">
+        <tr role="row">
+          <td role="cell" data-label="Item" translate="no"><a class="link-item" href="{{ url_for('item_detail', name=v.nome_steam) }}">{{ v.nome }}</a>{% if v.quantidade > 1 %} <span class="item-quantidade">×{{ v.quantidade }}</span>{% endif %}</td>
+          <td role="cell" data-label="Vendido em" class="celula-data">{{ v.data }}</td>
+          <td role="cell" data-label="Pagou (cada)" class="celula-numero">{{ v.pagou_fmt }}</td>
+          <td role="cell" data-label="Vendeu (cada)" class="celula-numero">{{ v.vendeu_fmt }}</td>
+          <td role="cell" data-label="Recebeu" class="celula-numero">{{ v.recebeu_fmt }}</td>
+          <td role="cell" data-label="Lucro" class="celula-numero {{ v.lucro_classe }}">{{ v.lucro_fmt }}</td>
+          <td role="cell" data-label="">
             {% if v.da_conta %}<form method="post" action="{{ url_for('history.desfazer_venda', index=v.index) }}" class="form-inline form-remover" data-nome="a venda de {{ v.nome }}" data-confirmar="Desfazer a venda de {{ v.nome }}? Ela sai do histórico e o item volta para o seu inventário, com o valor pago.">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               {% if v.venda_id %}<input type="hidden" name="venda_id" value="{{ v.venda_id }}">{% endif %}

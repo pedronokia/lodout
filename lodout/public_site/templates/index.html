@@ -282,13 +282,13 @@
   {% endmacro %}
 
   {% macro cabecalho_tabela() %}
-  <tr>
-    <th title="Nome do item, com link para o Mercado da Steam">Item</th>
-    <th class="cabecalho-preco" title="Menor preço à venda agora no Mercado da Steam" aria-sort="{{ 'ascending' if ordenar_sel == 'preco' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver='lista') }}">Preço{% if ordenar_sel == "preco" %} {{ icone("seta-cima") }}{% endif %}</a></th>
-    <th class="celula-sparkline" title="Preço nas últimas 20 coletas">Histórico <span class="cabecalho-sub">(20)</span></th>
-    <th class="cabecalho-nota" title="Quanto maior, mais fatores positivos o item tem hoje. O selo de risco aparece quando a alta recente pode ser artificial." aria-sort="{{ 'descending' if ordenar_sel == 'nota' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver='lista') }}">Nota{% if ordenar_sel == "nota" %} {{ icone("seta-baixo") }}{% endif %}</a></th>
-    <th title="De qual caixa ou cápsula o item vem, e se ela ainda sai no jogo">Caixa/Cápsula</th>
-    <th title="Os fatores que mais pesaram na nota">Por quê</th>
+  <tr role="row">
+    <th role="columnheader" scope="col" title="Nome do item, com link para o Mercado da Steam">Item</th>
+    <th role="columnheader" scope="col" class="cabecalho-preco" title="Menor preço à venda agora no Mercado da Steam" aria-sort="{{ 'ascending' if ordenar_sel == 'preco' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver='lista') }}">Preço{% if ordenar_sel == "preco" %} {{ icone("seta-cima") }}{% endif %}</a></th>
+    <th role="columnheader" scope="col" class="celula-sparkline" title="Preço nas últimas 20 coletas">Histórico <span class="cabecalho-sub">(20)</span></th>
+    <th role="columnheader" scope="col" class="cabecalho-nota" title="Quanto maior, mais fatores positivos o item tem hoje. O selo de risco aparece quando a alta recente pode ser artificial." aria-sort="{{ 'descending' if ordenar_sel == 'nota' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver='lista') }}">Nota{% if ordenar_sel == "nota" %} {{ icone("seta-baixo") }}{% endif %}</a></th>
+    <th role="columnheader" scope="col" title="De qual caixa ou cápsula o item vem, e se ela ainda sai no jogo">Caixa/Cápsula</th>
+    <th role="columnheader" scope="col" title="Os fatores que mais pesaram na nota">Por quê</th>
   </tr>
   {% endmacro %}
 
@@ -587,7 +587,7 @@
     <div class="faixa faixa-lista">
     <div class="faixa-dentro">
     <div class="tabela-wrap" role="region" tabindex="0" aria-label="Tabela de itens recomendados, com rolagem lateral">
-    <table class="tabela-candidatos tabela-itens">{{ colgroup_itens() }}
+    <table role="grid" class="tabela-candidatos tabela-itens">{{ colgroup_itens() }}
       <thead class="cabecalho-fixo">{{ cabecalho_tabela() }}</thead>
       <tbody>
         {% for c in candidatos %}{{ linha_candidato(c, pagina == 1 and loop.first) }}{% endfor %}

@@ -441,7 +441,7 @@ def test_index_modo_lista_mostra_a_tabela_e_nao_a_vitrine(
          "breakdown": []},
     ])
     body = client.get("/?ver=lista").data.decode("utf-8")
-    assert '<table class="tabela-candidatos tabela-itens">' in body
+    assert '<table role="grid" class="tabela-candidatos tabela-itens">' in body
     assert "Deslize a tabela para ver mais colunas" in body
     assert '<ul class="grade-cards"' not in body
     assert 'class="cartao-item' not in body
@@ -487,7 +487,7 @@ def test_index_guarda_modo_de_visao_em_cookie(client, monkeypatch, tmp_path):
 
     # Sem ?ver na URL, o cookie decide -- a próxima visita continua Lista.
     body = client.get("/").data.decode("utf-8")
-    assert '<table class="tabela-candidatos tabela-itens">' in body
+    assert '<table role="grid" class="tabela-candidatos tabela-itens">' in body
 
 
 def test_index_ver_invalido_cai_na_vitrine(client, monkeypatch, tmp_path):
@@ -3536,7 +3536,7 @@ def test_comparar_mostra_liquidez(client, monkeypatch, tmp_path):
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
     body = client.get("/comparar?nomes=Item A,Item B").data.decode("utf-8")
-    assert "<td>Liquidez</td>" in body
+    assert '<td role="cell">Liquidez</td>' in body
     assert 'class="liquidez liquidez-fino"' in body
     assert "~45d de listagens no ritmo atual (2/dia)" in body
 
@@ -3569,8 +3569,8 @@ def test_comparar_nota_fica_dentro_da_celula_certa(client, monkeypatch,
     assert '<td class="nota' not in body
     # Item A (80, a maior nota da linha) ganha o destaque descritivo --
     # ver test_comparar_destaca_menor_preco_e_maior_nota_na_linha.
-    assert '<td class="valor-destaque-linha"><span class="nota nota-alta">' in body
-    assert '<td><span class="nota nota-media">' in body
+    assert '<td role="cell" class="valor-destaque-linha"><span class="nota nota-alta">' in body
+    assert '<td role="cell"><span class="nota nota-media">' in body
     assert '<span class="nota-numero">80</span>' in body
     assert '<span class="nota-numero">60</span>' in body
 
