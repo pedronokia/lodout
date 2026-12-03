@@ -458,6 +458,13 @@ CAPTURAS = [
     ("ranking-desktop", "/ranking", 1280, 900),
     ("item-desktop", "/item/" + urllib.parse.quote(_ITEM_HERO, safe=""),
      1280, 900),
+    # Tablet viewport (Crítica 6): 768x1024 para /conta, /item, /ranking, /comparar
+    ("home-tablet", "/", 768, 1024),
+    ("ranking-tablet", "/ranking", 768, 1024),
+    ("item-tablet", "/item/" + urllib.parse.quote(_ITEM_HERO, safe=""),
+     768, 1024),
+    ("comparar-tablet", "/comparar", 768, 1024),
+    ("conta-tablet", "/__entrar_visual", 768, 1024),
     ("home-celular", "/", 390, 844),
     # 01/12: chips de filtro ativo (nome acessível = texto visível) e o
     # catálogo com a data real do preço (parado x fresco).
@@ -473,6 +480,7 @@ CAPTURAS = [
     # "Está anunciado" -- antes só conferidas à mão a cada mudança.
     ("conta-desktop", "/__entrar_visual", 1280, 900),
     ("conta-celular", "/__entrar_visual", 390, 844),
+    ("conta-tablet", "/__entrar_visual", 768, 1024),
     ("conta-vendi-celular", "/__entrar_visual", 390, 844),
     ("conta-vendi-confirmar-celular", "/__entrar_visual", 390, 844),
     ("conta-anuncio-celular", "/__entrar_visual", 390, 844),
@@ -499,6 +507,7 @@ def _abrir_anuncio(pagina):
 ACOES = {
     "conta-desktop": (None, None, True),
     "conta-celular": (None, None, True),
+    "conta-tablet": (None, None, True),
     "conta-vendi-celular": (_abrir_vendi, "dialog[open]", False),
     "conta-vendi-confirmar-celular": (_confirmar_vendi, "dialog[open]", False),
     "conta-anuncio-celular": (_abrir_anuncio, "dialog[open]", False),
