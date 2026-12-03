@@ -39,16 +39,16 @@
       }
     }
 
-    container.addEventListener("keydown", trapFocus);
-
     var cleanup = function () {
       container.removeEventListener("keydown", trapFocus);
-      if (lastFocusedElement) lastFocusedElement.focus();
+      if (lastFocusedElement && lastFocusedElement.isConnected) lastFocusedElement.focus();
     };
 
     return {
       activate: function () {
         lastFocusedElement = document.activeElement;
+        container.removeEventListener("keydown", trapFocus);
+        container.addEventListener("keydown", trapFocus);
         var initialFocus = initialFocusSelector
           ? container.querySelector(initialFocusSelector)
           : getFocusableElements()[0];

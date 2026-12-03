@@ -26,7 +26,7 @@
     }
 
     function trapFocus(e) {
-      if (e.key !== "Tab") return;
+      if (!dialog.open || e.key !== "Tab") return;
       var focusable = getFocusableElements();
       if (focusable.length === 0) return;
       var first = focusable[0];
@@ -55,8 +55,7 @@
     });
 
     dialog.addEventListener("close", function () {
-      dialog.removeEventListener("keydown", trapFocus);
-      if (lastFocusedElement) lastFocusedElement.focus();
+      if (lastFocusedElement && lastFocusedElement.isConnected) lastFocusedElement.focus();
     });
   }
 
@@ -610,6 +609,7 @@
   // "/" vai para a busca da lista (como na página inicial).
   document.addEventListener("keydown", function (e) {
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.querySelector("dialog[open]")) return;
     var alvo = e.target;
     if (alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName))) return;
     var busca = document.querySelector("[data-conta-busca]");
