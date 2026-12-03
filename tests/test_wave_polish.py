@@ -1,0 +1,70 @@
+"""Testes de regressão para melhorias de UX, performance e acessibilidade (Waves 6–7)."""
+from __future__ import annotations
+
+from pathlib import Path
+import re
+
+RAIZ = Path(__file__).resolve().parent.parent
+STATIC = RAIZ / "lodout" / "public_site" / "static"
+TEMPLATES = RAIZ / "lodout" / "public_site" / "templates"
+
+
+def test_imagens_de_lista_e_modais_usam_decoding_async():
+    for rel in (
+        "index.html",
+        "conta.html",
+        "conta_watchlist.html",
+        "item_catalogo.html",
+        "partials/_dialogo_vendi.html",
+    ):
+        html = (TEMPLATES / rel).read_text(encoding="utf-8")
+        imgs = re.findall(r"<img\b[^>]*>", html)
+        assert imgs, f"Esperava ao menos 1 <img> em {rel}"
+        for tag in imgs:
+            assert 'decoding="async"' in tag, f"Falta decoding=async em {rel}: {tag}"
+
+
+def test_campos_de_busca_e_simulador_tem_enterkeyhint():
+    assert 'enterkeyhint="search"' in (TEMPLATES / "partials/_spotlight.html").read_text(encoding="utf-8")
+    assert 'enterkeyhint="search"' in (TEMPLATES / "conta.html").read_text(encoding="utf-8")
+    assert 'enterkeyhint="search"' in (TEMPLATES / "404.html").read_text(encoding="utf-8")
+    assert 'enterkeyhint="done"' in (TEMPLATES / "partials/_simulador.html").read_text(encoding="utf-8")
+
+
+def test_spotlight_tem_cache_aria_busy_e_atalhos_home_end():
+    js = (STATIC / "busca_topo.js").read_text(encoding="utf-8")
+    assert "cacheBusca" in js
+    assert 'setAttribute("aria-busy", "true")' in js
+    assert 'e.key === "Home"' in js
+    assert 'e.key === "End"' in js
+    assert 'decoding="async"' in js
+
+
+def test_prefetch_respeita_savedata_e_tem_limite():
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert "saveData" in js
+    assert "MAX_PREFETCH" in js
+    assert 'addEventListener("focusin"' in js
+    assert 'querySelector("dialog[open]")' in js
+
+
+def test_conta_js_tem_fallback_copia_keepalive_e_aria_sort():
+    js = (STATIC / "conta.js").read_text(encoding="utf-8")
+    assert 'document.execCommand("copy")' in js
+    assert "sincronizarAriaSort" in js
+    assert 'setAttribute("aria-sort"' in js
+    assert "keepalive: true" in js
+    assert 'setAttribute("aria-busy", "true")' in js
+
+
+def test_online_js_pausa_offline_e_retoma_online():
+    js = (STATIC / "online.js").read_text(encoding="utf-8")
+    assert "navigator.onLine === false" in js
+    assert 'addEventListener("online", avisar)' in js
+
+
+def test_popover_js_fecha_outros_menus_e_como_ler():
+    js = (STATIC / "popover.js").read_text(encoding="utf-8")
+    assert ".como-ler[open]" in js
+    assert ".separar-lote[open]" in js
+    assert 'addEventListener("toggle"' in js
