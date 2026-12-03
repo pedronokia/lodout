@@ -15644,6 +15644,27 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     border-radius: 7px;
     bottom: calc(74px + env(safe-area-inset-bottom));
   }
+
+  /* === BLOCO 44 (mobile <=640px): cartoes de ranking, watchlist, historico e /api === */
+  table.tabela-top20.tabela-cards-mobile tbody tr,
+  table.tabela-conta-lista.tabela-cards-mobile tbody tr,
+  table.tabela-vendidos.tabela-cards-mobile tbody tr {
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  table.tabela-top20.tabela-cards-mobile .copiar-preco,
+  table.tabela-conta-lista.tabela-cards-mobile .copiar-preco,
+  table.tabela-vendidos.tabela-cards-mobile .botao-desfazer-venda,
+  table.tabela-vendidos.tabela-cards-mobile .botao-remover {
+    min-height: 38px;
+  }
+
+  .pagina-texto .bloco-codigo {
+    font-size: var(--fs-xs);
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
