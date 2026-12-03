@@ -19621,3 +19621,44 @@ select:disabled,
   outline-offset: 2px;
 }
 
+/* === BLOCO 33: Cabecalhos ordenaveis e foco de linha em /conta === */
+/* 161. Botão de ordenação em cabeçalho da /conta: limpo, reto e acessível. */
+.tabela-conta th[data-ordenar-coluna] .ordenar-coluna {
+  border-radius: 4px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+.tabela-conta th[data-ordenar-coluna] .ordenar-coluna:hover {
+  color: var(--text-bright);
+}
+
+.tabela-conta th[data-ordenar-coluna] .ordenar-coluna:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 162 & 163. Coluna ativa (aria-sort ascending/descending) destacada em Cobalto. */
+.tabela-conta th[aria-sort="descending"] .ordenar-coluna,
+.tabela-conta th[aria-sort="ascending"] .ordenar-coluna {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.tabela-conta th[aria-sort="descending"] .ordenar-seta,
+.tabela-conta th[aria-sort="ascending"] .ordenar-seta {
+  color: var(--accent-bright);
+}
+
+/* 164. Realce sutil da linha atualmente em edição (:focus-within) na tabela /conta. */
+table.tabela-conta tbody tr.linha-posicao:focus-within td {
+  background: var(--surface-hover);
+}
+
+/* 165. Filete lateral discreto em linhas sem custo informado para escaneamento rápido. */
+table.tabela-conta tbody tr.linha-sem-custo > td:first-child {
+  box-shadow: inset 2px 0 0 var(--warn);
+}
+
