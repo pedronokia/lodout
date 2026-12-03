@@ -19402,3 +19402,89 @@ table.tabela-top20 .celula-no-top {
   text-transform: none;
 }
 
+/* === BLOCO 28: Watchlist (/conta/favoritos) e Historico === */
+/* 136. Formulário de adição na watchlist e regras de alerta: moldura 8px e inputs 6px. */
+.card-adicionar-watchlist,
+.alertas-avancados {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.form-regras input,
+.card-adicionar-watchlist input {
+  border-radius: 6px;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.campo-adicionar-nome input {
+  font-family: var(--font-sans);
+}
+
+/* 137. Webhook Discord (.alerta-discord): painel técnico com URL em mono. */
+.alerta-discord {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.input-webhook {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  border-radius: 6px;
+}
+
+.explica-alerta,
+.alerta-motivo {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* 138. Linhas da watchlist e encomenda sugerida: leitura tabular e hover limpo. */
+table.tabela-conta-lista tr.linha-watchlist:hover td {
+  background: var(--surface-hover);
+}
+
+table.tabela-conta-lista .encomenda-linha,
+table.tabela-conta-lista .celula-numero,
+table.tabela-conta-lista .valor-total {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 139. Acabamento de /conta/historico (table.tabela-vendidos): datas mono e ações 5px. */
+table.tabela-vendidos thead th {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+table.tabela-vendidos tbody tr:hover td {
+  background: var(--surface-hover);
+}
+
+table.tabela-vendidos .celula-data {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 140. Dica de rolagem da conta e bloco de favoritos fora da página atual. */
+.dica-rolagem-tabela-conta {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.lista-favoritos-fora {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+}
+
