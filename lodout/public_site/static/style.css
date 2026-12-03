@@ -19698,3 +19698,49 @@ table.tabela-conta tbody tr td {
   color: var(--text-muted);
 }
 
+/* === BLOCO 36: Acabamento tipografico de leitura e FAQ === */
+/* 176. Links inline e trechos de código nas páginas de leitura (/metodo, /faq, /glossario, /sobre). */
+.pagina-texto a:not(.botao-acao):not(.botao-link):not(.link-com-seta) {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.pagina-texto code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  border-radius: 4px;
+  padding: 1px 5px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  color: var(--text-bright);
+}
+
+.pagina-texto pre code {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+/* 177. Acordeões <details>/<summary> em /faq e /glossario: ritmo limpo e foco nítido. */
+.pagina-texto details {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.pagina-texto details > summary {
+  cursor: pointer;
+  color: var(--text-bright);
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.pagina-texto details > summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pagina-texto details[open] {
+  border-color: var(--border-strong);
+}
+
