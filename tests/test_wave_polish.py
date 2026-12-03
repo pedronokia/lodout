@@ -68,3 +68,23 @@ def test_popover_js_fecha_outros_menus_e_como_ler():
     assert ".como-ler[open]" in js
     assert ".separar-lote[open]" in js
     assert 'addEventListener("toggle"' in js
+def test_simulador_suporta_setas_teclado_e_blur():
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert 'e.key !== "ArrowUp" && e.key !== "ArrowDown"' in js
+    assert "e.shiftKey ? 1 : 0.1" in js
+    assert 'input.addEventListener("blur"' in js
+
+
+def test_favoritos_e_comparar_sincronizam_entre_abas_e_bfcache():
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert 'addEventListener("storage"' in js
+    assert 'e.key === "lodout_favoritos"' in js
+    assert "sincronizarComparar" in js
+
+
+def test_api_docs_tem_botao_copiar_url():
+    html = (TEMPLATES / "api_docs.html").read_text(encoding="utf-8")
+    js = (STATIC / "copiar_preco.js").read_text(encoding="utf-8")
+    assert "data-copiar-texto" in html
+    assert "copiar_preco.js" in html
+    assert "data-copiar-texto" in js
