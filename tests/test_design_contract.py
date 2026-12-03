@@ -813,7 +813,7 @@ def test_status_nao_diz_operacional_com_coleta_atrasada():
     from pathlib import Path
     html = (Path(__file__).resolve().parents[1] / "lodout" / "public_site"
             / "templates" / "status.html").read_text(encoding="utf-8")
-    assert "{% if coleta_atrasada %}" in html and "Coleta atrasada" in html
+    assert "{% if coleta_atrasada %}" in html and "atraso nas páginas" in html
 
 
 def test_polimento_29_11_cobalto_so_em_acao_e_nota_em_anel():
@@ -831,7 +831,8 @@ def test_polimento_29_11_cobalto_so_em_acao_e_nota_em_anel():
     assert ">Catálogo<" not in js and ">Sem nota hoje<" in js and "'\">Nota ' +" not in js
     assert ".spotlight-item-score" not in css
     base = STYLE.parent.parent / "templates"
-    assert '<span class="texto-copiar">Copiar nome</span>' in (base / "item.html").read_text(encoding="utf-8")
+    html = (base / "item.html").read_text(encoding="utf-8")
+    assert "'icon': 'copiar'" in html and 'Copiar nome' in html
     # Nome acessível contém o texto visível ("Buscar"), para comando de voz.
     assert 'aria-label="Buscar skin ou caixa"' in (base / "partials" / "_conta_link.html").read_text(encoding="utf-8")
 

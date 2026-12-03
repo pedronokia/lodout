@@ -94,11 +94,18 @@
      bateu 100 numa coleta. Ordem pela nota média no período; o que mudou
      no Top 20 desde ontem vem embaixo, menor. #}
   <main id="conteudo">
-    <header class="cabecalho-pagina">
-      <h1 class="titulo-pagina">Ranking</h1>
-      <p class="descricao-pagina">{% if modo == "media" %}As melhores notas médias do período.{% else %}Itens mais frequentes no Top 20 no período.{% endif %}</p>
-      {% if quando %}<p class="cabecalho-meta">Última coleta completa {{ quando }}.</p>{% endif %}
-    </header>
+    {% from "partials/_hero_base.html" import hero_centered %}
+    {{ hero_centered(
+    title="Ranking",
+    subtitle=("As melhores notas médias do período." if modo == "media" else "Itens mais frequentes no Top 20 no período."),
+    eyebrow="Ranking",
+    image=none,
+    badge=none,
+    actions=[
+        {'label': 'Ver no Mercado da Steam', 'href': 'https://steamcommunity.com/market/listings/730', 'target': '_blank', 'rel': 'noopener', 'class': 'botao-acao', 'aria-label': 'Ver ranking no Steam Market'},
+    ],
+    classes_extra="pagina-ranking",
+) }}
     <div class="ranking-controles">
     <nav class="barra-periodo-ranking" aria-label="Período da nota média">
       <span class="barra-periodo-ranking-rotulo" id="rotulo-periodo-ranking">Período:</span>

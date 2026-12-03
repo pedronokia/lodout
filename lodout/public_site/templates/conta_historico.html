@@ -18,12 +18,20 @@
   </header>
 
   <main id="conteudo">
-    {% include "partials/_mensagens.html" %}
-
-    <header class="cabecalho-pagina">
-      <h1 class="titulo-pagina">Histórico de vendas</h1>
-      <p class="descricao-pagina">Itens que você vendeu e o lucro de cada venda.</p>
-    </header>
+    {% from "partials/_hero_base.html" import hero_centered %}
+    {{ hero_centered(
+    title="Histórico de vendas",
+    subtitle="Itens que você vendeu e o lucro de cada venda.",
+    eyebrow="Histórico",
+    image=none,
+    badge=none,
+    actions=[
+        {'label': 'Ver no Mercado da Steam', 'href': 'https://steamcommunity.com/my/inventory/#730', 'target': '_blank', 'rel': 'noopener', 'class': 'botao-acao', 'aria-label': 'Ver inventário no Steam Market'},
+        {'label': 'Ver inventário', 'href': url_for('account.conta'), 'class': 'acao-texto', 'aria-label': 'Ver inventário'},
+    ],
+    variant="historico",
+    classes_extra="pagina-historico",
+) }}
 
     {% include "partials/_subnav_conta.html" %}
 

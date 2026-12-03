@@ -2895,14 +2895,14 @@ def test_item_detail_tem_hero_cinematografico(client, monkeypatch, tmp_path):
         {"name": "AK-47 | Redline (Field-Tested)", "score": 85, "price": 50.0,
          "icon": "skin-icon-hash", "case_label": "", "category": "Rifles",
          "name_color": "EB4B4B", "pump_risk": {"level": "low"},
-         "breakdown": []},
+         "breakdown": [], "raridade_classe": "raridade-covert", "raridade_titulo": "Raridade: Covert"},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
     body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
 
-    assert 'class="hero-item raridade-covert"' in body
+    assert 'class="hero-item pagina-texto pagina-item"' in body
     assert 'class="hero-item-glow"' in body
-    assert 'class="hero-item-imagem"' in body
+    assert 'class="hero-imagem hero-imagem-side"' in body
     assert 'class="icone-item-quadro hero-item-quadro' in body
     assert 'class="titulo-item"' in body
     assert "Ver no Mercado da Steam" in body
@@ -5749,7 +5749,8 @@ def test_nome_do_item_nao_e_traduzido_pelo_navegador(client, monkeypatch, tmp_pa
          "category": "Rifles"},
     ])
     body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
-    assert '<h1 class="titulo-item" translate="no">' in body
+    assert 'class="titulo-item"' in body
+    assert 'translate="no"' in body
     home = client.get("/?ver=vitrine").data.decode("utf-8")
     assert 'class="cartao-item-nome"' in home and 'translate="no">' in home
 

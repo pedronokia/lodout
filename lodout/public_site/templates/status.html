@@ -36,27 +36,20 @@
     </div>
   </header>
 
-  <main id="conteudo" class="pagina-texto pagina-status">
-    <header class="cabecalho-pagina cabecalho-status">
-      <div class="cabecalho-status-texto">
-        <h1 class="titulo-pagina">Status</h1>
-        <p class="descricao-pagina">A coleta de preços, inclusive quando falha.</p>
-      </div>
-      {# O selo segue o estado real da coleta (auditoria 28/11): era
-         "Operacional" fixo, em verde, mesmo com os preços 17 h atrasados.
-         Mesmo critério do rodapé (`coleta_atrasada`: 2x o intervalo). #}
-      {% if coleta_atrasada %}
-      <div class="cabecalho-status-badge cabecalho-status-badge-atrasada" role="status">
-        <span class="ponto-status-vivo" aria-hidden="true"></span>
-        <span>Coleta atrasada</span>
-      </div>
-      {% else %}
-      <div class="cabecalho-status-badge" role="status">
-        <span class="ponto-status-vivo" aria-hidden="true"></span>
-        <span>Operacional</span>
-      </div>
-      {% endif %}
-    </header>
+  <main id="conteudo">
+    {% from "partials/_hero_base.html" import hero_centered %}
+    {{ hero_centered(
+    title="Status",
+    subtitle="A coleta de preços, inclusive quando falha.",
+    eyebrow="Status",
+    image=none,
+    badge=none,
+    actions=[
+        {'label': 'Ver no Mercado da Steam', 'href': 'https://steamcommunity.com/market/listings/730', 'target': '_blank', 'rel': 'noopener', 'class': 'botao-acao', 'aria-label': 'Ver status no Steam Market'},
+    ],
+    variant="status",
+    classes_extra="pagina-status",
+) }}
     {# Uma frase com a história, antes dos números (crítica 29/11). #}
     {% if coleta_atrasada %}
     {% set tentativa = ciclos[0] if ciclos else None %}
