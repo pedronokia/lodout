@@ -15907,6 +15907,7 @@ body.pagina-conta .conta-hero .subnav-conta {
   gap: var(--sp-5);
   margin: var(--sp-4) 0 0;
   padding: 0;
+  overflow: visible;
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -16012,7 +16013,7 @@ body.pagina-conta .conta-kpi .card-valor {
   line-height: 1.15;
 }
 body.pagina-conta .conta-kpi-principal .card-valor {
-  font-size: var(--fs-headline);
+  font-size: var(--fs-xl);
 }
 body.pagina-conta .conta-kpi .card-sub {
   margin-top: 2px;
@@ -16312,6 +16313,10 @@ body.pagina-conta table.tabela-conta .venda-por-bloco .copiar-preco {
 /* 7. Controles de rodapé da /conta na mesma geometria 6–8px. */
 body.pagina-conta .adicionar-manual > summary {
   border-radius: 8px;
+}
+body.pagina-conta .adicionar-manual > summary::before {
+  content: none;
+  display: none;
 }
 body.pagina-conta .conta-rodape-acoes,
 body.pagina-conta .conta-exportar {
