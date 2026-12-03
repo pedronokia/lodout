@@ -15475,6 +15475,46 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     hyphens: auto;
     overflow-wrap: break-word;
   }
+
+  /* Redesign /conta (Mesa de Posição): ajustes mobile. */
+  body.pagina-conta .conta-hero {
+    padding: var(--sp-1) 0 0;
+  }
+  body.pagina-conta .conta-hero-acoes {
+    width: auto;
+  }
+  body.pagina-conta .conta-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body.pagina-conta .conta-kpi {
+    padding: 14px 14px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  body.pagina-conta .conta-kpi:nth-child(2n) {
+    border-right: 0;
+  }
+  body.pagina-conta .conta-kpi:nth-last-child(-n+2) {
+    border-bottom: 0;
+  }
+  body.pagina-conta .conta-kpi-principal .card-valor {
+    font-size: var(--fs-titulo);
+  }
+  body.pagina-conta .conta-ferramentas {
+    border-radius: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: var(--sp-3);
+    padding: 12px;
+  }
+  body.pagina-conta .conta-tabela-wrap {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .subnav-conta {
+    gap: var(--sp-4);
+    overflow-x: auto;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -15810,5 +15850,457 @@ table.tabela-comparar thead th:not(:first-child) .icone-item-quadro {
   table.tabela-top20 td.celula-no-top {
     padding-right: 16px;
     white-space: nowrap;
+  }
+}
+
+/* ── Redesign /conta: Mesa de Posição (Terminal Editorial) ─── */
+
+/* 1. Topo aberto direto sobre o fundo (sem caixa de hero, sem gradiente). */
+body.pagina-conta .conta-hero {
+  margin: 0 0 var(--sp-5);
+  padding: var(--sp-2) 0 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body.pagina-conta .conta-hero-topo {
+  align-items: center;
+  gap: var(--sp-3);
+}
+body.pagina-conta .conta-titulo {
+  margin: 0 0 6px;
+  font-size: var(--fs-titulo);
+  letter-spacing: -0.025em;
+}
+body.pagina-conta .conta-identidade-avatar {
+  width: 24px;
+  height: 24px;
+  border-color: var(--border-strong);
+}
+body.pagina-conta .conta-acao-topo {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+body.pagina-conta .conta-acao-topo:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text-bright);
+}
+
+/* 2. Subnavegação em abas underline (Inventário | Favoritos | Histórico) —
+   vale na /conta e também em Favoritos e Histórico para coerência total. */
+.subnav-conta,
+body.pagina-conta .conta-hero .subnav-conta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.subnav-conta:not(.conta-hero .subnav-conta) {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--sp-5);
+}
+.subnav-conta-link,
+body.pagina-conta .conta-hero .subnav-conta-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 2px 12px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  box-shadow: none;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+.subnav-conta-link:hover,
+body.pagina-conta .conta-hero .subnav-conta-link:hover {
+  background: transparent;
+  color: var(--text-bright);
+  border-bottom-color: var(--border-strong);
+}
+.subnav-conta-link.subnav-conta-ativo,
+.subnav-conta-link[aria-current="page"],
+body.pagina-conta .conta-hero .subnav-conta-link.subnav-conta-ativo {
+  background: transparent;
+  color: var(--text-bright);
+  border-bottom-color: var(--accent);
+  box-shadow: none;
+  font-weight: 600;
+}
+.subnav-conta-link .icone-ui {
+  width: 15px;
+  height: 15px;
+  opacity: 0.72;
+}
+.subnav-conta-link.subnav-conta-ativo .icone-ui,
+.subnav-conta-link[aria-current="page"] .icone-ui {
+  opacity: 1;
+  color: var(--accent-bright);
+}
+
+/* 3. Faixa de Patrimônio unificada (fim dos 4 cards SaaS com gradiente/glow). */
+body.pagina-conta .conta-kpis {
+  display: grid;
+  grid-template-columns: 1.25fr repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 0 var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+body.pagina-conta .conta-kpi {
+  min-height: 0;
+  padding: 18px 20px;
+  gap: 4px;
+  justify-content: flex-start;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: none;
+}
+body.pagina-conta .conta-kpi:last-child {
+  border-right: 0;
+}
+body.pagina-conta .conta-kpi:hover {
+  border-color: var(--border);
+  box-shadow: none;
+}
+body.pagina-conta .conta-kpi-principal {
+  border-color: var(--border);
+  background: transparent;
+  box-shadow: none;
+}
+body.pagina-conta .conta-kpi .card-label {
+  margin: 0 0 2px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+body.pagina-conta .conta-kpi .card-valor {
+  margin: 0;
+  font-size: var(--fs-titulo);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+body.pagina-conta .conta-kpi-principal .card-valor {
+  font-size: var(--fs-display);
+}
+body.pagina-conta .conta-kpi .card-sub {
+  margin-top: 2px;
+  padding-inline: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+body.pagina-conta .conta-kpi .card-progresso {
+  height: 3px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: var(--border);
+}
+body.pagina-conta .conta-kpi .card-progresso::-webkit-progress-bar {
+  background: var(--border);
+  border-radius: 2px;
+}
+body.pagina-conta .conta-kpi .card-progresso::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 2px;
+}
+body.pagina-conta .conta-kpi .card-progresso::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+/* Card "Sem valor pago" sem gradiente amarelo, sem glow e sem seta decorativa. */
+body.pagina-conta .conta-kpi.card-falta {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: inset 2px 0 0 var(--warn);
+}
+body.pagina-conta .conta-kpi.card-falta .card-valor {
+  color: var(--text-bright);
+}
+body.pagina-conta .botao-preencher {
+  height: 30px;
+  padding: 0 11px;
+  margin-top: 10px;
+  width: fit-content;
+  border-radius: 6px;
+  border: 1px solid rgba(242, 187, 37, 0.35);
+  background: rgba(242, 187, 37, 0.08);
+  color: var(--warn);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  box-shadow: none;
+}
+body.pagina-conta .botao-preencher::after {
+  content: none;
+}
+body.pagina-conta .botao-preencher:hover {
+  background: rgba(242, 187, 37, 0.16);
+  border-color: var(--warn);
+  color: var(--warn);
+  box-shadow: none;
+}
+
+/* 4. Cabeçalho do inventário, meta de lucro e status enxuto. */
+body.pagina-conta .conta-lista-cabecalho {
+  align-items: center;
+  margin-bottom: var(--sp-3);
+}
+body.pagina-conta .conta-lista-titulos .secao-titulo {
+  font-size: var(--fs-lead);
+  letter-spacing: -0.02em;
+}
+body.pagina-conta .form-meta-lucro {
+  border-radius: 8px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+body.pagina-conta .status-inventario {
+  padding: 10px 14px;
+  margin: 0 0 var(--sp-3);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+  font-size: var(--fs-xs);
+  box-shadow: none;
+}
+body.pagina-conta .status-inventario-alerta {
+  background: var(--surface-sunken);
+  border-color: rgba(242, 187, 37, 0.35);
+  box-shadow: inset 2px 0 0 var(--warn);
+}
+body.pagina-conta .status-inventario .botao-atualizar-inventario,
+body.pagina-conta .status-inventario .acao-texto,
+body.pagina-conta .status-inventario a.acao-texto {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: var(--fs-xs);
+}
+body.pagina-conta .status-inventario .botao-atualizar-inventario:hover,
+body.pagina-conta .status-inventario .acao-texto:hover,
+body.pagina-conta .status-inventario a.acao-texto:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+}
+
+/* 5. Toolbar acoplada ao topo da tabela — geometria retangular precisa (6–8px). */
+body.pagina-conta .conta-ferramentas {
+  margin-bottom: 0;
+  padding: 12px 16px;
+  gap: 10px 12px;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--surface);
+  box-shadow: none;
+}
+body.pagina-conta .conta-ferramentas .conta-busca input[type="search"],
+body.pagina-conta .conta-ferramentas .conta-ordem select {
+  height: 34px;
+  min-height: 34px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  font-size: var(--fs-xs);
+}
+body.pagina-conta .conta-ferramentas .conta-busca input[type="search"]:focus,
+body.pagina-conta .conta-ferramentas .conta-ordem select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-halo);
+}
+body.pagina-conta .conta-ferramentas .conta-filtros {
+  gap: 4px;
+}
+body.pagina-conta .conta-ferramentas .conta-filtro {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+body.pagina-conta .conta-ferramentas .conta-filtro:hover {
+  background: var(--surface-hover);
+  border-color: transparent;
+  color: var(--text);
+}
+body.pagina-conta .conta-ferramentas .conta-filtro[aria-pressed="true"] {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+  font-weight: 600;
+}
+body.pagina-conta .conta-ferramentas .conta-filtro span[data-conta-contagem] {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+}
+body.pagina-conta .conta-ferramentas .conta-filtro[aria-pressed="true"] span[data-conta-contagem] {
+  background: transparent;
+  color: var(--accent-bright);
+}
+body.pagina-conta .conta-ferramentas > .como-ler summary,
+body.pagina-conta .como-ler > summary {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+body.pagina-conta .conta-ferramentas > .como-ler summary:hover,
+body.pagina-conta .como-ler > summary:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+}
+
+/* 6. Tabela de posições limpa, cabeçalho sentence case, micro-botões 6px. */
+body.pagina-conta .conta-tabela-wrap {
+  border: 1px solid var(--border);
+  border-radius: 0 0 10px 10px;
+  background: var(--surface);
+  box-shadow: none;
+}
+body.pagina-conta table.tabela-conta thead th {
+  background: var(--surface-sunken);
+  padding: 9px 14px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+body.pagina-conta table.tabela-conta tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+body.pagina-conta table.tabela-conta tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+body.pagina-conta .item-quantidade,
+body.pagina-conta .item-lote,
+body.pagina-conta .item-etiqueta-fora,
+body.pagina-conta .item-etiqueta-anunciado {
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+body.pagina-conta .separar-lote > summary,
+body.pagina-conta .botao-juntar,
+body.pagina-conta .botao-remover {
+  border-radius: 6px;
+}
+body.pagina-conta table.tabela-conta .item-fora {
+  gap: 5px;
+  margin-top: 5px;
+}
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar,
+body.pagina-conta table.tabela-conta .item-fora .botao-mudar-anuncio,
+body.pagina-conta table.tabela-conta .item-fora .vendi > summary,
+body.pagina-conta table.tabela-conta .item-fora .botao-link.botao-fora-remover {
+  height: 26px;
+  min-height: 26px;
+  border-radius: 6px;
+  font-size: var(--fs-2xs);
+}
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar {
+  padding: 0 9px 0 7px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar:has(input:checked) {
+  border-color: rgba(77, 156, 255, 0.45);
+  background: rgba(77, 156, 255, 0.08);
+}
+body.pagina-conta table.tabela-conta .item-fora .botao-mudar-anuncio {
+  padding: 0 9px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+body.pagina-conta table.tabela-conta .item-fora .botao-mudar-anuncio:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+}
+body.pagina-conta table.tabela-conta .item-fora .vendi > summary {
+  padding: 0 10px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border-strong);
+  color: var(--text-bright);
+  font-weight: 600;
+}
+body.pagina-conta table.tabela-conta .item-fora .vendi > summary:hover {
+  background: var(--accent-acao);
+  border-color: var(--accent-acao);
+  color: #ffffff;
+}
+body.pagina-conta table.tabela-conta .input-custo {
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: var(--fs-sm);
+}
+body.pagina-conta table.tabela-conta .venda-por-bloco .copiar-preco {
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+
+/* Tablet (641px–900px): faixa de patrimônio em 2×2 limpa dentro da moldura. */
+@media (min-width: 641px) and (max-width: 900px) {
+  body.pagina-conta .conta-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body.pagina-conta .conta-kpi {
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  body.pagina-conta .conta-kpi:nth-child(2n) {
+    border-right: 0;
+  }
+  body.pagina-conta .conta-kpi:nth-last-child(-n+2) {
+    border-bottom: 0;
   }
 }

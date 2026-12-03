@@ -29,10 +29,9 @@
     <section class="conta-hero cabecalho-pagina cabecalho-conta-com-itens{{ ' conta-hero-com-itens' if avaliacao.rows else '' }}" aria-labelledby="conta-titulo">
       <div class="conta-hero-topo">
         <div class="conta-hero-titulos">
-          <p class="conta-eyebrow">Conta</p>
           <h1 class="titulo-pagina conta-titulo" id="conta-titulo">Minha conta</h1>
           <p class="conta-identidade">
-            {% if avatar_local %}<img class="conta-identidade-avatar" src="{{ url_for('account.avatar') }}" alt="" width="28" height="28" loading="lazy" decoding="async">{% endif %}
+            {% if avatar_local %}<img class="conta-identidade-avatar" src="{{ url_for('account.avatar') }}" alt="" width="28" height="28" decoding="async">{% endif %}
             <span class="conta-identidade-texto">
               {% if usuario and usuario.persona_name %}<strong class="conta-identidade-nome" translate="no">{{ usuario.persona_name }}</strong><span class="conta-identidade-frase">seus itens, quanto valem</span>{% else %}<span class="conta-identidade-frase">Seu inventário, custos e lucro líquido.</span>{% endif %}
             </span>
@@ -89,7 +88,6 @@
     <section class="conta-inventario-bloco" aria-labelledby="conta-inventario-titulo">
       <div class="conta-lista-cabecalho">
         <div class="conta-lista-titulos">
-          <p class="conta-eyebrow">Inventário</p>
           <h2 class="secao-titulo" id="conta-inventario-titulo">Seus itens</h2>
         </div>
         {% if avaliacao.rows %}
