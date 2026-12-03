@@ -217,6 +217,14 @@
         e.preventDefault();
         indiceAtivo = (indiceAtivo - 1 + itens.length) % itens.length;
         atualizarAtivo(itens);
+      } else if (e.key === "Home" && indiceAtivo >= 0) {
+        e.preventDefault();
+        indiceAtivo = 0;
+        atualizarAtivo(itens);
+      } else if (e.key === "End" && indiceAtivo >= 0) {
+        e.preventDefault();
+        indiceAtivo = itens.length - 1;
+        atualizarAtivo(itens);
       } else if (e.key === "Enter") {
         if (indiceAtivo >= 0 && itens[indiceAtivo]) {
           e.preventDefault();

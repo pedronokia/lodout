@@ -19586,3 +19586,38 @@ table.tabela-vendidos .celula-data {
   white-space: nowrap;
 }
 
+/* === BLOCO 30: Estados disabled/busy e refinamento final Wave 5 === */
+/* 147. Estados desabilitados e ocupados (aria-busy): resposta tátil e visual consistente. */
+button:disabled,
+input:disabled,
+select:disabled,
+[aria-disabled="true"] {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* 148. Botões secundários (.botao-link, .botao-acao) com transição seca e foco padronizado. */
+.botao-link {
+  border-radius: 6px;
+}
+
+.botao-acao,
+.botao-link {
+  transition: border-color var(--dur-fast) var(--ease-standard),
+              background-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+}
+
+.botao-acao:focus-visible,
+.botao-link:focus-visible,
+.spotlight-fechar:focus-visible,
+.spotlight-filtro-btn:focus-visible,
+.aba-categoria:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
