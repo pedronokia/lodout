@@ -19744,3 +19744,9 @@ table.tabela-conta tbody tr td {
   border-color: var(--border-strong);
 }
 
+/* === BLOCO 38: Feedback de busca em voo no Spotlight === */
+.spotlight-resultados[aria-busy="true"] {
+  opacity: 0.72;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+

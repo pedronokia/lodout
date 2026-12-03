@@ -234,14 +234,85 @@
       }
     });
 
+    var cacheBusca = {};
+    var ordemCache = [];
+    var CACHE_MAX = 40;
+    var CACHE_TTL_MS = 60000;
+
+    function lerCache(chave) {
+      var entrada = cacheBusca[chave];
+      if (!entrada) return null;
+      if (Date.now() - entrada.ts > CACHE_TTL_MS) {
+        delete cacheBusca[chave];
+        return null;
+      }
+      return entrada.lista;
+    }
+
+    function gravarCache(chave, lista) {
+      if (!cacheBusca[chave]) {
+        ordemCache.push(chave);
+        if (ordemCache.length > CACHE_MAX) {
+          var antiga = ordemCache.shift();
+          if (antiga) delete cacheBusca[antiga];
+        }
+      }
+      cacheBusca[chave] = { lista: lista, ts: Date.now() };
+    }
+
+    function renderizarResultados(lista, q) {
+      resultados.removeAttribute("aria-busy");
+      limparAtivo();
+      if (!lista.length) {
+        mostrarMensagem("spotlight-sem-resultado", 'Nenhum item encontrado para "' + q + '".');
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < lista.length; i++) {
+        var item = lista[i];
+        var imgHtml = item.icon_url
+          ? '<img class="spotlight-item-img" src="' + escapeHtml(item.icon_url) + '" alt="" width="36" height="36" loading="lazy" decoding="async">'
+          : '<span class="icone-item-placeholder"></span>';
+        // Crítica 29/11: a nota é sempre o anel (DESIGN.md), também
+        // aqui -- era uma pílula "Nota 82". Sem nota, "Sem nota" (era
+        // "Catálogo", palavra interna).
+        var scoreHtml = (typeof item.score === "number")
+          ? anelNota(Math.round(item.score))
+          : '<span class="spotlight-item-sem-score">Sem nota hoje</span>';
+        var precoHtml = item.preco_fmt ? '<span class="spotlight-item-preco">' + escapeHtml(item.preco_fmt) + "</span>" : "";
+        var rarClasse = item.raridade_classe ? " " + escapeHtml(item.raridade_classe) : "";
+        html += '<a id="spotlight-opt-' + i + '" class="spotlight-item' + rarClasse + '" href="' + escapeHtml(item.url || ("/item/" + encodeURIComponent(item.nome))) + '" role="option" aria-selected="false">' +
+          '<span class="spotlight-item-img-wrap' + rarClasse + '">' + imgHtml + "</span>" +
+          '<div class="spotlight-item-info">' +
+            '<strong class="spotlight-item-nome" translate="no">' + escapeHtml(item.nome_pt || item.nome) + "</strong>" +
+            (item.nome_pt && item.nome_pt !== item.nome ? '<span class="spotlight-item-sub">' + escapeHtml(item.nome) + "</span>" : "") +
+          "</div>" +
+          '<div class="spotlight-item-lado">' +
+            precoHtml +
+            scoreHtml +
+          "</div>" +
+        "</a>";
+      }
+      resultados.innerHTML = html;
+      input.setAttribute("aria-expanded", "true");
+    }
+
     input.addEventListener("input", function () {
       cancelarBuscaPendente();
+      resultados.removeAttribute("aria-busy");
       var q = input.value.trim();
       if (q.length < 2) {
         mostrarMensagem("spotlight-dica-inicial", "Digite pelo menos 2 letras para buscar...");
         return;
       }
+      var chave = q.toLowerCase().replace(/\s+/g, " ");
+      var emCache = lerCache(chave);
+      if (emCache) {
+        renderizarResultados(emCache, q);
+        return;
+      }
       var minhaSeq = seqBusca;
+      resultados.setAttribute("aria-busy", "true");
       debounceTimer = setTimeout(function () {
         var opcoes = {};
         if (window.AbortController) {
@@ -257,6 +328,7 @@
           .then(function (resp) {
             // Descarta resposta antiga se o usuário já alterou ou fechou a busca.
             if (minhaSeq !== seqBusca || overlay.hidden || input.value.trim() !== q) return;
+            resultados.removeAttribute("aria-busy");
             if (resp.erro === "limite") {
               mostrarMensagem("spotlight-sem-resultado", "Muitas buscas seguidas — aguarde alguns segundos.");
               return;
@@ -265,44 +337,13 @@
               mostrarMensagem("spotlight-sem-resultado", "Não foi possível buscar agora. Tente novamente.");
               return;
             }
-            var lista = resp.lista;
-            limparAtivo();
-            if (!lista.length) {
-              mostrarMensagem("spotlight-sem-resultado", 'Nenhum item encontrado para "' + q + '".');
-              return;
-            }
-            var html = "";
-            for (var i = 0; i < lista.length; i++) {
-              var item = lista[i];
-              var imgHtml = item.icon_url
-                ? '<img class="spotlight-item-img" src="' + escapeHtml(item.icon_url) + '" alt="" width="36" height="36" loading="lazy">'
-                : '<span class="icone-item-placeholder"></span>';
-              // Crítica 29/11: a nota é sempre o anel (DESIGN.md), também
-              // aqui -- era uma pílula "Nota 82". Sem nota, "Sem nota" (era
-              // "Catálogo", palavra interna).
-              var scoreHtml = (typeof item.score === "number")
-                ? anelNota(Math.round(item.score))
-                : '<span class="spotlight-item-sem-score">Sem nota hoje</span>';
-              var precoHtml = item.preco_fmt ? '<span class="spotlight-item-preco">' + escapeHtml(item.preco_fmt) + "</span>" : "";
-              var rarClasse = item.raridade_classe ? " " + escapeHtml(item.raridade_classe) : "";
-              html += '<a id="spotlight-opt-' + i + '" class="spotlight-item' + rarClasse + '" href="' + escapeHtml(item.url || ("/item/" + encodeURIComponent(item.nome))) + '" role="option" aria-selected="false">' +
-                '<span class="spotlight-item-img-wrap' + rarClasse + '">' + imgHtml + "</span>" +
-                '<div class="spotlight-item-info">' +
-                  '<strong class="spotlight-item-nome" translate="no">' + escapeHtml(item.nome_pt || item.nome) + "</strong>" +
-                  (item.nome_pt && item.nome_pt !== item.nome ? '<span class="spotlight-item-sub">' + escapeHtml(item.nome) + "</span>" : "") +
-                "</div>" +
-                '<div class="spotlight-item-lado">' +
-                  precoHtml +
-                  scoreHtml +
-                "</div>" +
-              "</a>";
-            }
-            resultados.innerHTML = html;
-            input.setAttribute("aria-expanded", "true");
+            gravarCache(chave, resp.lista);
+            renderizarResultados(resp.lista, q);
           })
           .catch(function (err) {
             if (err && err.name === "AbortError") return;
             if (minhaSeq !== seqBusca || overlay.hidden) return;
+            resultados.removeAttribute("aria-busy");
             mostrarMensagem("spotlight-sem-resultado", "Não foi possível buscar agora. Tente novamente.");
           });
       }, 150);
