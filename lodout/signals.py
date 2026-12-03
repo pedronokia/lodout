@@ -314,14 +314,80 @@ def load_item_supply(name: str) -> list[dict]:
 
 
 # Régua de liquidez do replay (plans/experimento-liquidez-fila.md).
-# None = comportamento atual, sem nenhuma mudança. Só o replay define uma
+# None = comportamento atual (V0), sem nenhuma mudança. Só o replay define uma
 # função (fator, pontos, volume_24h, media_volume) para testar variantes de
 # spread/book. Não é configuração de produção nem muda peso nenhum.
+# LODOUT_REGUA_LIQUIDEZ=v0|v1|v2|v3|v4 seleciona a variante ativa.
 _REGUA_LIQUIDEZ = None
+
+
+def _regua_liquidez_v0(fator: str, pontos: float, volume_24h: "float | None",
+                       media_volume: "float | None") -> float:
+    """V0: comportamento atual - sempre aplica os pontos."""
+    return pontos
+
+
+def _regua_liquidez_v1(fator: str, pontos: float, volume_24h: "float | None",
+                       media_volume: "float | None") -> float:
+    """V1: só aplica se volume_24h >= 5 (corta itens com pouquíssima negociação)."""
+    return pontos if (volume_24h or 0) >= 5 else 0.0
+
+
+def _regua_liquidez_v2(fator: str, pontos: float, volume_24h: "float | None",
+                       media_volume: "float | None") -> float:
+    """V2: só aplica se volume_24h >= 1 (zera o caso "nenhuma venda")."""
+    return pontos if (volume_24h or 0) >= 1 else 0.0
+
+
+def _regua_liquidez_v3(fator: str, pontos: float, volume_24h: "float | None",
+                       media_volume: "float | None") -> float:
+    """V3: escala linear com volume_24h/10 (fila com poucas vendas pesa menos)."""
+    return pontos * min(1.0, (volume_24h or 0) / 10.0)
+
+
+def _regua_liquidez_v4(fator: str, pontos: float, volume_24h: "float | None",
+                       media_volume: "float | None") -> float:
+    """V4: como V2, mas usa média diária (menos sensível a dia atípico)."""
+    return pontos if (media_volume or 0) >= 1 else 0.0
+
+
+# Mapeamento de variantes disponíveis
+_REGUAS_DISPONIVEIS = {
+    "v0": _regua_liquidez_v0,
+    "v1": _regua_liquidez_v1,
+    "v2": _regua_liquidez_v2,
+    "v3": _regua_liquidez_v3,
+    "v4": _regua_liquidez_v4,
+}
+
+# Régua ativa (None = V0 comportamento atual). Pode ser definida via
+# LODOUT_REGUA_LIQUIDEZ=v0|v1|v2|v3|v4 em produção/testes.
+_REGUA_LIQUIDEZ = None
+
+
+def _inicializar_regua_liquidez() -> None:
+    """Lê LODOUT_REGUA_LIQUIDEZ e define _REGUA_LIQUIDEZ."""
+    global _REGUA_LIQUIDEZ
+    from lodout._ambiente import ambiente
+    valor = ambiente("REGUA_LIQUIDEZ", "").strip().lower()
+    if valor in _REGUAS_DISPONIVEIS:
+        _REGUA_LIQUIDEZ = _REGUAS_DISPONIVEIS[valor]
+    elif valor:
+        # Valor inválido: loga e mantém V0
+        import logging
+        logging.getLogger(__name__).warning(
+            "LODOUT_REGUA_LIQUIDEZ='%s' inválido. Válidos: %s. Usando V0.",
+            valor, ", ".join(_REGUAS_DISPONIVEIS.keys())
+        )
+
+
+# Inicializa na importação do módulo
+_inicializar_regua_liquidez()
 
 
 def _regua_liquidez(fator: str, pontos: float, volume_24h: "float | None",
                     media_volume: "float | None") -> float:
+    """Aplica a régua de liquidez ativa (V0-V4)."""
     if _REGUA_LIQUIDEZ is None:
         return pontos
     return _REGUA_LIQUIDEZ(fator, pontos, volume_24h, media_volume)
