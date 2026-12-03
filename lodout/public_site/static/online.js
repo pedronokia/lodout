@@ -32,6 +32,7 @@
   }
   function avisar() {
     if (document.visibilityState === "hidden") return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
     fetch("/api/online", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -47,4 +48,5 @@
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") avisar();
   });
+  window.addEventListener("online", avisar);
 })();
