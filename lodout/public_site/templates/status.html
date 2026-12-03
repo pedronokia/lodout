@@ -41,12 +41,11 @@
     {{ hero_centered(
     title="Status",
     subtitle="A coleta de preços, inclusive quando falha.",
-    eyebrow="Status",
+    eyebrow=none,
     image=none,
     badge=none,
-    actions=[
-        {'label': 'Ver no Mercado da Steam', 'href': 'https://steamcommunity.com/market/listings/730', 'target': '_blank', 'rel': 'noopener', 'class': 'botao-acao', 'aria-label': 'Ver status no Steam Market'},
-    ],
+    actions=none,
+    status_badge={'atrasada': coleta_atrasada, 'label': 'Coleta atrasada' if coleta_atrasada else 'Operacional'},
     variant="status",
     classes_extra="pagina-status",
 ) }}

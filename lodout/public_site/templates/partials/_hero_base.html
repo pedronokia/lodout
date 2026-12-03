@@ -36,7 +36,9 @@
     title_link_attrs="",
     title_class="hero-title",
     title_attrs="",
-    extra_content=None
+    extra_content=None,
+    meta=None,
+    status_badge=None
 ) -%}
 <section class="{{ 'hero-' ~ variant if variant else 'hero-base ' ~ layout }}{{ ' ' ~ classes_extra if classes_extra else '' }}{% if aria_label %}" aria-labelledby="{{ aria_label }}{% endif %}">
   {% if variant == "item" %}
@@ -57,14 +59,26 @@
       {% if subtitle %}
       <p class="hero-subtitle {{ subtitle_classes }}">{{ subtitle }}</p>
       {% endif %}
+      {% if meta %}
+      <p class="cabecalho-meta">{{ meta }}</p>
+      {% endif %}
     </div>
+    {% if status_badge %}
+    <div class="cabecalho-status-badge{{ ' cabecalho-status-badge-atrasada' if status_badge.atrasada else '' }}" role="status">
+      <span class="ponto-status-vivo" aria-hidden="true"></span>
+      <span>{{ status_badge.label }}</span>
+    </div>
+    {% endif %}
     {% if actions %}
     <div class="hero-acoes">
       {% for action in actions %}
-      <a href="{{ action.href }}" class="acao-texto hero-acao{{ ' ' ~ action.class if action.class else '' }}{% if action.icon %} hero-acao-com-icone{% endif %}" {% if action.aria_label %}aria-label="{{ action.aria_label }}"{% endif %} {% if action.target %}target="{{ action.target }}" rel="noopener"{% endif %}>
-        {% if action.icon %}{{ icone(action.icon) }}{% endif %}
-        {{ action.label }}
-      </a>
+      {% set a_label = action.get('aria_label') or action.get('aria-label') %}
+      {% set a_pressed = action.get('aria_pressed') if 'aria_pressed' in action else action.get('aria-pressed') %}
+      {% if action.get('href') %}
+      <a href="{{ action.href }}" class="acao-texto hero-acao{{ ' ' ~ action.class if action.class else '' }}{% if action.icon %} hero-acao-com-icone{% endif %}"{% if a_label %} aria-label="{{ a_label }}"{% endif %}{% if action.get('title') %} title="{{ action.title }}"{% endif %}{% if action.get('target') %} target="{{ action.target }}" rel="noopener"{% endif %}>{% if action.icon %}{{ icone(action.icon) }}{% endif %}{{ action.label }}</a>
+      {% else %}
+      <button type="button" class="hero-acao{{ ' ' ~ action.class if action.class else '' }}{% if action.icon %} hero-acao-com-icone{% endif %}"{% if a_label %} aria-label="{{ a_label }}"{% endif %}{% if a_pressed is not none %} aria-pressed="{{ a_pressed }}"{% endif %}{% if action.get('title') %} title="{{ action.title }}"{% endif %}{% for k, v in action.items() if k.startswith('data-') %} {{ k }}="{{ v }}"{% endfor %}>{% if action.icon %}{{ icone(action.icon) }}{% if action.icon in ('copiar', 'compartilhar') %}{{ icone("check") }}{% endif %}{% endif %}{% if action.icon == 'copiar' %}<span class="texto-copiar">{{ action.label }}</span>{% elif action.icon == 'compartilhar' %}<span class="texto-compartilhar">{{ action.label }}</span>{% else %}<span>{{ action.label }}</span>{% endif %}</button>
+      {% endif %}
       {% endfor %}
     </div>
     {% endif %}
@@ -105,7 +119,9 @@
     title_tag="h1",
     variant=None,
     title_class="hero-title",
-    title_attrs=""
+    title_attrs="",
+    meta=None,
+    status_badge=None
 ) -%}
 {{ hero_base(
     title=title,
@@ -120,7 +136,9 @@
     aria_label=aria_label,
     title_tag=title_tag,
     title_class=title_class,
-    title_attrs=title_attrs
+    title_attrs=title_attrs,
+    meta=meta,
+    status_badge=status_badge
 ) }}
 {%- endmacro %}
 

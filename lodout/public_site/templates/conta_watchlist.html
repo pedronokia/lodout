@@ -23,12 +23,11 @@
     {{ hero_centered(
     title="Favoritos",
     subtitle="Itens que você favoritou e acompanha, com alertas de preço." ~ (" " ~ idade_precos if idade_precos else "") ~ (" " ~ "A coleta está atrasada." if coleta_atrasada else ""),
-    eyebrow="Favoritos",
+    eyebrow=none,
     image=none,
     badge=none,
     actions=[
-        {'label': 'Adicionar aos favoritos', 'href': url_for('watchlist.adicionar'), 'class': 'botao-acao', 'aria-label': 'Adicionar aos favoritos'},
-        {'label': 'Ver no Mercado da Steam', 'href': 'https://steamcommunity.com/my/inventory/#730', 'target': '_blank', 'rel': 'noopener', 'class': 'botao-acao', 'aria-label': 'Ver inventário no Steam'},
+        {'label': 'Abrir na Steam', 'href': 'https://steamcommunity.com/my/inventory/#730', 'target': '_blank', 'rel': 'noopener', 'class': 'conta-acao-topo', 'aria-label': 'Abrir seu inventário na Steam (nova aba)'},
     ],
     classes_extra="pagina-watchlist",
 ) }}

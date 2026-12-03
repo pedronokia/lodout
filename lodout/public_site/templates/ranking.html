@@ -98,12 +98,11 @@
     {{ hero_centered(
     title="Ranking",
     subtitle=("As melhores notas médias do período." if modo == "media" else "Itens mais frequentes no Top 20 no período."),
-    eyebrow="Ranking",
+    eyebrow=none,
     image=none,
     badge=none,
-    actions=[
-        {'label': 'Ver no Mercado da Steam', 'href': 'https://steamcommunity.com/market/listings/730', 'target': '_blank', 'rel': 'noopener', 'class': 'botao-acao', 'aria-label': 'Ver ranking no Steam Market'},
-    ],
+    actions=none,
+    meta=("Última coleta completa " ~ quando ~ "." if quando else none),
     classes_extra="pagina-ranking",
 ) }}
     <div class="ranking-controles">
