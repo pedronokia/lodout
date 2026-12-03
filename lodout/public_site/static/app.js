@@ -235,6 +235,14 @@ document.addEventListener("error", function (e) {
       }
     } catch (e) {}
   });
+  window.addEventListener("storage", function (e) {
+    if (e.key === "lodout_favoritos") {
+      try { aplicarEstadoInicial(); } catch (err) {}
+    }
+  });
+  window.addEventListener("pageshow", function () {
+    try { aplicarEstadoInicial(); } catch (err) {}
+  });
 })();
 (function () {
   var CHAVE = "lodout_comparar";
@@ -440,6 +448,14 @@ if ("serviceWorker" in navigator) {
     if (e.target.closest(".botao-favorito") || e.target.id === "botao-favoritos") {
       setTimeout(atualizarBadge, 0);
     }
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === "lodout_favoritos") {
+      try { atualizarBadge(); } catch (err) {}
+    }
+  });
+  window.addEventListener("pageshow", function () {
+    try { atualizarBadge(); } catch (err) {}
   });
   document.addEventListener("keydown", function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
