@@ -18819,3 +18819,104 @@ table.tabela-comparar tbody tr:hover th[scope="row"] {
   font-variant-numeric: tabular-nums;
 }
 
+/* === BLOCO 22: Painel /admin e alinhamento da barra do topo === */
+/* 106. Formulário de login admin (.pagina-texto .form-adicionar): enxuto, reto 8px e sem excesso. */
+.pagina-texto .form-adicionar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+  max-width: 440px;
+}
+
+.pagina-texto .form-adicionar input[type="password"],
+.pagina-texto .form-adicionar input[type="text"] {
+  flex: 1 1 220px;
+  min-height: 38px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-sunken);
+  color: var(--text-bright);
+  padding: 0 12px;
+  font-size: var(--fs-sm);
+}
+
+/* 107. Cartões de telemetria e blocos técnicos em /admin e /status. */
+.pagina-texto .resumo-cards .card {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.pagina-texto .resumo-cards .card-valor {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 108. Tabela operacional (.tabela-status): colunas numéricas tabulares e cabeçalho limpo. */
+table.tabela-status th {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+table.tabela-status td {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--border);
+}
+
+table.tabela-status .status-col-quando,
+table.tabela-status .status-col-duracao,
+table.tabela-status .status-col-itens {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+/* 109. Navegação principal no topo: indicador de página atual em linha limpa, sem cápsula. */
+.nav-principal a {
+  border-radius: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  position: relative;
+}
+
+.nav-principal a[aria-current="page"] {
+  color: var(--text-bright);
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+/* 110. Alinhamento unificado de controles no topo (Spotlight Ctrl K + Conta). */
+.topo-busca-grupo .botao-spotlight-gatilho,
+.topo-busca-grupo .botao-filtro-topo,
+.conta-pill,
+.conta-link-entrar {
+  min-height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.topo-busca-grupo .botao-spotlight-gatilho:hover,
+.conta-pill:hover,
+.conta-link-entrar:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.spotlight-gatilho-kbd {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  padding: 1px 5px;
+}
+
