@@ -19852,3 +19852,35 @@ table.tabela-conta tbody tr td {
   }
 }
 
+/* === BLOCO 57: NATIVE SCROLLBARS, ANCHOR OFFSET & OVERSCROLL === */
+html {
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.tabela-wrap,
+.spotlight-resultados,
+.popover-filtros,
+.menu-acoes-item {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.tabela-wrap {
+  overscroll-behavior-x: contain;
+}
+
+.spotlight-caixa,
+.spotlight-resultados,
+.popover-filtros,
+.menu-acoes-item {
+  overscroll-behavior: contain;
+}
+
+#conteudo,
+h2[id],
+h3[id],
+section[id],
+details[id],
+article[id] {
+  scroll-margin-top: calc(var(--altura-topo) + 16px);
+}
