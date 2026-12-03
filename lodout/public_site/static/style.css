@@ -17477,3 +17477,181 @@ table.tabela-comparar tbody td:first-child,
   border-radius: 7px;
   min-height: 40px;
 }
+
+
+/* === BLOCO 9: Páginas secundárias (item_catalogo, novidades, changelog, ações) === */
+
+/* 41. item_catalogo.html: faixa de 3 KPIs + nota de coleta alinhada ao /item. */
+.pagina-item .resumo-cards-item .card-coleta {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 8px var(--sp-4);
+  border-top: 1px solid var(--border);
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+}
+
+.pagina-item .resumo-cards-item .card-valor-texto {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* 42. /novidades: feed editorial com fios divisórios finos e data mono tabular. */
+.lista-novidades {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  margin: var(--sp-3) 0 var(--sp-6);
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.lista-novidades .novidade {
+  padding: var(--sp-4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.lista-novidades .novidade-data {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.lista-novidades .novidade-titulo {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-bright);
+  line-height: 1.35;
+}
+
+.lista-novidades .novidade-texto {
+  margin-top: 6px;
+  max-width: 66ch;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+/* 43. /mudancas (changelog): linha do tempo técnica e escaneável. */
+.changelog-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding-left: var(--sp-5);
+  border-left: 1px solid var(--border);
+  margin: var(--sp-4) 0;
+}
+
+.changelog-entrada {
+  position: relative;
+  padding: 0 0 var(--sp-4);
+  border-bottom: 1px solid rgba(38, 50, 72, 0.55);
+}
+
+.changelog-entrada:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.changelog-entrada::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--sp-5) * -1 - 4px);
+  top: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--accent);
+  border: 1px solid var(--bg);
+}
+
+.changelog-entrada .secao-titulo {
+  margin: 0 0 4px;
+  font-size: var(--fs-base);
+  color: var(--text-bright);
+}
+
+.changelog-data {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.changelog-antigas {
+  margin-top: var(--sp-5);
+}
+
+.changelog-antigas > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.changelog-antigas > summary:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text-bright);
+}
+
+/* 44. Cabeçalho aberto consistente em páginas secundárias e limpeza de eyebrow. */
+.hero-eyebrow,
+.conta-eyebrow {
+  margin: 0;
+}
+
+main > header.cabecalho-pagina {
+  padding-bottom: var(--sp-4);
+  margin-bottom: var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+
+main > header.cabecalho-pagina .titulo-pagina {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--text-bright);
+}
+
+main > header.cabecalho-pagina .descricao-pagina {
+  max-width: 64ch;
+  color: var(--text-muted);
+}
+
+/* 45. Ações secundárias (.acao-texto) e links de retorno (.link-com-seta). */
+.acao-texto {
+  border-radius: 6px;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.link-com-seta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.14s ease;
+}
+
+.link-com-seta:hover {
+  color: var(--accent-bright);
+  text-decoration: none;
+}
