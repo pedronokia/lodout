@@ -19209,3 +19209,100 @@ table.tabela-top20 .celula-no-top {
   color: var(--text-muted);
 }
 
+/* === BLOCO 26: Home editorial - tese, abas, divisor e gavetas === */
+/* 126. Bloco editorial de tese na Home: limpo, legível e sem aparência de card inflado. */
+.home-tese-titulo {
+  letter-spacing: -0.02em;
+  color: var(--text-bright);
+}
+
+.home-tese-texto {
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.home-tese-guia {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* 127. Abas de categoria na Home: controles retos 6px com contagem mono tabular. */
+.aba-categoria,
+.abas-mais-botao {
+  border-radius: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+  transition: border-color var(--dur-fast) var(--ease-standard),
+              background-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+}
+
+.aba-categoria[aria-current="page"],
+.aba-categoria.ativa {
+  border-color: var(--accent);
+  color: var(--text-bright);
+  background: rgba(37, 99, 235, 0.16);
+}
+
+.aba-contagem {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+
+/* 128. Divisor entre itens pontuados hoje e catálogo completo. */
+.divisor-catalogo,
+.linha-divisor-catalogo td {
+  border-top: 1px dashed var(--border-strong);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* 129. Cabeçalho e ações do painel de filtros da Home. */
+.filtros-cabecalho-popover {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--sp-2);
+}
+
+.filtros-popover-titulo {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-bright);
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.filtros-fechar-popover,
+.botao-aplicar-filtros,
+.botao-limpar-filtros {
+  border-radius: 6px;
+  font-size: var(--fs-xs);
+}
+
+.filtros-numericos input {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  border-radius: 6px;
+}
+
+/* 130. Gaveta inline "Por quê" na lista e na Vitrine: moldura 6px com filete discreto. */
+.detalhe-motivo,
+.detalhe-motivo-cartao {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  background: var(--surface-sunken);
+}
+
+.botao-nota-toggle,
+.botao-recolher-motivo {
+  border-radius: 5px;
+  font-size: var(--fs-xs);
+}
+
