@@ -19788,3 +19788,48 @@ table.tabela-conta tbody tr td {
   cursor: pointer;
 }
 
+/* === BLOCO 51: Alto contraste (prefers-contrast e forced-colors) === */
+@media (prefers-contrast: more) {
+  :root {
+    --border: rgba(255, 255, 255, 0.24);
+    --border-strong: rgba(255, 255, 255, 0.42);
+    --text-muted: #c8d1e0;
+  }
+
+  .card,
+  .cartao-item,
+  .ranking-bloco,
+  .spotlight-modal,
+  .barra-comparar,
+  .toast-notificacao {
+    border-color: var(--border-strong);
+  }
+
+  :focus-visible {
+    outline-width: 3px;
+    outline-offset: 2px;
+  }
+}
+
+@media (forced-colors: active) {
+  .card,
+  .cartao-item,
+  .ranking-bloco,
+  .spotlight-modal,
+  .barra-comparar,
+  .botao-acao,
+  .botao-link,
+  .aba-categoria,
+  .chip-filtro,
+  .copiar-preco {
+    border: 1px solid CanvasText;
+  }
+
+  .aba-categoria[aria-current="page"],
+  .spotlight-item[aria-selected="true"],
+  .nav-principal a[aria-current="page"] {
+    border: 2px solid Highlight;
+    forced-color-adjust: none;
+  }
+}
+
