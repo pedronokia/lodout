@@ -134,3 +134,60 @@ def test_css_suporta_alto_contraste_forced_colors_e_reduced_motion():
     assert "@media (prefers-contrast: more)" in css
     assert "@media (forced-colors: active)" in css
     assert "scroll-behavior: auto;" in css
+
+
+# =========================================================================
+# Wave 10 — Blocos 55 a 60 (PWA, Erros/SEO, Scrollbars, Focus Trap, Forms)
+# =========================================================================
+
+def test_wave10_manifest_pwa_shortcuts_e_offline():
+    import json
+    m = json.loads((STATIC / "manifest.json").read_text(encoding="utf-8"))
+    assert m.get("id") == "/"
+    assert "games" in m.get("categories", [])
+    urls = {s["url"] for s in m.get("shortcuts", [])}
+    assert {"/ranking", "/conta", "/comparar", "/status"}.issubset(urls)
+    off = (TEMPLATES / "offline.html").read_text(encoding="utf-8")
+    assert 'name="robots" content="noindex"' in off
+    assert 'name="theme-color" content="#07090D"' in off
+    assert "botao-acao" in off
+
+
+def test_wave10_paginas_erro_noindex_e_robots_cache():
+    for name in ["403.html", "404.html", "429.html", "500.html"]:
+        html = (TEMPLATES / name).read_text(encoding="utf-8")
+        assert 'name="robots" content="noindex"' in html, f"{name} sem noindex"
+        assert 'name="theme-color" content="#07090D"' in html, f"{name} sem theme-color"
+    srv = (STATIC.parent / "server.py").read_text(encoding="utf-8")
+    assert 'resp.headers["Cache-Control"] = "public, max-age=3600"' in srv
+
+
+def test_wave10_css_scrollbars_overscroll_e_scroll_margin():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    assert "scrollbar-color:" in css
+    assert "overscroll-behavior-x: contain;" in css
+    assert "scroll-margin-top: calc(var(--altura-topo) + 16px);" in css
+
+
+def test_wave10_focus_trap_reabertura_e_atalho_barra_dialog():
+    cjs = (STATIC / "conta.js").read_text(encoding="utf-8")
+    assert 'if (!dialog.open || e.key !== "Tab") return;' in cjs
+    assert 'dialog.removeEventListener("keydown", trapFocus)' not in cjs
+    assert 'if (document.querySelector("dialog[open]")) return;' in cjs
+
+    bjs = (STATIC / "busca_topo.js").read_text(encoding="utf-8")
+    assert 'container.addEventListener("keydown", trapFocus);' in bjs
+    assert "lastFocusedElement && lastFocusedElement.isConnected" in bjs
+
+
+def test_wave10_inputs_mobile_inputmode_e_autocomplete():
+    wl = (TEMPLATES / "conta_watchlist.html").read_text(encoding="utf-8")
+    assert 'name="webhook_url" class="input-webhook" autocomplete="off" spellcheck="false"' in wl
+    assert 'inputmode="decimal" name="price_below"' in wl
+    assert 'inputmode="numeric" name="score_above"' in wl
+
+    conta = (TEMPLATES / "conta.html").read_text(encoding="utf-8")
+    assert 'id="adicionar-quantity" name="quantity" min="1" value="1" inputmode="numeric"' in conta
+
+    al = (TEMPLATES / "admin_login.html").read_text(encoding="utf-8")
+    assert 'autocomplete="current-password"' in al
