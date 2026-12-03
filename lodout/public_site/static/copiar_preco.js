@@ -5,16 +5,17 @@
   "use strict";
   var aviso = document.querySelector("[data-copiado]");
   document.addEventListener("click", function (e) {
-    var botao = e.target.closest && e.target.closest("[data-copiar-preco]");
+    var botao = e.target.closest && e.target.closest("[data-copiar-preco], [data-copiar-texto]");
     if (!botao) return;
-    var numero = botao.getAttribute("data-copiar-preco");
+    var ehTexto = botao.hasAttribute("data-copiar-texto");
+    var numero = botao.getAttribute(ehTexto ? "data-copiar-texto" : "data-copiar-preco");
     if (!numero) return;
     var avisar = function (ok) {
       botao.classList.toggle("copiado", ok);
       botao.setAttribute("aria-pressed", ok ? "true" : "false");
       botao.setAttribute("data-dica", ok ? "copiado" : "não deu: copie à mão");
       if (aviso) aviso.textContent = ok
-        ? "Copiado: " + numero + ". Na Steam, cole no preço da encomenda."
+        ? (ehTexto ? "Copiado para a área de transferência." : "Copiado: " + numero + ". Na Steam, cole no preço da encomenda.")
         : "Não foi possível copiar. O valor é " + numero + ".";
       clearTimeout(botao._copiadoT);
       botao._copiadoT = setTimeout(function () {

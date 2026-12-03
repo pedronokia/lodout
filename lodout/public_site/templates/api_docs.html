@@ -38,7 +38,8 @@
     página inicial.</p>
 
     <h2 class="secao-titulo">Exemplo</h2>
-    <p><code>{{ exemplo_url }}</code></p>
+    <p class="api-url-linha"><code>{{ exemplo_url }}</code> <button type="button" class="copiar-preco api-copiar-btn" data-copiar-texto="{{ exemplo_url }}" aria-label="Copiar URL de exemplo">Copiar URL</button></p>
+    <span class="visualmente-oculto" role="status" aria-live="polite" data-copiado></span>
     <pre class="bloco-codigo" tabindex="0" aria-label="Exemplo de resposta em JSON">{
   "api_version": 1,
   "ultimo_scan": {
@@ -78,5 +79,6 @@
   <footer class="rodape">
     {% include "partials/_rodape_links.html" %}
   </footer>
+  <script defer src="{{ static_v('copiar_preco.js') }}"></script>
 </body>
 </html>

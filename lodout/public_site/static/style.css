@@ -19771,3 +19771,20 @@ table.tabela-conta tbody tr td {
   transition: opacity var(--dur-fast) var(--ease-standard);
 }
 
+/* === BLOCO 47: Botao copiar URL em /api === */
+.api-url-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.api-copiar-btn {
+  padding: 4px 10px;
+  font-size: var(--fs-xs);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
