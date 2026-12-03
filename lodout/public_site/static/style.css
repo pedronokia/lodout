@@ -15972,7 +15972,7 @@ body.pagina-conta .conta-kpis {
   background: var(--surface);
   overflow: hidden;
 }
-body.pagina-conta .conta-kpi {
+body.pagina-conta .resumo-cards-conta .conta-kpi {
   min-width: 0;
   min-height: 0;
   padding: 18px 20px;
@@ -16041,8 +16041,9 @@ body.pagina-conta .conta-kpi .card-progresso::-moz-progress-bar {
 }
 
 /* Card "Sem valor pago" sem gradiente amarelo, sem glow e sem seta decorativa. */
-body.pagina-conta .conta-kpi.card-falta {
+body.pagina-conta .resumo-cards-conta .conta-kpi.card-falta {
   border: 0 !important;
+  border-radius: 0 !important;
   background: transparent !important;
   box-shadow: inset 2px 0 0 var(--warn);
 }
@@ -16216,6 +16217,12 @@ body.pagina-conta table.tabela-conta thead th {
   letter-spacing: 0;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border);
+}
+body.pagina-conta table.tabela-conta thead th .ordenar-coluna {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
 }
 body.pagina-conta table.tabela-conta tbody td {
   padding: 10px 14px;
