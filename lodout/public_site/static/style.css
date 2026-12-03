@@ -19662,3 +19662,39 @@ table.tabela-conta tbody tr.linha-sem-custo > td:first-child {
   box-shadow: inset 2px 0 0 var(--warn);
 }
 
+/* === BLOCO 34: Performance de rolagem, Vitrine e barra-visao === */
+/* 166. Isolamento de layout/estilo por card na Vitrine para hovers mais leves. */
+.grade-cards .cartao-item {
+  contain: layout style;
+}
+
+/* 167. Transição restrita a background-color nas linhas de tabelas densas. */
+table.tabela-itens tbody tr td,
+table.tabela-conta tbody tr td {
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+/* 168. Estabilidade de dimensão dos ícones na Vitrine para evitar CLS. */
+.cartao-item-icon {
+  object-fit: contain;
+}
+
+/* 169. Contador de favoritos em etiqueta mono tabular reta 4px. */
+#contagem-favoritos,
+.contagem-favoritos {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  border-radius: 4px;
+}
+
+/* 170. Barra de visão e ordenação da Home: alinhamento vertical consistente. */
+.barra-visao {
+  align-items: center;
+}
+
+.ordenar-vitrine-rotulo {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
