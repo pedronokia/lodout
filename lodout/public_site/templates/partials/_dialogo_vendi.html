@@ -1,7 +1,7 @@
 {# "Vendi" (revisão 29, 16/11): janela com unidades, quanto o comprador
    pagou e a conta ao vivo. conta.js preenche a partir do <details
    data-vendi> da linha; sem JavaScript, o formulário abre na linha. #}
-<dialog class="dialogo-confirmar dialogo-vendi" id="dialogo-vendi" aria-labelledby="dialogo-vendi-titulo" aria-describedby="dialogo-vendi-texto">
+<dialog class="dialogo-confirmar dialogo-vendi" id="dialogo-vendi" aria-labelledby="dialogo-vendi-titulo" aria-describedby="dialogo-vendi-texto" aria-modal="true">
   <form method="post" class="dialogo-conteudo" data-janela-vendi-form>
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="lote" value="" data-janela-vendi-lote>
@@ -22,7 +22,7 @@
         <span class="dialogo-dica" id="dialogo-vendi-dica" data-janela-vendi-dica>Já vem o preço de hoje. Corrija se vendeu por outro valor.</span>
       </label>
     </div>
-    <p class="dialogo-conta" data-janela-vendi-conta aria-live="polite"></p>
+    <p class="dialogo-conta" data-janela-vendi-conta aria-live="polite" aria-atomic="true"></p>
     <div class="dialogo-acoes">
       <button type="button" class="botao-secundario" data-janela-vendi-cancelar>Cancelar</button>
       <button type="submit" class="botao-acao">Confirmar venda</button>

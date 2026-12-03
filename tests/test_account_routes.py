@@ -1020,7 +1020,7 @@ def test_conta_tabela_cabeca_e_coluna_pago_alinhada(client, monkeypatch):
          "source": "steam", "lote": "b"},
     ])
     pagina = client.get("/conta").data.decode("utf-8")
-    assert '<th role="columnheader" class="col-num" title="Digite quanto pagou' in pagina
+    assert '<th role="columnheader" scope="col" class="col-num" title="Digite quanto pagou' in pagina
     assert 'class="celula-item-conta-cabeca"' in pagina
     assert 'class="celula-item-conta-acoes"' in pagina
     assert "valores diferentes?" in pagina

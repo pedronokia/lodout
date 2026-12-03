@@ -7,7 +7,7 @@
    Um form pode trocar título, texto e botão com data-dialogo-titulo,
    data-dialogo-texto e data-dialogo-botao; data-confirmar é o texto do
    confirm() sem <dialog>. #}
-<dialog class="dialogo-confirmar" id="dialogo-remover" aria-labelledby="dialogo-remover-titulo" aria-describedby="dialogo-remover-texto">
+<dialog class="dialogo-confirmar" id="dialogo-remover" aria-labelledby="dialogo-remover-titulo" aria-describedby="dialogo-remover-texto" aria-modal="true">
   <form method="dialog" class="dialogo-conteudo">
     <h2 class="dialogo-titulo" id="dialogo-remover-titulo"><span data-dialogo-titulo>{{ dialogo_titulo }}</span> <span data-dialogo-nome translate="no"></span>?</h2>
     <p class="dialogo-texto" id="dialogo-remover-texto" data-dialogo-texto>{{ dialogo_texto }}</p>

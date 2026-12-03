@@ -1,7 +1,7 @@
 {# "Anunciado por quanto?" (pedido do usuário, 16/11): ao marcar "Está
    anunciado" (ou "mudar preço"), conta.js abre esta janela; o preço vai
    para o formulário da linha. Sem JavaScript, o campo fica na linha. #}
-<dialog class="dialogo-confirmar dialogo-vendi" id="dialogo-anuncio" aria-labelledby="dialogo-anuncio-titulo">
+<dialog class="dialogo-confirmar dialogo-vendi" id="dialogo-anuncio" aria-labelledby="dialogo-anuncio-titulo" aria-modal="true">
   <form method="dialog" class="dialogo-conteudo" data-janela-anuncio-form>
     <h2 class="dialogo-titulo" id="dialogo-anuncio-titulo">Anunciado por quanto?</h2>
     <p class="resumo-venda-item" data-janela-anuncio-nome translate="no"></p>
@@ -12,7 +12,7 @@
         <span class="dialogo-dica" id="dialogo-anuncio-dica" data-janela-anuncio-dica></span>
       </label>
     </div>
-    <p class="dialogo-conta" data-janela-anuncio-conta aria-live="polite"></p>
+    <p class="dialogo-conta" data-janela-anuncio-conta aria-live="polite" aria-atomic="true"></p>
     <div class="dialogo-acoes">
       <button type="button" class="botao-secundario" data-janela-anuncio-cancelar>Cancelar</button>
       <button type="submit" class="botao-acao">Salvar</button>

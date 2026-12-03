@@ -136,7 +136,7 @@
     <div class="conta-ferramentas" data-conta-ferramentas hidden>
       <label class="conta-busca">
         <span class="visualmente-oculto">Buscar no inventário</span>
-        <input type="search" data-conta-busca placeholder="Buscar no inventário…" title="Atalho: tecla /" aria-keyshortcuts="/" autocomplete="off" spellcheck="false">
+        <input type="search" id="conta-busca-input" data-conta-busca placeholder="Buscar item, desgaste, lote…" title="Atalho: tecla /" aria-keyshortcuts="/" autocomplete="off" spellcheck="false">
       </label>
       <div class="conta-filtros" role="group" aria-label="Mostrar">
         <button type="button" class="conta-filtro" data-conta-filtro="todos" aria-pressed="true">Todos <span data-conta-contagem="todos"></span></button>
@@ -147,14 +147,14 @@
         {% if avaliacao.fora_n %}<button type="button" class="conta-filtro conta-filtro-fora" data-conta-filtro="fora" aria-pressed="false">Fora do inventário <span data-conta-contagem="fora"></span></button>{% endif %}
       </div>
       <label class="conta-ordem"><span class="conta-ordem-rotulo">Ordenar</span>
-        <select data-conta-ordem>
+        <select id="conta-ordem-select" data-conta-ordem>
           <option value="valor">Mais valioso</option>
           <option value="prejuizo">Maior prejuízo</option>
           <option value="lucro">Maior lucro</option>
           <option value="nome">Nome (A–Z)</option>
         </select>
       </label>
-      <p class="conta-mostrando" data-conta-mostrando role="status" aria-live="polite"></p>
+      <p class="conta-mostrando" data-conta-mostrando role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
     {# Celular com lista longa: depois de rolar, volta à busca (conta.js). #}
     <button type="button" class="botao-topo botao-ir-busca" data-ir-busca hidden>{{ icone("lupa") }}<span>Buscar</span></button>
@@ -173,21 +173,21 @@
         <div><dt>Atalhos</dt><dd>Clique num preço para copiar. No valor pago: Enter salva, ↑ ↓ mudam de item.</dd></div>
       </dl>
     </details>
-    <p class="visualmente-oculto" data-copiado role="status" aria-live="polite"></p>
+    <p class="visualmente-oculto" data-copiado role="status" aria-live="polite" aria-atomic="true"></p>
     <div class="tabela-wrap tabela-wrap-cards conta-tabela-wrap" role="region" tabindex="0" aria-label="Tabela do inventário">
     {# Papéis explícitos (revisão 2026-11-16): no celular as linhas viram
        cartões (display: grid) e o Safari pode deixar de anunciar a tabela
        ao VoiceOver; com os papéis, continua sendo tabela. #}
-    <table role="table" class="tabela-candidatos tabela-cards-mobile tabela-conta" data-taxa="{{ taxa_steam_pct }}" data-login-url="{{ url_for('account.login') }}">
+    <table role="grid" class="tabela-candidatos tabela-cards-mobile tabela-conta" data-taxa="{{ taxa_steam_pct }}" data-login-url="{{ url_for('account.login') }}">
       <thead role="rowgroup" class="cabecalho-fixo-conta">
         <tr role="row">
           {# data-ordenar-coluna: conta.js transforma o título num botão
              que ordena a lista (só com as ferramentas, 8+ itens). #}
-          <th role="columnheader" data-ordenar-coluna="nome">Item</th>
-          <th role="columnheader" class="col-num" title="Digite quanto pagou e aperte Enter ou saia do campo para salvar">Você pagou</th>
-          <th role="columnheader" class="col-num" data-ordenar-coluna="valor">Vale hoje</th>
-          <th role="columnheader" class="col-num" data-ordenar-coluna="lucro" title="Se vender hoje, já descontados os {{ taxa_steam_pct }}% da Steam">Lucro hoje</th>
-          <th role="columnheader" class="col-num" title="O que o comprador paga, já com a taxa da Steam: na Steam, cole em “O comprador paga”">Venda por <span class="th-sub">o comprador paga</span></th>
+          <th role="columnheader" scope="col" data-ordenar-coluna="nome">Item</th>
+          <th role="columnheader" scope="col" class="col-num" title="Digite quanto pagou e aperte Enter ou saia do campo para salvar">Você pagou</th>
+          <th role="columnheader" scope="col" class="col-num" data-ordenar-coluna="valor">Vale hoje</th>
+          <th role="columnheader" scope="col" class="col-num" data-ordenar-coluna="lucro" title="Se vender hoje, já descontados os {{ taxa_steam_pct }}% da Steam">Lucro hoje</th>
+          <th role="columnheader" scope="col" class="col-num" title="O que o comprador paga, já com a taxa da Steam: na Steam, cole em “O comprador paga”">Venda por <span class="th-sub">o comprador paga</span></th>
         </tr>
       </thead>
       <tbody role="rowgroup">
@@ -326,7 +326,7 @@
                 <input type="text" name="cost" inputmode="decimal" enterkeyhint="next" pattern="(R\$ ?)?[0-9]{1,3}(\.?[0-9]{3})*([.,][0-9]{1,2})?" title="Valor em reais, por exemplo 12,50" maxlength="12" autocomplete="off" value="{{ ('%.2f'|format(row.cost)).replace('.', ',') if row.has_cost and row.cost is not none else '' }}" placeholder="quanto?" class="input-compacto input-custo" aria-label="Quanto você pagou em {{ row.name_fmt }}, em reais{{ ', por unidade' if row.quantity and row.quantity > 1 else '' }}">
               </span>
               <button type="submit" class="botao-link">salvar</button>
-              <span class="custo-salvo" role="status" aria-live="polite"></span>
+              <span class="custo-salvo" role="status" aria-live="polite" aria-atomic="true"></span>
             </form>
             {# Toque mostra o porquê (no celular não há "passar o mouse"). #}
             <button type="button" class="confira" data-campo="confira" aria-expanded="false" aria-controls="confira-explica-{{ loop.index }}">{{ row.confira or "" }}</button>
