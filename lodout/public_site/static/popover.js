@@ -4,7 +4,7 @@
 // fechava com Esc. Ao fechar com Esc, o foco volta para o botão.
 (function () {
   "use strict";
-  var SELETOR = ".menu-acoes-item[open], .popover-legenda[open]";
+  var SELETOR = ".menu-acoes-item[open], .popover-legenda[open], .como-ler[open], .separar-lote[open]";
   document.addEventListener("click", function (e) {
     document.querySelectorAll(SELETOR).forEach(function (det) {
       if (!det.contains(e.target)) det.open = false;

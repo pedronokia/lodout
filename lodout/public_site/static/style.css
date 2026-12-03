@@ -18753,3 +18753,69 @@ table.tabela-comparar tbody tr:hover th[scope="row"] {
   color: var(--text-bright);
 }
 
+/* === BLOCO 21: Micro-interacoes de copia, tooltips e encomenda === */
+/* 103. Botão copiar preço (.copiar-preco): borda 6px, tabular e estado .copiado nítido. */
+.copiar-preco {
+  border-radius: 6px;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--dur-fast) var(--ease-standard),
+              background-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+}
+
+.copiar-preco:hover {
+  border-color: var(--accent);
+  color: var(--text-bright);
+  background: var(--surface-hover);
+}
+
+.copiar-preco.copiado {
+  border-color: var(--positive);
+  color: var(--positive);
+  background: color-mix(in srgb, var(--positive) 12%, transparent);
+}
+
+.copiar-preco .icone-copiar {
+  opacity: 0.72;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+
+.copiar-preco:hover .icone-copiar,
+.copiar-preco.copiado .icone-copiar {
+  opacity: 1;
+}
+
+/* 104. Tooltip de feedback [data-dica]::after: etiqueta reta 5px de alto contraste. */
+.copiar-preco[data-dica]::after {
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-bright);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.01em;
+  box-shadow: var(--shadow-sm);
+}
+
+/* 105. Ações de encomenda (.encomenda-acoes, .encomenda-steam, .encomenda-conferir): compactas e retas. */
+.encomenda-acoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.encomenda-steam,
+.encomenda-conferir {
+  border-radius: 5px;
+  font-size: var(--fs-2xs);
+  transition: border-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+}
+
+.encomenda-preco-hoje {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
