@@ -37,8 +37,13 @@
 
     <div class="comparar-acoes">
       <a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} Voltar à lista</a>
-      {% if itens and itens|length >= 2 %}
-      <button type="button" class="botao-link botao-copiar-comparar" data-copiar-texto="{{ request.url }}" aria-label="Copiar link desta comparação">{{ icone("copiar") }}<span>Copiar link</span></button>
+      {% if itens %}
+      <div class="comparar-acoes-direita">
+        {% if itens|length >= 2 %}
+        <button type="button" class="botao-link botao-copiar-comparar" data-copiar-texto="{{ request.url }}" aria-label="Copiar link desta comparação">{{ icone("copiar") }}<span>Copiar link</span></button>
+        {% endif %}
+        <a class="botao-link botao-limpar-comparar-pagina" href="{{ url_for('comparar') }}" data-limpar-comparar-pagina>Limpar</a>
+      </div>
       {% endif %}
     </div>
 
@@ -66,6 +71,8 @@
             {% endif %}
             </span>
             <a href="{{ url_for('item_detail', name=it.name) }}" translate="no">{{ it.name_fmt|titulo_com_desgaste }}</a>
+            {% set restantes = [] %}{% for outro in itens %}{% if outro.name != it.name %}{% set _ = restantes.append(outro.name) %}{% endif %}{% endfor %}
+            <a class="comparar-remover-item" href="{{ url_for('comparar', nomes=restantes|join(',')) if restantes else url_for('comparar') }}" data-remover-comparar="{{ it.name }}" aria-label="Remover {{ it.name_fmt }} da comparação">Remover</a>
           </th>
           {% endfor %}
         </tr>

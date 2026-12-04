@@ -15895,6 +15895,34 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     gap: 5px;
     white-space: nowrap;
   }
+
+  /* === LOTE 7 MOBILE: LOCK GRID 2X2 EM .HERO-ITEM .HERO-ACOES === */
+  .hero-item .hero-acoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .hero-item .hero-acoes .botao-acao {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-item .hero-acoes .botao-copiar,
+  .hero-item .hero-acoes .botao-compartilhar,
+  .hero-item .hero-acoes .botao-favorito,
+  .hero-item .hero-acoes .botao-comparar-item {
+    width: 100%;
+    min-width: 0;
+    padding: 0 8px;
+    font-size: var(--fs-xs);
+    gap: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -20745,4 +20773,56 @@ main.pagina-texto > section:not(.resumo-cards):not(.tabela-wrap) {
 
 button.copiar-preco.botao-copiar-api {
   margin: 0;
+}
+
+/* === LOTE 7: API COPIAR URL 0PX E REMOVER/LIMPAR NO /COMPARAR === */
+button.copiar-preco.api-copiar-btn {
+  margin: 0;
+}
+
+.comparar-acoes-direita {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.botao-limpar-comparar-pagina {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.botao-limpar-comparar-pagina:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text-bright);
+  text-decoration: none;
+}
+
+.celula-comparar-cabecalho .comparar-remover-item {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.celula-comparar-cabecalho .comparar-remover-item:hover {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
 }

@@ -392,6 +392,16 @@ document.addEventListener("error", function (e) {
       anunciar(lista.length + " de " + MAX + " selecionados para comparar");
       return;
     }
+    var remComp = e.target.closest && e.target.closest("[data-remover-comparar]");
+    if (remComp) {
+      var alvoRem = remComp.getAttribute("data-remover-comparar");
+      if (alvoRem) salvar(ler().filter(function (n) { return n !== alvoRem; }));
+      return;
+    }
+    if (e.target.closest && e.target.closest("[data-limpar-comparar-pagina]")) {
+      salvar([]);
+      return;
+    }
     if (e.target.id !== "botao-limpar-comparar") return;
     salvar([]);
     document.querySelectorAll(".checkbox-comparar").forEach(function (cb) { cb.checked = false; });

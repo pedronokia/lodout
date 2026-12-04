@@ -260,3 +260,15 @@ def test_lote6_comparar_no_item_e_api_copiar_margin():
     assert 'closest(".botao-comparar-item")' in ajs
     css = (STATIC / "style.css").read_text(encoding="utf-8")
     assert "button.copiar-preco.botao-copiar-api" in css
+
+
+def test_lote7_grid_item_api_margin_e_comparar_remover():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    assert "grid-template-columns: repeat(2, minmax(0, 1fr));" in css
+    assert "button.copiar-preco.api-copiar-btn" in css
+    cmp = (TEMPLATES / "comparar.html").read_text(encoding="utf-8")
+    assert "data-remover-comparar" in cmp
+    assert "data-limpar-comparar-pagina" in cmp
+    ajs = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert 'closest("[data-remover-comparar]")' in ajs
+    assert 'closest("[data-limpar-comparar-pagina]")' in ajs
