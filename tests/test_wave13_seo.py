@@ -147,3 +147,59 @@ def test_sitemap_do_catalogo_respeita_o_teto(catalogo_isolado, monkeypatch):
     for i in range(4):
         _gravar(catalogo_isolado, f"Item {i}", time.time(), listings=i)
     assert [n for n, _t in catalogo_isolado.nomes_para_sitemap()] == ["Item 3", "Item 2"]
+
+
+# ── Bloco 77: todo JSON-LD do site é JSON válido e bem escapado ─────
+
+# Sem "/": a rota /item/<nome> não aceita barra, e nome da Steam não tem.
+_NOME_DIFICIL = 'Sticker | "Aspas" & Cia <Holo>'
+
+_PAGINAS = ["/", "/ranking", "/metodo", "/sobre", "/status", "/novidades", "/faq",
+            "/glossario", "/como-usar", "/privacidade", "/changelog", "/api", "/comparar"]
+
+
+@pytest.fixture
+def scan_com_nome_dificil(monkeypatch):
+    import time
+    from lodout import scan_store
+    item = {"name": _NOME_DIFICIL, "score": 70, "price": 10.0, "case_label": "",
+            "pump_risk": {"level": "low"}, "category": "Adesivos",
+            "breakdown": [{"factor": "spread", "delta": 25,
+                           "label": 'Fácil de "comprar" & vender (+25)'}]}
+    monkeypatch.setattr(scan_store, "load_last_scan",
+                        lambda *a, **k: {"ts": time.time(), "category": "", "results": [dict(item)]})
+
+
+def _validar_jsonld(html: str, onde: str) -> int:
+    blocos = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, flags=re.S)
+    for bruto in blocos:
+        try:
+            dado = json.loads(bruto)
+        except ValueError as e:  # pragma: no cover - a mensagem é o diagnóstico
+            raise AssertionError(f"JSON-LD inválido em {onde}: {e}\n{bruto[:300]}")
+        assert dado.get("@context") == "https://schema.org", onde
+        assert isinstance(dado.get("@type"), str) and dado["@type"], onde
+        # Entidade HTML dentro de JSON quebra endereços ("&amp;" no lugar de "&").
+        assert "&amp;" not in bruto and "&#34;" not in bruto and "&#39;" not in bruto, onde
+        if dado["@type"] == "BreadcrumbList":
+            posicoes = [i["position"] for i in dado["itemListElement"]]
+            assert posicoes == list(range(1, len(posicoes) + 1)), onde
+    return len(blocos)
+
+
+@pytest.mark.parametrize("rota", _PAGINAS)
+def test_jsonld_das_paginas_publicas(client, scan_com_nome_dificil, rota):
+    resp = client.get(rota)
+    assert resp.status_code == 200, rota
+    assert _validar_jsonld(resp.data.decode("utf-8"), rota) >= 1, f"{rota} sem JSON-LD"
+
+
+def test_jsonld_do_item_com_nome_dificil(client, scan_com_nome_dificil):
+    from urllib.parse import quote
+    html = client.get("/item/" + quote(_NOME_DIFICIL, safe="")).data.decode("utf-8")
+    assert _validar_jsonld(html, "item") >= 2
+    produto = _do_tipo(html, "Product")[0]
+    assert produto["name"].endswith('"Aspas" & Cia <Holo>')
+    # tojson escapa < > & como \u003c etc.: nada no bloco abre ou fecha tag.
+    bloco = html.split('"@type": "Product"', 1)[1].split("</script>", 1)[0]
+    assert "<Holo>" not in bloco and "\\u003cHolo\\u003e" in bloco

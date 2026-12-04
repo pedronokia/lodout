@@ -26,11 +26,11 @@
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "Lodout",
-    "url": "{{ request.url_root }}",
+    "url": {{ request.url_root|tojson }},
     "description": "Análise do mercado de skins de Counter-Strike 2, com notas e preços a partir de dados públicos do Mercado da Steam.",
     "potentialAction": {
       "@type": "SearchAction",
-      "target": {"@type": "EntryPoint", "urlTemplate": "{{ request.url_root }}?q={search_term_string}"},
+      "target": {"@type": "EntryPoint", "urlTemplate": {{ (request.url_root ~ "?q={search_term_string}")|tojson }}},
       "query-input": "required name=search_term_string"
     }
   }
