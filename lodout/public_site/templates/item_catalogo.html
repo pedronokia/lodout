@@ -18,6 +18,38 @@
   <link rel="canonical" href="{{ request.base_url }}">
   {% include "partials/_head_pwa.html" %}
   {% include "partials/_styles.html" %}
+  {#- Dados estruturados (bloco 75, 04/12). A oferta é a do Mercado da Steam
+      e só entra com preço de até 36 h (a mesma regra do rótulo "Preço do
+      dia"): preço parado não pode parecer oferta de hoje. -#}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": {{ item.name_fmt|tojson }},
+    "image": {{ (request.url_root.rstrip('/') ~ (item.icon_url_2x if item.icon_url_2x else url_for('static', filename='og-image.png')))|tojson }},
+    "description": {{ ("Preço e anúncios no Mercado da Steam" ~ (", atualizado " ~ item.atualizado_txt if item.atualizado_txt else "") ~ ". Ainda sem nota no Lodout.")|tojson }}
+    {%- if item.preco_fresco and item.price is not none %},
+    "offers": {
+      "@type": "Offer",
+      "price": "{{ '%.2f'|format(item.price) }}",
+      "priceCurrency": "BRL",
+      "url": {{ item.market_url|tojson }},
+      "seller": {"@type": "Organization", "name": "Mercado da Comunidade Steam"},
+      "availability": "https://schema.org/{{ 'InStock' if item.a_venda != '0' else 'OutOfStock' }}"
+    }
+    {%- endif %}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Lodout", "item": "{{ request.url_root }}"},
+      {"@type": "ListItem", "position": 2, "name": {{ item.name_fmt|tojson }}, "item": "{{ request.base_url }}"}
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>

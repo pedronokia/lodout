@@ -2899,6 +2899,8 @@ def _cartao_do_catalogo(r: dict) -> dict:
         "market_url": _MARKET_LISTING_URL.format(
             name=urllib.parse.quote(r["nome"], safe="")),
         "atualizado_txt": idade_txt,
+        # JSON-LD (bloco 75): só preço de até 36 h vira `Offer`.
+        "preco_fresco": fresco,
         "preco_rotulo": ("Preço do dia" if fresco else
                          (f"Preço atualizado {idade_txt}" if idade_txt
                           else "Preço sem data")),

@@ -52,3 +52,51 @@ def test_paginas_editoriais_tem_breadcrumb(client, rota, nome):
     assert [i["position"] for i in itens] == [1, 2]
     assert itens[0]["name"] == "Lodout" and itens[1]["name"] == nome
     assert itens[1]["item"].endswith(rota)
+
+
+# ── Bloco 75: item do catálogo (sem nota) ────────────────────────────
+
+@pytest.fixture
+def catalogo_isolado(tmp_path, monkeypatch):
+    from lodout import _paths, scan_store
+    from lodout.public_site import catalogo
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(catalogo, "CAMBIO_FIXO", 1.0)
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda *a, **k: None)
+    return catalogo
+
+
+def _gravar(catalogo, nome, agora, listings=40):
+    conn = catalogo.conectar()
+    catalogo.gravar(conn, "Rifles", [{"hash_name": nome, "price": 12.5, "listings": listings}],
+                    agora=agora)
+    conn.close()
+
+
+def test_item_do_catalogo_com_preco_do_dia_tem_oferta(client, catalogo_isolado):
+    import time
+    _gravar(catalogo_isolado, "AK-47 | Teste Fresco (Field-Tested)", time.time() - 3600)
+    html = client.get("/item/AK-47 | Teste Fresco (Field-Tested)").data.decode("utf-8")
+    produto = _do_tipo(html, "Product")[0]
+    assert "AK-47" in produto["name"]
+    assert produto["offers"]["price"] == "12.50" and produto["offers"]["priceCurrency"] == "BRL"
+    assert produto["offers"]["availability"] == "https://schema.org/InStock"
+    assert produto["offers"]["url"].startswith("https://steamcommunity.com/market/listings/730/")
+    trilha = _do_tipo(html, "BreadcrumbList")[0]["itemListElement"]
+    assert trilha[1]["name"] == produto["name"]
+
+
+def test_item_do_catalogo_com_preco_parado_nao_tem_oferta(client, catalogo_isolado):
+    import time
+    _gravar(catalogo_isolado, "AK-47 | Teste Parado (Field-Tested)", time.time() - 5 * 86400)
+    html = client.get("/item/AK-47 | Teste Parado (Field-Tested)").data.decode("utf-8")
+    produto = _do_tipo(html, "Product")[0]
+    assert "offers" not in produto
+    assert "atualizado há 5 dias" in produto["description"]
+
+
+def test_item_do_catalogo_sem_anuncio_fica_fora_de_estoque(client, catalogo_isolado):
+    import time
+    _gravar(catalogo_isolado, "AK-47 | Teste Vazio (Field-Tested)", time.time(), listings=0)
+    html = client.get("/item/AK-47 | Teste Vazio (Field-Tested)").data.decode("utf-8")
+    assert _do_tipo(html, "Product")[0]["offers"]["availability"] == "https://schema.org/OutOfStock"
