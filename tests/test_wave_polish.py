@@ -272,3 +272,12 @@ def test_lote7_grid_item_api_margin_e_comparar_remover():
     ajs = (STATIC / "app.js").read_text(encoding="utf-8")
     assert 'closest("[data-remover-comparar]")' in ajs
     assert 'closest("[data-limpar-comparar-pagina]")' in ajs
+
+
+def test_wave17_toast_mobile_comparar_block_e_catalogo():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    assert "bottom: calc(74px + env(safe-area-inset-bottom, 0px));" in css
+    assert ".hero-item > .hero-item-grade {" in css
+    assert ".watchlist-cabecalho-lista {" in css
+    ic = (TEMPLATES / "item_catalogo.html").read_text(encoding="utf-8")
+    assert 'id="toast-notificacao"' in ic

@@ -325,8 +325,8 @@ def remover(name: str):
     return redirect(url_for("watchlist.listar"))
 
 
-@bp.route("/conta/favoritos/tabela.csv")
 @bp.route("/conta/watchlist/tabela.csv")
+@bp.route("/conta/favoritos/tabela.csv")
 @login_required
 def exportar_csv():
     """Exporta a lista de favoritos e alertas como planilha (.csv) no padrão
@@ -337,7 +337,7 @@ def exportar_csv():
     from lodout.public_site.account import _celula_csv, _num_csv
 
     steamid = session["steamid"]
-    avaliados = _avaliar(user_watchlist.load(steamid))
+    avaliados = _avaliar(user_watchlist.load_items(steamid))
 
     saida = io.StringIO()
     escritor = csv.writer(saida, delimiter=";", lineterminator="\r\n")

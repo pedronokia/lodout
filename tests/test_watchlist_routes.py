@@ -462,3 +462,30 @@ def test_watchlist_usa_preco_fresco_da_coleta_e_baseline_do_scan_e_catalogo(
     assert salvos["Skin Fresca"]["rules"]["price_drop_pct"] == 12.5
     assert salvos["Caixa Cat"]["baseline_price"] == 18.5
 
+
+def test_watchlist_exportar_csv_requer_login(client):
+    resp = client.get("/conta/favoritos/tabela.csv")
+    assert resp.status_code == 302
+
+
+def test_watchlist_exportar_csv_formato_e_formula_guard(client, monkeypatch):
+    _login(client, monkeypatch)
+    token = _csrf_token(client)
+    client.post("/conta/watchlist", data={
+        "name": "=HYPERLINK(\"http://evil\")",
+        "target": "42,50",
+        "csrf_token": token,
+    })
+    resp = client.get("/conta/favoritos/tabela.csv")
+    assert resp.status_code == 200
+    assert resp.headers["Content-Type"].startswith("text/csv")
+    assert resp.headers["Cache-Control"] == "no-store"
+    assert "lodout-favoritos-" in resp.headers["Content-Disposition"]
+    corpo = resp.data.decode("utf-8-sig")
+    assert "Item;Nome na Steam;Preço hoje;Nota;Avisar abaixo de;Alerta ativo" in corpo
+    assert "'=HYPERLINK(" in corpo
+    assert "42,50" in corpo
+
+    pagina = client.get("/conta/favoritos").data.decode("utf-8")
+    assert "/conta/favoritos/tabela.csv" in pagina
+    assert "Exportar CSV" in pagina
