@@ -25,7 +25,12 @@
       <p class="descricao-pagina">Preço, nota e risco lado a lado, com os dados da última coleta{% if idade_coleta %} ({{ idade_coleta }}){% endif %}.</p>
     </header>
 
-    <p><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} Voltar à lista</a></p>
+    <div class="comparar-acoes">
+      <a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} Voltar à lista</a>
+      {% if itens and itens|length >= 2 %}
+      <button type="button" class="botao-link botao-copiar-comparar" data-copiar-texto="{{ request.url }}" aria-label="Copiar link desta comparação">{{ icone("copiar") }}<span>Copiar link</span></button>
+      {% endif %}
+    </div>
 
     {% if itens %}
     {% if itens|length == 1 %}
@@ -77,6 +82,8 @@
   <footer class="rodape">
     {% include "partials/_rodape_links.html" %}
   </footer>
+  <p class="visualmente-oculto" aria-live="polite" data-copiado></p>
   <script src="{{ static_v('app.js') }}" defer></script>
+  <script src="{{ static_v('copiar_preco.js') }}" defer></script>
 </body>
 </html>
