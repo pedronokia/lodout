@@ -15923,6 +15923,13 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
+  /* === LOTE 8 MOBILE: TOAST ACIMA DA BARRA INFERIOR FIXA === */
+  .toast-notificacao {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -20809,20 +20816,22 @@ button.copiar-preco.api-copiar-btn {
 }
 
 .celula-comparar-cabecalho .comparar-remover-item {
-  display: inline-block;
+  display: block;
+  width: fit-content;
   margin-top: 6px;
   font-size: var(--fs-2xs);
   font-weight: 500;
   color: var(--text-muted);
   text-decoration: none;
-  padding: 2px 6px;
+  padding: 2px 0;
   border-radius: 4px;
   border: 1px solid transparent;
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, padding 0.15s ease;
 }
 
 .celula-comparar-cabecalho .comparar-remover-item:hover {
   color: var(--danger);
+  padding: 2px 6px;
   border-color: color-mix(in srgb, var(--danger) 35%, transparent);
   background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
