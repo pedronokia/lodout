@@ -5,7 +5,8 @@
 (function () {
   "use strict";
   var SELETOR_BASE = ".menu-acoes-item, .popover-legenda, .como-ler, .separar-lote";
-  var SELETOR = ".menu-acoes-item[open], .popover-legenda[open], .como-ler[open], .separar-lote[open]";
+  var SELETOR_CORE = ".menu-acoes-item[open], .popover-legenda[open]";
+  var SELETOR = SELETOR_CORE + ", .como-ler[open], .separar-lote[open]";
   function sincronizarAria(det) {
     var resumo = det && det.querySelector ? det.querySelector(":scope > summary") : null;
     if (resumo) resumo.setAttribute("aria-expanded", det.open ? "true" : "false");

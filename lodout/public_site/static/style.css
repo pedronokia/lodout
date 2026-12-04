@@ -19584,7 +19584,7 @@ table.tabela-vendidos .celula-data {
   font-size: var(--fs-xs);
 }
 
-.input-tag-local:focus {
+.input-tag-local:focus-visible {
   border-color: var(--accent);
   outline: none;
 }
