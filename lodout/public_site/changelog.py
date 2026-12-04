@@ -20,6 +20,7 @@ ENTRADAS = [
             "Minha conta: a coluna “Venda por” voltou a mostrar “Sem prejuízo” e “Lucrar X%” um embaixo do outro, dentro da tabela (o segundo preço saía para fora e os textos se sobrepunham). No celular, o resumo volta a ficar em 2 × 2, sem valores um em cima do outro.",
             "Cartões da página inicial: o motivo da nota ganhou espaço dentro da moldura (o texto encostava na borda).",
             "Página inicial: “Próxima atualização” usa a mesma fonte do resto da linha de status.",
+            "Status: “Última atualização do Top 20” passou a contar também a coleta completa (dizia “há 13 h” com a coleta de 7 h atrás); saíram os textos da época em que a coleta era direto na Steam (“andou mais devagar… pausas da Steam”), a cobertura não aparece mais repetida e as frases usam a fonte do texto.",
         ],
     },
     {

@@ -56,7 +56,7 @@
     {% endif %}
     <section class="resumo-cards resumo-cards-status">
       <div class="card"><span class="card-label">No ar</span><span class="card-valor">{{ no_ar_desde_txt }}</span></div>
-      {% if rodada_top and fonte_precos() != "skinstrack" %}<div class="card"><span class="card-label">Última atualização do Top 20</span><span class="card-valor">{{ rodada_top.quando }}</span></div>{% endif %}
+      {% if rodada_top and fonte_precos() != "skinstrack" %}<div class="card"><span class="card-label">Última atualização do Top 20</span><span class="card-valor">{{ top20_quando or rodada_top.quando }}</span></div>{% endif %}
       <div class="card"><span class="card-label">Visitas ao site</span><span class="card-valor">{{ visitas_fmt or visitas }}</span></div>
     </section>
 
@@ -71,28 +71,30 @@
     <p class="estado-scan-proximo">Próxima coleta {{ estado_scan.proximo_txt }}.</p>
     {% endif %}
     {% if rodada_top and fonte_precos() != "skinstrack" %}
-    <p class="status-muted">Entre as coletas completas, o Top 20 é atualizado a cada {{ 6 if fonte_precos() == "csmarket" else 2 }} horas. Última atualização {{ rodada_top.quando }}: {{ rodada_top.itens }} de {{ rodada_top.alvos }} itens.</p>
+    <p class="status-muted">Entre as coletas completas, o Top 20 é atualizado a cada {{ 6 if fonte_precos() == "csmarket" else 2 }} horas. Última rodada entre coletas {{ rodada_top.quando }}: {{ rodada_top.itens }} de {{ rodada_top.alvos }} itens.</p>
     {% endif %}
     {% if top20_falhas_recentes %}
     <p class="status-muted">Nas últimas {{ top20_total_recentes }} rodadas do Top 20, {{ top20_falhas_recentes }} {{ 'não completou' if top20_falhas_recentes == 1 else 'não completaram' }}.</p>
     {% endif %}
     {% if cobertura and cobertura.alvos %}
-    <p class="status-muted">Última coleta: {{ cobertura.itens_com_dado_novo }} de {{ cobertura.alvos }} itens com preço novo ({{ "%.1f"|format(cobertura.cobertura_pct) }}%){% if cobertura.mantidos_do_ciclo_anterior %}, {{ cobertura.mantidos_do_ciclo_anterior }} mantidos do ciclo anterior{% endif %}{% if cobertura.falhas %}, {{ cobertura.falhas }} sem dado{% endif %}.{% if cobertura.creditos_estimados_mes %} No ritmo atual, a fonte usa ~{{ "{:,}".format(cobertura.creditos_estimados_mes)|replace(",", ".") }} dos {{ "{:,}".format(cobertura.plano_creditos_mes)|replace(",", ".") }} créditos mensais.{% endif %}{% if cobertura.abaixo_de_97_pct %} <strong>Cobertura abaixo de 97%.</strong>{% endif %}{% if cobertura.estimativa_acima_do_plano %} <strong>Estimativa de créditos acima do plano grátis.</strong>{% endif %}</p>
+    {#- Sem repetir "X de Y itens" e os mantidos: a frase "Na última coleta,
+        X de Y itens vieram com preço novo" logo abaixo já diz (04/12). #}
+    <p class="status-muted">Cobertura da última coleta: {{ "%.1f"|format(cobertura.cobertura_pct)|replace(".", ",") }}%{% if cobertura.falhas %}, {{ cobertura.falhas }} {{ "item" if cobertura.falhas == 1 else "itens" }} sem dado{% endif %}.{% if cobertura.creditos_estimados_mes %} No ritmo atual, a fonte usa ~{{ "{:,}".format(cobertura.creditos_estimados_mes)|replace(",", ".") }} dos {{ "{:,}".format(cobertura.plano_creditos_mes)|replace(",", ".") }} créditos mensais.{% endif %}{% if cobertura.abaixo_de_97_pct %} <strong>Cobertura abaixo de 97%.</strong>{% endif %}{% if cobertura.estimativa_acima_do_plano %} <strong>Estimativa de créditos acima do plano grátis.</strong>{% endif %}</p>
     {% endif %}
     {% if fonte_precos() == "csmarket" %}
-    <p>Uma vez por dia, os preços, as encomendas e as vendas do Mercado da
+    <p class="status-muted">Uma vez por dia, os preços, as encomendas e as vendas do Mercado da
     Steam chegam pelo CSMarketAPI, um serviço que os coleta de hora em hora.
     A Steam passou a recusar as consultas vindas do servidor do Lodout em
     28/11. Sem dado novo, o site tenta de novo em 1 hora e, enquanto isso,
     mostra os valores guardados.</p>
     {% elif fonte_skinstrack_ativa() %}
-    <p>Uma vez por dia, os preços do Mercado da Steam chegam pelo
+    <p class="status-muted">Uma vez por dia, os preços do Mercado da Steam chegam pelo
     Skinstrack, um serviço que os coleta, com algumas horas de atraso. A
     Steam passou a recusar as consultas vindas do servidor do Lodout em
     28/11. Sem dado novo, o site tenta de novo em 1 hora e, enquanto isso,
     mostra os valores guardados.</p>
     {% else %}
-    <p>A cada 6 horas, os preços são atualizados. Se a Steam pede pausa, a
+    <p class="status-muted">A cada 6 horas, os preços são atualizados. Se a Steam pede pausa, a
     coleta espera; após 45 minutos, termina e os itens restantes mantêm o
     preço anterior. Sem resposta da Steam, tenta de novo em 1 hora.</p>
     {% endif %}
@@ -104,13 +106,15 @@
       {% endfor %}
     </div>
     <p class="status-muted">{{ ciclos_sucesso_txt }} (mais antigo à esquerda, mais recente à direita)</p>
-    {% if ciclos_completos_txt %}
+    {#- "sem pausa da Steam" e o ritmo só valem com a coleta direto na
+        Steam; com fonte de fora (04/12) eram números da época do bloqueio. #}
+    {% if ciclos_completos_txt and not fonte_precos() %}
     <p class="status-muted">{{ ciclos_completos_txt }}</p>
     {% endif %}
     {% set ultimo = ciclos[0] %}
     {% if ultimo.alvos %}
     <p class="cobertura-ciclo">Na última coleta, <strong>{{ ultimo.itens }} de {{ ultimo.alvos }}</strong> itens vieram com preço novo{% if ultimo.mantidos %}; {{ ultimo.mantidos }} {{ "mantém" if ultimo.mantidos == 1 else "mantêm" }} o preço anterior, com aviso{% endif %}.</p>
-    {% if ultimo.ritmo and ultimo.ritmo > 1 %}
+    {% if ultimo.ritmo and ultimo.ritmo > 1 and not fonte_precos() %}
     {% set vezes = ("%.2f"|format(ultimo.ritmo)).rstrip("0").rstrip(".")|replace(".", ",") %}<p class="status-muted">Esta coleta andou {{ vezes }} {{ "vez" if ultimo.ritmo < 1.95 else "vezes" }} mais devagar que o normal, com mais espera entre um item e outro, porque a anterior teve pausas da Steam. O ritmo volta ao normal depois de coletas sem pausa.</p>
     {% endif %}
     {% if ultimo.em_espera %}
@@ -128,7 +132,7 @@
          de 288, o título dizia 40 (crítica 29/11). Conta pelo total. #}
       {% set sem_preco = [ultimo.alvos - ultimo.itens - (ultimo.mantidos or 0), ultimo.falhas|length]|max if ultimo.alvos else ultimo.falhas|length %}
       <summary>Itens que ficaram sem preço novo ({{ sem_preco }})</summary>
-      <p class="status-muted">A Steam não enviou preço para estes itens nesta coleta (pausa ou ninguém vendendo). A próxima coleta tenta de novo.{% if sem_preco > ultimo.falhas|length %} A lista mostra os primeiros {{ ultimo.falhas|length }}.{% endif %}</p>
+      <p class="status-muted">{% if fonte_precos() %}A fonte de preços não trouxe estes itens nesta coleta (sem anúncio agora ou fora da base dela).{% else %}A Steam não enviou preço para estes itens nesta coleta (pausa ou ninguém vendendo).{% endif %} A próxima coleta tenta de novo.{% if sem_preco > ultimo.falhas|length %} A lista mostra os primeiros {{ ultimo.falhas|length }}.{% endif %}</p>
       <ul>
         {% for nome in ultimo.falhas %}<li>{{ nome|nome_pt }}</li>{% endfor %}
       </ul>

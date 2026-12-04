@@ -19060,7 +19060,8 @@ table.tabela-top20 .celula-no-top {
 }
 
 .estado-scan-proximo {
-  font-family: var(--font-mono);
+  /* Frases na fonte do texto (pedido do usuário, 04/12); números tabulares. */
+  font-family: inherit;
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -19072,7 +19073,7 @@ table.tabela-top20 .celula-no-top {
 
 .cobertura-ciclo,
 .falhas-ciclo {
-  font-family: var(--font-mono);
+  font-family: inherit;
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }

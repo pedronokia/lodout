@@ -1769,13 +1769,20 @@ def create_app() -> Flask:
             and scan_store.ciclo_sem_pausa(c))
         resumo_top = scan_store.resumo_rodadas_top()
         rodada_top = scan_store.load_rodada_top()
+        top20_quando = None
         if rodada_top:
             rodada_top = dict(rodada_top,
                               quando=scan_store.idade_txt(rodada_top["ts"]))
+            # A coleta completa também atualiza o Top 20 (04/12): o cartão
+            # dizia "há 13 h" com a coleta de 7 h atrás. Vale a mais recente.
+            scan_top = scan_store.load_last_scan() or {}
+            top20_quando = scan_store.idade_txt(
+                max(float(rodada_top["ts"]), float(scan_top.get("ts") or 0)))
         visitas_total = visits.total()
         return render_template(
             "status.html",
             rodada_top=rodada_top,
+            top20_quando=top20_quando,
             cobertura=_cobertura_coleta(ciclos[0] if ciclos else None),
             estado_scan=_estado_do_scan(
                 scan_progress.carregar(), ciclos,

@@ -224,3 +224,55 @@ def test_proxima_atualizacao_usa_a_fonte_do_texto():
     """Pedido do usuário (04/12): sem a fonte mono no meio da linha de status."""
     regra = _ultima_regra(_css(), ".badge-cooldown")
     assert "font-family: inherit" in regra and "tabular-nums" in regra
+
+
+# ── Status (04/12, a partir da captura do usuário) ───────────────────
+
+def _status_csmarket(monkeypatch, client):
+    agora = time.time()
+    _scan(monkeypatch, [{"name": "A", "score": 70, "price": 1.0, "fonte": "csmarket",
+                         "coletado_em": agora - 7 * 3600}])
+    original = scan_store.load_last_scan
+    monkeypatch.setattr(scan_store, "load_last_scan",
+                        lambda *a, **k: dict(original(), ts=agora - 7 * 3600))
+    monkeypatch.setattr(scan_store, "load_rodada_top",
+                        lambda *a, **k: {"ts": agora - 13 * 3600, "itens": 20, "alvos": 20})
+    monkeypatch.setattr(scan_store, "load_historico_ciclos", lambda *a, **k: [
+        {"ts": agora - 7 * 3600, "itens": 274, "alvos": 288, "mantidos": 8, "duracao_min": 4.8,
+         "sucesso": True, "ritmo": 1.46, "falhas": ["Item X"], "pausas_429": 0}])
+    return client.get("/status").data.decode("utf-8")
+
+
+def test_status_top20_mostra_a_atualizacao_mais_recente(client, monkeypatch):
+    html = _status_csmarket(monkeypatch, client)
+    cartao = html.split("Última atualização do Top 20", 1)[1].split("</div>", 1)[0]
+    assert "há 7 h" in cartao
+    assert "Última rodada entre coletas há 13 h" in html
+
+
+def test_status_com_fonte_de_fora_sem_textos_da_steam(client, monkeypatch):
+    html = _status_csmarket(monkeypatch, client)
+    assert "mais devagar que o normal" not in html
+    assert "sem pausa da Steam" not in html
+    assert "A fonte de preços não trouxe estes itens" in html
+    assert "A Steam não enviou preço para estes itens" not in html
+
+
+def test_status_sem_repetir_a_cobertura(client, monkeypatch):
+    html = _status_csmarket(monkeypatch, client)
+    # A frase "Na última coleta, 274 de 288 itens..." fica; a linha de
+    # cobertura não repete esses números.
+    antes_da_tabela = html.split('class="tabela-candidatos tabela-status"', 1)[0]
+    assert antes_da_tabela.count("274 de 288") == 1
+    assert "274 de 288</strong> itens vieram" in antes_da_tabela
+    assert "itens com preço novo (" not in html
+
+
+def test_status_frases_na_fonte_do_texto():
+    css = _css()
+    for sel in (".estado-scan-proximo", ".cobertura-ciclo,\n.falhas-ciclo"):
+        assert "font-family: inherit" in _ultima_regra(css, sel), sel
+    from pathlib import Path
+    tpl = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates"
+           / "status.html").read_text(encoding="utf-8")
+    assert '<p class="status-muted">Uma vez por dia, os preços, as encomendas' in tpl
