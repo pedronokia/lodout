@@ -19,6 +19,7 @@ ENTRADAS = [
             "Para buscadores, o preço só aparece como oferta quando é do dia; itens com preço guardado de outra fonte não aparecem como oferta.",
             "Minha conta: a coluna “Venda por” voltou a mostrar “Sem prejuízo” e “Lucrar X%” um embaixo do outro, dentro da tabela (o segundo preço saía para fora e os textos se sobrepunham). No celular, o resumo volta a ficar em 2 × 2, sem valores um em cima do outro.",
             "Cartões da página inicial: o motivo da nota ganhou espaço dentro da moldura (o texto encostava na borda).",
+            "Página inicial: “Próxima atualização” usa a mesma fonte do resto da linha de status.",
         ],
     },
     {

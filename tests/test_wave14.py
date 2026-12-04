@@ -218,3 +218,9 @@ def test_gaveta_do_motivo_tem_respiro():
     """A moldura do "Por quê" do cartão deixava o texto colado no filete."""
     regra = _ultima_regra(_css(), ".detalhe-motivo,\n.detalhe-motivo-cartao")
     assert "padding:" in regra and "border-left: 2px solid var(--accent)" in regra
+
+
+def test_proxima_atualizacao_usa_a_fonte_do_texto():
+    """Pedido do usuário (04/12): sem a fonte mono no meio da linha de status."""
+    regra = _ultima_regra(_css(), ".badge-cooldown")
+    assert "font-family: inherit" in regra and "tabular-nums" in regra

@@ -19434,7 +19434,9 @@ table.tabela-top20 .celula-no-top {
 /* 135. Badge de cooldown: etiqueta técnica reta 4px consistente com demais selos. */
 .badge-cooldown {
   border-radius: 4px;
-  font-family: var(--font-mono);
+  /* Fonte do texto, não a mono (pedido do usuário, 04/12): no meio da
+     linha de status ela destoava; os números seguem tabulares. */
+  font-family: inherit;
   font-size: var(--fs-2xs);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
