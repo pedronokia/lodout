@@ -139,3 +139,23 @@ def test_barras_ultimo_dia_nao_encavala_com_o_anterior():
     assert ">30/11<" in svg        # o último dia sempre aparece
     assert ">29/11<" not in svg    # o rótulo regular colado nele sai
     assert ">25/11<" in svg
+
+
+def test_line_chart_aria_label_escapado_e_sparkline_oculto():
+    spark = charts.line_chart_svg([{"total": 1.0}, {"total": 2.0}])
+    assert 'aria-hidden="true"' in spark
+    assert 'focusable="false"' in spark
+
+    rotulado = charts.line_chart_svg(
+        [{"total": 1.0}, {"total": 2.0}],
+        aria_label='Preço de "A & B"',
+    )
+    assert 'role="img"' in rotulado
+    assert 'aria-label="Preço de &quot;A &amp; B&quot;"' in rotulado
+    assert 'aria-hidden="true"' not in rotulado
+
+
+def test_bar_chart_aceita_aria_label_personalizado():
+    svg = charts.bar_chart_svg([3, 5], ["01/12", "02/12"], aria_label="Visitas por dia")
+    assert 'aria-label="Visitas por dia"' in svg
+    assert 'focusable="false"' in svg

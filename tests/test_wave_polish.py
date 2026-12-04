@@ -191,3 +191,34 @@ def test_wave10_inputs_mobile_inputmode_e_autocomplete():
 
     al = (TEMPLATES / "admin_login.html").read_text(encoding="utf-8")
     assert 'autocomplete="current-password"' in al
+
+
+# =========================================================================
+# Wave 11 — Blocos 61 a 66 (SW, Cache HTTP, Charts A11y, Copy/Share, Comparar)
+# =========================================================================
+
+def test_wave11_sw_teto_cache_e_quota_guard():
+    sw = (STATIC / "sw.js").read_text(encoding="utf-8")
+    assert "MAX_STATIC_ENTRIES = 60" in sw
+    assert "cache.put(event.request, resp.clone()).catch(" in sw
+
+
+def test_wave11_http_cache_offline_e_api_health():
+    srv = (STATIC.parent / "server.py").read_text(encoding="utf-8")
+    assert 'resp.headers["Cache-Control"] = "public, max-age=3600"' in srv
+    assert 'resp.headers["Cache-Control"] = "no-store"' in srv
+
+
+def test_wave11_app_js_clipboard_fallback_e_clear_timeout():
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert "function copiarComFallback(" in js
+    assert 'document.execCommand("copy")' in js
+    assert "clearTimeout(btnCompartilhar._compartilharTimer)" in js
+
+
+def test_wave11_comparar_botao_copiar_link_e_live_region():
+    html = (TEMPLATES / "comparar.html").read_text(encoding="utf-8")
+    assert "botao-copiar-comparar" in html
+    assert 'data-copiar-texto="{{ request.url }}"' in html
+    assert "copiar_preco.js" in html
+    assert 'aria-live="polite" data-copiado' in html
