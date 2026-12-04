@@ -421,7 +421,15 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   com nota) não muda de formato -- testes exigem `urlset`; o catálogo vai em
   `/sitemap-catalogo.xml` (`catalogo.nomes_para_sitemap`, mesma validade de
   30 dias da busca, `lastmod` = data do preço, teto de 50 mil), listado no
-  `robots.txt` antes do principal.
+  `robots.txt` antes do principal. Wave 14 (04/12): a home tem UM `<h1>` (a
+  tese); o destaque do dia é `<h2 class="hero-title">`, mesmo visual. Item
+  com nota: `Offer` só com `preco_fresco` (`_preco_fresco`: até 36 h e nunca
+  `fora_da_fonte`). Item do catálogo: linha "Nos últimos 7 dias, o menor
+  anúncio subiu X%" (`_variacao_do_catalogo`, histórico do Skinstrack; texto,
+  não gráfico, pela página enxuta de 21/11). Ícones de 40 px: `srcset` com
+  1x (`icone_1x`, 48 px), 2x (`icone_mini`, 96) e 3x; o 48 sai da cópia em
+  disco, sem rede. Em server.py, data com `datetime`, não `time.strftime`: a
+  regressão visual troca `server.time` por um relógio que só tem `time()`.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

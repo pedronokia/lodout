@@ -14,6 +14,9 @@ ENTRADAS = [
             "Os itens do Mercado que ainda não têm nota, com preço dos últimos 30 dias, agora aparecem para os buscadores, com a data do preço. Item com preço parado há mais tempo fica de fora.",
             "Nos resultados de busca, a página de um item pode mostrar o preço do Mercado da Steam, mas só quando o preço é do dia.",
             "Corrigido: o endereço de itens com “&” no nome (como a Dreams & Nightmares Case) saía errado para os buscadores.",
+            "Página de um item ainda sem nota: diz quanto o menor anúncio subiu ou caiu na última semana.",
+            "Os ícones das listas carregam numa versão menor em telas comuns, deixando o Ranking mais leve.",
+            "Para buscadores, o preço só aparece como oferta quando é do dia; itens com preço guardado de outra fonte não aparecem como oferta.",
         ],
     },
     {
