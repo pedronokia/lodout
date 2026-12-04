@@ -3,7 +3,19 @@
 // usuário, 17/11). Sem JS, o valor continua visível para copiar à mão.
 (function () {
   "use strict";
-  var aviso = document.querySelector("[data-copiado]");
+  function obterAviso() {
+    var el = document.querySelector("[data-copiado]");
+    if (!el && document.body) {
+      el = document.createElement("p");
+      el.className = "visualmente-oculto";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      el.setAttribute("aria-atomic", "true");
+      el.setAttribute("data-copiado", "");
+      document.body.appendChild(el);
+    }
+    return el;
+  }
   document.addEventListener("click", function (e) {
     var botao = e.target.closest && e.target.closest("[data-copiar-preco], [data-copiar-texto]");
     if (!botao) return;
@@ -14,6 +26,7 @@
       botao.classList.toggle("copiado", ok);
       botao.setAttribute("aria-pressed", ok ? "true" : "false");
       botao.setAttribute("data-dica", ok ? "copiado" : "não deu: copie à mão");
+      var aviso = obterAviso();
       if (aviso) aviso.textContent = ok
         ? (ehTexto ? "Copiado para a área de transferência." : "Copiado: " + numero + ". Na Steam, cole no preço da encomenda.")
         : "Não foi possível copiar. O valor é " + numero + ".";
