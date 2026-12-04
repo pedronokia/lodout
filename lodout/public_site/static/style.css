@@ -15930,6 +15930,29 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     max-width: calc(100vw - 32px);
     text-align: center;
   }
+
+  /* === WAVE 17B MOBILE: HERO-ITEM-ACOES CATALOGO 1+2 SIMETRICO === */
+  .hero-item-corpo .hero-item-acoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    margin: var(--sp-3) 0 0;
+  }
+
+  .hero-item-corpo .hero-item-acoes .botao-acao {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-item-corpo .hero-item-acoes .botao-copiar,
+  .hero-item-corpo .hero-item-acoes .botao-favorito {
+    width: 100%;
+    min-width: 0;
+    padding: 0 8px;
+    font-size: var(--fs-xs);
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -20684,10 +20707,10 @@ main.pagina-glossario {
   max-width: var(--largura-conteudo);
 }
 
-main.pagina-texto > p,
-main.pagina-texto > ul,
-main.pagina-texto > ol,
-main.pagina-texto > section:not(.resumo-cards):not(.tabela-wrap) {
+main.pagina-texto:not(.pagina-item) > p,
+main.pagina-texto:not(.pagina-item) > ul,
+main.pagina-texto:not(.pagina-item) > ol,
+main.pagina-texto:not(.pagina-item) > section:not(.resumo-cards):not(.tabela-wrap) {
   max-width: var(--largura-texto);
 }
 
@@ -20891,4 +20914,17 @@ button.copiar-preco.api-copiar-btn {
   background: var(--surface-hover);
   border-color: var(--border-strong);
   color: var(--text-bright);
+}
+
+/* === WAVE 17B DESKTOP: HERO-ITEM-ACOES CATALOGO EM LINHA A ESQUERDA === */
+@media (min-width: 641px) {
+  .hero-item-corpo .hero-item-acoes {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    margin: var(--sp-4) 0 0;
+  }
 }
