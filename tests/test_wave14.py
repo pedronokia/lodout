@@ -137,3 +137,44 @@ def test_item_do_catalogo_mostra_a_variacao(client, tmp_path, monkeypatch):
     _serie(monkeypatch, [[agora - 7 * DIA, 10.0, None, 1], [agora, 9.0, None, 1]])
     html = client.get("/item/AK-47 | Var (Field-Tested)").data.decode("utf-8")
     assert '<p class="card-coleta">Nos últimos 7 dias, o menor anúncio caiu 10,0%.</p>' in html
+
+
+# ── Bloco 82: ícone de 48 px para tela comum ─────────────────────────
+
+def test_filtro_icone_1x():
+    from lodout.public_site.server import _icone_1x
+    assert _icone_1x("/icone/abc.webp?v=3") == "/icone/abc.webp?v=3&tam=48"
+    assert _icone_1x("/icone/abc.webp?v=3&tam=96") == "/icone/abc.webp?v=3&tam=96"
+    assert _icone_1x("https://outro.site/x.png") == "https://outro.site/x.png"
+    assert _icone_1x(None) is None
+
+
+def test_quadros_de_40px_oferecem_1x_2x_e_3x():
+    from pathlib import Path
+    pasta = Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates"
+    achados = 0
+    for arq in pasta.glob("*.html"):
+        for tag in re.findall(r"<img [^>]*>", arq.read_text(encoding="utf-8")):
+            if 'width="40"' in tag and "icon_url" in tag:
+                achados += 1
+                assert "|icone_1x }} 1x" in tag and "|icone_mini }} 2x" in tag, f"{arq.name}: {tag[:120]}"
+                assert 'src="{{' in tag and "|icone_1x }}\" srcset" in tag, f"{arq.name}"
+    assert achados >= 5
+
+
+def test_icone_48_sai_da_copia_em_disco_sem_rede(tmp_path, monkeypatch):
+    from io import BytesIO
+
+    from PIL import Image
+
+    from lodout.public_site import icon_cache
+    monkeypatch.setattr(icon_cache, "_CACHE_DIR", tmp_path)
+
+    def sem_rede(*a, **k):
+        raise AssertionError("não devia ir à rede")
+    monkeypatch.setattr(icon_cache, "_baixar_original", sem_rede)
+    buf = BytesIO()
+    Image.new("RGBA", (384, 384), (200, 30, 30, 255)).save(buf, "WEBP")
+    icon_cache._gravar(icon_cache._caminho("abc123", 384), buf.getvalue())
+    dados = icon_cache.obter("abc123", 48)
+    assert dados and Image.open(BytesIO(dados)).size == (48, 48)

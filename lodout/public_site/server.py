@@ -396,6 +396,7 @@ def create_app() -> Flask:
     # ao contrário de uma macro Jinja (que exige `{% import %}` em cada
     # arquivo).
     app.jinja_env.filters["icone_mini"] = _icone_mini
+    app.jinja_env.filters["icone_1x"] = _icone_1x
     app.jinja_env.filters["nota_classe"] = _nota_classe
     app.jinja_env.filters["rotulo_caixa_partes"] = _rotulo_caixa_partes
     app.jinja_env.filters["nota_anel"] = _nota_anel
@@ -2525,6 +2526,14 @@ def _data_extenso(iso: str) -> str:
     except ValueError:
         return str(iso)
     return f"{d.day} de {_MESES_PT[d.month - 1]} de {d.year}"
+
+
+def _icone_1x(url: "str | None") -> "str | None":
+    """Ícone em 48px para quadros de 40px em tela de densidade 1 (bloco 82,
+    04/12): antes a tela comum baixava o de 96 (faltava a opção 1x)."""
+    if not url or "/icone/" not in url or "tam=" in url:
+        return url
+    return url + ("&" if "?" in url else "?") + "tam=48"
 
 
 def _icone_mini(url: "str | None") -> "str | None":
