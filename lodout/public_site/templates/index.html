@@ -27,7 +27,12 @@
     "@type": "WebSite",
     "name": "Lodout",
     "url": "{{ request.url_root }}",
-    "description": "Análise do mercado de skins de Counter-Strike 2, com notas e preços a partir de dados públicos do Mercado da Steam."
+    "description": "Análise do mercado de skins de Counter-Strike 2, com notas e preços a partir de dados públicos do Mercado da Steam.",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": {"@type": "EntryPoint", "urlTemplate": "{{ request.url_root }}?q={search_term_string}"},
+      "query-input": "required name=search_term_string"
+    }
   }
   </script>
 </head>
