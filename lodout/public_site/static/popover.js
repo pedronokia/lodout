@@ -4,7 +4,13 @@
 // fechava com Esc. Ao fechar com Esc, o foco volta para o botão.
 (function () {
   "use strict";
+  var SELETOR_BASE = ".menu-acoes-item, .popover-legenda, .como-ler, .separar-lote";
   var SELETOR = ".menu-acoes-item[open], .popover-legenda[open], .como-ler[open], .separar-lote[open]";
+  function sincronizarAria(det) {
+    var resumo = det && det.querySelector ? det.querySelector(":scope > summary") : null;
+    if (resumo) resumo.setAttribute("aria-expanded", det.open ? "true" : "false");
+  }
+  document.querySelectorAll(SELETOR_BASE).forEach(sincronizarAria);
   document.addEventListener("click", function (e) {
     document.querySelectorAll(SELETOR).forEach(function (det) {
       if (!det.contains(e.target)) det.open = false;
@@ -21,7 +27,9 @@
   });
   document.addEventListener("toggle", function (e) {
     var alvo = e.target;
-    if (!alvo || !alvo.open || !alvo.classList || !alvo.classList.contains("menu-acoes-item")) return;
+    if (!alvo || !alvo.matches || !alvo.matches(SELETOR_BASE)) return;
+    sincronizarAria(alvo);
+    if (!alvo.open || !alvo.classList || !alvo.classList.contains("menu-acoes-item")) return;
     document.querySelectorAll(".menu-acoes-item[open]").forEach(function (outro) {
       if (outro !== alvo) outro.open = false;
     });
