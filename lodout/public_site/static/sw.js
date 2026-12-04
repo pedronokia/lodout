@@ -11,6 +11,7 @@ const CACHE = "lodout-static-v1";
 // preço nem nota -- só avisa que o site precisa de conexão. Antes, o app
 // instalado aberto sem internet mostrava o erro do navegador.
 const OFFLINE = "/offline";
+const MAX_STATIC_ENTRIES = 60;
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
@@ -59,16 +60,24 @@ self.addEventListener("fetch", function (event) {
           // Só guarda resposta 200 da mesma origem: evita envenenar o cache
           // com um 502/503 transitório naquela versão ?v=.
           if (resp && resp.status === 200 && resp.type === "basic") {
-            cache.put(event.request, resp.clone());
-            // Remove versões (?v=) antigas do mesmo arquivo para o cache
-            // não crescer a cada deploy.
+            cache.put(event.request, resp.clone()).catch(function () {});
+            // Remove versões (?v=) antigas do mesmo arquivo e impõe teto
+            // para o cache estático não crescer indefinidamente.
             cache.keys().then(function (chaves) {
+              var restantes = [];
               chaves.forEach(function (req) {
                 var u = new URL(req.url);
                 if (u.pathname === url.pathname && req.url !== event.request.url) {
                   cache.delete(req);
+                } else if (u.pathname !== OFFLINE) {
+                  restantes.push(req);
                 }
               });
+              if (restantes.length > MAX_STATIC_ENTRIES) {
+                restantes.slice(0, restantes.length - MAX_STATIC_ENTRIES).forEach(function (req) {
+                  cache.delete(req);
+                });
+              }
             }).catch(function () {});
           }
           return resp;
