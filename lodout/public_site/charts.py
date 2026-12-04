@@ -79,8 +79,11 @@ def line_chart_svg(series: "list[dict]", width: int = 640, height: int = 160,
     # Build SVG with accessibility attributes
     svg_attrs = f'viewBox="0 0 {width} {height}" class="{css_class}" '
     if aria_label:
-        svg_attrs += f'role="img" aria-label="{aria_label}" '
-    svg_attrs += f'preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"'
+        label_esc = _xml_escape(aria_label, {'"': '&quot;'})
+        svg_attrs += f'role="img" aria-label="{label_esc}" '
+    else:
+        svg_attrs += 'aria-hidden="true" '
+    svg_attrs += 'focusable="false" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"'
 
     return (
         f'<svg {svg_attrs}>'
@@ -94,7 +97,8 @@ def line_chart_svg(series: "list[dict]", width: int = 640, height: int = 160,
 
 def bar_chart_svg(valores: "list[float]", dias: "list[str]",
                   titulos: "list[str] | None" = None, width: int = 640,
-                  height: int = 180, css_class: str = "grafico-barras") -> str:
+                  height: int = 180, css_class: str = "grafico-barras",
+                  aria_label: str = "Gráfico de barras") -> str:
     """Barras verticais com o dia embaixo e o valor em cima (contagens
     por dia, como as visitas do /status -- revisão 20/11).
 
@@ -138,7 +142,8 @@ def bar_chart_svg(valores: "list[float]", dias: "list[str]",
             f'rx="2" class="barra"/>{valor_txt}{dia_txt}</g>')
     linha_base = (f'<line x1="{lado}" y1="{topo + area_h + 0.5:.1f}" '
                   f'x2="{width - lado}" y2="{topo + area_h + 0.5:.1f}" class="barra-base"/>')
+    label_esc = _xml_escape(aria_label or "Gráfico de barras", {'"': '&quot;'})
     return (
         f'<svg viewBox="0 0 {width} {height}" class="{css_class}" role="img" '
-        f'aria-label="Gráfico de barras" xmlns="http://www.w3.org/2000/svg">'
+        f'aria-label="{label_esc}" focusable="false" xmlns="http://www.w3.org/2000/svg">'
         f'{linha_base}{"".join(partes)}</svg>')

@@ -1724,7 +1724,8 @@ def create_app() -> Flask:
         grafico_visitas = charts.bar_chart_svg(
             valores_visitas,
             [date.fromisoformat(dia).strftime("%d/%m") for dia, _q in serie],
-            rotulos_visitas)
+            rotulos_visitas,
+            aria_label="Visitas por dia")
         grafico_visitas_legenda = (
             f"De {min(valores_visitas)} a {max(valores_visitas)} visitas por dia "
             f"nos últimos {len(valores_visitas)} dias."
@@ -2176,6 +2177,7 @@ def _resumo_usuarios_admin(
                 [f"{d.strftime('%d/%m/%Y')} — {q} "
                  f"{'nova conta' if q == 1 else 'novas contas'}"
                  for d, q in dias_serie],
+                aria_label="Novas contas por dia",
             )
 
     sids_validos = {str(r[0] or "") for r in linhas}
