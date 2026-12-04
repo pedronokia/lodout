@@ -59,7 +59,8 @@ def test_buscas_sem_resultado_somam_e_ordenam(tmp_path):
     assert buscas.mais_buscados(path=tmp_path / "outro.json") == []
 
 
-def test_home_registra_so_a_busca_que_nao_achou_nada(client, monkeypatch):
+def test_home_registra_so_a_busca_que_nao_achou_nada(client, monkeypatch, tmp_path):
+    monkeypatch.setattr(buscas, "_caminho_sem_resultado", lambda: tmp_path / "sem.json")
     _scan(monkeypatch, [{"name": "AK-47 | Redline (Field-Tested)", "score": 60, "price": 20.0}])
     client.get("/?q=redline")
     client.get("/?q=zzzqqq")
@@ -67,7 +68,8 @@ def test_home_registra_so_a_busca_que_nao_achou_nada(client, monkeypatch):
     assert buscas.sem_resultado() == [("zzzqqq", 2)]
 
 
-def test_admin_mostra_buscas_sem_resultado_escapadas(monkeypatch):
+def test_admin_mostra_buscas_sem_resultado_escapadas(monkeypatch, tmp_path):
+    monkeypatch.setattr(buscas, "_caminho_sem_resultado", lambda: tmp_path / "sem.json")
     monkeypatch.setattr("lodout.public_site.server._ADMIN_PASSWORD_HASH",
                         generate_password_hash("senha-admin-segura"))
     buscas.registrar_sem_resultado("<b>luva</b>")
