@@ -15953,6 +15953,19 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     padding: 0 8px;
     font-size: var(--fs-xs);
   }
+
+  /* === LOTE 14 MOBILE: FIX INPUT 240PX ESTICADO NA PAGINA 404 === */
+  .form-404 {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-404 input[type="search"] {
+    flex: 0 0 auto;
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
