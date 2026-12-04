@@ -3,6 +3,7 @@ de preço no item do catálogo e ícones no tamanho certo."""
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import re
 import time
 
@@ -294,3 +295,14 @@ def test_gaveta_ver_mais_sem_caixa_dentro_de_caixa():
     assert "border-bottom: 0" in itens
     # O extrato da página do item segue emoldurado.
     assert "border: 1px solid var(--border)" in _ultima_regra(css, ".lista-breakdown.lista-motivos > li")
+
+
+def test_icones_pequenos_com_halo_claro_atras_da_arma():
+    """04/12: no Ranking o quadro quase preto engolia a arte escura das
+    armas. Ícone pequeno com imagem ganha um halo claro no centro."""
+    css = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "static" / "style.css").read_text(encoding="utf-8")
+    inicio = css.index("/* === FUNDO DOS ÍCONES PEQUENOS (04/12)")
+    bloco = css[inicio:css.index("}", inicio)]
+    assert ".icone-item-quadro.icone-item-quadro-compacto.icone-item-quadro-com-imagem" in bloco
+    assert ".tabela-itens .icone-item-quadro.icone-item-quadro-com-imagem" in bloco
+    assert "radial-gradient(circle at 50% 45%, rgba(220, 228, 240, 0.18)" in bloco

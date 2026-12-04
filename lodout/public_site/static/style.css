@@ -20005,3 +20005,14 @@ table.tabela-conta .linha-posicao:not(.linha-sem-custo) .venda-por-bloco {
   border-bottom: 0;
   padding: 2px 0;
 }
+
+/* === FUNDO DOS ÍCONES PEQUENOS (04/12) ===
+   A arte das armas é escura e o quadro quase preto (branco a 3%) a
+   engolia: no Ranking os ícones pareciam apagados (captura do usuário).
+   Um halo claro no centro, neutro, separa a arma do fundo sem brigar
+   com a cor da raridade na borda. Vale para todo ícone pequeno com
+   imagem (Ranking, Minha conta, Lista); sem imagem, fica o losango. */
+.icone-item-quadro.icone-item-quadro-compacto.icone-item-quadro-com-imagem,
+.tabela-itens .icone-item-quadro.icone-item-quadro-com-imagem {
+  background: radial-gradient(circle at 50% 45%, rgba(220, 228, 240, 0.18), rgba(220, 228, 240, 0.05) 70%);
+}
