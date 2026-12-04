@@ -2459,26 +2459,36 @@ def _int_br(n: int) -> str:
 
 
 def _negociacao_do_dia(item: dict, fila: "dict | None") -> "dict | None":
+    """Bloco 93 (04/12): além de `texto` (frase inteira), devolve `partes`
+    [(trecho, termo do Glossário ou None)] para o template ligar
+    "encomendas" ao Glossário sem montar HTML aqui."""
     vendas = item.get("volume")
     if not isinstance(vendas, (int, float)) or isinstance(vendas, bool) or vendas < 0:
         return None
     vendas = int(vendas)
-    texto = f"Nas últimas 24 h: {_int_br(vendas)} {'venda' if vendas == 1 else 'vendas'}."
+    partes = [(f"Nas últimas 24 h: {_int_br(vendas)} {'venda' if vendas == 1 else 'vendas'}.", None)]
     # Encomendas e anúncios são o retrato de agora, não das 24 h.
     agora = []
     pedidos = (fila or {}).get("pedidos")
     pedidos = (int(pedidos) if isinstance(pedidos, (int, float))
                and not isinstance(pedidos, bool) and pedidos >= 0 else None)
     if pedidos is not None:
-        agora.append(f"{_int_br(pedidos)} {'encomenda esperando' if pedidos == 1 else 'encomendas esperando'}")
+        agora.append([(f"{_int_br(pedidos)} ", None),
+                      ("encomenda" if pedidos == 1 else "encomendas", "termo-encomenda"),
+                      (" esperando", None)])
     oferta = item.get("supply")
     if isinstance(oferta, (int, float)) and not isinstance(oferta, bool) and oferta >= 0:
-        agora.append(f"{_int_br(int(oferta))} à venda")
+        agora.append([(f"{_int_br(int(oferta))} à venda", None)])
     if agora:
-        texto += " Agora: " + " e ".join(agora) + "."
+        partes.append((" Agora: ", None))
+        for i, trecho in enumerate(agora):
+            if i:
+                partes.append((" e ", None))
+            partes.extend(trecho)
+        partes.append((".", None))
     contraste = (pedidos is not None and pedidos >= _FILA_GRANDE_MIN
                  and pedidos >= _FILA_SOBRE_VENDAS * max(vendas, 1))
-    return {"texto": texto, "contraste": contraste}
+    return {"texto": "".join(t for t, _ in partes), "partes": partes, "contraste": contraste}
 
 
 # Variação do item do catálogo (bloco 81, 04/12): uma linha de texto, não

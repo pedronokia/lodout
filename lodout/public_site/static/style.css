@@ -20049,3 +20049,48 @@ table.tabela-conta .linha-posicao:not(.linha-sem-custo) .venda-por-bloco {
 .resumo-cards-item .card-label .card-label-termo {
   padding-block: 4px;
 }
+
+/* === POLIMENTO DO TOPO E DA CONTA (04/12) ===
+   Topo: sem foto da Steam, "Conta" encostava na borda da pílula (o
+   respiro de 3px é para o avatar); "Sair" tinha 32px ao lado de 36px e
+   era redondo ao lado de cantos de 6px.
+   Conta no computador: "R$ 43,50 cada" numa linha só (o "cada" descia
+   sozinho e a célula ficava com três linhas); nas ações do item fora do
+   inventário, a primeira linha é sempre "Está anunciado" e a segunda,
+   "Vendi" e "remover" -- antes cada linha quebrava num ponto diferente. */
+.conta-pill:not(:has(.conta-avatar)) { padding-left: 12px; }
+@media (min-width: 641px) {
+  .conta-sair {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 6px;
+    border-color: var(--border);
+    box-shadow: none;
+  }
+}
+@media (min-width: 1001px) {
+  .tabela-conta .celula-numero .valor-cada {
+    display: inline;
+    margin: 0;
+  }
+  body.pagina-conta table.tabela-conta .item-fora > .item-fora-pergunta,
+  body.pagina-conta table.tabela-conta .item-fora > .form-anunciado { flex: 0 0 100%; }
+  body.pagina-conta table.tabela-conta .item-fora > .vendi,
+  body.pagina-conta table.tabela-conta .item-fora > .form-remover { align-self: center; }
+}
+
+/* === LINHA DE VENDAS LIGADA AO GLOSSÁRIO (bloco 93, 04/12) ===
+   "encomendas" e o aviso de fila grande levam ao termo no Glossário; o
+   sublinhado pontilhado é o mesmo dos rótulos da ficha ("Liquidez"). */
+.card-negociacao .negociacao-termo,
+.card-negociacao a.negociacao-contraste {
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 3px;
+}
+.card-negociacao .negociacao-termo { color: inherit; }
+.card-negociacao .negociacao-termo:hover,
+.card-negociacao a.negociacao-contraste:hover { text-decoration-style: solid; }
+.card-negociacao .negociacao-termo:hover { color: var(--text); }

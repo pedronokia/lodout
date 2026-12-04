@@ -48,7 +48,8 @@
       {"@type": "DefinedTerm", "name": "Raridade", "description": "Categoria fixa da skin, mostrada pela cor da borda: cinza (Consumidor), azul claro (Industrial), azul (Militar), roxo (Restrito), rosa (Secreto), vermelho (Oculto) e dourado (facas, luvas e contrabandeados)."},
       {"@type": "DefinedTerm", "name": "Procura × Oferta", "description": "Vendas por dia em relação aos itens à venda. Abaixo de 1, há mais vendedores que compradores."},
       {"@type": "DefinedTerm", "name": "Taxa da Steam", "description": "15% sobre o que você recebe em cada venda (5% da Steam e 10% do jogo). Todo lucro no Lodout já desconta a taxa."},
-      {"@type": "DefinedTerm", "name": "Encomenda", "description": "Pedido de compra no Mercado: você define o preço e espera alguém vender. As maiores encomendas são atendidas primeiro."}
+      {"@type": "DefinedTerm", "name": "Encomenda", "description": "Pedido de compra no Mercado: você define o preço e espera alguém vender. As maiores encomendas são atendidas primeiro."},
+      {"@type": "DefinedTerm", "name": "Fila grande e pouca venda", "description": "Aviso na página do item: há muitas encomendas esperando, mas poucas vendas nas últimas 24 h. Uma fila longa não quer dizer que o item vende rápido: as encomendas costumam pedir um preço abaixo dos anúncios e só viram venda quando alguém aceita. Para ver o ritmo de verdade, olhe as vendas do dia. É uma descrição do que aconteceu, não uma previsão."}
     ]
   }
   </script>
@@ -85,6 +86,7 @@
       <a href="#termo-procura-oferta">Procura × Oferta</a>
       <a href="#termo-taxa">Taxa da Steam</a>
       <a href="#termo-encomenda">Encomenda</a>
+      <a href="#termo-fila-grande">Fila grande e pouca venda</a>
     </nav>
     {# Cada par dt/dd fica num <div> (agrupamento válido em HTML5 dentro de
        <dl>) pra virar UM item de grid -- sem o wrapper, dt e dd são irmãos
@@ -179,6 +181,11 @@
       <div class="termo-glossario">
       <dt id="termo-encomenda"><strong>Encomenda</strong></dt>
       <dd>Pedido de compra no Mercado: você define o preço e espera alguém vender. As maiores encomendas são atendidas primeiro.</dd>
+      </div>
+
+      <div class="termo-glossario">
+      <dt id="termo-fila-grande"><strong>Fila grande e pouca venda</strong></dt>
+      <dd>Aviso na página do item: há muitas encomendas esperando, mas poucas vendas nas últimas 24 h. Uma fila longa não quer dizer que o item vende rápido: as encomendas costumam pedir um preço abaixo dos anúncios e só viram venda quando alguém aceita. Para ver o ritmo de verdade, olhe as vendas do dia. É uma descrição do que aconteceu, não uma previsão.</dd>
       </div>
     </dl>
   </main>

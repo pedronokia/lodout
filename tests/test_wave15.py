@@ -51,7 +51,7 @@ def test_negociacao_some_sem_o_numero_de_vendas():
     assert server._negociacao_do_dia({"volume": True}, None) is None
     assert server._negociacao_do_dia({"volume": -1}, None) is None
     neg = server._negociacao_do_dia({"volume": 3}, None)
-    assert neg == {"texto": "Nas últimas 24 h: 3 vendas.", "contraste": False}
+    assert neg["texto"] == "Nas últimas 24 h: 3 vendas." and neg["contraste"] is False
 
 
 def test_item_mostra_a_linha_de_vendas_e_o_alerta(client, monkeypatch):
@@ -60,8 +60,11 @@ def test_item_mostra_a_linha_de_vendas_e_o_alerta(client, monkeypatch):
                          "encomenda": {"maior": 3101.96, "pedidos": 1390}}])
     html = client.get("/item/Fila%20Cheia").data.decode("utf-8")
     assert '<p class="card-coleta card-negociacao">' in html
-    assert '<strong class="negociacao-contraste">Fila grande e pouca venda.</strong>' in html
-    assert "Nas últimas 24 h: 1 venda. Agora: 1.390 encomendas esperando e 39 à venda." in html
+    # Bloco 93 (Wave 16): o alerta e "encomendas" viraram links do Glossário.
+    assert '<a class="negociacao-contraste" href="/glossario#termo-fila-grande">Fila grande e pouca venda.</a>' in html
+    assert ("Nas últimas 24 h: 1 venda. Agora: 1.390 "
+            '<a class="negociacao-termo" href="/glossario#termo-encomenda">encomendas</a>'
+            " esperando e 39 à venda.") in html
 
 
 def test_item_sem_vendas_nao_mostra_a_linha(client, monkeypatch):

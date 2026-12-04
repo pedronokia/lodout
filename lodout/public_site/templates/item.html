@@ -117,7 +117,7 @@
       {% endif %}
       {# Vendas do dia ao lado da fila (bloco 85): só descreve, não muda a nota. #}
       {% if negociacao %}
-      <p class="card-coleta card-negociacao">{% if negociacao.contraste %}<strong class="negociacao-contraste">Fila grande e pouca venda.</strong> {% endif %}{{ negociacao.texto }}</p>
+      <p class="card-coleta card-negociacao">{% if negociacao.contraste %}<a class="negociacao-contraste" href="{{ url_for('glossario') }}#termo-fila-grande">Fila grande e pouca venda.</a> {% endif %}{% for trecho, termo in negociacao.partes %}{% if termo %}<a class="negociacao-termo" href="{{ url_for('glossario') }}#{{ termo }}">{{ trecho }}</a>{% else %}{{ trecho }}{% endif %}{% endfor %}</p>
       {% endif %}
       {# A idade do preço já aparece embaixo do preço ("há 4 h"); esta linha
          só aparece quando o preço não foi atualizado na última coleta. #}

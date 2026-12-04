@@ -445,6 +445,22 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   linha inteira de "O que mudou" é o alvo do link (`::after` com `inset: 0`).
   A seção pública "Como a nota se saiu" no Método (resultado do para-frente)
   ficou de fora por decisão do usuário: ver o resultado de 17/12 antes.
+- Wave 16 (04/12, `tests/test_wave16.py`): `NOMES_PT_BUSCA` ganhou caça,
+  esporte, holográfico/dourado/ouro/brilhante/metalizado (-> "(holo)",
+  "(gold)", "(foil)"), dragão, música e os erros "estatrak"/"stattrack".
+  Não entram agente, grafite nem chaveiro: no catálogo, "agent" e "charm" só
+  acham adesivos. Busca que não acha nada é contada à parte, anônima, em
+  `data/buscas_sem_resultado.json` (`buscas.registrar_sem_resultado`, até
+  200 termos) e listada no /admin: é a fonte para novas palavras.
+  `_negociacao_do_dia` devolve também `partes` [(trecho, termo)] e o item
+  liga "encomendas" e "Fila grande e pouca venda" ao Glossário
+  (`#termo-fila-grande`; todo `<dt>` do Glossário precisa do DefinedTerm no
+  JSON-LD). **Id de título vem de `|id_html`**, nunca do título cru: o
+  título traz spans (pipe colado, desgaste) e as aspas fechavam o atributo,
+  vazando HTML na home e no item (corrigido em 04/12; a imagem-base da home
+  tinha gravado o bug). Foco atrás da barra de baixo no celular: medido com
+  Tab real, o Chromium já rola respeitando `scroll-padding-bottom`; nada a
+  fazer (um script de rolagem extra atrapalhava a rolagem suave).
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

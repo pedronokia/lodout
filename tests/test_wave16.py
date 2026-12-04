@@ -79,3 +79,35 @@ def test_admin_mostra_buscas_sem_resultado_escapadas(monkeypatch, tmp_path):
     body = c.get("/admin").get_data(as_text=True)
     assert "Buscas sem resultado" in body
     assert "&lt;b&gt;luva&lt;/b&gt; — 1x" in body
+
+
+# ── Bloco 93: linha de vendas ligada ao Glossário ────────────────────
+
+def test_negociacao_partes_ligam_encomendas_ao_glossario():
+    neg = server._negociacao_do_dia({"volume": 1, "supply": 39}, {"pedidos": 1390})
+    assert neg["texto"] == ("Nas últimas 24 h: 1 venda. "
+                            "Agora: 1.390 encomendas esperando e 39 à venda.")
+    assert ("encomendas", "termo-encomenda") in neg["partes"]
+    assert [t for t, termo in neg["partes"] if termo] == ["encomendas"]
+    so_vendas = server._negociacao_do_dia({"volume": 3}, None)
+    assert so_vendas["partes"] == [("Nas últimas 24 h: 3 vendas.", None)]
+
+
+def test_item_liga_encomendas_e_alerta_ao_glossario(client, monkeypatch):
+    _scan(monkeypatch, [{"name": "Desert Eagle | Blaze (Factory New)", "score": 90, "price": 3332.0,
+                         "volume": 1, "supply": 39,
+                         "encomenda": {"maior": 3329.0, "pedidos": 1399}}])
+    html = client.get("/item/Desert%20Eagle%20%7C%20Blaze%20(Factory%20New)").get_data(as_text=True)
+    assert '<a class="negociacao-contraste" href="/glossario#termo-fila-grande">Fila grande e pouca venda.</a>' in html
+    assert '<a class="negociacao-termo" href="/glossario#termo-encomenda">encomendas</a> esperando' in html
+
+
+def test_glossario_explica_fila_grande_sem_prometer():
+    from pathlib import Path
+    g = (Path(server.__file__).parent / "templates" / "glossario.html").read_text(encoding="utf-8")
+    assert 'id="termo-fila-grande"' in g and 'href="#termo-fila-grande"' in g
+    trecho = g[g.index('id="termo-fila-grande"'):]
+    trecho = trecho[:trecho.index("</dd>")]
+    assert "não uma previsão" in trecho
+    for proibido in ("lucro", "vai subir", "garant"):
+        assert proibido not in trecho.lower()

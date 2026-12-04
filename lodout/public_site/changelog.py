@@ -27,6 +27,11 @@ ENTRADAS = [
             "Página do item: uma linha nova mostra quantas vendas houve nas últimas 24 h, ao lado de quantas encomendas estão esperando e quantos anúncios existem agora. Quando a fila é grande e quase ninguém vende, aparece o aviso “Fila grande e pouca venda”. A nota não mudou.",
             "Busca: nomes em português de facas e luvas funcionam, como “faca borboleta”, “baioneta”, “canivete”, “luvas esportivas” e “luvas de motorista”. O “de” no meio da busca não atrapalha mais.",
             "Celular: no Ranking, a linha inteira de “O que mudou no Top 20” abre o item (antes, só o nome); os rótulos Caixa/Cápsula, Risco e Liquidez do item ficaram mais fáceis de tocar. O endereço /mudancas leva a esta página.",
+            "Corrigido: na página inicial e na página do item, o nome do item em destaque às vezes aparecia com pedaços de código na frente (como “| death-by-kitty-(pouco-usada)-titulo”).",
+            "Busca: mais palavras em português funcionam, como “adesivo holográfico”, “adesivo dourado”, “brilhante”, “faca de caça”, “luvas de esporte”, “AWP dragão” e “kit de música”. Escrever “estatrak” ou “stattrack” também acha os itens StatTrak™.",
+            "Página do item: na linha de vendas do dia, “encomendas” e o aviso “Fila grande e pouca venda” levam ao Glossário, que ganhou uma explicação desse aviso.",
+            "Minha conta: no computador, o preço de hoje fica numa linha só (“R$ 43,50 cada”), e as ações de um item fora do inventário seguem sempre a mesma ordem: “Está anunciado” em cima, “Vendi” e “remover” embaixo.",
+            "Barra do topo: “Conta” não encosta mais na borda quando não há foto da Steam, e o botão “Sair” ficou do mesmo tamanho e formato dos botões ao lado.",
         ],
     },
     {
