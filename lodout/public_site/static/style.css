@@ -20060,12 +20060,20 @@ table.tabela-conta .linha-posicao:not(.linha-sem-custo) .venda-por-bloco {
    "Vendi" e "remover" -- antes cada linha quebrava num ponto diferente. */
 .conta-pill:not(:has(.conta-avatar)) { padding-left: 12px; }
 @media (min-width: 641px) {
+  /* Mesma altura e cantos do grupo Buscar/Filtros (32 px, 8 px):
+     "Conta"/nome, "Sair" e "Entrar com Steam" tinham 36 px e 6 px. */
+  .conta-pill,
+  .conta-link-entrar {
+    height: 32px;
+    min-height: 32px;
+    border-radius: 8px;
+  }
   .conta-sair {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    min-height: 36px;
-    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 8px;
     border-color: var(--border);
     box-shadow: none;
   }
@@ -20094,3 +20102,28 @@ table.tabela-conta .linha-posicao:not(.linha-sem-custo) .venda-por-bloco {
 .card-negociacao .negociacao-termo:hover,
 .card-negociacao a.negociacao-contraste:hover { text-decoration-style: solid; }
 .card-negociacao .negociacao-termo:hover { color: var(--text); }
+
+/* === POLIMENTO DO CABEÇALHO DA CONTA E DA BARRA DA VITRINE (04/12) ===
+   Conta: o bloco do título tinha `flex: 1 1 300px`. No celular (coluna)
+   os 300 px viravam ALTURA, e sobrava um vão enorme entre "Minha conta" e
+   "Abrir na Steam". No computador, a coluna calculava a altura como se
+   título e botão quebrassem em duas linhas (+44 px vazios acima das
+   abas). Base automática e sem quebra no computador resolvem os dois.
+   Vitrine: "Ordenar por" ficava solto no meio da barra; agora segue o
+   Vitrine/Lista, e "Cores da borda" tem a altura e os cantos dos
+   seletores (era uma pílula de 44 px ao lado de controles de 32). */
+body.pagina-conta .conta-hero-titulos { flex: 1 1 auto; }
+@media (min-width: 641px) {
+  body.pagina-conta .conta-hero-topo { flex-wrap: nowrap; }
+  .barra-visao .ordenar-vitrine { margin-right: auto; margin-left: 8px; }
+  .barra-visao .popover-legenda .popover-legenda-toggle {
+    height: 32px;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-sunken);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

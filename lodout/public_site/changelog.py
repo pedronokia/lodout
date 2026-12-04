@@ -31,7 +31,9 @@ ENTRADAS = [
             "Busca: mais palavras em português funcionam, como “adesivo holográfico”, “adesivo dourado”, “brilhante”, “faca de caça”, “luvas de esporte”, “AWP dragão” e “kit de música”. Escrever “estatrak” ou “stattrack” também acha os itens StatTrak™.",
             "Página do item: na linha de vendas do dia, “encomendas” e o aviso “Fila grande e pouca venda” levam ao Glossário, que ganhou uma explicação desse aviso.",
             "Minha conta: no computador, o preço de hoje fica numa linha só (“R$ 43,50 cada”), e as ações de um item fora do inventário seguem sempre a mesma ordem: “Está anunciado” em cima, “Vendi” e “remover” embaixo.",
-            "Barra do topo: “Conta” não encosta mais na borda quando não há foto da Steam, e o botão “Sair” ficou do mesmo tamanho e formato dos botões ao lado.",
+            "Barra do topo: “Conta” não encosta mais na borda quando não há foto da Steam, e “Conta”, “Sair” e “Entrar com Steam” têm a mesma altura e os mesmos cantos de “Buscar” e “Filtros”.",
+            "Minha conta: no celular, sumiu o espaço vazio enorme entre “Minha conta” e “Abrir na Steam”; no computador, as abas Inventário, Favoritos e Histórico ficaram mais perto do título.",
+            "Página inicial: “Ordenar por” fica ao lado de Vitrine e Lista, e “Cores da borda” tem a mesma altura e o mesmo formato desses botões.",
         ],
     },
     {
