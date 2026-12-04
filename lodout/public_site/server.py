@@ -2441,8 +2441,11 @@ def _variacao_do_catalogo(nome: str, agora: "float | None" = None) -> "str | Non
         return None
     pct = (janela[-1][1] - janela[0][1]) / janela[0][1] * 100
     dias = round((janela[-1][0] - janela[0][0]) / 86400)
+    # datetime, não time.strftime: a regressão visual troca o `time` deste
+    # módulo por um relógio fixo que só tem time().
+    from datetime import datetime as _dt
     quando = (f"Nos últimos {dias} dias" if dias >= _VARIACAO_DIAS
-              else "Desde " + time.strftime("%d/%m", time.localtime(janela[0][0])))
+              else "Desde " + _dt.fromtimestamp(janela[0][0]).strftime("%d/%m"))
     if abs(pct) < _VARIACAO_ESTAVEL_PCT:
         return f"{quando}, o menor anúncio ficou estável (variação abaixo de 1%)."
     verbo = "subiu" if pct > 0 else "caiu"

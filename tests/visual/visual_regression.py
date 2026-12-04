@@ -342,6 +342,16 @@ def _semear_catalogo(data_dir: Path) -> None:
         ], agora=AGORA_FIXO - 3600)
     finally:
         conn.close()
+    # Histórico diário do mercado (bloco 83, 04/12): 8 dias para a linha
+    # "Nos últimos 7 dias, o menor anúncio subiu 10,0%." na página do item.
+    # Valores redondos em reais (x5): o histórico guarda centavos, então
+    # dólar quebrado viraria degrau de 1 centavo (R$ 0,11 -> 0,12 = 9,1%).
+    from lodout import fonte_skinstrack
+    for dias_atras, usd in enumerate((0.044, 0.044, 0.042, 0.042, 0.042,
+                                      0.040, 0.040, 0.040)):
+        ts = AGORA_FIXO - dias_atras * 86400 - 3600
+        fonte_skinstrack.atualizar_historico(
+            {"Sticker | Vitality | Paris 2023": {"usd": usd, "atualizado": ts}}, 5.0, ts)
 
 
 # Conta de exemplo (2026-11-17): itens com e sem valor pago, um fora do
@@ -474,6 +484,11 @@ CAPTURAS = [
     ("catalogo-busca-celular", "/?q=sticker", 390, 844),
     ("catalogo-busca-lista-desktop", "/?q=sticker&ver=lista", 1280, 900),
     ("ranking-celular", "/ranking", 390, 844),
+    # 04/12 (bloco 83): item do catálogo, sem nota, com a variação da semana.
+    ("item-catalogo-desktop", "/item/" + urllib.parse.quote(
+        "Sticker | Vitality | Paris 2023", safe=""), 1280, 900),
+    ("item-catalogo-celular", "/item/" + urllib.parse.quote(
+        "Sticker | Vitality | Paris 2023", safe=""), 390, 844),
     ("item-celular", "/item/" + urllib.parse.quote(_ITEM_HERO, safe=""),
      390, 844),
     # Conta (2026-11-17): a página inteira e as janelas do "Vendi" e do
