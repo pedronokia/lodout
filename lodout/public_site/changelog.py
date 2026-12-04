@@ -35,6 +35,7 @@ ENTRADAS = [
             "Minha conta: no celular, sumiu o espaço vazio enorme entre “Minha conta” e “Abrir na Steam”; no computador, as abas Inventário, Favoritos e Histórico ficaram mais perto do título.",
             "Página inicial: “Ordenar por” fica ao lado de Vitrine e Lista, e “Cores da borda” tem a mesma altura e o mesmo formato desses botões.",
             "Menu do topo: a página atual aparece num botão do mesmo formato da busca, em vez de um bloco que encostava no alto da tela. No destaque do dia, passar o mouse no nome não sublinha mais o título inteiro.",
+            "Topo do site, mais arrumado: o menu começa logo depois da marca, com as palavras mais próximas, e fica no mesmo lugar com ou sem login. Busca, conta, “Entrar” e “Sair” têm o mesmo fundo, a mesma letra e, no celular, a mesma altura; a busca fica junto da conta em vez de solta no meio. Em telas médias (entre tablet e notebook) o “Status” não cai mais sozinho para uma segunda linha, e no celular estreito a conta não desce para baixo da marca. Navegando pelo teclado, o destaque do item do menu segue o formato dele.",
         ],
     },
     {

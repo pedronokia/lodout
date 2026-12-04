@@ -15679,6 +15679,38 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   .topo-linha .topo-busca-grupo {
     height: 40px;
   }
+
+  /* Topo do celular (04/12, rodada 3): busca 40 px, conta 36 e sair 32
+     ficavam em três alturas na mesma linha. Tudo com 40, cantos 8. */
+  header.topo .conta-pill,
+  header.topo .conta-link-entrar {
+    height: 40px;
+    min-height: 40px;
+    border-radius: 8px;
+  }
+  header.topo .conta-sair {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    border-radius: 8px;
+    border-color: var(--border);
+    box-shadow: none;
+  }
+  header.topo .topo-busca-grupo { border-radius: 8px; }
+  /* Busca encostada na conta (8 px), e não solta no meio da linha. */
+  header.topo .topo-linha > .topo-busca-grupo { margin-left: auto; }
+  header.topo .topo-linha { column-gap: 8px; }
+  header.topo .topo-linha > .topo-busca-grupo + .barra-acoes,
+  header.topo .topo-linha > .topo-busca-grupo + .entrar-cta { margin-left: 0; }
+  /* Com avatar, o celular mostra só a foto: a pílula vira um quadrado
+     de 40, igual ao "Sair" ao lado (era 32 x 40). */
+  header.topo .conta-pill:has(.conta-avatar) {
+    width: 40px;
+    min-width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -20163,3 +20195,91 @@ body.pagina-conta .conta-hero-titulos { flex: 1 1 auto; }
 }
 .hero-title-link .hero-title { transition: color 0.15s ease; }
 .hero-title-link:hover .hero-title { color: color-mix(in srgb, var(--accent-bright) 30%, var(--text-bright)); }
+
+/* === TOPO, RODADAS DE POLIMENTO (04/12) ===
+   881-1023 px sem login: logo + menu + busca + "Entrar com Steam" não
+   cabiam numa linha e o "Status" caía sozinho embaixo (topo de 114 px).
+   Nessa faixa o atalho "Ctrl K" e o "com Steam" somem, como no celular
+   (o nome completo continua no aria-label e no title). */
+@media (min-width: 881px) and (max-width: 1023px) {
+  .spotlight-gatilho-kbd { display: none; }
+  .entrar-com-steam { display: none; }
+}
+
+/* Rodada 2: o menu começa logo depois da marca, no mesmo lugar com ou sem
+   login (centralizado, ele andava 19 px quando a pílula da conta entrava),
+   e as palavras ficam a 24 px uma da outra em vez de 40. Os controles da
+   direita usam o mesmo texto (13 px, peso 500, cor de texto) -- antes eram
+   12, 12 e 13 px com três brancos diferentes -- e o "Ctrl K" deixa a fonte
+   mono pesada, que pesava tanto quanto a palavra "Buscar". */
+@media (min-width: 881px) {
+  .nav-principal { justify-content: flex-start; gap: 8px; }
+  .nav-principal a::before { inset: 6px -2px; }
+}
+header.topo .topo-busca-grupo .botao-spotlight-gatilho,
+header.topo .topo-busca-grupo .botao-filtro-topo,
+header.topo .conta-link-entrar,
+header.topo .conta-pill {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text);
+}
+header.topo .topo-busca-grupo .icone-ui,
+header.topo .conta-sair .icone-ui { width: 14px; height: 14px; }
+@media (min-width: 641px) {
+  .topo-busca-grupo .spotlight-gatilho-kbd {
+    height: 18px;
+    padding: 0 5px;
+    font-family: var(--font-sans);
+    font-size: var(--fs-2xs);
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1;
+    color: var(--text-muted);
+  }
+}
+
+/* Rodada 3: logado sem foto (o download do avatar falhou) em 360 px,
+   "Conta" + "Sair" não cabiam e desciam para uma segunda linha, à
+   esquerda. Nesse caso raro a busca fica só com os ícones. */
+@media (max-width: 374px) {
+  .topo-linha:has(.conta-pill > .conta-nome:first-child) .spotlight-gatilho-txt { display: none; }
+  header.topo .topo-linha { column-gap: 6px; }
+  header.topo .barra-acoes { gap: 6px; }
+  header.topo .topo-busca-grupo .botao-spotlight-gatilho { font-size: var(--fs-2xs); }
+}
+
+/* Rodada 6: foco por teclado. No menu, o anel era um retângulo de 44 px
+   em volta da área de clique, maior que o fundo do item (32 px, cantos 8);
+   agora ele contorna esse mesmo fundo. Em "Filtros" o anel tinha cantos
+   retos de um lado; fica com os cantos dos outros controles. */
+@media (min-width: 641px) {
+  .nav-principal a:focus-visible { outline: none; }
+  .nav-principal a:focus-visible::before { box-shadow: 0 0 0 2px var(--chrome-foco); }
+}
+header.topo .topo-busca-grupo .botao-filtro-topo:focus-visible,
+header.topo .topo-busca-grupo .botao-spotlight-gatilho:focus-visible { border-radius: 6px; }
+
+/* Rodada 8: em /conta a pílula da conta marcava a página com borda e
+   fundo azuis; o menu marca a página atual com fundo escuro e borda
+   neutra. Mesma marca nos dois. */
+header.topo .conta-pill[aria-current="page"] {
+  border-color: var(--border-strong);
+  background: var(--surface-sunken);
+  box-shadow: none;
+}
+
+/* Rodada 9: mesma família de controle. O grupo Buscar/Filtros tinha fundo
+   --surface; "Entrar", a conta e "Sair" eram transparentes no computador e
+   um gradiente escuro no celular. Todos com o fundo do grupo; o hover e a
+   página atual continuam por cima. */
+header.topo .conta-link-entrar,
+header.topo .conta-pill,
+header.topo .conta-sair {
+  background: var(--surface);
+  background-image: none;
+}
+header.topo .conta-link-entrar:hover,
+header.topo .conta-pill:hover { background: var(--surface-hover); }
+header.topo .conta-pill[aria-current="page"] { background: var(--surface-sunken); }
+header.topo .conta-sair:hover { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); }
