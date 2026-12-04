@@ -15868,6 +15868,21 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     padding-inline: 6px;
     text-wrap: balance;
   }
+
+  /* === LOTE 4 MOBILE: FAVORITOS/HISTORICO ESQ E CONTA CARD-SUB ALINHADO === */
+  .hero-base.pagina-watchlist .hero-acoes,
+  .hero-historico.pagina-historico .hero-acoes {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .subnav-conta {
+    justify-content: flex-start;
+  }
+
+  main.conta-painel .conta-kpi > .card-sub {
+    padding-inline: 0;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -20580,4 +20595,38 @@ main .resumo-cards.resumo-cards-item .card-nota-destaque .card-valor.nota .nota-
   margin-right: var(--sp-1);
   color: var(--text-fraco);
   font-weight: 400;
+}
+
+/* === LOTE 4: SUBNAV LIMPA, CARD WATCHLIST PLANO E HIERARQUIA H2 === */
+.subnav-conta .subnav-conta-link.subnav-conta-ativo,
+.subnav-conta .subnav-conta-link[aria-current="page"] {
+  border: 0;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.card-adicionar-watchlist .form-adicionar {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.card-adicionar-watchlist .alerta-discord {
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  margin-top: var(--sp-4);
+  padding: var(--sp-3) 0 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pagina-watchlist ~ .secao-titulo,
+.pagina-historico ~ .secao-titulo {
+  font-size: var(--fs-lead);
+  margin-top: var(--sp-5);
+  letter-spacing: -0.02em;
 }
