@@ -20127,3 +20127,38 @@ body.pagina-conta .conta-hero-titulos { flex: 1 1 auto; }
     -webkit-backdrop-filter: none;
   }
 }
+
+/* === TOPO E DESTAQUE (04/12, "ficou zoado") ===
+   Menu: o item ativo era um bloco de 44 px que encostava no alto da tela,
+   ao lado de controles de 32 px com cantos de 8. Agora o fundo do ativo
+   tem esse mesmo formato; a área de clique continua com 44 px.
+   Destaque do dia: o título é um link e herdava o sublinhado padrão --
+   grosso e azul num título enorme, sublinhando até o desgaste. Sem
+   sublinhado; ao passar o mouse, só a cor muda. */
+@media (min-width: 641px) {
+  .nav-principal a {
+    position: relative;
+    background: transparent;
+  }
+  .nav-principal a[aria-current="page"] { background: transparent; }
+  .nav-principal a::before {
+    content: "";
+    position: absolute;
+    inset: 6px 0;
+    z-index: -1;
+    border-radius: 8px;
+    background: transparent;
+    transition: background-color 0.15s ease;
+  }
+  .nav-principal a[aria-current="page"]::before { background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--border); }
+  .nav-principal a:hover::before { background: var(--surface-hover); }
+  .nav-principal a { isolation: isolate; padding-inline: 12px; }
+}
+.hero-title-link,
+.hero-title-link:hover,
+.hero-title-link:focus-visible {
+  color: inherit;
+  text-decoration: none;
+}
+.hero-title-link .hero-title { transition: color 0.15s ease; }
+.hero-title-link:hover .hero-title { color: color-mix(in srgb, var(--accent-bright) 30%, var(--text-bright)); }

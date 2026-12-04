@@ -34,6 +34,7 @@ ENTRADAS = [
             "Barra do topo: “Conta” não encosta mais na borda quando não há foto da Steam, e “Conta”, “Sair” e “Entrar com Steam” têm a mesma altura e os mesmos cantos de “Buscar” e “Filtros”.",
             "Minha conta: no celular, sumiu o espaço vazio enorme entre “Minha conta” e “Abrir na Steam”; no computador, as abas Inventário, Favoritos e Histórico ficaram mais perto do título.",
             "Página inicial: “Ordenar por” fica ao lado de Vitrine e Lista, e “Cores da borda” tem a mesma altura e o mesmo formato desses botões.",
+            "Menu do topo: a página atual aparece num botão do mesmo formato da busca, em vez de um bloco que encostava no alto da tela. No destaque do dia, passar o mouse no nome não sublinha mais o título inteiro.",
         ],
     },
     {
