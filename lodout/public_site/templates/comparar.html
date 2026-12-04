@@ -9,6 +9,16 @@
   <meta name="robots" content="noindex">
   {% include "partials/_head_pwa.html" %}
   {% include "partials/_styles.html" %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Lodout", "item": "{{ request.url_root }}"},
+      {"@type": "ListItem", "position": 2, "name": "Comparar itens", "item": "{{ request.base_url }}"}
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>

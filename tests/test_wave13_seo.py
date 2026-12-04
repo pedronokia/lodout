@@ -34,3 +34,21 @@ def test_home_declara_searchaction_da_busca(client):
     assert acao["@type"] == "SearchAction"
     assert acao["target"]["urlTemplate"].endswith("/?q={search_term_string}")
     assert acao["query-input"] == "required name=search_term_string"
+
+
+# ── Bloco 74: breadcrumb em todas as páginas editoriais ──────────────
+
+@pytest.mark.parametrize("rota, nome", [
+    ("/faq", "Perguntas frequentes"), ("/glossario", "Glossário"),
+    ("/como-usar", "Como usar"), ("/privacidade", "Privacidade"),
+    ("/changelog", "Mudanças"), ("/api", "API"), ("/comparar", "Comparar itens"),
+])
+def test_paginas_editoriais_tem_breadcrumb(client, rota, nome):
+    resp = client.get(rota)
+    assert resp.status_code == 200, rota
+    trilha = _do_tipo(resp.data.decode("utf-8"), "BreadcrumbList")
+    assert len(trilha) == 1
+    itens = trilha[0]["itemListElement"]
+    assert [i["position"] for i in itens] == [1, 2]
+    assert itens[0]["name"] == "Lodout" and itens[1]["name"] == nome
+    assert itens[1]["item"].endswith(rota)
