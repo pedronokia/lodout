@@ -19910,3 +19910,17 @@ article[id] {
   border-color: color-mix(in srgb, var(--positive) 45%, transparent);
   background: color-mix(in srgb, var(--positive) 12%, transparent);
 }
+
+/* === BLOCO 68: FOCUS-WITHIN EM LINHAS DE WATCHLIST, HISTORICO E RANKING === */
+tr.linha-watchlist:focus-within,
+tr.linha-regras:focus-within,
+table.tabela-vendidos tbody tr:focus-within,
+table.tabela-top20 tbody tr:focus-within {
+  background-color: rgba(255, 255, 255, 0.035);
+}
+
+tr.linha-watchlist:focus-within td:first-child,
+table.tabela-vendidos tbody tr:focus-within td:first-child,
+table.tabela-top20 tbody tr:focus-within td:first-child {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
