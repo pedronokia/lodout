@@ -20851,3 +20851,44 @@ button.copiar-preco.api-copiar-btn {
   font-size: var(--fs-lead);
   letter-spacing: -0.02em;
 }
+
+/* === LOTE 10: PARIDADE VISUAL DE ITEM_CATALOGO.HTML === */
+.hero-item > .hero-item-grade {
+  width: 100%;
+}
+
+.hero-item-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-item-acoes .botao-acao {
+  border-radius: 7px;
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.hero-item-acoes .botao-copiar,
+.hero-item-acoes .botao-favorito {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+
+.hero-item-acoes .botao-copiar:hover,
+.hero-item-acoes .botao-favorito:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+}
