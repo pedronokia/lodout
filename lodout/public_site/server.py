@@ -795,6 +795,8 @@ def create_app() -> Flask:
             # fonte pegou o preço na Steam, algumas horas antes), não a do
             # ciclo que o gravou no histórico.
             preco_coletado_txt=_idade_do_preco(item, hist),
+            # JSON-LD (bloco 80): oferta só com preço de até 36 h.
+            preco_fresco=_preco_fresco(item, scan),
         ), na_conta)
 
     def _na_sua_conta(name: str):
@@ -2403,9 +2405,29 @@ def _idade_do_preco(item: dict, hist: "list[dict] | None") -> "str | None":
     Skinstrack (`coletado_em` = updated_at da fonte); senão, o último
     ponto do histórico, como sempre."""
     coletado = item.get("coletado_em")
-    if item.get("fonte") == "skinstrack" and isinstance(coletado, (int, float)):
+    # CSMarketAPI (01/12) também: `coletado_em` é a hora do dado na fonte.
+    if item.get("fonte") in ("skinstrack", "csmarket") and isinstance(coletado, (int, float)):
         return scan_store.idade_txt(coletado)
     return scan_store.idade_txt(hist[-1]["ts"]) if hist else None
+
+
+# Mesma folga do rótulo "Preço do dia" do catálogo: a fonte renova 1x/dia.
+_PRECO_FRESCO_S = 36 * 3600
+
+
+def _preco_fresco(item: dict, scan: "dict | None",
+                  agora: "float | None" = None) -> bool:
+    """O preço do item é de até 36 h? Item mantido de outra fonte
+    (`fora_da_fonte`, ex.: preço da Steam de 27/11) nunca é. Sem
+    `coletado_em`, vale a hora da coleta inteira. (Bloco 80, 04/12: o
+    JSON-LD publicava esse preço velho como oferta de hoje.)"""
+    if item.get("fora_da_fonte"):
+        return False
+    coletado = item.get("coletado_em") or (scan or {}).get("ts")
+    if not isinstance(coletado, (int, float)):
+        return False
+    agora = time.time() if agora is None else agora
+    return agora - float(coletado) < _PRECO_FRESCO_S
 
 
 def _cobertura_coleta(ultimo_ciclo: "dict | None") -> dict:

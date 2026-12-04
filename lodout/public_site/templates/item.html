@@ -29,7 +29,9 @@
         "&amp;" dentro do JSON e o endereço da imagem saía errado. #}
     "image": {{ (request.url_root.rstrip('/') ~ (item.icon_url_2x if item.icon_url_2x else url_for('static', filename='og-image.png')))|tojson }},
     "description": {{ (item.reasons|join('; ') if item.reasons else 'Sem fator em destaque')|tojson }}
-    {%- if item.price is not none %},
+    {#- Oferta só com preço de até 36 h (bloco 80): preço guardado de outra
+        fonte não pode parecer oferta de hoje. #}
+    {%- if item.price is not none and preco_fresco %},
     "offers": {
       "@type": "Offer",
       "price": "{{ '%.2f'|format(item.price) }}",
