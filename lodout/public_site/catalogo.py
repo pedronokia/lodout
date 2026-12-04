@@ -958,6 +958,31 @@ def _ordem_relevancia(busca: str) -> "tuple[str, list]":
 _VALIDADE_DIAS = 30
 
 
+# Teto do protocolo de sitemap: 50 mil endereços por arquivo.
+SITEMAP_MAX = 50_000
+
+
+def nomes_para_sitemap(excluir: "set[str] | None" = None,
+                       validade_dias: int = _VALIDADE_DIAS) -> "list[tuple[str, float]]":
+    """[(nome, atualizado_em)] dos itens com preço dentro da validade da
+    busca (bloco 76, 04/12): a mesma regra que tira da busca o item parado
+    também o tira do sitemap. Mais anunciados primeiro, até `SITEMAP_MAX`."""
+    conn = _conectar_leitura()
+    if conn is None:
+        return []
+    excluir = excluir or set()
+    try:
+        linhas = conn.execute(
+            "SELECT nome, atualizado_em FROM itens WHERE preco IS NOT NULL"
+            " AND atualizado_em >= ? ORDER BY a_venda DESC, nome",
+            (time.time() - validade_dias * 86400,)).fetchall()
+    except sqlite3.Error:
+        return []
+    finally:
+        conn.close()
+    return [(n, float(t)) for n, t in linhas if n not in excluir][:SITEMAP_MAX]
+
+
 def _where(filtros: dict, excluir: "list[str]",
            validade_dias: "int | None" = None) -> "tuple[str, list]":
     """Cláusula WHERE para os filtros da busca (mesma regra de busca do

@@ -100,3 +100,50 @@ def test_item_do_catalogo_sem_anuncio_fica_fora_de_estoque(client, catalogo_isol
     _gravar(catalogo_isolado, "AK-47 | Teste Vazio (Field-Tested)", time.time(), listings=0)
     html = client.get("/item/AK-47 | Teste Vazio (Field-Tested)").data.decode("utf-8")
     assert _do_tipo(html, "Product")[0]["offers"]["availability"] == "https://schema.org/OutOfStock"
+
+
+# ── Bloco 76: sitemap do catálogo ────────────────────────────────────
+
+def test_sitemap_do_catalogo_so_com_preco_valido(client, catalogo_isolado, monkeypatch):
+    import time
+    import xml.etree.ElementTree as ET
+    from lodout import scan_store
+    agora = time.time()
+    _gravar(catalogo_isolado, "AK-47 | Fresco (Field-Tested)", agora - 3600, listings=10)
+    _gravar(catalogo_isolado, "AK-47 | Semana (Field-Tested)", agora - 7 * 86400, listings=90)
+    _gravar(catalogo_isolado, "AK-47 | Velho (Field-Tested)", agora - 40 * 86400)
+    _gravar(catalogo_isolado, "AK-47 | Com Nota (Field-Tested)", agora)
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda *a, **k: {
+        "ts": agora, "results": [{"name": "AK-47 | Com Nota (Field-Tested)", "score": 50}]})
+    resp = client.get("/sitemap-catalogo.xml")
+    assert resp.status_code == 200 and resp.mimetype == "application/xml"
+    assert resp.headers["Cache-Control"] == "public, max-age=3600"
+    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    urls = ET.fromstring(resp.data).findall("s:url", ns)
+    locs = [u.find("s:loc", ns).text for u in urls]
+    # Mais anunciado primeiro; sem o parado há 40 dias; sem o que já tem nota.
+    assert [l.rsplit("/item/", 1)[1] for l in locs] == [
+        "AK-47%20%7C%20Semana%20(Field-Tested)", "AK-47%20%7C%20Fresco%20(Field-Tested)"]
+    assert urls[0].find("s:lastmod", ns).text == time.strftime(
+        "%Y-%m-%d", time.gmtime(agora - 7 * 86400))
+
+
+def test_sitemap_do_catalogo_sem_banco_e_vazio_e_valido(client, catalogo_isolado):
+    import xml.etree.ElementTree as ET
+    resp = client.get("/sitemap-catalogo.xml")
+    assert resp.status_code == 200
+    assert ET.fromstring(resp.data).tag.endswith("urlset")
+
+
+def test_robots_lista_os_dois_sitemaps(client):
+    corpo = client.get("/robots.txt").data.decode("utf-8")
+    assert "sitemap-catalogo.xml\n" in corpo
+    assert corpo.rstrip("\n").endswith("/sitemap.xml")
+
+
+def test_sitemap_do_catalogo_respeita_o_teto(catalogo_isolado, monkeypatch):
+    import time
+    monkeypatch.setattr(catalogo_isolado, "SITEMAP_MAX", 2)
+    for i in range(4):
+        _gravar(catalogo_isolado, f"Item {i}", time.time(), listings=i)
+    assert [n for n, _t in catalogo_isolado.nomes_para_sitemap()] == ["Item 3", "Item 2"]

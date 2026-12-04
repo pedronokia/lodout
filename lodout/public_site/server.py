@@ -1209,6 +1209,8 @@ def create_app() -> Flask:
         # crawler sequer tente a URL ou a indexe se alguém linkar por engano.
         texto = (
             "User-agent: *\nAllow: /\nDisallow: /admin\n"
+            # O do catálogo antes: o principal fica por último (bloco 76).
+            f"Sitemap: {request.url_root}sitemap-catalogo.xml\n"
             f"Sitemap: {request.url_root}sitemap.xml\n")
         resp = Response(texto, mimetype="text/plain")
         resp.headers["Cache-Control"] = "public, max-age=3600"
@@ -1262,6 +1264,32 @@ def create_app() -> Flask:
         )
         resp = Response(xml, mimetype="application/xml")
         resp.headers["Cache-Control"] = "public, max-age=300"
+        return resp
+
+    @app.route("/sitemap-catalogo.xml")
+    @rate_limit.rate_limited(rate_limit.API_MAX_HITS, rate_limit.API_WINDOW_S)
+    def sitemap_catalogo():
+        """Itens do catálogo (sem nota) com preço dentro da validade da busca
+        (30 dias), com `lastmod` = data do preço (bloco 76, 04/12). O
+        `/sitemap.xml` principal segue com as páginas e os itens com nota;
+        os mesmos nomes não se repetem aqui."""
+        base = request.url_root.rstrip("/")
+        scan = scan_store.load_last_scan()
+        com_nota = {r.get("name") for r in (scan or {}).get("results") or []}
+        linhas = []
+        for nome, ts in catalogo.nomes_para_sitemap(excluir=com_nota):
+            dia = time.strftime("%Y-%m-%d", time.gmtime(ts))
+            loc = _xml_escape(base + url_for("item_detail", name=nome))
+            linhas.append(f"  <url><loc>{loc}</loc><lastmod>{dia}</lastmod></url>")
+        xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + ("\n".join(linhas) + "\n" if linhas else "")
+            + "</urlset>\n"
+        )
+        resp = Response(xml, mimetype="application/xml")
+        # O preço do catálogo muda 1x por dia: 1 h de cache poupa o banco.
+        resp.headers["Cache-Control"] = "public, max-age=3600"
         return resp
 
     @app.route("/opensearch.xml")
