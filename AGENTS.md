@@ -410,6 +410,19 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   01/12 (item #2 do plano de aprimoramento da busca). A ordem por preço
   escolhida pela pessoa continua mandando.
 
+- Dados estruturados e sitemap (Wave 13, 04/12): todo JSON-LD do site passa
+  pelo teste `tests/test_wave13_seo.py` (JSON válido, `@context`/`@type`,
+  breadcrumb em ordem, nenhuma entidade HTML dentro do JSON). **Endereço ou
+  texto dentro de JSON-LD sempre com `|tojson`**, nunca `"{{ ... }}"`: o
+  escape de HTML virava `&amp;` no endereço (bug do breadcrumb com "&" no
+  nome, corrigido em 04/12). Já em atributo HTML (`canonical`, `og:url`) o
+  certo é o escape de HTML. Item do catálogo: `Product` + breadcrumb, com
+  `Offer` só se `preco_fresco` (até 36 h). `/sitemap.xml` (páginas + itens
+  com nota) não muda de formato -- testes exigem `urlset`; o catálogo vai em
+  `/sitemap-catalogo.xml` (`catalogo.nomes_para_sitemap`, mesma validade de
+  30 dias da busca, `lastmod` = data do preço, teto de 50 mil), listado no
+  `robots.txt` antes do principal.
+
 ### Arquitetura da informação (revisão 2026-11-14)
 
 - Tese do site, numa frase: o Lodout analisa o mercado de skins de CS2

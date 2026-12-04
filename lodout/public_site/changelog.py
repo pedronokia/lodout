@@ -8,6 +8,15 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-04",
+        "titulo": "Mais fácil de achar no Google",
+        "itens": [
+            "Os itens do Mercado que ainda não têm nota, com preço dos últimos 30 dias, agora aparecem para os buscadores, com a data do preço. Item com preço parado há mais tempo fica de fora.",
+            "Nos resultados de busca, a página de um item pode mostrar o preço do Mercado da Steam, mas só quando o preço é do dia.",
+            "Corrigido: o endereço de itens com “&” no nome (como a Dreams & Nightmares Case) saía errado para os buscadores.",
+        ],
+    },
+    {
         "data": "2026-12-01",
         "titulo": "Preços completos de novo, e um site mais fácil de usar",
         "itens": [
