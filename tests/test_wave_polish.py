@@ -289,3 +289,4 @@ def test_wave18_filtros_3x2_barra_comparar_item_e_404_mobile():
     assert ".barra-comparar .link-comparar {" in css
     assert ".hero-item-acoes .botao-copiar:not(.copiado) .icone-ui-copiar {" in css
     assert ".form-404 input[type=\"search\"] {" in css
+    assert "main.pagina-texto form.form-404 > input[type=\"search\"] {" in css

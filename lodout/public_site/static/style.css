@@ -15954,17 +15954,21 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     font-size: var(--fs-xs);
   }
 
-  /* === LOTE 14 MOBILE: FIX INPUT 240PX ESTICADO NA PAGINA 404 === */
-  .form-404 {
+  /* === LOTE 14 + WAVE 18B MOBILE: FIX INPUT 260PX ESTICADO NA PAGINA 404 === */
+  main.pagina-texto form.form-404 {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .form-404 input[type="search"] {
+  main.pagina-texto form.form-404 > input[type="search"] {
     flex: 0 0 auto;
     width: 100%;
     height: 44px;
     min-height: 44px;
+  }
+
+  main.pagina-texto form.form-404 > .botao-acao {
+    width: 100%;
   }
 }
 
