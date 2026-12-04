@@ -977,7 +977,7 @@ def create_app() -> Flask:
             })
         rodadas_top = scan_store.resumo_rodadas_top()
         intervalo_horas = float(ambiente("WORKER_INTERVAL_HORAS", _INTERVALO_HORAS_DEFAULT))
-        return jsonify({
+        resp = jsonify({
             "ok": True,
             "api_version": 1,
             "scan": {
@@ -1009,6 +1009,8 @@ def create_app() -> Flask:
             "no_ar_desde": uptime.no_ar_desde(),
             "visitas_total": visits.total(),
         })
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
 
     @app.route("/icone/<hash_icone>.webp")
     @rate_limit.rate_limited(rate_limit.ICON_MAX_HITS, rate_limit.ICON_WINDOW_S)
@@ -1049,6 +1051,7 @@ def create_app() -> Flask:
         nota, só o aviso."""
         resp = make_response(render_template("offline.html"))
         resp.headers["X-Robots-Tag"] = "noindex"
+        resp.headers["Cache-Control"] = "public, max-age=3600"
         return resp
 
     @app.route("/sw.js")
