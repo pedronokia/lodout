@@ -178,3 +178,43 @@ def test_icone_48_sai_da_copia_em_disco_sem_rede(tmp_path, monkeypatch):
     icon_cache._gravar(icon_cache._caminho("abc123", 384), buf.getvalue())
     dados = icon_cache.obter("abc123", 48)
     assert dados and Image.open(BytesIO(dados)).size == (48, 48)
+
+
+# ── Correções a partir das capturas do usuário (04/12) ───────────────
+
+def _css():
+    from pathlib import Path
+    return (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "static"
+            / "style.css").read_text(encoding="utf-8")
+
+
+def _ultima_regra(css: str, seletor: str) -> str:
+    padrao = re.escape(seletor) + r"\s*\{([^{}]*)\}"
+    achados = re.findall(padrao, css)
+    assert achados, seletor
+    return achados[-1]
+
+
+def test_conta_venda_por_empilha_e_nao_sai_da_tabela():
+    """A coluna "Venda por" virava 2 colunas lado a lado: o preço da meta
+    saía da tabela e "Sem prejuízo"/"Lucrar X%" se sobrepunham."""
+    css = _css()
+    sel = "table.tabela-conta .linha-posicao:not(.linha-sem-custo) .venda-por-bloco"
+    ultima = _ultima_regra(css, sel)
+    assert "display: inline-flex" in ultima and "flex-direction: column" in ultima
+    # É a última palavra sobre esse seletor no arquivo.
+    assert css.rindex(sel + " {") > css.rindex("grid-template-columns: auto minmax(7.6em")
+
+
+def test_conta_resumo_no_celular_em_2x2():
+    """Os 4 cartões do resumo ficavam em 4 colunas a 390 px (valores sobrepostos)."""
+    css = _css()
+    ultimo_640 = css[css.rindex("@media (max-width: 640px)"):]
+    regra = _ultima_regra(ultimo_640, "body.pagina-conta .resumo-cards-conta.conta-kpis")
+    assert "repeat(2, minmax(0, 1fr))" in regra
+
+
+def test_gaveta_do_motivo_tem_respiro():
+    """A moldura do "Por quê" do cartão deixava o texto colado no filete."""
+    regra = _ultima_regra(_css(), ".detalhe-motivo,\n.detalhe-motivo-cartao")
+    assert "padding:" in regra and "border-left: 2px solid var(--accent)" in regra

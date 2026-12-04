@@ -17,6 +17,8 @@ ENTRADAS = [
             "Página de um item ainda sem nota: diz quanto o menor anúncio subiu ou caiu na última semana.",
             "Os ícones das listas carregam numa versão menor em telas comuns, deixando o Ranking mais leve.",
             "Para buscadores, o preço só aparece como oferta quando é do dia; itens com preço guardado de outra fonte não aparecem como oferta.",
+            "Minha conta: a coluna “Venda por” voltou a mostrar “Sem prejuízo” e “Lucrar X%” um embaixo do outro, dentro da tabela (o segundo preço saía para fora e os textos se sobrepunham). No celular, o resumo volta a ficar em 2 × 2, sem valores um em cima do outro.",
+            "Cartões da página inicial: o motivo da nota ganhou espaço dentro da moldura (o texto encostava na borda).",
         ],
     },
     {

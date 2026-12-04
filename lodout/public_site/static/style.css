@@ -15665,6 +15665,14 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     font-size: var(--fs-xs);
     -webkit-overflow-scrolling: touch;
   }
+
+  /* Resumo da /conta no celular em 2 x 2 (04/12). A "faixa de patrimônio"
+     (body.pagina-conta .conta-kpis, mais abaixo no arquivo) volta a pôr 4
+     colunas em toda tela e os valores se sobrepunham a 390 px. Uma classe a
+     mais de especificidade para valer mesmo estando antes dela. */
+  body.pagina-conta .resumo-cards-conta.conta-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -19327,6 +19335,8 @@ table.tabela-top20 .celula-no-top {
   border: 1px solid var(--border);
   border-left: 2px solid var(--accent);
   background: var(--surface-sunken);
+  /* 04/12: sem isto o texto encostava no filete e na borda da moldura. */
+  padding: 6px 10px;
 }
 
 .botao-nota-toggle,
@@ -19931,4 +19941,19 @@ tr.linha-watchlist:focus-within td:first-child,
 table.tabela-vendidos tbody tr:focus-within td:first-child,
 table.tabela-top20 tbody tr:focus-within td:first-child {
   box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* === COLUNA "VENDA POR" DA /CONTA (04/12) ===
+   A revisão "38." empilha "Sem prejuízo" e "Lucrar X%" (flex em coluna),
+   mas `table.tabela-conta .linha-posicao:not(.linha-sem-custo)
+   .venda-por-bloco` (mais específica, de uma revisão anterior) seguia
+   forçando grid de 2 colunas: cada linha virava uma coluna, o preço da
+   meta saía para fora da tabela e os textos se sobrepunham. Mesma
+   especificidade, depois no arquivo: vale o empilhado. */
+table.tabela-conta .linha-posicao:not(.linha-sem-custo) .venda-por-bloco {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  width: auto;
 }
