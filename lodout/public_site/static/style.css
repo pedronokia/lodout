@@ -20954,3 +20954,37 @@ button.copiar-preco.api-copiar-btn {
   color: #ffffff;
   text-decoration: none;
 }
+
+/* === LOTE 13: HERO ITEM 5 ACOES EM 1 LINHA DESKTOP E ICONE COPIAR NO CATALOGO === */
+.hero-item-acoes .botao-copiar:not(.copiado) .icone-ui-copiar {
+  display: inline-block;
+}
+
+.hero-item-acoes .botao-copiar.copiado .icone-ui-check {
+  display: inline-block;
+}
+
+@media (min-width: 641px) {
+  .hero-item .hero-imagem {
+    width: 184px;
+    min-width: 164px;
+  }
+
+  .hero-item .hero-acoes {
+    gap: 6px;
+  }
+
+  .hero-item .hero-acoes .botao-acao {
+    padding: 0 14px;
+    font-size: var(--fs-xs);
+  }
+
+  .hero-item .hero-acoes .botao-copiar,
+  .hero-item .hero-acoes .botao-compartilhar,
+  .hero-item .hero-acoes .botao-favorito,
+  .hero-item .hero-acoes .botao-comparar-item {
+    padding: 0 10px;
+    font-size: var(--fs-xs);
+    gap: 5px;
+  }
+}
