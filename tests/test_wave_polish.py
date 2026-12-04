@@ -290,3 +290,14 @@ def test_wave18_filtros_3x2_barra_comparar_item_e_404_mobile():
     assert ".hero-item-acoes .botao-copiar:not(.copiado) .icone-ui-copiar {" in css
     assert ".form-404 input[type=\"search\"] {" in css
     assert "main.pagina-texto form.form-404 > input[type=\"search\"] {" in css
+
+def test_wave19_filtros_scroll_metodo_940_e_conta_mobile_select():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    assert "scroll-margin-top: 64px;" in css
+    assert ":not(.metodo-secao):not(.como-usar-limites)" in css
+    assert "body.pagina-conta main.conta-painel .conta-lista-cabecalho > .conta-lista-titulos {" in css
+    assert "body.pagina-conta main.conta-painel .status-inventario > .status-inventario-texto {" in css
+    assert "background-image: none;" in css
+    bjs = (STATIC / "busca_topo.js").read_text(encoding="utf-8")
+    assert 'block: "start"' in bjs
+    assert "rectFiltros.bottom > window.innerHeight" in bjs

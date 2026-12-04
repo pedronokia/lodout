@@ -15970,6 +15970,36 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   main.pagina-texto form.form-404 > .botao-acao {
     width: 100%;
   }
+
+  /* === WAVE 19 MOBILE: FILTROS SELECT, VAO 300PX NA /CONTA E FADE CHIPS === */
+  form.form-filtros .filtros-mais-corpo select {
+    padding: 0 8px 0 10px;
+  }
+
+  body.pagina-conta main.conta-painel .conta-lista-cabecalho > .conta-lista-titulos {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  body.pagina-conta main.conta-painel .status-inventario {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  body.pagina-conta main.conta-painel .status-inventario > .status-inventario-texto {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  body.pagina-conta .conta-ferramentas .conta-ordem select {
+    padding: 0 10px 0 12px;
+  }
+
+  body.pagina-conta .conta-ferramentas .conta-filtros {
+    padding-right: 28px;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -20727,7 +20757,7 @@ main.pagina-glossario {
 main.pagina-texto:not(.pagina-item) > p,
 main.pagina-texto:not(.pagina-item) > ul,
 main.pagina-texto:not(.pagina-item) > ol,
-main.pagina-texto:not(.pagina-item) > section:not(.resumo-cards):not(.tabela-wrap) {
+main.pagina-texto:not(.pagina-item) > section:not(.resumo-cards):not(.tabela-wrap):not(.metodo-secao):not(.como-usar-limites) {
   max-width: var(--largura-texto);
 }
 
@@ -21004,4 +21034,16 @@ button.copiar-preco.api-copiar-btn {
     font-size: var(--fs-xs);
     gap: 5px;
   }
+}
+
+/* === WAVE 19: SCROLL-MARGIN FILTROS E SETA UNICA NO SELECT DE /CONTA === */
+.filtros-mais {
+  scroll-margin-top: 64px;
+}
+
+body.pagina-conta .conta-ferramentas .conta-ordem select {
+  background-image: none;
+  -webkit-appearance: auto;
+  appearance: auto;
+  padding: 0 10px 0 12px;
 }

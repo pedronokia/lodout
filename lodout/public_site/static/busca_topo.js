@@ -368,7 +368,10 @@
     }
     if (novoEstado) {
       var reduzir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      detFiltros.scrollIntoView({ behavior: reduzir ? "auto" : "smooth", block: "nearest" });
+      var rectFiltros = detFiltros.getBoundingClientRect();
+      if (rectFiltros.top < 64 || rectFiltros.bottom > window.innerHeight) {
+        detFiltros.scrollIntoView({ behavior: reduzir ? "auto" : "smooth", block: "start" });
+      }
       // Foco vai para o primeiro campo do painel (auditoria 28/11): a
       // página rolava até os filtros, mas o Tab seguia pelo topo e por
       // ~15 links antes de chegar lá.
