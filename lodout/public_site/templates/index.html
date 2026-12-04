@@ -331,7 +331,7 @@
         tela e buscador. O visual vem da classe .hero-title, igual. #}
     {{ hero_base(
         title=destaque_hero.name_fmt|titulo_com_desgaste,
-        subtitle=(("Destaque de " ~ destaque_dia ~ ", a última coleta") if destaque_dia else "Destaque do dia") ~ " · " ~ (destaque_hero.reasons[0]|motivo_fmt if destaque_hero.reasons else "Sem fator em destaque"),
+        subtitle=((("Destaque de " ~ destaque_dia ~ ", a última coleta · ") if destaque_dia else "") ~ (destaque_hero.reasons[0]|motivo_fmt if destaque_hero.reasons else "Sem fator em destaque")),
         eyebrow="Destaque do dia",
         image={
             'url': destaque_hero.icon_url,
