@@ -315,8 +315,8 @@ document.addEventListener("error", function (e) {
       btn.setAttribute("aria-pressed", ativo ? "true" : "false");
       var span = btn.querySelector("span");
       if (span) {
-        if (ativo && selecionados.length >= 2) span.textContent = "Ver comparação (" + selecionados.length + ")";
-        else if (ativo) span.textContent = "Na comparação (" + selecionados.length + "/" + MAX + ")";
+        if (ativo && selecionados.length >= 2) span.textContent = "Comparar (" + selecionados.length + ") →";
+        else if (ativo) span.textContent = "Comparar (" + selecionados.length + "/" + MAX + ")";
         else span.textContent = "Comparar";
       }
     });

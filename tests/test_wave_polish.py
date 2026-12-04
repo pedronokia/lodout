@@ -259,4 +259,4 @@ def test_lote6_comparar_no_item_e_api_copiar_margin():
     assert "pintarBotoesComparar" in ajs
     assert 'closest(".botao-comparar-item")' in ajs
     css = (STATIC / "style.css").read_text(encoding="utf-8")
-    assert ".api-endpoint .botao-copiar-api" in css
+    assert "button.copiar-preco.botao-copiar-api" in css

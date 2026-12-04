@@ -20727,9 +20727,22 @@ main.pagina-texto > section:not(.resumo-cards):not(.tabela-wrap) {
   min-height: 34px;
   padding: 5px 12px;
   border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
   font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
-.api-endpoint .botao-copiar-api {
+.botao-exportar-csv:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  color: var(--text-bright);
+  text-decoration: none;
+}
+
+button.copiar-preco.botao-copiar-api {
   margin: 0;
 }
