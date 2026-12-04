@@ -51,10 +51,10 @@
       {% endif %}
       {% if title_link %}
       <a href="{{ title_link }}" class="hero-title-link" {% if title_link_attrs %}{{ title_link_attrs|safe }}{% endif %}>
-        <{{ title_tag }} class="{{ title_class }}" id="{{ title|lower|replace(' ', '-') }}-titulo" {% if title_attrs %}{{ title_attrs|safe }}{% endif %}>{{ title }}</{{ title_tag }}>
+        <{{ title_tag }} class="{{ title_class }}" id="{{ title|id_html }}-titulo" {% if title_attrs %}{{ title_attrs|safe }}{% endif %}>{{ title }}</{{ title_tag }}>
       </a>
       {% else %}
-      <{{ title_tag }} class="{{ title_class }}" id="{{ title|lower|replace(' ', '-') }}-titulo" {% if title_attrs %}{{ title_attrs|safe }}{% endif %}>{{ title }}</{{ title_tag }}>
+      <{{ title_tag }} class="{{ title_class }}" id="{{ title|id_html }}-titulo" {% if title_attrs %}{{ title_attrs|safe }}{% endif %}>{{ title }}</{{ title_tag }}>
       {% endif %}
       {% if subtitle %}
       <p class="hero-subtitle {{ subtitle_classes }}">{{ subtitle }}</p>

@@ -1043,3 +1043,33 @@ def test_palavras_de_ligacao_so_saem_com_outras_palavras():
     # Sozinha, a palavra de ligação continua sendo a busca.
     assert catalogo.palavras_da_busca("de") == ["de"]
     assert catalogo.palavras_da_busca("| ak") == ["ak"]
+
+
+def test_busca_em_portugues_parte_2_bloco_90():
+    """Bloco 90 (04/12): buscas medidas no ar que davam zero."""
+    _catalogo_com(
+        ("Adesivos", [
+            _linha("Sticker | ENCE (Holo) | Paris 2023", preco=1.0, a_venda=50),
+            _linha("Sticker | ENCE (Gold) | Paris 2023", preco=5.0, a_venda=20),
+            _linha("Sticker | ENCE (Foil) | Paris 2023", preco=2.0, a_venda=30),
+            _linha("Sticker | ENCE | Paris 2023", preco=0.5, a_venda=90),
+        ]),
+        ("Facas", [_linha("★ Huntsman Knife | Fade (Factory New)", preco=300.0, a_venda=4)]),
+        ("Rifles de precisão", [_linha("AWP | Dragon Lore (Field-Tested)", preco=9000.0, a_venda=2)]),
+        ("Rifles", [_linha("StatTrak™ AK-47 | Redline (Field-Tested)", preco=60.0, a_venda=40),
+                    _linha("AK-47 | Redline (Field-Tested)", preco=20.0, a_venda=200)]),
+        ("Caixas e cápsulas", [_linha("Deluge Music Kit Box", preco=8.0, a_venda=10)]),
+    )
+
+    def nomes(q):
+        _total, itens = catalogo.consultar({"busca": q}, limite=20)
+        return {it["nome"] for it in itens}
+
+    assert nomes("adesivo holografico ence") == {"Sticker | ENCE (Holo) | Paris 2023"}
+    assert nomes("adesivo dourado ence") == {"Sticker | ENCE (Gold) | Paris 2023"}
+    assert nomes("ence brilhante") == {"Sticker | ENCE (Foil) | Paris 2023"}
+    assert nomes("faca de caça") == {"★ Huntsman Knife | Fade (Factory New)"}
+    assert nomes("awp dragão") == {"AWP | Dragon Lore (Field-Tested)"}
+    assert nomes("kit de música") == {"Deluge Music Kit Box"}
+    assert nomes("estatrak redline") == {"StatTrak™ AK-47 | Redline (Field-Tested)"}
+    assert nomes("stattrack ak") == {"StatTrak™ AK-47 | Redline (Field-Tested)"}

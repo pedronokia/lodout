@@ -110,6 +110,18 @@
       <p class="status status-vazio">Nenhuma busca registrada ainda.</p>
     {% endif %}
 
+    <h2 class="secao-titulo">Buscas sem resultado</h2>
+    <p>Termos que não acharam nenhum item. Servem para ensinar palavras novas à busca.</p>
+    {% if buscas_sem_resultado %}
+    <ul class="lista-buscas-sem-resultado">
+      {% for termo, qtd in buscas_sem_resultado %}
+      <li>{{ termo }} — {{ qtd }}x</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p class="status status-vazio">Nenhuma busca sem resultado ainda.</p>
+    {% endif %}
+
     <h2 class="secao-titulo">Ciclo em andamento</h2>
     {% if progresso %}
       <p>[{{ progresso.indice }}/{{ progresso.total }}] {{ progresso.item }} — atualizado {{ progresso.idade }}.</p>

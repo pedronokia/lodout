@@ -27,6 +27,11 @@ def _caminho_padrao() -> Path:
     return Path(_paths.DATA_DIR) / "buscas.json"
 
 
+def _caminho_sem_resultado() -> Path:
+    """Bloco 91 (04/12): termos que não acharam nada, em arquivo próprio."""
+    return Path(_paths.DATA_DIR) / "buscas_sem_resultado.json"
+
+
 @contextlib.contextmanager
 def _lock_arquivo(alvo: Path):
     """Serializa leitura-modificação-escrita entre threads e workers do gunicorn."""
@@ -44,13 +49,10 @@ def _lock_arquivo(alvo: Path):
                 fcntl.flock(f, fcntl.LOCK_UN)
 
 
-def registrar(termo: str, path: "Path | str | None" = None) -> None:
-    """Soma 1 pro termo (normalizado: minúsculo, sem espaço nas pontas).
-    Termo vazio é ignorado."""
+def _somar(termo: str, p: Path) -> None:
     termo = (termo or "").strip().lower()[:80]
     if not termo:
         return
-    p = Path(path) if path is not None else _caminho_padrao()
     with _lock_arquivo(p):
         data = load_json_record(p, {})
         if not isinstance(data, dict):
@@ -66,11 +68,32 @@ def registrar(termo: str, path: "Path | str | None" = None) -> None:
             pass
 
 
-def mais_buscados(limite: int = 10,
-                  path: "Path | str | None" = None) -> list[tuple[str, int]]:
-    """[(termo, contagem)] dos mais buscados, maior primeiro."""
-    p = Path(path) if path is not None else _caminho_padrao()
+def _ranking(p: Path, limite: int) -> list[tuple[str, int]]:
     data = load_json_record(p, {})
     if not isinstance(data, dict):
         return []
     return sorted(data.items(), key=lambda kv: -kv[1])[:limite]
+
+
+def registrar(termo: str, path: "Path | str | None" = None) -> None:
+    """Soma 1 pro termo (normalizado: minúsculo, sem espaço nas pontas).
+    Termo vazio é ignorado."""
+    _somar(termo, Path(path) if path is not None else _caminho_padrao())
+
+
+def registrar_sem_resultado(termo: str, path: "Path | str | None" = None) -> None:
+    """Soma 1 pro termo que não trouxe nenhum item (mesma regra de registrar).
+    Serve para descobrir palavras que faltam na busca em português."""
+    _somar(termo, Path(path) if path is not None else _caminho_sem_resultado())
+
+
+def sem_resultado(limite: int = 20,
+                  path: "Path | str | None" = None) -> list[tuple[str, int]]:
+    """[(termo, contagem)] das buscas sem resultado, maior primeiro."""
+    return _ranking(Path(path) if path is not None else _caminho_sem_resultado(), limite)
+
+
+def mais_buscados(limite: int = 10,
+                  path: "Path | str | None" = None) -> list[tuple[str, int]]:
+    """[(termo, contagem)] dos mais buscados, maior primeiro."""
+    return _ranking(Path(path) if path is not None else _caminho_padrao(), limite)

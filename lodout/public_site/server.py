@@ -410,6 +410,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["liquidez_label"] = _liquidez_label
     app.jinja_env.filters["titulo_sem_pipe_orfao"] = _titulo_sem_pipe_orfao
     app.jinja_env.filters["titulo_com_desgaste"] = _titulo_com_desgaste
+    app.jinja_env.filters["id_html"] = _id_html
     app.jinja_env.filters["nome_pt"] = localize_name
     app.jinja_env.filters["data_extenso"] = _data_extenso
     app.jinja_env.globals["encomenda_sugestao"] = encomenda.sugestao
@@ -575,6 +576,9 @@ def create_app() -> Flask:
         # Busca vazia por erro de digitação: "Você quis dizer" (29/11).
         sugestao_busca = None
         if busca and not total_itens:
+            # Bloco 91 (04/12): conta o termo (anônimo, só a palavra) para
+            # descobrir o que falta na busca em português; aparece no /admin.
+            buscas.registrar_sem_resultado(busca)
             sugestao_busca = catalogo.sugerir_busca(busca, [
                 _texto_busca(_nome_para_busca(r["name"], localize_name(r["name"])))
                 for r in (scan or {}).get("results") or [] if r.get("name")])
@@ -1657,6 +1661,7 @@ def create_app() -> Flask:
             visitas=visitas_total,
             visitas_fmt=f"{visitas_total:,}".replace(",", "."),
             mais_buscados=buscas.mais_buscados(limite=20),
+            buscas_sem_resultado=buscas.sem_resultado(limite=20),
             erros=erros,
             erros_agregados=erros_agregados,
             grafico_erros=grafico_erros,
@@ -2393,6 +2398,18 @@ def _titulo_sem_pipe_orfao(nome_fmt: "str | None") -> Markup:
 _DESGASTE_RE = re.compile(
     r"\s+(\((?:Nova de Fábrica|Pouco Usada|Testada em Campo|Bem Desgastada|Veterana de Guerra)\))$"
 )
+
+
+def _id_html(texto) -> str:
+    """Texto (ou Markup com <span>) -> id HTML seguro: só letras sem
+    acento, números e hífen. O título do destaque vem com spans
+    (pipe colado, desgaste); usado cru no id, as aspas do span fechavam
+    o atributo e o HTML vazava na tela (04/12)."""
+    import re
+    import unicodedata
+    plano = Markup(str(texto or "")).striptags()
+    plano = unicodedata.normalize("NFKD", plano).encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[^a-z0-9]+", "-", plano.lower()).strip("-") or "titulo"
 
 
 def _titulo_com_desgaste(nome_fmt: "str | None") -> Markup:

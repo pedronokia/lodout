@@ -117,6 +117,23 @@ NOMES_PT_BUSCA = {
     "hidra": "hydra gloves",
     "faixa": "hand wraps",
     "faixas": "hand wraps",
+    # Parte 2 (bloco 90, 04/12): buscas medidas no ar que davam zero.
+    "caca": "huntsman",
+    "esporte": "sport gloves",
+    "esportivo": "sport gloves",
+    "holografico": "(holo)",
+    "holografica": "(holo)",
+    "dourado": "(gold)",
+    "dourada": "(gold)",
+    "ouro": "(gold)",
+    "brilhante": "(foil)",
+    "metalizado": "(foil)",
+    "dragao": "dragon",
+    "musica": "music kit",
+    # Erros de digitação comuns de "StatTrak".
+    "estatrak": "stattrak",
+    "stattrack": "stattrak",
+    "statrak": "stattrak",
 }
 
 
