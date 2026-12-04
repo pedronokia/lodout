@@ -326,6 +326,9 @@
 
     {% if destaque_hero %}
     {% from "partials/_hero_base.html" import hero_base %}
+    {#- title_tag h2 (bloco 79, 04/12): o h1 da home é a tese ("Entenda o
+        mercado de skins de Counter-Strike 2"); dois h1 confundiam leitor de
+        tela e buscador. O visual vem da classe .hero-title, igual. #}
     {{ hero_base(
         title=destaque_hero.name_fmt|titulo_com_desgaste,
         subtitle=(("Destaque de " ~ destaque_dia ~ ", a última coleta") if destaque_dia else "Destaque do dia") ~ " · " ~ (destaque_hero.reasons[0]|motivo_fmt if destaque_hero.reasons else "Sem fator em destaque"),
@@ -347,6 +350,7 @@
         },
         layout="centered",
         variant="destaque",
+        title_tag="h2",
         title_link=url_for('item_detail', name=destaque_hero.name),
         title_link_attrs='translate="no"'
     ) }}

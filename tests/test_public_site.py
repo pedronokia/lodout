@@ -7581,10 +7581,11 @@ def test_home_sem_sobretitulo_e_abertura_curta(client, monkeypatch, tmp_path):
     assert "não vende, compra nem intermedia skins" in body
     assert "a nota não é previsão nem promessa de lucro" in body
     hero = body.split('hero-destaque', 1)[1].split("</section>", 1)[0]
-    titulo = hero.index('<h1 class="hero-title"')
+    # h2 desde 04/12 (bloco 79): o único h1 da home é a tese.
+    titulo = hero.index('<h2 class="hero-title"')
     # A data e o motivo agora estão no subtitle (hero-subtitle)
     assert "Destaque do dia" in hero
-    assert "Item Alto" in hero[hero.index('<h1 class="hero-title"'):]
+    assert "Item Alto" in hero[titulo:]
 
 
 def test_medidor_de_liquidez_usa_as_faixas_do_sinal():
