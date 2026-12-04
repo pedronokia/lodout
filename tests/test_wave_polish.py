@@ -222,3 +222,31 @@ def test_wave11_comparar_botao_copiar_link_e_live_region():
     assert 'data-copiar-texto="{{ request.url }}"' in html
     assert "copiar_preco.js" in html
     assert 'aria-live="polite" data-copiado' in html
+
+
+# =========================================================================
+# Wave 12 — Blocos 67 a 72 (Popover ARIA, Focus-Within, Print & Live Region)
+# =========================================================================
+
+def test_wave12_popover_aria_expanded_sync():
+    js = (STATIC / "popover.js").read_text(encoding="utf-8")
+    assert "function sincronizarAria(" in js
+    assert 'resumo.setAttribute("aria-expanded"' in js
+    assert "SELETOR_BASE" in js
+
+
+def test_wave12_css_focus_within_e_print_polish():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    assert "tr.linha-watchlist:focus-within" in css
+    assert "table.tabela-top20 tbody tr:focus-within" in css
+    assert ".spotlight-overlay," in css
+    assert ".comparar-acoes," in css
+    assert ".conta-tabela-wrap,
+  .tabela-wrap {" in css
+
+
+def test_wave12_copiar_preco_live_region_automatica():
+    js = (STATIC / "copiar_preco.js").read_text(encoding="utf-8")
+    assert "function obterAviso()" in js
+    assert 'el.setAttribute("aria-atomic", "true")' in js
+    assert 'el.setAttribute("role", "status")' in js
