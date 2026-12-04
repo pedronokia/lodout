@@ -301,3 +301,13 @@ def test_wave19_filtros_scroll_metodo_940_e_conta_mobile_select():
     bjs = (STATIC / "busca_topo.js").read_text(encoding="utf-8")
     assert 'block: "start"' in bjs
     assert "rectFiltros.bottom > window.innerHeight" in bjs
+
+def test_wave20_paginacao_mobile_vitrine_conta_rodape_e_spotlight_eager():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    assert "nav.paginacao .paginacao-numeros {" in css
+    assert ".grade-cards > .cartao-item .cartao-item-nome {" in css
+    assert "body.pagina-conta .campo-adicionar input[name=\"cost\"] {" in css
+    assert "body.pagina-conta .link-excluir-conta .conta-baixar a," in css
+    assert "form.form-filtros .filtros-mais-rodape .botao-aplicar-filtros {" in css
+    bjs = (STATIC / "busca_topo.js").read_text(encoding="utf-8")
+    assert 'loading="eager" decoding="async">' in bjs

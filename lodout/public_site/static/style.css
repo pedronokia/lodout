@@ -16000,6 +16000,58 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
     mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
   }
+
+  /* === WAVE 20 MOBILE: PAGINACAO CENTRALIZADA, VITRINE 3 LINHAS, CORES 7PX E RODAPE /CONTA === */
+  nav.paginacao .paginacao-numeros {
+    justify-content: center;
+  }
+
+  .barra-visao .popover-legenda .popover-legenda-toggle {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 7px;
+  }
+
+  form.form-filtros .filtros-mais-rodape .botao-aplicar-filtros {
+    border-radius: 7px;
+  }
+
+  .grade-cards > .cartao-item .cartao-item-nome {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  body.pagina-conta .link-excluir-conta {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    gap: 12px;
+  }
+
+  body.pagina-conta .link-excluir-conta .conta-baixar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  body.pagina-conta .link-excluir-conta .conta-baixar > span {
+    width: 100%;
+  }
+
+  body.pagina-conta .link-excluir-conta .conta-baixar a {
+    flex: 1 1 auto;
+    justify-content: center;
+    text-align: center;
+  }
+
+  body.pagina-conta .link-excluir-conta .conta-excluir a {
+    display: inline-flex;
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -21046,4 +21098,20 @@ body.pagina-conta .conta-ferramentas .conta-ordem select {
   -webkit-appearance: auto;
   appearance: auto;
   padding: 0 10px 0 12px;
+}
+
+/* === WAVE 20: GEOMETRIA 6-7PX EM /CONTA RODAPE, MANUAL E FILTROS === */
+body.pagina-conta .campo-adicionar input[name="cost"] {
+  width: 100%;
+  min-width: 140px;
+}
+
+body.pagina-conta .form-adicionar .botao-acao,
+form.form-filtros .filtros-mais-rodape .botao-aplicar-filtros {
+  border-radius: 7px;
+}
+
+body.pagina-conta .link-excluir-conta .conta-baixar a,
+body.pagina-conta .link-excluir-conta .conta-excluir a {
+  border-radius: 6px;
 }

@@ -271,7 +271,7 @@
       for (var i = 0; i < lista.length; i++) {
         var item = lista[i];
         var imgHtml = item.icon_url
-          ? '<img class="spotlight-item-img" src="' + escapeHtml(item.icon_url) + '" alt="" width="36" height="36" loading="lazy" decoding="async">'
+          ? '<img class="spotlight-item-img" src="' + escapeHtml(item.icon_url) + '" alt="" width="36" height="36" loading="eager" decoding="async">'
           : '<span class="icone-item-placeholder"></span>';
         // Crítica 29/11: a nota é sempre o anel (DESIGN.md), também
         // aqui -- era uma pílula "Nota 82". Sem nota, "Sem nota" (era
