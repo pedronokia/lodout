@@ -90,6 +90,7 @@
       <div class="card"><span class="card-label">Preço</span><span class="card-valor">{{ item.price_fmt }}</span></div>
       <div class="card"><span class="card-label">À venda na Steam</span><span class="card-valor">{{ item.a_venda }}</span></div>
       {% if item.atualizado_txt %}<p class="card-coleta">Menor anúncio no Mercado da Steam, coletado {{ item.atualizado_txt }}.</p>{% endif %}
+      {% if variacao_txt %}<p class="card-coleta">{{ variacao_txt }}</p>{% endif %}
     </section>
 
     {% include "partials/_na_sua_conta.html" %}

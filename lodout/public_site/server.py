@@ -754,6 +754,7 @@ def create_app() -> Flask:
             na_conta = _na_sua_conta(name)
             return _resposta_item(render_template(
                 "item_catalogo.html", item=item_cat,
+                variacao_txt=_variacao_do_catalogo(name),
                 preco_empate=fmt.brl(portfolio.break_even_price(item_cat["price"])),
                 # Sem fila de encomendas no catálogo. Passar None evita que
                 # o partial pegue a função global de mesmo nome (revisão 20/11:
@@ -2413,6 +2414,39 @@ def _idade_do_preco(item: dict, hist: "list[dict] | None") -> "str | None":
 
 # Mesma folga do rótulo "Preço do dia" do catálogo: a fonte renova 1x/dia.
 _PRECO_FRESCO_S = 36 * 3600
+
+
+# Variação do item do catálogo (bloco 81, 04/12): uma linha de texto, não
+# gráfico (página enxuta, pedido de 21/11). Janela de até 7 dias; precisa
+# de pelo menos 2 dias de diferença entre o primeiro e o último ponto.
+_VARIACAO_DIAS = 7
+_VARIACAO_MIN_DIAS = 2
+_VARIACAO_ESTAVEL_PCT = 1.0
+
+
+def _variacao_do_catalogo(nome: str, agora: "float | None" = None) -> "str | None":
+    """"Nos últimos 7 dias, o menor anúncio subiu 3,1%." pelo histórico
+    diário que o worker guarda do mercado inteiro (fonte_skinstrack). Compara
+    só pontos da própria série (mesma fonte e conversão). None sem dado."""
+    try:
+        from lodout import fonte_skinstrack
+        pontos = fonte_skinstrack.serie(nome)
+    except Exception:
+        return None
+    agora = time.time() if agora is None else agora
+    janela = [p for p in pontos if isinstance(p[1], (int, float)) and p[1] > 0
+              and p[0] >= agora - (_VARIACAO_DIAS + 0.5) * 86400]
+    if len(janela) < 2 or janela[-1][0] - janela[0][0] < _VARIACAO_MIN_DIAS * 86400:
+        return None
+    pct = (janela[-1][1] - janela[0][1]) / janela[0][1] * 100
+    dias = round((janela[-1][0] - janela[0][0]) / 86400)
+    quando = (f"Nos últimos {dias} dias" if dias >= _VARIACAO_DIAS
+              else "Desde " + time.strftime("%d/%m", time.localtime(janela[0][0])))
+    if abs(pct) < _VARIACAO_ESTAVEL_PCT:
+        return f"{quando}, o menor anúncio ficou estável (variação abaixo de 1%)."
+    verbo = "subiu" if pct > 0 else "caiu"
+    valor = f"{abs(pct):.1f}".replace(".", ",")
+    return f"{quando}, o menor anúncio {verbo} {valor}%."
 
 
 def _preco_fresco(item: dict, scan: "dict | None",

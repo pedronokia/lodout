@@ -76,3 +76,64 @@ def test_preco_fresco_sem_hora_do_item_usa_a_da_coleta():
     assert server._preco_fresco({}, {"ts": agora - 3600}, agora=agora) is True
     assert server._preco_fresco({}, {"ts": agora - 40 * 3600}, agora=agora) is False
     assert server._preco_fresco({}, None, agora=agora) is False
+
+
+# ── Bloco 81: variação do item do catálogo, em texto ─────────────────
+
+DIA = 86400
+
+
+def _serie(monkeypatch, pontos):
+    from lodout import fonte_skinstrack
+    monkeypatch.setattr(fonte_skinstrack, "serie", lambda nome: pontos)
+
+
+def test_variacao_de_7_dias(monkeypatch):
+    from lodout.public_site import server
+    agora = 2_000_000_000.0
+    _serie(monkeypatch, [[agora - 20 * DIA, 50.0, None, 1],  # fora da janela
+                         [agora - 7 * DIA, 100.0, None, 1], [agora - 3 * DIA, 101.0, None, 1],
+                         [agora, 103.1, None, 1]])
+    assert server._variacao_do_catalogo("X", agora=agora) == \
+        "Nos últimos 7 dias, o menor anúncio subiu 3,1%."
+
+
+def test_variacao_curta_queda_e_estavel(monkeypatch):
+    from lodout.public_site import server
+    agora = 2_000_000_000.0
+    _serie(monkeypatch, [[agora - 4 * DIA, 100.0, None, 1], [agora, 88.0, None, 1]])
+    txt = server._variacao_do_catalogo("X", agora=agora)
+    assert txt.startswith("Desde ") and txt.endswith("o menor anúncio caiu 12,0%.")
+    _serie(monkeypatch, [[agora - 4 * DIA, 100.0, None, 1], [agora, 100.5, None, 1]])
+    assert "ficou estável" in server._variacao_do_catalogo("X", agora=agora)
+
+
+def test_variacao_sem_dado_suficiente(monkeypatch):
+    from lodout import fonte_skinstrack
+    from lodout.public_site import server
+    agora = 2_000_000_000.0
+    _serie(monkeypatch, [[agora, 100.0, None, 1]])
+    assert server._variacao_do_catalogo("X", agora=agora) is None
+    _serie(monkeypatch, [[agora - DIA, 100.0, None, 1], [agora, 120.0, None, 1]])
+    assert server._variacao_do_catalogo("X", agora=agora) is None
+
+    def quebra(nome):
+        raise RuntimeError("banco ocupado")
+    monkeypatch.setattr(fonte_skinstrack, "serie", quebra)
+    assert server._variacao_do_catalogo("X", agora=agora) is None
+
+
+def test_item_do_catalogo_mostra_a_variacao(client, tmp_path, monkeypatch):
+    from lodout import _paths
+    from lodout.public_site import catalogo
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(catalogo, "CAMBIO_FIXO", 1.0)
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda *a, **k: None)
+    conn = catalogo.conectar()
+    catalogo.gravar(conn, "Rifles", [{"hash_name": "AK-47 | Var (Field-Tested)", "price": 9.0,
+                                      "listings": 3}], agora=time.time())
+    conn.close()
+    agora = time.time()
+    _serie(monkeypatch, [[agora - 7 * DIA, 10.0, None, 1], [agora, 9.0, None, 1]])
+    html = client.get("/item/AK-47 | Var (Field-Tested)").data.decode("utf-8")
+    assert '<p class="card-coleta">Nos últimos 7 dias, o menor anúncio caiu 10,0%.</p>' in html
