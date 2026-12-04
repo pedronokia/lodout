@@ -20131,7 +20131,8 @@ body.pagina-conta .conta-hero-titulos { flex: 1 1 auto; }
 /* === TOPO E DESTAQUE (04/12, "ficou zoado") ===
    Menu: o item ativo era um bloco de 44 px que encostava no alto da tela,
    ao lado de controles de 32 px com cantos de 8. Agora o fundo do ativo
-   tem esse mesmo formato; a área de clique continua com 44 px.
+   tem esse mesmo formato, desenhado por fora do texto (sem alargar o
+   menu, que quebrava a linha do topo); a área de clique continua com 44 px.
    Destaque do dia: o título é um link e herdava o sublinhado padrão --
    grosso e azul num título enorme, sublinhando até o desgaste. Sem
    sublinhado; ao passar o mouse, só a cor muda. */
@@ -20144,7 +20145,7 @@ body.pagina-conta .conta-hero-titulos { flex: 1 1 auto; }
   .nav-principal a::before {
     content: "";
     position: absolute;
-    inset: 6px 0;
+    inset: 6px -4px;
     z-index: -1;
     border-radius: 8px;
     background: transparent;
@@ -20152,7 +20153,7 @@ body.pagina-conta .conta-hero-titulos { flex: 1 1 auto; }
   }
   .nav-principal a[aria-current="page"]::before { background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--border); }
   .nav-principal a:hover::before { background: var(--surface-hover); }
-  .nav-principal a { isolation: isolate; padding-inline: 12px; }
+  .nav-principal a { isolation: isolate; }
 }
 .hero-title-link,
 .hero-title-link:hover,
