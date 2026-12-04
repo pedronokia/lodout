@@ -90,13 +90,57 @@ SINONIMOS_BUSCA = {
 }
 
 
+# Nomes em português dos tipos de faca e luva (bloco 86, 04/12): "faca
+# borboleta" dava zero resultado, porque o nome fica em inglês no site.
+# Palavra digitada (sem acento) -> trecho do nome da Steam. Vale nos dois
+# sentidos: entra no texto pesquisável (itens com nota e itens novos do
+# catálogo) e, na consulta, procura também o trecho em inglês -- assim os
+# itens já gravados no banco, com o texto antigo, também aparecem.
+NOMES_PT_BUSCA = {
+    "borboleta": "butterfly knife",
+    "baioneta": "bayonet",
+    "canivete": "flip knife",
+    "cacador": "huntsman knife",
+    "estilete": "stiletto knife",
+    "garra": "talon knife",
+    "navalha": "navaja knife",
+    "classica": "classic knife",
+    "sobrevivencia": "survival knife",
+    "nomade": "nomad knife",
+    "esqueleto": "skeleton knife",
+    "adaga": "shadow daggers",
+    "adagas": "shadow daggers",
+    "esportiva": "sport gloves",
+    "esportivas": "sport gloves",
+    "motorista": "driver gloves",
+    "especialista": "specialist gloves",
+    "hidra": "hydra gloves",
+    "faixa": "hand wraps",
+    "faixas": "hand wraps",
+}
+
+
+# "luvas de motorista", "faca de caçador": em português o "de" vem junto, mas
+# não está no nome do item e a busca exige todas as palavras (bloco 86).
+# Com outras palavras na busca, as de ligação são ignoradas; sozinhas, valem.
+PALAVRAS_LIGACAO = frozenset({"de", "do", "da", "dos", "das"})
+
+
+def palavras_da_busca(grupo: str) -> "list[str]":
+    """Palavras de um grupo da busca já normalizado (`texto_busca`): só as
+    que têm letra ou número, sem as de ligação quando há outras."""
+    palavras = [p for p in grupo.split() if any(ch.isalnum() for ch in p)]
+    uteis = [p for p in palavras if p not in PALAVRAS_LIGACAO]
+    return uteis or palavras
+
+
 def nome_para_busca(nome_original: str, nome_pt: str) -> str:
     """Nome em português e original (inglês, como na Steam) juntos, mais
     a tradução das palavras de tipo que ficam em inglês no nome."""
     baixo = nome_original.lower()
     extras = list(dict.fromkeys(
-        pt for en, pt in SINONIMOS_BUSCA.items()
-        if en in baixo
+        [pt for en, pt in SINONIMOS_BUSCA.items() if en in baixo]
+        + [pt for pt, en in NOMES_PT_BUSCA.items() if en in baixo]
     ))
     # Facas da Steam começam com ★ e às vezes não trazem "Knife" no nome.
     if (nome_original.startswith("★")
@@ -994,15 +1038,21 @@ def _where(filtros: dict, excluir: "list[str]",
         grupos = []
         limpo = " ".join(texto_busca(busca).split())
         for grupo in limpo.split(" or "):
-            palavras = [p for p in grupo.split() if any(ch.isalnum() for ch in p)]
+            palavras = palavras_da_busca(grupo)
             if palavras:
                 conds = []
                 for p in palavras:
                     like = f"%{_escapar_like(p)}%"
                     cat = _PALAVRA_CATEGORIA.get(p)
+                    en = NOMES_PT_BUSCA.get(p)
                     if cat:
                         conds.append("(busca LIKE ? ESCAPE '\\' OR categoria = ?)")
                         args.extend([like, cat])
+                    elif en:
+                        # Linha gravada antes do bloco 86 não tem a palavra
+                        # em português: procura também o nome em inglês.
+                        conds.append("(busca LIKE ? ESCAPE '\\' OR busca LIKE ? ESCAPE '\\')")
+                        args.extend([like, f"%{_escapar_like(texto_busca(en))}%"])
                     else:
                         conds.append("busca LIKE ? ESCAPE '\\'")
                         args.append(like)

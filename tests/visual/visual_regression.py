@@ -88,7 +88,7 @@ ICONE_B = "fixb-lodout"
 
 def _item(nome, categoria, nota, preco, cor, raridade, motivo, tendencia,
           icone=ICONE_A, case_label=None, risco="low", confianca="high",
-          quality_id=None):
+          quality_id=None, vendas_24h=None):
     """Monta um item no formato que `ScannerScreen._scan_item` grava.
 
     `motivo` é a lista de (texto, delta) do breakdown -- a soma dos
@@ -128,6 +128,9 @@ def _item(nome, categoria, nota, preco, cor, raridade, motivo, tendencia,
             "band": "liquido",
             "label": "~3d de listagens no ritmo atual (412/dia)",
         },
+        # Vendas do dia (bloco 85): só no item da página capturada, para a
+        # linha "Nas últimas 24 h" aparecer sem mudar as outras telas.
+        **({"volume": vendas_24h, "supply": 1320} if vendas_24h is not None else {}),
     }
 
 
@@ -142,7 +145,7 @@ def _dataset_itens():
               [("Preço no maior nível de 6 meses (+18)", 18),
                ("Volume 2,1x a média (+15)", 15),
                ("Vendas frequentes (+9)", 9)],
-              None, icone=ICONE_B, quality_id="unusual"),
+              None, icone=ICONE_B, quality_id="unusual", vendas_24h=3),
         _item("AK-47 | Redline (Field-Tested)", "Rifles", 87, 43.50,
               "4b69ff", "Rarity_Rare_Weapon",
               [("Preço 22% abaixo do típico (+26)", 26),

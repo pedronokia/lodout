@@ -24,6 +24,9 @@ ENTRADAS = [
             "Barra do topo: “Buscar” e “Filtros” voltaram a ficar dentro de uma só moldura, alinhados (os botões vazavam acima e abaixo, com borda dupla).",
             "Cartões e Lista: o “ver mais” dos motivos abre como uma lista simples, sem uma caixa dentro da outra.",
             "Ranking, Lista e Minha conta: os ícones pequenos ganharam um fundo mais claro no centro, e as armas escuras não somem mais no quadro.",
+            "Página do item: uma linha nova mostra quantas vendas houve nas últimas 24 h, ao lado de quantas encomendas estão esperando e quantos anúncios existem agora. Quando a fila é grande e quase ninguém vende, aparece o aviso “Fila grande e pouca venda”. A nota não mudou.",
+            "Busca: nomes em português de facas e luvas funcionam, como “faca borboleta”, “baioneta”, “canivete”, “luvas esportivas” e “luvas de motorista”. O “de” no meio da busca não atrapalha mais.",
+            "Celular: no Ranking, a linha inteira de “O que mudou no Top 20” abre o item (antes, só o nome); os rótulos Caixa/Cápsula, Risco e Liquidez do item ficaram mais fáceis de tocar. O endereço /mudancas leva a esta página.",
         ],
     },
     {

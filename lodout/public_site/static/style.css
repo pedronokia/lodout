@@ -20016,3 +20016,36 @@ table.tabela-conta .linha-posicao:not(.linha-sem-custo) .venda-por-bloco {
 .tabela-itens .icone-item-quadro.icone-item-quadro-com-imagem {
   background: radial-gradient(circle at 50% 45%, rgba(220, 228, 240, 0.18), rgba(220, 228, 240, 0.05) 70%);
 }
+
+/* === VENDAS DO DIA NA FICHA DO ITEM (bloco 85, 04/12) ===
+   Mesma linha discreta da coleta; só o alerta de fila grande com pouca
+   venda ganha peso e o amarelo de atenção. */
+.resumo-cards-item .card-negociacao {
+  color: var(--text-fraco);
+}
+
+.negociacao-contraste {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* === ÁREA DE TOQUE NO CELULAR (bloco 87, 04/12) ===
+   "O que mudou no Top 20": o link do nome tinha 18 px de altura, com as
+   linhas a 6 px uma da outra. A linha inteira já reage ao toque/mouse, então
+   ela vira a área do link (o selo de nota da linha não é clicável). */
+.movimento-linha {
+  position: relative;
+}
+
+.movimento-linha-texto a.link-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* Rótulos da ficha do item que levam ao Glossário (17 px): link em linha,
+   o preenchimento só aumenta a área de toque, sem mexer no desenho. */
+.resumo-cards-item .card-label .card-label-termo {
+  padding-block: 4px;
+}

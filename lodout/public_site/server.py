@@ -788,6 +788,7 @@ def create_app() -> Flask:
             # O simulador compara a oferta com a maior encomenda real (sem
             # isto, a sugestão de +R$ 0,01 aparecia como "empatado no topo").
             fila_encomenda=fila_encomenda,
+            negociacao=_negociacao_do_dia(item, fila_encomenda),
             taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
             # Preço mais recente DESTE item específico -- cada item do
             # scan é coletado em instantes diferentes dentro do ciclo de
@@ -1384,6 +1385,12 @@ def create_app() -> Flask:
         return render_template(
             "changelog.html", entradas=changelog.entradas_com_ancora())
 
+    # O rodapé chama a página de "Mudanças"; quem digita /mudancas caía na
+    # página não encontrada (bloco 87, 04/12).
+    @app.route("/mudancas")
+    def mudancas():
+        return redirect(url_for("changelog_page"), code=301)
+
     @app.route("/changelog.xml")
     def changelog_feed():
         base = request.url_root.rstrip("/")
@@ -1885,10 +1892,7 @@ def _compilar_busca(busca: "str | None") -> "tuple[tuple[str, ...], ...] | None"
     grupos = [g for g in limpo.split(" or ") if g.strip()]
     if not grupos:
         return None
-    return tuple(
-        tuple(p for p in grupo.split() if any(ch.isalnum() for ch in p))
-        for grupo in grupos
-    )
+    return tuple(tuple(catalogo.palavras_da_busca(grupo)) for grupo in grupos)
 
 
 def _busca_bate_compilada(
@@ -2422,6 +2426,42 @@ def _idade_do_preco(item: dict, hist: "list[dict] | None") -> "str | None":
 
 # Mesma folga do rótulo "Preço do dia" do catálogo: a fonte renova 1x/dia.
 _PRECO_FRESCO_S = 36 * 3600
+
+
+# Vendas do dia ao lado da fila (bloco 85, 04/12). A página mostrava só
+# "1.390 pedidos" de encomenda; sem as vendas, a fila parecia procura de
+# verdade (caso da Desert Eagle | Blaze: 1 venda em 24 h). Só descreve o
+# dado -- a nota não muda (pesos travados até o teste de 17/12). "Fila
+# grande e pouca venda" = 100+ encomendas e 10x ou mais as vendas do dia.
+_FILA_GRANDE_MIN = 100
+_FILA_SOBRE_VENDAS = 10
+
+
+def _int_br(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
+def _negociacao_do_dia(item: dict, fila: "dict | None") -> "dict | None":
+    vendas = item.get("volume")
+    if not isinstance(vendas, (int, float)) or isinstance(vendas, bool) or vendas < 0:
+        return None
+    vendas = int(vendas)
+    texto = f"Nas últimas 24 h: {_int_br(vendas)} {'venda' if vendas == 1 else 'vendas'}."
+    # Encomendas e anúncios são o retrato de agora, não das 24 h.
+    agora = []
+    pedidos = (fila or {}).get("pedidos")
+    pedidos = (int(pedidos) if isinstance(pedidos, (int, float))
+               and not isinstance(pedidos, bool) and pedidos >= 0 else None)
+    if pedidos is not None:
+        agora.append(f"{_int_br(pedidos)} {'encomenda esperando' if pedidos == 1 else 'encomendas esperando'}")
+    oferta = item.get("supply")
+    if isinstance(oferta, (int, float)) and not isinstance(oferta, bool) and oferta >= 0:
+        agora.append(f"{_int_br(int(oferta))} à venda")
+    if agora:
+        texto += " Agora: " + " e ".join(agora) + "."
+    contraste = (pedidos is not None and pedidos >= _FILA_GRANDE_MIN
+                 and pedidos >= _FILA_SOBRE_VENDAS * max(vendas, 1))
+    return {"texto": texto, "contraste": contraste}
 
 
 # Variação do item do catálogo (bloco 81, 04/12): uma linha de texto, não

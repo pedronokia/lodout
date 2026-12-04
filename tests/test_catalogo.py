@@ -987,3 +987,59 @@ def test_texto_busca_ascii_equivale_a_nfkd():
     assert catalogo.texto_busca("★ Karambit | Fade") == "★ karambit | fade"
 
 
+
+
+def test_nomes_em_portugues_de_facas_e_luvas_bloco_86():
+    """Bloco 86 (04/12): "faca borboleta" dava zero. Os nomes em português
+    dos tipos de faca e luva acham o item, inclusive em linha gravada antes
+    (coluna busca sem a palavra em português)."""
+    _catalogo_com(
+        ("Facas", [
+            _linha("★ Butterfly Knife | Fade (Factory New)", preco=900.0, a_venda=3),
+            _linha("★ Bayonet | Doppler (Factory New)", preco=300.0, a_venda=8),
+            _linha("★ Flip Knife | Doppler (Factory New)", preco=200.0, a_venda=9),
+        ]),
+        ("Luvas", [
+            _linha("★ Sport Gloves | Vice (Field-Tested)", preco=800.0, a_venda=2),
+            _linha("★ Driver Gloves | King Snake (Field-Tested)", preco=300.0, a_venda=4),
+        ]),
+        ("Rifles", [
+            _linha("AK-47 | Redline (Field-Tested)", preco=20.0, a_venda=200),
+        ]),
+    )
+
+    def nomes(q):
+        _total, itens = catalogo.consultar({"busca": q}, limite=20)
+        return {it["nome"] for it in itens}
+
+    assert nomes("faca borboleta") == {"★ Butterfly Knife | Fade (Factory New)"}
+    assert nomes("baioneta") == {"★ Bayonet | Doppler (Factory New)"}
+    assert nomes("canivete doppler") == {"★ Flip Knife | Doppler (Factory New)"}
+    assert nomes("luvas esportivas") == {"★ Sport Gloves | Vice (Field-Tested)"}
+    assert nomes("luva de motorista") == {"★ Driver Gloves | King Snake (Field-Tested)"}
+
+    # Linha legada: a coluna busca não tem "borboleta"; a consulta procura
+    # também "butterfly knife".
+    conn = catalogo.conectar()
+    with conn:
+        conn.execute(
+            "UPDATE itens SET busca = '★ butterfly knife | fade (factory new) facas' "
+            "WHERE nome = '★ Butterfly Knife | Fade (Factory New)'")
+    conn.close()
+    assert nomes("faca borboleta") == {"★ Butterfly Knife | Fade (Factory New)"}
+
+
+def test_nome_para_busca_traz_o_nome_em_portugues_bloco_86():
+    texto = catalogo.texto_busca(catalogo.nome_para_busca(
+        "★ Butterfly Knife | Fade (Factory New)", "★ Butterfly Knife | Fade (Nova de Fábrica)"))
+    assert "borboleta" in texto and "facas" in texto
+    assert "esportivas" in catalogo.nome_para_busca("★ Sport Gloves | Vice (Field-Tested)", "x")
+    assert "borboleta" not in catalogo.nome_para_busca("AK-47 | Redline (Field-Tested)", "x")
+
+
+def test_palavras_de_ligacao_so_saem_com_outras_palavras():
+    assert catalogo.palavras_da_busca("luvas de motorista") == ["luvas", "motorista"]
+    assert catalogo.palavras_da_busca("faca do cacador") == ["faca", "cacador"]
+    # Sozinha, a palavra de ligação continua sendo a busca.
+    assert catalogo.palavras_da_busca("de") == ["de"]
+    assert catalogo.palavras_da_busca("| ak") == ["ak"]

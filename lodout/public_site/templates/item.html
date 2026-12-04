@@ -115,6 +115,10 @@
       {% if tempo_aposentadoria %}
       <div class="card"><span class="card-label">Aposentada há</span><span class="card-valor">{{ tempo_aposentadoria }}</span></div>
       {% endif %}
+      {# Vendas do dia ao lado da fila (bloco 85): só descreve, não muda a nota. #}
+      {% if negociacao %}
+      <p class="card-coleta card-negociacao">{% if negociacao.contraste %}<strong class="negociacao-contraste">Fila grande e pouca venda.</strong> {% endif %}{{ negociacao.texto }}</p>
+      {% endif %}
       {# A idade do preço já aparece embaixo do preço ("há 4 h"); esta linha
          só aparece quando o preço não foi atualizado na última coleta. #}
       {% if item.fora_da_fonte %}

@@ -430,6 +430,21 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   1x (`icone_1x`, 48 px), 2x (`icone_mini`, 96) e 3x; o 48 sai da cópia em
   disco, sem rede. Em server.py, data com `datetime`, não `time.strftime`: a
   regressão visual troca `server.time` por um relógio que só tem `time()`.
+- Wave 15 (04/12, testes em `tests/test_wave15.py`): a ficha do item traz
+  "Nas últimas 24 h: N vendas. Agora: X encomendas esperando e Y à venda."
+  (`server._negociacao_do_dia`, de `volume`/`supply` do item e `pedidos` da
+  fila); com 100+ encomendas e 10x ou mais as vendas do dia, abre com
+  "Fila grande e pouca venda.". Só descreve: a nota NÃO muda (pesos travados
+  até o para-frente de 17/12; ver `plans/experimento-liquidez-fila.md`). Sem
+  `volume` (fonte sem vendas), a linha some. Busca: `catalogo.NOMES_PT_BUSCA`
+  (palavra em português -> trecho do nome da Steam: "borboleta" -> "butterfly
+  knife") entra no texto pesquisável e, em `_where`, também procura o trecho
+  em inglês, para achar linhas antigas do banco sem migração;
+  `palavras_da_busca` ignora "de/do/da/dos/das" quando há outras palavras
+  ("luvas de motorista"). `/mudancas` -> 301 `/changelog`. No celular, a
+  linha inteira de "O que mudou" é o alvo do link (`::after` com `inset: 0`).
+  A seção pública "Como a nota se saiu" no Método (resultado do para-frente)
+  ficou de fora por decisão do usuário: ver o resultado de 17/12 antes.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 
