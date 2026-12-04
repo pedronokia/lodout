@@ -18542,7 +18542,14 @@ table.tabela-vendidos .botao-remover {
   .subnav-conta,
   .status-inventario-acoes,
   .hero-item-acoes,
-  .paginacao {
+  .paginacao,
+  .spotlight-overlay,
+  .barra-carregamento,
+  .comparar-acoes,
+  .dica-rolagem-tabela,
+  .banner-aviso,
+  .toast-container,
+  .abas-categoria {
     display: none !important;
   }
 
@@ -18562,7 +18569,8 @@ table.tabela-vendidos .botao-remover {
     box-shadow: none !important;
   }
 
-  .conta-tabela-wrap {
+  .conta-tabela-wrap,
+  .tabela-wrap {
     overflow: visible !important;
   }
 
