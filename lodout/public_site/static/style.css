@@ -20928,3 +20928,29 @@ button.copiar-preco.api-copiar-btn {
     margin: var(--sp-4) 0 0;
   }
 }
+
+/* === LOTE 12: FILTROS 3X2 NO DESKTOP E CTA PRIMARIO NA BARRA-COMPARAR === */
+@media (min-width: 641px) {
+  .filtros-mais-corpo {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.barra-comparar .link-comparar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 14px;
+  border-radius: 6px;
+  background: var(--accent-acao);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: filter 0.15s ease;
+}
+
+.barra-comparar .link-comparar:hover {
+  filter: brightness(1.1);
+  color: #ffffff;
+  text-decoration: none;
+}
