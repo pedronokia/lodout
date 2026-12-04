@@ -15774,6 +15774,27 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   .tabela-top20.tabela-cards-mobile .encomenda-acoes {
     flex-wrap: nowrap;
   }
+
+  /* === LOTE 1B MOBILE: HERO ITEM ACOES 1+3 EQUILIBRADAS === */
+  .hero-item .hero-acoes {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .hero-item .hero-acoes .botao-acao {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+
+  .hero-item .hero-acoes .botao-copiar,
+  .hero-item .hero-acoes .botao-compartilhar,
+  .hero-item .hero-acoes .botao-favorito {
+    flex: 1 1 0;
+    padding: 0 8px;
+    font-size: var(--fs-xs);
+    gap: 4px;
+    white-space: nowrap;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -20424,5 +20445,17 @@ header.topo .conta-sair:hover { background: color-mix(in srgb, var(--danger) 12%
   .tabela-top20 .copiar-preco {
     min-width: 112px;
     justify-content: space-between;
+  }
+}
+
+/* === LOTE 1B: SIMULADOR 2-COL E RESPIRO DO ANEL NOTA 100 === */
+main .resumo-cards.resumo-cards-item .card-nota-destaque .card-valor.nota.nota-tres-digitos .nota-numero {
+  font-size: var(--fs-base) !important;
+  letter-spacing: -0.03em;
+}
+
+@media (min-width: 641px) {
+  .simulador-metricas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
