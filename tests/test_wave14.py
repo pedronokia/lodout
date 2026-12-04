@@ -276,3 +276,21 @@ def test_status_frases_na_fonte_do_texto():
     tpl = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates"
            / "status.html").read_text(encoding="utf-8")
     assert '<p class="status-muted">Uma vez por dia, os preços, as encomendas' in tpl
+
+
+def test_buscar_e_filtros_preenchem_o_grupo_sem_borda_propria():
+    """Captura do usuário (04/12): "Filtros" com 44 px e "Buscar" com 36 px
+    vazavam do grupo de 32 px, com borda dupla."""
+    regra = _ultima_regra(_css(), ".topo-busca-grupo .botao-spotlight-gatilho,\n.topo-busca-grupo .botao-filtro-topo")
+    for trecho in ("height: 100%", "min-height: 0", "border: 0"):
+        assert trecho in regra
+
+
+def test_gaveta_ver_mais_sem_caixa_dentro_de_caixa():
+    css = _css()
+    lista = _ultima_regra(css, ".detalhe-motivo .lista-breakdown,\n.detalhe-motivo-cartao .lista-breakdown")
+    assert "border: 0" in lista and "background: transparent" in lista
+    itens = _ultima_regra(css, ".detalhe-motivo .lista-breakdown li,\n.detalhe-motivo-cartao .lista-breakdown li")
+    assert "border-bottom: 0" in itens
+    # O extrato da página do item segue emoldurado.
+    assert "border: 1px solid var(--border)" in _ultima_regra(css, ".lista-breakdown.lista-motivos > li")

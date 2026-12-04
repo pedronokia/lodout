@@ -21,6 +21,8 @@ ENTRADAS = [
             "Cartões da página inicial: o motivo da nota ganhou espaço dentro da moldura (o texto encostava na borda).",
             "Página inicial: “Próxima atualização” usa a mesma fonte do resto da linha de status.",
             "Status: “Última atualização do Top 20” passou a contar também a coleta completa (dizia “há 13 h” com a coleta de 7 h atrás); saíram os textos da época em que a coleta era direto na Steam (“andou mais devagar… pausas da Steam”), a cobertura não aparece mais repetida e as frases usam a fonte do texto.",
+            "Barra do topo: “Buscar” e “Filtros” voltaram a ficar dentro de uma só moldura, alinhados (os botões vazavam acima e abaixo, com borda dupla).",
+            "Cartões e Lista: o “ver mais” dos motivos abre como uma lista simples, sem uma caixa dentro da outra.",
         ],
     },
     {

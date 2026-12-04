@@ -15673,6 +15673,12 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   body.pagina-conta .resumo-cards-conta.conta-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* Buscar | Filtros no celular (04/12): grupo de 40 px, para o toque; os
+     botões preenchem a altura dele (regra no fim do arquivo). */
+  .topo-linha .topo-busca-grupo {
+    height: 40px;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -19959,4 +19965,43 @@ table.tabela-conta .linha-posicao:not(.linha-sem-custo) .venda-por-bloco {
   align-items: flex-end;
   gap: 5px;
   width: auto;
+}
+
+/* === BUSCAR | FILTROS NO TOPO (04/12) ===
+   O grupo (.topo-busca-grupo, 32 px, borda e fundo próprios) é a moldura.
+   Revisões depois puseram borda e 36 px em cada botão e 44 px no "Filtros":
+   os botões vazavam acima e abaixo do grupo, com borda dupla (captura do
+   usuário). Os dois botões preenchem o grupo, sem borda própria; o filete
+   curto que já existe no HTML separa "Buscar" de "Filtros". */
+.topo-busca-grupo .botao-spotlight-gatilho,
+.topo-busca-grupo .botao-filtro-topo {
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.topo-busca-grupo .botao-filtro-topo {
+  border-radius: 0 7px 7px 0;
+}
+
+/* === "VER MAIS" DOS MOTIVOS (04/12) ===
+   A revisão "132." emoldura .lista-breakdown para o extrato da nota na
+   página do item, mas a regra pegava também a lista da gaveta "ver mais"
+   dos cartões e da Lista: caixa dentro da caixa, com filete entre os
+   motivos (captura do usuário). Dentro da gaveta, lista simples. */
+.detalhe-motivo .lista-breakdown,
+.detalhe-motivo-cartao .lista-breakdown {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  margin: 6px 0 2px;
+}
+
+.detalhe-motivo .lista-breakdown li,
+.detalhe-motivo-cartao .lista-breakdown li {
+  border-bottom: 0;
+  padding: 2px 0;
 }
