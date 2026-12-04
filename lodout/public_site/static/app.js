@@ -33,36 +33,62 @@ document.addEventListener("change", function (e) {
   if (!campo.matches || !campo.matches("[data-enviar-ao-mudar]") || !campo.form) return;
   campo.form.submit();
 });
+function copiarComFallback(texto, alvo, onOk, onErro) {
+  var fallback = function () {
+    var campo = document.createElement("textarea");
+    campo.value = texto;
+    campo.setAttribute("readonly", "");
+    campo.className = "visualmente-oculto";
+    document.body.appendChild(campo);
+    campo.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(campo);
+    if (alvo && typeof alvo.focus === "function") alvo.focus();
+    if (ok) onOk();
+    else if (onErro) onErro();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(onOk, fallback);
+  } else {
+    fallback();
+  }
+}
 document.addEventListener("click", function (e) {
   var btn = e.target.closest(".botao-copiar");
   if (!btn) return;
   var texto = btn.getAttribute("data-copiar") || btn.getAttribute("data-copiar-link");
-  if (!texto || !navigator.clipboard) return;
-  navigator.clipboard.writeText(texto).then(function () {
+  if (!texto) return;
+  copiarComFallback(texto, btn, function () {
     var label = btn.querySelector(".texto-copiar");
-    if (!label) return;
-    if (btn._copiarOriginal === undefined) {
+    if (label && btn._copiarOriginal === undefined) {
       btn._copiarOriginal = label.textContent;
       btn._copiarAria = btn.getAttribute("aria-label");
     }
-    label.textContent = "Copiado";
+    if (label) label.textContent = "Copiado";
     anunciar("Copiado");
     btn.classList.add("copiado");
+    btn.setAttribute("aria-pressed", "true");
     btn.setAttribute("aria-label", "Copiado");
     clearTimeout(btn._copiarTimer);
     btn._copiarTimer = setTimeout(function () {
-      label.textContent = btn._copiarOriginal;
+      if (label && btn._copiarOriginal !== undefined) label.textContent = btn._copiarOriginal;
       btn.classList.remove("copiado");
+      btn.removeAttribute("aria-pressed");
       if (btn._copiarAria) btn.setAttribute("aria-label", btn._copiarAria);
       else btn.removeAttribute("aria-label");
     }, 1200);
-  }).catch(function () {});
+  });
 });
 document.addEventListener("click", function (e) {
   var btn = e.target.closest(".botao-recolher-motivo");
   if (!btn) return;
   var detalhes = btn.closest("details");
-  if (detalhes) detalhes.open = false;
+  if (detalhes) {
+    detalhes.open = false;
+    var resumo = detalhes.querySelector("summary");
+    if (resumo) resumo.focus();
+  }
 });
 document.addEventListener("submit", function (e) {
   var form = e.target;
@@ -712,22 +738,21 @@ if ("serviceWorker" in navigator) {
 
       function ativarSucesso() {
         btnCompartilhar.classList.add("copiado");
+        btnCompartilhar.setAttribute("aria-pressed", "true");
         var txtSpan = btnCompartilhar.querySelector(".texto-compartilhar");
         if (txtSpan) txtSpan.textContent = "Copiado!";
         mostrarToast("✓ Resumo e link da skin copiados!");
-        setTimeout(function () {
+        clearTimeout(btnCompartilhar._compartilharTimer);
+        btnCompartilhar._compartilharTimer = setTimeout(function () {
           btnCompartilhar.classList.remove("copiado");
+          btnCompartilhar.removeAttribute("aria-pressed");
           if (txtSpan) txtSpan.textContent = "Compartilhar";
         }, 2200);
       }
 
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(texto).then(ativarSucesso).catch(function () {
-          mostrarToast("Link do item: " + url);
-        });
-      } else {
+      copiarComFallback(texto, btnCompartilhar, ativarSucesso, function () {
         mostrarToast("Link do item: " + url);
-      }
+      });
     });
   }
 })();
