@@ -37,7 +37,10 @@
     {# Itens vendidos: o que vendemos e o lucro #}
     <h2 class="secao-titulo" id="vendidos">Itens vendidos</h2>
     {% if vendidos %}
-    <p class="status-muted">Lucro somado das vendas: <strong class="{{ vendidos_total_classe }}">{{ vendidos_total_fmt }}</strong>, já sem a taxa da Steam.</p>
+    <div class="historico-barra-resumo">
+      <p class="status-muted">Lucro somado das vendas: <strong class="{{ vendidos_total_classe }}">{{ vendidos_total_fmt }}</strong>, já sem a taxa da Steam.</p>
+      <a class="botao-link botao-exportar-csv" href="{{ url_for('history.exportar_csv') }}" download>Exportar CSV</a>
+    </div>
     <div class="tabela-wrap tabela-wrap-cards" role="region" tabindex="0" aria-label="Tabela de itens vendidos, com rolagem lateral">
     <table role="grid" class="tabela-candidatos tabela-cards-mobile tabela-conta-lista tabela-vendidos">
       <thead>

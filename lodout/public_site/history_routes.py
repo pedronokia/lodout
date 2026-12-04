@@ -10,7 +10,7 @@ from __future__ import annotations
 import time
 
 from flask import (
-    Blueprint, flash, redirect, render_template, request, session, url_for,
+    Blueprint, flash, make_response, redirect, render_template, request, session, url_for,
 )
 
 from lodout.localization import localize_name
@@ -99,3 +99,44 @@ def desfazer_venda(index: int):
     flash(f"Venda desfeita: {localize_name(nome)} voltou para a sua conta "
           "como “fora do inventário”.", "success")
     return redirect(url_for("account.conta", filtro="fora"))
+
+
+@bp.route("/conta/historico/tabela.csv")
+@login_required
+def exportar_csv():
+    """Exporta os itens vendidos como planilha (.csv) no padrão do Excel em
+    português (separador ";", vírgula decimal, BOM UTF-8 e proteção contra
+    injeção de fórmula, igual ao /conta/tabela.csv)."""
+    import csv
+    import io
+    from lodout.public_site.account import _celula_csv, _num_csv
+
+    steamid = session["steamid"]
+    from lodout.public_site import user_trocas
+    user_trocas.migrar_trades_antigos(steamid)
+    brutos = sorted(user_vendidos.load(steamid), key=lambda v: -(v.get("sell_ts") or 0))
+
+    saida = io.StringIO()
+    escritor = csv.writer(saida, delimiter=";", lineterminator="\r\n")
+    escritor.writerow([
+        "Item", "Nome na Steam", "Quantidade", "Vendido em",
+        "Pagou (cada)", "Vendeu (cada)", "Recebeu", "Lucro",
+    ])
+    for v in brutos:
+        nome_steam = v.get("name") or ""
+        escritor.writerow([
+            _celula_csv(localize_name(nome_steam)),
+            _celula_csv(nome_steam),
+            int(v.get("quantity") or 1),
+            fmt.data_hora_br(v.get("sell_ts") or 0)[:10],
+            _num_csv(v.get("buy_cost")),
+            _num_csv(v.get("sell_price")),
+            _num_csv(v.get("net_received")),
+            _num_csv(v.get("pnl")),
+        ])
+    nome = time.strftime("lodout-historico-%Y-%m-%d.csv", time.gmtime())
+    resp = make_response("\ufeff" + saida.getvalue())
+    resp.headers["Content-Type"] = "text/csv; charset=utf-8"
+    resp.headers["Content-Disposition"] = f'attachment; filename="{nome}"'
+    resp.headers["Cache-Control"] = "no-store"
+    return resp

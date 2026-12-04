@@ -134,3 +134,28 @@ def test_historico_isolado_entre_contas(client, monkeypatch):
     pagina_222 = client.get("/conta/historico").data.decode("utf-8")
     assert "AWP | Asiimov" not in pagina_222
     assert "Nenhum item vendido" in pagina_222
+
+
+def test_historico_exportar_csv_requer_login(client):
+    resp = client.get("/conta/historico/tabela.csv")
+    assert resp.status_code == 302
+
+
+def test_historico_exportar_csv_formato_e_formula_guard(client, monkeypatch):
+    from lodout.public_site import user_vendidos
+    _login(client, monkeypatch)
+    user_vendidos.adicionar("76561198000000000", "=CMD|'/C calc'!A0", 10.0, 15.5, quantidade=2)
+    resp = client.get("/conta/historico/tabela.csv")
+    assert resp.status_code == 200
+    assert resp.headers["Content-Type"].startswith("text/csv")
+    assert resp.headers["Cache-Control"] == "no-store"
+    assert "lodout-historico-" in resp.headers["Content-Disposition"]
+    corpo = resp.data.decode("utf-8-sig")
+    assert "Item;Nome na Steam;Quantidade;Vendido em;Pagou (cada);Vendeu (cada);Recebeu;Lucro" in corpo
+    assert "'=CMD|'/C calc'!A0" in corpo
+    assert ";2;" in corpo
+    assert "10,00;15,50;" in corpo
+
+    pagina = client.get("/conta/historico").data.decode("utf-8")
+    assert "/conta/historico/tabela.csv" in pagina
+    assert "Exportar CSV" in pagina

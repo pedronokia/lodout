@@ -249,3 +249,14 @@ def test_wave12_copiar_preco_live_region_automatica():
     assert "function obterAviso()" in js
     assert 'el.setAttribute("aria-atomic", "true")' in js
     assert 'el.setAttribute("role", "status")' in js
+
+
+def test_lote6_comparar_no_item_e_api_copiar_margin():
+    it = (TEMPLATES / "item.html").read_text(encoding="utf-8")
+    assert "botao-comparar-item" in it
+    assert 'id="barra-comparar"' not in it
+    ajs = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert "pintarBotoesComparar" in ajs
+    assert 'closest(".botao-comparar-item")' in ajs
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    assert ".api-endpoint .botao-copiar-api" in css

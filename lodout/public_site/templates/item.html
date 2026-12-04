@@ -94,6 +94,7 @@
             {'label': 'Copiar nome', 'icon': 'copiar', 'class': 'botao-copiar', 'data-copiar': item.name, 'aria-label': 'Copiar nome', 'title': 'Copiar nome do item'},
             {'label': 'Compartilhar', 'icon': 'compartilhar', 'class': 'botao-compartilhar', 'data-nome': item.name_fmt, 'data-nota': item.score, 'data-preco': item.price_fmt, 'data-url': request.base_url, 'title': 'Copiar resumo e link', 'aria-label': 'Compartilhar análise'},
             {'label': 'Favoritar', 'icon': 'favorito', 'class': 'botao-favorito', 'data-favorito': item.name, 'data-favorito-label': item.name_fmt, 'aria-pressed': 'false', 'title': 'Favoritar (fica só neste navegador)', 'aria-label': 'Favoritar ' ~ item.name_fmt},
+            {'label': 'Comparar', 'icon': 'troca', 'class': 'botao-comparar-item', 'data-comparar-item': item.name, 'aria-pressed': 'false', 'title': 'Adicionar à comparação lado a lado (até 3 itens)', 'aria-label': 'Comparar ' ~ item.name_fmt},
         ],
         classes_extra="pagina-texto pagina-item",
         variant="item",

@@ -15883,6 +15883,18 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   main.conta-painel .conta-kpi > .card-sub {
     padding-inline: 0;
   }
+
+  /* === LOTE 6 MOBILE: HERO ITEM 2X2 SIMETRICO COM COMPARAR === */
+  .hero-item .hero-acoes .botao-copiar,
+  .hero-item .hero-acoes .botao-compartilhar,
+  .hero-item .hero-acoes .botao-favorito,
+  .hero-item .hero-acoes .botao-comparar-item {
+    flex: 1 1 calc(50% - 6px);
+    padding: 0 10px;
+    font-size: var(--fs-xs);
+    gap: 5px;
+    white-space: nowrap;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -20664,4 +20676,60 @@ main.pagina-texto > section:not(.resumo-cards):not(.tabela-wrap) {
   border-color: var(--accent);
   color: var(--text-bright);
   background: var(--surface-hover);
+}
+
+/* === LOTE 6: COMPARAR NO /ITEM, EXPORTAR CSV HISTORICO E API COPIAR URL === */
+.hero-item .hero-acoes .botao-comparar-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.hero-item .hero-acoes .botao-comparar-item:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+}
+
+.hero-item .hero-acoes .botao-comparar-item.selecionado {
+  color: var(--accent-bright);
+  border-color: rgba(77, 156, 255, 0.55);
+  background: rgba(37, 99, 235, 0.16);
+}
+
+.historico-barra-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-3);
+}
+
+.historico-barra-resumo > p {
+  margin: 0;
+}
+
+.botao-exportar-csv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: var(--fs-xs);
+}
+
+.api-endpoint .botao-copiar-api {
+  margin: 0;
 }

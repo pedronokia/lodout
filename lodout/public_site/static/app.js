@@ -307,12 +307,27 @@ document.addEventListener("error", function (e) {
     var link = barra.querySelector(".link-comparar");
     if (link) link.href = "/comparar?nomes=" + lista.map(encodeURIComponent).join(",");
   }
+  function pintarBotoesComparar(selecionados) {
+    document.querySelectorAll(".botao-comparar-item").forEach(function (btn) {
+      var nome = btn.getAttribute("data-comparar-item");
+      var ativo = selecionados.indexOf(nome) !== -1;
+      btn.classList.toggle("selecionado", ativo);
+      btn.setAttribute("aria-pressed", ativo ? "true" : "false");
+      var span = btn.querySelector("span");
+      if (span) {
+        if (ativo && selecionados.length >= 2) span.textContent = "Ver comparação (" + selecionados.length + ")";
+        else if (ativo) span.textContent = "Na comparação (" + selecionados.length + "/" + MAX + ")";
+        else span.textContent = "Comparar";
+      }
+    });
+  }
   function sincronizarComparar() {
     try {
       var selecionados = ler();
       document.querySelectorAll(".checkbox-comparar").forEach(function (cb) {
         cb.checked = selecionados.indexOf(cb.getAttribute("data-comparar")) !== -1;
       });
+      pintarBotoesComparar(selecionados);
       atualizarBarra();
     } catch (e) {}
   }
@@ -338,9 +353,49 @@ document.addEventListener("error", function (e) {
     anunciar(lista.length + " de " + MAX + " selecionados para comparar");
   });
   document.addEventListener("click", function (e) {
+    var btnComp = e.target.closest && e.target.closest(".botao-comparar-item");
+    if (btnComp) {
+      var nomeItem = btnComp.getAttribute("data-comparar-item");
+      if (!nomeItem) return;
+      var lista = ler();
+      var idx = lista.indexOf(nomeItem);
+      if (idx !== -1) {
+        if (lista.length >= 2) {
+          window.location.href = "/comparar?nomes=" + lista.map(encodeURIComponent).join(",");
+          return;
+        }
+        lista.splice(idx, 1);
+        salvar(lista);
+        pintarBotoesComparar(lista);
+        atualizarBarra();
+        if (window.lodoutToast) window.lodoutToast("Removido da comparação.");
+        anunciar("Item removido da comparação");
+        return;
+      }
+      if (lista.length >= MAX) {
+        anunciar("Limite de " + MAX + " itens para comparar. Desmarque um para trocar.");
+        avisarLimite();
+        if (window.lodoutToast) window.lodoutToast("Limite de " + MAX + " itens para comparar.");
+        return;
+      }
+      lista.push(nomeItem);
+      salvar(lista);
+      pintarBotoesComparar(lista);
+      atualizarBarra();
+      if (window.lodoutToast) {
+        window.lodoutToast(
+          lista.length >= 2
+            ? "✓ " + lista.length + "/" + MAX + " na comparação — clique de novo para comparar."
+            : "✓ Adicionado à comparação (1/" + MAX + "). Escolha outro item."
+        );
+      }
+      anunciar(lista.length + " de " + MAX + " selecionados para comparar");
+      return;
+    }
     if (e.target.id !== "botao-limpar-comparar") return;
     salvar([]);
     document.querySelectorAll(".checkbox-comparar").forEach(function (cb) { cb.checked = false; });
+    pintarBotoesComparar([]);
     atualizarBarra();
     anunciar("Seleção para comparar limpa");
   });
