@@ -281,3 +281,11 @@ def test_wave17_toast_mobile_comparar_block_e_catalogo():
     assert ".watchlist-cabecalho-lista {" in css
     ic = (TEMPLATES / "item_catalogo.html").read_text(encoding="utf-8")
     assert 'id="toast-notificacao"' in ic
+
+
+def test_wave18_filtros_3x2_barra_comparar_item_e_404_mobile():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    assert "grid-template-columns: repeat(3, minmax(0, 1fr));" in css
+    assert ".barra-comparar .link-comparar {" in css
+    assert ".hero-item-acoes .botao-copiar:not(.copiado) .icone-ui-copiar {" in css
+    assert ".form-404 input[type=\"search\"] {" in css
