@@ -15795,6 +15795,25 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     gap: 4px;
     white-space: nowrap;
   }
+
+  /* === LOTE 2 MOBILE: STATUS BADGE/KPIS E ESPACAMENTO HERO ITEM === */
+  .hero-item .hero-acoes {
+    margin-top: var(--sp-2);
+  }
+
+  .hero-status.pagina-status .cabecalho-status-badge {
+    align-self: flex-start;
+  }
+
+  .resumo-cards.resumo-cards-status .card {
+    padding: 12px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .resumo-cards.resumo-cards-status .card:last-child {
+    border-bottom: 0;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -20458,4 +20477,45 @@ main .resumo-cards.resumo-cards-item .card-nota-destaque .card-valor.nota.nota-t
   .simulador-metricas-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* === LOTE 2: COMPARAR ALINHAMENTO TOPO, SIMULADOR SIMETRICO E ANEL 100 === */
+table.tabela-comparar thead th.celula-comparar-cabecalho {
+  vertical-align: top;
+}
+
+table.tabela-comparar .nota .nota-numero {
+  font-size: var(--fs-xs);
+}
+
+main .resumo-cards.resumo-cards-item .card-nota-destaque .card-valor.nota .nota-numero {
+  font-size: var(--fs-lg) !important;
+  letter-spacing: -0.025em;
+}
+
+.simulador-metricas-grid {
+  gap: var(--sp-3);
+}
+
+.simulador-metrica-card,
+.simulador-metrica-card.card-destaque-lucro {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-sunken);
+  box-shadow: none;
+}
+
+.simulador-metrica-card:first-child {
+  padding-left: 16px;
+}
+
+.simulador-metrica-card + .simulador-metrica-card {
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
+.simulador-metrica-card.card-destaque-lucro {
+  border-color: var(--border-strong);
+  border-left: 3px solid var(--accent);
 }

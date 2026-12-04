@@ -263,7 +263,7 @@ def ranking_consistente(dias: float, agora: "float | None" = None, top: int = 20
     if usar_cache:
         ident = _identidade_banco()
         if ident is not None:
-            chave_cache = (ident, float(dias), int(top), int(agora_ts // 60))
+            chave_cache = (ident, float(dias), int(top), int(agora_ts // 300))
             with _CACHE_LOCK:
                 cached = _CACHE_RANKING.get(chave_cache)
             if cached is not None:
