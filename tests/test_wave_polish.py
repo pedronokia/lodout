@@ -241,8 +241,7 @@ def test_wave12_css_focus_within_e_print_polish():
     assert "table.tabela-top20 tbody tr:focus-within" in css
     assert ".spotlight-overlay," in css
     assert ".comparar-acoes," in css
-    assert ".conta-tabela-wrap,
-  .tabela-wrap {" in css
+    assert ".conta-tabela-wrap,\n  .tabela-wrap {" in css
 
 
 def test_wave12_copiar_preco_live_region_automatica():
