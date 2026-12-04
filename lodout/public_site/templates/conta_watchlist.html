@@ -63,7 +63,12 @@
       </details>
     </div>
 
-    <h2 class="secao-titulo">Itens favoritos</h2>
+    <div class="watchlist-cabecalho-lista">
+      <h2 class="secao-titulo">Itens favoritos</h2>
+      {% if items %}
+      <a class="botao-link botao-exportar-csv" href="{{ url_for('watchlist.exportar_csv') }}" download>Exportar CSV</a>
+      {% endif %}
+    </div>
     {% if items %}
     <p class="dica-rolagem-tabela dica-rolagem-tabela-conta">Deslize a tabela para ver mais colunas.</p>
     <div class="tabela-wrap tabela-wrap-cards" role="region" tabindex="0" aria-label="Tabela de itens favoritos, com rolagem lateral">

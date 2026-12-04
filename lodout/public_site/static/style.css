@@ -20835,3 +20835,19 @@ button.copiar-preco.api-copiar-btn {
   border-color: color-mix(in srgb, var(--danger) 35%, transparent);
   background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
+
+/* === LOTE 9: CABECALHO WATCHLIST COM EXPORTAR CSV === */
+.watchlist-cabecalho-lista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin: var(--sp-5) 0 var(--sp-3);
+}
+
+.watchlist-cabecalho-lista .secao-titulo {
+  margin: 0;
+  font-size: var(--fs-lead);
+  letter-spacing: -0.02em;
+}

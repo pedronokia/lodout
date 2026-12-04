@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import math
 import threading
+import time
 
 from flask import (
-    Blueprint, current_app, flash, has_app_context, redirect, render_template,
+    Blueprint, current_app, flash, has_app_context, make_response, redirect, render_template,
     request, session, url_for,
 )
 
@@ -322,3 +323,40 @@ def remover(name: str):
     steamid = session["steamid"]
     user_watchlist.remove_item(steamid, name)
     return redirect(url_for("watchlist.listar"))
+
+
+@bp.route("/conta/favoritos/tabela.csv")
+@bp.route("/conta/watchlist/tabela.csv")
+@login_required
+def exportar_csv():
+    """Exporta a lista de favoritos e alertas como planilha (.csv) no padrão
+    do Excel em português (separador ";", vírgula decimal, BOM UTF-8 e
+    proteção contra injeção de fórmula)."""
+    import csv
+    import io
+    from lodout.public_site.account import _celula_csv, _num_csv
+
+    steamid = session["steamid"]
+    avaliados = _avaliar(user_watchlist.load(steamid))
+
+    saida = io.StringIO()
+    escritor = csv.writer(saida, delimiter=";", lineterminator="\r\n")
+    escritor.writerow([
+        "Item", "Nome na Steam", "Preço hoje", "Nota",
+        "Avisar abaixo de", "Alerta ativo",
+    ])
+    for it in avaliados:
+        escritor.writerow([
+            _celula_csv(it.get("name_fmt") or localize_name(it.get("name") or "")),
+            _celula_csv(it.get("name") or ""),
+            _num_csv(it.get("price")),
+            it.get("score") if it.get("score") is not None else "",
+            _num_csv(it.get("preco_abaixo")),
+            "sim" if it.get("triggered") else "não",
+        ])
+    nome = time.strftime("lodout-favoritos-%Y-%m-%d.csv", time.gmtime())
+    resp = make_response("\ufeff" + saida.getvalue())
+    resp.headers["Content-Type"] = "text/csv; charset=utf-8"
+    resp.headers["Content-Disposition"] = f'attachment; filename="{nome}"'
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
