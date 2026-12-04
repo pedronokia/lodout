@@ -15814,6 +15814,60 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   .resumo-cards.resumo-cards-status .card:last-child {
     border-bottom: 0;
   }
+
+  /* === LOTE 3 MOBILE: CONTA KPI 2X2 FLUIDO, DIVISORIA HORIZONTAL E ALINHAMENTO ESQ === */
+  body.pagina-conta main.conta-painel .conta-hero-topo {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: var(--sp-2);
+  }
+
+  body.pagina-conta main.conta-painel .conta-hero-titulos {
+    width: 100%;
+    text-align: left;
+  }
+
+  body.pagina-conta main.conta-painel .conta-identidade {
+    justify-content: flex-start;
+  }
+
+  body.pagina-conta main.conta-painel .conta-hero .subnav-conta {
+    justify-content: flex-start;
+    gap: var(--sp-5);
+  }
+
+  body.pagina-conta main.conta-painel .conta-lista-cabecalho {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  body.pagina-conta main.conta-painel .resumo-cards-conta .conta-kpi {
+    padding: 12px 14px;
+    gap: 3px;
+    min-height: 0;
+  }
+
+  body.pagina-conta main.conta-painel .resumo-cards-conta .conta-kpi:nth-child(2n) {
+    border-right: 0;
+  }
+
+  body.pagina-conta main.conta-painel .resumo-cards-conta .conta-kpi:nth-child(-n+2) {
+    border-bottom: 1px solid var(--border);
+  }
+
+  body.pagina-conta main.conta-painel .resumo-cards-conta .conta-kpi .card-valor,
+  body.pagina-conta main.conta-painel .resumo-cards-conta .conta-kpi-principal .card-valor {
+    font-size: clamp(1.0625rem, 4.6vw, 1.3rem);
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+
+  body.pagina-conta main.conta-painel .resumo-cards-conta .card-sub {
+    padding-inline: 6px;
+    text-wrap: balance;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -20518,4 +20572,12 @@ main .resumo-cards.resumo-cards-item .card-nota-destaque .card-valor.nota .nota-
 .simulador-metrica-card.card-destaque-lucro {
   border-color: var(--border-strong);
   border-left: 3px solid var(--accent);
+}
+
+/* === LOTE 3: SEPARADOR DE IDENTIDADE NA /CONTA === */
+.conta-identidade-nome + .conta-identidade-frase::before {
+  content: "·";
+  margin-right: var(--sp-1);
+  color: var(--text-fraco);
+  font-weight: 400;
 }
