@@ -16013,7 +16013,7 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     border-radius: 7px;
   }
 
-  form.form-filtros .filtros-mais-rodape .botao-aplicar-filtros {
+  form.form-filtros .filtros-mais-acoes button.botao-aplicar-filtros {
     border-radius: 7px;
   }
 
@@ -21107,7 +21107,7 @@ body.pagina-conta .campo-adicionar input[name="cost"] {
 }
 
 body.pagina-conta .form-adicionar .botao-acao,
-form.form-filtros .filtros-mais-rodape .botao-aplicar-filtros {
+form.form-filtros .filtros-mais-acoes button.botao-aplicar-filtros {
   border-radius: 7px;
 }
 
