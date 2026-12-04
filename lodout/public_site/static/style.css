@@ -20630,3 +20630,38 @@ main .resumo-cards.resumo-cards-item .card-nota-destaque .card-valor.nota .nota-
   margin-top: var(--sp-5);
   letter-spacing: -0.02em;
 }
+
+/* === LOTE 5: EIXO EDITORIAL ALINHADO, HIERARQUIA H2 E INDICE GLOSSARIO 6PX === */
+main.pagina-texto,
+main.pagina-glossario {
+  max-width: var(--largura-conteudo);
+}
+
+main.pagina-texto > p,
+main.pagina-texto > ul,
+main.pagina-texto > ol,
+main.pagina-texto > section:not(.resumo-cards):not(.tabela-wrap) {
+  max-width: var(--largura-texto);
+}
+
+.pagina-texto .cabecalho-pagina {
+  max-width: none;
+}
+
+.pagina-texto .secao-titulo {
+  font-size: var(--fs-copy);
+  letter-spacing: -0.02em;
+}
+
+.indice-glossario a {
+  border-radius: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: var(--fs-xs);
+}
+
+.indice-glossario a:hover {
+  border-color: var(--accent);
+  color: var(--text-bright);
+  background: var(--surface-hover);
+}
