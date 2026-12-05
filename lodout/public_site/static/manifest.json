@@ -43,7 +43,7 @@
     {
       "name": "Ranking",
       "short_name": "Ranking",
-      "description": "Ver as skins mais bem pontuadas do scan atual",
+      "description": "Ver as skins mais bem pontuadas da coleta atual",
       "url": "/ranking"
     },
     {
@@ -61,7 +61,7 @@
     {
       "name": "Status da coleta",
       "short_name": "Status",
-      "description": "Verificar a saúde do scan do Mercado Steam",
+      "description": "Verificar a saúde da coleta do Mercado Steam",
       "url": "/status"
     }
   ]
