@@ -12230,15 +12230,16 @@ table.tabela-conta .separar-lote button[type="submit"]:hover { background: var(-
    da seção não precisa da margem cheia de 48px (somava ~70px de vão). */
 .subnav-conta + .secao-titulo { margin-top: var(--sp-4); }
 
-/* Marca oficial "Escura Alto Contraste" (26/11): o mesmo SVG inline no
-   topo e no rodapé, sem TM. viewBox 260x112 -> ~74px de largura aos
-   32px de altura, então cabe no topo do celular sem empurrar a conta. */
+/* Marca oficial "Etiqueta" (05/12, desenho do usuário): o mesmo SVG
+   inline no topo e no rodapé, sem TM. viewBox 236x139 -> 68px de largura
+   aos 40px de altura (58px aos 34px no celular): a palavra "lodout" fica
+   embaixo da etiqueta e precisa dessa altura para ser lida. */
 .logo .logo-marca,
 .rodape-marca-logo { display: inline-flex; align-items: center; }
-.logo .logo-marca svg { display: block; width: auto; height: 32px; }
-.rodape-marca-logo svg { display: block; width: auto; height: 34px; }
+.logo .logo-marca svg { display: block; width: auto; height: 40px; }
+.rodape-marca-logo svg { display: block; width: auto; height: 44px; }
 @media (max-width: 640px) {
-  .logo .logo-marca svg { height: 28px; }
+  .logo .logo-marca svg { height: 34px; }
 }
 footer.rodape .rodape-marca-nome { gap: 0; }
 /* Para o logo caber no topo do celular (escolha "B" do usuário, 23/11):
@@ -12253,7 +12254,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
    logo caber sem empurrar a conta para a segunda linha. */
 @media (max-width: 374px) {
   .topo-linha { column-gap: 8px; }
-  .logo .logo-marca svg { height: 28px; }
+  .logo .logo-marca svg { height: 32px; }
 }
 
 /* ==========================================================================

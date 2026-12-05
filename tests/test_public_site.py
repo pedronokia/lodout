@@ -1549,21 +1549,22 @@ def test_index_aba_todas_bate_com_total_mostrado(client, monkeypatch, tmp_path):
 
 
 def test_index_logo_no_topo(client, monkeypatch, tmp_path):
-    """Marca oficial "Anel de Nota Vibrante" (30/11, escolha do usuário):
-    o SVG exato, inline, no topo e no rodapé. Sem TM e sem imagem solta;
-    o nome completo fica no aria-label do link."""
+    """Marca oficial "Etiqueta" (05/12, desenho do usuário): o SVG exato,
+    inline, no topo e no rodapé -- etiqueta branca e "lodout" em contorno
+    escuro. Sem TM e sem imagem solta; o nome completo fica no aria-label
+    do link."""
     _salva_scan(tmp_path, monkeypatch, [])
     body = client.get("/").data.decode("utf-8")
     topo = body.split('class="logo"', 1)[1].split("</a>", 1)[0]
     rodape = body.split('class="rodape-marca-nome"', 1)[1].split("</a>", 1)[0]
     assert 'aria-label="Lodout — página inicial"' in body
     for bloco in (topo, rodape):
-        assert '<svg' in bloco and 'viewBox="0 0 248 76"' in bloco
-        assert 'fill="#0F172A"' in bloco
-        assert 'stroke="#3B82F6"' in bloco
-        assert 'stroke="#60A5FA"' in bloco
-        assert 'font-weight="700"' in bloco and '>Lodout</text>' in bloco
+        assert '<svg' in bloco and 'viewBox="0 0 236 139"' in bloco
+        assert 'fill="#FFFFFF"' in bloco and 'fill="#07090D"' in bloco
+        assert 'aria-label="Lodout"' in bloco
+        assert '<text' not in bloco          # letras em contorno, sem fonte
         assert '™' not in bloco and 'TM' not in bloco
+        assert 'stroke="#3B82F6"' not in bloco   # anel antigo saiu
     assert 'class="logo-marca"' in topo
     assert 'class="rodape-marca-logo"' in rodape
     assert 'class="logo-icone"' not in body          # símbolo antigo saiu
@@ -4140,28 +4141,27 @@ def test_manifest_json_tem_icones_png(client):
 
 
 def test_manifest_any_usa_a_marca_completa(client):
-    """30/11: o ícone `any` no app usa a marca completa dos PNGs, com o
-    cache quebrado por `?v=3`."""
+    """05/12: o ícone `any` no app usa o mesmo desenho dos PNGs, com o
+    cache quebrado por `?v=4` (troca para a marca "Etiqueta")."""
     data = client.get("/static/manifest.json").get_json()
     any_icon = next(i for i in data["icons"] if i["sizes"] == "any")
-    assert any_icon["src"] == "/static/logo-escura-app.svg?v=3"
+    assert any_icon["src"] == "/static/logo-escura-app.svg?v=4"
     resp = client.get(any_icon["src"])
     assert resp.status_code == 200
     assert resp.mimetype == "image/svg+xml"
 
 
 def test_icones_do_site_usam_a_marca_oficial(client):
-    """30/11: emblema 'Anel de Nota Vibrante' em cobalto (#3B82F6 / #60A5FA)
-    com L geométrico branco em vetor puro no favicon; nos PNGs grandes vai
-    emblema + Lodout em Outfit 700 dentro da margem de segurança."""
+    """05/12: ícone "lod/out" da marca "Etiqueta" -- etiqueta branca com as
+    letras escuras, num quadrado escuro -- em vetor puro no favicon e nos
+    PNGs grandes, dentro da margem de segurança."""
     import xml.dom.minidom
     svg = client.get("/static/favicon.svg").data.decode("utf-8").lower()
     xml.dom.minidom.parseString(svg)           # SVG válido (sem "--" em comentário)
-    for trecho in ('fill="#0f172a"', 'stroke="#1e3a5f"',
-                   'stroke="#3b82f6"', 'stroke="#60a5fa"',
-                   'fill="#ffffff"'):
+    for trecho in ('fill="#0b0e14"', 'fill="#ffffff"', 'fill="#07090d"'):
         assert trecho in svg
-    for proibido in ('™', 'tm', '#0e0e10', '#17171b', '#fe540c', '<text'):
+    for proibido in ('™', 'tm', '#0e0e10', '#17171b', '#fe540c', '<text',
+                     '#3b82f6'):
         assert proibido not in svg
 
     from PIL import Image
@@ -4172,22 +4172,22 @@ def test_icones_do_site_usam_a_marca_oficial(client):
         assert img.size == (lado, lado)
         px = img.load()
         total = lado * lado
-        # Fundo #0B0E14 (grafite do tema), anel cobalto e "Lodout" em branco.
+        # Fundo #0B0E14 (grafite do tema) e a etiqueta branca no meio.
         diferentes = [(x, y) for y in range(lado) for x in range(lado)
                       if px[x, y] != (11, 14, 20)]
         brancos = sum(1 for y in range(lado) for x in range(lado)
                       if min(px[x, y]) > 200)
         laranjas = sum(1 for y in range(lado) for x in range(lado)
                        if px[x, y][0] > 90 and px[x, y][0] - px[x, y][2] > 80)
-        assert len(diferentes) > total * 0.05   # emblema + wordmark presentes
-        assert brancos > total * 0.015          # "Lodout" e L em branco
+        assert len(diferentes) > total * 0.05   # etiqueta presente
+        assert brancos > total * 0.015          # etiqueta branca
         assert laranjas == 0                    # sem laranja na marca
         # Safe zone: a marca não encosta na borda da máscara arredondada.
         esq = min(x for x, _ in diferentes)
         dir_ = max(x for x, _ in diferentes)
         topo = min(y for _, y in diferentes)
         assert esq >= lado * 0.07 and dir_ <= lado * 0.93
-        assert topo >= lado * 0.25
+        assert topo >= lado * 0.12
 
 
 def test_apple_touch_icon_usa_png_180(client, monkeypatch):
@@ -6627,8 +6627,9 @@ def test_pessoas_no_site_agora_tem_limite_por_ip(client):
 
 
 def test_icone_da_aba_em_png_com_a_marca_oficial(client):
-    """26/11: 16/32/48 px saem do monograma chanfrado oficial. O canto
-    transparente e o `l` branco centrado valem também no favicon.ico."""
+    """05/12: 16/32/48 px saem do ícone "lod/out" (quadrado escuro de cantos
+    redondos com a etiqueta branca). O canto transparente e a etiqueta
+    branca centrada valem também no favicon.ico."""
     import io
 
     from PIL import Image
@@ -6640,15 +6641,15 @@ def test_icone_da_aba_em_png_com_a_marca_oficial(client):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         assert img.size == (lado, lado)
         px = img.load()
-        # A silhueta chanfrada não preenche os cantos do quadrado.
+        # Os cantos redondos do quadrado não preenchem os cantos da imagem.
         for x, y in ((0, 0), (lado - 1, 0), (0, lado - 1), (lado - 1, lado - 1)):
             assert px[x, y][3] < 128
         cores = [px[x, y] for y in range(lado) for x in range(lado)
                  if px[x, y][3] > 200]
         brancos = [(x, y) for y in range(lado) for x in range(lado)
                    if px[x, y][3] > 200 and min(px[x, y][:3]) > 200]
-        assert len(cores) >= 3 and len(brancos) >= 3   # bloco e monograma
-        # O monograma fica no meio, não colado numa borda.
+        assert len(cores) >= 3 and len(brancos) >= 3   # quadrado e etiqueta
+        # A etiqueta fica no meio, não colada numa borda.
         meio = sum(x for x, _ in brancos) / len(brancos)
         assert abs(meio - lado / 2) <= lado * 0.2
         assert not any(c[0] > 150 and c[0] - c[2] > 90 for c in cores)  # sem laranja
@@ -6783,8 +6784,8 @@ def test_sw_js_so_cacheia_200_mesma_origem_e_limpa_versoes_antigas(client):
 
 
 def test_previa_de_compartilhamento_usa_a_logomarca():
-    """A imagem do WhatsApp/Discord usa a marca oficial "Escura Alto
-    Contraste" (chanfrada, branca, sem TM) sobre o fundo do site, e o
+    """A imagem do WhatsApp/Discord usa a marca oficial "Etiqueta" (05/12:
+    etiqueta branca chanfrada, sem TM) sobre o fundo do site, e o
     og-image.png publicado está em dia com o og_cards."""
     import io as _io
     from pathlib import Path as _P
@@ -6805,7 +6806,7 @@ def test_previa_de_compartilhamento_usa_a_logomarca():
     assert novo.getpixel((0, 0)) == (11, 14, 20)
     assert all(novo.getpixel((x, 4)) == (11, 14, 20)
                for x in range(0, og_cards.LARGURA, 25))
-    # Letras brancas da marca no bloco chanfrado, sem o laranja antigo.
+    # A etiqueta branca da marca, sem o laranja antigo.
     marca = novo.crop((100, 100, 610, 320))
     brancos = sum(1 for x in range(marca.width) for y in range(marca.height)
                   if min(marca.getpixel((x, y))) > 200)

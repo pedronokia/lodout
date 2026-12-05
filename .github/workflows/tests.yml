@@ -40,7 +40,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: requirements-public-site.txt
-      - run: python -m pip install -r requirements-public-site.txt pytest pytest-cov
+      # fonttools + brotli: só para o teste que confere se os SVGs da marca
+      # estão em dia com scripts/gerar_marca_svg.py (lê o Outfit em woff2).
+      - run: python -m pip install -r requirements-public-site.txt pytest pytest-cov fonttools==4.68.0 brotli==1.2.1
       # Publica cada FAILED/ERROR como anotação do job: o resumo da
       # execução mostra o motivo sem precisar abrir (nem baixar) o log.
       # Cobertura (2026-11-17): estava em 92% do código de lodout/; abaixo

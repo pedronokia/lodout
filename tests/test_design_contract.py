@@ -209,7 +209,7 @@ def test_arquivos_da_fonte_comitados():
 
 
 def test_cartao_de_compartilhamento_usa_a_identidade_atual():
-    """26/11: o og-image sai da marca oficial chanfrada, sem TM, com
+    """05/12: o og-image sai da marca oficial "Etiqueta", sem TM, com
     título em Outfit, sobre o fundo do site. Desde 27/11 os números
     usam a Geist, como no site (sem fonte monoespaçada)."""
     from PIL import Image as _Img
@@ -295,34 +295,52 @@ def test_vitrine_tem_regua_vertical_unica():
 
 
 def test_svgs_dos_icones_sao_a_marca_oficial():
-    """30/11 (escolha do usuário): marca oficial 'Anel de Nota Vibrante' --
-    arco cobalto (#3B82F6 / #60A5FA) sobre trilho #1E3A5F com L geométrico
-    branco e 'Lodout' em Outfit 700, sem TM. O favicon é vetor puro 64x64;
-    o app traz emblema + Lodout em quadrado seguro #0B0E14."""
+    """05/12 (desenho do usuário): marca oficial "Etiqueta" -- etiqueta
+    branca com os cantos opostos chanfrados e as letras em contorno escuro,
+    sem TM e sem <text> (não depende da fonte). O favicon e o app trazem o
+    ícone "lod/out" num quadrado escuro #0B0E14. Todos saem de
+    scripts/gerar_marca_svg.py."""
     static = STYLE.parent
-    caminho = static / "favicon.svg"
-    svg = caminho.read_text(encoding="utf-8")
+    svg = (static / "favicon.svg").read_text(encoding="utf-8")
     app = (static / "logo-escura-app.svg").read_text(encoding="utf-8")
+    partial = (static.parent / "templates" / "partials" / "_logo_svg.html").read_text(encoding="utf-8")
 
-    for fonte in (svg, app):
-        assert 'fill="#0F172A"' in fonte
-        assert 'stroke="#1E3A5F"' in fonte
-        assert 'stroke="#3B82F6"' in fonte
-        assert 'stroke="#60A5FA"' in fonte
-        assert 'fill="#FFFFFF"' in fonte
+    for fonte in (svg, app, partial):
+        assert 'fill="#FFFFFF"' in fonte and 'fill="#07090D"' in fonte
         assert "TM" not in fonte and "™" not in fonte
+        assert "<text" not in fonte
+        assert "#3B82F6" not in fonte            # anel de 30/11 saiu
 
-    assert 'viewBox="0 0 64 64"' in svg and "<text" not in svg
-    assert 'viewBox="0 0 512 512"' in app and ">Lodout</text>" in app
-    assert 'font-family="Outfit, sans-serif"' in app
-    assert 'font-weight="700"' in app
+    assert 'viewBox="0 0 100 100"' in svg and 'fill="#0B0E14"' in svg
+    assert 'viewBox="0 0 512 512"' in app
     # Fundo escuro do tema e margem de segurança no quadrado do app.
     assert '<rect width="512" height="512" fill="#0B0E14"/>' in app
+    assert 'viewBox="0 0 236 139"' in partial
 
-    gerador = (Path(__file__).resolve().parents[1] / "scripts"
-               / "gerar_assets_marca.py").read_text(encoding="utf-8")
+    scripts = Path(__file__).resolve().parents[1] / "scripts"
+    gerador = (scripts / "gerar_assets_marca.py").read_text(encoding="utf-8")
     assert "favicon.svg" in gerador and "logo-escura-app.svg" in gerador
     assert "apple-touch-icon.png" in gerador and "favicon.ico" in gerador
+    fonte_svg = (scripts / "gerar_marca_svg.py").read_text(encoding="utf-8")
+    for saida in ("_logo_svg.html", "favicon.svg", "logo-escura-app.svg", "logo-L.svg"):
+        assert saida in fonte_svg
+
+
+def test_svgs_da_marca_estao_em_dia_com_o_gerador():
+    """Os SVGs da marca são gerados: o que está no repositório tem de ser
+    igual ao que scripts/gerar_marca_svg.py produz hoje."""
+    import importlib.util
+    raiz = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location(
+        "gerar_marca_svg", raiz / "scripts" / "gerar_marca_svg.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    static = STYLE.parent
+    assert (static / "favicon.svg").read_text(encoding="utf-8") == mod.favicon() + "\n"
+    assert (static / "logo-escura-app.svg").read_text(encoding="utf-8") == mod.aplicativo() + "\n"
+    assert (static / "logo-L.svg").read_text(encoding="utf-8") == mod.simbolo() + "\n"
+    partial = (static.parent / "templates" / "partials" / "_logo_svg.html").read_text(encoding="utf-8")
+    assert partial.endswith(mod.marca() + "\n")
 
 
 def test_rodape_cinza_claro_12px():

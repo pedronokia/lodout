@@ -113,7 +113,7 @@ def _carregar_simbolo(altura: int, opacidade: float = 1.0) -> Image.Image:
 
 def _simbolo(img: Image.Image, x: int, y: int, altura: int,
              opacidade: float = 1.0) -> None:
-    """Símbolo de reserva: inicial l do monograma do site (static/logo-L.svg
+    """Símbolo de reserva: o ícone "lod/out" da marca (static/logo-L.svg
     em PNG transparente), usada só quando o item não tem ícone em cache.
     (x, y) é o canto de cima à esquerda e `altura` a altura em pixels."""
     simbolo = _carregar_simbolo(altura, opacidade)
@@ -144,8 +144,10 @@ def cartao_padrao() -> bytes:
     brilhos: o texto e a marca são os únicos elementos."""
     img = Image.new("RGB", (LARGURA, ALTURA), _FUNDO)
     d = ImageDraw.Draw(img)
-    logo = _carregar_logo(500)
-    img.paste(logo, (100, 100), logo)
+    # Etiqueta 236x139: 300 px de largura dão 177 de altura (y 110 a 287),
+    # acima do título.
+    logo = _carregar_logo(300)
+    img.paste(logo, (100, 110), logo)
     d.text((100, 350), "Entenda o mercado de skins",
            font=_fonte(64, 800, "outfit"), fill=_TEXTO)
     d.text((100, 445), "Notas, preços e histórico com dados públicos da Steam.",
@@ -226,9 +228,9 @@ def cartao_item(nome_fmt: str, nota: "int | None", preco_fmt: str,
                font=_fonte(tam, 700), fill=_TEXTO)
 
     # Rodapé com a mesma marca do cartão padrão, sem TM.
-    larg_marca = 150
+    larg_marca = 96
     marca = _carregar_logo(larg_marca)
-    y_rod = ALTURA - 96
+    y_rod = ALTURA - 104      # etiqueta de 57 px, base alinhada ao texto
     img.paste(marca, (x, y_rod), marca)
     tx = x + larg_marca + 16
     f_dominio = _fonte(26, 600)
@@ -251,7 +253,7 @@ def cartao_item_em_cache(nome_fmt: str, nota, preco_fmt: str,
     chave = hashlib.sha1("|".join([
         nome_fmt, str(nota), preco_fmt, raridade or "",
         hashlib.sha1(icone, usedforsecurity=False).hexdigest() if icone else "-",
-        "v7"]).encode("utf-8"), usedforsecurity=False).hexdigest()  # v7: números em Geist (27/11)
+        "v8"]).encode("utf-8"), usedforsecurity=False).hexdigest()  # v8: marca "Etiqueta" (05/12)
     pasta = _dir_cache()
     caminho = pasta / f"{chave}.png"
     try:

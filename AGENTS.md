@@ -637,8 +637,12 @@ desatualizadas. Regras para toda sessão:
    da marca saem de `scripts/gerar_assets_marca.py`: o cartão usa
    a marca oficial de `templates/partials/_logo_svg.html` (via
    `logo-escura-og.png`) e `static/logo-L.svg` como reserva; os ícones oficiais usam
-   `static/favicon.svg` (monograma) e `static/logo-escura-app.svg` (marca
-   completa). Não recompiler raster à mão.
+   `static/favicon.svg` e `static/logo-escura-app.svg` (ícone "lod/out").
+   Não recompile raster à mão. Desde 05/12 (marca "Etiqueta", desenho do
+   usuário) esses quatro SVGs também são gerados, por
+   `scripts/gerar_marca_svg.py` (letras em contorno pelo fontTools); um
+   teste confere que estão em dia. Ordem: `gerar_marca_svg.py`,
+   `gerar_assets_marca.py`, `gerar_og_image.py`.
 4. **Teste falhou?** Não apague nem afrouxe o teste para passar. Se ele
    protege uma decisão registrada (DESIGN.md, PRODUCT.md, este arquivo) e a
    mudança nova a contraria, pare e pergunte ao usuário qual vale.
