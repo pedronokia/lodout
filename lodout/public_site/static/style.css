@@ -16138,44 +16138,53 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     gap: 6px;
   }
 
-  /* === WAVE 24 MOBILE: RECOMPENSAS 1 COLUNA E SUBNAV 4 ABAS === */
+  /* === WAVE 24+24B MOBILE: RECOMPENSAS 1 COLUNA, 4 ABAS SEM CORTE E BANNER LIMPO === */
   body.pagina-conta .subnav-conta {
     overflow-x: auto;
     flex-wrap: nowrap;
     scrollbar-width: none;
-    gap: var(--sp-4);
+    gap: 12px;
   }
 
   body.pagina-conta .subnav-conta::-webkit-scrollbar {
     display: none;
   }
 
-  body.pagina-conta .subnav-conta-link {
+  body.pagina-conta .subnav-conta .subnav-conta-link {
     flex: 0 0 auto;
     white-space: nowrap;
+    font-size: var(--fs-xs);
+    padding-inline: 2px;
   }
 
-  .recompensas-resumo {
+  body.pagina-conta .pagina-recompensas .hero-base-topo,
+  body.pagina-conta .pagina-recompensas .hero-acoes {
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  body.pagina-conta .recompensas-resumo {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .recompensas-remover-form,
-  .recompensa-btn-remover {
+  body.pagina-conta .recompensas-remover-form,
+  body.pagina-conta .recompensa-btn-remover {
     width: 100%;
   }
 
-  .recompensas-grade {
+  body.pagina-conta .recompensas-grade {
     grid-template-columns: 1fr;
   }
 
-  .recompensa-card-rodape {
+  body.pagina-conta .recompensa-card-rodape {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .recompensa-acao-form,
-  .recompensa-btn {
+  body.pagina-conta .recompensa-acao-form,
+  body.pagina-conta .recompensa-btn {
     width: 100%;
     justify-content: center;
   }
@@ -21650,11 +21659,41 @@ body.pagina-conta .conta-identidade-avatar.avatar-borda-dourada {
   border-radius: var(--radius-pill);
 }
 
+.pagina-recompensas .hero-title {
+  font-size: var(--fs-titulo);
+  letter-spacing: -0.025em;
+}
+
+.mensagens-conta {
+  margin-top: var(--sp-4);
+}
+
+.mensagens-conta .banner-aviso {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border-left: 3px solid var(--positive);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.mensagens-conta .banner-aviso.banner-aviso-alerta {
+  border-left-color: var(--warn);
+}
+
 .recompensas-grade {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: var(--sp-3);
   margin-bottom: var(--sp-6);
+}
+
+@media (min-width: 641px) {
+  .recompensas-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .recompensa-card {
