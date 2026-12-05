@@ -215,11 +215,13 @@ def listar():
     idade_precos = (f"Preços coletados {scan_store.idade_txt(scan['ts'])}."
                     if scan and scan.get("ts") else None)
     comparaveis = [it["name"] for it in avaliados if it.get("score") is not None][:3]
+    from lodout.public_site import afiliados
     return render_template(
         "conta_watchlist.html", items=avaliados,
         comparaveis=comparaveis,
         idade_precos=idade_precos, novidades=novidades,
         semana=favoritos_semana.resumo(avaliados),
+        parceiros_compra=afiliados.ativos(),
         csrf_token=csrf_token(),
         webhook_url=webhook_url,
         erro_webhook=bool(request.args.get("erro_webhook")),

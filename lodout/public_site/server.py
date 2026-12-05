@@ -984,6 +984,7 @@ def create_app() -> Flask:
             top3_nomes=top3_nomes,
             erro_adicionar=erro_adicionar,
             idade_coleta=scan_store.idade_txt(scan["ts"]) if scan and scan.get("ts") else None,
+            parceiros_compra=afiliados.ativos(),
         )
 
     @app.route("/api/recommendations")

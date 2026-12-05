@@ -22974,3 +22974,78 @@ main#conteudo {
     justify-content: space-between;
   }
 }
+
+/* Links compactos de parceiros em /comparar, /conta/favoritos e bloco em /conta/recompensas */
+.parceiros-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.parceiros-chips-watchlist {
+  margin-bottom: 6px;
+}
+.parceiro-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  color: var(--accent-bright);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.parceiro-chip:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.parceiro-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nota-parceiros-inline {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-2xs);
+  max-width: 66ch;
+}
+.recompensas-parceiros {
+  margin-top: var(--sp-6);
+  padding: var(--sp-4);
+}
+.recompensas-parceiros-intro {
+  margin: var(--sp-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+.recompensas-parceiros a.parceiro-compra-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.recompensas-parceiros a.parceiro-compra-link:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+.recompensas-parceiros a.parceiro-compra-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .parceiro-chip,
+  .recompensas-parceiros a.parceiro-compra-link { transition: none; }
+}
+

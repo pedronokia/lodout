@@ -176,6 +176,13 @@
             {% endif %}
           </td>
           <td role="cell" data-label="Ações">
+            {% if parceiros_compra %}
+            <div class="parceiros-chips parceiros-chips-watchlist">
+              {% for p in parceiros_compra %}
+              <a class="parceiro-chip" href="{{ url_for('ir_parceiro', slug=p.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver {{ it.name_fmt }} em {{ p.nome }}">{{ p.nome }}</a>
+              {% endfor %}
+            </div>
+            {% endif %}
             <form method="post" action="{{ url_for('watchlist.remover', name=it.name) }}" class="form-inline form-remover" data-nome="{{ it.name_fmt }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               <button type="submit" class="botao-link botao-remover" aria-label="Remover dos favoritos {{ it.name_fmt }}">remover</button>
@@ -220,6 +227,9 @@
       </tbody>
     </table>
     </div>
+    {% if parceiros_compra %}
+    <p class="status-muted nota-parceiros-inline">Links de parceiros: se você comprar ou trocar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota nem os alertas.</p>
+    {% endif %}
     {% else %}
       <p class="status status-vazio">Nenhum item nos favoritos ainda. Toque na estrela de um item na <a href="{{ url_for('index') }}">página inicial</a> ou digite o nome acima.</p>
     {% endif %}

@@ -282,3 +282,53 @@ def test_admin_exibe_secao_de_parceiros_e_cliques(monkeypatch, _sem_env_afiliado
     assert "Tradeit" in body
     assert "AWP | Redline (Field-Tested)" in body
 
+
+def test_comparar_exibe_parceiros_so_quando_ativos(client, tmp_path, monkeypatch):
+    _salvar_scan_minimo(tmp_path, monkeypatch)
+    url = "/comparar?nomes=AK-47%20%7C%20Redline%20%28Field-Tested%29"
+
+    sem = client.get(url).data.decode("utf-8")
+    assert "linha-comparar-parceiros" not in sem
+
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "nokia")
+    monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "JGW9HIWxn9")
+    com = client.get(url).data.decode("utf-8")
+    assert "linha-comparar-parceiros" in com
+    assert "Outras lojas" in com
+    assert "/ir/tradeit?item=" in com
+    assert "/ir/dmarket?item=" in com
+    assert 'rel="sponsored noopener noreferrer"' in com
+
+
+def test_favoritos_e_recompensas_exibem_parceiros_so_quando_ativos(
+    client, tmp_path, monkeypatch
+):
+    from lodout.public_site import user_store, user_watchlist
+
+    _salvar_scan_minimo(tmp_path, monkeypatch)
+    steamid = "76561198000000123"
+    user_store.upsert_user(steamid, "Tester", "")
+    user_watchlist.add_item(steamid, "AK-47 | Redline (Field-Tested)")
+    with client.session_transaction() as sess:
+        sess["steamid"] = steamid
+
+    # Sem env: nada aparece
+    fav_sem = client.get("/conta/favoritos").data.decode("utf-8")
+    assert "parceiros-chips-watchlist" not in fav_sem
+    rec_sem = client.get("/conta/recompensas").data.decode("utf-8")
+    assert "recompensas-parceiros" not in rec_sem
+
+    # Com env: chips nos favoritos + bloco informativo (sem travar borda) em recompensas
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "nokia")
+    fav_com = client.get("/conta/favoritos").data.decode("utf-8")
+    assert "parceiros-chips-watchlist" in fav_com
+    assert "/ir/tradeit?item=" in fav_com
+    assert 'rel="sponsored noopener noreferrer"' in fav_com
+
+    rec_com = client.get("/conta/recompensas").data.decode("utf-8")
+    assert "recompensas-parceiros" in rec_com
+    assert 'href="/ir/tradeit"' in rec_com
+    assert "clicar aqui não desbloqueia bordas" in rec_com
+    assert 'rel="sponsored noopener noreferrer"' in rec_com
+
+

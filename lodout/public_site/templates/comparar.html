@@ -108,9 +108,26 @@
     últimos 7 dias" do item. Esta linha compara só as duas últimas coletas:
     o rótulo agora diz isso, e mostra quanto. -#}
         <tr role="row"><td role="cell">Preço desde a coleta anterior</td>{% for it in itens %}{% set pct_txt = (" " ~ ("%.1f"|format(it.variacao_pct|abs))|replace(".", ",") ~ "%") if it.variacao_pct is number else "" %}<td role="cell">{% if it.tendencia == "alta" %}<span class="tendencia-alta">{{ icone("seta-cima") }} subiu{{ pct_txt }}</span>{% elif it.tendencia == "baixa" %}<span class="tendencia-baixa">{{ icone("seta-baixo") }} caiu{{ pct_txt }}</span>{% elif (it.historico_pontos or 0) >= 2 %}<span class="status-muted">sem mudança</span>{% else %}<span class="status-muted">—</span>{% endif %}</td>{% endfor %}</tr>
+        {% if parceiros_compra %}
+        <tr role="row" class="linha-comparar-parceiros">
+          <td role="cell">Outras lojas</td>
+          {% for it in itens %}
+          <td role="cell">
+            <div class="parceiros-chips">
+              {% for p in parceiros_compra %}
+              <a class="parceiro-chip" href="{{ url_for('ir_parceiro', slug=p.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver {{ it.name_fmt }} em {{ p.nome }}">{{ p.nome }}</a>
+              {% endfor %}
+            </div>
+          </td>
+          {% endfor %}
+        </tr>
+        {% endif %}
       </tbody>
     </table>
     </div>
+    {% if parceiros_compra %}
+    <p class="status-muted nota-parceiros-inline">Links de parceiros: se você comprar ou trocar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota dos itens.</p>
+    {% endif %}
     {% else %}
       <div class="status status-vazio comparar-vazio-bloco">
         <p>Nenhum item selecionado. Busque acima ou abra um item na

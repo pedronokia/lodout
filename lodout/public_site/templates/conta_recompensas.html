@@ -164,6 +164,30 @@
       {% endif %}
     </p>
     {% endif %}
+
+    {% if parceiros_compra %}
+    <section class="conta-revenda onde-comprar recompensas-parceiros" aria-labelledby="titulo-parceiros-recompensas">
+      <h2 class="conta-revenda-titulo" id="titulo-parceiros-recompensas">Lojas parceiras</h2>
+      <p class="recompensas-parceiros-intro">Opções externas para pesquisar, comprar ou trocar skins fora do Mercado da Steam.</p>
+      <ul class="lista-parceiros-compra">
+        {% for p in parceiros_compra %}
+        <li class="parceiro-compra-item">
+          <a class="parceiro-compra-link"
+             href="{{ url_for('ir_parceiro', slug=p.slug) }}"
+             target="_blank"
+             rel="sponsored noopener noreferrer">
+            <span class="parceiro-compra-corpo">
+              <strong class="parceiro-compra-nome">{{ p.nome }}</strong>
+              <span class="parceiro-compra-resumo">{{ p.resumo }}{% if p.cupom %} · Cupom <code translate="no">{{ p.cupom }}</code>{% endif %}</span>
+            </span>
+            <span class="parceiro-compra-acao">Acessar {{ icone("seta-direita") }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="conta-revenda-nota">Links de parceiros: clicar aqui não desbloqueia bordas nem altera sua patente. Se você comprar ou trocar por eles, o Lodout pode receber uma comissão sem custo extra para você.</p>
+    </section>
+    {% endif %}
   </main>
 
   <footer class="rodape">

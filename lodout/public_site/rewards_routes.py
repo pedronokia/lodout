@@ -5,7 +5,7 @@ from flask import (
     Blueprint, flash, redirect, render_template, request, session, url_for,
 )
 
-from lodout.public_site import user_rewards
+from lodout.public_site import afiliados, user_rewards
 from lodout.public_site.auth import csrf_protect, csrf_token, login_required
 from lodout.public_site.rate_limit import (
     MUTATION_MAX_HITS, MUTATION_WINDOW_S, rate_limited,
@@ -35,6 +35,7 @@ def listar():
         recompensas=recompensas,
         itens_visiveis=itens_visiveis,
         filtro_ativo=filtro,
+        parceiros_compra=afiliados.ativos(),
         csrf_token=csrf_token(),
     )
 
