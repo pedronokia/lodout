@@ -2492,7 +2492,7 @@ def _titulo_sem_pipe_orfao(nome_fmt: "str | None") -> Markup:
     palavra, _, resto = depois.partition(" ")
     if len(palavra) > _PIPE_COLADO_MAX:
         return Markup.escape(nome_fmt)
-    pedaco = Markup('<span class="pipe-colado">|\xa0{}</span>').format(palavra)
+    pedaco = Markup('<span class="pipe-colado"><span class="titulo-pipe">|</span>\xa0{}</span>').format(palavra)
     return Markup("{}{}{}{}").format(antes, pedaco, " " if resto else "", resto)
 
 

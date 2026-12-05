@@ -22975,6 +22975,42 @@ main#conteudo {
   }
 }
 
+/* === WAVE 34: DESTAQUE DO DIA SEM QUEBRA FEIA DE PIPE E HIERARQUIA LIMPA === */
+.titulo-pipe {
+  display: inline-block;
+  color: var(--text-muted);
+  font-weight: 400;
+  opacity: 0.45;
+  font-size: 0.78em;
+  vertical-align: 0.06em;
+}
+
+.hero-destaque .hero-base-titulos {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.hero-destaque .hero-title {
+  font-size: clamp(1.5rem, 2.8vw, 2.375rem);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.hero-destaque .titulo-desgaste {
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+
+.hero-destaque .hero-subtitle {
+  margin-top: var(--sp-2);
+}
+
+.hero-item .titulo-desgaste {
+  margin-top: 6px;
+}
+
 /* Links compactos de parceiros em /comparar, /conta/favoritos e bloco em /conta/recompensas */
 .parceiros-chips {
   display: flex;
@@ -23048,4 +23084,3 @@ main#conteudo {
   .parceiro-chip,
   .recompensas-parceiros a.parceiro-compra-link { transition: none; }
 }
-
