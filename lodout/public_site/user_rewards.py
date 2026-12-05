@@ -1,4 +1,4 @@
-"""Sistema de recompensas e bordas desbloqueáveis para o avatar do usuário.
+"""Sistema de recompensas, patentes e bordas desbloqueáveis para o avatar.
 
 Todas as conquistas são marcos objetivos de uso e organização da conta no
 Lodout (sem prometer lucro nem incentivar compras). A escolha da borda
@@ -16,11 +16,12 @@ from lodout.public_site import (
     user_store,
     user_vendidos,
     user_watchlist,
+    user_webhook,
 )
 
 KIND = "rewards"
 
-# Catálogo fixo das 6 bordas equipáveis (ordem de progressão).
+# Catálogo fixo das 10 bordas equipáveis (ordem de progressão).
 BORDAS: tuple[dict, ...] = (
     {
         "id": "cobalto",
@@ -29,6 +30,14 @@ BORDAS: tuple[dict, ...] = (
         "descricao": "Entrou com sua conta da Steam no Lodout.",
         "raridade_label": "Padrão Lodout",
         "classe": "avatar-borda-cobalto",
+    },
+    {
+        "id": "industrial",
+        "nome": "Azul Industrial",
+        "conquista": "Inventário acompanhado",
+        "descricao": "Acompanha pelo menos 5 itens no inventário da conta.",
+        "raridade_label": "Industrial",
+        "classe": "avatar-borda-industrial",
     },
     {
         "id": "militar",
@@ -47,12 +56,28 @@ BORDAS: tuple[dict, ...] = (
         "classe": "avatar-borda-restrito",
     },
     {
+        "id": "esmeralda",
+        "nome": "Esmeralda Gamma",
+        "conquista": "Alerta configurado",
+        "descricao": "Definiu preço-alvo ou regra num favorito, ou conectou alerta no Discord.",
+        "raridade_label": "Gamma",
+        "classe": "avatar-borda-esmeralda",
+    },
+    {
         "id": "secreto",
         "nome": "Rosa Secreto",
         "conquista": "Primeira venda registrada",
         "descricao": "Registrou pelo menos 1 venda no Histórico da conta.",
         "raridade_label": "Secreto",
         "classe": "avatar-borda-secreto",
+    },
+    {
+        "id": "safira",
+        "nome": "Safira Doppler",
+        "conquista": "Negociante ativo",
+        "descricao": "Registrou pelo menos 5 vendas no Histórico da conta.",
+        "raridade_label": "Doppler",
+        "classe": "avatar-borda-safira",
     },
     {
         "id": "oculto",
@@ -66,13 +91,35 @@ BORDAS: tuple[dict, ...] = (
         "id": "dourada",
         "nome": "Ouro Contrabando",
         "conquista": "Mestre do Lodout",
-        "descricao": "Desbloqueou 4 outras bordas ou acompanhou a conta por 7 dias no histórico.",
+        "descricao": "Desbloqueou 5 outras bordas ou acompanhou a conta por 7 dias no histórico.",
         "raridade_label": "Especial",
         "classe": "avatar-borda-dourada",
+    },
+    {
+        "id": "fade",
+        "nome": "Gradiente Fade",
+        "conquista": "Lenda do Lodout",
+        "descricao": "Desbloqueou pelo menos 7 outras bordas da coleção do Lodout.",
+        "raridade_label": "Fade",
+        "classe": "avatar-borda-fade",
     },
 )
 
 _BORDAS_POR_ID: dict[str, dict] = {b["id"]: b for b in BORDAS}
+
+
+def patente_por_desbloqueadas(n: int) -> str:
+    if n >= 10:
+        return "Elite Lodout"
+    if n >= 8:
+        return "Veterano"
+    if n >= 6:
+        return "Colecionador"
+    if n >= 4:
+        return "Analista"
+    if n >= 2:
+        return "Operador"
+    return "Recruta"
 
 
 def load_equipped(steamid: str, path: "Path | str | None" = None) -> "str | None":
@@ -105,8 +152,25 @@ def _contar_dias_historico(historico: list[dict]) -> int:
     return len(dias)
 
 
+def _tem_alerta_configurado(favoritos: list[dict], steamid: str,
+                            path: "Path | str | None" = None) -> bool:
+    for item in favoritos:
+        if isinstance(item.get("target"), (int, float)) and item["target"] > 0:
+            return True
+        regras = item.get("rules")
+        if isinstance(regras, dict) and any(v not in (None, "", False, 0) for v in regras.values()):
+            return True
+    try:
+        wh = user_webhook.load(steamid, path=path)
+        if isinstance(wh, dict) and wh.get("url"):
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def avaliar_recompensas(steamid: str, path: "Path | str | None" = None) -> dict:
-    """Calcula conquistas desbloqueadas, progresso de cada borda e estado equipado."""
+    """Calcula conquistas desbloqueadas, patente, progresso e borda equipada."""
     posicoes = user_portfolio.load_positions(steamid, path=path)
     favoritos = user_watchlist.load_items(steamid, path=path)
     vendidos = user_vendidos.load(steamid, path=path)
@@ -118,15 +182,19 @@ def avaliar_recompensas(steamid: str, path: "Path | str | None" = None) -> dict:
         if isinstance(p.get("cost"), (int, float)) and p["cost"] > 0
     )
     favoritos_n = len(favoritos)
+    alerta_ok = _tem_alerta_configurado(favoritos, steamid, path=path)
     vendas_n = len(vendidos)
     dias_hist = _contar_dias_historico(historico)
 
-    # Primeiro calcula as 5 conquistas base.
+    # Primeiro calcula as 8 conquistas base.
     base_estados: dict[str, tuple[bool, int, int, str]] = {
         "cobalto": (True, 1, 1, "1 / 1"),
+        "industrial": (total_itens >= 5, min(total_itens, 5), 5, f"{min(total_itens, 5)} / 5 itens"),
         "militar": (com_custo >= 1, min(com_custo, 1), 1, f"{min(com_custo, 1)} / 1"),
         "restrito": (favoritos_n >= 1, min(favoritos_n, 1), 1, f"{min(favoritos_n, 1)} / 1"),
+        "esmeralda": (alerta_ok, 1 if alerta_ok else 0, 1, "1 / 1" if alerta_ok else "0 / 1"),
         "secreto": (vendas_n >= 1, min(vendas_n, 1), 1, f"{min(vendas_n, 1)} / 1"),
+        "safira": (vendas_n >= 5, min(vendas_n, 5), 5, f"{min(vendas_n, 5)} / 5 vendas"),
     }
     meta_oculto = max(total_itens, 3)
     oculto_ok = total_itens >= 3 and com_custo >= total_itens
@@ -138,18 +206,25 @@ def avaliar_recompensas(steamid: str, path: "Path | str | None" = None) -> dict:
     )
 
     outras_ok = sum(1 for ok, _, _, _ in base_estados.values() if ok)
-    dourada_ok = outras_ok >= 4 or dias_hist >= 7
-    if dias_hist >= 7 and outras_ok < 4:
+    dourada_ok = outras_ok >= 5 or dias_hist >= 7
+    if dias_hist >= 7 and outras_ok < 5:
         dourada_atual, dourada_meta = 7, 7
         dourada_txt = "7 / 7 dias"
     else:
-        dourada_atual, dourada_meta = min(outras_ok, 4), 4
-        dourada_txt = f"{dourada_atual} / 4 bordas"
+        dourada_atual, dourada_meta = min(outras_ok, 5), 5
+        dourada_txt = f"{dourada_atual} / 5 bordas"
     base_estados["dourada"] = (dourada_ok, dourada_atual, dourada_meta, dourada_txt)
 
+    total_sem_fade = outras_ok + (1 if dourada_ok else 0)
+    fade_ok = total_sem_fade >= 7
+    base_estados["fade"] = (
+        fade_ok,
+        min(total_sem_fade, 7),
+        7,
+        f"{min(total_sem_fade, 7)} / 7 bordas",
+    )
+
     equipada_id = load_equipped(steamid, path=path)
-    # Se uma borda equipada deixou de cumprir critério (ex.: itens removidos),
-    # ainda respeitamos apenas bordas desbloqueadas na seleção ativa.
     if equipada_id and not base_estados.get(equipada_id, (False, 0, 1, ""))[0]:
         equipada_id = None
 
@@ -179,12 +254,14 @@ def avaliar_recompensas(steamid: str, path: "Path | str | None" = None) -> dict:
         "desbloqueadas_n": desbloqueadas_n,
         "total_n": len(itens),
         "progresso_total_pct": int(round((desbloqueadas_n / len(itens)) * 100)),
+        "patente": patente_por_desbloqueadas(desbloqueadas_n),
         "borda_equipada": equipada_id,
         "borda_equipada_obj": equipada_obj,
         "metricas": {
             "total_itens": total_itens,
             "com_custo": com_custo,
             "favoritos_n": favoritos_n,
+            "alerta_ok": alerta_ok,
             "vendas_n": vendas_n,
             "dias_hist": dias_hist,
         },

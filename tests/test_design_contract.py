@@ -154,20 +154,17 @@ def test_fontes_oficiais_autohospedadas():
     e o visitante cairia no fallback do sistema."""
     css = _css()
     for familia, arquivo, pesos in (
-        ("Outfit", "outfit-latin.woff2", "600 800"),
-        ("Geist", "geist-latin.woff2", "400 700"),
+        ("Inter", "inter-latin-opsz-normal.woff2", "100 900"),
         ("Geist Mono", "geist-mono-latin.woff2", "500 700"),
     ):
         assert f'font-family: "{familia}";' in css
         assert f'src: url("fonts/{arquivo}?v=1") format("woff2");' in css
         assert f"font-weight: {pesos};" in css
     assert css.count("font-display: swap;") >= 3
-    assert "--font-display: 'Outfit', 'Outfit Fallback', sans-serif;" in css
-    assert "--font-sans: 'Geist', 'Geist Fallback', sans-serif;" in css
+    assert "--font-display: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;" in css
+    assert "--font-sans: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;" in css
     assert "--font-mono: 'Geist Mono', monospace;" in css
-    # Revisão 26/11 (pedido do usuário): números na Geist tabular; a
-    # Geist Mono fica só para código.
-    assert "--font-num: 'Geist', 'Geist Fallback', sans-serif;" in css
+    assert "--font-num: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;" in css
 
 
 def test_fallback_com_a_medida_das_fontes():
@@ -241,7 +238,7 @@ def test_titulos_outfit_700_e_escala_32_48_64():
     css = _css()
     titulos = _bloco(css, "h1, h2, h3")
     assert "font-family: var(--font-display);" in titulos
-    assert "--font-display: 'Outfit', 'Outfit Fallback', sans-serif;" in css
+    assert "--font-display: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;" in css
     assert "font-weight: 700;" in titulos
     assert "letter-spacing: -0.025em;" in titulos
     assert "line-height: 1.15;" in titulos

@@ -129,7 +129,7 @@ def test_head_pwa_app_js_e_workflows_seguros():
 
     head = (raiz / "lodout/public_site/templates/partials/_head_pwa.html").read_text(encoding="utf-8")
     assert "geist-mono-latin.woff2" not in head
-    assert "outfit-latin.woff2" in head and "geist-latin.woff2" in head
+    assert "inter-latin-opsz-normal.woff2" in head
 
     app_js = (raiz / "lodout/public_site/static/app.js").read_text(encoding="utf-8")
     assert "var combinado = {};" in app_js and "todas.length > 500" in app_js

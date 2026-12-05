@@ -21,8 +21,7 @@
      Suba o ?v= no @font-face e no preload dela. A Geist Mono ficou só
      para código desde 26/11 e não tem preload (28/11): baixava 23 KB em
      toda página sem ser usada. #}
-  <link rel="preload" as="font" type="font/woff2" href="{{ url_for('static', filename='fonts/outfit-latin.woff2') }}?v=1" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="{{ url_for('static', filename='fonts/geist-latin.woff2') }}?v=1" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{{ url_for('static', filename='fonts/inter-latin-opsz-normal.woff2') }}?v=1" crossorigin>
   {# Ícones de item caem no CDN da Steam quando o cache local não tem o
      hash -- preconnect abre a conexão TCP/TLS antecipadamente, sem
      bloquear nada (só uma dica de conexão). Sem `crossorigin` (28/11):

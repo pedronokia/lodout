@@ -4211,7 +4211,7 @@ def test_sem_preload_de_fonte_custom(client, monkeypatch):
     # aceleram o LCP. O que não pode existir é preload de fonte não usada
     # (Poppins; e a Geist Mono, só de código desde 26/11 -- 28/11).
     assert 'Poppins' not in body
-    for nome in ("outfit-latin.woff2", "geist-latin.woff2"):
+    for nome in ("inter-latin-opsz-normal.woff2",):
         assert nome in body
     assert "geist-mono-latin.woff2" not in body
     # Não deve haver preload de arquivo de fonte Poppins.
@@ -6252,7 +6252,7 @@ def test_preload_das_fontes_tem_o_mesmo_endereco_do_css(client):
     corpo = client.get("/").data.decode("utf-8")
     preloads = re.findall(
         r'rel="preload" as="font"[^>]*href="([^"]+)"', corpo)
-    for nome in ("outfit-latin.woff2", "geist-latin.woff2"):
+    for nome in ("inter-latin-opsz-normal.woff2",):
         no_css = re.search(
             r'url\("(fonts/' + re.escape(nome) + r'[^"]*)"\)', css).group(1)
         assert "/static/" + no_css in preloads

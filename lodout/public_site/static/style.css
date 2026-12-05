@@ -25,6 +25,23 @@
    é manual: permite trocar o arquivo no futuro sem depender do cache
    de 1 ano do /static. */
 @font-face {
+  font-family: "Inter";
+  src: url("fonts/inter-latin-opsz-normal.woff2?v=1") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22.43%;
+  line-gap-override: 0%;
+}
+
+@font-face {
   font-family: "Outfit";
   src: url("fonts/outfit-latin.woff2?v=1") format("woff2");
   font-weight: 600 800;
@@ -177,15 +194,12 @@
      igual no Windows, Mac e celular e não depende do Google Fonts no
      runtime. `sans-serif`/`monospace` no fim são o degrau de fallback
      se o arquivo local falhar. */
-  --font-display: 'Outfit', 'Outfit Fallback', sans-serif;
-  --font-sans: 'Geist', 'Geist Fallback', sans-serif;
+  --font-display: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'Geist Mono', monospace;
-  /* Números (revisão 26/11, pedido do usuário: a Geist Mono nos preços
-     e notas dava "cara de IA genérica" e vazava para textos como o nome
-     da caixa). Preços, notas e variações usam a própria Geist com
-     algarismos tabulares: alinham em coluna sem parecer terminal. A
-     Geist Mono fica só para código (API, exemplos). */
-  --font-num: 'Geist', 'Geist Fallback', sans-serif;
+  /* Números na Inter variável (opsz + algarismos tabulares). A Geist Mono
+     fica só para código (API, exemplos). */
+  --font-num: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Escala tipográfica -- os tamanhos da Apple: 12, 13, 14, 17, 18, 21,
      24, 32, 48 e 64px. */
@@ -21819,4 +21833,75 @@ body.pagina-conta .conta-identidade-avatar.avatar-borda-dourada {
   font-size: var(--fs-xs);
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* === WAVE 25: NOVAS BORDAS (INDUSTRIAL, ESMERALDA, SAFIRA, FADE) E PATENTE === */
+.avatar-borda-industrial,
+header.topo .conta-pill .conta-avatar.avatar-borda-industrial,
+body.pagina-conta .conta-identidade-avatar.avatar-borda-industrial {
+  border: 2px solid #5e98d9;
+  box-shadow: 0 0 0 2px rgba(94, 152, 217, 0.34);
+}
+
+.avatar-borda-esmeralda,
+header.topo .conta-pill .conta-avatar.avatar-borda-esmeralda,
+body.pagina-conta .conta-identidade-avatar.avatar-borda-esmeralda {
+  border: 2px solid var(--positive);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--positive) 36%, transparent), 0 0 10px color-mix(in srgb, var(--positive) 22%, transparent);
+}
+
+.avatar-borda-safira,
+header.topo .conta-pill .conta-avatar.avatar-borda-safira,
+body.pagina-conta .conta-identidade-avatar.avatar-borda-safira {
+  border: 2px solid var(--accent-acao);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 44%, transparent), 0 0 10px color-mix(in srgb, var(--accent-acao) 32%, transparent);
+}
+
+.avatar-borda-fade,
+header.topo .conta-pill .conta-avatar.avatar-borda-fade,
+body.pagina-conta .conta-identidade-avatar.avatar-borda-fade {
+  border: 2px solid transparent;
+  background: linear-gradient(135deg, #e4ae39 0%, #d32ce6 52%, #8847ff 100%) border-box;
+  box-shadow: 0 0 0 2px rgba(211, 44, 230, 0.34), 0 0 12px rgba(228, 174, 57, 0.28);
+}
+
+.recompensas-resumo-cabecalho {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.recompensas-resumo-cabecalho .recompensas-resumo-nome {
+  margin: 0;
+}
+
+.recompensa-patente {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  color: var(--accent-bright);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+body.pagina-conta .conta-trocar-borda {
+  color: var(--accent-bright);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+body.pagina-conta .conta-trocar-borda:hover {
+  text-decoration: underline;
+}
+
+.recompensa-avatar-fallback[hidden] {
+  display: none;
 }

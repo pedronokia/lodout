@@ -55,7 +55,7 @@
           {% endif %}
         </div>
         <div class="recompensas-resumo-texto">
-          <p class="recompensas-resumo-nome" translate="no">{{ usuario.persona_name if usuario and usuario.persona_name else 'Sua conta' }}</p>
+          <div class="recompensas-resumo-cabecalho"><p class="recompensas-resumo-nome" translate="no">{{ usuario.persona_name if usuario and usuario.persona_name else 'Sua conta' }}</p><span class="recompensa-patente">{{ recompensas.patente }}</span></div>
           <p class="recompensas-resumo-status">
             {% if recompensas.borda_equipada_obj %}
             Borda ativa: <strong>{{ recompensas.borda_equipada_obj.nome }}</strong>

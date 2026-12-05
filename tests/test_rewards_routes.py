@@ -78,22 +78,29 @@ def test_recompensas_desbloqueia_cobalto_e_equipa_com_csrf(cliente):
 
 def test_recompensas_progressao_completa_desbloqueia_todas_as_bordas(cliente):
     sid = _logar(cliente, steamid="76561198000000999")
-    # 3 itens com custo -> libera militar + oculto
-    user_portfolio.add_position(sid, "AK-47 | Redline (Field-Tested)", 100.0, 1)
-    user_portfolio.add_position(sid, "AWP | Redline (Field-Tested)", 180.0, 1)
-    user_portfolio.add_position(sid, "Glove Case", 50.0, 1)
-    # 1 favorito -> libera restrito
+    # 5 itens com custo -> libera industrial + militar + oculto
+    for nome_it in (
+        "AK-47 | Redline (Field-Tested)",
+        "AWP | Redline (Field-Tested)",
+        "Glove Case",
+        "AK-47 | Slate (Field-Tested)",
+        "USP-S | Ticket to Hell (Minimal Wear)",
+    ):
+        user_portfolio.add_position(sid, nome_it, 50.0, 1)
+    # 1 favorito com preço-alvo -> libera restrito + esmeralda
     user_watchlist.add_item(sid, "AK-47 | Slate (Field-Tested)", target=20.0)
-    # 1 venda -> libera secreto (e 5/5 base -> libera dourada!)
-    user_vendidos.adicionar(sid, "M4A4 | Evil Daimyo (Minimal Wear)", 20.0, 35.0, 1)
+    # 5 vendas -> libera secreto + safira (+ dourada + fade = 10/10!)
+    for i in range(5):
+        user_vendidos.adicionar(sid, f"M4A4 | Evil Daimyo (Minimal Wear)", 20.0, 35.0, 1)
 
     estado = user_rewards.avaliar_recompensas(sid)
-    assert estado["desbloqueadas_n"] == 6
-    assert estado["total_n"] == 6
+    assert estado["desbloqueadas_n"] == 10
+    assert estado["total_n"] == 10
+    assert estado["patente"] == "Elite Lodout"
 
-    ok, _ = user_rewards.set_equipped(sid, "dourada")
+    ok, _ = user_rewards.set_equipped(sid, "fade")
     assert ok is True
-    assert user_rewards.classe_borda_ativa(sid) == "avatar-borda-dourada"
+    assert user_rewards.classe_borda_ativa(sid) == "avatar-borda-fade"
 
     # Excluir conta apaga também a preferência de recompensa.
     user_store.delete_user(sid)
