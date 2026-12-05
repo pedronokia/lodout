@@ -68,31 +68,34 @@
     </div>
     {% if total_vendas_bruto >= 2 or filtros_ativos %}
     <div class="historico-ferramentas">
-      <form method="get" action="{{ url_for('history.listar') }}" class="historico-form-filtros" aria-label="Filtrar e ordenar vendas">
+      <form method="get" action="{{ url_for('history.listar') }}" class="historico-form-filtros" aria-label="Buscar item vendido">
         {% if resultado_hist != 'todos' %}<input type="hidden" name="resultado" value="{{ resultado_hist }}">{% endif %}
+        {% if ordem_hist != 'recentes' %}<input type="hidden" name="ordem" value="{{ ordem_hist }}">{% endif %}
         <label class="historico-busca-campo">
           <span class="visualmente-oculto">Buscar item vendido</span>
           <input type="search" name="q" value="{{ busca_hist }}" placeholder="Buscar item vendido..." maxlength="120">
         </label>
-        <label class="historico-ordem-campo">
-          <span class="visualmente-oculto">Ordenar vendas</span>
-          <select name="ordem" aria-label="Ordenar vendas">
-            <option value="recentes"{{ ' selected' if ordem_hist == 'recentes' else '' }}>Mais recentes</option>
-            <option value="maior_lucro"{{ ' selected' if ordem_hist == 'maior_lucro' else '' }}>Maior lucro</option>
-            <option value="menor_lucro"{{ ' selected' if ordem_hist == 'menor_lucro' else '' }}>Menor lucro</option>
-            <option value="maior_venda"{{ ' selected' if ordem_hist == 'maior_venda' else '' }}>Maior valor recebido</option>
-          </select>
-        </label>
-        <button type="submit" class="botao-secundario historico-btn-filtrar">Aplicar</button>
+        <button type="submit" class="botao-secundario historico-btn-filtrar">Buscar</button>
       </form>
-      <nav class="historico-chips" aria-label="Filtrar por resultado">
-        <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none) }}" class="historico-chip{{ ' ativo' if resultado_hist == 'todos' else '' }}"{% if resultado_hist == 'todos' %} aria-current="page"{% endif %}>Todos <span class="historico-chip-qtd">{{ contagem_resultado.todos }}</span></a>
-        <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none, resultado='lucro') }}" class="historico-chip{{ ' ativo' if resultado_hist == 'lucro' else '' }}"{% if resultado_hist == 'lucro' %} aria-current="page"{% endif %}>No lucro <span class="historico-chip-qtd">{{ contagem_resultado.lucro }}</span></a>
-        <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none, resultado='prejuizo') }}" class="historico-chip{{ ' ativo' if resultado_hist == 'prejuizo' else '' }}"{% if resultado_hist == 'prejuizo' %} aria-current="page"{% endif %}>No prejuízo <span class="historico-chip-qtd">{{ contagem_resultado.prejuizo }}</span></a>
-        {% if filtros_ativos %}
-        <a href="{{ url_for('history.listar') }}" class="historico-chip-limpar">Limpar</a>
-        {% endif %}
-      </nav>
+      <div class="historico-barra-filtros">
+        <nav class="historico-chips" aria-label="Filtrar por resultado">
+          <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none) }}" class="historico-chip{{ ' ativo' if resultado_hist == 'todos' else '' }}"{% if resultado_hist == 'todos' %} aria-current="page"{% endif %}>Todos <span class="historico-chip-qtd">{{ contagem_resultado.todos }}</span></a>
+          <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none, resultado='lucro') }}" class="historico-chip{{ ' ativo' if resultado_hist == 'lucro' else '' }}"{% if resultado_hist == 'lucro' %} aria-current="page"{% endif %}>No lucro <span class="historico-chip-qtd">{{ contagem_resultado.lucro }}</span></a>
+          <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none, resultado='prejuizo') }}" class="historico-chip{{ ' ativo' if resultado_hist == 'prejuizo' else '' }}"{% if resultado_hist == 'prejuizo' %} aria-current="page"{% endif %}>No prejuízo <span class="historico-chip-qtd">{{ contagem_resultado.prejuizo }}</span></a>
+        </nav>
+        <div class="historico-ordem-grupo">
+          <span class="historico-ordem-rotulo">Ordenar:</span>
+          <nav class="historico-ordem-pills" aria-label="Ordenar vendas">
+            <a href="{{ url_for('history.listar', q=busca_hist or none, resultado=resultado_hist if resultado_hist != 'todos' else none) }}" class="historico-ordem-pill{{ ' ativo' if ordem_hist == 'recentes' else '' }}"{% if ordem_hist == 'recentes' %} aria-current="page"{% endif %}>Recentes</a>
+            <a href="{{ url_for('history.listar', q=busca_hist or none, resultado=resultado_hist if resultado_hist != 'todos' else none, ordem='maior_lucro') }}" class="historico-ordem-pill{{ ' ativo' if ordem_hist == 'maior_lucro' else '' }}"{% if ordem_hist == 'maior_lucro' %} aria-current="page"{% endif %}>Maior lucro</a>
+            <a href="{{ url_for('history.listar', q=busca_hist or none, resultado=resultado_hist if resultado_hist != 'todos' else none, ordem='menor_lucro') }}" class="historico-ordem-pill{{ ' ativo' if ordem_hist == 'menor_lucro' else '' }}"{% if ordem_hist == 'menor_lucro' %} aria-current="page"{% endif %}>Menor lucro</a>
+            <a href="{{ url_for('history.listar', q=busca_hist or none, resultado=resultado_hist if resultado_hist != 'todos' else none, ordem='maior_venda') }}" class="historico-ordem-pill{{ ' ativo' if ordem_hist == 'maior_venda' else '' }}"{% if ordem_hist == 'maior_venda' %} aria-current="page"{% endif %}>Maior valor</a>
+          </nav>
+          {% if filtros_ativos %}
+          <a href="{{ url_for('history.listar') }}" class="historico-chip-limpar">Limpar</a>
+          {% endif %}
+        </div>
+      </div>
     </div>
     {% endif %}
     {% if vendidos %}
