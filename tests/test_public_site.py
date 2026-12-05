@@ -1901,7 +1901,7 @@ def test_usuario_logado_aparece_fora_de_conta(client, monkeypatch, tmp_path):
     body = client.get("/ranking").data.decode("utf-8")
     assert "Fulano" in body
     assert '<span class="conta-nome">Conta</span>' not in body
-    assert 'class="conta-avatar" src="/conta/avatar.jpg"' in body
+    assert 'class="conta-avatar" src="/conta/avatar.jpg?t=48"' in body
     # Nunca o host da Steam direto: fora da CSP, a imagem saía quebrada.
     assert "example.com/a.jpg" not in body
 
@@ -1935,6 +1935,32 @@ def test_rota_avatar_serve_o_arquivo_do_usuario_logado(
     resp = client.get("/conta/avatar.jpg")
     assert resp.status_code == 200
     assert resp.data == b"jpeg-do-123"
+
+
+def test_rota_avatar_serve_reduzido_e_nitido(client, monkeypatch, tmp_path):
+    """05/12 (pedido do usuário: o avatar ficava borrado): `?t=48` serve o
+    avatar já reduzido a 48 px; lado fora da lista serve o original; o
+    topo pede 1x/2x/3x por srcset."""
+    from io import BytesIO
+    from PIL import Image
+    monkeypatch.setattr(
+        "lodout.public_site.profile_fetcher._AVATARS_DIR", tmp_path)
+    buf = BytesIO()
+    Image.new("RGB", (184, 184), (200, 40, 40)).save(buf, "JPEG")
+    (tmp_path / "123.jpg").write_bytes(buf.getvalue())
+    with client.session_transaction() as sess:
+        sess["steamid"] = "123"
+    resp = client.get("/conta/avatar.jpg?t=48")
+    assert resp.status_code == 200
+    assert Image.open(BytesIO(resp.data)).size == (48, 48)
+    assert (tmp_path / "123-48.jpg").is_file()
+    resp = client.get("/conta/avatar.jpg?t=50")
+    assert Image.open(BytesIO(resp.data)).size == (184, 184)
+    body = client.get("/ranking").data.decode("utf-8")
+    assert "/conta/avatar.jpg?t=24 1x" in body and "?t=72 3x" in body
+    from lodout.public_site import profile_fetcher
+    profile_fetcher.apagar_perfil_cache("123")
+    assert not (tmp_path / "123-48.jpg").exists()
 
 
 def test_usuario_nao_logado_mostra_entrar_com_steam(client):

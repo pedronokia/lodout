@@ -245,6 +245,46 @@ def caminho_avatar(steamid: str) -> "Path | None":
     return path if path.is_file() else None
 
 
+# Lados (px) em que o avatar é servido já reduzido. O navegador encolhia
+# o JPEG de 184 px da Steam para 22-56 px e o rosto ficava borrado
+# (pedido do usuário, 05/12: "melhorar a qualidade da imagem"). Reduzir
+# aqui com Lanczos e um leve realce dá a nitidez de um ícone feito no
+# tamanho; o srcset escolhe 1x/2x/3x.
+AVATAR_LADOS = (24, 32, 48, 64, 72, 96, 128, 168)
+
+
+def avatar_redimensionado(steamid: str, lado: int) -> "Path | None":
+    """O avatar de `steamid` com `lado` px, gerado do original na primeira
+    vez e guardado ao lado dele. None se não houver original ou o lado
+    não for um dos permitidos (o chamador serve o original)."""
+    if lado not in AVATAR_LADOS:
+        return None
+    original = caminho_avatar(steamid)
+    if original is None:
+        return None
+    destino = original.with_name(f"{steamid}-{lado}.jpg")
+    try:
+        if destino.is_file() and destino.stat().st_mtime >= original.stat().st_mtime:
+            return destino
+        from io import BytesIO
+        from PIL import Image, ImageFilter
+        with Image.open(original) as img:
+            img = img.convert("RGB")
+            w, h = img.size
+            m = min(w, h)
+            img = img.crop(((w - m) // 2, (h - m) // 2,
+                            (w - m) // 2 + m, (h - m) // 2 + m))
+            if m > lado:
+                img = img.resize((lado, lado), Image.LANCZOS)
+                img = img.filter(ImageFilter.UnsharpMask(radius=0.6, percent=70, threshold=1))
+            buf = BytesIO()
+            img.save(buf, "JPEG", quality=92, subsampling=0, optimize=True)
+        atomic_write_bytes(destino, buf.getvalue())
+        return destino
+    except Exception:
+        return None
+
+
 def apagar_perfil_cache(steamid: str) -> None:
     """Remove o avatar em disco + a entrada do cache desse steamid --
     achado 2026-10-26: `/conta/excluir` apagava o banco (portfólio/
@@ -266,5 +306,7 @@ def apagar_perfil_cache(steamid: str) -> None:
         pass
     try:
         (_AVATARS_DIR / f"{steamid}.jpg").unlink(missing_ok=True)
+        for lado in AVATAR_LADOS:
+            (_AVATARS_DIR / f"{steamid}-{lado}.jpg").unlink(missing_ok=True)
     except OSError:
         pass

@@ -30,7 +30,8 @@ from lodout.public_site.rate_limit import (
     MUTATION_MAX_HITS, MUTATION_WINDOW_S, rate_limited,
 )
 from lodout.public_site.profile_fetcher import (
-    apagar_perfil_cache, caminho_avatar, fetch_public_profile,
+    apagar_perfil_cache, avatar_redimensionado, caminho_avatar,
+    fetch_public_profile,
 )
 
 bp = Blueprint("account", __name__)
@@ -367,6 +368,11 @@ def avatar():
     path = caminho_avatar(session["steamid"])
     if path is None:
         return "", 404
+    lado = request.args.get("t", type=int)
+    if lado:
+        reduzido = avatar_redimensionado(session["steamid"], lado)
+        if reduzido is not None:
+            path = reduzido
     resp = send_file(path, mimetype="image/jpeg", max_age=0)
     resp.headers["Cache-Control"] = "private, max-age=300"
     return resp

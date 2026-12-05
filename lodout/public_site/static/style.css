@@ -152,6 +152,13 @@
   --chrome-texto-forte: #ffffff;
   --chrome-linha: rgba(148, 174, 214, 0.16);
   --chrome-foco: #7BB9FF;
+  /* Botões de ação da linha da conta (05/12). */
+  --acao-altura: 28px;
+  --acao-fundo: rgba(255, 255, 255, 0.06);
+  --acao-fundo-hover: rgba(255, 255, 255, 0.11);
+  --acao-fundo-ativo: rgba(255, 255, 255, 0.15);
+  --acao-borda: rgba(255, 255, 255, 0.10);
+  --acao-borda-hover: rgba(255, 255, 255, 0.18);
 
   /* Raridade do CS2 (sobrescrita pelas classes .raridade-*) */
   --rar-cor: #b0c3d9;
@@ -23152,4 +23159,305 @@ main#conteudo {
 }
 @media (min-width: 641px) and (prefers-reduced-motion: reduce) {
   header.topo .nav-principal a { transition: none; }
+}
+
+/* === NÚMEROS NA FONTE DO SITE (05/12, pedido do usuário) ===
+   "Que fonte é essa? Trocar pra outra", sobre a contagem das abas em
+   Geist Mono. Contagens, datas, pontos da nota, atalhos e gráficos passam
+   a usar a fonte do texto (SF Pro nos aparelhos da Apple, Inter no resto)
+   com algarismos de mesma largura. Monoespaçada só onde ajuda a ler:
+   código e o campo do webhook. */
+:root { --font-mono: var(--font-num); }
+.pagina-texto code,
+.input-webhook { font-family: 'Geist Mono', ui-monospace, monospace; }
+.aba-contagem,
+.na-sua-conta-qtd,
+.novidade-data,
+.changelog-data,
+.celula-data,
+.selo-confianca-baixa,
+.selo-resultado,
+table.tabela-status td,
+.ranking-bloco-n,
+.breakdown-pontos,
+.extrato-partida .pts,
+.extrato-total .pts,
+.contagem-comparar,
+.contagem-favoritos,
+.grafico-card svg,
+.grafico-historico svg { font-variant-numeric: tabular-nums; }
+
+/* === CONTA: UM SÓ BOTÃO PARA AS AÇÕES DA LINHA (05/12, pedido do usuário) ===
+   "Muito confuso / melhorar botões / botões únicos": a linha do item
+   misturava cinco aparências (pílula, caixa marcada com borda azul, link,
+   botão com borda, texto solto). Agora toda ação é o mesmo botão pequeno,
+   no estilo dos botões secundários de painéis como o do GitHub: 28 px,
+   fundo levemente claro, borda fina, texto de 12,5 px.
+   - "Está anunciado" é o mesmo botão, que fica azul quando marcado (a
+     caixa nativa continua lá, só some da vista, e recebe o foco).
+   - "remover" é o mesmo botão em tom de alerta.
+   - Os botões de copiar preço (Sem prejuízo / Lucrar X%) seguem a mesma
+     forma, com 30 px, número à esquerda e o ícone sempre visível. */
+body.pagina-conta table.tabela-conta .acao-texto,
+body.pagina-conta table.tabela-conta .botao-remover,
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar,
+body.pagina-conta table.tabela-conta .botao-juntar,
+body.pagina-conta table.tabela-conta .separar-lote > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: var(--acao-altura);
+  min-height: var(--acao-altura);
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--acao-borda);
+  border-radius: 7px;
+  background: var(--acao-fundo);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+  box-shadow: none;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+body.pagina-conta table.tabela-conta .acao-texto::-webkit-details-marker,
+body.pagina-conta table.tabela-conta .separar-lote > summary::-webkit-details-marker { display: none; }
+body.pagina-conta table.tabela-conta .acao-texto::marker,
+body.pagina-conta table.tabela-conta .separar-lote > summary::marker { content: ""; }
+body.pagina-conta table.tabela-conta .acao-texto:hover,
+body.pagina-conta table.tabela-conta .botao-juntar:hover,
+body.pagina-conta table.tabela-conta .separar-lote > summary:hover,
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar:hover {
+  background: var(--acao-fundo-hover);
+  border-color: var(--acao-borda-hover);
+  color: var(--text-bright);
+}
+body.pagina-conta table.tabela-conta .acao-texto:active,
+body.pagina-conta table.tabela-conta .botao-remover:active,
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar:active {
+  background: var(--acao-fundo-ativo);
+}
+body.pagina-conta table.tabela-conta .acao-texto:focus-visible,
+body.pagina-conta table.tabela-conta .botao-remover:focus-visible,
+body.pagina-conta table.tabela-conta .separar-lote > summary:focus-visible,
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar:has(input:focus-visible) {
+  outline: 2px solid var(--chrome-foco);
+  outline-offset: 2px;
+}
+
+/* Remover: mesmo botão, em tom de alerta. */
+body.pagina-conta table.tabela-conta .botao-remover {
+  color: color-mix(in srgb, var(--danger) 85%, var(--text));
+  background: transparent;
+  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+}
+body.pagina-conta table.tabela-conta .botao-remover:hover {
+  color: #fff;
+  background: color-mix(in srgb, var(--danger) 22%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+}
+
+/* "Está anunciado": a caixa some da vista (continua acessível e com
+   foco) e o botão inteiro mostra o estado. Marcado = azul com um visto. */
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar { position: relative; }
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 3.5px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-sizing: border-box;
+  flex: 0 0 auto;
+}
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar:has(input:checked) {
+  color: #fff;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar:has(input:checked)::before {
+  border-color: var(--accent);
+  background: var(--accent) center / 9px 9px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.6 3.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* A linha das ações: botões lado a lado, 6 px entre eles. */
+body.pagina-conta table.tabela-conta .item-fora,
+body.pagina-conta table.tabela-conta .form-anunciado,
+body.pagina-conta table.tabela-conta .celula-item-conta-acoes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+body.pagina-conta table.tabela-conta .item-fora-pergunta {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  margin-right: 2px;
+}
+
+/* Etiqueta de estado ("anunciado por R$ 1,12"): texto com um ponto, sem
+   cara de botão, para não competir com as ações. */
+body.pagina-conta table.tabela-conta .item-etiqueta-fora {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+body.pagina-conta table.tabela-conta .item-etiqueta-fora::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+body.pagina-conta table.tabela-conta .item-etiqueta-anunciado { color: var(--text); }
+body.pagina-conta table.tabela-conta .item-etiqueta-anunciado::before { background: var(--accent); }
+
+/* Copiar preço (Sem prejuízo / Lucrar X%): mesma família de botão. */
+body.pagina-conta table.tabela-conta .venda-por-linha {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+body.pagina-conta table.tabela-conta .venda-por-bloco {
+  display: grid;
+  gap: 6px;
+}
+body.pagina-conta table.tabela-conta .copiar-preco {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 30px;
+  min-width: 104px;
+  padding: 0 9px 0 11px;
+  border: 1px solid var(--acao-borda);
+  border-radius: 7px;
+  background: var(--acao-fundo);
+  color: var(--text);
+  font-family: var(--font-num);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+body.pagina-conta table.tabela-conta .copiar-preco:hover {
+  background: var(--acao-fundo-hover);
+  border-color: var(--acao-borda-hover);
+  color: var(--text-bright);
+}
+body.pagina-conta table.tabela-conta .copiar-preco:active { background: var(--acao-fundo-ativo); }
+body.pagina-conta table.tabela-conta .copiar-preco .icone-copiar {
+  margin-left: 0;
+  opacity: 0.5;
+}
+body.pagina-conta table.tabela-conta .copiar-preco:hover .icone-copiar,
+body.pagina-conta table.tabela-conta .copiar-preco:focus-visible .icone-copiar { opacity: 0.9; }
+/* A meta de lucro é o preço principal: o mesmo botão com um toque azul. */
+body.pagina-conta table.tabela-conta .preco-alvo {
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: #fff;
+}
+body.pagina-conta table.tabela-conta .preco-alvo:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* Lucro: valor e porcentagem alinhados, a porcentagem menor e mais
+   apagada; números com algarismos de mesma largura. */
+body.pagina-conta table.tabela-conta td.celula-numero {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+}
+body.pagina-conta table.tabela-conta .lucro-pct {
+  margin-top: 2px;
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+/* Campo "Você pagou": o número fica logo depois do "R$", não no outro
+   canto do campo. */
+body.pagina-conta table.tabela-conta .input-custo {
+  text-align: left;
+  padding-left: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Regras antigas de "Vendi", "mudar preço" e copiar preço tinham o mesmo
+   peso das de cima; aqui o botão único vence com seletores mais fortes. */
+body.pagina-conta table.tabela-conta .item-fora .vendi > summary.acao-texto,
+body.pagina-conta table.tabela-conta .item-fora .acao-texto.botao-mudar-anuncio {
+  height: var(--acao-altura);
+  min-height: var(--acao-altura);
+  padding: 0 10px;
+  border: 1px solid var(--acao-borda);
+  border-radius: 7px;
+  background: var(--acao-fundo);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+}
+body.pagina-conta table.tabela-conta .item-fora .vendi > summary.acao-texto:hover,
+body.pagina-conta table.tabela-conta .item-fora .acao-texto.botao-mudar-anuncio:hover {
+  background: var(--acao-fundo-hover);
+  border-color: var(--acao-borda-hover);
+  color: var(--text-bright);
+  text-decoration: none;
+}
+body.pagina-conta table.tabela-conta .venda-por-bloco .copiar-preco.copiar-preco {
+  height: 30px;
+  min-width: 104px;
+  padding: 0 9px 0 11px;
+  border: 1px solid var(--acao-borda);
+  border-radius: 7px;
+  background: var(--acao-fundo);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
+  justify-content: space-between;
+}
+body.pagina-conta table.tabela-conta .venda-por-bloco .copiar-preco.copiar-preco:hover {
+  background: var(--acao-fundo-hover);
+  border-color: var(--acao-borda-hover);
+}
+body.pagina-conta table.tabela-conta .venda-por-bloco .copiar-preco.preco-alvo {
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: #fff;
+}
+body.pagina-conta table.tabela-conta .venda-por-bloco .copiar-preco.preco-alvo:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
 }
