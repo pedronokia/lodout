@@ -16100,6 +16100,27 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   .como-ler .como-ler-lista > div {
     padding: 8px 10px;
   }
+
+  /* === WAVE 21B MOBILE: IMPEDE QUEBRA DA NAVBAR COM BADGE DE FILTRO ATIVO === */
+  header.topo .topo-linha {
+    flex-wrap: nowrap;
+  }
+
+  header.topo .topo-linha > .topo-busca-grupo {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  header.topo .topo-busca-grupo .botao-spotlight-gatilho {
+    padding-inline: 10px;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  header.topo .topo-busca-grupo .botao-filtro-topo {
+    padding-inline: 8px;
+    gap: 4px;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem

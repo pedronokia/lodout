@@ -319,3 +319,4 @@ def test_wave21_popover_cores_mobile_dialogos_50_50_e_como_ler_simetrico():
     assert "form.form-filtros .filtros-mais-acoes a.botao-limpar-filtros {" in css
     assert ".como-ler .como-ler-lista {" in css
     assert ".popover-legenda .popover-legenda-lista .icone-item-quadro {" in css
+    assert "header.topo .topo-busca-grupo .botao-filtro-topo {" in css
