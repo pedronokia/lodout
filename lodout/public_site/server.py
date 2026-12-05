@@ -1720,6 +1720,16 @@ def create_app() -> Flask:
         for c in ciclos_admin:
             c["quando"] = scan_store.idade_txt(c["ts"])
         visitas_total = visits.total()
+        # Visitas por dia: saiu do /status público em 05/12 (pedido do
+        # usuário) e ficou só aqui. Últimos 30 dias, barras com o dia.
+        serie_visitas = visits.serie_por_dia()[-30:]
+        grafico_visitas = charts.bar_chart_svg(
+            [qtd for _dia, qtd in serie_visitas],
+            [date.fromisoformat(dia).strftime("%d/%m") for dia, _q in serie_visitas],
+            [f"{date.fromisoformat(dia).strftime('%d/%m/%Y')} — {qtd} "
+             f"{'visita' if qtd == 1 else 'visitas'}"
+             for dia, qtd in serie_visitas],
+            aria_label="Visitas por dia") if serie_visitas else None
         usuarios_info = _resumo_usuarios_admin()
         return render_template(
             "admin.html",
@@ -1732,6 +1742,7 @@ def create_app() -> Flask:
             erros=erros,
             erros_agregados=erros_agregados,
             grafico_erros=grafico_erros,
+            grafico_visitas=grafico_visitas,
             backups=[b.name for b in reversed(backups)],
             ciclos=ciclos_admin,
             # Bastidores que saíram do /status público em 05/12.
@@ -1823,28 +1834,7 @@ def create_app() -> Flask:
         for c in ciclos:
             c["quando"] = scan_store.idade_txt(c["ts"])
         desde = uptime.no_ar_desde()
-        # Últimos 30 dias: com mais que isso as barras ficam finas demais.
-        serie = visits.serie_por_dia()[-30:]
-        valores_visitas = [qtd for _dia, qtd in serie]
-        # Mesmo padrão de tooltip por ponto (<title> nativo do SVG) já
-        # usado no gráfico de preço de /item/<name> e no de /conta/historico
-        # -- sem área/tendência aqui (visita subir ou cair não é "bom" nem
-        # "ruim" como preço, então fica sem a cor verde/vermelha).
-        rotulos_visitas = [
-            f"{date.fromisoformat(dia).strftime('%d/%m/%Y')} — {qtd} "
-            f"{'visita' if qtd == 1 else 'visitas'}"
-            for dia, qtd in serie]
-        # Barras com o dia embaixo e o número em cima (revisão 20/11): a
-        # linha solta, sem datas nem valores, não dizia nada.
-        grafico_visitas = charts.bar_chart_svg(
-            valores_visitas,
-            [date.fromisoformat(dia).strftime("%d/%m") for dia, _q in serie],
-            rotulos_visitas,
-            aria_label="Visitas por dia")
-        grafico_visitas_legenda = (
-            f"De {min(valores_visitas)} a {max(valores_visitas)} visitas por dia "
-            f"nos últimos {len(valores_visitas)} dias."
-            if len(valores_visitas) >= 2 else None)
+        # Visitas fora do /status (05/12, pedido do usuário): ficam no /admin.
         ciclos_ok = sum(1 for c in ciclos if c.get("sucesso"))
         ciclos_completos = sum(
             1 for c in ciclos
@@ -1861,7 +1851,6 @@ def create_app() -> Flask:
             scan_top = scan_store.load_last_scan() or {}
             top20_quando = scan_store.idade_txt(
                 max(float(rodada_top["ts"]), float(scan_top.get("ts") or 0)))
-        visitas_total = visits.total()
         return render_template(
             "status.html",
             rodada_top=rodada_top,
@@ -1872,8 +1861,6 @@ def create_app() -> Flask:
                 float(ambiente("WORKER_INTERVAL_HORAS",
                                _INTERVALO_HORAS_DEFAULT))),
             no_ar_desde_txt=scan_store.idade_txt(desde),
-            visitas=visitas_total,
-            visitas_fmt=f"{visitas_total:,}".replace(",", "."),
             ciclos=ciclos,
             ciclos_sucesso_txt=(
                 f"{ciclos_ok} de {len(ciclos)} coletas com sucesso"
@@ -1885,8 +1872,6 @@ def create_app() -> Flask:
                 if ciclos else None),
             top20_falhas_recentes=resumo_top["falhas"],
             top20_total_recentes=resumo_top["total"],
-            grafico_visitas=grafico_visitas,
-            grafico_visitas_legenda=grafico_visitas_legenda,
         )
 
     @app.route("/feed.xml")

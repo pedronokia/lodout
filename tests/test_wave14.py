@@ -266,7 +266,7 @@ def test_status_sem_repetir_a_cobertura(client, monkeypatch):
     # cobertura não repete esses números.
     antes_da_tabela = html.split('class="tabela-candidatos tabela-status"', 1)[0]
     assert antes_da_tabela.count("274 de 288") == 1
-    assert "274 de 288</strong> itens vieram" in antes_da_tabela
+    assert "274 de 288</strong> itens com preço novo" in antes_da_tabela
     assert "itens com preço novo (" not in html
 
 
@@ -277,7 +277,9 @@ def test_status_frases_na_fonte_do_texto():
     from pathlib import Path
     tpl = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates"
            / "status.html").read_text(encoding="utf-8")
-    assert '<p class="status-muted">Uma vez por dia, os preços, as encomendas' in tpl
+    # 05/12 ("muito texto"): o parágrafo da coleta virou meia linha.
+    assert "Uma coleta por dia. Próxima" in tpl
+    assert "Uma vez por dia, os preços" not in tpl
 
 
 def test_buscar_e_filtros_preenchem_o_grupo_sem_borda_propria():

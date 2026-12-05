@@ -2182,6 +2182,21 @@ def test_admin_login_senha_certa_autentica_e_funciona(client, monkeypatch):
     assert client.get("/admin").status_code == 200
 
 
+
+def test_admin_mostra_visitas_por_dia(client, monkeypatch):
+    """05/12: o gráfico saiu do /status público e ficou no /admin."""
+    monkeypatch.setattr(
+        "lodout.public_site.server._ADMIN_PASSWORD_HASH",
+        generate_password_hash("segredo"))
+    monkeypatch.setattr(
+        "lodout.public_site.server.visits.serie_por_dia",
+        lambda: [("2026-10-24", 3), ("2026-10-25", 5)])
+    client.post("/admin/login", data={"senha": "segredo"})
+    body = client.get("/admin").data.decode("utf-8")
+    assert "Visitas por dia" in body and "grafico-barras" in body
+    assert ">24/10<" in body and ">25/10<" in body
+    assert "<title>24/10/2026 — 3 visitas</title>" in body
+
 def test_admin_logout_encerra_sessao(client, monkeypatch):
     monkeypatch.setattr(
         "lodout.public_site.server._ADMIN_PASSWORD_HASH",
@@ -2219,10 +2234,10 @@ def test_status_mostra_grafico_e_buscas_populares(client, monkeypatch):
         "lodout.public_site.server.scan_store.load_last_scan",
         lambda: {"results": [{"name": "AK-47 | Redline (Field-Tested)"}]})
     body = client.get("/status").data.decode("utf-8")
-    # Barras com o dia embaixo (revisão 20/11; era uma linha sem datas).
-    assert "grafico-barras" in body
-    assert ">24/10<" in body and ">25/10<" in body
-    assert "De 3 a 5 visitas por dia nos últimos 2 dias." in body
+    # 05/12 (pedido do usuário, "retirar isso"): visitas fora do /status;
+    # o gráfico de barras foi para o /admin.
+    assert "grafico-barras" not in body
+    assert "Visitas por dia" not in body and "visitas" not in body.lower().split("<footer", 1)[0]
     # A seção "O que mais se busca aqui" foi removida a pedido do usuário.
     assert "ak-47 — 4x" not in body
     assert "O que mais se busca aqui" not in body
@@ -2230,9 +2245,6 @@ def test_status_mostra_grafico_e_buscas_populares(client, monkeypatch):
     # pública (o admin continua vendo a lista crua).
     assert "zzzzznomatchxyz" not in body
     assert "alert(1)" not in body
-    # mesmo padrão de tooltip por ponto do gráfico de /item e /conta/historico
-    assert "<title>24/10/2026 — 3 visitas</title>" in body
-    assert "<title>25/10/2026 — 5 visitas</title>" in body
 
 
 # ── server: /status ──────────────────────────────────────────
@@ -2611,8 +2623,8 @@ def test_status_mostra_cobertura_e_falhas_do_ultimo_ciclo(client, monkeypatch):
                   "sucesso": True, "alvos": 185, "mantidos": 5,
                   "falhas": ["Kilowatt Case", "<b>x</b>"]}])
     body = client.get("/status").data.decode("utf-8")
-    assert "<strong>180 de 185</strong> itens vieram com preço novo" in body
-    assert "5 mantêm o preço anterior" in body
+    # 05/12 ("muito texto"): frase curta; os mantidos ficam só na tabela.
+    assert "<strong>180 de 185</strong> itens com preço novo" in body
     assert "Itens que ficaram sem preço novo (2)" in body
     assert "&lt;b&gt;x&lt;/b&gt;" in body
     assert "(+5 mantidos)" in body
@@ -2624,7 +2636,7 @@ def test_status_ciclo_antigo_sem_cobertura_nao_quebra(client, monkeypatch):
         lambda: [{"ts": time.time() - 60, "itens": 178, "duracao_min": 28.5,
                   "sucesso": True}])
     body = client.get("/status").data.decode("utf-8")
-    assert "vieram com preço novo" not in body
+    assert "itens com preço novo" not in body
     # 30/11: a célula ganhou classe e data-label (tabela no celular).
     assert '>178</td>' in body
 
@@ -7750,8 +7762,8 @@ def test_status_conta_a_historia_antes_dos_numeros(client, monkeypatch):
     assert "A lista mostra os primeiros 40." in body
     coletas = body.index('<h2 class="secao-titulo">Últimas coletas de preços')
     assert body.index('class="status-resumo"') < coletas
-    if '<h2 class="secao-titulo">Visitas por dia' in body:
-        assert coletas < body.index('<h2 class="secao-titulo">Visitas por dia')
+    # 05/12 (pedido do usuário): visitas fora do /status.
+    assert "Visitas por dia" not in body and "Visitas ao site" not in body
 
 
 def test_novidades_nao_mostra_codigo_interno_do_jogo(monkeypatch):
@@ -7900,6 +7912,6 @@ def test_sem_skinstrack_textos_de_sempre(client, monkeypatch, tmp_path):
                         lambda: {"ts": 1.0, "itens": 20, "alvos": 20})
     status = client.get("/status").data.decode("utf-8")
     # 05/12: texto único da coleta, sem a fonte nem o ritmo.
-    assert "Uma vez por dia" in status and "Última atualização do Top 20" in status
+    assert "Última atualização do Top 20" in status
     item = client.get("/item/Nova Fonte").data.decode("utf-8")
     assert "não trazem quantas encomendas" not in item

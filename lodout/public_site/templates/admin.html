@@ -34,6 +34,11 @@
       <div class="card"><span class="card-label">Disco livre</span><span class="card-valor {{ 'valor-negativo' if disco.livre_pct is not none and disco.livre_pct < 15 else '' }}">{{ disco.livre_fmt }} ({{ disco.livre_pct }}%)</span></div>
     </section>
 
+    {% if grafico_visitas %}
+    <h2 class="secao-titulo" id="visitas">Visitas por dia</h2>
+    <div class="card grafico-card">{{ grafico_visitas|safe }}</div>
+    {% endif %}
+
     <h2 class="secao-titulo" id="contas">Contas com login Steam</h2>
     {% if usuarios_info and usuarios_info.total %}
     <ul>
