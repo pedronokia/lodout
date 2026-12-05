@@ -4152,16 +4152,15 @@ def test_manifest_any_usa_a_marca_completa(client):
 
 
 def test_icones_do_site_usam_a_marca_oficial(client):
-    """05/12: marca "Etiqueta". O favicon é só a etiqueta branca, sem
-    letras, num círculo escuro (escolha do usuário: "lod/out" a 16 px ficava
-    estranho na barra de favoritos); os PNGs grandes do app seguem com o
-    ícone "lod/out" num quadrado escuro, dentro da margem de segurança."""
+    """05/12: marca "Etiqueta". O favicon é a etiqueta "lod/out" ocupando o
+    quadro inteiro, sem fundo (como o avatar do grupo na Steam, pedido do
+    usuário); os PNGs grandes do app trazem a mesma etiqueta num quadrado
+    escuro, dentro da margem de segurança."""
     import xml.dom.minidom
     svg = client.get("/static/favicon.svg").data.decode("utf-8").lower()
     xml.dom.minidom.parseString(svg)           # SVG válido (sem "--" em comentário)
-    for trecho in ('<circle', 'fill="#0b0e14"', 'fill="#ffffff"'):
-        assert trecho in svg
-    assert 'fill="#07090d"' not in svg          # sem letras no ícone da aba
+    for trecho in ('fill="#ffffff"', 'fill="#07090d"'):
+        assert trecho in svg                     # etiqueta branca e letras escuras
     for proibido in ('™', 'tm', '#0e0e10', '#17171b', '#fe540c', '<text',
                      '#3b82f6'):
         assert proibido not in svg
@@ -6629,9 +6628,9 @@ def test_pessoas_no_site_agora_tem_limite_por_ip(client):
 
 
 def test_icone_da_aba_em_png_com_a_marca_oficial(client):
-    """05/12: 16/32/48 px saem do favicon (círculo escuro com a etiqueta
-    branca, sem letras). O canto transparente e a etiqueta branca centrada
-    valem também no favicon.ico."""
+    """05/12: 16/32/48 px saem do favicon (a etiqueta "lod/out" ocupando o
+    quadro inteiro). Os cantos chanfrados ficam transparentes e a etiqueta
+    branca centrada vale também no favicon.ico."""
     import io
 
     from PIL import Image
@@ -6643,14 +6642,16 @@ def test_icone_da_aba_em_png_com_a_marca_oficial(client):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         assert img.size == (lado, lado)
         px = img.load()
-        # O círculo não preenche os cantos da imagem.
-        for x, y in ((0, 0), (lado - 1, 0), (0, lado - 1), (lado - 1, lado - 1)):
+        # Os dois chanfros (cima à esquerda, baixo à direita) deixam os
+        # cantos da imagem vazios: é o que diferencia a etiqueta de um
+        # quadrado.
+        for x, y in ((0, 0), (lado - 1, lado - 1)):
             assert px[x, y][3] < 128
         cores = [px[x, y] for y in range(lado) for x in range(lado)
                  if px[x, y][3] > 200]
         brancos = [(x, y) for y in range(lado) for x in range(lado)
                    if px[x, y][3] > 200 and min(px[x, y][:3]) > 200]
-        assert len(cores) >= 3 and len(brancos) >= 3   # círculo e etiqueta
+        assert len(cores) >= 3 and len(brancos) >= 3   # letras e etiqueta
         # A etiqueta fica no meio, não colada numa borda.
         meio = sum(x for x, _ in brancos) / len(brancos)
         assert abs(meio - lado / 2) <= lado * 0.2

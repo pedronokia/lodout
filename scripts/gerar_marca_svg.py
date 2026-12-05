@@ -10,12 +10,13 @@ desenho não depender da fonte carregada no navegador nem no rasterizador.
 
 Saídas:
 - `templates/partials/_logo_svg.html`: marca completa do topo e do rodapé.
-- `static/favicon.svg`: ícone da aba e dos favoritos: só a etiqueta
-  branca, sem letras, num círculo escuro (escolha do usuário em 05/12:
-  "lod/out" a 16 px ficava estranho na barra de favoritos).
-- `static/logo-escura-app.svg`: o mesmo ícone no quadrado inteiro escuro,
-  com margem para a máscara do iOS/Android.
-- `static/logo-L.svg`: símbolo de reserva do cartão de compartilhamento.
+- `static/favicon.svg`: ícone da aba e dos favoritos: a etiqueta com
+  "lod" / "out" ocupando o quadro inteiro, sem fundo (como o avatar do
+  grupo na Steam).
+- `static/logo-escura-app.svg`: a mesma etiqueta no quadrado inteiro
+  escuro, com margem para a máscara do iOS/Android.
+- `static/logo-L.svg`: símbolo de reserva do cartão de compartilhamento
+  ("lod" / "out" na etiqueta).
 
 Nenhum destes arquivos deve ser editado à mão: mude aqui e gere de novo.
 """
@@ -117,19 +118,17 @@ def _icone_corpo() -> str:
 
 
 def favicon() -> str:
-    """Círculo escuro com a etiqueta branca quase quadrada (chanfros de 32,
-    a mesma inclinação da marca), 58% do lado, no centro. Sem letras: a
-    forma é que identifica o site no tamanho de 16 px."""
+    """Ícone da aba e dos favoritos (pedido do usuário, 05/12): a mesma
+    etiqueta "lod" / "out" do avatar do grupo na Steam, ocupando o quadro
+    inteiro, sem o quadrado escuro em volta (que deixava as letras pequenas
+    demais em 16 px)."""
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" '
-            'role="img" aria-label="Lodout">'
-            f'<circle cx="50" cy="50" r="50" fill="{FUNDO}"/>'
-            '<g transform="translate(21 21) scale(0.58)">'
-            f'<path fill="{BRANCO}" d="{_etiqueta(100, 100, 32, 4, 8)}"/></g></svg>')
+            f'role="img" aria-label="Lodout">{_icone_corpo()}</svg>')
 
 
 def aplicativo() -> str:
     # Quadrado inteiro escuro (iOS/Android aplicam a própria máscara);
-    # a etiqueta ocupa 64% no centro, dentro da zona segura de 80%.
+    # a etiqueta "lod/out" ocupa 64% no centro, dentro da zona segura de 80%.
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" '
             'role="img" aria-label="Lodout">'
             f'<rect width="512" height="512" fill="{FUNDO}"/>'
