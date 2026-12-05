@@ -21281,9 +21281,9 @@ header.topo .conta-pill .conta-avatar {
    remove bordas pesadas em excesso, mata text-shadow borrado em "Início"
    e dá ritmo visual calmo e contemporâneo. */
 header.topo {
-  background: rgba(7, 9, 13, 0.86);
-  backdrop-filter: blur(14px) saturate(135%);
-  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  background: rgba(7, 9, 13, 0.96);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
