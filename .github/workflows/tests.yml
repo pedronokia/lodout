@@ -3,7 +3,14 @@ name: tests
 on:
   push:
     branches: [main]
+    # Só documentação/planos: sem teste nem deploy (plans/pending/
+    # repo-privado.md -- cada rodada custa minutos no repositório privado).
+    paths-ignore: ["**.md", "plans/**", "docs/**"]
   pull_request:
+  # Auditoria das dependências 1x por semana (segunda, 06:17 UTC), mesmo
+  # sem mudança no requirements: CVE nova aparece sem commit nosso.
+  schedule:
+    - cron: "17 6 * * 1"
   workflow_dispatch:
     inputs:
       atualizar_baselines:
@@ -14,7 +21,7 @@ on:
 # Cancela o run anterior do mesmo branch/PR quando chega um commit novo --
 # sem isso, dois pushes seguidos rodavam os dois workflows até o fim.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 # Nenhum job daqui escreve no repositório (artefatos e PRs não contam) --
@@ -23,33 +30,66 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        # Era ["3.9", "3.12"] -- 3.9 caiu em 2026-11-05 junto com a troca
-        # de Pillow (ver requirements-public-site.txt e Dockerfile.
-        # public-site): o fix das 73 CVEs do Pillow 11.3.0 exige Python
-        # >=3.10, e 3.12 já era testado aqui, sem introduzir versão nova.
-        python-version: ["3.12"]
+  # UM job só (05/12, plans/pending/repo-privado.md): no repositório
+  # privado cada job é cobrado arredondado para cima; test + visual +
+  # pip-audit separados custavam ~8 min por rodada, juntos ~4-5.
+  # ubuntu-24.04 fixo: as imagens-base da regressão visual foram geradas
+  # nele (fontes do sistema), e em 16/11 o ubuntu-latest virou 26.04, onde
+  # o Playwright 1.60 não instala o Chromium.
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 50
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.12"
           cache: pip
-          cache-dependency-path: requirements-public-site.txt
+          cache-dependency-path: |
+            requirements-public-site.txt
+            tests/visual/requirements.txt
+
+      # O que este push mudou decide o que roda: a captura visual só quando
+      # muda algo que aparece na tela; o pip-audit quando muda dependência.
+      # Sem como saber (push sem "before", PR, rodada manual), roda tudo.
+      - name: O que mudou
+        id: mudou
+        shell: bash
+        env:
+          ANTES: ${{ github.event.before }}
+          EVENTO: ${{ github.event_name }}
+          REGERAR: ${{ inputs.atualizar_baselines == true }}
+        run: |
+          visual=true; audit=true; pytest=true
+          if [ "$EVENTO" = "schedule" ]; then
+            visual=false; pytest=false
+          elif [ "$REGERAR" = "true" ]; then
+            pytest=false; audit=false
+          elif [ "$EVENTO" = "push" ] && [ -n "$ANTES" ] && git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
+            arquivos=$(git diff --name-only "$ANTES" HEAD)
+            echo "$arquivos"
+            if printf '%s\n' "$arquivos" | grep -qE '^(lodout/|tests/visual/|requirements)'; then visual=true; else visual=false; fi
+            if printf '%s\n' "$arquivos" | grep -qE '^requirements.*\.txt$|^tests/visual/requirements\.txt$'; then audit=true; else audit=false; fi
+          fi
+          echo "visual=$visual" >> "$GITHUB_OUTPUT"
+          echo "audit=$audit" >> "$GITHUB_OUTPUT"
+          echo "pytest=$pytest" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Nesta rodada::pytest=$pytest visual=$visual pip-audit=$audit"
+
       # fonttools + brotli: só para o teste que confere se os SVGs da marca
       # estão em dia com scripts/gerar_marca_svg.py (lê o Outfit em woff2).
-      - run: python -m pip install -r requirements-public-site.txt pytest pytest-cov fonttools==4.68.0 brotli==1.2.1
+      - name: Dependências
+        if: steps.mudou.outputs.pytest == 'true' || steps.mudou.outputs.visual == 'true'
+        run: python -m pip install -r requirements-public-site.txt pytest pytest-cov fonttools==4.68.0 brotli==1.2.1
+
       # Publica cada FAILED/ERROR como anotação do job: o resumo da
       # execução mostra o motivo sem precisar abrir (nem baixar) o log.
       # Cobertura (2026-11-17): estava em 92% do código de lodout/; abaixo
-      # de 90% o job falha, para um módulo novo não entrar sem testes. A
-      # tabela (só arquivos não 100% cobertos) fica no log e o total vira
-      # anotação no resumo.
+      # de 90% o job falha, para um módulo novo não entrar sem testes.
       - name: python -m pytest -q
+        if: steps.mudou.outputs.pytest == 'true'
         shell: bash
         run: |
           set +e
@@ -64,39 +104,35 @@ jobs:
           fi
           exit "$status"
 
-  # Regressão visual (2026-11-12): captura as telas principais com
-  # Playwright num dataset fixo e compara com as imagens-base em
-  # tests/visual/baseline/. Base é gerada SÓ aqui (Linux) -- no Windows
-  # a pilha de fontes é outra. Qualquer mudança de layout além da
-  # tolerância por pixel falha o job; regerar a base é um commit
-  # explícito (workflow_dispatch com atualizar_baselines).
-  # Sistema fixo (2026-11-16): em 16/11 o ubuntu-latest virou 26.04 e o
-  # Playwright 1.60 não instala o Chromium nele ("does not support
-  # chromium on ubuntu26.04"), o que derrubava o tests e pulava o deploy.
-  # As imagens-base foram geradas no 24.04 (fontes do sistema): trocar de
-  # versão pede regerar a base.
-  visual:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements-public-site.txt
-      - run: python -m pip install -r requirements-public-site.txt -r tests/visual/requirements.txt
-      # O binário do Chromium (~150 MB) não muda entre runs enquanto a
-      # versão do Playwright (tests/visual/requirements.txt) for a mesma --
-      # cachear corta o download; o apt install dos libs de sistema
-      # continua rodando sempre (a VM do runner é efêmera a cada run).
+      # CVE descoberta em dependência trava o deploy (até 24/11 era
+      # continue-on-error e uma falha não impedia a publicação).
+      - name: pip-audit
+        if: steps.mudou.outputs.audit == 'true'
+        run: |
+          python -m pip install pip-audit
+          python -m pip_audit -r requirements-public-site.txt
+
+      # Regressão visual (2026-11-12): captura as telas principais com
+      # Playwright num dataset fixo e compara com tests/visual/baseline/.
+      # Regerar a base é um commit explícito (workflow_dispatch com
+      # atualizar_baselines; baixe o artefato visual-baselines).
+      - name: Playwright
+        if: steps.mudou.outputs.visual == 'true'
+        run: python -m pip install -r tests/visual/requirements.txt
+      # O Chromium (~150 MB) não muda enquanto a versão do Playwright for a
+      # mesma: o cache corta o download; os libs de sistema vêm do apt.
       - name: Cache do Chromium do Playwright
+        if: steps.mudou.outputs.visual == 'true'
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('tests/visual/requirements.txt') }}
       - name: Instala o Chromium do Playwright
+        if: steps.mudou.outputs.visual == 'true'
         run: python -m playwright install --with-deps chromium
       - name: Captura e compara as telas
+        id: visual
+        if: steps.mudou.outputs.visual == 'true'
         shell: bash
         run: |
           flags=""
@@ -105,7 +141,7 @@ jobs:
           fi
           python tests/visual/visual_regression.py $flags
       - name: Falha se as imagens-base mudaram sem commit novo
-        if: ${{ inputs.atualizar_baselines != true }}
+        if: steps.mudou.outputs.visual == 'true' && inputs.atualizar_baselines != true
         shell: bash
         run: |
           status=$(git status --porcelain tests/visual/baseline)
@@ -120,30 +156,21 @@ jobs:
             echo "::warning::Imagens-base novas (nunca commitadas):"
             printf '%s\n' "$novos"
           fi
-      - name: Sobe as imagens-base (regerar / baixar)
-        if: always()
+      # Artefatos por 2 dias (repositório privado grátis: 500 MB no total).
+      # As imagens-base só quando pedidas; capturas e diffs só na falha.
+      - name: Sobe as imagens-base (regerar)
+        if: always() && inputs.atualizar_baselines == true
         uses: actions/upload-artifact@v7
         with:
           name: visual-baselines
           path: tests/visual/baseline/
+          retention-days: 2
       - name: Sobe as capturas e os diffs
-        if: always()
+        if: failure() && steps.mudou.outputs.visual == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: visual-diff
           path: |
             tests/visual/current/
             tests/visual/diff/
-
-  # CVE descoberta em dependência tem que travar o deploy, não virar
-  # check verde: até 24/11 este job tinha continue-on-error: true, então
-  # uma falha do pip-audit não impedia a publicação (achado 24/11).
-  pip-audit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - run: python -m pip install pip-audit
-      - run: python -m pip_audit -r requirements-public-site.txt
+          retention-days: 2

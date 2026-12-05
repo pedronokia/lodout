@@ -85,7 +85,8 @@ def test_rodape_mostra_grade_por_categoria(client):
     rodape = body.split("<footer", 1)[1]
     assert 'href="/privacidade"' in rodape
     assert 'href="/ranking"' in rodape
-    assert "Sugerir melhoria" in rodape
+    # 05/12 (repositório privado): sem links para o GitHub.
+    assert "Sugerir melhoria" not in rodape and "github.com" not in rodape
     assert 'class="rodape-nav"' in rodape
     assert rodape.count('class="rodape-nav-grupo"') == 3
 
@@ -1405,9 +1406,15 @@ def test_api_docs_page(client):
     assert "o valor é <code>null</code> quando" in body
 
 
-def test_rodape_tem_link_feedback_changelog_api(client):
+def test_rodape_tem_link_changelog_api(client):
     body = client.get("/").data.decode("utf-8")
-    assert "github.com/pedronokia/lodout/issues/new" in body
+    # 05/12 (repositório privado, pedido do usuário): o site não aponta
+    # mais para o GitHub (rodapé, Sobre e FAQ).
+    assert "github.com/pedronokia" not in body
+    for rota in ("/sobre", "/faq"):
+        pagina = client.get(rota).data.decode("utf-8")
+        assert "github.com/pedronokia" not in pagina
+        assert "código aberto" not in pagina.lower()
     assert "/changelog" in body
     assert "/api" in body
 

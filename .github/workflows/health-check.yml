@@ -6,7 +6,9 @@ name: health-check
 # ADMIN_DISCORD_WEBHOOK estiver configurado, avisa direto no Discord.
 on:
   schedule:
-    - cron: "15 * * * *"
+    # A cada 6 h desde 05/12 (era de hora em hora): minutos do Actions com
+    # o repositório privado; o worker já avisa o Discord quando a coleta falha.
+    - cron: "15 */6 * * *"
   workflow_dispatch: {}
 
 permissions:

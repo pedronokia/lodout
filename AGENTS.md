@@ -678,3 +678,13 @@ desatualizadas. Regras para toda sessão:
    quando chega outro push no `main` (concurrency), e o `deploy` só olha a
    mensagem do último commit. Se outro push passou na frente do seu, rode o
    workflow `deploy` à mão com `restart_worker` marcado (aconteceu em 22/11).
+9. **No máximo ~6 publicações por dia no `main`, somando todas as sessões**
+   (05/12, plano `plans/pending/repo-privado.md`, aprovado pelo usuário).
+   Com o repositório privado, o Actions tem 2.000 min/mês grátis e cada
+   rodada do `tests` custa minutos (na semana de 28/11 foram ~32 pushes por
+   dia, 4x o limite). Junte as mudanças no branch da sessão, rode a suíte
+   localmente (regra 1) e publique em lote; regere as imagens-base uma vez
+   por publicação. Push que só muda `*.md`, `plans/**` ou `docs/**` não roda
+   teste nem deploy. Os artefatos do Actions ficam 2 dias: baixe as
+   imagens-base logo depois da rodada. `criar-ampere` roda 1x por dia e o
+   `health-check` a cada 6 h (rode à mão se precisar antes).

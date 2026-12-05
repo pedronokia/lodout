@@ -27,6 +27,13 @@
 #   csmarket-estado -> cotação e gasto do último ciclo do CSMarketAPI.
 #   saude   -> (05/12) o /api/health completo de antes (fonte, créditos,
 #             catálogo, rodadas do Top 20, backups), que saiu do ar público.
+#   chave-deploy -> (05/12, plano plans/pending/repo-privado.md) prepara a
+#             VM para buscar o código com o repositório PRIVADO: cria uma
+#             chave SSH só da VM (~/.ssh/lodout_deploy, se ainda não existe),
+#             mostra a parte PÚBLICA (vai como "deploy key" só de leitura no
+#             GitHub) e, se a chave já foi aceita, troca a origem do
+#             ~/skinvault de HTTPS para SSH com essa chave. Idempotente; não
+#             mexe em containers nem em dados.
 name: manutencao-vm
 
 on:
@@ -35,7 +42,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, saude, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
+        options: [estado, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
         required: true
 
 permissions:
@@ -133,6 +140,32 @@ jobs:
               fi
               exit 0;;
             esac
+            if [ "$ACAO" = "chave-deploy" ]; then
+              mkdir -p ~/.ssh && chmod 700 ~/.ssh
+              if [ ! -f ~/.ssh/lodout_deploy ]; then
+                ssh-keygen -q -t ed25519 -N "" -C "lodout-vm-deploy" -f ~/.ssh/lodout_deploy
+                echo "chave nova criada"
+              fi
+              # Chave pública oficial do GitHub (docs: "GitHub's SSH key
+              # fingerprints"); fixa em vez de ssh-keyscan, que confiaria
+              # em quem responder.
+              GH_KEY="github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+              touch ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+              grep -qF "$GH_KEY" ~/.ssh/known_hosts || echo "$GH_KEY" >> ~/.ssh/known_hosts
+              echo "--- chave pública (deploy key, só leitura):"
+              cat ~/.ssh/lodout_deploy.pub
+              SSHCMD="ssh -i $HOME/.ssh/lodout_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+              if GIT_SSH_COMMAND="$SSHCMD" timeout 30 git ls-remote git@github.com:pedronokia/lodout.git HEAD; then
+                cd ~/skinvault
+                git config core.sshCommand "$SSHCMD"
+                git remote set-url origin git@github.com:pedronokia/lodout.git
+                git fetch origin
+                echo "origem do ~/skinvault: $(git remote get-url origin) (fetch ok)"
+              else
+                echo "a chave ainda não foi aceita pelo GitHub: a origem continua $(cd ~/skinvault && git remote get-url origin)"
+              fi
+              exit 0
+            fi
             if [ "$ACAO" = "saude" ]; then
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi

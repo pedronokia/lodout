@@ -1,4 +1,4 @@
-# Tenta criar a VM Ampere A1 (Always Free) a cada 10 minutos até conseguir
+# Tenta criar a VM Ampere A1 (Always Free) 1x por dia até conseguir
 # (23/11: a Oracle estava sem capacidade A1 em São Paulo; a tentativa manual
 # pelo painel dava "Capacidade insuficiente").
 #
@@ -13,7 +13,10 @@ name: criar-ampere
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    # 1x por dia desde 05/12 (era a cada 10 min): com o repositório
+    # privado, cada rodada gasta minutos do plano grátis do Actions
+    # (plans/pending/repo-privado.md). Para tentar já, rode à mão.
+    - cron: "41 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -168,4 +171,4 @@ jobs:
             fi
             echo "Erro inesperado:"; tail -20 /tmp/erro.txt; exit 1
           done
-          echo "A OCI não permitiu criar a VM Ampere nesta rodada (capacidade ou limite de chamadas); tento de novo em 10 minutos."
+          echo "A OCI não permitiu criar a VM Ampere nesta rodada (capacidade ou limite de chamadas); tento de novo amanhã (ou rode à mão)."

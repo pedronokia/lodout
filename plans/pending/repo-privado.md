@@ -46,16 +46,19 @@ empresas vão querer fazer o que entregamos" → "sim, planeja deixar privado".
 Verificado quando: um deploy normal sobe com a VM sem fazer `git fetch` do
 GitHub.
 
-#### Passo 1.1: código vai do runner para a VM por SSH (Tamanho: S)
-- Critério: o deploy cria um `git bundle` do commit testado no runner,
-  envia pela mesma conexão SSH (`appleboy/scp-action` ou `ssh` com a chave
-  `ORACLE_SSH_KEY`), e a VM faz `git fetch` desse arquivo em vez da origem.
-  O rollback (`.lodout-prev-sha`) continua funcionando.
-- Critério: `migrar-vm.yml` faz o mesmo (clone a partir do bundle).
-- Comando de verificação: deploy manual (`workflow_dispatch`) com o
-  repositório ainda público, conferindo no log que não houve
-  `git fetch origin` e que o `/readyz` respondeu.
-- Arquivos: `.github/workflows/deploy.yml`, `.github/workflows/migrar-vm.yml`
+#### Passo 1.1: a VM busca o código com uma deploy key (Tamanho: S)
+- Critério: `manutencao-vm` -> `chave-deploy` cria `~/.ssh/lodout_deploy`
+  só na VM, fixa a chave pública oficial do GitHub no `known_hosts` e mostra
+  a parte pública. Ela é cadastrada como deploy key SÓ DE LEITURA
+  (`POST repos/pedronokia/lodout/keys`, `read_only=true`). Rodando a ação
+  de novo, a VM troca a origem do `~/skinvault` para SSH com
+  `core.sshCommand` apontando para a chave; o `deploy.yml` continua com o
+  mesmo `git fetch origin`, sem mudança.
+- Critério: `migrar-vm.yml` copia a chave da VM antiga para a nova e clona
+  por SSH quando ela existe (HTTPS se não existir).
+- Comando de verificação: `chave-deploy` termina com "fetch ok" e um deploy
+  normal sobe com o `/readyz` respondendo, ainda com o repositório público.
+- Arquivos: `.github/workflows/manutencao-vm.yml`, `.github/workflows/migrar-vm.yml`
 - Bloqueado por: nada
 
 ### Fase 2: cortar os minutos para caber em 2.000/mês
@@ -126,9 +129,13 @@ funcionando, e o armazenamento do Actions abaixo de 500 MB.
 ## Registro de decisões
 | Decisão | Escolha | Por quê |
 | --- | --- | --- |
-| Como a VM recebe o código | `git bundle` enviado pelo próprio deploy | Não pede chave nova nem ação do usuário no GitHub; o runner já tem o código. |
+| Como a VM recebe o código | Deploy key só de leitura, criada na VM | A chave privada nunca sai da VM; o `deploy.yml` não muda. O `git bundle` foi descartado: mexia no deploy e no rollback. |
 | Testes continuam no GitHub | Sim, num job só | Em 7 dias houve 71 falhas no `main`: tirar o teste do caminho do deploy sem o executor próprio é arriscado. |
 | Executor próprio (self-hosted) | Não agora | A VM atual é pequena e roda o site; com a Ampere (4 núcleos, 24 GB), vale reconsiderar e zerar os minutos. |
+
+| Publicações por dia | Juntar, até ~6/dia (portão, 05/12) | O que mais pesa nos minutos é a quantidade de pushes no `main`. |
+| `criar-ampere` | 1x por dia (portão, 05/12) | Cada rodada ~4 min; dá para rodar à mão. |
+| Links para o GitHub | Tirar os três (portão, 05/12) | Rodapé "Sugerir melhoria" e "Código aberto", Sobre; o FAQ também citava o código aberto. |
 
 ## Ainda em aberto
 - Fase 4: o GitHub dispara os crons de repositório privado com a mesma
@@ -144,7 +151,7 @@ funcionando, e o armazenamento do Actions abaixo de 500 MB.
 ## Progresso
 | Fase | Status |
 | --- | --- |
-| 1 | pendente |
-| 2 | pendente |
-| 3 | pendente |
+| 1 | código pronto (05/12); falta rodar `chave-deploy` e cadastrar a chave |
+| 2 | código pronto (05/12): tests num job, crons, regra no AGENTS.md |
+| 3 | feito (05/12) |
 | 4 | pendente |

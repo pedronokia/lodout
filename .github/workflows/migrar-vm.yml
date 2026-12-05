@@ -76,6 +76,25 @@ jobs:
           echo "VELHA_SSH=ssh -i $HOME/.ssh/velha opc@${VELHA}" >> "$GITHUB_ENV"
           echo "NOVA_SSH=ssh -i $HOME/.ssh/nova opc@${NOVA}" >> "$GITHUB_ENV"
 
+      # Repositório privado (plans/pending/repo-privado.md): a VM busca o
+      # código com a deploy key ~/.ssh/lodout_deploy (manutencao-vm ->
+      # chave-deploy). A nova recebe a MESMA chave, copiada da antiga pelo
+      # runner (passa por pipe, não vai para o log), e o known_hosts do
+      # GitHub. Sem chave na antiga, a nova continua com HTTPS.
+      - name: "preparar: copia a deploy key da antiga para a nova"
+        if: inputs.etapa == 'preparar'
+        run: |
+          set -euo pipefail
+          if $VELHA_SSH 'test -f ~/.ssh/lodout_deploy'; then
+            $NOVA_SSH 'mkdir -p ~/.ssh && chmod 700 ~/.ssh'
+            $VELHA_SSH 'cat ~/.ssh/lodout_deploy' | $NOVA_SSH 'umask 077; cat > ~/.ssh/lodout_deploy'
+            $VELHA_SSH 'cat ~/.ssh/lodout_deploy.pub' | $NOVA_SSH 'cat > ~/.ssh/lodout_deploy.pub'
+            $NOVA_SSH 'grep -q "^github.com ssh-ed25519" ~/.ssh/known_hosts 2>/dev/null || echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts'
+            echo "deploy key copiada"
+          else
+            echo "a antiga não tem deploy key: a nova clona por HTTPS (só funciona com o repositório público)"
+          fi
+
       - name: "preparar: Docker, firewall, repositório e imagens na VM nova"
         if: inputs.etapa == 'preparar'
         run: |
@@ -96,7 +115,13 @@ jobs:
             sudo firewall-cmd --reload
           fi
           if [ ! -d ~/skinvault/.git ]; then
-            git clone https://github.com/pedronokia/lodout.git ~/skinvault
+            if [ -f ~/.ssh/lodout_deploy ]; then
+              SSHCMD="ssh -i $HOME/.ssh/lodout_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+              GIT_SSH_COMMAND="$SSHCMD" git clone git@github.com:pedronokia/lodout.git ~/skinvault
+              git -C ~/skinvault config core.sshCommand "$SSHCMD"
+            else
+              git clone https://github.com/pedronokia/lodout.git ~/skinvault
+            fi
           fi
           cd ~/skinvault && git fetch origin && git reset --hard origin/main
           sudo docker compose -f docker-compose.public-site.yml -f docker-compose.oracle.yml build
