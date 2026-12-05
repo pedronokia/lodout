@@ -12005,12 +12005,6 @@ button.confira { min-height: 24px; padding-block: 3px; }
    dentro da pílula verde no celular. */
 .card-mudanca > span:first-child { white-space: nowrap; }
 
-/* Selo "Análise independente · Não somos loja..." no celular: com altura
-   fixa de 24px, a frase quebrava e "skins" ficava espremido fora da
-   pílula. Altura livre, cantos menores e entrelinha normal. */
-@media (max-width: 640px) {
-}
-
 /* Conta (polimento 22/11): "remover" tinha 17px de altura, letra de 11px
    e cinza fraco demais para ler (≈3:1). Agora é a mesma pílula discreta
    de "mudar preço", legível, e fica vermelho só no mouse/foco. */
@@ -16131,6 +16125,17 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   header.topo .topo-busca-grupo .botao-filtro-topo {
     padding-inline: 7px;
     gap: 3px;
+  }
+
+  /* === WAVE 22 MOBILE: PROTEGE CTA ANONIMO ENTRAR EM 1 LINHA === */
+  header.topo .topo-linha > .entrar-cta {
+    flex-shrink: 0;
+  }
+
+  header.topo .topo-linha .conta-link-entrar {
+    white-space: nowrap;
+    padding-inline: 10px;
+    gap: 6px;
   }
 }
 

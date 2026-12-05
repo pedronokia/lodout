@@ -320,3 +320,12 @@ def test_wave21_popover_cores_mobile_dialogos_50_50_e_como_ler_simetrico():
     assert ".como-ler .como-ler-lista {" in css
     assert ".popover-legenda .popover-legenda-lista .icone-item-quadro {" in css
     assert "header.topo .topo-busca-grupo .botao-filtro-topo {" in css
+
+def test_wave22_lcp_fetchpriority_e_navbar_anonima_mobile():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    assert "@media (max-width: 640px) {\n}" not in css
+    assert "header.topo .topo-linha > .entrar-cta {" in css
+    assert "'fetchpriority': 'high'" in (TEMPLATES / "item.html").read_text(encoding="utf-8")
+    assert 'fetchpriority="high"' in (TEMPLATES / "item_catalogo.html").read_text(encoding="utf-8")
+    assert 'fetchpriority="high"' in (TEMPLATES / "comparar.html").read_text(encoding="utf-8")
+    assert 'fetchpriority="high"' in (TEMPLATES / "ranking.html").read_text(encoding="utf-8")
