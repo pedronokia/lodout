@@ -16052,6 +16052,54 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     width: 100%;
     justify-content: center;
   }
+
+  /* === WAVE 21 MOBILE: POPOVER CORES NA TELA, DIALOGOS 50/50, LIMPAR 44PX E COMO-LER COMPACTO === */
+  .barra-visao .popover-legenda .popover-legenda-conteudo,
+  .ranking-controles .popover-legenda .popover-legenda-conteudo {
+    left: 0;
+    right: auto;
+    width: min(300px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    max-height: min(310px, 52vh);
+    overflow-y: auto;
+    z-index: 40;
+  }
+
+  form.form-filtros .filtros-mais-acoes a.botao-limpar-filtros {
+    height: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+  }
+
+  a#limpar-filtros-ativos.botao-link {
+    padding-left: 0;
+  }
+
+  dialog.dialogo-confirmar .dialogo-acoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  dialog.dialogo-confirmar .dialogo-acoes > button {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 12px;
+    justify-content: center;
+  }
+
+  .como-ler .como-ler-lista {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .como-ler .como-ler-lista > div {
+    padding: 8px 10px;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -21114,4 +21162,32 @@ form.form-filtros .filtros-mais-acoes button.botao-aplicar-filtros {
 body.pagina-conta .link-excluir-conta .conta-baixar a,
 body.pagina-conta .link-excluir-conta .conta-excluir a {
   border-radius: 6px;
+}
+
+/* === WAVE 21: POPOVER CORES COMPACTO E COMO-LER SIMETRICO 2X4 DESKTOP === */
+.popover-legenda .popover-legenda-conteudo {
+  padding: 12px 14px;
+}
+
+.popover-legenda .popover-legenda-lista {
+  gap: 5px;
+}
+
+.popover-legenda .popover-legenda-lista li {
+  font-size: var(--fs-xs);
+  gap: 8px;
+}
+
+.popover-legenda .popover-legenda-lista .icone-item-quadro {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 5px;
+}
+
+@media (min-width: 641px) {
+  .como-ler .como-ler-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+  }
 }

@@ -311,3 +311,11 @@ def test_wave20_paginacao_mobile_vitrine_conta_rodape_e_spotlight_eager():
     assert "form.form-filtros .filtros-mais-acoes button.botao-aplicar-filtros {" in css
     bjs = (STATIC / "busca_topo.js").read_text(encoding="utf-8")
     assert 'loading="eager" decoding="async">' in bjs
+
+def test_wave21_popover_cores_mobile_dialogos_50_50_e_como_ler_simetrico():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    assert ".barra-visao .popover-legenda .popover-legenda-conteudo," in css
+    assert "dialog.dialogo-confirmar .dialogo-acoes {" in css
+    assert "form.form-filtros .filtros-mais-acoes a.botao-limpar-filtros {" in css
+    assert ".como-ler .como-ler-lista {" in css
+    assert ".popover-legenda .popover-legenda-lista .icone-item-quadro {" in css
