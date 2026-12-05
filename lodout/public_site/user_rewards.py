@@ -38,6 +38,8 @@ BORDAS: tuple[dict, ...] = (
         "descricao": "Acompanha pelo menos 5 itens no inventário da conta.",
         "raridade_label": "Industrial",
         "classe": "avatar-borda-industrial",
+        "acao_label": "Ver inventário",
+        "acao_endpoint": "account.conta",
     },
     {
         "id": "militar",
@@ -46,6 +48,8 @@ BORDAS: tuple[dict, ...] = (
         "descricao": "Informou quanto pagou em pelo menos 1 item do inventário.",
         "raridade_label": "Nível Militar",
         "classe": "avatar-borda-militar",
+        "acao_label": "Anotar custo",
+        "acao_endpoint": "account.conta",
     },
     {
         "id": "restrito",
@@ -54,6 +58,8 @@ BORDAS: tuple[dict, ...] = (
         "descricao": "Adicionou pelo menos 1 item aos Favoritos para acompanhar.",
         "raridade_label": "Restrito",
         "classe": "avatar-borda-restrito",
+        "acao_label": "Ir para Favoritos",
+        "acao_endpoint": "watchlist.listar",
     },
     {
         "id": "esmeralda",
@@ -62,6 +68,8 @@ BORDAS: tuple[dict, ...] = (
         "descricao": "Definiu preço-alvo ou regra num favorito, ou conectou alerta no Discord.",
         "raridade_label": "Gamma",
         "classe": "avatar-borda-esmeralda",
+        "acao_label": "Configurar alerta",
+        "acao_endpoint": "watchlist.listar",
     },
     {
         "id": "secreto",
@@ -70,6 +78,8 @@ BORDAS: tuple[dict, ...] = (
         "descricao": "Registrou pelo menos 1 venda no Histórico da conta.",
         "raridade_label": "Secreto",
         "classe": "avatar-borda-secreto",
+        "acao_label": "Ver Histórico",
+        "acao_endpoint": "history.listar",
     },
     {
         "id": "safira",
@@ -78,6 +88,8 @@ BORDAS: tuple[dict, ...] = (
         "descricao": "Registrou pelo menos 5 vendas no Histórico da conta.",
         "raridade_label": "Doppler",
         "classe": "avatar-borda-safira",
+        "acao_label": "Ver Histórico",
+        "acao_endpoint": "history.listar",
     },
     {
         "id": "oculto",
@@ -86,6 +98,8 @@ BORDAS: tuple[dict, ...] = (
         "descricao": "Preencheu o valor pago em todos os itens da conta (mínimo 3 itens).",
         "raridade_label": "Oculto",
         "classe": "avatar-borda-oculto",
+        "acao_label": "Preencher custos",
+        "acao_endpoint": "account.conta",
     },
     {
         "id": "dourada",
@@ -108,18 +122,29 @@ BORDAS: tuple[dict, ...] = (
 _BORDAS_POR_ID: dict[str, dict] = {b["id"]: b for b in BORDAS}
 
 
+PATENTES: tuple[tuple[int, str], ...] = (
+    (0, "Recruta"),
+    (2, "Operador"),
+    (4, "Analista"),
+    (6, "Colecionador"),
+    (8, "Veterano"),
+    (10, "Elite Lodout"),
+)
+
+
 def patente_por_desbloqueadas(n: int) -> str:
-    if n >= 10:
-        return "Elite Lodout"
-    if n >= 8:
-        return "Veterano"
-    if n >= 6:
-        return "Colecionador"
-    if n >= 4:
-        return "Analista"
-    if n >= 2:
-        return "Operador"
-    return "Recruta"
+    atual = PATENTES[0][1]
+    for minimo, nome in PATENTES:
+        if n >= minimo:
+            atual = nome
+    return atual
+
+
+def proxima_patente_por_desbloqueadas(n: int) -> "dict | None":
+    for minimo, nome in PATENTES:
+        if n < minimo:
+            return {"nome": nome, "faltam": minimo - n, "alvo": minimo}
+    return None
 
 
 def load_equipped(steamid: str, path: "Path | str | None" = None) -> "str | None":
@@ -252,9 +277,11 @@ def avaliar_recompensas(steamid: str, path: "Path | str | None" = None) -> dict:
     return {
         "itens": itens,
         "desbloqueadas_n": desbloqueadas_n,
+        "bloqueadas_n": len(itens) - desbloqueadas_n,
         "total_n": len(itens),
         "progresso_total_pct": int(round((desbloqueadas_n / len(itens)) * 100)),
         "patente": patente_por_desbloqueadas(desbloqueadas_n),
+        "proxima_patente": proxima_patente_por_desbloqueadas(desbloqueadas_n),
         "borda_equipada": equipada_id,
         "borda_equipada_obj": equipada_obj,
         "metricas": {

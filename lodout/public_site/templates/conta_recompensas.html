@@ -65,20 +65,37 @@
             · <span class="recompensas-contagem">{{ recompensas.desbloqueadas_n }} de {{ recompensas.total_n }} desbloqueadas</span>
           </p>
           <progress class="recompensas-barra-total" max="{{ recompensas.total_n }}" value="{{ recompensas.desbloqueadas_n }}" aria-label="{{ recompensas.desbloqueadas_n }} de {{ recompensas.total_n }} bordas desbloqueadas"></progress>
+          {% set prox = recompensas.proxima_patente %}
+          <p class="recompensas-proxima-patente">
+            {% if prox %}
+            Próxima patente: <strong>{{ prox.nome }}</strong> · {{ "falta 1 borda" if prox.faltam == 1 else ("faltam " ~ prox.faltam ~ " bordas") }}
+            {% else %}
+            Patente máxima alcançada — todas as {{ recompensas.total_n }} bordas desbloqueadas.
+            {% endif %}
+          </p>
         </div>
       </div>
       {% if recompensas.borda_equipada %}
       <form method="post" action="{{ url_for('rewards.equipar') }}" class="recompensas-remover-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="borda" value="">
+        {% if filtro_ativo and filtro_ativo != 'todas' %}<input type="hidden" name="filtro" value="{{ filtro_ativo }}">{% endif %}
         <button type="submit" class="botao-secundario recompensa-btn-remover">Remover borda</button>
       </form>
       {% endif %}
     </section>
 
-    <h2 class="secao-titulo" id="bordas-disponiveis">Bordas do avatar</h2>
+    <div class="recompensas-barra-topo">
+      <h2 class="secao-titulo" id="bordas-disponiveis">Bordas do avatar</h2>
+      <nav class="recompensas-filtros" aria-label="Filtrar bordas">
+        <a href="{{ url_for('rewards.listar') }}" class="recompensas-filtro-link{{ ' ativo' if filtro_ativo == 'todas' else '' }}"{% if filtro_ativo == 'todas' %} aria-current="page"{% endif %}>Todas <span class="recompensas-filtro-qtd">{{ recompensas.total_n }}</span></a>
+        <a href="{{ url_for('rewards.listar', filtro='desbloqueadas') }}" class="recompensas-filtro-link{{ ' ativo' if filtro_ativo == 'desbloqueadas' else '' }}"{% if filtro_ativo == 'desbloqueadas' %} aria-current="page"{% endif %}>Desbloqueadas <span class="recompensas-filtro-qtd">{{ recompensas.desbloqueadas_n }}</span></a>
+        <a href="{{ url_for('rewards.listar', filtro='bloqueadas') }}" class="recompensas-filtro-link{{ ' ativo' if filtro_ativo == 'bloqueadas' else '' }}"{% if filtro_ativo == 'bloqueadas' %} aria-current="page"{% endif %}>Bloqueadas <span class="recompensas-filtro-qtd">{{ recompensas.bloqueadas_n }}</span></a>
+      </nav>
+    </div>
+    {% if itens_visiveis %}
     <section class="recompensas-grade" aria-labelledby="bordas-disponiveis">
-      {% for b in recompensas.itens %}
+      {% for b in itens_visiveis %}
       <article class="recompensa-card{{ ' recompensa-equipada' if b.equipada else '' }}{{ ' recompensa-bloqueada' if not b.desbloqueada else '' }}">
         <div class="recompensa-card-topo">
           <div class="recompensa-avatar-moldura">
@@ -108,21 +125,35 @@
             <span class="recompensa-progresso-txt">{{ b.progresso_txt }}</span>
             <progress class="recompensa-progresso-barra" max="{{ b.progresso_meta }}" value="{{ b.progresso_atual }}" aria-label="Progresso de {{ b.nome }}: {{ b.progresso_txt }}"></progress>
           </div>
+          {% if b.equipada or b.desbloqueada %}
           <form method="post" action="{{ url_for('rewards.equipar') }}" class="recompensa-acao-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="borda" value="{{ '' if b.equipada else b.id }}">
+            {% if filtro_ativo and filtro_ativo != 'todas' %}<input type="hidden" name="filtro" value="{{ filtro_ativo }}">{% endif %}
             {% if b.equipada %}
             <button type="submit" class="botao-secundario recompensa-btn">Remover</button>
-            {% elif b.desbloqueada %}
-            <button type="submit" class="botao-acao recompensa-btn">Equipar borda</button>
             {% else %}
-            <button type="button" class="botao-secundario recompensa-btn" disabled aria-disabled="true">Bloqueada</button>
+            <button type="submit" class="botao-acao recompensa-btn">Equipar borda</button>
             {% endif %}
           </form>
+          {% elif b.acao_endpoint %}
+          <a class="botao-secundario recompensa-btn recompensa-btn-link" href="{{ url_for(b.acao_endpoint) }}">{{ b.acao_label }}</a>
+          {% else %}
+          <button type="button" class="botao-secundario recompensa-btn" disabled aria-disabled="true">Bloqueada</button>
+          {% endif %}
         </div>
       </article>
       {% endfor %}
     </section>
+    {% else %}
+    <p class="recompensas-vazio">
+      {% if filtro_ativo == 'bloqueadas' %}
+      Todas as bordas desta coleção já foram desbloqueadas.
+      {% else %}
+      Nenhuma borda encontrada neste filtro.
+      {% endif %}
+    </p>
+    {% endif %}
   </main>
 
   <footer class="rodape">

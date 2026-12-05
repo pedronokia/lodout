@@ -16257,6 +16257,23 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     padding-inline: 0;
   }
 
+  body.pagina-conta .recompensas-barra-topo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-2);
+  }
+
+  body.pagina-conta .recompensas-filtros {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  body.pagina-conta .recompensas-filtro-link {
+    justify-content: center;
+    padding-inline: 6px;
+  }
+
   body.pagina-conta .pagina-recompensas .hero-base-topo,
   body.pagina-conta .pagina-recompensas .hero-acoes {
     align-items: flex-start;
@@ -22282,4 +22299,105 @@ body.pagina-conta .conta-identidade-texto {
   margin-right: var(--sp-1);
   color: var(--text-fraco);
   font-weight: 400;
+}
+
+
+/* === WAVE 27: PROXIMA PATENTE, FILTROS/ATALHOS DE RECOMPENSAS E H2 DE STATUS === */
+.recompensas-proxima-patente {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.recompensas-proxima-patente strong {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.recompensas-barra-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin: var(--sp-5) 0 var(--sp-3);
+}
+
+.recompensas-barra-topo .secao-titulo {
+  margin: 0;
+  font-size: var(--fs-lead);
+  letter-spacing: -0.02em;
+}
+
+.recompensas-filtros {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.recompensas-filtro-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.recompensas-filtro-link:hover {
+  color: var(--text-bright);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+
+.recompensas-filtro-link.ativo {
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+  font-weight: 600;
+}
+
+.recompensas-filtro-qtd {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+
+.recompensa-btn-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--text-bright);
+}
+
+.recompensa-btn-link:hover {
+  text-decoration: none;
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.recompensas-vazio {
+  margin: var(--sp-4) 0;
+  padding: var(--sp-5);
+  border-radius: 10px;
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.pagina-status ~ .secao-titulo {
+  font-size: var(--fs-lead);
+  letter-spacing: -0.02em;
 }

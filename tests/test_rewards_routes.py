@@ -117,3 +117,34 @@ def test_conta_mostra_patente_e_aba_recompensas_usa_icone_proprio(cliente):
     assert "Recruta" in html_conta
     # Aba Recompensas usa o mesmo ícone de presente do menu da conta.
     assert "M9.66 16.094" in html_conta
+
+
+def test_proxima_patente_por_desbloqueadas():
+    assert user_rewards.proxima_patente_por_desbloqueadas(0) == {"nome": "Operador", "faltam": 2, "alvo": 2}
+    assert user_rewards.proxima_patente_por_desbloqueadas(1) == {"nome": "Operador", "faltam": 1, "alvo": 2}
+    assert user_rewards.proxima_patente_por_desbloqueadas(5) == {"nome": "Colecionador", "faltam": 1, "alvo": 6}
+    assert user_rewards.proxima_patente_por_desbloqueadas(8) == {"nome": "Elite Lodout", "faltam": 2, "alvo": 10}
+    assert user_rewards.proxima_patente_por_desbloqueadas(10) is None
+
+
+def test_recompensas_filtros_e_atalhos_em_cards_bloqueados(cliente):
+    _logar(cliente, "76561198000000077")
+    r_todas = cliente.get("/conta/recompensas")
+    html_todas = r_todas.get_data(as_text=True)
+    assert r_todas.status_code == 200
+    assert "Próxima patente:" in html_todas
+    assert "Operador" in html_todas
+    assert "Ir para Favoritos" in html_todas
+    assert "Configurar alerta" in html_todas
+
+    r_desb = cliente.get("/conta/recompensas?filtro=desbloqueadas")
+    html_desb = r_desb.get_data(as_text=True)
+    assert r_desb.status_code == 200
+    assert "Cobalto Lodout" in html_desb
+    assert "Gradiente Fade" not in html_desb
+
+    r_bloq = cliente.get("/conta/recompensas?filtro=bloqueadas")
+    html_bloq = r_bloq.get_data(as_text=True)
+    assert r_bloq.status_code == 200
+    assert "Gradiente Fade" in html_bloq
+    assert "Cobalto Lodout" not in html_bloq
