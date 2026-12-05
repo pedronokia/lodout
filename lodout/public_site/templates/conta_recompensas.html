@@ -49,7 +49,7 @@
       <div class="recompensas-resumo-perfil">
         <div class="recompensa-preview-avatar-caixa">
           {% if avatar_local %}
-          <img class="recompensa-avatar-grande{% if recompensas.borda_equipada_obj %} {{ recompensas.borda_equipada_obj.classe }}{% endif %}" src="{{ url_for('account.avatar') }}" alt="" width="56" height="56" decoding="async">
+          <img class="recompensa-avatar-grande{% if recompensas.borda_equipada_obj %} {{ recompensas.borda_equipada_obj.classe }}{% endif %}" src="{{ url_for('account.avatar') }}" alt="" width="56" height="56" decoding="sync">
           {% else %}
           <span class="recompensa-avatar-fallback recompensa-avatar-grande{% if recompensas.borda_equipada_obj %} {{ recompensas.borda_equipada_obj.classe }}{% endif %}" aria-hidden="true">{{ (usuario.persona_name[0] if usuario and usuario.persona_name else 'L')|upper }}</span>
           {% endif %}
@@ -100,7 +100,7 @@
         <div class="recompensa-card-topo">
           <div class="recompensa-avatar-moldura">
             {% if avatar_local %}
-            <img class="recompensa-avatar-mini {{ b.classe }}" src="{{ url_for('account.avatar') }}" alt="" width="44" height="44" decoding="async">
+            <img class="recompensa-avatar-mini {{ b.classe }}" src="{{ url_for('account.avatar') }}" alt="" width="44" height="44" decoding="sync">
             {% else %}
             <span class="recompensa-avatar-fallback recompensa-avatar-mini {{ b.classe }}" aria-hidden="true">{{ (usuario.persona_name[0] if usuario and usuario.persona_name else 'L')|upper }}</span>
             {% endif %}

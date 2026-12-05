@@ -33,7 +33,7 @@
     <details class="menu-conta">
       <summary class="conta-pill{{ ' ativo' if request.endpoint in _paginas_conta else '' }}" title="Menu da conta{{ (": " ~ usuario.persona_name) if usuario and usuario.persona_name else "" }}">
         {% if avatar_local %}
-        <img class="conta-avatar{% if avatar_borda_classe %} {{ avatar_borda_classe }}{% endif %}" src="{{ url_for('account.avatar') }}" alt="" width="24" height="24" decoding="async">
+        <img class="conta-avatar{% if avatar_borda_classe %} {{ avatar_borda_classe }}{% endif %}" src="{{ url_for('account.avatar') }}" alt="" width="24" height="24" decoding="sync">
         {% endif %}
         <span class="visualmente-oculto">Menu da conta: </span><span class="conta-nome">{{ usuario.persona_name if usuario and usuario.persona_name else "Conta" }}</span>
         <span class="conta-seta" aria-hidden="true">{{ icone("chevron-baixo") }}</span>
