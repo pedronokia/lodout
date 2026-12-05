@@ -471,7 +471,9 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `_paginas_conta` (`_conta_link.html`), além do `_subnav_conta.html`.
   O fundo do topo é sólido (`--chrome-fundo`): sem o desfoque (wave-23b),
   fundo translúcido deixava o texto aparecer por trás. A sombra ao rolar é
-  só CSS (`animation-timeline: scroll()`), sem script.
+  só CSS (`animation-timeline: scroll()`), sem script. Entre 680 e 880 px
+  o topo é UMA linha (busca/filtros só com ícone, foto sem nome); abaixo
+  de 680 o menu volta para a 2ª linha porque não cabe ao lado.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

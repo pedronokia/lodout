@@ -39,6 +39,7 @@
         <span class="conta-seta" aria-hidden="true">{{ icone("chevron-baixo") }}</span>
       </summary>
       <nav class="menu-conta-lista" aria-label="Páginas da conta">
+        <p class="menu-conta-quem">Conectado como <strong>{{ usuario.persona_name if usuario and usuario.persona_name else "sua conta Steam" }}</strong></p>
         <a href="{{ url_for('account.conta') }}"{% if request.endpoint == 'account.conta' %} aria-current="page"{% endif %}>{{ icone("caixa") }}<span>Inventário</span></a>
         <a href="{{ url_for('watchlist.listar') }}"{% if request.endpoint in ('watchlist.listar', 'watchlist.listar_favoritos') %} aria-current="page"{% endif %}>{{ icone("favorito") }}<span>Favoritos</span></a>
         <a href="{{ url_for('history.listar') }}"{% if request.endpoint == 'history.listar' %} aria-current="page"{% endif %}>{{ icone("grafico") }}<span>Histórico</span></a>

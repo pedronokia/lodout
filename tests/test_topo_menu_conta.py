@@ -80,3 +80,26 @@ def test_topo_com_fundo_solido_e_sombra_so_ao_rolar():
     assert "animation-range: 0 48px;" in bloco
     # Parado no alto, sem sombra: o quadro inicial é transparente.
     assert "from { box-shadow: 0 0 0 rgba(0, 0, 0, 0); }" in bloco
+
+
+def test_menu_diz_quem_esta_conectado(client, monkeypatch):
+    _logar(client, monkeypatch)
+    menu = _menu(client.get("/").data.decode("utf-8"))
+    assert '<p class="menu-conta-quem">Conectado como <strong>Fulano</strong></p>' in menu
+
+
+def test_topo_do_tablet_numa_linha_e_menu_sem_movimento_se_pedido():
+    css = (_STATIC / "style.css").read_text(encoding="utf-8")
+    bloco = css[css.index("=== TOPO DO TABLET NUMA LINHA SÓ (05/12) ==="):]
+    assert "@media (min-width: 680px) and (max-width: 880px) {" in bloco
+    assert "flex-wrap: nowrap;" in bloco
+    # Os nomes da busca e dos filtros só somem da tela: o botão segue
+    # com aria-label (leitor de tela) e title (mouse).
+    assert "header.topo .spotlight-gatilho-txt," in bloco
+    assert ".menu-conta[open] .menu-conta-lista { animation: none; }" in css
+
+
+def test_botoes_da_busca_tem_nome_sem_o_texto_visivel(client):
+    html = client.get("/").data.decode("utf-8")
+    assert 'id="gatilho-spotlight" title="Buscar skin ou caixa (Ctrl+K)" aria-label="Buscar skin ou caixa"' in html
+    assert 'title="Filtros do catálogo" aria-label="Filtros"' in html

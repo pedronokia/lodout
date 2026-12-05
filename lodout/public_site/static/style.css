@@ -22015,3 +22015,65 @@ header.topo { background: var(--chrome-fundo); }
     animation-range: 0 48px;
   }
 }
+
+/* === TOPO DO TABLET NUMA LINHA SÓ (05/12) ===
+   Entre 680 e 880 px (iPad em pé, janela estreita) o topo usava duas
+   linhas (90 px): marca, busca e conta em cima e o menu sozinho embaixo.
+   Agora tudo cabe numa linha, como no computador: a busca e os filtros
+   ficam só com o ícone (os nomes continuam no aria-label e no title) e,
+   com foto, a conta mostra a foto e a seta. Abaixo de 680 px as duas
+   linhas continuam, porque o menu não cabe ao lado. */
+@media (min-width: 680px) and (max-width: 880px) {
+  .topo-linha,
+  .topo-linha:has(> .entrar-cta) {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    column-gap: 12px;
+  }
+  .topo-linha > .nav-principal {
+    flex: 0 1 auto;
+    justify-content: flex-start;
+    gap: 4px;
+    margin-left: 4px;
+  }
+  .topo-linha > .topo-busca-grupo { margin-left: auto; }
+  header.topo .spotlight-gatilho-txt,
+  header.topo .filtro-topo-txt,
+  header.topo .spotlight-gatilho-kbd,
+  header.topo .entrar-com-steam { display: none; }
+  header.topo .conta-pill:has(.conta-avatar) .conta-nome {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Alto do menu da conta: quem está conectado. No celular e no tablet a
+   pílula mostra só a foto, e o nome só aparecia para leitor de tela. */
+.menu-conta-lista .menu-conta-quem {
+  margin: 0 0 4px;
+  padding: 6px 10px 9px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+.menu-conta-lista .menu-conta-quem strong { color: var(--text-bright); font-weight: 600; }
+/* O menu entra com um esmaecer curto (120 ms), sem atrasar o clique;
+   quem pede menos movimento no sistema vê o menu aparecer direto. */
+@keyframes menu-conta-entra {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.menu-conta[open] .menu-conta-lista { animation: menu-conta-entra 0.12s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .menu-conta[open] .menu-conta-lista { animation: none; }
+}
