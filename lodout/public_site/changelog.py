@@ -20,6 +20,7 @@ ENTRADAS = [
             "O menu da conta mostra no alto com qual conta você está conectado, útil no celular, onde aparece só a foto. Nome comprido aparece inteiro ali, em até duas linhas.",
             "Ícones novos em todo o site, no estilo dos ícones do iPhone. Na barra de baixo do celular e no menu da conta, o ícone da página aberta aparece cheio, e a estrela fica cheia quando o item está nos favoritos.",
             "No iPhone, iPad e Mac, o texto do site agora usa a fonte do próprio aparelho, a mesma dos apps da Apple. No Windows e no Android continua a fonte de antes, a mais parecida com ela.",
+            "Mais de 13 mil itens ainda sem nota, com preço parado desde o fim de novembro, voltam a ter preço atualizado todo dia: o preço de venda das últimas 24 horas publicado pelo CSGOTrader. A página do item diz quando o preço vem dessa fonte. As notas não mudam.",
         ],
     },
     {

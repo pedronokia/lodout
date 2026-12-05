@@ -89,7 +89,7 @@
       <div class="card"><span class="card-label">Nota</span><span class="card-valor card-valor-texto">Sem nota ainda</span></div>
       <div class="card"><span class="card-label">Preço</span><span class="card-valor">{{ item.price_fmt }}</span></div>
       <div class="card"><span class="card-label">À venda na Steam</span><span class="card-valor">{{ item.a_venda }}</span></div>
-      {% if item.atualizado_txt %}<p class="card-coleta">Menor anúncio no Mercado da Steam, coletado {{ item.atualizado_txt }}.</p>{% endif %}
+      {% if item.atualizado_txt %}{% if item.preco_venda_24h %}<p class="card-coleta">{{ item.preco_origem }} (convertido para reais), atualizado {{ item.atualizado_txt }}. A quantidade à venda pode ser de antes.</p>{% else %}<p class="card-coleta">Menor anúncio no Mercado da Steam, coletado {{ item.atualizado_txt }}.</p>{% endif %}{% endif %}
       {% if variacao_txt %}<p class="card-coleta">{{ variacao_txt }}</p>{% endif %}
     </section>
 

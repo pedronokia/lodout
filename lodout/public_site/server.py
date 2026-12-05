@@ -1430,7 +1430,9 @@ def create_app() -> Flask:
         # "Como a nota se saiu" (Wave 17, rascunho): desligada até o usuário
         # aprovar com o resultado de 17/12 (resultado_nota.ligada()).
         from lodout.public_site import resultado_nota
-        return render_template("metodo.html", resultado=resultado_nota.para_o_metodo())
+        from lodout import fonte_csgotrader
+        return render_template("metodo.html", resultado=resultado_nota.para_o_metodo(),
+                               csgotrader_em_uso=fonte_csgotrader.em_uso())
 
     @app.route("/faq")
     def faq():
@@ -3057,6 +3059,15 @@ def _cartao_do_catalogo(r: dict) -> dict:
     # só ~47% do catálogo recebe preço diário; o resto está parado desde
     # 23-27/11 e NÃO pode aparecer como "Preço do dia".
     fresco = bool(atualizado) and (time.time() - float(atualizado)) < 36 * 3600
+    # Wave 18 (05/12): item que o Skinstrack não renova recebe o preço de
+    # VENDA das últimas 24 h do CSGOTrader, não o menor anúncio. O site diz
+    # isso e não publica `Offer` com ele (não é um preço à venda).
+    venda_24h = r.get("fonte_preco") == "csgotrader"
+    if venda_24h:
+        origem = ("Preço de venda no Mercado da Steam nas últimas 24 h, "
+                  "segundo o CSGOTrader")
+    else:
+        origem = "Menor anúncio no Mercado da Steam"
     return {
         "catalogo": True,
         "name": r["nome"],
@@ -3077,8 +3088,11 @@ def _cartao_do_catalogo(r: dict) -> dict:
             name=urllib.parse.quote(r["nome"], safe="")),
         "atualizado_txt": idade_txt,
         # JSON-LD (bloco 75): só preço de até 36 h vira `Offer`.
-        "preco_fresco": fresco,
-        "preco_rotulo": ("Preço do dia" if fresco else
+        "preco_fresco": fresco and not venda_24h,
+        "preco_venda_24h": venda_24h,
+        "preco_origem": origem,
+        "preco_rotulo": (("Venda nas últimas 24 h" if venda_24h else "Preço do dia")
+                         if fresco else
                          (f"Preço atualizado {idade_txt}" if idade_txt
                           else "Preço sem data")),
     }

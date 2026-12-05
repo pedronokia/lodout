@@ -233,7 +233,8 @@ CREATE TABLE IF NOT EXISTS itens (
     exterior TEXT,
     versao TEXT NOT NULL,
     icon TEXT,
-    atualizado_em REAL NOT NULL
+    atualizado_em REAL NOT NULL,
+    fonte_preco TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_itens_categoria ON itens (categoria);
 CREATE INDEX IF NOT EXISTS idx_itens_a_venda ON itens (a_venda DESC);
@@ -252,7 +253,18 @@ def conectar(caminho: "Path | None" = None) -> sqlite3.Connection:
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA synchronous=NORMAL")
     conn.executescript(_ESQUEMA)
+    _migrar(conn)
     return conn
+
+
+def _migrar(conn: sqlite3.Connection) -> None:
+    """Wave 18 (05/12): `fonte_preco` diz de onde veio o preço quando NÃO
+    é o menor anúncio (NULL = busca da Steam ou Skinstrack; 'csgotrader' =
+    preço de venda das últimas 24 h, `fonte_csgotrader`)."""
+    colunas = {r[1] for r in conn.execute("PRAGMA table_info(itens)")}
+    if "fonte_preco" not in colunas:
+        with conn:
+            conn.execute("ALTER TABLE itens ADD COLUMN fonte_preco TEXT")
 
 
 def gravar(conn: sqlite3.Connection, fatia: str, itens: "list[dict]",
@@ -284,7 +296,8 @@ def gravar(conn: sqlite3.Connection, fatia: str, itens: "list[dict]",
                    categoria=excluded.categoria, raridade=excluded.raridade,
                    exterior=excluded.exterior, versao=excluded.versao,
                    icon=COALESCE(excluded.icon, itens.icon),
-                   atualizado_em=excluded.atualizado_em""",
+                   atualizado_em=excluded.atualizado_em,
+                   fonte_preco=NULL""",
             linhas)
     if linhas:
         _tem_dados_cache_invalidar()
@@ -310,11 +323,53 @@ def atualizar_precos(precos: "dict[str, tuple]",
         with conn:
             conn.executemany(
                 "UPDATE itens SET preco = ?, a_venda = COALESCE(?, a_venda),"
-                " atualizado_em = ? WHERE nome = ?", linhas)
+                " atualizado_em = ?, fonte_preco = NULL WHERE nome = ?", linhas)
         alterados = conn.total_changes - antes
         if alterados:
             _tem_dados_cache_invalidar()
         return alterados
+    finally:
+        conn.close()
+
+
+# Wave 18 (05/12, aprovado pelo usuário): preço de venda das últimas 24 h do
+# CSGOTrader para o item cujo menor anúncio parou (o Skinstrack não cobre).
+# Nunca passa por cima de preço fresco do Skinstrack: só renova o que tem
+# mais de `idade_min_h` ou que já veio desta fonte. Salto de mais de
+# `salto_max` vezes (para cima ou para baixo) contra o preço guardado é
+# descartado e contado: nome trocado ou venda atípica não vira preço.
+def atualizar_parados(precos_usd: "dict[str, float]", agora: "float | None" = None,
+                      fonte: str = "csgotrader", idade_min_h: float = 36.0,
+                      salto_max: float = 4.0) -> dict:
+    agora = time.time() if agora is None else agora
+    limite = agora - idade_min_h * 3600
+    res = {"atualizados": 0, "frescos_mantidos": 0, "sem_preco_na_fonte": 0,
+           "salto_descartado": 0}
+    conn = conectar()
+    try:
+        linhas = []
+        for nome, preco, ts, origem in conn.execute(
+                "SELECT nome, preco, atualizado_em, fonte_preco FROM itens"):
+            if float(ts or 0) >= limite and origem != fonte:
+                res["frescos_mantidos"] += 1
+                continue
+            novo_preco = precos_usd.get(nome)
+            if not novo_preco or novo_preco <= 0:
+                res["sem_preco_na_fonte"] += 1
+                continue
+            if preco and preco > 0 and not (
+                    preco / salto_max <= novo_preco <= preco * salto_max):
+                res["salto_descartado"] += 1
+                continue
+            linhas.append((float(novo_preco), agora, fonte, nome))
+        with conn:
+            conn.executemany(
+                "UPDATE itens SET preco = ?, atualizado_em = ?, fonte_preco = ?"
+                " WHERE nome = ?", linhas)
+        res["atualizados"] = len(linhas)
+        if linhas:
+            _tem_dados_cache_invalidar()
+        return res
     finally:
         conn.close()
 
@@ -897,6 +952,12 @@ def resumo() -> dict:
         cob = None
     if cob:
         saida["cobertura_precos"] = cob
+    try:
+        from lodout import fonte_csgotrader
+        saida["csgotrader"] = {"ligado": fonte_csgotrader.ligado(),
+                               **fonte_csgotrader.resumo()}
+    except Exception:
+        pass
     # 01/12: sem URL nem body da Steam no endpoint público.
     saida["fatias_puladas"] = [
         {**f, "detalhe_404": _detalhe_404_publico(f.get("detalhe_404"))}
@@ -936,8 +997,11 @@ def cobertura_precos(agora: "float | None" = None) -> "dict | None":
     if conn is None:
         return None
     try:
+        colunas = {r[1] for r in conn.execute("PRAGMA table_info(itens)")}
+        col_fonte = "fonte_preco" if "fonte_preco" in colunas else "NULL"
         linhas = conn.execute(
-            "SELECT categoria, preco, a_venda, atualizado_em FROM itens").fetchall()
+            "SELECT categoria, preco, a_venda, atualizado_em, "
+            f"{col_fonte} FROM itens").fetchall()
     finally:
         conn.close()
     taxa = cambio()
@@ -945,14 +1009,16 @@ def cobertura_precos(agora: "float | None" = None) -> "dict | None":
     out = {"total": len(linhas), "validade_dias": _VALIDADE_DIAS,
            "por_idade": {"ate_36h": 0, "ate_7d": 0, "ate_30d": 0, "mais_30d": 0},
            "por_categoria": {}, "parados_por_anuncios": {}, "parados_por_preco_brl": {},
-           "saem_da_busca": {}}
+           "saem_da_busca": {}, "por_fonte": {}}
     for f in _FAIXAS_ANUNCIOS:
         out["parados_por_anuncios"][f[2]] = 0
     for f in _FAIXAS_PRECO_BRL:
         out["parados_por_preco_brl"][f[2]] = 0
     out["parados_por_preco_brl"]["sem_preco"] = 0
     fuso_br = -3 * 3600
-    for cat, preco, a_venda, ts in linhas:
+    for cat, preco, a_venda, ts, origem in linhas:
+        chave_fonte = origem or "steam_ou_skinstrack"
+        out["por_fonte"][chave_fonte] = out["por_fonte"].get(chave_fonte, 0) + 1
         idade = agora - float(ts or 0)
         faixa = ("ate_36h" if idade <= 1.5 * dia else "ate_7d" if idade <= 7 * dia
                  else "ate_30d" if idade <= _VALIDADE_DIAS * dia else "mais_30d")

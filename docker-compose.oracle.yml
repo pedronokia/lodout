@@ -44,6 +44,12 @@ services:
       # [restart-worker].
       - LODOUT_FONTE_PRECOS=csmarket
       - LODOUT_WORKER_INTERVAL_HORAS=24
+      # Wave 18 (05/12, aprovado pelo usuário): preço de venda das últimas
+      # 24 h do arquivo público do CSGOTrader para os itens do catálogo que
+      # o Skinstrack não renova (1 download de ~5,5 MB a cada 20 h, sem
+      # chave). Só o catálogo (itens sem nota); a nota segue no CSMarketAPI.
+      # Para desligar: tire a linha e faça deploy com [restart-worker].
+      - LODOUT_CSGOTRADER=1
 
   caddy:
     image: caddy:2-alpine

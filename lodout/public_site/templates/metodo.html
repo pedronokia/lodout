@@ -101,6 +101,13 @@
       nota usa todos os fatores, como antes.</p>
       <p>Em 30/11, com outra fonte, três fatores ficaram de fora por um dia:
       as notas desse dia não se comparam com as de outros dias.</p>
+      {% if csgotrader_em_uso %}
+      <p>Os itens ainda sem nota têm o menor anúncio pelo Skinstrack, uma vez
+      por dia. Os que ele não traz usam o preço de venda das últimas 24 horas
+      que o CSGOTrader, uma extensão de navegador, publica, convertido para
+      reais; a página do item avisa quando é o caso. Esse preço não entra em
+      nenhuma nota.</p>
+      {% endif %}
     </section>
     {% elif fonte_skinstrack_ativa() %}
     <section class="metodo-secao" id="fonte">

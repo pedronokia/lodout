@@ -250,7 +250,7 @@
         <span class="cartao-item-preco"><span class="cartao-item-preco-valor">{{ c.price_fmt }}</span></span>
       </div>
       <div class="cartao-item-selos">
-        <span class="cartao-item-caixa"{% if c.atualizado_txt %} title="Menor preço à venda, atualizado {{ c.atualizado_txt }}"{% endif %}>{{ c.preco_rotulo }}</span>
+        <span class="cartao-item-caixa"{% if c.atualizado_txt %} title="{{ c.preco_origem or 'Menor anúncio no Mercado da Steam' }}, atualizado {{ c.atualizado_txt }}"{% endif %}>{{ c.preco_rotulo }}</span>
         <a class="cartao-item-steam" href="{{ c.market_url }}" target="_blank" rel="noopener" aria-label="Steam: abrir {{ c.name_fmt }} no Mercado (nova aba)">Steam {{ icone("seta-direita") }}</a>
       </div>
     </div>

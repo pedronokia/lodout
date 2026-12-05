@@ -25,7 +25,7 @@ from lodout import (
     gamedata, ranking, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
-from lodout import _paths, fonte_csmarket, fonte_skinstrack
+from lodout import _paths, fonte_csgotrader, fonte_csmarket, fonte_skinstrack
 
 # Fontes de fora da Steam (que barra a VM desde 28/11): nenhuma consulta à
 # Steam, ciclo diário, sem rodada rápida do Top 20.
@@ -540,6 +540,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
             fonte_skinstrack.atualizar_catalogo(ctx["itens"], ctx["ts"])
         except Exception:
             _logger.warning("catálogo não atualizado pelo Skinstrack", exc_info=True)
+        _catalogo_csgotrader()
         try:
             ja = {n for nomes in categories.values() for n in nomes}
             for cat, nomes in fonte_skinstrack.alvos_com_historico(ja).items():
@@ -557,6 +558,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                     fonte_skinstrack.atualizar_catalogo(ctx_sk["itens"], ctx_sk["ts"])
             except Exception:
                 _logger.warning("catálogo pelo Skinstrack falhou", exc_info=True)
+        _catalogo_csgotrader()
         ordem = [n for nomes in _ordenar_por_nota_anterior(categories).values()
                  for n in nomes]
         prioridade = _prioridade_do_scan_anterior()
@@ -811,6 +813,16 @@ def espera_ate_proximo_ciclo(intervalo_horas: float,
 # depois do intervalo normal. Cada tentativa custa poucas requisições
 # (o ciclo aborta cedo se a Steam segue fora -- ver scan_engine).
 _RETENTATIVA_VAZIO_H = (1.0, 2.0, 4.0)
+
+
+def _catalogo_csgotrader() -> None:
+    """Wave 18 (05/12): depois do Skinstrack, o CSGOTrader dá preço ao item
+    do catálogo que ficou parado (no máximo 1 download a cada 20 h; nada
+    com a Steam). Falha aqui nunca derruba o ciclo."""
+    try:
+        fonte_csgotrader.atualizar_catalogo()
+    except Exception:
+        _logger.warning("catálogo pelo CSGOTrader falhou", exc_info=True)
 
 
 def _skinstrack_ao_subir() -> None:
@@ -1224,6 +1236,7 @@ def main(intervalo_horas: "float | None" = None) -> None:
         with lock_ctx:
             signal.signal(signal.SIGTERM, _ao_receber_sigterm)
             _skinstrack_ao_subir()
+            _catalogo_csgotrader()
             espera = espera_ate_proximo_ciclo(intervalo_horas)
             if espera > 0 and _scan_velho_com_skinstrack(intervalo_horas):
                 _logger.info("Preços pelo Skinstrack e coleta guardada velha: "
