@@ -329,3 +329,11 @@ def test_wave22_lcp_fetchpriority_e_navbar_anonima_mobile():
     assert 'fetchpriority="high"' in (TEMPLATES / "item_catalogo.html").read_text(encoding="utf-8")
     assert 'fetchpriority="high"' in (TEMPLATES / "comparar.html").read_text(encoding="utf-8")
     assert 'fetchpriority="high"' in (TEMPLATES / "ranking.html").read_text(encoding="utf-8")
+
+def test_wave23_avatar_circulo_1_1_fonte_nitida_e_navbar_polida():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    assert "min-width: 28px;" in css
+    assert "aspect-ratio: 1 / 1;" in css
+    assert "header.topo .nav-principal a[aria-current=\"page\"] {" in css
+    assert "text-shadow: none;" in css
+    assert "header.topo .conta-pill .conta-avatar {" in css

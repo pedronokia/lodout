@@ -21228,3 +21228,210 @@ body.pagina-conta .link-excluir-conta .conta-excluir a {
     gap: 10px 12px;
   }
 }
+
+/* === WAVE 23: AVATAR 1:1 EM /CONTA, RENDERIZACAO NITIDA DA FONTE E NAVBAR REFINADA === */
+
+/* 1. Renderização nítida da fonte no Windows/macOS: remove peso fracionado
+   450, features OpenType erradas (ss01 da Inter aplicadas na Geist) e
+   optimizeLegibility que serrilhava texto pequeno de UI. */
+html,
+html body,
+html input,
+html button,
+html select,
+html textarea {
+  text-rendering: auto;
+  font-feature-settings: normal;
+}
+
+html body {
+  font-weight: 400;
+}
+
+/* 2. Avatar em /conta: mata min-width: 42px legado que esticava o avatar
+   24px em oval (42x24). Garante círculo perfeito 1:1 em qualquer tela. */
+body.pagina-conta .conta-identidade-avatar {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+/* 3. Avatar na navbar: proporção 1:1 travada com respiro uniforme dentro do botão. */
+header.topo .conta-pill .conta-avatar {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+
+/* 4. Barra superior refinada (Linear/Apple hairline minimalism):
+   remove bordas pesadas em excesso, mata text-shadow borrado em "Início"
+   e dá ritmo visual calmo e contemporâneo. */
+header.topo {
+  background: rgba(7, 9, 13, 0.86);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+header.topo .nav-principal a {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: rgba(220, 228, 240, 0.66);
+  text-shadow: none;
+  transition: color 0.15s ease;
+}
+
+header.topo .nav-principal a:hover {
+  color: var(--text-bright);
+}
+
+header.topo .nav-principal a[aria-current="page"] {
+  color: var(--text-bright);
+  font-weight: 500;
+  text-shadow: none;
+}
+
+header.topo .topo-busca-grupo {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
+  box-shadow: none;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+header.topo .topo-busca-grupo:hover {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+header.topo .topo-busca-divisor {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+header.topo .topo-busca-grupo .botao-spotlight-gatilho,
+header.topo .topo-busca-grupo .botao-filtro-topo {
+  color: rgba(220, 228, 240, 0.78);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+header.topo .topo-busca-grupo .botao-spotlight-gatilho:hover,
+header.topo .topo-busca-grupo .botao-filtro-topo:hover {
+  color: var(--text-bright);
+}
+
+header.topo .topo-busca-grupo .spotlight-gatilho-kbd {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 5px;
+  color: rgba(220, 228, 240, 0.56);
+  box-shadow: none;
+}
+
+header.topo .conta-pill,
+header.topo .conta-link-entrar {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: var(--text);
+  font-weight: 500;
+  letter-spacing: 0;
+  box-shadow: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+header.topo .conta-pill:hover,
+header.topo .conta-link-entrar:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--text-bright);
+}
+
+header.topo .conta-sair {
+  background: transparent;
+  border: 1px solid transparent;
+  color: rgba(220, 228, 240, 0.58);
+  box-shadow: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+header.topo .conta-sair:hover {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+  color: var(--danger);
+}
+
+@media (min-width: 641px) {
+  header.topo .topo-linha {
+    min-height: 52px;
+  }
+
+  header.topo .nav-principal a::before {
+    inset: 9px -4px;
+    border-radius: 7px;
+  }
+
+  header.topo .nav-principal a[aria-current="page"]::before {
+    background: rgba(255, 255, 255, 0.085);
+    box-shadow: none;
+  }
+
+  header.topo .nav-principal a:hover::before {
+    background: rgba(255, 255, 255, 0.055);
+  }
+
+  header.topo .topo-busca-grupo {
+    height: 34px;
+  }
+
+  header.topo .conta-pill,
+  header.topo .conta-link-entrar {
+    height: 34px;
+    min-height: 34px;
+    border-radius: 8px;
+  }
+
+  header.topo .conta-pill:has(.conta-avatar) {
+    padding: 0 11px 0 6px;
+    gap: 7px;
+  }
+
+  header.topo .conta-sair {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 8px;
+  }
+
+  header.topo .barra-acoes {
+    gap: 6px;
+  }
+}
+
+@media (min-width: 881px) {
+  header.topo .nav-principal {
+    margin-left: 14px;
+    gap: 10px;
+  }
+
+  header.topo .nav-principal a::before {
+    inset: 9px -3px;
+  }
+}
