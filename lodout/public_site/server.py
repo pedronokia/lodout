@@ -71,6 +71,8 @@ _ICON_CDN_URL_2X = (
 _STEAMDB_SEARCH_URL = "https://steamdb.info/search/?q={name}"
 from lodout.public_site.account import bp as account_bp
 from lodout.public_site.history_routes import bp as history_bp
+from lodout.public_site.rewards_routes import bp as rewards_bp
+from lodout.public_site import user_rewards
 from lodout.public_site.trades_routes import bp as trades_bp
 from lodout.public_site.watchlist_routes import bp as watchlist_bp
 from lodout._ambiente import ambiente
@@ -283,6 +285,7 @@ def create_app() -> Flask:
     app.register_blueprint(trades_bp)
     app.register_blueprint(watchlist_bp)
     app.register_blueprint(history_bp)
+    app.register_blueprint(rewards_bp)
 
     # Em produção, um proxy (Render/Fly.io/nginx) termina o HTTPS e fala
     # com o gunicorn em texto puro -- sem isto, `request.url_root` (usado
@@ -345,6 +348,7 @@ def create_app() -> Flask:
         return {
             "usuario": user_store.get_user(steamid),
             "avatar_local": profile_fetcher.caminho_avatar(steamid) is not None,
+            "avatar_borda_classe": user_rewards.classe_borda_ativa(steamid),
         }
 
     @app.context_processor

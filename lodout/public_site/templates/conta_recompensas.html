@@ -1,0 +1,132 @@
+{% from "partials/_icons.html" import icone %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recompensas e bordas — Lodout</title>
+  <meta name="robots" content="noindex">
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body class="pagina-conta">
+  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <div class="topo-linha">
+      <p class="titulo-logo">{% include "partials/_logo.html" %}</p>
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="conta-painel">
+    {% from "partials/_hero_base.html" import hero_centered %}
+    {{ hero_centered(
+    title="Recompensas e bordas",
+    subtitle="Conquistas de uso do Lodout que liberam molduras para o seu avatar.",
+    eyebrow=none,
+    image=none,
+    badge=none,
+    actions=[
+        {'label': 'Abrir na Steam', 'href': 'https://steamcommunity.com/my/inventory/#730', 'target': '_blank', 'rel': 'noopener', 'class': 'conta-acao-topo', 'aria-label': 'Abrir seu inventário na Steam (nova aba)'},
+    ],
+    variant="recompensas",
+    classes_extra="pagina-recompensas",
+) }}
+
+    {% include "partials/_subnav_conta.html" %}
+
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% if mensagens %}
+    <div class="mensagens-conta" role="status" aria-live="polite">
+      {% for cat, texto in mensagens %}
+      <p class="banner-aviso{{ ' banner-aviso-alerta' if cat == 'erro' else '' }}">{{ texto }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <section class="recompensas-resumo" aria-label="Prévia da borda equipada">
+      <div class="recompensas-resumo-perfil">
+        <div class="recompensa-preview-avatar-caixa">
+          {% if avatar_local %}
+          <img class="recompensa-avatar-grande{% if recompensas.borda_equipada_obj %} {{ recompensas.borda_equipada_obj.classe }}{% endif %}" src="{{ url_for('account.avatar') }}" alt="" width="56" height="56" decoding="async">
+          {% else %}
+          <span class="recompensa-avatar-fallback recompensa-avatar-grande{% if recompensas.borda_equipada_obj %} {{ recompensas.borda_equipada_obj.classe }}{% endif %}" aria-hidden="true">{{ (usuario.persona_name[0] if usuario and usuario.persona_name else 'L')|upper }}</span>
+          {% endif %}
+        </div>
+        <div class="recompensas-resumo-texto">
+          <p class="recompensas-resumo-nome" translate="no">{{ usuario.persona_name if usuario and usuario.persona_name else 'Sua conta' }}</p>
+          <p class="recompensas-resumo-status">
+            {% if recompensas.borda_equipada_obj %}
+            Borda ativa: <strong>{{ recompensas.borda_equipada_obj.nome }}</strong>
+            {% else %}
+            Nenhuma borda equipada no momento
+            {% endif %}
+            · <span class="recompensas-contagem">{{ recompensas.desbloqueadas_n }} de {{ recompensas.total_n }} desbloqueadas</span>
+          </p>
+          <progress class="recompensas-barra-total" max="{{ recompensas.total_n }}" value="{{ recompensas.desbloqueadas_n }}" aria-label="{{ recompensas.desbloqueadas_n }} de {{ recompensas.total_n }} bordas desbloqueadas"></progress>
+        </div>
+      </div>
+      {% if recompensas.borda_equipada %}
+      <form method="post" action="{{ url_for('rewards.equipar') }}" class="recompensas-remover-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="borda" value="">
+        <button type="submit" class="botao-secundario recompensa-btn-remover">Remover borda</button>
+      </form>
+      {% endif %}
+    </section>
+
+    <h2 class="secao-titulo" id="bordas-disponiveis">Bordas do avatar</h2>
+    <section class="recompensas-grade" aria-labelledby="bordas-disponiveis">
+      {% for b in recompensas.itens %}
+      <article class="recompensa-card{{ ' recompensa-equipada' if b.equipada else '' }}{{ ' recompensa-bloqueada' if not b.desbloqueada else '' }}">
+        <div class="recompensa-card-topo">
+          <div class="recompensa-avatar-moldura">
+            {% if avatar_local %}
+            <img class="recompensa-avatar-mini {{ b.classe }}" src="{{ url_for('account.avatar') }}" alt="" width="44" height="44" decoding="async">
+            {% else %}
+            <span class="recompensa-avatar-fallback recompensa-avatar-mini {{ b.classe }}" aria-hidden="true">{{ (usuario.persona_name[0] if usuario and usuario.persona_name else 'L')|upper }}</span>
+            {% endif %}
+          </div>
+          <div class="recompensa-card-titulos">
+            <div class="recompensa-card-linha-titulo">
+              <h3 class="recompensa-nome">{{ b.nome }}</h3>
+              {% if b.equipada %}
+              <span class="recompensa-selo recompensa-selo-ativa">Equipada</span>
+              {% elif b.desbloqueada %}
+              <span class="recompensa-selo recompensa-selo-ok">Desbloqueada</span>
+              {% else %}
+              <span class="recompensa-selo recompensa-selo-travada">Bloqueada</span>
+              {% endif %}
+            </div>
+            <p class="recompensa-subtitulo">{{ b.conquista }} · {{ b.raridade_label }}</p>
+          </div>
+        </div>
+        <p class="recompensa-desc">{{ b.descricao }}</p>
+        <div class="recompensa-card-rodape">
+          <div class="recompensa-progresso-bloco">
+            <span class="recompensa-progresso-txt">{{ b.progresso_txt }}</span>
+            <progress class="recompensa-progresso-barra" max="{{ b.progresso_meta }}" value="{{ b.progresso_atual }}" aria-label="Progresso de {{ b.nome }}: {{ b.progresso_txt }}"></progress>
+          </div>
+          <form method="post" action="{{ url_for('rewards.equipar') }}" class="recompensa-acao-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="borda" value="{{ '' if b.equipada else b.id }}">
+            {% if b.equipada %}
+            <button type="submit" class="botao-secundario recompensa-btn">Remover</button>
+            {% elif b.desbloqueada %}
+            <button type="submit" class="botao-acao recompensa-btn">Equipar borda</button>
+            {% else %}
+            <button type="button" class="botao-secundario recompensa-btn" disabled aria-disabled="true">Bloqueada</button>
+            {% endif %}
+          </form>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+  </main>
+
+  <footer class="rodape">
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+</body>
+</html>

@@ -27,7 +27,7 @@
   <span class="barra-acoes">
     <a class="conta-pill" href="{{ url_for('account.conta') }}" title="Minha conta"{% if request.endpoint == 'account.conta' %} aria-current="page"{% endif %}>
       {% if avatar_local %}
-      <img class="conta-avatar" src="{{ url_for('account.avatar') }}" alt="" width="24" height="24" decoding="async">
+      <img class="conta-avatar{% if avatar_borda_classe %} {{ avatar_borda_classe }}{% endif %}" src="{{ url_for('account.avatar') }}" alt="" width="24" height="24" decoding="async">
       {% endif %}
       <span class="conta-nome">{{ usuario.persona_name if usuario and usuario.persona_name else "Conta" }}</span>
     </a>

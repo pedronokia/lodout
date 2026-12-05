@@ -31,7 +31,7 @@
         <div class="conta-hero-titulos">
           <h1 class="titulo-pagina conta-titulo" id="conta-titulo">Minha conta</h1>
           <p class="conta-identidade">
-            {% if avatar_local %}<img class="conta-identidade-avatar" src="{{ url_for('account.avatar') }}" alt="" width="28" height="28" decoding="async">{% endif %}
+            {% if avatar_local %}<img class="conta-identidade-avatar{% if avatar_borda_classe %} {{ avatar_borda_classe }}{% endif %}" src="{{ url_for('account.avatar') }}" alt="" width="28" height="28" decoding="async">{% endif %}
             <span class="conta-identidade-texto">
               {% if usuario and usuario.persona_name %}<strong class="conta-identidade-nome" translate="no">{{ usuario.persona_name }}</strong><span class="conta-identidade-frase">seus itens, quanto valem</span>{% else %}<span class="conta-identidade-frase">Seu inventário, custos e lucro líquido.</span>{% endif %}
             </span>

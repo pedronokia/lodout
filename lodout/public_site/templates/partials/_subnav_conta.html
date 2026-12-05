@@ -12,4 +12,8 @@
     {{ icone("grafico") }}
     <span>Histórico</span>
   </a>
+  <a href="{{ url_for('rewards.listar') }}"{% if request.endpoint == 'rewards.listar' %} aria-current="page"{% endif %} class="subnav-conta-link{{ ' subnav-conta-ativo' if request.endpoint == 'rewards.listar' else '' }}">
+    {{ icone("ranking") }}
+    <span>Recompensas</span>
+  </a>
 </nav>

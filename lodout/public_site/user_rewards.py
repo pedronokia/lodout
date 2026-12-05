@@ -1,0 +1,208 @@
+"""Sistema de recompensas e bordas desbloqueáveis para o avatar do usuário.
+
+Todas as conquistas são marcos objetivos de uso e organização da conta no
+Lodout (sem prometer lucro nem incentivar compras). A escolha da borda
+equipada fica salva em `user_data` sob `kind = "rewards"`, ganhando
+automaticamente exportação LGPD (`/conta/exportar`) e exclusão irreversível
+em `user_store.delete_user`.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from lodout.public_site import (
+    user_history,
+    user_portfolio,
+    user_store,
+    user_vendidos,
+    user_watchlist,
+)
+
+KIND = "rewards"
+
+# Catálogo fixo das 6 bordas equipáveis (ordem de progressão).
+BORDAS: tuple[dict, ...] = (
+    {
+        "id": "cobalto",
+        "nome": "Cobalto Lodout",
+        "conquista": "Conta conectada",
+        "descricao": "Entrou com sua conta da Steam no Lodout.",
+        "raridade_label": "Padrão Lodout",
+        "classe": "avatar-borda-cobalto",
+    },
+    {
+        "id": "militar",
+        "nome": "Aço Militar",
+        "conquista": "Primeiro custo anotado",
+        "descricao": "Informou quanto pagou em pelo menos 1 item do inventário.",
+        "raridade_label": "Nível Militar",
+        "classe": "avatar-borda-militar",
+    },
+    {
+        "id": "restrito",
+        "nome": "Roxo Restrito",
+        "conquista": "Radar ligado",
+        "descricao": "Adicionou pelo menos 1 item aos Favoritos para acompanhar.",
+        "raridade_label": "Restrito",
+        "classe": "avatar-borda-restrito",
+    },
+    {
+        "id": "secreto",
+        "nome": "Rosa Secreto",
+        "conquista": "Primeira venda registrada",
+        "descricao": "Registrou pelo menos 1 venda no Histórico da conta.",
+        "raridade_label": "Secreto",
+        "classe": "avatar-borda-secreto",
+    },
+    {
+        "id": "oculto",
+        "nome": "Rubi Oculto",
+        "conquista": "Inventário catalogado",
+        "descricao": "Preencheu o valor pago em todos os itens da conta (mínimo 3 itens).",
+        "raridade_label": "Oculto",
+        "classe": "avatar-borda-oculto",
+    },
+    {
+        "id": "dourada",
+        "nome": "Ouro Contrabando",
+        "conquista": "Mestre do Lodout",
+        "descricao": "Desbloqueou 4 outras bordas ou acompanhou a conta por 7 dias no histórico.",
+        "raridade_label": "Especial",
+        "classe": "avatar-borda-dourada",
+    },
+)
+
+_BORDAS_POR_ID: dict[str, dict] = {b["id"]: b for b in BORDAS}
+
+
+def load_equipped(steamid: str, path: "Path | str | None" = None) -> "str | None":
+    """Retorna o ID da borda equipada (ou None se nenhuma estiver ativa)."""
+    dados = user_store.load_user_json(steamid, KIND, {}, path=path)
+    if not isinstance(dados, dict):
+        return None
+    borda = dados.get("borda")
+    if isinstance(borda, str) and borda in _BORDAS_POR_ID:
+        return borda
+    return None
+
+
+def classe_borda_ativa(steamid: str, path: "Path | str | None" = None) -> str:
+    """Classe CSS da borda equipada (ex.: `avatar-borda-cobalto`) ou `""`."""
+    borda_id = load_equipped(steamid, path=path)
+    if not borda_id:
+        return ""
+    return _BORDAS_POR_ID[borda_id]["classe"]
+
+
+def _contar_dias_historico(historico: list[dict]) -> int:
+    dias: set[str] = set()
+    for p in historico:
+        ts = p.get("ts")
+        if isinstance(ts, (int, float)) and ts > 0:
+            dias.add(str(int(ts // 86400)))
+        elif isinstance(p.get("date"), str) and p["date"]:
+            dias.add(p["date"][:10])
+    return len(dias)
+
+
+def avaliar_recompensas(steamid: str, path: "Path | str | None" = None) -> dict:
+    """Calcula conquistas desbloqueadas, progresso de cada borda e estado equipado."""
+    posicoes = user_portfolio.load_positions(steamid, path=path)
+    favoritos = user_watchlist.load_items(steamid, path=path)
+    vendidos = user_vendidos.load(steamid, path=path)
+    historico = user_history.load_history(steamid, path=path)
+
+    total_itens = len(posicoes)
+    com_custo = sum(
+        1 for p in posicoes
+        if isinstance(p.get("cost"), (int, float)) and p["cost"] > 0
+    )
+    favoritos_n = len(favoritos)
+    vendas_n = len(vendidos)
+    dias_hist = _contar_dias_historico(historico)
+
+    # Primeiro calcula as 5 conquistas base.
+    base_estados: dict[str, tuple[bool, int, int, str]] = {
+        "cobalto": (True, 1, 1, "1 / 1"),
+        "militar": (com_custo >= 1, min(com_custo, 1), 1, f"{min(com_custo, 1)} / 1"),
+        "restrito": (favoritos_n >= 1, min(favoritos_n, 1), 1, f"{min(favoritos_n, 1)} / 1"),
+        "secreto": (vendas_n >= 1, min(vendas_n, 1), 1, f"{min(vendas_n, 1)} / 1"),
+    }
+    meta_oculto = max(total_itens, 3)
+    oculto_ok = total_itens >= 3 and com_custo >= total_itens
+    base_estados["oculto"] = (
+        oculto_ok,
+        min(com_custo, meta_oculto),
+        meta_oculto,
+        f"{min(com_custo, meta_oculto)} / {meta_oculto}",
+    )
+
+    outras_ok = sum(1 for ok, _, _, _ in base_estados.values() if ok)
+    dourada_ok = outras_ok >= 4 or dias_hist >= 7
+    if dias_hist >= 7 and outras_ok < 4:
+        dourada_atual, dourada_meta = 7, 7
+        dourada_txt = "7 / 7 dias"
+    else:
+        dourada_atual, dourada_meta = min(outras_ok, 4), 4
+        dourada_txt = f"{dourada_atual} / 4 bordas"
+    base_estados["dourada"] = (dourada_ok, dourada_atual, dourada_meta, dourada_txt)
+
+    equipada_id = load_equipped(steamid, path=path)
+    # Se uma borda equipada deixou de cumprir critério (ex.: itens removidos),
+    # ainda respeitamos apenas bordas desbloqueadas na seleção ativa.
+    if equipada_id and not base_estados.get(equipada_id, (False, 0, 1, ""))[0]:
+        equipada_id = None
+
+    itens: list[dict] = []
+    equipada_obj: "dict | None" = None
+    for b in BORDAS:
+        bid = b["id"]
+        ok, atual, meta, prog_txt = base_estados[bid]
+        pct = 100 if ok else int(round((atual / meta) * 100)) if meta > 0 else 0
+        eq = bid == equipada_id
+        card = {
+            **b,
+            "desbloqueada": ok,
+            "equipada": eq,
+            "progresso_atual": atual,
+            "progresso_meta": meta,
+            "progresso_pct": max(0, min(100, pct)),
+            "progresso_txt": prog_txt,
+        }
+        itens.append(card)
+        if eq:
+            equipada_obj = card
+
+    desbloqueadas_n = sum(1 for it in itens if it["desbloqueada"])
+    return {
+        "itens": itens,
+        "desbloqueadas_n": desbloqueadas_n,
+        "total_n": len(itens),
+        "progresso_total_pct": int(round((desbloqueadas_n / len(itens)) * 100)),
+        "borda_equipada": equipada_id,
+        "borda_equipada_obj": equipada_obj,
+        "metricas": {
+            "total_itens": total_itens,
+            "com_custo": com_custo,
+            "favoritos_n": favoritos_n,
+            "vendas_n": vendas_n,
+            "dias_hist": dias_hist,
+        },
+    }
+
+
+def set_equipped(steamid: str, border_id: "str | None",
+                 path: "Path | str | None" = None) -> tuple[bool, str]:
+    """Equipa uma borda desbloqueada ou remove a borda atual (`""`/`None`)."""
+    alvo = (border_id or "").strip()
+    if not alvo:
+        user_store.save_user_json(steamid, KIND, {"borda": None}, path=path)
+        return True, "Borda removida do seu avatar."
+    if alvo not in _BORDAS_POR_ID:
+        return False, "Borda não encontrada."
+    estado = avaliar_recompensas(steamid, path=path)
+    alvo_obj = next((it for it in estado["itens"] if it["id"] == alvo), None)
+    if not alvo_obj or not alvo_obj["desbloqueada"]:
+        return False, "Desbloqueie esta conquista antes de equipar a borda."
+    user_store.save_user_json(steamid, KIND, {"borda": alvo}, path=path)
+    return True, f"Borda “{alvo_obj['nome']}” equipada no seu avatar."

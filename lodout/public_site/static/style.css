@@ -16137,6 +16137,48 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     padding-inline: 10px;
     gap: 6px;
   }
+
+  /* === WAVE 24 MOBILE: RECOMPENSAS 1 COLUNA E SUBNAV 4 ABAS === */
+  body.pagina-conta .subnav-conta {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    gap: var(--sp-4);
+  }
+
+  body.pagina-conta .subnav-conta::-webkit-scrollbar {
+    display: none;
+  }
+
+  body.pagina-conta .subnav-conta-link {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .recompensas-resumo {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .recompensas-remover-form,
+  .recompensa-btn-remover {
+    width: 100%;
+  }
+
+  .recompensas-grade {
+    grid-template-columns: 1fr;
+  }
+
+  .recompensa-card-rodape {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .recompensa-acao-form,
+  .recompensa-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -21434,4 +21476,308 @@ header.topo .conta-sair:hover {
   header.topo .nav-principal a::before {
     inset: 9px -3px;
   }
+}
+
+/* === WAVE 24: SISTEMA DE BORDAS DO AVATAR E PAGINA /CONTA/RECOMPENSAS === */
+.avatar-borda-cobalto,
+header.topo .conta-pill .conta-avatar.avatar-borda-cobalto,
+body.pagina-conta .conta-identidade-avatar.avatar-borda-cobalto {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.avatar-borda-militar,
+header.topo .conta-pill .conta-avatar.avatar-borda-militar,
+body.pagina-conta .conta-identidade-avatar.avatar-borda-militar {
+  border: 2px solid #4b69ff;
+  box-shadow: 0 0 0 2px rgba(75, 105, 255, 0.34);
+}
+
+.avatar-borda-restrito,
+header.topo .conta-pill .conta-avatar.avatar-borda-restrito,
+body.pagina-conta .conta-identidade-avatar.avatar-borda-restrito {
+  border: 2px solid #8847ff;
+  box-shadow: 0 0 0 2px rgba(136, 71, 255, 0.36);
+}
+
+.avatar-borda-secreto,
+header.topo .conta-pill .conta-avatar.avatar-borda-secreto,
+body.pagina-conta .conta-identidade-avatar.avatar-borda-secreto {
+  border: 2px solid #d32ce6;
+  box-shadow: 0 0 0 2px rgba(211, 44, 230, 0.36);
+}
+
+.avatar-borda-oculto,
+header.topo .conta-pill .conta-avatar.avatar-borda-oculto,
+body.pagina-conta .conta-identidade-avatar.avatar-borda-oculto {
+  border: 2px solid #eb4b4b;
+  box-shadow: 0 0 0 2px rgba(235, 75, 75, 0.38);
+}
+
+.avatar-borda-dourada,
+header.topo .conta-pill .conta-avatar.avatar-borda-dourada,
+body.pagina-conta .conta-identidade-avatar.avatar-borda-dourada {
+  border: 2px solid #e4ae39;
+  box-shadow: 0 0 0 2px rgba(228, 174, 57, 0.42), 0 0 12px rgba(228, 174, 57, 0.28);
+}
+
+.pagina-recompensas ~ .secao-titulo {
+  font-size: var(--fs-lead);
+  margin-top: var(--sp-5);
+  margin-bottom: var(--sp-3);
+  letter-spacing: -0.02em;
+}
+
+.recompensas-resumo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.recompensas-resumo-perfil {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.recompensa-preview-avatar-caixa,
+.recompensa-avatar-moldura {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.recompensa-avatar-grande {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border-strong);
+}
+
+.recompensa-avatar-mini {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border-strong);
+}
+
+.recompensa-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-sunken);
+  color: var(--text-bright);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-lead);
+}
+
+.recompensas-resumo-texto {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.recompensas-resumo-nome {
+  margin: 0 0 2px;
+  color: var(--text-bright);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.recompensas-resumo-status {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.recompensas-resumo-status strong {
+  color: var(--text-bright);
+}
+
+.recompensas-contagem {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.recompensas-barra-total,
+.recompensa-progresso-barra {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 5px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+
+.recompensas-barra-total {
+  max-width: 320px;
+}
+
+.recompensas-barra-total::-webkit-progress-bar,
+.recompensa-progresso-barra::-webkit-progress-bar {
+  background: var(--surface-sunken);
+}
+
+.recompensas-barra-total::-webkit-progress-value,
+.recompensa-progresso-barra::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+}
+
+.recompensas-barra-total::-moz-progress-bar,
+.recompensa-progresso-barra::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+}
+
+.recompensas-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-6);
+}
+
+.recompensa-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  transition: border-color 0.16s ease;
+}
+
+.recompensa-card.recompensa-equipada {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+
+.recompensa-card.recompensa-bloqueada {
+  opacity: 0.82;
+}
+
+.recompensa-card-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.recompensa-card-titulos {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.recompensa-card-linha-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.recompensa-nome {
+  margin: 0;
+  color: var(--text-bright);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.recompensa-subtitulo {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.recompensa-selo {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 5px;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.recompensa-selo-ativa {
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.recompensa-selo-ok {
+  background: color-mix(in srgb, var(--positive) 14%, transparent);
+  color: var(--positive);
+  border: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
+}
+
+.recompensa-selo-travada {
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.recompensa-desc {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.recompensa-card-rodape {
+  margin-top: auto;
+  padding-top: var(--sp-3);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.recompensa-progresso-bloco {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.recompensa-progresso-txt {
+  color: var(--text-muted);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-2xs);
+}
+
+.recompensa-btn,
+.recompensa-btn-remover {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 7px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
 }
