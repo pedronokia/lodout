@@ -477,6 +477,13 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   computador o nome da conta é cortado em 140 px (112 px entre 881 e
   1023): com 200 px, um nome de 32 caracteres derrubava a conta para a
   2ª linha a 1440 px. Nome inteiro no `title` da pílula e no menu.
+  O topo é sticky em TODA largura desde 05/12 (era static até 760 px,
+  herança do topo de várias linhas: rolando, a busca e a conta sumiam).
+  Até 640 px `busca_topo.js` põe `topo-recolhido` ao descer e tira ao
+  subir (fica visível antes de 120 px, com o menu aberto e com foco no
+  topo); a `.nav-inferior` mora dentro do header, então nada de
+  `transform`/`filter`/`backdrop-filter` no header: viraria bloco de
+  contenção e a barra de baixo deixaria o rodapé da tela.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

@@ -477,3 +477,32 @@
     if (btnFiltroTopo) btnFiltroTopo.setAttribute("aria-expanded", "true");
   }
 })();
+(function () {
+  // Topo do celular (05/12): preso no alto, some ao rolar para baixo e
+  // volta ao rolar para cima. Fica visível perto do começo da página, com
+  // o menu da conta aberto e quando o foco do teclado entra nele (a barra
+  // de baixo é fixed e não conta). Só até 640 px; no tablet e no
+  // computador ele não some.
+  var topo = document.querySelector("header.topo");
+  if (!topo || !window.matchMedia) return;
+  var celular = window.matchMedia("(max-width: 640px)");
+  var linha = topo.querySelector(".topo-linha") || topo;
+  var ultimoY = window.scrollY;
+  function mostrar() { topo.classList.remove("topo-recolhido"); }
+  function atualizar() {
+    var y = window.scrollY;
+    var ativo = document.activeElement;
+    var preso = !celular.matches || y < 120
+      || topo.querySelector(".menu-conta[open]")
+      || (ativo && ativo !== document.body && linha.contains(ativo)
+          && !ativo.closest(".nav-inferior"));
+    if (preso) mostrar();
+    else if (y > ultimoY + 6) topo.classList.add("topo-recolhido");
+    else if (y < ultimoY - 6) mostrar();
+    if (preso || Math.abs(y - ultimoY) > 6) ultimoY = y;
+  }
+  document.addEventListener("scroll", atualizar, { passive: true });
+  linha.addEventListener("focusin", function (e) {
+    if (!(e.target.closest && e.target.closest(".nav-inferior"))) mostrar();
+  });
+})();

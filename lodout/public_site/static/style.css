@@ -4578,13 +4578,13 @@ table.tabela-conta th { white-space: normal; }
     padding-right: var(--sp-4);
   }
 
-  /* Sticky ocuparia espaço demais quando a barra de ações quebra linha.
-     Sem sticky nada rola por baixo da barra, então o blur sai também:
-     ele transformaria o cabeçalho em bloco de contenção e a barra
-     inferior (position: fixed) grudaria nele em vez de ficar no rodapé
-     da tela. */
+  /* Sem blur: ele transformaria o cabeçalho em bloco de contenção e a
+     barra inferior (position: fixed, dentro do topo) grudaria nele em vez
+     de ficar no rodapé da tela. O topo era static aqui porque a barra de
+     ações quebrava linha; desde 05/12 ele é uma linha de 46 px e fica
+     preso no alto (sticky não prende a barra de baixo). Ver "TOPO DO
+     CELULAR SOME AO DESCER". */
   header.topo {
-    position: static;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -4963,8 +4963,6 @@ table.tabela-conta th { white-space: normal; }
 }
 
 @media (min-width: 641px) and (max-width: 760px) {
-  header.topo { position: static; }
-
   .topo-linha > .barra-acoes,
   .topo-linha > .entrar-cta {
     grid-column: 1 / -1;
@@ -16204,6 +16202,19 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     width: 100%;
     justify-content: center;
   }
+
+  /* === TOPO DO CELULAR SOME AO DESCER (05/12) ===
+     O topo era static no celular: depois de rolar, a busca e a conta só
+     voltavam subindo a página inteira. Agora ele fica preso no alto, sai
+     de cena ao rolar para baixo (não rouba a tela de quem lê a lista) e
+     volta ao rolar para cima, como o botão "voltar ao topo". A classe vem
+     de app.js; a barra de baixo é fixed e não se move junto. */
+  header.topo {
+    position: sticky;
+    top: 0;
+    transition: top 0.2s ease;
+  }
+  header.topo.topo-recolhido { top: calc(-1 * var(--altura-topo) - 32px); }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -22098,4 +22109,5 @@ header.topo { background: var(--chrome-fundo); }
 .menu-conta[open] .menu-conta-lista { animation: menu-conta-entra 0.12s ease-out; }
 @media (prefers-reduced-motion: reduce) {
   .menu-conta[open] .menu-conta-lista { animation: none; }
+  header.topo { transition: none; }
 }

@@ -129,3 +129,22 @@ def test_menu_mostra_o_nome_inteiro_em_ate_duas_linhas():
     assert "overflow-wrap: anywhere;" in regra
     quem = css[css.index(".menu-conta-lista .menu-conta-quem {"):]
     assert "text-overflow: ellipsis" not in quem[:quem.index("}")]
+
+
+def test_topo_fica_no_alto_no_celular_e_some_ao_descer():
+    # Até 05/12 o topo era static até 760 px: depois de rolar, a busca e a
+    # conta sumiam. Agora é sticky em toda largura; no celular o script o
+    # recolhe ao descer e o traz de volta ao subir.
+    css = (_STATIC / "style.css").read_text(encoding="utf-8")
+    assert "header.topo { position: static; }" not in css
+    bloco = css[css.index("=== TOPO DO CELULAR SOME AO DESCER (05/12) ==="):]
+    assert "position: sticky;" in bloco[:900]
+    assert "header.topo.topo-recolhido { top: calc(-1 * var(--altura-topo) - 32px); }" in bloco
+    # O bloco fica dentro do último @media (max-width: 640px) do arquivo.
+    ultimo_640 = css.rindex("@media (max-width: 640px) {")
+    assert ultimo_640 < css.index("=== TOPO DO CELULAR SOME AO DESCER")
+    assert "header.topo { transition: none; }" in css
+    js = (_STATIC / "busca_topo.js").read_text(encoding="utf-8")
+    assert 'matchMedia("(max-width: 640px)")' in js
+    assert 'classList.add("topo-recolhido")' in js
+    assert '.menu-conta[open]' in js
