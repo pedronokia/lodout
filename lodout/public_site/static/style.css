@@ -189,17 +189,18 @@
   /* Stagger -- delay incremental para listas/grids (15ms). */
   --delay-stagger-xs: 15ms;
 
-  /* Tipografia -- Outfit nos títulos, Geist no corpo e Geist Mono nos
-     dados (escolha 26/11). As três são auto-hospedadas: o site fica
-     igual no Windows, Mac e celular e não depende do Google Fonts no
-     runtime. `sans-serif`/`monospace` no fim são o degrau de fallback
-     se o arquivo local falhar. */
-  --font-display: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Tipografia (05/12, pedido do usuário: a tipografia da Apple). No
+     iPhone, iPad e Mac o texto usa a fonte do próprio aparelho, a SF Pro
+     (-apple-system no Safari, BlinkMacSystemFont no Chrome do Mac). A SF
+     Pro não pode ser hospedada num site (a licença da Apple não permite),
+     então no Windows e no Android entra a Inter auto-hospedada, a mais
+     parecida com ela. Geist Mono só em código. */
+  --font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
   --font-mono: 'Geist Mono', monospace;
   /* Números na Inter variável (opsz + algarismos tabulares). A Geist Mono
      fica só para código (API, exemplos). */
-  --font-num: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
 
   /* Escala tipográfica -- os tamanhos da Apple: 12, 13, 14, 17, 18, 21,
      24, 32, 48 e 64px. */
@@ -386,9 +387,9 @@ summary:focus-visible,
   vertical-align: -0.15em;
 }
 
-/* Ícones da Phosphor (05/12): forma cheia num quadro de 256, sem traço.
-   O "traço" já vem desenhado (16/256, ~1,5 px em 24 px). Os que têm
-   versão cheia trazem as duas: .ic-l (contorno) e .ic-c (cheia). */
+/* Ícones da Framework7 Icons (05/12), no estilo dos SF Symbols: forma
+   cheia num quadro de 56, sem traço (o contorno já vem desenhado). Os que
+   têm versão cheia trazem as duas: .ic-l (contorno) e .ic-c (cheia). */
 .icone-ph {
   fill: currentColor;
   stroke: none;

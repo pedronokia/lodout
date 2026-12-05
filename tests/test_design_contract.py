@@ -151,7 +151,9 @@ def test_fontes_oficiais_autohospedadas():
     """26/11, escolha do usuário: Outfit (títulos), Geist (corpo) e
     Geist Mono (dados). Auto-hospedadas porque o CSP de produção é
     `default-src 'self'` -- um @import do Google Fonts seria bloqueado
-    e o visitante cairia no fallback do sistema."""
+    e o visitante cairia no fallback do sistema. 05/12, pedido do
+    usuário (tipografia da Apple): a fonte do sistema vem primeiro, o
+    que dá a SF Pro no iPhone, iPad e Mac; a Inter fica para os outros."""
     css = _css()
     for familia, arquivo, pesos in (
         ("Inter", "inter-latin-opsz-normal.woff2", "100 900"),
@@ -161,10 +163,10 @@ def test_fontes_oficiais_autohospedadas():
         assert f'src: url("fonts/{arquivo}?v=1") format("woff2");' in css
         assert f"font-weight: {pesos};" in css
     assert css.count("font-display: swap;") >= 3
-    assert "--font-display: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;" in css
-    assert "--font-sans: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;" in css
+    assert "--font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
+    assert "--font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
     assert "--font-mono: 'Geist Mono', monospace;" in css
-    assert "--font-num: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;" in css
+    assert "--font-num: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
 
 
 def test_fallback_com_a_medida_das_fontes():
@@ -238,7 +240,7 @@ def test_titulos_outfit_700_e_escala_32_48_64():
     css = _css()
     titulos = _bloco(css, "h1, h2, h3")
     assert "font-family: var(--font-display);" in titulos
-    assert "--font-display: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;" in css
+    assert "--font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
     assert "font-weight: 700;" in titulos
     assert "letter-spacing: -0.025em;" in titulos
     assert "line-height: 1.15;" in titulos

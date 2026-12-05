@@ -434,14 +434,14 @@ document.addEventListener("error", function (e) {
       selo.setAttribute("aria-label", "Nota " + (subiu ? "subiu" : "caiu") + " " + Math.abs(nota - antes) + " pontos desde sua última visita");
       var seta = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       seta.setAttribute("class", "icone-ui icone-ph icone-ui-seta-" + (subiu ? "cima" : "baixo"));
-      seta.setAttribute("viewBox", "0 0 256 256");
+      seta.setAttribute("viewBox", "0 0 56 56");
       seta.setAttribute("aria-hidden", "true");
       seta.setAttribute("focusable", "false");
       var tracado = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      // Mesmos desenhos de seta-cima/seta-baixo em partials/_icons.html (Phosphor).
+      // Mesmos desenhos de seta-cima/seta-baixo em partials/_icons.html (Framework7 Icons).
       tracado.setAttribute("d", subiu
-        ? "M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"
-        : "M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z");
+        ? "M27.988 50.137c1.22 0 2.11-.844 2.11-2.063V17.207l-.188-4.992l7.008 7.687l5.344 5.25c.375.375.937.563 1.476.563c1.172 0 2.04-.89 2.04-2.04c0-.562-.212-1.054-.657-1.523L29.56 6.566c-.446-.468-.985-.703-1.57-.703c-.563 0-1.102.235-1.548.703L10.88 22.152c-.445.47-.656.961-.656 1.524c0 1.148.867 2.039 2.015 2.039c.563 0 1.125-.188 1.5-.563l5.32-5.25l7.032-7.71l-.188 5.015v30.867c0 1.219.867 2.063 2.086 2.063"
+        : "M27.988 5.863c-1.218 0-2.086.844-2.086 2.063v30.867l.188 5.016l-7.031-7.711l-5.32-5.25c-.376-.375-.938-.563-1.5-.563c-1.15 0-2.016.89-2.016 2.04c0 .562.21 1.054.656 1.523L26.44 49.434c.446.468.985.703 1.547.703c.586 0 1.125-.235 1.57-.703L45.12 33.848c.445-.47.656-.961.656-1.524c0-1.148-.867-2.039-2.039-2.039c-.539 0-1.101.188-1.476.563l-5.344 5.25l-7.008 7.687l.188-4.992V7.926c0-1.219-.89-2.063-2.11-2.063");
       seta.appendChild(tracado);
       selo.appendChild(seta);
       selo.appendChild(document.createTextNode(" " + Math.abs(nota - antes)));

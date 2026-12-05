@@ -462,18 +462,20 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   Tab real, o Chromium já rola respeitando `scroll-padding-bottom`; nada a
   fazer (um script de rolagem extra atrapalhava a rolagem suave).
 
-- Ícones (05/12, `tests/test_icones.py`): os de interface são da Phosphor
-  (MIT, peso "regular", forma cheia no quadro de 256, classe `icone-ph`;
-  licença em `partials/LICENSE-phosphor.txt`). O usuário pediu "os melhores"
-  depois de ver Lucide, Hugeicons, Solar, Tabler e MingCute aplicados nos
-  botões; a escolha da Phosphor foi do agente (acabamento, 6 pesos,
-  versão cheia, MIT sem crédito). Os que têm versão cheia trazem
-  `.ic-l`/`.ic-c`: a cheia aparece na página atual (`aria-current`) e na
-  estrela marcada. Armas, luva, "dados limitados" e Steam seguem com o
-  desenho próprio em traço (quadro de 24). Ícone novo: copie o miolo de
-  `@phosphor-icons/core/assets/regular` (e `fill`), sem misturar outra
-  biblioteca. Nada de `fill: none`/`stroke` em `.icone-ui` nas regras
-  novas: apaga o desenho da Phosphor.
+- Ícones e fonte (05/12, `tests/test_icones.py`): pedido do usuário, "a
+  tipografia e os ícones da Apple". SF Pro e SF Symbols NÃO podem ir para o
+  site (a licença da Apple só permite em apps para os aparelhos dela), então:
+  fonte = pilha do sistema primeiro (`-apple-system, BlinkMacSystemFont`, que
+  dá a SF Pro no iPhone/iPad/Mac) e Inter auto-hospedada no resto; ícones =
+  Framework7 Icons (MIT, estilo SF Symbols, forma cheia no quadro de 56,
+  classe `icone-ph`; licença em `partials/LICENSE-framework7-icons.txt`).
+  Antes disso o usuário viu Phosphor, Lucide, Hugeicons, Solar, Tabler e
+  MingCute e pediu "os melhores". Os que têm `-fill` trazem `.ic-l`/`.ic-c`:
+  a cheia aparece na página atual (`aria-current`) e na estrela marcada.
+  Armas, faca, luva, "dados limitados" e Steam seguem com o desenho próprio
+  em traço (quadro de 24). Ícone novo: copie o `body` de `@iconify-json/f7`
+  (e o `-fill`), sem misturar outra biblioteca. Nada de `fill: none`/`stroke`
+  em `.icone-ui` nas regras novas: apaga o desenho cheio.
 
 - Topo (05/12, `tests/test_topo_menu_conta.py`): logado, a pílula
   [foto nome ▾] é o `<summary>` de `details.menu-conta` (abre sem JS) com
