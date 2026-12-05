@@ -147,6 +147,20 @@ def proxima_patente_por_desbloqueadas(n: int) -> "dict | None":
     return None
 
 
+def trilha_patentes(n: int) -> list[dict]:
+    atual_nome = patente_por_desbloqueadas(n)
+    trilha: list[dict] = []
+    for minimo, nome in PATENTES:
+        if nome == atual_nome:
+            estado = "atual"
+        elif n >= minimo:
+            estado = "conquistada"
+        else:
+            estado = "futura"
+        trilha.append({"minimo": minimo, "nome": nome, "estado": estado})
+    return trilha
+
+
 def load_equipped(steamid: str, path: "Path | str | None" = None) -> "str | None":
     """Retorna o ID da borda equipada (ou None se nenhuma estiver ativa)."""
     dados = user_store.load_user_json(steamid, KIND, {}, path=path)
@@ -282,6 +296,7 @@ def avaliar_recompensas(steamid: str, path: "Path | str | None" = None) -> dict:
         "progresso_total_pct": int(round((desbloqueadas_n / len(itens)) * 100)),
         "patente": patente_por_desbloqueadas(desbloqueadas_n),
         "proxima_patente": proxima_patente_por_desbloqueadas(desbloqueadas_n),
+        "trilha_patentes": trilha_patentes(desbloqueadas_n),
         "borda_equipada": equipada_id,
         "borda_equipada_obj": equipada_obj,
         "metricas": {

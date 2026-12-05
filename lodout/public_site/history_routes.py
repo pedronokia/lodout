@@ -55,10 +55,34 @@ def listar():
         })
     vendidos.sort(key=lambda v: -v["ts"])
     total_vendidos = sum(v.get("pnl") or 0 for v in brutos)
+    total_recebido = sum(v.get("net_received") or 0 for v in brutos)
+    total_pago = sum((v.get("buy_cost") or 0) * int(v.get("quantity") or 1) for v in brutos)
+    no_lucro_n = sum(1 for v in brutos if (v.get("pnl") or 0) > 0)
+    resumo_vendas = None
+    if brutos:
+        roi_pct = ((total_vendidos / total_pago) * 100.0) if total_pago > 0 else None
+        if roi_pct is not None:
+            sinal_roi = "+" if roi_pct > 0 else ""
+            roi_txt = f"{sinal_roi}{roi_pct:.1f}% sobre o pago".replace(".", ",")
+        else:
+            roi_txt = "já sem a taxa da Steam"
+        taxa_lucro = int(round((no_lucro_n / len(brutos)) * 100))
+        resumo_vendas = {
+            "lucro_fmt": ("+" if total_vendidos > 0 else "") + fmt.brl(total_vendidos),
+            "lucro_classe": ("valor-positivo" if total_vendidos > 0 else
+                             "valor-negativo" if total_vendidos < 0 else ""),
+            "roi_txt": roi_txt,
+            "recebido_fmt": fmt.brl(total_recebido),
+            "pago_fmt": fmt.brl(total_pago),
+            "total_vendas": len(brutos),
+            "no_lucro_n": no_lucro_n,
+            "taxa_lucro_pct": taxa_lucro,
+        }
 
     return render_template(
         "conta_historico.html",
         vendidos=vendidos,
+        resumo_vendas=resumo_vendas,
         vendidos_total_fmt=("+" if total_vendidos > 0 else "") + fmt.brl(total_vendidos),
         vendidos_total_classe=("valor-positivo" if total_vendidos > 0 else
                                "valor-negativo" if total_vendidos < 0 else ""),

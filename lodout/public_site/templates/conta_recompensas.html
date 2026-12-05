@@ -83,6 +83,16 @@
         <button type="submit" class="botao-secundario recompensa-btn-remover">Remover borda</button>
       </form>
       {% endif %}
+      {% if recompensas.trilha_patentes %}
+      <ol class="recompensas-trilha" aria-label="Escala de patentes do Lodout">
+        {% for etapa in recompensas.trilha_patentes %}
+        <li class="recompensas-trilha-item trilha-{{ etapa.estado }}"{% if etapa.estado == 'atual' %} aria-current="step"{% endif %}>
+          <span class="recompensas-trilha-meta">{{ etapa.minimo }}{% if etapa.minimo == 1 %} borda{% else %} bordas{% endif %}</span>
+          <span class="recompensas-trilha-nome">{{ etapa.nome }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+      {% endif %}
     </section>
 
     <div class="recompensas-barra-topo">

@@ -160,3 +160,34 @@ def test_como_usar_menciona_recompensas_e_comparar_explica_fluxo_atual(cliente):
     html_cmp = r_cmp.get_data(as_text=True)
     assert "Nenhum item selecionado" in html_cmp
     assert "abra um item" in html_cmp.lower()
+
+
+def test_trilha_patentes_marca_estados_corretos():
+    trilha = user_rewards.trilha_patentes(5)
+    assert len(trilha) == 6
+    estados = {e["nome"]: e["estado"] for e in trilha}
+    assert estados["Recruta"] == "conquistada"
+    assert estados["Operador"] == "conquistada"
+    assert estados["Analista"] == "atual"
+    assert estados["Colecionador"] == "futura"
+    assert estados["Elite Lodout"] == "futura"
+
+
+def test_recompensas_mostra_trilha_e_historico_mostra_kpis(cliente):
+    sid = "76561198000000088"
+    _logar(cliente, sid)
+    r_rec = cliente.get("/conta/recompensas")
+    html_rec = r_rec.get_data(as_text=True)
+    assert r_rec.status_code == 200
+    assert 'class="recompensas-trilha"' in html_rec
+    assert "Elite Lodout" in html_rec
+
+    user_vendidos.adicionar(sid, "AK-47 | Redline (Field-Tested)", 100.0, 150.0, 1)
+    r_hist = cliente.get("/conta/historico")
+    html_hist = r_hist.get_data(as_text=True)
+    assert r_hist.status_code == 200
+    assert 'class="historico-kpis"' in html_hist
+    assert "Lucro líquido" in html_hist
+    assert "Total recebido" in html_hist
+    assert "Total pago" in html_hist
+    assert "Vendas no lucro" in html_hist

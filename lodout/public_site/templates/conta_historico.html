@@ -34,6 +34,31 @@
 
     {% include "partials/_subnav_conta.html" %}
 
+    {% if resumo_vendas %}
+    <section class="historico-kpis" aria-label="Resumo das suas vendas">
+      <div class="historico-kpi">
+        <span class="historico-kpi-rotulo">Lucro líquido</span>
+        <strong class="historico-kpi-valor {{ resumo_vendas.lucro_classe }}">{{ resumo_vendas.lucro_fmt }}</strong>
+        <span class="historico-kpi-sub">{{ resumo_vendas.roi_txt }}</span>
+      </div>
+      <div class="historico-kpi">
+        <span class="historico-kpi-rotulo">Total recebido</span>
+        <strong class="historico-kpi-valor">{{ resumo_vendas.recebido_fmt }}</strong>
+        <span class="historico-kpi-sub">já sem a taxa da Steam</span>
+      </div>
+      <div class="historico-kpi">
+        <span class="historico-kpi-rotulo">Total pago</span>
+        <strong class="historico-kpi-valor">{{ resumo_vendas.pago_fmt }}</strong>
+        <span class="historico-kpi-sub">{{ resumo_vendas.total_vendas }} {{ "venda registrada" if resumo_vendas.total_vendas == 1 else "vendas registradas" }}</span>
+      </div>
+      <div class="historico-kpi">
+        <span class="historico-kpi-rotulo">Vendas no lucro</span>
+        <strong class="historico-kpi-valor">{{ resumo_vendas.no_lucro_n }} de {{ resumo_vendas.total_vendas }}</strong>
+        <span class="historico-kpi-sub">{{ resumo_vendas.taxa_lucro_pct }}% com resultado positivo</span>
+      </div>
+    </section>
+    {% endif %}
+
     {# Itens vendidos: o que vendemos e o lucro #}
     <h2 class="secao-titulo" id="vendidos">Itens vendidos</h2>
     {% if vendidos %}

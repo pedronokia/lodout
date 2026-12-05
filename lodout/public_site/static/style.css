@@ -22632,3 +22632,156 @@ main#conteudo {
 .pagina-texto :not(pre) > code {
   white-space: nowrap;
 }
+
+
+/* === WAVE 31: TRILHA DE PATENTES EM /RECOMPENSAS E FAIXA KPI EM /HISTORICO === */
+.recompensas-resumo {
+  flex-wrap: wrap;
+}
+
+.recompensas-trilha {
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: var(--sp-3) 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.recompensas-trilha-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+  min-width: 0;
+}
+
+.recompensas-trilha-meta {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+}
+
+.recompensas-trilha-nome {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recompensas-trilha-item.trilha-conquistada {
+  border-color: color-mix(in srgb, var(--positive) 32%, transparent);
+  background: color-mix(in srgb, var(--positive) 8%, transparent);
+}
+
+.recompensas-trilha-item.trilha-conquistada .recompensas-trilha-nome {
+  color: var(--text-bright);
+}
+
+.recompensas-trilha-item.trilha-conquistada .recompensas-trilha-meta {
+  color: var(--positive);
+}
+
+.recompensas-trilha-item.trilha-atual {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: var(--accent-soft);
+}
+
+.recompensas-trilha-item.trilha-atual .recompensas-trilha-nome,
+.recompensas-trilha-item.trilha-atual .recompensas-trilha-meta {
+  color: var(--accent-bright);
+}
+
+.historico-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 0 var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.historico-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+}
+
+.historico-kpi:nth-child(2n) {
+  border-right: 0;
+}
+
+.historico-kpi:nth-last-child(-n+2) {
+  border-bottom: 0;
+}
+
+.historico-kpi-rotulo {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.historico-kpi-valor {
+  color: var(--text-bright);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.0625rem, 4.4vw, var(--fs-titulo));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.historico-kpi-valor.valor-positivo {
+  color: var(--positive);
+}
+
+.historico-kpi-valor.valor-negativo {
+  color: var(--danger);
+}
+
+.historico-kpi-sub {
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  line-height: 1.35;
+}
+
+@media (min-width: 641px) {
+  .recompensas-trilha {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .historico-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .historico-kpi {
+    padding: 16px 18px;
+    border-bottom: 0;
+  }
+
+  .historico-kpi:nth-child(2n) {
+    border-right: 1px solid var(--border);
+  }
+
+  .historico-kpi:last-child {
+    border-right: 0;
+  }
+
+  .historico-kpi-valor {
+    font-size: var(--fs-titulo);
+  }
+}
