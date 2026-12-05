@@ -471,9 +471,12 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `_paginas_conta` (`_conta_link.html`), além do `_subnav_conta.html`.
   O fundo do topo é sólido (`--chrome-fundo`): sem o desfoque (wave-23b),
   fundo translúcido deixava o texto aparecer por trás. A sombra ao rolar é
-  só CSS (`animation-timeline: scroll()`), sem script. Entre 680 e 880 px
-  o topo é UMA linha (busca/filtros só com ícone, foto sem nome); abaixo
-  de 680 o menu volta para a 2ª linha porque não cabe ao lado.
+  só CSS (`animation-timeline: scroll()`), sem script. Entre 641 e 880 px
+  o topo é UMA linha (filtros só com ícone, "Buscar" só de 760 px para
+  cima, foto sem nome); até 640 o menu vai para a barra de baixo. No
+  computador o nome da conta é cortado em 140 px (112 px entre 881 e
+  1023): com 200 px, um nome de 32 caracteres derrubava a conta para a
+  2ª linha a 1440 px. Nome inteiro no `title` da pílula e no menu.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

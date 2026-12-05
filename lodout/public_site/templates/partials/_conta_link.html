@@ -31,7 +31,7 @@
   {% set _paginas_conta = ('account.conta', 'watchlist.listar', 'watchlist.listar_favoritos', 'history.listar', 'rewards.listar') %}
   <span class="barra-acoes">
     <details class="menu-conta">
-      <summary class="conta-pill{{ ' ativo' if request.endpoint in _paginas_conta else '' }}" title="Menu da conta">
+      <summary class="conta-pill{{ ' ativo' if request.endpoint in _paginas_conta else '' }}" title="Menu da conta{{ (": " ~ usuario.persona_name) if usuario and usuario.persona_name else "" }}">
         {% if avatar_local %}
         <img class="conta-avatar{% if avatar_borda_classe %} {{ avatar_borda_classe }}{% endif %}" src="{{ url_for('account.avatar') }}" alt="" width="24" height="24" decoding="async">
         {% endif %}

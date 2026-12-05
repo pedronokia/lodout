@@ -22017,13 +22017,13 @@ header.topo { background: var(--chrome-fundo); }
 }
 
 /* === TOPO DO TABLET NUMA LINHA SÓ (05/12) ===
-   Entre 680 e 880 px (iPad em pé, janela estreita) o topo usava duas
-   linhas (90 px): marca, busca e conta em cima e o menu sozinho embaixo.
-   Agora tudo cabe numa linha, como no computador: a busca e os filtros
-   ficam só com o ícone (os nomes continuam no aria-label e no title) e,
-   com foto, a conta mostra a foto e a seta. Abaixo de 680 px as duas
-   linhas continuam, porque o menu não cabe ao lado. */
-@media (min-width: 680px) and (max-width: 880px) {
+   Entre 641 e 880 px (iPad em pé, celular deitado, janela estreita) o
+   topo usava duas linhas (90 px): marca, busca e conta em cima e o menu
+   sozinho embaixo. Agora tudo cabe numa linha, como no computador: os
+   filtros ficam só com o ícone, "Buscar" aparece a partir de 760 px (os
+   nomes continuam no aria-label e no title) e, com foto, a conta mostra
+   a foto e a seta. Até 640 px o menu vai para a barra de baixo. */
+@media (min-width: 641px) and (max-width: 880px) {
   .topo-linha,
   .topo-linha:has(> .entrar-cta) {
     display: flex;
@@ -22038,7 +22038,6 @@ header.topo { background: var(--chrome-fundo); }
     margin-left: 4px;
   }
   .topo-linha > .topo-busca-grupo { margin-left: auto; }
-  header.topo .spotlight-gatilho-txt,
   header.topo .filtro-topo-txt,
   header.topo .spotlight-gatilho-kbd,
   header.topo .entrar-com-steam { display: none; }
@@ -22050,6 +22049,20 @@ header.topo { background: var(--chrome-fundo); }
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+
+@media (min-width: 641px) and (max-width: 759px) {
+  header.topo .spotlight-gatilho-txt { display: none; }
+}
+
+/* Nome longo na pílula da conta (05/12). O nome da Steam vai até 32
+   caracteres; com 200 px a pílula passava de 260 px e, a 1440 px, descia
+   para uma segunda linha. O nome inteiro fica no "Conectado como" do menu. */
+@media (min-width: 881px) {
+  header.topo .conta-pill .conta-nome { max-width: 140px; }
+}
+@media (min-width: 881px) and (max-width: 1023px) {
+  header.topo .conta-pill .conta-nome { max-width: 112px; }
 }
 
 /* Alto do menu da conta: quem está conectado. No celular e no tablet a

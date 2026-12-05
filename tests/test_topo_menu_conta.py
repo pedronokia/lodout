@@ -91,11 +91,13 @@ def test_menu_diz_quem_esta_conectado(client, monkeypatch):
 def test_topo_do_tablet_numa_linha_e_menu_sem_movimento_se_pedido():
     css = (_STATIC / "style.css").read_text(encoding="utf-8")
     bloco = css[css.index("=== TOPO DO TABLET NUMA LINHA SÓ (05/12) ==="):]
-    assert "@media (min-width: 680px) and (max-width: 880px) {" in bloco
+    assert "@media (min-width: 641px) and (max-width: 880px) {" in bloco
     assert "flex-wrap: nowrap;" in bloco
     # Os nomes da busca e dos filtros só somem da tela: o botão segue
-    # com aria-label (leitor de tela) e title (mouse).
-    assert "header.topo .spotlight-gatilho-txt," in bloco
+    # com aria-label (leitor de tela) e title (mouse). "Buscar" volta a
+    # aparecer a partir de 760 px, onde cabe.
+    assert "header.topo .filtro-topo-txt," in bloco
+    assert "@media (min-width: 641px) and (max-width: 759px) {\n  header.topo .spotlight-gatilho-txt { display: none; }" in bloco
     assert ".menu-conta[open] .menu-conta-lista { animation: none; }" in css
 
 
@@ -103,3 +105,15 @@ def test_botoes_da_busca_tem_nome_sem_o_texto_visivel(client):
     html = client.get("/").data.decode("utf-8")
     assert 'id="gatilho-spotlight" title="Buscar skin ou caixa (Ctrl+K)" aria-label="Buscar skin ou caixa"' in html
     assert 'title="Filtros do catálogo" aria-label="Filtros"' in html
+
+
+def test_nome_longo_nao_derruba_a_conta_para_outra_linha(client, monkeypatch):
+    # Nome da Steam vai até 32 caracteres: no computador a pílula corta o
+    # nome com reticências e o nome inteiro fica no title e no menu.
+    css = (_STATIC / "style.css").read_text(encoding="utf-8")
+    bloco = css[css.index("Nome longo na pílula da conta (05/12)"):]
+    assert "@media (min-width: 881px) {\n  header.topo .conta-pill .conta-nome { max-width: 140px; }" in bloco
+    assert "@media (min-width: 881px) and (max-width: 1023px) {\n  header.topo .conta-pill .conta-nome { max-width: 112px; }" in bloco
+    _logar(client, monkeypatch)
+    html = client.get("/").data.decode("utf-8")
+    assert 'title="Menu da conta: Fulano"' in html
