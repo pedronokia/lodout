@@ -16,7 +16,7 @@ ENTRADAS = [
             "Ao rolar a página, o topo ganha uma sombra leve e um fundo sólido; antes o texto da página aparecia fraco por trás dele.",
             "No tablet (iPad em pé, celular deitado ou janela estreita), o topo cabe numa linha só: o menu deixou de ficar sozinho numa segunda linha embaixo. Para caber, os filtros mostram só o ícone, e a busca também quando a tela é mais estreita.",
             "Nome de conta comprido não empurra mais a conta para uma segunda linha no topo: o nome é cortado com reticências e aparece inteiro ao passar o mouse e no menu da conta.",
-            "O menu da conta mostra no alto com qual conta você está conectado, útil no celular, onde aparece só a foto.",
+            "O menu da conta mostra no alto com qual conta você está conectado, útil no celular, onde aparece só a foto. Nome comprido aparece inteiro ali, em até duas linhas.",
         ],
     },
     {

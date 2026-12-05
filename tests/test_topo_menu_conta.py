@@ -117,3 +117,15 @@ def test_nome_longo_nao_derruba_a_conta_para_outra_linha(client, monkeypatch):
     _logar(client, monkeypatch)
     html = client.get("/").data.decode("utf-8")
     assert 'title="Menu da conta: Fulano"' in html
+
+
+def test_menu_mostra_o_nome_inteiro_em_ate_duas_linhas():
+    # Na pílula o nome é cortado; no menu ele quebra em até 2 linhas, em
+    # vez de ser cortado de novo com reticências.
+    css = (_STATIC / "style.css").read_text(encoding="utf-8")
+    regra = css[css.index(".menu-conta-lista .menu-conta-quem strong {"):]
+    regra = regra[:regra.index("}")]
+    assert "-webkit-line-clamp: 2;" in regra
+    assert "overflow-wrap: anywhere;" in regra
+    quem = css[css.index(".menu-conta-lista .menu-conta-quem {"):]
+    assert "text-overflow: ellipsis" not in quem[:quem.index("}")]

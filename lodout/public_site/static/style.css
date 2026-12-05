@@ -22074,12 +22074,21 @@ header.topo { background: var(--chrome-fundo); }
   color: var(--text-muted);
   font-size: var(--fs-2xs);
   line-height: 1.35;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 260px;
+  max-width: 240px;
 }
-.menu-conta-lista .menu-conta-quem strong { color: var(--text-bright); font-weight: 600; }
+/* O nome vai na linha de baixo e pode quebrar em duas: na pílula ele já
+   aparece cortado, então aqui é onde a pessoa lê o nome inteiro. */
+.menu-conta-lista .menu-conta-quem strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin-top: 2px;
+  color: var(--text-bright);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
 /* O menu entra com um esmaecer curto (120 ms), sem atrasar o clique;
    quem pede menos movimento no sistema vê o menu aparecer direto. */
 @keyframes menu-conta-entra {
