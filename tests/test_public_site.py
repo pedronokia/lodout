@@ -1574,7 +1574,7 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
 def test_titulos_das_paginas_usam_o_nome_lodout(client):
     """Decisão de 2026-11-11: nos títulos de página o nome é "Lodout"
     (G maiúsculo). O resto do texto do site continua "lodout"."""
-    assert "<title>Lodout — análise do mercado de skins de Counter-Strike 2</title>" in client.get("/").data.decode("utf-8")
+    assert "<title>Lodout</title>" in client.get("/").data.decode("utf-8")
     ranking = client.get("/ranking").data.decode("utf-8")
     assert "<title>Ranking — Lodout</title>" in ranking
     assert "— lodout</title>" not in ranking
@@ -5116,7 +5116,7 @@ def test_index_traduz_caixa_igual_coluna_item(client, monkeypatch, tmp_path):
 
     assert ">CS:GO Weapon · 2013</span>" in body
     assert 'title="Caixa CS:GO Weapon (descontinuada, 2013)"' in body
-    assert "<title>Lodout — análise do mercado de skins de Counter-Strike 2</title>" in body
+    assert "<title>Lodout</title>" in body
 
 
 def test_feed_e_api_nao_leem_historico_de_todos_os_itens(

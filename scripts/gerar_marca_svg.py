@@ -94,19 +94,22 @@ def marca() -> str:
             f'<path fill="{LETRA}" d="{letras}"/></svg>')
 
 
-def _icone_corpo() -> str:
+def _icone_corpo(c: float = 26, x: float = 8, base: float = 90,
+                 margem: float = 3) -> str:
     """Etiqueta 100 x 100 com "lod" / "out" no maior tamanho que cabe com
-    margem dos dois chanfros (escolha do usuário em 05/12)."""
-    c, x, base, track, passo = 26, 8, 90, 0.6, 1.55
-    alt = 60.0
+    margem dos dois chanfros (escolha do usuário em 05/12). `c` é o
+    chanfro; o ícone da aba usa um menor, mais quadrado."""
+    track, passo = 0.6, 1.55
+    alt = 70.0
     while alt > 5:
         partes, ok = [], True
         for i, t in enumerate(("lod", "out")):
             x0, y0, x1, _ = _limites(t, alt, track)
             b = base - (1 - i) * alt * passo
             topo = b + y0
-            direita = 100 - max(0, c - (100 - b)) - 3
-            if x + topo < c + 3 or x + (x1 - x0) > direita or topo < 4:
+            direita = 100 - max(0, c - (100 - b)) - margem
+            if (x + topo < c + margem or x + (x1 - x0) > direita
+                    or topo < max(margem, 4)):
                 ok = False
                 break
             partes.append(_texto(t, alt, track, x, b))
@@ -122,8 +125,12 @@ def favicon() -> str:
     etiqueta "lod" / "out" do avatar do grupo na Steam, ocupando o quadro
     inteiro, sem o quadrado escuro em volta (que deixava as letras pequenas
     demais em 16 px)."""
+    # Chanfro de 14 (não 26) e margens menores: mais quadrado e com as
+    # letras ~20% maiores (pedido do usuário: "mais quadrado, que ocupe
+    # mais espaço").
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" '
-            f'role="img" aria-label="Lodout">{_icone_corpo()}</svg>')
+            f'role="img" aria-label="Lodout">'
+            f'{_icone_corpo(c=14, x=5, base=94, margem=2)}</svg>')
 
 
 def aplicativo() -> str:
