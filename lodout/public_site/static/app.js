@@ -433,12 +433,15 @@ document.addEventListener("error", function (e) {
       selo.title = "Nota " + (subiu ? "subiu" : "caiu") + " de " + antes + " para " + nota + " desde sua última visita";
       selo.setAttribute("aria-label", "Nota " + (subiu ? "subiu" : "caiu") + " " + Math.abs(nota - antes) + " pontos desde sua última visita");
       var seta = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      seta.setAttribute("class", "icone-ui icone-ui-seta-" + (subiu ? "cima" : "baixo"));
-      seta.setAttribute("viewBox", "0 0 24 24");
+      seta.setAttribute("class", "icone-ui icone-ph icone-ui-seta-" + (subiu ? "cima" : "baixo"));
+      seta.setAttribute("viewBox", "0 0 256 256");
       seta.setAttribute("aria-hidden", "true");
       seta.setAttribute("focusable", "false");
       var tracado = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      tracado.setAttribute("d", subiu ? "m18 15-6-6-6 6M12 9v12" : "m18 9-6 6-6-6m6 6V3");
+      // Mesmos desenhos de seta-cima/seta-baixo em partials/_icons.html (Phosphor).
+      tracado.setAttribute("d", subiu
+        ? "M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"
+        : "M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z");
       seta.appendChild(tracado);
       selo.appendChild(seta);
       selo.appendChild(document.createTextNode(" " + Math.abs(nota - antes)));

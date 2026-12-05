@@ -386,6 +386,16 @@ summary:focus-visible,
   vertical-align: -0.15em;
 }
 
+/* Ícones da Phosphor (05/12): forma cheia num quadro de 256, sem traço.
+   O "traço" já vem desenhado (16/256, ~1,5 px em 24 px). Os que têm
+   versão cheia trazem as duas: .ic-l (contorno) e .ic-c (cheia). */
+.icone-ph {
+  fill: currentColor;
+  stroke: none;
+}
+
+.icone-ph .ic-c { display: none; }
+
 /* Silhuetas de categoria: preenchidas, porque em 15px um contorno
    fino de arma não se lê. */
 .icone-ui-rifle,
@@ -402,12 +412,19 @@ summary:focus-visible,
   stroke: none;
 }
 
-.icone-ui-favorito {
-  fill: none;
-  transition: fill var(--dur-base) var(--ease-standard);
-}
+/* Versão cheia: estrela marcada e página atual (barra do celular, menu
+   e subnav da conta). */
+.botao-favorito.favoritado .icone-ui-favorito .ic-l,
+#botao-favoritos.ativo .icone-ui-favorito .ic-l,
+.botao-filtro-favorito-item[aria-pressed="true"] .icone-ui-favorito .ic-l,
+.botao-filtro-favorito-item.ativo .icone-ui-favorito .ic-l,
+[aria-current="page"] > .icone-ph .ic-l { display: none; }
 
-.botao-favorito.favoritado .icone-ui-favorito { fill: currentColor; }
+.botao-favorito.favoritado .icone-ui-favorito .ic-c,
+#botao-favoritos.ativo .icone-ui-favorito .ic-c,
+.botao-filtro-favorito-item[aria-pressed="true"] .icone-ui-favorito .ic-c,
+.botao-filtro-favorito-item.ativo .icone-ui-favorito .ic-c,
+[aria-current="page"] > .icone-ph .ic-c { display: inline; }
 
 .icone-ui-aviso { margin-right: 5px; }
 
@@ -1509,7 +1526,6 @@ footer.rodape .rodape-base a:hover {
 }
 
 #botao-favoritos:hover .icone-ui { transform: rotate(-12deg) scale(1.08); }
-#botao-favoritos.ativo .icone-ui-favorito { fill: currentColor; }
 
 @media (prefers-reduced-motion: reduce) {
   #botao-favoritos:hover .icone-ui { transform: none; }
@@ -6974,9 +6990,6 @@ box-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
 .botao-compartilhar .icone-ui {
   width: 16px;
   height: 16px;
-  stroke: currentColor;
-  stroke-width: 2;
-  fill: none;
 }
 
 .gauge-barras {
@@ -7092,7 +7105,7 @@ circle.grafico-ponto-interativo:hover {
 
 .botao-compartilhar.copiado .icone-ui-check {
   display: inline-block;
-  stroke: var(--positive);
+  color: var(--positive);
 }
 
 /* ==========================================================================
@@ -8729,7 +8742,6 @@ h3,
 .conta-sair .icone-ui {
   width: 14px;
   height: 14px;
-  stroke-width: 2px;
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
   flex-shrink: 0;
 }
@@ -8881,7 +8893,6 @@ h3,
 
 .botao-filtro-favorito-item[aria-pressed="true"] .icone-ui-favorito,
 .botao-filtro-favorito-item.ativo .icone-ui-favorito {
-  fill: currentColor;
   color: var(--accent);
 }
 
