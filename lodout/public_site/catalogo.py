@@ -891,6 +891,12 @@ def resumo() -> dict:
             saida["cotacao_ts"] = salvo.get("ts")
         except Exception:
             pass
+    try:
+        cob = cobertura_precos()
+    except Exception:  # painel não pode derrubar o health
+        cob = None
+    if cob:
+        saida["cobertura_precos"] = cob
     # 01/12: sem URL nem body da Steam no endpoint público.
     saida["fatias_puladas"] = [
         {**f, "detalhe_404": _detalhe_404_publico(f.get("detalhe_404"))}
@@ -902,6 +908,81 @@ def resumo() -> dict:
                 saida["retomar"].get("detalhe_404")),
         }
     return saida
+
+
+# Wave 18 (05/12): painel da idade dos preços do catálogo. A busca esconde
+# o item cujo preço passa de `_VALIDADE_DIAS` (escolha A de 01/12); sem fonte
+# nova, os ~17 mil parados desde 23-27/11 saem entre 23 e 27/12. Isto mede
+# quantos são, de que categoria, quanto são anunciados e quando saem, para a
+# revisão de 18/12. Só contagens, sem nomes; cache de 5 min.
+_COBERTURA_CACHE: dict = {"ts": 0.0, "dados": None}
+_COBERTURA_TTL_S = 300.0
+_FAIXAS_ANUNCIOS = ((0, 0, "0"), (1, 9, "1-9"), (10, 99, "10-99"), (100, None, "100+"))
+_FAIXAS_PRECO_BRL = ((0, 1, "ate_1"), (1, 10, "1-10"), (10, 100, "10-100"), (100, None, "100+"))
+
+
+def cobertura_precos(agora: "float | None" = None) -> "dict | None":
+    usar_cache = agora is None
+    agora = time.time() if agora is None else agora
+    if usar_cache and agora - _COBERTURA_CACHE["ts"] < _COBERTURA_TTL_S:
+        return _COBERTURA_CACHE["dados"]
+    conn = _conectar_leitura()
+    if conn is None:
+        return None
+    try:
+        linhas = conn.execute(
+            "SELECT categoria, preco, a_venda, atualizado_em FROM itens").fetchall()
+    finally:
+        conn.close()
+    taxa = cambio()
+    dia = 86400.0
+    out = {"total": len(linhas), "validade_dias": _VALIDADE_DIAS,
+           "por_idade": {"ate_36h": 0, "ate_7d": 0, "ate_30d": 0, "mais_30d": 0},
+           "por_categoria": {}, "parados_por_anuncios": {}, "parados_por_preco_brl": {},
+           "saem_da_busca": {}}
+    for f in _FAIXAS_ANUNCIOS:
+        out["parados_por_anuncios"][f[2]] = 0
+    for f in _FAIXAS_PRECO_BRL:
+        out["parados_por_preco_brl"][f[2]] = 0
+    out["parados_por_preco_brl"]["sem_preco"] = 0
+    fuso_br = -3 * 3600
+    for cat, preco, a_venda, ts in linhas:
+        idade = agora - float(ts or 0)
+        faixa = ("ate_36h" if idade <= 1.5 * dia else "ate_7d" if idade <= 7 * dia
+                 else "ate_30d" if idade <= _VALIDADE_DIAS * dia else "mais_30d")
+        out["por_idade"][faixa] += 1
+        c = out["por_categoria"].setdefault(cat or "?", {
+            "total": 0, "frescos": 0, "parados": 0,
+            "anuncios_frescos": 0, "anuncios_parados": 0})
+        c["total"] += 1
+        anuncios = int(a_venda or 0)
+        if idade <= 7 * dia:
+            c["frescos"] += 1
+            c["anuncios_frescos"] += anuncios
+            continue
+        c["parados"] += 1
+        c["anuncios_parados"] += anuncios
+        for ini, fim, rot in _FAIXAS_ANUNCIOS:
+            if anuncios >= ini and (fim is None or anuncios <= fim):
+                out["parados_por_anuncios"][rot] += 1
+                break
+        if preco and taxa:
+            brl = float(preco) * taxa
+            for ini, fim, rot in _FAIXAS_PRECO_BRL:
+                if brl >= ini and (fim is None or brl < fim):
+                    out["parados_por_preco_brl"][rot] += 1
+                    break
+        else:
+            out["parados_por_preco_brl"]["sem_preco"] += 1
+        sai = float(ts or 0) + _VALIDADE_DIAS * dia
+        if sai > agora:
+            d = time.strftime("%Y-%m-%d", time.gmtime(sai + fuso_br))
+            out["saem_da_busca"][d] = out["saem_da_busca"].get(d, 0) + 1
+    out["saem_da_busca"] = dict(sorted(out["saem_da_busca"].items()))
+    out["ts"] = agora
+    if usar_cache:
+        _COBERTURA_CACHE.update(ts=agora, dados=out)
+    return out
 
 
 # ── Leitura (o site) ─────────────────────────────────────────────────

@@ -189,6 +189,22 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   parados desde 23-27/11 saem da busca entre 23 e 27/12.** Revisão da
   cobertura agendada para 18/12, antes do 1º corte, para confirmar ou
   adiar; o prazo pode ser mudado em `_VALIDADE_DIAS`.
+  **Painel da idade dos preços (Wave 18, 05/12):** `/api/health` ->
+  `catalogo` -> `cobertura_precos` (`catalogo.cobertura_precos`, só
+  contagens, cache de 5 min): `por_idade`, `por_categoria`
+  (frescos/parados e anúncios), parados por anúncios e por preço em reais,
+  e `saem_da_busca` (quantos saem em cada dia). Medido no sitemap em
+  05/12: 17.146 parados (16.330 com preço de 23/11; ~340 de 15 a 22/11, que
+  saem da busca já entre 15 e 22/12), 10.279 deles adesivos.
+  **Fonte candidata, NÃO ligada (05/12):** o arquivo público
+  `prices.csgotrader.app/latest/steam.json` (extensão CSGOTrader, atualizado
+  a cada ~8 h, ~5,5 MB, 48.840 itens, campos `last_24h/7d/30d/90d` em dólar)
+  tem 17.145 dos 17.146 parados pelo nome e 13.543 com preço de 24 h.
+  Contra o menor anúncio do catálogo (60 itens frescos), a razão reais ÷
+  dólar ficou em 5,69 (80% entre 5,38 e 6,04), a mesma escala do câmbio.
+  O código da extensão é GPL-3.0, mas o arquivo de preços NÃO tem termos
+  publicados: usar só com o ok do usuário. O proxy desta sessão bloqueia o
+  host; a VM precisa ser testada.
 - Itens a mais com nota (`public_site/itens_extras.py`, 2026-11-16; degrau 2 em
   2026-11-19; volta a 100 em 2026-11-25): os mais anunciados do catálogo (sem
   adesivos, a partir de R$ 1) somam-se aos alvos da coleta;
