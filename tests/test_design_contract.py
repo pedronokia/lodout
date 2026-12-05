@@ -297,21 +297,26 @@ def test_vitrine_tem_regua_vertical_unica():
 def test_svgs_dos_icones_sao_a_marca_oficial():
     """05/12 (desenho do usuário): marca oficial "Etiqueta" -- etiqueta
     branca com os cantos opostos chanfrados e as letras em contorno escuro,
-    sem TM e sem <text> (não depende da fonte). O favicon e o app trazem o
-    ícone "lod/out" num quadrado escuro #0B0E14. Todos saem de
-    scripts/gerar_marca_svg.py."""
+    sem TM e sem <text> (não depende da fonte). O app traz o ícone
+    "lod/out" num quadrado escuro #0B0E14; o favicon, só a etiqueta branca
+    sem letras num círculo escuro (escolha do usuário, 05/12). Todos saem
+    de scripts/gerar_marca_svg.py."""
     static = STYLE.parent
     svg = (static / "favicon.svg").read_text(encoding="utf-8")
     app = (static / "logo-escura-app.svg").read_text(encoding="utf-8")
     partial = (static.parent / "templates" / "partials" / "_logo_svg.html").read_text(encoding="utf-8")
 
     for fonte in (svg, app, partial):
-        assert 'fill="#FFFFFF"' in fonte and 'fill="#07090D"' in fonte
+        assert 'fill="#FFFFFF"' in fonte
         assert "TM" not in fonte and "™" not in fonte
         assert "<text" not in fonte
         assert "#3B82F6" not in fonte            # anel de 30/11 saiu
+    for fonte in (app, partial):
+        assert 'fill="#07090D"' in fonte         # letras em contorno escuro
 
-    assert 'viewBox="0 0 100 100"' in svg and 'fill="#0B0E14"' in svg
+    assert 'viewBox="0 0 100 100"' in svg
+    assert '<circle cx="50" cy="50" r="50" fill="#0B0E14"/>' in svg
+    assert 'fill="#07090D"' not in svg           # favicon sem letras
     assert 'viewBox="0 0 512 512"' in app
     # Fundo escuro do tema e margem de segurança no quadrado do app.
     assert '<rect width="512" height="512" fill="#0B0E14"/>' in app

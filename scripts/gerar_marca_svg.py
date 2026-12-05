@@ -10,8 +10,9 @@ desenho não depender da fonte carregada no navegador nem no rasterizador.
 
 Saídas:
 - `templates/partials/_logo_svg.html`: marca completa do topo e do rodapé.
-- `static/favicon.svg`: ícone pequeno, "lod" / "out" em duas linhas na
-  etiqueta, dentro de um quadrado escuro (aparece em aba clara e escura).
+- `static/favicon.svg`: ícone da aba e dos favoritos: só a etiqueta
+  branca, sem letras, num círculo escuro (escolha do usuário em 05/12:
+  "lod/out" a 16 px ficava estranho na barra de favoritos).
 - `static/logo-escura-app.svg`: o mesmo ícone no quadrado inteiro escuro,
   com margem para a máscara do iOS/Android.
 - `static/logo-L.svg`: símbolo de reserva do cartão de compartilhamento.
@@ -116,10 +117,14 @@ def _icone_corpo() -> str:
 
 
 def favicon() -> str:
+    """Círculo escuro com a etiqueta branca quase quadrada (chanfros de 32,
+    a mesma inclinação da marca), 58% do lado, no centro. Sem letras: a
+    forma é que identifica o site no tamanho de 16 px."""
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" '
             'role="img" aria-label="Lodout">'
-            f'<rect width="100" height="100" rx="22" fill="{FUNDO}"/>'
-            f'<g transform="translate(10 10) scale(0.8)">{_icone_corpo()}</g></svg>')
+            f'<circle cx="50" cy="50" r="50" fill="{FUNDO}"/>'
+            '<g transform="translate(21 21) scale(0.58)">'
+            f'<path fill="{BRANCO}" d="{_etiqueta(100, 100, 32, 4, 8)}"/></g></svg>')
 
 
 def aplicativo() -> str:
