@@ -133,3 +133,7 @@ def _sem_historico_de_notas_nem_online_de_outro_teste():
             p = paths.DATA_DIR / (base + extra)
             if p.exists():
                 p.unlink()
+    for nome in ("afiliados_cliques.json", "afiliados_cliques.json.lock"):
+        p = paths.DATA_DIR / nome
+        if p.exists():
+            p.unlink()

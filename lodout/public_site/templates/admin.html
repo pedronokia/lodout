@@ -122,6 +122,32 @@
       <p class="status status-vazio">Nenhuma busca sem resultado ainda.</p>
     {% endif %}
 
+    <h2 class="secao-titulo" id="parceiros">Cliques em lojas parceiras</h2>
+    <p>Contagem anônima dos cliques de saída nas páginas de itens. Só aparecem no site as lojas com código configurado no ambiente.</p>
+    {% if afiliados_info and afiliados_info.ativos %}
+    <p><strong>Lojas ativas:</strong> {% for p in afiliados_info.ativos %}{{ p.nome }}{% if p.cupom %} (cupom <code>{{ p.cupom }}</code>){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+    {% else %}
+    <p class="status status-vazio">Nenhuma loja parceira ativa. Configure no GitHub (Settings → Secrets and variables → Actions) alguma das variáveis: {% for env_nome in afiliados_info.envs_disponiveis %}<code>{{ env_nome }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+    {% endif %}
+    {% if afiliados_info and afiliados_info.total %}
+    <ul>
+      <li><strong>Total de cliques:</strong> {{ afiliados_info.total }} ({{ afiliados_info.ultimos_7d }} nos últimos 7 dias · {{ afiliados_info.ultimos_30d }} em 30 dias)</li>
+      {% for nome_loja, qtd in afiliados_info.por_parceiro %}
+      <li>{{ nome_loja }} — {{ qtd }}x</li>
+      {% endfor %}
+    </ul>
+    {% if afiliados_info.por_item %}
+    <p><strong>Itens mais clicados:</strong></p>
+    <ul>
+      {% for nome_item, qtd in afiliados_info.por_item %}
+      <li>{{ nome_item }} — {{ qtd }}x</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% else %}
+      <p class="status status-vazio">Nenhum clique em loja parceira registrado ainda.</p>
+    {% endif %}
+
     <h2 class="secao-titulo">Ciclo em andamento</h2>
     {% if progresso %}
       <p>[{{ progresso.indice }}/{{ progresso.total }}] {{ progresso.item }} — atualizado {{ progresso.idade }}.</p>

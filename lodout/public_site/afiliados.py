@@ -1,0 +1,303 @@
+"""Links de afiliados para lojas parceiras e contador anônimo de cliques.
+
+Cada loja parceira só aparece no site quando a variável de ambiente
+correspondente (`LODOUT_AFILIADO_*`) está preenchida. Sem nenhuma variável
+definida, o bloco não é renderizado e a rota `/ir/<slug>` responde 404.
+
+O contador de cliques segue a mesma filosofia de `buscas.py` e `visits.py`:
+nenhum dado pessoal por visitante, apenas totais agregados por parceiro,
+por dia (últimos 90 dias) e por item (até 200 itens mais clicados), gravados
+com escrita atômica em `DATA_DIR/afiliados_cliques.json`.
+"""
+from __future__ import annotations
+
+import contextlib
+import json
+import re
+import threading
+from datetime import date, timedelta
+from pathlib import Path
+from urllib.parse import urlencode
+
+from lodout import _paths
+from lodout._ambiente import ambiente
+from lodout._paths import atomic_write_text, load_json_record
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
+
+_CAP_ITENS = 200
+_CAP_DIAS = 90
+_MAX_CODIGO = 64
+_MAX_ITEM = 160
+_LOCK = threading.Lock()
+_RE_CONTROLE = re.compile(r"[\x00-\x1f\x7f]")
+
+# Lista fixa de lojas parceiras aceitas (allowlist fechada — impede open
+# redirect em `/ir/<slug>`). Ordem de exibição na página do item.
+PARCEIROS: tuple[dict, ...] = (
+    {
+        "slug": "dashskins",
+        "nome": "DashSkins",
+        "env": "AFILIADO_DASHSKINS",
+        "env_cupom": "AFILIADO_DASHSKINS_CUPOM",
+        "resumo": "Loja brasileira com pagamento via PIX",
+        "base_url": "https://dashskins.com.br/",
+        "param_item": "search",
+        "param_ref": "ref",
+        "params_fixos": {},
+    },
+    {
+        "slug": "neshastore",
+        "nome": "NeshaStore",
+        "env": "AFILIADO_NESHASTORE",
+        "env_cupom": "AFILIADO_NESHASTORE_CUPOM",
+        "resumo": "Loja brasileira com pagamento via PIX",
+        "base_url": "https://neshastore.com/",
+        "param_item": "search",
+        "param_ref": "ref",
+        "params_fixos": {},
+    },
+    {
+        "slug": "csfloat",
+        "nome": "CSFloat",
+        "env": "AFILIADO_CSFLOAT",
+        "env_cupom": None,
+        "resumo": "Mercado entre jogadores, com taxa reduzida",
+        "base_url": "https://csfloat.com/search",
+        "param_item": "market_hash_name",
+        "param_ref": "ref",
+        "params_fixos": {"sort_by": "lowest_price", "type": "buy_now"},
+    },
+    {
+        "slug": "skinport",
+        "nome": "Skinport",
+        "env": "AFILIADO_SKINPORT",
+        "env_cupom": None,
+        "resumo": "Sem taxa para quem compra",
+        "base_url": "https://skinport.com/market",
+        "param_item": "search",
+        "param_ref": "r",
+        "params_fixos": {},
+    },
+    {
+        "slug": "tradeit",
+        "nome": "Tradeit",
+        "env": "AFILIADO_TRADEIT",
+        "env_cupom": None,
+        "resumo": "Compra e troca com entrega imediata",
+        "base_url": "https://tradeit.gg/csgo/store",
+        "param_item": "search",
+        "param_ref": "aff",
+        "params_fixos": {},
+    },
+    {
+        "slug": "dmarket",
+        "nome": "DMarket",
+        "env": "AFILIADO_DMARKET",
+        "env_cupom": None,
+        "resumo": "Mercado global de skins",
+        "base_url": "https://dmarket.com/ingame-items/item-list/csgo-skins",
+        "param_item": "title",
+        "param_ref": "ref",
+        "params_fixos": {},
+    },
+)
+
+_PARCEIROS_POR_SLUG: dict[str, dict] = {p["slug"]: p for p in PARCEIROS}
+
+
+def _caminho_padrao() -> Path:
+    return Path(_paths.DATA_DIR) / "afiliados_cliques.json"
+
+
+def _limpar_texto(valor: "str | None", limite: int) -> str:
+    if not valor:
+        return ""
+    limpo = _RE_CONTROLE.sub("", str(valor)).strip()
+    return limpo[:limite]
+
+
+def _config_parceiro(spec: dict) -> "dict | None":
+    """Devolve o parceiro pronto se tiver código de afiliado ou cupom ativo."""
+    codigo = _limpar_texto(ambiente(spec["env"]), _MAX_CODIGO)
+    cupom = (
+        _limpar_texto(ambiente(spec["env_cupom"]), _MAX_CODIGO)
+        if spec.get("env_cupom")
+        else ""
+    )
+    if not codigo and not cupom:
+        return None
+    return {
+        "slug": spec["slug"],
+        "nome": spec["nome"],
+        "resumo": spec["resumo"],
+        "codigo": codigo,
+        "cupom": cupom,
+        "env": "LODOUT_" + spec["env"],
+    }
+
+
+def ativos() -> list[dict]:
+    """Parceiros configurados no ambiente atual (na ordem de exibição)."""
+    saida = []
+    for spec in PARCEIROS:
+        cfg = _config_parceiro(spec)
+        if cfg is not None:
+            saida.append(cfg)
+    return saida
+
+
+def links_do_item(item_name: str) -> list[dict]:
+    """Lista de parceiros ativos para exibir na página de um item."""
+    nome_limpo = _limpar_texto(item_name, _MAX_ITEM)
+    if not nome_limpo:
+        return []
+    return ativos()
+
+
+def destino_parceiro(slug: str, item_name: str = "") -> "str | None":
+    """Monta a URL final de redirecionamento de um parceiro ativo.
+
+    Retorna None se o slug não estiver na allowlist ou não estiver ativado
+    no ambiente — evita qualquer possibilidade de open redirect.
+    """
+    spec = _PARCEIROS_POR_SLUG.get((slug or "").strip().lower())
+    if spec is None:
+        return None
+    cfg = _config_parceiro(spec)
+    if cfg is None:
+        return None
+    params: dict[str, str] = dict(spec.get("params_fixos") or {})
+    nome_limpo = _limpar_texto(item_name, _MAX_ITEM)
+    if nome_limpo:
+        params[spec["param_item"]] = nome_limpo
+    if cfg["codigo"]:
+        params[spec["param_ref"]] = cfg["codigo"]
+    if not params:
+        return spec["base_url"]
+    return f"{spec['base_url']}?{urlencode(params)}"
+
+
+@contextlib.contextmanager
+def _lock_arquivo(alvo: Path):
+    """Serializa leitura-modificação-escrita entre threads e workers."""
+    with _LOCK:
+        if fcntl is None:  # pragma: no cover
+            yield
+            return
+        lock_path = Path(f"{alvo}.lock")
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(lock_path, "a") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def _carregar_dados(p: Path) -> dict:
+    bruto = load_json_record(p, {})
+    if not isinstance(bruto, dict):
+        bruto = {}
+    return {
+        "total": int(bruto.get("total", 0) or 0),
+        "por_parceiro": dict(bruto.get("por_parceiro") or {})
+        if isinstance(bruto.get("por_parceiro"), dict) else {},
+        "por_dia": dict(bruto.get("por_dia") or {})
+        if isinstance(bruto.get("por_dia"), dict) else {},
+        "por_item": dict(bruto.get("por_item") or {})
+        if isinstance(bruto.get("por_item"), dict) else {},
+    }
+
+
+def registrar_clique(
+    slug: str,
+    item_name: str = "",
+    path: "Path | str | None" = None,
+    hoje: "date | None" = None,
+) -> None:
+    """Soma 1 clique anônimo para um parceiro conhecido."""
+    slug_limpo = (slug or "").strip().lower()
+    if slug_limpo not in _PARCEIROS_POR_SLUG:
+        return
+    p = Path(path) if path is not None else _caminho_padrao()
+    dia_iso = (hoje or date.today()).isoformat()
+    nome_limpo = _limpar_texto(item_name, _MAX_ITEM)
+    with _lock_arquivo(p):
+        dados = _carregar_dados(p)
+        dados["total"] = int(dados["total"]) + 1
+        dados["por_parceiro"][slug_limpo] = int(
+            dados["por_parceiro"].get(slug_limpo, 0)
+        ) + 1
+        dados["por_dia"][dia_iso] = int(dados["por_dia"].get(dia_iso, 0)) + 1
+        if len(dados["por_dia"]) > _CAP_DIAS:
+            dias_recentes = sorted(dados["por_dia"].keys())[-_CAP_DIAS:]
+            dados["por_dia"] = {d: dados["por_dia"][d] for d in dias_recentes}
+        if nome_limpo:
+            dados["por_item"][nome_limpo] = int(
+                dados["por_item"].get(nome_limpo, 0)
+            ) + 1
+            if len(dados["por_item"]) > _CAP_ITENS:
+                topo = sorted(
+                    dados["por_item"].items(), key=lambda kv: (-kv[1], kv[0])
+                )[:_CAP_ITENS]
+                dados["por_item"] = dict(topo)
+        try:
+            atomic_write_text(p, json.dumps(dados, ensure_ascii=False))
+        except OSError:
+            pass
+
+
+def resumo_admin(
+    path: "Path | str | None" = None,
+    hoje: "date | None" = None,
+    limite_itens: int = 10,
+) -> dict:
+    """Resumo agregado de parceiros ativos e cliques para o `/admin`."""
+    p = Path(path) if path is not None else _caminho_padrao()
+    dados = _carregar_dados(p)
+    ref_hoje = hoje or date.today()
+    corte_7d = (ref_hoje - timedelta(days=6)).isoformat()
+    corte_30d = (ref_hoje - timedelta(days=29)).isoformat()
+    ultimos_7d = 0
+    ultimos_30d = 0
+    for dia_iso, qtd in dados["por_dia"].items():
+        if not isinstance(dia_iso, str):
+            continue
+        q = int(qtd or 0)
+        if dia_iso >= corte_30d:
+            ultimos_30d += q
+        if dia_iso >= corte_7d:
+            ultimos_7d += q
+    por_parceiro = sorted(
+        (
+            (
+                _PARCEIROS_POR_SLUG[s]["nome"]
+                if s in _PARCEIROS_POR_SLUG else s,
+                int(q or 0),
+            )
+            for s, q in dados["por_parceiro"].items()
+            if int(q or 0) > 0
+        ),
+        key=lambda kv: (-kv[1], kv[0]),
+    )
+    por_item = sorted(
+        (
+            (nome, int(q or 0))
+            for nome, q in dados["por_item"].items()
+            if int(q or 0) > 0
+        ),
+        key=lambda kv: (-kv[1], kv[0]),
+    )[:limite_itens]
+    return {
+        "ativos": ativos(),
+        "envs_disponiveis": ["LODOUT_" + spec["env"] for spec in PARCEIROS],
+        "total": int(dados["total"]),
+        "ultimos_7d": ultimos_7d,
+        "ultimos_30d": ultimos_30d,
+        "por_parceiro": por_parceiro,
+        "por_item": por_item,
+    }

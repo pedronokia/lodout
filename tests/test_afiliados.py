@@ -1,0 +1,265 @@
+"""Testes da estrutura de afiliados (lojas parceiras, `/ir/<slug>` e `/admin`)."""
+from __future__ import annotations
+
+import json
+import time
+from datetime import date, timedelta
+from urllib.parse import parse_qs, urlparse
+
+import pytest
+
+from lodout import scan_store
+from lodout.public_site import afiliados, catalogo, server
+
+
+@pytest.fixture
+def _sem_env_afiliados(monkeypatch):
+    for spec in afiliados.PARCEIROS:
+        monkeypatch.delenv("LODOUT_" + spec["env"], raising=False)
+        if spec.get("env_cupom"):
+            monkeypatch.delenv("LODOUT_" + spec["env_cupom"], raising=False)
+
+
+@pytest.fixture
+def client(_sem_env_afiliados, tmp_path, monkeypatch):
+    monkeypatch.setattr(server, "_ADMIN_PASSWORD_HASH", "")
+    app = server.create_app()
+    app.config["TESTING"] = True
+    return app.test_client()
+
+
+def _salvar_scan_minimo(tmp_path, monkeypatch, nome="AK-47 | Redline (Field-Tested)"):
+    original_load = scan_store.load_last_scan
+    p = tmp_path / "scanner_last.json"
+    resultados = [
+        {
+            "name": nome,
+            "score": 82,
+            "price": 120.5,
+            "case_label": "Operation Phoenix Weapon Case",
+            "pump_risk": {"level": "low"},
+            "breakdown": [{"factor": "book", "delta": 20, "label": "Mais gente querendo comprar"}],
+        }
+    ]
+    scan_store.save_last_scan("Rifles", resultados, path=p)
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: original_load(path=p))
+
+
+def test_padrao_sem_env_nao_ativa_parceiros(_sem_env_afiliados):
+    assert afiliados.ativos() == []
+    assert afiliados.links_do_item("AK-47 | Redline (Field-Tested)") == []
+    assert afiliados.destino_parceiro("tradeit", "AK-47 | Redline (Field-Tested)") is None
+    assert afiliados.destino_parceiro("csfloat", "AK-47 | Redline (Field-Tested)") is None
+
+
+def test_links_do_item_ignora_nome_vazio(monkeypatch, _sem_env_afiliados):
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout")
+    assert afiliados.links_do_item("   ") == []
+
+
+def test_destino_parceiro_gera_deep_links_seguros(monkeypatch, _sem_env_afiliados):
+    monkeypatch.setenv("LODOUT_AFILIADO_CSFLOAT", "lodout_cf")
+    monkeypatch.setenv("LODOUT_AFILIADO_SKINPORT", "lodout_sp")
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout_tr")
+    monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout_dm")
+    monkeypatch.setenv("LODOUT_AFILIADO_DASHSKINS", "lodout_ds")
+    monkeypatch.setenv("LODOUT_AFILIADO_NESHASTORE", "lodout_ns")
+
+    item = "★ Karambit | Doppler & Fade (Factory New)"
+
+    u_cf = urlparse(afiliados.destino_parceiro("csfloat", item))
+    assert u_cf.scheme == "https" and u_cf.netloc == "csfloat.com"
+    q_cf = parse_qs(u_cf.query)
+    assert q_cf["market_hash_name"] == [item]
+    assert q_cf["ref"] == ["lodout_cf"]
+    assert q_cf["sort_by"] == ["lowest_price"]
+
+    u_sp = urlparse(afiliados.destino_parceiro("skinport", item))
+    assert u_sp.netloc == "skinport.com"
+    assert parse_qs(u_sp.query) == {"search": [item], "r": ["lodout_sp"]}
+
+    u_tr = urlparse(afiliados.destino_parceiro("tradeit", item))
+    assert u_tr.netloc == "tradeit.gg"
+    assert parse_qs(u_tr.query) == {"search": [item], "aff": ["lodout_tr"]}
+
+    u_dm = urlparse(afiliados.destino_parceiro("dmarket", item))
+    assert u_dm.netloc == "dmarket.com"
+    assert parse_qs(u_dm.query) == {"title": [item], "ref": ["lodout_dm"]}
+
+    u_ds = urlparse(afiliados.destino_parceiro("dashskins", item))
+    assert u_ds.netloc == "dashskins.com.br"
+    assert parse_qs(u_ds.query) == {"search": [item], "ref": ["lodout_ds"]}
+
+    u_ns = urlparse(afiliados.destino_parceiro("neshastore", item))
+    assert u_ns.netloc == "neshastore.com"
+    assert parse_qs(u_ns.query) == {"search": [item], "ref": ["lodout_ns"]}
+
+
+def test_cupom_sozinho_ativa_loja_br_sem_ref_vazio(monkeypatch, _sem_env_afiliados):
+    monkeypatch.setenv("LODOUT_AFILIADO_DASHSKINS_CUPOM", "LODOUT")
+    ativos = afiliados.ativos()
+    assert len(ativos) == 1
+    assert ativos[0]["slug"] == "dashskins"
+    assert ativos[0]["cupom"] == "LODOUT"
+
+    url = afiliados.destino_parceiro("dashskins", "AK-47 | Redline (Field-Tested)")
+    parsed = urlparse(url)
+    assert parsed.netloc == "dashskins.com.br"
+    qs = parse_qs(parsed.query)
+    assert qs == {"search": ["AK-47 | Redline (Field-Tested)"]}
+    assert "ref" not in qs
+    # Sem item e sem ref cai na base_url limpa.
+    assert afiliados.destino_parceiro("dashskins", "") == "https://dashskins.com.br/"
+
+
+def test_destino_parceiro_bloqueia_slug_desconhecido_e_controle(monkeypatch, _sem_env_afiliados):
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout\r\nX-Injected: 1")
+    assert afiliados.destino_parceiro("evil.com", "AK-47") is None
+    assert afiliados.destino_parceiro("", "AK-47") is None
+
+    url = afiliados.destino_parceiro("tradeit", "AK-47\r\nSet-Cookie: x=1")
+    assert "\r" not in url and "\n" not in url
+    qs = parse_qs(urlparse(url).query)
+    assert qs["aff"] == ["lodoutX-Injected: 1"]
+
+
+def test_contador_cliques_agregado_e_limites(tmp_path):
+    p = tmp_path / "afiliados_cliques.json"
+    hoje = date(2026, 12, 5)
+
+    # Slug desconhecido é ignorado.
+    afiliados.registrar_clique("nao_existe", "Item X", path=p, hoje=hoje)
+    assert not p.exists()
+
+    afiliados.registrar_clique("tradeit", "AK-47 | Redline (Field-Tested)", path=p, hoje=hoje)
+    afiliados.registrar_clique("tradeit", "AK-47 | Redline (Field-Tested)", path=p, hoje=hoje - timedelta(days=3))
+    afiliados.registrar_clique("csfloat", "AWP | Asiimov (Field-Tested)", path=p, hoje=hoje - timedelta(days=15))
+    afiliados.registrar_clique("csfloat", "AWP | Asiimov (Field-Tested)", path=p, hoje=hoje - timedelta(days=45))
+
+    res = afiliados.resumo_admin(path=p, hoje=hoje)
+    assert res["total"] == 4
+    assert res["ultimos_7d"] == 2
+    assert res["ultimos_30d"] == 3
+    assert dict(res["por_parceiro"]) == {"Tradeit": 2, "CSFloat": 2}
+    assert res["por_item"][0] == ("AK-47 | Redline (Field-Tested)", 2)
+
+
+def test_contador_respeita_teto_de_dias_e_itens(tmp_path):
+    p = tmp_path / "afiliados_cliques.json"
+    base = date(2026, 1, 1)
+    for i in range(95):
+        afiliados.registrar_clique("tradeit", f"Item {i}", path=p, hoje=base + timedelta(days=i))
+    for i in range(95, 210):
+        afiliados.registrar_clique("tradeit", f"Item {i}", path=p, hoje=base + timedelta(days=94))
+
+    bruto = json.loads(p.read_text(encoding="utf-8"))
+    assert len(bruto["por_dia"]) == afiliados._CAP_DIAS
+    assert len(bruto["por_item"]) == afiliados._CAP_ITENS
+
+
+def test_item_page_sem_parceiros_nao_renderiza_bloco(client, tmp_path, monkeypatch):
+    _salvar_scan_minimo(tmp_path, monkeypatch)
+    resp = client.get("/item/AK-47%20%7C%20Redline%20%28Field-Tested%29")
+    assert resp.status_code == 200
+    body = resp.data.decode("utf-8")
+    assert "onde-comprar" not in body
+    assert "Outras lojas para pesquisar este item" not in body
+
+
+def test_item_page_com_parceiros_renderiza_links_sponsored_e_aviso(
+    client, tmp_path, monkeypatch
+):
+    _salvar_scan_minimo(tmp_path, monkeypatch)
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout")
+    monkeypatch.setenv("LODOUT_AFILIADO_DASHSKINS_CUPOM", "LODOUT")
+
+    resp = client.get("/item/AK-47%20%7C%20Redline%20%28Field-Tested%29")
+    assert resp.status_code == 200
+    body = resp.data.decode("utf-8")
+    assert "Outras lojas para pesquisar este item" in body
+    assert 'rel="sponsored noopener noreferrer"' in body
+    assert "/ir/tradeit?item=" in body
+    assert "/ir/dashskins?item=" in body
+    assert 'Cupom <code translate="no">LODOUT</code>' in body
+    assert "não altera a nota do item" in body
+    assert "CS2" not in body
+
+
+def test_item_catalogo_com_parceiros_renderiza_bloco(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: None)
+    conn = catalogo.conectar()
+    catalogo.gravar(conn, "SMGs", [
+        {
+            "hash_name": "MP9 | Starlight Protector (Field-Tested)",
+            "price": 15.0,
+            "listings": 42,
+        }
+    ])
+    conn.close()
+    monkeypatch.setenv("LODOUT_AFILIADO_CSFLOAT", "lodout")
+    resp = client.get("/item/MP9%20%7C%20Starlight%20Protector%20%28Field-Tested%29")
+    assert resp.status_code == 200
+    body = resp.data.decode("utf-8")
+    assert "Outras lojas para pesquisar este item" in body
+    assert "/ir/csfloat?item=" in body
+    assert 'rel="sponsored noopener noreferrer"' in body
+
+
+def test_rota_ir_parceiro_redireciona_conta_clique_e_nega_inativo(
+    client, monkeypatch
+):
+    # Inativo -> 404
+    r_inativo = client.get("/ir/tradeit?item=AK-47")
+    assert r_inativo.status_code == 404
+
+    # Desconhecido -> 404 (sem open redirect)
+    r_desc = client.get("/ir/https://evil.example?item=AK-47")
+    assert r_desc.status_code == 404
+
+    # Ativo -> 302 com cabeçalhos de privacidade/SEO e +1 clique
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout_tr")
+    r_ok = client.get("/ir/tradeit?item=AK-47%20%7C%20Redline%20%28Field-Tested%29")
+    assert r_ok.status_code == 302
+    assert r_ok.headers["X-Robots-Tag"] == "noindex, nofollow"
+    assert r_ok.headers["Cache-Control"] == "no-store"
+    assert r_ok.headers["Referrer-Policy"] == "no-referrer"
+    loc = urlparse(r_ok.headers["Location"])
+    assert loc.netloc == "tradeit.gg"
+    assert parse_qs(loc.query)["aff"] == ["lodout_tr"]
+
+    # HEAD não soma clique duplicado
+    r_head = client.head("/ir/tradeit?item=AK-47%20%7C%20Redline%20%28Field-Tested%29")
+    assert r_head.status_code == 302
+
+    res = afiliados.resumo_admin()
+    assert res["total"] == 1
+    assert res["por_parceiro"] == [("Tradeit", 1)]
+
+
+def test_robots_txt_bloqueia_rota_ir(client):
+    corpo = client.get("/robots.txt").data.decode("utf-8")
+    assert "Disallow: /ir\n" in corpo
+
+
+def test_admin_exibe_secao_de_parceiros_e_cliques(monkeypatch, _sem_env_afiliados):
+    from werkzeug.security import generate_password_hash
+
+    monkeypatch.setattr(
+        server, "_ADMIN_PASSWORD_HASH", generate_password_hash("segredo-teste")
+    )
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout")
+    app = server.create_app()
+    app.config["TESTING"] = True
+    c = app.test_client()
+
+    # Dispara 1 clique antes de abrir o admin
+    assert c.get("/ir/tradeit?item=AWP%20%7C%20Redline%20%28Field-Tested%29").status_code == 302
+
+    r_login = c.post("/admin/login", data={"senha": "segredo-teste"})
+    assert r_login.status_code == 302
+
+    body = c.get("/admin").data.decode("utf-8")
+    assert "Cliques em lojas parceiras" in body
+    assert "Tradeit" in body
+    assert "AWP | Redline (Field-Tested)" in body
+

@@ -1,0 +1,26 @@
+{% from "partials/_icons.html" import icone %}
+{#- Bloco de lojas parceiras (afiliados): só aparece quando pelo menos uma
+    variável `LODOUT_AFILIADO_*` está configurada no ambiente. Sem parceiro
+    ativo, não renderiza nada e não altera a página do item. -#}
+{% if parceiros_compra %}
+<section class="conta-revenda onde-comprar" aria-labelledby="titulo-onde-comprar">
+  <h2 class="conta-revenda-titulo" id="titulo-onde-comprar">Outras lojas para pesquisar este item</h2>
+  <ul class="lista-parceiros-compra">
+    {% for p in parceiros_compra %}
+    <li class="parceiro-compra-item">
+      <a class="parceiro-compra-link"
+         href="{{ url_for('ir_parceiro', slug=p.slug, item=item.name) }}"
+         target="_blank"
+         rel="sponsored noopener noreferrer">
+        <span class="parceiro-compra-corpo">
+          <strong class="parceiro-compra-nome">{{ p.nome }}</strong>
+          <span class="parceiro-compra-resumo">{{ p.resumo }}{% if p.cupom %} · Cupom <code translate="no">{{ p.cupom }}</code>{% endif %}</span>
+        </span>
+        <span class="parceiro-compra-acao">Ver ofertas {{ icone("seta-direita") }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="conta-revenda-nota">Links de parceiros: se você comprar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota do item.</p>
+</section>
+{% endif %}

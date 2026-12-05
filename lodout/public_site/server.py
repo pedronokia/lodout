@@ -49,7 +49,7 @@ from lodout import (
 from lodout._paths import DATA_DIR, atomic_write_bytes
 from lodout.localization import localize_name
 from lodout.public_site import (
-    backtest_diario, buscas, catalogo, changelog, charts, db_backup,
+    afiliados, backtest_diario, buscas, catalogo, changelog, charts, db_backup,
     discord_notify, encomenda,
     erro_stats, estaticos_minificados, fmt, icon_cache, latencia,
     notas_historico, og_cards, online,
@@ -778,7 +778,8 @@ def create_app() -> Flask:
                 # aparecia um botão de copiar vazio e "…encomenda, , e %").
                 encomenda_sugestao=None,
                 taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
-                na_conta=na_conta), na_conta)
+                na_conta=na_conta,
+                parceiros_compra=afiliados.links_do_item(name)), na_conta)
         # Página enxuta (21/11, pedido do usuário): sem gráficos, parecidos,
         # outras versões e histórico no ranking. Ícone só deste item.
         _enriquecer_com_icone([item])
@@ -816,7 +817,26 @@ def create_app() -> Flask:
             preco_coletado_txt=_idade_do_preco(item, hist),
             # JSON-LD (bloco 80): oferta só com preço de até 36 h.
             preco_fresco=_preco_fresco(item, scan),
+            parceiros_compra=afiliados.links_do_item(name),
         ), na_conta)
+
+    @app.route("/ir/<slug>")
+    @rate_limit.rate_limited(rate_limit.API_MAX_HITS, rate_limit.API_WINDOW_S)
+    def ir_parceiro(slug: str):
+        """Redireciona para uma loja parceira ativa e conta o clique de forma
+        anônima. Allowlist fechada em `afiliados.PARCEIROS`: slug desconhecido
+        ou sem código configurado responde 404 (sem open redirect)."""
+        item_name = request.args.get("item", "")
+        destino = afiliados.destino_parceiro(slug, item_name)
+        if destino is None:
+            return render_template("404.html"), 404
+        if request.method == "GET":
+            afiliados.registrar_clique(slug, item_name)
+        resp = redirect(destino, code=302)
+        resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+        resp.headers["Cache-Control"] = "no-store"
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        return resp
 
     def _na_sua_conta(name: str):
         """"Na sua conta" na página do item (só com login)."""
@@ -1229,7 +1249,7 @@ def create_app() -> Flask:
         # já nega sem ele (ver rota `admin` abaixo), isto só evita que um
         # crawler sequer tente a URL ou a indexe se alguém linkar por engano.
         texto = (
-            "User-agent: *\nAllow: /\nDisallow: /admin\n"
+            "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /ir\n"
             # O do catálogo antes: o principal fica por último (bloco 76).
             f"Sitemap: {request.url_root}sitemap-catalogo.xml\n"
             f"Sitemap: {request.url_root}sitemap.xml\n")
@@ -1679,6 +1699,7 @@ def create_app() -> Flask:
             visitas_fmt=f"{visitas_total:,}".replace(",", "."),
             mais_buscados=buscas.mais_buscados(limite=20),
             buscas_sem_resultado=buscas.sem_resultado(limite=20),
+            afiliados_info=afiliados.resumo_admin(),
             erros=erros,
             erros_agregados=erros_agregados,
             grafico_erros=grafico_erros,

@@ -69,6 +69,14 @@ jobs:
           SITE_DOMAIN: ${{ secrets.SITE_DOMAIN }}
           ADMIN_DISCORD_WEBHOOK: ${{ secrets.ADMIN_DISCORD_WEBHOOK }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          AFILIADO_DASHSKINS: ${{ secrets.LODOUT_AFILIADO_DASHSKINS || vars.LODOUT_AFILIADO_DASHSKINS }}
+          AFILIADO_DASHSKINS_CUPOM: ${{ secrets.LODOUT_AFILIADO_DASHSKINS_CUPOM || vars.LODOUT_AFILIADO_DASHSKINS_CUPOM }}
+          AFILIADO_NESHASTORE: ${{ secrets.LODOUT_AFILIADO_NESHASTORE || vars.LODOUT_AFILIADO_NESHASTORE }}
+          AFILIADO_NESHASTORE_CUPOM: ${{ secrets.LODOUT_AFILIADO_NESHASTORE_CUPOM || vars.LODOUT_AFILIADO_NESHASTORE_CUPOM }}
+          AFILIADO_CSFLOAT: ${{ secrets.LODOUT_AFILIADO_CSFLOAT || vars.LODOUT_AFILIADO_CSFLOAT }}
+          AFILIADO_SKINPORT: ${{ secrets.LODOUT_AFILIADO_SKINPORT || vars.LODOUT_AFILIADO_SKINPORT }}
+          AFILIADO_TRADEIT: ${{ secrets.LODOUT_AFILIADO_TRADEIT || vars.LODOUT_AFILIADO_TRADEIT }}
+          AFILIADO_DMARKET: ${{ secrets.LODOUT_AFILIADO_DMARKET || vars.LODOUT_AFILIADO_DMARKET }}
           RESTART_CADDY: ${{ inputs.restart_caddy == true || contains(github.event.workflow_run.head_commit.message, '[restart-caddy]') }}
           FORCE_REBUILD: ${{ inputs.force_rebuild == true || contains(github.event.workflow_run.head_commit.message, '[rebuild]') }}
           TARGET_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -76,7 +84,7 @@ jobs:
           host: ${{ secrets.ORACLE_HOST }}
           username: opc
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          envs: SITE_DOMAIN,ADMIN_DISCORD_WEBHOOK,ADMIN_PASSWORD,RESTART_CADDY,FORCE_REBUILD,TARGET_SHA
+          envs: SITE_DOMAIN,ADMIN_DISCORD_WEBHOOK,ADMIN_PASSWORD,RESTART_CADDY,FORCE_REBUILD,TARGET_SHA,AFILIADO_DASHSKINS,AFILIADO_DASHSKINS_CUPOM,AFILIADO_NESHASTORE,AFILIADO_NESHASTORE_CUPOM,AFILIADO_CSFLOAT,AFILIADO_SKINPORT,AFILIADO_TRADEIT,AFILIADO_DMARKET
           script: |
             set -euo pipefail
             cd ~/skinvault
@@ -122,6 +130,14 @@ jobs:
             SITE_DOMAIN="${SITE_DOMAIN:-}" \
               LODOUT_ADMIN_DISCORD_WEBHOOK="${ADMIN_DISCORD_WEBHOOK:-}" \
               LODOUT_ADMIN_PASSWORD="${ADMIN_PASSWORD:-}" \
+              LODOUT_AFILIADO_DASHSKINS="${AFILIADO_DASHSKINS:-}" \
+              LODOUT_AFILIADO_DASHSKINS_CUPOM="${AFILIADO_DASHSKINS_CUPOM:-}" \
+              LODOUT_AFILIADO_NESHASTORE="${AFILIADO_NESHASTORE:-}" \
+              LODOUT_AFILIADO_NESHASTORE_CUPOM="${AFILIADO_NESHASTORE_CUPOM:-}" \
+              LODOUT_AFILIADO_CSFLOAT="${AFILIADO_CSFLOAT:-}" \
+              LODOUT_AFILIADO_SKINPORT="${AFILIADO_SKINPORT:-}" \
+              LODOUT_AFILIADO_TRADEIT="${AFILIADO_TRADEIT:-}" \
+              LODOUT_AFILIADO_DMARKET="${AFILIADO_DMARKET:-}" \
               LODOUT_BUILD_ID="$BUILD_ID" \
               sudo -E docker compose \
               -f docker-compose.public-site.yml -f docker-compose.oracle.yml \
