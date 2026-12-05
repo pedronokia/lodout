@@ -23120,3 +23120,30 @@ main#conteudo {
   .topo-linha .topo-busca-grupo + .barra-acoes,
   .topo-linha .topo-busca-grupo + .entrar-cta { margin-left: -4px; }
 }
+
+/* === MENU DO TOPO: SÓ AS LETRAS BRILHAM (05/12, pedido do usuário) ===
+   "Quero sem essa sombra, só com as letras brilhando" e "brilha quando
+   passa o mouse em cima": a página atual e o item sob o mouse não têm
+   mais o fundo cinza (a cápsula); o texto fica branco com um brilho leve.
+   O anel de foco do teclado continua. */
+@media (min-width: 641px) {
+  header.topo .nav-principal a[aria-current="page"]::before,
+  header.topo .nav-principal a:hover::before {
+    background: transparent;
+    box-shadow: none;
+  }
+  header.topo .nav-principal a {
+    transition: color 0.15s ease, text-shadow 0.15s ease;
+  }
+  header.topo .nav-principal a[aria-current="page"],
+  header.topo .nav-principal a:hover {
+    color: var(--chrome-texto-forte);
+    text-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+  }
+  header.topo .nav-principal a:focus-visible::before {
+    box-shadow: 0 0 0 2px var(--chrome-foco);
+  }
+}
+@media (min-width: 641px) and (prefers-reduced-motion: reduce) {
+  header.topo .nav-principal a { transition: none; }
+}

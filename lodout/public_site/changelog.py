@@ -21,7 +21,7 @@ ENTRADAS = [
             "Ícones novos em todo o site, no estilo dos ícones do iPhone. Na barra de baixo do celular e no menu da conta, o ícone da página aberta aparece cheio, e a estrela fica cheia quando o item está nos favoritos.",
             "No iPhone, iPad e Mac, o texto do site agora usa a fonte do próprio aparelho, a mesma dos apps da Apple. No Windows e no Android continua a fonte de antes, a mais parecida com ela.",
             "Marca nova: a etiqueta branca com \"lodout\", desenhada pelo criador do site. Ela aparece no topo, no rodapé, na prévia ao compartilhar um link e no ícone da aba e do celular, onde vira \"lod\" em cima e \"out\" embaixo para dar para ler mesmo pequena.",
-            "Topo no computador mais arejado: mais espaço em volta da marca, menu no estilo do topo do site da Apple (letra fina e mais espaço entre os itens) e busca e conta mais separadas.",
+            "Topo no computador mais arejado: mais espaço em volta da marca, menu no estilo do topo do site da Apple (letra fina, mais espaço entre os itens e, em vez do fundo cinza, as letras da página atual e do item sob o mouse brilham) e busca e conta mais separadas.",
             "A aba da página inicial agora mostra só \"Lodout\".",
             "Status mais simples: mostra quando os preços foram e serão atualizados, se a última coleta deu certo e quais itens ficaram sem preço, sem os detalhes técnicos de como a coleta funciona.",
             "Ícone da aba e dos favoritos do navegador: a etiqueta com \"lod\" e \"out\" agora ocupa o ícone inteiro, mais quadrada e com letras maiores, igual ao avatar do grupo do Lodout na Steam, e fica mais fácil de ler no tamanho pequeno.",
