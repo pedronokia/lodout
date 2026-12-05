@@ -37,11 +37,12 @@
         {% endif %}
         <span class="visualmente-oculto">Menu da conta: </span><span class="conta-nome">{{ usuario.persona_name if usuario and usuario.persona_name else "Conta" }}</span>
         <span class="conta-seta" aria-hidden="true">{{ icone("chevron-baixo") }}</span>
+        {% if novidades_favoritos %}<span class="conta-ponto-novidade" aria-hidden="true"></span><span class="visualmente-oculto"> ({{ novidades_favoritos }} {{ "novidade" if novidades_favoritos == 1 else "novidades" }} nos favoritos)</span>{% endif %}
       </summary>
       <nav class="menu-conta-lista" aria-label="Páginas da conta">
         <p class="menu-conta-quem">Conectado como <strong>{{ usuario.persona_name if usuario and usuario.persona_name else "sua conta Steam" }}</strong></p>
         <a href="{{ url_for('account.conta') }}"{% if request.endpoint == 'account.conta' %} aria-current="page"{% endif %}>{{ icone("caixa") }}<span>Inventário</span></a>
-        <a href="{{ url_for('watchlist.listar') }}"{% if request.endpoint in ('watchlist.listar', 'watchlist.listar_favoritos') %} aria-current="page"{% endif %}>{{ icone("favorito") }}<span>Favoritos</span></a>
+        <a href="{{ url_for('watchlist.listar') }}"{% if request.endpoint in ('watchlist.listar', 'watchlist.listar_favoritos') %} aria-current="page"{% endif %}>{{ icone("favorito") }}<span>Favoritos</span>{% if novidades_favoritos %}<span class="badge-novidades" title="{{ novidades_favoritos }} {{ 'favorito mudou' if novidades_favoritos == 1 else 'favoritos mudaram' }} desde a sua última visita"><span aria-hidden="true">{{ novidades_favoritos }}</span><span class="visualmente-oculto">, {{ novidades_favoritos }} {{ "novidade" if novidades_favoritos == 1 else "novidades" }}</span></span>{% endif %}</a>
         <a href="{{ url_for('history.listar') }}"{% if request.endpoint == 'history.listar' %} aria-current="page"{% endif %}>{{ icone("grafico") }}<span>Histórico</span></a>
         <a href="{{ url_for('rewards.listar') }}"{% if request.endpoint == 'rewards.listar' %} aria-current="page"{% endif %}>{{ icone("recompensa") }}<span>Recompensas</span></a>
         <a class="menu-conta-sair" href="{{ url_for('account.logout') }}">{{ icone("sair") }}<span>Sair</span></a>

@@ -22175,3 +22175,59 @@ header.topo { background: var(--chrome-fundo); }
   header.topo { transition: none; }
 }
 
+
+/* === NOVIDADES DOS FAVORITOS (Wave 19, 05/12) === */
+.conta-ponto-novidade {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--accent);
+}
+.conta-ponto-novidade[hidden] { display: none; }
+.badge-novidades {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: auto;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #000;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.subnav-conta-link .badge-novidades { margin-left: 6px; }
+.fav-mudou-card { margin-bottom: 16px; }
+.fav-mudou-desde {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: var(--fs-sm);
+}
+.fav-mudou-lista {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.fav-mudou {
+  display: grid;
+  gap: 2px;
+  padding-left: 12px;
+  border-left: 3px solid var(--border);
+}
+.fav-mudou-alerta { border-left-color: var(--accent); }
+.fav-mudou-nota_sobe, .fav-mudou-preco_sobe { border-left-color: var(--positive); }
+.fav-mudou-nota_cai, .fav-mudou-preco_cai { border-left-color: var(--danger); }
+.fav-mudou-linhas {
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.fav-mudou-regra { font-size: var(--fs-xs); }

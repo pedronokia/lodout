@@ -35,6 +35,31 @@
     {% include "partials/_mensagens.html" %}
     {% include "partials/_subnav_conta.html" %}
 
+    {# Wave 19 (05/12): o que mudou desde a última visita (favoritos_novidades). #}
+    {% if items and novidades %}
+    <section class="card fav-mudou-card" aria-labelledby="novidades-titulo">
+      {% if novidades.primeira_visita %}
+      <h2 class="secao-titulo" id="novidades-titulo">O que mudou desde a sua última visita</h2>
+      <p class="status">A partir de agora, o Lodout guarda a nota e o preço dos seus favoritos a cada visita. Na próxima, aparece aqui o que mudou, e o menu da conta avisa com um número.</p>
+      {% elif novidades.novidades %}
+      <h2 class="secao-titulo" id="novidades-titulo">O que mudou desde a sua última visita{% if novidades.desde_txt %} <span class="fav-mudou-desde">({{ novidades.desde_txt }})</span>{% endif %}</h2>
+      <ul class="fav-mudou-lista">
+        {% for n in novidades.novidades[:10] %}
+        <li class="fav-mudou fav-mudou-{{ n.tipo }}">
+          <a class="link-item" href="{{ url_for('item_detail', name=n.name) }}" translate="no">{{ n.name_fmt }}</a>
+          <span class="fav-mudou-linhas">{{ n.linhas|join(". ") }}.</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% if novidades.novidades|length > 10 %}<p class="status">E mais {{ novidades.novidades|length - 10 }} na tabela abaixo.</p>{% endif %}
+      <p class="status fav-mudou-regra">Entra aqui a nota que andou {{ novidades.limiar_nota }} pontos ou mais, o preço que andou {{ novidades.limiar_preco }} ou mais e o alerta que disparou. Não é previsão: só o que já aconteceu.</p>
+      {% else %}
+      <h2 class="secao-titulo" id="novidades-titulo">O que mudou desde a sua última visita</h2>
+      <p class="status">Nada mudou muito{% if novidades.desde_txt %} desde a sua última visita ({{ novidades.desde_txt }}){% endif %}: nenhuma nota andou {{ novidades.limiar_nota }} pontos ou mais, nenhum preço andou {{ novidades.limiar_preco }} ou mais e nenhum alerta novo disparou.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
     {# Revisão 2026-11-16: rótulos visíveis (como na conta) e o alerta no
        Discord, recurso avançado, recolhido em vez de ocupar meio topo. #}
     <div class="card card-adicionar-watchlist">

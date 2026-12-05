@@ -954,7 +954,8 @@ def resumo() -> dict:
         saida["cobertura_precos"] = cob
     try:
         from lodout import fonte_csgotrader
-        saida["csgotrader"] = {"ligado": fonte_csgotrader.ligado(),
+        # A variável que liga fica só no worker; o site lê o estado salvo.
+        saida["csgotrader"] = {"em_uso": fonte_csgotrader.em_uso(),
                                **fonte_csgotrader.resumo()}
     except Exception:
         pass

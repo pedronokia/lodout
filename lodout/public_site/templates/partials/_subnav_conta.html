@@ -6,7 +6,7 @@
   </a>
   <a href="{{ url_for('watchlist.listar') }}"{% if request.endpoint in ('watchlist.listar', 'watchlist.listar_favoritos') %} aria-current="page"{% endif %} class="subnav-conta-link{{ ' subnav-conta-ativo' if request.endpoint in ('watchlist.listar', 'watchlist.listar_favoritos') else '' }}">
     {{ icone("favorito") }}
-    <span>Favoritos</span>
+    <span>Favoritos</span>{% if novidades_favoritos %}<span class="badge-novidades"><span aria-hidden="true">{{ novidades_favoritos }}</span><span class="visualmente-oculto">, {{ novidades_favoritos }} {{ "novidade" if novidades_favoritos == 1 else "novidades" }}</span></span>{% endif %}
   </a>
   <a href="{{ url_for('history.listar') }}"{% if request.endpoint == 'history.listar' %} aria-current="page"{% endif %} class="subnav-conta-link{{ ' subnav-conta-ativo' if request.endpoint == 'history.listar' else '' }}">
     {{ icone("grafico") }}

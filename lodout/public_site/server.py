@@ -345,8 +345,16 @@ def create_app() -> Flask:
         steamid = session.get("steamid")
         if not steamid:
             return {}
+        try:
+            from lodout.public_site.watchlist_routes import contar_novidades
+            novidades_favoritos = contar_novidades(steamid)
+        except Exception:  # o menu nunca derruba a página
+            logging.getLogger(__name__).warning(
+                "contagem de novidades dos favoritos falhou", exc_info=True)
+            novidades_favoritos = 0
         return {
             "usuario": user_store.get_user(steamid),
+            "novidades_favoritos": novidades_favoritos,
             "avatar_local": profile_fetcher.caminho_avatar(steamid) is not None,
             "avatar_borda_classe": user_rewards.classe_borda_ativa(steamid),
         }

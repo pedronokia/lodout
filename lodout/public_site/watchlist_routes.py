@@ -22,7 +22,8 @@ from lodout.localization import localize_name
 from lodout.prices import PriceCache
 from lodout.public_site import (
     encomenda,
-    catalogo, discord_notify, fmt, raridade, user_watchlist, user_webhook,
+    catalogo, discord_notify, favoritos_novidades, fmt, raridade,
+    user_watchlist, user_webhook,
 )
 from lodout.public_site.auth import csrf_protect, csrf_token, login_required
 from lodout.public_site.rate_limit import (
@@ -102,6 +103,7 @@ def _avaliar(items: list[dict]) -> list[dict]:
             **it,
             "preco_abaixo": (it.get("rules") or {}).get("price_below") or it.get("target") or "",
             "name_fmt": localize_name(name),
+            "price": price,
             "price_fmt": fmt.brl(price),
             # Encomenda sugerida (17/11, a mesma do Ranking): a watchlist é
             # a lista do que a pessoa quer comprar; o valor é copiável.
@@ -206,17 +208,24 @@ def listar():
     avaliados = _avaliar(items)
     webhook_url = user_webhook.get_webhook_url(steamid)
     _notificar_discord(steamid, avaliados, webhook_url)
+    # Wave 19 (05/12): o que mudou desde a última visita, sem Discord.
+    novidades = favoritos_novidades.registrar_visita(steamid, avaliados)
     # De quando são os preços (auditoria 29/11: a página não dizia).
     scan = scan_store.load_last_scan()
     idade_precos = (f"Preços coletados {scan_store.idade_txt(scan['ts'])}."
                     if scan and scan.get("ts") else None)
     return render_template(
         "conta_watchlist.html", items=avaliados,
-        idade_precos=idade_precos,
+        idade_precos=idade_precos, novidades=novidades,
         csrf_token=csrf_token(),
         webhook_url=webhook_url,
         erro_webhook=bool(request.args.get("erro_webhook")),
     )
+
+
+def contar_novidades(steamid: str) -> int:
+    """Para o menu da conta (context processor do server)."""
+    return favoritos_novidades.contar(steamid, _avaliar, user_watchlist.load_items)
 
 
 @bp.route("/conta/watchlist/webhook", methods=["POST"])
