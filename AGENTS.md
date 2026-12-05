@@ -196,15 +196,24 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   e `saem_da_busca` (quantos saem em cada dia). Medido no sitemap em
   05/12: 17.146 parados (16.330 com preço de 23/11; ~340 de 15 a 22/11, que
   saem da busca já entre 15 e 22/12), 10.279 deles adesivos.
-  **Fonte candidata, NÃO ligada (05/12):** o arquivo público
-  `prices.csgotrader.app/latest/steam.json` (extensão CSGOTrader, atualizado
-  a cada ~8 h, ~5,5 MB, 48.840 itens, campos `last_24h/7d/30d/90d` em dólar)
-  tem 17.145 dos 17.146 parados pelo nome e 13.543 com preço de 24 h.
-  Contra o menor anúncio do catálogo (60 itens frescos), a razão reais ÷
-  dólar ficou em 5,69 (80% entre 5,38 e 6,04), a mesma escala do câmbio.
-  O código da extensão é GPL-3.0, mas o arquivo de preços NÃO tem termos
-  publicados: usar só com o ok do usuário. O proxy desta sessão bloqueia o
-  host; a VM precisa ser testada.
+  **CSGOTrader LIGADO no catálogo (aprovado pelo usuário em 05/12):**
+  `lodout/fonte_csgotrader.py` baixa o arquivo público
+  `prices.csgotrader.app/latest/steam.json` (extensão CSGOTrader, ~8 h de
+  atualização, ~5,5 MB, ~49 mil itens, `last_24h/7d/30d/90d` em dólar), no
+  máximo 1x a cada 20 h, e `catalogo.atualizar_parados` usa o `last_24h`
+  (preço de VENDA, não o menor anúncio) só no item com preço de mais de 36 h
+  ou que já veio daqui (`fonte_preco = 'csgotrader'`, coluna nova migrada em
+  `conectar`). Nunca passa por cima do Skinstrack (`atualizar_precos` volta
+  `fonte_preco` a NULL); salto > 4x contra o preço guardado é descartado e
+  contado; os anúncios (`a_venda`) ficam os antigos. Liga com
+  `LODOUT_CSGOTRADER=1` no worker (`docker-compose.oracle.yml`), chamado em
+  `worker._catalogo_csgotrader` ao subir e a cada ciclo. Medido antes de
+  ligar: 17.145 dos 17.146 parados pelo nome, 13.543 com `last_24h`, razão
+  reais ÷ dólar 5,69 contra o menor anúncio (80% entre 5,38 e 6,04). O site
+  diz a fonte (item do catálogo, título do selo, Método via `em_uso()`) e
+  NÃO publica `Offer` com esse preço. Painel: `/api/health` -> `catalogo` ->
+  `csgotrader` e `cobertura_precos` -> `por_fonte`. Nenhuma nota usa esse
+  preço. O arquivo não tem termos publicados: o site cita a fonte.
 - Itens a mais com nota (`public_site/itens_extras.py`, 2026-11-16; degrau 2 em
   2026-11-19; volta a 100 em 2026-11-25): os mais anunciados do catálogo (sem
   adesivos, a partir de R$ 1) somam-se aos alvos da coleta;
