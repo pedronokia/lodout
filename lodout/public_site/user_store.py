@@ -57,6 +57,18 @@ def usuarios_ativos(desde_ts: float,
     return [r[0] for r in linhas]
 
 
+def steamids_com_dado(kind: str, path: "Path | str | None" = None) -> "list[str]":
+    """SteamIDs que têm algo salvo desse `kind` (ex.: "webhook")."""
+    conn = db.connect(path)
+    try:
+        linhas = conn.execute(
+            "SELECT steamid FROM user_data WHERE kind = ? ORDER BY steamid",
+            (kind,)).fetchall()
+    finally:
+        conn.close()
+    return [r[0] for r in linhas]
+
+
 def get_user(steamid: str, path: "Path | str | None" = None) -> "dict | None":
     """Dados da conta, ou None se o steamid nunca logou."""
     conn = db.connect(path)

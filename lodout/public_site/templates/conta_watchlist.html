@@ -111,7 +111,7 @@
       <details class="adicionar-manual alerta-discord"{% if erro_webhook %} open{% endif %} aria-expanded="{% if erro_webhook %}true{% else %}false{% endif %}">
         <summary>Receber os alertas no Discord (opcional)</summary>
         <div class="alerta-discord-corpo">
-        <p class="status">Cole o webhook de um canal seu. No máximo uma mensagem por item por hora.</p>
+        <p class="status">Cole o webhook de um canal seu. Depois de cada coleta diária, o Lodout avisa os alertas que passaram a disparar, mesmo com o site fechado. Ao abrir esta página, no máximo uma mensagem por item por hora.</p>
         {% if erro_webhook %}
         <p class="status status-erro" role="alert">Essa URL não parece um webhook do Discord (precisa começar com <code>https://discord.com/api/webhooks/</code>) e não foi salva.</p>
         {% endif %}

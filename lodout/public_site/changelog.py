@@ -23,6 +23,7 @@ ENTRADAS = [
             "Mais de 13 mil itens ainda sem nota, com preço parado desde o fim de novembro, voltam a ter preço atualizado todo dia: o preço de venda das últimas 24 horas publicado pelo CSGOTrader. A página do item diz quando o preço vem dessa fonte. As notas não mudam.",
             "Favoritos: no alto da página aparece o que mudou desde a sua última visita (nota que andou 5 pontos ou mais, preço que andou 5% ou mais e alerta que disparou). Enquanto você não abre a página, o menu da conta mostra um ponto azul e o número de favoritos com novidade. Funciona sem Discord.",
             "Favoritos: novo quadro “Seus favoritos nos últimos 7 dias”, com a nota de uma semana atrás ao lado da de hoje e quanto o menor anúncio subiu ou caiu, os que mais mudaram primeiro.",
+            "Alertas no Discord: agora chegam depois de cada coleta, mesmo sem você abrir o site (antes só saíam quando você abria Favoritos). Cada alerta avisa uma vez, quando passa a disparar, e não se repete enquanto continuar disparado.",
         ],
     },
     {

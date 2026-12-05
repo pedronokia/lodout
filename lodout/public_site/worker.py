@@ -689,6 +689,14 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                 oportunidades_alerta.verificar_e_enviar(resultados)
             except Exception:
                 _logger.exception("Falha silenciosa ao processar alerta de oportunidades Discord")
+            # Wave 19 (05/12): alerta pessoal dos favoritos no Discord de
+            # quem cadastrou, sem precisar abrir o site.
+            try:
+                from lodout.public_site import alertas_favoritos
+                _logger.info("Alertas dos favoritos: %s",
+                             alertas_favoritos.verificar_e_enviar(resultados))
+            except Exception:
+                _logger.exception("Falha ao avaliar os alertas dos favoritos")
         _apagar_checkpoint()
         # Termômetro da extração de miniatura (sem requisição extra): se o
         # número ficar igual ao total, o HTML da Steam mudou de formato.

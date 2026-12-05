@@ -525,6 +525,20 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   (e o `-fill`), sem misturar outra biblioteca. Nada de `fill: none`/`stroke`
   em `.icone-ui` nas regras novas: apaga o desenho cheio.
 
+- Wave 19, motivo para voltar (05/12, `tests/test_favoritos_novidades.py`,
+  `tests/test_alertas_favoritos.py`): (1) `favoritos_novidades.py` guarda a
+  nota, o preço e os alertas de cada favorito a cada visita a
+  `/conta/favoritos` (`user_data`, kind `favoritos_visto`) e mostra o que
+  mudou desde a anterior (nota ±5, preço ±5%, alerta novo); F5 na mesma hora
+  mantém a lista (`_JANELA_S`). O menu da conta mostra um ponto e o número
+  (`novidades_favoritos`, context processor, cache de 5 min); classes
+  `fav-mudou-*` (`.novidade*` já é da página Novidades). (2)
+  `favoritos_semana.py`: nota de 7 dias atrás (`notas_historico.serie`) e
+  variação do menor anúncio na semana (`fonte_skinstrack.serie`, percentual
+  da própria série). (3) `alertas_favoritos.py`: o worker, ao fim da coleta
+  completa, manda no Discord de quem cadastrou os alertas que PASSARAM a
+  disparar (por borda, kind `alerta_worker`; a 1ª avaliação só registra).
+  Antes o alerta só saía ao abrir a página. Nada disso consulta a Steam.
 - Topo (05/12, `tests/test_topo_menu_conta.py`): logado, a pílula
   [foto nome ▾] é o `<summary>` de `details.menu-conta` (abre sem JS) com
   Inventário, Favoritos, Histórico, Recompensas e "Sair" por último; não
