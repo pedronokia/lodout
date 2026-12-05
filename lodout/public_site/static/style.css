@@ -23085,3 +23085,34 @@ main#conteudo {
   .parceiro-chip,
   .recompensas-parceiros a.parceiro-compra-link { transition: none; }
 }
+
+/* === TOPO: TIPOGRAFIA E RESPIRO (05/12, pedido do usuário) ===
+   Com a marca "Etiqueta" (40 px) num topo de 54 px, a etiqueta quase
+   encostava nas bordas; o menu em 13 px ficava pequeno ao lado dela; e a
+   busca e a conta ficavam a 7 px uma da outra. No computador: topo de
+   64 px (12 px de ar acima e abaixo da marca), menu em 14 px com o fundo
+   do item a 32 px de altura, 36 px entre a marca e o menu, e os controles
+   da direita com 36 px de altura e 12 px entre eles. */
+@media (min-width: 881px) {
+  :root { --altura-topo: 66px; }
+  header.topo .topo-linha { min-height: 64px; }
+  header.topo .nav-principal {
+    margin-left: 20px;
+    gap: 6px;
+  }
+  header.topo .nav-principal a {
+    padding: 6px 12px;
+    font-size: var(--fs-sm);
+    letter-spacing: -0.006em;
+  }
+  header.topo .nav-principal a::before { inset: 6px 0; border-radius: 8px; }
+  header.topo .topo-busca-grupo { height: 36px; }
+  header.topo .conta-pill,
+  header.topo .conta-link-entrar {
+    height: 36px;
+    min-height: 36px;
+  }
+  header.topo .conta-pill:has(.conta-avatar) { padding: 0 12px 0 6px; gap: 8px; }
+  .topo-linha .topo-busca-grupo + .barra-acoes,
+  .topo-linha .topo-busca-grupo + .entrar-cta { margin-left: -4px; }
+}
