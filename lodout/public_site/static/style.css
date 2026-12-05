@@ -15711,14 +15711,16 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   header.topo .topo-linha { column-gap: 8px; }
   header.topo .topo-linha > .topo-busca-grupo + .barra-acoes,
   header.topo .topo-linha > .topo-busca-grupo + .entrar-cta { margin-left: 0; }
-  /* Com avatar, o celular mostra só a foto: a pílula vira um quadrado
-     de 40, igual ao "Sair" ao lado (era 32 x 40). */
+  /* Com avatar, o celular mostra a foto e a seta do menu da conta
+     (05/12; antes era um quadrado de 40 com o "Sair" ao lado). */
   header.topo .conta-pill:has(.conta-avatar) {
-    width: 40px;
+    width: auto;
     min-width: 40px;
-    padding: 0;
+    padding: 0 8px 0 7px;
+    gap: 4px;
     justify-content: center;
   }
+  header.topo .menu-conta-lista a { min-height: 44px; }
 
   /* === LOTE 1 MOBILE: FIX 300PX HERO VOID, RANKING ALIGN & ITEM STACK === */
   .hero-base-topo {
@@ -20734,7 +20736,6 @@ header.topo .conta-sair .icone-ui { width: 14px; height: 14px; }
    "Conta" + "Sair" não cabiam e desciam para uma segunda linha, à
    esquerda. Nesse caso raro a busca fica só com os ícones. */
 @media (max-width: 374px) {
-  .topo-linha:has(.conta-pill > .conta-nome:first-child) .spotlight-gatilho-txt { display: none; }
   header.topo .topo-linha { column-gap: 6px; }
   header.topo .barra-acoes { gap: 6px; }
   header.topo .topo-busca-grupo .botao-spotlight-gatilho { font-size: var(--fs-2xs); }
@@ -20754,7 +20755,7 @@ header.topo .topo-busca-grupo .botao-spotlight-gatilho:focus-visible { border-ra
 /* Rodada 8: em /conta a pílula da conta marcava a página com borda e
    fundo azuis; o menu marca a página atual com fundo escuro e borda
    neutra. Mesma marca nos dois. */
-header.topo .conta-pill[aria-current="page"] {
+header.topo .conta-pill.ativo {
   border-color: var(--border-strong);
   background: var(--surface-sunken);
   box-shadow: none;
@@ -20772,7 +20773,7 @@ header.topo .conta-sair {
 }
 header.topo .conta-link-entrar:hover,
 header.topo .conta-pill:hover { background: var(--surface-hover); }
-header.topo .conta-pill[aria-current="page"] { background: var(--surface-sunken); }
+header.topo .conta-pill.ativo { background: var(--surface-sunken); }
 header.topo .conta-sair:hover { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); }
 
 /* === LOTE 1 DESKTOP & SHARED: HERO ITEM 2-COL, RANKING SEGMENTED, STATUS FULL-WIDTH === */
@@ -21904,4 +21905,113 @@ body.pagina-conta .conta-trocar-borda:hover {
 
 .recompensa-avatar-fallback[hidden] {
   display: none;
+}
+
+/* === MENU DA CONTA (05/12) ===
+   A pílula [foto nome ▾] é o <summary> de um <details>: abre e fecha sem
+   JavaScript (busca_topo.js só fecha ao clicar fora, com Esc ou ao abrir
+   a busca). As páginas da conta e o "Sair" ficam na lista; o "Sair" vem
+   por último, depois de um fio, longe de um clique sem querer. */
+.menu-conta {
+  position: relative;
+  display: inline-flex;
+}
+.menu-conta > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.menu-conta > summary::-webkit-details-marker { display: none; }
+.menu-conta > summary::marker { content: ""; }
+header.topo .conta-seta { display: inline-flex; margin-left: -2px; }
+header.topo .conta-seta .icone-ui {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+.menu-conta[open] .conta-seta .icone-ui { transform: rotate(180deg); }
+header.topo .conta-pill.ativo,
+header.topo .menu-conta[open] > .conta-pill {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--text-bright);
+}
+.menu-conta-lista {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.menu-conta-lista a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.menu-conta-lista a .icone-ui {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--text-muted);
+}
+.menu-conta-lista a:hover { background: var(--surface-hover); color: var(--text-bright); }
+.menu-conta-lista a:hover .icone-ui { color: var(--text); }
+.menu-conta-lista a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-bright);
+}
+.menu-conta-lista a:focus-visible { outline: 2px solid var(--chrome-foco); outline-offset: -2px; }
+.menu-conta-lista .menu-conta-sair { margin-top: 7px; }
+.menu-conta-lista .menu-conta-sair::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: 4px;
+  left: 4px;
+  height: 1px;
+  background: var(--border);
+}
+.menu-conta-lista .menu-conta-sair:hover {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+}
+.menu-conta-lista .menu-conta-sair:hover .icone-ui { color: var(--danger); }
+
+/* === SOMBRA DO TOPO AO ROLAR (05/12) ===
+   Parado no alto da página, o topo fica só com o fio de baixo. Rolando,
+   o conteúdo passa por baixo dele e ganha uma sombra leve nos primeiros
+   48 px de rolagem. Só CSS (animação ligada à rolagem); navegador sem
+   suporte fica como antes. Não é movimento: só a sombra aparece. */
+/* Fundo sólido: sem o desfoque (tirado na wave-23b para não prender a
+   barra de baixo e a busca), o fundo a 96% deixava o texto da página
+   aparecer fraco por trás do topo ao rolar. */
+header.topo { background: var(--chrome-fundo); }
+@keyframes topo-sombra-rolagem {
+  from { box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+  to { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+}
+@supports (animation-timeline: scroll()) {
+  header.topo {
+    animation: topo-sombra-rolagem linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 48px;
+  }
 }

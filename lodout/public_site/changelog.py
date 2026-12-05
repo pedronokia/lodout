@@ -8,6 +8,15 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-05",
+        "titulo": "Menu da conta no topo",
+        "itens": [
+            "Quem entrou com a Steam agora tem um menu na foto do topo: Inventário, Favoritos, Histórico, Recompensas e, por último, Sair. O botão de sair separado, ao lado da foto, saiu, para ninguém sair sem querer.",
+            "No Mac, o botão Buscar mostra o atalho certo (⌘ K) em vez de Ctrl K.",
+            "Ao rolar a página, o topo ganha uma sombra leve e um fundo sólido; antes o texto da página aparecia fraco por trás dele.",
+        ],
+    },
+    {
         "data": "2026-12-04",
         "titulo": "Mais fácil de achar no Google",
         "itens": [

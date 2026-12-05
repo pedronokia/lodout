@@ -24,14 +24,28 @@
   </button>
 </div>
 {% if session.steamid %}
+  {# Menu da conta (05/12): a pílula [foto nome ▾] abre as páginas da
+     conta e o "Sair" fica dentro dele, longe de um clique sem querer.
+     <details> abre e fecha sem JavaScript; busca_topo.js só fecha ao
+     clicar fora, com Esc ou ao abrir a busca. #}
+  {% set _paginas_conta = ('account.conta', 'watchlist.listar', 'watchlist.listar_favoritos', 'history.listar', 'rewards.listar') %}
   <span class="barra-acoes">
-    <a class="conta-pill" href="{{ url_for('account.conta') }}" title="Minha conta"{% if request.endpoint == 'account.conta' %} aria-current="page"{% endif %}>
-      {% if avatar_local %}
-      <img class="conta-avatar{% if avatar_borda_classe %} {{ avatar_borda_classe }}{% endif %}" src="{{ url_for('account.avatar') }}" alt="" width="24" height="24" decoding="async">
-      {% endif %}
-      <span class="conta-nome">{{ usuario.persona_name if usuario and usuario.persona_name else "Conta" }}</span>
-    </a>
-    <a class="conta-sair" href="{{ url_for('account.logout') }}" title="Sair" aria-label="Sair">{{ icone("sair") }}</a>
+    <details class="menu-conta">
+      <summary class="conta-pill{{ ' ativo' if request.endpoint in _paginas_conta else '' }}" title="Menu da conta">
+        {% if avatar_local %}
+        <img class="conta-avatar{% if avatar_borda_classe %} {{ avatar_borda_classe }}{% endif %}" src="{{ url_for('account.avatar') }}" alt="" width="24" height="24" decoding="async">
+        {% endif %}
+        <span class="visualmente-oculto">Menu da conta: </span><span class="conta-nome">{{ usuario.persona_name if usuario and usuario.persona_name else "Conta" }}</span>
+        <span class="conta-seta" aria-hidden="true">{{ icone("chevron-baixo") }}</span>
+      </summary>
+      <nav class="menu-conta-lista" aria-label="Páginas da conta">
+        <a href="{{ url_for('account.conta') }}"{% if request.endpoint == 'account.conta' %} aria-current="page"{% endif %}>{{ icone("caixa") }}<span>Inventário</span></a>
+        <a href="{{ url_for('watchlist.listar') }}"{% if request.endpoint in ('watchlist.listar', 'watchlist.listar_favoritos') %} aria-current="page"{% endif %}>{{ icone("favorito") }}<span>Favoritos</span></a>
+        <a href="{{ url_for('history.listar') }}"{% if request.endpoint == 'history.listar' %} aria-current="page"{% endif %}>{{ icone("grafico") }}<span>Histórico</span></a>
+        <a href="{{ url_for('rewards.listar') }}"{% if request.endpoint == 'rewards.listar' %} aria-current="page"{% endif %}>{{ icone("ranking") }}<span>Recompensas</span></a>
+        <a class="menu-conta-sair" href="{{ url_for('account.logout') }}">{{ icone("sair") }}<span>Sair</span></a>
+      </nav>
+    </details>
   </span>
 {% else %}
   <span class="entrar-cta">

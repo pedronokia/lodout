@@ -6,6 +6,45 @@
   "use strict";
 
   // ============================================================
+  // Menu da conta (05/12): <details class="menu-conta"> abre e fecha
+  // sozinho; aqui só fecha ao clicar fora, com Esc (o foco volta para a
+  // pílula) e ao abrir a busca.
+  // ============================================================
+  function fecharMenusConta(exceto) {
+    var abertos = document.querySelectorAll("details.menu-conta[open]");
+    for (var i = 0; i < abertos.length; i++) {
+      if (abertos[i] !== exceto) abertos[i].open = false;
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var dentro = e.target && e.target.closest ? e.target.closest("details.menu-conta") : null;
+    fecharMenusConta(dentro);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var aberto = document.querySelector("details.menu-conta[open]");
+    if (!aberto) return;
+    aberto.open = false;
+    var resumo = aberto.querySelector("summary");
+    if (resumo) resumo.focus();
+  });
+
+  // ============================================================
+  // Atalho da busca no Mac: lá a tecla é Command (⌘ K), não Ctrl K.
+  // O atalho já aceita as duas (ctrlKey || metaKey, mais abaixo).
+  // ============================================================
+  (function () {
+    var plataforma = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+    if (!/mac|iphone|ipad|ipod/i.test(plataforma)) return;
+    var teclas = document.querySelectorAll(".spotlight-gatilho-kbd");
+    for (var i = 0; i < teclas.length; i++) teclas[i].textContent = "\u2318 K";
+    var gatilho = document.getElementById("gatilho-spotlight");
+    if (gatilho && gatilho.title) gatilho.title = gatilho.title.replace("Ctrl+K", "\u2318K");
+  })();
+
+  // ============================================================
   // Focus Trap Utility (WCAG 2.4.3, 2.1.1)
   // Reutilizável por dialogs/modals customizados.
   // ============================================================
@@ -134,6 +173,7 @@
     var focusTrap = setupFocusTrap(overlay, "#spotlight-input");
 
     function abrirSpotlight() {
+      fecharMenusConta();
       cancelarBuscaPendente();
       var estreita = window.matchMedia && window.matchMedia("(max-width: 640px)").matches;
       input.setAttribute("placeholder", estreita ? "Buscar skin ou caixa" : dicaLonga);

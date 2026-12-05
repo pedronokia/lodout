@@ -462,6 +462,17 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   Tab real, o Chromium já rola respeitando `scroll-padding-bottom`; nada a
   fazer (um script de rolagem extra atrapalhava a rolagem suave).
 
+- Topo (05/12, `tests/test_topo_menu_conta.py`): logado, a pílula
+  [foto nome ▾] é o `<summary>` de `details.menu-conta` (abre sem JS) com
+  Inventário, Favoritos, Histórico, Recompensas e "Sair" por último; não
+  há mais botão "Sair" solto. `busca_topo.js` só fecha o menu (clique
+  fora, Esc devolvendo o foco, abrir a busca) e troca "Ctrl K" por "⌘ K"
+  no Mac. Páginas novas da conta: acrescente no menu e em
+  `_paginas_conta` (`_conta_link.html`), além do `_subnav_conta.html`.
+  O fundo do topo é sólido (`--chrome-fundo`): sem o desfoque (wave-23b),
+  fundo translúcido deixava o texto aparecer por trás. A sombra ao rolar é
+  só CSS (`animation-timeline: scroll()`), sem script.
+
 ### Arquitetura da informação (revisão 2026-11-14)
 
 - Tese do site, numa frase: o Lodout analisa o mercado de skins de CS2
