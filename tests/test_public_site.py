@@ -7833,7 +7833,8 @@ def test_skinstrack_avisos_no_item_metodo_e_status(client, monkeypatch, tmp_path
     assert "A fonte de preços atual não traz este item" in capsula
     assert "não trazem quantas encomendas" not in capsula
     metodo = client.get("/metodo").data.decode("utf-8")
-    assert 'id="fonte"' in metodo and "Skinstrack" in metodo
+    # 05/12: o Método não cita mais as fontes (pedido do usuário).
+    assert 'id="fonte"' not in metodo and "Skinstrack" not in metodo
     assert "CS2" not in metodo
     monkeypatch.setattr(scan_store, "load_rodada_top",
                         lambda: {"ts": 1.0, "itens": 20, "alvos": 20})

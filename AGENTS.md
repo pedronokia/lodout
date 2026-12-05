@@ -447,7 +447,10 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   confirmação de 22/11 sobre o ritmo); ficam a hora da última e da próxima
   coleta, a hora do Top 20, a tira de sucesso, a tabela (sem duração) e as
   listas de itens sem preço e em espera. Cobertura e créditos aparecem no
-  `/admin` ("Bastidores da coleta"). O Método continua citando as fontes.
+  `/admin` ("Bastidores da coleta"). Desde 05/12 (mesmo pedido) o Método
+  também não cita mais as fontes (a seção "De onde vêm os preços agora"
+  saiu), a página do item não diz o nome da fonte do preço e o changelog
+  público não nomeia CSMarketAPI/Skinstrack/CSGOTrader nem créditos.
   **O repositório é público no GitHub**: código, este arquivo e os logs dos
   workflows são legíveis por qualquer um; esconder o /status não esconde
   isso.

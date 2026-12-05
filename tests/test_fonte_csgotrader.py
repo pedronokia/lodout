@@ -140,12 +140,13 @@ def test_pagina_do_item_avisa_a_fonte(banco, monkeypatch):
     app.config["TESTING"] = True
     with app.test_client() as c:
         html = c.get("/item/Parado").get_data(as_text=True)
-    assert "segundo o CSGOTrader" in html
+    # 05/12: o site não diz mais o nome das fontes (pedido do usuário).
+    assert "nas últimas 24 h" in html and "CSGOTrader" not in html
     assert "A quantidade à venda pode ser de antes." in html
     assert '"@type": "Offer"' not in html and '"Offer"' not in html
 
 
-def test_metodo_cita_a_fonte_so_quando_em_uso(monkeypatch):
+def test_metodo_nao_cita_a_fonte(monkeypatch):
     from lodout.public_site import server
     monkeypatch.setattr(server, "_fonte_precos", lambda: "csmarket")
     app = server.create_app()
@@ -155,6 +156,7 @@ def test_metodo_cita_a_fonte_so_quando_em_uso(monkeypatch):
         antes = c.get("/metodo").get_data(as_text=True)
         fonte_csgotrader._gravar_estado({"ultimo_download_ts": time.time()})
         depois = c.get("/metodo").get_data(as_text=True)
+    # 05/12: o Método não cita mais as fontes (pedido do usuário).
     assert "CSGOTrader" not in antes
-    assert "CSGOTrader" in depois
+    assert "CSGOTrader" not in depois and "Skinstrack" not in depois
     assert "CS2" not in depois

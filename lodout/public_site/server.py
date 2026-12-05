@@ -3207,8 +3207,7 @@ def _cartao_do_catalogo(r: dict) -> dict:
     # isso e não publica `Offer` com ele (não é um preço à venda).
     venda_24h = r.get("fonte_preco") == "csgotrader"
     if venda_24h:
-        origem = ("Preço de venda no Mercado da Steam nas últimas 24 h, "
-                  "segundo o CSGOTrader")
+        origem = "Preço de venda no Mercado da Steam nas últimas 24 h"
     else:
         origem = "Menor anúncio no Mercado da Steam"
     return {

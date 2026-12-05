@@ -23096,6 +23096,12 @@ main#conteudo {
 @media (min-width: 881px) {
   :root { --altura-topo: 66px; }
   header.topo .topo-linha { min-height: 64px; }
+  /* Topo baixo como o do site da Apple (05/12, pedido do usuário: "achei
+     grande esse topobar", com o da Apple como "o ideal"): 48 px, marca de
+     30 px e controles de 32 px. As regras de cima ficam como histórico. */
+  :root { --altura-topo: 50px; }
+  header.topo .topo-linha { min-height: 48px; padding-top: 0; padding-bottom: 0; }
+  header.topo .logo .logo-marca svg { height: 30px; }
   header.topo .nav-principal {
     margin-left: 20px;
     gap: 10px;
@@ -23110,13 +23116,13 @@ main#conteudo {
     letter-spacing: -0.01em;
   }
   header.topo .nav-principal a::before { inset: 6px 0; border-radius: 8px; }
-  header.topo .topo-busca-grupo { height: 36px; }
+  header.topo .topo-busca-grupo { height: 32px; }
   header.topo .conta-pill,
   header.topo .conta-link-entrar {
-    height: 36px;
-    min-height: 36px;
+    height: 32px;
+    min-height: 32px;
   }
-  header.topo .conta-pill:has(.conta-avatar) { padding: 0 12px 0 6px; gap: 8px; }
+  header.topo .conta-pill:has(.conta-avatar) { padding: 0 10px 0 4px; gap: 8px; }
   .topo-linha .topo-busca-grupo + .barra-acoes,
   .topo-linha .topo-busca-grupo + .entrar-cta { margin-left: -4px; }
 }

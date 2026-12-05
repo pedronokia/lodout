@@ -423,7 +423,8 @@ def test_site_textos_com_csmarket(monkeypatch, tmp_path):
     app.config["TESTING"] = True
     c = app.test_client()
     metodo = c.get("/metodo").data.decode("utf-8")
-    assert "CSMarketAPI" in metodo and "a\n      nota usa todos os fatores" in metodo
+    # 05/12: o Método não cita mais as fontes (pedido do usuário).
+    assert "CSMarketAPI" not in metodo and 'id="fonte"' not in metodo
     status = c.get("/status").data.decode("utf-8")
     # 05/12: o /status não diz mais de onde vêm os preços (fica no Método).
     assert "CSMarketAPI" not in status
