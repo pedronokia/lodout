@@ -33,7 +33,7 @@
           <p class="conta-identidade">
             {% if avatar_local %}<img class="conta-identidade-avatar{% if avatar_borda_classe %} {{ avatar_borda_classe }}{% endif %}" src="{{ url_for('account.avatar') }}" alt="" width="28" height="28" decoding="async">{% endif %}
             <span class="conta-identidade-texto">
-              {% if usuario and usuario.persona_name %}<strong class="conta-identidade-nome" translate="no">{{ usuario.persona_name }}</strong><span class="conta-identidade-frase">seus itens, quanto valem</span>{% else %}<span class="conta-identidade-frase">Seu inventário, custos e lucro líquido.</span>{% endif %}
+              {% if usuario and usuario.persona_name %}<strong class="conta-identidade-nome" translate="no">{{ usuario.persona_name }}</strong>{% if conta_patente %}<a class="recompensa-patente conta-patente-link" href="{{ url_for('rewards.listar') }}" title="Sua patente no Lodout — abrir Recompensas e bordas">{{ conta_patente }}</a>{% endif %}<span class="conta-identidade-frase">seus itens, quanto valem</span>{% else %}<span class="conta-identidade-frase">Seu inventário, custos e lucro líquido.</span>{% endif %}
             </span>
           </p>
         </div>

@@ -16215,23 +16215,46 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     gap: 6px;
   }
 
-  /* === WAVE 24+24B MOBILE: RECOMPENSAS 1 COLUNA, 4 ABAS SEM CORTE E BANNER LIMPO === */
-  body.pagina-conta .subnav-conta {
+  /* === WAVE 24+24B+26 MOBILE: RECOMPENSAS 1 COLUNA, 4 ABAS UNIFICADAS E KPI ALINHADO === */
+  html body .subnav-conta,
+  html body.pagina-conta .subnav-conta,
+  html body.pagina-conta .conta-hero .subnav-conta,
+  html body.pagina-conta main.conta-painel .conta-hero .subnav-conta {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
     overflow-x: auto;
     flex-wrap: nowrap;
     scrollbar-width: none;
-    gap: 12px;
+    gap: 8px;
   }
 
-  body.pagina-conta .subnav-conta::-webkit-scrollbar {
+  html body .subnav-conta::-webkit-scrollbar,
+  html body.pagina-conta .subnav-conta::-webkit-scrollbar {
     display: none;
   }
 
-  body.pagina-conta .subnav-conta .subnav-conta-link {
+  html body .subnav-conta .subnav-conta-link,
+  html body.pagina-conta .conta-hero .subnav-conta-link,
+  html body.pagina-conta .subnav-conta .subnav-conta-link {
     flex: 0 0 auto;
     white-space: nowrap;
     font-size: var(--fs-xs);
     padding-inline: 2px;
+  }
+
+  html body .subnav-conta .subnav-conta-link .badge-novidades {
+    position: absolute;
+    top: 2px;
+    right: -4px;
+    margin-left: 0;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+  }
+
+  html body.pagina-conta main.conta-painel .resumo-cards-conta .conta-kpi .card-sub {
+    padding-inline: 0;
   }
 
   body.pagina-conta .pagina-recompensas .hero-base-topo,
@@ -22233,3 +22256,30 @@ header.topo { background: var(--chrome-fundo); }
 .fav-mudou-regra { font-size: var(--fs-xs); }
 .fav-semana-card { margin-bottom: 16px; }
 .fav-semana-tabela td { font-variant-numeric: tabular-nums; }
+
+
+/* === WAVE 26: PATENTE CLICAVEL NA /CONTA === */
+body.pagina-conta .conta-identidade-texto {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.conta-patente-link {
+  text-decoration: none;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.conta-patente-link:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  text-decoration: none;
+}
+
+.conta-patente-link + .conta-identidade-frase::before {
+  content: "·";
+  margin-right: var(--sp-1);
+  color: var(--text-fraco);
+  font-weight: 400;
+}

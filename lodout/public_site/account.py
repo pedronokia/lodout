@@ -22,7 +22,7 @@ from lodout.localization import localize_name
 from lodout.prices import PriceCache
 from lodout.public_site import (
     catalogo, fmt, inventario, raridade, steam_openid, user_history, user_portfolio,
-    user_store, user_trocas, user_vendidos, user_watchlist,
+    user_rewards, user_store, user_trocas, user_vendidos, user_watchlist,
 )
 from lodout.public_site.auth import csrf_protect, csrf_token, login_required
 from lodout.public_site.rate_limit import (
@@ -434,6 +434,10 @@ def conta():
     # -- passar de novo aqui só dobrava a leitura SQLite (mesma conexão
     # aberta/fechada duas vezes) sem mudar nenhum valor, já que é
     # exatamente o mesmo steamid da sessão.
+    try:
+        conta_patente = user_rewards.avaliar_recompensas(steamid)["patente"]
+    except Exception:
+        conta_patente = None
     return render_template(
         "conta.html", avaliacao=avaliacao,
         csrf_token=csrf_token(),
@@ -445,6 +449,7 @@ def conta():
         mudanca_valor=mudanca,
         idade_precos=_idade_dos_precos(quandos),
         taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
+        conta_patente=conta_patente,
     )
 
 

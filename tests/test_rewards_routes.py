@@ -105,3 +105,15 @@ def test_recompensas_progressao_completa_desbloqueia_todas_as_bordas(cliente):
     # Excluir conta apaga também a preferência de recompensa.
     user_store.delete_user(sid)
     assert user_rewards.load_equipped(sid) is None
+
+
+def test_conta_mostra_patente_e_aba_recompensas_usa_icone_proprio(cliente):
+    _logar(cliente, "76561198000000099")
+    r_conta = cliente.get("/conta")
+    assert r_conta.status_code == 200
+    html_conta = r_conta.get_data(as_text=True)
+    assert 'class="recompensa-patente conta-patente-link"' in html_conta
+    assert 'href="/conta/recompensas"' in html_conta
+    assert "Recruta" in html_conta
+    # Aba Recompensas usa o mesmo ícone de presente do menu da conta.
+    assert "M9.66 16.094" in html_conta
