@@ -924,7 +924,13 @@ _FAIXAS_PRECO_BRL = ((0, 1, "ate_1"), (1, 10, "1-10"), (10, 100, "10-100"), (100
 def cobertura_precos(agora: "float | None" = None) -> "dict | None":
     usar_cache = agora is None
     agora = time.time() if agora is None else agora
-    if usar_cache and agora - _COBERTURA_CACHE["ts"] < _COBERTURA_TTL_S:
+    try:
+        st = _caminho_banco().stat()
+        chave = (str(_caminho_banco()), st.st_mtime_ns)
+    except OSError:
+        chave = None
+    if (usar_cache and chave and _COBERTURA_CACHE.get("chave") == chave
+            and agora - _COBERTURA_CACHE["ts"] < _COBERTURA_TTL_S):
         return _COBERTURA_CACHE["dados"]
     conn = _conectar_leitura()
     if conn is None:
@@ -981,7 +987,7 @@ def cobertura_precos(agora: "float | None" = None) -> "dict | None":
     out["saem_da_busca"] = dict(sorted(out["saem_da_busca"].items()))
     out["ts"] = agora
     if usar_cache:
-        _COBERTURA_CACHE.update(ts=agora, dados=out)
+        _COBERTURA_CACHE.update(ts=agora, dados=out, chave=chave)
     return out
 
 
