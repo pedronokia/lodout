@@ -18,6 +18,7 @@ ENTRADAS = [
             "No celular, o topo não fica mais para trás quando você rola a página: ele sai da frente ao descer e volta ao subir, com a busca e a conta à mão. No tablet, ele fica sempre visível.",
             "Nome de conta comprido não empurra mais a conta para uma segunda linha no topo: o nome é cortado com reticências e aparece inteiro ao passar o mouse e no menu da conta.",
             "O menu da conta mostra no alto com qual conta você está conectado, útil no celular, onde aparece só a foto. Nome comprido aparece inteiro ali, em até duas linhas.",
+            "Ícones novos em todo o site, com desenho mais caprichado e do mesmo jeito em todas as telas. Na barra de baixo do celular e no menu da conta, o ícone da página aberta aparece cheio, e a estrela fica cheia quando o item está nos favoritos.",
         ],
     },
     {
