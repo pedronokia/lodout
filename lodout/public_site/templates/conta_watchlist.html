@@ -60,6 +60,42 @@
     </section>
     {% endif %}
 
+    {# Wave 19, Lote 2 (05/12): a semana dos favoritos (favoritos_semana). #}
+    {% if semana and semana.linhas %}
+    <section class="card fav-semana-card" aria-labelledby="semana-titulo">
+      <h2 class="secao-titulo" id="semana-titulo">Seus favoritos nos últimos {{ semana.dias }} dias</h2>
+      <p class="status fav-semana-placar">
+        {%- set partes = [] -%}
+        {%- if semana.subiram %}{% set _ = partes.append(semana.subiram ~ (" subiu" if semana.subiram == 1 else " subiram") ~ " de preço") %}{% endif -%}
+        {%- if semana.cairam %}{% set _ = partes.append(semana.cairam ~ (" caiu" if semana.cairam == 1 else " caíram")) %}{% endif -%}
+        {%- if semana.estaveis %}{% set _ = partes.append(semana.estaveis ~ (" ficou estável" if semana.estaveis == 1 else " ficaram estáveis")) %}{% endif -%}
+        {{ partes|join(", ") }}{% if partes %}.{% endif %}{% if semana.sem_dado %} {{ semana.sem_dado }} sem histórico de preço da semana.{% endif %}
+      </p>
+      <div class="tabela-wrap" role="region" tabindex="0" aria-label="Nota e preço dos favoritos na semana">
+      <table class="tabela-candidatos tabela-cards-mobile fav-semana-tabela">
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col">Nota (há {{ semana.dias }} dias → hoje)</th>
+            <th scope="col" class="col-num">Menor anúncio na semana</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in semana.linhas[:8] %}
+          <tr>
+            <td data-label="Item"><a class="link-item" href="{{ url_for('item_detail', name=l.name) }}" translate="no">{{ l.name_fmt }}</a></td>
+            <td data-label="Nota" class="{{ 'valor-positivo' if l.nota_delta and l.nota_delta > 0 else ('valor-negativo' if l.nota_delta and l.nota_delta < 0 else '') }}">{{ l.nota_txt }}</td>
+            <td data-label="Menor anúncio" class="celula-numero {{ 'valor-positivo' if l.preco_pct and l.preco_pct >= 1 else ('valor-negativo' if l.preco_pct and l.preco_pct <= -1 else '') }}">{{ l.preco_txt }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% if semana.linhas|length > 8 %}<p class="status">Mostrando os 8 que mais mudaram, de {{ semana.linhas|length }}.</p>{% endif %}
+      <p class="status fav-mudou-regra">O preço é o menor anúncio no Mercado da Steam, do primeiro ao último dia da semana. Descreve o que já aconteceu, não o que vai acontecer.</p>
+    </section>
+    {% endif %}
+
     {# Revisão 2026-11-16: rótulos visíveis (como na conta) e o alerta no
        Discord, recurso avançado, recolhido em vez de ocupar meio topo. #}
     <div class="card card-adicionar-watchlist">

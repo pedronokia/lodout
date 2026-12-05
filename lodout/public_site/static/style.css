@@ -22231,3 +22231,5 @@ header.topo { background: var(--chrome-fundo); }
   font-variant-numeric: tabular-nums;
 }
 .fav-mudou-regra { font-size: var(--fs-xs); }
+.fav-semana-card { margin-bottom: 16px; }
+.fav-semana-tabela td { font-variant-numeric: tabular-nums; }

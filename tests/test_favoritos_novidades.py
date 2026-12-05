@@ -90,3 +90,41 @@ def test_menu_conta_avisa_e_a_pagina_mostra(client, monkeypatch):
     assert "Preço subiu 20%: de R$ 10,00 para R$ 12,00." in html
     assert 'class="badge-novidades"' not in html     # viu: o número some
     assert "CS2" not in html and "/100" not in html
+
+
+# ── Lote 2: a semana ────────────────────────────────────────────────
+
+def test_resumo_da_semana(monkeypatch):
+    from lodout import fonte_skinstrack
+    from lodout.public_site import favoritos_semana as fs, notas_historico
+    agora = 1_796_500_000.0
+    dia = 86400.0
+    notas = {"A": [{"ts": agora - 7 * dia, "score": 60}], "B": [{"ts": agora - 7 * dia, "score": 70}],
+             "C": [{"ts": agora - 2 * dia, "score": 50}]}
+    precos = {"A": [[agora - 7 * dia, 10.0], [agora, 11.0]],
+              "B": [[agora - 7 * dia, 10.0], [agora, 10.05]],
+              "C": [[agora - 1 * dia, 10.0], [agora, 20.0]]}     # 1 dia só: sem dado
+    monkeypatch.setattr(notas_historico, "serie", lambda n, d, agora=None: notas.get(n, []))
+    monkeypatch.setattr(fonte_skinstrack, "serie", lambda n: precos.get(n, []))
+    r = fs.resumo([_it("A", 68), _it("B", 70), _it("C", 55), _it("D", None)], agora=agora)
+    assert (r["subiram"], r["cairam"], r["estaveis"], r["sem_dado"]) == (1, 0, 1, 2)
+    por = {l["name"]: l for l in r["linhas"]}
+    assert set(por) == {"A", "B"}
+    assert por["A"]["nota_txt"] == "60 → 68" and por["A"]["preco_txt"] == "+10,0%"
+    assert por["B"]["nota_txt"] == "70, igual" and por["B"]["preco_txt"] == "estável"
+    assert r["linhas"][0]["name"] == "A"
+    assert fs.resumo([]) is None
+
+
+def test_pagina_mostra_a_semana(client, monkeypatch):
+    from lodout import fonte_skinstrack
+    import time as _t
+    agora = _t.time()
+    monkeypatch.setattr(fonte_skinstrack, "serie",
+                        lambda n: [[agora - 7 * 86400, 10.0], [agora, 9.0]])
+    _login(client, monkeypatch, SID)
+    user_watchlist.add_item(SID, "AK-47")
+    html = client.get("/conta/favoritos").get_data(as_text=True)
+    assert "Seus favoritos nos últimos 7 dias" in html
+    assert "1 caiu." in html
+    assert "−10,0%" in html

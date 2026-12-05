@@ -22,7 +22,7 @@ from lodout.localization import localize_name
 from lodout.prices import PriceCache
 from lodout.public_site import (
     encomenda,
-    catalogo, discord_notify, favoritos_novidades, fmt, raridade,
+    catalogo, discord_notify, favoritos_novidades, favoritos_semana, fmt, raridade,
     user_watchlist, user_webhook,
 )
 from lodout.public_site.auth import csrf_protect, csrf_token, login_required
@@ -217,6 +217,7 @@ def listar():
     return render_template(
         "conta_watchlist.html", items=avaliados,
         idade_precos=idade_precos, novidades=novidades,
+        semana=favoritos_semana.resumo(avaliados),
         csrf_token=csrf_token(),
         webhook_url=webhook_url,
         erro_webhook=bool(request.args.get("erro_webhook")),
