@@ -61,11 +61,41 @@
 
     {# Itens vendidos: o que vendemos e o lucro #}
     <h2 class="secao-titulo" id="vendidos">Itens vendidos</h2>
-    {% if vendidos %}
+    {% if total_vendas_bruto %}
     <div class="historico-barra-resumo">
       <p class="status-muted">Lucro somado das vendas: <strong class="{{ vendidos_total_classe }}">{{ vendidos_total_fmt }}</strong>, já sem a taxa da Steam.</p>
       <a class="botao-link botao-exportar-csv" href="{{ url_for('history.exportar_csv') }}" download>Exportar CSV</a>
     </div>
+    {% if total_vendas_bruto >= 2 or filtros_ativos %}
+    <div class="historico-ferramentas">
+      <form method="get" action="{{ url_for('history.listar') }}" class="historico-form-filtros" aria-label="Filtrar e ordenar vendas">
+        {% if resultado_hist != 'todos' %}<input type="hidden" name="resultado" value="{{ resultado_hist }}">{% endif %}
+        <label class="historico-busca-campo">
+          <span class="visualmente-oculto">Buscar item vendido</span>
+          <input type="search" name="q" value="{{ busca_hist }}" placeholder="Buscar item vendido..." maxlength="120">
+        </label>
+        <label class="historico-ordem-campo">
+          <span class="visualmente-oculto">Ordenar vendas</span>
+          <select name="ordem" aria-label="Ordenar vendas">
+            <option value="recentes"{{ ' selected' if ordem_hist == 'recentes' else '' }}>Mais recentes</option>
+            <option value="maior_lucro"{{ ' selected' if ordem_hist == 'maior_lucro' else '' }}>Maior lucro</option>
+            <option value="menor_lucro"{{ ' selected' if ordem_hist == 'menor_lucro' else '' }}>Menor lucro</option>
+            <option value="maior_venda"{{ ' selected' if ordem_hist == 'maior_venda' else '' }}>Maior valor recebido</option>
+          </select>
+        </label>
+        <button type="submit" class="botao-secundario historico-btn-filtrar">Aplicar</button>
+      </form>
+      <nav class="historico-chips" aria-label="Filtrar por resultado">
+        <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none) }}" class="historico-chip{{ ' ativo' if resultado_hist == 'todos' else '' }}"{% if resultado_hist == 'todos' %} aria-current="page"{% endif %}>Todos <span class="historico-chip-qtd">{{ contagem_resultado.todos }}</span></a>
+        <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none, resultado='lucro') }}" class="historico-chip{{ ' ativo' if resultado_hist == 'lucro' else '' }}"{% if resultado_hist == 'lucro' %} aria-current="page"{% endif %}>No lucro <span class="historico-chip-qtd">{{ contagem_resultado.lucro }}</span></a>
+        <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none, resultado='prejuizo') }}" class="historico-chip{{ ' ativo' if resultado_hist == 'prejuizo' else '' }}"{% if resultado_hist == 'prejuizo' %} aria-current="page"{% endif %}>No prejuízo <span class="historico-chip-qtd">{{ contagem_resultado.prejuizo }}</span></a>
+        {% if filtros_ativos %}
+        <a href="{{ url_for('history.listar') }}" class="historico-chip-limpar">Limpar</a>
+        {% endif %}
+      </nav>
+    </div>
+    {% endif %}
+    {% if vendidos %}
     <div class="tabela-wrap tabela-wrap-cards" role="region" tabindex="0" aria-label="Tabela de itens vendidos, com rolagem lateral">
     <table role="grid" class="tabela-candidatos tabela-cards-mobile tabela-conta-lista tabela-vendidos">
       <thead>
@@ -108,6 +138,9 @@
       </tbody>
     </table>
     </div>
+    {% else %}
+      <p class="status status-vazio">Nenhuma venda corresponde a este filtro. <a href="{{ url_for('history.listar') }}">Limpar filtros</a>.</p>
+    {% endif %}
     {% else %}
       <p class="status status-vazio">Nenhum item vendido. Marque “Vendi” no seu <a href="{{ url_for('account.conta') }}">inventário</a> para registrar.</p>
     {% endif %}

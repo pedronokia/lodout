@@ -127,7 +127,12 @@
     <div class="watchlist-cabecalho-lista">
       <h2 class="secao-titulo">Itens favoritos</h2>
       {% if items %}
-      <a class="botao-link botao-exportar-csv" href="{{ url_for('watchlist.exportar_csv') }}" download>Exportar CSV</a>
+      <div class="watchlist-cabecalho-acoes">
+        {% if comparaveis and comparaveis|length >= 2 %}
+        <a class="botao-link botao-comparar-favoritos" href="{{ url_for('comparar', nomes=comparaveis|join(',')) }}">Comparar favoritos</a>
+        {% endif %}
+        <a class="botao-link botao-exportar-csv" href="{{ url_for('watchlist.exportar_csv') }}" download>Exportar CSV</a>
+      </div>
       {% endif %}
     </div>
     {% if items %}

@@ -30,6 +30,7 @@ ENTRADAS = [
             "Comparar: agora dá para buscar e adicionar até 3 itens direto na própria página de comparação, além do atalho de um clique “Comparar Top 3 de hoje” quando ainda não há nenhum item selecionado.",
             "Polimento geral: foto da conta no topo carrega sem piscar na troca de página, a linha total do extrato “Por quê” na ficha do item alinha com os demais fatores e parâmetros técnicos em /api e /privacidade não quebram no meio no celular.",
             "Recompensas e Histórico: o cartão de Recompensas agora exibe a trilha completa das 6 patentes (de Recruta até Elite Lodout), e o Histórico de vendas ganhou uma faixa de resumo com lucro líquido, total recebido, total pago e vendas no lucro.",
+            "Histórico e Favoritos: o Histórico de vendas agora permite buscar por nome, ordenar por data, lucro ou valor recebido e filtrar entre vendas no lucro ou no prejuízo; nos Favoritos, quem acompanha dois ou mais itens com nota ganhou um atalho direto para compará-los lado a lado.",
         ],
     },
     {

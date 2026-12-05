@@ -33,10 +33,11 @@ def listar():
     user_trocas.migrar_trades_antigos(steamid)
 
     brutos = user_vendidos.load(steamid)
-    vendidos = []
+    vendidos_todos = []
     for i, v in enumerate(brutos):
-        pnl = v.get("pnl") or 0
-        vendidos.append({
+        pnl = float(v.get("pnl") or 0)
+        recebeu = float(v.get("net_received") or 0)
+        vendidos_todos.append({
             "index": i,
             "venda_id": v.get("id") or "",
             "nome": localize_name(v.get("name") or ""),
@@ -45,7 +46,9 @@ def listar():
             "data": fmt.data_hora_br(v.get("sell_ts") or 0)[:10],
             "pagou_fmt": fmt.brl(v.get("buy_cost")),
             "vendeu_fmt": fmt.brl(v.get("sell_price")),
+            "recebeu": recebeu,
             "recebeu_fmt": fmt.brl(v.get("net_received")),
+            "pnl": pnl,
             "lucro_fmt": ("+" if pnl > 0 else "") + fmt.brl(pnl),
             "lucro_classe": "valor-positivo" if pnl > 0 else "valor-negativo" if pnl < 0 else "",
             "ts": v.get("sell_ts") or 0,
@@ -53,7 +56,41 @@ def listar():
             # a registrada à mão em "Meus trades" (até 17/11) só é apagada.
             "da_conta": v.get("source") == "conta",
         })
-    vendidos.sort(key=lambda v: -v["ts"])
+
+    busca = (request.args.get("q") or "").strip()[:120]
+    ordem = (request.args.get("ordem") or "recentes").strip().lower()
+    if ordem not in ("recentes", "maior_lucro", "menor_lucro", "maior_venda"):
+        ordem = "recentes"
+    resultado = (request.args.get("resultado") or "todos").strip().lower()
+    if resultado not in ("todos", "lucro", "prejuizo"):
+        resultado = "todos"
+
+    vendidos = list(vendidos_todos)
+    if busca:
+        q_low = busca.lower()
+        vendidos = [
+            v for v in vendidos
+            if q_low in v["nome"].lower() or q_low in v["nome_steam"].lower()
+        ]
+    if resultado == "lucro":
+        vendidos = [v for v in vendidos if v["pnl"] > 0]
+    elif resultado == "prejuizo":
+        vendidos = [v for v in vendidos if v["pnl"] < 0]
+
+    if ordem == "maior_lucro":
+        vendidos.sort(key=lambda v: (-v["pnl"], -v["ts"]))
+    elif ordem == "menor_lucro":
+        vendidos.sort(key=lambda v: (v["pnl"], -v["ts"]))
+    elif ordem == "maior_venda":
+        vendidos.sort(key=lambda v: (-v["recebeu"], -v["ts"]))
+    else:
+        vendidos.sort(key=lambda v: -v["ts"])
+
+    contagem_resultado = {
+        "todos": len(vendidos_todos),
+        "lucro": sum(1 for v in vendidos_todos if v["pnl"] > 0),
+        "prejuizo": sum(1 for v in vendidos_todos if v["pnl"] < 0),
+    }
     total_vendidos = sum(v.get("pnl") or 0 for v in brutos)
     total_recebido = sum(v.get("net_received") or 0 for v in brutos)
     total_pago = sum((v.get("buy_cost") or 0) * int(v.get("quantity") or 1) for v in brutos)
@@ -82,7 +119,13 @@ def listar():
     return render_template(
         "conta_historico.html",
         vendidos=vendidos,
+        total_vendas_bruto=len(vendidos_todos),
         resumo_vendas=resumo_vendas,
+        busca_hist=busca,
+        ordem_hist=ordem,
+        resultado_hist=resultado,
+        contagem_resultado=contagem_resultado,
+        filtros_ativos=bool(busca or resultado != "todos" or ordem != "recentes"),
         vendidos_total_fmt=("+" if total_vendidos > 0 else "") + fmt.brl(total_vendidos),
         vendidos_total_classe=("valor-positivo" if total_vendidos > 0 else
                                "valor-negativo" if total_vendidos < 0 else ""),

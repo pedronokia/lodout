@@ -214,8 +214,10 @@ def listar():
     scan = scan_store.load_last_scan()
     idade_precos = (f"Preços coletados {scan_store.idade_txt(scan['ts'])}."
                     if scan and scan.get("ts") else None)
+    comparaveis = [it["name"] for it in avaliados if it.get("score") is not None][:3]
     return render_template(
         "conta_watchlist.html", items=avaliados,
+        comparaveis=comparaveis,
         idade_precos=idade_precos, novidades=novidades,
         semana=favoritos_semana.resumo(avaliados),
         csrf_token=csrf_token(),
