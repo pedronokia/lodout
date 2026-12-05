@@ -47,6 +47,27 @@
       {% endif %}
     </div>
 
+    {% if itens|length < 3 and opcoes_comparar %}
+    <form method="get" action="{{ url_for('comparar') }}" class="comparar-form-adicionar" aria-label="Adicionar item à comparação">
+      {% if nomes_atuais %}
+      <input type="hidden" name="nomes" value="{{ nomes_atuais|join(',') }}">
+      {% endif %}
+      <label class="comparar-form-campo">
+        <span class="visualmente-oculto">Adicionar item à comparação</span>
+        <input type="text" name="adicionar" list="comparar-itens-hoje" autocomplete="off" spellcheck="false" placeholder="Adicionar skin ou caixa para comparar (até 3)..." maxlength="200" required>
+      </label>
+      <button type="submit" class="botao-acao comparar-btn-adicionar">+ Adicionar</button>
+      <datalist id="comparar-itens-hoje">
+        {% for op in opcoes_comparar %}
+        <option value="{{ op.name }}">{% if op.name_fmt != op.name %}{{ op.name_fmt }}{% endif %}</option>
+        {% endfor %}
+      </datalist>
+    </form>
+    {% endif %}
+    {% if erro_adicionar %}
+    <p class="comparar-erro" role="status">{{ erro_adicionar }}</p>
+    {% endif %}
+
     {% if itens %}
     {% if itens|length == 1 %}
     <p class="ajuda-nota">Só 1 item selecionado. Compare 2 ou 3. <a href="{{ url_for('index') }}">Volte à lista</a> e marque mais itens.</p>
@@ -91,8 +112,15 @@
     </table>
     </div>
     {% else %}
-      <p class="status status-vazio">Nenhum item selecionado. Abra um item na
-      <a href="{{ url_for('index') }}">lista</a> e clique em “Comparar” para ver até 3 itens lado a lado.</p>
+      <div class="status status-vazio comparar-vazio-bloco">
+        <p>Nenhum item selecionado. Busque acima ou abra um item na
+        <a href="{{ url_for('index') }}">lista</a> e clique em “Comparar” para ver até 3 itens lado a lado.</p>
+        {% if top3_nomes and top3_nomes|length >= 2 %}
+        <p class="comparar-vazio-acoes">
+          <a class="botao-secundario comparar-btn-top3" href="{{ url_for('comparar', nomes=top3_nomes|join(',')) }}">Comparar Top {{ top3_nomes|length }} de hoje</a>
+        </p>
+        {% endif %}
+      </div>
     {% endif %}
   </main>
 

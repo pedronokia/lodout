@@ -27,6 +27,7 @@ ENTRADAS = [
             "Minha conta e Recompensas: a patente da conta aparece ao lado do nome em Minha conta com atalho direto para as bordas, a aba Recompensas usa o ícone de presente igual ao menu e as abas da conta no celular ficam alinhadas nas quatro telas.",
             "Recompensas: o resumo agora indica qual é a próxima patente e quantas bordas faltam, os cartões bloqueados trazem atalho direto para a página que desbloqueia cada conquista e há filtro rápido entre Todas, Desbloqueadas e Bloqueadas.",
             "Comparar, Como usar e FAQ: o rodapé fica ancorado na base da tela mesmo em páginas curtas, o estado vazio de Comparar explica como adicionar itens pela ficha do item, o guia Como usar passou a incluir Recompensas e as respostas do FAQ aproveitam melhor a largura dos cartões.",
+            "Comparar: agora dá para buscar e adicionar até 3 itens direto na própria página de comparação, além do atalho de um clique “Comparar Top 3 de hoje” quando ainda não há nenhum item selecionado.",
         ],
     },
     {

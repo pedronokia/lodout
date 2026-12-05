@@ -886,22 +886,54 @@ def create_app() -> Flask:
 
     @app.route("/comparar")
     def comparar():
-        """Até 3 itens lado a lado -- a seleção em si vive no
-        `sessionStorage` do navegador (`app.js`), isto só resolve os
-        nomes recebidos em `?nomes=A,B,C` pros dados já calculados.
+        """Até 3 itens lado a lado -- resolve `?nomes=A,B,C`, aceita
+        `?adicionar=Item` direto da página (redirecionando pra URL
+        canônica compartilhável) e oferece sugestões do último scan.
 
         `com_historico=False` + `_enriquecer_com_historico` só nos até 3
         itens exibidos (2026-10-27): `comparar.html` usa `tendencia`
-        (não `sparkline`), mas só dos itens comparados -- calcular pros
-        ~150 candidatos inteiros pra mostrar no máximo 3 era o mesmo
-        desperdício já corrigido no `index()` em 2026-10-26."""
+        (não `sparkline`), mas só dos itens comparados."""
         scan = scan_store.load_last_scan()
-        nomes = [n for n in (request.args.get("nomes") or "").split(",") if n][:3]
+        resultados = (scan.get("results") or []) if scan else []
+        nomes: list[str] = []
+        for n in (request.args.get("nomes") or "").split(","):
+            n_limpo = n.strip()
+            if n_limpo and n_limpo not in nomes:
+                nomes.append(n_limpo)
+            if len(nomes) >= 3:
+                break
+
+        erro_adicionar = None
+        adicionar = (request.args.get("adicionar") or "").strip()
+        if adicionar and len(nomes) < 3:
+            alvo_low = adicionar.lower()
+            achado = None
+            for r in resultados:
+                r_nome = r.get("name") or ""
+                if not r_nome:
+                    continue
+                if r_nome.lower() == alvo_low or localize_name(r_nome).lower() == alvo_low:
+                    achado = r_nome
+                    break
+            if achado is None:
+                # Fallback por substring única ou primeira correspondência
+                for r in resultados:
+                    r_nome = r.get("name") or ""
+                    if not r_nome:
+                        continue
+                    if alvo_low in r_nome.lower() or alvo_low in localize_name(r_nome).lower():
+                        achado = r_nome
+                        break
+            if achado:
+                if achado not in nomes:
+                    nomes.append(achado)
+                return redirect(url_for("comparar", nomes=",".join(nomes)))
+            erro_adicionar = "Item não encontrado entre os itens com nota da última coleta."
+
         itens = []
         if scan and nomes:
             nomes_set = set(nomes)
-            alvos = [r for r in scan.get("results") or []
-                     if r.get("name") in nomes_set]
+            alvos = [r for r in resultados if r.get("name") in nomes_set]
             base = (recommendations.buy_candidates(
                 alvos, owned_names=set(), limit=len(alvos) or 1)
                 if alvos else [])
@@ -918,11 +950,41 @@ def create_app() -> Flask:
         for it in itens:
             it["preco_destaque"] = it.get("name") in menor_preco
             it["nota_destaque"] = it.get("name") in maior_nota
+
+        nomes_escolhidos = [it["name"] for it in itens]
+        nomes_escolhidos_set = set(nomes_escolhidos)
+        opcoes_comparar = []
+        if len(itens) < 3 and resultados:
+            vistos_op: set[str] = set()
+            for r in resultados:
+                rn = r.get("name") or ""
+                if not rn or rn in nomes_escolhidos_set or rn in vistos_op:
+                    continue
+                vistos_op.add(rn)
+                opcoes_comparar.append({
+                    "name": rn,
+                    "name_fmt": localize_name(rn),
+                })
+            opcoes_comparar.sort(key=lambda x: x["name_fmt"].lower())
+
+        top3_nomes: list[str] = []
+        if not itens and resultados:
+            top3 = _candidatos_filtrados(
+                scan, com_historico=False, com_icone=False, formatar=False,
+                dedup_skin=True)[:3]
+            top3_nomes = [c["name"] for c in top3 if c.get("name")]
+
         # Idade da coleta na frase do topo (auditoria 29/11: dizia só "da
         # última coleta", sem quando).
         return render_template(
-            "comparar.html", itens=itens,
-            idade_coleta=scan_store.idade_txt(scan["ts"]) if scan and scan.get("ts") else None)
+            "comparar.html",
+            itens=itens,
+            nomes_atuais=nomes_escolhidos,
+            opcoes_comparar=opcoes_comparar,
+            top3_nomes=top3_nomes,
+            erro_adicionar=erro_adicionar,
+            idade_coleta=scan_store.idade_txt(scan["ts"]) if scan and scan.get("ts") else None,
+        )
 
     @app.route("/api/recommendations")
     @rate_limit.rate_limited(rate_limit.API_MAX_HITS, rate_limit.API_WINDOW_S)

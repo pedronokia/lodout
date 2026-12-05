@@ -16274,6 +16274,17 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     padding-inline: 6px;
   }
 
+  .comparar-form-adicionar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .comparar-btn-adicionar {
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+  }
+
   body.pagina-conta .pagina-recompensas .hero-base-topo,
   body.pagina-conta .pagina-recompensas .hero-acoes {
     align-items: flex-start;
@@ -22504,4 +22515,82 @@ main#conteudo {
 .pagina-texto .faq-acordeao p,
 .pagina-texto .faq-item dd {
   max-width: 76ch;
+}
+
+
+/* === WAVE 29: SELETOR DIRETO E ATALHO TOP 3 EM /COMPARAR === */
+.comparar-form-adicionar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 var(--sp-4);
+}
+
+.comparar-form-campo {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.comparar-form-campo input[type="text"] {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-bright);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  box-sizing: border-box;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.comparar-form-campo input[type="text"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.comparar-btn-adicionar {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 7px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.comparar-erro {
+  margin: calc(-1 * var(--sp-2)) 0 var(--sp-4);
+  color: var(--danger);
+  font-size: var(--fs-xs);
+}
+
+.comparar-vazio-bloco p {
+  margin: 0;
+}
+
+.comparar-vazio-acoes {
+  margin-top: var(--sp-3);
+}
+
+.comparar-btn-top3 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 7px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text-bright);
+}
+
+.comparar-btn-top3:hover {
+  text-decoration: none;
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
 }
