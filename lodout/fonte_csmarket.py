@@ -309,6 +309,45 @@ def vendas(nome: str) -> "list[tuple[str, float, int]]":
         conn.close()
 
 
+def series_diarias(desde: str) -> "dict[str, list[dict]]":
+    """{nome: [{"time", "price_median"}]} em dólar, um ponto por dia desde
+    `desde` ('AAAA-MM-DD'), no formato de `price_history`, para o teste
+    "para a frente" (backtest_diario.teste_para_frente).
+
+    Fonte: a mediana diária de vendas (`vendas`, renovada 1x/semana); os
+    dias que ela ainda não tem saem da mediana da listagem guardada no
+    livro do dia (`livro`, desde 01/12). Cada ponto leva a hora do FIM do
+    dia (UTC): a mediana só existe depois de o dia acabar, então uma nota
+    dada no meio do dia nunca usa o preço daquele mesmo dia como base."""
+    pontos: "dict[str, dict[str, float]]" = {}
+    if _arq_historico().exists():
+        conn = _conectar()
+        try:
+            for nome, dia, mediana in conn.execute(
+                    "SELECT nome, dia, mediana FROM vendas WHERE dia >= ?", (desde,)):
+                if mediana and mediana > 0:
+                    pontos.setdefault(nome, {})[dia] = float(mediana)
+        finally:
+            conn.close()
+    if _arq_livro_diario().exists():
+        conn = _conectar_livro()
+        try:
+            linhas = conn.execute(
+                "SELECT nome, dia, dados FROM livro WHERE dia >= ?", (desde,)).fetchall()
+        finally:
+            conn.close()
+        for nome, dia, dados in linhas:
+            try:
+                mediana = _num((json.loads(dados) or {}).get("mediana"))
+            except (ValueError, TypeError, AttributeError):
+                continue
+            if mediana and mediana > 0:
+                pontos.setdefault(nome, {}).setdefault(dia, mediana)
+    return {nome: [{"time": _dia_ts(d) + 86399, "price_median": m}
+                   for d, m in sorted(dias.items())]
+            for nome, dias in pontos.items()}
+
+
 def _buscas() -> "dict[str, float]":
     if not _arq_historico().exists():
         return {}

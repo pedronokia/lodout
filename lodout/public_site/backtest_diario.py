@@ -132,26 +132,118 @@ _PARA_FRENTE_MIN_PARES = 30
 PESOS_MUDARAM_EM = "2026-11-22"
 
 
+# Wave 17 (05/12): as cópias da Steam pararam em ~27/11 (a coleta passou
+# para fontes externas e o scan não as renova mais), então o retorno 30 dias
+# depois sairia sempre vazio. O retorno agora vem da série diária em DÓLAR do
+# CSMarketAPI (fonte_csmarket.series_diarias), base e alvo da mesma série --
+# a conta fica livre do câmbio. Item sem essa série usa a cópia da Steam
+# (reais). O resultado também sai quebrado por tipo, pelo Top 20 do dia, pela
+# régua em vigor no dia da nota e pelo split calibração/confirmação.
+_REGUAS = (
+    # (chave, de, até -- dia de Brasília 'AAAA-MM-DD', inclusive)
+    ("steam_pesos_antigos", "0000-00-00", "2026-11-21"),
+    ("steam_pesos_novos", "2026-11-22", "2026-11-29"),
+    ("skinstrack_sem_livro", "2026-11-30", "2026-11-30"),
+    ("csmarket_livro_completo", "2026-12-01", "9999-99-99"),
+)
+_MOEDA = ("Retorno pela mediana diária de vendas em dólar (CSMarketAPI), base e "
+          "alvo da mesma série, sem o efeito do câmbio; itens sem essa série "
+          "usam a cópia da Steam, em reais.")
+
+
+def _dia_br(ts: float) -> str:
+    from lodout.public_site import notas_historico
+    return time.strftime("%Y-%m-%d", time.gmtime(ts + notas_historico._FUSO_BR_S))
+
+
+def _regua(dia: str) -> str:
+    return next(k for k, de, ate in _REGUAS if de <= dia <= ate)
+
+
+def _resumo(linhas: "list[dict]") -> dict:
+    """n, itens, mediana e (com pares suficientes) o Spearman de um recorte."""
+    import statistics
+    out = {"pares": len(linhas), "itens": len({r["name"] for r in linhas})}
+    if not linhas:
+        return out
+    rets = [r["retorno_pct"] for r in linhas]
+    out["mediana_pct"] = round(statistics.median(rets), 1)
+    out["passou_taxa_pct"] = round(100 * sum(1 for x in rets if x >= 15) / len(rets))
+    out["caiu_pct"] = round(100 * sum(1 for x in rets if x < 0) / len(rets))
+    if len(linhas) >= _PARA_FRENTE_MIN_PARES:
+        sp = score_backtest.spearman([r["score"] for r in linhas], rets)
+        out["spearman"] = round(sp, 3) if sp is not None else None
+    return out
+
+
+def _top20_salvo() -> "dict[str, set]":
+    """{dia de Brasília: nomes} do último Top 20 gravado em cada dia
+    (rankings.json, o que o site mostrou)."""
+    from lodout import ranking
+    out: "dict[str, set]" = {}
+    for snap in ranking.load_snapshots():
+        ts = snap.get("ts") if isinstance(snap, dict) else None
+        if not ts:
+            continue
+        out[_dia_br(float(ts))] = {i.get("name") for i in snap.get("items") or []
+                                   if isinstance(i, dict)}
+    return out
+
+
+def _series_csmarket(desde_ts: "float | None") -> "dict[str, list[dict]]":
+    if not desde_ts:
+        return {}
+    from lodout import fonte_csmarket
+    desde = time.strftime("%Y-%m-%d", time.gmtime(desde_ts - 3 * 86400))
+    try:
+        return fonte_csmarket.series_diarias(desde)
+    except Exception:  # medir não pode derrubar o backtest do dia
+        _logger.exception("Série diária do CSMarketAPI indisponível")
+        return {}
+
+
 def teste_para_frente(itens: "list[dict]", horizonte_dias: int = 30,
-                      agora: "float | None" = None) -> dict:
+                      agora: "float | None" = None,
+                      series: "dict | None" = None,
+                      top20: "dict | None" = None) -> dict:
     from lodout.public_site import notas_historico
     agora = time.time() if agora is None else agora
-    historico = {i["name"]: i["price_history"] for i in itens if i.get("price_history")}
-    linhas, nomes, dias = [], set(), set()
-    for nome, ts, nota in notas_historico.fotos_diarias(agora - horizonte_dias * 86400):
-        ph = historico.get(nome)
+    inicio = notas_historico.primeiro_ts_completo()
+    if series is None:
+        series = _series_csmarket(inicio)
+    if top20 is None:
+        top20 = _top20_salvo()
+    copias = {i["name"]: i["price_history"] for i in itens if i.get("price_history")}
+    fotos = notas_historico.fotos_diarias(agora - horizonte_dias * 86400)
+    # Dias sem Top 20 gravado: as 20 maiores notas da foto do dia.
+    por_dia: "dict[str, list]" = {}
+    for nome, ts, nota in fotos:
+        por_dia.setdefault(_dia_br(ts), []).append((nota, nome))
+    top_do_dia = {}
+    for dia, notas in por_dia.items():
+        salvo = top20.get(dia)
+        top_do_dia[dia] = salvo if salvo else {
+            n for _s, n in sorted(notas, key=lambda x: (-x[0], x[1]))[:20]}
+    linhas, fontes = [], {"csmarket": 0, "steam": 0}
+    for nome, ts, nota in fotos:
+        ph, fonte = series.get(nome), "csmarket"
+        if not ph:
+            ph, fonte = copias.get(nome), "steam"
         if not ph:
             continue
         ret = score_backtest.forward_return(ph, ts, horizonte_dias, tolerancia_dias=2.0)
         if ret is None:
             continue
-        linhas.append({"score": nota, "retorno_pct": ret})
-        nomes.add(nome)
-        dias.add(int(ts // 86400))
-    inicio = notas_historico.primeiro_ts_completo()
+        dia = _dia_br(ts)
+        fontes[fonte] += 1
+        linhas.append({"name": nome, "score": nota, "retorno_pct": ret, "dia": dia,
+                       "is_container": cases.is_container(nome),
+                       "top20": nome in top_do_dia.get(dia, ())})
     out = {"horizonte_dias": horizonte_dias, "pares": len(linhas),
-           "itens": len(nomes), "dias": len(dias),
-           "notas_desde": inicio, "pesos_mudaram_em": PESOS_MUDARAM_EM}
+           "itens": len({r["name"] for r in linhas}),
+           "dias": len({r["dia"] for r in linhas}),
+           "notas_desde": inicio, "pesos_mudaram_em": PESOS_MUDARAM_EM,
+           "moeda": _MOEDA, "fontes": fontes}
     if inicio:
         out["primeiro_resultado_ts"] = inicio + horizonte_dias * 86400
     if len(linhas) >= _PARA_FRENTE_MIN_PARES:
@@ -159,6 +251,34 @@ def teste_para_frente(itens: "list[dict]", horizonte_dias: int = 30,
                                      [r["retorno_pct"] for r in linhas])
         out["spearman"] = round(sp, 3) if sp is not None else None
         out["faixas"] = score_backtest.resumo_por_faixa(linhas)
+    if not linhas:
+        return out
+    out["todos"] = _resumo(linhas)
+    out["por_tipo"] = {
+        "skins": _resumo([r for r in linhas if not r["is_container"]]),
+        "caixas": _resumo([r for r in linhas if r["is_container"]])}
+    dias_top = {r["dia"] for r in linhas}
+    out["top20"] = {**_resumo([r for r in linhas if r["top20"]]),
+                    "dias_com_top20_gravado": len(dias_top & set(top20)),
+                    "dias_pela_foto_do_dia": len(dias_top - set(top20))}
+    out["por_regua"] = {}
+    for chave, de, ate in _REGUAS:
+        recorte = [r for r in linhas if de <= r["dia"] <= ate]
+        if recorte:
+            out["por_regua"][chave] = {
+                "de": de if de[0] != "0" else None, "ate": ate if ate[0] != "9" else None,
+                **_resumo(recorte),
+                "top20": _resumo([r for r in recorte if r["top20"]])}
+    # Split por item, a mesma semente dos fatores do replay: o que se
+    # reporta numa decisão é a confirmação (plans/experimento-liquidez-fila.md).
+    nomes = [{"name": n, "is_container": cases.is_container(n)}
+             for n in sorted({r["name"] for r in linhas})]
+    cal, conf = score_backtest.split_itens(nomes, seed=_FATORES_SEED)
+    lados = {"calibracao": {i["name"] for i in cal}, "confirmacao": {i["name"] for i in conf}}
+    out["split"] = {"seed": _FATORES_SEED, **{
+        lado: {**_resumo([r for r in linhas if r["name"] in ns]),
+               "top20": _resumo([r for r in linhas if r["name"] in ns and r["top20"]])}
+        for lado, ns in lados.items()}}
     return out
 
 

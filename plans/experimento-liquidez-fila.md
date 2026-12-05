@@ -127,3 +127,19 @@ Desenho aprovado pelo usuário. Auditoria de acessibilidade das páginas
 /conta/historico) feita no mesmo dia: **0 violações**; 2 incompletos de ARIA
 corrigidos (`role="img"` nos spans de pontos do item e remoção do
 `role="rowgroup"` redundante no corpo vazio da conta).
+
+## 9. Wave 17, Lote 1 (05/12): o teste de 17/12 pronto para ler
+
+O teste para a frente teria saído vazio em 17/12: o preço 30 dias depois vinha
+só das cópias da Steam, paradas desde ~27/11. Corrigido para a série diária
+em dólar do CSMarketAPI (detalhes no AGENTS.md). O resultado já sai separado
+em: todos, skins x caixas, Top 20 do dia x todos, régua em vigor no dia da
+nota e calibração x confirmação (mesma semente dos fatores).
+
+**Cuidado na leitura de 17/12:** os primeiros pares são notas de 17/11 a
+30/11, dadas com o livro de ofertas da STEAM (aproximado, de um só desgaste).
+O baseline V0 desta régua do CSMarketAPI (livro completo) só tem pares a 30
+dias a partir de ~31/12; o replay das variantes V1-V4
+(`replay_liquidez.avaliar_variantes`) também. Então em 18/12 dá para
+apresentar o resultado da régua antiga e o calendário, não a decisão das
+variantes.

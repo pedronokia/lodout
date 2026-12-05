@@ -386,6 +386,24 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   mostrou (notas_historico) com o preço 30 dias depois; primeiro
   resultado por volta de 17/12. Notas antes e depois de 22/11 usam
   réguas diferentes.
+- **Teste para a frente corrigido (Wave 17, 05/12):** ele lia o preço 30
+  dias depois só das cópias da Steam, que pararam em ~27/11 (com fonte
+  externa o scan não as renova) -- em 17/12 sairia com 0 pares. Agora o
+  retorno vem de `fonte_csmarket.series_diarias` (mediana diária de vendas
+  em DÓLAR; o livro do dia completa os dias que a venda ainda não tem),
+  base e alvo da mesma série, então o câmbio fica de fora; sem série, usa
+  a cópia da Steam. Cada ponto leva a hora do FIM do dia UTC: a nota nunca
+  usa o preço do próprio dia como base. O resultado (`/api/health` ->
+  backtest -> para_frente -> "30") traz `todos`, `por_tipo`, `top20` (o
+  Top 20 gravado no `rankings.json` do dia; sem ele, as 20 maiores notas
+  da foto do dia), `por_regua` (`steam_pesos_antigos` até 21/11,
+  `steam_pesos_novos` 22-29/11, `skinstrack_sem_livro` 30/11,
+  `csmarket_livro_completo` desde 01/12) e `split` (calibração x
+  confirmação por item, semente `_FATORES_SEED`). **Leitura de 17/12 =
+  notas de 17/11, régua da Steam; a régua do CSMarketAPI (livro completo,
+  o assunto de `plans/experimento-liquidez-fila.md`) só tem resultado a
+  30 dias a partir de ~31/12.** O backtest roda no worker: mudança aqui
+  só vale com `[restart-worker]`.
 
 ## Interface pública
 

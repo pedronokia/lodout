@@ -198,3 +198,77 @@ def test_teste_para_frente_sem_30_dias_so_diz_quando():
         30, agora=agora)
     assert r["pares"] == 0 and "spearman" not in r
     assert r["primeiro_resultado_ts"] == agora - 5 * 86400 + 30 * 86400
+
+
+# ── Wave 17 (05/12): teste "para a frente" pela série do CSMarketAPI ──
+
+def _dia(ts):
+    import time as _t
+    return _t.strftime("%Y-%m-%d", _t.gmtime(ts))
+
+
+def test_series_diarias_junta_vendas_e_livro_e_marca_o_fim_do_dia():
+    from lodout import fonte_csmarket
+    fonte_csmarket.gravar_vendas("X", [("2026-11-20", 10.0, 3), ("2026-11-21", 11.0, 2)], 0.0)
+    t_livro = fonte_csmarket._dia_ts("2026-11-21") + 3600
+    t_novo = fonte_csmarket._dia_ts("2026-11-22") + 3600
+    fonte_csmarket.gravar_livro_do_dia({"X": {"mediana": 99.0}}, agora=t_livro)
+    fonte_csmarket.gravar_livro_do_dia({"X": {"mediana": 12.0}, "Y": {"mediana": None}},
+                                       agora=t_novo)
+    s = fonte_csmarket.series_diarias("2026-11-21")
+    assert set(s) == {"X"}  # Y sem mediana não entra; 20/11 é antes do corte
+    # A venda do dia manda; o livro só completa o dia que a venda não tem.
+    assert [p["price_median"] for p in s["X"]] == [11.0, 12.0]
+    assert s["X"][0]["time"] == fonte_csmarket._dia_ts("2026-11-21") + 86399
+
+
+def test_para_frente_usa_a_serie_em_dolar_e_quebra_o_resultado():
+    from lodout import cases, fonte_csmarket
+    from lodout.public_site import notas_historico
+    t0 = fonte_csmarket._dia_ts("2026-11-17")
+    caixa = next(n for n in ("Kilowatt Case", "Revolution Case", "Recoil Case")
+                 if cases.is_container(n))
+    nomes = {"Sobe": (90, 0.5), "Cai": (30, -0.1), caixa: (60, 0.2)}
+    for nome, (_nota, passo) in nomes.items():
+        fonte_csmarket.gravar_vendas(
+            nome, [(_dia(t0 + d * 86400), 10.0 + d * passo, 5) for d in range(-5, 60)], 0.0)
+    for d in range(20):
+        ts = t0 + d * 86400 + 15 * 3600  # meio da tarde de Brasília
+        notas_historico.gravar_snapshot({"ts": ts, "items": [
+            {"name": n, "score": s, "position": i + 1}
+            for i, (n, (s, _p)) in enumerate(nomes.items())]}, agora=ts)
+    # Cópia da Steam com outro preço: a série do CSMarketAPI deve mandar.
+    copia = [{"time": t0 + d * 86400, "price_median": 1000.0 - d} for d in range(60)]
+    r = backtest_diario.teste_para_frente(
+        [{"name": "Sobe", "price_history": copia}], 30, agora=t0 + 59 * 86400, top20={})
+    assert r["fontes"] == {"csmarket": r["pares"], "steam": 0}
+    assert r["pares"] == 60 and r["spearman"] > 0.5
+    assert "dólar" in r["moeda"]
+    assert r["por_tipo"]["caixas"]["pares"] == 20
+    assert r["por_tipo"]["skins"]["pares"] == 40
+    # Sem Top 20 gravado, vale a foto do dia (só 3 itens: todos no Top 20).
+    assert r["top20"]["pares"] == 60 and r["top20"]["dias_pela_foto_do_dia"] == 20
+    assert set(r["por_regua"]) == {"steam_pesos_antigos", "steam_pesos_novos",
+                                   "skinstrack_sem_livro", "csmarket_livro_completo"}
+    assert r["por_regua"]["steam_pesos_antigos"]["pares"] == 15  # 17 a 21/11
+    assert r["por_regua"]["csmarket_livro_completo"]["de"] == "2026-12-01"
+    lados = r["split"]
+    assert lados["seed"] == backtest_diario._FATORES_SEED
+    assert lados["calibracao"]["pares"] + lados["confirmacao"]["pares"] == 60
+
+
+def test_para_frente_nao_usa_o_preco_do_proprio_dia_da_nota():
+    from lodout import fonte_csmarket
+    from lodout.public_site import notas_historico
+    t0 = fonte_csmarket._dia_ts("2026-11-17")
+    # Salto no próprio dia 17/11: a base tem que ser o 16/11 (10), não 20.
+    dias = [(_dia(t0 - 86400), 10.0, 1), (_dia(t0), 20.0, 1)]
+    dias += [(_dia(t0 + d * 86400), 20.0, 1) for d in range(1, 40)]
+    fonte_csmarket.gravar_vendas("Salto", dias, 0.0)
+    ts = t0 + 15 * 3600
+    notas_historico.gravar_snapshot(
+        {"ts": ts, "items": [{"name": "Salto", "score": 50, "position": 1}]}, agora=ts)
+    r = backtest_diario.teste_para_frente([], 30, agora=t0 + 39 * 86400,
+                                          top20={"2026-11-17": {"Salto"}})
+    assert r["pares"] == 1 and r["todos"]["mediana_pct"] == 100.0
+    assert r["top20"]["dias_com_top20_gravado"] == 1
