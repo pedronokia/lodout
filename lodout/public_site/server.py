@@ -1427,7 +1427,10 @@ def create_app() -> Flask:
 
     @app.route("/metodo")
     def metodo():
-        return render_template("metodo.html")
+        # "Como a nota se saiu" (Wave 17, rascunho): desligada até o usuário
+        # aprovar com o resultado de 17/12 (resultado_nota.ligada()).
+        from lodout.public_site import resultado_nota
+        return render_template("metodo.html", resultado=resultado_nota.para_o_metodo())
 
     @app.route("/faq")
     def faq():

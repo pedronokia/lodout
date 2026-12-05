@@ -463,6 +463,11 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   linha inteira de "O que mudou" é o alvo do link (`::after` com `inset: 0`).
   A seção pública "Como a nota se saiu" no Método (resultado do para-frente)
   ficou de fora por decisão do usuário: ver o resultado de 17/12 antes.
+  **Rascunho pronto (Wave 17, Lote 2, 05/12):** `public_site/resultado_nota.py`
+  + bloco `#como-se-saiu` em `metodo.html`, testes em
+  `tests/test_resultado_nota.py`. DESLIGADO: só aparece com
+  `LODOUT_METODO_RESULTADO=1`, que só se liga com o ok do usuário depois de
+  ele ver o resultado de 17/12. Faixas sem o teto da escala ("85 ou mais").
 - Wave 16 (04/12, `tests/test_wave16.py`): `NOMES_PT_BUSCA` ganhou caça,
   esporte, holográfico/dourado/ouro/brilhante/metalizado (-> "(holo)",
   "(gold)", "(foil)"), dragão, música e os erros "estatrak"/"stattrack".

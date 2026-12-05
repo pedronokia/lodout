@@ -125,6 +125,65 @@
       <p>Previsão. A nota descreve o passado e não promete retorno.</p>
     </aside>
 
+    {% if resultado %}
+    <section class="metodo-secao metodo-resultado" id="como-se-saiu" aria-labelledby="titulo-como-se-saiu">
+      <h2 class="secao-titulo" id="titulo-como-se-saiu">Como a nota se saiu</h2>
+      <p class="metodo-intro">Desde {{ resultado.notas_desde or "17/11" }}, o Lodout guarda a nota que
+      mostrou em cada dia. Trinta dias depois, ela é comparada com o preço do
+      item. É a nota de verdade, a que estava no site, e não uma simulação.</p>
+      {% if not resultado.tem_resultado %}
+      <p class="resultado-espera">O primeiro resultado sai em {{ resultado.primeiro_resultado or "17/12" }}.
+      Até lá, ainda não dá para dizer se a nota alta acompanhou a alta do preço.</p>
+      {% else %}
+      <p class="resultado-frase">{{ resultado.frase }}</p>
+      <div class="tabela-wrap" role="region" tabindex="0" aria-labelledby="legenda-resultado">
+      <table class="tabela-resultado">
+        <caption id="legenda-resultado">O que aconteceu com o preço 30 dias depois, por nota do dia</caption>
+        <thead>
+          <tr>
+            <th scope="col">Nota do dia</th>
+            <th scope="col">Vezes medidas</th>
+            <th scope="col">Variação típica</th>
+            <th scope="col">Subiu {{ resultado.taxa_pct }}% ou mais</th>
+            <th scope="col">Caiu</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in resultado.linhas %}
+          <tr>
+            <th scope="row">{{ l.rotulo }}</th>
+            <td>{{ l.n }}</td>
+            <td>{{ l.mediana }}</td>
+            <td>{{ l.subiu_taxa }}%</td>
+            <td>{{ l.caiu }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% if resultado.top20 %}
+      <p>Itens do Top 20 do dia: variação típica de {{ resultado.top20.mediana }}
+      em 30 dias. Todos os itens: {{ resultado.top20.todos }}.</p>
+      {% endif %}
+      <ul class="resultado-notas">
+        <li>{{ resultado.pares }} medições de {{ resultado.itens }} itens em {{ resultado.dias }} dias.
+        A mesma skin aparece em vários dias seguidos, então as medições não são
+        independentes.</li>
+        <li>“Subiu {{ resultado.taxa_pct }}% ou mais” é o bastante para cobrir a
+        <a href="{{ url_for('glossario') }}#termo-taxa">taxa da Steam</a> numa revenda.</li>
+        <li>Preço em dólar, pela mediana das vendas do dia, para que a
+        variação do câmbio não entre na conta.</li>
+        {% if not resultado.regua_nova_medida %}
+        <li>Estas notas são de antes de 01/12, quando a nota usava o livro de
+        ofertas da Steam. A nota de hoje usa um livro de ofertas mais completo
+        e tem o primeiro resultado em 31/12.</li>
+        {% endif %}
+        <li>É o que já aconteceu. Não é previsão.</li>
+      </ul>
+      {% endif %}
+    </section>
+    {% endif %}
+
     <section class="metodo-secao metodo-achados">
       <h2 class="secao-titulo">Dois achados do histórico</h2>
       <div class="metodo-achados-grid">

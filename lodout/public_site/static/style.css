@@ -15113,6 +15113,57 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
 
 /* 9. Cartões da conta no celular (até 640px): nota fixa no canto superior
       direito, divisória limpa entre cabeçalho e números, botões confortáveis. */
+/* === COMO A NOTA SE SAIU (Método, Wave 17, rascunho) === */
+.metodo-resultado .resultado-frase {
+  font-size: var(--fs-lead);
+  color: var(--text-bright);
+  line-height: 1.45;
+  margin: 0 0 var(--sp-4);
+}
+.metodo-resultado .resultado-espera {
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+.tabela-resultado {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.tabela-resultado caption {
+  text-align: left;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  padding-bottom: var(--sp-2);
+}
+.tabela-resultado th,
+.tabela-resultado td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+.tabela-resultado thead th {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.tabela-resultado th:first-child { text-align: left; }
+.tabela-resultado tbody th { font-weight: 600; color: var(--text-bright); }
+.metodo-resultado .resultado-notas {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+@media (max-width: 640px) {
+  .tabela-resultado th,
+  .tabela-resultado td { padding: 8px 6px; font-size: var(--fs-sm); }
+  .tabela-resultado thead th { white-space: normal; vertical-align: bottom; }
+  .tabela-resultado tbody th { white-space: normal; }
+}
+
 @media (max-width: 640px) {
   table.tabela-conta tbody {
     gap: 10px;
@@ -22123,3 +22174,4 @@ header.topo { background: var(--chrome-fundo); }
   .menu-conta[open] .menu-conta-lista { animation: none; }
   header.topo { transition: none; }
 }
+
