@@ -16101,9 +16101,14 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     padding: 8px 10px;
   }
 
-  /* === WAVE 21B MOBILE: IMPEDE QUEBRA DA NAVBAR COM BADGE DE FILTRO ATIVO === */
+  /* === WAVE 21B+C MOBILE: NAVBAR EM 1 LINHA SEMPRE (MESMO COM BADGE DE FILTRO) === */
   header.topo .topo-linha {
     flex-wrap: nowrap;
+    column-gap: 6px;
+  }
+
+  header.topo .topo-linha > .titulo-logo {
+    flex-shrink: 0;
   }
 
   header.topo .topo-linha > .topo-busca-grupo {
@@ -16111,15 +16116,21 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     min-width: 0;
   }
 
+  header.topo .topo-linha > .barra-acoes {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
   header.topo .topo-busca-grupo .botao-spotlight-gatilho {
-    padding-inline: 10px;
-    gap: 5px;
+    padding-inline: 8px;
+    gap: 4px;
     min-width: 0;
   }
 
   header.topo .topo-busca-grupo .botao-filtro-topo {
-    padding-inline: 8px;
-    gap: 4px;
+    padding-inline: 7px;
+    gap: 3px;
   }
 }
 
