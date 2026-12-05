@@ -72,7 +72,9 @@ def test_health_mostra_o_backtest():
                              '{"itens": 3, "ts": 1.0, "horizontes": {}}')
     from lodout.public_site.server import create_app
     app = create_app()
-    dados = app.test_client().get("/api/health").get_json()
+    from lodout.public_site.server import saude_completa
+    with app.app_context():
+        dados = saude_completa()
     assert dados["backtest"]["itens"] == 3
     (_paths.DATA_DIR / "backtest_resultado.json").unlink()
 

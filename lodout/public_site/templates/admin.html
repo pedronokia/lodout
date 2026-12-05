@@ -148,6 +148,17 @@
       <p class="status status-vazio">Nenhum clique em loja parceira registrado ainda.</p>
     {% endif %}
 
+    <h2 class="secao-titulo">Bastidores da coleta</h2>
+    {#- Saiu do /status e do /api/health públicos em 05/12 (pedido do
+        usuário: "temos que nos proteger"). #}
+    {% if cobertura and cobertura.alvos %}
+    <p>Cobertura da última coleta: {{ "%.1f"|format(cobertura.cobertura_pct)|replace(".", ",") }}%{% if cobertura.falhas %}, {{ cobertura.falhas }} sem dado{% endif %}.{% if cobertura.creditos_estimados_mes %} No ritmo atual, a fonte usa ~{{ "{:,}".format(cobertura.creditos_estimados_mes)|replace(",", ".") }} dos {{ "{:,}".format(cobertura.plano_creditos_mes)|replace(",", ".") }} créditos mensais.{% endif %}{% if cobertura.abaixo_de_97_pct %} <strong>Abaixo de 97%.</strong>{% endif %}{% if cobertura.estimativa_acima_do_plano %} <strong>Acima do plano grátis.</strong>{% endif %}</p>
+    {% endif %}
+    {% if rodada_top %}
+    <p>Última rodada do Top 20 entre coletas: {{ rodada_top.itens }} de {{ rodada_top.alvos }} itens.</p>
+    {% endif %}
+    <p><a href="{{ url_for('admin_saude') }}">Saúde completa em JSON</a> (fonte, catálogo, rodadas, backups: o que o /api/health público mostrava até 05/12).</p>
+
     <h2 class="secao-titulo">Ciclo em andamento</h2>
     {% if progresso %}
       <p>[{{ progresso.indice }}/{{ progresso.total }}] {{ progresso.item }} — atualizado {{ progresso.idade }}.</p>

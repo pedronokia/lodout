@@ -440,7 +440,9 @@ def test_health_mostra_o_catalogo(monkeypatch, sem_pausa):
     catalogo.varrer(ate_ts=1e12)
     app = create_app()
     app.config["TESTING"] = True
-    dados = app.test_client().get("/api/health").get_json()
+    from lodout.public_site.server import saude_completa
+    with app.app_context():
+        dados = saude_completa()
     assert dados["catalogo"]["itens_no_banco"] == 1
     assert dados["catalogo"]["motivo"] == "completa"
 

@@ -248,14 +248,15 @@ def test_status_top20_mostra_a_atualizacao_mais_recente(client, monkeypatch):
     html = _status_csmarket(monkeypatch, client)
     cartao = html.split("Última atualização do Top 20", 1)[1].split("</div>", 1)[0]
     assert "há 7 h" in cartao
-    assert "Última rodada entre coletas há 13 h" in html
+    # 05/12: a rodada entre coletas (ritmo do Top 20) saiu da página pública.
+    assert "Última rodada entre coletas" not in html
 
 
 def test_status_com_fonte_de_fora_sem_textos_da_steam(client, monkeypatch):
     html = _status_csmarket(monkeypatch, client)
     assert "mais devagar que o normal" not in html
     assert "sem pausa da Steam" not in html
-    assert "A fonte de preços não trouxe estes itens" in html
+    assert "Estes itens vieram sem preço nesta coleta" in html
     assert "A Steam não enviou preço para estes itens" not in html
 
 

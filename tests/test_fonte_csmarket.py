@@ -425,7 +425,8 @@ def test_site_textos_com_csmarket(monkeypatch, tmp_path):
     metodo = c.get("/metodo").data.decode("utf-8")
     assert "CSMarketAPI" in metodo and "a\n      nota usa todos os fatores" in metodo
     status = c.get("/status").data.decode("utf-8")
-    assert "chegam pelo CSMarketAPI" in status
+    # 05/12: o /status não diz mais de onde vêm os preços (fica no Método).
+    assert "CSMarketAPI" not in status
     item = c.get("/item/A").data.decode("utf-8")
     assert "não trazem quantas encomendas" not in item
 

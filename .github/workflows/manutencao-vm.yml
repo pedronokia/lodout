@@ -25,6 +25,8 @@
 #             as notas ao lado das da Steam de 27/11 e das do Skinstrack. Não
 #             grava scan nem ranking. Chave: segredo CSMARKETAPI_KEY.
 #   csmarket-estado -> cotação e gasto do último ciclo do CSMarketAPI.
+#   saude   -> (05/12) o /api/health completo de antes (fonte, créditos,
+#             catálogo, rodadas do Top 20, backups), que saiu do ar público.
 name: manutencao-vm
 
 on:
@@ -33,7 +35,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
+        options: [estado, saude, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
         required: true
 
 permissions:
@@ -131,6 +133,12 @@ jobs:
               fi
               exit 0;;
             esac
+            if [ "$ACAO" = "saude" ]; then
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
+              if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
+              sudo docker exec -u lodout "$W" python -m lodout.public_site.saude
+              exit 0
+            fi
             if [ "$ACAO" = "logs" ]; then
               # Só leitura (30/11): as últimas linhas do worker, para ver o
               # que a Steam respondeu. O log da tarefa é público no GitHub:

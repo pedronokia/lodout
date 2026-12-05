@@ -1988,12 +1988,62 @@ def test_api_health_sem_scan(client, monkeypatch):
     assert data["scan"]["idade_segundos"] is None
 
 
+def _saude_admin(client, monkeypatch):
+    """/admin/saude com sessão de admin: o /api/health completo de antes de
+    05/12 (o público ficou enxuto)."""
+    monkeypatch.setattr(server, "_ADMIN_PASSWORD_HASH", "hash-teste-admin")
+    with client.session_transaction() as sess:
+        sess["admin"] = time.time()
+    resp = client.get("/admin/saude")
+    assert resp.status_code == 200
+    return resp.get_json()
+
+
+def test_api_health_publica_nao_mostra_os_bastidores(client, monkeypatch):
+    """05/12 (pedido do usuário: "temos que nos proteger"): o /api/health
+    público diz só se o site está de pé, a idade da coleta e o teste da
+    nota. Fonte, créditos, catálogo, rodadas e backups ficam no admin."""
+    from lodout import _paths
+    _paths.atomic_write_text(
+        _paths.DATA_DIR / "backtest_resultado.json",
+        '{"itens": 3, "para_frente": {"30": {"por_regua": '
+        '{"csmarket_livro_completo": {"n": 1}, "skinstrack_sem_livro": {}}}}}')
+    dados = client.get("/api/health").get_json()
+    assert set(dados) == {"ok", "api_version", "scan", "no_ar_desde",
+                          "intervalo_horas_configurado", "backtest"}
+    texto = json.dumps(dados).lower()
+    for proibido in ("csmarket", "skinstrack", "csgotrader", "credito",
+                     "catalogo", "cobertura", "backups"):
+        assert proibido not in texto
+    assert dados["backtest"]["para_frente"]["30"]["por_regua"] == {
+        "desde_01_12": {"n": 1}, "em_30_11": {}}
+    (_paths.DATA_DIR / "backtest_resultado.json").unlink()
+
+
+def test_admin_saude_so_para_o_dono(client, monkeypatch):
+    monkeypatch.setattr(server, "_ADMIN_PASSWORD_HASH", "hash-teste-admin")
+    assert client.get("/admin/saude").status_code == 404
+    dados = _saude_admin(client, monkeypatch)
+    for chave in ("cobertura", "catalogo", "backups", "ultimo_ciclo_worker",
+                  "top20_falhas_recentes"):
+        assert chave in dados
+
+
+def test_status_nao_mostra_os_bastidores_da_coleta(client):
+    """05/12: o /status público não diz a fonte dos preços, os créditos do
+    plano, o bloqueio da Steam nem o ritmo do Top 20."""
+    body = client.get("/status").data.decode("utf-8")
+    for proibido in ("CSMarketAPI", "Skinstrack", "CSGOTrader", "créditos",
+                     "28/11", "a cada 6 horas", "recusa"):
+        assert proibido not in body
+
+
 def test_api_health_expoe_idade_dos_backups(client, monkeypatch):
     from lodout.public_site import db_backup
     monkeypatch.setattr(
         db_backup, "idade_dos_backups",
         lambda **k: {"banco": 5.0, "notas": None, "json": 5.0})
-    data = client.get("/api/health").get_json()
+    data = _saude_admin(client, monkeypatch)
     assert data["backups"] == {"banco": 5.0, "notas": None, "json": 5.0}
 
 
@@ -2182,7 +2232,8 @@ def test_status_mostra_ciclos_com_falha(client, monkeypatch, tmp_path):
     monkeypatch.setattr(visits, "total", lambda: 7)
     resp = client.get("/status")
     body = resp.data.decode("utf-8")
-    assert "Sem sucesso (bloqueado)" in body
+    # 05/12: sem dizer o motivo (bloqueio da Steam) na página pública.
+    assert "Sem preços novos" in body and "bloqueado" not in body
     assert "Sucesso" in body
     # Tira de saúde (item #9 da lista de melhorias) -- 1 de 2 ciclos
     # com sucesso, 1 "ok" e 1 "falha".
@@ -5370,9 +5421,9 @@ def test_status_mostra_ritmo_e_itens_em_espera(client, monkeypatch):
                   "falhas": [], "ritmo": 1.25, "pausas_429": 0,
                   "em_espera": ["Kilowatt Case"]}])
     body = client.get("/status").data.decode("utf-8")
-    # Crítica 29/11: "1,25× o intervalo normal entre itens" virou linguagem
-    # de iniciante.
-    assert "andou 1,25 vez mais devagar que o normal" in body
+    # 05/12: o ritmo da coleta é bastidor e saiu da página pública; os
+    # itens em espera ficam (dizem respeito ao item, não à coleta).
+    assert "mais devagar que o normal" not in body
     assert "Itens em espera (1)" in body
     assert "Caixa Kilowatt" in body
 
@@ -5383,7 +5434,7 @@ def test_api_health_expoe_diagnostico_do_ultimo_ciclo(client, monkeypatch):
         lambda: [{"ts": 1.0, "itens": 1, "duracao_min": 1.0, "sucesso": True,
                   "pausas_429": 2,
                   "comparacao_fontes": {"razao_preco": 0.01}}])
-    dados = client.get("/api/health").get_json()
+    dados = _saude_admin(client, monkeypatch)
     assert dados["ultimo_ciclo_worker"]["pausas_429"] == 2
     assert dados["ultimo_ciclo_worker"]["comparacao_fontes"]["razao_preco"] == 0.01
 
@@ -5394,7 +5445,7 @@ def test_health_expoe_completude_e_pausas_do_ultimo_ciclo(client, monkeypatch):
         lambda: [{"ts": 1.0, "itens": 269, "alvos": 283, "sucesso": True,
                   "pausas_429": 6, "encerrou_por_429": True,
                   "abortado": False}])
-    ciclo = client.get("/api/health").get_json()["ultimo_ciclo_worker"]
+    ciclo = _saude_admin(client, monkeypatch)["ultimo_ciclo_worker"]
     assert ciclo["pausas_429"] == 6
     assert ciclo["encerrou_por_429"] is True
     assert ciclo["ciclo_completo"] is False
@@ -5406,7 +5457,7 @@ def test_health_expoe_ciclo_completo_sem_pausa(client, monkeypatch):
         scan_store, "load_historico_ciclos",
         lambda: [{"ts": 1.0, "itens": 283, "alvos": 283, "sucesso": True,
                   "pausas_429": 0, "encerrou_por_429": False}])
-    ciclo = client.get("/api/health").get_json()["ultimo_ciclo_worker"]
+    ciclo = _saude_admin(client, monkeypatch)["ultimo_ciclo_worker"]
     assert ciclo["ciclo_completo"] is True
     assert ciclo["ciclo_sem_pausa"] is True
 
@@ -5419,7 +5470,7 @@ def test_health_expoe_falhas_recentes_do_top20(client, monkeypatch):
             {"ts": 2.0, "itens": 0, "alvos": 20, "sucesso": False,
              "encerrou_por_429": True},
         ]})
-    dados = client.get("/api/health").get_json()
+    dados = _saude_admin(client, monkeypatch)
     assert dados["top20_total_recentes"] == 3
     assert dados["top20_falhas_recentes"] == 1
     assert len(dados["ultimas_rodadas_top"]) == 2
@@ -5562,7 +5613,8 @@ def test_status_mostra_ciclo_encerrado_cedo(client, monkeypatch):
                   "sucesso": False, "alvos": 185, "abortado": True,
                   "falhas": []}])
     body = client.get("/status").data.decode("utf-8")
-    assert "Steam sem resposta (encerrada cedo)" in body
+    # 05/12: o motivo (Steam sem resposta) não aparece na página pública.
+    assert "Sem preços novos" in body and "Steam sem resposta" not in body
 
 
 def test_estado_do_scan_em_andamento_com_previsao():
@@ -6078,7 +6130,9 @@ def test_status_mostra_rodada_top(client, monkeypatch):
                         lambda: {"ts": time.time() - 600, "itens": 20,
                                  "alvos": 20, "duracao_min": 3.1})
     body = client.get("/status").data.decode("utf-8")
-    assert "o Top 20 é atualizado a cada 2 horas" in body and "há 10 min" in body
+    # 05/12: fica a hora da última atualização do Top 20; o ritmo das
+    # rodadas é bastidor e saiu da página pública.
+    assert "a cada 2 horas" not in body and "há 10 min" in body
     assert '<span class="card-label">Última atualização do Top 20</span>' in body
 
 
@@ -6099,9 +6153,10 @@ def test_status_separa_coletas_completas_e_falhas_do_top(client, monkeypatch):
     monkeypatch.setattr(visits, "total", lambda: 7)
     body = client.get("/status").data.decode("utf-8")
     assert "3 de 3 coletas com sucesso" in body
-    assert ("Dessas, 1 terminou com todos os itens e sem pausa da Steam."
-            in body)
-    assert "Nas últimas 4 rodadas do Top 20, 1 não completou." in body
+    # 05/12: pausas da Steam e falhas das rodadas do Top 20 são bastidores
+    # (ficam no /admin).
+    assert "sem pausa da Steam" not in body
+    assert "rodadas do Top 20" not in body
 
 
 def test_rodada_top_registra_falha_quando_bloqueia(monkeypatch, tmp_path):
@@ -7078,8 +7133,8 @@ def test_cobertura_coleta_resume_itens_e_creditos(monkeypatch):
     assert server._cobertura_coleta(None) == {}
 
 
-def test_health_expoe_cobertura_da_coleta(client):
-    assert "cobertura" in client.get("/api/health").json
+def test_health_expoe_cobertura_da_coleta(client, monkeypatch):
+    assert "cobertura" in _saude_admin(client, monkeypatch)
 
 
 def test_candidatos_filtrados_formatar_false_e_enriquecer_formatacao():
@@ -7663,7 +7718,8 @@ def test_status_conta_a_historia_antes_dos_numeros(client, monkeypatch):
     monkeypatch.setattr(scan_store, "ts_ultima_gravacao", lambda *a, **k: agora - 3 * 86400)
     body = client.get("/status").data.decode("utf-8")
     assert "Os preços do site foram atualizados pela última vez há 3 dias" in body
-    assert "a Steam recusou as consultas e nenhum preço novo chegou" in body
+    # 05/12: sem dizer que a Steam recusou (bastidor).
+    assert "não trouxe preços novos" in body and "Steam recusou" not in body
     assert "Itens que ficaram sem preço novo (288)" in body
     assert "A lista mostra os primeiros 40." in body
     coletas = body.index('<h2 class="secao-titulo">Últimas coletas de preços')
@@ -7782,7 +7838,8 @@ def test_skinstrack_avisos_no_item_metodo_e_status(client, monkeypatch, tmp_path
     monkeypatch.setattr(scan_store, "load_rodada_top",
                         lambda: {"ts": 1.0, "itens": 20, "alvos": 20})
     status = client.get("/status").data.decode("utf-8")
-    assert "chegam pelo\n    Skinstrack" in status and "A cada 6 horas" not in status
+    # 05/12: o /status não diz mais de onde vêm os preços.
+    assert "Skinstrack" not in status and "A cada 6 horas" not in status
     assert "Última atualização do Top 20" not in status
     home = client.get("/").data.decode("utf-8")
     assert "A fonte de preços atual não traz este item. Este é o último preço da Steam" in home
@@ -7815,6 +7872,7 @@ def test_sem_skinstrack_textos_de_sempre(client, monkeypatch, tmp_path):
     monkeypatch.setattr(scan_store, "load_rodada_top",
                         lambda: {"ts": 1.0, "itens": 20, "alvos": 20})
     status = client.get("/status").data.decode("utf-8")
-    assert "A cada 6 horas" in status and "Última atualização do Top 20" in status
+    # 05/12: texto único da coleta, sem a fonte nem o ritmo.
+    assert "Uma vez por dia" in status and "Última atualização do Top 20" in status
     item = client.get("/item/Nova Fonte").data.decode("utf-8")
     assert "não trazem quantas encomendas" not in item

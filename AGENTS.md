@@ -432,6 +432,26 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
 
 ## Interface pública
 
+- **Bastidores da coleta fora do público (05/12, pedido do usuário: "as
+  outras empresas vão querer fazer o que entregamos").** O `/api/health`
+  público só traz `ok`, `api_version` (2), `scan`, `no_ar_desde`,
+  `intervalo_horas_configurado` (lido por `scripts/check_site_health.py`) e
+  o `backtest` (público por decisão anterior dele), com as réguas sem o
+  nome da fonte (`server._REGUA_PUBLICA`). Tudo o que antes estava ali
+  (`ultimo_ciclo_worker`, `cobertura`, `catalogo`, rodadas do Top 20,
+  `backups`, `visitas_total`) está em `/admin/saude` (sessão de admin) e em
+  `python -m lodout.public_site.saude` (workflow `manutencao-vm` -> `saude`):
+  **onde este arquivo diz "/api/health -> X", leia esses dois.** O `/status`
+  não diz mais a fonte dos preços, os créditos do plano, o bloqueio da Steam,
+  o ritmo da coleta nem o das rodadas do Top 20 (isto substitui a
+  confirmação de 22/11 sobre o ritmo); ficam a hora da última e da próxima
+  coleta, a hora do Top 20, a tira de sucesso, a tabela (sem duração) e as
+  listas de itens sem preço e em espera. Cobertura e créditos aparecem no
+  `/admin` ("Bastidores da coleta"). O Método continua citando as fontes.
+  **O repositório é público no GitHub**: código, este arquivo e os logs dos
+  workflows são legíveis por qualquer um; esconder o /status não esconde
+  isso.
+
 - Preserve o tema existente e o vocabulário em português para usuários
   iniciantes. Explique termos e estados em vez de exibir códigos internos.
 - Mantenha navegação por teclado, foco visível, rótulos acessíveis e layouts

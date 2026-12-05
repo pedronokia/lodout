@@ -1063,57 +1063,23 @@ def create_app() -> Flask:
 
     @app.route("/api/health")
     def api_health():
-        """Versão detalhada do /healthz -- pensada pra quem consome a API
-        saber SE pode confiar no dado agora, não só se o processo web
-        está de pé (achado de 2026-10-25: distinguir "site no ar" de
-        "dado fresco" importa depois do incidente de hoje)."""
-        scan = scan_store.load_last_scan()
-        ciclos = scan_store.load_historico_ciclos()
-        ultimo_ciclo = ciclos[-1] if ciclos else None
-        if ultimo_ciclo is not None:
-            ultimo_ciclo = dict(ultimo_ciclo)
-            ultimo_ciclo.update({
-                "pausas_429": int(ultimo_ciclo.get("pausas_429") or 0),
-                "encerrou_por_429": bool(
-                    ultimo_ciclo.get("encerrou_por_429")),
-                "ciclo_completo": scan_store.ciclo_completo(ultimo_ciclo),
-                "ciclo_sem_pausa": scan_store.ciclo_sem_pausa(ultimo_ciclo),
-            })
-        rodadas_top = scan_store.resumo_rodadas_top()
-        intervalo_horas = float(ambiente("WORKER_INTERVAL_HORAS", _INTERVALO_HORAS_DEFAULT))
-        resp = jsonify({
-            "ok": True,
-            "api_version": 1,
-            "scan": {
-                "disponivel": scan is not None,
-                "idade_segundos": (
-                    round(time.time() - scan["ts"], 1) if scan else None),
-                "itens": len(scan["results"]) if scan else 0,
-            },
-            "ultimo_ciclo_worker": ultimo_ciclo,
-            # Cobertura da coleta (01/12): quantos vieram com preço novo e
-            # quanto a fonte gastou, pra medir saúde sem olhar o container.
-            "cobertura": _cobertura_coleta(ultimo_ciclo),
-            # Catálogo amplo (plans/archive/catalogo-grande.md): tamanho,
-            # páginas, bloqueios e tamanho real da página da Steam.
-            "catalogo": catalogo.resumo(),
-            # "A nota acertou no passado?" (backtest_diario.py): só leitura.
-            "backtest": backtest_diario.ler(),
-            "ultima_rodada_top": scan_store.load_rodada_top(),
-            # 26/11: última boa acima; aqui o histórico recente, incluindo
-            # rodadas cortadas por 429, pra medir "falha recorrente" sem SSH.
-            "ultimas_rodadas_top": rodadas_top["rodadas"],
-            "top20_total_recentes": rodadas_top["total"],
-            "top20_falhas_recentes": rodadas_top["falhas"],
-            # Idade em horas do backup mais recente de cada grupo
-            # (banco/notas/json), ou None se nunca houve um. Mesmo dado
-            # que alimenta o alerta de backup atrasado (worker_alert.py).
-            "backups": db_backup.idade_dos_backups(),
-            "intervalo_horas_configurado": intervalo_horas,
-            "no_ar_desde": uptime.no_ar_desde(),
-            "visitas_total": visits.total(),
-        })
+        """Saúde pública e enxuta (05/12, pedido do usuário: "temos que nos
+        proteger"): o site está no ar, a idade da última coleta e o teste
+        da nota (público por decisão dele). Os bastidores da coleta (fonte,
+        créditos, catálogo, rodadas, backups) ficam em /admin/saude.
+        `ok`, `scan` e `intervalo_horas_configurado` são lidos pelo
+        health-check externo (scripts/check_site_health.py)."""
+        resp = jsonify(saude_publica())
         resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    @app.route("/admin/saude")
+    @_admin_required
+    def admin_saude():
+        """O /api/health completo de antes de 05/12, só para o dono."""
+        resp = jsonify(saude_completa())
+        resp.headers["Cache-Control"] = "no-store"
+        resp.headers["X-Robots-Tag"] = "noindex"
         return resp
 
     @app.route("/icone/<hash_icone>.webp")
@@ -1768,6 +1734,10 @@ def create_app() -> Flask:
             grafico_erros=grafico_erros,
             backups=[b.name for b in reversed(backups)],
             ciclos=ciclos_admin,
+            # Bastidores que saíram do /status público em 05/12.
+            cobertura=_cobertura_coleta(
+                (scan_store.load_historico_ciclos() or [None])[-1]),
+            rodada_top=scan_store.load_rodada_top(),
             progresso=progresso,
             latencias=latencia.resumo(),
             disco=_disco_info(),
@@ -2641,6 +2611,87 @@ def _preco_fresco(item: dict, scan: "dict | None",
         return False
     agora = time.time() if agora is None else agora
     return agora - float(coletado) < _PRECO_FRESCO_S
+
+
+# Nomes das réguas do teste "para a frente" sem a fonte de cada período
+# (05/12: o /api/health público não diz de onde vêm os preços).
+_REGUA_PUBLICA = {
+    "steam_pesos_antigos": "ate_21_11",
+    "steam_pesos_novos": "de_22_a_29_11",
+    "skinstrack_sem_livro": "em_30_11",
+    "csmarket_livro_completo": "desde_01_12",
+}
+
+
+def _sem_nome_de_fonte(valor):
+    if isinstance(valor, dict):
+        return {_REGUA_PUBLICA.get(k, k): _sem_nome_de_fonte(v)
+                for k, v in valor.items()}
+    if isinstance(valor, list):
+        return [_sem_nome_de_fonte(v) for v in valor]
+    return valor
+
+
+def saude_publica() -> dict:
+    """O que qualquer um vê em /api/health (05/12)."""
+    scan = scan_store.load_last_scan()
+    return {
+        "ok": True,
+        "api_version": 2,
+        "scan": {
+            "disponivel": scan is not None,
+            "idade_segundos": (
+                round(time.time() - scan["ts"], 1) if scan else None),
+            "itens": len(scan["results"]) if scan else 0,
+        },
+        "intervalo_horas_configurado": float(
+            ambiente("WORKER_INTERVAL_HORAS", _INTERVALO_HORAS_DEFAULT)),
+        "no_ar_desde": uptime.no_ar_desde(),
+        # "A nota acertou no passado?" (backtest_diario.py): público por
+        # decisão do usuário, sem o nome da fonte de cada régua.
+        "backtest": _sem_nome_de_fonte(backtest_diario.ler()),
+    }
+
+
+def saude_completa() -> dict:
+    """Tudo o que o /api/health mostrava até 05/12: só em /admin/saude e
+    em `python -m lodout.public_site.saude` (workflow manutencao-vm ->
+    saude). Pensado pra saber SE dá pra confiar no dado agora, não só se
+    o processo está de pé (achado de 2026-10-25)."""
+    ciclos = scan_store.load_historico_ciclos()
+    ultimo_ciclo = ciclos[-1] if ciclos else None
+    if ultimo_ciclo is not None:
+        ultimo_ciclo = dict(ultimo_ciclo)
+        ultimo_ciclo.update({
+            "pausas_429": int(ultimo_ciclo.get("pausas_429") or 0),
+            "encerrou_por_429": bool(ultimo_ciclo.get("encerrou_por_429")),
+            "ciclo_completo": scan_store.ciclo_completo(ultimo_ciclo),
+            "ciclo_sem_pausa": scan_store.ciclo_sem_pausa(ultimo_ciclo),
+        })
+    rodadas_top = scan_store.resumo_rodadas_top()
+    dados = saude_publica()
+    dados.update({
+        "backtest": backtest_diario.ler(),
+        "ultimo_ciclo_worker": ultimo_ciclo,
+        # Cobertura da coleta (01/12): quantos vieram com preço novo e
+        # quanto a fonte gastou, pra medir saúde sem olhar o container.
+        "cobertura": _cobertura_coleta(ultimo_ciclo),
+        # Catálogo amplo (plans/archive/catalogo-grande.md): tamanho,
+        # páginas, bloqueios e tamanho real da página da Steam.
+        "catalogo": catalogo.resumo(),
+        "ultima_rodada_top": scan_store.load_rodada_top(),
+        # 26/11: histórico recente, incluindo rodadas cortadas por 429,
+        # pra medir "falha recorrente" sem SSH.
+        "ultimas_rodadas_top": rodadas_top["rodadas"],
+        "top20_total_recentes": rodadas_top["total"],
+        "top20_falhas_recentes": rodadas_top["falhas"],
+        # Idade em horas do backup mais recente de cada grupo
+        # (banco/notas/json), ou None se nunca houve um. Mesmo dado que
+        # alimenta o alerta de backup atrasado (worker_alert.py).
+        "backups": db_backup.idade_dos_backups(),
+        "visitas_total": visits.total(),
+    })
+    return dados
 
 
 def _cobertura_coleta(ultimo_ciclo: "dict | None") -> dict:
