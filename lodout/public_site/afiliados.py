@@ -17,7 +17,7 @@ import re
 import threading
 from datetime import date, timedelta
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlparse
 
 from lodout import _paths
 from lodout._ambiente import ambiente
@@ -120,9 +120,32 @@ def _limpar_texto(valor: "str | None", limite: int) -> str:
     return limpo[:limite]
 
 
+def _extrair_codigo(valor: "str | None", param_ref: str) -> str:
+    """Aceita tanto o código puro (`nokia`) quanto a URL inteira copiada do
+    painel do parceiro (`https://tradeit.gg/?aff=nokia`,
+    `https://dmarket.com?ref=ABC`, `https://skinport.com/r/abc`)."""
+    bruto = _limpar_texto(valor, 256)
+    if not bruto:
+        return ""
+    if bruto.lower().startswith(("http://", "https://")):
+        parsed = urlparse(bruto)
+        qs = parse_qs(parsed.query)
+        candidatos = (param_ref, "ref", "aff", "r", "code", "cupom")
+        for chave in candidatos:
+            valores = qs.get(chave)
+            if valores and valores[0].strip():
+                return _limpar_texto(valores[0], _MAX_CODIGO)
+        # Formato curto com código no caminho (ex.: https://skinport.com/r/abc)
+        partes = [p for p in parsed.path.split("/") if p]
+        if len(partes) == 2 and partes[0].lower() in ("r", "ref", "aff"):
+            return _limpar_texto(partes[1], _MAX_CODIGO)
+        return ""
+    return bruto[:_MAX_CODIGO]
+
+
 def _config_parceiro(spec: dict) -> "dict | None":
     """Devolve o parceiro pronto se tiver código de afiliado ou cupom ativo."""
-    codigo = _limpar_texto(ambiente(spec["env"]), _MAX_CODIGO)
+    codigo = _extrair_codigo(ambiente(spec["env"]), spec["param_ref"])
     cupom = (
         _limpar_texto(ambiente(spec["env_cupom"]), _MAX_CODIGO)
         if spec.get("env_cupom")

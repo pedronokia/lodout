@@ -112,6 +112,25 @@ def test_cupom_sozinho_ativa_loja_br_sem_ref_vazio(monkeypatch, _sem_env_afiliad
     assert afiliados.destino_parceiro("dashskins", "") == "https://dashskins.com.br/"
 
 
+def test_aceita_url_inteira_de_afiliado_e_extrai_codigo(monkeypatch, _sem_env_afiliados):
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "https://tradeit.gg/?aff=nokia")
+    monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "https://dmarket.com?ref=JGW9HIWxn9")
+    monkeypatch.setenv("LODOUT_AFILIADO_SKINPORT", "https://skinport.com/r/lodout")
+    monkeypatch.setenv("LODOUT_AFILIADO_CSFLOAT", "https://csfloat.com/")
+
+    u_tr = urlparse(afiliados.destino_parceiro("tradeit", "AK-47 | Redline (Field-Tested)"))
+    assert parse_qs(u_tr.query)["aff"] == ["nokia"]
+
+    u_dm = urlparse(afiliados.destino_parceiro("dmarket", "AK-47 | Redline (Field-Tested)"))
+    assert parse_qs(u_dm.query)["ref"] == ["JGW9HIWxn9"]
+
+    u_sp = urlparse(afiliados.destino_parceiro("skinport", "AK-47 | Redline (Field-Tested)"))
+    assert parse_qs(u_sp.query)["r"] == ["lodout"]
+
+    # URL sem código nenhum não ativa o parceiro
+    assert afiliados.destino_parceiro("csfloat", "AK-47 | Redline (Field-Tested)") is None
+
+
 def test_destino_parceiro_bloqueia_slug_desconhecido_e_controle(monkeypatch, _sem_env_afiliados):
     monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout\r\nX-Injected: 1")
     assert afiliados.destino_parceiro("evil.com", "AK-47") is None
