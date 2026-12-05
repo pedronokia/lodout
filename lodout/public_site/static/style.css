@@ -22481,3 +22481,27 @@ body.pagina-conta .conta-identidade-texto {
 @media (prefers-reduced-motion: reduce) {
   .pagina-texto a.parceiro-compra-link { transition: none; }
 }
+
+
+/* === WAVE 28: RODAPE FIXADO NA BASE EM PAGINAS CURTAS, H2 COMO USAR E MEDIDA FAQ === */
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+main#conteudo {
+  flex: 1 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pagina-como-usar .passo-uso-titulo {
+  font-size: var(--fs-lead);
+}
+
+.pagina-texto .faq-item p,
+.pagina-texto .faq-acordeao p,
+.pagina-texto .faq-item dd {
+  max-width: 76ch;
+}

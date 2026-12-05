@@ -148,3 +148,15 @@ def test_recompensas_filtros_e_atalhos_em_cards_bloqueados(cliente):
     assert r_bloq.status_code == 200
     assert "Gradiente Fade" in html_bloq
     assert "Cobalto Lodout" not in html_bloq
+
+
+def test_como_usar_menciona_recompensas_e_comparar_explica_fluxo_atual(cliente):
+    r_cu = cliente.get("/como-usar")
+    assert r_cu.status_code == 200
+    assert "Recompensas" in r_cu.get_data(as_text=True)
+
+    r_cmp = cliente.get("/comparar")
+    assert r_cmp.status_code == 200
+    html_cmp = r_cmp.get_data(as_text=True)
+    assert "Nenhum item selecionado" in html_cmp
+    assert "Abra um item" in html_cmp
