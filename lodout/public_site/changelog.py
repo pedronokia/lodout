@@ -21,6 +21,9 @@ ENTRADAS = [
             "Ao abrir “ver mais” num cartão, a lista de motivos usa o mesmo tamanho de letra e não passa mais da borda no celular.",
             "Na página Status, o selo do topo virou um ponto discreto com “Preços em dia” (ou “Preços atrasados”), no lugar da caixa verde “Operacional”.",
             "No Ranking, o nome do item segue o mesmo estilo da vitrine: separador fino e o desgaste numa linha mais clara embaixo.",
+            "Página do item: o aviso “Fila grande e pouca venda” não aparece mais em item que vende muito (com 50 vendas ou mais no dia, não é pouca venda, mesmo com uma fila enorme).",
+            "Simulador do item: “Na frente da fila” e a explicação ao lado agora têm um separador, em vez de parecerem uma frase só.",
+            "Rodapé: o “N online” perdeu a caixinha e ficou só com o ponto verde e o número, no mesmo jeito do selo do Status.",
         ],
     },
     {

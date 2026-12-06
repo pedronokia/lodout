@@ -606,6 +606,10 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   / "Preços atrasados", sem caixa (ponto com halo que pulsa só em dia e para
   com reduzir movimento). Ranking: nomes passam por `|titulo_com_desgaste`,
   igual à vitrine.
+- Item (06/12): "Fila grande e pouca venda" exige também menos de 50
+  vendas no dia (`server._POUCA_VENDA_MAX`); a Caixa de Luvas, com 1.482
+  vendas e 441 mil encomendas, ganhava o aviso só pela razão de 10x. O "N
+  online" do rodapé ficou sem caixa (só ponto e texto), como o selo do Status.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

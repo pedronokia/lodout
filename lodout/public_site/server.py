@@ -2508,6 +2508,10 @@ _PRECO_FRESCO_S = 36 * 3600
 # grande e pouca venda" = 100+ encomendas e 10x ou mais as vendas do dia.
 _FILA_GRANDE_MIN = 100
 _FILA_SOBRE_VENDAS = 10
+# 06/12: "pouca venda" também precisa ser pouco em número. A Caixa de Luvas
+# (1.482 vendas em 24 h e 441 mil encomendas) passava na razão de 10x e
+# ganhava o aviso, que só faz sentido para quem vende quase nada.
+_POUCA_VENDA_MAX = 50
 
 
 def _int_br(n: int) -> str:
@@ -2543,6 +2547,7 @@ def _negociacao_do_dia(item: dict, fila: "dict | None") -> "dict | None":
             partes.extend(trecho)
         partes.append((".", None))
     contraste = (pedidos is not None and pedidos >= _FILA_GRANDE_MIN
+                 and vendas < _POUCA_VENDA_MAX
                  and pedidos >= _FILA_SOBRE_VENDAS * max(vendas, 1))
     return {"texto": "".join(t for t, _ in partes), "partes": partes, "contraste": contraste}
 

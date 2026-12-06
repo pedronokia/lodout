@@ -98,3 +98,13 @@ def test_area_de_toque_das_linhas_e_dos_rotulos():
     assert ".movimento-linha {\n  position: relative;" in bloco
     assert ".movimento-linha-texto a.link-item::after" in bloco and "inset: 0;" in bloco
     assert ".resumo-cards-item .card-label .card-label-termo {\n  padding-block: 4px;" in bloco
+
+
+def test_negociacao_sem_contraste_com_muitas_vendas_mesmo_com_fila_enorme():
+    """06/12: a Caixa de Luvas (1.482 vendas, 441 mil encomendas) ganhava
+    "Fila grande e pouca venda". Com 50 vendas ou mais no dia, não é pouca."""
+    caixa = server._negociacao_do_dia({"volume": 1482, "supply": 22112}, {"pedidos": 441381})
+    assert caixa["contraste"] is False
+    assert server._negociacao_do_dia({"volume": 49}, {"pedidos": 5000})["contraste"] is True
+    assert server._negociacao_do_dia({"volume": 50}, {"pedidos": 5000})["contraste"] is False
+

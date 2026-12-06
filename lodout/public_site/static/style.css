@@ -23706,3 +23706,17 @@ header.topo .conta-link-entrar:hover {
   .cabecalho-status-badge .ponto-status-vivo::after { animation: none; content: none; }
 }
 
+
+/* 06/12: "N online" do rodapé no mesmo jeito do selo "Preços em dia" do
+   Status: sem caixa, só o ponto e o texto. */
+.rodape-online {
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* 06/12: "Na frente da fila" e "Acima da maior encomenda (...)" liam como
+   uma frase só. O ponto médio separa o estado da explicação. */
+#sim-fila-desc:not(:empty)::before { content: "· "; color: var(--text-muted); }
