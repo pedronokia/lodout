@@ -7279,8 +7279,8 @@ circle.grafico-ponto-interativo:hover {
   filter: none;
 }
 
-/* Filete de raridade fica apenas no topo (.cartao-item border-top, bloco 13);
-   faixa inferior (::after) removida a pedido do usuário em 05/12. */
+/* Filete de raridade fica apenas embaixo (.cartao-item border-bottom, bloco 13),
+   invertido de cima para baixo a pedido do usuário em 05/12. */
 
 .cartao-item-rodape .botao-favorito {
   display: inline-flex;
@@ -15309,6 +15309,9 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   .cartao-item-comparar-alvo:not(:has(:checked)) .comparar-rotulo {
     display: none;
   }
+  .cartao-item-imagem .cartao-item-alertas {
+    right: 46px;
+  }
   .cartao-item-selos {
     flex-wrap: wrap;
     gap: 2px 6px;
@@ -18740,7 +18743,7 @@ main > header.cabecalho-pagina .descricao-pagina {
 .cartao-item {
   border-radius: 8px;
   border: 1px solid var(--border);
-  border-top: 2px solid var(--rar-cor, var(--border-strong));
+  border-bottom: 2px solid var(--rar-cor, var(--border-strong));
   background: var(--surface);
   box-shadow: none;
   transition: border-color 0.14s ease, background-color 0.14s ease;
@@ -18749,7 +18752,7 @@ main > header.cabecalho-pagina .descricao-pagina {
 .cartao-item:hover {
   background: var(--surface-hover);
   border-color: var(--border-strong);
-  border-top-color: var(--rar-cor, var(--accent));
+  border-bottom-color: var(--rar-cor, var(--accent));
   box-shadow: none;
 }
 
@@ -23469,19 +23472,78 @@ body.pagina-conta .tabela-conta .celula-item-conta-cabeca .nota-mini {
   vertical-align: middle;
 }
 
-/* === TOPO SEM LOGO (05/12, pedido do usuário) ===
+/* === TOPO SEM LOGO E POLIMENTO TIPOGRÁFICO (05/12, pedido do usuário) ===
    Sem a etiqueta no topo, o menu começa direto em "Início" alinhado à
    margem esquerda do conteúdo no computador/tablet; no celular a busca
-   fica à esquerda e a conta/entrar à direita. */
+   fica à esquerda e a conta/entrar à direita. Fonte em cinza mais suave
+   e sem brilho forte, mantendo contraste alto contra o fundo #07090D. */
+header.topo {
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
 header.topo .logo.logo-texto {
   font-size: var(--fs-xs);
   font-weight: 500;
-  color: var(--chrome-texto-forte);
+  color: #C2CAD6;
   text-decoration: none;
+  text-shadow: none;
   padding: 6px 0;
+  transition: color 0.15s ease;
 }
 header.topo .logo.logo-texto:hover {
-  text-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+  color: #D4DCE7;
+  text-shadow: none;
+}
+header.topo .nav-principal a {
+  color: #8A94A3;
+  font-weight: 400;
+  text-shadow: none;
+}
+header.topo .nav-principal a:hover {
+  color: #C2CAD6;
+  text-shadow: none;
+}
+header.topo .nav-principal a[aria-current="page"] {
+  color: #CDD5E0;
+  font-weight: 500;
+  text-shadow: none;
+}
+header.topo .topo-busca-grupo {
+  background: rgba(255, 255, 255, 0.028);
+  border-color: rgba(255, 255, 255, 0.075);
+}
+header.topo .topo-busca-grupo:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.13);
+}
+header.topo .topo-busca-divisor {
+  background: rgba(255, 255, 255, 0.08);
+}
+header.topo .topo-busca-grupo .botao-spotlight-gatilho,
+header.topo .topo-busca-grupo .botao-filtro-topo {
+  color: #98A2B0;
+  font-weight: 400;
+}
+header.topo .topo-busca-grupo .botao-spotlight-gatilho:hover,
+header.topo .topo-busca-grupo .botao-filtro-topo:hover {
+  color: #CDD5E0;
+}
+header.topo .topo-busca-grupo .spotlight-gatilho-kbd {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #7A8494;
+}
+header.topo .conta-pill,
+header.topo .conta-link-entrar {
+  background: rgba(255, 255, 255, 0.028);
+  border-color: rgba(255, 255, 255, 0.075);
+  color: #B4BDCB;
+  font-weight: 400;
+}
+header.topo .conta-pill:hover,
+header.topo .conta-link-entrar:hover {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #D4DCE7;
 }
 @media (min-width: 881px) {
   header.topo .nav-principal {
@@ -23492,5 +23554,33 @@ header.topo .logo.logo-texto:hover {
   .topo-linha > .nav-principal {
     margin-left: -8px;
   }
+}
+
+/* === VITRINE: ALERTAS SOBRE A IMAGEM (05/12, pedido do usuário) ===
+   Selos de risco, dado limitado e preço anterior ficam no canto inferior
+   esquerdo da imagem (alinhados com o anel da nota à direita), mantendo
+   todos os cartões da fileira com a mesma altura e o preço alinhado. */
+.cartao-item-imagem .cartao-item-alertas {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 52px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  pointer-events: none;
+}
+.cartao-item-imagem .cartao-item-alertas > * {
+  pointer-events: auto;
+  margin: 0;
+  padding: 2px 7px;
+  line-height: 1.25;
+  background: rgba(11, 14, 20, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 

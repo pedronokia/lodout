@@ -6439,14 +6439,16 @@ def test_index_status_sem_ocultos_nao_fala_em_risco(
 
 
 def test_cartao_alertas_ficam_acima_do_preco(client, monkeypatch, tmp_path):
-    # Selo embaixo do preço empurrava só aquele preço e a fileira de
-    # cartões ficava desalinhada (2026-11-14).
+    # Selo no corpo empurrava o preço daquele cartão e a fileira ficava
+    # desalinhada; desde 2026-12-05 os alertas ficam sobre a imagem, antes
+    # do corpo e do rodapé.
     _salva_scan(tmp_path, monkeypatch, [
         {"name": "X", "score": 70, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "medium"}, "breakdown": []},
     ])
     body = client.get("/?ver=vitrine").data.decode("utf-8")
     cartao = body.split('class="cartao-item', 1)[1].split("</li>", 1)[0]
+    assert cartao.index("cartao-item-alertas") < cartao.index("cartao-item-corpo")
     assert cartao.index("cartao-item-alertas") < cartao.index("cartao-item-rodape")
     selos = cartao.split('class="cartao-item-selos"', 1)[1]
     assert "selo-risco" not in selos

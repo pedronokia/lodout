@@ -13,8 +13,8 @@ ENTRADAS = [
         "itens": [
             "Na sua conta, item anunciado mostra “Está anunciado” e “mudar preço” lado a lado, numa linha a menos.",
             "Com nome comprido, a nota do item fica junto da última palavra em vez de descer sozinha para a linha de baixo.",
-            "Nos cartões da vitrine, a cor da raridade agora aparece só na borda de cima, sem a faixa colorida na parte de baixo.",
-            "Topo mais limpo: a marca saiu do cabeçalho, deixando direto Início e as outras páginas em texto.",
+            "Nos cartões da vitrine, a cor da raridade passou para a borda de baixo, e avisos como Risco médio ficam sobre a imagem para todos os cartões da fileira continuarem alinhados.",
+            "Topo mais limpo e discreto: sem a marca no cabeçalho e com texto em cinza mais suave, sem brilho excessivo.",
         ],
     },
     {
