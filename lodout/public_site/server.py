@@ -332,6 +332,7 @@ def create_app() -> Flask:
         return {
             "versao": f"{__version__} ({build})" if build else __version__,
             "static_v": static_v,
+            "fonte_do_sistema_apple": _fonte_do_sistema_apple(),
         }
 
     @app.context_processor
@@ -408,6 +409,7 @@ def create_app() -> Flask:
     # ao contrário de uma macro Jinja (que exige `{% import %}` em cada
     # arquivo).
     app.jinja_env.filters["icone_mini"] = _icone_mini
+    app.jinja_env.filters["icone_3x"] = _icone_3x
     app.jinja_env.filters["icone_1x"] = _icone_1x
     app.jinja_env.filters["nota_classe"] = _nota_classe
     app.jinja_env.filters["rotulo_caixa_partes"] = _rotulo_caixa_partes
@@ -1003,7 +1005,7 @@ def create_app() -> Flask:
                 "categoria": scan["category"] if scan else None,
                 "ts": scan["ts"] if scan else None,
             },
-            "candidatos": candidatos,
+            "candidatos": [_item_para_api(c) for c in candidatos],
         })
         # O dado só muda quando um ciclo do worker termina (até 6h) --
         # cache curto evita reprocessar `_candidatos_filtrados` (passa
@@ -2610,7 +2612,15 @@ _REGUA_PUBLICA = {
     "steam_pesos_novos": "de_22_a_29_11",
     "skinstrack_sem_livro": "em_30_11",
     "csmarket_livro_completo": "desde_01_12",
+    # 06/12: a contagem por série do para-frente (`fontes`) também dizia o
+    # nome do fornecedor.
+    "csmarket": "vendas_diarias",
 }
+# 06/12: o texto `moeda` do para-frente citava o fornecedor entre
+# parênteses; qualquer nome de fornecedor em texto público sai daqui.
+_NOME_FONTE_EM_TEXTO = re.compile(
+    r"\s*\((?:CSMarketAPI|CSMarket|Skinstrack|CSGOTrader)\)"
+    r"|\b(?:CSMarketAPI|CSMarket|Skinstrack|CSGOTrader)\b", re.IGNORECASE)
 
 
 def _sem_nome_de_fonte(valor):
@@ -2619,7 +2629,23 @@ def _sem_nome_de_fonte(valor):
                 for k, v in valor.items()}
     if isinstance(valor, list):
         return [_sem_nome_de_fonte(v) for v in valor]
+    if isinstance(valor, str):
+        return _NOME_FONTE_EM_TEXTO.sub("", valor)
     return valor
+
+
+# Campos do item que contam os bastidores da coleta (06/12: a API pública
+# devolvia `"fonte": "csmarket"` em cada item).
+_CAMPOS_FORA_DA_API = ("fonte",)
+
+
+def _item_para_api(item: dict) -> dict:
+    limpo = {k: v for k, v in item.items() if k not in _CAMPOS_FORA_DA_API}
+    if isinstance(limpo.get("variantes"), list):
+        limpo["variantes"] = [
+            _item_para_api(v) if isinstance(v, dict) else v
+            for v in limpo["variantes"]]
+    return limpo
 
 
 def saude_publica() -> dict:
@@ -2747,6 +2773,21 @@ def _data_extenso(iso: str) -> str:
     return f"{d.day} de {_MESES_PT[d.month - 1]} de {d.year}"
 
 
+_UA_APPLE = re.compile(r"iPhone|iPad|iPod|Macintosh")
+
+
+def _fonte_do_sistema_apple() -> bool:
+    """iPhone, iPad e Mac desenham o texto com a fonte do sistema
+    (`-apple-system`, a primeira da pilha): neles a Inter nunca é usada, e
+    o preload dela baixava 72 KB à toa (06/12). Errar aqui só custa o
+    preload: o `@font-face` continua carregando a Inter se ela for usada."""
+    try:
+        ua = request.headers.get("User-Agent", "")
+    except RuntimeError:
+        return False
+    return bool(_UA_APPLE.search(ua))
+
+
 def _icone_1x(url: "str | None") -> "str | None":
     """Ícone em 48px para quadros de 40px em tela de densidade 1 (bloco 82,
     04/12): antes a tela comum baixava o de 96 (faltava a opção 1x)."""
@@ -2762,6 +2803,14 @@ def _icone_mini(url: "str | None") -> "str | None":
     if not url or "/icone/" not in url or "tam=" in url:
         return url
     return url + ("&" if "?" in url else "?") + "tam=96"
+
+
+def _icone_3x(url: "str | None") -> "str | None":
+    """Ícone em 144px para quadros de 40px em tela de densidade 3 (06/12):
+    antes o 3x do `srcset` era o de 192, quase o dobro dos bytes."""
+    if not url or "/icone/" not in url or "tam=" in url:
+        return url
+    return url + ("&" if "?" in url else "?") + "tam=144"
 
 
 def _nota_classe(score: "int | float | None") -> str:

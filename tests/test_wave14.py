@@ -313,3 +313,34 @@ def test_icones_pequenos_com_halo_claro_atras_da_arma():
     assert ".icone-item-quadro.icone-item-quadro-compacto.icone-item-quadro-com-imagem" in bloco
     assert ".tabela-itens .icone-item-quadro.icone-item-quadro-com-imagem" in bloco
     assert "radial-gradient(circle at 50% 45%, rgba(220, 228, 240, 0.18)" in bloco
+
+
+def test_icone_3x_pede_144_e_rota_aceita():
+    """06/12: quadro de 40 px em tela de densidade 3 baixava o de 192."""
+    from lodout.public_site import icon_cache
+    from lodout.public_site.server import _icone_3x
+    assert _icone_3x("/icone/abc.webp?v=3") == "/icone/abc.webp?v=3&tam=144"
+    assert _icone_3x("/icone/abc.webp?v=3&tam=96") == "/icone/abc.webp?v=3&tam=96"
+    assert _icone_3x("https://cdn.example/x.png") == "https://cdn.example/x.png"
+    assert 144 in icon_cache.TAMANHOS_PERMITIDOS
+
+
+def test_templates_de_lista_nao_usam_192_no_3x():
+    from pathlib import Path
+    pasta = Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates"
+    for f in pasta.rglob("*.html"):
+        for linha in f.read_text(encoding="utf-8").splitlines():
+            if 'width="40"' in linha:
+                assert "icon_url }} 3x" not in linha, f.name
+
+
+def test_preload_da_inter_some_so_no_iphone_e_mac(client):
+    """06/12: no iPhone/iPad/Mac o texto usa a fonte do sistema."""
+    alvo = "fonts/inter-latin-opsz-normal.woff2"
+    comum = client.get("/metodo", headers={"User-Agent": "Mozilla/5.0 (Linux; Android 14) Chrome/131.0"})
+    assert alvo in comum.get_data(as_text=True).split("</head>")[0]
+    for ua in ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Safari/604.1",
+               "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15"):
+        cabeca = client.get("/metodo", headers={"User-Agent": ua}).get_data(as_text=True).split("</head>")[0]
+        assert 'rel="preload" as="font"' not in cabeca
+        assert "style.css" in cabeca

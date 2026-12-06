@@ -50,7 +50,9 @@ _MAX_DOWNLOAD_BYTES = 2 * 1024 * 1024  # 2 MiB: ícones da Steam ficam abaixo de
 # 384/192 já guardado em disco, sem rede (ver `_gerar`).
 # 48 (bloco 82, 04/12): quadro de 40 px em tela comum (densidade 1). Como
 # as outras miniaturas, sai da cópia maior já em disco, sem rede.
-TAMANHOS_PERMITIDOS = (48, 96, 192, 384)
+# 144 (06/12): o mesmo quadro de 40 px em tela de densidade 3 (a maioria
+# dos celulares) baixava o de 192, ~2x os bytes do necessário (120 px).
+TAMANHOS_PERMITIDOS = (48, 96, 144, 192, 384)
 TAMANHO_PADRAO = 192
 # Hash de ícone da Steam é base64 url-safe: letras, dígitos, "-" e "_",
 # ~200 caracteres. Um filtro só `isalnum()` (até 2026-10-30) arrancava os
@@ -338,8 +340,9 @@ def obter(hash_icone: str, tamanho: int = TAMANHO_PADRAO) -> "bytes | None":
         return dados
 
 
-# 6000 (era 4000): desde 28/11 cada ícone tem até 3 tamanhos.
-_CACHE_MAX_ARQUIVOS = 6000
+# 6000 (era 4000): desde 28/11 cada ícone tem até 3 tamanhos. 7500 desde
+# 06/12 (5 tamanhos): mantém ~1500 ícones guardados, como com 4.
+_CACHE_MAX_ARQUIVOS = 7500
 _LEGADO_DIAS_MAX = 30
 
 

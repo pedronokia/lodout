@@ -956,6 +956,19 @@ def test_api_recommendations_com_scan(client, monkeypatch, tmp_path):
             == "/icone/abc123.webp?v=3&tam=384")
 
 
+def test_api_recommendations_nao_diz_a_fonte_do_preco(client, monkeypatch,
+                                                     tmp_path):
+    """06/12: cada item da API pública trazia `"fonte": "csmarket"`."""
+    resultados = [{"name": "Item F", "score": 70, "price": 3.0,
+                   "case_label": "", "pump_risk": {"level": "low"},
+                   "breakdown": [], "fonte": "csmarket"}]
+    _salva_scan(tmp_path, monkeypatch, resultados)
+    data = client.get("/api/recommendations").get_json()
+    assert [c["name"] for c in data["candidatos"]] == ["Item F"]
+    assert "fonte" not in data["candidatos"][0]
+    assert "csmarket" not in json.dumps(data).lower()
+
+
 def test_api_recommendations_filtra_owned_vazio_sempre(client, monkeypatch,
                                                         tmp_path):
     """Site publico nao tem login: owned_names e' sempre vazio (ninguem
@@ -2040,7 +2053,10 @@ def test_api_health_publica_nao_mostra_os_bastidores(client, monkeypatch):
     _paths.atomic_write_text(
         _paths.DATA_DIR / "backtest_resultado.json",
         '{"itens": 3, "para_frente": {"30": {"por_regua": '
-        '{"csmarket_livro_completo": {"n": 1}, "skinstrack_sem_livro": {}}}}}')
+        '{"csmarket_livro_completo": {"n": 1}, "skinstrack_sem_livro": {}}, '
+        '"fontes": {"csmarket": 4, "steam": 1}, "moeda": "Retorno pela '
+        'mediana di\\u00e1ria de vendas em d\\u00f3lar (CSMarketAPI), base e '
+        'alvo da mesma s\\u00e9rie."}}}')
     dados = client.get("/api/health").get_json()
     assert set(dados) == {"ok", "api_version", "scan", "no_ar_desde",
                           "intervalo_horas_configurado", "backtest"}
@@ -2050,6 +2066,11 @@ def test_api_health_publica_nao_mostra_os_bastidores(client, monkeypatch):
         assert proibido not in texto
     assert dados["backtest"]["para_frente"]["30"]["por_regua"] == {
         "desde_01_12": {"n": 1}, "em_30_11": {}}
+    assert dados["backtest"]["para_frente"]["30"]["fontes"] == {
+        "vendas_diarias": 4, "steam": 1}
+    assert dados["backtest"]["para_frente"]["30"]["moeda"] == (
+        "Retorno pela mediana diária de vendas em dólar, base e alvo da "
+        "mesma série.")
     (_paths.DATA_DIR / "backtest_resultado.json").unlink()
 
 
