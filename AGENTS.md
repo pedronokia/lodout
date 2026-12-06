@@ -614,6 +614,16 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   vendas no dia (`server._POUCA_VENDA_MAX`); a Caixa de Luvas, com 1.482
   vendas e 441 mil encomendas, ganhava o aviso só pela razão de 10x. O "N
   online" do rodapé ficou sem caixa (só ponto e texto), como o selo do Status.
+- Polimento de 06/12 (tarde): na tabela, "sem nota ainda" é texto e não
+  pílula (a coluna Nota tem 62 px úteis). O extrato "Por quê"
+  (`.lista-breakdown.lista-motivos`, item e Método) é só cartões por linha:
+  a moldura de fora (regra "132") sai, porque cortava a borda da última
+  linha. No celular, a imagem do item cabe inteira (160 px, quadro de 160;
+  o quadro é grid e altura em % não funciona ali), e a do destaque da home
+  desce 28 px (ela vaza 40 px do quadro e cobria o motivo). "Counter-Strike
+  2" em texto visível vai em `<span class="sem-quebra">` (quebrava no
+  hífen); metadados, JSON-LD e o `<h1>` da home ficam sem o span (um teste
+  confere o `<h1>` literal).
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

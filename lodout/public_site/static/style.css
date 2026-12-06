@@ -16372,6 +16372,18 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
      para cima; com o motivo em duas linhas ela cobria o texto. O quadro
      desce o que falta para a imagem começar depois do texto (gap de 12). */
   html body .hero-destaque .hero-imagem { margin-top: 28px; }
+  /* 06/12: na página do item, a imagem quadrada (180 px) ficava num quadro
+     de 180x136 que corta o que sobra: a base da caixa ou da arma saía
+     cortada em linha reta. A imagem passa a caber inteira, num quadro de
+     160 px de altura, com 12 px de folga abaixo dos botões. */
+  html body .hero-item .hero-imagem-item {
+    width: 160px;
+    height: 160px;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+  html body .hero-item .hero-item-quadro { height: 160px; }
+  html body .hero-item .hero-imagem { margin-top: 12px; }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -23814,3 +23826,18 @@ header.topo .conta-link-entrar:hover {
   box-shadow: none;
 }
 .metodo-secao.metodo-achados > .secao-titulo { margin-top: 0; }
+
+/* 06/12: o extrato "Por quê" (item e exemplo do Método) tinha duas regras
+   brigando: a "24" faz de cada linha um cartão com espaço entre elas, e a
+   "132" emoldurava a lista inteira e tirava a borda de baixo da última
+   linha. Ficava moldura dupla e a linha do total cortada embaixo. Valem os
+   cartões por linha; a moldura de fora sai. */
+.lista-breakdown.lista-motivos {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.lista-breakdown.lista-motivos > li:last-child {
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--border-strong);
+}

@@ -28,6 +28,8 @@ ENTRADAS = [
             "Celular: no destaque do dia, a imagem do item não cobre mais o motivo da nota quando ele ocupa duas linhas.",
             "Celular: “Counter-Strike 2” não quebra mais no meio (“Counter-” numa linha e “Strike 2” na outra) no Sobre, nas Perguntas frequentes, nas Novidades e no rodapé.",
             "Método: “Dois achados do histórico” perdeu a moldura que deixava o título fora do cartão e um espaço vazio em cima.",
+            "“Por quê” da nota (no item e no exemplo do Método): sem a moldura dupla em volta das linhas, e a linha da nota final não fica mais cortada embaixo.",
+            "Celular: na página do item, a imagem aparece inteira (antes a base da caixa ou da arma saía cortada) e ganhou um respiro abaixo dos botões.",
         ],
     },
     {
