@@ -16360,6 +16360,14 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
      computador (um toco à direita) e faltava a linha entre os dois. */
   html body .resumo-cards.resumo-cards-status .card { border-right: 0; border-bottom: 1px solid var(--border); }
   html body .resumo-cards.resumo-cards-status .card:last-child { border-bottom: 0; }
+  /* 06/12: só a bolinha no Status; no celular ela fica à direita do título
+     (em coluna, ela sobrava sozinha numa linha). */
+  html body .hero-status.pagina-status .hero-base-topo {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  html body .hero-status.pagina-status .cabecalho-status-badge { align-self: flex-start; margin-top: 2px; }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -23704,6 +23712,55 @@ header.topo .conta-link-entrar:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .cabecalho-status-badge .ponto-status-vivo::after { animation: none; content: none; }
+}
+/* 06/12 ("deixar só a bolinha; o texto só quando passar o mouse"): o
+   texto vira um balão que aparece com o mouse, com o foco (Tab) ou com o
+   toque (tabindex). Ele continua no HTML, então o leitor de tela lê. A área
+   de toque é de 32 px em volta do ponto. */
+.hero-status .cabecalho-status-badge,
+.cabecalho-status-badge {
+  flex: none;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: help;
+}
+.cabecalho-status-badge:focus-visible {
+  outline: 2px solid var(--accent, var(--positive));
+  outline-offset: 2px;
+}
+.cabecalho-status-badge .cabecalho-status-balao {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  width: max-content;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-2px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s linear 0.15s;
+  pointer-events: none;
+}
+.cabecalho-status-badge.cabecalho-status-badge-atrasada .cabecalho-status-balao { color: var(--warn); }
+.cabecalho-status-badge:hover .cabecalho-status-balao,
+.cabecalho-status-badge:focus .cabecalho-status-balao {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cabecalho-status-badge .cabecalho-status-balao { transition: none; transform: none; }
 }
 
 

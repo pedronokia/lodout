@@ -602,9 +602,13 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   folga do vizinho fica acima da linha do rodapé. Até 640 px o rodapé tem
   sempre 2 linhas (coleção em cima, "Steam" embaixo à direita), dentro do
   último bloco 640. A lista aberta do cartão usa `--fs-2xs`, igual ao motivo.
-- Status (06/12, "Operacional acho feio"): o selo do topo é "Preços em dia"
-  / "Preços atrasados", sem caixa (ponto com halo que pulsa só em dia e para
-  com reduzir movimento). Ranking: nomes passam por `|titulo_com_desgaste`,
+- Status (06/12, "Operacional acho feio"; depois "deixar só a bolinha"): o
+  selo do topo é só o ponto (halo que pulsa só em dia e para com reduzir
+  movimento; âmbar quando atrasado). "Preços em dia" / "Preços atrasados"
+  fica num balão (`.cabecalho-status-balao`; NÃO `.cabecalho-status-texto`,
+  que é de uma regra antiga com `min-width: 260px`) que aparece com mouse,
+  foco ou toque (`tabindex="0"`); o texto segue no HTML para leitor de tela.
+  No celular o ponto fica à direita do título (regra no último bloco 640). Ranking: nomes passam por `|titulo_com_desgaste`,
   igual à vitrine.
 - Item (06/12): "Fila grande e pouca venda" exige também menos de 50
   vendas no dia (`server._POUCA_VENDA_MAX`); a Caixa de Luvas, com 1.482

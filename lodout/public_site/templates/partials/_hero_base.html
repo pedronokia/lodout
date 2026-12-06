@@ -64,9 +64,11 @@
       {% endif %}
     </div>
     {% if status_badge %}
-    <div class="cabecalho-status-badge{{ ' cabecalho-status-badge-atrasada' if status_badge.atrasada else '' }}" role="status">
+    {# 06/12 (pedido do usuário): só a bolinha; o texto aparece ao passar o
+       mouse, ao focar com Tab ou ao tocar, e o leitor de tela lê sempre. #}
+    <div class="cabecalho-status-badge{{ ' cabecalho-status-badge-atrasada' if status_badge.atrasada else '' }}" role="status" tabindex="0">
       <span class="ponto-status-vivo" aria-hidden="true"></span>
-      <span>{{ status_badge.label }}</span>
+      <span class="cabecalho-status-balao">{{ status_badge.label }}</span>
     </div>
     {% endif %}
     {% if actions %}
