@@ -629,7 +629,8 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   vai em `details.changelog-mais` ("Mais N mudanças neste dia"). Escreva o
   item mais importante do dia primeiro.
 
-- Noite de 06/12 (no branch, publicado em 07/12): **a API pública não diz
+- Noite de 06/12 (a parte da API foi ao ar em 06/12, 3f6948b; o resto em
+  07/12): **a API pública não diz
   a fonte do preço** -- `/api/recommendations` passa cada item por
   `server._item_para_api` (tira `fonte`, também nas `variantes`) e o
   `_sem_nome_de_fonte` do `/api/health` troca a chave `csmarket` de
