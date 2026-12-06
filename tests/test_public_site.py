@@ -540,7 +540,7 @@ def test_index_exibe_miniatura_e_separa_acoes_do_nome(
         celula, re.DOTALL).group(1)
 
     assert 'class="icone-item-quadro icone-item-quadro-com-imagem"' in principal
-    assert 'src="/icone/skin-icon-hash.webp?v=3"' in principal
+    assert 'src="/icone/skin-icon-hash.webp?v=3&amp;tam=96"' in principal  # 96 px desde 06/12 (quadro de 50 px)
     assert 'class="icone-item"' in principal
     assert "link-item" in principal
     assert "menu-acoes-item" in acoes
