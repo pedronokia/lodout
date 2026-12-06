@@ -446,7 +446,11 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   o ritmo da coleta nem o das rodadas do Top 20 (isto substitui a
   confirmação de 22/11 sobre o ritmo); ficam a hora da última e da próxima
   coleta, a hora do Top 20, a tira de sucesso, a tabela (sem duração) e as
-  listas de itens sem preço e em espera. Cobertura e créditos aparecem no
+  listas de itens sem preço e em espera. **06/12 (pedido do usuário, "retirar
+  essas informações"):** saíram também a frase da próxima coleta, o "X de Y
+  coletas com sucesso", o "N de M itens com preço novo" e a lista de itens
+  sem preço novo; ficam a tira (com `aria-label`), a lista em espera e a
+  tabela. O gráfico de visitas por dia foi para o `/admin`. Cobertura e créditos aparecem no
   `/admin` ("Bastidores da coleta"). Desde 05/12 (mesmo pedido) o Método
   também não cita mais as fontes (a seção "De onde vêm os preços agora"
   saiu), a página do item não diz o nome da fonte do preço e o changelog
@@ -584,6 +588,11 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   topo); a `.nav-inferior` mora dentro do header, então nada de
   `transform`/`filter`/`backdrop-filter` no header: viraria bloco de
   contenção e a barra de baixo deixaria o rodapé da tela.
+  Até 640 px (06/12, "diminuir os ícones e não aumentar o espaçamento"): a
+  busca e a pílula da conta têm 32 px, ícones de 13 px e foto de 20 px,
+  com a barra nos mesmos 44 px. As regras ficam DENTRO do último bloco
+  `@media (max-width: 640px)` (testes de posição o exigem), com `html body`
+  para vencer as regras do topo que vêm depois.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 
@@ -606,8 +615,8 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
 - Home SEM os cartões "Maiores mudanças de nota hoje" (pedido do usuário,
   21/11; não recolocar). O Ranking mantém o "O que mudou no Top 20 desde
   ontem" e o aviso de que a encomenda sugerida não é previsão de lucro;
-  o Status mantém as listas de itens sem preço novo e em espera, o ritmo
-  da coleta e a hora do Top 20 (confirmado pelo usuário em 22/11).
+  o Status mantém a lista de itens em espera e a tabela das coletas (a
+  lista sem preço novo e o ritmo saíram em 05-06/12, a pedido dele).
 - A home tem `<h1>` descritivo (oculto) e `<h2>` por seção; a frase-guia
   da nota leva a "Como a nota é calculada" (Método) e ao Glossário. O
   "Por quê" do item também leva ao Método.
