@@ -23462,3 +23462,22 @@ body.pagina-conta table.tabela-conta .venda-por-bloco .copiar-preco.preco-alvo:h
   background: color-mix(in srgb, var(--accent) 20%, transparent);
   border-color: color-mix(in srgb, var(--accent) 60%, transparent);
 }
+
+/* === CONTA: LINHAS DOS ITENS MAIS CURTAS (06/12, pedido do usuário: "Polir") ===
+   Item anunciado ocupava quatro linhas de controle ("Está anunciado",
+   "mudar preço", "Vendi remover"): os dois primeiros não cabiam lado a
+   lado por 3 px (espaço de 12 px). Com 6 px entre eles e 8 px nas bordas,
+   ficam numa linha só; em coluna estreita continuam quebrando. */
+body.pagina-conta table.tabela-conta .item-fora .form-anunciado { gap: 6px; }
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar,
+body.pagina-conta table.tabela-conta .item-fora .acao-texto.botao-mudar-anuncio { padding: 0 7px; }
+body.pagina-conta table.tabela-conta .item-fora .caixa-marcar { gap: 5px; }
+/* A nota vai junto da última palavra do nome: com nome comprido
+   ("Budapest 2025 Challengers Sticker Capsule"), o círculo descia
+   sozinho para a linha de baixo. */
+body.pagina-conta .tabela-conta .celula-item-conta-cabeca { display: block; white-space: nowrap; }
+body.pagina-conta .tabela-conta .celula-item-conta-cabeca .link-item { white-space: normal; }
+body.pagina-conta .tabela-conta .celula-item-conta-cabeca .nota-mini {
+  margin-left: 6px;
+  vertical-align: middle;
+}

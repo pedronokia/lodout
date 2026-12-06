@@ -8,6 +8,14 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-06",
+        "titulo": "Sua conta mais compacta",
+        "itens": [
+            "Na sua conta, item anunciado mostra “Está anunciado” e “mudar preço” lado a lado, numa linha a menos.",
+            "Com nome comprido, a nota do item fica junto da última palavra em vez de descer sozinha para a linha de baixo.",
+        ],
+    },
+    {
         "data": "2026-12-05",
         "titulo": "Menu da conta no topo",
         "itens": [
