@@ -13,6 +13,7 @@ ENTRADAS = [
         "itens": [
             "Na sua conta, item anunciado mostra “Está anunciado” e “mudar preço” lado a lado, numa linha a menos.",
             "Com nome comprido, a nota do item fica junto da última palavra em vez de descer sozinha para a linha de baixo.",
+            "Nos cartões da vitrine, a cor da raridade agora aparece só na borda de cima, sem a faixa colorida na parte de baixo.",
         ],
     },
     {

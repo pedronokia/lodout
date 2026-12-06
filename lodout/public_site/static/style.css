@@ -7279,23 +7279,8 @@ circle.grafico-ponto-interativo:hover {
   filter: none;
 }
 
-.cartao-item::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--rar-cor, var(--border));
-  opacity: 0.85;
-  transition: opacity 0.2s ease;
-}
-
-.cartao-item:hover::after {
-  height: 3px;
-  opacity: 1;
-  box-shadow: none;
-}
+/* Filete de raridade fica apenas no topo (.cartao-item border-top, bloco 13);
+   faixa inferior (::after) removida a pedido do usuário em 05/12. */
 
 .cartao-item-rodape .botao-favorito {
   display: inline-flex;
