@@ -38,7 +38,7 @@
   (function () {
     var plataforma = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
     if (!/mac|iphone|ipad|ipod/i.test(plataforma)) return;
-    var teclas = document.querySelectorAll(".spotlight-gatilho-kbd");
+    var teclas = document.querySelectorAll(".spotlight-gatilho-kbd, [data-atalho-busca]");
     for (var i = 0; i < teclas.length; i++) teclas[i].textContent = "\u2318 K";
     var gatilho = document.getElementById("gatilho-spotlight");
     if (gatilho && gatilho.title) gatilho.title = gatilho.title.replace("Ctrl+K", "\u2318K");

@@ -400,6 +400,11 @@ def check_for_updates(state_path: "Path | str | None" = None,
 
     stored = load_state(state_path)
     if stored and stored.get("sha") == head["sha"]:
+        # 06/12: sem isto a página Novidades dizia "Arquivos conferidos há
+        # 18 dias" -- `fetched_at` só anda quando o arquivo muda; a conferência
+        # de cada ciclo fica em `checked_at`.
+        stored["checked_at"] = time.time()
+        save_state(stored, path=state_path)
         return {"changed": False, "events": [], "commit": head, "error": None}
 
     text = fetch_items_game(ref=head["sha"])
@@ -439,6 +444,7 @@ def check_for_updates(state_path: "Path | str | None" = None,
         "sha": head["sha"],
         "commit_date": head["date"],
         "fetched_at": time.time(),
+        "checked_at": time.time(),
         "state": new_state,
     }, path=state_path)
 

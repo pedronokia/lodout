@@ -1523,7 +1523,7 @@ def create_app() -> Flask:
             estado = gamedata.load_state() or {}
         except Exception:
             estado = {}
-        conferido_ts = estado.get("fetched_at")
+        conferido_ts = estado.get("checked_at") or estado.get("fetched_at")
         return render_template(
             "novidades.html",
             eventos=_eventos_do_jogo(nomes),

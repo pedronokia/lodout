@@ -282,6 +282,21 @@ def test_check_same_sha_no_change(tmp_path, monkeypatch):
     assert result["events"] == []
 
 
+def test_check_same_sha_registra_a_conferencia(tmp_path, monkeypatch):
+    """06/12: a página Novidades dizia "conferidos há 18 dias" porque só o
+    arquivo novo mudava a data; a conferência sem mudança também conta."""
+    _mock_github(monkeypatch, "sha1", ITEMS_FIXTURE)
+    sp, lp = tmp_path / "s.json", tmp_path / "l.json"
+    gamedata.check_for_updates(state_path=sp, log_path=lp)
+    antes = gamedata.load_state(path=sp)
+    monkeypatch.setattr(gamedata.time, "time", lambda: antes["fetched_at"] + 86400)
+    gamedata.check_for_updates(state_path=sp, log_path=lp)
+    depois = gamedata.load_state(path=sp)
+    assert depois["fetched_at"] == antes["fetched_at"]
+    assert depois["checked_at"] == antes["fetched_at"] + 86400
+    assert depois["state"] == antes["state"]
+
+
 def test_check_new_sha_generates_and_logs_events(tmp_path, monkeypatch):
     sp, lp = tmp_path / "s.json", tmp_path / "l.json"
     _mock_github(monkeypatch, "sha1", ITEMS_FIXTURE)
