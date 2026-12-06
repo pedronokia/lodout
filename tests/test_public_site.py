@@ -2630,10 +2630,11 @@ def test_status_mostra_cobertura_e_falhas_do_ultimo_ciclo(client, monkeypatch):
                   "sucesso": True, "alvos": 185, "mantidos": 5,
                   "falhas": ["Kilowatt Case", "<b>x</b>"]}])
     body = client.get("/status").data.decode("utf-8")
-    # 05/12 ("muito texto"): frase curta; os mantidos ficam só na tabela.
-    assert "<strong>180 de 185</strong> itens com preço novo" in body
-    assert "Itens que ficaram sem preço novo (2)" in body
-    assert "&lt;b&gt;x&lt;/b&gt;" in body
+    # 06/12 (pedido do usuário): a cobertura fica só na tabela, sem a
+    # frase e sem a lista de itens sem preço novo.
+    assert "itens com preço novo" not in body
+    assert "Itens que ficaram sem preço novo" not in body
+    assert "<b>x</b>" not in body
     assert "(+5 mantidos)" in body
 
 
@@ -7765,8 +7766,8 @@ def test_status_conta_a_historia_antes_dos_numeros(client, monkeypatch):
     assert "Os preços do site foram atualizados pela última vez há 3 dias" in body
     # 05/12: sem dizer que a Steam recusou (bastidor).
     assert "não trouxe preços novos" in body and "Steam recusou" not in body
-    assert "Itens que ficaram sem preço novo (288)" in body
-    assert "A lista mostra os primeiros 40." in body
+    # 06/12 (pedido do usuário): sem a lista de itens sem preço novo.
+    assert "Itens que ficaram sem preço novo" not in body
     coletas = body.index('<h2 class="secao-titulo">Últimas coletas de preços')
     assert body.index('class="status-resumo"') < coletas
     # 05/12 (pedido do usuário): visitas fora do /status.

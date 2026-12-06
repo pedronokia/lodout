@@ -16332,6 +16332,20 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     transition: top 0.2s ease;
   }
   header.topo.topo-recolhido { top: calc(-1 * var(--altura-topo) - 32px); }
+
+  /* Controles menores (06/12, pedido do usuário: "o topo ficou um pouco
+     apertado... diminuir os ícones e não aumentar o espaçamento"). A
+     barra tem 44 px e a busca e a conta tinham 40 px: sobravam 2 px em
+     cima e embaixo. Ficam com 32 px (a altura do computador), ícones de
+     13 px e foto de 20 px; a altura da barra não muda. "html body" vence
+     as regras do topo que vêm depois na folha. */
+  html body header.topo .topo-busca-grupo { height: 32px; min-height: 32px; padding: 0 3px; }
+  html body header.topo .botao-spotlight-gatilho,
+  html body header.topo .botao-filtro-topo { height: 26px; min-height: 26px; }
+  html body header.topo .conta-pill { height: 32px; min-height: 32px; padding: 0 10px 0 6px; gap: 6px; }
+  html body header.topo .topo-busca-grupo .icone-ui { width: 13px; height: 13px; }
+  html body header.topo .conta-seta .icone-ui { width: 12px; height: 12px; }
+  html body header.topo .conta-avatar { width: 20px; height: 20px; }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -23481,3 +23495,4 @@ body.pagina-conta .tabela-conta .celula-item-conta-cabeca .nota-mini {
   margin-left: 6px;
   vertical-align: middle;
 }
+

@@ -13,6 +13,8 @@ ENTRADAS = [
         "itens": [
             "Na sua conta, item anunciado mostra “Está anunciado” e “mudar preço” lado a lado, numa linha a menos.",
             "Com nome comprido, a nota do item fica junto da última palavra em vez de descer sozinha para a linha de baixo.",
+            "A página Status mostra só a faixa e a tabela das últimas coletas, sem as frases e a lista de itens sem preço novo.",
+            "No celular, a busca, o filtro e a sua foto no topo ficaram menores, com mais folga dentro da barra.",
         ],
     },
     {

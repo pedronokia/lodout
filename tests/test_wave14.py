@@ -256,18 +256,18 @@ def test_status_com_fonte_de_fora_sem_textos_da_steam(client, monkeypatch):
     html = _status_csmarket(monkeypatch, client)
     assert "mais devagar que o normal" not in html
     assert "sem pausa da Steam" not in html
-    assert "Estes itens vieram sem preço nesta coleta" in html
+    # 06/12 (pedido do usuário): sem a lista de itens sem preço novo.
+    assert "Estes itens vieram sem preço nesta coleta" not in html
     assert "A Steam não enviou preço para estes itens" not in html
 
 
 def test_status_sem_repetir_a_cobertura(client, monkeypatch):
     html = _status_csmarket(monkeypatch, client)
-    # A frase "Na última coleta, 274 de 288 itens..." fica; a linha de
-    # cobertura não repete esses números.
+    # 06/12 (pedido do usuário, "retirar essas informações"): a cobertura
+    # da última coleta só aparece na tabela, não numa frase acima dela.
     antes_da_tabela = html.split('class="tabela-candidatos tabela-status"', 1)[0]
-    assert antes_da_tabela.count("274 de 288") == 1
-    assert "274 de 288</strong> itens com preço novo" in antes_da_tabela
-    assert "itens com preço novo (" not in html
+    assert "274 de 288" not in antes_da_tabela
+    assert "itens com preço novo" not in html
 
 
 def test_status_frases_na_fonte_do_texto():
@@ -277,8 +277,8 @@ def test_status_frases_na_fonte_do_texto():
     from pathlib import Path
     tpl = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates"
            / "status.html").read_text(encoding="utf-8")
-    # 05/12 ("muito texto"): o parágrafo da coleta virou meia linha.
-    assert "Uma coleta por dia. Próxima" in tpl
+    # 06/12: nem a meia linha da próxima coleta ficou.
+    assert "Uma coleta por dia. Próxima" not in tpl
     assert "Uma vez por dia, os preços" not in tpl
 
 
