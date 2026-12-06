@@ -1003,7 +1003,7 @@ def create_app() -> Flask:
                 "categoria": scan["category"] if scan else None,
                 "ts": scan["ts"] if scan else None,
             },
-            "candidatos": candidatos,
+            "candidatos": [_item_para_api(c) for c in candidatos],
         })
         # O dado só muda quando um ciclo do worker termina (até 6h) --
         # cache curto evita reprocessar `_candidatos_filtrados` (passa
@@ -2610,7 +2610,15 @@ _REGUA_PUBLICA = {
     "steam_pesos_novos": "de_22_a_29_11",
     "skinstrack_sem_livro": "em_30_11",
     "csmarket_livro_completo": "desde_01_12",
+    # 06/12: a contagem por série do para-frente (`fontes`) também dizia o
+    # nome do fornecedor.
+    "csmarket": "vendas_diarias",
 }
+# 06/12: o texto `moeda` do para-frente citava o fornecedor entre
+# parênteses; qualquer nome de fornecedor em texto público sai daqui.
+_NOME_FONTE_EM_TEXTO = re.compile(
+    r"\s*\((?:CSMarketAPI|CSMarket|Skinstrack|CSGOTrader)\)"
+    r"|\b(?:CSMarketAPI|CSMarket|Skinstrack|CSGOTrader)\b", re.IGNORECASE)
 
 
 def _sem_nome_de_fonte(valor):
@@ -2619,7 +2627,23 @@ def _sem_nome_de_fonte(valor):
                 for k, v in valor.items()}
     if isinstance(valor, list):
         return [_sem_nome_de_fonte(v) for v in valor]
+    if isinstance(valor, str):
+        return _NOME_FONTE_EM_TEXTO.sub("", valor)
     return valor
+
+
+# Campos do item que contam os bastidores da coleta (06/12: a API pública
+# devolvia `"fonte": "csmarket"` em cada item).
+_CAMPOS_FORA_DA_API = ("fonte",)
+
+
+def _item_para_api(item: dict) -> dict:
+    limpo = {k: v for k, v in item.items() if k not in _CAMPOS_FORA_DA_API}
+    if isinstance(limpo.get("variantes"), list):
+        limpo["variantes"] = [
+            _item_para_api(v) if isinstance(v, dict) else v
+            for v in limpo["variantes"]]
+    return limpo
 
 
 def saude_publica() -> dict:
