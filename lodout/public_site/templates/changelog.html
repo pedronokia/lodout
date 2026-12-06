@@ -46,11 +46,25 @@
       <section class="changelog-entrada" id="{{ entrada.ancora }}">
         <h2 class="secao-titulo">{{ entrada.titulo }}</h2>
         <p class="changelog-data"><time datetime="{{ entrada.data }}">{{ entrada.data|data_extenso }}</time></p>
+        {# 06/12: dias com 20-30 itens deixavam a página com mais de 20 mil
+           pixels no celular. Os 5 primeiros ficam à vista; o resto, num
+           "Mais N mudanças neste dia" (o texto continua no HTML). #}
         <ul>
-          {% for item in entrada.itens %}
+          {% for item in entrada.itens[:5] %}
           <li>{{ item }}</li>
           {% endfor %}
         </ul>
+        {% if entrada.itens|length > 5 %}
+        {% set resto = entrada.itens|length - 5 %}
+        <details class="changelog-mais">
+          <summary>Mais {{ resto }} {{ "mudança" if resto == 1 else "mudanças" }} neste dia</summary>
+          <ul>
+            {% for item in entrada.itens[5:] %}
+            <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </details>
+        {% endif %}
       </section>
     {% endmacro %}
     <div class="changelog-timeline">

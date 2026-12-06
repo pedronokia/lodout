@@ -16382,7 +16382,7 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     margin: 0 auto;
     object-fit: contain;
   }
-  html body .hero-item .hero-item-quadro { height: 160px; }
+  html body .hero-item .hero-imagem .hero-item-quadro { height: 160px; }
   html body .hero-item .hero-imagem { margin-top: 12px; }
 }
 
@@ -23840,4 +23840,44 @@ header.topo .conta-link-entrar:hover {
 .lista-breakdown.lista-motivos > li:last-child {
   margin-bottom: 0;
   border-bottom: 1px solid var(--border-strong);
+}
+
+/* 06/12: a lista "O que a nota mede" não tem marcadores (as linhas separam
+   os itens), mas guardava 20 px de recuo: no celular, o texto ficava
+   espremido numa coluna estreita dentro do cartão. */
+.metodo-sinais .metodo-sinais-lista { padding-left: 0; }
+
+/* 06/12: em cada dia do changelog, os itens depois do 5º ficam em
+   "Mais N mudanças neste dia". O resumo parece um link, com seta. */
+.changelog-mais { margin: 0 0 var(--sp-2); }
+.changelog-mais > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.changelog-mais > summary::-webkit-details-marker { display: none; }
+.changelog-mais > summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.changelog-mais[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+.changelog-mais > summary:hover { color: var(--text-bright); }
+.changelog-mais > ul { margin-top: 0; }
+.changelog-entrada .changelog-mais,
+.changelog-entrada .changelog-mais[open] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }

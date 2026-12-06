@@ -624,6 +624,10 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   2" em texto visível vai em `<span class="sem-quebra">` (quebrava no
   hífen); metadados, JSON-LD e o `<h1>` da home ficam sem o span (um teste
   confere o `<h1>` literal).
+  Changelog: as 6 entradas mais recentes seguem à vista (decisão de 20/11,
+  protegida por teste), mas cada dia mostra só os 5 primeiros itens; o resto
+  vai em `details.changelog-mais` ("Mais N mudanças neste dia"). Escreva o
+  item mais importante do dia primeiro.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 
