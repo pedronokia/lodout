@@ -154,4 +154,4 @@ funcionando, e o armazenamento do Actions abaixo de 500 MB.
 | 1 | feito (06/12): chave cadastrada pelo usuário e testada na VM (fetch ok) |
 | 2 | feito (05-06/12): tests num job (~5,5 min), crons, regra no AGENTS.md |
 | 3 | feito (05/12) |
-| 4 | artefatos antigos apagados (06/12: 103 restantes, 382 MB). A troca para privado é do usuário: o proxy da sessão recusa mudar configurações do repositório (Settings -> General -> Danger Zone -> Change visibility). Depois: um deploy de conferência e uma semana medindo os minutos. |
+| 4 | feito (06/12): artefatos antigos apagados (103 restantes, 382 MB), repositório privado pelo usuário e deploy de conferência ok (run 47673382426). Falta: medir uma semana de minutos do Actions (até ~13/12). |

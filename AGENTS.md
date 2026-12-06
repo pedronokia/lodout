@@ -455,9 +455,11 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   também não cita mais as fontes (a seção "De onde vêm os preços agora"
   saiu), a página do item não diz o nome da fonte do preço e o changelog
   público não nomeia CSMarketAPI/Skinstrack/CSGOTrader nem créditos.
-  **O repositório é público no GitHub**: código, este arquivo e os logs dos
-  workflows são legíveis por qualquer um; esconder o /status não esconde
-  isso.
+  **O repositório é PRIVADO desde 06/12** (o usuário trocou em Settings;
+  o proxy da sessão não deixa mudar configurações do repositório). O deploy
+  de conferência passou na mesma hora: a VM busca o código pela chave de
+  deploy (`~/.ssh/lodout_deploy`, workflow `manutencao-vm` ->
+  `chave-deploy`). O Actions passa a ter 2.000 min/mês: vale a regra 9.
 
 - Preserve o tema existente e o vocabulário em português para usuários
   iniciantes. Explique termos e estados em vez de exibir códigos internos.
