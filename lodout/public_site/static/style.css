@@ -23887,3 +23887,10 @@ header.topo .conta-link-entrar:hover {
 .celula-comparar-cabecalho a:not(.comparar-remover-item) {
   overflow-wrap: anywhere;
 }
+
+/* 06/12: a regra geral `.copiar-preco` (fs-base, posta depois) deixava
+   "Copiar oferta" com letra de 17 px, maior que os botões do item (13 px). */
+.copiar-preco.btn-copiar-simulador {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
