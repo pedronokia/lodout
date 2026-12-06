@@ -16329,6 +16329,9 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
      cima e embaixo. Ficam com 32 px (a altura do computador), ícones de
      13 px e foto de 20 px; a altura da barra não muda. "html body" vence
      as regras do topo que vêm depois na folha. */
+  /* Sem a marca (05/12), a barra encolhia até a altura dos controles e
+     voltava a ficar apertada: ela fica nos 44 px de antes. */
+  html body header.topo .topo-linha { min-height: 44px; }
   html body header.topo .topo-busca-grupo { height: 32px; min-height: 32px; padding: 0 3px; }
   html body header.topo .botao-spotlight-gatilho,
   html body header.topo .botao-filtro-topo { height: 26px; min-height: 26px; }

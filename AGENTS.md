@@ -590,7 +590,7 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   contenção e a barra de baixo deixaria o rodapé da tela.
   Até 640 px (06/12, "diminuir os ícones e não aumentar o espaçamento"): a
   busca e a pílula da conta têm 32 px, ícones de 13 px e foto de 20 px,
-  com a barra nos mesmos 44 px. As regras ficam DENTRO do último bloco
+  com a barra presa em 44 px (sem a marca, ela encolhia até os controles). As regras ficam DENTRO do último bloco
   `@media (max-width: 640px)` (testes de posição o exigem), com `html body`
   para vencer as regras do topo que vêm depois.
 
