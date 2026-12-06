@@ -126,6 +126,38 @@ jobs:
               echo "Imagem Docker inalterada — deploy rápido via bind mount."
             fi
 
+            # Persiste os códigos públicos de afiliados em .env (ignorado pelo
+            # Git) para que recriações locais do container na VM não apaguem os
+            # links de parceiros. Preserva outras chaves já presentes.
+            python3 -c '
+            import os
+            from pathlib import Path
+            chaves = (
+                "LODOUT_AFILIADO_DASHSKINS",
+                "LODOUT_AFILIADO_DASHSKINS_CUPOM",
+                "LODOUT_AFILIADO_NESHASTORE",
+                "LODOUT_AFILIADO_NESHASTORE_CUPOM",
+                "LODOUT_AFILIADO_CSFLOAT",
+                "LODOUT_AFILIADO_SKINPORT",
+                "LODOUT_AFILIADO_TRADEIT",
+                "LODOUT_AFILIADO_DMARKET",
+            )
+            env_path = Path(".env")
+            existentes = []
+            if env_path.exists():
+                for linha in env_path.read_text(encoding="utf-8", errors="replace").splitlines():
+                    if linha.split("=", 1)[0].strip() not in chaves:
+                        existentes.append(linha)
+            for k in chaves:
+                val = (os.environ.get(k.removeprefix("LODOUT_")) or "").replace("\r", "").replace("\n", "").strip()
+                if val:
+                    existentes.append(f"{k}={val}")
+            tmp = Path(".env.tmp")
+            tmp.write_text("\n".join(existentes) + ("\n" if existentes else ""), encoding="utf-8")
+            os.chmod(tmp, 0o600)
+            tmp.replace(env_path)
+            '
+
             BUILD_ID="$(date -u +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD)"
             SITE_DOMAIN="${SITE_DOMAIN:-}" \
               LODOUT_ADMIN_DISCORD_WEBHOOK="${ADMIN_DISCORD_WEBHOOK:-}" \

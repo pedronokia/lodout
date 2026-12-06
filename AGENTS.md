@@ -688,3 +688,11 @@ desatualizadas. Regras para toda sessão:
    teste nem deploy. Os artefatos do Actions ficam 2 dias: baixe as
    imagens-base logo depois da rodada. `criar-ampere` roda 1x por dia e o
    `health-check` a cada 6 h (rode à mão se precisar antes).
+10. **Na VM, não recrie `web` com `--force-recreate` fora do `deploy.yml`.**
+    Os segredos (`LODOUT_ADMIN_PASSWORD`, `LODOUT_ADMIN_DISCORD_WEBHOOK`) só
+    são injetados pelo workflow `deploy.yml`; rodar `docker compose up -d
+    --force-recreate web` direto no shell da VM limpa essas variáveis e deixa
+    `/admin` em 404. Para recarregar código pelo bind mount direto na VM, use
+    `docker compose restart web` (preserva o ambiente do container). Os
+    códigos públicos de afiliados (`LODOUT_AFILIADO_*`) são persistidos em
+    `~/skinvault/.env` (ignorado pelo Git) pelo `deploy.yml`.
