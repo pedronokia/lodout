@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import time
 import pytest
 
 from lodout import steam_api
@@ -170,6 +171,19 @@ def test_conta_explica_inventario_privado(client):
     pagina = client.get("/conta").data.decode("utf-8")
     assert "Seu inventário está privado" in pagina
     assert "steamcommunity.com/my/edit/settings" in pagina
+
+
+def test_conta_bloqueada_diz_a_ultima_leitura(client):
+    """06/12: com a Steam recusando a leitura, a conta diz de quando são
+    os itens e que dá para adicionar à mão."""
+    user_store.save_user_json(SID, "inventario_sync", {
+        "status": "rate_limited", "ts": time.time(),
+        "ultimo_ok_ts": time.time() - 3 * 86400})
+    user_portfolio.add_position(SID, "Meu item", 10.0)
+    _logado(client)
+    pagina = client.get("/conta").data.decode("utf-8")
+    assert "A Steam não deixou ler o inventário agora; a última leitura foi há 3 dias." in pagina
+    assert "adicionado à mão" in pagina
 
 
 def test_conta_pede_preco_pago_dos_itens_novos(client):

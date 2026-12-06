@@ -629,6 +629,26 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   vai em `details.changelog-mais` ("Mais N mudanças neste dia"). Escreva o
   item mais importante do dia primeiro.
 
+- Noite de 06/12 (no branch, publicado em 07/12): **a API pública não diz
+  a fonte do preço** -- `/api/recommendations` passa cada item por
+  `server._item_para_api` (tira `fonte`, também nas `variantes`) e o
+  `_sem_nome_de_fonte` do `/api/health` troca a chave `csmarket` de
+  `para_frente.fontes` por `vendas_diarias` e apaga nome de fornecedor em
+  texto (`_NOME_FONTE_EM_TEXTO`). Campo novo com bastidor da coleta no
+  item? Acrescente em `_CAMPOS_FORA_DA_API`. Ícones de 40 px: 1x = 48,
+  2x = 96, 3x = **144** (`icone_3x`; antes o 3x baixava o de 192);
+  `icon_cache.TAMANHOS_PERMITIDOS` ganhou 144 e o teto do cache subiu para
+  7500 arquivos. O ícone de 50 px da lista da home usa 96/144/192. iPhone,
+  iPad e Mac não recebem o preload da Inter (`fonte_do_sistema_apple`, pelo
+  User-Agent): lá vale `-apple-system`. Novidades: "Arquivos conferidos"
+  lê `checked_at` (gravado a cada conferência em `gamedata.check_for_updates`,
+  mesmo sem mudança); antes só andava quando o arquivo mudava e mostrava
+  "há 18 dias". **O inventário da conta recebe 429 da Steam desde o
+  bloqueio de 28/11** (log do worker: "Inventários: bloqueio (429)"); a
+  /conta agora diz a última leitura boa (`ultimo_ok_ts`) e aponta o
+  "Adicionar um item à mão". Sem saída de rede permitida para isso (nada de
+  proxy público nem internet do usuário).
+
 ### Arquitetura da informação (revisão 2026-11-14)
 
 - Tese do site, numa frase: o Lodout analisa o mercado de skins de CS2

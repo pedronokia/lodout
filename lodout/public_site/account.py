@@ -451,6 +451,8 @@ def conta():
         inventario_estado=estado_inv,
         inventario_idade=(scan_store.idade_txt(estado_inv["ts"])
                           if estado_inv.get("ts") else None),
+        inventario_ultimo_ok=(scan_store.idade_txt(estado_inv["ultimo_ok_ts"])
+                              if estado_inv.get("ultimo_ok_ts") else None),
         meta_lucro_opcoes=_META_LUCRO_OPCOES,
         mudanca_valor=mudanca,
         idade_precos=_idade_dos_precos(quandos),

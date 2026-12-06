@@ -108,7 +108,9 @@
     {% elif inv.status == "empty" %}
     <p class="status-inventario"><span class="status-inventario-texto">Seu inventário de <span class="sem-quebra">Counter-Strike 2</span> não tem itens que possam ser vendidos no Mercado da Steam.</span><span class="status-inventario-acoes">{{ atualizar_agora() }}</span></p>
     {% elif inv.status in ("rate_limited", "error") %}
-    <p class="status-inventario"><span class="status-inventario-texto">A Steam pediu uma pausa. O inventário será lido mais tarde.</span></p>
+    {# 06/12: a Steam tem recusado a leitura vinda do servidor; dizer de
+       quando são os itens da lista e que dá para seguir à mão. #}
+    <p class="status-inventario"><span class="status-inventario-texto">A Steam não deixou ler o inventário agora{% if inventario_ultimo_ok %}; a última leitura foi {{ inventario_ultimo_ok }}{% endif %}. O site tenta de novo sozinho uma vez por dia. Item novo pode ser adicionado à mão, no fim da página.</span></p>
     {% else %}
     <p class="status-inventario"><span class="status-inventario-texto">Seus itens da Steam aparecem aqui a partir do próximo login.</span><span class="status-inventario-acoes">{{ atualizar_agora("Buscar inventário agora") }}</span></p>
     {% endif %}
