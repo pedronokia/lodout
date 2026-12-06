@@ -256,18 +256,21 @@ def test_status_com_fonte_de_fora_sem_textos_da_steam(client, monkeypatch):
     html = _status_csmarket(monkeypatch, client)
     assert "mais devagar que o normal" not in html
     assert "sem pausa da Steam" not in html
-    assert "Estes itens vieram sem preço nesta coleta" in html
     assert "A Steam não enviou preço para estes itens" not in html
+    assert 'class="saude-ciclos"' in html
 
 
 def test_status_sem_repetir_a_cobertura(client, monkeypatch):
     html = _status_csmarket(monkeypatch, client)
-    # A frase "Na última coleta, 274 de 288 itens..." fica; a linha de
-    # cobertura não repete esses números.
+    # 05/12 (pedido do usuário): só a barra visual em "Últimas coletas de
+    # preços", sem os textos extras acima ou abaixo dela; os números ficam
+    # na tabela.
     antes_da_tabela = html.split('class="tabela-candidatos tabela-status"', 1)[0]
-    assert antes_da_tabela.count("274 de 288") == 1
-    assert "274 de 288</strong> itens com preço novo" in antes_da_tabela
-    assert "itens com preço novo (" not in html
+    assert 'class="saude-ciclos"' in antes_da_tabela
+    assert "itens com preço novo" not in antes_da_tabela
+    assert "a mais recente à direita" not in antes_da_tabela
+    assert "Itens que ficaram sem preço novo" not in antes_da_tabela
+    assert "274 de 288" in html
 
 
 def test_status_frases_na_fonte_do_texto():
@@ -277,9 +280,10 @@ def test_status_frases_na_fonte_do_texto():
     from pathlib import Path
     tpl = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates"
            / "status.html").read_text(encoding="utf-8")
-    # 05/12 ("muito texto"): o parágrafo da coleta virou meia linha.
-    assert "Uma coleta por dia. Próxima" in tpl
+    # 05/12 ("Deixar só a barra sem esses textos ai"): textos extras saíram.
+    assert "Uma coleta por dia. Próxima" not in tpl
     assert "Uma vez por dia, os preços" not in tpl
+    assert 'class="saude-ciclos"' in tpl
 
 
 def test_buscar_e_filtros_preenchem_o_grupo_sem_borda_propria():

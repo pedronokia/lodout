@@ -15,6 +15,7 @@ ENTRADAS = [
             "Com nome comprido, a nota do item fica junto da última palavra em vez de descer sozinha para a linha de baixo.",
             "Nos cartões da vitrine, a cor da raridade passou para a borda de baixo, e avisos como Risco médio ficam sobre a imagem para todos os cartões da fileira continuarem alinhados.",
             "Topo mais limpo e discreto: sem a marca no cabeçalho e com texto em cinza mais suave, sem brilho excessivo.",
+            "Na página Status, a seção de últimas coletas mostra direto a barra visual, sem os textos extras em volta dela.",
         ],
     },
     {

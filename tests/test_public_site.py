@@ -2630,10 +2630,12 @@ def test_status_mostra_cobertura_e_falhas_do_ultimo_ciclo(client, monkeypatch):
                   "sucesso": True, "alvos": 185, "mantidos": 5,
                   "falhas": ["Kilowatt Case", "<b>x</b>"]}])
     body = client.get("/status").data.decode("utf-8")
-    # 05/12 ("muito texto"): frase curta; os mantidos ficam só na tabela.
-    assert "<strong>180 de 185</strong> itens com preço novo" in body
-    assert "Itens que ficaram sem preço novo (2)" in body
-    assert "&lt;b&gt;x&lt;/b&gt;" in body
+    # 05/12 ("Deixar só a barra sem esses textos ai"): cobertura e mantidos
+    # ficam na tabela; textos extras em volta da barra saíram.
+    assert 'class="saude-ciclos"' in body
+    assert "itens com preço novo" not in body
+    assert "Itens que ficaram sem preço novo" not in body
+    assert "180 de 185" in body
     assert "(+5 mantidos)" in body
 
 
@@ -5466,11 +5468,11 @@ def test_status_mostra_ritmo_e_itens_em_espera(client, monkeypatch):
                   "falhas": [], "ritmo": 1.25, "pausas_429": 0,
                   "em_espera": ["Kilowatt Case"]}])
     body = client.get("/status").data.decode("utf-8")
-    # 05/12: o ritmo da coleta é bastidor e saiu da página pública; os
-    # itens em espera ficam (dizem respeito ao item, não à coleta).
+    # 05/12 ("Deixar só a barra sem esses textos ai"): ritmo e listas de
+    # espera/falhas saíram da página pública, deixando só a barra e a tabela.
     assert "mais devagar que o normal" not in body
-    assert "Itens em espera (1)" in body
-    assert "Caixa Kilowatt" in body
+    assert "Itens em espera" not in body
+    assert 'class="saude-ciclos"' in body
 
 
 def test_api_health_expoe_diagnostico_do_ultimo_ciclo(client, monkeypatch):
@@ -7765,10 +7767,10 @@ def test_status_conta_a_historia_antes_dos_numeros(client, monkeypatch):
     monkeypatch.setattr(scan_store, "ts_ultima_gravacao", lambda *a, **k: agora - 3 * 86400)
     body = client.get("/status").data.decode("utf-8")
     assert "Os preços do site foram atualizados pela última vez há 3 dias" in body
-    # 05/12: sem dizer que a Steam recusou (bastidor).
+    # 05/12: sem dizer que a Steam recusou (bastidor) e sem textos extras
+    # em volta da barra ("Deixar só a barra sem esses textos ai").
     assert "não trouxe preços novos" in body and "Steam recusou" not in body
-    assert "Itens que ficaram sem preço novo (288)" in body
-    assert "A lista mostra os primeiros 40." in body
+    assert "Itens que ficaram sem preço novo" not in body
     coletas = body.index('<h2 class="secao-titulo">Últimas coletas de preços')
     assert body.index('class="status-resumo"') < coletas
     # 05/12 (pedido do usuário): visitas fora do /status.

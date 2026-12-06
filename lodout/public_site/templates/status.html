@@ -65,45 +65,17 @@
       <progress class="estado-scan-barra" value="{{ estado_scan.indice }}" max="{{ estado_scan.total }}" aria-label="Progresso da coleta: {{ estado_scan.indice }} de {{ estado_scan.total }} itens"></progress>
       <p class="status-muted">Agora: {{ estado_scan.item_fmt }}. Os preços mudam no site ao fim da coleta.</p>
     </div>
-    {% elif estado_scan.proximo_txt %}
-    <p class="estado-scan-proximo">Uma coleta por dia. Próxima {{ estado_scan.proximo_txt }}.</p>
     {% endif %}
-    {#- Bastidores da coleta fora da página pública (05/12, pedido do
-        usuário: "temos que nos proteger"): de onde vêm os preços, créditos
-        da fonte, o bloqueio da Steam e o ritmo do Top 20 ficam no /admin. #}
+    {#- Só a barra visual das últimas coletas (05/12, pedido do usuário:
+        "Deixar só a barra sem esses textos ai"), mantendo o resumo no
+        aria-label da barra e o detalhe por coleta na tabela abaixo. #}
 
     {% if ciclos %}
-    <div class="saude-ciclos" aria-hidden="true">
+    <div class="saude-ciclos" role="img" aria-label="{{ ciclos_sucesso_txt }}">
       {% for c in ciclos|reverse %}
       <span class="saude-ciclo saude-ciclo-{{ 'ok' if c.sucesso else 'falha' }}"></span>
       {% endfor %}
     </div>
-    <p class="status-muted">{{ ciclos_sucesso_txt }} (a mais recente à direita)</p>
-    {% set ultimo = ciclos[0] %}
-    {% if ultimo.alvos %}
-    <p class="cobertura-ciclo">Na última, <strong>{{ ultimo.itens }} de {{ ultimo.alvos }}</strong> itens com preço novo.</p>
-    {% if ultimo.em_espera %}
-    <details class="falhas-ciclo" aria-expanded="false">
-      <summary>Itens em espera ({{ ultimo.em_espera|length }})</summary>
-      <p class="status-muted">Sem preço em 3 coletas seguidas: em geral, ninguém está vendendo. São consultados uma vez por dia até aparecer preço.</p>
-      <ul>
-        {% for nome in ultimo.em_espera %}<li>{{ nome|nome_pt }}</li>{% endfor %}
-      </ul>
-    </details>
-    {% endif %}
-    {% if ultimo.falhas %}
-    <details class="falhas-ciclo" aria-expanded="false">
-      {# O registro guarda no máximo 40 nomes (scan_store._FALHAS_MAX): com 0
-         de 288, o título dizia 40 (crítica 29/11). Conta pelo total. #}
-      {% set sem_preco = [ultimo.alvos - ultimo.itens - (ultimo.mantidos or 0), ultimo.falhas|length]|max if ultimo.alvos else ultimo.falhas|length %}
-      <summary>Itens que ficaram sem preço novo ({{ sem_preco }})</summary>
-      <p class="status-muted">Estes itens vieram sem preço nesta coleta (em geral, ninguém está vendendo agora). A próxima coleta tenta de novo.{% if sem_preco > ultimo.falhas|length %} A lista mostra os primeiros {{ ultimo.falhas|length }}.{% endif %}</p>
-      <ul>
-        {% for nome in ultimo.falhas %}<li>{{ nome|nome_pt }}</li>{% endfor %}
-      </ul>
-    </details>
-    {% endif %}
-    {% endif %}
 
     <p class="dica-rolagem-tabela">Deslize a tabela para ver mais colunas.</p>
     <div class="tabela-wrap" role="region" tabindex="0" aria-label="Tabela das últimas coletas de preços, com rolagem lateral">
