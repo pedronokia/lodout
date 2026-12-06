@@ -449,8 +449,8 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   listas de itens sem preço e em espera. **06/12 (pedido do usuário, "retirar
   essas informações"):** saíram também a frase da próxima coleta, o "X de Y
   coletas com sucesso", o "N de M itens com preço novo" e a lista de itens
-  sem preço novo; ficam a tira (com `aria-label`), a lista em espera e a
-  tabela. O gráfico de visitas por dia foi para o `/admin`. Cobertura e créditos aparecem no
+  sem preço novo e a de itens em espera; ficam só a tira (o resumo vai no
+  `aria-label`) e a tabela. O gráfico de visitas por dia foi para o `/admin`. Cobertura e créditos aparecem no
   `/admin` ("Bastidores da coleta"). Desde 05/12 (mesmo pedido) o Método
   também não cita mais as fontes (a seção "De onde vêm os preços agora"
   saiu), a página do item não diz o nome da fonte do preço e o changelog
@@ -615,8 +615,8 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
 - Home SEM os cartões "Maiores mudanças de nota hoje" (pedido do usuário,
   21/11; não recolocar). O Ranking mantém o "O que mudou no Top 20 desde
   ontem" e o aviso de que a encomenda sugerida não é previsão de lucro;
-  o Status mantém a lista de itens em espera e a tabela das coletas (a
-  lista sem preço novo e o ritmo saíram em 05-06/12, a pedido dele).
+  o Status mantém a tira e a tabela das coletas (as listas de itens
+  sem preço novo e em espera e o ritmo saíram em 05-06/12, a pedido dele).
 - A home tem `<h1>` descritivo (oculto) e `<h2>` por seção; a frase-guia
   da nota leva a "Como a nota é calculada" (Método) e ao Glossário. O
   "Por quê" do item também leva ao Método.
@@ -697,3 +697,11 @@ desatualizadas. Regras para toda sessão:
    teste nem deploy. Os artefatos do Actions ficam 2 dias: baixe as
    imagens-base logo depois da rodada. `criar-ampere` roda 1x por dia e o
    `health-check` a cada 6 h (rode à mão se precisar antes).
+10. **Na VM, não recrie `web` com `--force-recreate` fora do `deploy.yml`.**
+    Os segredos (`LODOUT_ADMIN_PASSWORD`, `LODOUT_ADMIN_DISCORD_WEBHOOK`) só
+    são injetados pelo workflow `deploy.yml`; rodar `docker compose up -d
+    --force-recreate web` direto no shell da VM limpa essas variáveis e deixa
+    `/admin` em 404. Para recarregar código pelo bind mount direto na VM, use
+    `docker compose restart web` (preserva o ambiente do container). Os
+    códigos públicos de afiliados (`LODOUT_AFILIADO_*`) são persistidos em
+    `~/skinvault/.env` (ignorado pelo Git) pelo `deploy.yml`.

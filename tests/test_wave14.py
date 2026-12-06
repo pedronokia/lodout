@@ -256,18 +256,21 @@ def test_status_com_fonte_de_fora_sem_textos_da_steam(client, monkeypatch):
     html = _status_csmarket(monkeypatch, client)
     assert "mais devagar que o normal" not in html
     assert "sem pausa da Steam" not in html
-    # 06/12 (pedido do usuário): sem a lista de itens sem preço novo.
-    assert "Estes itens vieram sem preço nesta coleta" not in html
     assert "A Steam não enviou preço para estes itens" not in html
+    assert 'class="saude-ciclos"' in html
 
 
 def test_status_sem_repetir_a_cobertura(client, monkeypatch):
     html = _status_csmarket(monkeypatch, client)
-    # 06/12 (pedido do usuário, "retirar essas informações"): a cobertura
-    # da última coleta só aparece na tabela, não numa frase acima dela.
+    # 05/12 (pedido do usuário): só a barra visual em "Últimas coletas de
+    # preços", sem os textos extras acima ou abaixo dela; os números ficam
+    # na tabela.
     antes_da_tabela = html.split('class="tabela-candidatos tabela-status"', 1)[0]
-    assert "274 de 288" not in antes_da_tabela
-    assert "itens com preço novo" not in html
+    assert 'class="saude-ciclos"' in antes_da_tabela
+    assert "itens com preço novo" not in antes_da_tabela
+    assert "a mais recente à direita" not in antes_da_tabela
+    assert "Itens que ficaram sem preço novo" not in antes_da_tabela
+    assert "274 de 288" in html
 
 
 def test_status_frases_na_fonte_do_texto():
@@ -277,9 +280,10 @@ def test_status_frases_na_fonte_do_texto():
     from pathlib import Path
     tpl = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates"
            / "status.html").read_text(encoding="utf-8")
-    # 06/12: nem a meia linha da próxima coleta ficou.
+    # 05/12 ("Deixar só a barra sem esses textos ai"): textos extras saíram.
     assert "Uma coleta por dia. Próxima" not in tpl
     assert "Uma vez por dia, os preços" not in tpl
+    assert 'class="saude-ciclos"' in tpl
 
 
 def test_buscar_e_filtros_preenchem_o_grupo_sem_borda_propria():

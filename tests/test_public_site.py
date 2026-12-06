@@ -1556,23 +1556,23 @@ def test_index_aba_todas_bate_com_total_mostrado(client, monkeypatch, tmp_path):
 
 
 def test_index_logo_no_topo(client, monkeypatch, tmp_path):
-    """Marca oficial "Etiqueta" (05/12, desenho do usuário): o SVG exato,
-    inline, no topo e no rodapé -- etiqueta branca e "lodout" em contorno
-    escuro. Sem TM e sem imagem solta; o nome completo fica no aria-label
-    do link."""
+    """Topo sem logo (05/12, pedido do usuário): o cabeçalho começa direto em
+    "Início" e nas outras opções em texto; a marca oficial "Etiqueta" segue
+    no rodapé (SVG inline, etiqueta branca e "lodout" em contorno escuro)."""
     _salva_scan(tmp_path, monkeypatch, [])
     body = client.get("/").data.decode("utf-8")
-    topo = body.split('class="logo"', 1)[1].split("</a>", 1)[0]
+    cabecalho = body.split('<header class="topo', 1)[1].split("</header>", 1)[0]
     rodape = body.split('class="rodape-marca-nome"', 1)[1].split("</a>", 1)[0]
-    assert 'aria-label="Lodout — página inicial"' in body
-    for bloco in (topo, rodape):
-        assert '<svg' in bloco and 'viewBox="0 0 236 139"' in bloco
-        assert 'fill="#FFFFFF"' in bloco and 'fill="#07090D"' in bloco
-        assert 'aria-label="Lodout"' in bloco
-        assert '<text' not in bloco          # letras em contorno, sem fonte
-        assert '™' not in bloco and 'TM' not in bloco
-        assert 'stroke="#3B82F6"' not in bloco   # anel antigo saiu
-    assert 'class="logo-marca"' in topo
+    assert 'class="logo-marca"' not in cabecalho
+    assert 'viewBox="0 0 236 139"' not in cabecalho
+    assert 'class="nav-principal"' in cabecalho
+    assert ">Início</a>" in cabecalho
+    assert '<svg' in rodape and 'viewBox="0 0 236 139"' in rodape
+    assert 'fill="#FFFFFF"' in rodape and 'fill="#07090D"' in rodape
+    assert 'aria-label="Lodout"' in rodape
+    assert '<text' not in rodape          # letras em contorno, sem fonte
+    assert '™' not in rodape and 'TM' not in rodape
+    assert 'stroke="#3B82F6"' not in rodape   # anel antigo saiu
     assert 'class="rodape-marca-logo"' in rodape
     assert 'class="logo-icone"' not in body          # símbolo antigo saiu
     assert 'class="logo-aspas"' not in body          # aspas antigas saíram
@@ -2630,11 +2630,12 @@ def test_status_mostra_cobertura_e_falhas_do_ultimo_ciclo(client, monkeypatch):
                   "sucesso": True, "alvos": 185, "mantidos": 5,
                   "falhas": ["Kilowatt Case", "<b>x</b>"]}])
     body = client.get("/status").data.decode("utf-8")
-    # 06/12 (pedido do usuário): a cobertura fica só na tabela, sem a
-    # frase e sem a lista de itens sem preço novo.
+    # 05/12 ("Deixar só a barra sem esses textos ai"): cobertura e mantidos
+    # ficam na tabela; textos extras em volta da barra saíram.
+    assert 'class="saude-ciclos"' in body
     assert "itens com preço novo" not in body
     assert "Itens que ficaram sem preço novo" not in body
-    assert "<b>x</b>" not in body
+    assert "180 de 185" in body
     assert "(+5 mantidos)" in body
 
 
@@ -5467,11 +5468,11 @@ def test_status_mostra_ritmo_e_itens_em_espera(client, monkeypatch):
                   "falhas": [], "ritmo": 1.25, "pausas_429": 0,
                   "em_espera": ["Kilowatt Case"]}])
     body = client.get("/status").data.decode("utf-8")
-    # 05/12: o ritmo da coleta é bastidor e saiu da página pública; os
-    # itens em espera ficam (dizem respeito ao item, não à coleta).
+    # 05/12 ("Deixar só a barra sem esses textos ai"): ritmo e listas de
+    # espera/falhas saíram da página pública, deixando só a barra e a tabela.
     assert "mais devagar que o normal" not in body
-    assert "Itens em espera (1)" in body
-    assert "Caixa Kilowatt" in body
+    assert "Itens em espera" not in body
+    assert 'class="saude-ciclos"' in body
 
 
 def test_api_health_expoe_diagnostico_do_ultimo_ciclo(client, monkeypatch):
@@ -6440,14 +6441,16 @@ def test_index_status_sem_ocultos_nao_fala_em_risco(
 
 
 def test_cartao_alertas_ficam_acima_do_preco(client, monkeypatch, tmp_path):
-    # Selo embaixo do preço empurrava só aquele preço e a fileira de
-    # cartões ficava desalinhada (2026-11-14).
+    # Selo no corpo empurrava o preço daquele cartão e a fileira ficava
+    # desalinhada; desde 2026-12-05 os alertas ficam sobre a imagem, antes
+    # do corpo e do rodapé.
     _salva_scan(tmp_path, monkeypatch, [
         {"name": "X", "score": 70, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "medium"}, "breakdown": []},
     ])
     body = client.get("/?ver=vitrine").data.decode("utf-8")
     cartao = body.split('class="cartao-item', 1)[1].split("</li>", 1)[0]
+    assert cartao.index("cartao-item-alertas") < cartao.index("cartao-item-corpo")
     assert cartao.index("cartao-item-alertas") < cartao.index("cartao-item-rodape")
     selos = cartao.split('class="cartao-item-selos"', 1)[1]
     assert "selo-risco" not in selos
@@ -7764,9 +7767,9 @@ def test_status_conta_a_historia_antes_dos_numeros(client, monkeypatch):
     monkeypatch.setattr(scan_store, "ts_ultima_gravacao", lambda *a, **k: agora - 3 * 86400)
     body = client.get("/status").data.decode("utf-8")
     assert "Os preços do site foram atualizados pela última vez há 3 dias" in body
-    # 05/12: sem dizer que a Steam recusou (bastidor).
+    # 05/12: sem dizer que a Steam recusou (bastidor) e sem textos extras
+    # em volta da barra ("Deixar só a barra sem esses textos ai").
     assert "não trouxe preços novos" in body and "Steam recusou" not in body
-    # 06/12 (pedido do usuário): sem a lista de itens sem preço novo.
     assert "Itens que ficaram sem preço novo" not in body
     coletas = body.index('<h2 class="secao-titulo">Últimas coletas de preços')
     assert body.index('class="status-resumo"') < coletas

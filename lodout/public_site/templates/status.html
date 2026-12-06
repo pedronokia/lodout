@@ -31,7 +31,6 @@
   <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
   <header class="topo">
     <div class="topo-linha">
-      <p class="titulo-logo">{% include "partials/_logo.html" %}</p>
       {% include "partials/_conta_link.html" %}
     </div>
   </header>
@@ -67,30 +66,16 @@
       <p class="status-muted">Agora: {{ estado_scan.item_fmt }}. Os preços mudam no site ao fim da coleta.</p>
     </div>
     {% endif %}
-    {#- Bastidores da coleta fora da página pública (05/12, pedido do
-        usuário: "temos que nos proteger"): de onde vêm os preços, créditos
-        da fonte, o bloqueio da Steam e o ritmo do Top 20 ficam no /admin. #}
+    {#- Só a barra visual das últimas coletas (05/12, pedido do usuário:
+        "Deixar só a barra sem esses textos ai"), mantendo o resumo no
+        aria-label da barra e o detalhe por coleta na tabela abaixo. #}
 
     {% if ciclos %}
-    {#- 06/12 (pedido do usuário, "retirar essas informações"): sem a
-        próxima coleta, a frase "X de Y com sucesso", a cobertura da última
-        e a lista de itens sem preço novo. A tira diz o resumo ao leitor de
-        tela. #}
-    <div class="saude-ciclos" role="img" aria-label="{{ ciclos_sucesso_txt }}, da mais antiga para a mais recente">
+    <div class="saude-ciclos" role="img" aria-label="{{ ciclos_sucesso_txt }}">
       {% for c in ciclos|reverse %}
       <span class="saude-ciclo saude-ciclo-{{ 'ok' if c.sucesso else 'falha' }}"></span>
       {% endfor %}
     </div>
-    {% set ultimo = ciclos[0] %}
-    {% if ultimo.em_espera %}
-    <details class="falhas-ciclo" aria-expanded="false">
-      <summary>Itens em espera ({{ ultimo.em_espera|length }})</summary>
-      <p class="status-muted">Sem preço em 3 coletas seguidas: em geral, ninguém está vendendo. São consultados uma vez por dia até aparecer preço.</p>
-      <ul>
-        {% for nome in ultimo.em_espera %}<li>{{ nome|nome_pt }}</li>{% endfor %}
-      </ul>
-    </details>
-    {% endif %}
 
     <p class="dica-rolagem-tabela">Deslize a tabela para ver mais colunas.</p>
     <div class="tabela-wrap" role="region" tabindex="0" aria-label="Tabela das últimas coletas de preços, com rolagem lateral">
