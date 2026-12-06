@@ -106,7 +106,7 @@
     {% elif inv.status == "private" %}
     <p class="status-inventario status-inventario-alerta"><span class="status-inventario-texto">Seu inventário está privado. Na Steam: Perfil → Editar perfil → Privacidade → Inventário: Público. <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener">Abrir as configurações de privacidade</a></span><span class="status-inventario-acoes">{{ atualizar_agora("Já deixei público: tentar de novo") }}</span></p>
     {% elif inv.status == "empty" %}
-    <p class="status-inventario"><span class="status-inventario-texto">Seu inventário de Counter-Strike 2 não tem itens que possam ser vendidos no Mercado da Steam.</span><span class="status-inventario-acoes">{{ atualizar_agora() }}</span></p>
+    <p class="status-inventario"><span class="status-inventario-texto">Seu inventário de <span class="sem-quebra">Counter-Strike 2</span> não tem itens que possam ser vendidos no Mercado da Steam.</span><span class="status-inventario-acoes">{{ atualizar_agora() }}</span></p>
     {% elif inv.status in ("rate_limited", "error") %}
     <p class="status-inventario"><span class="status-inventario-texto">A Steam pediu uma pausa. O inventário será lido mais tarde.</span></p>
     {% else %}

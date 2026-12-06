@@ -16368,6 +16368,10 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     align-items: flex-start;
   }
   html body .hero-status.pagina-status .cabecalho-status-badge { align-self: flex-start; margin-top: 2px; }
+  /* 06/12: a imagem do destaque (210 px num quadro de 130) vaza 40 px
+     para cima; com o motivo em duas linhas ela cobria o texto. O quadro
+     desce o que falta para a imagem começar depois do texto (gap de 12). */
+  html body .hero-destaque .hero-imagem { margin-top: 28px; }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -23777,3 +23781,36 @@ header.topo .conta-link-entrar:hover {
 /* 06/12: "Na frente da fila" e "Acima da maior encomenda (...)" liam como
    uma frase só. O ponto médio separa o estado da explicação. */
 #sim-fila-desc:not(:empty)::before { content: "· "; color: var(--text-muted); }
+
+/* 06/12: na lista, a pílula "sem nota ainda" (106 px) não cabia na coluna
+   Nota (62 px úteis) e invadia a de Caixa/Cápsula, encostando no "—".
+   Na tabela ela vira texto discreto que quebra em duas linhas. */
+.tabela-candidatos .celula-nota .selo-sem-nota {
+  display: inline;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  background-color: transparent;
+  box-shadow: none;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+/* 06/12: no destaque do dia, a imagem (210 px num quadro de 130) vaza 40 px
+   para cima, por cima do motivo. Com motivo de duas linhas no celular, ela
+   cobria o texto. O texto fica numa camada acima da imagem. */
+.hero-destaque .hero-base-topo { z-index: 2; }
+
+/* 06/12: "Dois achados do histórico" no Método herdava a borda de cartão
+   das outras seções, sem o recheio: título fora do cartão, 48 px vazios em
+   cima e cartão dentro de cartão. A seção só agrupa os dois cartões, então
+   fica sem moldura, com o título alinhado a eles. */
+.metodo-secao.metodo-achados {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.metodo-secao.metodo-achados > .secao-titulo { margin-top: 0; }

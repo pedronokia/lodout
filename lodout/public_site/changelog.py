@@ -24,6 +24,10 @@ ENTRADAS = [
             "Página do item: o aviso “Fila grande e pouca venda” não aparece mais em item que vende muito (com 50 vendas ou mais no dia, não é pouca venda, mesmo com uma fila enorme).",
             "Simulador do item: “Na frente da fila” e a explicação ao lado agora têm um separador, em vez de parecerem uma frase só.",
             "Rodapé: o “N online” perdeu a caixinha e ficou só com o ponto verde e o número, no mesmo jeito do selo do Status.",
+            "Busca em modo lista: “sem nota ainda” não invade mais a coluna ao lado; virou um texto discreto que cabe na coluna Nota.",
+            "Celular: no destaque do dia, a imagem do item não cobre mais o motivo da nota quando ele ocupa duas linhas.",
+            "Celular: “Counter-Strike 2” não quebra mais no meio (“Counter-” numa linha e “Strike 2” na outra) no Sobre, nas Perguntas frequentes, nas Novidades e no rodapé.",
+            "Método: “Dois achados do histórico” perdeu a moldura que deixava o título fora do cartão e um espaço vazio em cima.",
         ],
     },
     {
