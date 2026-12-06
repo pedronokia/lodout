@@ -17,6 +17,8 @@ ENTRADAS = [
             "Topo mais limpo e discreto: sem a marca no cabeçalho e com texto em cinza mais suave, sem brilho excessivo.",
             "Na página Status, a seção de últimas coletas mostra direto a barra visual, sem os textos extras em volta dela.",
             "No celular, a busca, o filtro e a sua foto no topo ficaram menores, com mais folga dentro da barra.",
+            "Na vitrine, os cartões da mesma fileira têm a mesma altura: a linha de baixo, a coleção e o link da Steam ficam alinhados entre vizinhos.",
+            "Ao abrir “ver mais” num cartão, a lista de motivos usa o mesmo tamanho de letra e não passa mais da borda no celular.",
         ],
     },
     {

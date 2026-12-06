@@ -593,6 +593,13 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   com a barra presa em 44 px (sem a marca, ela encolhia até os controles). As regras ficam DENTRO do último bloco
   `@media (max-width: 640px)` (testes de posição o exigem), com `html body`
   para vencer as regras do topo que vêm depois.
+- Vitrine (06/12, "corrigir", prints do celular): `.grade-cards` voltou a
+  `align-items: stretch` (era `start`, para "ver mais" não esticar os
+  vizinhos) e `.cartao-item-selos` tem `margin-top: auto`: cartões da mesma
+  fileira com a mesma altura e o rodapé alinhado; com "ver mais" aberto, a
+  folga do vizinho fica acima da linha do rodapé. Até 640 px o rodapé tem
+  sempre 2 linhas (coleção em cima, "Steam" embaixo à direita), dentro do
+  último bloco 640. A lista aberta do cartão usa `--fs-2xs`, igual ao motivo.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

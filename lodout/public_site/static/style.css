@@ -16341,6 +16341,19 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   html body header.topo .topo-busca-grupo .icone-ui { width: 13px; height: 13px; }
   html body header.topo .conta-seta .icone-ui { width: 12px; height: 12px; }
   html body header.topo .conta-avatar { width: 20px; height: 20px; }
+
+  /* Vitrine no celular (06/12, "corrigir"): na coluna estreita, o rodapé
+     ora cabia numa linha ("Revolução  Steam"), ora quebrava ("Picada de
+     Cobra · 2021" / "Steam"), e os cartões da mesma fileira terminavam em
+     alturas diferentes. Aqui ele tem sempre duas linhas: coleção em cima,
+     "Steam" à direita embaixo. */
+  html body .grade-cards > .cartao-item .cartao-item-selos {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+  html body .grade-cards > .cartao-item .cartao-item-caixa { flex: none; }
+  html body .grade-cards > .cartao-item .cartao-item-steam { align-self: flex-end; margin-left: 0; }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -23603,3 +23616,26 @@ header.topo .conta-link-entrar:hover {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
+/* === VITRINE: CARTÕES DA MESMA FILEIRA COM A MESMA ALTURA (06/12) ===
+   Pedido do usuário ("corrigir", prints do celular): cada cartão terminava
+   numa altura, com a borda colorida, a linha e o "Steam" desencontrados.
+   Antes era align-items: start, para "ver mais" aberto não esticar os
+   vizinhos com um buraco embaixo. Agora todos esticam e o rodapé fica
+   preso ao fim do cartão (margin-top: auto): com "ver mais" aberto, a
+   folga do vizinho fica acima da linha do rodapé, não solta no fim. */
+.grade-cards {
+  align-items: stretch;
+}
+.grade-cards > .cartao-item .cartao-item-selos {
+  margin-top: auto;
+}
+
+/* Gaveta "ver mais" dos cartões (06/12): a lista aberta vinha em 14 px,
+   maior que o motivo de cima (12 px), e no celular "frequentes · +9 pts"
+   (espaços fixos de _motivo_fmt) passava da borda da caixa. Mesmo tamanho
+   do motivo e recuo menor. */
+.grade-cards > .cartao-item .detalhe-motivo-cartao .lista-breakdown {
+  font-size: var(--fs-2xs);
+  line-height: 1.35;
+  padding-left: 14px;
+}
