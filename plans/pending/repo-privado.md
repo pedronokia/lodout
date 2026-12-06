@@ -151,7 +151,7 @@ funcionando, e o armazenamento do Actions abaixo de 500 MB.
 ## Progresso
 | Fase | Status |
 | --- | --- |
-| 1 | código pronto (05/12); falta rodar `chave-deploy` e cadastrar a chave |
-| 2 | código pronto (05/12): tests num job, crons, regra no AGENTS.md |
+| 1 | feito (06/12): chave cadastrada pelo usuário e testada na VM (fetch ok) |
+| 2 | feito (05-06/12): tests num job (~5,5 min), crons, regra no AGENTS.md |
 | 3 | feito (05/12) |
-| 4 | pendente |
+| 4 | artefatos antigos apagados (06/12: 103 restantes, 382 MB). A troca para privado é do usuário: o proxy da sessão recusa mudar configurações do repositório (Settings -> General -> Danger Zone -> Change visibility). Depois: um deploy de conferência e uma semana medindo os minutos. |
