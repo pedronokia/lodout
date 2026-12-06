@@ -602,6 +602,10 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   folga do vizinho fica acima da linha do rodapé. Até 640 px o rodapé tem
   sempre 2 linhas (coleção em cima, "Steam" embaixo à direita), dentro do
   último bloco 640. A lista aberta do cartão usa `--fs-2xs`, igual ao motivo.
+- Status (06/12, "Operacional acho feio"): o selo do topo é "Preços em dia"
+  / "Preços atrasados", sem caixa (ponto com halo que pulsa só em dia e para
+  com reduzir movimento). Ranking: nomes passam por `|titulo_com_desgaste`,
+  igual à vitrine.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

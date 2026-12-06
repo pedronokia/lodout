@@ -19,6 +19,8 @@ ENTRADAS = [
             "No celular, a busca, o filtro e a sua foto no topo ficaram menores, com mais folga dentro da barra.",
             "Na vitrine, os cartões da mesma fileira têm a mesma altura: a linha de baixo, a coleção e o link da Steam ficam alinhados entre vizinhos.",
             "Ao abrir “ver mais” num cartão, a lista de motivos usa o mesmo tamanho de letra e não passa mais da borda no celular.",
+            "Na página Status, o selo do topo virou um ponto discreto com “Preços em dia” (ou “Preços atrasados”), no lugar da caixa verde “Operacional”.",
+            "No Ranking, o nome do item segue o mesmo estilo da vitrine: separador fino e o desgaste numa linha mais clara embaixo.",
         ],
     },
     {

@@ -16354,6 +16354,12 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   }
   html body .grade-cards > .cartao-item .cartao-item-caixa { flex: none; }
   html body .grade-cards > .cartao-item .cartao-item-steam { align-self: flex-end; margin-left: 0; }
+
+  /* Status no celular (06/12): os cartões "No ar" e "Top 20" ficam um
+     embaixo do outro, mas o primeiro guardava o filete vertical do
+     computador (um toco à direita) e faltava a linha entre os dois. */
+  html body .resumo-cards.resumo-cards-status .card { border-right: 0; border-bottom: 1px solid var(--border); }
+  html body .resumo-cards.resumo-cards-status .card:last-child { border-bottom: 0; }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -23639,3 +23645,64 @@ header.topo .conta-link-entrar:hover {
   line-height: 1.35;
   padding-left: 14px;
 }
+
+/* === STATUS: SELO SEM CAIXA (06/12, pedido do usuário: "Operacional acho
+   feio... outra palavra e um layout mais moderno/minimalista") ===
+   Sai a pílula verde com borda e fundo; fica um ponto com halo e o texto
+   em cinza calmo: "Preços em dia" ou "Preços atrasados" (ponto âmbar e
+   texto em âmbar, porque aí é aviso). O halo pulsa devagar só no estado
+   em dia e para com "reduzir movimento". */
+.hero-status .cabecalho-status-badge,
+.cabecalho-status-badge {
+  position: relative;
+  height: auto;
+  padding: 0;
+  gap: 10px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.cabecalho-status-badge .ponto-status-vivo {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--positive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--positive) 18%, transparent);
+}
+.cabecalho-status-badge .ponto-status-vivo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--positive);
+  opacity: 0;
+  animation: ponto-status-halo 2.4s ease-out infinite;
+}
+@keyframes ponto-status-halo {
+  0% { transform: scale(1); opacity: 0.45; }
+  70%, 100% { transform: scale(2.8); opacity: 0; }
+}
+.cabecalho-status-badge.cabecalho-status-badge-atrasada {
+  background: none;
+  border: 0;
+  color: var(--warn);
+}
+.cabecalho-status-badge.cabecalho-status-badge-atrasada .ponto-status-vivo {
+  background: var(--warn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 20%, transparent);
+}
+.cabecalho-status-badge.cabecalho-status-badge-atrasada .ponto-status-vivo::after {
+  content: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cabecalho-status-badge .ponto-status-vivo::after { animation: none; content: none; }
+}
+
