@@ -16178,6 +16178,8 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   header.topo .topo-linha > .topo-busca-grupo {
     flex: 0 1 auto;
     min-width: 0;
+    margin-left: 0;
+    margin-right: auto;
   }
 
   header.topo .topo-linha > .barra-acoes {
@@ -23466,3 +23468,29 @@ body.pagina-conta .tabela-conta .celula-item-conta-cabeca .nota-mini {
   margin-left: 6px;
   vertical-align: middle;
 }
+
+/* === TOPO SEM LOGO (05/12, pedido do usuário) ===
+   Sem a etiqueta no topo, o menu começa direto em "Início" alinhado à
+   margem esquerda do conteúdo no computador/tablet; no celular a busca
+   fica à esquerda e a conta/entrar à direita. */
+header.topo .logo.logo-texto {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--chrome-texto-forte);
+  text-decoration: none;
+  padding: 6px 0;
+}
+header.topo .logo.logo-texto:hover {
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+}
+@media (min-width: 881px) {
+  header.topo .nav-principal {
+    margin-left: -12px;
+  }
+}
+@media (min-width: 641px) and (max-width: 880px) {
+  .topo-linha > .nav-principal {
+    margin-left: -8px;
+  }
+}
+

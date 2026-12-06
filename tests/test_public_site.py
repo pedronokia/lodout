@@ -1556,23 +1556,23 @@ def test_index_aba_todas_bate_com_total_mostrado(client, monkeypatch, tmp_path):
 
 
 def test_index_logo_no_topo(client, monkeypatch, tmp_path):
-    """Marca oficial "Etiqueta" (05/12, desenho do usuário): o SVG exato,
-    inline, no topo e no rodapé -- etiqueta branca e "lodout" em contorno
-    escuro. Sem TM e sem imagem solta; o nome completo fica no aria-label
-    do link."""
+    """Topo sem logo (05/12, pedido do usuário): o cabeçalho começa direto em
+    "Início" e nas outras opções em texto; a marca oficial "Etiqueta" segue
+    no rodapé (SVG inline, etiqueta branca e "lodout" em contorno escuro)."""
     _salva_scan(tmp_path, monkeypatch, [])
     body = client.get("/").data.decode("utf-8")
-    topo = body.split('class="logo"', 1)[1].split("</a>", 1)[0]
+    cabecalho = body.split('<header class="topo', 1)[1].split("</header>", 1)[0]
     rodape = body.split('class="rodape-marca-nome"', 1)[1].split("</a>", 1)[0]
-    assert 'aria-label="Lodout — página inicial"' in body
-    for bloco in (topo, rodape):
-        assert '<svg' in bloco and 'viewBox="0 0 236 139"' in bloco
-        assert 'fill="#FFFFFF"' in bloco and 'fill="#07090D"' in bloco
-        assert 'aria-label="Lodout"' in bloco
-        assert '<text' not in bloco          # letras em contorno, sem fonte
-        assert '™' not in bloco and 'TM' not in bloco
-        assert 'stroke="#3B82F6"' not in bloco   # anel antigo saiu
-    assert 'class="logo-marca"' in topo
+    assert 'class="logo-marca"' not in cabecalho
+    assert 'viewBox="0 0 236 139"' not in cabecalho
+    assert 'class="nav-principal"' in cabecalho
+    assert ">Início</a>" in cabecalho
+    assert '<svg' in rodape and 'viewBox="0 0 236 139"' in rodape
+    assert 'fill="#FFFFFF"' in rodape and 'fill="#07090D"' in rodape
+    assert 'aria-label="Lodout"' in rodape
+    assert '<text' not in rodape          # letras em contorno, sem fonte
+    assert '™' not in rodape and 'TM' not in rodape
+    assert 'stroke="#3B82F6"' not in rodape   # anel antigo saiu
     assert 'class="rodape-marca-logo"' in rodape
     assert 'class="logo-icone"' not in body          # símbolo antigo saiu
     assert 'class="logo-aspas"' not in body          # aspas antigas saíram

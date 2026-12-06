@@ -1,6 +1,4 @@
-{# Marca oficial "Escura Alto Contraste" (26/11, escolha do usuário):
-   o mesmo SVG do rodapé, inline. Altura 32px no desktop e 28px no
-   celular (CSS). O nome completo fica no aria-label do link. #}
-<a class="logo" href="{{ url_for('index') }}" aria-label="Lodout — página inicial">
-  <span class="logo-marca">{% include "partials/_logo_svg.html" %}</span>
-</a>
+{# Link simples de retorno à página inicial para páginas internas e de erro
+   que não incluem o menu principal (`_conta_link.html`). O topo das páginas
+   públicas não exibe logo (pedido do usuário em 05/12). #}
+<a class="logo logo-texto" href="{{ url_for('index') }}" aria-label="Lodout — página inicial">Início</a>
