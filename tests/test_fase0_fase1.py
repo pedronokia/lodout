@@ -213,3 +213,11 @@ def test_fase1_api_resumo_itens_e_filtros_arma_preco_min(ambiente_isolado):
     assert "Emphorosaur-S" not in html_faixa
     assert "AWP | Atheris" not in html_faixa
     assert "Preço mínimo:" in html_faixa
+
+
+def test_rodape_tem_link_de_donate_com_coracao(ambiente_isolado):
+    client, _tmp, _scan = ambiente_isolado
+    html = client.get("/").get_data(as_text=True)
+    assert "https://steamcommunity.com/tradeoffer/new/?partner=1724926347&amp;token=BF-doIBi" in html
+    assert "rodape-donate" in html
+    assert "Enviar uma skin" in html

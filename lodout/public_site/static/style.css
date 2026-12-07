@@ -24873,3 +24873,62 @@ table.tabela-candidatos[hidden],
     transition: none;
   }
 }
+
+/* Wave 43: botão discreto e fofo de apoio com skin via troca na Steam */
+.rodape-autor-apoio {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.rodape-donate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 3px 10px 3px 9px;
+  border: 1px solid rgba(251, 113, 133, 0.26);
+  border-radius: 999px;
+  background: rgba(251, 113, 133, 0.09);
+  color: #fda4af;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.rodape-donate:hover {
+  background: rgba(251, 113, 133, 0.16);
+  border-color: rgba(251, 113, 133, 0.45);
+  color: #ffe4e6;
+  text-decoration: none;
+}
+
+.rodape-donate-coracao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fb7185;
+  transition: transform 0.18s ease;
+}
+
+.rodape-donate-coracao svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.rodape-donate:hover .rodape-donate-coracao {
+  transform: scale(1.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rodape-donate,
+  .rodape-donate-coracao {
+    transition: none;
+  }
+  .rodape-donate:hover .rodape-donate-coracao {
+    transform: none;
+  }
+}
