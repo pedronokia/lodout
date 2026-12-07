@@ -8,7 +8,7 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
-        "data": "2026-12-07",
+        "data": "2026-12-06",
         "titulo": "Preço em outras lojas",
         "itens": [
             "Página do item: o bloco das lojas parceiras agora mostra o menor anúncio visto em cada loja, já em reais e do mais barato ao mais caro, com o preço do Mercado da Steam ao lado para comparar.",
@@ -21,12 +21,6 @@ ENTRADAS = [
             "No iPhone, iPad e Mac, o site usa a fonte do próprio sistema sem baixar outra, e as páginas abrem um pouco mais rápido.",
             "Como usar: a frequência de atualização dos preços foi corrigida, e no Mac o atalho da busca aparece como ⌘ K.",
             "Botão “Copiar oferta” com a mesma letra dos outros botões da página.",
-        ],
-    },
-    {
-        "data": "2026-12-06",
-        "titulo": "Sua conta mais compacta",
-        "itens": [
             "Na sua conta, item anunciado mostra “Está anunciado” e “mudar preço” lado a lado, numa linha a menos.",
             "Com nome comprido, a nota do item fica junto da última palavra em vez de descer sozinha para a linha de baixo.",
             "Nos cartões da vitrine, a cor da raridade passou para a borda de baixo, e avisos como Risco médio ficam sobre a imagem para todos os cartões da fileira continuarem alinhados.",
