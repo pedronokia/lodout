@@ -23964,3 +23964,23 @@ header.topo .conta-link-entrar:hover {
 .pagina-texto a.card-preco-loja:hover {
   text-decoration: underline;
 }
+/* 07/12: loja parceira mais barata nos favoritos (link de parceiro). */
+a.valor-total.loja-barata-linha {
+  margin-top: 2px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+a.valor-total.loja-barata-linha:hover {
+  text-decoration: underline;
+}
+/* 07/12: nos favoritos, "encomendar por R$ X" passava da célula no celular
+   (célula de 165 px sem quebra, frase de 204 px) e o valor ficava maior que
+   o próprio preço de hoje. */
+.tabela-conta-lista .encomenda-linha {
+  white-space: normal;
+}
+.tabela-conta-lista .encomenda-linha .copiar-preco {
+  font-size: var(--fs-sm);
+}

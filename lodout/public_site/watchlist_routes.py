@@ -216,6 +216,7 @@ def listar():
                     if scan and scan.get("ts") else None)
     comparaveis = [it["name"] for it in avaliados if it.get("score") is not None][:3]
     from lodout.public_site import afiliados
+    _loja_mais_barata(avaliados)
     return render_template(
         "conta_watchlist.html", items=avaliados,
         comparaveis=comparaveis,
@@ -226,6 +227,20 @@ def listar():
         webhook_url=webhook_url,
         erro_webhook=bool(request.args.get("erro_webhook")),
     )
+
+
+def _loja_mais_barata(avaliados: "list[dict]") -> None:
+    """07/12: põe em `loja_barata` a loja parceira com preço (até 36 h)
+    mais barato que o de hoje na Steam. Só lê o banco local."""
+    from lodout.public_site import server as _srv
+    for it in avaliados:
+        preco = it.get("price")
+        if not isinstance(preco, (int, float)) or preco <= 0:
+            continue
+        barata = next((p for p in _srv._parceiros_com_preco(it["name"])
+                       if "preco_reais" in p), None)
+        if barata and barata["preco_reais"] < preco:
+            it["loja_barata"] = barata
 
 
 def contar_novidades(steamid: str) -> int:

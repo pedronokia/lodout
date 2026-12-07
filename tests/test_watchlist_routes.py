@@ -489,3 +489,25 @@ def test_watchlist_exportar_csv_formato_e_formula_guard(client, monkeypatch):
     pagina = client.get("/conta/favoritos").data.decode("utf-8")
     assert "/conta/favoritos/tabela.csv" in pagina
     assert "Exportar CSV" in pagina
+
+
+def test_favorito_mostra_loja_parceira_mais_barata(client, monkeypatch):
+    """07/12: a loja parceira mais barata que a Steam aparece embaixo do
+    preço de hoje, como link de parceiro (sponsored)."""
+    import time
+    from lodout import precos_lojas
+    from lodout.public_site import catalogo
+    monkeypatch.setattr(catalogo, "CAMBIO_FIXO", 5.0)
+    monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
+    precos_lojas.gravar("dmarket", {"AK-47": (1.5, 10), "M4A4": (30.0, 3)}, time.time())
+    _login(client, monkeypatch)
+    token = _csrf_token(client)
+    for nome in ("AK-47", "M4A4"):
+        client.post("/conta/watchlist", data={"name": nome, "target": "15.00", "csrf_token": token})
+    pagina = client.get("/conta/watchlist").data.decode("utf-8")
+    # AK-47: R$ 7,50 na DMarket < R$ 10 na Steam -> aparece.
+    assert 'class="valor-total loja-barata-linha" href="/ir/dmarket?item=AK-47"' in pagina
+    assert '<span class="sem-quebra">R$ 7,50</span> <span class="sem-quebra">na DMarket</span>' in pagina
+    assert 'rel="sponsored noopener noreferrer"' in pagina
+    # M4A4: R$ 150 > R$ 100 -> não aparece.
+    assert "R$ 150,00" not in pagina

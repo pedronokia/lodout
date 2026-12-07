@@ -12,6 +12,8 @@ ENTRADAS = [
         "titulo": "Loja mais barata no topo do item",
         "itens": [
             "Página do item: quando uma loja parceira tem o item mais barato que o Mercado da Steam, o cartão do preço mostra esse valor logo abaixo, e um toque leva à comparação completa.",
+            "Favoritos: quando uma loja parceira tem o item mais barato que o Mercado da Steam, o valor aparece embaixo do preço de hoje, com o link direto para a loja.",
+            "Favoritos no celular: o “encomendar por” não passa mais por cima da coluna dos alertas e ficou do mesmo tamanho do texto ao redor.",
         ],
     },
     {
