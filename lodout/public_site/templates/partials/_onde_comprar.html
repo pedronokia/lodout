@@ -3,8 +3,14 @@
     variável `LODOUT_AFILIADO_*` está configurada no ambiente. Sem parceiro
     ativo, não renderiza nada e não altera a página do item. -#}
 {% if parceiros_compra %}
+{#- 07/12: loja com preço de até 36 h mostra o menor anúncio visto
+    (`server._parceiros_com_preco`), já em ordem do mais barato. -#}
+{% set com_preco = parceiros_compra|selectattr("preco_txt", "defined")|list %}
 <section class="conta-revenda onde-comprar" aria-labelledby="titulo-onde-comprar">
-  <h2 class="conta-revenda-titulo" id="titulo-onde-comprar">Outras lojas para pesquisar este item</h2>
+  <h2 class="conta-revenda-titulo" id="titulo-onde-comprar">{% if com_preco %}Preço em outras lojas{% else %}Outras lojas para pesquisar este item{% endif %}</h2>
+  {% if com_preco and item.price %}
+  <p class="onde-comprar-referencia">Para comparar, no Mercado da Steam: <strong>{{ item.price_fmt }}</strong>.</p>
+  {% endif %}
   <ul class="lista-parceiros-compra">
     {% for p in parceiros_compra %}
     <li class="parceiro-compra-item">
@@ -16,11 +22,22 @@
           <strong class="parceiro-compra-nome">{{ p.nome }}</strong>
           <span class="parceiro-compra-resumo">{{ p.resumo }}{% if p.cupom %} · Cupom <code translate="no">{{ p.cupom }}</code>{% endif %}</span>
         </span>
+        {% if p.preco_txt %}
+        <span class="parceiro-compra-preco">
+          <span class="parceiro-compra-a-partir">a partir de</span>
+          <strong class="parceiro-compra-valor">{{ p.preco_txt }}</strong>
+          <span class="parceiro-compra-idade">visto {{ p.preco_idade }}</span>
+        </span>
+        {% else %}
         <span class="parceiro-compra-acao">Ver ofertas {{ icone("seta-direita") }}</span>
+        {% endif %}
       </a>
     </li>
     {% endfor %}
   </ul>
+  {% if com_preco %}
+  <p class="conta-revenda-nota">O preço é o menor anúncio que o Lodout viu em cada loja, convertido do dólar. Na loja ele pode ter mudado, e a taxa e o câmbio dela podem mudar o valor final.</p>
+  {% endif %}
   <p class="conta-revenda-nota">Links de parceiros: se você comprar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota do item.</p>
 </section>
 {% endif %}

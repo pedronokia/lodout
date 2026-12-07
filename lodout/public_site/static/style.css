@@ -23911,3 +23911,45 @@ header.topo .conta-link-entrar:hover {
     height: 200px;
   }
 }
+
+/* 07/12: preço das lojas parceiras no "Onde comprar" (menor anúncio visto). */
+.onde-comprar .onde-comprar-referencia {
+  margin: var(--sp-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.onde-comprar .onde-comprar-referencia strong {
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.parceiro-compra-preco {
+  display: grid;
+  justify-items: end;
+  flex: none;
+  gap: 1px;
+  text-align: right;
+}
+.parceiro-compra-a-partir,
+.parceiro-compra-idade {
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  line-height: 1.2;
+}
+.parceiro-compra-valor {
+  color: var(--accent);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pagina-texto .onde-comprar ul.lista-parceiros-compra {
+  margin-left: 0;
+  padding-left: 0;
+}
+.onde-comprar .parceiro-compra-item {
+  display: grid;
+}
+.onde-comprar .onde-comprar-referencia strong {
+  white-space: nowrap;
+}

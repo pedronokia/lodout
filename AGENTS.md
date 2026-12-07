@@ -655,6 +655,27 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   quadrada (160 no celular, 200 no computador). As regras genéricas de
   `.hero-item .hero-item-quadro` (200x160 e 180x136) são do item com nota e
   cortavam a imagem quadrada do adesivo.
+- **Preço das lojas parceiras (07/12, pedido do usuário: "no preço do item
+  já precisa aparecer o preço de outras lojas"; "só parceiras").**
+  `lodout/precos_lojas.py` + `server._parceiros_com_preco` +
+  `partials/_onde_comprar.html` ("Preço em outras lojas", do mais barato ao
+  mais caro, preço da Steam ao lado, "visto há N h", aviso de câmbio e taxa).
+  Só aparece loja PARCEIRA ativa (`LODOUT_AFILIADO_*`) com preço de até
+  36 h; a página só lê `data/lojas/precos.sqlite3`. Fontes, testadas no
+  workflow `teste-csmarketapi` modo `lojas` (runs 47720221263/47720325676):
+  **DMarket** pela API de preços (`markets=DMARKET`, 1 crédito por loja por
+  item; o parâmetro se repete, vírgula dá 422; 404 e erro não cobram),
+  depois da coleta e só com a sobra (`precos_lojas.orcamento`: guarda
+  `_RESERVA` + 400 créditos por dia que falta no mês para a nota);
+  **Skinport/CSFloat** pelos arquivos públicos por loja (1 download a cada
+  20 h, ~49 mil e ~41 mil itens; não há arquivo de DMarket nem Tradeit).
+  Skinport e CSFloat só aparecem quando o usuário se cadastrar como
+  afiliado (em 07/12 só Tradeit e DMarket tinham código). **Tradeit fica só
+  com o link** (decisão do usuário: o preço dela era quase o dobro). A
+  consulta pública da própria DMarket pede login. Liga com
+  `LODOUT_PRECOS_LOJAS=1` no worker (`docker-compose.oracle.yml`); estado no
+  `/admin/saude` -> `lojas`. Nada disso entra na nota nem na API pública, e
+  o site não diz de onde vem o preço (só o nome da loja, destino do link).
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

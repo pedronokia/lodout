@@ -9,8 +9,9 @@ from __future__ import annotations
 ENTRADAS = [
     {
         "data": "2026-12-07",
-        "titulo": "O porquê da nota mais perto",
+        "titulo": "Preço em outras lojas",
         "itens": [
+            "Página do item: o bloco das lojas parceiras agora mostra o menor anúncio visto em cada loja, já em reais e do mais barato ao mais caro, com o preço do Mercado da Steam ao lado para comparar.",
             "Página do item: o “Por quê” agora vem logo depois da nota. “Na sua conta”, o simulador e “Onde comprar” ficam depois da explicação.",
             "Itens sem nota ainda (adesivos e outros do catálogo): a imagem aparece inteira, numa moldura quadrada, em vez de sair cortada embaixo.",
             "Sua conta: quando a Steam não deixa ler o inventário, a página diz quando foi a última leitura que deu certo e lembra que dá para adicionar um item à mão.",

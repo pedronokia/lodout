@@ -1,0 +1,182 @@
+"""Preço das lojas parceiras no "Onde comprar" (07/12)."""
+from __future__ import annotations
+
+import time
+
+import httpx
+import pytest
+
+from lodout import fonte_csmarket, precos_lojas, scan_store
+from lodout.public_site import afiliados, catalogo, server
+
+AGORA = 1_765_000_000.0
+NOME = "AK-47 | Redline (Field-Tested)"
+
+
+@pytest.fixture
+def ligado(monkeypatch):
+    monkeypatch.setenv("LODOUT_PRECOS_LOJAS", "1")
+    monkeypatch.setenv("LODOUT_CSMARKET_KEY", "chave-falsa")
+    monkeypatch.setattr(time, "sleep", lambda s: None)
+
+
+def test_desligado_nao_faz_nada(monkeypatch):
+    monkeypatch.delenv("LODOUT_PRECOS_LOJAS", raising=False)
+    assert precos_lojas.atualizar_pela_api([NOME]) is None
+    assert precos_lojas.atualizar_pelos_arquivos() is None
+    assert precos_lojas.precos_do_item(NOME) == {}
+
+
+def test_ler_arquivo_entende_os_dois_formatos_e_descarta_lixo():
+    skinport = {NOME: {"starting_at": 20.89}, "Ruim": {"starting_at": None},
+                "Bool": {"starting_at": True}, "Lista": [1]}
+    csfloat = {NOME: {"price": 20.19, "starting_at": {"price": 20.19}},
+               "Zero": {"starting_at": {"price": 0}}}
+    assert precos_lojas.ler_arquivo("skinport", skinport) == {NOME: (20.89, None)}
+    assert precos_lojas.ler_arquivo("csfloat", csfloat) == {NOME: (20.19, None)}
+    with pytest.raises(ValueError):
+        precos_lojas.ler_arquivo("skinport", [])
+
+
+def test_preco_velho_nao_aparece():
+    precos_lojas.gravar("dmarket", {NOME: (20.41, 1089)}, AGORA)
+    assert precos_lojas.precos_do_item(NOME, agora=AGORA + 3600)["dmarket"]["usd"] == 20.41
+    assert precos_lojas.precos_do_item(NOME, ["skinport"], agora=AGORA) == {}
+    assert precos_lojas.precos_do_item(NOME, agora=AGORA + 37 * 3600) == {}
+
+
+def test_orcamento_guarda_creditos_para_a_coleta_da_nota():
+    # 17.594 restando, 22 dias: guarda 1.000 + 400 x 22 = 9.800.
+    assert precos_lojas.orcamento(17_594, 22) == 7_794
+    assert precos_lojas.orcamento(9_000, 22) == 0
+    assert precos_lojas.orcamento(None, 22) == 0
+    assert precos_lojas.orcamento(20_000, None) == 20_000 - 1_000 - 400 * 30
+
+
+def _api_falsa(restam, respostas, chamadas):
+    def _get(caminho, params):
+        if caminho == "/v2/account":
+            return 200, {"usage": {"remaining": restam, "resets_in_days": 10}}
+        chamadas.append((params["market_hash_name"], params["markets"]))
+        return respostas.get(params["market_hash_name"], (404, {"detail": "No listings found"}))
+    return _get
+
+
+def test_api_busca_dmarket_dentro_da_verba_e_nao_repete_no_mesmo_dia(monkeypatch, ligado):
+    chamadas = []
+    respostas = {
+        NOME: (200, {"listings": [{"market": "DMARKET", "ask_price": 20.41,
+                                   "listings": 1089, "available": True}]}),
+        "Glove Case": (200, {"listings": [{"market": "DMARKET", "ask_price": 6.6,
+                                           "available": False}]}),
+    }
+    # 5.002 restando e 10 dias: verba de 5.002 - 1.000 - 4.000 = 2.
+    monkeypatch.setattr(fonte_csmarket, "_get", _api_falsa(5_002, respostas, chamadas))
+    res = precos_lojas.atualizar_pela_api([NOME, "Glove Case", "Prisma Case"], agora=AGORA)
+    assert chamadas == [(NOME, "DMARKET"), ("Glove Case", "DMARKET")]
+    assert res["consultas"] == 2 and res["com_preco"] == 1
+    assert precos_lojas.precos_do_item(NOME, agora=AGORA)["dmarket"] == {
+        "usd": 20.41, "anuncios": 1089, "ts": AGORA}
+    # Sem anúncio ativo (available: false) não vira preço.
+    assert precos_lojas.precos_do_item("Glove Case", agora=AGORA) == {}
+
+    chamadas.clear()
+    monkeypatch.setattr(fonte_csmarket, "_get", _api_falsa(20_000, respostas, chamadas))
+    precos_lojas.atualizar_pela_api([NOME, "Glove Case", "Prisma Case"], agora=AGORA + 3600)
+    assert chamadas == [("Prisma Case", "DMARKET")]
+
+
+def test_api_sem_verba_nao_consulta(monkeypatch, ligado):
+    chamadas = []
+    monkeypatch.setattr(fonte_csmarket, "_get", _api_falsa(3_000, {}, chamadas))
+    res = precos_lojas.atualizar_pela_api([NOME], agora=AGORA)
+    assert chamadas == [] and res["verba"] == 0
+
+
+def test_api_para_no_429(monkeypatch, ligado):
+    chamadas = []
+    respostas = {NOME: (429, {"detail": "Rate limit reached"})}
+    monkeypatch.setattr(fonte_csmarket, "_get", _api_falsa(20_000, respostas, chamadas))
+    precos_lojas.atualizar_pela_api([NOME, "Glove Case"], agora=AGORA)
+    assert chamadas == [(NOME, "DMARKET")]
+
+
+def test_arquivos_uma_loja_falha_a_outra_entra(monkeypatch, ligado):
+    def _falso(url, **kw):
+        req = httpx.Request("GET", url)
+        if "skinport" in url:
+            return httpx.Response(200, json={NOME: {"starting_at": 20.89}}, request=req)
+        return httpx.Response(503, request=req)
+    monkeypatch.setattr(precos_lojas, "_http_get", _falso)
+    res = precos_lojas.atualizar_pelos_arquivos(agora=AGORA)
+    assert res["skinport"] == 1 and res["csfloat"].startswith("erro")
+    assert precos_lojas.precos_do_item(NOME, agora=AGORA) == {
+        "skinport": {"usd": 20.89, "anuncios": None, "ts": AGORA}}
+    # Antes de 20 h não baixa de novo.
+    assert precos_lojas.atualizar_pelos_arquivos(agora=AGORA + 3600) is None
+    assert "itens_por_loja" in precos_lojas.resumo()
+
+
+# --------------------------------------------------------------- na página
+
+@pytest.fixture
+def client(monkeypatch, tmp_path):
+    for spec in afiliados.PARCEIROS:
+        monkeypatch.delenv("LODOUT_" + spec["env"], raising=False)
+        if spec.get("env_cupom"):
+            monkeypatch.delenv("LODOUT_" + spec["env_cupom"], raising=False)
+    monkeypatch.setattr(server, "_ADMIN_PASSWORD_HASH", "")
+    monkeypatch.setattr(catalogo, "CAMBIO_FIXO", 5.5)
+    p = tmp_path / "scanner_last.json"
+    scan_store.save_last_scan("Rifles", [{
+        "name": NOME, "score": 82, "price": 120.5,
+        "pump_risk": {"level": "low"}, "breakdown": [],
+    }], path=p)
+    original = scan_store.load_last_scan
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: original(path=p))
+    app = server.create_app()
+    app.config["TESTING"] = True
+    return app.test_client()
+
+
+_URL = "/item/AK-47%20%7C%20Redline%20%28Field-Tested%29"
+
+
+def test_pagina_mostra_preco_da_loja_parceira_mais_barata_primeiro(client, monkeypatch):
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout")
+    monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
+    monkeypatch.setenv("LODOUT_AFILIADO_SKINPORT", "lodout")
+    agora = time.time()
+    precos_lojas.gravar("dmarket", {NOME: (20.0, 1089)}, agora - 3 * 3600)
+    precos_lojas.gravar("skinport", {NOME: (19.0, None)}, agora - 3600)
+    # Tradeit: preço gravado NÃO aparece (decisão do usuário, só o link).
+    precos_lojas.gravar("tradeit", {NOME: (38.0, 40)}, agora)
+    body = client.get(_URL).data.decode("utf-8")
+    assert "Preço em outras lojas" in body
+    assert "Para comparar, no Mercado da Steam: <strong>R$ 120,50</strong>" in body
+    assert "R$ 104,50" in body and "R$ 110,00" in body    # 19 e 20 dólares x 5,5
+    assert "R$ 209,00" not in body
+    assert body.index("/ir/skinport") < body.index("/ir/dmarket") < body.index("/ir/tradeit")
+    assert "visto há 3 h" in body
+    assert "convertido do dólar" in body
+    # O fornecedor do dado não aparece.
+    for nome in ("csgotrader", "CSGOTrader", "CSMarket", "csmarket"):
+        assert nome not in body
+
+
+def test_pagina_sem_preco_fica_como_antes(client, monkeypatch):
+    monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
+    precos_lojas.gravar("dmarket", {NOME: (20.0, 1)}, time.time() - 40 * 3600)
+    body = client.get(_URL).data.decode("utf-8")
+    assert "Outras lojas para pesquisar este item" in body
+    assert "Preço em outras lojas" not in body
+    assert "Para comparar" not in body
+    assert "Ver ofertas" in body
+
+
+def test_loja_nao_parceira_nao_aparece_mesmo_com_preco(client, monkeypatch):
+    monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
+    precos_lojas.gravar("csfloat", {NOME: (15.0, None)}, time.time())
+    body = client.get(_URL).data.decode("utf-8")
+    assert "/ir/csfloat" not in body
+    assert "R$ 82,50" not in body

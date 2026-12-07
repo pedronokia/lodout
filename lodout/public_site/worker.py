@@ -25,7 +25,7 @@ from lodout import (
     gamedata, ranking, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
-from lodout import _paths, fonte_csgotrader, fonte_csmarket, fonte_skinstrack
+from lodout import _paths, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, precos_lojas
 
 # Fontes de fora da Steam (que barra a VM desde 28/11): nenhuma consulta à
 # Steam, ciclo diário, sem rodada rápida do Top 20.
@@ -566,6 +566,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         if not fonte_csmarket.preparar(ordem):
             _logger.warning("CSMarketAPI sem dado recente: ciclo não rodou")
             return []
+        _precos_lojas(ordem)
     if ritmo > 1.0:
         _logger.info("Ciclo anterior levou 429: ritmo %.2fx", ritmo)
     inicio = time.time()
@@ -831,6 +832,17 @@ def _catalogo_csgotrader() -> None:
         fonte_csgotrader.atualizar_catalogo()
     except Exception:
         _logger.warning("catálogo pelo CSGOTrader falhou", exc_info=True)
+
+
+def _precos_lojas(ordem: "list[str]") -> None:
+    """07/12: preço das lojas parceiras na página do item, DEPOIS da coleta
+    da nota e só com a sobra de créditos (`precos_lojas.orcamento`). Falha
+    aqui nunca derruba o ciclo."""
+    try:
+        precos_lojas.atualizar_pelos_arquivos()
+        precos_lojas.atualizar_pela_api(ordem)
+    except Exception:
+        _logger.warning("preço das lojas falhou", exc_info=True)
 
 
 def _skinstrack_ao_subir() -> None:

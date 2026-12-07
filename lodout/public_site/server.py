@@ -43,8 +43,8 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from lodout import (
-    __version__, cases, gamedata, portfolio, ranking, recommendations,
-    scan_store, scan_targets, signals, steam_news,
+    __version__, cases, gamedata, portfolio, precos_lojas, ranking,
+    recommendations, scan_store, scan_targets, signals, steam_news,
 )
 from lodout._paths import DATA_DIR, atomic_write_bytes
 from lodout.localization import localize_name
@@ -781,7 +781,7 @@ def create_app() -> Flask:
                 encomenda_sugestao=None,
                 taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
                 na_conta=na_conta,
-                parceiros_compra=afiliados.links_do_item(name)), na_conta)
+                parceiros_compra=_parceiros_com_preco(name)), na_conta)
         # Página enxuta (21/11, pedido do usuário): sem gráficos, parecidos,
         # outras versões e histórico no ranking. Ícone só deste item.
         _enriquecer_com_icone([item])
@@ -819,7 +819,7 @@ def create_app() -> Flask:
             preco_coletado_txt=_idade_do_preco(item, hist),
             # JSON-LD (bloco 80): oferta só com preço de até 36 h.
             preco_fresco=_preco_fresco(item, scan),
-            parceiros_compra=afiliados.links_do_item(name),
+            parceiros_compra=_parceiros_com_preco(name),
         ), na_conta)
 
     @app.route("/ir/<slug>")
@@ -2590,6 +2590,39 @@ def _variacao_do_catalogo(nome: str, agora: "float | None" = None) -> "str | Non
     return f"{quando}, o menor anúncio {verbo} {valor}%."
 
 
+# 07/12 (pedido do usuário): o preço das lojas parceiras aparece no bloco
+# "Onde comprar". A Tradeit fica só com o link (decisão do usuário: o preço
+# dela costuma ser quase o dobro do da Steam).
+_LOJAS_COM_PRECO = frozenset(precos_lojas.LOJAS_API) | frozenset(precos_lojas.LOJAS_ARQUIVO)
+
+
+def _parceiros_com_preco(name: str, agora: "float | None" = None) -> "list[dict]":
+    """Parceiros ativos do item, com `preco_txt` e `preco_idade` quando a
+    loja tem preço de até 36 h. Com preço vêm primeiro, do mais barato ao
+    mais caro; sem preço ficam na ordem de sempre. Só lê o banco: abrir o
+    item nunca consulta loja nenhuma."""
+    parceiros = afiliados.links_do_item(name)
+    slugs = [p["slug"] for p in parceiros if p["slug"] in _LOJAS_COM_PRECO]
+    if not slugs:
+        return parceiros
+    try:
+        precos = precos_lojas.precos_do_item(name, slugs, agora=agora)
+        cambio = catalogo.cambio() if precos else None
+    except Exception:
+        _logger.warning("preço das lojas: leitura falhou", exc_info=True)
+        return parceiros
+    if not precos or not cambio:
+        return parceiros
+    for p in parceiros:
+        pr = precos.get(p["slug"])
+        if pr:
+            p["preco_reais"] = pr["usd"] * cambio
+            p["preco_txt"] = fmt.brl(p["preco_reais"])
+            p["preco_idade"] = scan_store.idade_txt(pr["ts"], now=agora)
+    com = sorted((p for p in parceiros if "preco_reais" in p), key=lambda p: p["preco_reais"])
+    return com + [p for p in parceiros if "preco_reais" not in p]
+
+
 def _preco_fresco(item: dict, scan: "dict | None",
                   agora: "float | None" = None) -> bool:
     """O preço do item é de até 36 h? Item mantido de outra fonte
@@ -2695,6 +2728,9 @@ def saude_completa() -> dict:
         # Catálogo amplo (plans/archive/catalogo-grande.md): tamanho,
         # páginas, bloqueios e tamanho real da página da Steam.
         "catalogo": catalogo.resumo(),
+        # Preço das lojas parceiras (07/12): verba, consultas e itens com
+        # preço de até 36 h por loja.
+        "lojas": precos_lojas.resumo(),
         "ultima_rodada_top": scan_store.load_rodada_top(),
         # 26/11: histórico recente, incluindo rodadas cortadas por 429,
         # pra medir "falha recorrente" sem SSH.
