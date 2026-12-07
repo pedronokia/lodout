@@ -62,6 +62,8 @@ PARCEIROS: tuple[dict, ...] = (
     },
     {
         "slug": "csfloat",
+        # Símbolo oficial que a própria loja usa como ícone do site (07/12).
+        "logo": "lojas/csfloat.png",
         "nome": "CSFloat",
         "env": "AFILIADO_CSFLOAT",
         "env_cupom": None,
@@ -73,6 +75,8 @@ PARCEIROS: tuple[dict, ...] = (
     },
     {
         "slug": "skinport",
+        # Símbolo oficial que a própria loja usa como ícone do site (07/12).
+        "logo": "lojas/skinport.svg",
         "nome": "Skinport",
         "env": "AFILIADO_SKINPORT",
         "env_cupom": None,
@@ -84,6 +88,8 @@ PARCEIROS: tuple[dict, ...] = (
     },
     {
         "slug": "tradeit",
+        # Símbolo oficial que a própria loja usa como ícone do site (07/12).
+        "logo": "lojas/tradeit.svg",
         "nome": "Tradeit",
         "env": "AFILIADO_TRADEIT",
         "env_cupom": None,
@@ -95,6 +101,8 @@ PARCEIROS: tuple[dict, ...] = (
     },
     {
         "slug": "dmarket",
+        # Símbolo oficial que a própria loja usa como ícone do site (07/12).
+        "logo": "lojas/dmarket.svg",
         "nome": "DMarket",
         "env": "AFILIADO_DMARKET",
         "env_cupom": None,
@@ -157,6 +165,7 @@ def _config_parceiro(spec: dict) -> "dict | None":
         "slug": spec["slug"],
         "nome": spec["nome"],
         "resumo": spec["resumo"],
+        "logo": spec.get("logo", ""),
         "codigo": codigo,
         "cupom": cupom,
         "env": "LODOUT_" + spec["env"],

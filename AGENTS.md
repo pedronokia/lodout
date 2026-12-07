@@ -676,6 +676,16 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `LODOUT_PRECOS_LOJAS=1` no worker (`docker-compose.oracle.yml`); estado no
   `/admin/saude` -> `lojas`. Nada disso entra na nota nem na API pública, e
   o site não diz de onde vem o preço (só o nome da loja, destino do link).
+  **Símbolo de cada loja (07/12, pedido do usuário):** `static/lojas/`
+  guarda o ícone que a própria loja usa no site (Skinport: o peixe
+  `fish-adult` do sprite; Tradeit: só a parte colorida de
+  `logo-full.svg`; DMarket: o "D" verde do cabeçalho; CSFloat: o "f",
+  `logo.png` reduzido a 64 px), com as cores originais (os quatro são para
+  fundo escuro, como o site). O campo `logo` de `afiliados.PARCEIROS` aponta
+  para o arquivo; a macro `partials/_logo_loja.html` desenha a imagem com
+  `alt=""` ao lado do nome em texto. Loja nova: baixe o ícone pelo workflow
+  `teste-csmarketapi` modo `logos` (o proxy da sessão não alcança esses
+  sites) e não redesenhe a marca.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

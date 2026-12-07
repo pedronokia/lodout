@@ -23984,3 +23984,22 @@ a.valor-total.loja-barata-linha:hover {
 .tabela-conta-lista .encomenda-linha .copiar-preco {
   font-size: var(--fs-sm);
 }
+/* 07/12: símbolo oficial de cada loja parceira ao lado do nome (o mesmo
+   ícone que a loja usa no próprio site). Fica com a cor original: os quatro
+   foram feitos para fundo escuro. */
+.logo-loja {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.parceiro-chip .logo-loja {
+  margin-right: 6px;
+}
+a.parceiro-compra-link .logo-loja-grande {
+  width: 28px;
+  height: 28px;
+}
+a.parceiro-compra-link .parceiro-compra-corpo {
+  flex: 1 1 auto;
+}

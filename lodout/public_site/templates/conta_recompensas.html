@@ -1,4 +1,5 @@
 {% from "partials/_icons.html" import icone %}
+{% from "partials/_logo_loja.html" import logo_loja %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -175,7 +176,8 @@
              href="{{ url_for('ir_parceiro', slug=p.slug) }}"
              target="_blank"
              rel="sponsored noopener noreferrer">
-            <span class="parceiro-compra-corpo">
+            {{ logo_loja(p, "logo-loja logo-loja-grande") }}
+        <span class="parceiro-compra-corpo">
               <strong class="parceiro-compra-nome">{{ p.nome }}</strong>
               <span class="parceiro-compra-resumo">{{ p.resumo }}{% if p.cupom %} · Cupom <code translate="no">{{ p.cupom }}</code>{% endif %}</span>
             </span>

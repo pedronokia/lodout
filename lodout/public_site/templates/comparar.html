@@ -1,4 +1,5 @@
 {% from "partials/_icons.html" import icone %}
+{% from "partials/_logo_loja.html" import logo_loja %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -114,7 +115,7 @@
           <td role="cell">
             <div class="parceiros-chips">
               {% for p in parceiros_compra %}
-              <a class="parceiro-chip" href="{{ url_for('ir_parceiro', slug=p.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver {{ it.name_fmt }} em {{ p.nome }}">{{ p.nome }}</a>
+              <a class="parceiro-chip" href="{{ url_for('ir_parceiro', slug=p.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver {{ it.name_fmt }} em {{ p.nome }}">{{ logo_loja(p) }}{{ p.nome }}</a>
               {% endfor %}
             </div>
           </td>

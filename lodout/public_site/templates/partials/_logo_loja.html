@@ -1,0 +1,8 @@
+{#- Símbolo oficial da loja parceira (07/12, pedido do usuário): o mesmo
+    ícone que cada loja usa no próprio site (Skinport: o peixe; Tradeit:
+    o círculo com o aperto de mão; DMarket: o "D" verde; CSFloat: o "f").
+    Arquivos em static/lojas/, baixados do site de cada loja. É decorativo:
+    o nome da loja continua em texto ao lado. -#}
+{% macro logo_loja(p, classe="logo-loja") -%}
+{% if p.logo %}<img class="{{ classe }}" src="{{ url_for('static', filename=p.logo) }}" width="16" height="16" alt="" aria-hidden="true" loading="lazy" decoding="async">{% endif %}
+{%- endmacro %}

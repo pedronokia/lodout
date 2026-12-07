@@ -219,3 +219,19 @@ def test_cartao_do_preco_mostra_loja_mais_barata_so_quando_e_mais_barata(client,
     body = client.get(_URL).data.decode("utf-8")
     assert "card-preco-loja" not in body
     assert "R$ 165,00" in body   # continua no bloco das lojas
+
+
+def test_botoes_das_lojas_mostram_o_simbolo_oficial(client, monkeypatch):
+    from pathlib import Path
+    pasta = Path(server.__file__).parent / "static"
+    for spec in afiliados.PARCEIROS:
+        if spec.get("logo"):
+            assert (pasta / spec["logo"]).is_file(), spec["slug"]
+    monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout")
+    body = client.get(_URL).data.decode("utf-8")
+    assert 'src="/static/lojas/dmarket.svg"' in body
+    assert 'src="/static/lojas/tradeit.svg"' in body
+    # Decorativo: o nome continua em texto para leitor de tela.
+    assert 'class="logo-loja logo-loja-grande" src="/static/lojas/dmarket.svg" width="16" height="16" alt="" aria-hidden="true"' in body
+    assert '<strong class="parceiro-compra-nome">DMarket</strong>' in body
