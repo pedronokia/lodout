@@ -686,6 +686,25 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `alt=""` ao lado do nome em texto. Loja nova: baixe o ícone pelo workflow
   `teste-csmarketapi` modo `logos` (o proxy da sessão não alcança esses
   sites) e não redesenhe a marca.
+- **Troca de moeda (07/12, pedido do usuário: "o site precisa da opção pra
+  trocar de moeda e idioma"; escolheu real/dólar/euro, inglês e "por
+  partes": 1ª parte = moeda, 2ª = topo, rodapé, home, item e ranking em
+  inglês, depois o resto).** Preços seguem guardados em REAIS.
+  `fmt.brl()` mostra na moeda da visita (contextvar `fmt.usar_moeda`, posto
+  por `server._moeda_da_visita` em `before_request`); `fmt.reais()` é
+  SEMPRE real e vale para tudo que se digita ou copia na Steam (encomenda,
+  `encomenda.py`, ponto de empate do simulador) e `fmt.usd()` é o dólar
+  original da loja (sem ida e volta pelo real). Ficam em reais: as rotas
+  dos blueprints (conta, favoritos, histórico, recompensas, trocas) e os
+  prefixos de `_ROTAS_SEMPRE_REAIS` (`/api/`, `/og/`, feeds, sitemap,
+  admin...), porque API e imagem são cacheadas em público. Escolha:
+  `GET /preferencias/moeda?moeda=USD&voltar=/...` grava o cookie
+  `pref_moeda` (1 ano; real apaga) -- visitante anônimo não tem sessão.
+  Cotação: `lodout/cotacoes.py`, PTAX de venda do Banco Central (Olinda),
+  só pelo worker, a cada 12 h, em `data/cotacoes.json`; falha mantém a
+  anterior, e cotação com mais de 10 dias some do seletor (o site volta
+  a reais). O seletor fica no rodapé e só aparece com cotação válida.
+  JSON-LD (`priceCurrency: BRL`) não muda.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 
