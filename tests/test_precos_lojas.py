@@ -158,6 +158,9 @@ def test_pagina_mostra_preco_da_loja_parceira_mais_barata_primeiro(client, monke
     assert "R$ 209,00" not in body
     assert body.index("/ir/skinport") < body.index("/ir/dmarket") < body.index("/ir/tradeit")
     assert "visto há 3 h" in body
+    # O preço original, em dólar, aparece junto do convertido.
+    assert "US$ 19,00" in body and "US$ 20,00" in body
+    assert "US$ 38,00" not in body   # Tradeit continua sem preço
     assert "convertido do dólar" in body
     # O fornecedor do dado não aparece.
     for nome in ("csgotrader", "CSGOTrader", "CSMarket", "csmarket"):
@@ -213,7 +216,7 @@ def test_cartao_do_preco_mostra_loja_mais_barata_so_quando_e_mais_barata(client,
     monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
     precos_lojas.gravar("dmarket", {NOME: (20.0, 1)}, time.time())   # R$ 110 < R$ 120,50
     body = client.get(_URL).data.decode("utf-8")
-    assert '<a class="card-sub card-preco-loja" href="#titulo-onde-comprar"><span class="sem-quebra">R$ 110,00</span> <span class="sem-quebra">na DMarket</span></a>' in body
+    assert '<a class="card-sub card-preco-loja" href="#titulo-onde-comprar"><span class="sem-quebra">R$ 110,00</span> <span class="sem-quebra">(US$ 20,00)</span> <span class="sem-quebra">na DMarket</span></a>' in body
 
     precos_lojas.gravar("dmarket", {NOME: (30.0, 1)}, time.time())   # R$ 165 > R$ 120,50
     body = client.get(_URL).data.decode("utf-8")
@@ -235,3 +238,11 @@ def test_botoes_das_lojas_mostram_o_simbolo_oficial(client, monkeypatch):
     # Decorativo: o nome continua em texto para leitor de tela.
     assert 'class="logo-loja logo-loja-grande" src="/static/lojas/dmarket.svg" width="16" height="16" alt="" aria-hidden="true"' in body
     assert '<strong class="parceiro-compra-nome">DMarket</strong>' in body
+
+
+def test_formato_do_dolar_no_padrao_brasileiro():
+    from lodout.public_site import fmt
+    assert fmt.usd(5.07) == "US$ 5,07"
+    assert fmt.usd(1234.5) == "US$ 1.234,50"
+    assert fmt.usd(None) == "—"
+    assert fmt.usd(-2) == "−US$ 2,00"

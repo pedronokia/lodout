@@ -2618,6 +2618,7 @@ def _parceiros_com_preco(name: str, agora: "float | None" = None) -> "list[dict]
         if pr:
             p["preco_reais"] = pr["usd"] * cambio
             p["preco_txt"] = fmt.brl(p["preco_reais"])
+            p["preco_usd_txt"] = fmt.usd(pr["usd"])
             p["preco_idade"] = scan_store.idade_txt(pr["ts"], now=agora)
     com = sorted((p for p in parceiros if "preco_reais" in p), key=lambda p: p["preco_reais"])
     return com + [p for p in parceiros if "preco_reais" not in p]

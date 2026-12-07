@@ -13,6 +13,7 @@ ENTRADAS = [
         "itens": [
             "Página do item: quando uma loja parceira tem o item mais barato que o Mercado da Steam, o cartão do preço mostra esse valor logo abaixo, e um toque leva à comparação completa.",
             "Favoritos: quando uma loja parceira tem o item mais barato que o Mercado da Steam, o valor aparece embaixo do preço de hoje, com o link direto para a loja.",
+            "Preço das lojas parceiras: junto do valor em reais aparece o preço original em dólar, que é como a loja cobra (na página do item, no cartão do preço e nos favoritos).",
             "Lojas parceiras: cada botão agora traz o símbolo da própria loja (o peixe da Skinport, o “D” verde da DMarket, o aperto de mão da Tradeit), na página do item, nos favoritos, no comparador e em Recompensas.",
             "Favoritos no celular: o “encomendar por” não passa mais por cima da coluna dos alertas e ficou do mesmo tamanho do texto ao redor.",
         ],

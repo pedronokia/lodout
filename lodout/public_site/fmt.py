@@ -19,6 +19,15 @@ def brl(v: "float | None") -> str:
     return ("\u2212" + texto) if round(v, 2) < 0 else texto
 
 
+def usd(v: "float | None") -> str:
+    """Dólar no padrão brasileiro: "US$ 1.234,56" (07/12, preço original
+    das lojas parceiras, que cobram em dólar)."""
+    if v is None:
+        return "—"
+    texto = f"US$ {abs(v):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return ("\u2212" + texto) if round(v, 2) < 0 else texto
+
+
 def pct(v: "float | None") -> str:
     """1 casa decimal, vírgula -- sem o '%' (quem chama decide o rótulo)."""
     if v is None:

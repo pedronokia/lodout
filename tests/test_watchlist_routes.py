@@ -507,7 +507,7 @@ def test_favorito_mostra_loja_parceira_mais_barata(client, monkeypatch):
     pagina = client.get("/conta/watchlist").data.decode("utf-8")
     # AK-47: R$ 7,50 na DMarket < R$ 10 na Steam -> aparece.
     assert 'class="valor-total loja-barata-linha" href="/ir/dmarket?item=AK-47"' in pagina
-    assert '<span class="sem-quebra">R$ 7,50</span> <span class="sem-quebra">na DMarket</span>' in pagina
+    assert '<span class="sem-quebra">R$ 7,50</span> <span class="sem-quebra">(US$ 1,50)</span> <span class="sem-quebra">na DMarket</span>' in pagina
     assert 'rel="sponsored noopener noreferrer"' in pagina
     # M4A4: R$ 150 > R$ 100 -> não aparece.
     assert "R$ 150,00" not in pagina

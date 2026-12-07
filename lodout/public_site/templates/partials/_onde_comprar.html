@@ -28,7 +28,7 @@
         <span class="parceiro-compra-preco">
           <span class="parceiro-compra-a-partir">a partir de</span>
           <strong class="parceiro-compra-valor">{{ p.preco_txt }}</strong>
-          <span class="parceiro-compra-idade">visto {{ p.preco_idade }}</span>
+          <span class="parceiro-compra-idade"><span class="sem-quebra" title="Preço original na loja, em dólar">{{ p.preco_usd_txt }}</span> · <span class="sem-quebra">visto {{ p.preco_idade }}</span></span>
         </span>
         {% else %}
         <span class="parceiro-compra-acao">Ver ofertas {{ icone("seta-direita") }}</span>
@@ -38,7 +38,7 @@
     {% endfor %}
   </ul>
   {% if com_preco %}
-  <p class="conta-revenda-nota">O preço é o menor anúncio que o Lodout viu em cada loja, convertido do dólar. Na loja ele pode ter mudado, e a taxa e o câmbio dela podem mudar o valor final.</p>
+  <p class="conta-revenda-nota">O preço é o menor anúncio que o Lodout viu em cada loja, convertido do dólar (o valor original, em dólar, aparece embaixo). Na loja ele pode ter mudado, e a taxa e o câmbio dela podem mudar o valor final.</p>
   {% endif %}
   <p class="conta-revenda-nota">Links de parceiros: se você comprar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota do item.</p>
 </section>
