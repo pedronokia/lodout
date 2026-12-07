@@ -16391,8 +16391,16 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     width: 160px;
     height: 160px;
   }
-  /* 07/12: idioma e moeda só no rodapé no celular (topo sem espaço). */
-  header.topo .menu-exibicao { display: none; }
+  /* 07/12: idioma e moeda só no topo (saiu do rodapé); no celular, só o
+     globo, no tamanho dos outros controles da barra (32 px, ícone 13). */
+  html body header.topo .exibicao-pill {
+    min-height: 32px;
+    min-width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+  html body header.topo .exibicao-pill .icone-ui { width: 13px; height: 13px; }
+  html body header.topo .exibicao-pill .exibicao-txt { display: none; }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -24005,51 +24013,8 @@ a.parceiro-compra-link .logo-loja-grande {
 a.parceiro-compra-link .parceiro-compra-corpo {
   flex: 1 1 auto;
 }
-/* 07/12: troca de moeda no rodapé (Moeda [Real ▾] [Aplicar]). Discreto,
-   como o resto do rodapé; o botão tem 32 px de altura e o select o mesmo. */
-footer.rodape .rodape-moeda {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
-  margin-top: var(--sp-3);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-footer.rodape .rodape-moeda-campo {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
-footer.rodape .rodape-moeda select {
-  min-height: 32px;
-  width: auto;
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface-sunken);
-  color: var(--text-bright);
-  font-size: var(--fs-xs);
-}
-footer.rodape .rodape-moeda-botao {
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface-sunken);
-  color: var(--accent-bright);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-footer.rodape .rodape-moeda-botao:hover {
-  border-color: var(--accent);
-  background: var(--surface-hover);
-}
-footer.rodape .rodape-moeda-botao:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
+/* 07/12: a escolha de idioma e moeda saiu do rodapé (fica só no topo);
+   aqui resta a nota da cotação. */
 footer.rodape .rodape-moeda-nota {
   margin-top: var(--sp-2);
   font-size: var(--fs-2xs);

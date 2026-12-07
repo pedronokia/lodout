@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import glob
 import re
+import urllib.parse
 from pathlib import Path
 
 import pytest
@@ -180,7 +181,80 @@ def test_toda_chave_literal_dos_modelos_tem_ingles():
 
 def test_seletor_volta_sem_parametros_de_rastreio(client):
     body = client.get("/?q=ak&utm_source=x&fbclid=y").data.decode()
-    m = re.search(r'name="voltar" value="([^"]*)"', body)
-    assert m, "o rodapé precisa do campo voltar"
-    assert "utm_" not in m.group(1) and "fbclid" not in m.group(1)
-    assert "q=ak" in m.group(1)
+    # O seletor do topo (07/12: o do rodapé saiu) leva o `voltar` em cada link.
+    m = re.search(r'/preferencias\?idioma=\w+&amp;voltar=([^"&]*)"', body)
+    assert m, "o seletor do topo precisa do voltar"
+    voltar = urllib.parse.unquote(m.group(1))
+    assert "utm_" not in voltar and "fbclid" not in voltar
+    assert "q=ak" in voltar
+
+
+# ------------------------------------------------------- páginas da conta
+
+_STEAMID = "76561198000000042"
+
+
+def _logar(client):
+    with client.session_transaction() as sess:
+        sess["steamid"] = _STEAMID
+        sess["csrf_token"] = "tok"
+
+
+def test_paginas_da_conta_em_ingles(client):
+    from lodout.public_site import user_portfolio, user_watchlist
+    user_portfolio.add_position(_STEAMID, NOME, 100.0, 1)
+    user_watchlist.add_item(_STEAMID, NOME, target=130.0)
+    _logar(client)
+    esperado = {
+        "/conta": ("My account", "Current value", "Break even", "Remove AK-47 | Redline (Field-Tested)"),
+        "/conta/favoritos": ("Favorites", "Add to favorites", "Edit alerts", "price below R$ 130.00"),
+        "/conta/historico": ("Sales history", "No items sold."),
+        "/conta/recompensas": ("Rewards and borders", "Lodout Cobalt", "Recruit"),
+        "/conta/excluir": ("Delete my account", "Cancel and go back"),
+    }
+    for url, textos in esperado.items():
+        body = _en(client, url).data.decode()
+        assert '<html lang="en"' in body, url
+        assert "only in Portuguese" not in body, url
+        for texto in textos:
+            assert texto in body, (url, texto)
+        # O nome do item fica o do Mercado, sem o desgaste em português.
+        assert "Testada em Campo" not in body, url
+    # Em português, nada muda.
+    client.delete_cookie("pref_idioma")
+    body = client.get("/conta/favoritos").data.decode()
+    assert "Adicionar aos favoritos" in body and "preço abaixo de R$ 130,00" in body
+
+
+def test_mensagem_depois_de_uma_acao_sai_em_ingles(client):
+    _logar(client)
+    client.set_cookie("pref_idioma", "en")
+    resp = client.post("/conta/watchlist", data={"csrf_token": "tok", "name": ""},
+                       follow_redirects=True)
+    assert "Enter a valid name for the item." in resp.data.decode()
+
+
+def test_textos_do_servidor_na_conta():
+    token = i18n.usar_idioma("en")
+    try:
+        assert (i18n.traduzir("Alerta disparou: Preço chegou a R$ 30,00 (alerta abaixo de R$ 31,00)")
+                == "Alert triggered: Price reached R$ 30.00 (alert below R$ 31.00)")
+        assert i18n.traduzir("Nota caiu de 60 para 52") == "Score fell from 60 to 52"
+        assert (i18n.traduzir("preço abaixo de R$ 1.230,50, queda de 2,5%")
+                == "price below R$ 1,230.50, drop of 2.5%")
+        assert i18n.traduzir("3 / 5 vendas") == "3 / 5 sales"
+        assert i18n.traduzir("Borda “Rosa Secreto” equipada no seu avatar.") == (
+            "Border “Covert Pink” equipped on your avatar.")
+        assert i18n.traduzir("−4,2%") == "−4.2%"
+        assert i18n.nome_item(NOME) == NOME
+    finally:
+        i18n.voltar_idioma(token)
+    assert i18n.nome_item(NOME) != NOME   # português: desgaste traduzido
+
+
+def test_rodape_sem_seletor_de_idioma(client):
+    """07/12 (pedido do usuário): idioma e moeda só no topo."""
+    body = client.get("/").data.decode()
+    assert "rodape-idioma-campo" not in body
+    rodape = body[body.index('<footer class="rodape"'):]
+    assert "/preferencias" not in rodape

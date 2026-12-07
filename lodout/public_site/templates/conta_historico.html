@@ -9,7 +9,7 @@
   {% include "partials/_styles.html" %}
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -20,13 +20,13 @@
     {% include "partials/_aviso_idioma.html" %}
     {% from "partials/_hero_base.html" import hero_centered %}
     {{ hero_centered(
-    title="Histórico de vendas",
-    subtitle="Itens que você vendeu e o lucro de cada venda.",
+    title=t("Histórico de vendas"),
+    subtitle=t("Itens que você vendeu e o lucro de cada venda."),
     eyebrow=none,
     image=none,
     badge=none,
     actions=[
-        {'label': 'Abrir na Steam', 'href': 'https://steamcommunity.com/my/inventory/#730', 'target': '_blank', 'rel': 'noopener', 'class': 'conta-acao-topo', 'aria-label': 'Abrir seu inventário na Steam (nova aba)'},
+        {'label': t('Abrir na Steam'), 'href': 'https://steamcommunity.com/my/inventory/#730', 'target': '_blank', 'rel': 'noopener', 'class': 'conta-acao-topo', 'aria-label': t('Abrir seu inventário na Steam (nova aba)')},
     ],
     variant="historico",
     classes_extra="pagina-historico",
@@ -35,105 +35,105 @@
     {% include "partials/_subnav_conta.html" %}
 
     {% if resumo_vendas %}
-    <section class="historico-kpis" aria-label="Resumo das suas vendas">
+    <section class="historico-kpis" aria-label="{{ t('Resumo das suas vendas') }}">
       <div class="historico-kpi">
-        <span class="historico-kpi-rotulo">Lucro líquido</span>
+        <span class="historico-kpi-rotulo">{{ t('Lucro líquido') }}</span>
         <strong class="historico-kpi-valor {{ resumo_vendas.lucro_classe }}">{{ resumo_vendas.lucro_fmt }}</strong>
-        <span class="historico-kpi-sub">{{ resumo_vendas.roi_txt }}</span>
+        <span class="historico-kpi-sub">{{ resumo_vendas.roi_txt|trad }}</span>
       </div>
       <div class="historico-kpi">
-        <span class="historico-kpi-rotulo">Total recebido</span>
+        <span class="historico-kpi-rotulo">{{ t('Total recebido') }}</span>
         <strong class="historico-kpi-valor">{{ resumo_vendas.recebido_fmt }}</strong>
-        <span class="historico-kpi-sub">já sem a taxa da Steam</span>
+        <span class="historico-kpi-sub">{{ t('já sem a taxa da Steam') }}</span>
       </div>
       <div class="historico-kpi">
-        <span class="historico-kpi-rotulo">Total pago</span>
+        <span class="historico-kpi-rotulo">{{ t('Total pago') }}</span>
         <strong class="historico-kpi-valor">{{ resumo_vendas.pago_fmt }}</strong>
-        <span class="historico-kpi-sub">{{ resumo_vendas.total_vendas }} {{ "venda registrada" if resumo_vendas.total_vendas == 1 else "vendas registradas" }}</span>
+        <span class="historico-kpi-sub">{{ tn('{n} venda registrada', '{n} vendas registradas', resumo_vendas.total_vendas) }}</span>
       </div>
       <div class="historico-kpi">
-        <span class="historico-kpi-rotulo">Vendas no lucro</span>
-        <strong class="historico-kpi-valor">{{ resumo_vendas.no_lucro_n }} de {{ resumo_vendas.total_vendas }}</strong>
-        <span class="historico-kpi-sub">{{ resumo_vendas.taxa_lucro_pct }}% com resultado positivo</span>
+        <span class="historico-kpi-rotulo">{{ t('Vendas no lucro') }}</span>
+        <strong class="historico-kpi-valor">{{ t('{a} de {b}', a=resumo_vendas.no_lucro_n, b=resumo_vendas.total_vendas) }}</strong>
+        <span class="historico-kpi-sub">{{ t('{n}% com resultado positivo', n=resumo_vendas.taxa_lucro_pct) }}</span>
       </div>
     </section>
     {% endif %}
 
     {# Itens vendidos: o que vendemos e o lucro #}
-    <h2 class="secao-titulo" id="vendidos">Itens vendidos</h2>
+    <h2 class="secao-titulo" id="vendidos">{{ t('Itens vendidos') }}</h2>
     {% if total_vendas_bruto %}
     <div class="historico-barra-resumo">
-      <p class="status-muted">Lucro somado das vendas: <strong class="{{ vendidos_total_classe }}">{{ vendidos_total_fmt }}</strong>, já sem a taxa da Steam.</p>
-      <a class="botao-link botao-exportar-csv" href="{{ url_for('history.exportar_csv') }}" download>Exportar CSV</a>
+      <p class="status-muted">{{ th('Lucro somado das vendas: <strong class="{v1}">{v2}</strong>, já sem a taxa da Steam.', v1=vendidos_total_classe, v2=vendidos_total_fmt) }}</p>
+      <a class="botao-link botao-exportar-csv" href="{{ url_for('history.exportar_csv') }}" download>{{ t('Exportar CSV') }}</a>
     </div>
     {% if total_vendas_bruto >= 2 or filtros_ativos %}
     <div class="historico-ferramentas">
-      <form method="get" action="{{ url_for('history.listar') }}" class="historico-form-filtros" aria-label="Buscar item vendido">
+      <form method="get" action="{{ url_for('history.listar') }}" class="historico-form-filtros" aria-label="{{ t('Buscar item vendido') }}">
         {% if resultado_hist != 'todos' %}<input type="hidden" name="resultado" value="{{ resultado_hist }}">{% endif %}
         {% if ordem_hist != 'recentes' %}<input type="hidden" name="ordem" value="{{ ordem_hist }}">{% endif %}
         <label class="historico-busca-campo">
-          <span class="visualmente-oculto">Buscar item vendido</span>
-          <input type="search" name="q" value="{{ busca_hist }}" placeholder="Buscar item vendido..." maxlength="120">
+          <span class="visualmente-oculto">{{ t('Buscar item vendido') }}</span>
+          <input type="search" name="q" value="{{ busca_hist }}" placeholder="{{ t('Buscar item vendido...') }}" maxlength="120">
         </label>
-        <button type="submit" class="botao-secundario historico-btn-filtrar">Buscar</button>
+        <button type="submit" class="botao-secundario historico-btn-filtrar">{{ t('Buscar') }}</button>
       </form>
       <div class="historico-barra-filtros">
-        <nav class="historico-chips" aria-label="Filtrar por resultado">
-          <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none) }}" class="historico-chip{{ ' ativo' if resultado_hist == 'todos' else '' }}"{% if resultado_hist == 'todos' %} aria-current="page"{% endif %}>Todos <span class="historico-chip-qtd">{{ contagem_resultado.todos }}</span></a>
-          <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none, resultado='lucro') }}" class="historico-chip{{ ' ativo' if resultado_hist == 'lucro' else '' }}"{% if resultado_hist == 'lucro' %} aria-current="page"{% endif %}>No lucro <span class="historico-chip-qtd">{{ contagem_resultado.lucro }}</span></a>
-          <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none, resultado='prejuizo') }}" class="historico-chip{{ ' ativo' if resultado_hist == 'prejuizo' else '' }}"{% if resultado_hist == 'prejuizo' %} aria-current="page"{% endif %}>No prejuízo <span class="historico-chip-qtd">{{ contagem_resultado.prejuizo }}</span></a>
+        <nav class="historico-chips" aria-label="{{ t('Filtrar por resultado') }}">
+          <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none) }}" class="historico-chip{{ ' ativo' if resultado_hist == 'todos' else '' }}"{% if resultado_hist == 'todos' %} aria-current="page"{% endif %}>{{ t('Todos') }} <span class="historico-chip-qtd">{{ contagem_resultado.todos }}</span></a>
+          <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none, resultado='lucro') }}" class="historico-chip{{ ' ativo' if resultado_hist == 'lucro' else '' }}"{% if resultado_hist == 'lucro' %} aria-current="page"{% endif %}>{{ t('No lucro') }} <span class="historico-chip-qtd">{{ contagem_resultado.lucro }}</span></a>
+          <a href="{{ url_for('history.listar', q=busca_hist or none, ordem=ordem_hist if ordem_hist != 'recentes' else none, resultado='prejuizo') }}" class="historico-chip{{ ' ativo' if resultado_hist == 'prejuizo' else '' }}"{% if resultado_hist == 'prejuizo' %} aria-current="page"{% endif %}>{{ t('No prejuízo') }} <span class="historico-chip-qtd">{{ contagem_resultado.prejuizo }}</span></a>
         </nav>
         <div class="historico-ordem-grupo">
-          <span class="historico-ordem-rotulo">Ordenar:</span>
-          <nav class="historico-ordem-pills" aria-label="Ordenar vendas">
-            <a href="{{ url_for('history.listar', q=busca_hist or none, resultado=resultado_hist if resultado_hist != 'todos' else none) }}" class="historico-ordem-pill{{ ' ativo' if ordem_hist == 'recentes' else '' }}"{% if ordem_hist == 'recentes' %} aria-current="page"{% endif %}>Recentes</a>
-            <a href="{{ url_for('history.listar', q=busca_hist or none, resultado=resultado_hist if resultado_hist != 'todos' else none, ordem='maior_lucro') }}" class="historico-ordem-pill{{ ' ativo' if ordem_hist == 'maior_lucro' else '' }}"{% if ordem_hist == 'maior_lucro' %} aria-current="page"{% endif %}>Maior lucro</a>
-            <a href="{{ url_for('history.listar', q=busca_hist or none, resultado=resultado_hist if resultado_hist != 'todos' else none, ordem='menor_lucro') }}" class="historico-ordem-pill{{ ' ativo' if ordem_hist == 'menor_lucro' else '' }}"{% if ordem_hist == 'menor_lucro' %} aria-current="page"{% endif %}>Menor lucro</a>
-            <a href="{{ url_for('history.listar', q=busca_hist or none, resultado=resultado_hist if resultado_hist != 'todos' else none, ordem='maior_venda') }}" class="historico-ordem-pill{{ ' ativo' if ordem_hist == 'maior_venda' else '' }}"{% if ordem_hist == 'maior_venda' %} aria-current="page"{% endif %}>Maior valor</a>
+          <span class="historico-ordem-rotulo">{{ t('Ordenar:') }}</span>
+          <nav class="historico-ordem-pills" aria-label="{{ t('Ordenar vendas') }}">
+            <a href="{{ url_for('history.listar', q=busca_hist or none, resultado=resultado_hist if resultado_hist != 'todos' else none) }}" class="historico-ordem-pill{{ ' ativo' if ordem_hist == 'recentes' else '' }}"{% if ordem_hist == 'recentes' %} aria-current="page"{% endif %}>{{ t('Recentes') }}</a>
+            <a href="{{ url_for('history.listar', q=busca_hist or none, resultado=resultado_hist if resultado_hist != 'todos' else none, ordem='maior_lucro') }}" class="historico-ordem-pill{{ ' ativo' if ordem_hist == 'maior_lucro' else '' }}"{% if ordem_hist == 'maior_lucro' %} aria-current="page"{% endif %}>{{ t('Maior lucro') }}</a>
+            <a href="{{ url_for('history.listar', q=busca_hist or none, resultado=resultado_hist if resultado_hist != 'todos' else none, ordem='menor_lucro') }}" class="historico-ordem-pill{{ ' ativo' if ordem_hist == 'menor_lucro' else '' }}"{% if ordem_hist == 'menor_lucro' %} aria-current="page"{% endif %}>{{ t('Menor lucro') }}</a>
+            <a href="{{ url_for('history.listar', q=busca_hist or none, resultado=resultado_hist if resultado_hist != 'todos' else none, ordem='maior_venda') }}" class="historico-ordem-pill{{ ' ativo' if ordem_hist == 'maior_venda' else '' }}"{% if ordem_hist == 'maior_venda' %} aria-current="page"{% endif %}>{{ t('Maior valor') }}</a>
           </nav>
           {% if filtros_ativos %}
-          <a href="{{ url_for('history.listar') }}" class="historico-chip-limpar">Limpar</a>
+          <a href="{{ url_for('history.listar') }}" class="historico-chip-limpar">{{ t('Limpar') }}</a>
           {% endif %}
         </div>
       </div>
     </div>
     {% endif %}
     {% if vendidos %}
-    <div class="tabela-wrap tabela-wrap-cards" role="region" tabindex="0" aria-label="Tabela de itens vendidos, com rolagem lateral">
+    <div class="tabela-wrap tabela-wrap-cards" role="region" tabindex="0" aria-label="{{ t('Tabela de itens vendidos, com rolagem lateral') }}">
     <table role="grid" class="tabela-candidatos tabela-cards-mobile tabela-conta-lista tabela-vendidos">
       <thead>
         <tr role="row">
-          <th role="columnheader" scope="col">Item</th>
-          <th role="columnheader" scope="col">Vendido em</th>
-          <th role="columnheader" scope="col" class="col-num">Pagou (cada)</th>
-          <th role="columnheader" scope="col" class="col-num">Vendeu (cada)</th>
-          <th role="columnheader" scope="col" class="col-num">Recebeu</th>
-          <th role="columnheader" scope="col" class="col-num">Lucro</th>
-          <th role="columnheader" scope="col"><span class="visualmente-oculto">Ações</span></th>
+          <th role="columnheader" scope="col">{{ t('Item') }}</th>
+          <th role="columnheader" scope="col">{{ t('Vendido em') }}</th>
+          <th role="columnheader" scope="col" class="col-num">{{ t('Pagou (cada)') }}</th>
+          <th role="columnheader" scope="col" class="col-num">{{ t('Vendeu (cada)') }}</th>
+          <th role="columnheader" scope="col" class="col-num">{{ t('Recebeu') }}</th>
+          <th role="columnheader" scope="col" class="col-num">{{ t('Lucro') }}</th>
+          <th role="columnheader" scope="col">{{ th('<span class="visualmente-oculto">Ações</span>') }}</th>
         </tr>
       </thead>
       <tbody>
         {% for v in vendidos %}
         <tr role="row">
-          <td role="cell" data-label="Item" translate="no"><a class="link-item" href="{{ url_for('item_detail', name=v.nome_steam) }}">{{ v.nome }}</a>{% if v.quantidade > 1 %} <span class="item-quantidade">×{{ v.quantidade }}</span>{% endif %}</td>
-          <td role="cell" data-label="Vendido em" class="celula-data">{{ v.data }}</td>
-          <td role="cell" data-label="Pagou (cada)" class="celula-numero">{{ v.pagou_fmt }}</td>
-          <td role="cell" data-label="Vendeu (cada)" class="celula-numero">{{ v.vendeu_fmt }}</td>
-          <td role="cell" data-label="Recebeu" class="celula-numero">{{ v.recebeu_fmt }}</td>
-          <td role="cell" data-label="Lucro" class="celula-numero {{ v.lucro_classe }}">{{ v.lucro_fmt }}</td>
+          <td role="cell" data-label="{{ t('Item') }}" translate="no"><a class="link-item" href="{{ url_for('item_detail', name=v.nome_steam) }}">{{ v.nome }}</a>{% if v.quantidade > 1 %} <span class="item-quantidade">×{{ v.quantidade }}</span>{% endif %}</td>
+          <td role="cell" data-label="{{ t('Vendido em') }}" class="celula-data">{{ v.data|trad }}</td>
+          <td role="cell" data-label="{{ t('Pagou (cada)') }}" class="celula-numero">{{ v.pagou_fmt }}</td>
+          <td role="cell" data-label="{{ t('Vendeu (cada)') }}" class="celula-numero">{{ v.vendeu_fmt }}</td>
+          <td role="cell" data-label="{{ t('Recebeu') }}" class="celula-numero">{{ v.recebeu_fmt }}</td>
+          <td role="cell" data-label="{{ t('Lucro') }}" class="celula-numero {{ v.lucro_classe }}">{{ v.lucro_fmt }}</td>
           <td role="cell" data-label="">
-            {% if v.da_conta %}<form method="post" action="{{ url_for('history.desfazer_venda', index=v.index) }}" class="form-inline form-remover" data-nome="a venda de {{ v.nome }}" data-confirmar="Desfazer a venda de {{ v.nome }}? Ela sai do histórico e o item volta para o seu inventário, com o valor pago.">
+            {% if v.da_conta %}<form method="post" action="{{ url_for('history.desfazer_venda', index=v.index) }}" class="form-inline form-remover" data-nome="{{ t('a venda de {nome}', nome=v.nome) }}" data-confirmar="{{ t('Desfazer a venda de {nome}? Ela sai do histórico e o item volta para o seu inventário, com o valor pago.', nome=v.nome) }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               {% if v.venda_id %}<input type="hidden" name="venda_id" value="{{ v.venda_id }}">{% endif %}
               <input type="hidden" name="venda_name" value="{{ v.nome_steam }}">
               <input type="hidden" name="venda_ts" value="{{ v.ts }}">
-              <button type="submit" class="botao-link botao-desfazer-venda" aria-label="Desfazer a venda de {{ v.nome }}">desfazer venda</button>
-            </form>{% else %}<form method="post" action="{{ url_for('history.desfazer_venda', index=v.index) }}" class="form-inline form-remover" data-nome="a venda de {{ v.nome }}" data-dialogo-titulo="Apagar" data-dialogo-texto="A venda sai do seu histórico. Não dá para desfazer." data-dialogo-botao="Apagar" data-confirmar="Apagar a venda de {{ v.nome }} do histórico?">
+              <button type="submit" class="botao-link botao-desfazer-venda" aria-label="{{ t('Desfazer a venda de {nome}', nome=v.nome) }}">{{ t('desfazer venda') }}</button>
+            </form>{% else %}<form method="post" action="{{ url_for('history.desfazer_venda', index=v.index) }}" class="form-inline form-remover" data-nome="{{ t('a venda de {nome}', nome=v.nome) }}" data-dialogo-titulo="{{ t('Apagar') }}" data-dialogo-texto="{{ t('A venda sai do seu histórico. Não dá para desfazer.') }}" data-dialogo-botao="{{ t('Apagar') }}" data-confirmar="{{ t('Apagar a venda de {nome} do histórico?', nome=v.nome) }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               {% if v.venda_id %}<input type="hidden" name="venda_id" value="{{ v.venda_id }}">{% endif %}
               <input type="hidden" name="venda_name" value="{{ v.nome_steam }}">
               <input type="hidden" name="venda_ts" value="{{ v.ts }}">
-              <button type="submit" class="botao-link botao-remover" aria-label="Apagar a venda de {{ v.nome }}">apagar</button>
+              <button type="submit" class="botao-link botao-remover" aria-label="{{ t('Apagar a venda de {nome}', nome=v.nome) }}">{{ t('apagar') }}</button>
             </form>{% endif %}
           </td>
         </tr>
@@ -142,17 +142,17 @@
     </table>
     </div>
     {% else %}
-      <p class="status status-vazio">Nenhuma venda corresponde a este filtro. <a href="{{ url_for('history.listar') }}">Limpar filtros</a>.</p>
+      <p class="status status-vazio">{{ th('Nenhuma venda corresponde a este filtro. <a href="{v1}">Limpar filtros</a>.', v1=url_for('history.listar')) }}</p>
     {% endif %}
     {% else %}
-      <p class="status status-vazio">Nenhum item vendido. Marque “Vendi” no seu <a href="{{ url_for('account.conta') }}">inventário</a> para registrar.</p>
+      <p class="status status-vazio">{{ th('Nenhum item vendido. Marque “Vendi” no seu <a href="{v1}">inventário</a> para registrar.', v1=url_for('account.conta')) }}</p>
     {% endif %}
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>
     {% include "partials/_rodape_links.html" %}
   </footer>
-  {% with dialogo_titulo="Desfazer", dialogo_texto="A venda sai do histórico e o item volta para o seu inventário, com o valor pago, marcado como “fora do inventário”. Use se marcou “Vendi” por engano.", dialogo_botao="Desfazer venda", dialogo_botao_classe="botao-acao" %}{% include "partials/_dialogo_remover.html" %}{% endwith %}
+  {% with dialogo_titulo=t("Desfazer"), dialogo_texto=t("A venda sai do histórico e o item volta para o seu inventário, com o valor pago, marcado como “fora do inventário”. Use se marcou “Vendi” por engano."), dialogo_botao=t("Desfazer venda"), dialogo_botao_classe="botao-acao" %}{% include "partials/_dialogo_remover.html" %}{% endwith %}
   <script src="{{ static_v('conta.js') }}" defer></script>
 </body>
 </html>

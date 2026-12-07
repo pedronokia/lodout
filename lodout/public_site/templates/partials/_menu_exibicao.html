@@ -2,8 +2,8 @@
 {#- Idioma e moeda no topo (07/12): <details> como o menu da conta (abre
     sem JavaScript; busca_topo.js só fecha ao clicar fora e com Esc).
     Cada opção é um link GET para /preferencias, que grava o cookie e volta
-    para a mesma página. Até 640 px fica só no rodapé (o topo do celular
-    não tem espaço). -#}
+    para a mesma página. É o único lugar da escolha (07/12, pedido do
+    usuário: saiu do rodapé); no celular vira só o globo. -#}
 {%- set _voltar = voltar_pref -%}
 {%- set _simbolo = {"BRL": "R$", "USD": "US$", "EUR": "€"} -%}
 <details class="menu-exibicao">

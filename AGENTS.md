@@ -703,9 +703,12 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   Cotação: `lodout/cotacoes.py`, PTAX de venda do Banco Central (Olinda),
   só pelo worker, a cada 12 h, em `data/cotacoes.json`; falha mantém a
   anterior, e cotação com mais de 10 dias some do seletor (o site volta
-  a reais). O seletor fica no rodapé e só aparece com cotação válida.
+  a reais). A escolha (idioma e moeda) fica SÓ no globo do topo
+  (`partials/_menu_exibicao.html`, também no celular, só o ícone); saiu
+  do rodapé a pedido do usuário (07/12), que guarda só a nota da cotação.
+  A moeda só aparece com cotação válida.
   JSON-LD (`priceCurrency: BRL`) não muda.
-- **Inglês (07/12, partes 1 e 2 do pedido acima; `tests/test_idioma.py`).**
+- **Inglês (07/12, partes 1 a 5 do pedido acima; `tests/test_idioma.py`).**
   O texto em português é a CHAVE: nos modelos, `t('...')`, `tn(sing, plur,
   n)` e `th('...')` (com HTML) são globais do Jinja; as traduções ficam em
   `public_site/i18n_en.py` (`TEXTOS` exatos, depois `PADROES` regex). Texto
@@ -725,8 +728,19 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `T()` em `copiar_preco.js`; número em inglês "1,234.56", mas o campo
   que se copia/digita na Steam segue com vírgula. O seletor volta para a
   mesma página por `voltar_pref` (só home e ranking guardam a busca, sem
-  utm_*/fbclid/gclid). Falta traduzir: Método, FAQ, Glossário, Status,
-  Sobre, Como usar e as páginas da conta.
+  utm_*/fbclid/gclid). Todas as páginas públicas e as da conta estão
+  traduzidas; só o admin e as anotações do changelog (com `lang="pt-BR"`)
+  ficam em português. Parágrafos inteiros (com o HTML) são uma chave só,
+  com `{v1}`...: ficam em `public_site/i18n_en_paginas.py`, somado ao
+  `TEXTOS`. Páginas de erro (403/404/429/500) põem `html_lang`,
+  `lang_cromo` e `aviso_idioma` no topo do próprio modelo. Na conta, o
+  nome do item vem de `i18n.nome_item` (nome do Mercado em inglês) e as
+  mensagens depois de uma ação (flash), os alertas, as novidades e a
+  semana dos favoritos, as bordas e as patentes nascem em português (são
+  comparados e gravados assim) e passam por `|trad` ao mostrar; o
+  `conta.js` tem o próprio `T()`. Em inglês, o botão de copiar preço da
+  conta troca "1,234.56" por "1234,56" antes de copiar (a Steam usa
+  vírgula).
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

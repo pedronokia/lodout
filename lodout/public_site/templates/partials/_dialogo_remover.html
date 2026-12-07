@@ -12,7 +12,7 @@
     <h2 class="dialogo-titulo" id="dialogo-remover-titulo"><span data-dialogo-titulo>{{ dialogo_titulo }}</span> <span data-dialogo-nome translate="no"></span>?</h2>
     <p class="dialogo-texto" id="dialogo-remover-texto" data-dialogo-texto>{{ dialogo_texto }}</p>
     <div class="dialogo-acoes">
-      <button type="submit" value="cancelar" class="botao-secundario">Cancelar</button>
+      <button type="submit" value="cancelar" class="botao-secundario">{{ t('Cancelar') }}</button>
       <button type="submit" value="remover" class="{{ dialogo_botao_classe or 'botao-perigo' }}" data-dialogo-botao>{{ dialogo_botao or "Remover" }}</button>
     </div>
   </form>

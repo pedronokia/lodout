@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 
 import httpx
@@ -117,16 +118,21 @@ def client(monkeypatch, tmp_path):
     return app.test_client()
 
 
-def test_rodape_so_oferece_moeda_com_cotacao(client):
+def test_topo_so_oferece_moeda_com_cotacao(client):
+    """07/12 (pedido do usuário): idioma e moeda só no topo; o rodapé não
+    tem mais o formulário."""
     body = client.get("/").data.decode("utf-8")
-    assert 'id="rodape-moeda-campo"' not in body  # sem cotação: só real, sem seletor de moeda
-    assert 'id="rodape-idioma-campo"' in body     # o idioma aparece sempre
+    assert 'class="rodape-moeda"' not in body
+    assert 'id="rodape-idioma-campo"' not in body
+    assert 'id="menu-exibicao-idioma"' in body      # o idioma aparece sempre
+    assert 'id="menu-exibicao-moeda"' not in body   # sem cotação: só real
     _gravar_cotacoes()
     body = client.get("/").data.decode("utf-8")
-    assert '<form class="rodape-moeda" action="/preferencias" method="get">' in body
-    assert '<option value="USD">Dólar (US$)</option>' in body
-    assert '<option value="EUR">Euro (€)</option>' in body
-    assert '<option value="BRL" selected>Real (R$)</option>' in body
+    assert 'class="rodape-moeda"' not in body
+    assert 'id="menu-exibicao-moeda"' in body
+    assert "/preferencias?moeda=USD" in body
+    assert "/preferencias?moeda=EUR" in body
+    assert "Dólar (US$)" in body and "Euro (€)" in body
 
 
 def test_escolher_moeda_grava_cookie_e_volta_para_a_pagina(client):
@@ -152,7 +158,7 @@ def test_item_em_dolar_com_encomenda_em_reais(client):
     body = client.get(_URL).data.decode("utf-8")
     assert "US$ 24,10" in body                      # 120,50 / 5
     assert "Preços convertidos de reais pela cotação do Banco Central de 04/12" in body
-    assert '<option value="USD" selected>' in body
+    assert re.search(r'moeda=USD[^"]*" rel="nofollow" aria-current="true"', body)
     # JSON-LD continua em reais, como o preço que a Steam brasileira mostra.
     assert '"priceCurrency": "BRL"' in body
 

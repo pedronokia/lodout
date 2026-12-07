@@ -588,7 +588,94 @@ def _traduzir(texto: str) -> str:
     return i18n.traduzir(texto)
 
 
+def _preco(texto: str) -> str:
+    """Preço vindo do servidor: "R$ 1.234,56" (português) vira
+    "R$ 1,234.56"; já em inglês fica como está."""
+    import re as _re
+    if _re.search(r",\d{2}$", texto):
+        return _num(texto)
+    return texto
+
+
+def _regras(m) -> str:
+    """Resumo das regras de alerta ("preço abaixo de R$ 30,00, queda de
+    10%") parte por parte; uma parte desconhecida devolve o original."""
+    import re as _re
+    partes = []
+    for parte in m.group(0).split(", "):
+        for padrao, troca in _REGRAS:
+            mm = _re.fullmatch(padrao, parte)
+            if mm:
+                partes.append(troca(mm))
+                break
+        else:
+            return m.group(0)
+    return ", ".join(partes)
+
+
+_REGRAS = (
+    (r"preço abaixo de (R\$ [\d.,]+)", lambda m: "price below " + _preco(m.group(1))),
+    (r"queda de ([\d,]+)%", lambda m: "drop of " + _num(m.group(1)) + "%"),
+    (r"vendas ([\d,]+)x o normal", lambda m: "sales " + _num(m.group(1)) + "x normal"),
+    (r"anúncios ([\d,]+)x abaixo do normal", lambda m: "listings " + _num(m.group(1)) + "x below normal"),
+    (r"nota a partir de (\d+)", lambda m: "score from " + m.group(1)),
+)
+
+_PROGRESSO = {"itens": "items", "vendas": "sales", "bordas": "borders", "dias": "days"}
+
+
 PADROES: "list[tuple[str, object]]" = [
+    # Conta: alertas (alerts.py), novidades e semana dos favoritos,
+    # histórico, recompensas e mensagens depois de uma ação (flash).
+    (r"Alerta disparou: (.+)", lambda m: "Alert triggered: " + _traduzir(m.group(1))),
+    (r"Ganhou nota: (\d+)", "Got a score: {0}"),
+    (r"Nota (subiu|caiu) de (\d+) para (\d+)",
+     lambda m: ("Score rose" if m.group(1) == "subiu" else "Score fell") + f" from {m.group(2)} to {m.group(3)}"),
+    (r"Preço (subiu|caiu) ([\d,]+%): de (.+) para (.+)",
+     lambda m: ("Price rose " if m.group(1) == "subiu" else "Price fell ") + _num(m.group(2))
+     + f" from {_preco(m.group(3))} to {_preco(m.group(4))}"),
+    (r"(\d+), igual", "{0}, same"),
+    (r"([+\u2212])([\d,]+)%", lambda m: m.group(1) + _num(m.group(2)) + "%"),
+    (r"Preço chegou a (.+) \(alerta abaixo de (.+)\)",
+     lambda m: f"Price reached {_preco(m.group(1))} (alert below {_preco(m.group(2))})"),
+    (r"Caiu ([\d,]+)% desde que você começou a acompanhar \(era (.+)\)",
+     lambda m: f"Fell {_num(m.group(1))}% since you started following it (was {_preco(m.group(2))})"),
+    (r"Vendas do dia em ([\d,]+)x o normal \(alerta em ([\d,]+)x\)",
+     lambda m: f"Day's sales at {_num(m.group(1))}x normal (alert at {_num(m.group(2))}x)"),
+    (r"Anúncios à venda em ([\d,]+)x o normal \(menos gente vendendo\)",
+     lambda m: f"Listings for sale at {_num(m.group(1))}x normal (fewer people selling)"),
+    (r"Nota chegou a (\d+) \(aviso a partir de (\d+)\)", "Score reached {0} (alert from {1})"),
+    (r"{0}(?:, {0})*".format(r"(?:preço abaixo de R\$ [\d.,]+|queda de [\d,]+%|vendas [\d,]+x o normal"
+                              r"|anúncios [\d,]+x abaixo do normal|nota a partir de \d+)"), _regras),
+    (r"([+\u2212]?[\d,]+)% sobre o pago", lambda m: _num(m.group(1)) + "% on what you paid"),
+    (r"(\d+) / (\d+) (itens|vendas|bordas|dias)", lambda m: f"{m.group(1)} / {m.group(2)} {_PROGRESSO[m.group(3)]}"),
+    (r"Borda “(.+)” equipada no seu avatar\.", lambda m: f"Border “{_traduzir(m.group(1))}” equipped on your avatar."),
+    (r"Separado: (\d+) unidades? (?:ficou|ficaram) numa linha própria\. Informe o valor pago\.",
+     lambda m: f"Split: {m.group(1)} unit{'' if m.group(1) == '1' else 's'} now on a row of {'its' if m.group(1) == '1' else 'their'} own. Enter the price paid."),
+    (r"A meta de lucro precisa ser um número entre 1 e (\d+)\.", "The profit goal must be a number between 1 and {0}."),
+    (r"O nome do item pode ter no máximo (\d+) caracteres\.", "The item name can have at most {0} characters."),
+    (r"A quantidade pode ser no máximo (\d+)\.", "The quantity can be at most {0}."),
+    (r"Limite de (\d+) itens nos favoritos atingido\. Remova algum antes de adicionar outro\.",
+     "Limit of {0} items in favorites reached. Remove one before adding another."),
+    (r"(.+) entrou na sua lista, mas esse nome não está no Mercado da Steam, então o item vai ficar sem preço\. Você quis dizer “(.+)”\? Remova este e adicione com o nome certo\.",
+     lambda m: f"{m.group(1)} joined your list, but that name is not on the Steam Market, so the item will have no price. Did you mean “{m.group(2)}”? Remove this one and add it with the right name."),
+    (r"(.+) entrou na sua lista, mas esse nome não está no Mercado da Steam, então o item vai ficar sem preço\. Confira o nome nas sugestões que aparecem enquanto você digita\.",
+     lambda m: f"{m.group(1)} joined your list, but that name is not on the Steam Market, so the item will have no price. Check the name in the suggestions that show up as you type."),
+    (r"(.+) entrou na sua lista\.", lambda m: f"{m.group(1)} joined your list."),
+    (r"(.+) saiu da sua lista\. Se voltar ao inventário, volta sem o valor pago\.",
+     lambda m: f"{m.group(1)} left your list. If it comes back to the inventory, it comes back without the price paid."),
+    (r"(.+) saiu da sua lista\. Se ainda estiver no inventário, volta na próxima atualização\.",
+     lambda m: f"{m.group(1)} left your list. If it is still in the inventory, it comes back on the next update."),
+    (r"(.+): anunciado no Mercado(?: por (.+))?\. Quando vender, marque “Vendi”\.",
+     lambda m: f"{m.group(1)}: listed on the Market" + (f" for {_preco(m.group(2))}" if m.group(2) else "") + ". When it sells, mark “I sold it”."),
+    (r"(.+): não está mais marcado como anunciado\.", lambda m: f"{m.group(1)}: no longer marked as listed."),
+    (r"(.+) foi para “Itens vendidos”, no Histórico: vendido por (.+?)( cada)?, (?:lucro de (.+)|prejuízo de (.+)|(sem lucro nem prejuízo)) depois da taxa\.",
+     lambda m: f"{m.group(1)} went to “Items sold”, in the History: sold for {_preco(m.group(2))}{' each' if m.group(3) else ''}, "
+     + (f"a profit of {_preco(m.group(4))}" if m.group(4) else f"a loss of {_preco(m.group(5))}" if m.group(5) else "no profit or loss")
+     + " after the fee."),
+    (r"A venda de (.+) saiu do histórico\.", lambda m: f"The sale of {m.group(1)} left the history."),
+    (r"Venda desfeita: (.+) voltou para a sua conta como “fora do inventário”\.",
+     lambda m: f"Sale undone: {m.group(1)} went back to your account as “out of the inventory”."),
     (r"(\d\d)/(\d\d), (\d+)h(\d\d)", lambda m: f"{_dia_mes(m)}, {m.group(3)}:{m.group(4)}"),
     (r"Nas últimas 24 h: ([\d.]+) vendas?\.", lambda m: f"Last 24 h: {_num(m.group(1))} sale{'' if m.group(1) == '1' else 's'}."),
     (r"([\d.]+) ", lambda m: _num(m.group(1)) + " "),
@@ -617,6 +704,8 @@ PADROES: "list[tuple[str, object]]" = [
      "Score calculated with only {0} Steam history point(s), the latest {1} day(s) ago — some factors may not have had enough data to count."),
     # scan_store.idade_txt
     (r"(\d+) de (\d+) coletas com sucesso", "{0} of {1} collections succeeded"),
+    (r"Preços coletados há até (.+)\.", lambda m: "Prices collected up to " + _traduzir("há " + m.group(1)) + "."),
+    (r"Preços coletados (.+)\.", lambda m: "Prices collected " + _traduzir(m.group(1)) + "."),
     (r"(\d{2})/(\d{2})/(\d{4})", lambda m: _dia_mes(m) + ", " + m.group(3)),
     (r"há (\d+) min", "{0} min ago"),
     (r"há (\d+) h", "{0} h ago"),

@@ -11,7 +11,7 @@
   {% include "partials/_styles.html" %}
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -22,13 +22,13 @@
     {% include "partials/_aviso_idioma.html" %}
     {% from "partials/_hero_base.html" import hero_centered %}
     {{ hero_centered(
-    title="Favoritos",
-    subtitle="Itens que você favoritou e acompanha, com alertas de preço." ~ (" " ~ idade_precos if idade_precos else "") ~ (" " ~ "A coleta está atrasada." if coleta_atrasada else ""),
+    title=t("Favoritos"),
+    subtitle=t("Itens que você favoritou e acompanha, com alertas de preço.") ~ (" " ~ idade_precos|trad if idade_precos else "") ~ (" " ~ t("A coleta está atrasada.") if coleta_atrasada else ""),
     eyebrow=none,
     image=none,
     badge=none,
     actions=[
-        {'label': 'Abrir na Steam', 'href': 'https://steamcommunity.com/my/inventory/#730', 'target': '_blank', 'rel': 'noopener', 'class': 'conta-acao-topo', 'aria-label': 'Abrir seu inventário na Steam (nova aba)'},
+        {'label': t('Abrir na Steam'), 'href': 'https://steamcommunity.com/my/inventory/#730', 'target': '_blank', 'rel': 'noopener', 'class': 'conta-acao-topo', 'aria-label': t('Abrir seu inventário na Steam (nova aba)')},
     ],
     classes_extra="pagina-watchlist",
 ) }}
@@ -40,23 +40,23 @@
     {% if items and novidades %}
     <section class="card fav-mudou-card" aria-labelledby="novidades-titulo">
       {% if novidades.primeira_visita %}
-      <h2 class="secao-titulo" id="novidades-titulo">O que mudou desde a sua última visita</h2>
-      <p class="status">A partir de agora, o Lodout guarda a nota e o preço dos seus favoritos a cada visita. Na próxima, aparece aqui o que mudou, e o menu da conta avisa com um número.</p>
+      <h2 class="secao-titulo" id="novidades-titulo">{{ t('O que mudou desde a sua última visita') }}</h2>
+      <p class="status">{{ t('A partir de agora, o Lodout guarda a nota e o preço dos seus favoritos a cada visita. Na próxima, aparece aqui o que mudou, e o menu da conta avisa com um número.') }}</p>
       {% elif novidades.novidades %}
-      <h2 class="secao-titulo" id="novidades-titulo">O que mudou desde a sua última visita{% if novidades.desde_txt %} <span class="fav-mudou-desde">({{ novidades.desde_txt }})</span>{% endif %}</h2>
+      <h2 class="secao-titulo" id="novidades-titulo">{{ t('O que mudou desde a sua última visita') }}{% if novidades.desde_txt %} <span class="fav-mudou-desde">({{ novidades.desde_txt|trad }})</span>{% endif %}</h2>
       <ul class="fav-mudou-lista">
         {% for n in novidades.novidades[:10] %}
         <li class="fav-mudou fav-mudou-{{ n.tipo }}">
           <a class="link-item" href="{{ url_for('item_detail', name=n.name) }}" translate="no">{{ n.name_fmt }}</a>
-          <span class="fav-mudou-linhas">{{ n.linhas|join(". ") }}.</span>
+          <span class="fav-mudou-linhas">{{ n.linhas|map('trad')|join(". ") }}.</span>
         </li>
         {% endfor %}
       </ul>
-      {% if novidades.novidades|length > 10 %}<p class="status">E mais {{ novidades.novidades|length - 10 }} na tabela abaixo.</p>{% endif %}
-      <p class="status fav-mudou-regra">Entra aqui a nota que andou {{ novidades.limiar_nota }} pontos ou mais, o preço que andou {{ novidades.limiar_preco }} ou mais e o alerta que disparou. Não é previsão: só o que já aconteceu.</p>
+      {% if novidades.novidades|length > 10 %}<p class="status">{{ th('E mais {v1} na tabela abaixo.', v1=novidades.novidades|length - 10) }}</p>{% endif %}
+      <p class="status fav-mudou-regra">{{ th('Entra aqui a nota que andou {v1} pontos ou mais, o preço que andou {v2} ou mais e o alerta que disparou. Não é previsão: só o que já aconteceu.', v1=novidades.limiar_nota, v2=novidades.limiar_preco) }}</p>
       {% else %}
-      <h2 class="secao-titulo" id="novidades-titulo">O que mudou desde a sua última visita</h2>
-      <p class="status">Nada mudou muito{% if novidades.desde_txt %} desde a sua última visita ({{ novidades.desde_txt }}){% endif %}: nenhuma nota andou {{ novidades.limiar_nota }} pontos ou mais, nenhum preço andou {{ novidades.limiar_preco }} ou mais e nenhum alerta novo disparou.</p>
+      <h2 class="secao-titulo" id="novidades-titulo">{{ t('O que mudou desde a sua última visita') }}</h2>
+      <p class="status">{% if novidades.desde_txt %}{{ t('Nada mudou muito desde a sua última visita ({quando}): nenhuma nota andou {nota} pontos ou mais, nenhum preço andou {preco} ou mais e nenhum alerta novo disparou.', quando=novidades.desde_txt|trad, nota=novidades.limiar_nota, preco=novidades.limiar_preco) }}{% else %}{{ t('Nada mudou muito: nenhuma nota andou {nota} pontos ou mais, nenhum preço andou {preco} ou mais e nenhum alerta novo disparou.', nota=novidades.limiar_nota, preco=novidades.limiar_preco) }}{% endif %}</p>
       {% endif %}
     </section>
     {% endif %}
@@ -64,95 +64,95 @@
     {# Wave 19, Lote 2 (05/12): a semana dos favoritos (favoritos_semana). #}
     {% if semana and semana.linhas %}
     <section class="card fav-semana-card" aria-labelledby="semana-titulo">
-      <h2 class="secao-titulo" id="semana-titulo">Seus favoritos nos últimos {{ semana.dias }} dias</h2>
+      <h2 class="secao-titulo" id="semana-titulo">{{ th('Seus favoritos nos últimos {v1} dias', v1=semana.dias) }}</h2>
       <p class="status fav-semana-placar">
         {%- set partes = [] -%}
-        {%- if semana.subiram %}{% set _ = partes.append(semana.subiram ~ (" subiu" if semana.subiram == 1 else " subiram") ~ " de preço") %}{% endif -%}
-        {%- if semana.cairam %}{% set _ = partes.append(semana.cairam ~ (" caiu" if semana.cairam == 1 else " caíram")) %}{% endif -%}
-        {%- if semana.estaveis %}{% set _ = partes.append(semana.estaveis ~ (" ficou estável" if semana.estaveis == 1 else " ficaram estáveis")) %}{% endif -%}
-        {{ partes|join(", ") }}{% if partes %}.{% endif %}{% if semana.sem_dado %} {{ semana.sem_dado }} sem histórico de preço da semana.{% endif %}
+        {%- if semana.subiram %}{% set _ = partes.append(tn('{n} subiu de preço', '{n} subiram de preço', semana.subiram)) %}{% endif -%}
+        {%- if semana.cairam %}{% set _ = partes.append(tn('{n} caiu', '{n} caíram', semana.cairam)) %}{% endif -%}
+        {%- if semana.estaveis %}{% set _ = partes.append(tn('{n} ficou estável', '{n} ficaram estáveis', semana.estaveis)) %}{% endif -%}
+        {{ partes|join(", ") }}{% if partes %}.{% endif %}{% if semana.sem_dado %} {{ t('{n} sem histórico de preço da semana.', n=semana.sem_dado) }}{% endif %}
       </p>
-      <div class="tabela-wrap" role="region" tabindex="0" aria-label="Nota e preço dos favoritos na semana">
+      <div class="tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Nota e preço dos favoritos na semana') }}">
       <table class="tabela-candidatos tabela-cards-mobile fav-semana-tabela">
         <thead>
           <tr>
-            <th scope="col">Item</th>
-            <th scope="col">Nota (há {{ semana.dias }} dias → hoje)</th>
-            <th scope="col" class="col-num">Menor anúncio na semana</th>
+            <th scope="col">{{ t('Item') }}</th>
+            <th scope="col">{{ th('Nota (há {v1} dias → hoje)', v1=semana.dias) }}</th>
+            <th scope="col" class="col-num">{{ t('Menor anúncio na semana') }}</th>
           </tr>
         </thead>
         <tbody>
           {% for l in semana.linhas[:8] %}
           <tr>
-            <td data-label="Item"><a class="link-item" href="{{ url_for('item_detail', name=l.name) }}" translate="no">{{ l.name_fmt }}</a></td>
-            <td data-label="Nota" class="{{ 'valor-positivo' if l.nota_delta and l.nota_delta > 0 else ('valor-negativo' if l.nota_delta and l.nota_delta < 0 else '') }}">{{ l.nota_txt }}</td>
-            <td data-label="Menor anúncio" class="celula-numero {{ 'valor-positivo' if l.preco_pct and l.preco_pct >= 1 else ('valor-negativo' if l.preco_pct and l.preco_pct <= -1 else '') }}">{{ l.preco_txt }}</td>
+            <td data-label="{{ t('Item') }}"><a class="link-item" href="{{ url_for('item_detail', name=l.name) }}" translate="no">{{ l.name_fmt }}</a></td>
+            <td data-label="{{ t('Nota') }}" class="{{ 'valor-positivo' if l.nota_delta and l.nota_delta > 0 else ('valor-negativo' if l.nota_delta and l.nota_delta < 0 else '') }}">{{ l.nota_txt|trad }}</td>
+            <td data-label="{{ t('Menor anúncio') }}" class="celula-numero {{ 'valor-positivo' if l.preco_pct and l.preco_pct >= 1 else ('valor-negativo' if l.preco_pct and l.preco_pct <= -1 else '') }}">{{ l.preco_txt|trad }}</td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
       </div>
-      {% if semana.linhas|length > 8 %}<p class="status">Mostrando os 8 que mais mudaram, de {{ semana.linhas|length }}.</p>{% endif %}
-      <p class="status fav-mudou-regra">O preço é o menor anúncio no Mercado da Steam, do primeiro ao último dia da semana. Descreve o que já aconteceu, não o que vai acontecer.</p>
+      {% if semana.linhas|length > 8 %}<p class="status">{{ th('Mostrando os 8 que mais mudaram, de {v1}.', v1=semana.linhas|length) }}</p>{% endif %}
+      <p class="status fav-mudou-regra">{{ t('O preço é o menor anúncio no Mercado da Steam, do primeiro ao último dia da semana. Descreve o que já aconteceu, não o que vai acontecer.') }}</p>
     </section>
     {% endif %}
 
     {# Revisão 2026-11-16: rótulos visíveis (como na conta) e o alerta no
        Discord, recurso avançado, recolhido em vez de ocupar meio topo. #}
     <div class="card card-adicionar-watchlist">
-      <h2 class="secao-titulo">Adicionar aos favoritos</h2>
+      <h2 class="secao-titulo">{{ t('Adicionar aos favoritos') }}</h2>
       <form class="form-adicionar" method="post" action="{{ url_for('watchlist.adicionar') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <label class="campo-adicionar campo-adicionar-nome"><span>Item (comece a digitar o nome)</span>
-          <input type="text" name="name" data-sugerir autocomplete="off" spellcheck="false" placeholder="AK-47 | Redline (Field-Tested)" title="O nome exato do Mercado da Steam, com o desgaste entre parênteses" maxlength="200" required></label>
-        <label class="campo-adicionar"><span>Avisar abaixo de R$ (opcional)</span>
-          <input type="text" name="target" inputmode="decimal" pattern="(R\$ ?)?[0-9]{1,3}(\.?[0-9]{3})*([.,][0-9]{1,2})?" maxlength="12" autocomplete="off" placeholder="ex.: 35,10" title="Valor em reais, por exemplo 35,10"></label>
-        <button type="submit" class="botao-acao">+ Favoritar</button>
+        <label class="campo-adicionar campo-adicionar-nome"><span>{{ t('Item (comece a digitar o nome)') }}</span>
+          <input type="text" name="name" data-sugerir autocomplete="off" spellcheck="false" placeholder="{{ t('AK-47 | Redline (Field-Tested)') }}" title="{{ t('O nome exato do Mercado da Steam, com o desgaste entre parênteses') }}" maxlength="200" required></label>
+        <label class="campo-adicionar"><span>{{ t('Avisar abaixo de R$ (opcional)') }}</span>
+          <input type="text" name="target" inputmode="decimal" pattern="(R\$ ?)?[0-9]{1,3}(\.?[0-9]{3})*([.,][0-9]{1,2})?" maxlength="12" autocomplete="off" placeholder="{{ t('ex.: 35,10') }}" title="{{ t('Valor em reais, por exemplo 35,10') }}"></label>
+        <button type="submit" class="botao-acao">{{ t('+ Favoritar') }}</button>
       </form>
       <details class="adicionar-manual alerta-discord"{% if erro_webhook %} open{% endif %} aria-expanded="{% if erro_webhook %}true{% else %}false{% endif %}">
-        <summary>Receber os alertas no Discord (opcional)</summary>
+        <summary>{{ t('Receber os alertas no Discord (opcional)') }}</summary>
         <div class="alerta-discord-corpo">
-        <p class="status">Cole o webhook de um canal seu. Depois de cada coleta diária, o Lodout avisa os alertas que passaram a disparar, mesmo com o site fechado. Ao abrir esta página, no máximo uma mensagem por item por hora.</p>
+        <p class="status">{{ t('Cole o webhook de um canal seu. Depois de cada coleta diária, o Lodout avisa os alertas que passaram a disparar, mesmo com o site fechado. Ao abrir esta página, no máximo uma mensagem por item por hora.') }}</p>
         {% if erro_webhook %}
-        <p class="status status-erro" role="alert">Essa URL não parece um webhook do Discord (precisa começar com <code>https://discord.com/api/webhooks/</code>) e não foi salva.</p>
+        <p class="status status-erro" role="alert">{{ th('Essa URL não parece um webhook do Discord (precisa começar com <code>https://discord.com/api/webhooks/</code>) e não foi salva.') }}</p>
         {% endif %}
         <form class="form-adicionar" method="post" action="{{ url_for('watchlist.salvar_webhook') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <input type="url" name="webhook_url" class="input-webhook" autocomplete="off" spellcheck="false" placeholder="https://discord.com/api/webhooks/…" value="{{ webhook_url }}" pattern="https://(discord|discordapp)\.com/api/webhooks/.+" title="Precisa ser uma URL de webhook do Discord" aria-label="URL do webhook do Discord"{% if erro_webhook %} aria-invalid="true"{% endif %}>
-          <button type="submit" class="botao-acao">Salvar</button>
+          <input type="url" name="webhook_url" class="input-webhook" autocomplete="off" spellcheck="false" placeholder="{{ t('https://discord.com/api/webhooks/…') }}" value="{{ webhook_url }}" pattern="https://(discord|discordapp)\.com/api/webhooks/.+" title="{{ t('Precisa ser uma URL de webhook do Discord') }}" aria-label="{{ t('URL do webhook do Discord') }}"{% if erro_webhook %} aria-invalid="true"{% endif %}>
+          <button type="submit" class="botao-acao">{{ t('Salvar') }}</button>
         </form>
         </div>
       </details>
     </div>
 
     <div class="watchlist-cabecalho-lista">
-      <h2 class="secao-titulo">Itens favoritos</h2>
+      <h2 class="secao-titulo">{{ t('Itens favoritos') }}</h2>
       {% if items %}
       <div class="watchlist-cabecalho-acoes">
         {% if comparaveis and comparaveis|length >= 2 %}
-        <a class="botao-link botao-comparar-favoritos" href="{{ url_for('comparar', nomes=comparaveis|join(',')) }}">Comparar favoritos</a>
+        <a class="botao-link botao-comparar-favoritos" href="{{ url_for('comparar', nomes=comparaveis|join(',')) }}">{{ t('Comparar favoritos') }}</a>
         {% endif %}
-        <a class="botao-link botao-exportar-csv" href="{{ url_for('watchlist.exportar_csv') }}" download>Exportar CSV</a>
+        <a class="botao-link botao-exportar-csv" href="{{ url_for('watchlist.exportar_csv') }}" download>{{ t('Exportar CSV') }}</a>
       </div>
       {% endif %}
     </div>
     {% if items %}
-    <p class="dica-rolagem-tabela dica-rolagem-tabela-conta">Deslize a tabela para ver mais colunas.</p>
-    <div class="tabela-wrap tabela-wrap-cards" role="region" tabindex="0" aria-label="Tabela de itens favoritos, com rolagem lateral">
+    <p class="dica-rolagem-tabela dica-rolagem-tabela-conta">{{ t('Deslize a tabela para ver mais colunas.') }}</p>
+    <div class="tabela-wrap tabela-wrap-cards" role="region" tabindex="0" aria-label="{{ t('Tabela de itens favoritos, com rolagem lateral') }}">
     <table role="grid" class="tabela-candidatos tabela-cards-mobile tabela-conta-lista">
       <thead>
         <tr role="row">
-          <th role="columnheader" scope="col">Item</th>
-          <th role="columnheader" scope="col" class="col-num">Preço de hoje</th>
-          <th role="columnheader" scope="col">Alertas</th>
-          <th role="columnheader" scope="col">Agora</th>
-          <th role="columnheader" scope="col">Ações</th>
+          <th role="columnheader" scope="col">{{ t('Item') }}</th>
+          <th role="columnheader" scope="col" class="col-num">{{ t('Preço de hoje') }}</th>
+          <th role="columnheader" scope="col">{{ t('Alertas') }}</th>
+          <th role="columnheader" scope="col">{{ t('Agora') }}</th>
+          <th role="columnheader" scope="col">{{ t('Ações') }}</th>
         </tr>
       </thead>
       <tbody>
         {% for it in items %}
         <tr role="row" class="linha-watchlist">
-          <td role="cell" data-label="Item">
+          <td role="cell" data-label="{{ t('Item') }}">
             <div class="celula-item-ranking">
             <span class="icone-item-quadro icone-item-quadro-compacto{{ ' icone-item-quadro-com-imagem' if it.icon_url else '' }}{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}" aria-hidden="true"{% if it.raridade_titulo %} title="{{ it.raridade_titulo }}"{% endif %}>
               <span class="icone-item-placeholder"></span>
@@ -166,60 +166,60 @@
           {% endif %}
             </div>
           </td>
-          <td role="cell" data-label="Preço de hoje" class="celula-numero">{{ it.price_fmt }}{% if it.encomenda %}<span class="valor-total encomenda-linha">encomendar por <button type="button" class="copiar-preco" data-copiar-preco="{{ it.encomenda.copiar }}" title="Um centavo acima da maior encomenda de hoje ({{ it.encomenda.maior_fmt }}), na frente da fila. Clique para copiar e cole no preço da encomenda na Steam." aria-label="Copiar {{ it.encomenda.valor_fmt }}, encomenda sugerida para {{ it.name_fmt }}"><strong>{{ it.encomenda.valor_fmt }}</strong><span class="icone-copiar" aria-hidden="true">{{ icone("copiar") }}</span></button></span>{% endif %}{% if it.loja_barata %}<a class="valor-total loja-barata-linha" href="{{ url_for('ir_parceiro', slug=it.loja_barata.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer" title="Menor anúncio visto {{ it.loja_barata.preco_idade }}: {{ it.loja_barata.preco_usd_txt }} na loja, convertido para reais"><span class="sem-quebra">{{ it.loja_barata.preco_txt }}</span> <span class="sem-quebra">({{ it.loja_barata.preco_usd_txt }})</span> <span class="sem-quebra">na {{ it.loja_barata.nome }}</span></a>{% endif %}</td>
-          <td role="cell" data-label="Alertas">{{ it.rules_resumo }}</td>
-          <td role="cell" data-label="Agora">
+          <td role="cell" data-label="{{ t('Preço de hoje') }}" class="celula-numero">{{ it.price_fmt }}{% if it.encomenda %}<span class="valor-total encomenda-linha">{{ t('encomendar por') }} <button type="button" class="copiar-preco" data-copiar-preco="{{ it.encomenda.copiar }}" title="{{ t('Um centavo acima da maior encomenda de hoje ({maior}), na frente da fila. Clique para copiar e cole no preço da encomenda na Steam.', maior=it.encomenda.maior_fmt) }}" aria-label="{{ t('Copiar {valor}, encomenda sugerida para {nome}', valor=it.encomenda.valor_fmt, nome=it.name_fmt) }}"><strong>{{ it.encomenda.valor_fmt }}</strong><span class="icone-copiar" aria-hidden="true">{{ icone("copiar") }}</span></button></span>{% endif %}{% if it.loja_barata %}<a class="valor-total loja-barata-linha" href="{{ url_for('ir_parceiro', slug=it.loja_barata.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer" title="{{ t('Menor anúncio visto {quando}: {preco} na loja, convertido para reais', quando=it.loja_barata.preco_idade|trad, preco=it.loja_barata.preco_usd_txt) }}"><span class="sem-quebra">{{ it.loja_barata.preco_txt }}</span> <span class="sem-quebra">({{ it.loja_barata.preco_usd_txt }})</span> <span class="sem-quebra">{{ t('na {loja}', loja=it.loja_barata.nome) }}</span></a>{% endif %}</td>
+          <td role="cell" data-label="{{ t('Alertas') }}">{{ it.rules_resumo|trad }}</td>
+          <td role="cell" data-label="{{ t('Agora') }}">
             {% if it.disparado %}
-              <span class="badge-disparado" title="{{ it.alertas|map(attribute='label')|join('; ') }}">alerta disparado</span>
-              <span class="alerta-motivo">{{ it.alertas|map(attribute='label')|join('; ') }}</span>
+              <span class="badge-disparado" title="{{ it.alertas|map(attribute='label')|map('trad')|join('; ') }}">{{ t('alerta disparado') }}</span>
+              <span class="alerta-motivo">{{ it.alertas|map(attribute='label')|map('trad')|join('; ') }}</span>
             {% else %}
-              <span class="status-muted">nenhum alerta disparado</span>
+              <span class="status-muted">{{ t('nenhum alerta disparado') }}</span>
             {% endif %}
           </td>
-          <td role="cell" data-label="Ações">
+          <td role="cell" data-label="{{ t('Ações') }}">
             {% if parceiros_compra %}
             <div class="parceiros-chips parceiros-chips-watchlist">
               {% for p in parceiros_compra %}
-              <a class="parceiro-chip" href="{{ url_for('ir_parceiro', slug=p.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver {{ it.name_fmt }} em {{ p.nome }}">{{ logo_loja(p) }}{{ p.nome }}</a>
+              <a class="parceiro-chip" href="{{ url_for('ir_parceiro', slug=p.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer" aria-label="{{ t('Ver {nome} em {loja}', nome=it.name_fmt, loja=p.nome) }}">{{ logo_loja(p) }}{{ p.nome }}</a>
               {% endfor %}
             </div>
             {% endif %}
             <form method="post" action="{{ url_for('watchlist.remover', name=it.name) }}" class="form-inline form-remover" data-nome="{{ it.name_fmt }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <button type="submit" class="botao-link botao-remover" aria-label="Remover dos favoritos {{ it.name_fmt }}">remover</button>
+              <button type="submit" class="botao-link botao-remover" aria-label="{{ t('Remover dos favoritos {nome}', nome=it.name_fmt) }}">{{ t('remover') }}</button>
             </form>
           </td>
         </tr>
         <tr role="row" class="linha-regras">
           <td role="cell" colspan="5">
             <details aria-expanded="false">
-              <summary>Editar alertas<span class="visualmente-oculto"> de {{ it.name_fmt }}</span></summary>
+              <summary>{{ th('Editar alertas<span class="visualmente-oculto"> de {v1}</span>', v1=it.name_fmt) }}</summary>
               <form method="post" action="{{ url_for('watchlist.editar_regras', name=it.name) }}" class="form-regras">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <label for="watch-price-below-{{ it.name|urlencode }}">Avisar quando o preço cair abaixo de (R$)
+                <label for="watch-price-below-{{ it.name|urlencode }}">{{ t('Avisar quando o preço cair abaixo de (R$)') }}
                   <input type="number" id="watch-price-below-{{ it.name|urlencode }}" inputmode="decimal" name="price_below" step="0.01" min="0.01" value="{{ '%.2f'|format(it.preco_abaixo|float) if it.preco_abaixo else '' }}">
                 </label>
-                <label for="watch-price-drop-{{ it.name|urlencode }}">Avisar quando cair (%) desde o preço base
+                <label for="watch-price-drop-{{ it.name|urlencode }}">{{ t('Avisar quando cair (%) desde o preço base') }}
                   <input type="number" id="watch-price-drop-{{ it.name|urlencode }}" inputmode="decimal" name="price_drop_pct" step="0.1" min="0.1" max="100" value="{{ it.rules.price_drop_pct if it.rules else '' }}">
                 </label>
-                <label for="watch-baseline-{{ it.name|urlencode }}">Preço base (R$, opcional: em branco usa o de hoje)
+                <label for="watch-baseline-{{ it.name|urlencode }}">{{ t('Preço base (R$, opcional: em branco usa o de hoje)') }}
                   <input type="number" id="watch-baseline-{{ it.name|urlencode }}" inputmode="decimal" name="baseline_price" step="0.01" min="0.01" value="{{ it.baseline_price or '' }}">
                 </label>
-                <label for="watch-score-{{ it.name|urlencode }}">Avisar quando a nota chegar a
+                <label for="watch-score-{{ it.name|urlencode }}">{{ t('Avisar quando a nota chegar a') }}
                   <input type="number" id="watch-score-{{ it.name|urlencode }}" inputmode="numeric" name="score_above" step="1" min="1" max="100" value="{{ it.rules.score_above if it.rules else '' }}">
                 </label>
                 <details class="alertas-avancados"{% if it.rules and (it.rules.volume_spike or it.rules.supply_drop) %} open{% endif %} aria-expanded="{% if it.rules and (it.rules.volume_spike or it.rules.supply_drop) %}true{% else %}false{% endif %}">
-                  <summary>Mais opções (vendas e anúncios)</summary>
-                  <label for="watch-volume-{{ it.name|urlencode }}">Avisar quando as vendas do dia passarem de (vezes o normal)
+                  <summary>{{ t('Mais opções (vendas e anúncios)') }}</summary>
+                  <label for="watch-volume-{{ it.name|urlencode }}">{{ t('Avisar quando as vendas do dia passarem de (vezes o normal)') }}
                     <input type="number" id="watch-volume-{{ it.name|urlencode }}" inputmode="decimal" name="volume_spike" step="0.1" min="0.1" value="{{ it.rules.volume_spike if it.rules else '' }}" aria-describedby="explica-vendas-{{ loop.index }}">
                   </label>
-                  <span class="explica-alerta" id="explica-vendas-{{ loop.index }}">Ex.: 2 = o dobro de vendas de um dia comum. Pode indicar mais procura.</span>
-                  <label for="watch-supply-{{ it.name|urlencode }}">Avisar quando os anúncios à venda caírem (vezes abaixo do normal)
+                  <span class="explica-alerta" id="explica-vendas-{{ loop.index }}">{{ t('Ex.: 2 = o dobro de vendas de um dia comum. Pode indicar mais procura.') }}</span>
+                  <label for="watch-supply-{{ it.name|urlencode }}">{{ t('Avisar quando os anúncios à venda caírem (vezes abaixo do normal)') }}
                     <input type="number" id="watch-supply-{{ it.name|urlencode }}" inputmode="decimal" name="supply_drop" step="0.1" min="0.1" value="{{ it.rules.supply_drop if it.rules else '' }}" aria-describedby="explica-anuncios-{{ loop.index }}">
                   </label>
-                  <span class="explica-alerta" id="explica-anuncios-{{ loop.index }}">Ex.: 2 = metade dos anúncios de um dia comum. Menos gente vendendo.</span>
+                  <span class="explica-alerta" id="explica-anuncios-{{ loop.index }}">{{ t('Ex.: 2 = metade dos anúncios de um dia comum. Menos gente vendendo.') }}</span>
                 </details>
-                <button type="submit">Salvar alertas</button>
+                <button type="submit">{{ t('Salvar alertas') }}</button>
               </form>
             </details>
           </td>
@@ -229,17 +229,17 @@
     </table>
     </div>
     {% if parceiros_compra %}
-    <p class="status-muted nota-parceiros-inline">Links de parceiros: se você comprar ou trocar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota nem os alertas.</p>
+    <p class="status-muted nota-parceiros-inline">{{ t('Links de parceiros: se você comprar ou trocar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota nem os alertas.') }}</p>
     {% endif %}
     {% else %}
-      <p class="status status-vazio">Nenhum item nos favoritos ainda. Toque na estrela de um item na <a href="{{ url_for('index') }}">página inicial</a> ou digite o nome acima.</p>
+      <p class="status status-vazio">{{ th('Nenhum item nos favoritos ainda. Toque na estrela de um item na <a href="{v1}">página inicial</a> ou digite o nome acima.', v1=url_for('index')) }}</p>
     {% endif %}
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>
     {% include "partials/_rodape_links.html" %}
   </footer>
-  {% with dialogo_titulo="Remover dos favoritos", dialogo_texto="O item sai dos seus favoritos junto com as regras de alerta dele." %}{% include "partials/_dialogo_remover.html" %}{% endwith %}
+  {% with dialogo_titulo=t("Remover dos favoritos"), dialogo_texto=t("O item sai dos seus favoritos junto com as regras de alerta dele.") %}{% include "partials/_dialogo_remover.html" %}{% endwith %}
   <p class="visualmente-oculto" aria-live="polite" data-copiado></p>
   <script src="{{ static_v('conta.js') }}" defer></script>
   <script src="{{ static_v('copiar_preco.js') }}" defer></script>

@@ -2,11 +2,11 @@
    confirmação; o resto continua como aviso de erro (2026-11-15). #}
 {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
   {% if categoria == "success" %}
-  <p class="status status-sucesso" role="status">{{ mensagem }}</p>
+  <p class="status status-sucesso" role="status">{{ mensagem|trad }}</p>
   {% elif categoria == "info" %}
   {# Aviso que não é erro (ex.: "acabou de ser atualizado"): neutro. #}
-  <p class="status status-info" role="status">{{ mensagem }}</p>
+  <p class="status status-info" role="status">{{ mensagem|trad }}</p>
   {% else %}
-  <p class="status status-erro" role="alert">{{ mensagem }}</p>
+  <p class="status status-erro" role="alert">{{ mensagem|trad }}</p>
   {% endif %}
 {% endfor %}

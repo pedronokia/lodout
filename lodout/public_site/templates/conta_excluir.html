@@ -9,7 +9,7 @@
   {% include "partials/_styles.html" %}
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -19,28 +19,28 @@
   <main id="conteudo">
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
-      <h1 class="titulo-pagina">Excluir minha conta</h1>
-      <p class="descricao-pagina">Apaga sua conta e todos os seus dados. Não dá para desfazer.</p>
+      <h1 class="titulo-pagina">{{ t('Excluir minha conta') }}</h1>
+      <p class="descricao-pagina">{{ t('Apaga sua conta e todos os seus dados. Não dá para desfazer.') }}</p>
     </header>
 
     <div class="resumo-cards">
       <div class="card card-aviso conta-excluir-painel">
-        <p><strong>Isto é irreversível.</strong> Ao confirmar, o Lodout apaga:</p>
+        <p>{{ th('<strong>Isto é irreversível.</strong> Ao confirmar, o Lodout apaga:') }}</p>
       <ul>
-        <li>Seu nome e sua foto da Steam guardados aqui</li>
-        <li>Os itens da sua conta e os valores que você pagou</li>
-        <li>Os itens vendidos e as trocas que você registrou</li>
-        <li>Seus favoritos e os alertas de preço</li>
-        <li>O histórico do valor da sua conta</li>
+        <li>{{ t('Seu nome e sua foto da Steam guardados aqui') }}</li>
+        <li>{{ t('Os itens da sua conta e os valores que você pagou') }}</li>
+        <li>{{ t('Os itens vendidos e as trocas que você registrou') }}</li>
+        <li>{{ t('Seus favoritos e os alertas de preço') }}</li>
+        <li>{{ t('O histórico do valor da sua conta') }}</li>
       </ul>
-      <p>Sua conta da Steam e os seus itens lá <strong>não</strong> são afetados: o Lodout só lê o seu inventário público.</p>
-      <p>Quer guardar antes? Baixe <a href="{{ url_for('account.exportar_tabela') }}">a tabela (planilha .csv)</a> ou <a href="{{ url_for('account.exportar_dados') }}">uma cópia dos seus dados (arquivo .json)</a>. Se entrar de novo com a Steam, a conta recomeça do zero.</p>
+      <p>{{ th('Sua conta da Steam e os seus itens lá <strong>não</strong> são afetados: o Lodout só lê o seu inventário público.') }}</p>
+      <p>{{ th('Quer guardar antes? Baixe <a href="{v1}">a tabela (planilha .csv)</a> ou <a href="{v2}">uma cópia dos seus dados (arquivo .json)</a>. Se entrar de novo com a Steam, a conta recomeça do zero.', v1=url_for('account.exportar_tabela'), v2=url_for('account.exportar_dados')) }}</p>
       <div class="conta-excluir-acoes">
         <form method="post" action="{{ url_for('account.excluir') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <button type="submit" class="botao-perigo">Sim, excluir minha conta e todos os meus dados</button>
+          <button type="submit" class="botao-perigo">{{ t('Sim, excluir minha conta e todos os meus dados') }}</button>
         </form>
-        <a class="acao-texto" href="{{ url_for('account.conta') }}">Cancelar e voltar</a>
+        <a class="acao-texto" href="{{ url_for('account.conta') }}">{{ t('Cancelar e voltar') }}</a>
       </div>
       </div>
     </div>

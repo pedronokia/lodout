@@ -14,31 +14,8 @@
     · <a href="{{ url_for('status') }}">Status</a>
   </p>
   {% endif %}
-  {#- Idioma e moeda (07/12). Formulário GET: funciona sem JavaScript e
-      não cria sessão para quem não entrou (ver escolher_preferencias). A
-      moeda só aparece com cotação de pelo menos uma moeda além do real. -#}
-  <form class="rodape-moeda" action="{{ url_for('escolher_preferencias') }}" method="get">
-    <input type="hidden" name="voltar" value="{{ voltar_pref }}">
-    <span class="rodape-moeda-campo">
-      <label for="rodape-idioma-campo">{{ t('Idioma') }}</label>
-      <select id="rodape-idioma-campo" name="idioma">
-        {% for codigo, rotulo in idioma_opcoes %}
-        <option value="{{ codigo }}" lang="{{ 'en' if codigo == 'en' else 'pt-BR' }}"{% if codigo == idioma %} selected{% endif %}>{{ rotulo }}</option>
-        {% endfor %}
-      </select>
-    </span>
-    {% if moeda_opcoes and moeda_opcoes|length > 1 %}
-    <span class="rodape-moeda-campo">
-      <label for="rodape-moeda-campo">{{ t('Moeda') }}</label>
-      <select id="rodape-moeda-campo" name="moeda">
-        {% for codigo, rotulo in moeda_opcoes %}
-        <option value="{{ codigo }}"{% if codigo == moeda_escolhida %} selected{% endif %}>{{ rotulo }}</option>
-        {% endfor %}
-      </select>
-    </span>
-    {% endif %}
-    <button type="submit" class="rodape-moeda-botao">{{ t('Aplicar') }}</button>
-  </form>
+  {#- Idioma e moeda ficam só no topo (pedido do usuário, 07/12); aqui
+      fica só a nota da cotação. -#}
   {% if moeda_atual != 'BRL' and moeda_cotacao %}
   <p class="rodape-moeda-nota">{{ t('Preços convertidos de reais pela cotação do Banco Central de {data}.', data=(moeda_cotacao.data[8:10] ~ '/' ~ moeda_cotacao.data[5:7]) if moeda_cotacao.data else '—') }} {{ t('Encomenda, simulador e sua conta seguem em reais, como no Mercado da Steam no Brasil.') }}</p>
   {% elif moeda_escolhida != 'BRL' and moeda_opcoes|length > 1 %}

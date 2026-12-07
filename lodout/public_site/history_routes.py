@@ -13,7 +13,7 @@ from flask import (
     Blueprint, flash, make_response, redirect, render_template, request, session, url_for,
 )
 
-from lodout.localization import localize_name
+from lodout.public_site.i18n import nome_item as localize_name
 from lodout.public_site import fmt, user_vendidos
 from lodout.public_site.auth import csrf_protect, csrf_token, login_required
 from lodout.public_site.rate_limit import (

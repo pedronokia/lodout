@@ -10,6 +10,56 @@
   // (mesma regra do app.js, que esta página não carrega).
   document.documentElement.classList.add("js-ativo");
 
+  // Inglês (07/12): o texto em português é a chave, como no servidor
+  // (i18n.py). Esta página não carrega o app.js.
+  var EN = document.documentElement.getAttribute("data-idioma") === "en";
+  var TEXTOS_EN = {
+    "Lucrar {meta}%": "Profit {meta}%",
+    "copiado · cole em “O comprador paga”": "copied · paste into “Buyer pays”",
+    "não deu: copie à mão": "didn't work: copy it by hand",
+    "Copiado: {n}. Na Steam, cole no campo O comprador paga.": "Copied: {n}. On Steam, paste it into the Buyer pays field.",
+    "Não foi possível copiar. O valor é {n}.": "Could not copy. The value is {n}.",
+    "O comprador paga {a} · você recebe ≈ {b}. Clique para copiar e cole em “O comprador paga” na Steam.": "The buyer pays {a} · you receive ≈ {b}. Click to copy and paste into “Buyer pays” on Steam.",
+    "Copiar {preco}, preço sem prejuízo de {nome}": "Copy {preco}, break-even price for {nome}",
+    "Copiar {preco}, preço para lucrar {meta}% em {nome}": "Copy {preco}, price for a {meta}% profit on {nome}",
+    "A busca do seu inventário está demorando mais que o normal. ": "Fetching your inventory is taking longer than usual. ",
+    "Recarregar a página": "Reload the page",
+    "lucro e preços completos": "profit and prices complete",
+    "Sem conexão: não salvou. Tente de novo.": "No connection: not saved. Try again.",
+    "Muitos valores em pouco tempo: espere alguns segundos e aperte Enter de novo.": "Too many values in a short time: wait a few seconds and press Enter again.",
+    "Não foi possível salvar agora. Tente de novo em instantes.": "Could not save right now. Try again in a moment.",
+    "Não foi possível salvar. Tente de novo.": "Could not save. Try again.",
+    "Remover {nome} da sua lista? Se ele ainda estiver no seu inventário da Steam, volta na próxima atualização, sem o valor pago.": "Remove {nome} from your list? If it is still in your Steam inventory, it comes back on the next update, without the price paid.",
+    "Você recebe ≈ ": "You receive ≈ ",
+    " pelas {n},": " for the {n},",
+    " depois da taxa": " after the fee",
+    "prejuízo": "loss",
+    "lucro": "profit",
+    " cada · ": " each · ",
+    "Já vem o preço do seu anúncio. Corrija se vendeu por outro valor.": "This is your listing price. Correct it if you sold for a different amount.",
+    "Já vem o preço para lucrar {meta}%, o recomendado na sua conta. Corrija se vendeu por outro valor.": "This is the price for a {meta}% profit, the one recommended in your account. Correct it if you sold for a different amount.",
+    "Já vem o preço de hoje. Corrija se vendeu por outro valor.": "This is today's price. Correct it if you sold for a different amount.",
+    "Você recebe (total)": "You receive (total)",
+    "Você recebe": "You receive",
+    "Você pagou (total)": "You paid (total)",
+    "Você pagou": "You paid",
+    "Prejuízo": "Loss",
+    "Lucro": "Profit",
+    "Se vender por esse preço, você recebe ≈ ": "If you sell at this price, you receive ≈ ",
+    "O preço que você informou antes. Mude se alterou o anúncio.": "The price you entered before. Change it if you changed the listing.",
+    "Já vem o preço para lucrar {meta}%, o recomendado na sua conta. Corrija se anunciou por outro valor.": "This is the price for a {meta}% profit, the one recommended in your account. Correct it if you listed it for a different amount.",
+    "Já vem o preço de hoje. Corrija se anunciou por outro valor.": "This is today's price. Correct it if you listed it for a different amount."
+  };
+  function T(texto, valores) {
+    var saida = (EN && TEXTOS_EN[texto]) || texto;
+    if (valores) {
+      Object.keys(valores).forEach(function (k) {
+        saida = saida.split("{" + k + "}").join(String(valores[k]));
+      });
+    }
+    return saida;
+  }
+
   // ============================================================
   // Focus Trap Utility (WCAG 2.4.3 Focus Order, 2.1.1 Keyboard)
   // Reutilizável por todos os <dialog> da página.
@@ -133,7 +183,7 @@
       el.setAttribute("aria-valuetext", meta + "%");
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-meta-rotulo]"), function (el) {
-      el.textContent = "Lucrar " + meta + "%";
+      el.textContent = T("Lucrar {meta}%", { meta: meta });
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-meta-num]"), function (el) {
       el.textContent = String(meta);
@@ -223,7 +273,7 @@
     return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/-/g, " ");
   }
 
-  var formatoReais = window.Intl ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }) : null;
+  var formatoReais = window.Intl ? new Intl.NumberFormat(EN ? "en-US" : "pt-BR", { style: "currency", currency: "BRL" }) : null;
   function reais(v) {
     return formatoReais ? formatoReais.format(v) : "R$ " + v.toFixed(2).replace(".", ",");
   }
@@ -538,14 +588,18 @@
   document.addEventListener("click", function (e) {
     var botao = e.target.closest && e.target.closest("[data-copiar]");
     if (!botao) return;
-    var numero = (botao.textContent.match(/[\d.]+,\d{2}/) || [""])[0];
+    // Em inglês o número aparece "1,234.56"; a Steam (carteira em reais)
+    // recebe "1234,56", então troca o formato antes de copiar.
+    var numero = EN
+      ? ((botao.textContent.match(/[\d,]+\.\d{2}/) || [""])[0]).replace(/,/g, "").replace(".", ",")
+      : (botao.textContent.match(/[\d.]+,\d{2}/) || [""])[0];
     if (!numero) return;
     var avisar = function (ok) {
       botao.classList.toggle("copiado", ok);
-      botao.setAttribute("data-dica", ok ? "copiado · cole em “O comprador paga”" : "não deu: copie à mão");
+      botao.setAttribute("data-dica", ok ? T("copiado · cole em “O comprador paga”") : T("não deu: copie à mão"));
       if (avisoCopia) avisoCopia.textContent = ok
-        ? "Copiado: " + numero + ". Na Steam, cole no campo O comprador paga."
-        : "Não foi possível copiar. O valor é " + numero + ".";
+        ? T("Copiado: {n}. Na Steam, cole no campo O comprador paga.", { n: numero })
+        : T("Não foi possível copiar. O valor é {n}.", { n: numero });
       clearTimeout(botao._copiadoT);
       botao._copiadoT = setTimeout(function () {
         botao.classList.remove("copiado");
@@ -589,11 +643,11 @@
       var campo = tr.querySelector('[data-campo="' + par[0] + '"]');
       var b = campo && campo.closest("[data-copiar]");
       if (!b) return;
-      b.title = "O comprador paga " + reais(par[1]) + " · você recebe ≈ " + reais(par[2]) +
-        ". Clique para copiar e cole em “O comprador paga” na Steam.";
-      b.setAttribute("aria-label", "Copiar " + reais(par[1]) + ", preço " +
-        (par[0] === "empate" ? "sem prejuízo" : "para lucrar " + Math.round(meta * 100) + "%") +
-        (nome ? " de " + nome : ""));
+      b.title = T("O comprador paga {a} · você recebe ≈ {b}. Clique para copiar e cole em “O comprador paga” na Steam.",
+        { a: reais(par[1]), b: reais(par[2]) });
+      b.setAttribute("aria-label", par[0] === "empate"
+        ? T("Copiar {preco}, preço sem prejuízo de {nome}", { preco: reais(par[1]), nome: nome })
+        : T("Copiar {preco}, preço para lucrar {meta}% em {nome}", { preco: reais(par[1]), meta: Math.round(meta * 100), nome: nome }));
     });
   }
   Array.prototype.forEach.call(document.querySelectorAll("tr.linha-posicao"), titulosVenda);
@@ -643,11 +697,11 @@
       setTimeout(tentar, 5000);
     } else {
       buscando.classList.remove("status-inventario-buscando");
-      buscando.textContent = "A busca do seu inventário está demorando mais que o normal. ";
+      buscando.textContent = T("A busca do seu inventário está demorando mais que o normal. ");
       var recarregar = document.createElement("button");
       recarregar.type = "button";
       recarregar.className = "acao-texto";
-      recarregar.textContent = "Recarregar a página";
+      recarregar.textContent = T("Recarregar a página");
       recarregar.addEventListener("click", function () {
         try { window.sessionStorage.removeItem("lodout-conta-recarga"); } catch (erro) { /* ignora */ }
         window.location.reload();
@@ -688,7 +742,7 @@
         }
       } else if (chave === "falta_sub") {
         var c2 = el.closest("[data-card-falta]");
-        el.textContent = totais[chave] || (c2 && c2.classList.contains("card-pronto") ? "lucro e preços completos" : "");
+        el.textContent = totais[chave] || (c2 && c2.classList.contains("card-pronto") ? T("lucro e preços completos") : "");
       } else {
         texto(el, totais[chave]);
       }
@@ -715,19 +769,19 @@
       return;
     }
     aviso.textContent = r.falha === "rede"
-      ? "Sem conexão: não salvou. Tente de novo."
+      ? T("Sem conexão: não salvou. Tente de novo.")
       : r.falha === "pressa"
-        ? "Muitos valores em pouco tempo: espere alguns segundos e aperte Enter de novo."
+        ? T("Muitos valores em pouco tempo: espere alguns segundos e aperte Enter de novo.")
       : r.falha === "servidor"
-        ? "Não foi possível salvar agora. Tente de novo em instantes."
-        : (r.dados && r.dados.erro) || "Não foi possível salvar. Tente de novo.";
+        ? T("Não foi possível salvar agora. Tente de novo em instantes.")
+        : (r.dados && r.dados.erro) || T("Não foi possível salvar. Tente de novo.");
     // Aba velha (saiu e entrou de novo) ou item que saiu em outra aba:
     // só recarregar resolve (revisão 2026-11-16).
     if (r.dados && r.dados.recarregar) {
       var recarregar = document.createElement("button");
       recarregar.type = "button";
       recarregar.className = "acao-texto";
-      recarregar.textContent = "Recarregar a página";
+      recarregar.textContent = T("Recarregar a página");
       recarregar.addEventListener("click", function () {
         liberarSaida = true;
         window.location.reload();
@@ -837,7 +891,7 @@
       dialogo.showModal();
       return;
     }
-    if (window.confirm(form.getAttribute("data-confirmar") || ("Remover " + nome + " da sua lista? Se ele ainda estiver no seu inventário da Steam, volta na próxima atualização, sem o valor pago."))) {
+    if (window.confirm(form.getAttribute("data-confirmar") || T("Remover {nome} da sua lista? Se ele ainda estiver no seu inventário da Steam, volta na próxima atualização, sem o valor pago.", { nome: nome }))) {
       form.submit();
     }
   });
@@ -1120,14 +1174,14 @@
       contaVendi.textContent = "";
       if (!isFinite(preco) || preco <= 0) return;
       var recebe = preco / (1 + taxaVendi) * qtd;
-      contaVendi.appendChild(document.createTextNode("Você recebe ≈ "));
+      contaVendi.appendChild(document.createTextNode(T("Você recebe ≈ ")));
       var forte = document.createElement("strong");
       forte.textContent = reais(recebe);
       contaVendi.appendChild(forte);
-      contaVendi.appendChild(document.createTextNode((qtd > 1 ? " pelas " + qtd + "," : "") + " depois da taxa"));
+      contaVendi.appendChild(document.createTextNode((qtd > 1 ? T(" pelas {n},", { n: qtd }) : "") + T(" depois da taxa")));
       if (custoVendi !== null) {
         var lucro = recebe - custoVendi * qtd;
-        contaVendi.appendChild(document.createTextNode(" · " + (lucro < 0 ? "prejuízo" : "lucro") + " ≈ "));
+        contaVendi.appendChild(document.createTextNode(" · " + (lucro < 0 ? T("prejuízo") : T("lucro")) + " ≈ "));
         var valor = document.createElement("strong");
         valor.className = lucro > 0 ? "valor-positivo" : lucro < 0 ? "valor-negativo" : "";
         valor.textContent = reais(Math.abs(lucro));
@@ -1159,13 +1213,13 @@
       var anuncioVenda = d.getAttribute("data-vendi-anuncio");
       if (anuncioVenda) {
         campoPreco.value = anuncioVenda;
-        if (dica) dica.textContent = "Já vem o preço do seu anúncio. Corrija se vendeu por outro valor.";
+        if (dica) dica.textContent = T("Já vem o preço do seu anúncio. Corrija se vendeu por outro valor.");
       } else if (empateVenda > 0) {
         campoPreco.value = (Math.round(empateVenda * (1 + metaVenda / 100) * 100) / 100).toFixed(2).replace(".", ",");
-        if (dica) dica.textContent = "Já vem o preço para lucrar " + metaVenda + "%, o recomendado na sua conta. Corrija se vendeu por outro valor.";
+        if (dica) dica.textContent = T("Já vem o preço para lucrar {meta}%, o recomendado na sua conta. Corrija se vendeu por outro valor.", { meta: metaVenda });
       } else {
         campoPreco.value = d.getAttribute("data-vendi-preco") || "";
-        if (dica) dica.textContent = "Já vem o preço de hoje. Corrija se vendeu por outro valor.";
+        if (dica) dica.textContent = T("Já vem o preço de hoje. Corrija se vendeu por outro valor.");
       }
       var custo = d.getAttribute("data-vendi-custo");
       custoVendi = custo ? Number(custo) : null;
@@ -1222,15 +1276,15 @@
       preencher("[data-resumo-preco-rotulo]", qtd > 1 ? "O comprador pagou (cada)" : "O comprador pagou");
       preencher("[data-resumo-preco]", reais(preco));
       preencher("[data-resumo-recebe]", reais(recebe));
-      preencher("[data-resumo-recebe-rotulo]", qtd > 1 ? "Você recebe (total)" : "Você recebe");
-      preencher("[data-resumo-pagou-rotulo]", qtd > 1 ? "Você pagou (total)" : "Você pagou");
+      preencher("[data-resumo-recebe-rotulo]", qtd > 1 ? T("Você recebe (total)") : T("Você recebe"));
+      preencher("[data-resumo-pagou-rotulo]", qtd > 1 ? T("Você pagou (total)") : T("Você pagou"));
       formVendi.querySelector("[data-resumo-pagou-linha]").hidden = custoVendi === null;
       var linhaRes = formVendi.querySelector("[data-resumo-resultado-linha]");
       linhaRes.hidden = custoVendi === null;
       if (custoVendi !== null) {
         preencher("[data-resumo-pagou]", reais(custoVendi * qtd));
         var lucro = recebe - custoVendi * qtd;
-        preencher("[data-resumo-resultado-rotulo]", lucro < 0 ? "Prejuízo" : "Lucro");
+        preencher("[data-resumo-resultado-rotulo]", lucro < 0 ? T("Prejuízo") : T("Lucro"));
         preencher("[data-resumo-resultado]", (lucro > 0 ? "+" : lucro < 0 ? "−" : "") + reais(Math.abs(lucro)));
         linhaRes.className = "resumo-venda-resultado" + (lucro > 0 ? " resultado-positivo" : lucro < 0 ? " resultado-negativo" : "");
       }
@@ -1268,14 +1322,14 @@
       var preco = lerAnuncio();
       if (!formLinha || !isFinite(preco) || preco <= 0) return;
       var recebe = preco / (1 + taxaAnuncio);
-      contaAnuncio.appendChild(document.createTextNode("Se vender por esse preço, você recebe ≈ "));
+      contaAnuncio.appendChild(document.createTextNode(T("Se vender por esse preço, você recebe ≈ ")));
       var forte = document.createElement("strong");
       forte.textContent = reais(recebe);
       contaAnuncio.appendChild(forte);
       var custo = formLinha.getAttribute("data-anuncio-custo");
       if (custo) {
         var lucro = recebe - Number(custo);
-        contaAnuncio.appendChild(document.createTextNode(" cada · " + (lucro < 0 ? "prejuízo" : "lucro") + " ≈ "));
+        contaAnuncio.appendChild(document.createTextNode(T(" cada · ") + (lucro < 0 ? T("prejuízo") : T("lucro")) + " ≈ "));
         var valor = document.createElement("strong");
         valor.className = lucro > 0 ? "valor-positivo" : lucro < 0 ? "valor-negativo" : "";
         valor.textContent = reais(Math.abs(lucro));
@@ -1296,13 +1350,13 @@
       var meta = Number((seletor && seletor.value) || 20);
       if (atual) {
         campoAnuncio.value = atual;
-        dicaAnuncio.textContent = "O preço que você informou antes. Mude se alterou o anúncio.";
+        dicaAnuncio.textContent = T("O preço que você informou antes. Mude se alterou o anúncio.");
       } else if (empate > 0) {
         campoAnuncio.value = (Math.round(empate * (1 + meta / 100) * 100) / 100).toFixed(2).replace(".", ",");
-        dicaAnuncio.textContent = "Já vem o preço para lucrar " + meta + "%, o recomendado na sua conta. Corrija se anunciou por outro valor.";
+        dicaAnuncio.textContent = T("Já vem o preço para lucrar {meta}%, o recomendado na sua conta. Corrija se anunciou por outro valor.", { meta: meta });
       } else {
         campoAnuncio.value = form.getAttribute("data-anuncio-preco-hoje") || "";
-        dicaAnuncio.textContent = "Já vem o preço de hoje. Corrija se anunciou por outro valor.";
+        dicaAnuncio.textContent = T("Já vem o preço de hoje. Corrija se anunciou por outro valor.");
       }
       contarAnuncio();
       dialogoAnuncio.showModal();

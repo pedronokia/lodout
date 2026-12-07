@@ -18,10 +18,11 @@ from flask import (
 )
 
 from lodout import portfolio, scan_store
-from lodout.localization import localize_name
+from lodout.localization import localize_name as _localize_name_pt
+from lodout.public_site.i18n import nome_item as localize_name
 from lodout.prices import PriceCache
 from lodout.public_site import (
-    catalogo, fmt, inventario, raridade, steam_openid, user_history, user_portfolio,
+    catalogo, fmt, i18n, inventario, raridade, steam_openid, user_history, user_portfolio,
     user_rewards, user_store, user_trocas, user_vendidos, user_watchlist,
 )
 from lodout.public_site.auth import csrf_protect, csrf_token, login_required
@@ -281,11 +282,11 @@ def _textos_totais(t: dict) -> dict:
     sem = t.get("itens_sem_custo", t.get("unknown_cost")) or 0
     pnl, pct = t.get("pnl"), t.get("pnl_pct")
     if pnl is None:
-        lucro_sub = "informe o valor pago para ver"
+        lucro_sub = i18n.t("informe o valor pago para ver")
     else:
         sinal = "+" if pct and pct > 0.05 else ("\u2212" if pct and pct < -0.05 else "")
-        base = (f"{sinal}{fmt.pct(abs(pct))}% do que você pagou" if pct is not None
-                else "dos itens com o valor pago")
+        base = (i18n.t("{pct}% do que você pagou", pct=f"{sinal}{fmt.pct(abs(pct))}")
+                if pct is not None else i18n.t("dos itens com o valor pago"))
         # Com itens sem valor pago, o lucro é só de parte da carteira: diz
         # de quantos (crítica de 15/11, problema P1). Conta os que entraram
         # na conta de verdade: item com valor pago mas sem preço hoje fica
@@ -293,27 +294,30 @@ def _textos_totais(t: dict) -> dict:
         no_lucro = t.get("itens_no_lucro", t.get("pnl_positions", com))
         sem_preco = max(0, com - no_lucro)
         if (sem or sem_preco) and pct is not None:
-            quantos = "1 item" if no_lucro == 1 else f"{no_lucro} itens"
-            lucro_sub = (f"{sinal}{fmt.pct(abs(pct))}% · só {quantos} com valor pago"
-                         + (" e preço hoje" if sem_preco else ""))
+            lucro_sub = (i18n.tn("{pct}% · só {n} item com valor pago",
+                                 "{pct}% · só {n} itens com valor pago", no_lucro,
+                                 pct=f"{sinal}{fmt.pct(abs(pct))}")
+                         + (i18n.t(" e preço hoje") if sem_preco else ""))
         else:
             lucro_sub = base
     if sem:
-        aviso = (f"{sem} {'item está' if sem == 1 else 'itens estão'} sem o "
-                 "valor pago. Preencha para ver por quanto vender e para "
-                 f"{'ele entrar' if sem == 1 else 'eles entrarem'} no lucro.")
+        aviso = i18n.tn(
+            "{n} item está sem o valor pago. Preencha para ver por quanto vender e para ele entrar no lucro.",
+            "{n} itens estão sem o valor pago. Preencha para ver por quanto vender e para eles entrarem no lucro.",
+            sem)
     else:
         aviso = ""
     falta_valor = float(t.get("market_sem_custo") or 0)
     return {
         "valor": t.get("market_fmt") or fmt.brl(t.get("market")),
-        "valor_sub": f"{n} {'item' if n == 1 else 'itens'}",
+        "valor_sub": i18n.tn("{n} item", "{n} itens", n),
         "liquido": t.get("net_if_sold_fmt") or fmt.brl(t.get("net_if_sold")),
-        "liquido_sub": "recebe " + (t.get('net_if_sold_fmt') or fmt.brl(t.get('net_if_sold'))).replace(" ", "\u00a0") + " depois da taxa",
-        "falta_texto": f"{sem} {'item' if sem == 1 else 'itens'}" if sem else "",
-        "falta_sub": (f"valem {fmt.brl(falta_valor)} hoje" if sem and falta_valor else ""),
+        "liquido_sub": i18n.t("recebe {valor} depois da taxa", valor=(
+            t.get('net_if_sold_fmt') or fmt.brl(t.get('net_if_sold'))).replace(" ", "\u00a0")),
+        "falta_texto": i18n.tn("{n} item", "{n} itens", sem) if sem else "",
+        "falta_sub": (i18n.t("valem {valor} hoje", valor=fmt.brl(falta_valor)) if sem and falta_valor else ""),
         "pago": t.get("cost_known_fmt") or fmt.brl(t.get("cost_known")),
-        "pago_sub": f"em {com} de {n} {'item' if n == 1 else 'itens'}",
+        "pago_sub": i18n.tn("em {com} de {n} item", "em {com} de {n} itens", n, com=com),
         "lucro": fmt.brl(pnl) if pnl is not None else "—",
         "lucro_sub": lucro_sub,
         "lucro_classe": ("valor-positivo" if pnl and pnl > 0 else
@@ -793,7 +797,7 @@ def _nome_parecido(name: str) -> "str | None":
     bons = []
     for linha in catalogo.parecidos(alvo, limite=12):
         nome_s = linha.get("nome") or ""
-        texto = catalogo.texto_busca(nome_s + " " + localize_name(nome_s))
+        texto = catalogo.texto_busca(nome_s + " " + _localize_name_pt(nome_s))
         if all(p in texto for p in palavras):
             bons.append(nome_s)
     if desgaste:
@@ -858,7 +862,7 @@ def editar_custo(name: str):
             user_portfolio.update_position_cost(steamid, name, cost, lote=lote)
     if quer_json:
         if erro:
-            return jsonify({"ok": False, "erro": erro}), 400
+            return jsonify({"ok": False, "erro": i18n.traduzir(erro)}), 400
         todas = user_portfolio.load_positions(steamid)
         alvo_idx = next(
             (i for i, p in enumerate(todas)
@@ -888,7 +892,7 @@ def editar_custo(name: str):
             "lucro_fmt": row.get("pnl_fmt") if pnl is not None else None,
             "lucro_pct_fmt": row.get("pnl_pct_fmt") or "",
             "empate": round(row["empate"], 4) if row.get("empate") else None,
-            "confira": row.get("confira") or "",
+            "confira": i18n.traduzir(row.get("confira") or ""),
             "lucro": round(pnl, 4) if pnl is not None else None,
             "lucro_classe": ("valor-positivo" if pnl and pnl > 0 else
                              "valor-negativo" if pnl and pnl < 0 else ""),

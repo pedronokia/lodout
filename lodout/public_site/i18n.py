@@ -26,6 +26,8 @@ PAGINAS_TRADUZIDAS = frozenset({
     "index", "item_detail", "ranking_page",
     "metodo", "faq", "glossario", "sobre", "como_usar", "privacidade",
     "status", "changelog_page", "novidades", "comparar", "api_docs", "offline",
+    "account.conta", "account.excluir_confirmar", "watchlist.listar",
+    "history.listar", "rewards.listar",
 })
 
 _IDIOMA: "contextvars.ContextVar[str]" = contextvars.ContextVar("lodout_idioma", default="pt")
@@ -59,6 +61,14 @@ def t(texto: str, **valores) -> str:
     if texto[:1].isupper() and saida[:1].islower():
         saida = saida[:1].upper() + saida[1:]
     return saida
+
+
+def nome_item(nome: str) -> str:
+    """Nome do item para mostrar: em português (desgaste e caixa
+    traduzidos) ou, com a visita em inglês, o nome original do Mercado.
+    Igual ao `server.localize_name`, para as rotas da conta."""
+    from lodout.localization import localize_name
+    return (nome or "") if ingles() else localize_name(nome)
 
 
 def tn(singular: str, plural: str, quantidade: int, **valores) -> str:

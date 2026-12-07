@@ -11,7 +11,7 @@
   {% include "partials/_styles.html" %}
 </head>
 <body class="pagina-conta">
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -22,13 +22,13 @@
     {% include "partials/_aviso_idioma.html" %}
     {% from "partials/_hero_base.html" import hero_centered %}
     {{ hero_centered(
-    title="Recompensas e bordas",
-    subtitle="Conquistas de uso do Lodout que liberam molduras para o seu avatar.",
+    title=t("Recompensas e bordas"),
+    subtitle=t("Conquistas de uso do Lodout que liberam molduras para o seu avatar."),
     eyebrow=none,
     image=none,
     badge=none,
     actions=[
-        {'label': 'Abrir na Steam', 'href': 'https://steamcommunity.com/my/inventory/#730', 'target': '_blank', 'rel': 'noopener', 'class': 'conta-acao-topo', 'aria-label': 'Abrir seu inventário na Steam (nova aba)'},
+        {'label': t('Abrir na Steam'), 'href': 'https://steamcommunity.com/my/inventory/#730', 'target': '_blank', 'rel': 'noopener', 'class': 'conta-acao-topo', 'aria-label': t('Abrir seu inventário na Steam (nova aba)')},
     ],
     variant="recompensas",
     classes_extra="pagina-recompensas",
@@ -40,13 +40,13 @@
     {% if mensagens %}
     <div class="mensagens-conta" role="status" aria-live="polite">
       {% for cat, texto in mensagens %}
-      <p class="banner-aviso{{ ' banner-aviso-alerta' if cat == 'erro' else '' }}">{{ texto }}</p>
+      <p class="banner-aviso{{ ' banner-aviso-alerta' if cat == 'erro' else '' }}">{{ texto|trad }}</p>
       {% endfor %}
     </div>
     {% endif %}
     {% endwith %}
 
-    <section class="recompensas-resumo" aria-label="Prévia da borda equipada">
+    <section class="recompensas-resumo" aria-label="{{ t('Prévia da borda equipada') }}">
       <div class="recompensas-resumo-perfil">
         <div class="recompensa-preview-avatar-caixa">
           {% if avatar_local %}
@@ -56,22 +56,22 @@
           {% endif %}
         </div>
         <div class="recompensas-resumo-texto">
-          <div class="recompensas-resumo-cabecalho"><p class="recompensas-resumo-nome" translate="no">{{ usuario.persona_name if usuario and usuario.persona_name else 'Sua conta' }}</p><span class="recompensa-patente">{{ recompensas.patente }}</span></div>
+          <div class="recompensas-resumo-cabecalho"><p class="recompensas-resumo-nome" translate="no">{{ usuario.persona_name if usuario and usuario.persona_name else t('Sua conta') }}</p><span class="recompensa-patente">{{ recompensas.patente|trad }}</span></div>
           <p class="recompensas-resumo-status">
             {% if recompensas.borda_equipada_obj %}
-            Borda ativa: <strong>{{ recompensas.borda_equipada_obj.nome }}</strong>
+            {{ th('Borda ativa: <strong>{v1}</strong>', v1=recompensas.borda_equipada_obj.nome|trad) }}
             {% else %}
-            Nenhuma borda equipada no momento
+            {{ t('Nenhuma borda equipada no momento') }}
             {% endif %}
-            · <span class="recompensas-contagem">{{ recompensas.desbloqueadas_n }} de {{ recompensas.total_n }} desbloqueadas</span>
+            · <span class="recompensas-contagem">{{ t('{a} de {b} desbloqueadas', a=recompensas.desbloqueadas_n, b=recompensas.total_n) }}</span>
           </p>
-          <progress class="recompensas-barra-total" max="{{ recompensas.total_n }}" value="{{ recompensas.desbloqueadas_n }}" aria-label="{{ recompensas.desbloqueadas_n }} de {{ recompensas.total_n }} bordas desbloqueadas"></progress>
+          <progress class="recompensas-barra-total" max="{{ recompensas.total_n }}" value="{{ recompensas.desbloqueadas_n }}" aria-label="{{ t('{a} de {b} bordas desbloqueadas', a=recompensas.desbloqueadas_n, b=recompensas.total_n) }}"></progress>
           {% set prox = recompensas.proxima_patente %}
           <p class="recompensas-proxima-patente">
             {% if prox %}
-            Próxima patente: <strong>{{ prox.nome }}</strong> · {{ "falta 1 borda" if prox.faltam == 1 else ("faltam " ~ prox.faltam ~ " bordas") }}
+            {{ th('Próxima patente: <strong>{v1}</strong>', v1=prox.nome|trad) }} · {{ tn('falta {n} borda', 'faltam {n} bordas', prox.faltam) }}
             {% else %}
-            Patente máxima alcançada — todas as {{ recompensas.total_n }} bordas desbloqueadas.
+            {{ t('Patente máxima alcançada — todas as {n} bordas desbloqueadas.', n=recompensas.total_n) }}
             {% endif %}
           </p>
         </div>
@@ -81,15 +81,15 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="borda" value="">
         {% if filtro_ativo and filtro_ativo != 'todas' %}<input type="hidden" name="filtro" value="{{ filtro_ativo }}">{% endif %}
-        <button type="submit" class="botao-secundario recompensa-btn-remover">Remover borda</button>
+        <button type="submit" class="botao-secundario recompensa-btn-remover">{{ t('Remover borda') }}</button>
       </form>
       {% endif %}
       {% if recompensas.trilha_patentes %}
-      <ol class="recompensas-trilha" aria-label="Escala de patentes do Lodout">
+      <ol class="recompensas-trilha" aria-label="{{ t('Escala de patentes do Lodout') }}">
         {% for etapa in recompensas.trilha_patentes %}
         <li class="recompensas-trilha-item trilha-{{ etapa.estado }}"{% if etapa.estado == 'atual' %} aria-current="step"{% endif %}>
-          <span class="recompensas-trilha-meta">{{ etapa.minimo }}{% if etapa.minimo == 1 %} borda{% else %} bordas{% endif %}</span>
-          <span class="recompensas-trilha-nome">{{ etapa.nome }}</span>
+          <span class="recompensas-trilha-meta">{{ tn('{n} borda', '{n} bordas', etapa.minimo) }}</span>
+          <span class="recompensas-trilha-nome">{{ etapa.nome|trad }}</span>
         </li>
         {% endfor %}
       </ol>
@@ -97,11 +97,11 @@
     </section>
 
     <div class="recompensas-barra-topo">
-      <h2 class="secao-titulo" id="bordas-disponiveis">Bordas do avatar</h2>
-      <nav class="recompensas-filtros" aria-label="Filtrar bordas">
-        <a href="{{ url_for('rewards.listar') }}" class="recompensas-filtro-link{{ ' ativo' if filtro_ativo == 'todas' else '' }}"{% if filtro_ativo == 'todas' %} aria-current="page"{% endif %}>Todas <span class="recompensas-filtro-qtd">{{ recompensas.total_n }}</span></a>
-        <a href="{{ url_for('rewards.listar', filtro='desbloqueadas') }}" class="recompensas-filtro-link{{ ' ativo' if filtro_ativo == 'desbloqueadas' else '' }}"{% if filtro_ativo == 'desbloqueadas' %} aria-current="page"{% endif %}>Desbloqueadas <span class="recompensas-filtro-qtd">{{ recompensas.desbloqueadas_n }}</span></a>
-        <a href="{{ url_for('rewards.listar', filtro='bloqueadas') }}" class="recompensas-filtro-link{{ ' ativo' if filtro_ativo == 'bloqueadas' else '' }}"{% if filtro_ativo == 'bloqueadas' %} aria-current="page"{% endif %}>Bloqueadas <span class="recompensas-filtro-qtd">{{ recompensas.bloqueadas_n }}</span></a>
+      <h2 class="secao-titulo" id="bordas-disponiveis">{{ t('Bordas do avatar') }}</h2>
+      <nav class="recompensas-filtros" aria-label="{{ t('Filtrar bordas') }}">
+        <a href="{{ url_for('rewards.listar') }}" class="recompensas-filtro-link{{ ' ativo' if filtro_ativo == 'todas' else '' }}"{% if filtro_ativo == 'todas' %} aria-current="page"{% endif %}>{{ t('Todas') }} <span class="recompensas-filtro-qtd">{{ recompensas.total_n }}</span></a>
+        <a href="{{ url_for('rewards.listar', filtro='desbloqueadas') }}" class="recompensas-filtro-link{{ ' ativo' if filtro_ativo == 'desbloqueadas' else '' }}"{% if filtro_ativo == 'desbloqueadas' %} aria-current="page"{% endif %}>{{ t('Desbloqueadas') }} <span class="recompensas-filtro-qtd">{{ recompensas.desbloqueadas_n }}</span></a>
+        <a href="{{ url_for('rewards.listar', filtro='bloqueadas') }}" class="recompensas-filtro-link{{ ' ativo' if filtro_ativo == 'bloqueadas' else '' }}"{% if filtro_ativo == 'bloqueadas' %} aria-current="page"{% endif %}>{{ t('Bloqueadas') }} <span class="recompensas-filtro-qtd">{{ recompensas.bloqueadas_n }}</span></a>
       </nav>
     </div>
     {% if itens_visiveis %}
@@ -118,23 +118,23 @@
           </div>
           <div class="recompensa-card-titulos">
             <div class="recompensa-card-linha-titulo">
-              <h3 class="recompensa-nome">{{ b.nome }}</h3>
+              <h3 class="recompensa-nome">{{ b.nome|trad }}</h3>
               {% if b.equipada %}
-              <span class="recompensa-selo recompensa-selo-ativa">Equipada</span>
+              <span class="recompensa-selo recompensa-selo-ativa">{{ t('Equipada') }}</span>
               {% elif b.desbloqueada %}
-              <span class="recompensa-selo recompensa-selo-ok">Desbloqueada</span>
+              <span class="recompensa-selo recompensa-selo-ok">{{ t('Desbloqueada') }}</span>
               {% else %}
-              <span class="recompensa-selo recompensa-selo-travada">Bloqueada</span>
+              <span class="recompensa-selo recompensa-selo-travada">{{ t('Bloqueada') }}</span>
               {% endif %}
             </div>
-            <p class="recompensa-subtitulo">{{ b.conquista }} · {{ b.raridade_label }}</p>
+            <p class="recompensa-subtitulo">{{ b.conquista|trad }} · {{ b.raridade_label|trad }}</p>
           </div>
         </div>
-        <p class="recompensa-desc">{{ b.descricao }}</p>
+        <p class="recompensa-desc">{{ b.descricao|trad }}</p>
         <div class="recompensa-card-rodape">
           <div class="recompensa-progresso-bloco">
-            <span class="recompensa-progresso-txt">{{ b.progresso_txt }}</span>
-            <progress class="recompensa-progresso-barra" max="{{ b.progresso_meta }}" value="{{ b.progresso_atual }}" aria-label="Progresso de {{ b.nome }}: {{ b.progresso_txt }}"></progress>
+            <span class="recompensa-progresso-txt">{{ b.progresso_txt|trad }}</span>
+            <progress class="recompensa-progresso-barra" max="{{ b.progresso_meta }}" value="{{ b.progresso_atual }}" aria-label="{{ t('Progresso de {nome}: {progresso}', nome=b.nome|trad, progresso=b.progresso_txt|trad) }}"></progress>
           </div>
           {% if b.equipada or b.desbloqueada %}
           <form method="post" action="{{ url_for('rewards.equipar') }}" class="recompensa-acao-form">
@@ -142,15 +142,15 @@
             <input type="hidden" name="borda" value="{{ '' if b.equipada else b.id }}">
             {% if filtro_ativo and filtro_ativo != 'todas' %}<input type="hidden" name="filtro" value="{{ filtro_ativo }}">{% endif %}
             {% if b.equipada %}
-            <button type="submit" class="botao-secundario recompensa-btn">Remover</button>
+            <button type="submit" class="botao-secundario recompensa-btn">{{ t('Remover') }}</button>
             {% else %}
-            <button type="submit" class="botao-acao recompensa-btn">Equipar borda</button>
+            <button type="submit" class="botao-acao recompensa-btn">{{ t('Equipar borda') }}</button>
             {% endif %}
           </form>
           {% elif b.acao_endpoint %}
-          <a class="botao-secundario recompensa-btn recompensa-btn-link" href="{{ url_for(b.acao_endpoint) }}">{{ b.acao_label }}</a>
+          <a class="botao-secundario recompensa-btn recompensa-btn-link" href="{{ url_for(b.acao_endpoint) }}">{{ b.acao_label|trad }}</a>
           {% else %}
-          <button type="button" class="botao-secundario recompensa-btn" disabled aria-disabled="true">Bloqueada</button>
+          <button type="button" class="botao-secundario recompensa-btn" disabled aria-disabled="true">{{ t('Bloqueada') }}</button>
           {% endif %}
         </div>
       </article>
@@ -159,17 +159,17 @@
     {% else %}
     <p class="recompensas-vazio">
       {% if filtro_ativo == 'bloqueadas' %}
-      Todas as bordas desta coleção já foram desbloqueadas.
+      {{ t('Todas as bordas desta coleção já foram desbloqueadas.') }}
       {% else %}
-      Nenhuma borda encontrada neste filtro.
+      {{ t('Nenhuma borda encontrada neste filtro.') }}
       {% endif %}
     </p>
     {% endif %}
 
     {% if parceiros_compra %}
     <section class="conta-revenda onde-comprar recompensas-parceiros" aria-labelledby="titulo-parceiros-recompensas">
-      <h2 class="conta-revenda-titulo" id="titulo-parceiros-recompensas">Lojas parceiras</h2>
-      <p class="recompensas-parceiros-intro">Opções externas para pesquisar, comprar ou trocar skins fora do Mercado da Steam.</p>
+      <h2 class="conta-revenda-titulo" id="titulo-parceiros-recompensas">{{ t('Lojas parceiras') }}</h2>
+      <p class="recompensas-parceiros-intro">{{ t('Opções externas para pesquisar, comprar ou trocar skins fora do Mercado da Steam.') }}</p>
       <ul class="lista-parceiros-compra">
         {% for p in parceiros_compra %}
         <li class="parceiro-compra-item">
@@ -180,14 +180,14 @@
             {{ logo_loja(p, "logo-loja logo-loja-grande") }}
         <span class="parceiro-compra-corpo">
               <strong class="parceiro-compra-nome">{{ p.nome }}</strong>
-              <span class="parceiro-compra-resumo">{{ p.resumo }}{% if p.cupom %} · Cupom <code translate="no">{{ p.cupom }}</code>{% endif %}</span>
+              <span class="parceiro-compra-resumo">{{ p.resumo|trad }}{% if p.cupom %} · {{ t('Cupom') }} <code translate="no">{{ p.cupom }}</code>{% endif %}</span>
             </span>
-            <span class="parceiro-compra-acao">Acessar {{ icone("seta-direita") }}</span>
+            <span class="parceiro-compra-acao">{{ t('Acessar') }} {{ icone("seta-direita") }}</span>
           </a>
         </li>
         {% endfor %}
       </ul>
-      <p class="conta-revenda-nota">Links de parceiros: clicar aqui não desbloqueia bordas nem altera sua patente. Se você comprar ou trocar por eles, o Lodout pode receber uma comissão sem custo extra para você.</p>
+      <p class="conta-revenda-nota">{{ t('Links de parceiros: clicar aqui não desbloqueia bordas nem altera sua patente. Se você comprar ou trocar por eles, o Lodout pode receber uma comissão sem custo extra para você.') }}</p>
     </section>
     {% endif %}
   </main>

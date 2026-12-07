@@ -18,7 +18,7 @@ from flask import (
 )
 
 from lodout import alerts, scan_store, signals
-from lodout.localization import localize_name
+from lodout.public_site.i18n import nome_item as localize_name
 from lodout.prices import PriceCache
 from lodout.public_site import (
     encomenda,
