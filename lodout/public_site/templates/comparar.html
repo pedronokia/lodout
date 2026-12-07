@@ -1,7 +1,7 @@
 {% from "partials/_icons.html" import icone %}
 {% from "partials/_logo_loja.html" import logo_loja with context %}
 <!doctype html>
-<html lang="pt-BR">
+<html lang="{{ html_lang|default('pt-BR') }}" data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,13 +23,14 @@
 </head>
 <body>
   <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
-  <header class="topo">
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
     </div>
   </header>
 
   <main id="conteudo">
+    {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">Comparar itens</h1>
       <p class="descricao-pagina">Preço, nota e risco lado a lado, com os dados da última coleta{% if idade_coleta %} ({{ idade_coleta }}){% endif %}.</p>
@@ -141,7 +142,7 @@
     {% endif %}
   </main>
 
-  <footer class="rodape">
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
     {% include "partials/_rodape_links.html" %}
   </footer>
   <p class="visualmente-oculto" aria-live="polite" data-copiado></p>

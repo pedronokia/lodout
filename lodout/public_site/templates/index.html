@@ -1,6 +1,6 @@
 {% from "partials/_icons.html" import icone %}
 <!doctype html>
-<html lang="pt-BR">
+<html lang="{{ html_lang|default('pt-BR') }}" data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -298,13 +298,14 @@
   {% endmacro %}
 
   {% set n_filtros = (1 if exterior_sel else 0) + (1 if raridade_filtro_sel else 0) + (1 if nota_min_sel is not none else 0) + (1 if preco_max_sel is not none else 0) + (1 if liquidez_min_sel else 0) + (1 if versao_sel else 0) %}
-  <header class="topo topo-larga">
+  <header class="topo topo-larga"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
     </div>
   </header>
 
   <main id="conteudo" class="pagina-inicial">
+    {% include "partials/_aviso_idioma.html" %}
     {# Mensagem de uma ação que termina aqui (ex.: conta excluída). #}
     {% include "partials/_mensagens.html" %}
     {# O <h1> diz do que é o site (o logo é <p>). Era oculto: no celular,
@@ -661,7 +662,7 @@
     {% endif %}
   </main>
 
-  <footer class="rodape">
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
     {% include "partials/_rodape_links.html" %}
   </footer>
 

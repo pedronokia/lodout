@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="{{ html_lang|default('pt-BR') }}" data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,13 +12,14 @@
 </head>
 <body>
   <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
-  <header class="topo">
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       <div class="titulo-logo">{% include "partials/_logo.html" %}</div>
     </div>
   </header>
 
   <main id="conteudo" class="pagina-texto">
+    {% include "partials/_aviso_idioma.html" %}
     {# Revisão 2026-11-16: o formulário veio de uma página aberta antes de
        sair e entrar de novo (o código de segurança dela não vale mais).
        Nada foi alterado; a saída é abrir a página de novo. #}
@@ -34,7 +35,7 @@
     </div>
   </main>
 
-  <footer class="rodape">
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
     <p class="versao">Lodout · <a href="{{ url_for('status') }}">Status</a></p>
     {% include "partials/_rodape_links.html" %}
   </footer>

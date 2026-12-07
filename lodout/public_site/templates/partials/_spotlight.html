@@ -1,21 +1,21 @@
 {% from "partials/_icons.html" import icone %}
-<div id="spotlight-overlay" class="spotlight-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Busca rápida">
+<div id="spotlight-overlay" class="spotlight-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="{{ t('Busca rápida') }}">
   <div class="spotlight-modal">
     <div class="spotlight-topo">
       <span class="spotlight-icone" aria-hidden="true">{{ icone("lupa") }}</span>
-      <input type="text" id="spotlight-input" class="spotlight-input" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-controls="spotlight-resultados" aria-expanded="false" placeholder="Buscar entre 33.000 skins e caixas... (ex.: redline, asiimov)" autocomplete="off" spellcheck="false" aria-label="Digite o nome da skin ou caixa">
-      <button type="button" class="spotlight-filtro-btn" id="spotlight-filtro-btn" title="Filtrar catálogo" aria-label="Filtros">{{ icone("filtro") }}<span>Filtros</span></button>
-      <button type="button" class="spotlight-fechar" id="spotlight-fechar" aria-label="Fechar busca rápida"><kbd>Esc</kbd>{{ icone("fechar") }}</button>
+      <input type="text" id="spotlight-input" class="spotlight-input" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-controls="spotlight-resultados" aria-expanded="false" placeholder="{{ t('Buscar entre 33.000 skins e caixas... (ex.: redline, asiimov)') }}" autocomplete="off" spellcheck="false" aria-label="{{ t('Digite o nome da skin ou caixa') }}">
+      <button type="button" class="spotlight-filtro-btn" id="spotlight-filtro-btn" title="{{ t('Filtrar catálogo') }}" aria-label="{{ t('Filtros') }}">{{ icone("filtro") }}<span>{{ t('Filtros') }}</span></button>
+      <button type="button" class="spotlight-fechar" id="spotlight-fechar" aria-label="{{ t('Fechar busca rápida') }}"><kbd>Esc</kbd>{{ icone("fechar") }}</button>
     </div>
-    <div id="spotlight-resultados" class="spotlight-resultados" role="listbox" aria-label="Resultados da busca rápida">
+    <div id="spotlight-resultados" class="spotlight-resultados" role="listbox" aria-label="{{ t('Resultados da busca rápida') }}">
       <div class="spotlight-dica-inicial">
-        <p class="spotlight-dica-texto">Digite o nome em português ou inglês para buscar instantaneamente no catálogo e nas notas do Lodout.</p>
+        <p class="spotlight-dica-texto">{{ t('Digite o nome em português ou inglês para buscar instantaneamente no catálogo e nas notas do Lodout.') }}</p>
       </div>
     </div>
     <div class="spotlight-rodape">
-      <span class="spotlight-atalho"><kbd>↑</kbd><kbd>↓</kbd> navegar</span>
-      <span class="spotlight-atalho"><kbd>Enter</kbd> abrir item</span>
-      <span class="spotlight-atalho"><kbd>Esc</kbd> fechar</span>
+      <span class="spotlight-atalho"><kbd>↑</kbd><kbd>↓</kbd> {{ t('navegar') }}</span>
+      <span class="spotlight-atalho"><kbd>Enter</kbd> {{ t('abrir item') }}</span>
+      <span class="spotlight-atalho"><kbd>Esc</kbd> {{ t('fechar') }}</span>
     </div>
   </div>
 </div>

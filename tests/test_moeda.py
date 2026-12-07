@@ -119,10 +119,11 @@ def client(monkeypatch, tmp_path):
 
 def test_rodape_so_oferece_moeda_com_cotacao(client):
     body = client.get("/").data.decode("utf-8")
-    assert "rodape-moeda" not in body           # sem cotação: só real, sem seletor
+    assert 'id="rodape-moeda-campo"' not in body  # sem cotação: só real, sem seletor de moeda
+    assert 'id="rodape-idioma-campo"' in body     # o idioma aparece sempre
     _gravar_cotacoes()
     body = client.get("/").data.decode("utf-8")
-    assert '<form class="rodape-moeda" action="/preferencias/moeda" method="get">' in body
+    assert '<form class="rodape-moeda" action="/preferencias" method="get">' in body
     assert '<option value="USD">Dólar (US$)</option>' in body
     assert '<option value="EUR">Euro (€)</option>' in body
     assert '<option value="BRL" selected>Real (R$)</option>' in body

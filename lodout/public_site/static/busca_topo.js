@@ -5,26 +5,42 @@
 (function () {
   "use strict";
 
+  // Inglês (07/12): o <html data-idioma> diz a língua da visita; os textos
+  // ficam em português no código e trocam aqui.
+  var IDIOMA = document.documentElement.getAttribute("data-idioma") || "pt";
+  var MOEDA = document.documentElement.getAttribute("data-moeda") || "BRL";
+  var EN = {
+    "Buscar skin ou caixa": "Search for a skin or case",
+    "Digite o nome em português ou inglês para buscar instantaneamente no catálogo e nas notas do Lodout.": "Type the name in English or Portuguese to search the catalog and the Lodout scores instantly.",
+    "Nenhum item encontrado para": "No item found for",
+    "Sem nota hoje": "No score today",
+    "Digite pelo menos 2 letras para buscar...": "Type at least 2 letters to search...",
+    "Muitas buscas seguidas — aguarde alguns segundos.": "Too many searches in a row — wait a few seconds.",
+    "Não foi possível buscar agora. Tente novamente.": "Could not search right now. Please try again.",
+    "Nota": "Score"
+  };
+  function T(texto) { return (IDIOMA === "en" && EN[texto]) || texto; }
+
   // ============================================================
   // Menu da conta (05/12): <details class="menu-conta"> abre e fecha
   // sozinho; aqui só fecha ao clicar fora, com Esc (o foco volta para a
   // pílula) e ao abrir a busca.
   // ============================================================
   function fecharMenusConta(exceto) {
-    var abertos = document.querySelectorAll("details.menu-conta[open]");
+    var abertos = document.querySelectorAll("details.menu-conta[open], details.menu-exibicao[open]");
     for (var i = 0; i < abertos.length; i++) {
       if (abertos[i] !== exceto) abertos[i].open = false;
     }
   }
 
   document.addEventListener("click", function (e) {
-    var dentro = e.target && e.target.closest ? e.target.closest("details.menu-conta") : null;
+    var dentro = e.target && e.target.closest ? e.target.closest("details.menu-conta, details.menu-exibicao") : null;
     fecharMenusConta(dentro);
   });
 
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    var aberto = document.querySelector("details.menu-conta[open]");
+    var aberto = document.querySelector("details.menu-conta[open], details.menu-exibicao[open]");
     if (!aberto) return;
     aberto.open = false;
     var resumo = aberto.querySelector("summary");
@@ -128,7 +144,7 @@
     var circ = 2 * Math.PI * 16;
     var dash = (circ * s / 100).toFixed(2);
     return '<span class="nota nota-mini spotlight-item-nota' + (s >= 100 ? " nota-tres-digitos" : "") + " " + classeNota(s) +
-      '" role="img" aria-label="Nota ' + s + ' de 100">' +
+      '" role="img" aria-label="' + T("Nota") + ' ' + s + '">' +
       '<svg class="nota-anel" viewBox="0 0 40 40" aria-hidden="true" focusable="false">' +
       '<circle class="nota-anel-fundo" cx="20" cy="20" r="16"></circle>' +
       '<circle class="nota-anel-progresso" cx="20" cy="20" r="16" stroke-dasharray="' + dash + " " + circ.toFixed(2) + '"></circle></svg>' +
@@ -176,13 +192,13 @@
       fecharMenusConta();
       cancelarBuscaPendente();
       var estreita = window.matchMedia && window.matchMedia("(max-width: 640px)").matches;
-      input.setAttribute("placeholder", estreita ? "Buscar skin ou caixa" : dicaLonga);
+      input.setAttribute("placeholder", estreita ? T("Buscar skin ou caixa") : dicaLonga);
       overlay.hidden = false;
       overlay.removeAttribute("aria-hidden");
       input.value = "";
       mostrarMensagem(
         "spotlight-dica-inicial",
-        "Digite o nome em português ou inglês para buscar instantaneamente no catálogo e nas notas do Lodout."
+        T("Digite o nome em português ou inglês para buscar instantaneamente no catálogo e nas notas do Lodout.")
       );
       focusTrap.activate();
     }
@@ -304,7 +320,7 @@
       resultados.removeAttribute("aria-busy");
       limparAtivo();
       if (!lista.length) {
-        mostrarMensagem("spotlight-sem-resultado", 'Nenhum item encontrado para "' + q + '".');
+        mostrarMensagem("spotlight-sem-resultado", T("Nenhum item encontrado para") + ' "' + q + '".');
         return;
       }
       var html = "";
@@ -318,7 +334,7 @@
         // "Catálogo", palavra interna).
         var scoreHtml = (typeof item.score === "number")
           ? anelNota(Math.round(item.score))
-          : '<span class="spotlight-item-sem-score">Sem nota hoje</span>';
+          : '<span class="spotlight-item-sem-score">' + T("Sem nota hoje") + '</span>';
         var precoHtml = item.preco_fmt ? '<span class="spotlight-item-preco">' + escapeHtml(item.preco_fmt) + "</span>" : "";
         var rarClasse = item.raridade_classe ? " " + escapeHtml(item.raridade_classe) : "";
         html += '<a id="spotlight-opt-' + i + '" class="spotlight-item' + rarClasse + '" href="' + escapeHtml(item.url || ("/item/" + encodeURIComponent(item.nome))) + '" role="option" aria-selected="false">' +
@@ -342,10 +358,10 @@
       resultados.removeAttribute("aria-busy");
       var q = input.value.trim();
       if (q.length < 2) {
-        mostrarMensagem("spotlight-dica-inicial", "Digite pelo menos 2 letras para buscar...");
+        mostrarMensagem("spotlight-dica-inicial", T("Digite pelo menos 2 letras para buscar..."));
         return;
       }
-      var chave = q.toLowerCase().replace(/\s+/g, " ");
+      var chave = IDIOMA + "|" + MOEDA + "|" + q.toLowerCase().replace(/\s+/g, " ");
       var emCache = lerCache(chave);
       if (emCache) {
         renderizarResultados(emCache, q);
@@ -359,7 +375,7 @@
           controlador = new AbortController();
           opcoes.signal = controlador.signal;
         }
-        fetch("/api/sugestoes?q=" + encodeURIComponent(q), opcoes)
+        fetch("/api/sugestoes?q=" + encodeURIComponent(q) + "&l=" + IDIOMA + "&m=" + MOEDA, opcoes)
           .then(function (res) {
             if (res.status === 429) return { erro: "limite" };
             if (!res.ok) return { erro: "servidor" };
@@ -370,11 +386,11 @@
             if (minhaSeq !== seqBusca || overlay.hidden || input.value.trim() !== q) return;
             resultados.removeAttribute("aria-busy");
             if (resp.erro === "limite") {
-              mostrarMensagem("spotlight-sem-resultado", "Muitas buscas seguidas — aguarde alguns segundos.");
+              mostrarMensagem("spotlight-sem-resultado", T("Muitas buscas seguidas — aguarde alguns segundos."));
               return;
             }
             if (resp.erro || !Array.isArray(resp.lista)) {
-              mostrarMensagem("spotlight-sem-resultado", "Não foi possível buscar agora. Tente novamente.");
+              mostrarMensagem("spotlight-sem-resultado", T("Não foi possível buscar agora. Tente novamente."));
               return;
             }
             gravarCache(chave, resp.lista);
@@ -384,7 +400,7 @@
             if (err && err.name === "AbortError") return;
             if (minhaSeq !== seqBusca || overlay.hidden) return;
             resultados.removeAttribute("aria-busy");
-            mostrarMensagem("spotlight-sem-resultado", "Não foi possível buscar agora. Tente novamente.");
+            mostrarMensagem("spotlight-sem-resultado", T("Não foi possível buscar agora. Tente novamente."));
           });
       }, 150);
     });
@@ -493,7 +509,7 @@
     var y = window.scrollY;
     var ativo = document.activeElement;
     var preso = !celular.matches || y < 120
-      || topo.querySelector(".menu-conta[open]")
+      || topo.querySelector(".menu-conta[open], .menu-exibicao[open]")
       || (ativo && ativo !== document.body && linha.contains(ativo)
           && !ativo.closest(".nav-inferior"));
     if (preso) mostrar();

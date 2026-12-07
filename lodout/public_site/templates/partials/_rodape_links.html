@@ -1,7 +1,6 @@
 <div class="rodape-marca">
-  <a class="rodape-marca-nome" href="{{ url_for('index') }}" aria-label="Lodout — página inicial"><span class="rodape-marca-logo">{% include "partials/_logo_svg.html" %}</span></a>
-  <p>Análise do mercado de skins de <span class="sem-quebra">Counter-Strike 2</span>, com dados públicos do
-  Mercado da Steam. Não é afiliado à Valve nem recomendação de investimento.</p>
+  <a class="rodape-marca-nome" href="{{ url_for('index') }}" aria-label="{{ t('Lodout — página inicial') }}"><span class="rodape-marca-logo">{% include "partials/_logo_svg.html" %}</span></a>
+  <p>{{ th('Análise do mercado de skins de <span class="sem-quebra">Counter-Strike 2</span>, com dados públicos do Mercado da Steam. Não é afiliado à Valve nem recomendação de investimento.') }}</p>
   {% if coleta_quando %}
   {# Frescor dos dados em toda página (era só na home). Cor + texto: o
      atraso também muda a frase, não só a bolinha. #}
@@ -9,64 +8,75 @@
      roda entre as coletas completas -- por isso pode ser mais recente
      que a "coleta completa" da página inicial (auditoria 28/11). Onde a
      página já avisa o atraso (faixa da home), o rodapé não repete. #}
-  <p class="rodape-frescor{{ ' rodape-frescor-atrasada' if coleta_atrasada else '' }}" title="Conta também a atualização rápida do Top 20, feita entre as coletas completas.">
+  <p class="rodape-frescor{{ ' rodape-frescor-atrasada' if coleta_atrasada else '' }}" title="{{ t('Conta também a atualização rápida do Top 20, feita entre as coletas completas.') }}">
     <span class="rodape-frescor-ponto" aria-hidden="true"></span>
-    {% if coleta_atrasada and not aviso_atraso_na_pagina %}Dados atrasados: última atualização {{ coleta_quando }}{% elif coleta_atrasada %}Última atualização {{ coleta_quando }}{% else %}Dados atualizados {{ coleta_quando }}{% endif %}
+    {% if coleta_atrasada and not aviso_atraso_na_pagina %}{{ t('Dados atrasados: última atualização {quando}', quando=coleta_quando|trad) }}{% elif coleta_atrasada %}{{ t('Última atualização {quando}', quando=coleta_quando|trad) }}{% else %}{{ t('Dados atualizados {quando}', quando=coleta_quando|trad) }}{% endif %}
     · <a href="{{ url_for('status') }}">Status</a>
   </p>
   {% endif %}
-  {#- Troca de moeda (07/12). Formulário GET: funciona sem JavaScript e
-      não cria sessão para quem não entrou (ver escolher_moeda). Só aparece
-      quando há cotação de pelo menos uma moeda além do real. -#}
-  {% if moeda_opcoes and moeda_opcoes|length > 1 %}
-  <form class="rodape-moeda" action="{{ url_for('escolher_moeda') }}" method="get">
+  {#- Idioma e moeda (07/12). Formulário GET: funciona sem JavaScript e
+      não cria sessão para quem não entrou (ver escolher_preferencias). A
+      moeda só aparece com cotação de pelo menos uma moeda além do real. -#}
+  <form class="rodape-moeda" action="{{ url_for('escolher_preferencias') }}" method="get">
     <input type="hidden" name="voltar" value="{{ request.full_path if request.query_string else request.path }}">
-    <label for="rodape-moeda-campo">Moeda</label>
-    <select id="rodape-moeda-campo" name="moeda">
-      {% for codigo, rotulo in moeda_opcoes %}
-      <option value="{{ codigo }}"{% if codigo == moeda_escolhida %} selected{% endif %}>{{ rotulo }}</option>
-      {% endfor %}
-    </select>
-    <button type="submit" class="rodape-moeda-botao">Aplicar</button>
+    <span class="rodape-moeda-campo">
+      <label for="rodape-idioma-campo">{{ t('Idioma') }}</label>
+      <select id="rodape-idioma-campo" name="idioma">
+        {% for codigo, rotulo in idioma_opcoes %}
+        <option value="{{ codigo }}" lang="{{ 'en' if codigo == 'en' else 'pt-BR' }}"{% if codigo == idioma %} selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+    </span>
+    {% if moeda_opcoes and moeda_opcoes|length > 1 %}
+    <span class="rodape-moeda-campo">
+      <label for="rodape-moeda-campo">{{ t('Moeda') }}</label>
+      <select id="rodape-moeda-campo" name="moeda">
+        {% for codigo, rotulo in moeda_opcoes %}
+        <option value="{{ codigo }}"{% if codigo == moeda_escolhida %} selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+    </span>
+    {% endif %}
+    <button type="submit" class="rodape-moeda-botao">{{ t('Aplicar') }}</button>
   </form>
   {% if moeda_atual != 'BRL' and moeda_cotacao %}
-  <p class="rodape-moeda-nota">Preços convertidos de reais pela cotação do Banco Central{% if moeda_cotacao.data %} de {{ moeda_cotacao.data[8:10] }}/{{ moeda_cotacao.data[5:7] }}{% endif %}. Encomenda, simulador e sua conta seguem em reais, como no Mercado da Steam no Brasil.</p>
-  {% elif moeda_escolhida != 'BRL' %}
-  <p class="rodape-moeda-nota">Nesta página os valores ficam em reais, como no Mercado da Steam no Brasil.</p>
-  {% endif %}
+  <p class="rodape-moeda-nota">{{ t('Preços convertidos de reais pela cotação do Banco Central de {data}.', data=(moeda_cotacao.data[8:10] ~ '/' ~ moeda_cotacao.data[5:7]) if moeda_cotacao.data else '—') }} {{ t('Encomenda, simulador e sua conta seguem em reais, como no Mercado da Steam no Brasil.') }}</p>
+  {% elif moeda_escolhida != 'BRL' and moeda_opcoes|length > 1 %}
+  <p class="rodape-moeda-nota">{{ t('Nesta página os valores ficam em reais, como no Mercado da Steam no Brasil.') }}</p>
   {% endif %}
 </div>
-<nav class="rodape-nav" aria-label="Navegação do site">
+<nav class="rodape-nav" aria-label="{{ t('Navegação do site') }}">
   <div class="rodape-nav-grupo">
-    <h2>Explorar</h2>
-    <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Início</a>
+    <h2>{{ t('Explorar') }}</h2>
+    <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>{{ t('Início') }}</a>
     <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
-    <a href="{{ url_for('novidades') }}"{% if request.endpoint == 'novidades' %} aria-current="page"{% endif %}>Novidades</a>
+    <a href="{{ url_for('novidades') }}"{% if request.endpoint == 'novidades' %} aria-current="page"{% endif %}>{{ t('Novidades') }}</a>
     <a href="{{ url_for('status') }}"{% if request.endpoint == 'status' %} aria-current="page"{% endif %}>Status</a>
-    <a href="{{ url_for('changelog_page') }}"{% if request.endpoint == 'changelog_page' %} aria-current="page"{% endif %}>Mudanças</a>
+    <a href="{{ url_for('changelog_page') }}"{% if request.endpoint == 'changelog_page' %} aria-current="page"{% endif %}>{{ t('Mudanças') }}</a>
   </div>
   <div class="rodape-nav-grupo">
-    <h2>Entenda</h2>
-    <a href="{{ url_for('como_usar') }}"{% if request.endpoint == 'como_usar' %} aria-current="page"{% endif %}>Como usar</a>
-    <a href="{{ url_for('metodo') }}"{% if request.endpoint == 'metodo' %} aria-current="page"{% endif %}>Método</a>
+    <h2>{{ t('Entenda') }}</h2>
+    <a href="{{ url_for('como_usar') }}"{% if request.endpoint == 'como_usar' %} aria-current="page"{% endif %}>{{ t('Como usar') }}</a>
+    <a href="{{ url_for('metodo') }}"{% if request.endpoint == 'metodo' %} aria-current="page"{% endif %}>{{ t('Método') }}</a>
     <a href="{{ url_for('faq') }}"{% if request.endpoint == 'faq' %} aria-current="page"{% endif %}>FAQ</a>
-    <a href="{{ url_for('glossario') }}"{% if request.endpoint == 'glossario' %} aria-current="page"{% endif %}>Glossário</a>
-    <a href="{{ url_for('sobre') }}"{% if request.endpoint == 'sobre' %} aria-current="page"{% endif %}>Sobre</a>
+    <a href="{{ url_for('glossario') }}"{% if request.endpoint == 'glossario' %} aria-current="page"{% endif %}>{{ t('Glossário') }}</a>
+    <a href="{{ url_for('sobre') }}"{% if request.endpoint == 'sobre' %} aria-current="page"{% endif %}>{{ t('Sobre') }}</a>
   </div>
   <div class="rodape-nav-grupo">
-    <h2>Mais</h2>
+    <h2>{{ t('Mais') }}</h2>
     <a href="{{ url_for('api_docs') }}"{% if request.endpoint == 'api_docs' %} aria-current="page"{% endif %}>API</a>
     <a href="{{ url_for('feed') }}">RSS</a>
-    <a href="{{ url_for('privacidade') }}"{% if request.endpoint == 'privacidade' %} aria-current="page"{% endif %}>Privacidade</a>
+    <a href="{{ url_for('privacidade') }}"{% if request.endpoint == 'privacidade' %} aria-current="page"{% endif %}>{{ t('Privacidade') }}</a>
   </div>
 </nav>
 {# Visitas em frase de gente ("357 visitas hoje · 8.465 no total") em
    vez de "Lodout v1.0.0 (20261114-...) · Hoje: · Total:"; a versão e o
    build ficam no title, pra conferir deploy passando o mouse. #}
+{%- set _sep = "," if idioma == "en" else "." -%}
 <div class="rodape-base">
-  <p class="versao">Criado por <a href="https://steamcommunity.com/profiles/76561199685192075" target="_blank" rel="noopener">nokia</a></p>
+  <p class="versao">{{ t('Criado por') }} <a href="https://steamcommunity.com/profiles/76561199685192075" target="_blank" rel="noopener">nokia</a></p>
   {# "N pessoas no site agora" (pedido 17/11): abas que deram sinal nos
      últimos 3 min (online.py). online.js atualiza o número a cada minuto. #}
-  <p class="versao rodape-versao" title="Lodout {{ versao }}"><span class="rodape-online" data-online title="Pessoas com o Lodout aberto nos últimos 3 minutos"{{ '' if online_agora else ' hidden' }}><span class="rodape-online-ponto" aria-hidden="true"></span><strong data-online-n>{{ "{:,}".format(online_agora or 0)|replace(",", ".") }}</strong>&nbsp;<span class="rodape-online-rotulo">online</span></span>{{ "{:,}".format(visitas_hoje or 0)|replace(",", ".") }} {{ "visita" if visitas_hoje == 1 else "visitas" }} hoje · {{ "{:,}".format(visitas_total or 0)|replace(",", ".") }} no total</p>
+  <p class="versao rodape-versao" title="Lodout {{ versao }}"><span class="rodape-online" data-online title="{{ t('Pessoas com o Lodout aberto nos últimos 3 minutos') }}"{{ '' if online_agora else ' hidden' }}><span class="rodape-online-ponto" aria-hidden="true"></span><strong data-online-n>{{ "{:,}".format(online_agora or 0)|replace(",", _sep) }}</strong>&nbsp;<span class="rodape-online-rotulo">online</span></span>{{ tn('{n} visita hoje', '{n} visitas hoje', visitas_hoje or 0, n="{:,}".format(visitas_hoje or 0)|replace(",", _sep)) }} · {{ t('{n} no total', n="{:,}".format(visitas_total or 0)|replace(",", _sep)) }}</p>
 </div>
 <script src="{{ static_v('online.js') }}" defer></script>

@@ -16391,6 +16391,8 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     width: 160px;
     height: 160px;
   }
+  /* 07/12: idioma e moeda só no rodapé no celular (topo sem espaço). */
+  header.topo .menu-exibicao { display: none; }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -24014,6 +24016,11 @@ footer.rodape .rodape-moeda {
   font-size: var(--fs-xs);
   color: var(--text-muted);
 }
+footer.rodape .rodape-moeda-campo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
 footer.rodape .rodape-moeda select {
   min-height: 32px;
   width: auto;
@@ -24047,4 +24054,97 @@ footer.rodape .rodape-moeda-nota {
   margin-top: var(--sp-2);
   font-size: var(--fs-2xs);
   color: var(--text-muted);
+}
+/* 07/12: idioma e moeda no topo ([globo PT · R$ ▾]). Mesmo desenho do
+   menu da conta: <details>, painel à direita, opção atual com check. */
+.menu-exibicao {
+  position: relative;
+  display: inline-flex;
+}
+.menu-exibicao > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.menu-exibicao > summary::-webkit-details-marker { display: none; }
+.menu-exibicao > summary::marker { content: ""; }
+header.topo .exibicao-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--chrome-texto);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+header.topo .exibicao-pill .icone-ui { width: 16px; height: 16px; }
+header.topo .exibicao-pill:hover { color: var(--chrome-texto-forte); }
+header.topo .exibicao-pill:focus-visible { outline: 2px solid var(--chrome-foco); outline-offset: 2px; }
+header.topo .menu-exibicao[open] > .exibicao-pill {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--text-bright);
+}
+.menu-exibicao-painel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.menu-exibicao[open] .menu-exibicao-painel { animation: menu-conta-entra 0.12s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .menu-exibicao[open] .menu-exibicao-painel { animation: none; }
+}
+.menu-exibicao-titulo {
+  margin: 4px 10px 2px;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+.menu-exibicao-titulo + ul + .menu-exibicao-titulo { margin-top: 8px; }
+.menu-exibicao-painel ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.menu-exibicao-painel a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.menu-exibicao-painel a:hover { background: var(--surface-hover); color: var(--text-bright); }
+.menu-exibicao-painel a[aria-current="true"] { color: var(--text-bright); }
+.menu-exibicao-painel a .icone-ui { width: 14px; height: 14px; color: var(--accent-bright); }
+.menu-exibicao-painel a:focus-visible { outline: 2px solid var(--chrome-foco); outline-offset: -2px; }
+/* Aviso das páginas ainda só em português (inglês por partes). */
+.aviso-idioma {
+  margin: 0 0 var(--sp-3);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
 }

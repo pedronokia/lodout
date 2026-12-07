@@ -37,7 +37,11 @@ def moeda_atual() -> str:
 
 
 def _dinheiro(v: float, simbolo: str) -> str:
-    texto = f"{simbolo} {abs(v):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    # Inglês (07/12): "US$ 1,234.56"; português: "US$ 1.234,56".
+    from lodout.public_site import i18n
+    texto = f"{simbolo} {abs(v):,.2f}"
+    if not i18n.ingles():
+        texto = texto.replace(",", "X").replace(".", ",").replace("X", ".")
     return ("\u2212" + texto) if round(v, 2) < 0 else texto
 
 
@@ -73,7 +77,8 @@ def pct(v: "float | None") -> str:
     """1 casa decimal, vírgula -- sem o '%' (quem chama decide o rótulo)."""
     if v is None:
         return "—"
-    return f"{v:.1f}".replace(".", ",")
+    from lodout.public_site import i18n
+    return f"{v:.1f}" if i18n.ingles() else f"{v:.1f}".replace(".", ",")
 
 
 def data_hora_br(ts: float) -> str:

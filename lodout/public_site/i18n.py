@@ -1,0 +1,109 @@
+"""Idioma da visita (07/12, pedido do usuário: "o site precisa da opção
+pra trocar de moeda e idioma"; escolheu inglês e "por partes").
+
+O texto em português é a CHAVE: `t("Início")` devolve "Home" quando a
+visita escolheu inglês e a tradução existe; sem tradução, o português
+fica (nunca quebra a página). As traduções ficam em `i18n_en.py`.
+
+O idioma vem do cookie `pref_idioma` (`server._idioma_da_visita`) e vale
+só durante a requisição; fora de uma página (worker, Discord, API,
+imagens) é sempre português. Páginas ainda não traduzidas mostram topo
+e rodapé em inglês e um aviso no corpo (`PAGINAS_TRADUZIDAS`).
+"""
+from __future__ import annotations
+
+import contextvars
+import re
+
+from markupsafe import Markup, escape
+
+from lodout.public_site import i18n_en
+
+IDIOMAS = {"pt": "Português", "en": "English"}
+# Endpoints cujo corpo já está em inglês. Os demais mostram o aviso
+# "This page is only in Portuguese for now" (topo e rodapé traduzidos).
+PAGINAS_TRADUZIDAS = frozenset({"index", "item_page", "ranking_page"})
+
+_IDIOMA: "contextvars.ContextVar[str]" = contextvars.ContextVar("lodout_idioma", default="pt")
+
+
+def usar_idioma(codigo: str) -> contextvars.Token:
+    return _IDIOMA.set(codigo if codigo in IDIOMAS else "pt")
+
+
+def voltar_idioma(token: contextvars.Token) -> None:
+    _IDIOMA.reset(token)
+
+
+def idioma_atual() -> str:
+    return _IDIOMA.get()
+
+
+def ingles() -> bool:
+    return _IDIOMA.get() == "en"
+
+
+def t(texto: str, **valores) -> str:
+    """Texto na língua da visita. Com `valores`, preenche `{nome}` depois
+    de traduzir (a tradução usa os mesmos nomes)."""
+    if ingles():
+        texto = i18n_en.TEXTOS.get(texto, texto)
+    return texto.format(**valores) if valores else texto
+
+
+def tn(singular: str, plural: str, quantidade: int, **valores) -> str:
+    """Singular/plural: `tn("{n} item", "{n} itens", n)`. `{n}` é a
+    quantidade, a menos que `valores` traga um `n` já formatado."""
+    valores.setdefault("n", quantidade)
+    return t(singular if quantidade == 1 else plural, **valores)
+
+
+def th(texto: str, **valores) -> Markup:
+    """Como `t`, para texto que já traz HTML (links, <strong>): a chave e
+    a tradução são HTML confiável do próprio código; os `valores` são
+    escapados."""
+    base = Markup(t(texto))
+    return base.format(**{k: escape(v) for k, v in valores.items()}) if valores else base
+
+
+# ------------------------------------------------------- textos prontos
+# Motivos da nota (nascem em português no worker, signals.py, e ficam
+# gravados assim), "há 3 h" etc.: a tradução é por padrão, na hora de
+# mostrar (filtro `|trad`).
+
+def traduzir(texto: "str | None") -> "str | None":
+    if not texto or not ingles() or not isinstance(texto, str):
+        return texto
+    exato = i18n_en.MOTIVOS.get(texto)
+    if exato is None:
+        exato = i18n_en.TEXTOS.get(texto)
+    if exato is not None:
+        return exato
+    for padrao, troca in _PADROES:
+        m = padrao.fullmatch(texto)
+        if m:
+            return troca(m)
+    return texto
+
+
+def _num(s: str) -> str:
+    """"1.234,5" (português) -> "1,234.5"."""
+    return s.replace(".", "\0").replace(",", ".").replace("\0", ",")
+
+
+def _compilar():
+    """PADROES: (regex, troca). `troca` é texto com {0}, {1}...
+    (os grupos, números passados para o formato em inglês) ou uma função
+    que recebe o match."""
+    saida = []
+    for padrao, troca in i18n_en.PADROES:
+        if isinstance(troca, str):
+            def _f(m, _troca=troca):
+                return _troca.format(*(_num(g or "") for g in m.groups()))
+            saida.append((re.compile(padrao), _f))
+        else:
+            saida.append((re.compile(padrao), troca))
+    return tuple(saida)
+
+
+_PADROES = _compilar()

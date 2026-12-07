@@ -1,21 +1,21 @@
 {% from "partials/_icons.html" import icone %}
-<nav class="nav-principal" aria-label="Navegação principal">
-  <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Início</a>
+<nav class="nav-principal" aria-label="{{ t('Navegação principal') }}">
+  <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>{{ t('Início') }}</a>
   <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
-  <a href="{{ url_for('metodo') }}"{% if request.endpoint == 'metodo' %} aria-current="page"{% endif %}>Método</a>
+  <a href="{{ url_for('metodo') }}"{% if request.endpoint == 'metodo' %} aria-current="page"{% endif %}>{{ t('Método') }}</a>
   <a href="{{ url_for('faq') }}"{% if request.endpoint == 'faq' %} aria-current="page"{% endif %}>FAQ</a>
   <a href="{{ url_for('status') }}"{% if request.endpoint == 'status' %} aria-current="page"{% endif %}>Status</a>
 </nav>
 <div class="topo-busca-grupo">
-  <button type="button" class="botao-spotlight-gatilho" id="gatilho-spotlight" title="Buscar skin ou caixa (Ctrl+K)" aria-label="Buscar skin ou caixa">
+  <button type="button" class="botao-spotlight-gatilho" id="gatilho-spotlight" title="{{ t('Buscar skin ou caixa') }} (Ctrl+K)" aria-label="{{ t('Buscar skin ou caixa') }}">
     {{ icone("lupa") }}
-    <span class="spotlight-gatilho-txt">Buscar</span>
+    <span class="spotlight-gatilho-txt">{{ t('Buscar') }}</span>
     <kbd class="spotlight-gatilho-kbd" aria-hidden="true">Ctrl K</kbd>
   </button>
   <span class="topo-busca-divisor" aria-hidden="true"></span>
-  <button type="button" class="botao-filtro-topo{{ ' ativo' if n_filtros and n_filtros > 0 else '' }}" id="gatilho-filtros-topo" title="Filtros do catálogo" aria-label="Filtros" aria-expanded="false">
+  <button type="button" class="botao-filtro-topo{{ ' ativo' if n_filtros and n_filtros > 0 else '' }}" id="gatilho-filtros-topo" title="{{ t('Filtros do catálogo') }}" aria-label="{{ t('Filtros') }}" aria-expanded="false">
     {{ icone("filtro") }}
-    <span class="filtro-topo-txt">Filtros</span>
+    <span class="filtro-topo-txt">{{ t('Filtros') }}</span>
     {# O número é só decorativo para o nome acessível: o botão se chama
        "Filtros" (o texto visível, pra comando de voz) e o painel lista os
        filtros ativos. Sem `aria-hidden`, o "3" entraria no texto visível e
@@ -30,28 +30,30 @@
      clicar fora, com Esc ou ao abrir a busca. #}
   {% set _paginas_conta = ('account.conta', 'watchlist.listar', 'watchlist.listar_favoritos', 'history.listar', 'rewards.listar') %}
   <span class="barra-acoes">
+    {% include "partials/_menu_exibicao.html" %}
     <details class="menu-conta">
-      <summary class="conta-pill{{ ' ativo' if request.endpoint in _paginas_conta else '' }}" title="Menu da conta{{ (": " ~ usuario.persona_name) if usuario and usuario.persona_name else "" }}">
+      <summary class="conta-pill{{ ' ativo' if request.endpoint in _paginas_conta else '' }}" title="{{ t('Menu da conta') }}{{ (": " ~ usuario.persona_name) if usuario and usuario.persona_name else "" }}">
         {% if avatar_local %}
         <img class="conta-avatar{% if avatar_borda_classe %} {{ avatar_borda_classe }}{% endif %}" src="{{ url_for('account.avatar', t=48) }}" srcset="{{ url_for('account.avatar', t=24) }} 1x, {{ url_for('account.avatar', t=48) }} 2x, {{ url_for('account.avatar', t=72) }} 3x" alt="" width="24" height="24" decoding="sync">
         {% endif %}
-        <span class="visualmente-oculto">Menu da conta: </span><span class="conta-nome">{{ usuario.persona_name if usuario and usuario.persona_name else "Conta" }}</span>
+        <span class="visualmente-oculto">{{ t('Menu da conta') }}: </span><span class="conta-nome">{{ usuario.persona_name if usuario and usuario.persona_name else t("Conta") }}</span>
         <span class="conta-seta" aria-hidden="true">{{ icone("chevron-baixo") }}</span>
-        {% if novidades_favoritos %}<span class="conta-ponto-novidade" aria-hidden="true"></span><span class="visualmente-oculto"> ({{ novidades_favoritos }} {{ "novidade" if novidades_favoritos == 1 else "novidades" }} nos favoritos)</span>{% endif %}
+        {% if novidades_favoritos %}<span class="conta-ponto-novidade" aria-hidden="true"></span><span class="visualmente-oculto"> ({{ tn("{n} novidade nos favoritos", "{n} novidades nos favoritos", novidades_favoritos) }})</span>{% endif %}
       </summary>
-      <nav class="menu-conta-lista" aria-label="Páginas da conta">
-        <p class="menu-conta-quem">Conectado como <strong>{{ usuario.persona_name if usuario and usuario.persona_name else "sua conta Steam" }}</strong></p>
-        <a href="{{ url_for('account.conta') }}"{% if request.endpoint == 'account.conta' %} aria-current="page"{% endif %}>{{ icone("caixa") }}<span>Inventário</span></a>
-        <a href="{{ url_for('watchlist.listar') }}"{% if request.endpoint in ('watchlist.listar', 'watchlist.listar_favoritos') %} aria-current="page"{% endif %}>{{ icone("favorito") }}<span>Favoritos</span>{% if novidades_favoritos %}<span class="badge-novidades" title="{{ novidades_favoritos }} {{ 'favorito mudou' if novidades_favoritos == 1 else 'favoritos mudaram' }} desde a sua última visita"><span aria-hidden="true">{{ novidades_favoritos }}</span><span class="visualmente-oculto">, {{ novidades_favoritos }} {{ "novidade" if novidades_favoritos == 1 else "novidades" }}</span></span>{% endif %}</a>
-        <a href="{{ url_for('history.listar') }}"{% if request.endpoint == 'history.listar' %} aria-current="page"{% endif %}>{{ icone("grafico") }}<span>Histórico</span></a>
-        <a href="{{ url_for('rewards.listar') }}"{% if request.endpoint == 'rewards.listar' %} aria-current="page"{% endif %}>{{ icone("recompensa") }}<span>Recompensas</span></a>
-        <a class="menu-conta-sair" href="{{ url_for('account.logout') }}">{{ icone("sair") }}<span>Sair</span></a>
+      <nav class="menu-conta-lista" aria-label="{{ t('Páginas da conta') }}">
+        <p class="menu-conta-quem">{{ t('Conectado como') }} <strong>{{ usuario.persona_name if usuario and usuario.persona_name else t("sua conta Steam") }}</strong></p>
+        <a href="{{ url_for('account.conta') }}"{% if request.endpoint == 'account.conta' %} aria-current="page"{% endif %}>{{ icone("caixa") }}<span>{{ t('Inventário') }}</span></a>
+        <a href="{{ url_for('watchlist.listar') }}"{% if request.endpoint in ('watchlist.listar', 'watchlist.listar_favoritos') %} aria-current="page"{% endif %}>{{ icone("favorito") }}<span>{{ t('Favoritos') }}</span>{% if novidades_favoritos %}<span class="badge-novidades" title="{{ tn('{n} favorito mudou desde a sua última visita', '{n} favoritos mudaram desde a sua última visita', novidades_favoritos) }}"><span aria-hidden="true">{{ novidades_favoritos }}</span><span class="visualmente-oculto">, {{ tn("{n} novidade", "{n} novidades", novidades_favoritos) }}</span></span>{% endif %}</a>
+        <a href="{{ url_for('history.listar') }}"{% if request.endpoint == 'history.listar' %} aria-current="page"{% endif %}>{{ icone("grafico") }}<span>{{ t('Histórico') }}</span></a>
+        <a href="{{ url_for('rewards.listar') }}"{% if request.endpoint == 'rewards.listar' %} aria-current="page"{% endif %}>{{ icone("recompensa") }}<span>{{ t('Recompensas') }}</span></a>
+        <a class="menu-conta-sair" href="{{ url_for('account.logout') }}">{{ icone("sair") }}<span>{{ t('Sair') }}</span></a>
       </nav>
     </details>
   </span>
 {% else %}
   <span class="entrar-cta">
-    <a class="conta-link-entrar" href="{{ url_for('account.login') }}" aria-label="Entrar com Steam">{{ icone("steam") }}<span>Entrar<span class="entrar-com-steam"> com Steam</span></span></a>
+    {% include "partials/_menu_exibicao.html" %}
+    <a class="conta-link-entrar" href="{{ url_for('account.login') }}" aria-label="{{ t('Entrar com Steam') }}">{{ icone("steam") }}<span>{{ t('Entrar') }}<span class="entrar-com-steam"> {{ t('com Steam') }}</span></span></a>
   </span>
 {% endif %}
 {# Navegação inferior fixa no celular (item #20 da lista de melhorias):
@@ -59,10 +61,10 @@
    barra, ao alcance do polegar. No desktop fica `display:none`. Só
    páginas que já incluem este partial ganham a barra (as páginas
    internas de admin não incluem, de propósito). #}
-<nav class="nav-inferior" aria-label="Navegação principal no celular">
-  <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>{{ icone("inicio") }}<span>Início</span></a>
+<nav class="nav-inferior" aria-label="{{ t('Navegação principal no celular') }}">
+  <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>{{ icone("inicio") }}<span>{{ t('Início') }}</span></a>
   <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>{{ icone("ranking") }}<span>Ranking</span></a>
-  <a href="{{ url_for('metodo') }}"{% if request.endpoint == 'metodo' %} aria-current="page"{% endif %}>{{ icone("metodo") }}<span>Método</span></a>
+  <a href="{{ url_for('metodo') }}"{% if request.endpoint == 'metodo' %} aria-current="page"{% endif %}>{{ icone("metodo") }}<span>{{ t('Método') }}</span></a>
   <a href="{{ url_for('faq') }}"{% if request.endpoint == 'faq' %} aria-current="page"{% endif %}>{{ icone("ajuda") }}<span>FAQ</span></a>
   <a href="{{ url_for('status') }}"{% if request.endpoint == 'status' %} aria-current="page"{% endif %}>{{ icone("grafico") }}<span>Status</span></a>
 </nav>

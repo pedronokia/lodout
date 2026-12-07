@@ -47,11 +47,17 @@ from lodout import (
     recommendations, scan_store, scan_targets, signals, steam_news,
 )
 from lodout._paths import DATA_DIR, atomic_write_bytes
-from lodout.localization import localize_name
+from lodout.localization import localize_name as _localize_name_pt
+
+
+def localize_name(nome: str) -> str:
+    """Nome do item para mostrar: em português (tradução do desgaste e da
+    caixa) ou, com a visita em inglês, o nome original do Mercado."""
+    return (nome or "") if i18n.ingles() else _localize_name_pt(nome)
 from lodout.public_site import (
     afiliados, backtest_diario, buscas, catalogo, changelog, charts, db_backup,
     discord_notify, encomenda,
-    erro_stats, estaticos_minificados, fmt, icon_cache, latencia,
+    erro_stats, estaticos_minificados, fmt, i18n, icon_cache, latencia,
     notas_historico, og_cards, online,
     profile_fetcher,
     raridade, rate_limit,
@@ -65,6 +71,10 @@ _MOEDAS_ESCOLHA = ("BRL", "USD", "EUR")
 _ROTAS_SEMPRE_REAIS = ("/api/", "/og/", "/feed", "/rss", "/sitemap", "/admin",
                        "/static/", "/icone/", "/robots", "/preferencias/")
 _COOKIE_MOEDA_S = 365 * 24 * 3600
+# Sugestões da busca rápida: cache privado (do navegador da pessoa), então
+# seguem o idioma e a moeda da visita; a busca_topo.js põe os dois no
+# endereço para o cache não misturar.
+_API_NA_ESCOLHA_DA_VISITA = ("/api/sugestoes",)
 # Ícone: CDN estático da Steam (steamstatic.com), não o market/inventory
 # rate-limited -- cacheado localmente via `icon_cache.py` (2a rodada,
 # 2026-10-25) pela rota `/icone/<hash>.webp` abaixo. Esta constante
@@ -424,6 +434,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["rotulo_caixa"] = _rotulo_caixa
     app.jinja_env.filters["rotulo_caixa_curto"] = _rotulo_caixa_curto
     app.jinja_env.filters["motivo_sem_pontos"] = _motivo_sem_pontos
+    app.jinja_env.filters["trad"] = i18n.traduzir
     app.jinja_env.filters["pontos_fmt"] = _pontos_fmt
     app.jinja_env.filters["motivo_fmt"] = _motivo_fmt
     app.jinja_env.filters["liquidez_label"] = _liquidez_label
@@ -453,7 +464,8 @@ def create_app() -> Flask:
         codigo = (request.cookies.get("pref_moeda") or "").upper()
         if codigo not in _MOEDAS_ESCOLHA or codigo == "BRL":
             return None
-        if request.blueprint or request.path.startswith(_ROTAS_SEMPRE_REAIS):
+        if request.blueprint or (request.path.startswith(_ROTAS_SEMPRE_REAIS)
+                                 and request.path not in _API_NA_ESCOLHA_DA_VISITA):
             return None
         cot = cotacoes.ler().get(codigo)
         if not cot:
@@ -467,37 +479,76 @@ def create_app() -> Flask:
     def _moeda_volta_a_real(_exc=None):
         fmt.usar_moeda("BRL", 1.0)
 
-    @app.route("/preferencias/moeda")
-    def escolher_moeda():
-        """Grava a moeda escolhida no rodapé e volta para a mesma página.
-        GET de propósito: é só uma preferência de exibição (como
-        `pref_ver`), sem dado da pessoa, e assim quem não entrou não
-        ganha cookie de sessão por causa do rodapé."""
-        codigo = (request.args.get("moeda") or "").upper()
-        voltar = request.args.get("voltar") or "/"
+    @app.before_request
+    def _idioma_da_visita():
+        """Idioma (07/12): o cookie `pref_idioma` decide a língua do topo,
+        do rodapé e das páginas já traduzidas (`i18n.PAGINAS_TRADUZIDAS`).
+        API, imagem, feeds e admin ficam em português."""
+        i18n.usar_idioma("pt")
+        if (request.path.startswith(_ROTAS_SEMPRE_REAIS)
+                and request.path not in _API_NA_ESCOLHA_DA_VISITA):
+            return None
+        if request.cookies.get("pref_idioma") == "en":
+            i18n.usar_idioma("en")
+        return None
+
+    @app.teardown_request
+    def _idioma_volta_ao_portugues(_exc=None):
+        i18n.usar_idioma("pt")
+
+    def _destino_seguro(voltar: "str | None") -> str:
+        voltar = voltar or "/"
         if (not voltar.startswith("/") or voltar.startswith("//")
                 or "\\" in voltar or len(voltar) > 600):
-            voltar = "/"
-        resp = redirect(voltar, code=303)
+            return "/"
+        return voltar
+
+    @app.route("/preferencias")
+    def escolher_preferencias():
+        """Grava idioma e/ou moeda (seletor do rodapé e do topo) e volta
+        para a mesma página. GET de propósito: é só uma preferência de
+        exibição (como `pref_ver`), sem dado da pessoa, e assim quem não
+        entrou não ganha cookie de sessão por causa do seletor."""
+        resp = redirect(_destino_seguro(request.args.get("voltar")), code=303)
         resp.headers["Cache-Control"] = "no-store"
         resp.headers["X-Robots-Tag"] = "noindex"
+        seguro = app.config["SESSION_COOKIE_SECURE"]
+        codigo = (request.args.get("moeda") or "").upper()
         if codigo == "BRL":
-            resp.delete_cookie("pref_moeda", samesite="Lax",
-                               secure=app.config["SESSION_COOKIE_SECURE"])
+            resp.delete_cookie("pref_moeda", samesite="Lax", secure=seguro)
         elif codigo in _MOEDAS_ESCOLHA:
             resp.set_cookie("pref_moeda", codigo, max_age=_COOKIE_MOEDA_S,
-                            samesite="Lax", httponly=True,
-                            secure=app.config["SESSION_COOKIE_SECURE"])
+                            samesite="Lax", httponly=True, secure=seguro)
+        idioma = (request.args.get("idioma") or "").lower()
+        if idioma == "pt":
+            resp.delete_cookie("pref_idioma", samesite="Lax", secure=seguro)
+        elif idioma in i18n.IDIOMAS:
+            resp.set_cookie("pref_idioma", idioma, max_age=_COOKIE_MOEDA_S,
+                            samesite="Lax", httponly=True, secure=seguro)
         return resp
+
+    @app.route("/preferencias/moeda")
+    def escolher_moeda():
+        """Endereço da 1ª versão do seletor (só moeda)."""
+        return escolher_preferencias()
 
     @app.context_processor
     def _inject_moeda():
         disponiveis = cotacoes.ler()
         escolhida = (request.cookies.get("pref_moeda") or "BRL").upper()
-        opcoes = [("BRL", "Real (R$)")]
-        opcoes += [(c, r) for c, r in (("USD", "Dólar (US$)"), ("EUR", "Euro (€)"))
+        opcoes = [("BRL", i18n.t("Real (R$)"))]
+        opcoes += [(c, i18n.t(r)) for c, r in (("USD", "Dólar (US$)"), ("EUR", "Euro (€)"))
                    if c in disponiveis]
+        ingles = i18n.ingles()
+        traduzida = request.endpoint in i18n.PAGINAS_TRADUZIDAS
         return {
+            "idioma": i18n.idioma_atual(),
+            "idioma_opcoes": list(i18n.IDIOMAS.items()),
+            "html_lang": "en" if ingles and traduzida else "pt-BR",
+            # Página ainda em português com topo e rodapé em inglês.
+            "lang_cromo": ' lang="en"' if ingles and not traduzida else "",
+            "aviso_idioma": ingles and not traduzida,
+            "t": i18n.t, "tn": i18n.tn, "th": i18n.th,
             "moeda_atual": getattr(g, "moeda", "BRL"),
             "moeda_escolhida": escolhida if escolhida in dict(opcoes) else "BRL",
             "moeda_opcoes": opcoes,
