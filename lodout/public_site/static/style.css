@@ -25695,3 +25695,109 @@ a.recompensa-patente.conta-patente-link:hover {
     transition: none;
   }
 }
+
+/* =====================================================================
+   Wave 46: polimento dos botões de ação na tabela /conta (altura 26px,
+   raio 7px, remover discreto) e centralização do anel de nota na linha.
+   ===================================================================== */
+
+table.tabela-conta .celula-item-conta-cabeca > .nota-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+table.tabela-conta .celula-item-conta-cabeca > .nota-mini .nota-numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+table.tabela-conta .celula-item-conta-acoes,
+table.tabela-conta .item-fora {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+table.tabela-conta .item-fora .form-anunciado {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+table.tabela-conta .item-fora .caixa-marcar,
+table.tabela-conta .item-fora .botao-mudar-anuncio,
+table.tabela-conta .item-fora .vendi > summary,
+table.tabela-conta .separar-lote > summary,
+table.tabela-conta .botao-juntar,
+table.tabela-conta .form-remover .botao-remover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(226, 232, 240, 0.84);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+table.tabela-conta .item-fora .caixa-marcar:hover,
+table.tabela-conta .item-fora .botao-mudar-anuncio:hover,
+table.tabela-conta .item-fora .vendi > summary:hover,
+table.tabela-conta .separar-lote > summary:hover,
+table.tabela-conta .botao-juntar:hover {
+  border-color: rgba(255, 255, 255, 0.20);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+table.tabela-conta .item-fora .caixa-marcar:has(input:checked) {
+  border-color: color-mix(in srgb, var(--accent) 46%, rgba(255, 255, 255, 0.12));
+  background: color-mix(in srgb, var(--accent) 13%, rgba(255, 255, 255, 0.03));
+  color: #ffffff;
+}
+
+table.tabela-conta .item-fora .caixa-marcar input[type="checkbox"] {
+  margin: 0;
+  width: 13px;
+  height: 13px;
+}
+
+table.tabela-conta .form-remover .botao-remover {
+  border-color: rgba(251, 113, 133, 0.18);
+  background: transparent;
+  color: rgba(253, 164, 175, 0.72);
+}
+
+table.tabela-conta .form-remover .botao-remover:hover {
+  border-color: rgba(251, 113, 133, 0.44);
+  background: rgba(251, 113, 133, 0.12);
+  color: #ffe4e6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  table.tabela-conta .item-fora .caixa-marcar,
+  table.tabela-conta .item-fora .botao-mudar-anuncio,
+  table.tabela-conta .item-fora .vendi > summary,
+  table.tabela-conta .separar-lote > summary,
+  table.tabela-conta .botao-juntar,
+  table.tabela-conta .form-remover .botao-remover {
+    transition: none;
+  }
+}

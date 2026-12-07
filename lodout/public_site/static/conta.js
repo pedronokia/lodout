@@ -1386,8 +1386,16 @@
       e.preventDefault();
       var preco = lerAnuncio();
       if (!formLinha || !isFinite(preco) || preco <= 0) { campoAnuncio.focus(); return; }
-      formLinha.querySelector('input[name="anuncio_preco"]').value = preco.toFixed(2).replace(".", ",");
-      formLinha.querySelector('input[name="anunciado"]').checked = true;
+      var campoPrecoAnuncio = formLinha.querySelector('input[name="anuncio_preco"]');
+      if (!campoPrecoAnuncio) {
+        campoPrecoAnuncio = document.createElement("input");
+        campoPrecoAnuncio.type = "hidden";
+        campoPrecoAnuncio.name = "anuncio_preco";
+        formLinha.appendChild(campoPrecoAnuncio);
+      }
+      campoPrecoAnuncio.value = preco.toFixed(2).replace(".", ",");
+      var caixaAnunciado = formLinha.querySelector('input[name="anunciado"]');
+      if (caixaAnunciado) caixaAnunciado.checked = true;
       origemAnuncio = null;
       dialogoAnuncio.close();
       formLinha.submit();
