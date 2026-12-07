@@ -102,6 +102,7 @@
   --surface-hover: #182030;
   --surface-strong: #07090D;
   --surface-sunken: #0E121B;
+  --surface-2: #182030;
   --surface-escura: #0B0E14;
 
   /* Traços -- fio grafite-aço #263248 e destaque #3B4C6B. */
@@ -214,6 +215,7 @@
   --fs-2xs: 0.75rem;
   --fs-xs: 0.8125rem;
   --fs-sm: 0.875rem;
+  --fs-md: 1rem;
   --fs-base: 1.0625rem;
   --fs-lead: 1.125rem;
   --fs-copy: 1.3125rem;
@@ -5089,7 +5091,12 @@ table.tabela-conta th { white-space: normal; }
 .barra-comparar[hidden],
 .botao-topo[hidden],
 .paginacao-reticencias[hidden],
-.nome[hidden] { display: none; }
+.nome[hidden],
+.alerta-local-selo[hidden],
+.barra-acao-badge[hidden],
+.botao-remover[hidden],
+.item-historico-legenda[hidden],
+.rodape-donate-coracao[hidden] { display: none; }
 
 /* /ranking: "Comparar com" + seletor de período (mesma base pras setas,
    a variação de nota e a frase-resumo). */
@@ -24967,7 +24974,7 @@ footer.rodape a.rodape-donate:hover .rodape-donate-coracao,
 .detalhe-motivo-cartao {
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 2px solid var(--accent);
   background: rgba(255, 255, 255, 0.025);
   padding: 8px 11px;
   transition: border-color 0.16s ease, background-color 0.16s ease;
@@ -24991,6 +24998,8 @@ footer.rodape a.rodape-donate:hover .rodape-donate-coracao,
   list-style: none;
   margin: 0;
   padding: 0;
+  border: 0;
+  background: transparent;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -25001,6 +25010,7 @@ footer.rodape a.rodape-donate:hover .rodape-donate-coracao,
   position: relative;
   margin: 0;
   padding-left: 14px;
+  border-bottom: 0;
   color: rgba(220, 228, 240, 0.86);
   font-size: var(--fs-xs);
   line-height: 1.4;
