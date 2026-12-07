@@ -16406,6 +16406,7 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     justify-content: center;
   }
   html body header.topo .exibicao-pill > :not(.bandeira):not(.visualmente-oculto) { display: none; }
+  html body header.topo .menu-exibicao { margin-right: 6px; }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -24030,12 +24031,15 @@ footer.rodape .rodape-moeda-nota {
   font-size: var(--fs-2xs);
   color: var(--text-muted);
 }
-/* 07/12: idioma e moeda no topo ([globo PT · R$ ▾]). Mesmo desenho do
+/* 07/12: idioma e moeda no topo ([PT | bandeira BRL ▾]). Mesmo desenho do
    menu da conta: <details>, painel à direita, opção atual com check. */
 .menu-exibicao {
   position: relative;
   display: inline-flex;
 }
+/* Espaço até o "Entrar com Steam" / menu da conta (o .entrar-cta não tem
+   gap; sem isto os dois botões ficavam colados). */
+header.topo .menu-exibicao { margin-right: 8px; }
 .menu-exibicao > summary {
   list-style: none;
   cursor: pointer;
@@ -24057,7 +24061,7 @@ header.topo .exibicao-pill {
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.028);
   color: #B4BDCB;
-  font-size: 13px;
+  font-size: var(--fs-xs);
   font-weight: 500;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
@@ -24168,15 +24172,19 @@ header.topo .menu-exibicao[open] > .exibicao-pill > .icone-ui { transform: rotat
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 18px;
+  width: 22px;
   height: 18px;
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.07);
   color: var(--text-muted);
-  font-size: 9px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
-  letter-spacing: 0.02em;
+  line-height: 1;
 }
+/* A bandeira ocupa a mesma largura do código do idioma (22 px), para os
+   nomes das duas listas ficarem na mesma coluna. */
+.menu-exibicao-painel .bandeira { margin: 0 2px; }
+.bandeira[hidden], .exibicao-codigo[hidden] { display: none; }
 .menu-exibicao-painel a[aria-current="true"] .exibicao-codigo {
   background: var(--accent-soft);
   color: var(--accent-bright);
