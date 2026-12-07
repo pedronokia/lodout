@@ -24882,13 +24882,14 @@ table.tabela-candidatos[hidden],
   gap: 8px 14px;
 }
 
+footer.rodape a.rodape-donate,
 .rodape-donate {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 28px;
-  padding: 3px 10px 3px 9px;
-  border: 1px solid rgba(251, 113, 133, 0.26);
+  padding: 3px 11px 3px 9px;
+  border: 1px solid rgba(251, 113, 133, 0.28);
   border-radius: 999px;
   background: rgba(251, 113, 133, 0.09);
   color: #fda4af;
@@ -24898,9 +24899,10 @@ table.tabela-candidatos[hidden],
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
 }
 
+footer.rodape a.rodape-donate:hover,
 .rodape-donate:hover {
-  background: rgba(251, 113, 133, 0.16);
-  border-color: rgba(251, 113, 133, 0.45);
+  background: rgba(251, 113, 133, 0.18);
+  border-color: rgba(251, 113, 133, 0.48);
   color: #ffe4e6;
   text-decoration: none;
 }

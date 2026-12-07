@@ -220,5 +220,5 @@ def test_rodape_tem_link_de_donate_com_coracao(ambiente_isolado):
     html = client.get("/").get_data(as_text=True)
     assert "https://steamcommunity.com/tradeoffer/new/?partner=1724926347&amp;token=BF-doIBi" in html
     assert "rodape-donate" in html
-    assert "Enviar uma skin" in html
+    assert "Doação" in html
     assert "M28 49.4" in html

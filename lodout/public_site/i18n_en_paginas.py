@@ -683,4 +683,5 @@ TEXTOS = {
     'Mostrar só seus favoritos': 'Show only your favorites',
     'Enviar uma skin': 'Send a skin',
     'Presentear o criador com uma skin via troca na Steam': 'Gift the creator a skin via Steam trade offer',
+    'Doação': 'Donate',
 }
