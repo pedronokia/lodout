@@ -24223,3 +24223,20 @@ table.tabela-comparar .celula-comparar-cabecalho .pipe-colado {
     width: 196px;
   }
 }
+
+
+/* === WAVE 40: HIERARQUIA H3 E ALINHAMENTO EM /METODO ===
+   1. Os titulos H3 em "Dois achados do historico" (.achado-titulo) ficavam
+      maiores em altura de linha (25,2 px) que o H2 pai (24,1 px desktop /
+      23,4 px celular). Ajusta para --fs-base (17 px) com entrelinha 1.3.
+   2. Alinha o padding horizontal de .metodo-disclaimer-card ao de .metodo-secao
+      para manter o mesmo eixo esquerdo entre os cartoes consecutivos. */
+.metodo-achado-card .achado-titulo {
+  font-size: var(--fs-base);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.metodo-secao.metodo-disclaimer-card {
+  padding-inline: 28px;
+}
