@@ -60,7 +60,7 @@
   {% include "partials/_styles.html" %}
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -70,7 +70,7 @@
 
   <main id="conteudo" class="pagina-texto pagina-item">
     {% include "partials/_aviso_idioma.html" %}
-    <p><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} Voltar à lista</a></p>
+    <p><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a></p>
 
     {# Hero cinematográfico (revisão de direção visual 2026-11-08, rodada
        2): a página do item é o "momento orquestrado" do site -- listras
@@ -80,7 +80,7 @@
     {% from "partials/_hero_base.html" import hero_side %}
     {{ hero_side(
         title=item.name_fmt|titulo_com_desgaste,
-        subtitle=item.raridade_titulo[10:].split(' (')[0].split(' —')[0] if item.raridade_titulo else none,
+        subtitle=(item.raridade_titulo|trad).split(': ', 1)[-1].split(' (')[0].split(' —')[0] if item.raridade_titulo else none,
         image={
             'url': item.icon_url,
             'url_2x': item.icon_url_2x or item.icon_url,
@@ -92,11 +92,11 @@
             'decoding': 'async',
         },
         actions=[
-            {'label': 'Ver no Mercado da Steam', 'href': item.market_url, 'target': '_blank', 'rel': 'noopener', 'class': 'botao-acao'},
-            {'label': 'Copiar nome', 'icon': 'copiar', 'class': 'botao-copiar', 'data-copiar': item.name, 'aria-label': 'Copiar nome', 'title': 'Copiar nome do item'},
-            {'label': 'Compartilhar', 'icon': 'compartilhar', 'class': 'botao-compartilhar', 'data-nome': item.name_fmt, 'data-nota': item.score, 'data-preco': item.price_fmt, 'data-url': request.base_url, 'title': 'Copiar resumo e link', 'aria-label': 'Compartilhar análise'},
-            {'label': 'Favoritar', 'icon': 'favorito', 'class': 'botao-favorito', 'data-favorito': item.name, 'data-favorito-label': item.name_fmt, 'aria-pressed': 'false', 'title': 'Favoritar (fica só neste navegador)', 'aria-label': 'Favoritar ' ~ item.name_fmt},
-            {'label': 'Comparar', 'icon': 'troca', 'class': 'botao-comparar-item', 'data-comparar-item': item.name, 'aria-pressed': 'false', 'title': 'Adicionar à comparação lado a lado (até 3 itens)', 'aria-label': 'Comparar ' ~ item.name_fmt},
+            {'label': t('Ver no Mercado da Steam'), 'href': item.market_url, 'target': '_blank', 'rel': 'noopener', 'class': 'botao-acao'},
+            {'label': t('Copiar nome'), 'icon': 'copiar', 'class': 'botao-copiar', 'data-copiar': item.name, 'aria-label': t('Copiar nome'), 'title': t('Copiar nome do item')},
+            {'label': t('Compartilhar'), 'icon': 'compartilhar', 'class': 'botao-compartilhar', 'data-nome': item.name_fmt, 'data-nota': item.score, 'data-preco': item.price_fmt, 'data-url': request.base_url, 'title': t('Copiar resumo e link'), 'aria-label': t('Compartilhar análise')},
+            {'label': t('Favoritar'), 'icon': 'favorito', 'class': 'botao-favorito', 'data-favorito': item.name, 'data-favorito-label': item.name_fmt, 'aria-pressed': 'false', 'title': t('Favoritar (fica só neste navegador)'), 'aria-label': t('Favoritar {nome}', nome=item.name_fmt)},
+            {'label': t('Comparar'), 'icon': 'troca', 'class': 'botao-comparar-item', 'data-comparar-item': item.name, 'aria-pressed': 'false', 'title': t('Adicionar à comparação lado a lado (até 3 itens)'), 'aria-label': t('Comparar {nome}', nome=item.name_fmt)},
         ],
         classes_extra="pagina-texto pagina-item",
         variant="item",
@@ -104,68 +104,68 @@
         title_attrs='translate="no"',
     ) }}
 
-    <section class="resumo-cards resumo-cards-item" aria-label="Resumo do item">
-      <div class="card card-nota-destaque"><span class="card-label">Nota</span><span class="card-valor nota nota-grande nota-{{ item.score|nota_classe }}">{{ item.score|nota_anel|safe }}<span class="nota-numero">{{ item.score }}</span></span>{% if item.nota_margem %}<span class="nota-margem" title="A soma dos fatores passou do limite da nota: sem o corte, a nota seria {{ item.score + item.nota_margem }}.">{{ "%+d"|format(item.nota_margem) }}</span>{% endif %}{% if item.confianca_baixa %}<span class="selo-confianca-baixa" title="{{ item.confianca_baixa_titulo }}">{{ icone("dado-limitado") }}Dado limitado</span>{% endif %}</div>
+    <section class="resumo-cards resumo-cards-item" aria-label="{{ t('Resumo do item') }}">
+      <div class="card card-nota-destaque"><span class="card-label">{{ t('Nota') }}</span><span class="card-valor nota nota-grande nota-{{ item.score|nota_classe }}">{{ item.score|nota_anel|safe }}<span class="nota-numero">{{ item.score }}</span></span>{% if item.nota_margem %}<span class="nota-margem" title="{{ t('A soma dos fatores passou do limite da nota: sem o corte, a nota seria {n}.', n=item.score + item.nota_margem) }}">{{ "%+d"|format(item.nota_margem) }}</span>{% endif %}{% if item.confianca_baixa %}<span class="selo-confianca-baixa" title="{{ item.confianca_baixa_titulo|trad }}">{{ icone("dado-limitado") }}{{ t('Dado limitado') }}</span>{% endif %}</div>
       {#- 07/12: loja parceira mais barata que a Steam aparece no cartão do
           preço e leva ao bloco das lojas (lá fica a comparação completa). -#}
       {% set loja_barata = (parceiros_compra or [])|selectattr("preco_reais", "defined")|first %}
-      <div class="card"><span class="card-label">Preço</span><span class="card-valor">{{ item.price_fmt }}</span>{% if preco_coletado_txt %}<span class="card-sub">coletado {{ preco_coletado_txt }}</span>{% endif %}{% if loja_barata and item.price and loja_barata.preco_reais < item.price %}<a class="card-sub card-preco-loja" href="#titulo-onde-comprar"><span class="sem-quebra">{{ loja_barata.preco_txt }}</span> {% if moeda_atual != 'USD' %}<span class="sem-quebra">({{ loja_barata.preco_usd_txt }})</span> {% endif %}<span class="sem-quebra">na {{ loja_barata.nome }}</span></a>{% endif %}</div>
-      <div class="card card-caixa"><span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-caixa-descontinuada">Caixa/Cápsula<span class="visualmente-oculto">: o que significa</span></a></span><span class="card-valor card-valor-texto">{{ item.case_label|rotulo_caixa(item.name) or "—" }}{% if itens_da_caixa %}<span class="card-sub" title="Skins desta caixa que o Lodout já acompanha (não é o total do jogo)">{{ itens_da_caixa }} {{ "item" if itens_da_caixa == 1 else "itens" }} desta caixa no Lodout</span>{% endif %}</span></div>
-      <div class="card card-risco"><span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-risco">Risco<span class="visualmente-oculto">: o que significa</span></a></span><span class="card-valor risco risco-{{ item.pump_risk|risco_nivel }}"><span class="gauge-barras gauge-risco gauge-risco-{{ item.pump_risk|risco_nivel }}" role="img" aria-label="Nível de risco: {{ item.pump_risk|risco_label }}"><span class="gauge-seg"></span><span class="gauge-seg"></span><span class="gauge-seg"></span></span>{{ item.pump_risk|risco_label }}</span></div>
+      <div class="card"><span class="card-label">{{ t('Preço') }}</span><span class="card-valor">{{ item.price_fmt }}</span>{% if preco_coletado_txt %}<span class="card-sub">{{ t('coletado {quando}', quando=preco_coletado_txt|trad) }}</span>{% endif %}{% if loja_barata and item.price and loja_barata.preco_reais < item.price %}<a class="card-sub card-preco-loja" href="#titulo-onde-comprar"><span class="sem-quebra">{{ loja_barata.preco_txt }}</span> {% if moeda_atual != 'USD' %}<span class="sem-quebra">({{ loja_barata.preco_usd_txt }})</span> {% endif %}<span class="sem-quebra">{{ t('na {loja}', loja=loja_barata.nome) }}</span></a>{% endif %}</div>
+      <div class="card card-caixa"><span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-caixa-descontinuada">{{ t('Caixa/Cápsula') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a></span><span class="card-valor card-valor-texto">{{ item.case_label|rotulo_caixa(item.name) or "—" }}{% if itens_da_caixa %}<span class="card-sub" title="{{ t('Skins desta caixa que o Lodout já acompanha (não é o total do jogo)') }}">{{ tn('{n} item desta caixa no Lodout', '{n} itens desta caixa no Lodout', itens_da_caixa) }}</span>{% endif %}</span></div>
+      <div class="card card-risco"><span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-risco">{{ t('Risco') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a></span><span class="card-valor risco risco-{{ item.pump_risk|risco_nivel }}"><span class="gauge-barras gauge-risco gauge-risco-{{ item.pump_risk|risco_nivel }}" role="img" aria-label="{{ t('Nível de risco: {nivel}', nivel=item.pump_risk|risco_label) }}"><span class="gauge-seg"></span><span class="gauge-seg"></span><span class="gauge-seg"></span></span>{{ item.pump_risk|risco_label }}</span></div>
       {% if item.liquidity_depth and item.liquidity_depth.band %}
-      <div class="card card-liquidez" title="{{ item.liquidity_depth.label }}">
-        <span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-liquidez">Liquidez<span class="visualmente-oculto">: o que significa</span></a></span>
-        <span class="card-valor liquidez liquidez-{{ item.liquidity_depth.band|replace('_', '-') }}"><span class="gauge-barras gauge-liquidez gauge-liquidez-{{ item.liquidity_depth.band|replace('_', '-') }}" role="img" aria-label="Nível de liquidez: {{ item.liquidity_depth.label }}"><span class="gauge-seg"></span><span class="gauge-seg"></span><span class="gauge-seg"></span><span class="gauge-seg"></span></span>{{ item.liquidity_depth.band|liquidez_label }}</span>
+      <div class="card card-liquidez" title="{{ item.liquidity_depth.label|trad }}">
+        <span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-liquidez">{{ t('Liquidez') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a></span>
+        <span class="card-valor liquidez liquidez-{{ item.liquidity_depth.band|replace('_', '-') }}"><span class="gauge-barras gauge-liquidez gauge-liquidez-{{ item.liquidity_depth.band|replace('_', '-') }}" role="img" aria-label="{{ t('Nível de liquidez: {nivel}', nivel=item.liquidity_depth.label|trad) }}"><span class="gauge-seg"></span><span class="gauge-seg"></span><span class="gauge-seg"></span><span class="gauge-seg"></span></span>{{ item.liquidity_depth.band|liquidez_label }}</span>
       </div>
       {% endif %}
       {% if tempo_aposentadoria %}
-      <div class="card"><span class="card-label">Aposentada há</span><span class="card-valor">{{ tempo_aposentadoria }}</span></div>
+      <div class="card"><span class="card-label">{{ t('Aposentada há') }}</span><span class="card-valor">{{ tempo_aposentadoria|trad }}</span></div>
       {% endif %}
       {# Vendas do dia ao lado da fila (bloco 85): só descreve, não muda a nota. #}
       {% if negociacao %}
-      <p class="card-coleta card-negociacao">{% if negociacao.contraste %}<a class="negociacao-contraste" href="{{ url_for('glossario') }}#termo-fila-grande">Fila grande e pouca venda.</a> {% endif %}{% for trecho, termo in negociacao.partes %}{% if termo %}<a class="negociacao-termo" href="{{ url_for('glossario') }}#{{ termo }}">{{ trecho }}</a>{% else %}{{ trecho }}{% endif %}{% endfor %}</p>
+      <p class="card-coleta card-negociacao">{% if negociacao.contraste %}<a class="negociacao-contraste" href="{{ url_for('glossario') }}#termo-fila-grande">{{ t('Fila grande e pouca venda.') }}</a> {% endif %}{% for trecho, termo in negociacao.partes %}{% if termo %}<a class="negociacao-termo" href="{{ url_for('glossario') }}#{{ termo }}">{{ trecho|trad }}</a>{% else %}{{ trecho|trad }}{% endif %}{% endfor %}</p>
       {% endif %}
       {# A idade do preço já aparece embaixo do preço ("há 4 h"); esta linha
          só aparece quando o preço não foi atualizado na última coleta. #}
       {% if item.fora_da_fonte %}
-      <p class="card-coleta">A fonte de preços atual não traz este item; valores da última coleta na Steam.</p>
+      <p class="card-coleta">{{ t('A fonte de preços atual não traz este item; valores da última coleta na Steam.') }}</p>
       {% elif item.mantido_do_ciclo_anterior %}
-      <p class="card-coleta">Sem preço novo na última coleta; valores anteriores.</p>
+      <p class="card-coleta">{{ t('Sem preço novo na última coleta; valores anteriores.') }}</p>
       {% endif %}
     </section>
 
-    <h2 class="secao-titulo">Por quê</h2>
+    <h2 class="secao-titulo">{{ t('Por quê') }}</h2>
     {#- Sem fatores (crítica 29/11, 2ª rodada): a nota 50 parecia uma nota
         média, mas era o ponto de partida sem nada somado -- muitas vezes
         porque a coleta não trouxe a fila. O extrato aparece igual, dizendo
         isso. Sem breakdown nenhum (dado antigo), fica o texto de antes. -#}
     {% if not item.breakdown and item.nota_soma is none %}
-    <p>{{ item.reasons|join("; ") if item.reasons else "Sem fator em destaque" }}</p>
+    <p>{{ item.reasons|map('trad')|join("; ") if item.reasons else t("Sem fator em destaque") }}</p>
     {% else %}
     {# Extrato (29/11): a conta inteira, para a nota não parecer arbitrária
        -- ponto de partida, cada fator e o total que dá a nota de hoje. #}
     <ul class="lista-breakdown lista-motivos">
       {% if item.nota_soma is not none %}
-      <li class="delta-neutro extrato-partida"><span class="breakdown-pontos" role="img" aria-label="50 pontos">50</span><span class="breakdown-texto">Ponto de partida: todo item começa aqui</span></li>
+      <li class="delta-neutro extrato-partida"><span class="breakdown-pontos" role="img" aria-label="{{ t('50 pontos') }}">50</span><span class="breakdown-texto">{{ t('Ponto de partida: todo item começa aqui') }}</span></li>
       {% endif %}
       {% if not item.breakdown %}
-      <li class="delta-neutro extrato-vazio"><span class="breakdown-pontos" role="img" aria-label="0 pontos">0</span><span class="breakdown-texto">Nenhum fator somou ou tirou pontos{% if not fila_encomenda %}: a última coleta não trouxe a fila de encomendas, que costuma dar os maiores pontos{% endif %}</span></li>
+      <li class="delta-neutro extrato-vazio"><span class="breakdown-pontos" role="img" aria-label="{{ t('0 pontos') }}">0</span><span class="breakdown-texto">{{ t('Nenhum fator somou ou tirou pontos') }}{% if not fila_encomenda %}{{ t(': a última coleta não trouxe a fila de encomendas, que costuma dar os maiores pontos') }}{% endif %}</span></li>
       {% endif %}
       {% for b in item.breakdown %}
       {% set pts = b.delta|pontos_fmt %}
-      <li class="{{ 'delta-positivo' if pts.startswith('+') else ('delta-neutro' if pts == '0' else 'delta-negativo') }}"><span class="breakdown-pontos" role="img" aria-label="{{ pts|replace('−', 'menos ') }} pontos">{{ pts }}</span><span class="breakdown-texto">{{ b.label|motivo_sem_pontos }}{% if item.order_book_approx and b.factor in ("book", "spread") %}<span class="extrato-limite"> · pela fila de outro desgaste do mesmo skin, porque a deste não veio</span>{% endif %}</span></li>
+      <li class="{{ 'delta-positivo' if pts.startswith('+') else ('delta-neutro' if pts == '0' else 'delta-negativo') }}"><span class="breakdown-pontos" role="img" aria-label="{{ t('{n} pontos', n=pts|replace('−', t('menos '))) }}">{{ pts }}</span><span class="breakdown-texto">{{ b.label|motivo_sem_pontos }}{% if item.order_book_approx and b.factor in ("book", "spread") %}<span class="extrato-limite"> {{ t('· pela fila de outro desgaste do mesmo skin, porque a deste não veio') }}</span>{% endif %}</span></li>
       {% endfor %}
       {% if item.nota_soma is not none %}
-      <li class="extrato-total"><span class="breakdown-pontos" role="img" aria-label="igual a {{ item.score }}">= {{ item.score }}</span><span class="breakdown-texto">Nota de hoje{% if item.nota_soma != item.score %}<span class="extrato-limite">: a soma dá {{ item.nota_soma }}, mas a nota para no limite</span>{% endif %}</span></li>
+      <li class="extrato-total"><span class="breakdown-pontos" role="img" aria-label="{{ t('igual a {n}', n=item.score) }}">= {{ item.score }}</span><span class="breakdown-texto">{{ t('Nota de hoje') }}{% if item.nota_soma != item.score %}<span class="extrato-limite">{{ t(': a soma dá {n}, mas a nota para no limite', n=item.nota_soma) }}</span>{% endif %}</span></li>
       {% endif %}
     </ul>
     {% if item.fonte == "skinstrack" %}
     {# Preços pelo Skinstrack (30/11/2026): sem o número de encomendas nem
        o de vendas, três fatores não entram. Dito aqui, perto da conta. #}
-    <p class="status-muted">Os preços de hoje não trazem quantas encomendas existem nem quantas vendas houve. Por isso, “Mais gente querendo comprar”, “Vende muito perto do que tem à venda” e “Muito negociado” estão fora da nota por enquanto.</p>
+    <p class="status-muted">{{ t('Os preços de hoje não trazem quantas encomendas existem nem quantas vendas houve. Por isso, “Mais gente querendo comprar”, “Vende muito perto do que tem à venda” e “Muito negociado” estão fora da nota por enquanto.') }}</p>
     {% endif %}
     {% endif %}
-    <p><a class="link-com-seta" href="{{ url_for('metodo') }}">Como a nota é calculada {{ icone("seta-direita") }}</a></p>
+    <p><a class="link-com-seta" href="{{ url_for('metodo') }}">{{ t('Como a nota é calculada') }} {{ icone("seta-direita") }}</a></p>
 
     {#- 06/12: o "Por quê" vem logo depois da nota (a página existe para
         entender a nota); conta, simulador e lojas vêm depois dele. -#}
@@ -174,13 +174,13 @@
     {% include "partials/_onde_comprar.html" %}
 
     {% if eventos_jogo %}
-    <h2 class="secao-titulo">Mudanças no jogo</h2>
+    <h2 class="secao-titulo">{{ t('Mudanças no jogo') }}</h2>
     <ol class="lista-novidades">
       {% for ev in eventos_jogo %}
       <li class="novidade">
-        {% if ev.data %}<span class="novidade-data">{{ ev.data }}</span>{% endif %}
-        <p class="novidade-titulo"><strong translate="no">{{ ev.nome_fmt }}</strong> {{ ev.verbo }}</p>
-        <p class="novidade-texto">{{ ev.explicacao }}</p>
+        {% if ev.data %}<span class="novidade-data">{{ ev.data|trad }}</span>{% endif %}
+        <p class="novidade-titulo"><strong translate="no">{{ ev.nome_fmt }}</strong> {{ ev.verbo|trad }}</p>
+        <p class="novidade-texto">{{ ev.explicacao|trad }}</p>
       </li>
       {% endfor %}
     </ol>

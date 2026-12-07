@@ -280,6 +280,9 @@ def _admin_ativo() -> bool:
     return 0 <= time.time() - quando < _ADMIN_SESSAO_MAX_S
 
 
+_PARAMS_RASTREIO = frozenset({"fbclid", "gclid", "msclkid", "dclid", "yclid", "mc_eid"})
+
+
 def create_app() -> Flask:
     app = Flask(
         __name__,
@@ -437,6 +440,9 @@ def create_app() -> Flask:
     app.jinja_env.filters["trad"] = i18n.traduzir
     app.jinja_env.filters["pontos_fmt"] = _pontos_fmt
     app.jinja_env.filters["motivo_fmt"] = _motivo_fmt
+    # Globais (não só contexto): macros importadas sem `with context`,
+    # como as de _hero_base.html, também traduzem.
+    app.jinja_env.globals.update(t=i18n.t, tn=i18n.tn, th=i18n.th)
     app.jinja_env.filters["liquidez_label"] = _liquidez_label
     app.jinja_env.filters["titulo_sem_pipe_orfao"] = _titulo_sem_pipe_orfao
     app.jinja_env.filters["titulo_com_desgaste"] = _titulo_com_desgaste
@@ -553,7 +559,23 @@ def create_app() -> Flask:
             "moeda_escolhida": escolhida if escolhida in dict(opcoes) else "BRL",
             "moeda_opcoes": opcoes,
             "moeda_cotacao": getattr(g, "cotacao", None),
+            "voltar_pref": _voltar_sem_rastreio(),
         }
+
+    def _voltar_sem_rastreio() -> str:
+        """Página atual para o seletor de idioma e moeda voltar, sem
+        utm_*/fbclid/gclid: o link vai no HTML e o canonical da página
+        ignora esses parâmetros (teste de 21/11)."""
+        # Só a home e o Ranking guardam a consulta (filtros, página,
+        # período); nas outras páginas a volta é o caminho (o /comparar
+        # repetia no HTML nomes digitados no endereço).
+        if request.endpoint not in ("index", "ranking_page"):
+            return request.path
+        pares = [(k, v) for k, v in request.args.items(multi=True)
+                 if not (k.startswith("utm_") or k in _PARAMS_RASTREIO)]
+        if not pares:
+            return request.path
+        return request.path + "?" + urllib.parse.urlencode(pares)
 
     @app.before_request
     def _estatico_minificado():
@@ -2192,7 +2214,7 @@ def _motivo_fmt(texto: "str | None") -> str:
     última palavra do motivo desce junto ("comprar · +20 pts")."""
     if not texto:
         return ""
-    return _PONTOS_NO_FIM_RE.sub(" · \\1 pts", texto)
+    return _PONTOS_NO_FIM_RE.sub(" · \\1 pts", i18n.traduzir(texto))
 
 
 def _tamanho_fmt(bytes_: int) -> str:
@@ -2443,7 +2465,7 @@ _LIQUIDEZ_LABELS = {
 
 
 def _liquidez_label(band: "str | None") -> str:
-    return _LIQUIDEZ_LABELS.get(band or "", "")
+    return i18n.t(_LIQUIDEZ_LABELS[band]) if band in _LIQUIDEZ_LABELS else ""
 
 
 _PONTOS_NO_FIM = re.compile(r"\s*\([+\-\u2212]?\d+(?:[.,]\d+)?\)\s*$")
@@ -2462,7 +2484,7 @@ def _pontos_fmt(delta) -> str:
 def _motivo_sem_pontos(label: "str | None") -> str:
     """"Mais gente querendo comprar (+20)" -> "Mais gente querendo
     comprar": no "Por quê" os pontos vão numa etiqueta própria."""
-    return _PONTOS_NO_FIM.sub("", label or "")
+    return i18n.traduzir(_PONTOS_NO_FIM.sub("", label or ""))
 
 
 _STATUS_PT = {
@@ -2488,7 +2510,7 @@ def _rotulo_caixa(case_label: "str | None",
     if item_name and nome == item_name and resto:
         status, _, ano = resto.rstrip(")").partition(", ")
         status_limpo = status.strip().lower()
-        texto = _STATUS_PT.get(status_limpo, status[:1].upper() + status[1:])
+        texto = i18n.t(_STATUS_PT.get(status_limpo, status[:1].upper() + status[1:]))
         return f"{texto} · {ano}" if ano else texto
     return localize_name(nome) + sep + resto
 
@@ -2505,7 +2527,7 @@ def _rotulo_caixa_partes(case_label: "str | None",
     nome, _sep, resto = case_label.partition(" (")
     status, _, ano = resto.rstrip(")").partition(", ")
     status_limpo = status.strip().lower()
-    texto = _STATUS_PT.get(status_limpo, status[:1].upper() + status[1:]) if status else ""
+    texto = i18n.t(_STATUS_PT.get(status_limpo, status[:1].upper() + status[1:])) if status else ""
     status_txt = f"{texto} · {ano}" if (texto and ano) else texto
     return ("" if (item_name and nome == item_name) else localize_name(nome)), status_txt
 
@@ -2531,7 +2553,7 @@ def _rotulo_caixa_curto(case_label: "str | None",
     if resto:
         status, _, ano = resto.rstrip(")").partition(", ")
         status_limpo = status.strip().lower()
-        texto_status = _STATUS_PT.get(status_limpo, "")
+        texto_status = i18n.t(_STATUS_PT.get(status_limpo, ""))
         if ano:
             return f"{curto} · {ano}"
         return f"{curto} · {texto_status}" if texto_status else curto
@@ -3019,7 +3041,7 @@ def _risco_nivel(pump_risk: "dict | None") -> str:
 
 
 def _risco_label(pump_risk: "dict | None") -> str:
-    return _RISCO_LABELS[_risco_nivel(pump_risk)]
+    return i18n.t(_RISCO_LABELS[_risco_nivel(pump_risk)])
 
 
 def _tempo_desde_aposentadoria(data_iso: "str | None") -> "str | None":
@@ -3335,7 +3357,7 @@ _HISTORICO_CURTO_LIMIAR = 5
 
 def _sparkline_do_historico(hist: list, nome_item: str = "") -> str:
     pontos = [{"total": p["price"]} for p in hist[-20:] if p.get("price")]
-    aria = f"Histórico de preço de {nome_item}" if nome_item else "Histórico de preço"
+    aria = i18n.t("Histórico de preço de {nome}", nome=nome_item) if nome_item else i18n.t("Histórico de preço")
     return charts.line_chart_svg(
         pontos, width=120, height=28, padding=2, css_class="mini-sparkline", aria_label=aria)
 

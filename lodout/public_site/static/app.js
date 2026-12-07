@@ -12,6 +12,57 @@
     });
   });
 })();
+// Inglês (07/12): o texto em português é a chave, como no servidor (i18n.py).
+var LODOUT_EN = document.documentElement.getAttribute("data-idioma") === "en";
+var LODOUT_TEXTOS_EN = {
+  "Copiado": "Copied",
+  "Copiado!": "Copied!",
+  "Remover? Essa ação não pode ser desfeita.": "Remove? This cannot be undone.",
+  "Nenhum favorito ainda. Toque na estrela de um item para salvar.": "No favorites yet. Tap the star on an item to save it.",
+  "Seu favorito está em outra página da lista:": "Your favorite is on another page of the list:",
+  "Seus {n} favoritos estão em outras páginas da lista:": "Your {n} favorites are on other pages of the list:",
+  "Comparar ({n}) →": "Compare ({n}) →",
+  "Comparar ({n}/{max})": "Compare ({n}/{max})",
+  "Comparar": "Compare",
+  "Limite de {max} itens para comparar. Desmarque um para trocar.": "Limit of {max} items to compare. Uncheck one to swap.",
+  "Limite de {max} itens para comparar.": "Limit of {max} items to compare.",
+  "{n} de {max} selecionados para comparar": "{n} of {max} selected to compare",
+  "Removido da comparação.": "Removed from the comparison.",
+  "Item removido da comparação": "Item removed from the comparison",
+  "✓ {n}/{max} na comparação — clique de novo para comparar.": "✓ {n}/{max} in the comparison — click again to compare.",
+  "✓ Adicionado à comparação (1/{max}). Escolha outro item.": "✓ Added to the comparison (1/{max}). Pick another item.",
+  "Seleção para comparar limpa": "Comparison selection cleared",
+  "Nota subiu de {antes} para {nota} desde sua última visita": "Score rose from {antes} to {nota} since your last visit",
+  "Nota caiu de {antes} para {nota} desde sua última visita": "Score fell from {antes} to {nota} since your last visit",
+  "Nota subiu {n} pontos desde sua última visita": "Score rose {n} points since your last visit",
+  "Nota caiu {n} pontos desde sua última visita": "Score fell {n} points since your last visit",
+  "% depois da taxa": "% after the fee",
+  "Na frente da fila": "Front of the queue",
+  "Acima da maior encomenda ({valor})": "Above the highest buy order ({valor})",
+  "Empatado no topo": "Tied at the top",
+  "Igual à maior encomenda": "Same as the highest buy order",
+  "Atrás da fila": "Behind in the queue",
+  "Maior encomenda: {valor}": "Highest buy order: {valor}",
+  "Oferta aberta": "Open offer",
+  "Fila desconhecida": "Unknown queue",
+  "Valor inválido": "Invalid value",
+  "Digite um valor maior que zero, como 12,50.": "Type a value above zero, like 12,50.",
+  "🔥 {nome} no Lodout": "🔥 {nome} on Lodout",
+  "📊 Nota: {nota} · Preço: {preco}": "📊 Score: {nota} · Price: {preco}",
+  "Análise completa e simulador de lucro no link:": "Full analysis and profit simulator at the link:",
+  "✓ Resumo e link da skin copiados!": "✓ Skin summary and link copied!",
+  "Compartilhar": "Share",
+  "Link do item: {url}": "Item link: {url}"
+};
+function lodoutT(texto, valores) {
+  var saida = (LODOUT_EN && LODOUT_TEXTOS_EN[texto]) || texto;
+  if (valores) {
+    Object.keys(valores).forEach(function (k) {
+      saida = saida.split("{" + k + "}").join(String(valores[k]));
+    });
+  }
+  return saida;
+}
 function anunciar(msg) {
   try {
     var regiao = document.getElementById("anuncio-ao-vivo");
@@ -65,8 +116,8 @@ document.addEventListener("click", function (e) {
       btn._copiarOriginal = label.textContent;
       btn._copiarAria = btn.getAttribute("aria-label");
     }
-    if (label) label.textContent = "Copiado";
-    anunciar("Copiado");
+    if (label) label.textContent = lodoutT("Copiado");
+    anunciar(lodoutT("Copiado"));
     btn.classList.add("copiado");
     btn.setAttribute("aria-pressed", "true");
     btn.setAttribute("aria-label", "Copiado");
@@ -95,7 +146,7 @@ document.addEventListener("submit", function (e) {
   if (!form.querySelector) return;
   var btn = form.querySelector(".botao-remover[type=\"submit\"]");
   if (!btn) return;
-  if (!window.confirm("Remover? Essa ação não pode ser desfeita.")) {
+  if (!window.confirm(lodoutT("Remover? Essa ação não pode ser desfeita."))) {
     e.preventDefault();
   }
 });
@@ -197,13 +248,13 @@ document.addEventListener("error", function (e) {
     if (!texto || !lista) return;
     lista.textContent = "";
     if (!nomes.length) {
-      texto.textContent = "Nenhum favorito ainda. Toque na estrela de um item para salvar.";
+      texto.textContent = lodoutT("Nenhum favorito ainda. Toque na estrela de um item para salvar.");
       lista.hidden = true;
       return;
     }
     texto.textContent = nomes.length === 1
-      ? "Seu favorito está em outra página da lista:"
-      : "Seus " + nomes.length + " favoritos estão em outras páginas da lista:";
+      ? lodoutT("Seu favorito está em outra página da lista:")
+      : lodoutT("Seus {n} favoritos estão em outras páginas da lista:", {n: nomes.length});
     nomes.sort().forEach(function (nome) {
       var li = document.createElement("li");
       var a = document.createElement("a");
@@ -315,9 +366,9 @@ document.addEventListener("error", function (e) {
       btn.setAttribute("aria-pressed", ativo ? "true" : "false");
       var span = btn.querySelector("span");
       if (span) {
-        if (ativo && selecionados.length >= 2) span.textContent = "Comparar (" + selecionados.length + ") →";
-        else if (ativo) span.textContent = "Comparar (" + selecionados.length + "/" + MAX + ")";
-        else span.textContent = "Comparar";
+        if (ativo && selecionados.length >= 2) span.textContent = lodoutT("Comparar ({n}) →", {n: selecionados.length});
+        else if (ativo) span.textContent = lodoutT("Comparar ({n}/{max})", {n: selecionados.length, max: MAX});
+        else span.textContent = lodoutT("Comparar");
       }
     });
   }
@@ -340,7 +391,7 @@ document.addEventListener("error", function (e) {
     if (e.target.checked) {
       if (lista.length >= MAX) {
         e.target.checked = false;
-        anunciar("Limite de " + MAX + " itens para comparar. Desmarque um para trocar.");
+        anunciar(lodoutT("Limite de {max} itens para comparar. Desmarque um para trocar.", {max: MAX}));
         avisarLimite();
         return;
       }
@@ -350,7 +401,7 @@ document.addEventListener("error", function (e) {
     }
     salvar(lista);
     atualizarBarra();
-    anunciar(lista.length + " de " + MAX + " selecionados para comparar");
+    anunciar(lodoutT("{n} de {max} selecionados para comparar", {n: lista.length, max: MAX}));
   });
   document.addEventListener("click", function (e) {
     var btnComp = e.target.closest && e.target.closest(".botao-comparar-item");
@@ -368,14 +419,14 @@ document.addEventListener("error", function (e) {
         salvar(lista);
         pintarBotoesComparar(lista);
         atualizarBarra();
-        if (window.lodoutToast) window.lodoutToast("Removido da comparação.");
-        anunciar("Item removido da comparação");
+        if (window.lodoutToast) window.lodoutToast(lodoutT("Removido da comparação."));
+        anunciar(lodoutT("Item removido da comparação"));
         return;
       }
       if (lista.length >= MAX) {
-        anunciar("Limite de " + MAX + " itens para comparar. Desmarque um para trocar.");
+        anunciar(lodoutT("Limite de {max} itens para comparar. Desmarque um para trocar.", {max: MAX}));
         avisarLimite();
-        if (window.lodoutToast) window.lodoutToast("Limite de " + MAX + " itens para comparar.");
+        if (window.lodoutToast) window.lodoutToast(lodoutT("Limite de {max} itens para comparar.", {max: MAX}));
         return;
       }
       lista.push(nomeItem);
@@ -385,11 +436,11 @@ document.addEventListener("error", function (e) {
       if (window.lodoutToast) {
         window.lodoutToast(
           lista.length >= 2
-            ? "✓ " + lista.length + "/" + MAX + " na comparação — clique de novo para comparar."
-            : "✓ Adicionado à comparação (1/" + MAX + "). Escolha outro item."
+            ? lodoutT("✓ {n}/{max} na comparação — clique de novo para comparar.", {n: lista.length, max: MAX})
+            : lodoutT("✓ Adicionado à comparação (1/{max}). Escolha outro item.", {max: MAX})
         );
       }
-      anunciar(lista.length + " de " + MAX + " selecionados para comparar");
+      anunciar(lodoutT("{n} de {max} selecionados para comparar", {n: lista.length, max: MAX}));
       return;
     }
     var remComp = e.target.closest && e.target.closest("[data-remover-comparar]");
@@ -407,7 +458,7 @@ document.addEventListener("error", function (e) {
     document.querySelectorAll(".checkbox-comparar").forEach(function (cb) { cb.checked = false; });
     pintarBotoesComparar([]);
     atualizarBarra();
-    anunciar("Seleção para comparar limpa");
+    anunciar(lodoutT("Seleção para comparar limpa"));
   });
 })();
 (function () {
@@ -430,8 +481,8 @@ document.addEventListener("error", function (e) {
       var subiu = nota > antes;
       var selo = document.createElement("span");
       selo.className = "selo-mudou-nota " + (subiu ? "tendencia-alta" : "tendencia-baixa");
-      selo.title = "Nota " + (subiu ? "subiu" : "caiu") + " de " + antes + " para " + nota + " desde sua última visita";
-      selo.setAttribute("aria-label", "Nota " + (subiu ? "subiu" : "caiu") + " " + Math.abs(nota - antes) + " pontos desde sua última visita");
+      selo.title = lodoutT(subiu ? "Nota subiu de {antes} para {nota} desde sua última visita" : "Nota caiu de {antes} para {nota} desde sua última visita", {antes: antes, nota: nota});
+      selo.setAttribute("aria-label", lodoutT(subiu ? "Nota subiu {n} pontos desde sua última visita" : "Nota caiu {n} pontos desde sua última visita", {n: Math.abs(nota - antes)}));
       var seta = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       seta.setAttribute("class", "icone-ui icone-ph icone-ui-seta-" + (subiu ? "cima" : "baixo"));
       seta.setAttribute("viewBox", "0 0 56 56");
@@ -655,7 +706,9 @@ if ("serviceWorker" in navigator) {
   // como "−R$ 2,82" (revisão 19/11: saía "R$ -2,82").
   function formatarBrl(val) {
     var p = Math.abs(val).toFixed(2).split(".");
-    var txt = "R$ " + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + p[1];
+    var txt = LODOUT_EN
+      ? "R$ " + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + p[1]
+      : "R$ " + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + p[1];
     return (Math.round(val * 100) < 0 ? "\u2212" : "") + txt;
   }
   // O campo aceita "58,95" ou "58.95" (e "1.234,56").
@@ -683,28 +736,28 @@ if ("serviceWorker" in navigator) {
         elLucro.className = "simulador-metrica-val " + (lucroLiquido >= 0 ? "texto-positivo" : "texto-perigo");
       }
       if (elRetorno) {
-        elRetorno.textContent = (retornoPct > 0.05 ? "+" : retornoPct < -0.05 ? "\u2212" : "") + Math.abs(retornoPct).toFixed(1).replace(".", ",") + "% depois da taxa";
+        elRetorno.textContent = (retornoPct > 0.05 ? "+" : retornoPct < -0.05 ? "\u2212" : "") + Math.abs(retornoPct).toFixed(1).replace(".", LODOUT_EN ? "." : ",") + lodoutT("% depois da taxa");
         elRetorno.className = "simulador-metrica-sub " + (retornoPct >= 0 ? "texto-positivo" : "texto-perigo");
       }
     }
     if (elFila && elFilaDesc) {
       if (maiorEncomenda > 0) {
         if (valorPago > maiorEncomenda) {
-          elFila.textContent = "Na frente da fila";
+          elFila.textContent = lodoutT("Na frente da fila");
           elFila.className = "simulador-fila-status texto-positivo";
-          elFilaDesc.textContent = "Acima da maior encomenda (" + formatarBrl(maiorEncomenda) + ")";
+          elFilaDesc.textContent = lodoutT("Acima da maior encomenda ({valor})", {valor: formatarBrl(maiorEncomenda)});
         } else if (Math.abs(valorPago - maiorEncomenda) < 0.01) {
-          elFila.textContent = "Empatado no topo";
+          elFila.textContent = lodoutT("Empatado no topo");
           elFila.className = "simulador-fila-status texto-alerta";
-          elFilaDesc.textContent = "Igual à maior encomenda";
+          elFilaDesc.textContent = lodoutT("Igual à maior encomenda");
         } else {
-          elFila.textContent = "Atrás da fila";
+          elFila.textContent = lodoutT("Atrás da fila");
           elFila.className = "simulador-fila-status texto-muted";
-          elFilaDesc.textContent = "Maior encomenda: " + formatarBrl(maiorEncomenda);
+          elFilaDesc.textContent = lodoutT("Maior encomenda: {valor}", {valor: formatarBrl(maiorEncomenda)});
         }
       } else {
-        elFila.textContent = "Oferta aberta";
-        elFilaDesc.textContent = "Fila desconhecida";
+        elFila.textContent = lodoutT("Oferta aberta");
+        elFilaDesc.textContent = lodoutT("Fila desconhecida");
       }
     }
   }
@@ -718,10 +771,10 @@ if ("serviceWorker" in navigator) {
     if (btnCopiarSimOferta) btnCopiarSimOferta.disabled = sim;
     if (!sim) return;
     if (elFila) {
-      elFila.textContent = "Valor inválido";
+      elFila.textContent = lodoutT("Valor inválido");
       elFila.className = "simulador-fila-status texto-alerta";
     }
-    if (elFilaDesc) elFilaDesc.textContent = "Digite um valor maior que zero, como 12,50.";
+    if (elFilaDesc) elFilaDesc.textContent = lodoutT("Digite um valor maior que zero, como 12,50.");
     if (elEmpate) elEmpate.textContent = "—";
     if (elLucro) {
       elLucro.textContent = "—";
@@ -800,26 +853,26 @@ if ("serviceWorker" in navigator) {
       var preco = btnCompartilhar.getAttribute("data-preco") || "";
       var url = btnCompartilhar.getAttribute("data-url") || window.location.href;
 
-      var texto = "🔥 " + nome + " no Lodout\n" +
-                  "📊 Nota: " + nota + " · Preço: " + preco + "\n" +
-                  "Análise completa e simulador de lucro no link:\n" + url;
+      var texto = lodoutT("🔥 {nome} no Lodout", {nome: nome}) + "\n" +
+                  lodoutT("📊 Nota: {nota} · Preço: {preco}", {nota: nota, preco: preco}) + "\n" +
+                  lodoutT("Análise completa e simulador de lucro no link:") + "\n" + url;
 
       function ativarSucesso() {
         btnCompartilhar.classList.add("copiado");
         btnCompartilhar.setAttribute("aria-pressed", "true");
         var txtSpan = btnCompartilhar.querySelector(".texto-compartilhar");
-        if (txtSpan) txtSpan.textContent = "Copiado!";
-        mostrarToast("✓ Resumo e link da skin copiados!");
+        if (txtSpan) txtSpan.textContent = lodoutT("Copiado!");
+        mostrarToast(lodoutT("✓ Resumo e link da skin copiados!"));
         clearTimeout(btnCompartilhar._compartilharTimer);
         btnCompartilhar._compartilharTimer = setTimeout(function () {
           btnCompartilhar.classList.remove("copiado");
           btnCompartilhar.removeAttribute("aria-pressed");
-          if (txtSpan) txtSpan.textContent = "Compartilhar";
+          if (txtSpan) txtSpan.textContent = lodoutT("Compartilhar");
         }, 2200);
       }
 
       copiarComFallback(texto, btnCompartilhar, ativarSucesso, function () {
-        mostrarToast("Link do item: " + url);
+        mostrarToast(lodoutT("Link do item: {url}", {url: url}));
       });
     });
   }

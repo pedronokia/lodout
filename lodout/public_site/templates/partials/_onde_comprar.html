@@ -8,9 +8,9 @@
     (`server._parceiros_com_preco`), já em ordem do mais barato. -#}
 {% set com_preco = parceiros_compra|selectattr("preco_txt", "defined")|list %}
 <section class="conta-revenda onde-comprar" aria-labelledby="titulo-onde-comprar">
-  <h2 class="conta-revenda-titulo" id="titulo-onde-comprar">{% if com_preco %}Preço em outras lojas{% else %}Outras lojas para pesquisar este item{% endif %}</h2>
+  <h2 class="conta-revenda-titulo" id="titulo-onde-comprar">{% if com_preco %}{{ t('Preço em outras lojas') }}{% else %}{{ t('Outras lojas para pesquisar este item') }}{% endif %}</h2>
   {% if com_preco and item.price %}
-  <p class="onde-comprar-referencia">Para comparar, no Mercado da Steam: <strong>{{ item.price_fmt }}</strong>.</p>
+  <p class="onde-comprar-referencia">{{ t('Para comparar, no Mercado da Steam:') }} <strong>{{ item.price_fmt }}</strong>.</p>
   {% endif %}
   <ul class="lista-parceiros-compra">
     {% for p in parceiros_compra %}
@@ -22,24 +22,24 @@
         {{ logo_loja(p, "logo-loja logo-loja-grande") }}
         <span class="parceiro-compra-corpo">
           <strong class="parceiro-compra-nome">{{ p.nome }}</strong>
-          <span class="parceiro-compra-resumo">{{ p.resumo }}{% if p.cupom %} · Cupom <code translate="no">{{ p.cupom }}</code>{% endif %}</span>
+          <span class="parceiro-compra-resumo">{{ p.resumo|trad }}{% if p.cupom %} · {{ t('Cupom') }} <code translate="no">{{ p.cupom }}</code>{% endif %}</span>
         </span>
         {% if p.preco_txt %}
         <span class="parceiro-compra-preco">
-          <span class="parceiro-compra-a-partir">a partir de</span>
+          <span class="parceiro-compra-a-partir">{{ t('a partir de') }}</span>
           <strong class="parceiro-compra-valor">{{ p.preco_txt }}</strong>
-          <span class="parceiro-compra-idade">{% if moeda_atual != 'USD' %}<span class="sem-quebra" title="Preço original na loja, em dólar">{{ p.preco_usd_txt }}</span> · {% endif %}<span class="sem-quebra">visto {{ p.preco_idade }}</span></span>
+          <span class="parceiro-compra-idade">{% if moeda_atual != 'USD' %}<span class="sem-quebra" title="{{ t('Preço original na loja, em dólar') }}">{{ p.preco_usd_txt }}</span> · {% endif %}<span class="sem-quebra">{{ t('visto {quando}', quando=p.preco_idade|trad) }}</span></span>
         </span>
         {% else %}
-        <span class="parceiro-compra-acao">Ver ofertas {{ icone("seta-direita") }}</span>
+        <span class="parceiro-compra-acao">{{ t('Ver ofertas') }} {{ icone("seta-direita") }}</span>
         {% endif %}
       </a>
     </li>
     {% endfor %}
   </ul>
   {% if com_preco %}
-  <p class="conta-revenda-nota">O preço é o menor anúncio que o Lodout viu em cada loja, {% if moeda_atual == 'USD' %}em dólar, como a loja cobra.{% else %}convertido do dólar (o valor original, em dólar, aparece embaixo).{% endif %} Na loja ele pode ter mudado, e a taxa e o câmbio dela podem mudar o valor final.</p>
+  <p class="conta-revenda-nota">{{ t('O preço é o menor anúncio que o Lodout viu em cada loja,') }} {% if moeda_atual == 'USD' %}{{ t('em dólar, como a loja cobra.') }}{% else %}{{ t('convertido do dólar (o valor original, em dólar, aparece embaixo).') }}{% endif %} {{ t('Na loja ele pode ter mudado, e a taxa e o câmbio dela podem mudar o valor final.') }}</p>
   {% endif %}
-  <p class="conta-revenda-nota">Links de parceiros: se você comprar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota do item.</p>
+  <p class="conta-revenda-nota">{{ t('Links de parceiros: se você comprar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota do item.') }}</p>
 </section>
 {% endif %}

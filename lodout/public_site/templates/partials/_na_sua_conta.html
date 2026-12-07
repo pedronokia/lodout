@@ -2,44 +2,44 @@
    Dados pessoais: item_detail marca a resposta como privada. #}
 {% if na_conta %}
 <section class="na-sua-conta" aria-labelledby="titulo-na-conta">
-  <h2 class="na-sua-conta-titulo" id="titulo-na-conta">Na sua conta</h2>
+  <h2 class="na-sua-conta-titulo" id="titulo-na-conta">{{ t('Na sua conta') }}</h2>
   {% if na_conta.unidades %}
-  <p class="na-sua-conta-texto">Você tem <strong>{{ na_conta.unidades }}</strong> {{ "unidade" if na_conta.unidades == 1 else "unidades" }} deste item.{% if na_conta.anunciado_unid %} {% if na_conta.anunciado_unid == na_conta.unidades %}{{ "Ela está anunciada" if na_conta.unidades == 1 else "As " ~ na_conta.unidades ~ " estão anunciadas" }}{% else %}{{ "1 está anunciada" if na_conta.anunciado_unid == 1 else na_conta.anunciado_unid ~ " estão anunciadas" }}{% endif %} no Mercado{% if na_conta.anuncio_fmt %} por {{ na_conta.anuncio_fmt }}{{ " cada" if na_conta.anunciado_unid > 1 else "" }}{% endif %}.{% endif %}</p>
+  <p class="na-sua-conta-texto">{{ th(tn('Você tem <strong>{n}</strong> unidade deste item.', 'Você tem <strong>{n}</strong> unidades deste item.', na_conta.unidades)) }}{% if na_conta.anunciado_unid %} {% if na_conta.anunciado_unid == na_conta.unidades %}{{ t("Ela está anunciada no Mercado") if na_conta.unidades == 1 else t("As {n} estão anunciadas no Mercado", n=na_conta.unidades) }}{% else %}{{ tn("{n} está anunciada no Mercado", "{n} estão anunciadas no Mercado", na_conta.anunciado_unid) }}{% endif %}{% if na_conta.anuncio_fmt %} {{ t('por {preco}', preco=na_conta.anuncio_fmt) }}{{ t(" cada") if na_conta.anunciado_unid > 1 else "" }}{% endif %}.{% endif %}</p>
   {# Fora do inventário sem resposta (revisão 30): leva à conta para
      marcar "anunciado" ou "Vendi". #}
   {% if na_conta.fora_unid > na_conta.anunciado_unid %}
   {% set falta = na_conta.fora_unid - na_conta.anunciado_unid %}
-  <p class="na-sua-conta-texto na-sua-conta-fora">{% if falta == na_conta.unidades %}{{ "Ela não aparece" if falta == 1 else "Nenhuma aparece" }}{% else %}{{ "1 unidade não aparece" if falta == 1 else falta ~ " unidades não aparecem" }}{% endif %} no seu inventário da Steam desde {{ na_conta.fora_quando }}. <a href="{{ url_for('account.conta', busca=na_conta.busca) }}">Anunciou ou vendeu? Responder na conta →</a></p>
+  <p class="na-sua-conta-texto na-sua-conta-fora">{% if falta == na_conta.unidades %}{{ t("Ela não aparece") if falta == 1 else t("Nenhuma aparece") }}{% else %}{{ tn("{n} unidade não aparece", "{n} unidades não aparecem", falta) }}{% endif %} {{ t('no seu inventário da Steam desde {quando}.', quando=na_conta.fora_quando|trad) }} <a href="{{ url_for('account.conta', busca=na_conta.busca) }}">{{ t('Anunciou ou vendeu? Responder na conta →') }}</a></p>
   {% endif %}
   {% else %}
-  <p class="na-sua-conta-texto">Você não tem mais este item na sua lista.</p>
+  <p class="na-sua-conta-texto">{{ t('Você não tem mais este item na sua lista.') }}</p>
   {% endif %}
   {% if na_conta.lotes %}
   <ul class="na-sua-conta-lotes">
     {% for l in na_conta.lotes %}
-    <li>{% if na_conta.lotes|length > 1 or na_conta.sem_valor %}<span class="na-sua-conta-qtd">{{ l.quantidade }}×</span> {% endif %}pagou <strong>{{ l.pago_fmt }}</strong> cada{% if l.empate_fmt %} · sem prejuízo a partir de <strong>{{ l.empate_fmt }}</strong> · para lucrar {{ na_conta.meta }}%, <strong>{{ l.alvo_fmt }}</strong>{% endif %}</li>
+    <li>{% if na_conta.lotes|length > 1 or na_conta.sem_valor %}<span class="na-sua-conta-qtd">{{ l.quantidade }}×</span> {% endif %}{{ th('pagou <strong>{preco}</strong> cada', preco=l.pago_fmt) }}{% if l.empate_fmt %} · {{ th('sem prejuízo a partir de <strong>{preco}</strong>', preco=l.empate_fmt) }} · {{ th('para lucrar {meta}%, <strong>{preco}</strong>', meta=na_conta.meta, preco=l.alvo_fmt) }}{% endif %}</li>
     {% endfor %}
   </ul>
   {% endif %}
   {% if na_conta.lucro %}
   {# Como você está com este item hoje (revisão 2026-11-16). #}
-  <p class="na-sua-conta-texto na-sua-conta-lucro">Se vender hoje: {% if na_conta.lucro.tipo == "empate" %}<strong>sem lucro nem prejuízo</strong>{% else %}<strong class="{{ na_conta.lucro.classe }}">{{ na_conta.lucro.tipo }} de {{ na_conta.lucro.valor_fmt }}</strong>{% if na_conta.lucro.pct_fmt %} ({{ na_conta.lucro.pct_fmt }}){% endif %}{% endif %}{% if na_conta.lucro.atingiu_meta %} <span class="selo-meta-atingida" title="Atingiu a meta de {{ na_conta.meta }}% de lucro se vender hoje">na meta</span>{% endif %}{% if na_conta.sem_valor %}, só das unidades com valor pago{% endif %}, já sem a taxa da Steam.</p>
+  <p class="na-sua-conta-texto na-sua-conta-lucro">{{ t('Se vender hoje:') }} {% if na_conta.lucro.tipo == "empate" %}<strong>{{ t('sem lucro nem prejuízo') }}</strong>{% else %}<strong class="{{ na_conta.lucro.classe }}">{{ t(na_conta.lucro.tipo ~ ' de {valor}', valor=na_conta.lucro.valor_fmt) }}</strong>{% if na_conta.lucro.pct_fmt %} ({{ na_conta.lucro.pct_fmt }}){% endif %}{% endif %}{% if na_conta.lucro.atingiu_meta %} <span class="selo-meta-atingida" title="{{ t('Atingiu a meta de {meta}% de lucro se vender hoje', meta=na_conta.meta) }}">{{ t('na meta') }}</span>{% endif %}{% if na_conta.sem_valor %}{{ t(', só das unidades com valor pago') }}{% endif %}{{ t(', já sem a taxa da Steam.') }}</p>
   {% endif %}
   {% if na_conta.vendas %}
   {# Vendas marcadas com "Vendi" (revisão 30, 16/11). #}
-  <p class="na-sua-conta-texto na-sua-conta-vendas-titulo">{{ "Você vendeu" if na_conta.vendas|length == 1 else "Suas vendas" }}:</p>
+  <p class="na-sua-conta-texto na-sua-conta-vendas-titulo">{{ t("Você vendeu") if na_conta.vendas|length == 1 else t("Suas vendas") }}:</p>
   <ul class="na-sua-conta-lotes">
     {% for v in na_conta.vendas[:3] %}
-    <li><span class="na-sua-conta-qtd">{{ v.quantidade }}×</span> por <strong>{{ v.preco_fmt }}</strong>{{ " cada" if v.quantidade > 1 else "" }} em {{ v.data }} · {% if v.tipo == "empate" %}sem lucro nem prejuízo{% else %}<strong class="{{ v.classe }}">{{ v.tipo }} de {{ v.valor_fmt }}</strong>{% endif %}</li>
+    <li><span class="na-sua-conta-qtd">{{ v.quantidade }}×</span> {{ t('por') }} <strong>{{ v.preco_fmt }}</strong>{{ t(" cada") if v.quantidade > 1 else "" }} {{ t('em {data}', data=v.data|trad) }} · {% if v.tipo == "empate" %}{{ t('sem lucro nem prejuízo') }}{% else %}<strong class="{{ v.classe }}">{{ t(v.tipo ~ ' de {valor}', valor=v.valor_fmt) }}</strong>{% endif %}</li>
     {% endfor %}
   </ul>
   {% endif %}
   {% if not na_conta.unidades %}
-  <a class="na-sua-conta-link" href="{{ url_for('history.listar') }}#vendidos">Ver no meu histórico →</a>
+  <a class="na-sua-conta-link" href="{{ url_for('history.listar') }}#vendidos">{{ t('Ver no meu histórico →') }}</a>
   {% elif na_conta.sem_valor %}
-  <p class="na-sua-conta-texto">{{ na_conta.sem_valor }} {{ "unidade está" if na_conta.sem_valor == 1 else "unidades estão" }} sem o valor pago. <a href="{{ url_for('account.conta', busca=na_conta.busca) }}">Informar quanto pagou →</a></p>
+  <p class="na-sua-conta-texto">{{ tn('{n} unidade está sem o valor pago.', '{n} unidades estão sem o valor pago.', na_conta.sem_valor) }} <a href="{{ url_for('account.conta', busca=na_conta.busca) }}">{{ t('Informar quanto pagou →') }}</a></p>
   {% else %}
-  <a class="na-sua-conta-link" href="{{ url_for('account.conta') }}">Abrir minha conta →</a>
+  <a class="na-sua-conta-link" href="{{ url_for('account.conta') }}">{{ t('Abrir minha conta →') }}</a>
   {% endif %}
 </section>
 {% endif %}

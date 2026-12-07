@@ -18,7 +18,7 @@
       não cria sessão para quem não entrou (ver escolher_preferencias). A
       moeda só aparece com cotação de pelo menos uma moeda além do real. -#}
   <form class="rodape-moeda" action="{{ url_for('escolher_preferencias') }}" method="get">
-    <input type="hidden" name="voltar" value="{{ request.full_path if request.query_string else request.path }}">
+    <input type="hidden" name="voltar" value="{{ voltar_pref }}">
     <span class="rodape-moeda-campo">
       <label for="rodape-idioma-campo">{{ t('Idioma') }}</label>
       <select id="rodape-idioma-campo" name="idioma">

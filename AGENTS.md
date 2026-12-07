@@ -705,6 +705,28 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   anterior, e cotação com mais de 10 dias some do seletor (o site volta
   a reais). O seletor fica no rodapé e só aparece com cotação válida.
   JSON-LD (`priceCurrency: BRL`) não muda.
+- **Inglês (07/12, partes 1 e 2 do pedido acima; `tests/test_idioma.py`).**
+  O texto em português é a CHAVE: nos modelos, `t('...')`, `tn(sing, plur,
+  n)` e `th('...')` (com HTML) são globais do Jinja; as traduções ficam em
+  `public_site/i18n_en.py` (`TEXTOS` exatos, depois `PADROES` regex). Texto
+  que nasce no servidor/worker (motivos da nota, "há 3 h", datas) passa
+  por `|trad` na hora de mostrar (`i18n.traduzir`; mantém os pontos do fim,
+  "(+8)" ou "· +5 pts"); `motivo_fmt`, `liquidez_label` e `risco_label` já
+  traduzem. Sem tradução, o português fica (nunca quebra). O idioma vem do
+  cookie `pref_idioma` (mesma rota `GET /preferencias?idioma=en&voltar=`
+  da moeda; `pt` apaga) e vale só na requisição: API, worker, Discord, OG,
+  feeds e JSON-LD ficam em português. `i18n.PAGINAS_TRADUZIDAS` (endpoints:
+  `index`, `item_detail`, `ranking_page`; o 404 se marca sozinho no topo
+  do modelo) decide `html_lang`; as outras páginas mostram topo e rodapé
+  em inglês com `lang="en"` (`lang_cromo`) e o aviso "only in Portuguese".
+  Página nova traduzida: converta o modelo, acrescente o endpoint e as
+  chaves (um teste exige EN para toda chave literal de `t`/`tn`/`th`).
+  JavaScript: `lodoutT()` em `app.js` (dicionário `LODOUT_TEXTOS_EN`) e
+  `T()` em `copiar_preco.js`; número em inglês "1,234.56", mas o campo
+  que se copia/digita na Steam segue com vírgula. O seletor volta para a
+  mesma página por `voltar_pref` (só home e ranking guardam a busca, sem
+  utm_*/fbclid/gclid). Falta traduzir: Método, FAQ, Glossário, Status,
+  Sobre, Como usar e as páginas da conta.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

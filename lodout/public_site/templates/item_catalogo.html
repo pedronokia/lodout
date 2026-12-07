@@ -52,7 +52,7 @@
   </script>
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -61,17 +61,17 @@
 
   <main id="conteudo" class="pagina-texto pagina-item">
     {% include "partials/_aviso_idioma.html" %}
-    <p><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} Voltar à lista</a></p>
+    <p><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a></p>
 
     <div class="hero-item{{ ' ' ~ item.raridade_classe if item.raridade_classe else '' }}">
       <div class="hero-item-grade">
         <div class="hero-item-corpo">
           <h1 class="titulo-item" translate="no">{{ item.name_fmt|titulo_sem_pipe_orfao }}</h1>
-          {% if item.raridade_titulo %}<p class="hero-item-tag" title="{{ item.raridade_titulo }}">{{ item.raridade_titulo[10:].split(' (')[0].split(' —')[0] }}</p>{% endif %}
+          {% if item.raridade_titulo %}<p class="hero-item-tag" title="{{ item.raridade_titulo|trad }}">{{ (item.raridade_titulo|trad).split(': ', 1)[-1].split(' (')[0].split(' —')[0] }}</p>{% endif %}
           <p class="hero-item-acoes">
-            <a class="botao-acao" href="{{ item.market_url }}" target="_blank" rel="noopener">Ver no Mercado da Steam</a>
-            <button type="button" class="botao-copiar" data-copiar="{{ item.name }}" title="Copiar nome do item" aria-label="Copiar nome">{{ icone("copiar") }}{{ icone("check") }}<span class="texto-copiar">Copiar nome</span></button>
-            <button type="button" class="botao-favorito" data-favorito="{{ item.name }}" data-favorito-label="{{ item.name_fmt }}" aria-pressed="false" title="Favoritar (fica só neste navegador)" aria-label="Favoritar {{ item.name_fmt }}">{{ icone("favorito") }}<span>Favoritar</span></button>
+            <a class="botao-acao" href="{{ item.market_url }}" target="_blank" rel="noopener">{{ t('Ver no Mercado da Steam') }}</a>
+            <button type="button" class="botao-copiar" data-copiar="{{ item.name }}" title="{{ t('Copiar nome do item') }}" aria-label="{{ t('Copiar nome') }}">{{ icone("copiar") }}{{ icone("check") }}<span class="texto-copiar">{{ t('Copiar nome') }}</span></button>
+            <button type="button" class="botao-favorito" data-favorito="{{ item.name }}" data-favorito-label="{{ item.name_fmt }}" aria-pressed="false" title="{{ t('Favoritar (fica só neste navegador)') }}" aria-label="{{ t('Favoritar {nome}', nome=item.name_fmt) }}">{{ icone("favorito") }}<span>{{ t('Favoritar') }}</span></button>
           </p>
         </div>
         <div class="hero-item-imagem">
@@ -85,11 +85,11 @@
       </div>
     </div>
 
-    <section class="resumo-cards resumo-cards-item" aria-label="Resumo do item">
-      <div class="card"><span class="card-label">Nota</span><span class="card-valor card-valor-texto">Sem nota ainda</span></div>
-      <div class="card"><span class="card-label">Preço</span><span class="card-valor">{{ item.price_fmt }}</span></div>
-      <div class="card"><span class="card-label">À venda na Steam</span><span class="card-valor">{{ item.a_venda }}</span></div>
-      {% if item.atualizado_txt %}{% if item.preco_venda_24h %}<p class="card-coleta">{{ item.preco_origem }} (convertido para reais), atualizado {{ item.atualizado_txt }}. A quantidade à venda pode ser de antes.</p>{% else %}<p class="card-coleta">Menor anúncio no Mercado da Steam, coletado {{ item.atualizado_txt }}.</p>{% endif %}{% endif %}
+    <section class="resumo-cards resumo-cards-item" aria-label="{{ t('Resumo do item') }}">
+      <div class="card"><span class="card-label">{{ t('Nota') }}</span><span class="card-valor card-valor-texto">{{ t('Sem nota ainda') }}</span></div>
+      <div class="card"><span class="card-label">{{ t('Preço') }}</span><span class="card-valor">{{ item.price_fmt }}</span></div>
+      <div class="card"><span class="card-label">{{ t('À venda na Steam') }}</span><span class="card-valor">{{ item.a_venda }}</span></div>
+      {% if item.atualizado_txt %}{% if item.preco_venda_24h %}<p class="card-coleta">{{ t('{origem} (convertido para reais), atualizado {quando}. A quantidade à venda pode ser de antes.', origem=item.preco_origem|trad, quando=item.atualizado_txt|trad) }}</p>{% else %}<p class="card-coleta">{{ t('Menor anúncio no Mercado da Steam, coletado {quando}.', quando=item.atualizado_txt|trad) }}</p>{% endif %}{% endif %}
       {% if variacao_txt %}<p class="card-coleta">{{ variacao_txt }}</p>{% endif %}
     </section>
 
@@ -97,8 +97,8 @@
     {% include "partials/_simulador.html" %}
     {% include "partials/_onde_comprar.html" %}
 
-    <h2 class="secao-titulo">Por que ainda não tem nota?</h2>
-    <p>A nota exige o histórico de preço do item. Por enquanto, existe só para os mais negociados; outros entram aos poucos. <a class="link-com-seta" href="{{ url_for('metodo') }}">Como a nota é calculada {{ icone("seta-direita") }}</a></p>
+    <h2 class="secao-titulo">{{ t('Por que ainda não tem nota?') }}</h2>
+    <p>{{ t('A nota exige o histórico de preço do item. Por enquanto, existe só para os mais negociados; outros entram aos poucos.') }} <a class="link-com-seta" href="{{ url_for('metodo') }}">{{ t('Como a nota é calculada') }} {{ icone("seta-direita") }}</a></p>
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>

@@ -1,10 +1,12 @@
 {% from "partials/_icons.html" import icone %}
+{#- O 404 já está traduzido: sem o aviso "only in Portuguese". -#}
+{% set aviso_idioma = false %}{% set lang_cromo = "" %}{% if idioma == "en" %}{% set html_lang = "en" %}{% endif %}
 <!doctype html>
 <html lang="{{ html_lang|default('pt-BR') }}" data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Página não encontrada — Lodout</title>
+  <title>{{ t('Página não encontrada') }} — Lodout</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#07090D">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ static_v('favicon-32.png') }}">
@@ -12,7 +14,7 @@
   {% include "partials/_styles.html" %}
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -25,18 +27,17 @@
       {% if item_procurado %}
       {# Item não encontrado (revisão 17/11): nome digitado errado ou link
          antigo. Diz qual, sugere parecidos e deixa o nome na busca. #}
-      <h1 class="titulo-pagina"><span aria-hidden="true">{{ icone("lupa") }}</span> Não achamos esse item</h1>
-      <p class="descricao-pagina">Não há nenhum item chamado <strong translate="no">“{{ item_procurado_fmt }}”</strong> no Lodout. Pode ser erro de digitação ou link antigo.{% if not parecidos %} Tente parte do nome:{% endif %}</p>
+      <h1 class="titulo-pagina"><span aria-hidden="true">{{ icone("lupa") }}</span> {{ t('Não achamos esse item') }}</h1>
+      <p class="descricao-pagina">{{ t('Não há nenhum item chamado') }} <strong translate="no">“{{ item_procurado_fmt }}”</strong> {{ t('no Lodout. Pode ser erro de digitação ou link antigo.') }}{% if not parecidos %} {{ t('Tente parte do nome:') }}{% endif %}</p>
       {% else %}
-      <h1 class="titulo-pagina"><span aria-hidden="true">{{ icone("lupa") }}</span> Essa página não existe</h1>
-      <p class="descricao-pagina">O link pode estar errado ou a página foi removida.
-      Procurando um item? Busque pelo nome:</p>
+      <h1 class="titulo-pagina"><span aria-hidden="true">{{ icone("lupa") }}</span> {{ t('Essa página não existe') }}</h1>
+      <p class="descricao-pagina">{{ t('O link pode estar errado ou a página foi removida. Procurando um item? Busque pelo nome:') }}</p>
       {% endif %}
     </header>
 
     {% if parecidos %}
     <section class="pagina-404-parecidos" aria-labelledby="titulo-parecidos">
-      <h2 class="secao-titulo" id="titulo-parecidos">Você quis dizer:</h2>
+      <h2 class="secao-titulo" id="titulo-parecidos">{{ t('Você quis dizer:') }}</h2>
       <ul class="lista-parecidos-404">
         {% for p in parecidos %}
         <li><a href="{{ url_for('item_detail', name=p.name) }}" translate="no">{{ p.name_fmt }}</a>{% if p.price_fmt %} <span class="lista-parecidos-404-preco">{{ p.price_fmt }}</span>{% endif %}</li>
@@ -49,14 +50,14 @@
        dentro de um cartão deixava metade vazia, um recuo para ícone que não
        existia e "Buscar" duas vezes. #}
     <form class="form-404" method="get" action="{{ url_for('index') }}" role="search">
-      <input type="search" name="q" id="busca-404" enterkeyhint="search" aria-label="Nome do item" placeholder="Nome do item, em português ou inglês" autocomplete="off"{% if item_procurado %} value="{{ item_procurado_fmt }}"{% endif %}>
-      <button type="submit" class="botao-acao">Buscar</button>
+      <input type="search" name="q" id="busca-404" enterkeyhint="search" aria-label="{{ t('Nome do item') }}" placeholder="{{ t('Nome do item, em português ou inglês') }}" autocomplete="off"{% if item_procurado %} value="{{ item_procurado_fmt }}"{% endif %}>
+      <button type="submit" class="botao-acao">{{ t('Buscar') }}</button>
     </form>
 
     {# Uma ação principal (Buscar); a página inicial vira link de texto,
        como nas páginas 403, 429 e 500 (polimento 22/11). #}
     <div class="acoes-erro">
-      <a class="acao-texto" href="{{ url_for('index') }}">Ir para a página inicial</a>
+      <a class="acao-texto" href="{{ url_for('index') }}">{{ t('Ir para a página inicial') }}</a>
     </div>
   </main>
 

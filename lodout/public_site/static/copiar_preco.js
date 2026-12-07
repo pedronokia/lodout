@@ -3,6 +3,14 @@
 // usuário, 17/11). Sem JS, o valor continua visível para copiar à mão.
 (function () {
   "use strict";
+  var EN = document.documentElement.getAttribute("data-idioma") === "en" ? {
+    "copiado": "copied",
+    "não deu: copie à mão": "did not work: copy by hand",
+    "Copiado para a área de transferência.": "Copied to the clipboard.",
+    "Copiado: {n}. Na Steam, cole no preço da encomenda.": "Copied: {n}. On Steam, paste it into the buy order price.",
+    "Não foi possível copiar. O valor é {n}.": "Could not copy. The value is {n}."
+  } : {};
+  function T(texto) { return EN[texto] || texto; }
   function obterAviso() {
     var el = document.querySelector("[data-copiado]");
     if (!el && document.body) {
@@ -25,11 +33,11 @@
     var avisar = function (ok) {
       botao.classList.toggle("copiado", ok);
       botao.setAttribute("aria-pressed", ok ? "true" : "false");
-      botao.setAttribute("data-dica", ok ? "copiado" : "não deu: copie à mão");
+      botao.setAttribute("data-dica", ok ? T("copiado") : T("não deu: copie à mão"));
       var aviso = obterAviso();
       if (aviso) aviso.textContent = ok
-        ? (ehTexto ? "Copiado para a área de transferência." : "Copiado: " + numero + ". Na Steam, cole no preço da encomenda.")
-        : "Não foi possível copiar. O valor é " + numero + ".";
+        ? (ehTexto ? T("Copiado para a área de transferência.") : T("Copiado: {n}. Na Steam, cole no preço da encomenda.").replace("{n}", numero))
+        : T("Não foi possível copiar. O valor é {n}.").replace("{n}", numero);
       clearTimeout(botao._copiadoT);
       botao._copiadoT = setTimeout(function () {
         botao.classList.remove("copiado");

@@ -9,8 +9,9 @@ from __future__ import annotations
 ENTRADAS = [
     {
         "data": "2026-12-07",
-        "titulo": "Preços em dólar ou euro",
+        "titulo": "Site em inglês e preços em dólar ou euro",
         "itens": [
+            "Inglês: no topo (o globo) e no rodapé dá para trocar o idioma para English. A página inicial, a página de cada item, o Ranking, o topo e o rodapé já estão em inglês, inclusive o “Por quê” da nota; as outras páginas seguem em português por enquanto e avisam isso. O site lembra a escolha.",
             "Rodapé: dá para ver os preços em dólar ou euro, além de reais. A conversão usa a cotação do Banco Central e o site lembra a escolha. Encomenda, simulador e sua conta seguem em reais, como no Mercado da Steam no Brasil.",
             "Página do item: quando uma loja parceira tem o item mais barato que o Mercado da Steam, o cartão do preço mostra esse valor logo abaixo, e um toque leva à comparação completa.",
             "Favoritos: quando uma loja parceira tem o item mais barato que o Mercado da Steam, o valor aparece embaixo do preço de hoje, com o link direto para a loja.",

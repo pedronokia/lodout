@@ -1,0 +1,154 @@
+"""Idioma (07/12): inglês por partes -- topo, rodapé, home, item, ranking."""
+from __future__ import annotations
+
+import glob
+import re
+from pathlib import Path
+
+import pytest
+
+from lodout import scan_store
+from lodout.public_site import catalogo, i18n, i18n_en, server
+
+NOME = "AK-47 | Redline (Field-Tested)"
+_URL = "/item/AK-47%20%7C%20Redline%20%28Field-Tested%29"
+_TEMPLATES = Path(server.__file__).parent / "templates"
+
+
+@pytest.fixture
+def client(monkeypatch, tmp_path):
+    monkeypatch.setattr(server, "_ADMIN_PASSWORD_HASH", "")
+    monkeypatch.setattr(catalogo, "CAMBIO_FIXO", 5.5)
+    p = tmp_path / "scanner_last.json"
+    scan_store.save_last_scan("Rifles", [{
+        "name": NOME, "score": 82, "price": 120.5,
+        "pump_risk": {"level": "low"},
+        "breakdown": [{"label": "Preço 12% abaixo do típico", "points": 8}],
+        "encomenda": {"maior": 100.0, "pedidos": 42},
+    }], path=p)
+    original = scan_store.load_last_scan
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: original(path=p))
+    app = server.create_app()
+    app.config["TESTING"] = True
+    return app.test_client()
+
+
+def _en(client, url):
+    client.set_cookie("pref_idioma", "en")
+    return client.get(url)
+
+
+# ---------------------------------------------------------------- cookie
+
+def test_escolher_idioma_grava_cookie_e_portugues_apaga(client):
+    resp = client.get("/preferencias?idioma=en&voltar=/ranking")
+    assert resp.status_code == 303
+    assert resp.headers["Location"].endswith("/ranking")
+    cookie = resp.headers["Set-Cookie"]
+    assert "pref_idioma=en" in cookie and "HttpOnly" in cookie and "SameSite=Lax" in cookie
+    resp = client.get("/preferencias?idioma=pt&voltar=/")
+    assert "pref_idioma=;" in resp.headers["Set-Cookie"]
+    # Idioma desconhecido não grava nada; destino externo volta para "/".
+    resp = client.get("/preferencias?idioma=xx&voltar=//evil.example")
+    assert "Set-Cookie" not in resp.headers
+    assert resp.headers["Location"].endswith("/")
+
+
+def test_portugues_e_o_padrao(client):
+    body = client.get("/").data.decode()
+    assert '<html lang="pt-BR"' in body
+    assert "Entenda o mercado de skins de Counter-Strike 2" in body
+    assert "only in Portuguese" not in body
+
+
+# ------------------------------------------------------ páginas em inglês
+
+def test_home_item_e_ranking_em_ingles(client):
+    home = _en(client, "/").data.decode()
+    assert '<html lang="en"' in home
+    assert "Understand the Counter-Strike 2 skin market" in home
+    assert "only in Portuguese" not in home
+    item = _en(client, _URL).data.decode()
+    assert '<html lang="en"' in item
+    assert "Price 12% below typical" in item
+    assert "only in Portuguese" not in item
+    ranking = _en(client, "/ranking").data.decode()
+    assert '<html lang="en"' in ranking
+    assert "only in Portuguese" not in ranking
+
+
+def test_404_em_ingles_sem_aviso(client):
+    for url in ("/pagina-que-nao-existe", "/item/Nada%20XYZ"):
+        resp = _en(client, url)
+        body = resp.data.decode()
+        assert resp.status_code == 404
+        assert '<html lang="en"' in body and "<title>Page not found" in body
+        assert "only in Portuguese" not in body
+
+
+def test_pagina_nao_traduzida_avisa_e_marca_o_portugues(client):
+    body = _en(client, "/metodo").data.decode()
+    assert '<html lang="pt-BR"' in body
+    assert "This page is only in Portuguese for now" in body
+    # Topo e rodapé em inglês levam lang="en".
+    assert '<header class="topo" lang="en"' in body
+
+
+def test_api_continua_em_portugues(client):
+    client.set_cookie("pref_idioma", "en")
+    dados = client.get("/api/recommendations").get_json()
+    texto = repr(dados)
+    assert "abaixo do típico" in texto and "below typical" not in texto
+
+
+# ------------------------------------------------------------ traduções
+
+@pytest.fixture
+def ingles():
+    token = i18n.usar_idioma("en")
+    yield
+    i18n.voltar_idioma(token)
+
+
+def test_trad_por_padrao_e_pontos_no_fim(ingles):
+    assert i18n.traduzir("há 3 h") == "3 h ago"
+    assert i18n.traduzir("07/12") == "Dec 7"
+    assert i18n.traduzir("desde 07/12") == "since Dec 7"
+    assert i18n.traduzir("Preço 12% abaixo do típico (+8)") == "Price 12% below typical (+8)"
+    assert i18n.traduzir("Nas últimas 24 h: 1.234 vendas.") == "Last 24 h: 1,234 sales."
+    # Sem tradução: o português fica (nunca quebra).
+    assert i18n.traduzir("Texto que ninguém traduziu") == "Texto que ninguém traduziu"
+
+
+def test_t_mantem_a_maiuscula_e_portugues_fora_da_visita():
+    assert i18n.t("Início") == "Início"
+    token = i18n.usar_idioma("en")
+    try:
+        assert i18n.t("Início") == "Home"
+        assert i18n.tn("{n} item", "{n} itens", 2) == i18n_en.TEXTOS.get("{n} itens", "{n} itens").format(n=2)
+    finally:
+        i18n.voltar_idioma(token)
+
+
+_T = re.compile(r"""\b(?:t|th)\(\s*(['"])((?:(?!\1).)+?)\1""", re.S)
+_TN = re.compile(r"""\btn\(\s*(['"])((?:(?!\1).)+?)\1\s*,\s*(['"])((?:(?!\3).)+?)\3""", re.S)
+
+
+def test_toda_chave_literal_dos_modelos_tem_ingles():
+    faltando = []
+    for arquivo in sorted(glob.glob(str(_TEMPLATES / "**" / "*.html"), recursive=True)):
+        texto = Path(arquivo).read_text(encoding="utf-8")
+        chaves = [m.group(2) for m in _T.finditer(texto)]
+        chaves += [g for m in _TN.finditer(texto) for g in (m.group(2), m.group(4))]
+        faltando += [(Path(arquivo).name, c) for c in chaves if c not in i18n_en.TEXTOS]
+    assert faltando == []
+
+
+# ------------------------------------------------------------- voltar_pref
+
+def test_seletor_volta_sem_parametros_de_rastreio(client):
+    body = client.get("/?q=ak&utm_source=x&fbclid=y").data.decode()
+    m = re.search(r'name="voltar" value="([^"]*)"', body)
+    assert m, "o rodapé precisa do campo voltar"
+    assert "utm_" not in m.group(1) and "fbclid" not in m.group(1)
+    assert "q=ak" in m.group(1)

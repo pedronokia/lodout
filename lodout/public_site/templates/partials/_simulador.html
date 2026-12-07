@@ -5,13 +5,13 @@
     None), fila_encomenda (opcional) e taxa_steam_pct. -#}
 {% if preco_empate %}
 <section class="conta-revenda simulador-unico" aria-labelledby="titulo-simulador">
-  <h2 class="conta-revenda-titulo" id="titulo-simulador">Simular compra</h2>
+  <h2 class="conta-revenda-titulo" id="titulo-simulador">{{ t('Simular compra') }}</h2>
   {% if encomenda_sugestao is mapping %}
-  <p class="simulador-sugestao">Sugestão: R$ 0,01 acima da maior <a href="{{ url_for('glossario') }}#termo-encomenda">encomenda</a> ({{ encomenda_sugestao.maior_fmt }}{% if encomenda_sugestao.pedidos %} · {{ "{:,}".format(encomenda_sugestao.pedidos).replace(",", ".") }} {{ "pedido" if encomenda_sugestao.pedidos == 1 else "pedidos" }}{% endif %}{% if preco_coletado_txt %}, {{ preco_coletado_txt }}{% endif %}).</p>
+  <p class="simulador-sugestao">{{ t('Sugestão: R$ 0,01 acima da maior') }} <a href="{{ url_for('glossario') }}#termo-encomenda">{{ t('encomenda') }}</a> ({{ encomenda_sugestao.maior_fmt }}{% if encomenda_sugestao.pedidos %} · {{ tn('{n} pedido', '{n} pedidos', encomenda_sugestao.pedidos, n="{:,}".format(encomenda_sugestao.pedidos).replace(",", "," if idioma == "en" else ".")) }}{% endif %}{% if preco_coletado_txt %}, {{ preco_coletado_txt|trad }}{% endif %}).</p>
   {#- Fila antiga (auditoria 29/11): com a coleta atrasada, a sugestão e o
       "Copiar oferta" vinham de um dia antes sem aviso. Mesmo critério do
       rodapé (`coleta_atrasada`). -#}
-  {% if coleta_atrasada %}<p class="simulador-sugestao simulador-aviso-atraso">A coleta está atrasada e a fila na Steam pode ter mudado. Confira a maior encomenda lá antes de encomendar.</p>{% endif %}
+  {% if coleta_atrasada %}<p class="simulador-sugestao simulador-aviso-atraso">{{ t('A coleta está atrasada e a fila na Steam pode ter mudado. Confira a maior encomenda lá antes de encomendar.') }}</p>{% endif %}
   {% else %}
   {#- Sem fila (crítica 29/11): o campo vinha com 85% do preço e o lucro
       aparecia em verde sem ninguém ter digitado nada. Agora começa vazio;
@@ -20,37 +20,37 @@
       faixa do preço do item. -#}
   {#- Livro de outro desgaste (crítica 29/11, 3ª rodada): a nota usava a
       fila de outro desgaste e o simulador só dizia "não trouxe a fila". -#}
-  <p class="simulador-sugestao">{% if item.order_book_approx %}A última coleta não trouxe a fila de encomendas deste desgaste (a nota usou a de outro desgaste do mesmo skin).{% else %}A última coleta não trouxe a fila de encomendas deste item.{% endif %} Veja a maior encomenda na Steam e digite a sua oferta.</p>
+  <p class="simulador-sugestao">{% if item.order_book_approx %}{{ t('A última coleta não trouxe a fila de encomendas deste desgaste (a nota usou a de outro desgaste do mesmo skin).') }}{% else %}{{ t('A última coleta não trouxe a fila de encomendas deste item.') }}{% endif %} {{ t('Veja a maior encomenda na Steam e digite a sua oferta.') }}</p>
   {% endif %}
   <div class="simulador-encomenda-box" data-preco-atual="{{ item.price or 0 }}" data-maior-encomenda="{{ fila_encomenda.maior if fila_encomenda and fila_encomenda.maior else (encomenda_sugestao.valor if encomenda_sugestao else 0) }}">
     <div class="simulador-controles">
       <div class="simulador-campo-grupo">
-        <label for="sim-input-encomenda" class="simulador-label">Sua oferta</label>
+        <label for="sim-input-encomenda" class="simulador-label">{{ t('Sua oferta') }}</label>
         <div class="simulador-input-linha">
           <div class="simulador-input-wrap">
             <span class="simulador-moeda">R$</span>
-            <input type="text" inputmode="decimal" autocomplete="off" id="sim-input-encomenda" class="simulador-input" enterkeyhint="done" aria-label="Preço da sua oferta" aria-describedby="sim-fila" {% if encomenda_sugestao %}value="{{ ('%.2f'|format(encomenda_sugestao.valor))|replace('.', ',') }}"{% else %}value="" placeholder="ex.: {{ ('%.2f'|format((item.price or 10.0) * 0.9))|replace('.', ',') }}"{% endif %}>
+            <input type="text" inputmode="decimal" autocomplete="off" id="sim-input-encomenda" class="simulador-input" enterkeyhint="done" aria-label="{{ t('Preço da sua oferta') }}" aria-describedby="sim-fila" {% if encomenda_sugestao %}value="{{ ('%.2f'|format(encomenda_sugestao.valor))|replace('.', ',') }}"{% else %}value="" placeholder="{{ t('ex.:') }} {{ ('%.2f'|format((item.price or 10.0) * 0.9))|replace('.', ',') }}"{% endif %}>
           </div>
-          <button type="button" id="btn-copiar-sim-oferta" class="copiar-preco btn-copiar-simulador" {% if encomenda_sugestao %}data-copiar-preco="{{ ('%.2f'|format(encomenda_sugestao.valor))|replace('.', ',') }}" {% endif %}title="Copiar oferta para colar na encomenda da Steam" aria-label="Copiar oferta"{% if not encomenda_sugestao %} disabled{% endif %}>{{ icone("copiar") }}<span>Copiar oferta</span></button>
+          <button type="button" id="btn-copiar-sim-oferta" class="copiar-preco btn-copiar-simulador" {% if encomenda_sugestao %}data-copiar-preco="{{ ('%.2f'|format(encomenda_sugestao.valor))|replace('.', ',') }}" {% endif %}title="{{ t('Copiar oferta para colar na encomenda da Steam') }}" aria-label="{{ t('Copiar oferta') }}"{% if not encomenda_sugestao %} disabled{% endif %}>{{ icone("copiar") }}<span>{{ t('Copiar oferta') }}</span></button>
         </div>
       </div>
-      <input type="range" id="sim-slider-encomenda" class="simulador-slider" min="{{ '%.2f'|format((item.price or 10.0) * 0.3) }}" max="{{ '%.2f'|format((item.price or 10.0) * 1.1) }}" step="0.01" value="{{ '%.2f'|format(encomenda_sugestao.valor if encomenda_sugestao else ((item.price or 10.0) * 0.85)) }}" aria-label="Ajustar oferta"{% if not encomenda_sugestao %} hidden{% endif %}>
-      <p class="simulador-fila" id="sim-fila"><strong class="simulador-fila-status" id="sim-fila-status">{{ "—" if encomenda_sugestao else "Fila desconhecida" }}</strong> <span id="sim-fila-desc">{{ "" if encomenda_sugestao else "Digite uma oferta para ver o lucro dela." }}</span></p>
+      <input type="range" id="sim-slider-encomenda" class="simulador-slider" min="{{ '%.2f'|format((item.price or 10.0) * 0.3) }}" max="{{ '%.2f'|format((item.price or 10.0) * 1.1) }}" step="0.01" value="{{ '%.2f'|format(encomenda_sugestao.valor if encomenda_sugestao else ((item.price or 10.0) * 0.85)) }}" aria-label="{{ t('Ajustar oferta') }}"{% if not encomenda_sugestao %} hidden{% endif %}>
+      <p class="simulador-fila" id="sim-fila"><strong class="simulador-fila-status" id="sim-fila-status">{{ "—" if encomenda_sugestao else t("Fila desconhecida") }}</strong> <span id="sim-fila-desc">{{ "" if encomenda_sugestao else t("Digite uma oferta para ver o lucro dela.") }}</span></p>
     </div>
     <div class="simulador-metricas-grid">
       <div class="simulador-metrica-card">
-        <span class="simulador-metrica-rotulo">Venda mínima</span>
+        <span class="simulador-metrica-rotulo">{{ t('Venda mínima') }}</span>
         <strong class="simulador-metrica-val" id="sim-empate-val">{{ preco_empate }}</strong>
-        <span class="simulador-metrica-sub">Para vender sem prejuízo, já com a taxa</span>
+        <span class="simulador-metrica-sub">{{ t('Para vender sem prejuízo, já com a taxa') }}</span>
       </div>
       <div class="simulador-metrica-card card-destaque-lucro">
-        <span class="simulador-metrica-rotulo">Lucro hoje</span>
-        <strong class="simulador-metrica-val" id="sim-lucro-val">{{ "R$ 0,00" if encomenda_sugestao else "—" }}</strong>
-        <span class="simulador-metrica-sub" id="sim-retorno-pct">{{ "0,0% depois da taxa" if encomenda_sugestao else "" }}</span>
+        <span class="simulador-metrica-rotulo">{{ t('Lucro hoje') }}</span>
+        <strong class="simulador-metrica-val" id="sim-lucro-val">{{ ("R$ 0.00" if idioma == "en" else "R$ 0,00") if encomenda_sugestao else "—" }}</strong>
+        <span class="simulador-metrica-sub" id="sim-retorno-pct">{{ t("0,0% depois da taxa") if encomenda_sugestao else "" }}</span>
       </div>
     </div>
   </div>
   <p class="visualmente-oculto" aria-live="polite" data-copiado></p>
-  <p class="conta-revenda-nota"><a href="{{ url_for('glossario') }}#termo-taxa">Taxa da Steam</a> de {{ taxa_steam_pct }}% incluída. Não é previsão. Revenda não é imediata: a Steam só libera o item após a data indicada no inventário (<a href="https://help.steampowered.com/pt-br/faqs/view/451E-96B3-D194-50FC" target="_blank" rel="noopener">regras da Steam</a>).</p>
+  <p class="conta-revenda-nota"><a href="{{ url_for('glossario') }}#termo-taxa">{{ t('Taxa da Steam') }}</a> {{ t('de {n}% incluída. Não é previsão. Revenda não é imediata: a Steam só libera o item após a data indicada no inventário', n=taxa_steam_pct|string|trad) }} (<a href="https://help.steampowered.com/pt-br/faqs/view/451E-96B3-D194-50FC" target="_blank" rel="noopener">{{ t('regras da Steam') }}</a>).</p>
 </section>
 {% endif %}

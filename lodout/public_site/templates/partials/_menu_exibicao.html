@@ -4,7 +4,7 @@
     Cada opção é um link GET para /preferencias, que grava o cookie e volta
     para a mesma página. Até 640 px fica só no rodapé (o topo do celular
     não tem espaço). -#}
-{%- set _voltar = request.full_path if request.query_string else request.path -%}
+{%- set _voltar = voltar_pref -%}
 {%- set _simbolo = {"BRL": "R$", "USD": "US$", "EUR": "€"} -%}
 <details class="menu-exibicao">
   <summary class="exibicao-pill" title="{{ t('Idioma e moeda') }}">

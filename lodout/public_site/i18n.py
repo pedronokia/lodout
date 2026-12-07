@@ -22,7 +22,7 @@ from lodout.public_site import i18n_en
 IDIOMAS = {"pt": "Português", "en": "English"}
 # Endpoints cujo corpo já está em inglês. Os demais mostram o aviso
 # "This page is only in Portuguese for now" (topo e rodapé traduzidos).
-PAGINAS_TRADUZIDAS = frozenset({"index", "item_page", "ranking_page"})
+PAGINAS_TRADUZIDAS = frozenset({"index", "item_detail", "ranking_page"})
 
 _IDIOMA: "contextvars.ContextVar[str]" = contextvars.ContextVar("lodout_idioma", default="pt")
 
@@ -46,9 +46,15 @@ def ingles() -> bool:
 def t(texto: str, **valores) -> str:
     """Texto na língua da visita. Com `valores`, preenche `{nome}` depois
     de traduzir (a tradução usa os mesmos nomes)."""
-    if ingles():
-        texto = i18n_en.TEXTOS.get(texto, texto)
-    return texto.format(**valores) if valores else texto
+    if not ingles():
+        return texto.format(**valores) if valores else texto
+    traducao = i18n_en.TEXTOS.get(texto, texto)
+    saida = traducao.format(**valores) if valores else traducao
+    # "Risco {nivel}" -> "{nivel} risk": a frase começa com o valor, que
+    # vem em minúscula; a maiúscula inicial segue a do original.
+    if texto[:1].isupper() and saida[:1].islower():
+        saida = saida[:1].upper() + saida[1:]
+    return saida
 
 
 def tn(singular: str, plural: str, quantidade: int, **valores) -> str:
@@ -83,7 +89,18 @@ def traduzir(texto: "str | None") -> "str | None":
         m = padrao.fullmatch(texto)
         if m:
             return troca(m)
+    # Motivo com os pontos no fim ("Caixa rara (+3)", "... · +3 pts"):
+    # traduz o texto e devolve os pontos como vieram.
+    m = _PONTOS_FIM.search(texto)
+    if m and m.start() > 0:
+        base = texto[:m.start()]
+        traduzido = traduzir(base)
+        if traduzido != base:
+            return traduzido + texto[m.start():]
     return texto
+
+
+_PONTOS_FIM = re.compile(r"(?:\s*\([+\-\u2212]?\d+(?:[.,]\d+)?\)|\s·\s[+\-\u2212]?\d+(?:[.,]\d+)?\spts)\s*$")
 
 
 def _num(s: str) -> str:
