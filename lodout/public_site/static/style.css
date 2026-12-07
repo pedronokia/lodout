@@ -24886,25 +24886,36 @@ footer.rodape a.rodape-donate,
 .rodape-donate {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  min-height: 28px;
-  padding: 3px 11px 3px 9px;
-  border: 1px solid rgba(251, 113, 133, 0.28);
+  height: 28px;
+  padding: 0 12px 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 999px;
-  background: rgba(251, 113, 133, 0.09);
-  color: #fda4af;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.28);
+  color: rgba(236, 241, 248, 0.88);
   font-size: var(--fs-xs);
   font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
   text-decoration: none;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
 footer.rodape a.rodape-donate:hover,
 .rodape-donate:hover {
-  background: rgba(251, 113, 133, 0.18);
-  border-color: rgba(251, 113, 133, 0.48);
-  color: #ffe4e6;
+  background: linear-gradient(180deg, rgba(251, 113, 133, 0.14), rgba(251, 113, 133, 0.06));
+  border-color: rgba(251, 113, 133, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 10px rgba(251, 113, 133, 0.14);
+  color: #ffffff;
   text-decoration: none;
+}
+
+footer.rodape a.rodape-donate:focus-visible,
+.rodape-donate:focus-visible {
+  outline: 2px solid #fb7185;
+  outline-offset: 2px;
 }
 
 .rodape-donate-coracao {
@@ -24912,24 +24923,30 @@ footer.rodape a.rodape-donate:hover,
   align-items: center;
   justify-content: center;
   color: #fb7185;
-  transition: transform 0.18s ease;
+  filter: drop-shadow(0 0 5px rgba(251, 113, 133, 0.4));
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, color 0.18s ease;
 }
 
 .rodape-donate-coracao svg {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   display: block;
 }
 
+footer.rodape a.rodape-donate:hover .rodape-donate-coracao,
 .rodape-donate:hover .rodape-donate-coracao {
-  transform: scale(1.18);
+  color: #fda4af;
+  filter: drop-shadow(0 0 7px rgba(251, 113, 133, 0.65));
+  transform: scale(1.16);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  footer.rodape a.rodape-donate,
   .rodape-donate,
   .rodape-donate-coracao {
     transition: none;
   }
+  footer.rodape a.rodape-donate:hover .rodape-donate-coracao,
   .rodape-donate:hover .rodape-donate-coracao {
     transform: none;
   }
