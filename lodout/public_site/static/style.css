@@ -24547,7 +24547,7 @@ table.tabela-candidatos[hidden],
   min-height: 30px;
   padding: 0 11px;
   border-radius: 6px;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: var(--fs-xs);
   font-weight: 500;
   text-decoration: none;
@@ -24577,7 +24577,7 @@ table.tabela-candidatos[hidden],
   align-items: center;
   gap: 16px;
   font-size: var(--fs-xs);
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .legenda-dupla {
@@ -24607,7 +24607,7 @@ table.tabela-candidatos[hidden],
   flex-wrap: wrap;
   gap: 8px 18px;
   font-size: var(--fs-xs);
-  color: var(--muted);
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -24645,7 +24645,7 @@ table.tabela-candidatos[hidden],
 }
 
 .grafico-duplo-eixo {
-  fill: var(--muted);
+  fill: var(--text-muted);
   font-size: var(--fs-2xs);
   font-family: var(--font-mono, inherit);
   font-variant-numeric: tabular-nums;
@@ -24697,7 +24697,7 @@ table.tabela-candidatos[hidden],
 .item-historico-legenda-rodape {
   margin: 0;
   font-size: var(--fs-xs);
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .item-historico-vazio {
@@ -24746,7 +24746,7 @@ table.tabela-candidatos[hidden],
 .alerta-local-sub {
   margin: 0;
   font-size: var(--fs-xs);
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .alerta-local-form {
@@ -24789,7 +24789,7 @@ table.tabela-candidatos[hidden],
 .alerta-local-status {
   margin: 0;
   font-size: var(--fs-xs);
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 /* Banner discreto quando algum alerta local dispara */
@@ -24841,7 +24841,7 @@ table.tabela-candidatos[hidden],
 
 .banner-alerta-motivo {
   font-size: var(--fs-xs);
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .banner-alerta-dispensar {
