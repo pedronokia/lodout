@@ -1,29 +1,34 @@
 {% from "partials/_icons.html" import icone %}
-{#- Idioma e moeda no topo (07/12): <details> como o menu da conta (abre
-    sem JavaScript; busca_topo.js só fecha ao clicar fora e com Esc).
-    Cada opção é um link GET para /preferencias, que grava o cookie e volta
-    para a mesma página. É o único lugar da escolha (07/12, pedido do
-    usuário: saiu do rodapé); no celular vira só o globo. -#}
+{#- Idioma e moeda no topo (07/12, Wave 41 — seletor minimalista segmentado):
+    <details> puro sem JS obrigatorio (busca_topo.js fecha ao clicar fora,
+    com Esc e ao sair com Tab). Usa codigos ISO (BRL, USD, EUR) tanto no
+    gatilho quanto no painel segmentado. -#}
 {%- set _voltar = voltar_pref -%}
 {%- set _simbolo = {"BRL": "R$", "USD": "US$", "EUR": "€"} -%}
+{%- set _nome_moeda = {"BRL": t("Real brasileiro"), "USD": t("Dólar americano"), "EUR": t("Euro")} -%}
 <details class="menu-exibicao">
   <summary class="exibicao-pill" title="{{ t('Idioma e moeda') }}">
-    {{ icone("globo") }}<span class="visualmente-oculto">{{ t('Idioma e moeda') }}: </span><span class="exibicao-txt">{{ idioma|upper }} · {{ _simbolo.get(moeda_escolhida, "R$") }}</span>
+    {{ icone("globo") }}<span class="visualmente-oculto">{{ t('Idioma e moeda') }}: </span><span class="exibicao-txt"><span class="exibicao-cod">{{ idioma|upper }}</span><span class="exibicao-sep" aria-hidden="true">/</span><span class="exibicao-cod">{{ moeda_escolhida or "BRL" }}</span></span><span class="exibicao-seta" aria-hidden="true">{{ icone("chevron-baixo") }}</span>
   </summary>
   <div class="menu-exibicao-painel">
-    <p class="menu-exibicao-titulo" id="menu-exibicao-idioma">{{ t('Idioma') }}</p>
-    <ul aria-labelledby="menu-exibicao-idioma">
-      {% for codigo, rotulo in idioma_opcoes %}
-      <li><a href="{{ url_for('escolher_preferencias', idioma=codigo, voltar=_voltar) }}" lang="{{ 'en' if codigo == 'en' else 'pt-BR' }}" rel="nofollow"{% if codigo == idioma %} aria-current="true"{% endif %}>{{ rotulo }}{% if codigo == idioma %}{{ icone("check") }}{% endif %}</a></li>
-      {% endfor %}
-    </ul>
+    <div class="menu-exibicao-bloco">
+      <p class="menu-exibicao-titulo" id="menu-exibicao-idioma">{{ t('Idioma') }}</p>
+      <ul class="menu-exibicao-seg menu-exibicao-seg-idioma" aria-labelledby="menu-exibicao-idioma">
+        {% for codigo, rotulo in idioma_opcoes %}
+        <li><a href="{{ url_for('escolher_preferencias', idioma=codigo, voltar=_voltar) }}" lang="{{ 'en' if codigo == 'en' else 'pt-BR' }}" rel="nofollow"{% if codigo == idioma %} aria-current="true"{% endif %}>{{ rotulo }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
     {% if moeda_opcoes and moeda_opcoes|length > 1 %}
-    <p class="menu-exibicao-titulo" id="menu-exibicao-moeda">{{ t('Moeda') }}</p>
-    <ul aria-labelledby="menu-exibicao-moeda">
-      {% for codigo, rotulo in moeda_opcoes %}
-      <li><a href="{{ url_for('escolher_preferencias', moeda=codigo, voltar=_voltar) }}" rel="nofollow"{% if codigo == moeda_escolhida %} aria-current="true"{% endif %}>{{ rotulo }}{% if codigo == moeda_escolhida %}{{ icone("check") }}{% endif %}</a></li>
-      {% endfor %}
-    </ul>
+    <div class="menu-exibicao-divisor" aria-hidden="true"></div>
+    <div class="menu-exibicao-bloco">
+      <p class="menu-exibicao-titulo" id="menu-exibicao-moeda">{{ t('Moeda') }}</p>
+      <ul class="menu-exibicao-seg menu-exibicao-seg-moeda" aria-labelledby="menu-exibicao-moeda">
+        {% for codigo, rotulo in moeda_opcoes %}
+        <li><a href="{{ url_for('escolher_preferencias', moeda=codigo, voltar=_voltar) }}" rel="nofollow"{% if codigo == moeda_escolhida %} aria-current="true"{% endif %} title="{{ _nome_moeda.get(codigo, rotulo) }}"><span class="exibicao-moeda-cod">{{ codigo }}</span><span class="exibicao-moeda-simb" aria-hidden="true">{{ _simbolo.get(codigo, "") }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
     {% endif %}
   </div>
 </details>

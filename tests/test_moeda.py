@@ -132,7 +132,7 @@ def test_topo_so_oferece_moeda_com_cotacao(client):
     assert 'id="menu-exibicao-moeda"' in body
     assert "/preferencias?moeda=USD" in body
     assert "/preferencias?moeda=EUR" in body
-    assert "Dólar (US$)" in body and "Euro (€)" in body
+    assert ">BRL<" in body and ">USD<" in body and ">EUR<" in body
 
 
 def test_escolher_moeda_grava_cookie_e_volta_para_a_pagina(client):

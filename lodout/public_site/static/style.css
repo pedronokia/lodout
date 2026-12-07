@@ -16406,7 +16406,8 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     justify-content: center;
   }
   html body header.topo .exibicao-pill .icone-ui { width: 13px; height: 13px; }
-  html body header.topo .exibicao-pill .exibicao-txt { display: none; }
+  html body header.topo .exibicao-pill .exibicao-txt,
+  html body header.topo .exibicao-pill .exibicao-seta { display: none; }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -24239,4 +24240,199 @@ table.tabela-comparar .celula-comparar-cabecalho .pipe-colado {
 
 .metodo-secao.metodo-disclaimer-card {
   padding-inline: 28px;
+}
+
+
+/* === WAVE 41: SELETOR DE IDIOMA E MOEDA MINIMALISTA (ISO BRL/USD/EUR) ===
+   Inspirado nos seletores minimalistas de plataformas modernas de skins e
+   fintech (CSFloat, Skinport, Linear/Apple dark): gatilho retangular 8px
+   alinhado a busca (32px) com codigo ISO (PT / BRL) e painel segmentado
+   compacto em vidro escuro, sem lista vertical verbosa. */
+header.topo .exibicao-pill {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 9px 0 8px;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.028);
+  color: rgba(220, 228, 240, 0.78);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif;
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  font-feature-settings: normal;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+header.topo .exibicao-pill:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+header.topo .menu-exibicao[open] > .exibicao-pill {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+header.topo .exibicao-pill .icone-ui {
+  width: 14px;
+  height: 14px;
+  opacity: 0.72;
+}
+
+header.topo .exibicao-pill:hover .icone-ui,
+header.topo .menu-exibicao[open] > .exibicao-pill .icone-ui {
+  opacity: 1;
+}
+
+header.topo .exibicao-txt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+header.topo .exibicao-sep {
+  color: rgba(255, 255, 255, 0.28);
+  font-weight: 400;
+}
+
+header.topo .exibicao-seta {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 1px;
+  color: rgba(255, 255, 255, 0.45);
+  transition: transform 0.16s ease, color 0.15s ease;
+}
+
+header.topo .exibicao-seta .icone-ui {
+  width: 11px;
+  height: 11px;
+  opacity: 1;
+}
+
+header.topo .menu-exibicao[open] > .exibicao-pill .exibicao-seta {
+  transform: rotate(180deg);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.menu-exibicao-painel {
+  top: calc(100% + 8px);
+  min-width: 236px;
+  padding: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 12px;
+  background: rgba(14, 18, 27, 0.96);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif;
+  font-size: var(--fs-2xs);
+  font-feature-settings: normal;
+}
+
+.menu-exibicao-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu-exibicao-divisor {
+  height: 1px;
+  margin: 10px 0;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.menu-exibicao-titulo {
+  margin: 0 2px;
+  color: rgba(220, 228, 240, 0.48);
+  font-size: 0.85em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.menu-exibicao-painel ul.menu-exibicao-seg {
+  display: grid;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.menu-exibicao-painel ul.menu-exibicao-seg-idioma {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.menu-exibicao-painel ul.menu-exibicao-seg-moeda {
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+}
+
+.menu-exibicao-painel ul.menu-exibicao-seg a {
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: rgba(220, 228, 240, 0.68);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: center;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.menu-exibicao-painel ul.menu-exibicao-seg-moeda a {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 4px;
+}
+
+.menu-exibicao-painel .exibicao-moeda-cod {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+.menu-exibicao-painel .exibicao-moeda-simb {
+  color: rgba(220, 228, 240, 0.42);
+  font-size: 0.85em;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.menu-exibicao-painel ul.menu-exibicao-seg a:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.menu-exibicao-painel ul.menu-exibicao-seg a[aria-current="true"] {
+  background: rgba(255, 255, 255, 0.105);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.menu-exibicao-painel ul.menu-exibicao-seg-moeda a[aria-current="true"] {
+  background: color-mix(in srgb, var(--accent) 16%, rgba(255, 255, 255, 0.05));
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+}
+
+.menu-exibicao-painel ul.menu-exibicao-seg-moeda a[aria-current="true"] .exibicao-moeda-simb {
+  color: var(--accent-bright);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header.topo .exibicao-pill,
+  header.topo .exibicao-seta,
+  .menu-exibicao-painel ul.menu-exibicao-seg a {
+    transition: none;
+  }
 }

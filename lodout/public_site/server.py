@@ -543,9 +543,8 @@ def create_app() -> Flask:
     def _inject_moeda():
         disponiveis = cotacoes.ler()
         escolhida = (request.cookies.get("pref_moeda") or "BRL").upper()
-        opcoes = [("BRL", i18n.t("Real (R$)"))]
-        opcoes += [(c, i18n.t(r)) for c, r in (("USD", "Dólar (US$)"), ("EUR", "Euro (€)"))
-                   if c in disponiveis]
+        opcoes = [("BRL", "BRL")]
+        opcoes += [(c, c) for c in ("USD", "EUR") if c in disponiveis]
         ingles = i18n.ingles()
         traduzida = request.endpoint in i18n.PAGINAS_TRADUZIDAS
         return {
