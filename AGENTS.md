@@ -649,6 +649,12 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   /conta agora diz a última leitura boa (`ultimo_ok_ts`) e aponta o
   "Adicionar um item à mão". Sem saída de rede permitida para isso (nada de
   proxy público nem internet do usuário).
+  Na página do item, o "Por quê" vem logo depois da nota e do link do
+  Método; "Na sua conta", o simulador e "Onde comprar" ficam depois dele.
+  Item do catálogo (`item_catalogo.html`, `.hero-item-imagem`): a moldura é
+  quadrada (160 no celular, 200 no computador). As regras genéricas de
+  `.hero-item .hero-item-quadro` (200x160 e 180x136) são do item com nota e
+  cortavam a imagem quadrada do adesivo.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 
