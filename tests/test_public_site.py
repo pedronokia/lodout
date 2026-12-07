@@ -4278,8 +4278,8 @@ def test_icones_do_site_usam_a_marca_oficial(client):
     import xml.dom.minidom
     svg = client.get("/static/favicon.svg").data.decode("utf-8").lower()
     xml.dom.minidom.parseString(svg)           # SVG válido (sem "--" em comentário)
-    for trecho in ('fill="#ffc72c"', 'fill="#07090d"'):
-        assert trecho in svg                     # quadrado amarelo e letras escuras (07/12)
+    for trecho in ('fill="#ffffff"', 'fill="#07090d"'):
+        assert trecho in svg                     # quadrado branco e letras escuras (07/12)
     for proibido in ('™', 'tm', '#0e0e10', '#17171b', '#fe540c', '<text',
                      '#3b82f6'):
         assert proibido not in svg
@@ -6754,8 +6754,9 @@ def test_pessoas_no_site_agora_tem_limite_por_ip(client):
 
 def test_icone_da_aba_em_png_com_a_marca_oficial(client):
     """07/12 (escolha do usuário): 16/32/48 px saem do favicon, um quadrado
-    amarelo #FFC72C cheio, de canto reto como o da Base, com "lod/out"
-    escuro. Vale também no favicon.ico."""
+    branco cheio, de canto reto como o da Base, com "lod/out" escuro (a
+    etiqueta de 05/12 com os cantos chanfrados saiu). Vale também no
+    favicon.ico."""
     import io
 
     from PIL import Image
@@ -6767,17 +6768,15 @@ def test_icone_da_aba_em_png_com_a_marca_oficial(client):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         assert img.size == (lado, lado)
         px = img.load()
-        # Quadrado cheio: os quatro cantos são amarelos e opacos.
+        # Quadrado cheio: os quatro cantos são brancos e opacos (na
+        # etiqueta, dois deles eram transparentes).
         for x, y in ((0, 0), (lado - 1, 0), (0, lado - 1), (lado - 1, lado - 1)):
-            r, g, b, a = px[x, y]
-            assert a > 250 and r > 230 and 170 < g < 225 and b < 90
+            assert px[x, y][3] > 250 and min(px[x, y][:3]) > 235
         escuros = [(x, y) for y in range(lado) for x in range(lado)
                    if max(px[x, y][:3]) < 80]
         assert len(escuros) >= lado * lado * 0.08   # as letras aparecem
-        # Amarelo, não o laranja antigo (verde baixo) nem branco.
         cores = [px[x, y] for y in range(lado) for x in range(lado)]
-        assert not any(c[0] > 200 and c[1] < 140 and c[2] < 80 for c in cores)
-        assert not any(min(c[:3]) > 235 for c in cores)
+        assert not any(c[0] > 150 and c[0] - c[2] > 90 for c in cores)  # sem laranja nem amarelo
 
 def test_historico_da_nota_compacta_e_apaga_o_velho():
     """notas_historico (17/11): 35 dias completos; mais velho, 1 foto por
