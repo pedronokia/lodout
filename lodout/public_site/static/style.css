@@ -24951,3 +24951,386 @@ footer.rodape a.rodape-donate:hover .rodape-donate-coracao,
     transform: none;
   }
 }
+
+/* =====================================================================
+   Wave 44: Micro-polimento unificado (obsidian glass + geometria 8px)
+   1. Gaveta de motivos expandida no cartão (.detalhe-motivo-cartao)
+   2. Barra de controles da lista (Filtros, Favoritos, Cores da borda)
+      + Popover de Raridade da skin (.popover-legenda)
+   3. Seletor Idioma/Moeda unificado (.menu-exibicao-painel)
+   4. Menu dropdown da conta (.menu-conta-lista)
+   5. Cabeçalho e patente em /conta (.conta-identidade / .conta-patente-link)
+   ===================================================================== */
+
+/* 1. Gaveta de motivos expandida no cartão (sem barra azul grossa nem ○ vazio) */
+.detalhe-motivo,
+.detalhe-motivo-cartao {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+  padding: 8px 11px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.detalhe-motivo[open],
+.detalhe-motivo-cartao[open] {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.detalhe-motivo-cartao[open] > summary {
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+  color: rgba(236, 241, 248, 0.92);
+}
+
+.detalhe-motivo .lista-breakdown,
+.detalhe-motivo-cartao .lista-breakdown {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detalhe-motivo .lista-breakdown li,
+.detalhe-motivo-cartao .lista-breakdown li {
+  position: relative;
+  margin: 0;
+  padding-left: 14px;
+  color: rgba(220, 228, 240, 0.86);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.detalhe-motivo .lista-breakdown li::before,
+.detalhe-motivo-cartao .lista-breakdown li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.48em;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--text-muted);
+}
+
+.detalhe-motivo .lista-breakdown li.delta-positivo::before,
+.detalhe-motivo-cartao .lista-breakdown li.delta-positivo::before {
+  background: var(--positive);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--positive) 45%, transparent);
+}
+
+.detalhe-motivo .lista-breakdown li.delta-negativo::before,
+.detalhe-motivo-cartao .lista-breakdown li.delta-negativo::before {
+  background: var(--danger);
+}
+
+.detalhe-motivo .botao-recolher-motivo,
+.detalhe-motivo-cartao .botao-recolher-motivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 3px 6px 3px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  transition: color 0.14s ease;
+}
+
+.detalhe-motivo .botao-recolher-motivo:hover,
+.detalhe-motivo-cartao .botao-recolher-motivo:hover {
+  color: var(--text-bright);
+}
+
+.detalhe-motivo .botao-recolher-motivo svg,
+.detalhe-motivo-cartao .botao-recolher-motivo svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* 2. Barra de ações (Filtros, Favoritos, Cores da borda) — geometria unificada 8px / 34px */
+.barra-acao-pill,
+.popover-legenda .popover-legenda-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.018));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: rgba(232, 238, 248, 0.88);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.barra-acao-pill:hover,
+.popover-legenda .popover-legenda-toggle:hover,
+.popover-legenda[open] .popover-legenda-toggle {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.075);
+  color: #ffffff;
+}
+
+.barra-acao-pill.ativo,
+.barra-acao-pill[aria-pressed="true"],
+.barra-acao-pill[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.03));
+  color: #ffffff;
+}
+
+.barra-acao-badge {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+
+/* Popover de Raridade da skin (obsidian glass + swatches compactos sem losango pesado) */
+.popover-legenda .popover-legenda-conteudo {
+  min-width: 268px;
+  padding: 13px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 12px;
+  background: rgba(15, 20, 30, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.popover-legenda .popover-legenda-titulo {
+  margin: 0 0 10px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  color: rgba(203, 213, 225, 0.72);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  line-height: 1.35;
+}
+
+.popover-legenda .popover-legenda-lista {
+  gap: 8px;
+}
+
+.popover-legenda .popover-legenda-lista li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(232, 238, 248, 0.88);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+
+.popover-legenda .popover-legenda-lista .icone-item-quadro {
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  border-radius: 4px;
+  border-width: 2px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.popover-legenda .popover-legenda-lista .icone-item-placeholder::before {
+  display: none;
+}
+
+/* 3. Seletor Idioma / Moeda (.menu-exibicao-painel): mesmo thumb elevado nas duas linhas */
+.menu-exibicao-painel {
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 12px;
+  background: rgba(15, 20, 30, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.menu-exibicao-painel .menu-exibicao-titulo {
+  margin-bottom: 6px;
+  color: rgba(190, 202, 220, 0.56);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.menu-exibicao-painel ul.menu-exibicao-seg {
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.24);
+}
+
+.menu-exibicao-painel ul.menu-exibicao-seg a {
+  border-radius: 6px;
+  color: rgba(220, 228, 240, 0.64);
+  font-weight: 500;
+}
+
+.menu-exibicao-painel ul.menu-exibicao-seg a[aria-current="true"],
+.menu-exibicao-painel ul.menu-exibicao-seg-moeda a[aria-current="true"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.08));
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.menu-exibicao-painel ul.menu-exibicao-seg-moeda a[aria-current="true"] .exibicao-moeda-simb {
+  color: var(--accent-bright);
+  font-weight: 600;
+}
+
+/* 4. Menu dropdown da conta (.menu-conta-lista) — alinhado ao mesmo vidro obsidian */
+.menu-conta .menu-conta-lista {
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 12px;
+  background: rgba(15, 20, 30, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.menu-conta-lista .menu-conta-quem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 6px;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  color: rgba(190, 202, 220, 0.58);
+  font-size: var(--fs-2xs);
+  line-height: 1.25;
+}
+
+.menu-conta-lista .menu-conta-quem strong {
+  color: #ffffff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.menu-conta-lista a {
+  min-height: 35px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  gap: 10px;
+  color: rgba(226, 232, 240, 0.80);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.menu-conta-lista a .icone-ui {
+  width: 15px;
+  height: 15px;
+  opacity: 0.72;
+  transition: opacity 0.14s ease, color 0.14s ease;
+}
+
+.menu-conta-lista a:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.menu-conta-lista a:hover .icone-ui,
+.menu-conta-lista a[aria-current="page"] .icone-ui {
+  opacity: 1;
+}
+
+.menu-conta-lista a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.menu-conta-lista .menu-conta-sair::before {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* 5. Cabeçalho e patente em /conta (.conta-identidade / .conta-patente-link) */
+.conta-identidade {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.conta-identidade-avatar {
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.conta-identidade-texto {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.conta-identidade-nome {
+  color: #ffffff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+a.recompensa-patente.conta-patente-link {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, rgba(255, 255, 255, 0.08));
+  background: color-mix(in srgb, var(--accent) 13%, rgba(255, 255, 255, 0.03));
+  color: var(--accent-bright);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+a.recompensa-patente.conta-patente-link:hover {
+  background: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.04));
+  border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+  color: #ffffff;
+}
+
+.conta-identidade-frase {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detalhe-motivo,
+  .detalhe-motivo-cartao,
+  .barra-acao-pill,
+  .popover-legenda .popover-legenda-toggle,
+  .menu-conta-lista a,
+  .menu-conta-lista a .icone-ui,
+  a.recompensa-patente.conta-patente-link {
+    transition: none;
+  }
+}
