@@ -69,13 +69,13 @@
             {% endif %}
           </span>
           <span class="guia-item-info">
-            <strong class="guia-item-nome" translate="no">{{ c.name_fmt }}</strong>
+            <strong class="guia-item-nome" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</strong>
             <span class="guia-item-detalhe">{% if c.reasons %}{{ c.reasons[0]|motivo_fmt }}{% elif c.case_label %}{{ c.case_label|rotulo_caixa_curto(c.name) }}{% else %}{{ t('Sem fator em destaque') }}{% endif %}</span>
           </span>
         </a>
         <div class="guia-item-metricas">
           <span class="guia-item-preco">{{ c.price_fmt }}</span>
-          <span class="nota nota-mini nota-{{ c.score|nota_classe }}" title="{{ t('Nota de hoje') }}"><span class="nota-numero">{{ c.score }}</span></span>
+          <span class="nota nota-mini{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota de hoje') }}: {{ c.score }}" aria-label="{{ t('{rotulo} {n} de 100', rotulo=t('Nota de hoje'), n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>
         </div>
       </li>
       {% endfor %}

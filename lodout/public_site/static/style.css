@@ -2179,6 +2179,14 @@ table.tabela-itens th.celula-sparkline { white-space: nowrap; }
   box-shadow: var(--shadow-md);
 }
 
+/* popover.js põe esta classe quando a caixa, aberta para a direita do
+   botão, passaria da borda da tela (a 390 px o botão "Cores da borda" fica
+   à direita da barra e a caixa abria 145 px para fora). */
+html .popover-legenda.popover-legenda-a-direita .popover-legenda-conteudo {
+  left: auto;
+  right: 0;
+}
+
 .popover-legenda-titulo {
   margin: 0 0 var(--sp-2);
   color: var(--text-bright);
@@ -16414,6 +16422,32 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   }
   html body header.topo .exibicao-pill > :not(.bandeira):not(.visualmente-oculto) { display: none; }
   html body header.topo .menu-exibicao { margin-right: 6px; }
+
+  /* Gráfico de preço e nota do item: o SVG tem 640 de largura e encolhe
+     para caber (escala ~0,5 a 390 px). A fonte do eixo dobra para dar
+     ~12 px na tela; sem a altura mínima, o desenho (que mantém a
+     proporção) não fica entre duas faixas vazias. */
+  html body .grafico-duplo-eixo {
+    font-size: var(--fs-titulo);
+    stroke-width: 6px;
+  }
+
+  html body .grafico-duplo {
+    min-height: 0;
+  }
+
+  /* Guias: preço em cima da nota, à direita. Lado a lado, os dois tomavam
+     ~120 px e o nome quebrava em três linhas. */
+  html body .pagina-guia-detalhe li.card.guia-item-linha {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  html body .pagina-guia-detalhe .guia-item-metricas {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -24540,6 +24574,12 @@ table.tabela-candidatos[hidden],
   font-size: var(--fs-2xs);
   font-family: var(--font-mono, inherit);
   font-variant-numeric: tabular-nums;
+  /* Contorno da cor do cartão: o rótulo fica dentro do gráfico e precisa
+     ler bem por cima da área e das linhas. */
+  paint-order: stroke fill;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 
 .grafico-duplo-eixo-preco {
