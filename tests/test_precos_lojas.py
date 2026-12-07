@@ -233,10 +233,13 @@ def test_botoes_das_lojas_mostram_o_simbolo_oficial(client, monkeypatch):
     monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
     monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout")
     body = client.get(_URL).data.decode("utf-8")
-    assert 'src="/static/lojas/dmarket.svg"' in body
-    assert 'src="/static/lojas/tradeit.svg"' in body
+    assert 'src="/static/lojas/dmarket.svg?v=' in body
+    assert 'src="/static/lojas/tradeit.svg?v=' in body
     # Decorativo: o nome continua em texto para leitor de tela.
-    assert 'class="logo-loja logo-loja-grande" src="/static/lojas/dmarket.svg" width="16" height="16" alt="" aria-hidden="true"' in body
+    # Com versão no endereço (static_v): o navegador guarda o arquivo por
+    # 1 ano, e sem isso um ícone corrigido não chegava a quem já o viu.
+    assert 'class="logo-loja logo-loja-grande" src="/static/lojas/dmarket.svg?v=' in body
+    assert 'width="16" height="16" alt="" aria-hidden="true"' in body
     assert '<strong class="parceiro-compra-nome">DMarket</strong>' in body
 
 
