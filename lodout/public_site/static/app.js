@@ -122,7 +122,7 @@ document.addEventListener("click", function (e) {
     anunciar("Copiado");
     btn.classList.add("copiado");
     btn.setAttribute("aria-pressed", "true");
-    btn.setAttribute("aria-label", "Copiado");
+    btn.setAttribute("aria-label", LODOUT_EN ? "Copied" : "Copiado");
     clearTimeout(btn._copiarTimer);
     btn._copiarTimer = setTimeout(function () {
       if (label && btn._copiarOriginal !== undefined) label.textContent = btn._copiarOriginal;
@@ -233,7 +233,7 @@ document.addEventListener("error", function (e) {
     var nome = btn.getAttribute("data-favorito-label") || btn.getAttribute("data-favorito");
     btn.setAttribute(
       "aria-label",
-      (favoritado ? "Remover " : "Favoritar ") + nome + (favoritado ? " dos favoritos" : "")
+      LODOUT_EN ? (favoritado ? "Remove " + nome + " from favorites" : "Favorite " + nome) : ((favoritado ? "Remover " : "Favoritar ") + nome + (favoritado ? " dos favoritos" : ""))
     );
   }
   function aplicarEstadoInicial() {

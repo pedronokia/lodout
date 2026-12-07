@@ -653,4 +653,5 @@ TEXTOS = {
     'Quanto você pagou em {nome}, em reais': 'How much you paid for {nome}, in reais',
     'Buscar inventário agora': 'Fetch inventory now',
     'Atualizar agora': 'Update now',
+    'Nenhum alerta ainda': 'No alerts yet',
 }

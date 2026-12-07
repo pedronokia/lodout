@@ -316,3 +316,25 @@ def test_titulo_da_home_nao_quebra_o_nome_do_jogo_em_ingles(client):
     body = _en(client, "/").data.decode()
     assert ('<h1 class="home-tese-titulo">Understand the <span class="sem-quebra">'
             'Counter-Strike 2</span> skin market</h1>') in body
+
+
+def test_wave39_correcoes_ingles_rotulo_caixa_conta_favoritos_status(client):
+    token = i18n.usar_idioma("en")
+    try:
+        assert server._rotulo_caixa("Revolution Case (ativa)", "M4A1-S | Emphorosaur-S") == "Revolution Case (active)"
+        assert server._rotulo_caixa("Operation Riptide Case (descontinuada, 2021)", "M4A1-S | Night Terror") == "Operation Riptide Case (discontinued, 2021)"
+        assert i18n.traduzir("Nenhum alerta ainda") == "No alerts yet"
+    finally:
+        i18n.voltar_idioma(token)
+    assert server._rotulo_caixa("Revolution Case (ativa)", "M4A1-S | Emphorosaur-S") == "Caixa Revolução (ativa)"
+
+    client.set_cookie("pref_idioma", "en")
+    status_html = client.get("/status").data.decode("utf-8")
+    assert "days ago" not in status_html.split("Online</span>", 1)[1].split("</div>", 1)[0] if "Online</span>" in status_html else True
+    js = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "static" / "app.js").read_text(encoding="utf-8")
+    assert 'Favorite " + nome' in js
+    conta_tpl = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates" / "conta.html").read_text(encoding="utf-8")
+    assert "<title>{{ t('Minha conta') }} — Lodout</title>" in conta_tpl
+    assert "{{ t(conta_patente) }}" in conta_tpl
+    sim_tpl = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates" / "partials" / "_simulador.html").read_text(encoding="utf-8")
+    assert "help.steampowered.com/{{ 'en' if idioma == 'en' else 'pt-br' }}" in sim_tpl

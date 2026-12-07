@@ -55,7 +55,7 @@
     <p class="status-resumo">{{ t('Os preços do site foram atualizados pela última vez {quando}.', quando=coleta_quando|trad) }}{% if tentativa and not tentativa.itens %} {{ t('A última tentativa ({quando}) não trouxe preços novos.', quando=tentativa.quando|trad) }}{% endif %} {{ t('Enquanto isso, o site mostra os valores guardados e avisa o atraso nas páginas.') }}</p>
     {% endif %}
     <section class="resumo-cards resumo-cards-status">
-      <div class="card"><span class="card-label">{{ t('No ar') }}</span><span class="card-valor">{{ no_ar_desde_txt|trad }}</span></div>
+      <div class="card"><span class="card-label">{{ t('No ar') }}</span><span class="card-valor">{% set _no_ar = no_ar_desde_txt|trad %}{{ ("for " ~ _no_ar[:-4]) if idioma == "en" and _no_ar and _no_ar.endswith(" ago") else _no_ar }}</span></div>
       {% if rodada_top and fonte_precos() != "skinstrack" %}<div class="card"><span class="card-label">{{ t('Última atualização do Top 20') }}</span><span class="card-valor">{{ (top20_quando or rodada_top.quando)|trad }}</span></div>{% endif %}
     </section>
 

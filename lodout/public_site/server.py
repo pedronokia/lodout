@@ -2538,6 +2538,17 @@ def _rotulo_caixa(case_label: "str | None",
         status_limpo = status.strip().lower()
         texto = i18n.t(_STATUS_PT.get(status_limpo, status[:1].upper() + status[1:]))
         return f"{texto} · {ano}" if ano else texto
+    if resto and i18n.ingles():
+        interno = resto.rstrip(")")
+        status, sep_ano, ano = interno.partition(", ")
+        status_limpo = status.strip().lower()
+        status_pt = _STATUS_PT.get(status_limpo, status[:1].upper() + status[1:])
+        traduzido = i18n.t(status_pt)
+        if traduzido != status_pt:
+            sufixo = f"{traduzido.lower()}{sep_ano}{ano}"
+        else:
+            sufixo = i18n.traduzir(interno)
+        return f"{localize_name(nome)} ({sufixo})"
     return localize_name(nome) + sep + resto
 
 
