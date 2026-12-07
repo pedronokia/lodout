@@ -16384,6 +16384,13 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
   }
   html body .hero-item .hero-imagem .hero-item-quadro { height: 160px; }
   html body .hero-item .hero-imagem { margin-top: 12px; }
+  /* 06/12: item do catálogo -- a moldura de 180x136 (feita para o item com
+     nota) cortava a parte de baixo da imagem quadrada. */
+  html body .hero-item .hero-item-imagem .hero-item-quadro,
+  html body .hero-item .hero-item-imagem .hero-item-quadro .icone-item {
+    width: 160px;
+    height: 160px;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -23893,4 +23900,14 @@ header.topo .conta-link-entrar:hover {
 .copiar-preco.btn-copiar-simulador {
   font-size: var(--fs-xs);
   font-weight: 500;
+}
+
+/* 06/12: item do catálogo no computador -- a moldura de 200x160 do item com
+   nota cortava 40 px da imagem quadrada (adesivo sem o rodapé). */
+@media (min-width: 641px) {
+  .hero-item .hero-item-imagem .hero-item-quadro,
+  .hero-item .hero-item-imagem .hero-item-quadro .icone-item {
+    width: 200px;
+    height: 200px;
+  }
 }
