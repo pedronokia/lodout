@@ -13,6 +13,7 @@ ENTRADAS = [
         "itens": [
             "Inglês: no botão de idioma e moeda do topo dá para trocar o idioma para English. O site inteiro já está em inglês, inclusive o “Por quê” da nota, o Método, o Glossário e as páginas da sua conta; só as anotações desta página “O que mudou” seguem em português. O site lembra a escolha.",
             "Preços em dólar ou euro, além de reais, escolhidos no mesmo botão do topo. A conversão usa a cotação do Banco Central e o site lembra a escolha. Encomenda, simulador e sua conta seguem em reais, como no Mercado da Steam no Brasil.",
+            "Ícone novo na aba do navegador: um quadrado amarelo com “lod out” em preto, mais fácil de achar entre as abas.",
             "Botão de idioma e moeda redesenhado: mostra o idioma e a moeda com a bandeira (PT | BRL), no mesmo estilo da busca e do “Entrar com Steam”. As moedas aparecem pelo código (BRL, USD, EUR) em vez do símbolo. No celular, fica só a bandeira da moeda.",
             "Idioma e moeda ficam só no topo, também no celular; o rodapé ficou mais limpo.",
             "Quem usa o navegador em inglês vê, no alto da página, um aviso de que o site também está em inglês, com um botão para trocar e outro para continuar em português. Depois da escolha, o aviso não aparece mais.",
