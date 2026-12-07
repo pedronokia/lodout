@@ -41,14 +41,15 @@ def _en(client, url):
 
 # ---------------------------------------------------------------- cookie
 
-def test_escolher_idioma_grava_cookie_e_portugues_apaga(client):
+def test_escolher_idioma_grava_cookie_inclusive_portugues(client):
     resp = client.get("/preferencias?idioma=en&voltar=/ranking")
     assert resp.status_code == 303
     assert resp.headers["Location"].endswith("/ranking")
     cookie = resp.headers["Set-Cookie"]
     assert "pref_idioma=en" in cookie and "HttpOnly" in cookie and "SameSite=Lax" in cookie
+    # Português também fica gravado (07/12): tira a sugestão do inglês.
     resp = client.get("/preferencias?idioma=pt&voltar=/")
-    assert "pref_idioma=;" in resp.headers["Set-Cookie"]
+    assert "pref_idioma=pt" in resp.headers["Set-Cookie"]
     # Idioma desconhecido não grava nada; destino externo volta para "/".
     resp = client.get("/preferencias?idioma=xx&voltar=//evil.example")
     assert "Set-Cookie" not in resp.headers
@@ -258,3 +259,42 @@ def test_rodape_sem_seletor_de_idioma(client):
     assert "rodape-idioma-campo" not in body
     rodape = body[body.index('<footer class="rodape"'):]
     assert "/preferencias" not in rodape
+
+
+# ------------------------------------------- sugestão do inglês (07/12)
+
+_NAVEGADOR_EN = {"Accept-Language": "en-US,en;q=0.9,pt-BR;q=0.8"}
+
+
+def test_navegador_em_ingles_ve_a_sugestao(client):
+    resp = client.get("/ranking", headers=_NAVEGADOR_EN)
+    body = resp.data.decode()
+    assert 'class="sugestao-idioma" lang="en"' in body
+    assert "Lodout is also available in English." in body
+    assert "/preferencias?idioma=en&amp;voltar=/ranking" in body
+    assert "/preferencias?idioma=pt&amp;voltar=/ranking" in body
+    assert "Accept-Language" in resp.headers.get("Vary", "")
+    # A página segue em português até a pessoa escolher.
+    assert '<html lang="pt-BR"' in body
+
+
+def test_sugestao_so_sem_escolha_e_com_ingles_na_frente(client):
+    for cabecalho in ("pt-BR,pt;q=0.9,en;q=0.8", "es-ES,es;q=0.9", ""):
+        body = client.get("/", headers={"Accept-Language": cabecalho}).data.decode()
+        assert "sugestao-idioma" not in body, cabecalho
+    # Quem já escolheu (português ou inglês) não vê mais a sugestão.
+    for idioma in ("pt", "en"):
+        client.set_cookie("pref_idioma", idioma)
+        body = client.get("/", headers=_NAVEGADOR_EN).data.decode()
+        assert "sugestao-idioma" not in body, idioma
+    client.delete_cookie("pref_idioma")
+    # Página fora das traduzidas (API) não ganha a sugestão nem o Vary.
+    resp = client.get("/api/recommendations", headers=_NAVEGADOR_EN)
+    assert "sugestao-idioma" not in resp.data.decode()
+
+
+def test_escolher_portugues_pela_sugestao_tira_a_sugestao(client):
+    client.get("/preferencias?idioma=pt&voltar=/")
+    body = client.get("/", headers=_NAVEGADOR_EN).data.decode()
+    assert "sugestao-idioma" not in body
+    assert '<html lang="pt-BR"' in body

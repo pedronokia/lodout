@@ -525,10 +525,11 @@ def create_app() -> Flask:
         elif codigo in _MOEDAS_ESCOLHA:
             resp.set_cookie("pref_moeda", codigo, max_age=_COOKIE_MOEDA_S,
                             samesite="Lax", httponly=True, secure=seguro)
+        # Português também fica gravado (07/12): é a escolha que tira a
+        # sugestão "Lodout is also in English" de quem tem o navegador em
+        # inglês (`_sugerir_ingles`).
         idioma = (request.args.get("idioma") or "").lower()
-        if idioma == "pt":
-            resp.delete_cookie("pref_idioma", samesite="Lax", secure=seguro)
-        elif idioma in i18n.IDIOMAS:
+        if idioma in i18n.IDIOMAS:
             resp.set_cookie("pref_idioma", idioma, max_age=_COOKIE_MOEDA_S,
                             samesite="Lax", httponly=True, secure=seguro)
         return resp
@@ -554,6 +555,7 @@ def create_app() -> Flask:
             # Página ainda em português com topo e rodapé em inglês.
             "lang_cromo": ' lang="en"' if ingles and not traduzida else "",
             "aviso_idioma": ingles and not traduzida,
+            "sugerir_ingles": _sugerir_ingles(traduzida),
             "t": i18n.t, "tn": i18n.tn, "th": i18n.th,
             "moeda_atual": getattr(g, "moeda", "BRL"),
             "moeda_escolhida": escolhida if escolhida in dict(opcoes) else "BRL",
@@ -561,6 +563,28 @@ def create_app() -> Flask:
             "moeda_cotacao": getattr(g, "cotacao", None),
             "voltar_pref": _voltar_sem_rastreio(),
         }
+
+    def _sugerir_ingles(traduzida: bool) -> bool:
+        """Sugere o inglês (07/12) a quem ainda não escolheu idioma e tem o
+        navegador preferindo inglês a português (o primeiro dos dois no
+        Accept-Language, que já vem ordenado pela preferência). Sem o
+        cabeçalho (robôs de busca), nada muda na página."""
+        if not traduzida or request.cookies.get("pref_idioma"):
+            return False
+        for valor, _q in request.accept_languages:
+            base = valor.lower().split("-")[0]
+            if base in ("pt", "en"):
+                return base == "en"
+        return False
+
+    @app.after_request
+    def _varia_com_idioma_do_navegador(resp):
+        """A sugestão do inglês depende do Accept-Language: cache nenhum
+        pode entregar a página de uma pessoa para outra."""
+        if (resp.mimetype == "text/html" and request.endpoint in i18n.PAGINAS_TRADUZIDAS
+                and not request.cookies.get("pref_idioma")):
+            resp.vary.add("Accept-Language")
+        return resp
 
     def _voltar_sem_rastreio() -> str:
         """Página atual para o seletor de idioma e moeda voltar, sem

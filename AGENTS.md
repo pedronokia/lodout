@@ -717,7 +717,7 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   "(+8)" ou "· +5 pts"); `motivo_fmt`, `liquidez_label` e `risco_label` já
   traduzem. Sem tradução, o português fica (nunca quebra). O idioma vem do
   cookie `pref_idioma` (mesma rota `GET /preferencias?idioma=en&voltar=`
-  da moeda; `pt` apaga) e vale só na requisição: API, worker, Discord, OG,
+  da moeda; `pt` também grava, por causa da sugestão abaixo) e vale só na requisição: API, worker, Discord, OG,
   feeds e JSON-LD ficam em português. `i18n.PAGINAS_TRADUZIDAS` (endpoints:
   `index`, `item_detail`, `ranking_page`; o 404 se marca sozinho no topo
   do modelo) decide `html_lang`; as outras páginas mostram topo e rodapé
@@ -728,7 +728,13 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `T()` em `copiar_preco.js`; número em inglês "1,234.56", mas o campo
   que se copia/digita na Steam segue com vírgula. O seletor volta para a
   mesma página por `voltar_pref` (só home e ranking guardam a busca, sem
-  utm_*/fbclid/gclid). Todas as páginas públicas e as da conta estão
+  utm_*/fbclid/gclid). Sugestão do inglês (07/12): sem cookie
+  `pref_idioma` e com o Accept-Language pondo inglês antes de português, a
+  página traduzida mostra no topo do conteúdo (`partials/_aviso_idioma.html`,
+  `sugerir_ingles`) "Lodout is also available in English" com "Switch to
+  English" e "Continuar em português"; as duas gravam o cookie e a sugestão
+  some. Sem o cabeçalho (robôs de busca) nada muda; essas respostas levam
+  `Vary: Accept-Language`. Todas as páginas públicas e as da conta estão
   traduzidas; só o admin e as anotações do changelog (com `lang="pt-BR"`)
   ficam em português. Parágrafos inteiros (com o HTML) são uma chave só,
   com `{v1}`...: ficam em `public_site/i18n_en_paginas.py`, somado ao

@@ -20019,6 +20019,9 @@ table.tabela-top20 .celula-no-top {
   font-variant-numeric: tabular-nums;
   opacity: 0.78;
 }
+/* Na aba escolhida o número fica inteiro: com 0.78 o contraste sobre o
+   azul dava 4,18 (axe, 07/12; o mínimo é 4,5). */
+.abas-categoria .aba-categoria[aria-current="page"] .aba-contagem { opacity: 1; }
 
 /* 128. Divisor entre itens pontuados hoje e catálogo completo. */
 .divisor-catalogo,
@@ -22454,6 +22457,8 @@ body.pagina-conta .conta-identidade-texto {
   font-variant-numeric: tabular-nums;
   opacity: 0.78;
 }
+/* Filtro escolhido: 0.78 dava contraste 4,17 (axe, 07/12). */
+.recompensas-filtro-link.ativo .recompensas-filtro-qtd { opacity: 1; }
 
 .recompensa-btn-link {
   display: inline-flex;
@@ -24103,6 +24108,36 @@ header.topo .menu-exibicao[open] > .exibicao-pill {
 .menu-exibicao-painel a[aria-current="true"] { color: var(--text-bright); }
 .menu-exibicao-painel a .icone-ui { width: 14px; height: 14px; color: var(--accent-bright); }
 .menu-exibicao-painel a:focus-visible { outline: 2px solid var(--chrome-foco); outline-offset: -2px; }
+/* Sugestão do inglês a quem tem o navegador em inglês (07/12). */
+.sugestao-idioma {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 var(--sp-3);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-size: var(--fs-xs);
+}
+.sugestao-idioma span { margin-right: auto; }
+.sugestao-idioma a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sugestao-idioma-sim { background: var(--accent-soft); color: var(--accent-bright); }
+.sugestao-idioma-sim:hover { background: rgba(59, 130, 246, 0.26); color: var(--text-bright); }
+.sugestao-idioma-nao { color: var(--text-muted); }
+.sugestao-idioma-nao:hover { color: var(--text-bright); background: var(--surface-hover); }
+.sugestao-idioma a:focus-visible { outline: 2px solid var(--chrome-foco); outline-offset: 2px; }
 /* Aviso das páginas ainda só em português (inglês por partes). */
 .aviso-idioma {
   margin: 0 0 var(--sp-3);

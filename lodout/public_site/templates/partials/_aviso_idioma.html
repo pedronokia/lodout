@@ -3,3 +3,12 @@
 {% if aviso_idioma %}
 <p class="aviso-idioma" lang="en">This page is only in Portuguese for now. The rest of the site is already in English.</p>
 {% endif %}
+{#- 07/12: navegador em inglês e nenhuma escolha feita ainda. As duas
+    respostas gravam a escolha, e a sugestão não volta. -#}
+{% if sugerir_ingles %}
+<p class="sugestao-idioma" lang="en">
+  <span>Lodout is also available in English.</span>
+  <a class="sugestao-idioma-sim" href="{{ url_for('escolher_preferencias', idioma='en', voltar=voltar_pref) }}" rel="nofollow">Switch to English</a>
+  <a class="sugestao-idioma-nao" href="{{ url_for('escolher_preferencias', idioma='pt', voltar=voltar_pref) }}" rel="nofollow" lang="pt-BR">Continuar em português</a>
+</p>
+{% endif %}
