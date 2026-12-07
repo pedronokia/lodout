@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Como funciona a nota — Lodout</title>
+  <title>{{ t('Como funciona a nota') }} — Lodout</title>
   <meta name="description" content="O que a nota do Lodout mede e o que ela não é.">
   <meta property="og:title" content="Como funciona a nota — Lodout">
   <meta property="og:description" content="O que a nota do Lodout mede e o que ela não é.">
@@ -51,7 +51,7 @@
   </script>
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -61,31 +61,26 @@
   <main id="conteudo" class="pagina-texto">
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
-      <h1 class="titulo-pagina">Como funciona a nota</h1>
-      <p class="descricao-pagina">O que ela mede e o que ela não é.</p>
+      <h1 class="titulo-pagina">{{ t('Como funciona a nota') }}</h1>
+      <p class="descricao-pagina">{{ t('O que ela mede e o que ela não é.') }}</p>
     </header>
     <section class="metodo-secao metodo-sinais">
-      <h2 class="secao-titulo">O que a nota mede</h2>
-      <p class="metodo-intro">Um resumo dos dados de mercado do item, recalculado a cada coleta.
-      Quanto maior, mais fatores positivos. Os principais:</p>
+      <h2 class="secao-titulo">{{ t('O que a nota mede') }}</h2>
+      <p class="metodo-intro">{{ t('Um resumo dos dados de mercado do item, recalculado a cada coleta. Quanto maior, mais fatores positivos. Os principais:') }}</p>
       <ul class="metodo-sinais-lista">
-        <li><strong>Facilidade de comprar e vender</strong>: distância entre a maior
-        oferta de compra e o menor anúncio, e se há mais compradores que vendedores.</li>
-        <li><strong>Tendência</strong> dos últimos dias. Em caixas e cápsulas, conta
-        também subir ou cair em todos os períodos, de um dia a um mês.</li>
-        <li><strong>Vendas</strong> perto do preço anunciado e distância do maior
-        preço registrado.</li>
-        <li><strong>Caixas e cápsulas</strong>: se ainda saem no jogo e o nível do
-        preço.</li>
-        <li><strong>Alta rápida demais</strong>: conta como risco, não bônus.</li>
+        <li>{{ th('<strong>Facilidade de comprar e vender</strong>: distância entre a maior oferta de compra e o menor anúncio, e se há mais compradores que vendedores.') }}</li>
+        <li>{{ th('<strong>Tendência</strong> dos últimos dias. Em caixas e cápsulas, conta também subir ou cair em todos os períodos, de um dia a um mês.') }}</li>
+        <li>{{ th('<strong>Vendas</strong> perto do preço anunciado e distância do maior preço registrado.') }}</li>
+        <li>{{ th('<strong>Caixas e cápsulas</strong>: se ainda saem no jogo e o nível do preço.') }}</li>
+        <li>{{ th('<strong>Alta rápida demais</strong>: conta como risco, não bônus.') }}</li>
       </ul>
       <div class="metodo-exemplo">
-        <p class="metodo-exemplo-intro">Todo item começa em 50, e cada fator soma ou tira pontos. A conta completa de cada item fica em “Por quê”, na página dele:</p>
-        <ul class="lista-breakdown lista-motivos metodo-exemplo-extrato" aria-label="Exemplo de cálculo de nota">
-          <li class="delta-neutro extrato-partida"><span class="breakdown-pontos">50</span><span class="breakdown-texto">Ponto de partida</span></li>
-          <li class="delta-positivo"><span class="breakdown-pontos">+20</span><span class="breakdown-texto">Mais gente querendo comprar</span></li>
-          <li class="delta-positivo"><span class="breakdown-pontos">+25</span><span class="breakdown-texto">Fácil de comprar e vender</span></li>
-          <li class="extrato-total"><span class="breakdown-pontos">= 95</span><span class="breakdown-texto">Nota do item</span></li>
+        <p class="metodo-exemplo-intro">{{ t('Todo item começa em 50, e cada fator soma ou tira pontos. A conta completa de cada item fica em “Por quê”, na página dele:') }}</p>
+        <ul class="lista-breakdown lista-motivos metodo-exemplo-extrato" aria-label="{{ t('Exemplo de cálculo de nota') }}">
+          <li class="delta-neutro extrato-partida">{{ th('<span class="breakdown-pontos">50</span><span class="breakdown-texto">Ponto de partida</span>') }}</li>
+          <li class="delta-positivo">{{ th('<span class="breakdown-pontos">+20</span><span class="breakdown-texto">Mais gente querendo comprar</span>') }}</li>
+          <li class="delta-positivo">{{ th('<span class="breakdown-pontos">+25</span><span class="breakdown-texto">Fácil de comprar e vender</span>') }}</li>
+          <li class="extrato-total">{{ th('<span class="breakdown-pontos">= 95</span><span class="breakdown-texto">Nota do item</span>') }}</li>
         </ul>
       </div>
     </section>
@@ -93,32 +88,29 @@
     {# "De onde vêm os preços agora" saiu em 05/12 (pedido do usuário:
        não expor as fontes da coleta a concorrentes). #}
 
-    <aside class="metodo-secao metodo-disclaimer-card" aria-label="O que ela não é">
-      <h2 class="secao-titulo">O que ela não é</h2>
-      <p>Previsão. A nota descreve o passado e não promete retorno.</p>
+    <aside class="metodo-secao metodo-disclaimer-card" aria-label="{{ t('O que ela não é') }}">
+      <h2 class="secao-titulo">{{ t('O que ela não é') }}</h2>
+      <p>{{ t('Previsão. A nota descreve o passado e não promete retorno.') }}</p>
     </aside>
 
     {% if resultado %}
     <section class="metodo-secao metodo-resultado" id="como-se-saiu" aria-labelledby="titulo-como-se-saiu">
-      <h2 class="secao-titulo" id="titulo-como-se-saiu">Como a nota se saiu</h2>
-      <p class="metodo-intro">Desde {{ resultado.notas_desde or "17/11" }}, o Lodout guarda a nota que
-      mostrou em cada dia. Trinta dias depois, ela é comparada com o preço do
-      item. É a nota de verdade, a que estava no site, e não uma simulação.</p>
+      <h2 class="secao-titulo" id="titulo-como-se-saiu">{{ t('Como a nota se saiu') }}</h2>
+      <p class="metodo-intro">{{ th('Desde {v1}, o Lodout guarda a nota que mostrou em cada dia. Trinta dias depois, ela é comparada com o preço do item. É a nota de verdade, a que estava no site, e não uma simulação.', v1=resultado.notas_desde or "17/11") }}</p>
       {% if not resultado.tem_resultado %}
-      <p class="resultado-espera">O primeiro resultado sai em {{ resultado.primeiro_resultado or "17/12" }}.
-      Até lá, ainda não dá para dizer se a nota alta acompanhou a alta do preço.</p>
+      <p class="resultado-espera">{{ th('O primeiro resultado sai em {v1}. Até lá, ainda não dá para dizer se a nota alta acompanhou a alta do preço.', v1=resultado.primeiro_resultado or "17/12") }}</p>
       {% else %}
       <p class="resultado-frase">{{ resultado.frase }}</p>
       <div class="tabela-wrap" role="region" tabindex="0" aria-labelledby="legenda-resultado">
       <table class="tabela-resultado">
-        <caption id="legenda-resultado">O que aconteceu com o preço 30 dias depois, por nota do dia</caption>
+        <caption id="legenda-resultado">{{ t('O que aconteceu com o preço 30 dias depois, por nota do dia') }}</caption>
         <thead>
           <tr>
-            <th scope="col">Nota do dia</th>
-            <th scope="col">Vezes medidas</th>
-            <th scope="col">Variação típica</th>
-            <th scope="col">Subiu {{ resultado.taxa_pct }}% ou mais</th>
-            <th scope="col">Caiu</th>
+            <th scope="col">{{ t('Nota do dia') }}</th>
+            <th scope="col">{{ t('Vezes medidas') }}</th>
+            <th scope="col">{{ t('Variação típica') }}</th>
+            <th scope="col">{{ th('Subiu {v1}% ou mais', v1=resultado.taxa_pct) }}</th>
+            <th scope="col">{{ t('Caiu') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -135,61 +127,46 @@
       </table>
       </div>
       {% if resultado.top20 %}
-      <p>Itens do Top 20 do dia: variação típica de {{ resultado.top20.mediana }}
-      em 30 dias. Todos os itens: {{ resultado.top20.todos }}.</p>
+      <p>{{ th('Itens do Top 20 do dia: variação típica de {v1} em 30 dias. Todos os itens: {v2}.', v1=resultado.top20.mediana, v2=resultado.top20.todos) }}</p>
       {% endif %}
       <ul class="resultado-notas">
-        <li>{{ resultado.pares }} medições de {{ resultado.itens }} itens em {{ resultado.dias }} dias.
-        A mesma skin aparece em vários dias seguidos, então as medições não são
-        independentes.</li>
-        <li>“Subiu {{ resultado.taxa_pct }}% ou mais” é o bastante para cobrir a
-        <a href="{{ url_for('glossario') }}#termo-taxa">taxa da Steam</a> numa revenda.</li>
-        <li>Preço em dólar, pela mediana das vendas do dia, para que a
-        variação do câmbio não entre na conta.</li>
+        <li>{{ th('{v1} medições de {v2} itens em {v3} dias. A mesma skin aparece em vários dias seguidos, então as medições não são independentes.', v1=resultado.pares, v2=resultado.itens, v3=resultado.dias) }}</li>
+        <li>{{ th('“Subiu {v1}% ou mais” é o bastante para cobrir a <a href="{v2}#termo-taxa">taxa da Steam</a> numa revenda.', v1=resultado.taxa_pct, v2=url_for('glossario')) }}</li>
+        <li>{{ t('Preço em dólar, pela mediana das vendas do dia, para que a variação do câmbio não entre na conta.') }}</li>
         {% if not resultado.regua_nova_medida %}
-        <li>Estas notas são de antes de 01/12, quando a nota usava o livro de
-        ofertas da Steam. A nota de hoje usa um livro de ofertas mais completo
-        e tem o primeiro resultado em 31/12.</li>
+        <li>{{ t('Estas notas são de antes de 01/12, quando a nota usava o livro de ofertas da Steam. A nota de hoje usa um livro de ofertas mais completo e tem o primeiro resultado em 31/12.') }}</li>
         {% endif %}
-        <li>É o que já aconteceu. Não é previsão.</li>
+        <li>{{ t('É o que já aconteceu. Não é previsão.') }}</li>
       </ul>
       {% endif %}
     </section>
     {% endif %}
 
     <section class="metodo-secao metodo-achados">
-      <h2 class="secao-titulo">Dois achados do histórico</h2>
+      <h2 class="secao-titulo">{{ t('Dois achados do histórico') }}</h2>
       <div class="metodo-achados-grid">
         <article class="metodo-achado-card">
-          <h3 class="achado-titulo">Caixas que saíram do jogo valorizaram mais</h3>
-          <p>Mais forte logo após a saída, enfraquecendo com o tempo. Amostra
-          pequena. Foi o único fator que superou com folga os 15% de taxa, o que não garante lucro.</p>
+          <h3 class="achado-titulo">{{ t('Caixas que saíram do jogo valorizaram mais') }}</h3>
+          <p>{{ t('Mais forte logo após a saída, enfraquecendo com o tempo. Amostra pequena. Foi o único fator que superou com folga os 15% de taxa, o que não garante lucro.') }}</p>
         </article>
         <article class="metodo-achado-card">
-          <h3 class="achado-titulo">Itens caros valorizaram menos, em proporção</h3>
-          <p>Por isso o nível do preço entra na nota de caixas e cápsulas. Nas
-          skins, o efeito foi pequeno demais e não conta.</p>
+          <h3 class="achado-titulo">{{ t('Itens caros valorizaram menos, em proporção') }}</h3>
+          <p>{{ t('Por isso o nível do preço entra na nota de caixas e cápsulas. Nas skins, o efeito foi pequeno demais e não conta.') }}</p>
         </article>
       </div>
     </section>
 
-    <h2 class="secao-titulo">Limites</h2>
+    <h2 class="secao-titulo">{{ t('Limites') }}</h2>
     <ul>
-      <li>Vale só para os itens que o Lodout acompanha.</li>
-      <li>“Risco” mede apenas alta rápida e possivelmente artificial.</li>
-      <li>Os pesos podem mudar conforme os dados crescem. O preço abaixo ou
-      acima do típico foi removido da nota após testes no histórico: itens
-      “baratos” continuavam caindo em vez de se recuperar.</li>
-      <li>Quando a soma passa do limite, a nota para no máximo e um número ao
-      lado (ex.: “+23”) mostra o excedente.</li>
-      <li>Com pouco histórico, a nota usa menos fatores e mostra “Dado limitado”.
-      Tendências usam o preço médio diário, então uma venda isolada não muda a
-      nota.</li>
-      <li>Itens menos negociados ainda não têm nota e aparecem como
-      <a href="{{ url_for('glossario') }}#termo-sem-nota">“sem nota ainda”</a>.</li>
+      <li>{{ t('Vale só para os itens que o Lodout acompanha.') }}</li>
+      <li>{{ t('“Risco” mede apenas alta rápida e possivelmente artificial.') }}</li>
+      <li>{{ t('Os pesos podem mudar conforme os dados crescem. O preço abaixo ou acima do típico foi removido da nota após testes no histórico: itens “baratos” continuavam caindo em vez de se recuperar.') }}</li>
+      <li>{{ t('Quando a soma passa do limite, a nota para no máximo e um número ao lado (ex.: “+23”) mostra o excedente.') }}</li>
+      <li>{{ t('Com pouco histórico, a nota usa menos fatores e mostra “Dado limitado”. Tendências usam o preço médio diário, então uma venda isolada não muda a nota.') }}</li>
+      <li>{{ th('Itens menos negociados ainda não têm nota e aparecem como <a href="{v1}#termo-sem-nota">“sem nota ainda”</a>.', v1=url_for('glossario')) }}</li>
     </ul>
 
-    <p>A decisão é sempre sua.</p>
+    <p>{{ t('A decisão é sempre sua.') }}</p>
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>

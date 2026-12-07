@@ -543,6 +543,12 @@ TEXTOS: "dict[str, str]" = {
     '— remover filtro': '— remove filter',
 }
 
+# Páginas de texto (Método, FAQ, Glossário...): parágrafos inteiros,
+# guardados à parte para este arquivo não crescer demais.
+from lodout.public_site.i18n_en_paginas import TEXTOS as _TEXTOS_PAGINAS  # noqa: E402
+
+TEXTOS.update(_TEXTOS_PAGINAS)
+
 # Textos prontos (motivos da nota, frases do servidor) sem números.
 MOTIVOS: "dict[str, str]" = {
     "agora há pouco": "just now",

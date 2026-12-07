@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Como usar o Lodout</title>
+  <title>{{ t('Como usar o Lodout') }}</title>
   <meta name="description" content="Guia rápido para quem está começando: como achar uma skin de Counter-Strike 2, ler a nota, usar a encomenda sugerida e acompanhar o seu inventário no Lodout.">
   <meta property="og:title" content="Como usar o Lodout">
   <meta property="og:description" content="Guia rápido para quem está começando: como achar uma skin de Counter-Strike 2, ler a nota, usar a encomenda sugerida e acompanhar o seu inventário no Lodout.">
@@ -42,7 +42,7 @@
   </script>
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -55,55 +55,55 @@
   <main id="conteudo" class="pagina-texto pagina-como-usar">
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
-      <h1 class="titulo-pagina">Como usar o Lodout</h1>
-      <p class="descricao-pagina">Quatro passos, do primeiro item até acompanhar o que é seu.</p>
+      <h1 class="titulo-pagina">{{ t('Como usar o Lodout') }}</h1>
+      <p class="descricao-pagina">{{ t('Quatro passos, do primeiro item até acompanhar o que é seu.') }}</p>
     </header>
 
     <ol class="passos-uso">
       <li class="passo-uso" id="passo-encontrar">
-        <h2 class="passo-uso-titulo">Encontre um item</h2>
-        <p>No <a href="{{ url_for('index') }}">Início</a> estão as notas de hoje das skins, caixas e cápsulas de <span class="sem-quebra">Counter-Strike 2</span> que o Lodout acompanha.</p>
+        <h2 class="passo-uso-titulo">{{ t('Encontre um item') }}</h2>
+        <p>{{ th('No <a href="{v1}">Início</a> estão as notas de hoje das skins, caixas e cápsulas de <span class="sem-quebra">Counter-Strike 2</span> que o Lodout acompanha.', v1=url_for('index')) }}</p>
         <ul>
-          <li><strong>Buscar</strong>, no topo, acha um item pelo nome. No computador, o atalho é <kbd class="sem-quebra" data-atalho-busca>Ctrl K</kbd>.</li>
-          <li>As abas da lista separam por tipo de item, e <strong>Filtros</strong> refinam por nota mínima, preço máximo, desgaste, raridade e versão (como StatTrak™).</li>
-          <li>O <a href="{{ url_for('ranking_page') }}">Ranking</a> mostra quem teve nota boa de forma constante: na semana, no mês, em 90 dias e no ano.</li>
+          <li>{{ th('<strong>Buscar</strong>, no topo, acha um item pelo nome. No computador, o atalho é <kbd class="sem-quebra" data-atalho-busca>Ctrl K</kbd>.') }}</li>
+          <li>{{ th('As abas da lista separam por tipo de item, e <strong>Filtros</strong> refinam por nota mínima, preço máximo, desgaste, raridade e versão (como StatTrak™).') }}</li>
+          <li>{{ th('O <a href="{v1}">Ranking</a> mostra quem teve nota boa de forma constante: na semana, no mês, em 90 dias e no ano.', v1=url_for('ranking_page')) }}</li>
         </ul>
       </li>
 
       <li class="passo-uso" id="passo-nota">
-        <h2 class="passo-uso-titulo">Leia a nota e o porquê</h2>
-        <p>Cada item tem uma nota que resume os dados do mercado dele: quanto mais alta, mais fatores positivos hoje. Na página do item, a seção <strong>Por quê</strong> mostra cada fator, com o que somou e o que tirou pontos. Por exemplo, “Fácil de comprar e vender” soma, e “Preço caindo nos últimos 7 dias” tira.</p>
-        <p>A nota descreve o que já aconteceu no mercado. Ela não prevê o preço de amanhã nem garante lucro. A explicação completa está em <a href="{{ url_for('metodo') }}">Como a nota é calculada</a>, e os termos, no <a href="{{ url_for('glossario') }}">Glossário</a>.</p>
+        <h2 class="passo-uso-titulo">{{ t('Leia a nota e o porquê') }}</h2>
+        <p>{{ th('Cada item tem uma nota que resume os dados do mercado dele: quanto mais alta, mais fatores positivos hoje. Na página do item, a seção <strong>Por quê</strong> mostra cada fator, com o que somou e o que tirou pontos. Por exemplo, “Fácil de comprar e vender” soma, e “Preço caindo nos últimos 7 dias” tira.') }}</p>
+        <p>{{ th('A nota descreve o que já aconteceu no mercado. Ela não prevê o preço de amanhã nem garante lucro. A explicação completa está em <a href="{v1}">Como a nota é calculada</a>, e os termos, no <a href="{v2}">Glossário</a>.', v1=url_for('metodo'), v2=url_for('glossario')) }}</p>
       </li>
 
       <li class="passo-uso" id="passo-preco">
-        <h2 class="passo-uso-titulo">Veja o preço e a encomenda</h2>
-        <p>O preço é o menor anúncio no Mercado da Steam na última coleta. Comprar por ele é imediato. Outra opção é fazer uma <strong>encomenda</strong>: você diz quanto quer pagar e espera alguém vender.</p>
+        <h2 class="passo-uso-titulo">{{ t('Veja o preço e a encomenda') }}</h2>
+        <p>{{ th('O preço é o menor anúncio no Mercado da Steam na última coleta. Comprar por ele é imediato. Outra opção é fazer uma <strong>encomenda</strong>: você diz quanto quer pagar e espera alguém vender.') }}</p>
         <ul>
-          <li>Em <strong>Simular compra</strong>, a sugestão é <span class="sem-quebra">R$ 0,01</span> acima da maior encomenda que já existe, para a sua ficar na frente da fila. O botão <strong>Copiar</strong> leva o valor para você colar no Mercado da Steam.</li>
-          <li><strong>Venda mínima</strong> é o preço para vender depois sem prejuízo, já descontando a taxa da Steam (15% sobre o que você recebe).</li>
+          <li>{{ th('Em <strong>Simular compra</strong>, a sugestão é <span class="sem-quebra">R$ 0,01</span> acima da maior encomenda que já existe, para a sua ficar na frente da fila. O botão <strong>Copiar</strong> leva o valor para você colar no Mercado da Steam.') }}</li>
+          <li>{{ th('<strong>Venda mínima</strong> é o preço para vender depois sem prejuízo, já descontando a taxa da Steam (15% sobre o que você recebe).') }}</li>
         </ul>
-        <p>O Lodout não compra nem vende: a encomenda é feita por você, direto na Steam.</p>
+        <p>{{ t('O Lodout não compra nem vende: a encomenda é feita por você, direto na Steam.') }}</p>
       </li>
 
       <li class="passo-uso" id="passo-conta">
-        <h2 class="passo-uso-titulo">Acompanhe o que é seu <span class="passo-uso-opcional">(opcional)</span></h2>
-        <p>Com <strong>Entrar com Steam</strong>, o Lodout lê o seu inventário público. Ele não pede senha, código nem chave da Steam.</p>
+        <h2 class="passo-uso-titulo">{{ th('Acompanhe o que é seu <span class="passo-uso-opcional">(opcional)</span>') }}</h2>
+        <p>{{ th('Com <strong>Entrar com Steam</strong>, o Lodout lê o seu inventário público. Ele não pede senha, código nem chave da Steam.') }}</p>
         <ul>
-          <li>Em <strong>Inventário</strong>, digite quanto pagou em cada item. O site mostra o lucro de hoje e o preço para vender: <strong>Sem prejuízo</strong> ou com a meta que você escolher em <strong>Quero lucrar</strong>.</li>
-          <li>Em <strong>Favoritos</strong>, acompanhe itens que você ainda não tem, com aviso quando o preço cair abaixo do valor que você definir. O aviso pode chegar no seu Discord.</li>
-          <li>Em <strong>Histórico</strong> ficam as vendas que você marcou, com o lucro de cada uma.</li>
-          <li>Em <strong>Recompensas</strong>, conquistas de uso liberam bordas para o seu avatar e sobem a sua patente no Lodout.</li>
+          <li>{{ th('Em <strong>Inventário</strong>, digite quanto pagou em cada item. O site mostra o lucro de hoje e o preço para vender: <strong>Sem prejuízo</strong> ou com a meta que você escolher em <strong>Quero lucrar</strong>.') }}</li>
+          <li>{{ th('Em <strong>Favoritos</strong>, acompanhe itens que você ainda não tem, com aviso quando o preço cair abaixo do valor que você definir. O aviso pode chegar no seu Discord.') }}</li>
+          <li>{{ th('Em <strong>Histórico</strong> ficam as vendas que você marcou, com o lucro de cada uma.') }}</li>
+          <li>{{ th('Em <strong>Recompensas</strong>, conquistas de uso liberam bordas para o seu avatar e sobem a sua patente no Lodout.') }}</li>
         </ul>
       </li>
     </ol>
 
     <section class="como-usar-limites" aria-labelledby="titulo-limites">
-      <h2 class="secao-titulo" id="titulo-limites">Bom saber</h2>
+      <h2 class="secao-titulo" id="titulo-limites">{{ t('Bom saber') }}</h2>
       <ul>
-        <li>Os preços são atualizados uma vez por dia, e os das 20 melhores notas, várias vezes ao dia. A página <a href="{{ url_for('status') }}">Status</a> mostra quando foi a última coleta.</li>
-        <li>O Lodout não é loja, não é afiliado à Valve e não faz recomendação de investimento.</li>
-        <li>Ficou alguma dúvida? Veja as <a href="{{ url_for('faq') }}">perguntas frequentes</a>.</li>
+        <li>{{ th('Os preços são atualizados uma vez por dia, e os das 20 melhores notas, várias vezes ao dia. A página <a href="{v1}">Status</a> mostra quando foi a última coleta.', v1=url_for('status')) }}</li>
+        <li>{{ t('O Lodout não é loja, não é afiliado à Valve e não faz recomendação de investimento.') }}</li>
+        <li>{{ th('Ficou alguma dúvida? Veja as <a href="{v1}">perguntas frequentes</a>.', v1=url_for('faq')) }}</li>
       </ul>
     </section>
   </main>

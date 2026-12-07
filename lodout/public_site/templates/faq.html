@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Perguntas frequentes — Lodout</title>
+  <title>{{ t('Perguntas frequentes') }} — Lodout</title>
   <meta name="description" content="O que é o Lodout, se é seguro, de onde vêm os dados e os limites da nota.">
   <meta property="og:title" content="Perguntas frequentes — Lodout">
   <meta property="og:description" content="O que é o Lodout, se é seguro, de onde vêm os dados e os limites da nota.">
@@ -48,7 +48,7 @@
   </script>
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -58,111 +58,111 @@
   <main id="conteudo" class="pagina-texto pagina-faq">
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
-      <h1 class="titulo-pagina">Perguntas frequentes</h1>
-      <p class="descricao-pagina">Respostas curtas sobre o Lodout.</p>
+      <h1 class="titulo-pagina">{{ t('Perguntas frequentes') }}</h1>
+      <p class="descricao-pagina">{{ t('Respostas curtas sobre o Lodout.') }}</p>
     </header>
 
     <div class="faq-lista">
       <article class="faq-item">
         <details class="faq-acordeao" open aria-expanded="true">
-          <summary class="faq-pergunta"><h2 class="secao-titulo">O que é o Lodout?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
+          <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O que é o Lodout?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>Um site que analisa o mercado de skins de <span class="sem-quebra">Counter-Strike 2</span> com dados públicos da Steam: notas com o motivo, preços e encomendas.</p>
+          <p>{{ th('Um site que analisa o mercado de skins de <span class="sem-quebra">Counter-Strike 2</span> com dados públicos da Steam: notas com o motivo, preços e encomendas.') }}</p>
         </div>
         </details>
       </article>
 
       <article class="faq-item">
         <details class="faq-acordeao" open aria-expanded="true">
-          <summary class="faq-pergunta"><h2 class="secao-titulo">É seguro usar?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
+          <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('É seguro usar?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>Sim. O login é opcional e usa o <strong>Steam OpenID</strong>: você entra pelo site da Steam e nunca digita sua senha aqui. Detalhes em <a href="{{ url_for('privacidade') }}">privacidade</a>.</p>
+          <p>{{ th('Sim. O login é opcional e usa o <strong>Steam OpenID</strong>: você entra pelo site da Steam e nunca digita sua senha aqui. Detalhes em <a href="{v1}">privacidade</a>.', v1=url_for('privacidade')) }}</p>
         </div>
         </details>
       </article>
 
       <article class="faq-item">
         <details class="faq-acordeao" aria-expanded="false">
-          <summary class="faq-pergunta"><h2 class="secao-titulo">Preciso de conta para usar?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
+          <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Preciso de conta para usar?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>Não. O login só é necessário para Minha conta (Inventário, Favoritos e Histórico de vendas).</p>
+          <p>{{ t('Não. O login só é necessário para Minha conta (Inventário, Favoritos e Histórico de vendas).') }}</p>
         </div>
         </details>
       </article>
 
       <article class="faq-item">
         <details class="faq-acordeao" aria-expanded="false">
-          <summary class="faq-pergunta"><h2 class="secao-titulo">O Lodout vê o meu inventário da Steam?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
+          <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O Lodout vê o meu inventário da Steam?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>Só o inventário <strong>público</strong>: ao entrar, ao clicar em “Atualizar agora” e uma vez por dia. Nunca pede senha nem chave, não vê suas compras (por isso você digita o valor pago) e não age na sua conta. Detalhes em <a href="{{ url_for('privacidade') }}">privacidade</a>.</p>
+          <p>{{ th('Só o inventário <strong>público</strong>: ao entrar, ao clicar em “Atualizar agora” e uma vez por dia. Nunca pede senha nem chave, não vê suas compras (por isso você digita o valor pago) e não age na sua conta. Detalhes em <a href="{v1}">privacidade</a>.', v1=url_for('privacidade')) }}</p>
         </div>
         </details>
       </article>
 
       <article class="faq-item">
         <details class="faq-acordeao" aria-expanded="false">
-          <summary class="faq-pergunta"><h2 class="secao-titulo">Anunciei um item no Mercado. O que acontece na minha conta?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
+          <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Anunciei um item no Mercado. O que acontece na minha conta?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>A Steam tira o item anunciado do inventário público. Se ele tem valor pago, fica na sua conta como “fora do inventário”, e você escolhe:</p>
+          <p>{{ t('A Steam tira o item anunciado do inventário público. Se ele tem valor pago, fica na sua conta como “fora do inventário”, e você escolhe:') }}</p>
           <ul>
-            <li><strong>Está anunciado:</strong> fica na lista com a etiqueta “anunciado”.</li>
-            <li><strong>Vendi:</strong> informe o valor; a venda vai para o Histórico, com o lucro já sem a taxa.</li>
+            <li>{{ th('<strong>Está anunciado:</strong> fica na lista com a etiqueta “anunciado”.') }}</li>
+            <li>{{ th('<strong>Vendi:</strong> informe o valor; a venda vai para o Histórico, com o lucro já sem a taxa.') }}</li>
           </ul>
-          <p>Se cancelar o anúncio, o item volta ao normal. O Lodout não vê vendas: o histórico da Steam não é público.</p>
+          <p>{{ t('Se cancelar o anúncio, o item volta ao normal. O Lodout não vê vendas: o histórico da Steam não é público.') }}</p>
         </div>
         </details>
       </article>
 
       <article class="faq-item">
         <details class="faq-acordeao" aria-expanded="false">
-          <summary class="faq-pergunta"><h2 class="secao-titulo">A nota é recomendação de investimento?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
+          <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('A nota é recomendação de investimento?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>Não. A nota descreve o passado e não prevê o futuro. A decisão é sua. Veja os limites em <a href="{{ url_for('metodo') }}">como a nota funciona</a>.</p>
+          <p>{{ th('Não. A nota descreve o passado e não prevê o futuro. A decisão é sua. Veja os limites em <a href="{v1}">como a nota funciona</a>.', v1=url_for('metodo')) }}</p>
         </div>
         </details>
       </article>
 
       <article class="faq-item">
         <details class="faq-acordeao" aria-expanded="false">
-          <summary class="faq-pergunta"><h2 class="secao-titulo">De onde vêm os preços?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
+          <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('De onde vêm os preços?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>Do Mercado da Steam, os mesmos preços públicos que você vê lá. O Lodout não é afiliado à Valve.</p>
+          <p>{{ t('Do Mercado da Steam, os mesmos preços públicos que você vê lá. O Lodout não é afiliado à Valve.') }}</p>
         </div>
         </details>
       </article>
 
       <article class="faq-item">
         <details class="faq-acordeao" aria-expanded="false">
-          <summary class="faq-pergunta"><h2 class="secao-titulo">Por que os dados às vezes atrasam?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
+          <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Por que os dados às vezes atrasam?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>A Steam limita as consultas por minuto. Quando o limite é atingido, a coleta pausa e o site avisa no topo. Detalhes em <a href="{{ url_for('status') }}">status</a>.</p>
+          <p>{{ th('A Steam limita as consultas por minuto. Quando o limite é atingido, a coleta pausa e o site avisa no topo. Detalhes em <a href="{v1}">status</a>.', v1=url_for('status')) }}</p>
         </div>
         </details>
       </article>
 
       <article class="faq-item">
         <details class="faq-acordeao" aria-expanded="false">
-          <summary class="faq-pergunta"><h2 class="secao-titulo">Posso instalar o Lodout como app no celular?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
+          <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Posso instalar o Lodout como app no celular?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>Sim. No menu do navegador, use “Adicionar à tela inicial”.</p>
+          <p>{{ t('Sim. No menu do navegador, use “Adicionar à tela inicial”.') }}</p>
         </div>
         </details>
       </article>
 
       <article class="faq-item">
         <details class="faq-acordeao" aria-expanded="false">
-          <summary class="faq-pergunta"><h2 class="secao-titulo">O Lodout é gratuito?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
+          <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O Lodout é gratuito?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>Sim.</p>
+          <p>{{ t('Sim.') }}</p>
         </div>
         </details>
       </article>
 
       <article class="faq-item">
         <details class="faq-acordeao" aria-expanded="false">
-          <summary class="faq-pergunta"><h2 class="secao-titulo">Quem mantém o Lodout?</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
+          <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Quem mantém o Lodout?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>Um projeto independente de uma pessoa. Veja <a href="{{ url_for('sobre') }}">sobre</a>.</p>
+          <p>{{ th('Um projeto independente de uma pessoa. Veja <a href="{v1}">sobre</a>.', v1=url_for('sobre')) }}</p>
         </div>
         </details>
       </article>

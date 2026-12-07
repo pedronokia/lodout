@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sobre — Lodout</title>
+  <title>{{ t('Sobre') }} — Lodout</title>
   <meta name="description" content="O que é o Lodout, para quem é e quem mantém.">
   <meta property="og:title" content="Sobre — Lodout">
   <meta property="og:description" content="O que é o Lodout, para quem é e quem mantém.">
@@ -28,7 +28,7 @@
   </script>
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -38,24 +38,19 @@
   <main id="conteudo" class="pagina-texto">
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
-      <h1 class="titulo-pagina">Sobre</h1>
-      <p class="descricao-pagina">O que é, para quem é e quem mantém.</p>
+      <h1 class="titulo-pagina">{{ t('Sobre') }}</h1>
+      <p class="descricao-pagina">{{ t('O que é, para quem é e quem mantém.') }}</p>
     </header>
-    <h2 class="secao-titulo">O que é</h2>
-    <p>Análise do mercado de skins de <span class="sem-quebra">Counter-Strike 2</span> com dados públicos da
-    Steam: notas com o motivo, preços de todo o Mercado e, com login, seus
-    itens com lucro e preço de venda.</p>
+    <h2 class="secao-titulo">{{ t('O que é') }}</h2>
+    <p>{{ th('Análise do mercado de skins de <span class="sem-quebra">Counter-Strike 2</span> com dados públicos da Steam: notas com o motivo, preços de todo o Mercado e, com login, seus itens com lucro e preço de venda.') }}</p>
 
-    <h2 class="secao-titulo">Para quem é</h2>
-    <p>Para quem quer dados antes de comprar ou vender skins. Termos no
-    <a href="{{ url_for('glossario') }}">Glossário</a>; limites em
-    <a href="{{ url_for('metodo') }}">como a nota funciona</a>.</p>
+    <h2 class="secao-titulo">{{ t('Para quem é') }}</h2>
+    <p>{{ th('Para quem quer dados antes de comprar ou vender skins. Termos no <a href="{v1}">Glossário</a>; limites em <a href="{v2}">como a nota funciona</a>.', v1=url_for('glossario'), v2=url_for('metodo')) }}</p>
 
-    <h2 class="secao-titulo">Como é mantido</h2>
-    <p>Projeto independente de uma pessoa, num servidor gratuito (veja o
-    <a href="{{ url_for('status') }}">status</a>).</p>
+    <h2 class="secao-titulo">{{ t('Como é mantido') }}</h2>
+    <p>{{ th('Projeto independente de uma pessoa, num servidor gratuito (veja o <a href="{v1}">status</a>).', v1=url_for('status')) }}</p>
 
-    <p>Não é afiliado à Valve nem à Steam. Não é recomendação de investimento.</p>
+    <p>{{ t('Não é afiliado à Valve nem à Steam. Não é recomendação de investimento.') }}</p>
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>

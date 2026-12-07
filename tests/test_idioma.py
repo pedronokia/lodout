@@ -78,6 +78,25 @@ def test_home_item_e_ranking_em_ingles(client):
     assert "only in Portuguese" not in ranking
 
 
+def test_paginas_de_texto_em_ingles(client):
+    esperado = {
+        "/metodo": "How the score works",
+        "/faq": "Frequently asked questions",
+        "/glossario": "The site's terms, in a few words.",
+        "/sobre": "What it is, who it is for and who runs it.",
+        "/como-usar": "Four steps, from your first item",
+        "/privacidade": "<code>pref_idioma</code>: the language chosen",
+    }
+    for url, texto in esperado.items():
+        body = _en(client, url).data.decode()
+        assert '<html lang="en"' in body, url
+        assert texto in body.replace("&#39;", "'"), url
+        assert "only in Portuguese" not in body, url
+    # Em português, os mesmos parágrafos seguem iguais.
+    client.delete_cookie("pref_idioma")
+    assert "Como funciona a nota" in client.get("/metodo").data.decode()
+
+
 def test_404_em_ingles_sem_aviso(client):
     for url in ("/pagina-que-nao-existe", "/item/Nada%20XYZ"):
         resp = _en(client, url)
@@ -88,7 +107,7 @@ def test_404_em_ingles_sem_aviso(client):
 
 
 def test_pagina_nao_traduzida_avisa_e_marca_o_portugues(client):
-    body = _en(client, "/metodo").data.decode()
+    body = _en(client, "/status").data.decode()
     assert '<html lang="pt-BR"' in body
     assert "This page is only in Portuguese for now" in body
     # Topo e rodapé em inglês levam lang="en".
