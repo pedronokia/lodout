@@ -232,6 +232,25 @@
     {% include "partials/_simulador.html" %}
     {% include "partials/_onde_comprar.html" %}
 
+    {% if outros_desgastes %}
+    <section class="card item-desgastes-card" aria-labelledby="titulo-outros-desgastes">
+      <h2 class="item-desgastes-titulo" id="titulo-outros-desgastes">{{ t('Outros desgastes desta skin') }}</h2>
+      <ul class="item-desgastes-lista">
+        {% for dg in outros_desgastes %}
+        <li>
+          <a class="item-desgaste-pill{{ ' atual' if dg.atual else '' }}" href="{{ url_for('item_detail', name=dg.name) }}"{% if dg.atual %} aria-current="page"{% endif %}>
+            <span class="item-desgaste-nome">{{ dg.desgaste }}</span>
+            <span class="item-desgaste-dados">
+              <span class="item-desgaste-preco">{{ dg.price_fmt }}</span>
+              {% if dg.score is not none %}<span class="item-desgaste-nota nota-{{ dg.score|nota_classe }}">{{ dg.score }}</span>{% endif %}
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
     {% if eventos_jogo %}
     <h2 class="secao-titulo">{{ t('Mudanças no jogo') }}</h2>
     <ol class="lista-novidades">

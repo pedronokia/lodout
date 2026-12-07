@@ -25334,3 +25334,364 @@ a.recompensa-patente.conta-patente-link:hover {
     transition: none;
   }
 }
+
+/* =====================================================================
+   Wave 45: Páginas de Guias (/guias, /guias/<slug>) e comparador de
+   outros desgastes da mesma skin em /item.
+   ===================================================================== */
+
+.guias-atualizacao {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.guias-grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.guia-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guia-card-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.guia-card-titulo {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.3;
+}
+
+.guia-card-titulo a {
+  color: var(--text-bright);
+  text-decoration: none;
+}
+
+.guia-card-titulo a:hover {
+  color: var(--accent-bright);
+}
+
+.guia-card-contagem {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.guia-card-desc {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.guia-card-acoes {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.guia-meta-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 10px;
+}
+
+.guia-lista-itens {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guia-item-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.guia-item-linha:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.guia-item-principal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+  text-decoration: none;
+}
+
+.guia-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.guia-item-nome {
+  color: var(--text-bright);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guia-item-detalhe {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+
+.guia-item-metricas {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.guia-item-preco {
+  color: var(--text-bright);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.guia-disclaimer {
+  margin: 20px 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.guia-outros {
+  margin-top: 28px;
+}
+
+.guia-outro-link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  text-decoration: none;
+  transition: border-color 0.14s ease;
+}
+
+.guia-outro-link strong {
+  color: var(--text-bright);
+  font-size: var(--fs-sm);
+}
+
+.guia-outro-link span {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.guia-outro-link:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Outros desgastes desta skin (/item) */
+.item-desgastes-card {
+  margin: 20px 0 24px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item-desgastes-titulo {
+  margin: 0;
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.item-desgastes-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.item-desgaste-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  color: rgba(232, 238, 248, 0.88);
+  text-decoration: none;
+  font-size: var(--fs-xs);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.item-desgaste-pill:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.item-desgaste-pill.atual {
+  border-color: color-mix(in srgb, var(--accent) 46%, rgba(255, 255, 255, 0.12));
+  background: color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.03));
+  color: #ffffff;
+}
+
+.item-desgaste-nome {
+  font-weight: 500;
+}
+
+.item-desgaste-dados {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-desgaste-preco {
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.item-desgaste-nota {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+@media (min-width: 641px) {
+  .guias-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .guias-grade-compacta {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .item-desgastes-lista {
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guia-item-linha,
+  .guia-outro-link,
+  .item-desgaste-pill {
+    transition: none;
+  }
+}
+
+/* Wave 45b: polimento fino do cartão da vitrine (eixo exato dos motivos,
+   Comparar em vidro sutil e botão de favorito refinado) */
+.grade-cards .cartao-item .cartao-item-comparar,
+.grade-cards .cartao-item .comparar-cartao {
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(11, 16, 25, 0.60);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(226, 232, 240, 0.80);
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.grade-cards .cartao-item .cartao-item-comparar:hover,
+.grade-cards .cartao-item .comparar-cartao:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(15, 22, 34, 0.78);
+  color: #ffffff;
+}
+
+.grade-cards .cartao-item .cartao-item-nota-area .nota-mini,
+.grade-cards .cartao-item .cartao-item-nota {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.grade-cards .cartao-item .detalhe-motivo-cartao {
+  padding: 10px 12px;
+}
+
+.grade-cards .cartao-item .detalhe-motivo-cartao ul.lista-breakdown {
+  padding-left: 0;
+  margin: 0;
+  gap: 7px;
+}
+
+.grade-cards .cartao-item .detalhe-motivo-cartao ul.lista-breakdown li {
+  padding-left: 13px;
+}
+
+.grade-cards .cartao-item .detalhe-motivo-cartao .botao-recolher-motivo {
+  width: 100%;
+  justify-content: flex-start;
+  margin-top: 10px;
+  padding: 8px 0 1px;
+  border-top: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 0;
+  color: rgba(190, 202, 220, 0.68);
+}
+
+.grade-cards .cartao-item .detalhe-motivo-cartao .botao-recolher-motivo:hover {
+  color: #ffffff;
+}
+
+.grade-cards .cartao-item .cartao-item-rodape .botao-favorito {
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.035);
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.grade-cards .cartao-item .cartao-item-rodape .botao-favorito:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grade-cards .cartao-item .cartao-item-comparar,
+  .grade-cards .cartao-item .comparar-cartao,
+  .grade-cards .cartao-item .cartao-item-rodape .botao-favorito {
+    transition: none;
+  }
+}

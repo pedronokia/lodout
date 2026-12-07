@@ -57,7 +57,7 @@ def localize_name(nome: str) -> str:
 from lodout.public_site import (
     afiliados, backtest_diario, buscas, catalogo, changelog, charts, db_backup,
     discord_notify, encomenda,
-    erro_stats, estaticos_minificados, fmt, i18n, icon_cache, latencia,
+    erro_stats, estaticos_minificados, fmt, guias, i18n, icon_cache, latencia,
     notas_historico, og_cards, online,
     profile_fetcher,
     raridade, rate_limit,
@@ -1054,6 +1054,7 @@ def create_app() -> Flask:
             periodo_hist=periodo_hist,
             grafico_duplo_svg=grafico_duplo_svg,
             hist_resumo=hist_resumo,
+            outros_desgastes=_outros_desgastes_da_skin(scan, name),
             na_conta=na_conta,
             tempo_aposentadoria=_tempo_desde_aposentadoria(item.get("case_retired_at")),
             eventos_jogo=_eventos_do_jogo(set(), so_do_item=name),
@@ -1615,13 +1616,61 @@ def create_app() -> Flask:
             pass
         return "", 204
 
+    @app.route("/guias")
+    def guias_index():
+        """Hub de guias vivos em pt-BR (e EN) com contagens reais do último scan."""
+        scan = scan_store.load_last_scan()
+        candidatos = _candidatos_filtrados(
+            scan, com_historico=False, com_icone=False, formatar=False,
+            dedup_skin=True,
+        ) if scan else []
+        lista = []
+        for g in guias.GUIAS:
+            itens = guias.filtrar_itens(g.slug, candidatos, limite=50)
+            lista.append({
+                "slug": g.slug,
+                "titulo": g.titulo,
+                "descricao": g.descricao,
+                "total": len(itens),
+                "link_filtro": g.link_filtro,
+            })
+        return render_template(
+            "guias.html",
+            guias_lista=lista,
+            idade=scan_store.idade_txt(scan["ts"]) if scan else None,
+        )
+
+    @app.route("/guias/<slug>")
+    def guia_detalhe(slug: str):
+        """Página SEO de lista curada viva a partir do último scan."""
+        guia = guias.GUIAS_POR_SLUG.get(slug)
+        if guia is None:
+            return render_template("404.html"), 404
+        scan = scan_store.load_last_scan()
+        candidatos = _candidatos_filtrados(
+            scan, com_historico=False, com_icone=False, formatar=False,
+            dedup_skin=True,
+        ) if scan else []
+        itens = guias.filtrar_itens(slug, candidatos, limite=30)
+        _enriquecer_formatacao(itens)
+        _enriquecer_com_icone(itens)
+        outros_guias = [g for g in guias.GUIAS if g.slug != slug]
+        return render_template(
+            "guia_detalhe.html",
+            guia=guia,
+            itens=itens,
+            outros_guias=outros_guias,
+            idade=scan_store.idade_txt(scan["ts"]) if scan else None,
+        )
+
     @app.route("/sitemap.xml")
     @rate_limit.rate_limited(rate_limit.API_MAX_HITS, rate_limit.API_WINDOW_S)
     def sitemap():
         base = request.url_root.rstrip("/")
         paginas = ["/", "/privacidade", "/status", "/changelog", "/api",
                   "/ranking", "/novidades", "/metodo", "/sobre", "/faq",
-                  "/glossario", "/como-usar"]
+                  "/glossario", "/como-usar", "/guias",
+                  *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
             f"  <url><loc>{_xml_escape(base + p)}</loc></url>" for p in paginas)
         # Páginas de item -- cada uma já tem título/descrição/JSON-LD
@@ -3772,6 +3821,52 @@ def _enriquecer_formatacao(candidatos: list[dict], *,
     """Aplica `_formatar_candidato` só na fatia que vai ser exibida."""
     for c in candidatos:
         _formatar_candidato(c, com_icone=com_icone, com_historico=com_historico)
+
+
+_ORDEM_DESGASTES = (
+    ("Factory New", "Nova de Fábrica"),
+    ("Minimal Wear", "Pouco Usada"),
+    ("Field-Tested", "Testada em Campo"),
+    ("Well-Worn", "Bem Desgastada"),
+    ("Battle-Scarred", "Veterana de Guerra"),
+)
+
+
+def _outros_desgastes_da_skin(scan: "dict | None", name: str) -> list[dict]:
+    """Compara os desgastes da mesma skin usando apenas scan + catálogo local."""
+    if not name or not _SUFIXO_DESGASTE_RE.search(name):
+        return []
+    prefixo = _SUFIXO_DESGASTE_RE.sub("", name).strip()
+    indice_scan = {
+        r.get("name"): r for r in ((scan or {}).get("results") or [])
+        if isinstance(r, dict) and r.get("name")
+    }
+    variantes: list[dict] = []
+    for wear_en, wear_pt in _ORDEM_DESGASTES:
+        cand_nome = f"{prefixo} ({wear_en})"
+        rotulo = wear_en if i18n.ingles() else wear_pt
+        r = indice_scan.get(cand_nome)
+        if r is not None:
+            preco = r.get("price")
+            variantes.append({
+                "name": cand_nome,
+                "desgaste": rotulo,
+                "price_fmt": fmt.brl(preco) if preco is not None else "—",
+                "score": int(r["score"]) if r.get("score") is not None else None,
+                "atual": cand_nome == name,
+            })
+            continue
+        linha = catalogo.item(cand_nome)
+        if linha and linha.get("preco") is not None:
+            cartao = _cartao_do_catalogo(linha)
+            variantes.append({
+                "name": cand_nome,
+                "desgaste": rotulo,
+                "price_fmt": cartao.get("price_fmt") or "—",
+                "score": None,
+                "atual": cand_nome == name,
+            })
+    return variantes if len(variantes) >= 2 else []
 
 
 def _candidato_por_nome(scan: "dict | None", name: str) -> "dict | None":
