@@ -466,7 +466,7 @@
       {% if categoria_sel %}<input type="hidden" name="categoria" value="{{ categoria_sel }}">{% endif %}
       <input type="hidden" name="ordenar" value="{{ ordenar_sel }}">
       <input type="hidden" name="ver" value="{{ ver_sel }}">
-      <button type="submit" class="botao-filtrar-sem-js">{{ t('Filtrar') }}</button>
+      <noscript><button type="submit" class="botao-filtrar-sem-js">{{ t('Filtrar') }}</button></noscript>
     </form>
 
     {% if categoria_sel or nota_min_sel is not none or preco_max_sel is not none or liquidez_min_sel or busca_sel or exterior_sel or raridade_filtro_sel or versao_sel %}

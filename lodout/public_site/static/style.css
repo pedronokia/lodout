@@ -24154,3 +24154,72 @@ header.topo .menu-exibicao[open] > .exibicao-pill {
   color: var(--text-muted);
   font-size: var(--fs-xs);
 }
+
+
+/* === WAVE 38: TABELAS DESKTOP SEM CONTENT-VISIBILITY QUEBRADO, RANKING/FAVORITOS H2 E COMPARAR ===
+   1. Desktop tables (display: table-row): content-visibility: auto em <tr>
+      faz o Blink/Chromium deixar de pintar linhas 2..20 em /ranking e cortar
+      celulas. Desliga em >= 641px, mantendo nos cartoes do celular (<= 640px).
+   2. Hierarquia H2 em /ranking (.ranking-mudou-titulo) e /conta/favoritos
+      (.fav-mudou-card / .fav-semana-card): evita H2 de 32px maior que o H1.
+   3. /comparar: halo radial nos icones, colunas simetricas no desktop com
+      lojas parceiras lado a lado, sem dica de rolagem em >= 881px, e quebra
+      limpa de .pipe-colado em colunas estreitas no celular (<= 640px). */
+@media (min-width: 641px) {
+  table.tabela-candidatos tbody tr,
+  table.tabela-itens tbody tr,
+  table.tabela-top20 tbody tr,
+  table.tabela-status tbody tr,
+  table.tabela-conta tbody tr,
+  table.tabela-conta-lista tbody tr,
+  table.tabela-comparar tbody tr {
+    content-visibility: visible;
+    contain-intrinsic-size: auto none;
+  }
+}
+
+.ranking-mudou-titulo {
+  font-size: var(--fs-lead);
+  letter-spacing: -0.02em;
+}
+
+.fav-mudou-card .secao-titulo,
+.fav-semana-card .secao-titulo {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-lead);
+  letter-spacing: -0.02em;
+}
+.fav-mudou-card > p.status:last-child,
+.fav-semana-card > p.status:last-child {
+  margin-bottom: 0;
+}
+
+.celula-comparar-cabecalho .icone-item-quadro.icone-item-quadro-com-imagem {
+  background: radial-gradient(circle at 50% 45%, rgba(220, 228, 240, 0.18), rgba(220, 228, 240, 0.05) 70%);
+}
+
+table.tabela-comparar .celula-comparar-cabecalho .pipe-colado {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 641px) {
+  table.tabela-comparar .celula-comparar-cabecalho .pipe-colado {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 881px) {
+  .dica-rolagem-tabela:has(+ .tabela-wrap > .tabela-comparar) {
+    display: none;
+  }
+
+  table.tabela-comparar {
+    table-layout: fixed;
+  }
+
+  table.tabela-comparar thead th:first-child,
+  table.tabela-comparar tbody td:first-child {
+    width: 196px;
+  }
+}
