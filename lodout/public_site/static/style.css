@@ -25801,3 +25801,56 @@ table.tabela-conta .form-remover .botao-remover:hover {
     transition: none;
   }
 }
+
+/* Wave 46.1: linhas full-width em /guias/<slug> com ícone visível e chips
+   de desgastes em /item com altura uniforme em 1 linha */
+.pagina-guia-detalhe ol.guia-lista-itens {
+  max-width: none;
+  width: 100%;
+}
+
+.pagina-guia-detalhe li.card.guia-item-linha {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: none;
+  padding: 12px 16px;
+  text-align: left;
+}
+
+.pagina-guia-detalhe .guia-item-principal .icone-item-quadro {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.pagina-guia-detalhe .guia-item-principal .icone-item {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  display: block;
+}
+
+.item-desgaste-nome,
+.item-desgaste-preco {
+  white-space: nowrap;
+}
+
+.item-desgaste-dados {
+  flex-shrink: 0;
+}
+
+@media (min-width: 641px) {
+  .item-desgastes-lista {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+}
