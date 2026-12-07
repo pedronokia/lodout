@@ -23953,3 +23953,14 @@ header.topo .conta-link-entrar:hover {
 .onde-comprar .onde-comprar-referencia strong {
   white-space: nowrap;
 }
+/* 07/12: loja parceira mais barata no cartão do preço (leva ao bloco). */
+.pagina-texto a.card-preco-loja {
+  margin-top: 2px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.pagina-texto a.card-preco-loja:hover {
+  text-decoration: underline;
+}

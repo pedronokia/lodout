@@ -8,6 +8,13 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-07",
+        "titulo": "Loja mais barata no topo do item",
+        "itens": [
+            "Página do item: quando uma loja parceira tem o item mais barato que o Mercado da Steam, o cartão do preço mostra esse valor logo abaixo, e um toque leva à comparação completa.",
+        ],
+    },
+    {
         "data": "2026-12-06",
         "titulo": "Preço em outras lojas",
         "itens": [

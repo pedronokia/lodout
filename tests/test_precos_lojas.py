@@ -207,3 +207,15 @@ def test_worker_ao_subir_usa_a_ultima_coleta_pela_nota(monkeypatch, ligado, tmp_
     vistos.clear()
     worker._precos_lojas_ao_subir()
     assert vistos == []
+
+
+def test_cartao_do_preco_mostra_loja_mais_barata_so_quando_e_mais_barata(client, monkeypatch):
+    monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
+    precos_lojas.gravar("dmarket", {NOME: (20.0, 1)}, time.time())   # R$ 110 < R$ 120,50
+    body = client.get(_URL).data.decode("utf-8")
+    assert '<a class="card-sub card-preco-loja" href="#titulo-onde-comprar"><span class="sem-quebra">R$ 110,00</span> <span class="sem-quebra">na DMarket</span></a>' in body
+
+    precos_lojas.gravar("dmarket", {NOME: (30.0, 1)}, time.time())   # R$ 165 > R$ 120,50
+    body = client.get(_URL).data.decode("utf-8")
+    assert "card-preco-loja" not in body
+    assert "R$ 165,00" in body   # continua no bloco das lojas
