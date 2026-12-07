@@ -8,6 +8,21 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-07",
+        "titulo": "O porquê da nota mais perto",
+        "itens": [
+            "Página do item: o “Por quê” agora vem logo depois da nota. “Na sua conta”, o simulador e “Onde comprar” ficam depois da explicação.",
+            "Itens sem nota ainda (adesivos e outros do catálogo): a imagem aparece inteira, numa moldura quadrada, em vez de sair cortada embaixo.",
+            "Sua conta: quando a Steam não deixa ler o inventário, a página diz quando foi a última leitura que deu certo e lembra que dá para adicionar um item à mão.",
+            "Novidades: “Arquivos conferidos” mostra a última vez que o site conferiu os arquivos do jogo, e não só a última vez em que algo mudou.",
+            "Comparar: nome comprido quebra dentro da coluna em vez de passar da borda, e as imagens ficaram mais nítidas.",
+            "Ícones das listas mais leves em telas de alta densidade, sem perder nitidez.",
+            "No iPhone, iPad e Mac, o site usa a fonte do próprio sistema sem baixar outra, e as páginas abrem um pouco mais rápido.",
+            "Como usar: a frequência de atualização dos preços foi corrigida, e no Mac o atalho da busca aparece como ⌘ K.",
+            "Botão “Copiar oferta” com a mesma letra dos outros botões da página.",
+        ],
+    },
+    {
         "data": "2026-12-06",
         "titulo": "Sua conta mais compacta",
         "itens": [
