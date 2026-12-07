@@ -377,7 +377,12 @@ def avatar():
         reduzido = avatar_redimensionado(session["steamid"], lado)
         if reduzido is not None:
             path = reduzido
-    resp = send_file(path, mimetype="image/jpeg", max_age=0)
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return "", 404
+    resp = make_response(data)
+    resp.mimetype = "image/jpeg"
     resp.headers["Cache-Control"] = "private, max-age=300"
     return resp
 

@@ -304,9 +304,8 @@ def apagar_perfil_cache(steamid: str) -> None:
                 _save_cache(cache)
     except Exception:
         pass
-    try:
-        (_AVATARS_DIR / f"{steamid}.jpg").unlink(missing_ok=True)
-        for lado in AVATAR_LADOS:
-            (_AVATARS_DIR / f"{steamid}-{lado}.jpg").unlink(missing_ok=True)
-    except OSError:
-        pass
+    for nome in [f"{steamid}.jpg"] + [f"{steamid}-{lado}.jpg" for lado in AVATAR_LADOS]:
+        try:
+            (_AVATARS_DIR / nome).unlink(missing_ok=True)
+        except OSError:
+            pass
