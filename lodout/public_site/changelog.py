@@ -15,6 +15,8 @@ ENTRADAS = [
             "Preços em dólar ou euro, além de reais, escolhidos no mesmo globo do topo. A conversão usa a cotação do Banco Central e o site lembra a escolha. Encomenda, simulador e sua conta seguem em reais, como no Mercado da Steam no Brasil.",
             "Idioma e moeda ficam só no globo do topo, também no celular; o rodapé ficou mais limpo.",
             "Quem usa o navegador em inglês vê, no alto da página, um aviso de que o site também está em inglês, com um botão para trocar e outro para continuar em português. Depois da escolha, o aviso não aparece mais.",
+            "Em inglês, o desgaste (Field-Tested, Minimal Wear...) desce para a linha menor embaixo do nome, como em português, e o título da página inicial não corta mais “Counter-Strike 2” no hífen. No Ranking, “Rose” e “Fell” viraram “Moved up” e “Moved down”.",
+            "Status no celular: some o aviso “deslize a tabela”, que aparecia mesmo com a tabela já em cartões.",
             "Mais contraste no número da aba de categoria escolhida e nos filtros de Recompensas. No teclado, o globo e o menu da conta fecham quando o foco sai deles com Tab.",
             "Página do item: quando uma loja parceira tem o item mais barato que o Mercado da Steam, o cartão do preço mostra esse valor logo abaixo, e um toque leva à comparação completa.",
             "Favoritos: quando uma loja parceira tem o item mais barato que o Mercado da Steam, o valor aparece embaixo do preço de hoje, com o link direto para a loja.",

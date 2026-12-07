@@ -261,8 +261,8 @@ TEXTOS: "dict[str, str]" = {
     '{n} das {total} saídas são de itens que ficaram sem nenhum fator na última coleta, porque ela não trouxe os dados deles. Nesses, a queda vem da falta de dado, não do mercado.': '{n} of the {total} exits are items left with no factor in the last collection, because it did not bring their data. For these, the drop comes from missing data, not the market.',
     'Entraram': 'Entered',
     'Saíram': 'Left',
-    'Subiram': 'Rose',
-    'Caíram': 'Fell',
+    'Subiram': 'Moved up',
+    'Caíram': 'Moved down',
     'Ninguém entrou no Top 20.': 'Nothing entered the Top 20.',
     'Ninguém saiu do Top 20.': 'Nothing left the Top 20.',
     'Ninguém subiu de posição.': 'Nothing moved up.',
@@ -417,7 +417,10 @@ TEXTOS: "dict[str, str]" = {
     'Em quantos dias do período o item esteve no Top 20': 'On how many days of the period the item was in the Top 20',
     'Encomenda sugerida': 'Suggested buy order',
     'Encomendar por': 'Buy order at',
-    'Entenda o mercado de skins de Counter-Strike 2': 'Understand the Counter-Strike 2 skin market',
+    # Em inglês o nome do jogo cai no meio da linha e quebrava no hífen
+    # ("Counter-" / "Strike 2") no celular; em português o <h1> fica literal
+    # (teste) e cabe sem quebrar.
+    'Entenda o mercado de skins de Counter-Strike 2': 'Understand the <span class="sem-quebra">Counter-Strike 2</span> skin market',
     'Entrou no Ranking pela nota média, sem ter ficado no Top 20 do dia no período.': "Made the Ranking by its average score, without being in the day's Top 20 during the period.",
     'Ex.: 70': 'E.g. 70',
     'Exterior': 'Exterior',

@@ -5020,6 +5020,12 @@ table.tabela-conta th { white-space: normal; }
   .pagina-inicial .dica-rolagem-tabela { display: none; }
   .dica-rolagem-tabela-conta { display: none; }
 }
+/* /status: até 640 px a tabela vira cartões e de 700 px para cima cabe
+   inteira. As regras antigas usavam `.pagina-status`, que fica no topo da
+   página e não em volta da dica, e nunca valeram (07/12). */
+@media (max-width: 640px), (min-width: 700px) {
+  .dica-rolagem-tabela-status { display: none; }
+}
 
 /* Telas bem estreitas: nome de usuário Steam longo trunca em vez de
    empurrar o pill de conta para fora. */

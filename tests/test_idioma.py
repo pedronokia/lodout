@@ -69,7 +69,7 @@ def test_portugues_e_o_padrao(client):
 def test_home_item_e_ranking_em_ingles(client):
     home = _en(client, "/").data.decode()
     assert '<html lang="en"' in home
-    assert "Understand the Counter-Strike 2 skin market" in home
+    assert "Understand the <span class=\"sem-quebra\">Counter-Strike 2</span> skin market" in home
     assert "only in Portuguese" not in home
     item = _en(client, _URL).data.decode()
     assert '<html lang="en"' in item
@@ -298,3 +298,21 @@ def test_escolher_portugues_pela_sugestao_tira_a_sugestao(client):
     body = client.get("/", headers=_NAVEGADOR_EN).data.decode()
     assert "sugestao-idioma" not in body
     assert '<html lang="pt-BR"' in body
+
+
+def test_desgaste_em_ingles_desce_para_a_linha_menor(client):
+    """No inglês o nome é o do Mercado; o desgaste também vira a linha
+    menor (`titulo-desgaste`), como em português (07/12)."""
+    from lodout.public_site import server
+    titulo = str(server._titulo_com_desgaste("AK-47 | Redline (Field-Tested)"))
+    assert titulo.endswith('<span class="titulo-desgaste">(Field-Tested)</span>')
+    for desgaste in ("Factory New", "Minimal Wear", "Well-Worn", "Battle-Scarred"):
+        assert "titulo-desgaste" in str(server._titulo_com_desgaste(f"AWP | Asiimov ({desgaste})"))
+    # Adesivo com parênteses que não são desgaste fica como está.
+    assert "titulo-desgaste" not in str(server._titulo_com_desgaste("Sticker | Crown (Foil)"))
+
+
+def test_titulo_da_home_nao_quebra_o_nome_do_jogo_em_ingles(client):
+    body = _en(client, "/").data.decode()
+    assert ('<h1 class="home-tese-titulo">Understand the <span class="sem-quebra">'
+            'Counter-Strike 2</span> skin market</h1>') in body

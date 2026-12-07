@@ -2621,8 +2621,11 @@ def _titulo_sem_pipe_orfao(nome_fmt: "str | None") -> Markup:
     return Markup("{}{}{}{}").format(antes, pedaco, " " if resto else "", resto)
 
 
+# Em inglês (07/12) o nome é o do Mercado: o desgaste vem com o nome
+# original e também desce para a linha menor.
 _DESGASTE_RE = re.compile(
-    r"\s+(\((?:Nova de Fábrica|Pouco Usada|Testada em Campo|Bem Desgastada|Veterana de Guerra)\))$"
+    r"\s+(\((?:Nova de Fábrica|Pouco Usada|Testada em Campo|Bem Desgastada|Veterana de Guerra"
+    r"|Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\))$"
 )
 
 
