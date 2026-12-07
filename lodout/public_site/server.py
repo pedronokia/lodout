@@ -571,8 +571,10 @@ def create_app() -> Flask:
         # repetia no HTML nomes digitados no endereço).
         if request.endpoint not in ("index", "ranking_page"):
             return request.path
-        pares = [(k, v) for k, v in request.args.items(multi=True)
-                 if not (k.startswith("utm_") or k in _PARAMS_RASTREIO)]
+        # Cada valor com no máximo 120 caracteres, como a busca (teste de
+        # limites do pacote B): o endereço não repete texto gigante.
+        pares = [(k[:40], v[:120]) for k, v in request.args.items(multi=True)
+                 if not (k.startswith("utm_") or k in _PARAMS_RASTREIO)][:20]
         if not pares:
             return request.path
         return request.path + "?" + urllib.parse.urlencode(pares)

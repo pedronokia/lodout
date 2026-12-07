@@ -59,6 +59,7 @@ def test_portugues_e_o_padrao(client):
     assert '<html lang="pt-BR"' in body
     assert "Entenda o mercado de skins de Counter-Strike 2" in body
     assert "only in Portuguese" not in body
+    assert 'aria-label="Buscar skin ou caixa"' in body
 
 
 # ------------------------------------------------------ páginas em inglês

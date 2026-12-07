@@ -75,7 +75,9 @@ function anunciar(msg) {
       document.body.appendChild(regiao);
     }
     regiao.textContent = "";
-    setTimeout(function () { regiao.textContent = msg; }, 50);
+    // Texto em português traduzido aqui (já traduzido volta igual).
+    var texto = lodoutT(msg);
+    setTimeout(function () { regiao.textContent = texto; }, 50);
   } catch (e) {}
 }
 document.documentElement.classList.add("js-ativo");
@@ -117,7 +119,7 @@ document.addEventListener("click", function (e) {
       btn._copiarAria = btn.getAttribute("aria-label");
     }
     if (label) label.textContent = lodoutT("Copiado");
-    anunciar(lodoutT("Copiado"));
+    anunciar("Copiado");
     btn.classList.add("copiado");
     btn.setAttribute("aria-pressed", "true");
     btn.setAttribute("aria-label", "Copiado");

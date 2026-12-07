@@ -848,13 +848,15 @@ def test_polimento_29_11_cobalto_so_em_acao_e_nota_em_anel():
     assert selo.get("white-space") != "nowrap" and "text-overflow" not in selo
     js = (STYLE.parent / "busca_topo.js").read_text(encoding="utf-8")
     assert "function anelNota" in js and "nota-anel-progresso" in js
-    assert ">Catálogo<" not in js and ">Sem nota hoje<" in js and "'\">Nota ' +" not in js
+    # 07/12 (inglês): o texto passa por T(); o português segue o mesmo.
+    assert ">Catálogo<" not in js and 'T("Sem nota hoje")' in js and '"Sem nota hoje": "No score today"' in js and "'\">Nota ' +" not in js
     assert ".spotlight-item-score" not in css
     base = STYLE.parent.parent / "templates"
     html = (base / "item.html").read_text(encoding="utf-8")
     assert "'icon': 'copiar'" in html and 'Copiar nome' in html
     # Nome acessível contém o texto visível ("Buscar"), para comando de voz.
-    assert 'aria-label="Buscar skin ou caixa"' in (base / "partials" / "_conta_link.html").read_text(encoding="utf-8")
+    # (07/12: o texto passa por t(); em português sai o mesmo.)
+    assert 'aria-label="{{ t(\'Buscar skin ou caixa\') }}"' in (base / "partials" / "_conta_link.html").read_text(encoding="utf-8")
 
 
 def test_quebras_do_celular_29_11():
