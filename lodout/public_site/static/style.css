@@ -24003,3 +24003,48 @@ a.parceiro-compra-link .logo-loja-grande {
 a.parceiro-compra-link .parceiro-compra-corpo {
   flex: 1 1 auto;
 }
+/* 07/12: troca de moeda no rodapé (Moeda [Real ▾] [Aplicar]). Discreto,
+   como o resto do rodapé; o botão tem 32 px de altura e o select o mesmo. */
+footer.rodape .rodape-moeda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+footer.rodape .rodape-moeda select {
+  min-height: 32px;
+  width: auto;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  color: var(--text-bright);
+  font-size: var(--fs-xs);
+}
+footer.rodape .rodape-moeda-botao {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  color: var(--accent-bright);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+footer.rodape .rodape-moeda-botao:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+footer.rodape .rodape-moeda-botao:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+footer.rodape .rodape-moeda-nota {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+}

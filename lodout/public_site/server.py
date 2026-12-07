@@ -43,7 +43,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from lodout import (
-    __version__, cases, gamedata, portfolio, precos_lojas, ranking,
+    __version__, cases, cotacoes, gamedata, portfolio, precos_lojas, ranking,
     recommendations, scan_store, scan_targets, signals, steam_news,
 )
 from lodout._paths import DATA_DIR, atomic_write_bytes
@@ -60,6 +60,11 @@ from lodout.public_site import (
 from lodout.public_site.auth import csrf_token, csrf_valid
 
 _MARKET_LISTING_URL = "https://steamcommunity.com/market/listings/730/{name}"
+# Troca de moeda (07/12): opções do rodapé e rotas que ficam em reais.
+_MOEDAS_ESCOLHA = ("BRL", "USD", "EUR")
+_ROTAS_SEMPRE_REAIS = ("/api/", "/og/", "/feed", "/rss", "/sitemap", "/admin",
+                       "/static/", "/icone/", "/robots", "/preferencias/")
+_COOKIE_MOEDA_S = 365 * 24 * 3600
 # Ícone: CDN estático da Steam (steamstatic.com), não o market/inventory
 # rate-limited -- cacheado localmente via `icon_cache.py` (2a rodada,
 # 2026-10-25) pela rota `/icone/<hash>.webp` abaixo. Esta constante
@@ -436,6 +441,70 @@ def create_app() -> Flask:
         g.inicio_ts = time.time()
 
     @app.before_request
+    def _moeda_da_visita():
+        """Troca de moeda (07/12): o cookie `pref_moeda` decide em que moeda
+        `fmt.brl` MOSTRA os preços desta visita. Fica em reais: a conta
+        (blueprints: o valor pago é digitado em reais), a API, a imagem de
+        compartilhamento (cache público), feed, sitemap e admin, e qualquer
+        moeda sem cotação válida."""
+        g.moeda = "BRL"
+        g.cotacao = None
+        fmt.usar_moeda("BRL", 1.0)
+        codigo = (request.cookies.get("pref_moeda") or "").upper()
+        if codigo not in _MOEDAS_ESCOLHA or codigo == "BRL":
+            return None
+        if request.blueprint or request.path.startswith(_ROTAS_SEMPRE_REAIS):
+            return None
+        cot = cotacoes.ler().get(codigo)
+        if not cot:
+            return None
+        fmt.usar_moeda(codigo, cot["brl"])
+        g.moeda = codigo
+        g.cotacao = cot
+        return None
+
+    @app.teardown_request
+    def _moeda_volta_a_real(_exc=None):
+        fmt.usar_moeda("BRL", 1.0)
+
+    @app.route("/preferencias/moeda")
+    def escolher_moeda():
+        """Grava a moeda escolhida no rodapé e volta para a mesma página.
+        GET de propósito: é só uma preferência de exibição (como
+        `pref_ver`), sem dado da pessoa, e assim quem não entrou não
+        ganha cookie de sessão por causa do rodapé."""
+        codigo = (request.args.get("moeda") or "").upper()
+        voltar = request.args.get("voltar") or "/"
+        if (not voltar.startswith("/") or voltar.startswith("//")
+                or "\\" in voltar or len(voltar) > 600):
+            voltar = "/"
+        resp = redirect(voltar, code=303)
+        resp.headers["Cache-Control"] = "no-store"
+        resp.headers["X-Robots-Tag"] = "noindex"
+        if codigo == "BRL":
+            resp.delete_cookie("pref_moeda", samesite="Lax",
+                               secure=app.config["SESSION_COOKIE_SECURE"])
+        elif codigo in _MOEDAS_ESCOLHA:
+            resp.set_cookie("pref_moeda", codigo, max_age=_COOKIE_MOEDA_S,
+                            samesite="Lax", httponly=True,
+                            secure=app.config["SESSION_COOKIE_SECURE"])
+        return resp
+
+    @app.context_processor
+    def _inject_moeda():
+        disponiveis = cotacoes.ler()
+        escolhida = (request.cookies.get("pref_moeda") or "BRL").upper()
+        opcoes = [("BRL", "Real (R$)")]
+        opcoes += [(c, r) for c, r in (("USD", "Dólar (US$)"), ("EUR", "Euro (€)"))
+                   if c in disponiveis]
+        return {
+            "moeda_atual": getattr(g, "moeda", "BRL"),
+            "moeda_escolhida": escolhida if escolhida in dict(opcoes) else "BRL",
+            "moeda_opcoes": opcoes,
+            "moeda_cotacao": getattr(g, "cotacao", None),
+        }
+
+    @app.before_request
     def _estatico_minificado():
         """style.css/app.js sem comentários (ver estaticos_minificados)."""
         if request.method not in ("GET", "HEAD") or not request.path.startswith("/static/"):
@@ -774,7 +843,7 @@ def create_app() -> Flask:
             return _resposta_item(render_template(
                 "item_catalogo.html", item=item_cat,
                 variacao_txt=_variacao_do_catalogo(name),
-                preco_empate=fmt.brl(portfolio.break_even_price(item_cat["price"])),
+                preco_empate=fmt.reais(portfolio.break_even_price(item_cat["price"])),
                 # Sem fila de encomendas no catálogo. Passar None evita que
                 # o partial pegue a função global de mesmo nome (revisão 20/11:
                 # aparecia um botão de copiar vazio e "…encomenda, , e %").
@@ -800,7 +869,7 @@ def create_app() -> Flask:
             # compra pensando em vender mais caro depois, e muito iniciante
             # não sabe que a Steam fica com ~15% de cada venda. Mesma conta
             # da carteira (portfolio.break_even_price).
-            preco_empate=(fmt.brl(portfolio.break_even_price(item["price"]))
+            preco_empate=(fmt.reais(portfolio.break_even_price(item["price"]))
                           if item.get("price") else None),
             # A mesma sugestão do Ranking (frente da fila), copiável (17/11).
             encomenda_sugestao=encomenda.sugestao(item.get("price"), fila_encomenda),
@@ -2617,7 +2686,10 @@ def _parceiros_com_preco(name: str, agora: "float | None" = None) -> "list[dict]
         pr = precos.get(p["slug"])
         if pr:
             p["preco_reais"] = pr["usd"] * cambio
-            p["preco_txt"] = fmt.brl(p["preco_reais"])
+            # Com o dólar escolhido, o preço da loja é o próprio dólar dela
+            # (ida e volta por duas cotações mudaria o valor).
+            p["preco_txt"] = (fmt.usd(pr["usd"]) if fmt.moeda_atual() == "USD"
+                              else fmt.brl(p["preco_reais"]))
             p["preco_usd_txt"] = fmt.usd(pr["usd"])
             p["preco_idade"] = scan_store.idade_txt(pr["ts"], now=agora)
     com = sorted((p for p in parceiros if "preco_reais" in p), key=lambda p: p["preco_reais"])

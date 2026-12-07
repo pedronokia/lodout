@@ -15,6 +15,26 @@
     · <a href="{{ url_for('status') }}">Status</a>
   </p>
   {% endif %}
+  {#- Troca de moeda (07/12). Formulário GET: funciona sem JavaScript e
+      não cria sessão para quem não entrou (ver escolher_moeda). Só aparece
+      quando há cotação de pelo menos uma moeda além do real. -#}
+  {% if moeda_opcoes and moeda_opcoes|length > 1 %}
+  <form class="rodape-moeda" action="{{ url_for('escolher_moeda') }}" method="get">
+    <input type="hidden" name="voltar" value="{{ request.full_path if request.query_string else request.path }}">
+    <label for="rodape-moeda-campo">Moeda</label>
+    <select id="rodape-moeda-campo" name="moeda">
+      {% for codigo, rotulo in moeda_opcoes %}
+      <option value="{{ codigo }}"{% if codigo == moeda_escolhida %} selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="rodape-moeda-botao">Aplicar</button>
+  </form>
+  {% if moeda_atual != 'BRL' and moeda_cotacao %}
+  <p class="rodape-moeda-nota">Preços convertidos de reais pela cotação do Banco Central{% if moeda_cotacao.data %} de {{ moeda_cotacao.data[8:10] }}/{{ moeda_cotacao.data[5:7] }}{% endif %}. Encomenda, simulador e sua conta seguem em reais, como no Mercado da Steam no Brasil.</p>
+  {% elif moeda_escolhida != 'BRL' %}
+  <p class="rodape-moeda-nota">Nesta página os valores ficam em reais, como no Mercado da Steam no Brasil.</p>
+  {% endif %}
+  {% endif %}
 </div>
 <nav class="rodape-nav" aria-label="Navegação do site">
   <div class="rodape-nav-grupo">

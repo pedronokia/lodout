@@ -17,7 +17,7 @@ on:
       modo:
         description: "csmarket = teste original; lojas = preços das lojas parceiras (07/12); logos = logotipos oficiais das lojas parceiras"
         type: choice
-        options: [csmarket, lojas, logos]
+        options: [csmarket, lojas, logos, cotacoes]
         default: csmarket
 
 permissions:
@@ -61,6 +61,36 @@ jobs:
           name: logos-lojas
           path: logos/
           retention-days: 2
+
+  cotacoes:
+    # 07/12: confere a resposta do Banco Central (PTAX do dólar e do euro)
+    # usada pela troca de moeda; o proxy da sessão não alcança o Olinda.
+    if: inputs.modo == 'cotacoes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install httpx
+      - name: Consultar e ler
+        env:
+          LODOUT_DATA_DIR: ${{ runner.temp }}/data
+        run: |
+          mkdir -p "$LODOUT_DATA_DIR"
+          python - <<'PY'
+          import json, time
+          from lodout import cotacoes
+          r = cotacoes._http_get(cotacoes.URL, params={
+              "@moeda": "'EUR'", "@dataInicial": time.strftime("'%m-%d-%Y'", time.gmtime(time.time() - 7 * 86400)),
+              "@dataFinalCotacao": time.strftime("'%m-%d-%Y'", time.gmtime()), "$format": "json",
+              "$select": "cotacaoVenda,dataHoraCotacao,tipoBoletim"}, timeout=30)
+          print("HTTP", r.status_code)
+          print(json.dumps(r.json().get("value", [])[-6:], ensure_ascii=False, indent=1))
+          print("atualizar:", cotacoes.atualizar(forcar=True))
+          print("ler:", cotacoes.ler())
+          PY
 
   lojas:
     if: inputs.modo == 'lojas'

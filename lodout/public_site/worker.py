@@ -25,7 +25,7 @@ from lodout import (
     gamedata, ranking, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
-from lodout import _paths, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, precos_lojas
+from lodout import _paths, cotacoes, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, precos_lojas
 
 # Fontes de fora da Steam (que barra a VM desde 28/11): nenhuma consulta à
 # Steam, ciclo diário, sem rodada rápida do Top 20.
@@ -558,6 +558,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                     fonte_skinstrack.atualizar_catalogo(ctx_sk["itens"], ctx_sk["ts"])
             except Exception:
                 _logger.warning("catálogo pelo Skinstrack falhou", exc_info=True)
+        _cotacoes()
         _catalogo_csgotrader()
         ordem = [n for nomes in _ordenar_por_nota_anterior(categories).values()
                  for n in nomes]
@@ -822,6 +823,16 @@ def espera_ate_proximo_ciclo(intervalo_horas: float,
 # depois do intervalo normal. Cada tentativa custa poucas requisições
 # (o ciclo aborta cedo se a Steam segue fora -- ver scan_engine).
 _RETENTATIVA_VAZIO_H = (1.0, 2.0, 4.0)
+
+
+def _cotacoes() -> None:
+    """07/12: dólar e euro do Banco Central para a troca de moeda do site
+    (no máximo 1 consulta a cada 12 h; nada com a Steam). Falha aqui nunca
+    derruba o ciclo: a página segue com a cotação anterior ou em reais."""
+    try:
+        cotacoes.atualizar()
+    except Exception:
+        _logger.warning("cotações não atualizadas", exc_info=True)
 
 
 def _catalogo_csgotrader() -> None:
@@ -1270,6 +1281,7 @@ def main(intervalo_horas: "float | None" = None) -> None:
         with lock_ctx:
             signal.signal(signal.SIGTERM, _ao_receber_sigterm)
             _skinstrack_ao_subir()
+            _cotacoes()
             _catalogo_csgotrader()
             _precos_lojas_ao_subir()
             espera = espera_ate_proximo_ciclo(intervalo_horas)

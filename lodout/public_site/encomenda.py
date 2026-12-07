@@ -29,10 +29,10 @@ def info(preco_hoje: "float | None", dado_scan: "dict | None", meta: int) -> "di
         maior, situacao = None, None
     return {
         "ate": ate,
-        "ate_fmt": fmt.brl(ate),
+        "ate_fmt": fmt.reais(ate),
         "copiar": f"{ate:.2f}".replace(".", ","),
         "meta": meta,
-        "maior_fmt": fmt.brl(maior) if maior else None,
+        "maior_fmt": fmt.reais(maior) if maior else None,
         "pedidos": pedidos if isinstance(pedidos, int) else None,
         "situacao": situacao,
     }
@@ -59,9 +59,9 @@ def sugestao(preco_hoje: "float | None", dado_scan: "dict | None") -> "dict | No
     pedidos = (dado_scan or {}).get("pedidos")
     return {
         "valor": valor,
-        "valor_fmt": fmt.brl(valor),
+        "valor_fmt": fmt.reais(valor),
         "copiar": f"{valor:.2f}".replace(".", ","),
         "abaixo_pct": max(1, int(round(100 * (1 - valor / float(preco_hoje))))),
-        "maior_fmt": fmt.brl(float(maior)),
+        "maior_fmt": fmt.reais(float(maior)),
         "pedidos": int(pedidos) if isinstance(pedidos, (int, float)) else None,
     }

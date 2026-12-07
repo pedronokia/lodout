@@ -136,7 +136,8 @@ def _sem_historico_de_notas_nem_online_de_outro_teste():
     # Preço das lojas parceiras (07/12): banco e estado em DATA_DIR/lojas.
     import shutil
     shutil.rmtree(paths.DATA_DIR / "lojas", ignore_errors=True)
-    for nome in ("afiliados_cliques.json", "afiliados_cliques.json.lock"):
+    # Cotações da troca de moeda (07/12).
+    for nome in ("afiliados_cliques.json", "afiliados_cliques.json.lock", "cotacoes.json"):
         p = paths.DATA_DIR / nome
         if p.exists():
             p.unlink()
