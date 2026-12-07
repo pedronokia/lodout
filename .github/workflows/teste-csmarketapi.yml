@@ -35,7 +35,7 @@ jobs:
         run: |
           set -uo pipefail
           # 1) Arquivos públicos por loja (mesma família do steam.json do catálogo).
-          for m in dmarket tradeit skinport csfloat buff163 csmoney lootfarm bitskins; do
+          for m in skinport csfloat; do
             curl -s --compressed --max-time 90 -o "ct_$m.json" -w "arquivo $m: HTTP %{http_code} %{size_download} bytes\n" "https://prices.csgotrader.app/latest/$m.json" || echo "arquivo $m: falhou"
           done
           # 2) API de preços já usada: mesmas consultas com outras lojas; créditos antes e depois.
@@ -47,15 +47,15 @@ jobs:
               i=$((i+1))
               curl -s -G --max-time 60 "$API/v2/listings/latest/aggregate" \
                 --data-urlencode "key=${CHAVE}" --data-urlencode "market_hash_name=${nome}" \
-                --data-urlencode "markets=STEAMCOMMUNITY,DMARKET,TRADEIT" --data-urlencode "currency=USD" \
+                --data-urlencode "markets=DMARKET" --data-urlencode "markets=TRADEIT" --data-urlencode "currency=USD" \
                 -o "csm$i.json" -w "api item $i: HTTP %{http_code}\n"
             done
             curl -s -G --max-time 60 "$API/v2/account" --data-urlencode "key=${CHAVE}" -o conta1.json
           fi
           # 3) Consulta pública da própria DMarket (sem chave), 1 item.
-          curl -s -G --max-time 60 "https://api.dmarket.com/exchange/v1/market/items" \
+          curl -s -G --max-time 60 "https://api.dmarket.com/marketplace-api/v2/offers" \
             --data-urlencode "gameId=a8db" --data-urlencode "title=AK-47 | Redline (Field-Tested)" \
-            --data-urlencode "currency=USD" --data-urlencode "limit=5" --data-urlencode "orderBy=price" --data-urlencode "orderDir=asc" \
+            --data-urlencode "currency=USD" --data-urlencode "limit=5" \
             -o dm.json -w "dmarket api: HTTP %{http_code}\n"
           python3 - <<'PY'
           import json, os
@@ -65,7 +65,7 @@ jobs:
               except Exception as e:
                   return {"erro_leitura": str(e)[:100], "inicio": open(n, encoding="utf-8", errors="replace").read()[:200] if os.path.exists(n) else "sem arquivo"}
           nomes = ["AK-47 | Redline (Field-Tested)", "Glove Case", "★ Karambit | Fade (Factory New)", "Paris 2023 Legends Sticker Capsule", "Sticker | Monte | Paris 2023"]
-          for m in ["dmarket", "tradeit", "skinport", "csfloat", "buff163", "csmoney", "lootfarm", "bitskins"]:
+          for m in ["skinport", "csfloat"]:
               d = ler(f"ct_{m}.json")
               if not isinstance(d, dict) or "erro_leitura" in d:
                   print(f"\n== {m}: sem JSON", json.dumps(d, ensure_ascii=False)[:200]); continue
@@ -83,7 +83,7 @@ jobs:
           if isinstance(obj, list):
               print("\n== dmarket api:", len(obj), "anúncios; menores:", [o.get("price") for o in obj[:5]])
           else:
-              print("\n== dmarket api:", json.dumps(d, ensure_ascii=False)[:300])
+              print("\n== dmarket api:", json.dumps(d, ensure_ascii=False)[:700])
           PY
 
   testar:
