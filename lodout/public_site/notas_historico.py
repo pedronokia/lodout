@@ -22,6 +22,8 @@ o site entrou no ar: não há como recuperar notas de antes).
 """
 from __future__ import annotations
 
+import datetime
+import json
 import logging
 import sqlite3
 import threading
@@ -33,6 +35,8 @@ from lodout import _paths
 _logger = logging.getLogger(__name__)
 _INIT_LOCK = threading.Lock()
 _INICIALIZADOS: set[tuple[str, int, int]] = set()
+_ULTIMO_DIARIO: "tuple[str, float] | None" = None
+_FUSO_BR = datetime.timezone(datetime.timedelta(hours=-3))
 
 DIAS_COMPLETOS = 35
 DIAS_MAX = 400
@@ -74,6 +78,13 @@ def _conectar() -> sqlite3.Connection:
                     conn.execute(
                         "CREATE INDEX IF NOT EXISTS idx_pontos_completo_ts "
                         "ON pontos (completo, ts)")
+                    conn.execute("""CREATE TABLE IF NOT EXISTS diario (
+                        day TEXT NOT NULL, name TEXT NOT NULL,
+                        price REAL, score INTEGER, motivos_json TEXT,
+                        ts REAL, PRIMARY KEY (day, name))""")
+                    conn.execute(
+                        "CREATE INDEX IF NOT EXISTS idx_diario_name_day "
+                        "ON diario (name, day)")
                     conn.commit()
                     nova_chave = _chave_arquivo(p)
                     if nova_chave is not None:
@@ -120,6 +131,8 @@ _CACHE_LOCK = threading.Lock()
 
 
 def limpar_cache() -> None:
+    global _ULTIMO_DIARIO
+    _ULTIMO_DIARIO = None
     """Limpa o cache em memória do ranking consistente (usado em gravações/testes)."""
     with _CACHE_LOCK:
         _CACHE_RANKING.clear()
@@ -351,3 +364,201 @@ def ranking_consistente(dias: float, agora: "float | None" = None, top: int = 20
                 _CACHE_RANKING.clear()
             _CACHE_RANKING[chave_cache] = _copiar_ranking(resultado)
     return resultado
+
+
+def _dia_br(ts: float) -> str:
+    return datetime.datetime.fromtimestamp(ts, tz=_FUSO_BR).strftime("%Y-%m-%d")
+
+
+def _compactar_motivos(item: dict) -> str:
+    """Serializa os motivos do dia (breakdown ou reasons) em JSON enxuto."""
+    bd = item.get("breakdown")
+    if isinstance(bd, list) and bd:
+        lista = []
+        for b in bd[:10]:
+            if not isinstance(b, dict):
+                continue
+            lista.append({
+                "factor": b.get("factor") or "",
+                "delta": b.get("delta"),
+                "label": str(b.get("label") or "")[:140],
+            })
+        return json.dumps(lista, ensure_ascii=False, separators=(",", ":"))
+    reasons = item.get("reasons")
+    if isinstance(reasons, list) and reasons:
+        return json.dumps([str(r)[:140] for r in reasons[:6]],
+                          ensure_ascii=False, separators=(",", ":"))
+    return "[]"
+
+
+def registrar_snapshot_diario(scan: "dict | None") -> int:
+    """Guarda 1 ponto por dia por item com preço (R$), nota e motivos do dia.
+
+    Idempotente por timestamp do scan: grava no máximo 1 vez por coleta nova
+    (evita escrita repetida a cada requisição de página). Não depende de
+    reiniciar o worker: roda de forma transparente quando o site lê um scan."""
+    global _ULTIMO_DIARIO
+    if not isinstance(scan, dict):
+        return 0
+    try:
+        ts = float(scan.get("ts") or 0)
+    except (TypeError, ValueError):
+        return 0
+    results = scan.get("results") or []
+    if ts <= 0 or not results:
+        return 0
+    chave_mem = (str(_caminho()), ts)
+    if _ULTIMO_DIARIO == chave_mem:
+        return 0
+
+    dia = _dia_br(ts)
+    corte_dia = _dia_br(ts - DIAS_MAX * 86400)
+    linhas = []
+    for r in results:
+        if not isinstance(r, dict):
+            continue
+        nome = r.get("name")
+        if not nome:
+            continue
+        preco = r.get("price")
+        try:
+            preco_val = float(preco) if preco is not None else None
+        except (TypeError, ValueError):
+            preco_val = None
+        nota = r.get("score")
+        try:
+            nota_val = int(nota) if nota is not None else None
+        except (TypeError, ValueError):
+            nota_val = None
+        linhas.append((dia, str(nome), preco_val, nota_val, _compactar_motivos(r), ts))
+    if not linhas:
+        return 0
+
+    try:
+        conn = _conectar()
+        try:
+            conn.executemany(
+                "INSERT OR REPLACE INTO diario (day, name, price, score, motivos_json, ts) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                linhas,
+            )
+            conn.execute("DELETE FROM diario WHERE day < ?", (corte_dia,))
+            conn.commit()
+        finally:
+            conn.close()
+        _ULTIMO_DIARIO = chave_mem
+        return len(linhas)
+    except sqlite3.Error:
+        _logger.warning("histórico diário: falha ao gravar snapshot", exc_info=True)
+        return 0
+
+
+def historico_combinado(name: str, dias: int = 30,
+                        price_hist: "list[dict] | None" = None,
+                        agora: "float | None" = None) -> list[dict]:
+    """Une preço real (item_history.json + diario) e nota real (pontos + diario)
+    no mesmo eixo de datas (1 ponto por dia de Brasília, só dados reais).
+
+    Retorna lista ordenada por `day`:
+    [{"day": "YYYY-MM-DD", "label": "DD/MM", "ts": float,
+      "price": float|None, "score": int|None, "motivos": list|None}]
+    """
+    agora_ts = time.time() if agora is None else float(agora)
+    dias_n = max(1, int(dias))
+    desde_ts = agora_ts - dias_n * 86400
+    desde_dia = _dia_br(desde_ts)
+    por_dia: dict[str, dict] = {}
+
+    def _slot(dia_str: str) -> dict:
+        s = por_dia.get(dia_str)
+        if s is None:
+            dt = datetime.date.fromisoformat(dia_str)
+            s = {
+                "day": dia_str,
+                "label": dt.strftime("%d/%m"),
+                "ts": 0.0,
+                "price": None,
+                "score": None,
+                "motivos": None,
+                "_p_ts": -1.0,
+                "_s_ts": -1.0,
+            }
+            por_dia[dia_str] = s
+        return s
+
+    # 1) Histórico de preço (item_history.json)
+    for p in (price_hist or []):
+        if not isinstance(p, dict):
+            continue
+        try:
+            p_ts = float(p.get("ts") or 0)
+            p_val = float(p["price"]) if p.get("price") is not None else None
+        except (TypeError, ValueError, KeyError):
+            continue
+        if p_ts < desde_ts or p_val is None or p_val <= 0:
+            continue
+        dia_str = _dia_br(p_ts)
+        s = _slot(dia_str)
+        if p_ts >= s["_p_ts"]:
+            s["price"] = p_val
+            s["_p_ts"] = p_ts
+            s["ts"] = max(s["ts"], p_ts)
+
+    # 2) Histórico de nota (pontos completos) e snapshot diário consolidado
+    if _caminho().exists():
+        try:
+            conn = _conectar()
+            try:
+                rows_p = conn.execute(
+                    "SELECT ts, score FROM pontos "
+                    "WHERE name = ? AND completo = 1 AND ts >= ? ORDER BY ts ASC",
+                    (name, desde_ts),
+                ).fetchall()
+                for row_ts, row_score in rows_p:
+                    r_ts = float(row_ts)
+                    dia_str = _dia_br(r_ts)
+                    s = _slot(dia_str)
+                    if r_ts >= s["_s_ts"]:
+                        s["score"] = int(row_score)
+                        s["_s_ts"] = r_ts
+                        s["ts"] = max(s["ts"], r_ts)
+
+                rows_d = conn.execute(
+                    "SELECT day, price, score, motivos_json, ts FROM diario "
+                    "WHERE name = ? AND day >= ? ORDER BY day ASC",
+                    (name, desde_dia),
+                ).fetchall()
+                for dia_str, d_price, d_score, d_motivos, d_ts in rows_d:
+                    r_ts = float(d_ts or 0)
+                    s = _slot(str(dia_str))
+                    if d_price is not None and float(d_price) > 0 and r_ts >= s["_p_ts"]:
+                        s["price"] = float(d_price)
+                        s["_p_ts"] = r_ts
+                    if d_score is not None and r_ts >= s["_s_ts"]:
+                        s["score"] = int(d_score)
+                        s["_s_ts"] = r_ts
+                    if d_motivos:
+                        try:
+                            s["motivos"] = json.loads(d_motivos)
+                        except ValueError:
+                            pass
+                    s["ts"] = max(s["ts"], r_ts)
+            finally:
+                conn.close()
+        except sqlite3.Error:
+            _logger.warning("histórico combinado: leitura falhou", exc_info=True)
+
+    saida = []
+    for dia_str in sorted(por_dia.keys()):
+        s = por_dia[dia_str]
+        if s["price"] is None and s["score"] is None:
+            continue
+        saida.append({
+            "day": s["day"],
+            "label": s["label"],
+            "ts": s["ts"],
+            "price": s["price"],
+            "score": s["score"],
+            "motivos": s["motivos"],
+        })
+    return saida

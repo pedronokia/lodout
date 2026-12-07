@@ -1,3 +1,4 @@
+{% from "partials/_icons.html" import icone %}
 <div class="rodape-marca">
   <a class="rodape-marca-nome" href="{{ url_for('index') }}" aria-label="{{ t('Lodout — página inicial') }}"><span class="rodape-marca-logo">{% include "partials/_logo_svg.html" %}</span></a>
   <p>{{ th('Análise do mercado de skins de <span class="sem-quebra">Counter-Strike 2</span>, com dados públicos do Mercado da Steam. Não é afiliado à Valve nem recomendação de investimento.') }}</p>
@@ -27,6 +28,7 @@
     <h2>{{ t('Explorar') }}</h2>
     <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>{{ t('Início') }}</a>
     <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
+    <a href="{{ url_for('guias_index') }}"{% if request.endpoint in ('guias_index', 'guia_detalhe') %} aria-current="page"{% endif %}>{{ t('Guias') }}</a>
     <a href="{{ url_for('novidades') }}"{% if request.endpoint == 'novidades' %} aria-current="page"{% endif %}>{{ t('Novidades') }}</a>
     <a href="{{ url_for('status') }}"{% if request.endpoint == 'status' %} aria-current="page"{% endif %}>Status</a>
     <a href="{{ url_for('changelog_page') }}"{% if request.endpoint == 'changelog_page' %} aria-current="page"{% endif %}>{{ t('Mudanças') }}</a>
@@ -51,7 +53,13 @@
    build ficam no title, pra conferir deploy passando o mouse. #}
 {%- set _sep = "," if idioma == "en" else "." -%}
 <div class="rodape-base">
-  <p class="versao">{{ t('Criado por') }} <a href="https://steamcommunity.com/profiles/76561199685192075" target="_blank" rel="noopener">nokia</a></p>
+  <div class="rodape-autor-apoio">
+    <p class="versao">{{ t('Criado por') }} <a href="https://steamcommunity.com/profiles/76561199685192075" target="_blank" rel="noopener">nokia</a></p>
+    <a class="rodape-donate" href="https://steamcommunity.com/tradeoffer/new/?partner=1724926347&amp;token=BF-doIBi" target="_blank" rel="noopener noreferrer" title="{{ t('Presentear o criador com uma skin via troca na Steam') }}">
+      <span class="rodape-donate-coracao" aria-hidden="true">{{ icone("coracao") }}</span>
+      <span>{{ t('Doação') }}</span>
+    </a>
+  </div>
   {# "N pessoas no site agora" (pedido 17/11): abas que deram sinal nos
      últimos 3 min (online.py). online.js atualiza o número a cada minuto. #}
   <p class="versao rodape-versao" title="Lodout {{ versao }}"><span class="rodape-online" data-online title="{{ t('Pessoas com o Lodout aberto nos últimos 3 minutos') }}"{{ '' if online_agora else ' hidden' }}><span class="rodape-online-ponto" aria-hidden="true"></span><strong data-online-n>{{ "{:,}".format(online_agora or 0)|replace(",", _sep) }}</strong>&nbsp;<span class="rodape-online-rotulo">online</span></span>{{ tn('{n} visita hoje', '{n} visitas hoje', visitas_hoje or 0, n="{:,}".format(visitas_hoje or 0)|replace(",", _sep)) }} · {{ t('{n} no total', n="{:,}".format(visitas_total or 0)|replace(",", _sep)) }}</p>

@@ -415,6 +415,7 @@
 
   // Alternador do painel de Filtros integrado à barra de pesquisa do topo.
   var btnFiltroTopo = document.getElementById("gatilho-filtros-topo");
+  var btnFiltroBarra = document.getElementById("botao-filtros-barra");
   var detFiltros = document.querySelector(".filtros-mais");
   var btnFecharPopover = document.getElementById("fechar-filtros-popover");
   var btnFiltroSpotlight = document.getElementById("spotlight-filtro-btn");
@@ -428,6 +429,9 @@
     detFiltros.open = novoEstado;
     if (btnFiltroTopo) {
       btnFiltroTopo.setAttribute("aria-expanded", novoEstado ? "true" : "false");
+    }
+    if (btnFiltroBarra) {
+      btnFiltroBarra.setAttribute("aria-expanded", novoEstado ? "true" : "false");
     }
     if (novoEstado) {
       var reduzir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -456,6 +460,12 @@
       alternarFiltros();
     });
   }
+  if (btnFiltroBarra) {
+    btnFiltroBarra.addEventListener("click", function (e) {
+      e.preventDefault();
+      alternarFiltros();
+    });
+  }
 
   if (btnFecharPopover) {
     btnFecharPopover.addEventListener("click", function (e) {
@@ -477,11 +487,14 @@
       if (btnFiltroTopo) {
         btnFiltroTopo.setAttribute("aria-expanded", detFiltros.open ? "true" : "false");
       }
+      if (btnFiltroBarra) {
+        btnFiltroBarra.setAttribute("aria-expanded", detFiltros.open ? "true" : "false");
+      }
     });
 
     document.addEventListener("click", function (e) {
       if (!detFiltros.open) return;
-      if (detFiltros.contains(e.target) || (btnFiltroTopo && btnFiltroTopo.contains(e.target))) return;
+      if (detFiltros.contains(e.target) || (btnFiltroTopo && btnFiltroTopo.contains(e.target)) || (btnFiltroBarra && btnFiltroBarra.contains(e.target))) return;
       detFiltros.open = false;
       if (btnFiltroTopo) btnFiltroTopo.setAttribute("aria-expanded", "false");
     });

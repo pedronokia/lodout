@@ -50,3 +50,35 @@
   });
   window.addEventListener("online", avisar);
 })();
+
+// Retorno em 7 dias (Fase 0): guarda só a data (AAAA-MM-DD) no localStorage
+// do navegador e avisa /api/retorno no máximo 1x por dia se a última visita
+// foi entre 1 e 7 dias atrás. Sem cookie, sem IP, sem identificador pessoal.
+(function () {
+  if (!window.fetch || !window.localStorage) return;
+  var CHAVE = "lodout_ultimo_dia_ativo";
+  try {
+    var agora = new Date();
+    var ano = agora.getFullYear();
+    var mes = ("0" + (agora.getMonth() + 1)).slice(-2);
+    var dia = ("0" + agora.getDate()).slice(-2);
+    var hoje = ano + "-" + mes + "-" + dia;
+    var anterior = localStorage.getItem(CHAVE);
+    if (anterior === hoje) return;
+    localStorage.setItem(CHAVE, hoje);
+    if (anterior && /^\d{4}-\d{2}-\d{2}$/.test(anterior)) {
+      var tAnt = Date.parse(anterior + "T00:00:00Z");
+      var tHoje = Date.parse(hoje + "T00:00:00Z");
+      var diffDias = Math.round((tHoje - tAnt) / 86400000);
+      if (diffDias >= 1 && diffDias <= 7) {
+        fetch("/api/retorno", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+          credentials: "omit",
+          keepalive: true
+        }).catch(function () {});
+      }
+    }
+  } catch (e) {}
+})();

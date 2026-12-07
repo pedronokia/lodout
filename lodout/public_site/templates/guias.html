@@ -1,0 +1,53 @@
+{% from "partials/_icons.html" import icone %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t('Guias e listas do mercado de Counter-Strike 2 — Lodout') }}</title>
+  <meta name="description" content="{{ t('Listas atualizadas do Mercado da Steam em Counter-Strike 2: caixas descontinuadas, skins baratas com boa liquidez, maior liquidez e melhores rifles.') }}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-texto pagina-guias">
+    {% include "partials/_aviso_idioma.html" %}
+    <p><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a></p>
+
+    <header class="cabecalho-pagina">
+      <h1 class="titulo-pagina">{{ t('Guias do mercado') }}</h1>
+      <p class="descricao-pagina">{{ t('Listas vivas montadas a partir dos dados públicos do Mercado da Steam. Cada item mostra preço, liquidez e o motivo da nota — sem promessa de lucro.') }}</p>
+      {% if idade %}
+      <p class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</p>
+      {% endif %}
+    </header>
+
+    <section class="guias-grade" aria-label="{{ t('Guias disponíveis') }}">
+      {% for g in guias_lista %}
+      <article class="card guia-card">
+        <div class="guia-card-topo">
+          <h2 class="guia-card-titulo"><a href="{{ url_for('guia_detalhe', slug=g.slug) }}">{{ g.titulo|trad }}</a></h2>
+          <span class="guia-card-contagem">{{ tn('{n} item hoje', '{n} itens hoje', g.total) }}</span>
+        </div>
+        <p class="guia-card-desc">{{ g.descricao|trad }}</p>
+        <div class="guia-card-acoes">
+          <a class="link-com-seta" href="{{ url_for('guia_detalhe', slug=g.slug) }}">{{ t('Abrir lista') }} {{ icone("seta-direita") }}</a>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+</body>
+</html>

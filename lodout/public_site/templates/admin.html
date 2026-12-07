@@ -29,6 +29,7 @@
 
     <section class="resumo-cards">
       <div class="card"><span class="card-label">Visitas totais</span><span class="card-valor">{{ visitas }}</span></div>
+      <div class="card"><span class="card-label">Retornos em 7 dias</span><span class="card-valor">{{ retornos_7d|default(0) }}</span></div>
       <div class="card"><span class="card-label">Backups guardados</span><span class="card-valor">{{ backups|length }}</span></div>
       <div class="card"><span class="card-label">Contas com login</span><span class="card-valor">{{ usuarios }}</span></div>
       <div class="card"><span class="card-label">Disco livre</span><span class="card-valor {{ 'valor-negativo' if disco.livre_pct is not none and disco.livre_pct < 15 else '' }}">{{ disco.livre_fmt }} ({{ disco.livre_pct }}%)</span></div>
@@ -102,6 +103,18 @@
       </form>
     {% else %}
       <p class="status status-vazio">Alertas desligados: crie o secret <code>ADMIN_DISCORD_WEBHOOK</code> no GitHub (Settings → Secrets and variables → Actions) com a URL do webhook e faça um novo deploy.</p>
+    {% endif %}
+
+    <h2 class="secao-titulo" id="itens-abertos">Itens mais abertos (7 dias)</h2>
+    <p>Contagem anônima das páginas de item abertas nos últimos 7 dias (sem cookie, IP ou conta).</p>
+    {% if itens_mais_abertos_7d %}
+    <ul>
+      {% for nome_item, qtd in itens_mais_abertos_7d %}
+      <li><a href="{{ url_for('item_detail', name=nome_item) }}">{{ nome_item }}</a> — {{ qtd }}x</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p class="status status-vazio">Nenhuma abertura de item registrada nos últimos 7 dias ainda.</p>
     {% endif %}
 
     <h2 class="secao-titulo">Termos mais buscados</h2>

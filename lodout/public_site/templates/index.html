@@ -289,15 +289,15 @@
   {% macro cabecalho_tabela() %}
   <tr role="row">
     <th role="columnheader" scope="col" title="{{ t('Nome do item, com link para o Mercado da Steam') }}">{{ t('Item') }}</th>
-    <th role="columnheader" scope="col" class="cabecalho-preco" title="{{ t('Menor preço à venda agora no Mercado da Steam') }}" aria-sort="{{ 'ascending' if ordenar_sel == 'preco' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver='lista') }}">{{ t('Preço') }}{% if ordenar_sel == "preco" %} {{ icone("seta-cima") }}{% endif %}</a></th>
+    <th role="columnheader" scope="col" class="cabecalho-preco" title="{{ t('Menor preço à venda agora no Mercado da Steam') }}" aria-sort="{{ 'ascending' if ordenar_sel == 'preco' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver='lista') }}">{{ t('Preço') }}{% if ordenar_sel == "preco" %} {{ icone("seta-cima") }}{% endif %}</a></th>
     <th role="columnheader" scope="col" class="celula-sparkline" title="{{ t('Preço nas últimas 20 coletas') }}">{{ t('Histórico') }} <span class="cabecalho-sub">(20)</span></th>
-    <th role="columnheader" scope="col" class="cabecalho-nota" title="{{ t('Quanto maior, mais fatores positivos o item tem hoje. O selo de risco aparece quando a alta recente pode ser artificial.') }}" aria-sort="{{ 'descending' if ordenar_sel == 'nota' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver='lista') }}">{{ t('Nota') }}{% if ordenar_sel == "nota" %} {{ icone("seta-baixo") }}{% endif %}</a></th>
+    <th role="columnheader" scope="col" class="cabecalho-nota" title="{{ t('Quanto maior, mais fatores positivos o item tem hoje. O selo de risco aparece quando a alta recente pode ser artificial.') }}" aria-sort="{{ 'descending' if ordenar_sel == 'nota' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver='lista') }}">{{ t('Nota') }}{% if ordenar_sel == "nota" %} {{ icone("seta-baixo") }}{% endif %}</a></th>
     <th role="columnheader" scope="col" title="{{ t('De qual caixa ou cápsula o item vem, e se ela ainda sai no jogo') }}">{{ t('Caixa/Cápsula') }}</th>
     <th role="columnheader" scope="col" title="{{ t('Os fatores que mais pesaram na nota') }}">{{ t('Por quê') }}</th>
   </tr>
   {% endmacro %}
 
-  {% set n_filtros = (1 if exterior_sel else 0) + (1 if raridade_filtro_sel else 0) + (1 if nota_min_sel is not none else 0) + (1 if preco_max_sel is not none else 0) + (1 if liquidez_min_sel else 0) + (1 if versao_sel else 0) %}
+  {% set n_filtros = (1 if exterior_sel else 0) + (1 if raridade_filtro_sel else 0) + (1 if nota_min_sel is not none else 0) + (1 if preco_min_sel is not none else 0) + (1 if preco_max_sel is not none else 0) + (1 if liquidez_min_sel else 0) + (1 if versao_sel else 0) + (1 if arma_sel else 0) %}
   <header class="topo topo-larga"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -308,6 +308,7 @@
     {% include "partials/_aviso_idioma.html" %}
     {# Mensagem de uma ação que termina aqui (ex.: conta excluída). #}
     {% include "partials/_mensagens.html" %}
+    <section id="banner-alertas-locais" class="banner-alertas-locais" aria-label="{{ t('Seus alertas') }}" hidden></section>
     {# O <h1> diz do que é o site (o logo é <p>). Era oculto: no celular,
        quem chegava pela 1ª vez via só o ícone e um cartão de cápsula, sem
        saber o que é o Lodout (revisão 17/11). Agora é a tese em uma
@@ -382,7 +383,9 @@
     {% macro url_sem_filtro(remover) -%}
       {{ url_for('index',
           categoria=(None if remover == 'categoria' else categoria_sel),
+          arma=(None if remover == 'arma' else arma_sel),
           nota_min=(None if remover == 'nota_min' else nota_min_sel),
+          preco_min=(None if remover == 'preco_min' else preco_min_sel),
           preco_max=(None if remover == 'preco_max' else preco_max_sel),
           liquidez_min=(None if remover == 'liquidez_min' else liquidez_min_sel),
           exterior=(None if remover == 'exterior' else exterior_sel),
@@ -407,19 +410,32 @@
           </div>
 
           <div class="filtros-favoritos-linha">
-            <button type="button" id="botao-favoritos" class="botao-link botao-filtro-favorito-item" aria-pressed="false" title="{{ t('Mostrar só seus favoritos (atalho: f)') }}">
-              {{ icone("favorito") }}<span id="texto-botao-favoritos">{{ t('Só favoritos') }}</span> <span id="contagem-favoritos" class="contagem-favoritos" hidden>0</span>
+            <button type="button" id="botao-favoritos" data-toggle-favoritos class="botao-link botao-filtro-favorito-item" aria-pressed="false" title="{{ t('Mostrar só seus favoritos (atalho: f)') }}">
+              {{ icone("favorito") }}<span id="texto-botao-favoritos">{{ t('Só favoritos') }}</span> <span id="contagem-favoritos" data-contagem-favoritos class="contagem-favoritos" hidden>0</span>
             </button>
           </div>
 
+          {% if armas_opcoes %}
+          <label><span class="filtro-campo-label">{{ t('Arma') }}</span>
+            <select name="arma" data-enviar-ao-mudar title="{{ t('Filtrar por arma, faca ou luva') }}">
+              <option value="">{{ t('Todas as armas') }}</option>
+              {% for w in armas_opcoes %}
+              <option value="{{ w }}" {{ "selected" if w == arma_sel else "" }}>{{ w }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          {% endif %}
           <div class="filtros-numericos">
-            <label><span class="filtro-campo-label">{{ t('Nota mínima') }}</span>
-              <input type="number" name="nota_min" min="0" max="100" step="1" value="{{ nota_min_sel if nota_min_sel is not none else '' }}" placeholder="{{ t('Ex.: 70') }}">
+            <label><span class="filtro-campo-label">{{ t('Preço mínimo (R$)') }}</span>
+              <input type="number" name="preco_min" min="0" step="0.01" value="{{ preco_min_sel if preco_min_sel is not none else '' }}" placeholder="{{ t('Sem mínimo') }}">
             </label>
             <label><span class="filtro-campo-label">{{ t('Preço máximo (R$)') }}</span>
               <input type="number" name="preco_max" min="0" step="0.01" value="{{ preco_max_sel if preco_max_sel is not none else '' }}" placeholder="{{ t('Sem limite') }}">
             </label>
           </div>
+          <label><span class="filtro-campo-label">{{ t('Nota mínima') }}</span>
+            <input type="number" name="nota_min" min="0" max="100" step="1" value="{{ nota_min_sel if nota_min_sel is not none else '' }}" placeholder="{{ t('Ex.: 70') }}">
+          </label>
           <label><span class="filtro-campo-label">{{ t('Liquidez mínima') }}</span>
             <select name="liquidez_min" data-enviar-ao-mudar title="{{ t('Rapidez de venda no ritmo atual. Itens sem esse dado ficam de fora.') }}">
               <option value="">{{ t('Qualquer liquidez') }}</option>
@@ -466,10 +482,10 @@
       {% if categoria_sel %}<input type="hidden" name="categoria" value="{{ categoria_sel }}">{% endif %}
       <input type="hidden" name="ordenar" value="{{ ordenar_sel }}">
       <input type="hidden" name="ver" value="{{ ver_sel }}">
-      <button type="submit" class="botao-filtrar-sem-js">{{ t('Filtrar') }}</button>
+      <noscript><button type="submit" class="botao-filtrar-sem-js">{{ t('Filtrar') }}</button></noscript>
     </form>
 
-    {% if categoria_sel or nota_min_sel is not none or preco_max_sel is not none or liquidez_min_sel or busca_sel or exterior_sel or raridade_filtro_sel or versao_sel %}
+    {% if categoria_sel or arma_sel or nota_min_sel is not none or preco_min_sel is not none or preco_max_sel is not none or liquidez_min_sel or busca_sel or exterior_sel or raridade_filtro_sel or versao_sel %}
     <nav class="filtros-ativos" aria-label="{{ t('Filtros aplicados') }}">
       <span class="filtros-ativos-titulo">{{ t('Filtrando por:') }}</span>
       {# Chips SEM aria-label (01/12): o nome acessível vem do próprio
@@ -489,9 +505,19 @@
         {{ t('Categoria:') }} {{ categoria_sel|trad }} <span class="visualmente-oculto">{{ t('— remover filtro') }}</span> <span aria-hidden="true">×</span>
       </a>
       {% endif %}
+      {% if arma_sel %}
+      <a class="chip-filtro" data-filtro="arma" href="{{ url_sem_filtro('arma') }}">
+        {{ t('Arma:') }} {{ arma_sel }} <span class="visualmente-oculto">{{ t('— remover filtro') }}</span> <span aria-hidden="true">×</span>
+      </a>
+      {% endif %}
       {% if nota_min_sel is not none %}
       <a class="chip-filtro" data-filtro="nota_min" href="{{ url_sem_filtro('nota_min') }}">
         {{ t('Nota mínima:') }} {{ nota_min_sel|int }} <span class="visualmente-oculto">{{ t('— remover filtro') }}</span> <span aria-hidden="true">×</span>
+      </a>
+      {% endif %}
+      {% if preco_min_sel is not none %}
+      <a class="chip-filtro" data-filtro="preco_min" href="{{ url_sem_filtro('preco_min') }}">
+        {{ t('Preço mínimo:') }} R$ {{ "%.2f"|format(preco_min_sel)|replace(".", "." if idioma == "en" else ",") }} <span class="visualmente-oculto">{{ t('— remover filtro') }}</span> <span aria-hidden="true">×</span>
       </a>
       {% endif %}
       {% if preco_max_sel is not none %}
@@ -535,7 +561,7 @@
 
     {% if scan %}
     {% macro url_categoria(cat) -%}
-      {{ url_for('index', categoria=cat, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel) }}
+      {{ url_for('index', categoria=cat, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel) }}
     {%- endmacro %}
     {# Abas de categoria só com o nome e a contagem. Os pictogramas na
        frente do texto saíram a pedido (2026-11-11): a barra ficou mais
@@ -568,15 +594,23 @@
        escolha fica num cookie (pref_ver) e o link abaixo a redefine. #}
     <nav class="barra-visao" aria-label="{{ t('Como mostrar os itens') }}">
       <div class="seletor-visao" role="group" aria-label="{{ t('Modo de exibição') }}">
-        <a href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver='vitrine') }}"{% if ver_sel == 'vitrine' %} aria-current="page"{% endif %}>{{ t('Vitrine') }}</a>
-        <a href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver='lista') }}"{% if ver_sel == 'lista' %} aria-current="page"{% endif %}>{{ t('Lista') }}</a>
+        <a href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver='vitrine') }}"{% if ver_sel == 'vitrine' %} aria-current="page"{% endif %}>{{ t('Vitrine') }}</a>
+        <a href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver='lista') }}"{% if ver_sel == 'lista' %} aria-current="page"{% endif %}>{{ t('Lista') }}</a>
       </div>
       <div class="ordenar-vitrine{{ ' ordenar-lista-mobile' if ver_sel == 'lista' else '' }}" role="group" aria-label="{{ t('Ordenar itens') }}">
         <span class="ordenar-vitrine-rotulo">{{ t('Ordenar por:') }}</span>
         <div class="seletor-ordenar">
-          <a href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver=ver_sel) }}"{% if ordenar_sel == 'nota' %} aria-current="page"{% endif %}>{{ t('Nota') }}</a>
-          <a href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver=ver_sel) }}"{% if ordenar_sel == 'preco' %} aria-current="page"{% endif %}>{{ t('Preço') }}</a>
+          <a href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver=ver_sel) }}"{% if ordenar_sel == 'nota' %} aria-current="page"{% endif %}>{{ t('Nota') }}</a>
+          <a href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver=ver_sel) }}"{% if ordenar_sel == 'preco' %} aria-current="page"{% endif %}>{{ t('Preço') }}</a>
         </div>
+      </div>
+      <div class="barra-atalhos-lista">
+        <button type="button" id="botao-filtros-barra" class="barra-acao-pill" aria-expanded="{{ 'true' if n_filtros > 0 else 'false' }}" title="{{ t('Abrir filtros do catálogo') }}">
+          {{ icone("filtro") }}<span>{{ t('Filtros') }}</span>{% if n_filtros > 0 %}<span class="barra-acao-badge">{{ n_filtros }}</span>{% endif %}
+        </button>
+        <button type="button" id="botao-favoritos-barra" class="barra-acao-pill" data-toggle-favoritos aria-pressed="false" title="{{ t('Mostrar só seus favoritos') }}">
+          {{ icone("favorito") }}<span>{{ t('Favoritos') }}</span><span class="barra-acao-badge contagem-favoritos" data-contagem-favoritos hidden>0</span>
+        </button>
       </div>
       {% include "partials/_legenda_raridade.html" %}
     </nav>
@@ -624,7 +658,7 @@
       <p class="paginacao-resumo">{{ tn('Mostrando {a}–{b} de {n} item', 'Mostrando {a}–{b} de {n} itens', total_candidatos, a=primeiro_item, b=ultimo_item) }}</p>
       <div class="paginacao-linha">
       {% if tem_pagina_anterior %}
-        <a id="link-pagina-anterior" class="paginacao-passo" href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel, pagina=pagina-1) }}" title="{{ t('Atalho: seta esquerda') }}">{{ icone("seta-esquerda") }} {{ t('Anterior') }}</a>
+        <a id="link-pagina-anterior" class="paginacao-passo" href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel, pagina=pagina-1) }}" title="{{ t('Atalho: seta esquerda') }}">{{ icone("seta-esquerda") }} {{ t('Anterior') }}</a>
       {% else %}
         <span class="paginacao-passo" aria-disabled="true">{{ icone("seta-esquerda") }} {{ t('Anterior') }}</span>
       {% endif %}
@@ -634,13 +668,13 @@
             {% if p is none %}
               <span class="paginacao-reticencias" aria-hidden="true">…</span>
             {% else %}
-              <a class="paginacao-numero" href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel, pagina=p) }}"{% if p == pagina %} aria-current="page"{% endif %}>{{ p }}</a>
+              <a class="paginacao-numero" href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel, pagina=p) }}"{% if p == pagina %} aria-current="page"{% endif %}>{{ p }}</a>
             {% endif %}
           {% endfor %}
         </div>
         {% endif %}
       {% if tem_proxima_pagina %}
-        <a id="link-pagina-seguinte" class="paginacao-passo" href="{{ url_for('index', categoria=categoria_sel, nota_min=nota_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel, pagina=pagina+1) }}" title="{{ t('Atalho: seta direita') }}">{{ t('Próxima') }} {{ icone("seta-direita") }}</a>
+        <a id="link-pagina-seguinte" class="paginacao-passo" href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel, pagina=pagina+1) }}" title="{{ t('Atalho: seta direita') }}">{{ t('Próxima') }} {{ icone("seta-direita") }}</a>
       {% else %}
         <span class="paginacao-passo" aria-disabled="true">{{ t('Próxima') }} {{ icone("seta-direita") }}</span>
       {% endif %}

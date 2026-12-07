@@ -57,7 +57,7 @@ def localize_name(nome: str) -> str:
 from lodout.public_site import (
     afiliados, backtest_diario, buscas, catalogo, changelog, charts, db_backup,
     discord_notify, encomenda,
-    erro_stats, estaticos_minificados, fmt, i18n, icon_cache, latencia,
+    erro_stats, estaticos_minificados, fmt, guias, i18n, icon_cache, latencia,
     notas_historico, og_cards, online,
     profile_fetcher,
     raridade, rate_limit,
@@ -154,6 +154,40 @@ def _configurar_log_erros(app: Flask) -> None:
     handler.setFormatter(logging.Formatter(
         "%(asctime)s %(levelname)s %(message)s"))
     app.logger.addHandler(handler)
+
+
+_NAO_ARMAS = frozenset({
+    "Sticker", "Patch", "Music Kit", "Sealed Graffiti", "Charm", "Agent",
+    "Pin", "Collectible", "Tag", "Gift", "Pass", "Case", "Capsule",
+})
+
+
+def _extrair_arma(name: str) -> "str | None":
+    """Extrai o nome da arma/luva/faca antes de ' | ', sem prefixos StatTrak/Souvenir/★."""
+    if not name or " | " not in name:
+        return None
+    parte = name.split(" | ", 1)[0].strip()
+    mudou = True
+    while mudou:
+        mudou = False
+        for pref in ("★ ", "StatTrak™ ", "Souvenir "):
+            if parte.startswith(pref):
+                parte = parte[len(pref):].strip()
+                mudou = True
+    if len(parte) < 2 or parte in _NAO_ARMAS:
+        return None
+    return parte
+
+
+def _eh_bot_ou_prefetch() -> bool:
+    """Evita contar pré-carregamento do navegador ou robôs simples nas aberturas de item."""
+    if request.method != "GET":
+        return True
+    purpose = (request.headers.get("Purpose") or request.headers.get("Sec-Purpose") or "").lower()
+    if "prefetch" in purpose or "prerender" in purpose:
+        return True
+    ua = (request.headers.get("User-Agent") or "").lower()
+    return any(b in ua for b in ("bot", "spider", "crawler", "curl/", "wget/", "python-requests", "headless"))
 
 
 def _parse_float_arg(nome: str) -> float | None:
@@ -660,10 +694,16 @@ def create_app() -> Flask:
             visits.registrar()
         _marca("visitas")
         scan = scan_store.load_last_scan()
+        if scan:
+            notas_historico.registrar_snapshot_diario(scan)
         _marca("coleta")
         categoria = request.args.get("categoria") or None
         nota_min = _parse_float_arg("nota_min")
+        preco_min = _parse_float_arg("preco_min")
+        if preco_min is not None and preco_min < 0:
+            preco_min = None
         preco_max = _parse_float_arg("preco_max")
+        arma = (request.args.get("arma") or "").strip()[:60] or None
         busca = (request.args.get("q") or "").strip()[:120] or None
         liquidez_min = request.args.get("liquidez_min") or None
         if liquidez_min not in (None, *_LIQUIDEZ_ORDEM):
@@ -713,12 +753,21 @@ def create_app() -> Flask:
         # uma versão (StatTrak/Souvenir), a pessoa está procurando variantes
         # de propósito -- aí a lista continua mostrando todas.
         dedup_ativo = (ordenar == "nota" and not busca
-                       and not exterior and not versao)
+                       and not exterior and not versao and not arma)
         sem_categoria = _candidatos_filtrados(
             scan, None, nota_min, preco_max, busca, ordenar, liquidez_min,
             com_historico=False, com_icone=False, formatar=False,
             base_candidatos=base_candidatos, dedup_skin=dedup_ativo,
+            preco_min=preco_min, arma=arma,
             **filtros_steam)
+        fonte_armas = sem_categoria if busca else base_candidatos
+        armas_set = {
+            w for w in (_extrair_arma(c.get("name") or "") for c in fonte_armas)
+            if w
+        }
+        if arma:
+            armas_set.add(arma)
+        armas_opcoes = sorted(armas_set)
         todos = ([c for c in sem_categoria if c.get("category") == categoria]
                  if categoria else sem_categoria)
         total_geral = len(sem_categoria)
@@ -737,11 +786,13 @@ def create_app() -> Flask:
         # Nota mínima e liquidez só existem nos itens com nota. Sem busca
         # nem filtro, a home fica igual (as notas de hoje). Só SQLite local.
         usa_catalogo = bool(busca or exterior or raridade_sel or versao
-                            or preco_max is not None) \
+                            or preco_max is not None or preco_min is not None
+                            or arma) \
             and nota_min is None and not liquidez_min
         filtros_cat = {"busca": busca, "categoria": categoria,
                        "exterior": exterior, "raridade": raridade_sel,
-                       "versao": versao, "preco_max": preco_max}
+                       "versao": versao, "preco_min": preco_min,
+                       "preco_max": preco_max, "arma": arma}
         nomes_com_nota = ([r["name"] for r in scan["results"]]
                           if scan else [])
         total_cat = 0
@@ -807,9 +858,10 @@ def create_app() -> Flask:
         # Ranking já usa (_resumo_do_dia) -- sem inventar uma segunda
         # fonte de comparação histórica.
         sem_filtro_ativo = not (categoria or nota_min is not None
+                                or preco_min is not None
                                 or preco_max is not None or busca
                                 or liquidez_min or exterior or raridade_sel
-                                or versao)
+                                or versao or arma)
         resumo_do_dia = None
         if pagina == 1 and sem_filtro_ativo:
             snaps = ranking.load_snapshots()
@@ -852,8 +904,10 @@ def create_app() -> Flask:
             contagem_categorias=_contagem_por_categoria(scan),
             contagem_abas=contagem_abas,
             filtro_alem_da_categoria=bool(
-                nota_min is not None or preco_max is not None or busca
-                or liquidez_min or exterior or raridade_sel or versao),
+                nota_min is not None or preco_min is not None
+                or preco_max is not None or busca
+                or liquidez_min or exterior or raridade_sel or versao
+                or arma),
             exterior_sel=exterior,
             raridade_filtro_sel=raridade_sel,
             versao_sel=versao,
@@ -871,7 +925,10 @@ def create_app() -> Flask:
             total_geral=total_geral,
             categoria_sel=categoria,
             nota_min_sel=nota_min,
+            preco_min_sel=preco_min,
             preco_max_sel=preco_max,
+            arma_sel=arma,
+            armas_opcoes=armas_opcoes,
             liquidez_min_sel=liquidez_min,
             liquidez_opcoes=_LIQUIDEZ_ORDEM,
             busca_sel=busca,
@@ -954,14 +1011,53 @@ def create_app() -> Flask:
                 parceiros_compra=_parceiros_com_preco(name)), na_conta)
         # Página enxuta (21/11, pedido do usuário): sem gráficos, parecidos,
         # outras versões e histórico no ranking. Ícone só deste item.
+        if scan:
+            notas_historico.registrar_snapshot_diario(scan)
+        if not _eh_bot_ou_prefetch():
+            visits.registrar_item_aberto(name)
         _enriquecer_com_icone([item])
         hist = signals.load_item_history(name)
+        periodo_arg = request.args.get("periodo", "30")
+        periodo_hist = int(periodo_arg) if periodo_arg in ("7", "30", "90") else 30
+        hist_pontos = notas_historico.historico_combinado(
+            name, dias=periodo_hist, price_hist=hist)
+        precos_h = [p["price"] for p in hist_pontos if p.get("price") is not None]
+        notas_h = [p["score"] for p in hist_pontos if p.get("score") is not None]
+        preco_var_pct = None
+        if len(precos_h) >= 2 and precos_h[0] > 0:
+            preco_var_pct = round(((precos_h[-1] - precos_h[0]) / precos_h[0]) * 100.0, 1)
+        nota_delta = (notas_h[-1] - notas_h[0]) if len(notas_h) >= 2 else None
+        hist_resumo = {
+            "n_pontos": len(hist_pontos),
+            "n_precos": len(precos_h),
+            "n_notas": len(notas_h),
+            "preco_min_fmt": fmt.brl(min(precos_h)) if precos_h else None,
+            "preco_max_fmt": fmt.brl(max(precos_h)) if precos_h else None,
+            "preco_var_pct": preco_var_pct,
+            "nota_min": min(notas_h) if notas_h else None,
+            "nota_max": max(notas_h) if notas_h else None,
+            "nota_delta": nota_delta,
+        }
+        grafico_duplo_svg = charts.dual_history_chart_svg(
+            hist_pontos,
+            price_formatter=fmt.brl,
+            rotulo_preco=i18n.t("Preço"),
+            rotulo_nota=i18n.t("Nota"),
+            aria_label=i18n.t(
+                "Histórico de preço e nota de {nome} nos últimos {dias} dias",
+                nome=item["name_fmt"], dias=periodo_hist,
+            ),
+        )
         na_conta = _na_sua_conta(name)
         fila_encomenda = next((r.get("encomenda") for r in (scan or {}).get("results") or []
                                if r.get("name") == name), None)
         return _resposta_item(render_template(
             "item.html",
             item=item,
+            periodo_hist=periodo_hist,
+            grafico_duplo_svg=grafico_duplo_svg,
+            hist_resumo=hist_resumo,
+            outros_desgastes=_outros_desgastes_da_skin(scan, name),
             na_conta=na_conta,
             tempo_aposentadoria=_tempo_desde_aposentadoria(item.get("case_retired_at")),
             eventos_jogo=_eventos_do_jogo(set(), so_do_item=name),
@@ -1433,6 +1529,54 @@ def create_app() -> Flask:
             _logger.warning("registro de quem está no site falhou", exc_info=True)
         return jsonify({"agora": online.contar()})
 
+    @app.route("/api/retorno", methods=["POST"])
+    @rate_limit.rate_limited(rate_limit.ONLINE_MAX_HITS, rate_limit.ONLINE_WINDOW_S)
+    def registrar_retorno_api():
+        """Conta retorno anônimo em até 7 dias (Fase 0). Sem cookie, sem IP,
+        sem identificador pessoal: o navegador só envia no máximo 1x/dia."""
+        visits.registrar_retorno_7d()
+        return jsonify({"ok": True})
+
+    @app.route("/api/resumo-itens", methods=["GET"])
+    @rate_limit.rate_limited(rate_limit.API_MAX_HITS, rate_limit.API_WINDOW_S)
+    def resumo_itens_api():
+        """Resumo enxuto de preço (R$) e nota para alertas locais do navegador.
+        Lê apenas do último scan salvo em disco (zero chamada à Steam)."""
+        brutos = []
+        for bloco in request.args.getlist("nomes"):
+            brutos.extend(bloco.split(","))
+        for bloco in request.args.getlist("nome"):
+            brutos.append(bloco)
+        nomes = []
+        vistos = set()
+        for n in brutos:
+            n_limpo = n.strip()
+            if n_limpo and n_limpo not in vistos:
+                vistos.add(n_limpo)
+                nomes.append(n_limpo)
+            if len(nomes) >= 50:
+                break
+        scan = scan_store.load_last_scan() or {}
+        indice = {
+            r.get("name"): r for r in (scan.get("results") or [])
+            if isinstance(r, dict) and r.get("name")
+        }
+        itens = {}
+        for nome in nomes:
+            r = indice.get(nome)
+            if not r:
+                continue
+            preco = r.get("price")
+            itens[nome] = {
+                "price": float(preco) if preco is not None else None,
+                "price_fmt": fmt.brl(preco) if preco is not None else None,
+                "score": int(r["score"]) if r.get("score") is not None else None,
+                "name_fmt": localize_name(nome),
+            }
+        resp = jsonify({"ts": scan.get("ts"), "itens": itens})
+        resp.headers["Cache-Control"] = "public, max-age=120"
+        return resp
+
     @app.route("/favicon.ico")
     def favicon_ico():
         """Navegadores antigos, leitores de feed e alguns apps pedem o
@@ -1475,13 +1619,61 @@ def create_app() -> Flask:
             pass
         return "", 204
 
+    @app.route("/guias")
+    def guias_index():
+        """Hub de guias vivos em pt-BR (e EN) com contagens reais do último scan."""
+        scan = scan_store.load_last_scan()
+        candidatos = _candidatos_filtrados(
+            scan, com_historico=False, com_icone=False, formatar=False,
+            dedup_skin=True,
+        ) if scan else []
+        lista = []
+        for g in guias.GUIAS:
+            itens = guias.filtrar_itens(g.slug, candidatos, limite=50)
+            lista.append({
+                "slug": g.slug,
+                "titulo": g.titulo,
+                "descricao": g.descricao,
+                "total": len(itens),
+                "link_filtro": g.link_filtro,
+            })
+        return render_template(
+            "guias.html",
+            guias_lista=lista,
+            idade=scan_store.idade_txt(scan["ts"]) if scan else None,
+        )
+
+    @app.route("/guias/<slug>")
+    def guia_detalhe(slug: str):
+        """Página SEO de lista curada viva a partir do último scan."""
+        guia = guias.GUIAS_POR_SLUG.get(slug)
+        if guia is None:
+            return render_template("404.html"), 404
+        scan = scan_store.load_last_scan()
+        candidatos = _candidatos_filtrados(
+            scan, com_historico=False, com_icone=False, formatar=False,
+            dedup_skin=True,
+        ) if scan else []
+        itens = guias.filtrar_itens(slug, candidatos, limite=30)
+        _enriquecer_formatacao(itens)
+        _enriquecer_com_icone(itens)
+        outros_guias = [g for g in guias.GUIAS if g.slug != slug]
+        return render_template(
+            "guia_detalhe.html",
+            guia=guia,
+            itens=itens,
+            outros_guias=outros_guias,
+            idade=scan_store.idade_txt(scan["ts"]) if scan else None,
+        )
+
     @app.route("/sitemap.xml")
     @rate_limit.rate_limited(rate_limit.API_MAX_HITS, rate_limit.API_WINDOW_S)
     def sitemap():
         base = request.url_root.rstrip("/")
         paginas = ["/", "/privacidade", "/status", "/changelog", "/api",
                   "/ranking", "/novidades", "/metodo", "/sobre", "/faq",
-                  "/glossario", "/como-usar"]
+                  "/glossario", "/como-usar", "/guias",
+                  *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
             f"  <url><loc>{_xml_escape(base + p)}</loc></url>" for p in paginas)
         # Páginas de item -- cada uma já tem título/descrição/JSON-LD
@@ -1908,6 +2100,8 @@ def create_app() -> Flask:
             build=_build_id(),
             visitas=visitas_total,
             visitas_fmt=f"{visitas_total:,}".replace(",", "."),
+            retornos_7d=visits.retornos_7d(7),
+            itens_mais_abertos_7d=visits.itens_mais_abertos(7, 15),
             mais_buscados=buscas.mais_buscados(limite=20),
             buscas_sem_resultado=buscas.sem_resultado(limite=20),
             afiliados_info=afiliados.resumo_admin(),
@@ -2540,6 +2734,17 @@ def _rotulo_caixa(case_label: "str | None",
         status_limpo = status.strip().lower()
         texto = i18n.t(_STATUS_PT.get(status_limpo, status[:1].upper() + status[1:]))
         return f"{texto} · {ano}" if ano else texto
+    if resto and i18n.ingles():
+        interno = resto.rstrip(")")
+        status, sep_ano, ano = interno.partition(", ")
+        status_limpo = status.strip().lower()
+        status_pt = _STATUS_PT.get(status_limpo, status[:1].upper() + status[1:])
+        traduzido = i18n.t(status_pt)
+        if traduzido != status_pt:
+            sufixo = f"{traduzido.lower()}{sep_ano}{ano}"
+        else:
+            sufixo = i18n.traduzir(interno)
+        return f"{localize_name(nome)} ({sufixo})"
     return localize_name(nome) + sep + resto
 
 
@@ -3621,6 +3826,52 @@ def _enriquecer_formatacao(candidatos: list[dict], *,
         _formatar_candidato(c, com_icone=com_icone, com_historico=com_historico)
 
 
+_ORDEM_DESGASTES = (
+    ("Factory New", "Nova de Fábrica"),
+    ("Minimal Wear", "Pouco Usada"),
+    ("Field-Tested", "Testada em Campo"),
+    ("Well-Worn", "Bem Desgastada"),
+    ("Battle-Scarred", "Veterana de Guerra"),
+)
+
+
+def _outros_desgastes_da_skin(scan: "dict | None", name: str) -> list[dict]:
+    """Compara os desgastes da mesma skin usando apenas scan + catálogo local."""
+    if not name or not _SUFIXO_DESGASTE_RE.search(name):
+        return []
+    prefixo = _SUFIXO_DESGASTE_RE.sub("", name).strip()
+    indice_scan = {
+        r.get("name"): r for r in ((scan or {}).get("results") or [])
+        if isinstance(r, dict) and r.get("name")
+    }
+    variantes: list[dict] = []
+    for wear_en, wear_pt in _ORDEM_DESGASTES:
+        cand_nome = f"{prefixo} ({wear_en})"
+        rotulo = wear_en if i18n.ingles() else wear_pt
+        r = indice_scan.get(cand_nome)
+        if r is not None:
+            preco = r.get("price")
+            variantes.append({
+                "name": cand_nome,
+                "desgaste": rotulo,
+                "price_fmt": fmt.brl(preco) if preco is not None else "—",
+                "score": int(r["score"]) if r.get("score") is not None else None,
+                "atual": cand_nome == name,
+            })
+            continue
+        linha = catalogo.item(cand_nome)
+        if linha and linha.get("preco") is not None:
+            cartao = _cartao_do_catalogo(linha)
+            variantes.append({
+                "name": cand_nome,
+                "desgaste": rotulo,
+                "price_fmt": cartao.get("price_fmt") or "—",
+                "score": None,
+                "atual": cand_nome == name,
+            })
+    return variantes if len(variantes) >= 2 else []
+
+
 def _candidato_por_nome(scan: "dict | None", name: str) -> "dict | None":
     """Encontra e formata um único item público do scan pelo nome exato,
     aplicando exatamente o filtro de `buy_candidates` sem formatar os demais."""
@@ -3669,7 +3920,9 @@ def _candidatos_filtrados(
         versao: "str | None" = None,
         base_candidatos: "list[dict] | None" = None,
         formatar: bool = True,
-        dedup_skin: bool = False) -> list[dict]:
+        dedup_skin: bool = False,
+        preco_min: "float | None" = None,
+        arma: "str | None" = None) -> list[dict]:
     """Candidatos públicos: sem dono (sem login ainda), já filtrados.
 
     Sem limite aqui de propósito -- a paginação é responsabilidade de quem
@@ -3718,7 +3971,11 @@ def _candidatos_filtrados(
             continue
         if nota_min is not None and (c.get("score") or 0) < nota_min:
             continue
+        if preco_min is not None and (c.get("price") is None or c["price"] < preco_min):
+            continue
         if preco_max is not None and (c.get("price") or 0) > preco_max:
+            continue
+        if arma and _extrair_arma(c.get("name") or "") != arma:
             continue
         if liquidez_idx is not None:
             band = (c.get("liquidity_depth") or {}).get("band")

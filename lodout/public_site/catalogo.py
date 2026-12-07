@@ -1235,11 +1235,27 @@ def _where(filtros: dict, excluir: "list[str]",
         if filtros.get(chave):
             partes.append(f"{coluna} = ?")
             args.append(filtros[chave])
+    if filtros.get("preco_min") is not None:
+        taxa = cambio()
+        partes.append("preco >= ?")
+        args.append(float(filtros["preco_min"]) / taxa if taxa else 1e12)
     if filtros.get("preco_max") is not None:
         taxa = cambio()
         partes.append("preco <= ?")
         # O banco está em dólar; o filtro chega em reais.
         args.append(float(filtros["preco_max"]) / taxa if taxa else -1.0)
+    if filtros.get("arma"):
+        arma_esc = _escapar_like(str(filtros["arma"]).strip())
+        partes.append(
+            "(nome LIKE ? ESCAPE '\\' OR nome LIKE ? ESCAPE '\\' "
+            "OR nome LIKE ? ESCAPE '\\' OR nome LIKE ? ESCAPE '\\')"
+        )
+        args.extend([
+            f"{arma_esc} | %",
+            f"StatTrak™ {arma_esc} | %",
+            f"Souvenir {arma_esc} | %",
+            f"★ {arma_esc} | %",
+        ])
     if validade_dias is not None:
         partes.append("atualizado_em >= ?")
         args.append(time.time() - validade_dias * 86400)

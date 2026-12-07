@@ -52,7 +52,17 @@ var LODOUT_TEXTOS_EN = {
   "Análise completa e simulador de lucro no link:": "Full analysis and profit simulator at the link:",
   "✓ Resumo e link da skin copiados!": "✓ Skin summary and link copied!",
   "Compartilhar": "Share",
-  "Link do item: {url}": "Item link: {url}"
+  "Link do item: {url}": "Item link: {url}",
+  "Alerta salvo neste navegador.": "Alert saved in this browser.",
+  "Alerta removido.": "Alert removed.",
+  "Preencha um preço ou quantos pontos a nota deve subir.": "Enter a target price or how many points the score should rise.",
+  "Seus alertas dispararam": "Your alerts triggered",
+  "Preço caiu para {preco} (meta: {meta})": "Price dropped to {preco} (target: {meta})",
+  "Nota subiu para {nota} (+{diff} pts)": "Score rose to {nota} (+{diff} pts)",
+  "Dispensar": "Dismiss",
+  "Alerta ativo: ": "Active alert: ",
+  "preço ≤ {meta}": "price ≤ {meta}",
+  "nota +{pts} pts (base {base})": "score +{pts} pts (base {base})"
 };
 function lodoutT(texto, valores) {
   var saida = (LODOUT_EN && LODOUT_TEXTOS_EN[texto]) || texto;
@@ -122,7 +132,7 @@ document.addEventListener("click", function (e) {
     anunciar("Copiado");
     btn.classList.add("copiado");
     btn.setAttribute("aria-pressed", "true");
-    btn.setAttribute("aria-label", "Copiado");
+    btn.setAttribute("aria-label", LODOUT_EN ? "Copied" : "Copiado");
     clearTimeout(btn._copiarTimer);
     btn._copiarTimer = setTimeout(function () {
       if (label && btn._copiarOriginal !== undefined) label.textContent = btn._copiarOriginal;
@@ -233,8 +243,15 @@ document.addEventListener("error", function (e) {
     var nome = btn.getAttribute("data-favorito-label") || btn.getAttribute("data-favorito");
     btn.setAttribute(
       "aria-label",
-      (favoritado ? "Remover " : "Favoritar ") + nome + (favoritado ? " dos favoritos" : "")
+      LODOUT_EN ? (favoritado ? "Remove " + nome + " from favorites" : "Favorite " + nome) : ((favoritado ? "Remover " : "Favoritar ") + nome + (favoritado ? " dos favoritos" : ""))
     );
+  }
+  function atualizarContagemFavoritos(favoritos) {
+    var total = Object.keys(favoritos || {}).length;
+    document.querySelectorAll("[data-contagem-favoritos]").forEach(function (el) {
+      el.textContent = String(total);
+      el.hidden = total < 1;
+    });
   }
   function aplicarEstadoInicial() {
     var favoritos = lerTudo();
@@ -242,6 +259,7 @@ document.addEventListener("error", function (e) {
       var item = btn.getAttribute("data-favorito");
       pintarBotao(btn, !!favoritos[item]);
     });
+    atualizarContagemFavoritos(favoritos);
   }
   try { aplicarEstadoInicial(); } catch (e) {}
   function mostrarFavoritosFora(nomes) {
@@ -277,6 +295,7 @@ document.addEventListener("error", function (e) {
       if (novoEstado) { favoritos[item] = true; } else { delete favoritos[item]; }
       salvar(favoritos);
       pintarBotao(btn, novoEstado);
+      atualizarContagemFavoritos(favoritos);
       if (novoEstado) {
         btn.classList.remove("favoritando");
         void btn.offsetWidth; // força reflow pra reiniciar a animação em cliques seguidos
@@ -285,24 +304,27 @@ document.addEventListener("error", function (e) {
     } catch (e) {}
   });
   document.addEventListener("click", function (e) {
-    var botao = e.target.closest("#botao-favoritos");
+    var botao = e.target.closest("[data-toggle-favoritos], #botao-favoritos");
     if (!botao) return;
     try {
       var favoritos = lerTudo();
-      var ativo = botao.classList.toggle("ativo");
+      var ativo = !botao.classList.contains("ativo");
+      document.querySelectorAll("[data-toggle-favoritos], #botao-favoritos").forEach(function (b) {
+        b.classList.toggle("ativo", ativo);
+        b.setAttribute("aria-pressed", String(ativo));
+      });
       var algumVisivel = false;
       document.querySelectorAll("table.tabela-candidatos tbody tr[data-nome], .grade-cards .cartao-item[data-nome]").forEach(function (linha) {
         var botaoLinha = linha.querySelector(".botao-favorito");
         if (!botaoLinha) return;
         var item = botaoLinha.getAttribute("data-favorito");
         var escondida = ativo && !favoritos[item];
-        linha.style.display = escondida ? "none" : "";
+        linha.hidden = escondida;
         if (!escondida) algumVisivel = true;
       });
-      botao.setAttribute("aria-pressed", String(ativo));
       var semNenhum = ativo && !algumVisivel;
       document.querySelectorAll("table.tabela-candidatos, .grade-cards").forEach(function (t) {
-        t.style.display = semNenhum ? "none" : "";
+        t.hidden = semNenhum;
       });
       document.querySelectorAll(".paginacao").forEach(function (nav) {
         nav.hidden = ativo;
@@ -878,4 +900,237 @@ if ("serviceWorker" in navigator) {
       });
     });
   }
+})();
+
+// Alertas locais no navegador (Fase 1): sem login, sem e-mail, sem cookie.
+// Guarda regras por item em localStorage["lodout_alertas_locais"] e checa
+// contra /api/resumo-itens ao abrir a lista ou a página do item.
+(function () {
+  var CHAVE = "lodout_alertas_locais";
+  var CHAVE_DISP = "lodout_alertas_dispensados";
+  var CHAVE_FAV = "lodout_favoritos";
+
+  function lerAlertas() {
+    try { return JSON.parse(localStorage.getItem(CHAVE) || "{}"); } catch (e) { return {}; }
+  }
+  function salvarAlertas(obj) {
+    try { localStorage.setItem(CHAVE, JSON.stringify(obj)); } catch (e) {}
+  }
+  function lerDispensados() {
+    try { return JSON.parse(localStorage.getItem(CHAVE_DISP) || "{}"); } catch (e) { return {}; }
+  }
+  function salvarDispensados(obj) {
+    try { localStorage.setItem(CHAVE_DISP, JSON.stringify(obj)); } catch (e) {}
+  }
+  function hojeChave() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  function formatarReais(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return "";
+    var s = n.toFixed(2);
+    return "R$ " + (LODOUT_EN ? s : s.replace(".", ","));
+  }
+  function resumirRegra(regra) {
+    var partes = [];
+    if (regra.preco_abaixo) {
+      partes.push(lodoutT("preço ≤ {meta}", { meta: formatarReais(regra.preco_abaixo) }));
+    }
+    if (regra.nota_subir) {
+      partes.push(lodoutT("nota +{pts} pts (base {base})", {
+        pts: regra.nota_subir,
+        base: regra.nota_base !== null && regra.nota_base !== undefined ? regra.nota_base : "?"
+      }));
+    }
+    return partes.join(" · ");
+  }
+
+  // 1) Formulário na página /item
+  var form = document.querySelector("[data-alerta-local-form]");
+  if (form) {
+    var nomeItem = form.getAttribute("data-item-nome") || "";
+    var nomeFmt = form.getAttribute("data-item-nome-fmt") || nomeItem;
+    var notaAtualRaw = form.getAttribute("data-item-nota");
+    var notaAtual = notaAtualRaw !== "" && notaAtualRaw !== null ? parseInt(notaAtualRaw, 10) : null;
+    var inputPreco = form.querySelector("input[name='preco_abaixo']");
+    var inputNota = form.querySelector("input[name='nota_subir']");
+    var btnRemover = form.querySelector(".alerta-local-remover");
+    var statusEl = form.querySelector(".alerta-local-status");
+    var seloEl = document.getElementById("selo-alerta-local");
+
+    function hidratarForm() {
+      var todos = lerAlertas();
+      var regra = todos[nomeItem];
+      if (regra) {
+        if (inputPreco) inputPreco.value = regra.preco_abaixo ? String(regra.preco_abaixo) : "";
+        if (inputNota) inputNota.value = regra.nota_subir ? String(regra.nota_subir) : "";
+        if (btnRemover) btnRemover.hidden = false;
+        if (seloEl) seloEl.hidden = false;
+        if (statusEl) {
+          statusEl.textContent = lodoutT("Alerta ativo: ") + resumirRegra(regra);
+          statusEl.hidden = false;
+        }
+      } else {
+        if (btnRemover) btnRemover.hidden = true;
+        if (seloEl) seloEl.hidden = true;
+      }
+    }
+    hidratarForm();
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var pVal = inputPreco && inputPreco.value ? parseFloat(String(inputPreco.value).replace(",", ".")) : null;
+      var nVal = inputNota && inputNota.value ? parseInt(inputNota.value, 10) : null;
+      if (!(pVal > 0) && !(nVal >= 1)) {
+        if (statusEl) {
+          statusEl.textContent = lodoutT("Preencha um preço ou quantos pontos a nota deve subir.");
+          statusEl.hidden = false;
+        }
+        return;
+      }
+      var todos = lerAlertas();
+      var anterior = todos[nomeItem];
+      var notaBase = (anterior && typeof anterior.nota_base === "number" && anterior.nota_subir === nVal)
+        ? anterior.nota_base
+        : notaAtual;
+      todos[nomeItem] = {
+        name_fmt: nomeFmt,
+        preco_abaixo: (pVal > 0) ? Math.round(pVal * 100) / 100 : null,
+        nota_subir: (nVal >= 1) ? nVal : null,
+        nota_base: isFinite(notaBase) ? notaBase : null,
+        criado_em: Date.now()
+      };
+      salvarAlertas(todos);
+      try {
+        var favs = JSON.parse(localStorage.getItem(CHAVE_FAV) || "{}");
+        if (!favs[nomeItem]) {
+          favs[nomeItem] = true;
+          localStorage.setItem(CHAVE_FAV, JSON.stringify(favs));
+          document.querySelectorAll(".botao-favorito[data-favorito]").forEach(function (b) {
+            if (b.getAttribute("data-favorito") === nomeItem) {
+              b.classList.add("favoritado");
+              b.setAttribute("aria-pressed", "true");
+            }
+          });
+        }
+      } catch (err) {}
+      if (btnRemover) btnRemover.hidden = false;
+      if (seloEl) seloEl.hidden = false;
+      if (statusEl) {
+        statusEl.textContent = lodoutT("Alerta salvo neste navegador.") + " " + resumirRegra(todos[nomeItem]);
+        statusEl.hidden = false;
+      }
+      anunciar("Alerta salvo neste navegador.");
+    });
+
+    if (btnRemover) {
+      btnRemover.addEventListener("click", function () {
+        var todos = lerAlertas();
+        delete todos[nomeItem];
+        salvarAlertas(todos);
+        if (inputPreco) inputPreco.value = "";
+        if (inputNota) inputNota.value = "";
+        btnRemover.hidden = true;
+        if (seloEl) seloEl.hidden = true;
+        if (statusEl) {
+          statusEl.textContent = lodoutT("Alerta removido.");
+          statusEl.hidden = false;
+        }
+        anunciar("Alerta removido.");
+      });
+    }
+  }
+
+  // 2) Banner no topo quando algum alerta salvo dispara
+  var banner = document.getElementById("banner-alertas-locais");
+  if (!banner || !window.fetch) return;
+  var regras = lerAlertas();
+  var nomes = Object.keys(regras);
+  if (!nomes.length) return;
+  var hoje = hojeChave();
+  var dispensados = lerDispensados();
+  var ativos = nomes.filter(function (n) { return dispensados[n] !== hoje; });
+  if (!ativos.length) return;
+
+  var qs = ativos.slice(0, 50).map(function (n) { return "nome=" + encodeURIComponent(n); }).join("&");
+  fetch("/api/resumo-itens?" + qs, { credentials: "same-origin" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (!data || !data.itens) return;
+      var disparados = [];
+      ativos.forEach(function (nome) {
+        var regra = regras[nome];
+        var atual = data.itens[nome];
+        if (!regra || !atual) return;
+        var motivos = [];
+        if (regra.preco_abaixo && typeof atual.price === "number" && atual.price <= regra.preco_abaixo) {
+          motivos.push(lodoutT("Preço caiu para {preco} (meta: {meta})", {
+            preco: atual.price_fmt || formatarReais(atual.price),
+            meta: formatarReais(regra.preco_abaixo)
+          }));
+        }
+        if (regra.nota_subir && typeof atual.score === "number" && typeof regra.nota_base === "number") {
+          var diff = atual.score - regra.nota_base;
+          if (diff >= regra.nota_subir) {
+            motivos.push(lodoutT("Nota subiu para {nota} (+{diff} pts)", {
+              nota: atual.score,
+              diff: diff
+            }));
+          }
+        }
+        if (motivos.length) {
+          disparados.push({
+            nome: nome,
+            nome_fmt: atual.name_fmt || regra.name_fmt || nome,
+            motivos: motivos
+          });
+        }
+      });
+      if (!disparados.length) return;
+
+      banner.textContent = "";
+      var cab = document.createElement("p");
+      cab.className = "banner-alertas-titulo";
+      cab.textContent = lodoutT("Seus alertas dispararam");
+      banner.appendChild(cab);
+
+      var ul = document.createElement("ul");
+      ul.className = "banner-alertas-lista";
+      disparados.forEach(function (d) {
+        var li = document.createElement("li");
+        li.className = "banner-alerta-item";
+
+        var info = document.createElement("div");
+        info.className = "banner-alerta-info";
+        var link = document.createElement("a");
+        link.className = "banner-alerta-link";
+        link.href = "/item/" + encodeURIComponent(d.nome);
+        link.textContent = d.nome_fmt;
+        var mot = document.createElement("span");
+        mot.className = "banner-alerta-motivo";
+        mot.textContent = d.motivos.join(" · ");
+        info.appendChild(link);
+        info.appendChild(mot);
+
+        var btnDisp = document.createElement("button");
+        btnDisp.type = "button";
+        btnDisp.className = "botao-link banner-alerta-dispensar";
+        btnDisp.textContent = lodoutT("Dispensar");
+        btnDisp.addEventListener("click", function () {
+          var disp = lerDispensados();
+          disp[d.nome] = hoje;
+          salvarDispensados(disp);
+          li.remove();
+          if (!ul.children.length) banner.hidden = true;
+        });
+
+        li.appendChild(info);
+        li.appendChild(btnDisp);
+        ul.appendChild(li);
+      });
+      banner.appendChild(ul);
+      banner.hidden = false;
+    })
+    .catch(function () {});
 })();
