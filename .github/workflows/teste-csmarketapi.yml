@@ -15,15 +15,51 @@ on:
         required: false
         default: ""
       modo:
-        description: "csmarket = teste original; lojas = preços das lojas parceiras (07/12)"
+        description: "csmarket = teste original; lojas = preços das lojas parceiras (07/12); logos = logotipos oficiais das lojas parceiras"
         type: choice
-        options: [csmarket, lojas]
+        options: [csmarket, lojas, logos]
         default: csmarket
 
 permissions:
   contents: read
 
 jobs:
+  logos:
+    # 07/12: baixa os logotipos que cada loja parceira serve no próprio site
+    # (o proxy da sessão de desenvolvimento não alcança esses domínios).
+    if: inputs.modo == 'logos'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Baixar páginas e arquivos de marca
+        run: |
+          set -uo pipefail
+          mkdir -p logos && cd logos
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          baixar() { curl -sL --compressed --max-time 30 -A "$UA" -o "$2" -w "$2: HTTP %{http_code} %{size_download} bytes\n" "$1" || echo "$2: falhou"; }
+          baixar https://tradeit.gg/ tradeit.html
+          baixar https://tradeit.gg/images/logo-full.svg tradeit-logo-full.svg
+          baixar https://tradeit.gg/favicon.ico tradeit-favicon.ico
+          baixar https://skinport.com/ skinport.html
+          baixar https://skinport.com/static/svg/sprite.09969467714d1f727ca4.svg skinport-sprite.svg
+          baixar https://skinport.com/static/apple-touch-icon.png skinport-apple.png
+          baixar https://csfloat.com/assets/icons/logo.png csfloat-logo.png
+          baixar https://csfloat.com/assets/icons/apple-touch-icon.png csfloat-apple.png
+          baixar https://csfloat.com/ csfloat.html
+          baixar https://dmarket.com/ dmarket.html
+          baixar https://dmarket.com/assets/img/d-market.png dmarket-og.png
+          # Páginas de marca/imprensa, se existirem.
+          for u in https://dmarket.com/brand https://dmarket.com/media-kit https://skinport.com/press https://skinport.com/brand https://csfloat.com/press https://tradeit.gg/brand https://tradeit.gg/press; do
+            curl -sL -o /dev/null --max-time 20 -A "$UA" -w "$u: HTTP %{http_code}\n" "$u" || true
+          done
+          # SVGs de logo que estejam no HTML da página inicial.
+          for f in *.html; do grep -o 'src="[^"]*logo[^"]*"' "$f" | sort -u | head -10 | sed "s/^/$f /"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: logos-lojas
+          path: logos/
+          retention-days: 2
+
   lojas:
     if: inputs.modo == 'lojas'
     runs-on: ubuntu-latest
