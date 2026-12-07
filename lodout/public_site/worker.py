@@ -845,6 +845,20 @@ def _precos_lojas(ordem: "list[str]") -> None:
         _logger.warning("preço das lojas falhou", exc_info=True)
 
 
+def _precos_lojas_ao_subir() -> None:
+    """Ao subir, o preço das lojas usa os itens da última coleta (pela nota,
+    do maior para o menor): sem isto, o deploy que liga isto só mostraria
+    preço depois da próxima coleta diária. Mesma verba e mesma renovação de
+    20 h, então reiniciar de novo não gasta crédito em dobro."""
+    if not (precos_lojas.ligado() and fonte_csmarket.ligado()):
+        return
+    scan = scan_store.load_last_scan() or {}
+    nomes = [r["name"] for r in sorted(
+        (r for r in scan.get("results") or [] if r.get("name")),
+        key=lambda r: -(r.get("score") or 0))]
+    _precos_lojas(nomes)
+
+
 def _skinstrack_ao_subir() -> None:
     """Com o Skinstrack, ao subir: grava o histórico e o preço do catálogo
     do último download guardado, se ainda não foram (nenhuma chamada nova).
@@ -1257,6 +1271,7 @@ def main(intervalo_horas: "float | None" = None) -> None:
             signal.signal(signal.SIGTERM, _ao_receber_sigterm)
             _skinstrack_ao_subir()
             _catalogo_csgotrader()
+            _precos_lojas_ao_subir()
             espera = espera_ate_proximo_ciclo(intervalo_horas)
             if espera > 0 and _scan_velho_com_skinstrack(intervalo_horas):
                 _logger.info("Preços pelo Skinstrack e coleta guardada velha: "

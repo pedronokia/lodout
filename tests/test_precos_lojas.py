@@ -180,3 +180,30 @@ def test_loja_nao_parceira_nao_aparece_mesmo_com_preco(client, monkeypatch):
     body = client.get(_URL).data.decode("utf-8")
     assert "/ir/csfloat" not in body
     assert "R$ 82,50" not in body
+
+
+def test_worker_ao_subir_usa_a_ultima_coleta_pela_nota(monkeypatch, ligado, tmp_path):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "csmarket")
+    p = tmp_path / "scan.json"
+    scan_store.save_last_scan("Rifles", [
+        {"name": "Baixa", "score": 40, "price": 1.0},
+        {"name": NOME, "score": 90, "price": 2.0},
+    ], path=p)
+    original = scan_store.load_last_scan
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: original(path=p))
+    vistos = []
+    monkeypatch.setattr(precos_lojas, "atualizar_pelos_arquivos", lambda: None)
+    monkeypatch.setattr(precos_lojas, "atualizar_pela_api", lambda nomes: vistos.append(nomes))
+    worker._precos_lojas_ao_subir()
+    assert vistos == [[NOME, "Baixa"]]
+
+    def _quebra(nomes):
+        raise RuntimeError("falha de rede")
+    monkeypatch.setattr(precos_lojas, "atualizar_pela_api", _quebra)
+    worker._precos_lojas_ao_subir()  # falha não derruba o worker
+
+    monkeypatch.delenv("LODOUT_PRECOS_LOJAS")
+    vistos.clear()
+    worker._precos_lojas_ao_subir()
+    assert vistos == []
