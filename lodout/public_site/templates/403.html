@@ -1,9 +1,11 @@
+{#- Página de erro já traduzida: sem o aviso "only in Portuguese". -#}
+{% set aviso_idioma = false %}{% set lang_cromo = "" %}{% if idioma == "en" %}{% set html_lang = "en" %}{% endif %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Página desatualizada — Lodout</title>
+  <title>{{ t('Página desatualizada') }} — Lodout</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#07090D">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ static_v('favicon-32.png') }}">
@@ -11,7 +13,7 @@
   {% include "partials/_styles.html" %}
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       <div class="titulo-logo">{% include "partials/_logo.html" %}</div>
@@ -24,19 +26,17 @@
        sair e entrar de novo (o código de segurança dela não vale mais).
        Nada foi alterado; a saída é abrir a página de novo. #}
     <header class="cabecalho-pagina">
-      <h1 class="titulo-pagina">Esta página ficou desatualizada</h1>
-      <p class="descricao-pagina">Você saiu e entrou de novo, talvez em outra
-      aba, depois de abrir a página. Por segurança, nada foi alterado. Abra a
-      página de novo e repita o que estava fazendo.</p>
+      <h1 class="titulo-pagina">{{ t('Esta página ficou desatualizada') }}</h1>
+      <p class="descricao-pagina">{{ t('Você saiu e entrou de novo, talvez em outra aba, depois de abrir a página. Por segurança, nada foi alterado. Abra a página de novo e repita o que estava fazendo.') }}</p>
     </header>
     <div class="acoes-erro">
-      <a class="botao-acao" href="{{ voltar }}">Abrir a página de novo</a>
-      <a class="acao-texto" href="{{ url_for('index') }}">Ir para a página inicial</a>
+      <a class="botao-acao" href="{{ voltar }}">{{ t('Abrir a página de novo') }}</a>
+      <a class="acao-texto" href="{{ url_for('index') }}">{{ t('Ir para a página inicial') }}</a>
     </div>
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>
-    <p class="versao">Lodout · <a href="{{ url_for('status') }}">Status</a></p>
+    <p class="versao">{{ th('Lodout · <a href="{v1}">Status</a>', v1=url_for('status')) }}</p>
     {% include "partials/_rodape_links.html" %}
   </footer>
 </body>

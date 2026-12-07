@@ -92,6 +92,16 @@ def test_paginas_de_texto_em_ingles(client):
         assert '<html lang="en"' in body, url
         assert texto in body.replace("&#39;", "'"), url
         assert "only in Portuguese" not in body, url
+    for url, texto in {
+        "/status": "Price collection, including when it fails.",
+        "/novidades": "Counter-Strike 2 news",
+        "/comparar": "Compare items",
+        "/api": "The same list as the home page, in JSON.",
+        "/changelog": "The notes for each change are written in Portuguese.",
+    }.items():
+        body = _en(client, url).data.decode()
+        assert '<html lang="en"' in body and texto in body, url
+        assert "only in Portuguese" not in body, url
     # Em português, os mesmos parágrafos seguem iguais.
     client.delete_cookie("pref_idioma")
     assert "Como funciona a nota" in client.get("/metodo").data.decode()
@@ -106,7 +116,9 @@ def test_404_em_ingles_sem_aviso(client):
         assert "only in Portuguese" not in body
 
 
-def test_pagina_nao_traduzida_avisa_e_marca_o_portugues(client):
+def test_pagina_nao_traduzida_avisa_e_marca_o_portugues(client, monkeypatch):
+    # Quase tudo já está em inglês: simula uma página fora da lista.
+    monkeypatch.setattr(i18n, "PAGINAS_TRADUZIDAS", i18n.PAGINAS_TRADUZIDAS - {"status"})
     body = _en(client, "/status").data.decode()
     assert '<html lang="pt-BR"' in body
     assert "This page is only in Portuguese for now" in body

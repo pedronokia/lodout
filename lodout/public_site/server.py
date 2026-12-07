@@ -2954,6 +2954,10 @@ def _data_extenso(iso: str) -> str:
         d = date.fromisoformat(str(iso))
     except ValueError:
         return str(iso)
+    if i18n.ingles():
+        meses = ("January", "February", "March", "April", "May", "June", "July",
+                 "August", "September", "October", "November", "December")
+        return f"{meses[d.month - 1]} {d.day}, {d.year}"
     return f"{d.day} de {_MESES_PT[d.month - 1]} de {d.year}"
 
 

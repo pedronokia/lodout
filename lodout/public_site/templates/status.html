@@ -28,7 +28,7 @@
   </script>
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -40,31 +40,31 @@
     {% from "partials/_hero_base.html" import hero_centered %}
     {{ hero_centered(
     title="Status",
-    subtitle="A coleta de preços, inclusive quando falha.",
+    subtitle=t("A coleta de preços, inclusive quando falha."),
     eyebrow=none,
     image=none,
     badge=none,
     actions=none,
-    status_badge={'atrasada': coleta_atrasada, 'label': 'Preços atrasados' if coleta_atrasada else 'Preços em dia'},
+    status_badge={'atrasada': coleta_atrasada, 'label': t('Preços atrasados') if coleta_atrasada else t('Preços em dia')},
     variant="status",
     classes_extra="pagina-status",
 ) }}
     {# Uma frase com a história, antes dos números (crítica 29/11). #}
     {% if coleta_atrasada %}
     {% set tentativa = ciclos[0] if ciclos else None %}
-    <p class="status-resumo">Os preços do site foram atualizados pela última vez {{ coleta_quando }}.{% if tentativa and not tentativa.itens %} A última tentativa ({{ tentativa.quando }}) não trouxe preços novos.{% endif %} Enquanto isso, o site mostra os valores guardados e avisa o atraso nas páginas.</p>
+    <p class="status-resumo">{{ t('Os preços do site foram atualizados pela última vez {quando}.', quando=coleta_quando|trad) }}{% if tentativa and not tentativa.itens %} {{ t('A última tentativa ({quando}) não trouxe preços novos.', quando=tentativa.quando|trad) }}{% endif %} {{ t('Enquanto isso, o site mostra os valores guardados e avisa o atraso nas páginas.') }}</p>
     {% endif %}
     <section class="resumo-cards resumo-cards-status">
-      <div class="card"><span class="card-label">No ar</span><span class="card-valor">{{ no_ar_desde_txt }}</span></div>
-      {% if rodada_top and fonte_precos() != "skinstrack" %}<div class="card"><span class="card-label">Última atualização do Top 20</span><span class="card-valor">{{ top20_quando or rodada_top.quando }}</span></div>{% endif %}
+      <div class="card"><span class="card-label">{{ t('No ar') }}</span><span class="card-valor">{{ no_ar_desde_txt|trad }}</span></div>
+      {% if rodada_top and fonte_precos() != "skinstrack" %}<div class="card"><span class="card-label">{{ t('Última atualização do Top 20') }}</span><span class="card-valor">{{ (top20_quando or rodada_top.quando)|trad }}</span></div>{% endif %}
     </section>
 
-    <h2 class="secao-titulo">Últimas coletas de preços</h2>
+    <h2 class="secao-titulo">{{ t('Últimas coletas de preços') }}</h2>
     {% if estado_scan.rodando %}
     <div class="card estado-scan">
-      <p class="estado-scan-titulo"><span class="estado-scan-ponto" aria-hidden="true"></span><span>Coleta em andamento: item <strong>{{ estado_scan.indice }} de {{ estado_scan.total }}</strong>{% if estado_scan.faltam_txt %}, termina em {{ estado_scan.faltam_txt }}{% endif %}.</span></p>
-      <progress class="estado-scan-barra" value="{{ estado_scan.indice }}" max="{{ estado_scan.total }}" aria-label="Progresso da coleta: {{ estado_scan.indice }} de {{ estado_scan.total }} itens"></progress>
-      <p class="status-muted">Agora: {{ estado_scan.item_fmt }}. Os preços mudam no site ao fim da coleta.</p>
+      <p class="estado-scan-titulo"><span class="estado-scan-ponto" aria-hidden="true"></span><span>{{ th('Coleta em andamento: item <strong>{i} de {n}</strong>', i=estado_scan.indice, n=estado_scan.total) }}{% if estado_scan.faltam_txt %}{{ t(', termina em {quando}', quando=estado_scan.faltam_txt) }}{% endif %}.</span></p>
+      <progress class="estado-scan-barra" value="{{ estado_scan.indice }}" max="{{ estado_scan.total }}" aria-label="{{ t('Progresso da coleta: {i} de {n} itens', i=estado_scan.indice, n=estado_scan.total) }}"></progress>
+      <p class="status-muted">{{ th('Agora: {v1}. Os preços mudam no site ao fim da coleta.', v1=estado_scan.item_fmt) }}</p>
     </div>
     {% endif %}
     {#- Só a barra visual das últimas coletas (05/12, pedido do usuário:
@@ -72,35 +72,35 @@
         aria-label da barra e o detalhe por coleta na tabela abaixo. #}
 
     {% if ciclos %}
-    <div class="saude-ciclos" role="img" aria-label="{{ ciclos_sucesso_txt }}">
+    <div class="saude-ciclos" role="img" aria-label="{{ ciclos_sucesso_txt|trad }}">
       {% for c in ciclos|reverse %}
       <span class="saude-ciclo saude-ciclo-{{ 'ok' if c.sucesso else 'falha' }}"></span>
       {% endfor %}
     </div>
 
-    <p class="dica-rolagem-tabela">Deslize a tabela para ver mais colunas.</p>
-    <div class="tabela-wrap" role="region" tabindex="0" aria-label="Tabela das últimas coletas de preços, com rolagem lateral">
+    <p class="dica-rolagem-tabela">{{ t('Deslize a tabela para ver mais colunas.') }}</p>
+    <div class="tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Tabela das últimas coletas de preços, com rolagem lateral') }}">
     <table role="grid" class="tabela-candidatos tabela-status">
       <thead>
         <tr role="row">
-          <th role="columnheader" scope="col">Quando</th>
-          <th role="columnheader" scope="col">Itens avaliados</th>
-          <th role="columnheader" scope="col">Resultado</th>
+          <th role="columnheader" scope="col">{{ t('Quando') }}</th>
+          <th role="columnheader" scope="col">{{ t('Itens avaliados') }}</th>
+          <th role="columnheader" scope="col">{{ t('Resultado') }}</th>
         </tr>
       </thead>
       <tbody>
         {% for c in ciclos %}
         <tr role="row">
-          <td role="cell" class="status-col-quando" data-label="Quando">{{ c.quando }}</td>
-          <td role="cell" class="status-col-itens" data-label="Itens avaliados">{{ c.itens }}{% if c.alvos %} de {{ c.alvos }}{% endif %}{% if c.mantidos %} <span class="status-muted">(+{{ c.mantidos }} mantidos)</span>{% endif %}</td>
-          <td role="cell" class="status-col-resultado" data-label="Resultado"><span class="selo-resultado {{ 'ok' if c.sucesso else 'falha' }}">{% if c.sucesso %}Sucesso{% else %}Sem preços novos{% endif %}</span></td>
+          <td role="cell" class="status-col-quando" data-label="{{ t('Quando') }}">{{ c.quando|trad }}</td>
+          <td role="cell" class="status-col-itens" data-label="{{ t('Itens avaliados') }}">{{ c.itens }}{% if c.alvos %} {{ t('de') }} {{ c.alvos }}{% endif %}{% if c.mantidos %} <span class="status-muted">{{ t('(+{n} mantidos)', n=c.mantidos) }}</span>{% endif %}</td>
+          <td role="cell" class="status-col-resultado" data-label="{{ t('Resultado') }}"><span class="selo-resultado {{ 'ok' if c.sucesso else 'falha' }}">{% if c.sucesso %}{{ t('Sucesso') }}{% else %}{{ t('Sem preços novos') }}{% endif %}</span></td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
     </div>
     {% else %}
-      <p class="status status-vazio">Ainda não há histórico de coletas registrado.</p>
+      <p class="status status-vazio">{{ t('Ainda não há histórico de coletas registrado.') }}</p>
     {% endif %}
 
   </main>

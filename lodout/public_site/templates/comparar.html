@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Preço, nota e risco de até 3 skins de Counter-Strike 2, lado a lado.">
-  <title>Comparar itens — Lodout</title>
+  <title>{{ t('Comparar itens') }} — Lodout</title>
   <meta name="robots" content="noindex">
   {% include "partials/_head_pwa.html" %}
   {% include "partials/_styles.html" %}
@@ -22,7 +22,7 @@
   </script>
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -32,32 +32,32 @@
   <main id="conteudo">
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
-      <h1 class="titulo-pagina">Comparar itens</h1>
-      <p class="descricao-pagina">Preço, nota e risco lado a lado, com os dados da última coleta{% if idade_coleta %} ({{ idade_coleta }}){% endif %}.</p>
+      <h1 class="titulo-pagina">{{ t('Comparar itens') }}</h1>
+      <p class="descricao-pagina">{{ t('Preço, nota e risco lado a lado, com os dados da última coleta') }}{% if idade_coleta %} ({{ idade_coleta|trad }}){% endif %}.</p>
     </header>
 
     <div class="comparar-acoes">
-      <a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} Voltar à lista</a>
+      <a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a>
       {% if itens %}
       <div class="comparar-acoes-direita">
         {% if itens|length >= 2 %}
-        <button type="button" class="botao-link botao-copiar-comparar" data-copiar-texto="{{ request.url }}" aria-label="Copiar link desta comparação">{{ icone("copiar") }}<span>Copiar link</span></button>
+        <button type="button" class="botao-link botao-copiar-comparar" data-copiar-texto="{{ request.url }}" aria-label="{{ t('Copiar link desta comparação') }}">{{ icone("copiar") }}<span>{{ t('Copiar link') }}</span></button>
         {% endif %}
-        <a class="botao-link botao-limpar-comparar-pagina" href="{{ url_for('comparar') }}" data-limpar-comparar-pagina>Limpar</a>
+        <a class="botao-link botao-limpar-comparar-pagina" href="{{ url_for('comparar') }}" data-limpar-comparar-pagina>{{ t('Limpar') }}</a>
       </div>
       {% endif %}
     </div>
 
     {% if itens|length < 3 and opcoes_comparar %}
-    <form method="get" action="{{ url_for('comparar') }}" class="comparar-form-adicionar" aria-label="Adicionar item à comparação">
+    <form method="get" action="{{ url_for('comparar') }}" class="comparar-form-adicionar" aria-label="{{ t('Adicionar item à comparação') }}">
       {% if nomes_atuais %}
       <input type="hidden" name="nomes" value="{{ nomes_atuais|join(',') }}">
       {% endif %}
       <label class="comparar-form-campo">
-        <span class="visualmente-oculto">Adicionar item à comparação</span>
-        <input type="text" name="adicionar" list="comparar-itens-hoje" autocomplete="off" spellcheck="false" placeholder="Adicionar skin ou caixa (até 3)..." maxlength="200" required>
+        <span class="visualmente-oculto">{{ t('Adicionar item à comparação') }}</span>
+        <input type="text" name="adicionar" list="comparar-itens-hoje" autocomplete="off" spellcheck="false" placeholder="{{ t('Adicionar skin ou caixa (até 3)...') }}" maxlength="200" required>
       </label>
-      <button type="submit" class="botao-acao comparar-btn-adicionar">+ Adicionar</button>
+      <button type="submit" class="botao-acao comparar-btn-adicionar">{{ t('+ Adicionar') }}</button>
       <datalist id="comparar-itens-hoje">
         {% for op in opcoes_comparar %}
         <option value="{{ op.name }}">{% if op.name_fmt != op.name %}{{ op.name_fmt }}{% endif %}</option>
@@ -71,14 +71,14 @@
 
     {% if itens %}
     {% if itens|length == 1 %}
-    <p class="ajuda-nota">Só 1 item selecionado. Compare 2 ou 3. <a href="{{ url_for('index') }}">Volte à lista</a> e marque mais itens.</p>
+    <p class="ajuda-nota">{{ th('Só 1 item selecionado. Compare 2 ou 3. <a href="{v1}">Volte à lista</a> e marque mais itens.', v1=url_for('index')) }}</p>
     {% endif %}
-    <p class="dica-rolagem-tabela">Deslize a tabela para ver mais colunas.</p>
-    <div class="tabela-wrap" role="region" tabindex="0" aria-label="Tabela de comparação de itens, com rolagem lateral">
+    <p class="dica-rolagem-tabela">{{ t('Deslize a tabela para ver mais colunas.') }}</p>
+    <div class="tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Tabela de comparação de itens, com rolagem lateral') }}">
     <table role="grid" class="tabela-candidatos tabela-comparar">
       <thead>
         <tr role="row">
-          <th role="columnheader" scope="col">Item</th>
+          <th role="columnheader" scope="col">{{ t('Item') }}</th>
           {% for it in itens %}
           <th role="columnheader" scope="col" class="celula-comparar-cabecalho">
             {# Ícone no tamanho cheio (88px, revisão 2026-11-08) -- era o
@@ -86,7 +86,7 @@
                fora de uma lista densa (Ranking/Comparar linha a linha);
                aqui são só até 3 itens lado a lado, cabe o mesmo
                tratamento do item em destaque na vitrine. #}
-            <span class="icone-item-quadro{{ ' icone-item-quadro-com-imagem' if it.icon_url else '' }}{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}" aria-hidden="true"{% if it.raridade_titulo %} title="{{ it.raridade_titulo }}"{% endif %}>
+            <span class="icone-item-quadro{{ ' icone-item-quadro-com-imagem' if it.icon_url else '' }}{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}" aria-hidden="true"{% if it.raridade_titulo %} title="{{ it.raridade_titulo|trad }}"{% endif %}>
               <span class="icone-item-placeholder"></span>
             {% if it.icon_url %}
               <img class="icone-item" src="{{ it.icon_url|icone_mini }}" srcset="{{ it.icon_url|icone_mini }} 1x, {{ it.icon_url }} 2x, {{ it.icon_url_2x or it.icon_url }} 3x" alt="" aria-hidden="true" fetchpriority="high" decoding="async" width="88" height="88">
@@ -94,29 +94,29 @@
             </span>
             <a href="{{ url_for('item_detail', name=it.name) }}" translate="no">{{ it.name_fmt|titulo_com_desgaste }}</a>
             {% set restantes = [] %}{% for outro in itens %}{% if outro.name != it.name %}{% set _ = restantes.append(outro.name) %}{% endif %}{% endfor %}
-            <a class="comparar-remover-item" href="{{ url_for('comparar', nomes=restantes|join(',')) if restantes else url_for('comparar') }}" data-remover-comparar="{{ it.name }}" aria-label="Remover {{ it.name_fmt }} da comparação">Remover</a>
+            <a class="comparar-remover-item" href="{{ url_for('comparar', nomes=restantes|join(',')) if restantes else url_for('comparar') }}" data-remover-comparar="{{ it.name }}" aria-label="{{ t('Remover {nome} da comparação', nome=it.name_fmt) }}">{{ t('Remover') }}</a>
           </th>
           {% endfor %}
         </tr>
       </thead>
       <tbody>
-        <tr role="row"><td role="cell">Preço</td>{% for it in itens %}<td role="cell"{% if it.preco_destaque %} class="valor-destaque-linha"{% endif %}>{{ it.price_fmt }}{% if it.preco_destaque %}<span class="rotulo-destaque-linha">menor preço nesta linha</span>{% endif %}</td>{% endfor %}</tr>
-        <tr role="row"><td role="cell">Nota</td>{% for it in itens %}<td role="cell"{% if it.nota_destaque %} class="valor-destaque-linha"{% endif %}><span class="nota nota-{{ it.score|nota_classe }}">{{ it.score|nota_anel|safe }}<span class="nota-numero">{{ it.score }}</span></span>{% if it.nota_margem %}<span class="nota-margem" title="A soma dos fatores passou do limite da nota: sem o corte, a nota seria {{ it.score + it.nota_margem }}.">{{ "%+d"|format(it.nota_margem) }}</span>{% endif %}{% if it.confianca_baixa %}<span class="selo-confianca-baixa" title="{{ it.confianca_baixa_titulo }}">{{ icone("dado-limitado") }}Dado limitado</span>{% endif %}{% if it.nota_destaque %}<span class="rotulo-destaque-linha">maior nota nesta linha</span>{% endif %}</td>{% endfor %}</tr>
-        <tr role="row"><td role="cell">Caixa/Cápsula</td>{% for it in itens %}<td role="cell">{{ it.case_label|rotulo_caixa(it.name) or "—" }}</td>{% endfor %}</tr>
-        <tr role="row"><td role="cell">Risco</td>{% for it in itens %}<td role="cell" class="risco risco-{{ it.pump_risk|risco_nivel }}">{{ it.pump_risk|risco_label }}</td>{% endfor %}</tr>
-        <tr role="row"><td role="cell">Liquidez</td>{% for it in itens %}<td role="cell">{% if it.liquidity_depth and it.liquidity_depth.band %}<span class="liquidez liquidez-{{ it.liquidity_depth.band|replace('_', '-') }}" title="{{ it.liquidity_depth.label }}">{{ it.liquidity_depth.band|liquidez_label }}</span>{% else %}<span class="status-muted">—</span>{% endif %}</td>{% endfor %}</tr>
+        <tr role="row"><td role="cell">{{ t('Preço') }}</td>{% for it in itens %}<td role="cell"{% if it.preco_destaque %} class="valor-destaque-linha"{% endif %}>{{ it.price_fmt }}{% if it.preco_destaque %}<span class="rotulo-destaque-linha">{{ t('menor preço nesta linha') }}</span>{% endif %}</td>{% endfor %}</tr>
+        <tr role="row"><td role="cell">{{ t('Nota') }}</td>{% for it in itens %}<td role="cell"{% if it.nota_destaque %} class="valor-destaque-linha"{% endif %}><span class="nota nota-{{ it.score|nota_classe }}">{{ it.score|nota_anel|safe }}<span class="nota-numero">{{ it.score }}</span></span>{% if it.nota_margem %}<span class="nota-margem" title="{{ t('A soma dos fatores passou do limite da nota: sem o corte, a nota seria {n}.', n=it.score + it.nota_margem) }}">{{ "%+d"|format(it.nota_margem) }}</span>{% endif %}{% if it.confianca_baixa %}<span class="selo-confianca-baixa" title="{{ it.confianca_baixa_titulo|trad }}">{{ icone("dado-limitado") }}{{ t('Dado limitado') }}</span>{% endif %}{% if it.nota_destaque %}<span class="rotulo-destaque-linha">{{ t('maior nota nesta linha') }}</span>{% endif %}</td>{% endfor %}</tr>
+        <tr role="row"><td role="cell">{{ t('Caixa/Cápsula') }}</td>{% for it in itens %}<td role="cell">{{ it.case_label|rotulo_caixa(it.name) or "—" }}</td>{% endfor %}</tr>
+        <tr role="row"><td role="cell">{{ t('Risco') }}</td>{% for it in itens %}<td role="cell" class="risco risco-{{ it.pump_risk|risco_nivel }}">{{ it.pump_risk|risco_label }}</td>{% endfor %}</tr>
+        <tr role="row"><td role="cell">{{ t('Liquidez') }}</td>{% for it in itens %}<td role="cell">{% if it.liquidity_depth and it.liquidity_depth.band %}<span class="liquidez liquidez-{{ it.liquidity_depth.band|replace('_', '-') }}" title="{{ it.liquidity_depth.label|trad }}">{{ it.liquidity_depth.band|liquidez_label }}</span>{% else %}<span class="status-muted">—</span>{% endif %}</td>{% endfor %}</tr>
         {#- Crítica 29/11: "Tendência: caiu" contradizia o "+15 Preço subindo nos
     últimos 7 dias" do item. Esta linha compara só as duas últimas coletas:
     o rótulo agora diz isso, e mostra quanto. -#}
-        <tr role="row"><td role="cell">Preço desde a coleta anterior</td>{% for it in itens %}{% set pct_txt = (" " ~ ("%.1f"|format(it.variacao_pct|abs))|replace(".", ",") ~ "%") if it.variacao_pct is number else "" %}<td role="cell">{% if it.tendencia == "alta" %}<span class="tendencia-alta">{{ icone("seta-cima") }} subiu{{ pct_txt }}</span>{% elif it.tendencia == "baixa" %}<span class="tendencia-baixa">{{ icone("seta-baixo") }} caiu{{ pct_txt }}</span>{% elif (it.historico_pontos or 0) >= 2 %}<span class="status-muted">sem mudança</span>{% else %}<span class="status-muted">—</span>{% endif %}</td>{% endfor %}</tr>
+        <tr role="row"><td role="cell">{{ t('Preço desde a coleta anterior') }}</td>{% for it in itens %}{% set _pct = "%.1f"|format(it.variacao_pct|abs) if it.variacao_pct is number else "" %}{% set pct_txt = (" " ~ (_pct if idioma == "en" else _pct|replace(".", ",")) ~ "%") if _pct else "" %}<td role="cell">{% if it.tendencia == "alta" %}<span class="tendencia-alta">{{ icone("seta-cima") }} {{ t('subiu') }}{{ pct_txt }}</span>{% elif it.tendencia == "baixa" %}<span class="tendencia-baixa">{{ icone("seta-baixo") }} {{ t('caiu') }}{{ pct_txt }}</span>{% elif (it.historico_pontos or 0) >= 2 %}<span class="status-muted">{{ t('sem mudança') }}</span>{% else %}<span class="status-muted">—</span>{% endif %}</td>{% endfor %}</tr>
         {% if parceiros_compra %}
         <tr role="row" class="linha-comparar-parceiros">
-          <td role="cell">Outras lojas</td>
+          <td role="cell">{{ t('Outras lojas') }}</td>
           {% for it in itens %}
           <td role="cell">
             <div class="parceiros-chips">
               {% for p in parceiros_compra %}
-              <a class="parceiro-chip" href="{{ url_for('ir_parceiro', slug=p.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer" aria-label="Ver {{ it.name_fmt }} em {{ p.nome }}">{{ logo_loja(p) }}{{ p.nome }}</a>
+              <a class="parceiro-chip" href="{{ url_for('ir_parceiro', slug=p.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer" aria-label="{{ t('Ver {nome} em {loja}', nome=it.name_fmt, loja=p.nome) }}">{{ logo_loja(p) }}{{ p.nome }}</a>
               {% endfor %}
             </div>
           </td>
@@ -127,15 +127,14 @@
     </table>
     </div>
     {% if parceiros_compra %}
-    <p class="status-muted nota-parceiros-inline">Links de parceiros: se você comprar ou trocar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota dos itens.</p>
+    <p class="status-muted nota-parceiros-inline">{{ t('Links de parceiros: se você comprar ou trocar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota dos itens.') }}</p>
     {% endif %}
     {% else %}
       <div class="status status-vazio comparar-vazio-bloco">
-        <p>Nenhum item selecionado. Busque acima ou abra um item na
-        <a href="{{ url_for('index') }}">lista</a> e clique em “Comparar” para ver até 3 itens lado a lado.</p>
+        <p>{{ th('Nenhum item selecionado. Busque acima ou abra um item na <a href="{v1}">lista</a> e clique em “Comparar” para ver até 3 itens lado a lado.', v1=url_for('index')) }}</p>
         {% if top3_nomes and top3_nomes|length >= 2 %}
         <p class="comparar-vazio-acoes">
-          <a class="botao-secundario comparar-btn-top3" href="{{ url_for('comparar', nomes=top3_nomes|join(',')) }}">Comparar Top {{ top3_nomes|length }} de hoje</a>
+          {{ th('<a class="botao-secundario comparar-btn-top3" href="{v1}">Comparar Top {v2} de hoje</a>', v1=url_for('comparar', nomes=top3_nomes|join(',')), v2=top3_nomes|length) }}
         </p>
         {% endif %}
       </div>

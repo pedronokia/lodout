@@ -1,4 +1,4 @@
 {# Link simples de retorno à página inicial para páginas internas e de erro
    que não incluem o menu principal (`_conta_link.html`). O topo das páginas
    públicas não exibe logo (pedido do usuário em 05/12). #}
-<a class="logo logo-texto" href="{{ url_for('index') }}" aria-label="Lodout — página inicial">Início</a>
+<a class="logo logo-texto" href="{{ url_for('index') }}" aria-label="{{ t('Lodout — página inicial') }}">{{ t('Início') }}</a>

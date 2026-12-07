@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Novidades do Counter-Strike 2 — Lodout</title>
+  <title>{{ t('Novidades do Counter-Strike 2') }} — Lodout</title>
   <meta name="description" content="Mudanças nos arquivos do Counter-Strike 2 (drops, Armory, caixas novas) e anúncios oficiais da Valve.">
   <meta property="og:title" content="Novidades do Counter-Strike 2 — Lodout">
   <meta property="og:description" content="Mudanças nos arquivos do Counter-Strike 2 (drops, Armory, caixas novas) e anúncios oficiais da Valve.">
@@ -28,7 +28,7 @@
   </script>
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -38,54 +38,54 @@
   <main id="conteudo" class="pagina-texto">
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
-      <h1 class="titulo-pagina">Novidades do Counter-Strike 2</h1>
-      <p class="descricao-pagina">O que mudou no jogo e o que a Valve anunciou. Mudanças na oferta afetam o mercado.</p>
+      <h1 class="titulo-pagina">{{ t('Novidades do Counter-Strike 2') }}</h1>
+      <p class="descricao-pagina">{{ t('O que mudou no jogo e o que a Valve anunciou. Mudanças na oferta afetam o mercado.') }}</p>
     </header>
 
     <section aria-labelledby="titulo-arquivos">
-      <h2 class="secao-titulo" id="titulo-arquivos">Mudanças nos arquivos do jogo</h2>
-      <p class="status-muted secao-intro">A cada coleta, o Lodout compara os arquivos do <span class="sem-quebra">Counter-Strike 2</span> com a versão anterior e registra coleções que entram ou saem do drop semanal, mudanças no Armory e caixas novas.{% if arquivos_conferidos_txt %} Arquivos conferidos {{ arquivos_conferidos_txt }}.{% endif %}</p>
+      <h2 class="secao-titulo" id="titulo-arquivos">{{ t('Mudanças nos arquivos do jogo') }}</h2>
+      <p class="status-muted secao-intro">{{ th('A cada coleta, o Lodout compara os arquivos do <span class="sem-quebra">Counter-Strike 2</span> com a versão anterior e registra coleções que entram ou saem do drop semanal, mudanças no Armory e caixas novas.') }}{% if arquivos_conferidos_txt %} {{ t('Arquivos conferidos {quando}.', quando=arquivos_conferidos_txt|trad) }}{% endif %}</p>
       {% if eventos %}
       <ol class="lista-novidades">
         {% for ev in eventos %}
         <li class="novidade">
-          {% if ev.data %}<span class="novidade-data">{{ ev.data }}</span>{% endif %}
+          {% if ev.data %}<span class="novidade-data">{{ ev.data|trad }}</span>{% endif %}
           <p class="novidade-titulo">
-            {% if ev.no_site %}<a href="{{ url_for('item_detail', name=ev.nome) }}" translate="no">{{ ev.nome_fmt }}</a>{% else %}<strong translate="no">{{ ev.nome_fmt }}</strong>{% endif %}
-            {{ ev.verbo }}
+            {% if ev.no_site %}<a href="{{ url_for('item_detail', name=ev.nome) }}" translate="no">{{ ev.nome_fmt|trad }}</a>{% else %}<strong translate="no">{{ ev.nome_fmt|trad }}</strong>{% endif %}
+            {{ ev.verbo|trad }}
           </p>
-          <p class="novidade-texto">{{ ev.explicacao }}</p>
+          <p class="novidade-texto">{{ ev.explicacao|trad }}</p>
         </li>
         {% endfor %}
       </ol>
       {% else %}
-      <p class="texto-sem-dado">Nenhuma mudança detectada até agora. Atualizações em drops, Armory ou caixas aparecem aqui.</p>
+      <p class="texto-sem-dado">{{ t('Nenhuma mudança detectada até agora. Atualizações em drops, Armory ou caixas aparecem aqui.') }}</p>
       {% endif %}
     </section>
 
     <section aria-labelledby="titulo-anuncios">
-      <h2 class="secao-titulo" id="titulo-anuncios">Anúncios oficiais</h2>
-      <p class="status-muted secao-intro">Os últimos anúncios do <span class="sem-quebra">Counter-Strike 2</span> publicados pela Valve. Servem de contexto e não entram na nota.</p>
+      <h2 class="secao-titulo" id="titulo-anuncios">{{ t('Anúncios oficiais') }}</h2>
+      <p class="status-muted secao-intro">{{ th('Os últimos anúncios do <span class="sem-quebra">Counter-Strike 2</span> publicados pela Valve. Servem de contexto e não entram na nota.') }}</p>
       {% if noticias %}
       <ol class="lista-novidades">
         {% for n in noticias %}
         <li class="novidade">
-          {% if n.data %}<span class="novidade-data">{{ n.data }}</span>{% endif %}
+          {% if n.data %}<span class="novidade-data">{{ n.data|trad }}</span>{% endif %}
           <p class="novidade-titulo">
             {#- Os anúncios da Valve vêm em inglês: lang="en" para o leitor de tela
     pronunciar certo (auditoria 28/11); o aviso da nova aba segue em pt. -#}
-            {% if n.url %}<a href="{{ n.url }}" target="_blank" rel="noopener"><span lang="en">{{ n.titulo }}</span><span class="visualmente-oculto"> (abre na Steam, em nova aba)</span></a>{% else %}<strong lang="en">{{ n.titulo }}</strong>{% endif %}
+            {% if n.url %}<a href="{{ n.url }}" target="_blank" rel="noopener"><span lang="en">{{ n.titulo }}</span><span class="visualmente-oculto"> {{ t('(abre na Steam, em nova aba)') }}</span></a>{% else %}<strong lang="en">{{ n.titulo }}</strong>{% endif %}
           </p>
           {% if n.resumo %}<p class="novidade-texto" lang="en">{{ n.resumo }}</p>{% endif %}
         </li>
         {% endfor %}
       </ol>
       {% else %}
-      <p class="texto-sem-dado">Os anúncios aparecem aqui depois do próximo ciclo de coleta.</p>
+      <p class="texto-sem-dado">{{ t('Os anúncios aparecem aqui depois do próximo ciclo de coleta.') }}</p>
       {% endif %}
     </section>
 
-    <p class="status-muted">Não é afiliado à Valve nem à Steam. Não é recomendação de investimento.</p>
+    <p class="status-muted">{{ t('Não é afiliado à Valve nem à Steam. Não é recomendação de investimento.') }}</p>
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>

@@ -137,6 +137,8 @@ TEXTOS: "dict[str, str]" = {
     "Histórico de preço de {nome}": "Price history of {nome}",
     "Histórico de preço": "Price history",
     # ---- home, item e ranking (textos fixos)
+    'A coleta de preços, inclusive quando falha.': 'Price collection, including when it fails.',
+    'Item ainda sem nome público': 'Item without a public name yet',
     'Página não encontrada': 'Page not found',
     'A nota exige o histórico de preço do item. Por enquanto, existe só para os mais negociados; outros entram aos poucos.': "The score needs the item's price history. For now it exists only for the most traded items; others are added little by little.",
     'Essa página não existe': "This page doesn't exist",
@@ -614,6 +616,8 @@ PADROES: "list[tuple[str, object]]" = [
     (r"Nota calculada com só (\d+) pontos? de histórico da Steam, o mais recente de (\d+) dias? atrás — alguns fatores podem não ter tido dado suficiente para entrar no cálculo\.",
      "Score calculated with only {0} Steam history point(s), the latest {1} day(s) ago — some factors may not have had enough data to count."),
     # scan_store.idade_txt
+    (r"(\d+) de (\d+) coletas com sucesso", "{0} of {1} collections succeeded"),
+    (r"(\d{2})/(\d{2})/(\d{4})", lambda m: _dia_mes(m) + ", " + m.group(3)),
     (r"há (\d+) min", "{0} min ago"),
     (r"há (\d+) h", "{0} h ago"),
     (r"há (\d+) dias?(?: e (\d+) h)?", _dias),

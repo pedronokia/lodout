@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mudanças — Lodout</title>
+  <title>{{ t('Mudanças') }} — Lodout</title>
   <meta name="description" content="O que mudou no Lodout, por data.">
   <meta property="og:title" content="Mudanças — Lodout">
   <meta property="og:description" content="O que mudou no Lodout, por data.">
@@ -28,7 +28,7 @@
   </script>
 </head>
 <body>
-  <a class="link-pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
       {% include "partials/_conta_link.html" %}
@@ -38,15 +38,15 @@
   <main id="conteudo" class="pagina-texto">
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
-      <h1 class="titulo-pagina">Mudanças</h1>
-      <p class="descricao-pagina">O que mudou no site, por data.</p>
+      <h1 class="titulo-pagina">{{ t('Mudanças') }}</h1>
+      <p class="descricao-pagina">{{ t('O que mudou no site, por data.') }}</p>
     </header>
     {# As 6 mais recentes à vista; as outras recolhidas (a página passava
        de 30 mil pixels no celular -- revisão 20/11). #}
     {% macro entrada_changelog(entrada) %}
-      <section class="changelog-entrada" id="{{ entrada.ancora }}">
+      <section class="changelog-entrada" id="{{ entrada.ancora }}"{% if idioma == "en" %} lang="pt-BR"{% endif %}>
         <h2 class="secao-titulo">{{ entrada.titulo }}</h2>
-        <p class="changelog-data"><time datetime="{{ entrada.data }}">{{ entrada.data|data_extenso }}</time></p>
+        <p class="changelog-data"{% if idioma == "en" %} lang="en"{% endif %}><time datetime="{{ entrada.data }}">{{ entrada.data|data_extenso }}</time></p>
         {# 06/12: dias com 20-30 itens deixavam a página com mais de 20 mil
            pixels no celular. Os 5 primeiros ficam à vista; o resto, num
            "Mais N mudanças neste dia" (o texto continua no HTML). #}
@@ -58,7 +58,7 @@
         {% if entrada.itens|length > 5 %}
         {% set resto = entrada.itens|length - 5 %}
         <details class="changelog-mais">
-          <summary>Mais {{ resto }} {{ "mudança" if resto == 1 else "mudanças" }} neste dia</summary>
+          <summary{% if idioma == "en" %} lang="en"{% endif %}>{{ tn('Mais {n} mudança neste dia', 'Mais {n} mudanças neste dia', resto) }}</summary>
           <ul>
             {% for item in entrada.itens[5:] %}
             <li>{{ item }}</li>
@@ -68,12 +68,13 @@
         {% endif %}
       </section>
     {% endmacro %}
+    {% if idioma == "en" %}<p class="status-muted">The notes for each change are written in Portuguese.</p>{% endif %}
     <div class="changelog-timeline">
       {% for entrada in entradas[:6] %}{{ entrada_changelog(entrada) }}{% endfor %}
     </div>
     {% if entradas|length > 6 %}
     <details class="changelog-antigas" aria-expanded="false">
-      <summary>Ver mudanças mais antigas ({{ entradas|length - 6 }})</summary>
+      <summary>{{ th('Ver mudanças mais antigas ({v1})', v1=entradas|length - 6) }}</summary>
       <div class="changelog-timeline">
         {% for entrada in entradas[6:] %}{{ entrada_changelog(entrada) }}{% endfor %}
       </div>

@@ -25,6 +25,7 @@ IDIOMAS = {"pt": "Português", "en": "English"}
 PAGINAS_TRADUZIDAS = frozenset({
     "index", "item_detail", "ranking_page",
     "metodo", "faq", "glossario", "sobre", "como_usar", "privacidade",
+    "status", "changelog_page", "novidades", "comparar", "api_docs", "offline",
 })
 
 _IDIOMA: "contextvars.ContextVar[str]" = contextvars.ContextVar("lodout_idioma", default="pt")
