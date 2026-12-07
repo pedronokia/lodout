@@ -38,6 +38,13 @@
     fecharMenusConta(dentro);
   });
 
+  // Tab para fora do menu também fecha (07/12): sem isso o painel ficava
+  // aberto por cima da página enquanto o foco seguia adiante.
+  document.addEventListener("focusin", function (e) {
+    var dentro = e.target && e.target.closest ? e.target.closest("details.menu-conta, details.menu-exibicao") : null;
+    fecharMenusConta(dentro);
+  });
+
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     var aberto = document.querySelector("details.menu-conta[open], details.menu-exibicao[open]");
