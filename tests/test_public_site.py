@@ -6848,7 +6848,9 @@ def test_popover_fecha_com_esc_em_todas_as_paginas_que_o_usam(client):
     carregado por toda página que tem o balão."""
     import re as _re
     js = client.get("/static/popover.js").data.decode("utf-8")
-    assert '".menu-acoes-item[open], .popover-legenda[open]"' in js
+    # O seletor pode ter mais classes, mas deve incluir ambos
+    assert '.menu-acoes-item[open]' in js
+    assert '.popover-legenda[open]' in js
     assert '"Escape"' in js
     for url in ("/", "/ranking"):
         body = client.get(url).data.decode("utf-8")
