@@ -24436,3 +24436,440 @@ header.topo .menu-exibicao[open] > .exibicao-pill .exibicao-seta {
     transition: none;
   }
 }
+
+/* =====================================================================
+   Wave 42 (Fase 0 + Fase 1): gráfico duplo (preço + nota), alertas
+   locais no navegador e atalhos visíveis de Filtros/Favoritos na home.
+   Regras mobile-first + @media (min-width: 641px), usando só tokens
+   oficiais (--accent, --positive, --fs-*).
+   ===================================================================== */
+
+table.tabela-candidatos tbody tr[hidden],
+.grade-cards .cartao-item[hidden],
+table.tabela-candidatos[hidden],
+.grade-cards[hidden] {
+  display: none !important;
+}
+
+.barra-atalhos-lista {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.barra-acao-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.barra-acao-pill:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.barra-acao-pill.ativo,
+.barra-acao-pill[aria-pressed="true"],
+.barra-acao-pill[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+  color: var(--text);
+}
+
+.barra-acao-pill svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.barra-acao-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Gráfico duplo de histórico (preço Steam + nota) em /item */
+.item-historico-card {
+  margin: 24px 0 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.item-historico-topo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.item-historico-titulo {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.item-historico-periodos {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.item-historico-periodos a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 11px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-historico-periodos a:hover {
+  color: var(--text);
+}
+
+.item-historico-periodos a[aria-current="page"] {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.item-historico-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-historico-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.legenda-dupla {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legenda-traco {
+  display: inline-block;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+}
+
+.legenda-traco-preco {
+  background: var(--accent);
+}
+
+.legenda-traco-nota {
+  border-top: 2px dashed var(--positive);
+  height: 0;
+}
+
+.item-historico-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hist-stat strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.hist-delta.delta-positivo {
+  color: var(--positive);
+  font-weight: 600;
+}
+
+.hist-delta.delta-negativo {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.grafico-duplo-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.grafico-duplo {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 180px;
+}
+
+.grafico-duplo-grade {
+  stroke: var(--border);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.grafico-duplo-eixo {
+  fill: var(--muted);
+  font-size: var(--fs-2xs);
+  font-family: var(--font-mono, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+.grafico-duplo-eixo-preco {
+  fill: var(--accent);
+}
+
+.grafico-duplo-eixo-nota {
+  fill: var(--positive);
+}
+
+.grafico-duplo-grad-ini {
+  stop-color: var(--accent);
+  stop-opacity: 0.22;
+}
+
+.grafico-duplo-grad-fim {
+  stop-color: var(--accent);
+  stop-opacity: 0;
+}
+
+.grafico-duplo-linha-preco {
+  stroke: var(--accent);
+}
+
+.grafico-duplo-ponto-preco {
+  fill: var(--accent);
+}
+
+.grafico-duplo-linha-nota {
+  stroke: var(--positive);
+}
+
+.grafico-duplo-ponto-nota {
+  fill: var(--positive);
+}
+
+.grafico-duplo-marcador {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.grafico-duplo-alvo:hover .grafico-duplo-marcador {
+  opacity: 1;
+}
+
+.item-historico-legenda-rodape {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.item-historico-vazio {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+}
+
+/* Alerta local no navegador (/item) */
+.alerta-local-card {
+  margin: 0 0 24px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.alerta-local-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.alerta-local-titulo-grupo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.alerta-local-titulo {
+  margin: 0;
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.alerta-local-selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--positive) 16%, transparent);
+  color: var(--positive);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+
+.alerta-local-sub {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.alerta-local-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.alerta-local-campos {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.alerta-local-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.alerta-local-campo input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.alerta-local-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.alerta-local-status {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+/* Banner discreto quando algum alerta local dispara */
+.banner-alertas-locais {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.banner-alertas-titulo {
+  margin: 0 0 8px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.banner-alertas-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.banner-alerta-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.banner-alerta-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.banner-alerta-link {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.banner-alerta-motivo {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.banner-alerta-dispensar {
+  font-size: var(--fs-xs);
+  padding: 4px 10px;
+}
+
+@media (min-width: 641px) {
+  .item-historico-topo {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .item-historico-meta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .alerta-local-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-acao-pill,
+  .grafico-duplo-marcador {
+    transition: none;
+  }
+}

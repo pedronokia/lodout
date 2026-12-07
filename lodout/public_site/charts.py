@@ -147,3 +147,200 @@ def bar_chart_svg(valores: "list[float]", dias: "list[str]",
         f'<svg viewBox="0 0 {width} {height}" class="{css_class}" role="img" '
         f'aria-label="{label_esc}" focusable="false" xmlns="http://www.w3.org/2000/svg">'
         f'{linha_base}{"".join(partes)}</svg>')
+
+
+def dual_history_chart_svg(
+    pontos: "list[dict]",
+    width: int = 640,
+    height: int = 220,
+    css_class: str = "grafico-duplo",
+    aria_label: str = "",
+    price_formatter=None,
+    rotulo_preco: str = "Preço",
+    rotulo_nota: str = "Nota",
+) -> str:
+    """SVG com preço (eixo esquerdo) e nota (eixo direito) no mesmo eixo de datas.
+
+    Usa apenas pontos reais em `pontos`:
+    [{"day": "YYYY-MM-DD", "label": "DD/MM", "price": float|None, "score": int|None}]
+
+    Retorna "" se houver menos de 2 pontos reais (não inventa dados).
+    CSP-safe: zero atributo `style=""`; cores e fontes vêm de `style.css`.
+    """
+    n = len(pontos)
+    if n < 2:
+        return ""
+    precos = [float(pt["price"]) for pt in pontos if pt.get("price") is not None]
+    notas = [float(pt["score"]) for pt in pontos if pt.get("score") is not None]
+    if len(precos) < 2 and len(notas) < 2:
+        return ""
+
+    if price_formatter is None:
+        price_formatter = lambda v: f"R$ {v:.2f}".replace(".", ",")
+
+    pad_l, pad_r, pad_t, pad_b = 68, 38, 18, 28
+    plot_w = width - pad_l - pad_r
+    plot_h = height - pad_t - pad_b
+
+    def _x(i: int) -> float:
+        return pad_l + (i / (n - 1)) * plot_w
+
+    # Escala do preço (eixo esquerdo)
+    if precos:
+        p_min, p_max = min(precos), max(precos)
+        if p_max - p_min < 1e-6:
+            margem = max(0.5, abs(p_min) * 0.05)
+            p_lo, p_hi = max(0.0, p_min - margem), p_max + margem
+        else:
+            pad_p = (p_max - p_min) * 0.08
+            p_lo, p_hi = max(0.0, p_min - pad_p), p_max + pad_p
+        p_span = (p_hi - p_lo) or 1.0
+    else:
+        p_lo, p_hi, p_span = 0.0, 1.0, 1.0
+
+    def _y_preco(v: float) -> float:
+        return pad_t + (1.0 - (v - p_lo) / p_span) * plot_h
+
+    # Escala da nota (eixo direito, contida em 0..100)
+    if notas:
+        s_min, s_max = min(notas), max(notas)
+        s_lo = max(0.0, min(s_min - 4.0, s_max - 10.0))
+        s_hi = min(100.0, max(s_max + 4.0, s_lo + 10.0))
+        s_span = (s_hi - s_lo) or 1.0
+    else:
+        s_lo, s_hi, s_span = 0.0, 100.0, 100.0
+
+    def _y_nota(v: float) -> float:
+        return pad_t + (1.0 - (v - s_lo) / s_span) * plot_h
+
+    # Grade horizontal (3 linhas) + rótulos dos eixos Y
+    grade_partes = []
+    eixos_partes = []
+    for frac in (0.0, 0.5, 1.0):
+        y = pad_t + frac * plot_h
+        grade_partes.append(
+            f'<line x1="{pad_l}" y1="{y:.1f}" x2="{width - pad_r}" y2="{y:.1f}" '
+            f'class="grafico-duplo-grade"/>'
+        )
+        if precos:
+            val_p = p_hi - frac * (p_hi - p_lo)
+            eixos_partes.append(
+                f'<text x="{pad_l - 8}" y="{y + 3.5:.1f}" text-anchor="end" '
+                f'class="grafico-duplo-eixo grafico-duplo-eixo-preco">'
+                f'{_xml_escape(str(price_formatter(val_p)))}</text>'
+            )
+        if notas:
+            val_s = int(round(s_hi - frac * (s_hi - s_lo)))
+            eixos_partes.append(
+                f'<text x="{width - pad_r + 8}" y="{y + 3.5:.1f}" text-anchor="start" '
+                f'class="grafico-duplo-eixo grafico-duplo-eixo-nota">{val_s}</text>'
+            )
+
+    # Eixo X (datas) — até 5 rótulos bem espaçados, sempre mostrando início e fim
+    passo_x = max(1, -(-n // 5))
+    for i, pt in enumerate(pontos):
+        mostrar_x = i == 0 or i == n - 1 or (i % passo_x == 0 and (n - 1 - i) * 2 >= passo_x)
+        if not mostrar_x:
+            continue
+        ancora = "start" if i == 0 else ("end" if i == n - 1 else "middle")
+        rot = _xml_escape(str(pt.get("label") or pt.get("day") or ""))
+        eixos_partes.append(
+            f'<text x="{_x(i):.1f}" y="{height - 6}" text-anchor="{ancora}" '
+            f'class="grafico-duplo-eixo grafico-duplo-eixo-data">{rot}</text>'
+        )
+
+    def _segmentos(chave: str, fn_y):
+        segs = []
+        atual = []
+        for i, pt in enumerate(pontos):
+            val = pt.get(chave)
+            if val is None:
+                if atual:
+                    segs.append(atual)
+                    atual = []
+            else:
+                atual.append((_x(i), fn_y(float(val))))
+        if atual:
+            segs.append(atual)
+        return segs
+
+    base_y = pad_t + plot_h
+    defs_svg = (
+        '<defs><linearGradient id="grad-duplo-preco" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0%" class="grafico-duplo-grad-ini"/>'
+        '<stop offset="100%" class="grafico-duplo-grad-fim"/>'
+        '</linearGradient></defs>'
+    )
+
+    series_partes = []
+    # Série 1: Preço (área suave + linha principal)
+    for seg in _segmentos("price", _y_preco):
+        if len(seg) >= 2:
+            pts_str = " ".join(f"{x:.1f},{y:.1f}" for x, y in seg)
+            area_str = f"{seg[0][0]:.1f},{base_y:.1f} {pts_str} {seg[-1][0]:.1f},{base_y:.1f}"
+            series_partes.append(
+                f'<polygon points="{area_str}" fill="url(#grad-duplo-preco)"/>'
+            )
+            series_partes.append(
+                f'<polyline points="{pts_str}" fill="none" stroke-width="2.2" '
+                f'stroke-linejoin="round" stroke-linecap="round" '
+                f'class="grafico-duplo-linha-preco"/>'
+            )
+        elif len(seg) == 1:
+            series_partes.append(
+                f'<circle cx="{seg[0][0]:.1f}" cy="{seg[0][1]:.1f}" r="3" '
+                f'class="grafico-duplo-ponto-preco"/>'
+            )
+
+    # Série 2: Nota (linha tracejada limpa)
+    for seg in _segmentos("score", _y_nota):
+        if len(seg) >= 2:
+            pts_str = " ".join(f"{x:.1f},{y:.1f}" for x, y in seg)
+            series_partes.append(
+                f'<polyline points="{pts_str}" fill="none" stroke-width="2" '
+                f'stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round" '
+                f'class="grafico-duplo-linha-nota"/>'
+            )
+        elif len(seg) == 1:
+            series_partes.append(
+                f'<circle cx="{seg[0][0]:.1f}" cy="{seg[0][1]:.1f}" r="3" '
+                f'class="grafico-duplo-ponto-nota"/>'
+            )
+
+    # Faixas interativas de tooltip (nativo <title>, 100% sem inline style)
+    largura_faixa = max(8.0, plot_w / max(1, n - 1))
+    alvos_partes = []
+    for i, pt in enumerate(pontos):
+        cx = _x(i)
+        partes_tip = [str(pt.get("label") or pt.get("day") or "")]
+        if pt.get("price") is not None:
+            partes_tip.append(f"{rotulo_preco}: {price_formatter(float(pt['price']))}")
+        if pt.get("score") is not None:
+            partes_tip.append(f"{rotulo_nota}: {int(pt['score'])}")
+        tip = _xml_escape(" · ".join(partes_tip))
+        rx = max(pad_l, cx - largura_faixa / 2.0)
+        rw = min(width - pad_r, cx + largura_faixa / 2.0) - rx
+        pontos_g = []
+        if pt.get("price") is not None:
+            pontos_g.append(
+                f'<circle cx="{cx:.1f}" cy="{_y_preco(float(pt["price"])):.1f}" r="3.2" '
+                f'class="grafico-duplo-marcador grafico-duplo-ponto-preco"/>'
+            )
+        if pt.get("score") is not None:
+            pontos_g.append(
+                f'<circle cx="{cx:.1f}" cy="{_y_nota(float(pt["score"])):.1f}" r="3" '
+                f'class="grafico-duplo-marcador grafico-duplo-ponto-nota"/>'
+            )
+        alvos_partes.append(
+            f'<g class="grafico-duplo-alvo"><title>{tip}</title>'
+            f'<rect x="{rx:.1f}" y="{pad_t}" width="{max(4.0, rw):.1f}" '
+            f'height="{plot_h}" fill="transparent"/>{"".join(pontos_g)}</g>'
+        )
+
+    label_esc = _xml_escape(aria_label or f"{rotulo_preco} / {rotulo_nota}", {'"': '&quot;'})
+    return (
+        f'<svg viewBox="0 0 {width} {height}" class="{css_class}" role="img" '
+        f'aria-label="{label_esc}" focusable="false" xmlns="http://www.w3.org/2000/svg">'
+        f'{defs_svg}{"".join(grade_partes)}{"".join(series_partes)}'
+        f'{"".join(eixos_partes)}{"".join(alvos_partes)}</svg>'
+    )

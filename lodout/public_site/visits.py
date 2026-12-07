@@ -88,6 +88,15 @@ def _garantir_schema(conn: sqlite3.Connection) -> None:
         "CREATE TABLE IF NOT EXISTS visits_daily ("
         "day TEXT PRIMARY KEY, count INTEGER NOT NULL)"
     )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS item_views ("
+        "day TEXT NOT NULL, name TEXT NOT NULL, count INTEGER NOT NULL, "
+        "PRIMARY KEY (day, name))"
+    )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS returns_7d ("
+        "day TEXT PRIMARY KEY, count INTEGER NOT NULL)"
+    )
 
 
 def _ler_legado_json(legacy_json: Path) -> "tuple[int, tuple[tuple[str, int], ...]]":
@@ -241,3 +250,112 @@ def serie_por_dia(path: "Path | str | None" = None) -> list[tuple[str, int]]:
     db_path, legacy_json = _resolver_caminhos(path)
     _total, serie = _ler(db_path, legacy_json)
     return list(serie)
+
+
+def registrar_item_aberto(name: str, path: "Path | str | None" = None,
+                          now: "float | None" = None) -> None:
+    """Conta abertura anônima de uma página /item (sem cookie, IP ou usuário)."""
+    nome = (name or "").strip()[:160]
+    if not nome:
+        return
+    db_path, _ = _resolver_caminhos(path)
+    hoje = dia_local(now)
+    corte = dia_local((time.time() if now is None else now) - _DIAS_MANTIDOS * 86400)
+    with _LOCK:
+        conn = None
+        try:
+            conn = _conectar(db_path)
+            _garantir_schema(conn)
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute(
+                "INSERT INTO item_views (day, name, count) VALUES (?, ?, 1) "
+                "ON CONFLICT(day, name) DO UPDATE SET count = count + 1",
+                (hoje, nome),
+            )
+            conn.execute("DELETE FROM item_views WHERE day < ?", (corte,))
+            conn.execute("COMMIT")
+        except (sqlite3.Error, OSError):
+            if conn is not None and conn.in_transaction:
+                try:
+                    conn.execute("ROLLBACK")
+                except sqlite3.Error:
+                    pass
+        finally:
+            if conn is not None:
+                conn.close()
+
+
+def itens_mais_abertos(dias: int = 7, limite: int = 10,
+                       path: "Path | str | None" = None,
+                       now: "float | None" = None) -> list[tuple[str, int]]:
+    """Top [(nome, aberturas)] nos últimos `dias` dias."""
+    db_path, _ = _resolver_caminhos(path)
+    if not db_path.exists():
+        return []
+    momento = time.time() if now is None else now
+    corte = dia_local(momento - max(1, int(dias) - 1) * 86400)
+    conn = sqlite3.connect(str(db_path), timeout=5.0)
+    try:
+        conn.execute("PRAGMA busy_timeout=5000")
+        rows = conn.execute(
+            "SELECT name, SUM(count) AS total FROM item_views "
+            "WHERE day >= ? GROUP BY name ORDER BY total DESC, name ASC LIMIT ?",
+            (corte, int(limite)),
+        ).fetchall()
+        return [(str(n), int(c)) for n, c in rows]
+    except sqlite3.Error:
+        return []
+    finally:
+        conn.close()
+
+
+def registrar_retorno_7d(path: "Path | str | None" = None,
+                         now: "float | None" = None) -> None:
+    """Conta 1 retorno anônimo (visitante que voltou entre 1 e 7 dias depois)."""
+    db_path, _ = _resolver_caminhos(path)
+    hoje = dia_local(now)
+    corte = dia_local((time.time() if now is None else now) - _DIAS_MANTIDOS * 86400)
+    with _LOCK:
+        conn = None
+        try:
+            conn = _conectar(db_path)
+            _garantir_schema(conn)
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute(
+                "INSERT INTO returns_7d (day, count) VALUES (?, 1) "
+                "ON CONFLICT(day) DO UPDATE SET count = count + 1",
+                (hoje,),
+            )
+            conn.execute("DELETE FROM returns_7d WHERE day < ?", (corte,))
+            conn.execute("COMMIT")
+        except (sqlite3.Error, OSError):
+            if conn is not None and conn.in_transaction:
+                try:
+                    conn.execute("ROLLBACK")
+                except sqlite3.Error:
+                    pass
+        finally:
+            if conn is not None:
+                conn.close()
+
+
+def retornos_7d(dias: int = 7, path: "Path | str | None" = None,
+                now: "float | None" = None) -> int:
+    """Total de retornos anônimos registrados nos últimos `dias` dias."""
+    db_path, _ = _resolver_caminhos(path)
+    if not db_path.exists():
+        return 0
+    momento = time.time() if now is None else now
+    corte = dia_local(momento - max(1, int(dias) - 1) * 86400)
+    conn = sqlite3.connect(str(db_path), timeout=5.0)
+    try:
+        conn.execute("PRAGMA busy_timeout=5000")
+        row = conn.execute(
+            "SELECT COALESCE(SUM(count), 0) FROM returns_7d WHERE day >= ?",
+            (corte,),
+        ).fetchone()
+        return int(row[0]) if row and row[0] is not None else 0
+    except sqlite3.Error:
+        return 0
+    finally:
+        conn.close()

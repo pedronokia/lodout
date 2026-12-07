@@ -70,6 +70,7 @@
 
   <main id="conteudo" class="pagina-texto pagina-item">
     {% include "partials/_aviso_idioma.html" %}
+    <section id="banner-alertas-locais" class="banner-alertas-locais" aria-label="{{ t('Seus alertas') }}" hidden></section>
     <p><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a></p>
 
     {# Hero cinematográfico (revisão de direção visual 2026-11-08, rodada
@@ -166,6 +167,64 @@
     {% endif %}
     {% endif %}
     <p><a class="link-com-seta" href="{{ url_for('metodo') }}">{{ t('Como a nota é calculada') }} {{ icone("seta-direita") }}</a></p>
+
+    <section class="card item-historico-card" id="historico-item" aria-labelledby="titulo-historico-item">
+      <div class="item-historico-topo">
+        <h2 class="secao-titulo item-historico-titulo" id="titulo-historico-item">{{ t('Histórico de preço e nota') }}</h2>
+        <nav class="item-historico-periodos" aria-label="{{ t('Período do histórico') }}">
+          {% for d in (7, 30, 90) %}
+          <a href="{{ url_for('item_detail', name=item.name, periodo=d) }}#historico-item" rel="nofollow"{% if periodo_hist == d %} aria-current="page"{% endif %}>{{ t('{n} dias', n=d) }}</a>
+          {% endfor %}
+        </nav>
+      </div>
+      {% if grafico_duplo_svg %}
+      <div class="item-historico-meta">
+        <div class="item-historico-legenda" aria-hidden="true">
+          <span class="legenda-dupla legenda-dupla-preco"><span class="legenda-traco legenda-traco-preco"></span>{{ t('Preço (Steam)') }}</span>
+          <span class="legenda-dupla legenda-dupla-nota"><span class="legenda-traco legenda-traco-nota"></span>{{ t('Nota') }}</span>
+        </div>
+        <div class="item-historico-resumo">
+          {% if hist_resumo and hist_resumo.preco_min_fmt %}
+          <span class="hist-stat">{{ t('Preço:') }} <strong>{{ hist_resumo.preco_min_fmt }} – {{ hist_resumo.preco_max_fmt }}</strong>{% if hist_resumo.preco_var_pct is not none %} <span class="hist-delta {{ 'delta-positivo' if hist_resumo.preco_var_pct > 0 else ('delta-negativo' if hist_resumo.preco_var_pct < 0 else 'delta-neutro') }}">({{ '%+.1f'|format(hist_resumo.preco_var_pct)|replace('.', '.' if idioma == 'en' else ',') }}%)</span>{% endif %}</span>
+          {% endif %}
+          {% if hist_resumo and hist_resumo.nota_min is not none %}
+          <span class="hist-stat">{{ t('Nota:') }} <strong>{{ hist_resumo.nota_min }} – {{ hist_resumo.nota_max }}</strong>{% if hist_resumo.nota_delta is not none %} <span class="hist-delta {{ 'delta-positivo' if hist_resumo.nota_delta > 0 else ('delta-negativo' if hist_resumo.nota_delta < 0 else 'delta-neutro') }}">({{ '%+d'|format(hist_resumo.nota_delta) }} pts)</span>{% endif %}</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="grafico-duplo-wrap">{{ grafico_duplo_svg|safe }}</div>
+      <p class="item-historico-legenda-rodape">{{ t('Cada ponto mostra o preço na Steam e a nota registrados naquele dia.') }}</p>
+      {% else %}
+      <p class="status-muted item-historico-vazio">{{ t('Ainda estamos reunindo dias suficientes para o gráfico de {dias} dias deste item.', dias=periodo_hist) }}</p>
+      {% endif %}
+    </section>
+
+    <section class="card alerta-local-card" id="alerta-local" aria-labelledby="titulo-alerta-local">
+      <div class="alerta-local-cabecalho">
+        <div class="alerta-local-titulo-grupo">
+          <h2 class="alerta-local-titulo" id="titulo-alerta-local">{{ t('Alerta neste navegador') }}</h2>
+          <span class="alerta-local-selo" id="selo-alerta-local" hidden>{{ t('Ativo') }}</span>
+        </div>
+        <p class="alerta-local-sub">{{ t('Aviso exibido ao abrir o Lodout — sem precisar de conta nem e-mail.') }}</p>
+      </div>
+      <form class="alerta-local-form" data-alerta-local-form data-item-nome="{{ item.name }}" data-item-nome-fmt="{{ item.name_fmt }}" data-item-preco="{{ item.price if item.price is not none else '' }}" data-item-nota="{{ item.score if item.score is not none else '' }}">
+        <div class="alerta-local-campos">
+          <label class="alerta-local-campo">
+            <span class="filtro-campo-label">{{ t('Avisar se o preço cair abaixo de (R$)') }}</span>
+            <input type="number" name="preco_abaixo" min="0.01" step="0.01" placeholder="{{ '%.2f'|format((item.price * 0.9)|round(2)) if item.price else '10.00' }}">
+          </label>
+          <label class="alerta-local-campo">
+            <span class="filtro-campo-label">{{ t('Avisar se a nota subir (pontos)') }}</span>
+            <input type="number" name="nota_subir" min="1" max="50" step="1" placeholder="{{ t('Ex.: 10') }}">
+          </label>
+        </div>
+        <div class="alerta-local-acoes">
+          <button type="submit" class="botao-acao alerta-local-salvar">{{ t('Salvar alerta') }}</button>
+          <button type="button" class="botao-link botao-remover alerta-local-remover" hidden>{{ t('Remover alerta') }}</button>
+        </div>
+        <p class="alerta-local-status" role="status" hidden></p>
+      </form>
+    </section>
 
     {#- 06/12: o "Por quê" vem logo depois da nota (a página existe para
         entender a nota); conta, simulador e lojas vêm depois dele. -#}
