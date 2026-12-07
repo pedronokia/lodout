@@ -703,9 +703,15 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   Cotação: `lodout/cotacoes.py`, PTAX de venda do Banco Central (Olinda),
   só pelo worker, a cada 12 h, em `data/cotacoes.json`; falha mantém a
   anterior, e cotação com mais de 10 dias some do seletor (o site volta
-  a reais). A escolha (idioma e moeda) fica SÓ no globo do topo
-  (`partials/_menu_exibicao.html`, também no celular, só o ícone); saiu
-  do rodapé a pedido do usuário (07/12), que guarda só a nota da cotação.
+  a reais). A escolha (idioma e moeda) fica SÓ no botão do topo
+  (`partials/_menu_exibicao.html`); saiu do rodapé a pedido do usuário
+  (07/12), que guarda só a nota da cotação. Desenho (07/12, "outros sites
+  de skins têm botões mais bonitos"): pílula [PT | bandeira BRL ⌄] com a
+  borda e o fundo da busca e do "Entrar com Steam"; no celular, só a
+  bandeira (32 px). Bandeiras em SVG próprio (`partials/_bandeira.html`,
+  sem emoji, que vira letras no Windows). Moeda SEMPRE pelo código (BRL,
+  USD, EUR), nunca pelo símbolo, no botão e no painel (pedido do usuário:
+  "R$ trocar para BRL, os demais também").
   A moeda só aparece com cotação válida.
   JSON-LD (`priceCurrency: BRL`) não muda.
 - **Inglês (07/12, partes 1 a 5 do pedido acima; `tests/test_idioma.py`).**

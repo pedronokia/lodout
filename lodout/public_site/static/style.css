@@ -16397,16 +16397,15 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     width: 160px;
     height: 160px;
   }
-  /* 07/12: idioma e moeda só no topo (saiu do rodapé); no celular, só o
-     globo, no tamanho dos outros controles da barra (32 px, ícone 13). */
+  /* 07/12: idioma e moeda só no topo (saiu do rodapé); no celular, só a
+     bandeira da moeda, na pílula de 32 px dos outros controles da barra. */
   html body header.topo .exibicao-pill {
-    min-height: 32px;
-    min-width: 32px;
+    width: 32px;
+    height: 32px;
     padding: 0;
     justify-content: center;
   }
-  html body header.topo .exibicao-pill .icone-ui { width: 13px; height: 13px; }
-  html body header.topo .exibicao-pill .exibicao-txt { display: none; }
+  html body header.topo .exibicao-pill > :not(.bandeira):not(.visualmente-oculto) { display: none; }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -24044,27 +24043,67 @@ footer.rodape .rodape-moeda-nota {
 }
 .menu-exibicao > summary::-webkit-details-marker { display: none; }
 .menu-exibicao > summary::marker { content: ""; }
+/* Pílula (07/12, "outros sites de skins têm botões mais bonitos"): mesma
+   borda, fundo e altura da busca e do "Entrar com Steam", ao lado dela.
+   [PT | bandeira BRL ⌄]; o código fica em caixa alta e números de largura
+   fixa, para o botão não mudar de tamanho ao trocar de moeda. */
 header.topo .exibicao-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  color: var(--chrome-texto);
-  font-size: var(--fs-2xs);
+  gap: 7px;
+  height: 32px;
+  padding: 0 9px 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.028);
+  color: #B4BDCB;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-header.topo .exibicao-pill .icone-ui { width: 16px; height: 16px; }
-header.topo .exibicao-pill:hover { color: var(--chrome-texto-forte); }
+header.topo .exibicao-pill:hover {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #D4DCE7;
+}
 header.topo .exibicao-pill:focus-visible { outline: 2px solid var(--chrome-foco); outline-offset: 2px; }
 header.topo .menu-exibicao[open] > .exibicao-pill {
-  background: rgba(255, 255, 255, 0.085);
-  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.18);
   color: var(--text-bright);
 }
+.exibicao-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.exibicao-moeda { margin-left: -1px; }
+header.topo .exibicao-pill > .icone-ui {
+  width: 12px;
+  height: 12px;
+  margin-left: -1px;
+  color: #7A8494;
+  transition: transform 0.15s ease;
+}
+header.topo .menu-exibicao[open] > .exibicao-pill > .icone-ui { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  header.topo .exibicao-pill > .icone-ui { transition: none; }
+}
+/* Bandeira em círculo: o anel de 1px separa o branco (EUA) e o azul
+   escuro (UE) do fundo do topo. */
+.bandeira {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.bandeira svg { width: 100%; height: 100%; display: block; }
 .menu-exibicao-painel {
   position: absolute;
   top: calc(100% + 6px);
@@ -24099,7 +24138,6 @@ header.topo .menu-exibicao[open] > .exibicao-pill {
 .menu-exibicao-painel a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   min-height: 36px;
   padding: 0 10px;
@@ -24113,6 +24151,36 @@ header.topo .menu-exibicao[open] > .exibicao-pill {
 .menu-exibicao-painel a:hover { background: var(--surface-hover); color: var(--text-bright); }
 .menu-exibicao-painel a[aria-current="true"] { color: var(--text-bright); }
 .menu-exibicao-painel a .icone-ui { width: 14px; height: 14px; color: var(--accent-bright); }
+.menu-exibicao-painel .exibicao-rotulo { flex: 1; }
+.menu-exibicao-painel .bandeira { width: 18px; height: 18px; }
+.exibicao-codigo-moeda {
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.menu-exibicao-painel a[aria-current="true"] .exibicao-codigo-moeda { color: var(--text); }
+/* Código do idioma numa etiqueta do mesmo tamanho da bandeira das moedas,
+   para os rótulos das duas listas começarem na mesma coluna. */
+.exibicao-codigo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.menu-exibicao-painel a[aria-current="true"] .exibicao-codigo {
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+}
 .menu-exibicao-painel a:focus-visible { outline: 2px solid var(--chrome-foco); outline-offset: -2px; }
 /* Sugestão do inglês a quem tem o navegador em inglês (07/12). */
 .sugestao-idioma {
