@@ -55,7 +55,7 @@ jobs:
           # SVGs de logo que estejam no HTML da página inicial.
           for f in *.html; do grep -o 'src="[^"]*logo[^"]*"' "$f" | sort -u | head -10 | sed "s/^/$f /" || true; done
           true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: logos-lojas
