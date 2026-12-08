@@ -717,4 +717,12 @@ TEXTOS = {
     'Melhores rifles de Counter-Strike 2 por nota hoje — Lodout': 'Top Counter-Strike 2 rifles by score today — Lodout',
     'AK-47, M4A1-S, M4A4, AWP e outros rifles de Counter-Strike 2 com as maiores notas hoje no Lodout, com preço na Steam e explicação de cada ponto.': 'AK-47, M4A1-S, M4A4, AWP, and other Counter-Strike 2 rifles with the highest Lodout scores today, with Steam prices and full breakdown.',
     'Rifles como AK-47, M4A1-S, M4A4 e AWP concentram grande parte da procura no Counter-Strike 2. Veja os rifles com maior pontuação hoje (uma variante principal por skin), sempre com o motivo detalhado da nota.': 'Rifles like AK-47, M4A1-S, M4A4, and AWP represent a large share of Counter-Strike 2 demand. Here are the top-scoring rifles today (one main wear per skin), with every factor explained.',
+    'Mais baratos fora da Steam hoje': 'Cheaper outside Steam today',
+    'Skins de Counter-Strike 2 mais baratas fora da Steam — Lodout': 'Counter-Strike 2 skins cheaper outside Steam — Lodout',
+    'Skins e caixas de Counter-Strike 2 com menor preço anunciado em lojas parceiras em comparação ao Mercado da Steam hoje, com nota e diferença percentual.': 'Counter-Strike 2 skins and cases listed for less on partner stores compared to the Steam Market today, with score and percentage difference.',
+    'Algumas skins aparecem anunciadas abaixo do menor preço do Mercado da Steam em lojas externas. Abaixo estão os itens acompanhados hoje com maior diferença de preço em lojas parceiras — sempre considerando que taxas, câmbio e a trava de 7 dias na troca podem alterar o custo final.': "Some skins are listed below the lowest Steam Market price on external stores. Below are today's tracked items with the biggest price gap on partner stores — keeping in mind that store fees, exchange rates, and the 7-day trade lock can affect the final cost.",
+    'Steam: {preco}': 'Steam: {preco}',
+    'Ver na {loja}': 'View on {loja}',
+    'Guias e ofertas por loja': 'Guides and store deals',
+    '{preco} na {loja} ({pct}% abaixo da Steam)': '{preco} on {loja} ({pct}% below Steam)',
 }

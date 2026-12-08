@@ -74,7 +74,18 @@
           </span>
         </a>
         <div class="guia-item-metricas">
+          {% if c.melhor_loja %}
+          <div class="guia-item-desconto-bloco">
+            <span class="guia-item-steam-ref">{{ t('Steam: {preco}', preco=c.price_fmt) }}</span>
+            <span class="guia-item-loja-preco">
+              <strong>{{ c.melhor_loja.preco_txt }}</strong>
+              <span class="guia-desconto-selo">−{{ c.melhor_loja.desconto_int }}%</span>
+            </span>
+          </div>
+          <a class="guia-loja-link" href="{{ c.melhor_loja.url_ir }}" target="_blank" rel="nofollow sponsored noopener">{{ t('Ver na {loja}', loja=c.melhor_loja.loja_nome) }} {{ icone("seta-direita") }}</a>
+          {% else %}
           <span class="guia-item-preco">{{ c.price_fmt }}</span>
+          {% endif %}
           <span class="nota nota-mini{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota de hoje') }}: {{ c.score }}" aria-label="{{ t('{rotulo} {n} de 100', rotulo=t('Nota de hoje'), n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>
         </div>
       </li>

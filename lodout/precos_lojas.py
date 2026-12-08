@@ -146,6 +146,46 @@ def precos_do_item(nome: str, lojas: "list[str] | None" = None,
     return saida
 
 
+def precos_dos_itens(nomes: "list[str]", lojas: "list[str] | None" = None,
+                     agora: "float | None" = None) -> "dict[str, dict[str, dict]]":
+    """Consulta em lote `{nome: {loja: {usd, anuncios, ts}}}` (até `_FRESCO_H`).
+    Uma única leitura SQLite para listas e páginas de guias (evita N+1)."""
+    unicos = [n for n in dict.fromkeys(nomes or ()) if n]
+    if not unicos or not _arq_banco().exists():
+        return {}
+    agora = time.time() if agora is None else agora
+    corte = agora - _FRESCO_H * 3600
+    lojas_set = set(lojas) if lojas is not None else None
+    try:
+        conn = _conectar()
+    except sqlite3.Error:
+        return {}
+    saida: dict[str, dict[str, dict]] = {}
+    try:
+        # Fatia em blocos de 400 para respeitar o limite de parâmetros do SQLite
+        for i in range(0, len(unicos), 400):
+            bloco = unicos[i:i + 400]
+            ph = ",".join("?" * len(bloco))
+            linhas = conn.execute(
+                f"SELECT nome, loja, usd, anuncios, ts FROM preco "
+                f"WHERE nome IN ({ph}) AND ts >= ?",
+                (*bloco, corte),
+            ).fetchall()
+            for nome, loja, usd, anuncios, ts in linhas:
+                if lojas_set is not None and loja not in lojas_set:
+                    continue
+                saida.setdefault(str(nome), {})[str(loja)] = {
+                    "usd": float(usd),
+                    "anuncios": anuncios,
+                    "ts": float(ts),
+                }
+    except sqlite3.Error:
+        _logger.warning("preço das lojas (lote): leitura falhou", exc_info=True)
+        return {}
+    finally:
+        conn.close()
+    return saida
+
 # ---------------------------------------------------------------- pela API
 
 def _conta() -> "tuple[int | None, int | None]":

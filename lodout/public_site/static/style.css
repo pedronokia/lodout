@@ -25789,3 +25789,106 @@ table.tabela-conta .form-remover .botao-remover:hover {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   }
 }
+
+/* Wave 47: comparador de descontos em lojas parceiras (/guias/mais-baratos-fora-da-steam)
+   e selo discreto de loja mais barata na Vitrine */
+.home-tese-sep {
+  margin: 0 6px;
+  color: var(--text-muted);
+}
+
+.cartao-item-desconto-loja {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--positive) 32%, transparent);
+  background: color-mix(in srgb, var(--positive) 11%, transparent);
+  color: var(--positive);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.cartao-item-desconto-loja:hover {
+  background: color-mix(in srgb, var(--positive) 18%, transparent);
+  border-color: color-mix(in srgb, var(--positive) 52%, transparent);
+  text-decoration: none;
+}
+
+.guia-item-desconto-bloco {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.guia-item-steam-ref {
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  white-space: nowrap;
+}
+
+.guia-item-loja-preco {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.guia-item-loja-preco strong {
+  color: var(--text-bright);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.guia-desconto-selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--positive) 15%, transparent);
+  color: var(--positive);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+.guia-loja-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(232, 238, 248, 0.90);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.guia-loja-link:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.guia-loja-link svg {
+  width: 12px;
+  height: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartao-item-desconto-loja,
+  .guia-loja-link {
+    transition: none;
+  }
+}

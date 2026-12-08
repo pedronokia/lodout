@@ -129,3 +129,34 @@ def test_guias_em_ingles(client_w45):
     html = r.get_data(as_text=True)
     assert "Discontinued cases to watch" in html
     assert "All guides" in html
+
+
+def test_guia_mais_baratos_fora_da_steam_e_selo_vitrine(client_w45, monkeypatch):
+    from lodout import precos_lojas
+    from lodout.public_site import afiliados, catalogo
+
+    now = time.time()
+    precos_lojas.gravar("dmarket", {
+        "M4A1-S | Emphorosaur-S (Minimal Wear)": (1.80, 12, now - 600),
+    }, now - 600)
+    monkeypatch.setattr(afiliados, "ativos", lambda: [{"slug": "dmarket", "nome": "DMarket"}])
+    monkeypatch.setattr(catalogo, "cambio", lambda: 5.0)
+
+    lote = precos_lojas.precos_dos_itens(
+        ["M4A1-S | Emphorosaur-S (Minimal Wear)", "Inexistente"], ["dmarket"])
+    assert "M4A1-S | Emphorosaur-S (Minimal Wear)" in lote
+    assert lote["M4A1-S | Emphorosaur-S (Minimal Wear)"]["dmarket"]["usd"] == 1.80
+
+    r_guia = client_w45.get("/guias/mais-baratos-fora-da-steam")
+    assert r_guia.status_code == 200
+    html_g = r_guia.get_data(as_text=True)
+    assert "Emphorosaur-S" in html_g
+    assert "Ver na DMarket" in html_g
+    assert "−33%" in html_g
+    assert "/ir/dmarket?" in html_g
+
+    r_home = client_w45.get("/")
+    assert r_home.status_code == 200
+    html_h = r_home.get_data(as_text=True)
+    assert "cartao-item-desconto-loja" in html_h
+    assert "−33% DMarket" in html_h

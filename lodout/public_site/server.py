@@ -859,6 +859,11 @@ def create_app() -> Flask:
         _marca("historico")
         _enriquecer_com_icone(candidatos_pagina)
         _marca("icones")
+        descontos_pag = _melhor_desconto_por_item(candidatos_pagina, minimo_pct=10.0)
+        for _c in candidatos_pagina:
+            _ml = descontos_pag.get(_c.get("name") or "")
+            if _ml:
+                _c["melhor_loja"] = _ml
         intervalo_horas = float(ambiente("WORKER_INTERVAL_HORAS", _INTERVALO_HORAS_DEFAULT))
         # Banner de "dado pode estar desatualizado" -- pedido depois do
         # bloqueio real de 429 que durou horas (2026-10-25): sem isto, a
@@ -1645,13 +1650,17 @@ def create_app() -> Flask:
             dedup_skin=True,
         ) if scan else []
         lista = []
+        descontos_lojas = _melhor_desconto_por_item(candidatos, minimo_pct=5.0)
         for g in guias.GUIAS:
-            itens = guias.filtrar_itens(g.slug, candidatos, limite=50)
+            if g.slug == "mais-baratos-fora-da-steam":
+                total_g = len(descontos_lojas)
+            else:
+                total_g = len(guias.filtrar_itens(g.slug, candidatos, limite=50))
             lista.append({
                 "slug": g.slug,
                 "titulo": g.titulo,
                 "descricao": g.descricao,
-                "total": len(itens),
+                "total": total_g,
                 "link_filtro": g.link_filtro,
             })
         return render_template(
@@ -1671,7 +1680,22 @@ def create_app() -> Flask:
             scan, com_historico=False, com_icone=False, formatar=False,
             dedup_skin=True,
         ) if scan else []
-        itens = guias.filtrar_itens(slug, candidatos, limite=30)
+        if slug == "mais-baratos-fora-da-steam":
+            descontos_lojas = _melhor_desconto_por_item(candidatos, minimo_pct=5.0)
+            itens = []
+            for c in candidatos:
+                info = descontos_lojas.get(c.get("name") or "")
+                if info:
+                    copia = dict(c)
+                    copia["melhor_loja"] = {
+                        **info,
+                        "url_ir": url_for("ir_parceiro", slug=info["slug"], item=c["name"]),
+                    }
+                    itens.append(copia)
+            itens.sort(key=lambda x: (-x["melhor_loja"]["desconto_pct"], -(x.get("score") or 0)))
+            itens = itens[:40]
+        else:
+            itens = guias.filtrar_itens(slug, candidatos, limite=30)
         _enriquecer_formatacao(itens)
         _enriquecer_com_icone(itens)
         outros_guias = [g for g in guias.GUIAS if g.slug != slug]
@@ -3009,6 +3033,61 @@ def _variacao_do_catalogo(nome: str, agora: "float | None" = None) -> "str | Non
 # "Onde comprar". A Tradeit fica só com o link (decisão do usuário: o preço
 # dela costuma ser quase o dobro do da Steam).
 _LOJAS_COM_PRECO = frozenset(precos_lojas.LOJAS_API) | frozenset(precos_lojas.LOJAS_ARQUIVO)
+
+
+def _melhor_desconto_por_item(
+    candidatos: "list[dict]",
+    minimo_pct: float = 5.0,
+    agora: "float | None" = None,
+) -> "dict[str, dict]":
+    """Encontra, em uma única leitura do SQLite de lojas, a loja parceira
+    ativa mais barata que a Steam para cada candidato (`>= minimo_pct`%)."""
+    ativos = [p for p in afiliados.ativos() if p["slug"] in _LOJAS_COM_PRECO]
+    if not ativos or not candidatos:
+        return {}
+    slugs = [p["slug"] for p in ativos]
+    nomes_loja = {p["slug"]: p["nome"] for p in ativos}
+    nomes_itens = [c["name"] for c in candidatos if c.get("name")]
+    try:
+        lote = precos_lojas.precos_dos_itens(nomes_itens, slugs, agora=agora)
+        cambio = catalogo.cambio() if lote else None
+    except Exception:
+        _logger.warning("preço das lojas (descontos): leitura falhou", exc_info=True)
+        return {}
+    if not lote or not cambio:
+        return {}
+    out: dict[str, dict] = {}
+    for c in candidatos:
+        nome = c.get("name")
+        steam_brl = c.get("price")
+        if not nome or not steam_brl or steam_brl <= 0:
+            continue
+        lojas_item = lote.get(nome)
+        if not lojas_item:
+            continue
+        melhor = None
+        for slug, pr in lojas_item.items():
+            preco_reais = pr["usd"] * cambio
+            if preco_reais <= 0 or preco_reais >= steam_brl:
+                continue
+            pct = round((1.0 - preco_reais / steam_brl) * 100.0, 1)
+            if pct < minimo_pct:
+                continue
+            if melhor is None or preco_reais < melhor["preco_reais"]:
+                melhor = {
+                    "slug": slug,
+                    "loja_nome": nomes_loja.get(slug, slug),
+                    "preco_reais": preco_reais,
+                    "preco_txt": (fmt.usd(pr["usd"]) if fmt.moeda_atual() == "USD"
+                                  else fmt.brl(preco_reais)),
+                    "preco_usd_txt": fmt.usd(pr["usd"]),
+                    "desconto_pct": pct,
+                    "desconto_int": int(round(pct)),
+                    "idade_txt": scan_store.idade_txt(pr["ts"], now=agora),
+                }
+        if melhor is not None:
+            out[nome] = melhor
+    return out
 
 
 def _parceiros_com_preco(name: str, agora: "float | None" = None) -> "list[dict]":

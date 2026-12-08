@@ -49,6 +49,14 @@ GUIAS: tuple[GuiaDef, ...] = (
         introducao="Rifles como AK-47, M4A1-S, M4A4 e AWP concentram grande parte da procura no Counter-Strike 2. Veja os rifles com maior pontuação hoje (uma variante principal por skin), sempre com o motivo detalhado da nota.",
         link_filtro={"categoria": "Rifles"},
     ),
+    GuiaDef(
+        slug="mais-baratos-fora-da-steam",
+        titulo="Mais baratos fora da Steam hoje",
+        titulo_seo="Skins de Counter-Strike 2 mais baratas fora da Steam — Lodout",
+        descricao="Skins e caixas de Counter-Strike 2 com menor preço anunciado em lojas parceiras em comparação ao Mercado da Steam hoje, com nota e diferença percentual.",
+        introducao="Algumas skins aparecem anunciadas abaixo do menor preço do Mercado da Steam em lojas externas. Abaixo estão os itens acompanhados hoje com maior diferença de preço em lojas parceiras — sempre considerando que taxas, câmbio e a trava de 7 dias na troca podem alterar o custo final.",
+        link_filtro={},
+    ),
 )
 
 GUIAS_POR_SLUG: dict[str, GuiaDef] = {g.slug: g for g in GUIAS}
