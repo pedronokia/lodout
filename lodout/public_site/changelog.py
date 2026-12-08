@@ -8,6 +8,17 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-08",
+        "titulo": "O porquê da nota logo de cara",
+        "itens": [
+            "Página inicial: título novo, “Antes de comprar uma skin de Counter-Strike 2, entenda o preço dela”, e o destaque do dia mostra os 3 motivos que mais somaram pontos na nota, com um link para o porquê completo.",
+            "Ao compartilhar o link de um item no Discord, WhatsApp ou X, a imagem de prévia mostra, além da nota e do preço, os 3 motivos da nota com os pontos de cada um.",
+            "Gráfico de preço e nota do item: no celular, os valores dos eixos ficaram do tamanho do texto (antes quase ilegíveis) e o gráfico usa a largura toda, sem faixas vazias em cima e embaixo.",
+            "Página inicial no celular: a legenda “Cores da borda” abre dentro da tela (abria pela metade para fora). Numa busca com uma página só, somem os botões apagados de “Anterior” e “Próxima”.",
+            "Guias: no celular, preço e nota ficam um sobre o outro e o nome do item cabe numa linha; a nota ganhou o anel colorido, como no resto do site. No alerta do item, o exemplo de preço usa vírgula.",
+        ],
+    },
+    {
         "data": "2026-12-07",
         "titulo": "Site em inglês e preços em dólar ou euro",
         "itens": [
@@ -21,9 +32,6 @@ ENTRADAS = [
             "Status no celular: some o aviso “deslize a tabela”, que aparecia mesmo com a tabela já em cartões.",
             "Mais contraste no número da aba de categoria escolhida e nos filtros de Recompensas. No teclado, o botão de idioma e moeda e o menu da conta fecham quando o foco sai deles com Tab.",
             "Página do item: quando uma loja parceira tem o item mais barato que o Mercado da Steam, o cartão do preço mostra esse valor logo abaixo, e um toque leva à comparação completa.",
-            "Gráfico de preço e nota do item: no celular, os valores dos eixos ficaram do tamanho do texto (antes quase ilegíveis) e o gráfico usa a largura toda, sem faixas vazias em cima e embaixo.",
-            "Página inicial no celular: a legenda “Cores da borda” abre dentro da tela (abria pela metade para fora). Numa busca com uma página só, somem os botões apagados de “Anterior” e “Próxima”.",
-            "Guias: no celular, preço e nota ficam um sobre o outro e o nome do item cabe numa linha; a nota ganhou o anel colorido, como no resto do site. No alerta do item, o exemplo de preço usa vírgula.",
             "Favoritos: quando uma loja parceira tem o item mais barato que o Mercado da Steam, o valor aparece embaixo do preço de hoje, com o link direto para a loja.",
             "Preço das lojas parceiras: junto do valor em reais aparece o preço original em dólar, que é como a loja cobra (na página do item, no cartão do preço e nos favoritos).",
             "Lojas parceiras: cada botão agora traz o símbolo da própria loja (o peixe da Skinport, o “D” verde da DMarket, o aperto de mão da Tradeit), na página do item, nos favoritos, no comparador e em Recompensas.",

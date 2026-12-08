@@ -314,7 +314,7 @@
        saber o que é o Lodout (revisão 17/11). Agora é a tese em uma
        linha, com o link para o Método. #}
     <header class="home-tese">
-      <h1 class="home-tese-titulo">{{ th('Entenda o mercado de skins de Counter-Strike 2') }}</h1>
+      <h1 class="home-tese-titulo">{{ th('Antes de comprar uma skin de <span class="sem-quebra">Counter-Strike 2</span>, entenda o preço dela') }}</h1>
       {# Abertura em 2 frases (crítica 29/11: eram 5 linhas antes do
          primeiro item). Mantém o que a tese de 22/11 pediu: dados públicos,
          não vende/compra/intermedia, e nota sem promessa de lucro. #}
@@ -332,7 +332,9 @@
         tela e buscador. O visual vem da classe .hero-title, igual. #}
     {{ hero_base(
         title=destaque_hero.name_fmt|titulo_com_desgaste,
-        subtitle=((t("Destaque de {dia}, a última coleta · ", dia=destaque_dia|trad) if destaque_dia else "") ~ (destaque_hero.reasons[0]|motivo_fmt if destaque_hero.reasons else t("Sem fator em destaque"))),
+        subtitle=(t("Destaque de {dia}, a última coleta", dia=destaque_dia|trad) if destaque_dia else none) if destaque_hero.reasons else ((t("Destaque de {dia}, a última coleta · ", dia=destaque_dia|trad) if destaque_dia else "") ~ t("Sem fator em destaque")),
+        reasons=(destaque_hero.reasons[:3] if destaque_hero.reasons else none),
+        reasons_link=(url_for('item_detail', name=destaque_hero.name) ~ '#por-que') if destaque_hero.reasons else none,
         eyebrow=t("Destaque do dia"),
         image={
             'url': destaque_hero.icon_url,

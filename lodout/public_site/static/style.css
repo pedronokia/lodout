@@ -23136,6 +23136,54 @@ main#conteudo {
   margin-top: var(--sp-2);
 }
 
+/* "Por quê" do destaque da home (08/12): os 3 motivos que mais somaram,
+   com a mesma etiqueta de pontos do "Por quê" do item. */
+.hero-motivos {
+  display: grid;
+  gap: 6px;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-motivo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.hero-motivo-pts {
+  flex: 0 0 auto;
+  min-width: 3.2em;
+  padding: 1px 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.hero-motivo-pts-pos {
+  background: rgba(57, 194, 102, 0.14);
+  color: var(--positive-selo);
+}
+
+.hero-motivo-pts-neg {
+  background: rgba(255, 110, 112, 0.14);
+  color: var(--danger-selo);
+}
+
+.hero-motivos-link {
+  display: inline-flex;
+  margin-top: var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
 .hero-item .titulo-desgaste {
   margin-top: 6px;
 }

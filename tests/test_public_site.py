@@ -1336,9 +1336,12 @@ def test_index_detalhe_motivo_mostra_breakdown_completo(client, monkeypatch,
     # ocorrência DENTRO DA LINHA continua única (o que esta asserção
     # protege); o total é 2 porque o item "X" aqui é o único candidato,
     # então também vira destaque_hero (hero "nota mais alta hoje",
-    # 2026-11-08) -- a 2a ocorrência é o resumo do hero, uma seção
-    # diferente da linha da tabela, não a mesma duplicação de novo.
-    assert body.count("Preço baixo · +10 pts") == 2
+    # 2026-11-08). Desde 08/12 o hero mostra os 3 motivos com a etiqueta
+    # de pontos separada (como o "Por quê" do item), então o texto
+    # "· +10 pts" aparece só na linha.
+    assert body.count("Preço baixo · +10 pts") == 1
+    assert '<span class="hero-motivo-texto">Preço baixo</span>' in body
+    assert 'class="hero-motivo-pts hero-motivo-pts-pos"' in body
 
 
 def test_index_dica_expandir_so_aparece_com_breakdown(client, monkeypatch,
@@ -6710,9 +6713,12 @@ def test_desde_txt_diz_ontem_ou_a_data():
 
 
 def test_home_mostra_a_tese_do_site(client):
-    """Revisão 17/11: o <h1> era oculto e o celular não dizia o que é o site."""
+    """Revisão 17/11: o <h1> era oculto e o celular não dizia o que é o site.
+    08/12 (pedido do usuário, "o atrativo do site"): o título fala de quem
+    vai comprar; "Counter-Strike 2" não quebra no hífen."""
     body = client.get("/").data.decode("utf-8")
-    assert '<h1 class="home-tese-titulo">Entenda o mercado de skins de Counter-Strike 2</h1>' in body
+    assert ('<h1 class="home-tese-titulo">Antes de comprar uma skin de '
+            '<span class="sem-quebra">Counter-Strike 2</span>, entenda o preço dela</h1>') in body
     assert "e o motivo de cada nota" in body and 'href="/metodo"' in body
 
 

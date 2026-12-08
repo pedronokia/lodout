@@ -471,6 +471,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["rotulo_caixa"] = _rotulo_caixa
     app.jinja_env.filters["rotulo_caixa_curto"] = _rotulo_caixa_curto
     app.jinja_env.filters["motivo_sem_pontos"] = _motivo_sem_pontos
+    app.jinja_env.filters["motivo_pontos"] = _motivo_pontos
     app.jinja_env.filters["trad"] = i18n.traduzir
     app.jinja_env.filters["pontos_fmt"] = _pontos_fmt
     app.jinja_env.filters["motivo_fmt"] = _motivo_fmt
@@ -1147,7 +1148,8 @@ def create_app() -> Flask:
         dados = og_cards.cartao_item_em_cache(
             item.get("name_fmt") or nome, item.get("score"),
             item.get("price_fmt") or "",
-            raridade.raridade_suffix(item) or None, icone)
+            raridade.raridade_suffix(item) or None, icone,
+            [m for m in (item.get("reasons") or []) if isinstance(m, str)][:3])
         resp = Response(dados, mimetype="image/png")
         resp.headers["Cache-Control"] = "public, max-age=3600"
         return resp
@@ -2701,6 +2703,14 @@ def _pontos_fmt(delta) -> str:
     except (TypeError, ValueError):
         n = 0
     return f"+{n}" if n > 0 else (f"\u2212{-n}" if n < 0 else "0")
+
+
+def _motivo_pontos(label: "str | None") -> str:
+    """"Preço 22% abaixo do típico (+26)" -> "+26" (sinal de menos de
+    verdade no negativo); "" quando o motivo não traz pontos. É a etiqueta
+    dos motivos do destaque da home, igual à do "Por quê" do item."""
+    m = _PONTOS_NO_FIM_RE.search(label or "")
+    return _pontos_fmt(m.group(1)) if m else ""
 
 
 def _motivo_sem_pontos(label: "str | None") -> str:

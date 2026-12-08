@@ -344,6 +344,9 @@ TEXTOS: "dict[str, str]" = {
     'Como funciona': 'How it works',
     'Veja como usar o Lodout': 'See how to use Lodout',
     'Destaque de {dia}, a última coleta · ': 'Highlight from {dia}, the latest collection · ',
+    'Destaque de {dia}, a última coleta': 'Highlight from {dia}, the latest collection',
+    'Ver o porquê completo': 'See the full why',
+    'Antes de comprar uma skin de <span class="sem-quebra">Counter-Strike 2</span>, entenda o preço dela': 'Before you buy a <span class="sem-quebra">Counter-Strike 2</span> skin, understand its price',
     'Destaque do dia': "Today's highlight",
     '{n} item, coleta completa {quando}': '{n} item, full collection {quando}',
     '{n} itens, coleta completa {quando}': '{n} items, full collection {quando}',
@@ -420,7 +423,6 @@ TEXTOS: "dict[str, str]" = {
     # Em inglês o nome do jogo cai no meio da linha e quebrava no hífen
     # ("Counter-" / "Strike 2") no celular; em português o <h1> fica literal
     # (teste) e cabe sem quebrar.
-    'Entenda o mercado de skins de Counter-Strike 2': 'Understand the <span class="sem-quebra">Counter-Strike 2</span> skin market',
     'Entrou no Ranking pela nota média, sem ter ficado no Top 20 do dia no período.': "Made the Ranking by its average score, without being in the day's Top 20 during the period.",
     'Ex.: 70': 'E.g. 70',
     'Exterior': 'Exterior',
