@@ -1785,6 +1785,61 @@ def create_app() -> Flask:
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,
         )
 
+    @app.route("/capsulas")
+    def capsulas_page():
+        """Hub interativo de cápsulas de adesivos e autógrafos de Counter-Strike 2."""
+        scan = scan_store.load_last_scan()
+        candidatos = _candidatos_filtrados(
+            scan, com_historico=False, com_icone=False, formatar=False,
+            dedup_skin=True,
+        ) if scan else []
+        capsulas = [
+            dict(c) for c in candidatos
+            if c.get("category") in ("Cápsulas", "Cápsulas de autógrafo")
+        ]
+        descontos = _melhor_desconto_por_item(capsulas, minimo_pct=5.0)
+        total_adesivos = 0
+        total_autografos = 0
+        for cap in capsulas:
+            nome = cap.get("name") or ""
+            eh_autografo = cap.get("category") == "Cápsulas de autógrafo"
+            cap["capsula_tipo"] = "autografo" if eh_autografo else "adesivo"
+            if eh_autografo:
+                total_autografos += 1
+            else:
+                total_adesivos += 1
+            st = cases.case_status(nome)
+            ano = st.get("year")
+            if not ano:
+                m_ano = re.search(r"\b(20\d{2})\b", nome)
+                ano = int(m_ano.group(1)) if m_ano else 0
+            cap["capsula_ano"] = ano or 0
+            info = descontos.get(nome)
+            if info:
+                cap["melhor_loja"] = {
+                    **info,
+                    "url_ir": url_for("ir_parceiro", slug=info["slug"], item=nome),
+                    "url_calc": url_for(
+                        "calculadora_page",
+                        steam=f"{float(cap['price']):.2f}",
+                        loja=f"{float(info['preco_reais']):.2f}",
+                        item=nome,
+                    ),
+                }
+
+        _enriquecer_formatacao(capsulas)
+        _enriquecer_com_icone(capsulas)
+        capsulas.sort(key=lambda x: (-(x.get("score") or 0), float(x.get("price") or 0)))
+
+        return render_template(
+            "capsulas.html",
+            capsulas=capsulas,
+            total_capsulas=len(capsulas),
+            total_adesivos=total_adesivos,
+            total_autografos=total_autografos,
+            idade=scan_store.idade_txt(scan["ts"]) if scan else None,
+        )
+
     @app.route("/calculadora")
     def calculadora_page():
         """Calculadora de taxa da Steam (~15%) e revenda loja externa -> Steam."""
@@ -1852,7 +1907,7 @@ def create_app() -> Flask:
         base = request.url_root.rstrip("/")
         paginas = ["/", "/privacidade", "/status", "/changelog", "/api",
                   "/ranking", "/novidades", "/metodo", "/sobre", "/faq",
-                  "/glossario", "/como-usar", "/guias", "/caixas", "/calculadora",
+                  "/glossario", "/como-usar", "/guias", "/caixas", "/capsulas", "/calculadora",
                   *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
             f"  <url><loc>{_xml_escape(base + p)}</loc></url>" for p in paginas)

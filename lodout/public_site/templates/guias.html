@@ -28,6 +28,7 @@
       <div class="guia-meta-barra">
         {% if idade %}<span class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</span>{% endif %}
         <a class="link-com-seta" href="{{ url_for('caixas_page') }}">{{ t('Explorar todas as caixas') }} {{ icone("seta-direita") }}</a>
+        <a class="link-com-seta" href="{{ url_for('capsulas_page') }}">{{ t('Explorar cápsulas') }} {{ icone("seta-direita") }}</a>
         <a class="link-com-seta" href="{{ url_for('calculadora_page') }}">{{ t('Calculadora de taxas') }} {{ icone("seta-direita") }}</a>
       </div>
     </header>

@@ -1,0 +1,146 @@
+{% from "partials/_icons.html" import icone %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t('Cápsulas de adesivos e autógrafos de Counter-Strike 2 — Lodout') }}</title>
+  <meta name="description" content="{{ t('Compare cápsulas de adesivos de times e cápsulas de autógrafos de Counter-Strike 2 por Major, ano, preço no Mercado da Steam e nota explicada no Lodout.') }}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Lodout", "item": {{ request.url_root|tojson }}},
+      {"@type": "ListItem", "position": 2, "name": {{ t('Cápsulas')|tojson }}, "item": {{ request.base_url|tojson }}}
+    ]
+  }
+  </script>
+  {% if capsulas %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": {{ t('Cápsulas de Counter-Strike 2 acompanhadas no Lodout')|tojson }},
+    "numberOfItems": {{ capsulas|length }},
+    "itemListElement": [
+      {% for cap in capsulas[:20] %}
+      {"@type": "ListItem", "position": {{ loop.index }}, "name": {{ cap.name_fmt|tojson }}, "url": {{ (request.url_root.rstrip('/') ~ url_for('item_detail', name=cap.name))|tojson }}}{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ]
+  }
+  </script>
+  {% endif %}
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-texto pagina-guia-detalhe pagina-caixas pagina-capsulas">
+    {% include "partials/_aviso_idioma.html" %}
+    <p><a class="link-com-seta" href="{{ url_for('guias_index') }}">{{ icone("seta-esquerda") }} {{ t('Todos os guias') }}</a></p>
+
+    <header class="cabecalho-pagina">
+      <h1 class="titulo-pagina">{{ t('Cápsulas de Counter-Strike 2') }}</h1>
+      <p class="descricao-pagina">{{ t('Cápsulas de adesivos de times e cápsulas de autógrafos de Majors acompanhadas hoje pelo Lodout, com filtro por tipo, busca por campeonato ou ano, preço no Mercado da Steam e nota explicada.') }}</p>
+      <div class="guia-meta-barra">
+        {% if idade %}<span class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</span>{% endif %}
+        <a class="link-com-seta" href="{{ url_for('caixas_page') }}">{{ t('Explorar todas as caixas') }} {{ icone("seta-direita") }}</a>
+        <a class="link-com-seta" href="{{ url_for('calculadora_page') }}">{{ t('Simular taxas na calculadora') }} {{ icone("seta-direita") }}</a>
+      </div>
+    </header>
+
+    <section class="caixas-resumo" aria-label="{{ t('Resumo das cápsulas') }}">
+      <div class="caixas-kpi">
+        <span class="caixas-kpi-rotulo">{{ t('Acompanhadas hoje') }}</span>
+        <strong class="caixas-kpi-val">{{ total_capsulas }}</strong>
+      </div>
+      <div class="caixas-kpi">
+        <span class="caixas-kpi-rotulo">{{ t('Times e adesivos') }}</span>
+        <strong class="caixas-kpi-val">{{ total_adesivos }}</strong>
+      </div>
+      <div class="caixas-kpi">
+        <span class="caixas-kpi-rotulo">{{ t('Autógrafos') }}</span>
+        <strong class="caixas-kpi-val">{{ total_autografos }}</strong>
+      </div>
+    </section>
+
+    <section class="caixas-controles" aria-label="{{ t('Filtrar e ordenar cápsulas') }}">
+      <div class="caixas-abas" role="group" aria-label="{{ t('Filtrar por tipo de cápsula') }}">
+        <button type="button" class="caixas-aba caixas-aba-ativa" data-filtro-status="todas" aria-pressed="true">{{ t('Todas') }} <span class="caixas-aba-n">{{ total_capsulas }}</span></button>
+        <button type="button" class="caixas-aba" data-filtro-status="adesivo" aria-pressed="false">{{ t('Adesivos') }} <span class="caixas-aba-n">{{ total_adesivos }}</span></button>
+        <button type="button" class="caixas-aba" data-filtro-status="autografo" aria-pressed="false">{{ t('Autógrafos') }} <span class="caixas-aba-n">{{ total_autografos }}</span></button>
+      </div>
+      <div class="caixas-filtros-dir">
+        <label class="caixas-busca-wrap">
+          <span class="visualmente-oculto">{{ t('Buscar cápsula por Major, ano ou nome') }}</span>
+          <input id="caixas-busca" class="caixas-busca-input" type="search" placeholder="{{ t('Filtrar por Major ou ano...') }}" autocomplete="off">
+        </label>
+        <div class="caixas-ordenar" role="group" aria-label="{{ t('Ordenar cápsulas') }}">
+          <button type="button" class="caixas-ord-btn caixas-ord-ativa" data-ordenar="nota" aria-pressed="true">{{ t('Maior nota') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="preco" aria-pressed="false">{{ t('Menor preço') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="ano" aria-pressed="false">{{ t('Mais antigas') }}</button>
+        </div>
+      </div>
+    </section>
+
+    {% if capsulas %}
+    <ol class="guia-lista-itens caixas-lista" id="caixas-lista">
+      {% for c in capsulas %}
+      <li class="card guia-item-linha"
+          data-caixa-status="{{ c.capsula_tipo }}"
+          data-caixa-nome="{{ (c.name_fmt ~ ' ' ~ c.name ~ ' ' ~ (c.capsula_ano or ''))|lower }}"
+          data-caixa-nota="{{ c.score or 0 }}"
+          data-caixa-preco="{{ '%.4f'|format(c.price or 0) }}"
+          data-caixa-ano="{{ c.capsula_ano or 9999 }}">
+        <a class="guia-item-principal" href="{{ url_for('item_detail', name=c.name) }}">
+          <span class="icone-item-quadro{{ ' icone-item-quadro-com-imagem' if c.icon_url else '' }}{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}" aria-hidden="true">
+            <span class="icone-item-placeholder"></span>
+            {% if c.icon_url %}
+            <img class="icone-item" src="{{ c.icon_url|icone_1x }}" srcset="{{ c.icon_url|icone_1x }} 1x, {{ c.icon_url|icone_mini }} 2x" alt="" width="40" height="40" loading="lazy" decoding="async">
+            {% endif %}
+          </span>
+          <span class="guia-item-info">
+            <strong class="guia-item-nome" translate="no">{{ c.name_fmt }}</strong>
+            <span class="caixas-item-meta">
+              {% if c.capsula_tipo == 'autografo' %}
+              <span class="caixas-selo caixas-selo-auto">{{ t('Autógrafos') }}</span>
+              {% else %}
+              <span class="caixas-selo caixas-selo-desc">{{ t('Adesivos') }}</span>
+              {% endif %}
+              {% if c.capsula_ano %}<span class="caixas-meta-sep">{{ c.capsula_ano }}</span>{% endif %}
+              {% if c.reasons %}<span class="caixas-meta-sep">· {{ c.reasons[0]|motivo_fmt }}</span>{% endif %}
+            </span>
+          </span>
+        </a>
+        <div class="guia-item-metricas">
+          {% if c.melhor_loja %}
+          <a class="cartao-item-desconto-loja" href="{{ c.melhor_loja.url_calc }}" title="{{ t('Simular taxas e margem na calculadora') }}">−{{ c.melhor_loja.desconto_int }}% {{ c.melhor_loja.loja_nome }}</a>
+          {% endif %}
+          <span class="guia-item-preco">{{ c.price_fmt }}</span>
+          <span class="nota nota-mini{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota de hoje') }}: {{ c.score }}" aria-label="{{ t('{rotulo} {n} de 100', rotulo=t('Nota de hoje'), n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="status status-vazio" id="caixas-vazio" hidden>{{ t('Nenhuma cápsula corresponde a este filtro.') }}</p>
+    {% else %}
+    <p class="status status-vazio">{{ t('Nenhuma cápsula disponível na coleta atual.') }}</p>
+    {% endif %}
+
+    <p class="guia-disclaimer">{{ t('Os valores vêm de dados públicos do Mercado da Steam e mudam ao longo do dia. A nota resume fatores objetivos de liquidez, tendência e oferta, sem recomendação de compra nem promessa de lucro.') }}</p>
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+  <script src="{{ static_v('caixas.js') }}" defer></script>
+</body>
+</html>

@@ -26559,3 +26559,40 @@ main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
     transition: none;
   }
 }
+
+/* Wave 51: polimento mobile-first (linha horizontal de métricas nos cards de
+   /guias, /caixas e /capsulas + respiro nos KPIs mobile + selo Autógrafos) */
+html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+
+.caixas-kpi {
+  padding: 10px 10px;
+  min-width: 0;
+}
+
+.caixas-kpi-rotulo {
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.caixas-selo-auto {
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent-bright);
+}
+
+@media (min-width: 641px) {
+  html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .caixas-kpi {
+    padding: 12px 14px;
+  }
+}
