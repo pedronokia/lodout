@@ -871,4 +871,8 @@ TEXTOS = {
     'Comparar desgastes': 'Compare wears',
     'Comparar na mesma faixa de preço': 'Compare in the same price range',
     'Comparar todos': 'Compare all',
+    'Atalhos do ranking': 'Ranking shortcuts',
+    'Comparar Top 3': 'Compare Top 3',
+    'Mais próximos da Buff163': 'Closest to Buff163',
+    'Mais baratos fora da Steam': 'Cheaper outside Steam',
 }

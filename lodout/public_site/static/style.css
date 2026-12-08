@@ -26861,3 +26861,43 @@ table.tabela-comparar .comparar-loja-cell .rotulo-destaque-linha {
   font-size: var(--fs-xs);
   white-space: nowrap;
 }
+
+/* Wave 59: alinha lista de desgastes/similares sem recuo esquerdo em /item/<nome>
+   + linha de preço/Buff163 e barra de atalhos em /ranking */
+.pagina-texto .item-desgastes-card ul.item-desgastes-lista {
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.ranking-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 0 0 var(--sp-3);
+}
+
+.ranking-atalho-link {
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.ranking-item-sub {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-item-preco {
+  color: var(--text);
+  font-weight: 500;
+}
+
+@media (min-width: 641px) {
+  .ranking-item-sub {
+    margin-top: 3px;
+    padding-left: 52px;
+  }
+}

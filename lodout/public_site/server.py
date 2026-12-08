@@ -2225,6 +2225,17 @@ def create_app() -> Flask:
             it["name"] for fonte in (consistente["itens"], (atual or {}).get("items") or [],
                                      (anterior or {}).get("items") or [])
             for it in fonte if it.get("name")}))
+        nomes_rk = [it["name"] for it in consistente["itens"] if it.get("name")]
+        try:
+            lote_buff_rk = (
+                precos_lojas.precos_dos_itens(nomes_rk, ["buff163"])
+                if nomes_rk else {}
+            )
+            cambio_rk = catalogo.cambio() if lote_buff_rk else None
+        except Exception:
+            lote_buff_rk, cambio_rk = {}, None
+        usa_usd_rk = fmt.moeda_atual() == "USD"
+
         lista = []
         for pos, it in enumerate(consistente["itens"], start=1):
             atual_scan = por_nome_scan.get(it["name"])
@@ -2242,8 +2253,27 @@ def create_app() -> Flask:
                 motivo_enc = "frente_no_preco"
             else:
                 motivo_enc = "sem_fila"
+            preco_hoje_num = (atual_scan or {}).get("price")
+            buff_rk = None
+            pr_buff = (lote_buff_rk.get(it["name"]) or {}).get("buff163")
+            if pr_buff and cambio_rk and pr_buff.get("usd") and float(pr_buff["usd"]) > 0:
+                buff_usd = float(pr_buff["usd"])
+                buff_brl = buff_usd * cambio_rk
+                premio_rk = None
+                if (
+                    preco_hoje_num
+                    and 0 < float(preco_hoje_num) <= 8000.0
+                    and 0 < buff_brl <= 8000.0
+                ):
+                    premio_rk = int(round((float(preco_hoje_num) / buff_brl - 1.0) * 100.0))
+                buff_rk = {
+                    "preco_txt": fmt.usd(buff_usd) if usa_usd_rk else fmt.brl(buff_brl),
+                    "steam_premio_pct": premio_rk,
+                }
             lista.append({
                 "encomenda": sugestao_enc,
+                "buff163": buff_rk,
+                "tem_preco_hoje": preco_hoje_num is not None and float(preco_hoje_num) > 0,
                 "encomenda_motivo": motivo_enc,
                 "preco_hoje_fmt": fmt.brl((atual_scan or {}).get("price")),
                 "market_url": _MARKET_LISTING_URL.format(
@@ -2308,6 +2338,16 @@ def create_app() -> Flask:
             sem_fila_n=sum(1 for it in lista if it["encomenda_motivo"] == "sem_fila"),
             tamanho_top=len((atual or {}).get("items") or []),
             visiveis_por_bloco=_MOVIMENTO_VISIVEIS,
+            url_comparar_top3=(
+                url_for(
+                    "comparar",
+                    nomes=",".join(
+                        [x["name"] for x in lista if x.get("tem_pagina")][:3]
+                    ),
+                )
+                if sum(1 for x in lista if x.get("tem_pagina")) >= 2
+                else None
+            ),
         )
 
     @app.route("/admin/login", methods=["GET", "POST"])

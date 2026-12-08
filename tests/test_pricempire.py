@@ -318,3 +318,59 @@ def test_item_links_comparar_desgastes_e_similares(tmp_path, monkeypatch):
     assert "Comparar todos" in html_case
     assert "/comparar?nomes=" in html_case
     assert 'style="' not in html_case
+
+
+def test_ranking_exibe_buff163_e_atalho_comparar_top3(tmp_path, monkeypatch):
+    import time
+    from lodout.public_site import notas_historico
+
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(catalogo, "cambio", lambda *a, **kw: 5.0)
+    monkeypatch.setattr(precos_lojas, "_FRESCO_H", 999999.0)
+    agora = time.time()
+    precos_lojas.gravar(
+        "buff163",
+        {
+            "Glove Case": (10.0, 200),
+            "AK-47 | Slate (Field-Tested)": (4.0, 300),
+        },
+        agora,
+    )
+    monkeypatch.setattr(
+        scan_store,
+        "load_last_scan",
+        lambda *a, **kw: {
+            "ts": agora,
+            "results": [
+                {"name": "Glove Case", "price": 56.0, "score": 84, "pump_risk": {"level": "low"}},
+                {"name": "AK-47 | Slate (Field-Tested)", "price": 24.0, "score": 80, "pump_risk": {"level": "low"}},
+            ],
+        },
+    )
+    monkeypatch.setattr(
+        notas_historico,
+        "ranking_consistente",
+        lambda dias: {
+            "modo": "media",
+            "coletas": 10,
+            "desde": agora - 86400 * 7,
+            "itens": [
+                {"name": "Glove Case", "media": 84.0, "presenca_pct": 100, "dias_no_top": 7},
+                {"name": "AK-47 | Slate (Field-Tested)", "media": 80.0, "presenca_pct": 90, "dias_no_top": 6},
+            ],
+        },
+    )
+
+    app = server.create_app()
+    app.config["TESTING"] = True
+    c = app.test_client()
+
+    r = c.get("/ranking")
+    assert r.status_code == 200
+    html = r.get_data(as_text=True)
+    assert "Buff163" in html
+    assert "Steam +12%" in html
+    assert "Comparar Top 3" in html
+    assert "/comparar?nomes=" in html
+    assert "/guias/perto-da-buff163" in html
+    assert 'style="' not in html

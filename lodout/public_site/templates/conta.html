@@ -60,7 +60,7 @@
         <strong class="card-valor" data-total="valor">{{ tx.valor }}</strong>
         <span class="card-sub" data-total="valor_sub">{{ tx.valor_sub }}</span>
         {% if buff163_resumo %}
-        <span class="card-sub card-ref-buff163" title="{{ t('Referência global da Buff163 (via Pricempire) em {n} de {total} itens com preço.', n=buff163_resumo.cobertos, total=buff163_resumo.total_itens) }}">{{ t('Ref. Buff163:') }} {{ buff163_resumo.total_fmt }}{% if buff163_resumo.steam_premio_pct is not none %} · Steam {{ '%+d'|format(buff163_resumo.steam_premio_pct) }}%{% endif %}</span>
+        <span class="card-sub card-ref-buff163" title="{{ t('Referência global da Buff163 (via Pricempire) em {n} de {total} itens com preço.', n=buff163_resumo.cobertos, total=buff163_resumo.total_itens) }}">{{ t('Ref. Buff163:') }} <span class="sem-quebra">{{ buff163_resumo.total_fmt }}</span>{% if buff163_resumo.steam_premio_pct is not none %} · <span class="sem-quebra">Steam {{ '%+d'|format(buff163_resumo.steam_premio_pct) }}%</span>{% endif %}</span>
         {% endif %}
       </article>
       <article class="card conta-kpi">
