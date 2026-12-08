@@ -377,7 +377,7 @@
     {% if scan and scan_desatualizado %}
     <div class="banner-aviso" role="status">
       <span class="banner-aviso-icone" aria-hidden="true">{{ icone("aviso") }}</span>
-      <p class="banner-aviso-texto"><strong>{{ t('Preços atrasados, provavelmente por limite de acesso da Steam.') }}</strong> {{ t('Valores da última coleta completa.') }}</p>
+      <p class="banner-aviso-texto"><strong>{{ t('Preços atrasados.') }}</strong> {{ t('Os valores são da última coleta completa, de {dia}.', dia=destaque_dia|trad) if destaque_dia else t('Valores da última coleta completa.') }}</p>
       <a class="banner-aviso-link" href="{{ url_for('status') }}">{{ t('Ver status →') }}</a>
     </div>
     {% endif %}

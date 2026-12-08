@@ -3188,7 +3188,7 @@ def test_index_banner_scan_desatualizado(client, monkeypatch, tmp_path):
         scan_store, "load_last_scan", lambda: original_load(path=p))
     resp = client.get("/")
     body = resp.data.decode("utf-8")
-    assert "Preços atrasados, provavelmente por limite de acesso da Steam" in body
+    assert "Preços atrasados." in body and "Os valores são da última coleta completa, de " in body
     assert "status-scan-desatualizado" in body
     assert "1 item, coleta completa" in body
     # Atraso dito uma vez (28/11): só a faixa; a linha de status e o
@@ -3204,7 +3204,7 @@ def test_index_sem_banner_quando_scan_recente(client, monkeypatch, tmp_path):
                   "pump_risk": {"level": "low"}, "breakdown": []}]
     _salva_scan(tmp_path, monkeypatch, resultados)
     body = client.get("/").data.decode("utf-8")
-    assert "Preços atrasados, provavelmente por limite de acesso da Steam" not in body
+    assert "Preços atrasados." not in body
     assert "status-scan-recente" in body
 
 
