@@ -172,39 +172,40 @@ jobs:
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
               sudo docker exec -i -u lodout "$W" python - <<'PY'
-            import time
-            from lodout import scan_engine, signals, fonte_skinstrack, fonte_csmarket
-            NOMES = ["Fracture Case", "Desert Eagle | Heat Treated (Field-Tested)",
-                     "PP-Bizon | Osiris (Factory New)", "Revolution Case"]
-            d = lambda t: time.strftime("%Y-%m-%d %H:%M", time.gmtime(t))
-            for nome in NOMES:
-                print("\n=====", nome)
-                g = scan_engine._ler_pagina_guardada(nome)
-                h = sorted((g[1].get("price_history") or []) if g else [], key=lambda p: p["time"])
-                print("cópia gravada em", d(g[0]) if g else None, "| pontos", len(h),
-                      "| de", d(h[0]["time"]) if h else None, "a", d(h[-1]["time"]) if h else None)
-                if not h:
-                    continue
-                fim = h[-1]["time"]
-                jan = [p for p in h if p["time"] >= fim - 90 * 86400]
-                top = sorted(jan, key=lambda p: -p["price_median"])[:6]
-                print("6 maiores pontos em 90 dias:")
-                for p in top:
-                    print("  ", d(p["time"]), p["price_median"], "compras", p.get("purchases"))
-                print("drawdown só da cópia:", signals.drawdown(h))
-                dias = {}
-                for p in jan:
-                    dias.setdefault(int(p["time"] // 86400), []).append(p)
-                print("por dia (n, mín, máx, compras):")
-                for k in sorted(dias):
-                    ps = dias[k]
-                    print("  ", time.strftime("%m-%d", time.gmtime(k * 86400)), len(ps),
-                          min(p["price_median"] for p in ps), max(p["price_median"] for p in ps),
-                          sum(int(p.get("purchases") or 0) for p in ps))
-                print("série diária da reserva (últimos 12):", fonte_skinstrack.serie(nome)[-12:])
-                v = fonte_csmarket.vendas(nome)
-                print("vendas diárias (dólar), últimos 100 dias, a cada 5:",
-                      [(x[0][5:], round(x[1], 3), x[2]) for x in v[-100::5]])
+            import json, time
+            from lodout import scan_engine, scan_store, signals, fonte_skinstrack
+            scan = scan_store.load_last_scan() or {}
+            res = scan.get("results") or []
+            def tendencia(r):
+                for b in r.get("breakdown") or []:
+                    if b.get("factor") == "trend":
+                        return "rising" if b["delta"] > 0 else "falling"
+                return "stable"
+            def delta(dd, t):
+                if not dd: return 0
+                if dd["band"] == "at_high" and t in ("rising", "stable") and signals._DRAWDOWN_AT_HIGH_ENABLED: return 5
+                if dd["band"] == "deep" and t == "falling": return -5
+                if dd["band"] == "deep" and t == "rising": return 5
+                return 0
+            muda = []
+            for r in res:
+                g = scan_engine._ler_pagina_guardada(r["name"])
+                h = [p for p in ((g[1].get("price_history") or []) if g else []) if isinstance(p.get("time"), (int, float))]
+                fim = max((p["time"] for p in h), default=0)
+                h += [{"time": float(p[0]), "price_median": p[1], "purchases": None}
+                      for p in fonte_skinstrack.serie(r["name"]) if p[0] > fim and isinstance(p[1], (int, float))]
+                if len(h) < 30: continue
+                t = tendencia(r)
+                a = signals.drawdown(h); b = signals.drawdown(signals.daily_series(h))
+                da, db = delta(a, t), delta(b, t)
+                if a.get("band") != b.get("band") or da != db:
+                    muda.append((r.get("score"), r["name"], a.get("drawdown_pct"), a.get("band"), b.get("drawdown_pct"), b.get("band"), da, db))
+            print("itens no scan:", len(res), "| mudam de faixa ou de pontos:", len(muda),
+                  "| mudam de pontos:", sum(1 for m in muda if m[6] != m[7]))
+            top = sorted(res, key=lambda r: -(r.get("score") or 0))[:20]
+            nomes_top = {r["name"] for r in top}
+            for m in sorted(muda, key=lambda m: -(m[0] or 0)):
+                print(("TOP20 " if m[1] in nomes_top else "      ") + json.dumps(m, ensure_ascii=False))
             PY
               exit 0
             fi
