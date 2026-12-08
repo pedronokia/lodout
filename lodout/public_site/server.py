@@ -1697,6 +1697,10 @@ def create_app() -> Flask:
                             item=c["name"],
                         ),
                     }
+                    eh_cont = bool(c.get("is_container")) or c.get("category") in (
+                        "Caixas", "Cápsulas", "Cápsulas de autógrafo"
+                    )
+                    copia["grupo_oferta"] = "container" if eh_cont else "skin"
                     itens.append(copia)
             itens.sort(key=lambda x: (-x["melhor_loja"]["desconto_pct"], -(x.get("score") or 0)))
             itens = itens[:40]

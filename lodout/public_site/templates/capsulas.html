@@ -59,7 +59,7 @@
 
     <section class="caixas-resumo" aria-label="{{ t('Resumo das cápsulas') }}">
       <div class="caixas-kpi">
-        <span class="caixas-kpi-rotulo">{{ t('Acompanhadas hoje') }}</span>
+        <span class="caixas-kpi-rotulo">{{ t('Total hoje') }}</span>
         <strong class="caixas-kpi-val">{{ total_capsulas }}</strong>
       </div>
       <div class="caixas-kpi">
@@ -90,6 +90,16 @@
         </div>
       </div>
     </section>
+
+    <div class="caixas-anos-barra" role="group" aria-label="{{ t('Filtrar por ano do Major') }}">
+      <button type="button" class="caixas-ano-chip caixas-ano-ativo" data-filtro-ano="todos" aria-pressed="true">{{ t('Todos os anos') }}</button>
+      <button type="button" class="caixas-ano-chip" data-filtro-ano="2025" aria-pressed="false">2025</button>
+      <button type="button" class="caixas-ano-chip" data-filtro-ano="2024" aria-pressed="false">2024</button>
+      <button type="button" class="caixas-ano-chip" data-filtro-ano="2022" aria-pressed="false">2022</button>
+      <button type="button" class="caixas-ano-chip" data-filtro-ano="2021" aria-pressed="false">2021</button>
+      <button type="button" class="caixas-ano-chip" data-filtro-ano="legacy" aria-pressed="false">{{ t('Legacy (≤ 2019)') }}</button>
+      <span class="caixas-contagem-viva" id="caixas-contagem-viva" aria-live="polite" hidden></span>
+    </div>
 
     {% if capsulas %}
     <ol class="guia-lista-itens caixas-lista" id="caixas-lista">

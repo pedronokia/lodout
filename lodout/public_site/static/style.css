@@ -26596,3 +26596,67 @@ html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
     padding: 12px 14px;
   }
 }
+
+/* Wave 52: evita quebra no meio da palavra nos KPIs mobile, adiciona chips de
+   ano/Major em /capsulas e controles de filtro em /guias/mais-baratos-fora-da-steam */
+.caixas-kpi-rotulo {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.caixas-anos-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 0 16px;
+}
+
+.caixas-ano-chip {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.caixas-ano-chip:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.20);
+  color: var(--text-bright);
+}
+
+.caixas-ano-chip.caixas-ano-ativo {
+  background: color-mix(in srgb, var(--accent) 18%, rgba(255, 255, 255, 0.06));
+  border-color: color-mix(in srgb, var(--accent) 48%, rgba(255, 255, 255, 0.16));
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.caixas-contagem-viva {
+  margin-left: auto;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.caixas-contagem-viva[hidden] {
+  display: none;
+}
+
+.guia-ofertas-controles {
+  margin: 18px 0 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caixas-ano-chip {
+    transition: none;
+  }
+}

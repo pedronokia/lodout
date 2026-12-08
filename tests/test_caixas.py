@@ -86,3 +86,19 @@ def test_capsulas_esta_no_sitemap_rodape_e_guias(cliente):
     r_guias = cliente.get("/guias")
     assert r_guias.status_code == 200
     assert 'href="/capsulas"' in r_guias.get_data(as_text=True)
+
+
+def test_capsulas_tem_chips_de_major_e_js_com_desconto(cliente):
+    r = cliente.get("/capsulas")
+    assert r.status_code == 200
+    html = r.get_data(as_text=True)
+    assert 'data-filtro-ano="2025"' in html
+    assert 'data-filtro-ano="legacy"' in html
+    assert "Total hoje" in html
+
+    r_js = cliente.get("/static/caixas.js")
+    assert r_js.status_code == 200
+    js = r_js.get_data(as_text=True)
+    assert "data-filtro-ano" in js
+    assert "data-caixa-desconto" in js
+    assert ".style." not in js

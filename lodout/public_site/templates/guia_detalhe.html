@@ -61,9 +61,31 @@
     </header>
 
     {% if itens %}
-    <ol class="guia-lista-itens">
+    {% if guia.slug == 'mais-baratos-fora-da-steam' %}
+    {% set n_skins = itens|selectattr('grupo_oferta', 'equalto', 'skin')|list|length %}
+    {% set n_conts = itens|selectattr('grupo_oferta', 'equalto', 'container')|list|length %}
+    <section class="caixas-controles guia-ofertas-controles" aria-label="{{ t('Filtrar e ordenar ofertas') }}">
+      <div class="caixas-abas" role="group" aria-label="{{ t('Filtrar ofertas por tipo') }}">
+        <button type="button" class="caixas-aba caixas-aba-ativa" data-filtro-status="todas" aria-pressed="true">{{ t('Todos') }} <span class="caixas-aba-n">{{ itens|length }}</span></button>
+        <button type="button" class="caixas-aba" data-filtro-status="skin" aria-pressed="false">{{ t('Skins') }} <span class="caixas-aba-n">{{ n_skins }}</span></button>
+        <button type="button" class="caixas-aba" data-filtro-status="container" aria-pressed="false">{{ t('Caixas e cápsulas') }} <span class="caixas-aba-n">{{ n_conts }}</span></button>
+      </div>
+      <div class="caixas-filtros-dir">
+        <label class="caixas-busca-wrap">
+          <span class="visualmente-oculto">{{ t('Filtrar item pelo nome') }}</span>
+          <input id="caixas-busca" class="caixas-busca-input" type="search" placeholder="{{ t('Filtrar item...') }}" autocomplete="off">
+        </label>
+        <div class="caixas-ordenar" role="group" aria-label="{{ t('Ordenar ofertas') }}">
+          <button type="button" class="caixas-ord-btn caixas-ord-ativa" data-ordenar="desconto" aria-pressed="true">{{ t('Maior desconto') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="nota" aria-pressed="false">{{ t('Maior nota') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="preco" aria-pressed="false">{{ t('Menor preço') }}</button>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+    <ol class="guia-lista-itens"{% if guia.slug == 'mais-baratos-fora-da-steam' %} id="caixas-lista" data-ordem-padrao="desconto"{% endif %}>
       {% for c in itens %}
-      <li class="card guia-item-linha">
+      <li class="card guia-item-linha"{% if guia.slug == 'mais-baratos-fora-da-steam' and c.melhor_loja %} data-caixa-status="{{ c.grupo_oferta }}" data-caixa-nome="{{ (c.name_fmt ~ ' ' ~ c.name)|lower }}" data-caixa-nota="{{ c.score or 0 }}" data-caixa-preco="{{ '%.4f'|format(c.melhor_loja.preco_reais or 0) }}" data-caixa-desconto="{{ '%.2f'|format(c.melhor_loja.desconto_pct or 0) }}"{% endif %}>
         <a class="guia-item-principal" href="{{ url_for('item_detail', name=c.name) }}">
           <span class="icone-item-quadro{{ ' icone-item-quadro-com-imagem' if c.icon_url else '' }}{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}" aria-hidden="true">
             <span class="icone-item-placeholder"></span>
@@ -96,6 +118,9 @@
       </li>
       {% endfor %}
     </ol>
+    {% if guia.slug == 'mais-baratos-fora-da-steam' %}
+    <p class="status status-vazio" id="caixas-vazio" hidden>{{ t('Nenhum item corresponde a este filtro.') }}</p>
+    {% endif %}
     {% else %}
     <p class="status status-vazio">{{ t('Nenhum item atende a este critério na coleta atual.') }}</p>
     {% endif %}
@@ -120,5 +145,8 @@
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>
     {% include "partials/_rodape_links.html" %}
   </footer>
+  {% if guia.slug == 'mais-baratos-fora-da-steam' %}
+  <script src="{{ static_v('caixas.js') }}" defer></script>
+  {% endif %}
 </body>
 </html>
