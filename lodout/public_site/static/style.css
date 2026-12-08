@@ -26098,13 +26098,14 @@ main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-li
   flex-wrap: wrap;
 }
 
-.calc-res-linha dt {
+.pagina-texto.pagina-calculadora .calc-res-linha dt {
   margin: 0;
   font-size: var(--fs-xs);
+  font-weight: 500;
   color: var(--text-muted);
 }
 
-.calc-res-linha dd {
+.pagina-texto.pagina-calculadora .calc-res-linha dd {
   margin: 0;
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -26120,16 +26121,21 @@ main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-li
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.calc-res-destaque dd {
+.pagina-texto.pagina-calculadora .calc-res-destaque dt {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.pagina-texto.pagina-calculadora .calc-res-destaque dd {
   font-size: var(--fs-md);
   font-weight: 700;
 }
 
-.calc-res-linha dd.calc-val-pos {
+.pagina-texto.pagina-calculadora .calc-res-linha dd.calc-val-pos {
   color: var(--positive);
 }
 
-.calc-res-linha dd.calc-val-neg {
+.pagina-texto.pagina-calculadora .calc-res-linha dd.calc-val-neg {
   color: var(--danger);
 }
 
