@@ -25,7 +25,7 @@ from lodout import (
     gamedata, ranking, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
-from lodout import _paths, cotacoes, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, precos_lojas
+from lodout import _paths, cotacoes, expansao_skinstrack, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, precos_lojas
 
 # Fontes de fora da Steam (que barra a VM desde 28/11): nenhuma consulta à
 # Steam, ciclo diário, sem rodada rápida do Top 20.
@@ -703,7 +703,15 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         if falhas:
             _logger.info("Sem resultado neste ciclo (%d): %s", len(falhas),
                          ", ".join(falhas[:30]))
-        resultados = novos + mantidos
+        resultados_base = novos + mantidos
+        extras_expansao: list[dict] = []
+        if novos:
+            try:
+                ja_res = {r["name"] for r in resultados_base if r.get("name")}
+                extras_expansao = expansao_skinstrack.avaliar_expansao(ja_res)
+            except Exception:
+                _logger.warning("Expansão Skinstrack falhou", exc_info=True)
+        resultados = resultados_base + extras_expansao
         if novos:
             scan_store.save_last_scan("Todas as categorias", resultados)
             # Ordena ANTES de cortar: `resultados` vem na ordem do scan
@@ -733,7 +741,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                 for i, r in enumerate(ordenados) if r.get("name")]})
             try:
                 from lodout.public_site import oportunidades_alerta
-                oportunidades_alerta.verificar_e_enviar(resultados)
+                oportunidades_alerta.verificar_e_enviar(resultados_base)
             except Exception:
                 _logger.exception("Falha silenciosa ao processar alerta de oportunidades Discord")
             # Wave 19 (05/12): alerta pessoal dos favoritos no Discord de

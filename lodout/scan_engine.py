@@ -92,7 +92,8 @@ def scan_item(name: str, category: str | None = None,
              price_cache: "PriceCache | None" = None,
              fonte: str = "ambas",
              fator_preco: "float | None" = None,
-             ritmo: float = 1.0) -> dict | None:
+             ritmo: float = 1.0,
+             persistir_historico: bool = True) -> dict | None:
     """Avalia um item: preço, veredito, score + breakdown, riscos.
 
     `category` alimenta a exclusão de `pump_risk` por evento da Valve
@@ -198,12 +199,13 @@ def scan_item(name: str, category: str | None = None,
         tradable_restriction=meta.get("tradable_restriction"),
         best_ask=ob.get("best_ask") if ob else None,
     ) if page else steam_api.fair_value_verdict(lowest, median)
-    signals.record_item_price(name, lowest)
-    if volume:
-        signals.record_item_volume(name, volume)
     supply = ob.get("sell_count") if ob else None
-    if supply is not None:
-        signals.record_item_supply(name, supply)
+    if persistir_historico:
+        signals.record_item_price(name, lowest)
+        if volume:
+            signals.record_item_volume(name, volume)
+        if supply is not None:
+            signals.record_item_supply(name, supply)
 
     # Fator "Subindo/Caindo em todos os períodos" com MÉDIAS DO DIA
     # (2026-11-14), não com um ponto horário isolado: no modo sombra da
@@ -217,7 +219,7 @@ def scan_item(name: str, category: str | None = None,
     # manual _SKIN_TO_CASE nao cobre, sem sobrescrever o que ja' cobre.
     cs = cases.case_status(name, collection=meta.get("collection"))
     is_cont = cases.is_container(name)
-    vol_hist = signals.load_item_volume(name)
+    vol_hist = signals.load_item_volume(name) if persistir_historico else []
 
     # CSMarketAPI (30/11): a fonte dá a quantidade à venda de toda skin, e
     # "Muito mais à venda do que se vende (-10)" caía em 270 de 273 itens.

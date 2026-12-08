@@ -1059,7 +1059,7 @@ def create_app() -> Flask:
         if not _eh_bot_ou_prefetch():
             visits.registrar_item_aberto(name)
         _enriquecer_com_icone([item])
-        hist = signals.load_item_history(name)
+        hist = _historico_do_item(name)
         periodo_arg = request.args.get("periodo", "30")
         periodo_hist = int(periodo_arg) if periodo_arg in ("7", "30", "90") else 30
         hist_pontos = notas_historico.historico_combinado(
@@ -4238,6 +4238,25 @@ def _enriquecer_com_icone(candidatos: list[dict]) -> None:
             if c.get("icon") else None)
 
 
+
+
+def _historico_do_item(name: str) -> "list[dict]":
+    """Lê o histórico de preço do item (`item_history.json`); para itens da
+    expansão Skinstrack (que não gravam no JSON para não inflá-lo), recorre à
+    série diária local de `skinstrack/historico.sqlite3`."""
+    hist = signals.load_item_history(name)
+    if len(hist) >= 2 or not name:
+        return hist
+    try:
+        from lodout import fonte_skinstrack as _fs
+        pts = _fs.serie(name)
+    except Exception:
+        return hist
+    if len(pts) > len(hist):
+        return [{"ts": float(p[0]), "price": float(p[1])} for p in pts if len(p) >= 2 and p[1]]
+    return hist
+
+
 def _enriquecer_com_historico(candidatos: list[dict]) -> None:
     """Preenche `tendencia`/`sparkline` -- feito à parte de
     `_candidatos_filtrados` (acima) de propósito: ler o histórico de
@@ -4246,7 +4265,7 @@ def _enriquecer_com_historico(candidatos: list[dict]) -> None:
     desta função existir). Só chamar com a fatia que vai renderizar de
     verdade (a página atual, ou o grupo aberto)."""
     for c in candidatos:
-        hist = signals.load_item_history(c.get("name") or "")
+        hist = _historico_do_item(c.get("name") or "")
         c["tendencia"] = _tendencia_do_historico(hist)
         c["variacao_pct"] = _variacao_pct_do_historico(hist)
         c["sparkline"] = _sparkline_do_historico(hist, c["name"])
