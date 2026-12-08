@@ -73,6 +73,14 @@ GUIAS: tuple[GuiaDef, ...] = (
         introducao="Tendência de alta indica que o preço recente vem subindo em relação à janela anterior. Abaixo estão os itens com tendência de alta e melhor nota hoje no Lodout — lembre-se de conferir liquidez e histórico antes de qualquer decisão.",
         link_filtro={},
     ),
+    GuiaDef(
+        slug="perto-da-buff163",
+        titulo="Mais próximos da Buff163 hoje",
+        titulo_seo="Skins de Counter-Strike 2 na Steam mais próximas do preço da Buff163 — Lodout",
+        descricao="Itens de Counter-Strike 2 negociados no Mercado da Steam com o menor prêmio em relação à referência global da Buff163 hoje, com nota e diferença percentual.",
+        introducao="No Mercado da Steam, skins costumam custar acima da referência global de liquidez da Buff163. Abaixo estão os itens acompanhados hoje (dentro da faixa normal da Steam) cuja diferença entre Steam e Buff163 está mais baixa — apenas comparação objetiva, sem promessa de lucro.",
+        link_filtro={},
+    ),
 )
 
 GUIAS_POR_SLUG: dict[str, GuiaDef] = {g.slug: g for g in GUIAS}

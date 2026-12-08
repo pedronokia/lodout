@@ -42,6 +42,13 @@
         var db = parseFloat(b.getAttribute("data-caixa-desconto")) || 0;
         if (db !== da) return db - da;
       }
+      if (ordemAtual === "premio") {
+        var pra = parseFloat(a.getAttribute("data-caixa-premio"));
+        var prb = parseFloat(b.getAttribute("data-caixa-premio"));
+        if (!isFinite(pra)) pra = 999;
+        if (!isFinite(prb)) prb = 999;
+        if (pra !== prb) return pra - prb;
+      }
       if (ordemAtual === "desvio") {
         var va = parseFloat(a.getAttribute("data-caixa-desvio")) || 0;
         var vb = parseFloat(b.getAttribute("data-caixa-desvio")) || 0;

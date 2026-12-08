@@ -1029,7 +1029,8 @@ def create_app() -> Flask:
                 encomenda_sugestao=None,
                 taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
                 na_conta=na_conta,
-                parceiros_compra=_parceiros_com_preco(name)), na_conta)
+                parceiros_compra=_parceiros_com_preco(name),
+                ref_buff163=_referencia_buff163(name, item_cat.get("price"))), na_conta)
         # Página enxuta (21/11, pedido do usuário): sem gráficos, parecidos,
         # outras versões e histórico no ranking. Ícone só deste item.
         if scan:
@@ -1652,9 +1653,12 @@ def create_app() -> Flask:
         ) if scan else []
         lista = []
         descontos_lojas = _melhor_desconto_por_item(candidatos, minimo_pct=5.0)
+        perto_buff = _itens_perto_da_buff163(candidatos, limite=50)
         for g in guias.GUIAS:
             if g.slug == "mais-baratos-fora-da-steam":
                 total_g = len(descontos_lojas)
+            elif g.slug == "perto-da-buff163":
+                total_g = len(perto_buff)
             else:
                 total_g = len(guias.filtrar_itens(g.slug, candidatos, limite=50))
             lista.append({
@@ -1712,6 +1716,8 @@ def create_app() -> Flask:
                     itens.append(copia)
             itens.sort(key=lambda x: (-x["melhor_loja"]["desconto_pct"], -(x.get("score") or 0)))
             itens = itens[:40]
+        elif slug == "perto-da-buff163":
+            itens = _itens_perto_da_buff163(candidatos, limite=40)
         else:
             itens = guias.filtrar_itens(slug, candidatos, limite=30)
             if slug == "abaixo-da-media":
@@ -3326,17 +3332,69 @@ def _referencia_buff163(
     if not pr or not cambio:
         return None
     reais = pr["usd"] * cambio
-    diff_pct = None
-    if steam_brl and steam_brl > 0:
-        diff_pct = int(round((reais / float(steam_brl) - 1.0) * 100.0))
+    steam_premio_pct = None
+    # Evita distorção do teto de anúncio da Steam (~R$ 8.000+)
+    if steam_brl and 0 < float(steam_brl) <= 8000.0 and 0 < reais <= 8000.0:
+        steam_premio_pct = int(round((float(steam_brl) / reais - 1.0) * 100.0))
     return {
         "preco_reais": reais,
         "preco_txt": fmt.usd(pr["usd"]) if fmt.moeda_atual() == "USD" else fmt.brl(reais),
         "preco_usd_txt": fmt.usd(pr["usd"]),
         "anuncios": pr.get("anuncios"),
-        "diff_pct": diff_pct,
+        "steam_premio_pct": steam_premio_pct,
         "idade": scan_store.idade_txt(pr["ts"], now=agora),
     }
+
+
+def _itens_perto_da_buff163(
+    candidatos: "list[dict]",
+    limite: int = 40,
+    agora: "float | None" = None,
+) -> "list[dict]":
+    """Itens acompanhados (dentro do teto normal da Steam) com o menor prêmio
+    do Mercado da Steam frente à referência Buff163."""
+    if not candidatos:
+        return []
+    nomes = [c["name"] for c in candidatos if c.get("name")]
+    try:
+        lote = precos_lojas.precos_dos_itens(nomes, ["buff163"], agora=agora)
+        cambio = catalogo.cambio() if lote else None
+    except Exception:
+        return []
+    if not lote or not cambio:
+        return []
+    out = []
+    for c in candidatos:
+        nome = c.get("name")
+        steam_brl = c.get("price")
+        if not nome or not steam_brl or not (0 < float(steam_brl) <= 8000.0):
+            continue
+        pr = (lote.get(nome) or {}).get("buff163")
+        if not pr:
+            continue
+        buff_brl = pr["usd"] * cambio
+        if not (0 < buff_brl <= 8000.0):
+            continue
+        premio = round((float(steam_brl) / buff_brl - 1.0) * 100.0, 1)
+        if not (-15.0 <= premio <= 25.0):
+            continue
+        copia = dict(c)
+        copia["buff163_cmp"] = {
+            "preco_reais": buff_brl,
+            "preco_txt": fmt.usd(pr["usd"]) if fmt.moeda_atual() == "USD" else fmt.brl(buff_brl),
+            "preco_usd_txt": fmt.usd(pr["usd"]),
+            "premio_pct": premio,
+            "premio_int": int(round(premio)),
+            "url_calc": url_for(
+                "calculadora_page",
+                steam=f"{float(steam_brl):.2f}",
+                loja=f"{float(buff_brl):.2f}",
+                item=nome,
+            ),
+        }
+        out.append(copia)
+    out.sort(key=lambda x: (x["buff163_cmp"]["premio_pct"], -(x.get("score") or 0)))
+    return out[:limite]
 
 
 def _parceiros_com_preco(name: str, agora: "float | None" = None) -> "list[dict]":

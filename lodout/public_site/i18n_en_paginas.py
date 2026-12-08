@@ -856,4 +856,10 @@ TEXTOS = {
     'Maior preço': 'Highest price',
     'Ref. Buff163:': 'Buff163 ref.:',
     'Referência global de liquidez na Buff163 (via Pricempire), vista {quando}. Não altera a nota.': 'Global Buff163 liquidity reference (via Pricempire), seen {quando}. Does not affect the score.',
+    'Mais próximos da Buff163 hoje': 'Closest to Buff163 price today',
+    'Skins de Counter-Strike 2 na Steam mais próximas do preço da Buff163 — Lodout': 'Counter-Strike 2 skins on Steam closest to Buff163 price — Lodout',
+    'Itens de Counter-Strike 2 negociados no Mercado da Steam com o menor prêmio em relação à referência global da Buff163 hoje, com nota e diferença percentual.': 'Counter-Strike 2 items trading on the Steam Market with the lowest premium over the global Buff163 reference today, with score and percentage gap.',
+    'No Mercado da Steam, skins costumam custar acima da referência global de liquidez da Buff163. Abaixo estão os itens acompanhados hoje (dentro da faixa normal da Steam) cuja diferença entre Steam e Buff163 está mais baixa — apenas comparação objetiva, sem promessa de lucro.': "On the Steam Market, skins usually trade above the global Buff163 liquidity reference. Below are today's tracked items (within Steam's normal price range) with the smallest gap between Steam and Buff163 — objective comparison only, no promise of profit.",
+    'Mais próximos': 'Closest gap',
+    'Buff163: {preco}': 'Buff163: {preco}',
 }

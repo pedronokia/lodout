@@ -26745,3 +26745,14 @@ html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
   font-size: var(--fs-2xs);
   font-variant-numeric: tabular-nums;
 }
+
+/* Wave 56: largura ampla (980px) no hub /guias alinhada a /caixas e /capsulas
+   + destaque sutil quando o preço Steam está próximo da referência Buff163 */
+main.pagina-texto.pagina-guias {
+  max-width: 980px;
+}
+
+.card-ref-buff-ok {
+  color: var(--positive);
+  font-weight: 600;
+}

@@ -96,3 +96,48 @@ def test_pagina_do_item_exibe_ref_buff163_em_pt_e_en(monkeypatch, tmp_path):
     assert r_en.status_code == 200
     html_en = r_en.get_data(as_text=True)
     assert "Buff163 ref.:" in html_en
+
+
+def test_guia_perto_da_buff163_filtra_teto_steam_e_ordena(monkeypatch, tmp_path):
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(catalogo, "CAMBIO_FIXO", 5.70)
+    monkeypatch.setattr(precos_lojas, "_FRESCO_H", 999999.0)
+    agora = 1796760000.0
+    precos_lojas.gravar(
+        "buff163",
+        {
+            "Glove Case": (8.69, 4065),               # ~R$ 49,53 vs Steam R$ 55,42 -> +12%
+            "AK-47 | Slate (Field-Tested)": (3.68, 5672),  # ~R$ 20,98 vs Steam R$ 22,00 -> +5%
+            "M4A4 | Howl (Field-Tested)": (3750.0, 12),    # acima do teto Steam -> excluído
+        },
+        agora,
+    )
+    monkeypatch.setattr(
+        scan_store,
+        "load_last_scan",
+        lambda *a, **kw: {
+            "ts": agora,
+            "results": [
+                {"name": "Glove Case", "category": "Caixas", "price": 55.42, "score": 80, "pump_risk": {"level": "low"}},
+                {"name": "AK-47 | Slate (Field-Tested)", "category": "Rifles", "price": 22.00, "score": 78, "pump_risk": {"level": "low"}},
+                {"name": "M4A4 | Howl (Field-Tested)", "category": "Rifles", "price": 11132.00, "score": 40, "pump_risk": {"level": "low"}},
+            ],
+        },
+    )
+
+    app = server.create_app()
+    app.config["TESTING"] = True
+    c = app.test_client()
+
+    r = c.get("/guias/perto-da-buff163")
+    assert r.status_code == 200
+    html = r.get_data(as_text=True)
+    assert "AK-47 | Slate" in html
+    assert "Caixa de Luvas" in html or "Glove Case" in html
+    assert "Howl" not in html
+    assert "Steam +5%" in html
+    assert 'data-ordenar="premio"' in html
+    assert 'style="' not in html
+
+    r_sm = c.get("/sitemap.xml")
+    assert "/guias/perto-da-buff163</loc>" in r_sm.get_data(as_text=True)
