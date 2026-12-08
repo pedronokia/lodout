@@ -29,6 +29,7 @@
     <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>{{ t('Início') }}</a>
     <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
     <a href="{{ url_for('guias_index') }}"{% if request.endpoint in ('guias_index', 'guia_detalhe') %} aria-current="page"{% endif %}>{{ t('Guias') }}</a>
+    <a href="{{ url_for('calculadora_page') }}"{% if request.endpoint == 'calculadora_page' %} aria-current="page"{% endif %}>{{ t('Calculadora') }}</a>
     <a href="{{ url_for('novidades') }}"{% if request.endpoint == 'novidades' %} aria-current="page"{% endif %}>{{ t('Novidades') }}</a>
     <a href="{{ url_for('status') }}"{% if request.endpoint == 'status' %} aria-current="page"{% endif %}>Status</a>
     <a href="{{ url_for('changelog_page') }}"{% if request.endpoint == 'changelog_page' %} aria-current="page"{% endif %}>{{ t('Mudanças') }}</a>

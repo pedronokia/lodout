@@ -1707,13 +1707,29 @@ def create_app() -> Flask:
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,
         )
 
+    @app.route("/calculadora")
+    def calculadora_page():
+        """Calculadora de taxa da Steam (~15%) e revenda loja externa -> Steam."""
+        from lodout import portfolio as _portfolio
+        taxa_steam = float(_portfolio.STEAM_FEE)
+        cambio_usd = catalogo.cambio()
+        cambio_real = cambio_usd is not None and cambio_usd > 0
+        cambio_valor = round(float(cambio_usd), 2) if cambio_real else 5.50
+        return render_template(
+            "calculadora.html",
+            taxa_steam=taxa_steam,
+            taxa_steam_pct=round(taxa_steam * 100),
+            cambio_usd=cambio_valor,
+            cambio_real=cambio_real,
+        )
+
     @app.route("/sitemap.xml")
     @rate_limit.rate_limited(rate_limit.API_MAX_HITS, rate_limit.API_WINDOW_S)
     def sitemap():
         base = request.url_root.rstrip("/")
         paginas = ["/", "/privacidade", "/status", "/changelog", "/api",
                   "/ranking", "/novidades", "/metodo", "/sobre", "/faq",
-                  "/glossario", "/como-usar", "/guias",
+                  "/glossario", "/como-usar", "/guias", "/calculadora",
                   *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
             f"  <url><loc>{_xml_escape(base + p)}</loc></url>" for p in paginas)
