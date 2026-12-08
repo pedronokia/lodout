@@ -137,6 +137,16 @@ _REVERSAL_IN_CONTAINERS = False
 # dSp +0.007 / +0.0002 / -0.003 em 7d/90d/365d. Negative finding: fica.
 _DRAWDOWN_AT_HIGH_ENABLED = True
 
+# "Maior preço recente" (drawdown) pela série DIÁRIA ponderada por volume,
+# como o rel_ath (`_REL_ATH_DIARIO`). Achado de 08/12, aprovado pelo
+# usuário: o topo dos 90 dias saía de um ponto HORÁRIO com 1-3 compras
+# (Desert Eagle Heat Treated FT: R$ 77,63 com 3 compras num item de ~R$ 10,
+# "92% abaixo"; PP-Bizon Osiris FN: R$ 203,49 com 1 compra num de ~R$ 24).
+# Medido nos 282 itens ao vivo: 24 mudam 5 pontos, 1 do Top 20. Correção
+# de dado, não de peso; a queda real das caixas (Fracture R$ 4,20 -> 1,74
+# em volume alto) segue "funda" igual.
+_DRAWDOWN_DIARIO = True
+
 # Pesos de dois fatores SÓ em caixas/cápsulas (18/11, proposta aprovada
 # pelo usuário para MEDIR, não para aplicar): o backtest diário com medição
 # por fator mostrou, nas duas metades dos itens, que o bônus de "abaixo do
@@ -1026,6 +1036,11 @@ def drawdown(price_history: list[dict], window_days: int = 90) -> dict:
     window = [p for p in sorted_hist if p["time"] >= cutoff]
     if len(window) < 5:
         return {}
+    if _DRAWDOWN_DIARIO:
+        diario = daily_series(window)
+        if len(diario) >= 5:
+            window = diario
+            last_ts = window[-1]["time"]
     max_entry = max(window, key=lambda x: x["price_median"])
     max_price = max_entry["price_median"]
     current = window[-1]["price_median"]

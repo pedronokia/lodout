@@ -16,6 +16,8 @@ ENTRADAS = [
             "Gráfico de preço e nota do item: no celular, os valores dos eixos ficaram do tamanho do texto (antes quase ilegíveis) e o gráfico usa a largura toda, sem faixas vazias em cima e embaixo.",
             "Página inicial no celular: a legenda “Cores da borda” abre dentro da tela (abria pela metade para fora). Numa busca com uma página só, somem os botões apagados de “Anterior” e “Próxima”.",
             "Guias: no celular, preço e nota ficam um sobre o outro e o nome do item cabe numa linha; a nota ganhou o anel colorido, como no resto do site. No alerta do item, o exemplo de preço usa vírgula.",
+            "Nota mais justa em skins pouco negociadas: o motivo “abaixo do maior preço recente” usa o preço médio de cada dia, e não mais uma única compra fora da curva (a Desert Eagle Heat Treated aparecia “92% abaixo” por causa de 3 compras a R$ 77 num item de R$ 10). Muda 5 pontos em 24 itens.",
+            "Quando os preços atrasam, o aviso da página inicial diz de que dia são os valores, sem adivinhar o motivo.",
         ],
     },
     {

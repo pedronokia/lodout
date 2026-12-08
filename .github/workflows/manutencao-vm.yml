@@ -42,7 +42,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, historico]
+        options: [estado, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
         required: true
 
 permissions:
@@ -164,49 +164,6 @@ jobs:
               else
                 echo "a chave ainda não foi aceita pelo GitHub: a origem continua $(cd ~/skinvault && git remote get-url origin)"
               fi
-              exit 0
-            fi
-            if [ "$ACAO" = "historico" ]; then
-              # Só leitura (08/12): o histórico guardado de alguns itens, dia a
-              # dia, para achar ponto fora da curva no "maior preço recente".
-              W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
-              if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
-              sudo docker exec -i -u lodout "$W" python - <<'PY'
-            import json, time
-            from lodout import scan_engine, scan_store, signals, fonte_skinstrack
-            scan = scan_store.load_last_scan() or {}
-            res = scan.get("results") or []
-            def tendencia(r):
-                for b in r.get("breakdown") or []:
-                    if b.get("factor") == "trend":
-                        return "rising" if b["delta"] > 0 else "falling"
-                return "stable"
-            def delta(dd, t):
-                if not dd: return 0
-                if dd["band"] == "at_high" and t in ("rising", "stable") and signals._DRAWDOWN_AT_HIGH_ENABLED: return 5
-                if dd["band"] == "deep" and t == "falling": return -5
-                if dd["band"] == "deep" and t == "rising": return 5
-                return 0
-            muda = []
-            for r in res:
-                g = scan_engine._ler_pagina_guardada(r["name"])
-                h = [p for p in ((g[1].get("price_history") or []) if g else []) if isinstance(p.get("time"), (int, float))]
-                fim = max((p["time"] for p in h), default=0)
-                h += [{"time": float(p[0]), "price_median": p[1], "purchases": None}
-                      for p in fonte_skinstrack.serie(r["name"]) if p[0] > fim and isinstance(p[1], (int, float))]
-                if len(h) < 30: continue
-                t = tendencia(r)
-                a = signals.drawdown(h); b = signals.drawdown(signals.daily_series(h))
-                da, db = delta(a, t), delta(b, t)
-                if a.get("band") != b.get("band") or da != db:
-                    muda.append((r.get("score"), r["name"], a.get("drawdown_pct"), a.get("band"), b.get("drawdown_pct"), b.get("band"), da, db))
-            print("itens no scan:", len(res), "| mudam de faixa ou de pontos:", len(muda),
-                  "| mudam de pontos:", sum(1 for m in muda if m[6] != m[7]))
-            top = sorted(res, key=lambda r: -(r.get("score") or 0))[:20]
-            nomes_top = {r["name"] for r in top}
-            for m in sorted(muda, key=lambda m: -(m[0] or 0)):
-                print(("TOP20 " if m[1] in nomes_top else "      ") + json.dumps(m, ensure_ascii=False))
-            PY
               exit 0
             fi
             if [ "$ACAO" = "saude" ]; then

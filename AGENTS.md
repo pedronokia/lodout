@@ -424,6 +424,14 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   mostrou (notas_historico) com o preço 30 dias depois; primeiro
   resultado por volta de 17/12. Notas antes e depois de 22/11 usam
   réguas diferentes.
+- **"Maior preço recente" pela série diária (08/12, ok do usuário):** o
+  fator drawdown pegava como topo dos 90 dias um ponto HORÁRIO com 1-3
+  compras (Desert Eagle Heat Treated FT: R$ 77,63 num item de ~R$ 10,
+  "92% abaixo"). `signals._DRAWDOWN_DIARIO` usa a série diária ponderada
+  por volume, como o rel_ath. Medido ao vivo: 24 de 282 itens mudam 5
+  pontos (1 do Top 20). As caixas seguem "fundas" porque a queda delas é
+  real (Fracture Case R$ 4,20 -> 1,74 de agosto a novembro, ~25 mil
+  vendas/dia, confirmada pelas vendas diárias em dólar).
 - **Teste para a frente corrigido (Wave 17, 05/12):** ele lia o preço 30
   dias depois só das cópias da Steam, que pararam em ~27/11 (com fonte
   externa o scan não as renova) -- em 17/12 sairia com 0 pares. Agora o

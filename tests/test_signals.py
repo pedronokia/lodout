@@ -1214,3 +1214,26 @@ def test_multi_periodo_so_em_caixas():
     s_sub, _ = signals.enhanced_score({}, multi_trend=subindo, is_container=True)
     s_cai, _ = signals.enhanced_score({}, multi_trend=caindo, is_container=True)
     assert (s_sub, s_cai) == (60, 40)
+
+
+def test_drawdown_ignora_hora_isolada_com_poucas_compras():
+    """08/12: Desert Eagle Heat Treated FT tinha 1 hora a R$ 77,63 com 3
+    compras num item de ~R$ 10; o topo dos 90 dias era essa hora."""
+    dia = 86400
+    hist = [{"time": d * dia, "price_median": 10.0, "purchases": 200}
+            for d in range(60)]
+    # Pontos horários no fim, como a Steam serve no último mês.
+    for h in range(24 * 20):
+        hist.append({"time": 60 * dia + h * 3600, "price_median": 6.0,
+                     "purchases": 8})
+    hist.append({"time": 70 * dia + 3 * 3600 + 1, "price_median": 77.63,
+                 "purchases": 3})
+    bruto = signals.drawdown(hist)
+    assert bruto["drawdown_pct"] == 40.0  # dia ponderado: topo R$ 10
+    assert bruto["max_price"] == 10.0
+    assert bruto["band"] == "deep"
+    signals._DRAWDOWN_DIARIO = False
+    try:
+        assert signals.drawdown(hist)["max_price"] == 77.63
+    finally:
+        signals._DRAWDOWN_DIARIO = True
