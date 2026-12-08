@@ -319,6 +319,9 @@ def test_comparar(dados, monkeypatch):
         "ts": AGORA - 4 * DIA, "items": [{"name": n, "score": 60, "position": i}
                                          for i, n in enumerate(nomes)]})
     _api(monkeypatch)
+    # A listagem falsa é de 01/12: com o relógio real, a sondagem de 08/12
+    # a veria como dado parado.
+    monkeypatch.setattr(fc.time, "time", lambda: AGORA)
     gravou = []
     monkeypatch.setattr(signals, "record_item_price", lambda *a, **k: gravou.append(a))
     saida = io.StringIO()
@@ -555,3 +558,76 @@ def test_aviso_de_ciclo_vazio_cita_a_fonte(monkeypatch):
     assert any("fonte de preços sem dado disponível. Ciclo encerrado" in a
                for a in avisos)
     assert not any("Steam fora do ar" in a for a in avisos)
+
+
+# ── Sondagem (08/12): fonte congelada não gasta o ciclo inteiro ─────
+
+def _listagem_parada():
+    lst = _listagem(disponivel=False)
+    lst["listings"][1]["timestamp"] = "2026-11-29T05:30:00Z"
+    return lst
+
+
+def test_preparar_para_depois_das_sondas_sem_dado_fresco(dados, monkeypatch, caplog):
+    nomes = _calibravel(monkeypatch)
+    chamadas = []
+    _api(monkeypatch, listagem=_listagem_parada(), chamadas=chamadas)
+    with caplog.at_level(logging.WARNING):
+        ctx = fc.preparar(nomes, AGORA)
+    listagens = [u for u, _p in chamadas if u.endswith("/v2/listings/latest/aggregate")]
+    assert len(listagens) == fc._SONDA_N
+    assert fc.disponiveis(ctx, nomes) == 0
+    estado = fc._ler_estado()
+    assert estado["ultimo_ciclo"]["fonte_parada"] is True
+    assert estado["ultimo_ciclo"]["listagens"] == fc._SONDA_N
+    parada = fc.fonte_parada()
+    assert parada["detectado_em"] == AGORA
+    assert parada["desde"] == pytest.approx(fc._ts_iso("2026-11-29T05:30:00Z"))
+    assert "sem dado fresco" in caplog.text
+
+    # No ciclo seguinte, ainda parada: guarda a 1ª detecção.
+    fc.preparar(nomes, AGORA + 25 * 3600)
+    assert fc.fonte_parada()["detectado_em"] == AGORA
+    assert fc.fonte_parada()["ultima_sonda"] == AGORA + 25 * 3600
+
+    # A fonte volta: a sondagem limpa a marca e o ciclo busca tudo.
+    volta = AGORA + 50 * 3600
+    lst = _listagem()
+    lst["listings"][1]["timestamp"] = fc.time.strftime(
+        "%Y-%m-%dT%H:%M:%SZ", fc.time.gmtime(volta - 3600))
+    chamadas.clear()
+    _api(monkeypatch, listagem=lst, chamadas=chamadas)
+    fc.preparar(nomes, volta)
+    assert fc.fonte_parada() is None
+    assert len([u for u, _p in chamadas if u.endswith("/v2/listings/latest/aggregate")]) == 30
+
+
+def test_listagem_fresca():
+    agora = 1_800_000_000.0
+    base = {"disponivel": True, "ask": 2.0, "ts": agora - 3600}
+    assert fc.listagem_fresca(base, agora)
+    assert fc.listagem_fresca({**base, "ts": None}, agora)
+    assert not fc.listagem_fresca({**base, "ts": agora - 13 * 3600}, agora)
+    assert not fc.listagem_fresca({**base, "disponivel": False}, agora)
+    assert not fc.listagem_fresca({**base, "ask": None}, agora)
+    assert not fc.listagem_fresca({}, agora) and not fc.listagem_fresca(None, agora)
+
+
+def test_uma_sonda_fresca_basta_para_seguir(dados, monkeypatch):
+    """Itens sem anúncio de verdade (ex.: luva rara) não param o ciclo:
+    basta uma das sondas vir fresca."""
+    nomes = _calibravel(monkeypatch)
+    chamadas = []
+    respostas = iter([_listagem_parada()] * 4 + [_listagem()] * 100)
+
+    def falso(url, params=None, **kw):
+        chamadas.append(url)
+        if url.endswith("/v2/account"):
+            return _Resp(200, {"usage": {"remaining": 5000}})
+        if url.endswith("/v2/listings/latest/aggregate"):
+            return _Resp(200, next(respostas))
+        return _Resp(200, _dias())
+    monkeypatch.setattr(fc, "_http_get", falso)
+    fc.preparar(nomes, AGORA)
+    assert len([u for u in chamadas if u.endswith("/v2/listings/latest/aggregate")]) == 30
+    assert fc.fonte_parada() is None

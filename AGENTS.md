@@ -346,6 +346,17 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `csmarket_livro_completo`. Sem Skinstrack fresco, o ciclo não roda (como
   antes). Diagnóstico sem SSH: workflow `teste-csmarketapi` modo `csmarket`
   (~5 créditos) mostra `available` e `timestamp` crus.
+  **Sondagem antes de gastar (08/12, ok do usuário):** em 07/12 o ciclo
+  pagou ~600 créditos em dado parado. Agora as `_SONDA_N` (5) primeiras
+  listagens pagas de `preparar` (ciclo e rodada do Top 20) são o teste: se
+  nenhuma vier com preço e `timestamp` da fonte de menos de
+  `_SONDA_FRESCO_H` (12 h, `listagem_fresca`), o resto não é consultado, o
+  estado ganha `fonte_parada` {desde, detectado_em, ultima_sonda} e o
+  `ultimo_ciclo` leva `fonte_parada: true`; uma sonda fresca limpa a marca.
+  Custo de um ciclo com a fonte parada: 5 créditos. Aparece no `/admin`
+  ("Fonte principal parada") e em `cobertura.fonte_parada`. Os preços da
+  DMarket (mesma API, `precos_lojas`) também param: nada de consulta com
+  `fonte_parada`, e a loja para sozinha após 5 respostas sem preço fresco.
   **1ª coleta real (01/12 18:43 UTC, 4,6 min, 0 pausas 429):** 274 com dado
   novo + 8 mantidos = 282 no ar; 14 falhas (as 8 previstas + 6 novas: as 3
   cápsulas Singapore 2026, EMS Katowice 2014 Legends, ★ Hand Wraps Cobalt
@@ -687,7 +698,10 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   **DMarket** pela API de preços (`markets=DMARKET`, 1 crédito por loja por
   item; o parâmetro se repete, vírgula dá 422; 404 e erro não cobram),
   depois da coleta e só com a sobra (`precos_lojas.orcamento`: guarda
-  `_RESERVA` + 400 créditos por dia que falta no mês para a nota);
+  `_RESERVA` + 400 créditos por dia que falta no mês para a nota). Desde
+  08/12 a linha guarda a hora do DADO na fonte (`timestamp`, nunca no
+  futuro), não a da busca: o "visto há N h" diz a idade real, e dado de
+  mais de 36 h não vira preço;
   **Skinport/CSFloat** pelos arquivos públicos por loja (1 download a cada
   20 h, ~49 mil e ~41 mil itens; não há arquivo de DMarket nem Tradeit).
   Skinport e CSFloat só aparecem quando o usuário se cadastrar como

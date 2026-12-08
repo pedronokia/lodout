@@ -24,7 +24,7 @@ import time
 # (só com time()), e a home quebrava com 500 lá.
 from time import perf_counter as _relogio
 import urllib.parse
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from functools import wraps
 from pathlib import Path
 from xml.sax.saxutils import escape as _xml_escape
@@ -3153,6 +3153,7 @@ def _cobertura_coleta(ultimo_ciclo: "dict | None") -> dict:
     mantidos = int(ultimo_ciclo.get("mantidos") or 0)
     falhas = ultimo_ciclo.get("falhas") or []
     gasto = fonte_csmarket._ler_estado().get("ultimo_ciclo") or {}
+    parada = fonte_csmarket.fonte_parada()
     gastos = int(gasto.get("listagens") or 0) + int(gasto.get("historicos") or 0)
     cobertura = round(100 * itens / alvos, 1) if alvos else None
     estimado = gastos * 30 if gastos else None
@@ -3167,6 +3168,11 @@ def _cobertura_coleta(ultimo_ciclo: "dict | None") -> dict:
         "creditos_estimados_mes": estimado,
         "plano_creditos_mes": 20000,
         "estimativa_acima_do_plano": estimado is not None and estimado > 20000,
+        # Sondagem de 08/12: a fonte respondeu, mas com dado parado.
+        "fonte_parada": parada,
+        "fonte_parada_desde_txt": (
+            datetime.fromtimestamp(float(parada["desde"]), timezone.utc).strftime("%d/%m %H:%M UTC")
+            if parada and isinstance(parada.get("desde"), (int, float)) else None),
     }
 
 

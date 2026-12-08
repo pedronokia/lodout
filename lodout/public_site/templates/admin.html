@@ -170,7 +170,7 @@
     {#- Saiu do /status e do /api/health públicos em 05/12 (pedido do
         usuário: "temos que nos proteger"). #}
     {% if cobertura and cobertura.alvos %}
-    <p>Cobertura da última coleta: {{ "%.1f"|format(cobertura.cobertura_pct)|replace(".", ",") }}%{% if cobertura.falhas %}, {{ cobertura.falhas }} sem dado{% endif %}.{% if cobertura.creditos_estimados_mes %} No ritmo atual, a fonte usa ~{{ "{:,}".format(cobertura.creditos_estimados_mes)|replace(",", ".") }} dos {{ "{:,}".format(cobertura.plano_creditos_mes)|replace(",", ".") }} créditos mensais.{% endif %}{% if cobertura.abaixo_de_97_pct %} <strong>Abaixo de 97%.</strong>{% endif %}{% if cobertura.estimativa_acima_do_plano %} <strong>Acima do plano grátis.</strong>{% endif %}</p>
+    <p>Cobertura da última coleta: {{ "%.1f"|format(cobertura.cobertura_pct)|replace(".", ",") }}%{% if cobertura.falhas %}, {{ cobertura.falhas }} sem dado{% endif %}.{% if cobertura.creditos_estimados_mes %} No ritmo atual, a fonte usa ~{{ "{:,}".format(cobertura.creditos_estimados_mes)|replace(",", ".") }} dos {{ "{:,}".format(cobertura.plano_creditos_mes)|replace(",", ".") }} créditos mensais.{% endif %}{% if cobertura.abaixo_de_97_pct %} <strong>Abaixo de 97%.</strong>{% endif %}{% if cobertura.estimativa_acima_do_plano %} <strong>Acima do plano grátis.</strong>{% endif %}{% if cobertura.fonte_parada %} <strong>Fonte principal parada{% if cobertura.fonte_parada_desde_txt %} (dado mais novo de {{ cobertura.fonte_parada_desde_txt }}){% endif %}: só as listagens de teste foram cobradas.</strong>{% endif %}</p>
     {% endif %}
     {% if rodada_top %}
     <p>Última rodada do Top 20 entre coletas: {{ rodada_top.itens }} de {{ rodada_top.alvos }} itens.</p>

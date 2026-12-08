@@ -60,6 +60,12 @@ _CALIBRA_MIN = 30
 _CALIBRA_DIAS = 10
 _CAMBIO_FAIXA = (3.0, 9.0)
 _TIMEOUT_S = 60.0
+# Sondagem (08/12): em 07/12 a fonte congelou e o ciclo pagou ~280
+# listagens antes de cair para a reserva. Agora as `_SONDA_N` primeiras
+# listagens pagas do ciclo servem de teste: se nenhuma vier com preço e
+# dado da fonte com menos de `_SONDA_FRESCO_H`, o resto não é consultado.
+_SONDA_N = 5
+_SONDA_FRESCO_H = 12.0
 
 _CONTEXTO: dict = {}
 
@@ -402,6 +408,23 @@ def calibrar(nomes: "list[str]") -> dict:
 
 # ── Preparar o ciclo ─────────────────────────────────────────────────
 
+def listagem_fresca(lst: "dict | None", agora: float,
+                    horas: float = _SONDA_FRESCO_H) -> bool:
+    """Listagem com preço e com dado da fonte de menos de `horas`. Sem a
+    hora da fonte, vale o `disponivel` (a API sempre a mandou até aqui)."""
+    if not lst or not lst.get("disponivel") or not lst.get("ask"):
+        return False
+    ts = lst.get("ts")
+    return not isinstance(ts, (int, float)) or agora - float(ts) < horas * 3600
+
+
+def fonte_parada() -> "dict | None":
+    """{desde, detectado_em, sondas} se a última sondagem achou a fonte
+    parada; None se ela respondeu com dado fresco."""
+    dados = _ler_estado().get("fonte_parada")
+    return dados if isinstance(dados, dict) else None
+
+
 def _carregar_listagens() -> dict:
     dados = _paths.load_json_record(_arq_listagens(), {})
     return dados if isinstance(dados, dict) else {}
@@ -431,6 +454,8 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
     buscas = _buscas()
     renova = _RENOVA_H if renovar_h is None else float(renovar_h)
     gastos = {"listagens": 0, "historicos": 0, "erros": 0}
+    sonda = {"feitas": 0, "frescas": 0, "mais_novo": None}
+    parada = False
     if gastar:
         resta = creditos_restantes()
         if resta is None:
@@ -451,6 +476,19 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
                     listagens[nome] = {**lst, "busca_ts": agora}
                     orcamento -= 1
                     gastos["listagens"] += 1
+                    if sonda["feitas"] < _SONDA_N:
+                        sonda["feitas"] += 1
+                        sonda["frescas"] += listagem_fresca(lst, agora)
+                        ts = lst.get("ts")
+                        if isinstance(ts, (int, float)):
+                            sonda["mais_novo"] = max(sonda["mais_novo"] or 0.0, float(ts))
+                        if sonda["feitas"] == _SONDA_N and not sonda["frescas"]:
+                            parada = True
+                            _logger.warning(
+                                "CSMarketAPI: %d listagens de teste sem dado fresco "
+                                "(mais novo: %s); parando as consultas deste ciclo",
+                                _SONDA_N, sonda["mais_novo"])
+                            break
                     # Grava aos poucos: uma parada no meio (30/11: a
                     # comparação passou dos 10 min da manutenção) não joga
                     # fora os créditos já gastos.
@@ -489,7 +527,16 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
     if ptax:
         estado["ptax_ultimo"] = ptax
     estado["cambio_ultimo"] = cambio
-    estado[registrar_em] = {"ts": agora, **gastos}
+    estado[registrar_em] = {"ts": agora, **gastos, "fonte_parada": parada}
+    if parada:
+        anterior = estado.get("fonte_parada") if isinstance(estado.get("fonte_parada"), dict) else {}
+        estado["fonte_parada"] = {
+            "desde": anterior.get("desde") or sonda["mais_novo"],
+            "detectado_em": anterior.get("detectado_em") or agora,
+            "ultima_sonda": agora, "sondas": _SONDA_N}
+    elif sonda["frescas"]:
+        if estado.pop("fonte_parada", None):
+            _logger.info("CSMarketAPI: fonte voltou com dado fresco")
     _gravar_json(_arq_estado(), estado)
     recentes = {n: l for n, l in listagens.items()
                 if agora - float(l.get("busca_ts") or 0) < 36 * 3600}
