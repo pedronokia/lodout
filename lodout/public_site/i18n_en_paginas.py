@@ -866,4 +866,9 @@ TEXTOS = {
     'menor diferença nesta linha': 'smallest gap in this row',
     'Menor preço externo': 'Lowest external price',
     'maior desconto nesta linha': 'biggest discount in this row',
+    'Referência global da Buff163 (via Pricempire) em {n} de {total} itens com preço.': 'Global Buff163 reference (via Pricempire) across {n} of {total} priced items.',
+    'Referência global na Buff163 (via Pricempire)': 'Global Buff163 reference (via Pricempire)',
+    'Comparar desgastes': 'Compare wears',
+    'Comparar na mesma faixa de preço': 'Compare in the same price range',
+    'Comparar todos': 'Compare all',
 }

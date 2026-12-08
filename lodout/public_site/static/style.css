@@ -26837,3 +26837,27 @@ table.tabela-comparar .comparar-loja-cell .rotulo-destaque-linha {
   margin-left: 0;
   margin-top: 2px;
 }
+
+/* Wave 58: Ref. Buff163 por linha em /conta + cabeçalho com link 1-clique
+   para /comparar nos cartões de desgastes e itens parecidos em /item/<nome> */
+.conta-row-buff {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-desgastes-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.item-desgastes-comparar {
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}

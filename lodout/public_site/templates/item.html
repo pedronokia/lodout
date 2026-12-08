@@ -234,7 +234,12 @@
 
     {% if outros_desgastes %}
     <section class="card item-desgastes-card" aria-labelledby="titulo-outros-desgastes">
-      <h2 class="item-desgastes-titulo" id="titulo-outros-desgastes">{{ t('Outros desgastes desta skin') }}</h2>
+      <div class="item-desgastes-topo">
+        <h2 class="item-desgastes-titulo" id="titulo-outros-desgastes">{{ t('Outros desgastes desta skin') }}</h2>
+        {% if url_comparar_desgastes %}
+        <a class="link-com-seta item-desgastes-comparar" href="{{ url_comparar_desgastes }}">{{ t('Comparar desgastes') }} {{ icone("seta-direita") }}</a>
+        {% endif %}
+      </div>
       <ul class="item-desgastes-lista">
         {% for dg in outros_desgastes %}
         <li>
@@ -243,6 +248,29 @@
             <span class="item-desgaste-dados">
               <span class="item-desgaste-preco">{{ dg.price_fmt }}</span>
               {% if dg.score is not none %}<span class="item-desgaste-nota nota-{{ dg.score|nota_classe }}">{{ dg.score }}</span>{% endif %}
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    {% if similares_comparar %}
+    <section class="card item-desgastes-card item-similares-card" aria-labelledby="titulo-similares-comparar">
+      <div class="item-desgastes-topo">
+        <h2 class="item-desgastes-titulo" id="titulo-similares-comparar">{{ t('Comparar na mesma faixa de preço') }}</h2>
+        {% if url_comparar_similares %}
+        <a class="link-com-seta item-desgastes-comparar" href="{{ url_comparar_similares }}">{{ t('Comparar todos') }} {{ icone("seta-direita") }}</a>
+        {% endif %}
+      </div>
+      <ul class="item-desgastes-lista">
+        {% for sim in similares_comparar %}
+        <li>
+          <a class="item-desgaste-pill" href="{{ sim.url_comparar }}">
+            <span class="item-desgaste-nome" translate="no">{{ sim.name_fmt }}</span>
+            <span class="item-desgaste-dados">
+              <span class="item-desgaste-preco">{{ sim.price_fmt }}</span>
+              <span class="item-desgaste-nota nota-{{ sim.score|nota_classe }}">{{ sim.score }}</span>
             </span>
           </a>
         </li>

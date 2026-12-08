@@ -17,7 +17,7 @@ from flask import (
     send_file, session, url_for,
 )
 
-from lodout import portfolio, scan_store
+from lodout import portfolio, precos_lojas, scan_store
 from lodout.localization import localize_name as _localize_name_pt
 from lodout.public_site.i18n import nome_item as localize_name
 from lodout.prices import PriceCache
@@ -443,6 +443,7 @@ def conta():
         estado_inv["em_andamento"] = False
     avaliacao = _formatar_linhas(avaliacao_bruta, meta)
     avaliacao["fora_n"] = len({r["name"] for r in avaliacao["rows"] if r.get("fora_desde")})
+    buff163_resumo = _enriquecer_buff163_conta(avaliacao["rows"])
     # `usuario` NÃO é passado aqui de propósito (2026-10-27): o context
     # processor `_inject_usuario` (server.py) já busca o mesmo
     # `user_store.get_user(steamid)` pra TODO template com sessão ativa
@@ -467,6 +468,7 @@ def conta():
         idade_precos=_idade_dos_precos(quandos),
         taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
         conta_patente=conta_patente,
+        buff163_resumo=buff163_resumo,
     )
 
 
@@ -475,6 +477,71 @@ def conta():
 # total muda), então reabrir a conta minutos depois repetia o mesmo
 # "+R$ X desde a última vez" (revisão 2026-11-16).
 _MUDANCA_IDADE_MIN_S = 20 * 3600
+
+
+
+
+def _enriquecer_buff163_conta(rows: "list[dict]") -> "dict | None":
+    """Anexa a referência global da Buff163 (via Pricempire/SQLite local) em
+    cada linha da carteira e devolve o resumo consolidado do inventário.
+    Zero chamada externa por visitante."""
+    if not rows:
+        return None
+    nomes = list(dict.fromkeys(r.get("name") for r in rows if r.get("name")))
+    if not nomes:
+        return None
+    try:
+        lote = precos_lojas.precos_dos_itens(nomes, ["buff163"])
+        cambio = catalogo.cambio() if lote else None
+    except Exception:
+        return None
+    if not lote or not cambio:
+        return None
+
+    usa_usd = fmt.moeda_atual() == "USD"
+    total_buff_brl = 0.0
+    total_buff_usd = 0.0
+    total_steam_pareado = 0.0
+    cobertos_nomes: set[str] = set()
+    com_preco_nomes: set[str] = set()
+
+    for row in rows:
+        nome = row.get("name") or ""
+        qtd = int(row.get("quantity") or 1)
+        steam_unit = row.get("price")
+        tem_steam = steam_unit is not None and float(steam_unit) > 0
+        if tem_steam and not row.get("fora_desde"):
+            com_preco_nomes.add(nome)
+        pr = (lote.get(nome) or {}).get("buff163")
+        if not pr or not pr.get("usd") or float(pr["usd"]) <= 0:
+            continue
+        usd = float(pr["usd"])
+        brl = usd * cambio
+        row["buff163_fmt"] = fmt.usd(usd) if usa_usd else fmt.brl(brl)
+        row["buff163_total_fmt"] = (
+            fmt.usd(usd * qtd) if usa_usd else fmt.brl(brl * qtd)
+        )
+        if tem_steam and not row.get("fora_desde"):
+            cobertos_nomes.add(nome)
+            total_buff_brl += brl * qtd
+            total_buff_usd += usd * qtd
+            total_steam_pareado += float(steam_unit) * qtd
+
+    if not cobertos_nomes or total_buff_brl <= 0:
+        return None
+
+    steam_premio_pct = None
+    if total_steam_pareado > 0:
+        pct = int(round((total_steam_pareado / total_buff_brl - 1.0) * 100.0))
+        if -95 <= pct <= 500:
+            steam_premio_pct = pct
+
+    return {
+        "total_fmt": fmt.usd(total_buff_usd) if usa_usd else fmt.brl(total_buff_brl),
+        "steam_premio_pct": steam_premio_pct,
+        "cobertos": len(cobertos_nomes),
+        "total_itens": len(com_preco_nomes) or len(cobertos_nomes),
+    }
 
 
 def _mudanca_recente(serie: "list[dict]", agora: "float | None" = None) -> "dict | None":

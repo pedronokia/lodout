@@ -1073,13 +1073,22 @@ def create_app() -> Flask:
         na_conta = _na_sua_conta(name)
         fila_encomenda = next((r.get("encomenda") for r in (scan or {}).get("results") or []
                                if r.get("name") == name), None)
+        outros_desgastes = _outros_desgastes_da_skin(scan, name)
+        url_comparar_desgastes = _url_comparar_desgastes(outros_desgastes, name)
+        if url_comparar_desgastes:
+            similares_comparar, url_comparar_similares = [], None
+        else:
+            similares_comparar, url_comparar_similares = _similares_para_comparar(scan, item)
         return _resposta_item(render_template(
             "item.html",
             item=item,
             periodo_hist=periodo_hist,
             grafico_duplo_svg=grafico_duplo_svg,
             hist_resumo=hist_resumo,
-            outros_desgastes=_outros_desgastes_da_skin(scan, name),
+            outros_desgastes=outros_desgastes,
+            url_comparar_desgastes=url_comparar_desgastes,
+            similares_comparar=similares_comparar,
+            url_comparar_similares=url_comparar_similares,
             na_conta=na_conta,
             tempo_aposentadoria=_tempo_desde_aposentadoria(item.get("case_retired_at")),
             eventos_jogo=_eventos_do_jogo(set(), so_do_item=name),
@@ -4330,6 +4339,60 @@ def _outros_desgastes_da_skin(scan: "dict | None", name: str) -> list[dict]:
                 "atual": cand_nome == name,
             })
     return variantes if len(variantes) >= 2 else []
+
+
+
+
+def _url_comparar_desgastes(outros_desgastes: "list[dict]", atual_nome: str) -> "str | None":
+    """Monta link 1-clique para /comparar com o desgaste atual + até 2 outros
+    desgastes desta mesma skin presentes no último scan (com nota)."""
+    com_nota = [dg["name"] for dg in outros_desgastes if dg.get("score") is not None]
+    if atual_nome not in com_nota or len(com_nota) < 2:
+        return None
+    outros = [n for n in com_nota if n != atual_nome]
+    escolhidos = [atual_nome] + outros[:2]
+    return url_for("comparar", nomes=",".join(escolhidos))
+
+
+def _similares_para_comparar(scan: "dict | None", item: dict) -> "tuple[list[dict], str | None]":
+    """Para itens sem múltiplos desgastes com nota (caixas, cápsulas ou skins
+    com 1 desgaste), sugere até 2 itens da mesma categoria na faixa de preço
+    mais próxima para comparação lado a lado com 1 clique."""
+    if not scan or not item.get("name"):
+        return [], None
+    atual_nome = item["name"]
+    atual_cat = (item.get("category") or "").strip().lower()
+    atual_preco = float(item.get("price") or 0)
+    if atual_preco <= 0:
+        return [], None
+    candidatos = []
+    vistos: set[str] = {atual_nome}
+    for r in scan.get("results") or []:
+        if not isinstance(r, dict):
+            continue
+        rn = r.get("name") or ""
+        rp = r.get("price")
+        rs = r.get("score")
+        if not rn or rn in vistos or rp is None or float(rp) <= 0 or rs is None:
+            continue
+        rcat = (r.get("category") or "").strip().lower()
+        if atual_cat and rcat != atual_cat:
+            continue
+        vistos.add(rn)
+        diff_rel = abs(float(rp) - atual_preco) / max(atual_preco, 0.01)
+        candidatos.append((diff_rel, -int(rs), {
+            "name": rn,
+            "name_fmt": localize_name(rn),
+            "price_fmt": fmt.brl(float(rp)),
+            "score": int(rs),
+            "url_comparar": url_for("comparar", nomes=f"{atual_nome},{rn}"),
+        }))
+    if not candidatos:
+        return [], None
+    candidatos.sort(key=lambda x: (x[0], x[1]))
+    top2 = [c[2] for c in candidatos[:2]]
+    nomes_todos = [atual_nome] + [c["name"] for c in top2]
+    return top2, url_for("comparar", nomes=",".join(nomes_todos))
 
 
 def _candidato_por_nome(scan: "dict | None", name: str) -> "dict | None":

@@ -223,3 +223,98 @@ def test_comparar_exibe_buff163_e_menor_preco_externo_pt_e_en(tmp_path, monkeypa
     assert "Lowest external price" in html_en
     assert "biggest discount in this row" in html_en
     assert 'style="' not in html_en
+
+
+def test_conta_exibe_buff163_no_resumo_e_nas_linhas(tmp_path, monkeypatch):
+    import time
+    from lodout.public_site import account, user_portfolio, user_store
+
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(catalogo, "cambio", lambda *a, **kw: 5.0)
+    monkeypatch.setattr(precos_lojas, "_FRESCO_H", 999999.0)
+    agora = time.time()
+    precos_lojas.gravar(
+        "buff163",
+        {
+            "Glove Case": (10.0, 200),
+            "AK-47 | Slate (Field-Tested)": (3.0, 450),
+        },
+        agora,
+    )
+    monkeypatch.setattr(
+        scan_store,
+        "load_last_scan",
+        lambda *a, **kw: {
+            "ts": agora,
+            "results": [
+                {"name": "Glove Case", "price": 60.0, "score": 82, "pump_risk": {"level": "low"}},
+                {"name": "AK-47 | Slate (Field-Tested)", "price": 20.0, "score": 78, "pump_risk": {"level": "low"}},
+            ],
+        },
+    )
+    steamid = "76561198000000099"
+    user_store.upsert_user(steamid, "Tester", "")
+    monkeypatch.setattr(
+        user_portfolio,
+        "load_positions",
+        lambda _sid: [
+            {"name": "Glove Case", "quantity": 2, "cost": 40.0},
+            {"name": "AK-47 | Slate (Field-Tested)", "quantity": 1, "cost": 15.0},
+        ],
+    )
+
+    app = server.create_app()
+    app.config["TESTING"] = True
+    c = app.test_client()
+    with c.session_transaction() as sess:
+        sess["steamid"] = steamid
+
+    r = c.get("/conta")
+    assert r.status_code == 200
+    html = r.get_data(as_text=True)
+    # 2 * 50 + 1 * 15 = R$ 115,00 vs Steam 2 * 60 + 1 * 20 = R$ 140,00 -> Steam +22%
+    assert "Ref. Buff163:" in html
+    assert "115,00" in html
+    assert "Steam +22%" in html
+    assert "Buff163: R$&nbsp;100,00" in html or "Buff163: R$ 100,00" in html
+    assert 'style="' not in html
+
+
+def test_item_links_comparar_desgastes_e_similares(tmp_path, monkeypatch):
+    import time
+
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    agora = time.time()
+    monkeypatch.setattr(
+        scan_store,
+        "load_last_scan",
+        lambda *a, **kw: {
+            "ts": agora,
+            "results": [
+                {"name": "AK-47 | Slate (Factory New)", "category": "Rifles", "price": 65.0, "score": 80, "pump_risk": {"level": "low"}},
+                {"name": "AK-47 | Slate (Field-Tested)", "category": "Rifles", "price": 25.0, "score": 82, "pump_risk": {"level": "low"}},
+                {"name": "Glove Case", "category": "Caixas", "price": 55.0, "score": 80, "pump_risk": {"level": "low"}},
+                {"name": "Clutch Case", "category": "Caixas", "price": 45.0, "score": 78, "pump_risk": {"level": "low"}},
+                {"name": "Prisma Case", "category": "Caixas", "price": 50.0, "score": 76, "pump_risk": {"level": "low"}},
+            ],
+        },
+    )
+
+    app = server.create_app()
+    app.config["TESTING"] = True
+    c = app.test_client()
+
+    r_skin = c.get("/item/AK-47%20%7C%20Slate%20(Field-Tested)")
+    assert r_skin.status_code == 200
+    html_skin = r_skin.get_data(as_text=True)
+    assert "Comparar desgastes" in html_skin
+    assert "/comparar?nomes=" in html_skin
+    assert 'style="' not in html_skin
+
+    r_case = c.get("/item/Glove%20Case")
+    assert r_case.status_code == 200
+    html_case = r_case.get_data(as_text=True)
+    assert "Comparar na mesma faixa de preço" in html_case
+    assert "Comparar todos" in html_case
+    assert "/comparar?nomes=" in html_case
+    assert 'style="' not in html_case
