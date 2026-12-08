@@ -522,6 +522,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
     historico_ciclos = scan_store.load_historico_ciclos()
     ritmo = _ritmo_do_ciclo(historico_ciclos)
     fonte, fator_preco = _fonte_do_ciclo(historico_ciclos)
+    reserva = False
     if fonte == "pagina":
         _logger.info("Modo 1 requisição por item (fator de preço %s)",
                      fator_preco)
@@ -551,12 +552,14 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
     if fonte == "csmarket":
         # CSMarketAPI (01/12): livro, volume e histórico por item, 1 crédito
         # cada. O Skinstrack, se tem chave, segue no preço do catálogo inteiro.
+        ctx_sk = None
         if fonte_skinstrack._chave():
             try:
                 ctx_sk = fonte_skinstrack.preparar()
                 if ctx_sk:
                     fonte_skinstrack.atualizar_catalogo(ctx_sk["itens"], ctx_sk["ts"])
             except Exception:
+                ctx_sk = None
                 _logger.warning("catálogo pelo Skinstrack falhou", exc_info=True)
         _cotacoes()
         _catalogo_csgotrader()
@@ -564,9 +567,22 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                  for n in nomes]
         prioridade = _prioridade_do_scan_anterior()
         ordem.sort(key=lambda n: prioridade.get(n, 0.0))
-        if not fonte_csmarket.preparar(ordem):
-            _logger.warning("CSMarketAPI sem dado recente: ciclo não rodou")
-            return []
+        ctx_cm = fonte_csmarket.preparar(ordem)
+        uteis = fonte_csmarket.disponiveis(ctx_cm, ordem)
+        if ordem and uteis < fonte_csmarket.RESERVA_FRACAO_MIN * len(ordem):
+            mais_novo = fonte_csmarket.dado_mais_novo(ctx_cm)
+            if ctx_sk:
+                # Reserva (08/12): a fonte principal parou; o preço do dia
+                # sai da fonte do catálogo, sem a fila de encomendas.
+                _logger.warning(
+                    "CSMarketAPI com preço para %d de %d itens (dado mais novo: "
+                    "%s): ciclo pela reserva (Skinstrack)", uteis, len(ordem),
+                    time.strftime("%d/%m %H:%M UTC", time.gmtime(mais_novo))
+                    if mais_novo else "nenhum")
+                fonte, reserva = "skinstrack", True
+            elif not ctx_cm:
+                _logger.warning("CSMarketAPI sem dado recente: ciclo não rodou")
+                return []
         _precos_lojas(ordem)
     if ritmo > 1.0:
         _logger.info("Ciclo anterior levou 429: ritmo %.2fx", ritmo)
@@ -683,7 +699,13 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
             ranking.save_snapshot(ordenados[:_TOP_RANKING])
             # Nota de TODOS os itens, para o gráfico da nota (até 1 ano) e o
             # Ranking de 90 dias / 1 ano (notas_historico.py, pedido 17/11).
-            notas_historico.gravar_snapshot({"ts": time.time(), "items": [
+            ts_foto = time.time()
+            if reserva:
+                try:
+                    fonte_csmarket.registrar_reserva(ts_foto)
+                except OSError:
+                    _logger.warning("hora da reserva não gravada", exc_info=True)
+            notas_historico.gravar_snapshot({"ts": ts_foto, "items": [
                 {"name": r["name"], "score": int(r.get("score") or 0), "position": i + 1}
                 for i, r in enumerate(ordenados) if r.get("name")]})
             try:
@@ -716,6 +738,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                 "abortado": bool(relatorio.get("abortado")),
                 "encerrou_por_429": bool(relatorio.get("encerrou_por_429")),
                 "fonte": fonte,
+                "reserva": reserva,
                 "em_espera": em_espera,
                 "comparacao_fontes": relatorio.get("comparacao_fontes"),
             })

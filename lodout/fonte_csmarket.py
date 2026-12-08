@@ -508,6 +508,47 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
     return dict(_CONTEXTO)
 
 
+# ── Reserva quando a fonte para (08/12) ─────────────────────────────
+# Em 07/12 a fonte parou de atualizar às 05:30 UTC: seguia respondendo
+# (HTTP 200, créditos cobrados), mas com `available: false` em TODO item,
+# até Glove Case com 21 mil anúncios. O ciclo encerrava com 0 itens e o site
+# ficou sem preço novo por mais de um dia. Com menos da metade dos alvos
+# utilizável, o worker usa a fonte do catálogo nesse ciclo (escolha do
+# usuário, 08/12) e grava a hora aqui, para o teste "para a frente" não
+# misturar essas notas (sem fila de encomendas) com as de livro completo.
+RESERVA_FRACAO_MIN = 0.5
+_RESERVA_GUARDA_DIAS = 400
+
+
+def _arq_reserva() -> Path:
+    return _pasta() / "reserva.json"
+
+
+def disponiveis(ctx: "dict | None", nomes) -> int:
+    """Quantos dos `nomes` têm preço utilizável no contexto do ciclo."""
+    lst = (ctx or {}).get("listagens") or {}
+    return sum(1 for n in nomes
+               if (lst.get(n) or {}).get("disponivel") and (lst.get(n) or {}).get("ask"))
+
+
+def dado_mais_novo(ctx: "dict | None") -> "float | None":
+    """Hora (da fonte) do dado mais recente entre as listagens do ciclo."""
+    tss = [float(l["ts"]) for l in ((ctx or {}).get("listagens") or {}).values()
+           if isinstance(l, dict) and isinstance(l.get("ts"), (int, float))]
+    return max(tss) if tss else None
+
+
+def registrar_reserva(ts: float) -> None:
+    tempos = [t for t in tempos_de_reserva() if ts - t < _RESERVA_GUARDA_DIAS * 86400]
+    _gravar_json(_arq_reserva(), {"ts": sorted(tempos + [float(ts)])})
+
+
+def tempos_de_reserva() -> "list[float]":
+    dados = _paths.load_json_record(_arq_reserva(), {})
+    tss = dados.get("ts") if isinstance(dados, dict) else None
+    return [float(t) for t in tss or [] if isinstance(t, (int, float))]
+
+
 def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":
     """(page, overview) no formato do `steam_api`, com o dado do ciclo.
     (None, None) se o item não veio ou está sem anúncio agora."""

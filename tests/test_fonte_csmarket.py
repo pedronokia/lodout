@@ -377,8 +377,10 @@ def test_worker_csmarket_roda_e_usa_skinstrack_no_catalogo(monkeypatch, tmp_path
                         lambda: {"itens": {"A": {"usd": 1}}, "ts": 3.0})
     monkeypatch.setattr(worker.fonte_skinstrack, "atualizar_catalogo",
                         lambda itens, ts: chamadas.append(("catalogo", ts)))
+    ctx_ok = {"listagens": {n: {"disponivel": True, "ask": 1.0}
+                            for n in ("A", "Velho Skinstrack")}}
     monkeypatch.setattr(worker.fonte_csmarket, "preparar",
-                        lambda nomes: chamadas.append(("csmarket", list(nomes))) or {"ok": 1})
+                        lambda nomes: chamadas.append(("csmarket", list(nomes))) or ctx_ok)
     anterior = {"ts": 1.0, "results": [
         {"name": "Velho Skinstrack", "score": 99, "fonte": "skinstrack",
          "coletado_em": __import__("time").time() - 3600}]}
@@ -460,3 +462,96 @@ def test_diagnostico_de_oferta(dados, monkeypatch):
     d = fc._diagnostico_oferta({n: {} for n in nomes + ["Glove Case"]})
     assert d["caixas_com_oferta"] == 1 and d["skins_sem"] == 30
     assert d["volume_aqui_sobre_steam"]["itens"] >= 1
+
+
+# ── Reserva quando a fonte para (08/12) ─────────────────────────────
+
+def test_disponiveis_e_dado_mais_novo():
+    ctx = {"listagens": {
+        "A": {"disponivel": True, "ask": 2.0, "ts": 10.0},
+        "B": {"disponivel": False, "ask": 9.59, "ts": 30.0},  # 07/12: tudo assim
+        "C": {"disponivel": True, "ask": None, "ts": 20.0}}}
+    assert fc.disponiveis(ctx, ["A", "B", "C", "D"]) == 1
+    assert fc.dado_mais_novo(ctx) == 30.0
+    assert fc.disponiveis(None, ["A"]) == 0 and fc.dado_mais_novo(None) is None
+
+
+def test_registrar_reserva_guarda_e_descarta_o_muito_velho():
+    assert fc.tempos_de_reserva() == []
+    fc.registrar_reserva(AGORA - 500 * DIA)
+    fc.registrar_reserva(AGORA)
+    assert fc.tempos_de_reserva() == [AGORA]
+
+
+def _worker_com_fontes(monkeypatch, tmp_path, ctx_cm, ctx_sk):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "csmarket")
+    monkeypatch.setenv("LODOUT_SKINSTRACK_KEY", "x")
+    monkeypatch.setattr(worker.fonte_skinstrack, "preparar", lambda: ctx_sk)
+    monkeypatch.setattr(worker.fonte_skinstrack, "atualizar_catalogo", lambda i, t: None)
+    monkeypatch.setattr(worker.fonte_csmarket, "preparar", lambda nomes: ctx_cm)
+    monkeypatch.setattr(worker, "_precos_lojas", lambda ordem: None)
+    monkeypatch.setattr(worker.scan_store, "load_last_scan", lambda: None)
+    rec = {"ciclo": {}, "reserva": []}
+
+    def falso(categories, **kw):
+        rec["fonte"] = kw["fonte"]
+        return [{"name": "A", "score": 70, "fonte": kw["fonte"]}]
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", falso)
+    monkeypatch.setattr(worker.scan_store, "save_last_scan", lambda cat, res: None)
+    monkeypatch.setattr(worker.scan_store, "registrar_ciclo",
+                        lambda *a, **k: rec["ciclo"].update(k.get("extras") or {}))
+    monkeypatch.setattr(worker.ranking, "save_snapshot", lambda res: None)
+    monkeypatch.setattr(worker.notas_historico, "gravar_snapshot",
+                        lambda snap: rec.update(foto=snap["ts"]))
+    monkeypatch.setattr(worker.fonte_csmarket, "registrar_reserva",
+                        lambda ts: rec["reserva"].append(ts))
+    monkeypatch.setattr(worker, "_caminho_sem_anuncio", lambda: tmp_path / "s.json")
+    worker.run_once({"Rifles": ["A", "B"]})
+    return rec
+
+
+def test_worker_fonte_parada_usa_a_reserva(monkeypatch, tmp_path, caplog):
+    # 07/12: a fonte respondia, mas com `available: false` em todo item.
+    parada = {"listagens": {n: {"disponivel": False, "ask": 9.0, "ts": AGORA}
+                            for n in ("A", "B")}}
+    with caplog.at_level(logging.WARNING):
+        rec = _worker_com_fontes(monkeypatch, tmp_path, parada,
+                                 {"itens": {"A": {}}, "ts": 3.0})
+    assert rec["fonte"] == "skinstrack"
+    assert rec["ciclo"]["fonte"] == "skinstrack" and rec["ciclo"]["reserva"] is True
+    assert rec["reserva"] == [rec["foto"]]
+    assert "0 de 2 itens" in caplog.text and "reserva" in caplog.text
+
+
+def test_worker_fonte_parada_sem_reserva_nao_roda(monkeypatch, tmp_path):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "csmarket")
+    monkeypatch.setenv("LODOUT_SKINSTRACK_KEY", "x")
+    monkeypatch.setattr(worker.fonte_skinstrack, "preparar", lambda: None)
+    monkeypatch.setattr(worker.fonte_csmarket, "preparar", lambda nomes: None)
+    monkeypatch.setattr(worker, "_precos_lojas", lambda ordem: None)
+
+    def nao(*a, **k):
+        raise AssertionError("não devia escanear")
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", nao)
+    assert worker.run_once({"Facas": ["A"]}) == []
+
+
+def test_worker_fonte_com_metade_segue_nela(monkeypatch, tmp_path):
+    meia = {"listagens": {"A": {"disponivel": True, "ask": 2.0},
+                          "B": {"disponivel": False, "ask": 2.0}}}
+    rec = _worker_com_fontes(monkeypatch, tmp_path, meia, {"itens": {}, "ts": 3.0})
+    assert rec["fonte"] == "csmarket" and rec["ciclo"]["reserva"] is False
+    assert rec["reserva"] == []
+
+
+def test_aviso_de_ciclo_vazio_cita_a_fonte(monkeypatch):
+    avisos = []
+    monkeypatch.setattr(fc, "pagina_e_overview", lambda name: (None, None))
+    nomes = [f"Item {i}" for i in range(scan_engine._ABORTA_SEM_NADA + 2)]
+    scan_engine.run_full_scan({"Rifles": nomes}, on_progress=avisos.append,
+                              fonte="csmarket", falhas=[])
+    assert any("fonte de preços sem dado disponível. Ciclo encerrado" in a
+               for a in avisos)
+    assert not any("Steam fora do ar" in a for a in avisos)

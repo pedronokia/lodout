@@ -333,6 +333,19 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   página do item já avisa "A fonte de preços atual não traz este item;
   valores da última coleta na Steam" (item.html:124), então nenhuma mensagem
   nova é necessária.
+  **Reserva quando a fonte para (08/12, escolha do usuário):** em 07/12 às
+  05:30 UTC o CSMarketAPI parou de atualizar; seguia respondendo 200 (e
+  cobrando), mas com `available: false` em TODO item (até Glove Case com 21
+  mil anúncios), e os ciclos fechavam com 0 itens ("Steam fora do ar?") --
+  o site passou de 29 h sem preço novo. Agora, se menos de
+  `fonte_csmarket.RESERVA_FRACAO_MIN` (50%) dos alvos tem preço utilizável,
+  o ciclo roda pelo Skinstrack (`fonte="skinstrack"`, sem fila de
+  encomendas, como em 30/11), registra `reserva: true` no ciclo e grava a
+  hora da foto em `data/csmarket/reserva.json`; o para-frente põe essas
+  fotos na régua `reserva_sem_livro` (pública: `dias_sem_fila`), fora da
+  `csmarket_livro_completo`. Sem Skinstrack fresco, o ciclo não roda (como
+  antes). Diagnóstico sem SSH: workflow `teste-csmarketapi` modo `csmarket`
+  (~5 créditos) mostra `available` e `timestamp` crus.
   **1ª coleta real (01/12 18:43 UTC, 4,6 min, 0 pausas 429):** 274 com dado
   novo + 8 mantidos = 282 no ar; 14 falhas (as 8 previstas + 6 novas: as 3
   cápsulas Singapore 2026, EMS Katowice 2014 Legends, ★ Hand Wraps Cobalt

@@ -833,8 +833,11 @@ def run_full_scan(categories: "dict[str, list[str]] | None" = None,
             sem_preco.append(name)
             if (len(sem_preco) >= _ABORTA_SEM_NADA and not results
                     and not suspeitos and not adiados):
+                motivo_vazio = ("fonte de preços sem dado disponível."
+                          if fonte in ("skinstrack", "csmarket")
+                          else "Steam fora do ar?")
                 _avisa(f"{len(sem_preco)} primeiros itens sem nenhuma "
-                       "resposta: Steam fora do ar? Ciclo encerrado")
+                       f"resposta: {motivo_vazio} Ciclo encerrado")
                 interrompido = abortado = True
                 if relatorio is not None:
                     relatorio["abortado"] = True

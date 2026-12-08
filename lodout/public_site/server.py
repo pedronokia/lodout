@@ -3037,6 +3037,7 @@ _REGUA_PUBLICA = {
     "steam_pesos_novos": "de_22_a_29_11",
     "skinstrack_sem_livro": "em_30_11",
     "csmarket_livro_completo": "desde_01_12",
+    "reserva_sem_livro": "dias_sem_fila",
     # 06/12: a contagem por série do para-frente (`fontes`) também dizia o
     # nome do fornecedor.
     "csmarket": "vendas_diarias",

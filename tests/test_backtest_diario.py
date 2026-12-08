@@ -274,3 +274,28 @@ def test_para_frente_nao_usa_o_preco_do_proprio_dia_da_nota():
                                           top20={"2026-11-17": {"Salto"}})
     assert r["pares"] == 1 and r["todos"]["mediana_pct"] == 100.0
     assert r["top20"]["dias_com_top20_gravado"] == 1
+
+
+def test_para_frente_separa_as_fotos_da_reserva():
+    """08/12: foto tirada num ciclo pela reserva (sem fila de encomendas) não
+    entra na régua do livro completo."""
+    from lodout import fonte_csmarket
+    from lodout.public_site import notas_historico
+    t0 = fonte_csmarket._dia_ts("2026-12-02")
+    for nome, passo in (("Sobe", 0.5), ("Cai", -0.1)):
+        fonte_csmarket.gravar_vendas(
+            nome, [(_dia(t0 + d * 86400), 10.0 + d * passo, 5) for d in range(-5, 60)], 0.0)
+    fotos = []
+    for d in range(10):
+        ts = t0 + d * 86400 + 15 * 3600
+        fotos.append(ts)
+        notas_historico.gravar_snapshot({"ts": ts, "items": [
+            {"name": "Sobe", "score": 90, "position": 1},
+            {"name": "Cai", "score": 30, "position": 2}]}, agora=ts)
+    reserva = [fotos[5] + 60, fotos[6] - 60]
+    r = backtest_diario.teste_para_frente([], 30, agora=t0 + 59 * 86400, top20={},
+                                          reserva=reserva)
+    pr = r["por_regua"]
+    assert pr["reserva_sem_livro"]["pares"] == 4
+    assert pr["reserva_sem_livro"]["dias"] == ["2026-12-07", "2026-12-08"]
+    assert pr["csmarket_livro_completo"]["pares"] == 16
