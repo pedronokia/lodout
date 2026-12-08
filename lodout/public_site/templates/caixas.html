@@ -1,0 +1,146 @@
+{% from "partials/_icons.html" import icone %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t('Caixas de Counter-Strike 2: ativas e descontinuadas — Lodout') }}</title>
+  <meta name="description" content="{{ t('Compare todas as caixas de Counter-Strike 2 acompanhadas hoje no Lodout: drop ativo ou descontinuada, ano de lançamento, preço no Mercado da Steam e nota explicada.') }}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Lodout", "item": {{ request.url_root|tojson }}},
+      {"@type": "ListItem", "position": 2, "name": {{ t('Caixas')|tojson }}, "item": {{ request.base_url|tojson }}}
+    ]
+  }
+  </script>
+  {% if caixas %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": {{ t('Caixas de Counter-Strike 2 acompanhadas no Lodout')|tojson }},
+    "numberOfItems": {{ caixas|length }},
+    "itemListElement": [
+      {% for cx in caixas[:20] %}
+      {"@type": "ListItem", "position": {{ loop.index }}, "name": {{ cx.name_fmt|tojson }}, "url": {{ (request.url_root.rstrip('/') ~ url_for('item_detail', name=cx.name))|tojson }}}{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ]
+  }
+  </script>
+  {% endif %}
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-texto pagina-guia-detalhe pagina-caixas">
+    {% include "partials/_aviso_idioma.html" %}
+    <p><a class="link-com-seta" href="{{ url_for('guias_index') }}">{{ icone("seta-esquerda") }} {{ t('Todos os guias') }}</a></p>
+
+    <header class="cabecalho-pagina">
+      <h1 class="titulo-pagina">{{ t('Caixas de Counter-Strike 2') }}</h1>
+      <p class="descricao-pagina">{{ t('Panorama das caixas acompanhadas pelo Lodout hoje, separando o que ainda cai no drop semanal do que já foi descontinuado — com preço no Mercado da Steam, ano de lançamento e nota explicada.') }}</p>
+      <div class="guia-meta-barra">
+        {% if idade %}<span class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</span>{% endif %}
+        <a class="link-com-seta" href="{{ url_for('index', categoria='Caixas') }}">{{ t('Abrir caixas no catálogo') }} {{ icone("seta-direita") }}</a>
+        <a class="link-com-seta" href="{{ url_for('calculadora_page') }}">{{ t('Simular taxas na calculadora') }} {{ icone("seta-direita") }}</a>
+      </div>
+    </header>
+
+    <section class="caixas-resumo" aria-label="{{ t('Resumo das caixas') }}">
+      <div class="caixas-kpi">
+        <span class="caixas-kpi-rotulo">{{ t('Acompanhadas hoje') }}</span>
+        <strong class="caixas-kpi-val">{{ total_caixas }}</strong>
+      </div>
+      <div class="caixas-kpi">
+        <span class="caixas-kpi-rotulo">{{ t('Drop ativo') }}</span>
+        <strong class="caixas-kpi-val caixas-kpi-ativa">{{ total_ativas }}</strong>
+      </div>
+      <div class="caixas-kpi">
+        <span class="caixas-kpi-rotulo">{{ t('Descontinuadas') }}</span>
+        <strong class="caixas-kpi-val">{{ total_descontinuadas }}</strong>
+      </div>
+    </section>
+
+    <section class="caixas-controles" aria-label="{{ t('Filtrar e ordenar caixas') }}">
+      <div class="caixas-abas" role="group" aria-label="{{ t('Filtrar por status do drop') }}">
+        <button type="button" class="caixas-aba caixas-aba-ativa" data-filtro-status="todas" aria-pressed="true">{{ t('Todas') }} <span class="caixas-aba-n">{{ total_caixas }}</span></button>
+        <button type="button" class="caixas-aba" data-filtro-status="ativa" aria-pressed="false">{{ t('Drop ativo') }} <span class="caixas-aba-n">{{ total_ativas }}</span></button>
+        <button type="button" class="caixas-aba" data-filtro-status="descontinuada" aria-pressed="false">{{ t('Descontinuadas') }} <span class="caixas-aba-n">{{ total_descontinuadas }}</span></button>
+      </div>
+      <div class="caixas-filtros-dir">
+        <label class="caixas-busca-wrap">
+          <span class="visualmente-oculto">{{ t('Buscar caixa pelo nome') }}</span>
+          <input id="caixas-busca" class="caixas-busca-input" type="search" placeholder="{{ t('Filtrar caixa...') }}" autocomplete="off">
+        </label>
+        <div class="caixas-ordenar" role="group" aria-label="{{ t('Ordenar caixas') }}">
+          <button type="button" class="caixas-ord-btn caixas-ord-ativa" data-ordenar="nota" aria-pressed="true">{{ t('Maior nota') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="preco" aria-pressed="false">{{ t('Menor preço') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="ano" aria-pressed="false">{{ t('Mais antigas') }}</button>
+        </div>
+      </div>
+    </section>
+
+    {% if caixas %}
+    <ol class="guia-lista-itens caixas-lista" id="caixas-lista">
+      {% for c in caixas %}
+      <li class="card guia-item-linha"
+          data-caixa-status="{{ c.caixa_status }}"
+          data-caixa-nome="{{ (c.name_fmt ~ ' ' ~ c.name)|lower }}"
+          data-caixa-nota="{{ c.score or 0 }}"
+          data-caixa-preco="{{ '%.4f'|format(c.price or 0) }}"
+          data-caixa-ano="{{ c.caixa_ano or 9999 }}">
+        <a class="guia-item-principal" href="{{ url_for('item_detail', name=c.name) }}">
+          <span class="icone-item-quadro{{ ' icone-item-quadro-com-imagem' if c.icon_url else '' }}{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}" aria-hidden="true">
+            <span class="icone-item-placeholder"></span>
+            {% if c.icon_url %}
+            <img class="icone-item" src="{{ c.icon_url|icone_1x }}" srcset="{{ c.icon_url|icone_1x }} 1x, {{ c.icon_url|icone_mini }} 2x" alt="" width="40" height="40" loading="lazy" decoding="async">
+            {% endif %}
+          </span>
+          <span class="guia-item-info">
+            <strong class="guia-item-nome" translate="no">{{ c.name_fmt }}</strong>
+            <span class="caixas-item-meta">
+              {% if c.caixa_status == 'ativa' %}
+              <span class="caixas-selo caixas-selo-ativa">{{ t('Drop ativo') }}</span>
+              {% else %}
+              <span class="caixas-selo caixas-selo-desc">{{ t('Descontinuada') }}</span>
+              {% endif %}
+              {% if c.caixa_ano %}<span class="caixas-meta-sep">{{ c.caixa_ano }}</span>{% endif %}
+              {% if c.caixa_skins_n %}<span class="caixas-meta-sep">· {{ tn('{n} skin acompanhada', '{n} skins acompanhadas', c.caixa_skins_n) }}</span>{% endif %}
+            </span>
+          </span>
+        </a>
+        <div class="guia-item-metricas">
+          {% if c.melhor_loja %}
+          <a class="cartao-item-desconto-loja" href="{{ c.melhor_loja.url_calc }}" title="{{ t('Simular taxas e margem na calculadora') }}">−{{ c.melhor_loja.desconto_int }}% {{ c.melhor_loja.loja_nome }}</a>
+          {% endif %}
+          <span class="guia-item-preco">{{ c.price_fmt }}</span>
+          <span class="nota nota-mini{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota de hoje') }}: {{ c.score }}" aria-label="{{ t('{rotulo} {n} de 100', rotulo=t('Nota de hoje'), n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="status status-vazio" id="caixas-vazio" hidden>{{ t('Nenhuma caixa corresponde a este filtro.') }}</p>
+    {% else %}
+    <p class="status status-vazio">{{ t('Nenhuma caixa disponível na coleta atual.') }}</p>
+    {% endif %}
+
+    <p class="guia-disclaimer">{{ t('O status do drop reflete a classificação conhecida do jogo e o histórico público de mudanças da Valve. Preços e notas vêm de dados públicos do Mercado da Steam e não são recomendação de compra nem promessa de lucro.') }}</p>
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+  <script src="{{ static_v('caixas.js') }}" defer></script>
+</body>
+</html>

@@ -1726,6 +1726,65 @@ def create_app() -> Flask:
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,
         )
 
+    @app.route("/caixas")
+    def caixas_page():
+        """Hub interativo de caixas de Counter-Strike 2 (ativas e descontinuadas)."""
+        scan = scan_store.load_last_scan()
+        candidatos = _candidatos_filtrados(
+            scan, com_historico=False, com_icone=False, formatar=False,
+            dedup_skin=True,
+        ) if scan else []
+        caixas = [dict(c) for c in candidatos if c.get("category") == "Caixas"]
+        descontos = _melhor_desconto_por_item(caixas, minimo_pct=5.0)
+        skins_por_caixa: dict[str, int] = {}
+        for item_scan in ((scan or {}).get("results") or []):
+            if not isinstance(item_scan, dict):
+                continue
+            if item_scan.get("is_container") or item_scan.get("category") == "Caixas":
+                continue
+            cx = item_scan.get("case")
+            if cx:
+                skins_por_caixa[cx] = skins_por_caixa.get(cx, 0) + 1
+
+        total_ativas = 0
+        total_descontinuadas = 0
+        for cx in caixas:
+            nome = cx.get("name") or ""
+            st = cases.case_status(nome)
+            eh_desc = bool(st.get("is_discontinued")) or st.get("status") in ("discontinued", "rare")
+            cx["caixa_status"] = "descontinuada" if eh_desc else "ativa"
+            cx["caixa_ano"] = st.get("year") or 0
+            cx["caixa_skins_n"] = max(skins_por_caixa.get(nome, 0), cases.skins_in_case(nome))
+            if eh_desc:
+                total_descontinuadas += 1
+            else:
+                total_ativas += 1
+            info = descontos.get(nome)
+            if info:
+                cx["melhor_loja"] = {
+                    **info,
+                    "url_ir": url_for("ir_parceiro", slug=info["slug"], item=nome),
+                    "url_calc": url_for(
+                        "calculadora_page",
+                        steam=f"{float(cx['price']):.2f}",
+                        loja=f"{float(info['preco_reais']):.2f}",
+                        item=nome,
+                    ),
+                }
+
+        _enriquecer_formatacao(caixas)
+        _enriquecer_com_icone(caixas)
+        caixas.sort(key=lambda x: (-(x.get("score") or 0), float(x.get("price") or 0)))
+
+        return render_template(
+            "caixas.html",
+            caixas=caixas,
+            total_caixas=len(caixas),
+            total_ativas=total_ativas,
+            total_descontinuadas=total_descontinuadas,
+            idade=scan_store.idade_txt(scan["ts"]) if scan else None,
+        )
+
     @app.route("/calculadora")
     def calculadora_page():
         """Calculadora de taxa da Steam (~15%) e revenda loja externa -> Steam."""
@@ -1793,7 +1852,7 @@ def create_app() -> Flask:
         base = request.url_root.rstrip("/")
         paginas = ["/", "/privacidade", "/status", "/changelog", "/api",
                   "/ranking", "/novidades", "/metodo", "/sobre", "/faq",
-                  "/glossario", "/como-usar", "/guias", "/calculadora",
+                  "/glossario", "/como-usar", "/guias", "/caixas", "/calculadora",
                   *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
             f"  <url><loc>{_xml_escape(base + p)}</loc></url>" for p in paginas)

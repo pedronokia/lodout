@@ -25,9 +25,11 @@
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Guias do mercado') }}</h1>
       <p class="descricao-pagina">{{ t('Listas vivas montadas a partir dos dados públicos do Mercado da Steam. Cada item mostra preço, liquidez e o motivo da nota — sem promessa de lucro.') }}</p>
-      {% if idade %}
-      <p class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</p>
-      {% endif %}
+      <div class="guia-meta-barra">
+        {% if idade %}<span class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</span>{% endif %}
+        <a class="link-com-seta" href="{{ url_for('caixas_page') }}">{{ t('Explorar todas as caixas') }} {{ icone("seta-direita") }}</a>
+        <a class="link-com-seta" href="{{ url_for('calculadora_page') }}">{{ t('Calculadora de taxas') }} {{ icone("seta-direita") }}</a>
+      </div>
     </header>
 
     <section class="guias-grade" aria-label="{{ t('Guias disponíveis') }}">
