@@ -249,7 +249,7 @@
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</a>
       <p class="detalhe-motivo-cartao cartao-item-a-venda">{{ t('{n} à venda na Steam', n=c.a_venda|trad) }}</p>
       <div class="cartao-item-rodape">
-        <span class="cartao-item-preco"><span class="cartao-item-preco-valor">{{ c.price_fmt }}</span></span>
+        <span class="cartao-item-preco"><span class="cartao-item-preco-valor">{{ c.price_fmt }}</span>{% if c.ref_buff163 %}<span class="card-ref-buff163" title="{{ t('Referência global na Buff163 (via Pricempire)') }}">Buff163 {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}</span>
       </div>
       <div class="cartao-item-selos">
         <span class="cartao-item-caixa"{% if c.atualizado_txt %} title="{{ t('{origem}, atualizado {quando}', origem=(c.preco_origem or 'Menor anúncio no Mercado da Steam')|trad, quando=c.atualizado_txt|trad) }}"{% endif %}>{{ c.preco_rotulo|trad }}</span>
@@ -272,7 +272,7 @@
         <a class="link-item" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt }}</a>
       </div>
     </td>
-    <td class="celula-preco" data-label="{{ t('Preço') }}">{{ c.price_fmt }}<span class="preco-catalogo-idade">{{ c.preco_rotulo|trad }}</span></td>
+    <td class="celula-preco" data-label="{{ t('Preço') }}">{{ c.price_fmt }}<span class="preco-catalogo-idade">{{ c.preco_rotulo|trad }}</span>{% if c.ref_buff163 %}<span class="card-ref-buff163" title="{{ t('Referência global na Buff163 (via Pricempire)') }}">Buff163 {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}</td>
     <td class="celula-sparkline" data-label="{{ t('Histórico') }}">—</td>
     <td class="celula-nota" data-label="{{ t('Nota') }}"><span class="selo-sem-nota">{{ t('sem nota ainda') }}</span></td>
     <td data-label="{{ t('Caixa/Cápsula') }}">—</td>
@@ -291,9 +291,9 @@
   {% macro cabecalho_tabela() %}
   <tr role="row">
     <th role="columnheader" scope="col" title="{{ t('Nome do item, com link para o Mercado da Steam') }}">{{ t('Item') }}</th>
-    <th role="columnheader" scope="col" class="cabecalho-preco" title="{{ t('Menor preço à venda agora no Mercado da Steam') }}" aria-sort="{{ 'ascending' if ordenar_sel == 'preco' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver='lista') }}">{{ t('Preço') }}{% if ordenar_sel == "preco" %} {{ icone("seta-cima") }}{% endif %}</a></th>
+    <th role="columnheader" scope="col" class="cabecalho-preco" title="{{ t('Menor preço à venda agora no Mercado da Steam') }}" aria-sort="{{ 'ascending' if ordenar_sel == 'preco' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver='lista') }}">{{ t('Preço') }}{% if ordenar_sel == "preco" %} {{ icone("seta-cima") }}{% endif %}</a></th>
     <th role="columnheader" scope="col" class="celula-sparkline" title="{{ t('Preço nas últimas 20 coletas') }}">{{ t('Histórico') }} <span class="cabecalho-sub">(20)</span></th>
-    <th role="columnheader" scope="col" class="cabecalho-nota" title="{{ t('Quanto maior, mais fatores positivos o item tem hoje. O selo de risco aparece quando a alta recente pode ser artificial.') }}" aria-sort="{{ 'descending' if ordenar_sel == 'nota' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver='lista') }}">{{ t('Nota') }}{% if ordenar_sel == "nota" %} {{ icone("seta-baixo") }}{% endif %}</a></th>
+    <th role="columnheader" scope="col" class="cabecalho-nota" title="{{ t('Quanto maior, mais fatores positivos o item tem hoje. O selo de risco aparece quando a alta recente pode ser artificial.') }}" aria-sort="{{ 'descending' if ordenar_sel == 'nota' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver='lista') }}">{{ t('Nota') }}{% if ordenar_sel == "nota" %} {{ icone("seta-baixo") }}{% endif %}</a></th>
     <th role="columnheader" scope="col" title="{{ t('De qual caixa ou cápsula o item vem, e se ela ainda sai no jogo') }}">{{ t('Caixa/Cápsula') }}</th>
     <th role="columnheader" scope="col" title="{{ t('Os fatores que mais pesaram na nota') }}">{{ t('Por quê') }}</th>
   </tr>
@@ -565,7 +565,7 @@
 
     {% if scan %}
     {% macro url_categoria(cat) -%}
-      {{ url_for('index', categoria=cat, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel) }}
+      {{ url_for('index', categoria=cat, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel) }}
     {%- endmacro %}
     {# Abas de categoria só com o nome e a contagem. Os pictogramas na
        frente do texto saíram a pedido (2026-11-11): a barra ficou mais
@@ -590,6 +590,15 @@
       </details>
       {% endif %}
     </nav>
+    {% if total_mercado_catalogo and not catalogo_sel %}
+    <div class="home-catalogo-atalho">
+      <a class="link-com-seta home-catalogo-link" href="{{ url_for('index', catalogo='1', ordenar=ordenar_sel, ver=ver_sel) }}">{{ t('Explorar todo o catálogo (+{n} itens)', n=total_mercado_catalogo_fmt) }} {{ icone("seta-direita") }}</a>
+    </div>
+    {% elif catalogo_sel %}
+    <div class="home-catalogo-atalho">
+      <a class="link-com-seta home-catalogo-link" href="{{ url_for('index', ordenar=ordenar_sel, ver=ver_sel) }}">{{ icone("seta-esquerda") }} {{ t('Voltar só aos itens com nota') }}</a>
+    </div>
+    {% endif %}
     {% endif %}
 
     {% if candidatos or itens_catalogo %}
@@ -598,14 +607,14 @@
        escolha fica num cookie (pref_ver) e o link abaixo a redefine. #}
     <nav class="barra-visao" aria-label="{{ t('Como mostrar os itens') }}">
       <div class="seletor-visao" role="group" aria-label="{{ t('Modo de exibição') }}">
-        <a href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver='vitrine') }}"{% if ver_sel == 'vitrine' %} aria-current="page"{% endif %}>{{ t('Vitrine') }}</a>
-        <a href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver='lista') }}"{% if ver_sel == 'lista' %} aria-current="page"{% endif %}>{{ t('Lista') }}</a>
+        <a href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver='vitrine') }}"{% if ver_sel == 'vitrine' %} aria-current="page"{% endif %}>{{ t('Vitrine') }}</a>
+        <a href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver='lista') }}"{% if ver_sel == 'lista' %} aria-current="page"{% endif %}>{{ t('Lista') }}</a>
       </div>
       <div class="ordenar-vitrine{{ ' ordenar-lista-mobile' if ver_sel == 'lista' else '' }}" role="group" aria-label="{{ t('Ordenar itens') }}">
         <span class="ordenar-vitrine-rotulo">{{ t('Ordenar por:') }}</span>
         <div class="seletor-ordenar">
-          <a href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver=ver_sel) }}"{% if ordenar_sel == 'nota' %} aria-current="page"{% endif %}>{{ t('Nota') }}</a>
-          <a href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver=ver_sel) }}"{% if ordenar_sel == 'preco' %} aria-current="page"{% endif %}>{{ t('Preço') }}</a>
+          <a href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver=ver_sel) }}"{% if ordenar_sel == 'nota' %} aria-current="page"{% endif %}>{{ t('Nota') }}</a>
+          <a href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver=ver_sel) }}"{% if ordenar_sel == 'preco' %} aria-current="page"{% endif %}>{{ t('Preço') }}</a>
         </div>
       </div>
       <div class="barra-atalhos-lista">
@@ -635,7 +644,7 @@
       <tbody>
         {% for c in candidatos %}{{ linha_candidato(c, pagina == 1 and loop.first) }}{% endfor %}
         {% if itens_catalogo %}
-        <tr class="linha-divisor-catalogo"><td colspan="6">{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}</td></tr>
+        <tr class="linha-divisor-catalogo"><td colspan="6">{% if busca_sel %}{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}{% else %}{{ t('Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência Buff163.') }}{% endif %}</td></tr>
         {% for c in itens_catalogo %}{{ linha_catalogo(c) }}{% endfor %}
         {% endif %}
       </tbody>
@@ -648,7 +657,7 @@
     <ul class="grade-cards" aria-label="{{ t('Vitrine de itens') }}">
       {% for c in candidatos %}{{ cartao_candidato(c, loop.index0) }}{% endfor %}
       {% if itens_catalogo %}
-      <li class="divisor-catalogo">{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}</li>
+      <li class="divisor-catalogo">{% if busca_sel %}{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}{% else %}{{ t('Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência Buff163.') }}{% endif %}</li>
       {% for c in itens_catalogo %}{{ cartao_catalogo(c) }}{% endfor %}
       {% endif %}
     </ul>
@@ -665,7 +674,7 @@
       {% if tem_pagina_anterior or tem_proxima_pagina or total_paginas > 1 %}
       <div class="paginacao-linha">
       {% if tem_pagina_anterior %}
-        <a id="link-pagina-anterior" class="paginacao-passo" href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel, pagina=pagina-1) }}" title="{{ t('Atalho: seta esquerda') }}">{{ icone("seta-esquerda") }} {{ t('Anterior') }}</a>
+        <a id="link-pagina-anterior" class="paginacao-passo" href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel, pagina=pagina-1) }}" title="{{ t('Atalho: seta esquerda') }}">{{ icone("seta-esquerda") }} {{ t('Anterior') }}</a>
       {% else %}
         <span class="paginacao-passo" aria-disabled="true">{{ icone("seta-esquerda") }} {{ t('Anterior') }}</span>
       {% endif %}
@@ -675,13 +684,13 @@
             {% if p is none %}
               <span class="paginacao-reticencias" aria-hidden="true">…</span>
             {% else %}
-              <a class="paginacao-numero" href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel, pagina=p) }}"{% if p == pagina %} aria-current="page"{% endif %}>{{ p }}</a>
+              <a class="paginacao-numero" href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel, pagina=p) }}"{% if p == pagina %} aria-current="page"{% endif %}>{{ p }}</a>
             {% endif %}
           {% endfor %}
         </div>
         {% endif %}
       {% if tem_proxima_pagina %}
-        <a id="link-pagina-seguinte" class="paginacao-passo" href="{{ url_for('index', categoria=categoria_sel, arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel, pagina=pagina+1) }}" title="{{ t('Atalho: seta direita') }}">{{ t('Próxima') }} {{ icone("seta-direita") }}</a>
+        <a id="link-pagina-seguinte" class="paginacao-passo" href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel, pagina=pagina+1) }}" title="{{ t('Atalho: seta direita') }}">{{ t('Próxima') }} {{ icone("seta-direita") }}</a>
       {% else %}
         <span class="paginacao-passo" aria-disabled="true">{{ t('Próxima') }} {{ icone("seta-direita") }}</span>
       {% endif %}

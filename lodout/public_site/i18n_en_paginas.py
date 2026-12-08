@@ -876,4 +876,7 @@ TEXTOS = {
     'Mais próximos da Buff163': 'Closest to Buff163',
     'Mais baratos fora da Steam': 'Cheaper outside Steam',
     'Perto da Buff163': 'Closest to Buff163',
+    'Explorar todo o catálogo (+{n} itens)': 'Explore full catalog (+{n} items)',
+    'Voltar só aos itens com nota': 'Back to scored items only',
+    'Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência Buff163.': 'Not scored yet: more catalog items in this category, each with updated price and Buff163 reference.',
 }

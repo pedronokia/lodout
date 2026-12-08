@@ -26908,3 +26908,17 @@ table.tabela-comparar .comparar-loja-cell .rotulo-destaque-linha {
     padding-left: 52px;
   }
 }
+
+/* Wave 61: atalho compacto para explorar o catálogo amplo na home */
+.home-catalogo-atalho {
+  display: flex;
+  justify-content: flex-start;
+  margin: 0 0 var(--sp-3);
+}
+
+.home-catalogo-atalho .home-catalogo-link {
+  margin: 0;
+  padding: 4px 0;
+  min-height: 32px;
+  font-size: var(--fs-xs);
+}

@@ -421,3 +421,79 @@ def test_caixas_e_capsulas_exibem_buff163_ordenacao_e_comparar_top3(tmp_path, mo
         assert "Comparar Top 3" in html
         assert "/comparar?nomes=" in html
         assert 'style="' not in html
+
+
+def test_home_categoria_e_catalogo_completo_trazem_itens_e_buff163(tmp_path, monkeypatch):
+    import time
+
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(catalogo, "cambio", lambda *a, **kw: 5.0)
+    monkeypatch.setattr(precos_lojas, "_FRESCO_H", 999999.0)
+    agora = time.time()
+    conn = catalogo.conectar()
+    try:
+        catalogo.gravar(
+            conn,
+            "Facas",
+            [
+                {"hash_name": "★ Karambit | Doppler (Factory New)", "name": "★ Karambit | Doppler (Factory New)", "price": 1000.0, "listings": 15, "name_color": "eb4b4b", "icon": ""},
+            ],
+            agora=agora,
+        )
+        catalogo.gravar(
+            conn,
+            "Escopetas",
+            [
+                {"hash_name": "Nova | Hyper Beast (Field-Tested)", "name": "Nova | Hyper Beast (Field-Tested)", "price": 60.0, "listings": 90, "name_color": "d32ce6", "icon": ""},
+            ],
+            agora=agora,
+        )
+    finally:
+        conn.close()
+    precos_lojas.gravar(
+        "buff163",
+        {
+            "★ Karambit | Doppler (Factory New)": (900.0, 42),
+            "Nova | Hyper Beast (Field-Tested)": (10.0, 120),
+        },
+        agora,
+    )
+    monkeypatch.setattr(
+        scan_store,
+        "load_last_scan",
+        lambda *a, **kw: {
+            "ts": agora,
+            "results": [
+                {"name": "Glove Case", "category": "Caixas", "price": 56.0, "score": 84, "pump_risk": {"level": "low"}},
+            ],
+        },
+    )
+
+    app = server.create_app()
+    app.config["TESTING"] = True
+    c = app.test_client()
+
+    # Home sem filtro mantém vitrine limpa mas mostra Escopetas nas abas extras + link catalogo=1
+    r_home = c.get("/")
+    assert r_home.status_code == 200
+    html_home = r_home.get_data(as_text=True)
+    assert "Explorar todo o catálogo" in html_home
+    assert "Escopetas" in html_home
+    assert "Karambit | Doppler" not in html_home
+
+    # Clicar em Facas já traz o catálogo completo da categoria + Buff163
+    r_facas = c.get("/?categoria=Facas")
+    assert r_facas.status_code == 200
+    html_facas = r_facas.get_data(as_text=True)
+    assert "Karambit | Doppler" in html_facas
+    assert "Buff163" in html_facas
+    assert "Steam +11%" in html_facas
+    assert 'style="' not in html_facas
+
+    # ?catalogo=1 lista tudo (itens com nota + catálogo completo)
+    r_all = c.get("/?catalogo=1")
+    assert r_all.status_code == 200
+    html_all = r_all.get_data(as_text=True)
+    assert "Voltar só aos itens com nota" in html_all
+    assert "Karambit | Doppler" in html_all
+    assert "Nova | Hyper Beast" in html_all

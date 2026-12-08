@@ -801,10 +801,14 @@ def create_app() -> Flask:
         # que têm nota e depois traz o resto do mercado, "sem nota ainda".
         # Nota mínima e liquidez só existem nos itens com nota. Sem busca
         # nem filtro, a home fica igual (as notas de hoje). Só SQLite local.
-        usa_catalogo = bool(busca or exterior or raridade_sel or versao
-                            or preco_max is not None or preco_min is not None
-                            or arma) \
-            and nota_min is None and not liquidez_min
+        catalogo_completo = request.args.get("catalogo") == "1"
+        filtros_extras_cat = bool(
+            busca or exterior or raridade_sel or versao
+            or preco_max is not None or preco_min is not None or arma
+        )
+        usa_catalogo = bool(
+            categoria or catalogo_completo or filtros_extras_cat
+        ) and nota_min is None and not liquidez_min
         filtros_cat = {"busca": busca, "categoria": categoria,
                        "exterior": exterior, "raridade": raridade_sel,
                        "versao": versao, "preco_min": preco_min,
@@ -812,17 +816,27 @@ def create_app() -> Flask:
         nomes_com_nota = ([r["name"] for r in scan["results"]]
                           if scan else [])
         total_cat = 0
+        total_mercado_catalogo = 0
         if usa_catalogo:
             # Uma contagem só, por categoria (revisão 17/11: a busca contava
-            # o catálogo duas vezes, 0,1-0,4 s): o total da aba escolhida
-            # sai dela, e a página de itens não conta de novo.
-            por_categoria = catalogo.contar_por_categoria(
-                filtros_cat, nomes_com_nota)
+            # o catálogo duas vezes, 0,1-0,4 s): sem filtros extras usa o
+            # cache leve por mtime do SQLite.
+            por_categoria = (
+                catalogo.contar_por_categoria(filtros_cat, nomes_com_nota)
+                if filtros_extras_cat
+                else _contagem_catalogo_total(nomes_com_nota)
+            )
             total_cat = (por_categoria.get(categoria, 0) if categoria
                          else sum(por_categoria.values()))
             for cat, n in por_categoria.items():
                 contagem_abas[cat] = contagem_abas.get(cat, 0) + n
                 total_geral += n
+        elif nota_min is None and not liquidez_min and catalogo.tem_dados():
+            por_cat_mercado = _contagem_catalogo_total(nomes_com_nota)
+            total_mercado_catalogo = sum(por_cat_mercado.values())
+            for cat, n in por_cat_mercado.items():
+                if cat not in contagem_abas and n > 0:
+                    contagem_abas[cat] = n
         total_itens = len(todos) + total_cat
         # Busca vazia por erro de digitação: "Você quis dizer" (29/11).
         sugestao_busca = None
@@ -854,6 +868,7 @@ def create_app() -> Flask:
                 filtros_cat, nomes_com_nota, ordenar_cat, limite=falta,
                 offset=max(0, inicio - len(todos)), contar=False)
             itens_catalogo_pagina = [_cartao_do_catalogo(r) for r in linhas]
+            _enriquecer_buff163_lista(itens_catalogo_pagina)
         _marca("filtro")
         _enriquecer_com_historico(candidatos_pagina)
         _marca("historico")
@@ -878,7 +893,7 @@ def create_app() -> Flask:
         # abaixo, confuso. Reaproveita o MESMO snapshot do Top 20 que o
         # Ranking já usa (_resumo_do_dia) -- sem inventar uma segunda
         # fonte de comparação histórica.
-        sem_filtro_ativo = not (categoria or nota_min is not None
+        sem_filtro_ativo = not (categoria or catalogo_completo or nota_min is not None
                                 or preco_min is not None
                                 or preco_max is not None or busca
                                 or liquidez_min or exterior or raridade_sel
@@ -964,6 +979,9 @@ def create_app() -> Flask:
             itens_catalogo=itens_catalogo_pagina,
             total_com_nota=len(todos),
             total_catalogo=total_cat,
+            catalogo_sel=catalogo_completo,
+            total_mercado_catalogo=total_mercado_catalogo,
+            total_mercado_catalogo_fmt=f"{total_mercado_catalogo:,}".replace(",", "."),
             total_paginas=total_paginas,
             paginas_visiveis=_paginas_visiveis(pagina, total_paginas),
         ))
@@ -3439,6 +3457,29 @@ def _referencia_buff163(
     }
 
 
+
+
+
+_CACHE_CONTAGEM_CAT: dict = {"chave": None, "dados": {}}
+
+
+def _contagem_catalogo_total(nomes_com_nota: "list[str]") -> "dict[str, int]":
+    """Contagem por categoria do catálogo sem filtros, com cache em memória
+    invalidado pelo mtime de `catalogo.sqlite3` e quantidade de itens com nota."""
+    if not catalogo.tem_dados():
+        return {}
+    try:
+        arq = catalogo._caminho_banco()
+        mtime = arq.stat().st_mtime if arq.exists() else 0.0
+    except OSError:
+        arq, mtime = "", 0.0
+    chave = (str(arq), mtime, len(nomes_com_nota))
+    if _CACHE_CONTAGEM_CAT["chave"] == chave:
+        return dict(_CACHE_CONTAGEM_CAT["dados"])
+    dados = catalogo.contar_por_categoria({}, nomes_com_nota)
+    _CACHE_CONTAGEM_CAT["chave"] = chave
+    _CACHE_CONTAGEM_CAT["dados"] = dict(dados)
+    return dados
 
 
 def _enriquecer_buff163_lista(itens: "list[dict]", agora: "float | None" = None) -> bool:
