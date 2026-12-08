@@ -114,6 +114,8 @@ services:
       # Chave do CSMarketAPI (lodout/fonte_csmarket.py), do secret
       # CSMARKETAPI_KEY via deploy.yml. Só com LODOUT_FONTE_PRECOS=csmarket.
       - LODOUT_CSMARKET_KEY=${LODOUT_CSMARKET_KEY:-}
+      # PRICEMPIRE_API_KEY via deploy.yml (plano Trader grátis: Buff163).
+      - LODOUT_PRICEMPIRE_KEY=${LODOUT_PRICEMPIRE_KEY:-}
     volumes:
       - skinvault_data:/data
       - ./lodout:/app/lodout:ro

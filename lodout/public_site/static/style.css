@@ -26736,3 +26736,12 @@ html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
     transition: none;
   }
 }
+
+/* Wave 55: referência global Buff163 (via Pricempire) no cartão de preço de /item/<nome> */
+.card-ref-buff163 {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}

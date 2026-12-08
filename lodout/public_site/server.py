@@ -1107,6 +1107,7 @@ def create_app() -> Flask:
             # JSON-LD (bloco 80): oferta só com preço de até 36 h.
             preco_fresco=_preco_fresco(item, scan),
             parceiros_compra=_parceiros_com_preco(name),
+            ref_buff163=_referencia_buff163(name, item.get("price")),
         ), na_conta)
 
     @app.route("/ir/<slug>")
@@ -3307,6 +3308,35 @@ def _melhor_desconto_por_item(
         if melhor is not None:
             out[nome] = melhor
     return out
+
+
+def _referencia_buff163(
+    name: str,
+    steam_brl: "float | None" = None,
+    agora: "float | None" = None,
+) -> "dict | None":
+    """Referência global de liquidez na Buff163 (via Pricempire), lida só do
+    SQLite local (zero chamada externa por visitante)."""
+    try:
+        precos = precos_lojas.precos_do_item(name, ["buff163"], agora=agora)
+        pr = precos.get("buff163")
+        cambio = catalogo.cambio() if pr else None
+    except Exception:
+        return None
+    if not pr or not cambio:
+        return None
+    reais = pr["usd"] * cambio
+    diff_pct = None
+    if steam_brl and steam_brl > 0:
+        diff_pct = int(round((reais / float(steam_brl) - 1.0) * 100.0))
+    return {
+        "preco_reais": reais,
+        "preco_txt": fmt.usd(pr["usd"]) if fmt.moeda_atual() == "USD" else fmt.brl(reais),
+        "preco_usd_txt": fmt.usd(pr["usd"]),
+        "anuncios": pr.get("anuncios"),
+        "diff_pct": diff_pct,
+        "idade": scan_store.idade_txt(pr["ts"], now=agora),
+    }
 
 
 def _parceiros_com_preco(name: str, agora: "float | None" = None) -> "list[dict]":

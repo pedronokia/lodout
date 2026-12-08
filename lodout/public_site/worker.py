@@ -897,6 +897,7 @@ def _precos_lojas(ordem: "list[str]") -> None:
     aqui nunca derruba o ciclo."""
     try:
         precos_lojas.atualizar_pelos_arquivos()
+        precos_lojas.atualizar_pricempire()
         precos_lojas.atualizar_pela_api(ordem)
     except Exception:
         _logger.warning("preço das lojas falhou", exc_info=True)

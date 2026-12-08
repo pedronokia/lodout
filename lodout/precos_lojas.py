@@ -45,8 +45,13 @@ _RENOVA_H = 20.0
 _FRESCO_H = 36.0          # mais velho que isto não aparece no site
 _POR_DIA_COLETA = 400     # créditos/dia guardados para a coleta da nota
 _SONDA_N = 5              # respostas sem preço fresco seguidas antes de parar
+URL_PRICEMPIRE = "https://api.pricempire.com/v4/trader/items/prices?app_id=730"
 _TIMEOUT_S = 90.0
 _FAIXA_USD = (0.01, 200_000.0)
+
+
+def _chave_pricempire() -> str:
+    return str(ambiente("PRICEMPIRE_KEY", "") or "").strip()
 
 
 def ligado() -> bool:
@@ -350,10 +355,77 @@ def atualizar_pelos_arquivos(agora: "float | None" = None, forcar: bool = False)
     return res
 
 
+def ler_pricempire(dados) -> "dict[str, tuple[float, int | None]]":
+    """Extrai {nome: (usd, anuncios)} da referência Buff163 do payload v4
+    trader do Pricempire (`price` vem em centavos de dólar)."""
+    if not isinstance(dados, list):
+        raise ValueError("resposta do Pricempire fora do formato (esperava lista)")
+    out: dict[str, tuple[float, int | None]] = {}
+    for item in dados:
+        if not isinstance(item, dict):
+            continue
+        nome = item.get("market_hash_name")
+        if not nome or not isinstance(nome, str):
+            continue
+        for p in item.get("prices") or ():
+            if not isinstance(p, dict) or p.get("provider_key") != "buff163":
+                continue
+            bruto = p.get("price")
+            if isinstance(bruto, bool) or not isinstance(bruto, (int, float)):
+                continue
+            usd = _usd(float(bruto) / 100.0)
+            if usd is None:
+                continue
+            cnt = p.get("count")
+            anuncios = int(cnt) if isinstance(cnt, int) and not isinstance(cnt, bool) and cnt >= 0 else None
+            out[nome] = (usd, anuncios)
+            break
+    return out
+
+
+def atualizar_pricempire(agora: "float | None" = None, forcar: bool = False) -> "dict | None":
+    """Baixa a referência global Buff163 em 1 chamada bulk pelo plano Trader
+    grátis do Pricempire (no máximo 1x por `_RENOVA_H` ~ 36 req/mês de 1.000).
+    Grava em `precos.sqlite3` sob `loja='buff163'`."""
+    chave = _chave_pricempire()
+    if not chave:
+        return None
+    agora = time.time() if agora is None else agora
+    estado = ler_estado()
+    if not forcar and agora - float(estado.get("ultimo_pricempire_ts") or 0) < _RENOVA_H * 3600:
+        return None
+    try:
+        resp = _http_get(
+            URL_PRICEMPIRE,
+            timeout=120.0,
+            follow_redirects=True,
+            headers={
+                "Authorization": f"Bearer {chave}",
+                "User-Agent": "lodout.com (referencia)",
+                "Accept": "application/json",
+            },
+        )
+        resp.raise_for_status()
+        precos = ler_pricempire(resp.json())
+        n = gravar("buff163", precos, agora)
+        res = {"buff163": n}
+    except Exception as e:
+        res = {"erro": type(e).__name__}
+        _logger.warning("preço de referência (Pricempire) falhou (%s)", type(e).__name__)
+    estado["ultimo_pricempire_ts"] = agora
+    estado["ultimo_pricempire"] = res
+    _gravar_estado(estado)
+    _logger.info("preço de referência (Pricempire/Buff163): %s", res)
+    return res
+
+
 def resumo() -> dict:
     """Para o /admin (sem nomes nem preços)."""
     e = ler_estado()
-    out = {k: e[k] for k in ("ultima_api", "ultimo_arquivo", "ultimo_arquivo_ts") if k in e}
+    out = {k: e[k] for k in (
+        "ultima_api", "ultimo_arquivo", "ultimo_arquivo_ts",
+        "ultimo_pricempire", "ultimo_pricempire_ts",
+    ) if k in e}
     if _arq_banco().exists():
         try:
             conn = _conectar()

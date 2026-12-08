@@ -854,4 +854,6 @@ TEXTOS = {
     'Ordenar lista': 'Sort list',
     'Maior queda': 'Biggest drop',
     'Maior preço': 'Highest price',
+    'Ref. Buff163:': 'Buff163 ref.:',
+    'Referência global de liquidez na Buff163 (via Pricempire), vista {quando}. Não altera a nota.': 'Global Buff163 liquidity reference (via Pricempire), seen {quando}. Does not affect the score.',
 }
