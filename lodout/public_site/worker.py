@@ -572,17 +572,40 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         if ordem and uteis < fonte_csmarket.RESERVA_FRACAO_MIN * len(ordem):
             mais_novo = fonte_csmarket.dado_mais_novo(ctx_cm)
             if ctx_sk:
-                # Reserva (08/12): a fonte principal parou; o preço do dia
-                # sai da fonte do catálogo, sem a fila de encomendas.
+                # Reserva (08/12 + Wave 54): a fonte principal parou; o preço do
+                # dia sai do Skinstrack e os itens fora dele (ex.: 100 cápsulas)
+                # são complementados pelo CSGOTrader (100% grátis, sem inventar fila).
+                extras_ct = 0
+                try:
+                    precos_ct = fonte_csgotrader.precos_recentes()
+                    if precos_ct:
+                        extras_ct = fonte_skinstrack.complementar_com_precos(precos_ct, ordem)
+                except Exception:
+                    _logger.warning("Complemento CSGOTrader na reserva falhou", exc_info=True)
                 _logger.warning(
                     "CSMarketAPI com preço para %d de %d itens (dado mais novo: "
-                    "%s): ciclo pela reserva (Skinstrack)", uteis, len(ordem),
+                    "%s): ciclo pela reserva (Skinstrack + %d itens via CSGOTrader)",
+                    uteis, len(ordem),
                     time.strftime("%d/%m %H:%M UTC", time.gmtime(mais_novo))
-                    if mais_novo else "nenhum")
+                    if mais_novo else "nenhum",
+                    extras_ct)
                 fonte, reserva = "skinstrack", True
-            elif not ctx_cm:
-                _logger.warning("CSMarketAPI sem dado recente: ciclo não rodou")
-                return []
+            else:
+                ctx_ct = None
+                try:
+                    precos_ct = fonte_csgotrader.precos_recentes()
+                    if precos_ct:
+                        ctx_ct = fonte_skinstrack.preparar_so_csgotrader(precos_ct, ordem)
+                except Exception:
+                    _logger.warning("Reserva de 2o nível (CSGOTrader) falhou", exc_info=True)
+                if ctx_ct:
+                    _logger.warning(
+                        "CSMarketAPI e Skinstrack indisponíveis: ciclo pela reserva "
+                        "CSGOTrader (%d itens)", len(ctx_ct.get("itens") or {}))
+                    fonte, reserva = "skinstrack", True
+                elif not ctx_cm:
+                    _logger.warning("CSMarketAPI sem dado recente: ciclo não rodou")
+                    return []
         _precos_lojas(ordem)
     if ritmo > 1.0:
         _logger.info("Ciclo anterior levou 429: ritmo %.2fx", ritmo)

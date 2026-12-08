@@ -20,6 +20,7 @@ daqui (`fonte_preco = 'csgotrader'`). Um download por `_RENOVA_H`, ~5,5 MB.
 """
 from __future__ import annotations
 
+import gzip
 import json
 import logging
 import time
@@ -48,6 +49,33 @@ def _pasta() -> Path:
 
 def _arq_estado() -> Path:
     return _pasta() / "estado.json"
+
+
+def _arq_precos() -> Path:
+    return _pasta() / "precos_24h.json.gz"
+
+
+def _gravar_precos(precos: "dict[str, float]", ts: float) -> None:
+    _pasta().mkdir(parents=True, exist_ok=True)
+    payload = gzip.compress(
+        json.dumps({"ts": ts, "precos": precos}, separators=(",", ":")).encode("utf-8")
+    )
+    tmp = _arq_precos().with_suffix(".gz.tmp")
+    tmp.write_bytes(payload)
+    tmp.replace(_arq_precos())
+
+
+def _carregar_precos() -> "tuple[float, dict[str, float]] | None":
+    arq = _arq_precos()
+    if not arq.exists():
+        return None
+    try:
+        dados = json.loads(gzip.decompress(arq.read_bytes()).decode("utf-8"))
+        if isinstance(dados, dict) and isinstance(dados.get("precos"), dict):
+            return float(dados.get("ts") or 0), dados["precos"]
+    except Exception:
+        _logger.warning("CSGOTrader: cache local de preços ilegível", exc_info=True)
+    return None
 
 
 def ler_estado() -> dict:
@@ -100,6 +128,10 @@ def atualizar_catalogo(agora: "float | None" = None, forcar: bool = False) -> "d
         _gravar_estado(estado)
         _logger.warning("CSGOTrader: download falhou (%s)", estado["ultimo_erro"])
         return None
+    try:
+        _gravar_precos(precos, agora)
+    except OSError:
+        _logger.warning("CSGOTrader: não gravou cache local de preços", exc_info=True)
     from lodout.public_site import catalogo
     res = catalogo.atualizar_parados(precos, agora=agora, fonte="csgotrader")
     estado.update({"ultimo_download_ts": agora, "itens_no_arquivo": len(precos),
@@ -108,6 +140,36 @@ def atualizar_catalogo(agora: "float | None" = None, forcar: bool = False) -> "d
     _gravar_estado(estado)
     _logger.info("CSGOTrader: %d preços no arquivo, %s", len(precos), res)
     return res
+
+
+def precos_recentes(
+    agora: "float | None" = None,
+    max_idade_h: float = 24.0,
+    baixar_se_preciso: bool = True,
+) -> "dict[str, float]":
+    """Devolve {nome: preco_usd} das últimas 24 h (cache local ou download).
+    Usado na reserva gratuita do worker para cobrir itens que o Skinstrack
+    não lista (cápsulas, algumas facas/luvas), sem gastar créditos."""
+    agora = time.time() if agora is None else agora
+    cache = _carregar_precos()
+    if cache is not None and agora - cache[0] < max_idade_h * 3600:
+        return cache[1]
+    if not baixar_se_preciso or not ligado():
+        return cache[1] if cache is not None and agora - cache[0] < _EM_USO_H * 3600 else {}
+    try:
+        precos = baixar()
+    except Exception as e:
+        _logger.warning("CSGOTrader (reserva): download falhou (%s)", type(e).__name__)
+        return cache[1] if cache is not None and agora - cache[0] < _EM_USO_H * 3600 else {}
+    try:
+        _gravar_precos(precos, agora)
+    except OSError:
+        pass
+    estado = ler_estado()
+    estado.update({"ultimo_download_ts": agora, "itens_no_arquivo": len(precos)})
+    estado.pop("ultimo_erro", None)
+    _gravar_estado(estado)
+    return precos
 
 
 def em_uso(agora: "float | None" = None) -> bool:
