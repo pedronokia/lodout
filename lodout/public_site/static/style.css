@@ -25892,3 +25892,25 @@ table.tabela-conta .form-remover .botao-remover:hover {
     transition: none;
   }
 }
+
+/* Wave 47.1: linhas compactas e alinhadas de ponta a ponta (940px) em /guias/<slug> */
+main.pagina-texto.pagina-guia-detalhe > ol.guia-lista-itens {
+  max-width: none;
+  width: 100%;
+  margin: 20px 0 0;
+  padding: 0;
+}
+
+main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-linha {
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  max-width: none;
+  padding: 13px 18px;
+  gap: 16px;
+}
+
+main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
