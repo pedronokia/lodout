@@ -26756,3 +26756,84 @@ main.pagina-texto.pagina-guias {
   color: var(--positive);
   font-weight: 600;
 }
+
+/* Wave 57: /guias ocupa toda a largura do container (980px) nas grades
+   + linhas Ref. Buff163 e Menor preço externo em /comparar */
+main#conteudo.pagina-texto.pagina-guias > section.guias-hubs-grade,
+main#conteudo.pagina-texto.pagina-guias > section.guias-grade {
+  max-width: none;
+  width: 100%;
+}
+
+.comparar-buff-cell,
+.comparar-loja-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.comparar-buff-preco {
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.comparar-buff-diff {
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.comparar-loja-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.comparar-loja-preco {
+  color: var(--text-bright);
+  font-weight: 600;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.comparar-loja-preco:hover {
+  color: var(--accent-bright);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.comparar-loja-desc {
+  color: var(--positive);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.comparar-loja-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+}
+
+.comparar-loja-nome,
+.comparar-loja-simular {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.comparar-loja-nome:hover,
+.comparar-loja-simular:hover {
+  color: var(--accent-bright);
+}
+
+table.tabela-comparar .comparar-buff-cell .rotulo-destaque-linha,
+table.tabela-comparar .comparar-loja-cell .rotulo-destaque-linha {
+  margin-left: 0;
+  margin-top: 2px;
+}

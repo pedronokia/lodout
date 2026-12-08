@@ -141,3 +141,85 @@ def test_guia_perto_da_buff163_filtra_teto_steam_e_ordena(monkeypatch, tmp_path)
 
     r_sm = c.get("/sitemap.xml")
     assert "/guias/perto-da-buff163</loc>" in r_sm.get_data(as_text=True)
+
+
+def test_comparar_exibe_buff163_e_menor_preco_externo_pt_e_en(tmp_path, monkeypatch):
+    import time
+    from lodout.public_site import afiliados
+
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(catalogo, "cambio", lambda *a, **kw: 5.0)
+    monkeypatch.setattr(precos_lojas, "_FRESCO_H", 999999.0)
+    monkeypatch.setattr(
+        afiliados,
+        "ativos",
+        lambda: [{"slug": "dmarket", "nome": "DMarket", "url": "https://dmarket.com/?q={item}"}],
+    )
+    agora = time.time()
+    precos_lojas.gravar(
+        "buff163",
+        {
+            "Glove Case": (10.0, 200),
+            "AK-47 | Slate (Field-Tested)": (3.0, 450),
+        },
+        agora,
+    )
+    precos_lojas.gravar(
+        "dmarket",
+        {
+            "Glove Case": (10.2, 12),
+            "AK-47 | Slate (Field-Tested)": (2.8, 20),
+        },
+        agora,
+    )
+    scan_fake = {
+        "ts": agora,
+        "category": "all",
+        "results": [
+            {
+                "name": "Glove Case",
+                "price": 60.0,
+                "score": 82,
+                "volume": 500,
+                "pump_risk": {"level": "low"},
+                "liquidity_depth": {"band": "high", "label": "Alta"},
+            },
+            {
+                "name": "AK-47 | Slate (Field-Tested)",
+                "price": 25.0,
+                "score": 76,
+                "volume": 400,
+                "pump_risk": {"level": "low"},
+                "liquidity_depth": {"band": "high", "label": "Alta"},
+            },
+        ],
+    }
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda *a, **kw: scan_fake)
+
+    app = server.create_app()
+    app.config["TESTING"] = True
+    client = app.test_client()
+
+    url = "/comparar?nomes=Glove%20Case,AK-47%20%7C%20Slate%20(Field-Tested)"
+    r_pt = client.get(url)
+    assert r_pt.status_code == 200
+    html_pt = r_pt.get_data(as_text=True)
+    assert "Ref. Buff163" in html_pt
+    assert "Steam +20%" in html_pt
+    assert "Steam +67%" in html_pt
+    assert "menor diferença nesta linha" in html_pt
+    assert "Menor preço externo" in html_pt
+    assert "DMarket" in html_pt
+    assert "maior desconto nesta linha" in html_pt
+    assert "/calculadora?" in html_pt
+    assert 'style="' not in html_pt
+
+    client.set_cookie("pref_idioma", "en")
+    r_en = client.get(url)
+    assert r_en.status_code == 200
+    html_en = r_en.get_data(as_text=True)
+    assert "Buff163 ref." in html_en
+    assert "smallest gap in this row" in html_en
+    assert "Lowest external price" in html_en
+    assert "biggest discount in this row" in html_en
+    assert 'style="' not in html_en

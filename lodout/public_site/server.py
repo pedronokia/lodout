@@ -1237,11 +1237,39 @@ def create_app() -> Flask:
             itens = [por_nome[n] for n in nomes if n in por_nome]
         _enriquecer_com_historico(itens)
         _enriquecer_com_icone(itens)
+        melhores_lojas = _melhor_desconto_por_item(itens, minimo_pct=1.0)
+        for it in itens:
+            ref_buff = _referencia_buff163(it["name"], it.get("price"))
+            it["ref_buff163"] = ref_buff
+            it["_buff_premio"] = (
+                ref_buff["steam_premio_pct"]
+                if ref_buff and ref_buff.get("steam_premio_pct") is not None
+                else None
+            )
+            ml = melhores_lojas.get(it["name"])
+            it["melhor_loja"] = ml
+            it["_desconto_loja"] = ml["desconto_pct"] if ml else None
+            if ml and it.get("price") and ml.get("preco_reais"):
+                it["melhor_loja_calc_url"] = url_for(
+                    "calculadora_page",
+                    steam=f"{float(it['price']):.2f}",
+                    loja=f"{float(ml['preco_reais']):.2f}",
+                    item=it["name"],
+                )
+            else:
+                it["melhor_loja_calc_url"] = None
+
         menor_preco, _ = _destaques_comparar(itens, "price")
         _, maior_nota = _destaques_comparar(itens, "score")
+        menor_premio_buff, _ = _destaques_comparar(itens, "_buff_premio")
+        _, maior_desconto_loja = _destaques_comparar(itens, "_desconto_loja")
         for it in itens:
             it["preco_destaque"] = it.get("name") in menor_preco
             it["nota_destaque"] = it.get("name") in maior_nota
+            it["buff_destaque"] = it.get("name") in menor_premio_buff
+            it["loja_destaque"] = it.get("name") in maior_desconto_loja
+        tem_buff163 = any(it.get("ref_buff163") for it in itens)
+        tem_melhor_loja = any(it.get("melhor_loja") for it in itens)
 
         nomes_escolhidos = [it["name"] for it in itens]
         nomes_escolhidos_set = set(nomes_escolhidos)
@@ -1271,6 +1299,8 @@ def create_app() -> Flask:
         return render_template(
             "comparar.html",
             itens=itens,
+            tem_buff163=tem_buff163,
+            tem_melhor_loja=tem_melhor_loja,
             nomes_atuais=nomes_escolhidos,
             opcoes_comparar=opcoes_comparar,
             top3_nomes=top3_nomes,

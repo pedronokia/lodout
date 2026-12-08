@@ -862,4 +862,8 @@ TEXTOS = {
     'No Mercado da Steam, skins costumam custar acima da referência global de liquidez da Buff163. Abaixo estão os itens acompanhados hoje (dentro da faixa normal da Steam) cuja diferença entre Steam e Buff163 está mais baixa — apenas comparação objetiva, sem promessa de lucro.': "On the Steam Market, skins usually trade above the global Buff163 liquidity reference. Below are today's tracked items (within Steam's normal price range) with the smallest gap between Steam and Buff163 — objective comparison only, no promise of profit.",
     'Mais próximos': 'Closest gap',
     'Buff163: {preco}': 'Buff163: {preco}',
+    'Ref. Buff163': 'Buff163 ref.',
+    'menor diferença nesta linha': 'smallest gap in this row',
+    'Menor preço externo': 'Lowest external price',
+    'maior desconto nesta linha': 'biggest discount in this row',
 }
