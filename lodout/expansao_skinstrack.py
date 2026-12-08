@@ -191,7 +191,7 @@ def _completar_icones_catalogo(itens: "list[dict]") -> None:
             continue
         ic, rar = info
         if ic and not r.get("icon"):
-            r["icon"] = f"https://community.fastly.steamstatic.com/economy/image/{ic}"
+            r["icon"] = ic
         if rar and not r.get("rarity_id"):
             r["rarity_id"] = rar
             if rar in cor_por_rar and not r.get("name_color"):

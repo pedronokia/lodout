@@ -97,7 +97,7 @@ def test_avaliar_expansao_gera_notas_sem_inflar_item_history_e_renderiza_grafico
     assert all(r.get("expansao_skinstrack") is True for r in extras)
     assert all(isinstance(r.get("score"), int) for r in extras)
     assert all(r.get("encomenda") for r in extras)
-    assert all(r.get("icon") for r in extras)
+    assert all(r.get("icon") and not r["icon"].startswith("http") for r in extras)
     assert not (tmp_path / "item_history.json").exists()
     assert not (tmp_path / "supply_history.json").exists()
 
