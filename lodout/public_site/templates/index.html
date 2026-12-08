@@ -249,8 +249,11 @@
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</a>
       <p class="detalhe-motivo-cartao cartao-item-a-venda">{{ t('{n} à venda na Steam', n=c.a_venda|trad) }}</p>
       <div class="cartao-item-rodape">
-        <span class="cartao-item-preco"><span class="cartao-item-preco-valor">{{ c.price_fmt }}</span>{% if c.ref_buff163 %}<span class="card-ref-buff163" title="{{ t('Referência global na Buff163 (via Pricempire)') }}">Buff163 {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}</span>
+        <span class="cartao-item-preco"><span class="cartao-item-preco-valor">{{ c.price_fmt }}</span></span>
       </div>
+      {% if c.ref_buff163 %}
+      <p class="card-ref-buff163 cartao-catalogo-buff" title="{{ t('Referência global na Buff163 (via Pricempire)') }}">Buff163 {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</p>
+      {% endif %}
       <div class="cartao-item-selos">
         <span class="cartao-item-caixa"{% if c.atualizado_txt %} title="{{ t('{origem}, atualizado {quando}', origem=(c.preco_origem or 'Menor anúncio no Mercado da Steam')|trad, quando=c.atualizado_txt|trad) }}"{% endif %}>{{ c.preco_rotulo|trad }}</span>
         <a class="cartao-item-steam" href="{{ c.market_url }}" target="_blank" rel="noopener" aria-label="{{ t('Steam: abrir {nome} no Mercado (nova aba)', nome=c.name_fmt) }}">Steam {{ icone("seta-direita") }}</a>

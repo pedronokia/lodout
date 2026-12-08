@@ -831,12 +831,14 @@ def create_app() -> Flask:
             for cat, n in por_categoria.items():
                 contagem_abas[cat] = contagem_abas.get(cat, 0) + n
                 total_geral += n
-        elif nota_min is None and not liquidez_min and catalogo.tem_dados():
+        somente_catalogo: set[str] = set()
+        if not usa_catalogo and nota_min is None and not liquidez_min and catalogo.tem_dados():
             por_cat_mercado = _contagem_catalogo_total(nomes_com_nota)
             total_mercado_catalogo = sum(por_cat_mercado.values())
             for cat, n in por_cat_mercado.items():
                 if cat not in contagem_abas and n > 0:
                     contagem_abas[cat] = n
+                    somente_catalogo.add(cat)
         total_itens = len(todos) + total_cat
         # Busca vazia por erro de digitação: "Você quis dizer" (29/11).
         sugestao_busca = None
@@ -936,7 +938,8 @@ def create_app() -> Flask:
                               | set(contagem_abas.keys())),
             **_abas_categoria(sorted(set(scan_targets.SCAN_BY_CATEGORY.keys())
                                      | set(contagem_abas.keys())),
-                              contagem_abas, categoria),
+                              contagem_abas, categoria,
+                              somente_catalogo=somente_catalogo),
             contagem_categorias=_contagem_por_categoria(scan),
             contagem_abas=contagem_abas,
             filtro_alem_da_categoria=bool(
@@ -2760,12 +2763,21 @@ def _quando_comparacao(atual: "dict | None", anterior: "dict | None") -> dict:
 _ABAS_VISIVEIS = 3
 
 
-def _abas_categoria(categorias: list, contagem: dict, sel: "str | None") -> dict:
+def _abas_categoria(
+    categorias: list,
+    contagem: dict,
+    sel: "str | None",
+    somente_catalogo: "set[str] | None" = None,
+) -> dict:
     """Abas de categoria da home (crítica 29/11: 9 abas à vista). Ficam à
-    vista as 3 maiores e a escolhida, na ordem de sempre; o resto vai para
-    "Mais categorias". Sobrando só 1, mostra todas (o botão não vale)."""
+    vista as 3 maiores (priorizando categorias com nota) e a escolhida, na
+    ordem de sempre; o resto vai para "Mais categorias". Sobrando só 1,
+    mostra todas (o botão não vale)."""
+    so_cat = somente_catalogo or set()
     abas = [c for c in categorias if contagem.get(c) or c == sel]
-    maiores = set(sorted(abas, key=lambda c: (-contagem.get(c, 0), c))[:_ABAS_VISIVEIS])
+    maiores = set(
+        sorted(abas, key=lambda c: (1 if c in so_cat else 0, -contagem.get(c, 0), c))[:_ABAS_VISIVEIS]
+    )
     visiveis = [c for c in abas if c in maiores or c == sel]
     extras = [c for c in abas if c not in visiveis]
     if len(extras) <= 1:
