@@ -26098,6 +26098,10 @@ main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-li
   flex-wrap: wrap;
 }
 
+.calc-res-linha[hidden] {
+  display: none;
+}
+
 .pagina-texto.pagina-calculadora .calc-res-linha dt {
   margin: 0;
   font-size: var(--fs-xs);

@@ -138,7 +138,7 @@
                 <button type="button" class="calc-moeda-btn" data-loja-moeda="USD" aria-pressed="false">US$</button>
               </div>
             </div>
-            <input id="calc-loja-preco" class="calc-input" type="text" inputmode="decimal" value="{{ prefill_loja }}" placeholder="75,00" autocomplete="off">
+            <input id="calc-loja-preco" class="calc-input" type="text" inputmode="decimal" value="{{ prefill_loja }}" placeholder="75,00" autocomplete="off" aria-label="{{ t('Preço na loja externa') }}">
             <span class="calc-ajuda-cambio" id="calc-cambio-nota" hidden>{{ t('Câmbio de referência: 1 US$ ≈ R$ {cambio}', cambio=('%.2f'|format(cambio_usd))|replace('.', ',')) }}</span>
           </div>
 
