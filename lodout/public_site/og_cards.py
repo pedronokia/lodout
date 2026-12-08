@@ -166,6 +166,7 @@ def _nota_classe(nota: "int | float | None") -> str:
 
 
 _PONTOS_RE = re.compile(r"\s*\(([+-]\d+(?:\.\d+)?)\)\s*$")
+_DESGASTE_RE = re.compile(r"^(.*\S)\s+(\([^()]+\))$")
 _CHIP_POS = ((24, 52, 40), _CORES_NOTA["alta"])
 _CHIP_NEG = ((58, 30, 36), (255, 110, 112))
 _CHIP_NEUTRO = ((7, 9, 13), _TEXTO_FRACO)
@@ -222,22 +223,34 @@ def cartao_item(nome_fmt: str, nota: "int | None", preco_fmt: str,
     x = qx + qt + 60
     largura_txt = LARGURA - x - 70
     compacto = bool(motivos)
-    y = 92 if compacto else 110
-    f_nome = _fonte(50 if compacto else 54, 700, "outfit")
-    passo_nome = 60 if compacto else 66
+    y = 88 if compacto else 110
+    f_nome = _fonte(46 if compacto else 54, 700, "outfit")
+    passo_nome = 54 if compacto else 66
     estrela = nome_fmt.startswith("★")
     nome = nome_fmt.lstrip("★ ").strip() if estrela else nome_fmt
     recuo = 50 if estrela else 0
+    desgaste = ""
+    if compacto:
+        # Com os motivos o nome tem só 2 linhas: o desgaste vai para uma
+        # linha própria, menor (como no site), em vez de ser cortado
+        # ("M4A1-S | Emphorosaur-S (Pouc…", 08/12).
+        m = _DESGASTE_RE.match(nome)
+        if m:
+            nome, desgaste = m.group(1), m.group(2)
     for i, linha in enumerate(_quebrar(nome, f_nome, largura_txt - recuo,
                                        2 if compacto else 3)):
         if i == 0 and estrela:
-            _estrela(d, x + 19, y + 31, 20, cor_rar)
+            _estrela(d, x + 19, y + 29, 19, cor_rar)
             d.text((x + recuo, y), linha, font=f_nome, fill=_TEXTO)
         else:
             d.text((x, y), linha, font=f_nome, fill=_TEXTO)
         y += passo_nome
+    if desgaste:
+        linha = _quebrar(desgaste, _fonte(28, 500), largura_txt, 1)
+        d.text((x, y + 2), linha[0] if linha else desgaste,
+               font=_fonte(28, 500), fill=_TEXTO_FRACO)
 
-    y = 230 if compacto else max(y + 24, 330)
+    y = max(236, y + (46 if desgaste else 12)) if compacto else max(y + 24, 330)
     tam_nota = 92 if compacto else 120
     if nota is not None:
         f_nota = _fonte(tam_nota, 700)
@@ -264,7 +277,7 @@ def cartao_item(nome_fmt: str, nota: "int | None", preco_fmt: str,
         # "Por quê": etiqueta de pontos + motivo, uma linha cada.
         f_pts = _fonte(26, 700)
         f_mot = _fonte(28, 500)
-        ym = y + 146
+        ym = y + 142
         for motivo in motivos:
             texto, pts = _motivo_partes(motivo)
             tx = x
@@ -281,7 +294,7 @@ def cartao_item(nome_fmt: str, nota: "int | None", preco_fmt: str,
             if linha:
                 d.text((tx, ym + 18), linha[0], font=f_mot, fill=_TEXTO,
                        anchor="lm")
-            ym += 46
+            ym += 44
 
     # Rodapé com a mesma marca do cartão padrão, sem TM.
     larg_marca = 96
@@ -311,7 +324,7 @@ def cartao_item_em_cache(nome_fmt: str, nota, preco_fmt: str,
         nome_fmt, str(nota), preco_fmt, raridade or "",
         hashlib.sha1(icone, usedforsecurity=False).hexdigest() if icone else "-",
         "\x1f".join((motivos or [])[:3]),
-        "v9"]).encode("utf-8"), usedforsecurity=False).hexdigest()  # v9: motivos (08/12)
+        "v10"]).encode("utf-8"), usedforsecurity=False).hexdigest()  # v10: motivos e desgaste em linha própria (08/12)
     pasta = _dir_cache()
     caminho = pasta / f"{chave}.png"
     try:

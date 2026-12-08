@@ -12,7 +12,7 @@ ENTRADAS = [
         "titulo": "O porquê da nota logo de cara",
         "itens": [
             "Página inicial: título novo, “Antes de comprar uma skin de Counter-Strike 2, entenda o preço dela”, e o destaque do dia mostra os 3 motivos que mais somaram pontos na nota, com um link para o porquê completo.",
-            "Ao compartilhar o link de um item no Discord, WhatsApp ou X, a imagem de prévia mostra, além da nota e do preço, os 3 motivos da nota com os pontos de cada um.",
+            "Ao compartilhar o link de um item no Discord, WhatsApp ou X, a imagem de prévia mostra, além da nota e do preço, os 3 motivos da nota com os pontos de cada um. O desgaste do item fica numa linha própria, para o nome não ser cortado.",
             "Gráfico de preço e nota do item: no celular, os valores dos eixos ficaram do tamanho do texto (antes quase ilegíveis) e o gráfico usa a largura toda, sem faixas vazias em cima e embaixo.",
             "Página inicial no celular: a legenda “Cores da borda” abre dentro da tela (abria pela metade para fora). Numa busca com uma página só, somem os botões apagados de “Anterior” e “Próxima”.",
             "Guias: no celular, preço e nota ficam um sobre o outro e o nome do item cabe numa linha; a nota ganhou o anel colorido, como no resto do site. No alerta do item, o exemplo de preço usa vírgula.",

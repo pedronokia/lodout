@@ -36,3 +36,11 @@ def test_cartao_do_item_com_motivos_muda_a_imagem_e_o_cache(tmp_path, monkeypatc
         verdes = sum(1 for x in range(550, 640, 2) for y in range(370, 420, 2)
                      if img.getpixel((x, y))[1] > 150 and img.getpixel((x, y))[0] < 120)
     assert verdes > 0
+
+
+def test_desgaste_sai_do_nome_na_imagem_com_motivos():
+    """08/12, no ar: "M4A1-S | Emphorosaur-S (Pouc…" -- com os motivos o
+    nome tem só 2 linhas, então o desgaste vai para uma linha própria."""
+    m = og_cards._DESGASTE_RE.match("M4A1-S | Emphorosaur-S (Pouco Usada)")
+    assert m and m.groups() == ("M4A1-S | Emphorosaur-S", "(Pouco Usada)")
+    assert og_cards._DESGASTE_RE.match("Caixa Kilowatt") is None
