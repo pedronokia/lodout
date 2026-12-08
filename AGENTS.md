@@ -353,7 +353,8 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `_SONDA_FRESCO_H` (12 h, `listagem_fresca`), o resto não é consultado, o
   estado ganha `fonte_parada` {desde, detectado_em, ultima_sonda} e o
   `ultimo_ciclo` leva `fonte_parada: true`; uma sonda fresca limpa a marca.
-  Custo de um ciclo com a fonte parada: 5 créditos. Aparece no `/admin`
+  Custo de um ciclo com a fonte parada: 5 créditos. A rodada rápida do Top
+  20 (sem reserva) não consulta nada enquanto houver `fonte_parada`. Aparece no `/admin`
   ("Fonte principal parada") e em `cobertura.fonte_parada`. Os preços da
   DMarket (mesma API, `precos_lojas`) também param: nada de consulta com
   `fonte_parada`, e a loja para sozinha após 5 respostas sem preço fresco.
@@ -505,6 +506,16 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   2026-11-17): 1 POST por minuto por aba visível a `/api/online`, com um
   código aleatório do sessionStorage, sem cookie; `online.py` guarda só
   código e hora por 10 min. Não use esse código para rastrear ninguém.
+- Pessoas únicas por mês (08/12, pedido do usuário para a candidatura de
+  afiliado do CSFloat: "2.000 usuários ativos por mês", visualizações não
+  contam; `tests/test_pessoas_unicas.py`): `visits.registrar_unico`, chamado
+  no `after_request` de toda página HTML 200 fora do `/admin`, grava
+  HMAC(sal do mês, IP + navegador) por dia; o sal é aleatório, vive no banco
+  só durante o mês e, na virada, sal e códigos são apagados e ficam só
+  `unicos_dia`/`unicos_mes`. Sem cookie e sem IP guardado; robôs
+  (`visits.eh_robo`) ficam fora. Aparece só no `/admin` ("Pessoas únicas") e
+  a Privacidade explica. O contador antigo (`visits.registrar`, 21 mil em
+  08/12) soma cada abertura da home: é visualização, não pessoa.
 - Ações destrutivas pedem confirmação antes de enviar a requisição.
 - A busca da home (`/?q=`) mostra primeiro os itens com nota (por nota) e depois
   o bloco do catálogo ("sem nota ainda"). Com busca e sem a escolha de ordenar

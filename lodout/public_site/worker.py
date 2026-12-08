@@ -1080,10 +1080,19 @@ def rodada_top() -> "list[dict]":
         # Rodada rápida pelo CSMarketAPI (01/12): 1 crédito por item, sem
         # histórico novo e sem apagar o `ultimo_ciclo` do painel de
         # cobertura (o gasto fica em `ultima_rodada_top` no estado).
+        # Fonte parada (sondagem de 08/12): a rodada não tem reserva, então
+        # espera a coleta diária achar dado fresco em vez de gastar crédito
+        # e registrar uma rodada vazia a cada 6 h.
+        if fonte_csmarket.fonte_parada():
+            _logger.info("Rodada rápida: fonte principal parada; pulando")
+            return []
         if not fonte_csmarket.preparar(
                 nomes, renovar_h=_TOP_CSMARKET_RENOVA_H,
                 com_historico=False, registrar_em="ultima_rodada_top"):
             _logger.info("Rodada rápida: CSMarketAPI sem dado recente")
+            return []
+        if fonte_csmarket.fonte_parada():
+            _logger.info("Rodada rápida: a sondagem achou a fonte parada; pulando")
             return []
         fonte_rapida = "csmarket"
     inicio = time.time()

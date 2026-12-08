@@ -7951,3 +7951,36 @@ def test_sem_skinstrack_textos_de_sempre(client, monkeypatch, tmp_path):
     assert "Última atualização do Top 20" in status
     item = client.get("/item/Nova Fonte").data.decode("utf-8")
     assert "não trazem quantas encomendas" not in item
+
+
+def test_rodada_top_espera_com_a_fonte_parada(monkeypatch, tmp_path):
+    """08/12: com a sondagem marcando a fonte parada, a rodada rápida
+    (que não tem reserva) nem consulta a fonte."""
+    original_save = scan_store.save_last_scan
+    original_load = scan_store.load_last_scan
+    scan_path = tmp_path / "scan.json"
+    original_save("Todas", [
+        {"name": "Top", "score": 90, "price": 10.0, "category": "Facas"},
+    ], path=scan_path, now=1000.0)
+    monkeypatch.setattr(worker.scan_store, "load_last_scan",
+                        lambda: original_load(path=scan_path))
+    monkeypatch.setattr(worker.ranking, "load_snapshots", lambda: [
+        {"ts": 1, "items": [{"name": "Top", "score": 90, "position": 1}]}])
+    monkeypatch.setattr(worker.fonte_csmarket, "ligado", lambda: True)
+    monkeypatch.setattr(worker.fonte_csmarket, "fonte_parada", lambda: {"desde": 1.0})
+
+    def _nao_pode_chamar(*a, **kw):
+        raise AssertionError("com a fonte parada, a rodada não consulta nada")
+    monkeypatch.setattr(worker.fonte_csmarket, "preparar", _nao_pode_chamar)
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", _nao_pode_chamar)
+    assert worker.rodada_top() == []
+
+    # A sondagem da própria rodada acha a fonte parada: também não roda.
+    estado = {"parada": None}
+    monkeypatch.setattr(worker.fonte_csmarket, "fonte_parada", lambda: estado["parada"])
+
+    def _preparar(*a, **k):
+        estado["parada"] = {"desde": 1.0}
+        return {"listagens": {}}
+    monkeypatch.setattr(worker.fonte_csmarket, "preparar", _preparar)
+    assert worker.rodada_top() == []

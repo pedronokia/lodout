@@ -659,6 +659,21 @@ def create_app() -> Flask:
         return resp.make_conditional(request)
 
     @app.after_request
+    def _contar_pessoa(resp):
+        """Pessoas únicas por mês (08/12, `visits.registrar_unico`): só
+        página HTML aberta com sucesso, fora do admin; sem cookie e sem
+        guardar IP."""
+        if (request.method == "GET" and resp.status_code == 200
+                and resp.mimetype == "text/html"
+                and not request.path.startswith("/admin")):
+            try:
+                visits.registrar_unico(request.remote_addr,
+                                       request.headers.get("User-Agent"))
+            except Exception:  # pragma: no cover - contagem nunca derruba a página
+                _logger.warning("contagem de pessoas falhou", exc_info=True)
+        return resp
+
+    @app.after_request
     def _registrar_latencia(resp):
         inicio = g.get("inicio_ts")
         if inicio is not None and request.endpoint:
@@ -2096,9 +2111,21 @@ def create_app() -> Flask:
              f"{'visita' if qtd == 1 else 'visitas'}"
              for dia, qtd in serie_visitas],
             aria_label="Visitas por dia") if serie_visitas else None
+        # Pessoas únicas (08/12): base do pedido de afiliado do CSFloat
+        # ("2.000 usuários ativos por mês"; visualizações não contam).
+        pessoas = visits.pessoas_unicas(dias=30)
+        grafico_pessoas = charts.bar_chart_svg(
+            [qtd for _dia, qtd in pessoas["por_dia"]],
+            [date.fromisoformat(dia).strftime("%d/%m") for dia, _q in pessoas["por_dia"]],
+            [f"{date.fromisoformat(dia).strftime('%d/%m/%Y')} — {qtd} "
+             f"{'pessoa' if qtd == 1 else 'pessoas'}"
+             for dia, qtd in pessoas["por_dia"]],
+            aria_label="Pessoas por dia") if pessoas["por_dia"] else None
         usuarios_info = _resumo_usuarios_admin()
         return render_template(
             "admin.html",
+            pessoas=pessoas,
+            grafico_pessoas=grafico_pessoas,
             build=_build_id(),
             visitas=visitas_total,
             visitas_fmt=f"{visitas_total:,}".replace(",", "."),

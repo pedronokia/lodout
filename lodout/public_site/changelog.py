@@ -19,6 +19,7 @@ ENTRADAS = [
             "Nota mais justa em skins pouco negociadas: o motivo “abaixo do maior preço recente” usa o preço médio de cada dia, e não mais uma única compra fora da curva (a Desert Eagle Heat Treated aparecia “92% abaixo” por causa de 3 compras a R$ 77 num item de R$ 10). Muda 5 pontos em 24 itens.",
             "Quando os preços atrasam, o aviso da página inicial diz de que dia são os valores, sem adivinhar o motivo.",
             "Em \"Preço em outras lojas\", o \"visto há\" passa a contar da hora em que a loja mostrou o preço, e preço com mais de um dia e meio não aparece.",
+            "A página de Privacidade explica a nova contagem de quantas pessoas diferentes usam o site por mês: sem cookie, sem guardar o endereço de internet, e tudo apagado na virada do mês, ficando só o número.",
         ],
     },
     {

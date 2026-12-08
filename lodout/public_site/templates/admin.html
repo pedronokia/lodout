@@ -29,11 +29,26 @@
 
     <section class="resumo-cards">
       <div class="card"><span class="card-label">Visitas totais</span><span class="card-valor">{{ visitas }}</span></div>
+      <div class="card"><span class="card-label">Pessoas neste mês</span><span class="card-valor">{{ "{:,}".format(pessoas.mes_atual.pessoas)|replace(",", ".") if pessoas else 0 }}</span></div>
       <div class="card"><span class="card-label">Retornos em 7 dias</span><span class="card-valor">{{ retornos_7d|default(0) }}</span></div>
       <div class="card"><span class="card-label">Backups guardados</span><span class="card-valor">{{ backups|length }}</span></div>
       <div class="card"><span class="card-label">Contas com login</span><span class="card-valor">{{ usuarios }}</span></div>
       <div class="card"><span class="card-label">Disco livre</span><span class="card-valor {{ 'valor-negativo' if disco.livre_pct is not none and disco.livre_pct < 15 else '' }}">{{ disco.livre_fmt }} ({{ disco.livre_pct }}%)</span></div>
     </section>
+
+    <h2 class="secao-titulo" id="pessoas">Pessoas únicas</h2>
+    <p>Pessoas diferentes que abriram alguma página, contadas desde 08/12/2026. Robôs conhecidos ficam de fora. Cada visita vira um código embaralhado com um sal do mês; na virada do mês o sal e os códigos são apagados e só a contagem fica. Sem cookie e sem IP guardado.</p>
+    {% if pessoas %}
+    <ul>
+      <li><strong>{{ pessoas.mes_atual.mes[5:] }}/{{ pessoas.mes_atual.mes[:4] }} (até agora):</strong> {{ "{:,}".format(pessoas.mes_atual.pessoas)|replace(",", ".") }} pessoas</li>
+      {% for mes, qtd in pessoas.meses %}
+      <li><strong>{{ mes[5:] }}/{{ mes[:4] }}:</strong> {{ "{:,}".format(qtd)|replace(",", ".") }} pessoas</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if grafico_pessoas %}
+    <div class="card grafico-card">{{ grafico_pessoas|safe }}</div>
+    {% endif %}
 
     {% if grafico_visitas %}
     <h2 class="secao-titulo" id="visitas">Visitas por dia</h2>
