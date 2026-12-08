@@ -55,6 +55,7 @@
         <a class="link-com-seta" href="{{ url_for('index', categoria='Caixas') }}">{{ t('Abrir caixas no catálogo') }} {{ icone("seta-direita") }}</a>
         <a class="link-com-seta" href="{{ url_for('capsulas_page') }}">{{ t('Explorar cápsulas') }} {{ icone("seta-direita") }}</a>
         <a class="link-com-seta" href="{{ url_for('calculadora_page') }}">{{ t('Simular taxas na calculadora') }} {{ icone("seta-direita") }}</a>
+        {% if url_comparar_top3 %}<a class="link-com-seta" href="{{ url_comparar_top3 }}">{{ t('Comparar Top 3') }} {{ icone("seta-direita") }}</a>{% endif %}
       </div>
     </header>
 
@@ -88,6 +89,7 @@
           <button type="button" class="caixas-ord-btn caixas-ord-ativa" data-ordenar="nota" aria-pressed="true">{{ t('Maior nota') }}</button>
           <button type="button" class="caixas-ord-btn" data-ordenar="preco" aria-pressed="false">{{ t('Menor preço') }}</button>
           <button type="button" class="caixas-ord-btn" data-ordenar="ano" aria-pressed="false">{{ t('Mais antigas') }}</button>
+          {% if tem_buff163 %}<button type="button" class="caixas-ord-btn" data-ordenar="premio" aria-pressed="false">{{ t('Perto da Buff163') }}</button>{% endif %}
         </div>
       </div>
     </section>
@@ -100,7 +102,8 @@
           data-caixa-nome="{{ (c.name_fmt ~ ' ' ~ c.name)|lower }}"
           data-caixa-nota="{{ c.score or 0 }}"
           data-caixa-preco="{{ '%.4f'|format(c.price or 0) }}"
-          data-caixa-ano="{{ c.caixa_ano or 9999 }}">
+          data-caixa-ano="{{ c.caixa_ano or 9999 }}"
+          data-caixa-premio="{{ c.ref_buff163.steam_premio_pct if c.ref_buff163 and c.ref_buff163.steam_premio_pct is not none else 999 }}">
         <a class="guia-item-principal" href="{{ url_for('item_detail', name=c.name) }}">
           <span class="icone-item-quadro{{ ' icone-item-quadro-com-imagem' if c.icon_url else '' }}{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}" aria-hidden="true">
             <span class="icone-item-placeholder"></span>
@@ -118,6 +121,7 @@
               {% endif %}
               {% if c.caixa_ano %}<span class="caixas-meta-sep">{{ c.caixa_ano }}</span>{% endif %}
               {% if c.caixa_skins_n %}<span class="caixas-meta-sep">· {{ tn('{n} skin acompanhada', '{n} skins acompanhadas', c.caixa_skins_n) }}</span>{% endif %}
+              {% if c.ref_buff163 %}<span class="caixas-meta-sep" title="{{ t('Referência global na Buff163 (via Pricempire)') }}">· Buff163 {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}
             </span>
           </span>
         </a>

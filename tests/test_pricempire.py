@@ -374,3 +374,50 @@ def test_ranking_exibe_buff163_e_atalho_comparar_top3(tmp_path, monkeypatch):
     assert "/comparar?nomes=" in html
     assert "/guias/perto-da-buff163" in html
     assert 'style="' not in html
+
+
+def test_caixas_e_capsulas_exibem_buff163_ordenacao_e_comparar_top3(tmp_path, monkeypatch):
+    import time
+
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(catalogo, "cambio", lambda *a, **kw: 5.0)
+    monkeypatch.setattr(precos_lojas, "_FRESCO_H", 999999.0)
+    agora = time.time()
+    precos_lojas.gravar(
+        "buff163",
+        {
+            "Glove Case": (10.0, 200),
+            "Clutch Case": (4.0, 300),
+            "Boston 2018 Legends (Holo-Foil)": (100.0, 40),
+            "Paris 2023 Legends Sticker Capsule": (0.20, 5000),
+        },
+        agora,
+    )
+    monkeypatch.setattr(
+        scan_store,
+        "load_last_scan",
+        lambda *a, **kw: {
+            "ts": agora,
+            "results": [
+                {"name": "Glove Case", "category": "Caixas", "price": 56.0, "score": 84, "pump_risk": {"level": "low"}},
+                {"name": "Clutch Case", "category": "Caixas", "price": 25.0, "score": 78, "pump_risk": {"level": "low"}},
+                {"name": "Boston 2018 Legends (Holo-Foil)", "category": "Cápsulas", "price": 520.0, "score": 70, "pump_risk": {"level": "low"}},
+                {"name": "Paris 2023 Legends Sticker Capsule", "category": "Cápsulas", "price": 1.30, "score": 68, "pump_risk": {"level": "low"}},
+            ],
+        },
+    )
+
+    app = server.create_app()
+    app.config["TESTING"] = True
+    c = app.test_client()
+
+    for rota, expected_gap in (("/caixas", "Steam +12%"), ("/capsulas", "Steam +4%")):
+        r = c.get(rota)
+        assert r.status_code == 200
+        html = r.get_data(as_text=True)
+        assert "Perto da Buff163" in html
+        assert 'data-ordenar="premio"' in html
+        assert expected_gap in html
+        assert "Comparar Top 3" in html
+        assert "/comparar?nomes=" in html
+        assert 'style="' not in html

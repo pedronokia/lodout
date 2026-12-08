@@ -1845,7 +1845,12 @@ def create_app() -> Flask:
 
         _enriquecer_formatacao(caixas)
         _enriquecer_com_icone(caixas)
+        tem_buff_caixas = _enriquecer_buff163_lista(caixas)
         caixas.sort(key=lambda x: (-(x.get("score") or 0), float(x.get("price") or 0)))
+        url_comparar_top3 = (
+            url_for("comparar", nomes=",".join(x["name"] for x in caixas[:3]))
+            if len(caixas) >= 2 else None
+        )
 
         return render_template(
             "caixas.html",
@@ -1853,6 +1858,8 @@ def create_app() -> Flask:
             total_caixas=len(caixas),
             total_ativas=total_ativas,
             total_descontinuadas=total_descontinuadas,
+            tem_buff163=tem_buff_caixas,
+            url_comparar_top3=url_comparar_top3,
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,
         )
 
@@ -1900,7 +1907,12 @@ def create_app() -> Flask:
 
         _enriquecer_formatacao(capsulas)
         _enriquecer_com_icone(capsulas)
+        tem_buff_caps = _enriquecer_buff163_lista(capsulas)
         capsulas.sort(key=lambda x: (-(x.get("score") or 0), float(x.get("price") or 0)))
+        url_comparar_top3 = (
+            url_for("comparar", nomes=",".join(x["name"] for x in capsulas[:3]))
+            if len(capsulas) >= 2 else None
+        )
 
         return render_template(
             "capsulas.html",
@@ -1908,6 +1920,8 @@ def create_app() -> Flask:
             total_capsulas=len(capsulas),
             total_adesivos=total_adesivos,
             total_autografos=total_autografos,
+            tem_buff163=tem_buff_caps,
+            url_comparar_top3=url_comparar_top3,
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,
         )
 
@@ -3423,6 +3437,46 @@ def _referencia_buff163(
         "steam_premio_pct": steam_premio_pct,
         "idade": scan_store.idade_txt(pr["ts"], now=agora),
     }
+
+
+
+
+def _enriquecer_buff163_lista(itens: "list[dict]", agora: "float | None" = None) -> bool:
+    """Anexa `ref_buff163` em lote (1 leitura SQLite, zero chamada externa) em
+    uma lista de itens com `name` e `price`. Retorna True se ao menos um item
+    tiver diferença percentual Steam vs. Buff163 calculável."""
+    if not itens:
+        return False
+    nomes = list(dict.fromkeys(it.get("name") for it in itens if it.get("name")))
+    if not nomes:
+        return False
+    try:
+        lote = precos_lojas.precos_dos_itens(nomes, ["buff163"], agora=agora)
+        cambio = catalogo.cambio() if lote else None
+    except Exception:
+        return False
+    if not lote or not cambio:
+        return False
+    usa_usd = fmt.moeda_atual() == "USD"
+    tem_premio = False
+    for it in itens:
+        nome = it.get("name") or ""
+        pr = (lote.get(nome) or {}).get("buff163")
+        if not pr or not pr.get("usd") or float(pr["usd"]) <= 0:
+            continue
+        usd = float(pr["usd"])
+        brl = usd * cambio
+        steam_brl = it.get("price")
+        premio = None
+        if steam_brl and 0 < float(steam_brl) <= 8000.0 and 0 < brl <= 8000.0:
+            premio = int(round((float(steam_brl) / brl - 1.0) * 100.0))
+            tem_premio = True
+        it["ref_buff163"] = {
+            "preco_reais": brl,
+            "preco_txt": fmt.usd(usd) if usa_usd else fmt.brl(brl),
+            "steam_premio_pct": premio,
+        }
+    return tem_premio
 
 
 def _itens_perto_da_buff163(

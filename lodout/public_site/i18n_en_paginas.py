@@ -875,4 +875,5 @@ TEXTOS = {
     'Comparar Top 3': 'Compare Top 3',
     'Mais próximos da Buff163': 'Closest to Buff163',
     'Mais baratos fora da Steam': 'Cheaper outside Steam',
+    'Perto da Buff163': 'Closest to Buff163',
 }
