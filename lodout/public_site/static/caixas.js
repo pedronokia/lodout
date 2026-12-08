@@ -42,10 +42,20 @@
         var db = parseFloat(b.getAttribute("data-caixa-desconto")) || 0;
         if (db !== da) return db - da;
       }
+      if (ordemAtual === "desvio") {
+        var va = parseFloat(a.getAttribute("data-caixa-desvio")) || 0;
+        var vb = parseFloat(b.getAttribute("data-caixa-desvio")) || 0;
+        if (vb !== va) return vb - va;
+      }
       if (ordemAtual === "preco") {
         var pa = parseFloat(a.getAttribute("data-caixa-preco")) || 0;
         var pb = parseFloat(b.getAttribute("data-caixa-preco")) || 0;
         if (pa !== pb) return pa - pb;
+      }
+      if (ordemAtual === "preco-desc") {
+        var pda = parseFloat(a.getAttribute("data-caixa-preco")) || 0;
+        var pdb = parseFloat(b.getAttribute("data-caixa-preco")) || 0;
+        if (pdb !== pda) return pdb - pda;
       }
       if (ordemAtual === "ano") {
         var aa = parseInt(a.getAttribute("data-caixa-ano"), 10) || 9999;

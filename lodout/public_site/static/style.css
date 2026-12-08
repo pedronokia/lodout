@@ -26660,3 +26660,79 @@ html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
     transition: none;
   }
 }
+
+/* Wave 53: faixa de 3 hubs em destaque no topo de /guias (Caixas, Cápsulas, Calculadora) */
+.guias-hubs-grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+
+.guias-hub-card {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.08));
+  background: color-mix(in srgb, var(--accent) 7%, rgba(15, 22, 34, 0.72));
+  text-decoration: none;
+  text-align: left;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.guias-hub-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 52%, rgba(255, 255, 255, 0.16));
+  background: color-mix(in srgb, var(--accent) 13%, rgba(15, 22, 34, 0.82));
+  text-decoration: none;
+}
+
+.guias-hub-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guias-hub-topo strong {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-bright);
+}
+
+.guias-hub-selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--accent-bright);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.guias-hub-desc {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.guia-contagem-esq {
+  margin-left: 0;
+}
+
+@media (min-width: 641px) {
+  .guias-hubs-grade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guias-hub-card {
+    transition: none;
+  }
+}

@@ -25,13 +25,34 @@
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Guias do mercado') }}</h1>
       <p class="descricao-pagina">{{ t('Listas vivas montadas a partir dos dados públicos do Mercado da Steam. Cada item mostra preço, liquidez e o motivo da nota — sem promessa de lucro.') }}</p>
-      <div class="guia-meta-barra">
-        {% if idade %}<span class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</span>{% endif %}
-        <a class="link-com-seta" href="{{ url_for('caixas_page') }}">{{ t('Explorar todas as caixas') }} {{ icone("seta-direita") }}</a>
-        <a class="link-com-seta" href="{{ url_for('capsulas_page') }}">{{ t('Explorar cápsulas') }} {{ icone("seta-direita") }}</a>
-        <a class="link-com-seta" href="{{ url_for('calculadora_page') }}">{{ t('Calculadora de taxas') }} {{ icone("seta-direita") }}</a>
-      </div>
+      {% if idade %}
+      <p class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</p>
+      {% endif %}
     </header>
+
+    <section class="guias-hubs-grade" aria-label="{{ t('Ferramentas e exploradores') }}">
+      <a class="card guias-hub-card" href="{{ url_for('caixas_page') }}">
+        <span class="guias-hub-topo">
+          <strong>{{ t('Caixas') }}</strong>
+          <span class="guias-hub-selo">{{ total_caixas|default(0) }}</span>
+        </span>
+        <span class="guias-hub-desc">{{ t('Drop ativo vs. descontinuadas, ano e notas') }}</span>
+      </a>
+      <a class="card guias-hub-card" href="{{ url_for('capsulas_page') }}">
+        <span class="guias-hub-topo">
+          <strong>{{ t('Cápsulas') }}</strong>
+          <span class="guias-hub-selo">{{ total_capsulas|default(0) }}</span>
+        </span>
+        <span class="guias-hub-desc">{{ t('Adesivos e autógrafos filtrados por Major') }}</span>
+      </a>
+      <a class="card guias-hub-card" href="{{ url_for('calculadora_page') }}">
+        <span class="guias-hub-topo">
+          <strong>{{ t('Calculadora') }}</strong>
+          <span class="guias-hub-selo">~15%</span>
+        </span>
+        <span class="guias-hub-desc">{{ t('Taxa da Steam, empate e revenda de lojas') }}</span>
+      </a>
+    </section>
 
     <section class="guias-grade" aria-label="{{ t('Guias disponíveis') }}">
       {% for g in guias_lista %}

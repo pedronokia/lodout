@@ -845,4 +845,13 @@ TEXTOS = {
     'Ordenar ofertas': 'Sort deals',
     'Maior desconto': 'Biggest discount',
     'Nenhum item corresponde a este filtro.': 'No items match this filter.',
+    'Ferramentas e exploradores': 'Tools and explorers',
+    'Drop ativo vs. descontinuadas, ano e notas': 'Active drop vs. discontinued, release year, and scores',
+    'Adesivos e autógrafos filtrados por Major': 'Team stickers and autographs filtered by Major',
+    'Taxa da Steam, empate e revenda de lojas': 'Steam fee, break-even, and store resale math',
+    'Filtrar e ordenar lista': 'Filter and sort list',
+    'Filtrar por rifle': 'Filter by rifle',
+    'Ordenar lista': 'Sort list',
+    'Maior queda': 'Biggest drop',
+    'Maior preço': 'Highest price',
 }

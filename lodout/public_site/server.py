@@ -1663,9 +1663,16 @@ def create_app() -> Flask:
                 "total": total_g,
                 "link_filtro": g.link_filtro,
             })
+        total_caixas = sum(1 for c in candidatos if c.get("category") == "Caixas")
+        total_capsulas = sum(
+            1 for c in candidatos
+            if c.get("category") in ("Cápsulas", "Cápsulas de autógrafo")
+        )
         return render_template(
             "guias.html",
             guias_lista=lista,
+            total_caixas=total_caixas,
+            total_capsulas=total_capsulas,
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,
         )
 
@@ -1717,6 +1724,20 @@ def create_app() -> Flask:
                         pct_m = int(round((1.0 - float(price) / float(mean)) * 100.0))
                         if pct_m >= 1:
                             copia["desvio_media_pct"] = pct_m
+                    enriquecidos.append(copia)
+                itens = enriquecidos
+            elif slug == "melhores-rifles":
+                enriquecidos = []
+                mapa_armas = {
+                    "AK-47": "ak47",
+                    "M4A1-S": "m4a1s",
+                    "M4A4": "m4a4",
+                    "AWP": "awp",
+                }
+                for c in itens:
+                    copia = dict(c)
+                    arma = (c.get("name") or "").split(" | ", 1)[0].replace("StatTrak™ ", "").replace("Souvenir ", "").strip()
+                    copia["arma_grupo"] = mapa_armas.get(arma, "outros")
                     enriquecidos.append(copia)
                 itens = enriquecidos
         _enriquecer_formatacao(itens)

@@ -102,3 +102,55 @@ def test_capsulas_tem_chips_de_major_e_js_com_desconto(cliente):
     assert "data-filtro-ano" in js
     assert "data-caixa-desconto" in js
     assert ".style." not in js
+
+
+def test_guias_hub_tem_3_ferramentas_e_rifles_tem_filtro_por_arma(cliente, monkeypatch):
+    from lodout import scan_store
+
+    fake_scan = {
+        "ts": 1796750000.0,
+        "results": [
+            {
+                "name": "AK-47 | Redline (Field-Tested)",
+                "category": "Rifles",
+                "price": 120.0,
+                "score": 82,
+                "pump_risk": {"level": "low"},
+                "trend_code": "rising",
+                "zscore": {"z": -1.2, "mean": 140.0, "std": 10.0},
+            },
+            {
+                "name": "AWP | Hyper Beast (Field-Tested)",
+                "category": "Rifles",
+                "price": 185.0,
+                "score": 85,
+                "pump_risk": {"level": "low"},
+                "trend_code": "stable",
+                "zscore": {"z": -0.8, "mean": 200.0, "std": 12.0},
+            },
+        ],
+    }
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda *a, **kw: fake_scan)
+
+    r_hub = cliente.get("/guias")
+    assert r_hub.status_code == 200
+    html_hub = r_hub.get_data(as_text=True)
+    assert "guias-hubs-grade" in html_hub
+    assert 'href="/caixas"' in html_hub
+    assert 'href="/capsulas"' in html_hub
+    assert 'href="/calculadora"' in html_hub
+
+    r_rifles = cliente.get("/guias/melhores-rifles")
+    assert r_rifles.status_code == 200
+    html_r = r_rifles.get_data(as_text=True)
+    assert 'data-filtro-status="ak47"' in html_r
+    assert 'data-filtro-status="awp"' in html_r
+    assert 'data-caixa-status="ak47"' in html_r
+    assert 'data-caixa-status="awp"' in html_r
+    assert "caixas.js" in html_r
+
+    r_media = cliente.get("/guias/abaixo-da-media")
+    assert r_media.status_code == 200
+    html_m = r_media.get_data(as_text=True)
+    assert 'data-ordenar="desvio"' in html_m
+    assert 'data-caixa-desvio="14"' in html_m
