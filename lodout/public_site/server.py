@@ -1690,12 +1690,31 @@ def create_app() -> Flask:
                     copia["melhor_loja"] = {
                         **info,
                         "url_ir": url_for("ir_parceiro", slug=info["slug"], item=c["name"]),
+                        "url_calc": url_for(
+                            "calculadora_page",
+                            steam=f"{float(c['price']):.2f}",
+                            loja=f"{float(info['preco_reais']):.2f}",
+                            item=c["name"],
+                        ),
                     }
                     itens.append(copia)
             itens.sort(key=lambda x: (-x["melhor_loja"]["desconto_pct"], -(x.get("score") or 0)))
             itens = itens[:40]
         else:
             itens = guias.filtrar_itens(slug, candidatos, limite=30)
+            if slug == "abaixo-da-media":
+                enriquecidos = []
+                for c in itens:
+                    copia = dict(c)
+                    zs = c.get("zscore") if isinstance(c.get("zscore"), dict) else None
+                    mean = zs.get("mean") if zs else None
+                    price = c.get("price")
+                    if price and mean and float(mean) > float(price):
+                        pct_m = int(round((1.0 - float(price) / float(mean)) * 100.0))
+                        if pct_m >= 1:
+                            copia["desvio_media_pct"] = pct_m
+                    enriquecidos.append(copia)
+                itens = enriquecidos
         _enriquecer_formatacao(itens)
         _enriquecer_com_icone(itens)
         outros_guias = [g for g in guias.GUIAS if g.slug != slug]
@@ -1711,16 +1730,61 @@ def create_app() -> Flask:
     def calculadora_page():
         """Calculadora de taxa da Steam (~15%) e revenda loja externa -> Steam."""
         from lodout import portfolio as _portfolio
+
+        def _parse_val(chave: str) -> "float | None":
+            bruto = (request.args.get(chave) or "").strip()
+            if not bruto or len(bruto) > 20:
+                return None
+            bruto = bruto.replace(",", ".")
+            try:
+                v = float(bruto)
+            except ValueError:
+                return None
+            if not math.isfinite(v) or v <= 0 or v > 1_000_000:
+                return None
+            return round(v, 2)
+
+        def _fmt_input(val: "float | None", padrao: str) -> str:
+            if val is None:
+                return padrao
+            s = f"{val:.2f}"
+            return s if i18n.idioma_atual() == "en" else s.replace(".", ",")
+
         taxa_steam = float(_portfolio.STEAM_FEE)
         cambio_usd = catalogo.cambio()
         cambio_real = cambio_usd is not None and cambio_usd > 0
         cambio_valor = round(float(cambio_usd), 2) if cambio_real else 5.50
+
+        q_steam = _parse_val("steam")
+        q_loja = _parse_val("loja")
+        q_custo = _parse_val("custo")
+        q_item = (request.args.get("item") or "").strip()[:140]
+        item_no_scan = False
+        if q_item:
+            scan = scan_store.load_last_scan() or {}
+            item_no_scan = any(
+                isinstance(r, dict) and r.get("name") == q_item
+                for r in (scan.get("results") or [])
+            )
+
+        sep = "." if i18n.idioma_atual() == "en" else ","
+        prefill_steam = _fmt_input(q_steam, f"100{sep}00")
+        prefill_custo = _fmt_input(q_custo if q_custo is not None else q_loja, "")
+        prefill_loja = _fmt_input(q_loja, f"75{sep}00")
+        prefill_loja_steam = _fmt_input(q_steam, f"100{sep}00")
+
         return render_template(
             "calculadora.html",
             taxa_steam=taxa_steam,
             taxa_steam_pct=round(taxa_steam * 100),
             cambio_usd=cambio_valor,
             cambio_real=cambio_real,
+            prefill_steam=prefill_steam,
+            prefill_custo=prefill_custo,
+            prefill_loja=prefill_loja,
+            prefill_loja_steam=prefill_loja_steam,
+            prefill_item=q_item,
+            prefill_item_valido=item_no_scan,
         )
 
     @app.route("/sitemap.xml")

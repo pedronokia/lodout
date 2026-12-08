@@ -50,6 +50,18 @@
       <p class="descricao-pagina">{{ t('Simule quanto sobra líquido após a taxa de {pct}% do Mercado da Steam, descubra o preço mínimo para empatar e compare o custo de comprar em loja externa.', pct=taxa_steam_pct) }}</p>
     </header>
 
+    {% if prefill_item %}
+    <div class="calc-contexto" role="status">
+      <span class="calc-contexto-texto">{{ t('Simulando:') }} <strong translate="no">{{ prefill_item }}</strong></span>
+      <span class="calc-contexto-acoes">
+        {% if prefill_item_valido %}
+        <a class="calc-contexto-link" href="{{ url_for('item_detail', name=prefill_item) }}">{{ t('Ver página do item') }} {{ icone("seta-direita") }}</a>
+        {% endif %}
+        <a class="calc-contexto-limpar" href="{{ url_for('calculadora_page') }}">{{ t('Limpar') }}</a>
+      </span>
+    </div>
+    {% endif %}
+
     <div class="calc-grade">
       <section class="card calc-card" aria-labelledby="calc-steam-titulo">
         <div class="calc-card-topo">
@@ -67,12 +79,12 @@
         <div class="calc-campos">
           <label class="calc-campo">
             <span class="calc-rotulo">{{ t('Preço anunciado na Steam (R$)') }}</span>
-            <input id="calc-venda" class="calc-input" type="text" inputmode="decimal" value="100,00" placeholder="100,00" autocomplete="off">
+            <input id="calc-venda" class="calc-input" type="text" inputmode="decimal" value="{{ prefill_steam }}" placeholder="100,00" autocomplete="off">
           </label>
           <div class="calc-campos-dupla">
             <label class="calc-campo">
               <span class="calc-rotulo">{{ t('Quanto você pagou (R$)') }}</span>
-              <input id="calc-custo" class="calc-input" type="text" inputmode="decimal" value="" placeholder="{{ t('Opcional, ex: 80,00') }}" autocomplete="off">
+              <input id="calc-custo" class="calc-input" type="text" inputmode="decimal" value="{{ prefill_custo }}" placeholder="{{ t('Opcional, ex: 80,00') }}" autocomplete="off">
             </label>
             <label class="calc-campo">
               <span class="calc-rotulo">{{ t('Meta de lucro (%)') }}</span>
@@ -126,7 +138,7 @@
                 <button type="button" class="calc-moeda-btn" data-loja-moeda="USD" aria-pressed="false">US$</button>
               </div>
             </div>
-            <input id="calc-loja-preco" class="calc-input" type="text" inputmode="decimal" value="75,00" placeholder="75,00" autocomplete="off">
+            <input id="calc-loja-preco" class="calc-input" type="text" inputmode="decimal" value="{{ prefill_loja }}" placeholder="75,00" autocomplete="off">
             <span class="calc-ajuda-cambio" id="calc-cambio-nota" hidden>{{ t('Câmbio de referência: 1 US$ ≈ R$ {cambio}', cambio=('%.2f'|format(cambio_usd))|replace('.', ',')) }}</span>
           </div>
 
@@ -137,7 +149,7 @@
             </label>
             <label class="calc-campo">
               <span class="calc-rotulo">{{ t('Preço de venda na Steam (R$)') }}</span>
-              <input id="calc-loja-steam" class="calc-input" type="text" inputmode="decimal" value="100,00" placeholder="100,00" autocomplete="off">
+              <input id="calc-loja-steam" class="calc-input" type="text" inputmode="decimal" value="{{ prefill_loja_steam }}" placeholder="100,00" autocomplete="off">
             </label>
           </div>
         </div>

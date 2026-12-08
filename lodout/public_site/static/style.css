@@ -26203,3 +26203,107 @@ main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-li
     transition: none;
   }
 }
+
+/* Wave 49: faixa de contexto de simulação pré-preenchida em /calculadora,
+   atalho Simular nos guias de loja e selo de desvio abaixo da média */
+.calc-contexto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 11px 15px;
+  margin: 0 0 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, rgba(255, 255, 255, 0.08));
+  background: color-mix(in srgb, var(--accent) 9%, rgba(15, 22, 34, 0.78));
+  font-size: var(--fs-xs);
+}
+
+.calc-contexto-texto {
+  color: var(--text-muted);
+}
+
+.calc-contexto-texto strong {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.calc-contexto-acoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.calc-contexto-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-bright);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.calc-contexto-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.calc-contexto-link svg {
+  width: 12px;
+  height: 12px;
+}
+
+.calc-contexto-limpar {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.calc-contexto-limpar:hover {
+  color: var(--text-bright);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.guia-calc-link {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.guia-calc-link:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-bright);
+  text-decoration: none;
+}
+
+.guia-media-selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--positive) 28%, transparent);
+  background: color-mix(in srgb, var(--positive) 11%, transparent);
+  color: var(--positive);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guia-calc-link {
+    transition: none;
+  }
+}

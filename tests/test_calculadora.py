@@ -63,3 +63,35 @@ def test_guia_item_linha_tem_flex_compacto():
         css,
         re.DOTALL,
     )
+
+
+def test_calculadora_preenche_via_query_string_e_escapa_item(cliente):
+    r = cliente.get("/calculadora?steam=1382.19&loja=769.77&item=Boston+2018+Legends+%3Cscript%3E")
+    assert r.status_code == 200
+    html = r.get_data(as_text=True)
+    assert 'value="1382,19"' in html
+    assert 'value="769,77"' in html
+    assert "Simulando:" in html
+    assert "<script>" not in html.split("</head>", 1)[1]
+    assert "&lt;script&gt;" in html
+
+    # Valores inválidos caem para o padrão sem erro
+    r_bad = cliente.get("/calculadora?steam=-5&loja=abc")
+    assert r_bad.status_code == 200
+    html_bad = r_bad.get_data(as_text=True)
+    assert 'value="100,00"' in html_bad
+    assert 'value="75,00"' in html_bad
+
+
+def test_novos_guias_abaixo_da_media_e_em_alta(cliente):
+    for slug in ("abaixo-da-media", "em-alta-recente"):
+        r = cliente.get(f"/guias/{slug}")
+        assert r.status_code == 200
+        html = r.get_data(as_text=True)
+        assert 'style="' not in html
+        assert "CS2" not in html
+
+    r_sm = cliente.get("/sitemap.xml")
+    sm = r_sm.get_data(as_text=True)
+    assert "/guias/abaixo-da-media</loc>" in sm
+    assert "/guias/em-alta-recente</loc>" in sm
