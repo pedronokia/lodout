@@ -112,6 +112,17 @@ PARCEIROS: tuple[dict, ...] = (
         "param_ref": "ref",
         "params_fixos": {},
     },
+    {
+        "slug": "keydrop",
+        "nome": "Key-Drop",
+        "env": "AFILIADO_KEYDROP",
+        "env_cupom": None,
+        "resumo": "Abertura de caixas e bônus de depósito (+18)",
+        "base_url": "https://kd.link/",
+        "param_item": None,
+        "param_ref": "code",
+        "params_fixos": {},
+    },
 )
 
 _PARCEIROS_POR_SLUG: dict[str, dict] = {p["slug"]: p for p in PARCEIROS}
@@ -204,7 +215,7 @@ def destino_parceiro(slug: str, item_name: str = "") -> "str | None":
         return None
     params: dict[str, str] = dict(spec.get("params_fixos") or {})
     nome_limpo = _limpar_texto(item_name, _MAX_ITEM)
-    if nome_limpo:
+    if nome_limpo and spec.get("param_item"):
         params[spec["param_item"]] = nome_limpo
     if cfg["codigo"]:
         params[spec["param_ref"]] = cfg["codigo"]

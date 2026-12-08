@@ -171,6 +171,7 @@ TEXTOS: "dict[str, str]" = {
     'Sem taxa para quem compra': 'No fee for buyers',
     'Compra e troca com entrega imediata': 'Buy and trade with instant delivery',
     'Mercado global de skins': 'Global skin market',
+    'Abertura de caixas e bônus de depósito (+18)': 'Case opening and deposit bonus (18+)',
     'A última coleta não trouxe a fila de encomendas deste desgaste (a nota usou a de outro desgaste do mesmo skin).': "The last collection did not bring this wear's buy order queue (the score used another wear of the same skin).",
     'A última coleta não trouxe a fila de encomendas deste item.': "The last collection did not bring this item's buy order queue.",
     'Veja a maior encomenda na Steam e digite a sua oferta.': 'Check the highest buy order on Steam and type your offer.',

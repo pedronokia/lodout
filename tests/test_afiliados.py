@@ -332,3 +332,28 @@ def test_favoritos_e_recompensas_exibem_parceiros_so_quando_ativos(
     assert 'rel="sponsored noopener noreferrer"' in rec_com
 
 
+def test_keydrop_aceita_url_ou_codigo_e_redireciona_sem_param_item(
+    client, tmp_path, monkeypatch
+):
+    _salvar_scan_minimo(tmp_path, monkeypatch)
+    item = "AK-47 | Redline (Field-Tested)"
+
+    # Aceita a URL completa gerada pelo painel (kd.link/?code=...)
+    monkeypatch.setenv("LODOUT_AFILIADO_KEYDROP", "https://kd.link/?code=TESTECODIGO")
+    destino = afiliados.destino_parceiro("keydrop", item)
+    assert destino == "https://kd.link/?code=TESTECODIGO"
+
+    # Também aceita só o código puro
+    monkeypatch.setenv("LODOUT_AFILIADO_KEYDROP", "SO_CODIGO")
+    assert afiliados.destino_parceiro("keydrop", item) == "https://kd.link/?code=SO_CODIGO"
+    assert afiliados.destino_parceiro("keydrop", "") == "https://kd.link/?code=SO_CODIGO"
+
+    # Aparece na página do item e redireciona corretamente via /ir/keydrop
+    body = client.get("/item/AK-47%20%7C%20Redline%20%28Field-Tested%29").data.decode("utf-8")
+    assert "Key-Drop" in body
+    assert "/ir/keydrop?item=" in body
+
+    r = client.get("/ir/keydrop?item=AK-47%20%7C%20Redline%20%28Field-Tested%29")
+    assert r.status_code == 302
+    assert r.headers["Location"] == "https://kd.link/?code=SO_CODIGO"
+    assert afiliados.resumo_admin()["por_parceiro"] == [("Key-Drop", 1)]

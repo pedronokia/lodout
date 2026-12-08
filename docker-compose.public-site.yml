@@ -37,6 +37,7 @@ services:
       - LODOUT_AFILIADO_SKINPORT=${LODOUT_AFILIADO_SKINPORT:-}
       - LODOUT_AFILIADO_TRADEIT=${LODOUT_AFILIADO_TRADEIT:-}
       - LODOUT_AFILIADO_DMARKET=${LODOUT_AFILIADO_DMARKET:-}
+      - LODOUT_AFILIADO_KEYDROP=${LODOUT_AFILIADO_KEYDROP:-}
     volumes:
       - skinvault_data:/data
       - ./lodout:/app/lodout:ro
