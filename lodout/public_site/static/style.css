@@ -26873,11 +26873,14 @@ table.tabela-comparar .comparar-loja-cell .rotulo-destaque-linha {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 18px;
+  gap: 4px 16px;
   margin: 0 0 var(--sp-3);
 }
 
-.ranking-atalho-link {
+.ranking-atalhos .ranking-atalho-link {
+  margin: 0;
+  padding: 6px 0;
+  min-height: 32px;
   font-size: var(--fs-xs);
   white-space: nowrap;
 }
@@ -26888,6 +26891,10 @@ table.tabela-comparar .comparar-loja-cell .rotulo-destaque-linha {
   font-size: var(--fs-2xs);
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
+}
+
+.ranking-item-buff-gap {
+  white-space: nowrap;
 }
 
 .ranking-item-preco {
