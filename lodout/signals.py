@@ -16,6 +16,99 @@ from lodout._paths import (
     DATA_DIR, atomic_write_text, load_json_record,
 )
 
+# Runtime settings (loaded from data/settings.json, fallback to defaults)
+def _load_settings():
+    import json
+    from pathlib import Path
+    path = DATA_DIR / "settings.json"
+    defaults = {
+        "signals": {
+            "vintage_bonus_enabled": False,
+            "vintage_age_years": 8,
+            "vintage_bonus_points": 2,
+            "pump_penalty_enabled": True,
+            "pump_high_penalty": -5,
+            "pump_medium_penalty": -2,
+            "drawdown_at_high_enabled": True,
+            "rel_ath_peso_caixas": 1.0,
+            "price_level_enabled": True,
+            "mediana_peso": 0.0,
+            "mediana_bonus_caixas": 1.0,
+            "momentum_sign": -1,
+            "multi_period_sign": -1,
+            "multi_period_em_skins": False,
+            "reversal_in_containers": False
+        },
+        "scan_engine": {
+            "csmarket_supply_ratio_threshold": 10.0
+        }
+    }
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        # Merge with defaults
+        for k, v in defaults.items():
+            if k not in data:
+                data[k] = v
+            elif isinstance(v, dict):
+                for kk, vv in v.items():
+                    if kk not in data[k]:
+                        data[k][kk] = vv
+        return data
+    except (OSError, ValueError):
+        return defaults
+
+_SETTINGS = _load_settings()
+
+def reload_settings():
+    """Recarrega settings.json (útil para testes)."""
+    global _SETTINGS, _VINTAGE_BONUS_ENABLED, _VINTAGE_AGE_YEARS, _VINTAGE_BONUS
+    global _PUMP_PENALTY_ENABLED, _PUMP_HIGH_PENALTY, _PUMP_MEDIUM_PENALTY
+    global _DRAWDOWN_AT_HIGH_ENABLED, _REL_ATH_PESO_CAIXAS, _PRICE_LEVEL_ENABLED
+    global _MEDIANA_PESO, _MEDIANA_BONUS_CAIXAS, _MOMENTUM_SIGN, _MULTI_PERIOD_SIGN
+    global _MULTI_PERIOD_EM_SKINS, _REVERSAL_IN_CONTAINERS
+    _SETTINGS = _load_settings()
+    s = _SETTINGS["signals"]
+    _VINTAGE_BONUS_ENABLED = s.get("vintage_bonus_enabled", False)
+    _VINTAGE_AGE_YEARS = s.get("vintage_age_years", 8)
+    _VINTAGE_BONUS = s.get("vintage_bonus_points", 2)
+    _PUMP_PENALTY_ENABLED = s.get("pump_penalty_enabled", True)
+    _PUMP_HIGH_PENALTY = s.get("pump_high_penalty", -5)
+    _PUMP_MEDIUM_PENALTY = s.get("pump_medium_penalty", -2)
+    _DRAWDOWN_AT_HIGH_ENABLED = s.get("drawdown_at_high_enabled", True)
+    _REL_ATH_PESO_CAIXAS = s.get("rel_ath_peso_caixas", 1.0)
+    _PRICE_LEVEL_ENABLED = s.get("price_level_enabled", True)
+    _MEDIANA_PESO = s.get("mediana_peso", 0.0)
+    _MEDIANA_BONUS_CAIXAS = s.get("mediana_bonus_caixas", 1.0)
+    _MOMENTUM_SIGN = s.get("momentum_sign", -1)
+    _MULTI_PERIOD_SIGN = s.get("multi_period_sign", -1)
+    _MULTI_PERIOD_EM_SKINS = s.get("multi_period_em_skins", False)
+    _REVERSAL_IN_CONTAINERS = s.get("reversal_in_containers", False)
+
+# Runtime-overridable flags (prefer SETTINGS over constants)
+_sig = _SETTINGS["signals"]
+_VINTAGE_BONUS_ENABLED = _sig.get("vintage_bonus_enabled", False)
+_VINTAGE_AGE_YEARS = _sig.get("vintage_age_years", 8)
+_VINTAGE_BONUS = _sig.get("vintage_bonus_points", 2)
+_PUMP_PENALTY_ENABLED = _sig.get("pump_penalty_enabled", True)
+_PUMP_HIGH_PENALTY = _sig.get("pump_high_penalty", -5)
+_PUMP_MEDIUM_PENALTY = _sig.get("pump_medium_penalty", -2)
+_DRAWDOWN_AT_HIGH_ENABLED = _sig.get("drawdown_at_high_enabled", True)
+_REL_ATH_PESO_CAIXAS = _sig.get("rel_ath_peso_caixas", 1.0)
+_PRICE_LEVEL_ENABLED = _sig.get("price_level_enabled", True)
+_MEDIANA_PESO = _sig.get("mediana_peso", 0.0)
+_MEDIANA_BONUS_CAIXAS = _sig.get("mediana_bonus_caixas", 1.0)
+_MOMENTUM_SIGN = _sig.get("momentum_sign", -1)
+_MULTI_PERIOD_SIGN = _sig.get("multi_period_sign", -1)
+_MULTI_PERIOD_EM_SKINS = _sig.get("multi_period_em_skins", False)
+_REVERSAL_IN_CONTAINERS = _sig.get("reversal_in_containers", False)
+
+# Backwards-compat constants (used in comments/experiments)
+# These are now read from SETTINGS at runtime
+# _VINTAGE_BONUS_ENABLED = False
+# _VINTAGE_AGE_YEARS = 8
+# _VINTAGE_BONUS = 2
+# etc.
+
 # EXPERIMENT 2026-06-08: vintage bonus — V4 APROVADO (Spearman criterion).
 # Trajetoria:
 # - V1 (+3 universal): reprovado — piorou skins (-0.0033 Pe), inflou b85+.
@@ -54,9 +147,6 @@ from lodout._paths import (
 # universos (caixas + capsulas) e nao ha' serie de capsula em cache pra
 # refazer o teste. Como o vies era estrutural e atingia todo universo
 # igualmente, o +0.0031 das capsulas tambem esta' sob suspeita.
-_VINTAGE_BONUS_ENABLED = False
-_VINTAGE_AGE_YEARS = 8
-_VINTAGE_BONUS = 2
 
 # EXPERIMENT 2026-06-08: pump_risk penalty — V3 APROVADO.
 # V1 (rally +30%/14d, penalty -10): reprovado — CAPSULAS -0.0044, Clutch
@@ -77,6 +167,7 @@ _VINTAGE_BONUS = 2
 # Detalhes: memory/pump-risk-v3-aprovado.md
 _PUMP_PENALTY_ENABLED = True
 _PUMP_HIGH_PENALTY = -5
+_PUMP_MEDIUM_PENALTY = -2
 
 _DEFAULT_PATH = DATA_DIR / "item_history.json"
 _VOLUME_PATH = DATA_DIR / "volume_history.json"
@@ -109,7 +200,7 @@ _SUPPLY_PATH = DATA_DIR / "supply_history.json"
 # 2/2 nos universos de container, igual ao criterio do vintage v4. Em
 # skins o fator ATRAPALHA, o que bate com o IC (-0.30 caixas x -0.04
 # skins) -- dai' o filtro `is_container`, mesmo padrao do vintage.
-_PRICE_LEVEL_ENABLED = True
+# (default vem de settings.json)
 
 # 2026-10-17: momentum e multi_period com o SINAL DE REVERSAO A MEDIA.
 # O backtest de 2026-07-28 (ver evidência histórica em AGENTS.md) mediu
@@ -129,13 +220,11 @@ _PRICE_LEVEL_ENABLED = True
 # de +66.8% a +59.9% -- e 365d em caixa e' justamente a tese de
 # aposentadoria (4c), a unica que vence a taxa. Mesmo padrao das "duas
 # familias" do 4b: reversao no curto, estrutural no longo em container.
-_MOMENTUM_SIGN = -1
-_MULTI_PERIOD_SIGN = -1
-_REVERSAL_IN_CONTAINERS = False
+# (defaults v?m de settings.json)
 # Bonus de drawdown "no topo + subindo" (+5). Contradiz a distancia do topo
 # medida em 4d (IC -0.20), mas desligar NAO passou no criterio (2026-10-17):
 # dSp +0.007 / +0.0002 / -0.003 em 7d/90d/365d. Negative finding: fica.
-_DRAWDOWN_AT_HIGH_ENABLED = True
+# (default vem de settings.json)
 
 # Pesos de dois fatores SÓ em caixas/cápsulas (18/11, proposta aprovada
 # pelo usuário para MEDIR, não para aplicar): o backtest diário com medição
@@ -145,8 +234,7 @@ _DRAWDOWN_AT_HIGH_ENABLED = True
 # junto com retorno muito melhor (+39/+54 pp a 1 ano, +6 a 90 d). 1.0 =
 # nota de hoje. O backtest diário mede a variante (0.5 e 2.0) contra a
 # atual; só muda aqui depois de o usuário ver o antes e o depois.
-_MEDIANA_BONUS_CAIXAS = 1.0
-_REL_ATH_PESO_CAIXAS = 1.0
+# (defaults v?m de settings.json)
 
 # Fator "mediana" ("Preço X% abaixo/acima do típico", até ±35) DESLIGADO
 # em 2026-11-22, com o ok do usuário. Backtest diário (/api/health ->
@@ -156,13 +244,12 @@ _REL_ATH_PESO_CAIXAS = 1.0
 # dois grupos, e igual na calibração. Estava em 100% das notas 85-100 do
 # backtest. 0.0 = fora da nota (para revisitar, um teste pode ligar com
 # 1.0 e medir de novo no backtest).
-_MEDIANA_PESO = 0.0
 # "Subindo/Caindo em todos os períodos" (multi_period) só em caixas e
 # cápsulas desde 2026-11-22 (ok do usuário). Em skins a aposta de reversão
 # (+10 caindo / -10 subindo) errou o sentido na confirmação a 1 ano
 # (-4,9 pp e +3,4 pp); em caixas (+10 subindo / -10 caindo) acertou
 # (+14,4 pp e -6,0 pp).
-_MULTI_PERIOD_EM_SKINS = False
+# (default vem de settings.json)
 
 # relative_to_ath (fator rel_ath + flag de ATH do pump_risk) com o topo da
 # série DIÁRIA ponderada por volume em vez do ponto bruto.
@@ -311,6 +398,36 @@ def record_item_supply(name: str, supply: int) -> None:
 def load_item_supply(name: str) -> list[dict]:
     """Retorna historico de oferta [{ts, value}]."""
     return _load_metric_history(name, _SUPPLY_PATH)
+
+
+def record_item_snapshot(name: str, *, price: float | None = None,
+                         volume: int | None = None,
+                         supply: int | None = None) -> None:
+    """Grava pre?o/volume/oferta de um item com um ?nico ciclo load/save por store.
+
+    Evita 3 ciclos load+save por item no scan (hot path).
+    """
+    ts = time.time()
+    updates = []
+    if price is not None:
+        updates.append(("prices", float(price), _DEFAULT_PATH))
+    if volume is not None:
+        updates.append(("volumes", int(volume), _VOLUME_PATH))
+    if supply is not None:
+        updates.append(("supplies", int(supply), _SUPPLY_PATH))
+    for key, value, path in updates:
+        data = load_json_record(path, {})
+        if not isinstance(data, dict):
+            data = {}
+        entry = data.setdefault(name, [])
+        if entry and (ts - entry[-1]["ts"]) < 3600:
+            entry[-1]["price" if key == "prices" else "value"] = value
+            entry[-1]["ts"] = ts
+        else:
+            entry.append({"ts": ts, "price" if key == "prices" else "value": value})
+            if len(entry) > 200:
+                data[name] = entry[-200:]
+        atomic_write_text(path, json.dumps(data))
 
 
 # Régua de liquidez do replay (plans/experimento-liquidez-fila.md).
@@ -601,7 +718,7 @@ def veredito_multiperiodo(mt: "dict | None") -> "str | None":
     return None
 
 
-# "Isso já aconteceu antes?" (2026-11-15): quem entra no site compra
+# "Isso já aconteceu antes? (2026-11-15): quem entra no site compra
 # pensando em revender. Para cada dia de compra da janela, compara o preço
 # médio daquele dia com o de H dias depois e conta em quantas vezes a venda
 # teria coberto a compra mais a taxa da Steam. Venda num dia FIXO (não no
@@ -726,6 +843,21 @@ def recent_prices(price_history: list[dict], days: int = 15,
         return [d["price_median"] for d in diario]
     return [e["price_median"] for e in price_history[-days:]
             if e.get("price_median") is not None]
+
+
+def ema(prices: list[float], span: int = 15) -> float:
+    """Exponential Moving Average (EMA) do ultimo valor da serie.
+
+    alpha = 2 / (span + 1). Usa span=15 por padrao (mesmo periodo do
+    momentum). Retorna o ultimo valor da EMA.
+    """
+    if not prices:
+        return 0.0
+    alpha = 2.0 / (span + 1.0)
+    ema_val = prices[0]
+    for p in prices[1:]:
+        ema_val = alpha * p + (1.0 - alpha) * ema_val
+    return ema_val
 
 
 # Mesmo limiar do veredito de tendência antigo (steam_api.fair_value_verdict).
@@ -1060,6 +1192,7 @@ def enhanced_score(verdict: dict, volume: int | None = None,
                    volume_history: list[dict] | None = None,
                    now_ts: float | None = None,
                    category: str | None = None,
+                   pump_risk_result: dict | None = None,
                    ) -> tuple[int, list[dict]]:
     """Score 0-100 + breakdown com contribuicao de cada fator.
 
@@ -1213,18 +1346,19 @@ def enhanced_score(verdict: dict, volume: int | None = None,
         prices_m = recent_prices(price_history, days=15)
         if not prices_m:
             prices_m = [e["price_median"] for e in price_history[-15:]]
-        mean_recent = sum(prices_m) / len(prices_m)
+        # EMA em vez de media simples: mais sensivel a mudancas recentes
+        ema_recent = ema(prices_m, span=15)
         last_p = prices_m[-1]
-        # Com sinal -1, acima da media PERDE ponto (tende a reverter) e
+        # Com sinal -1, acima da EMA PERDE ponto (tende a reverter) e
         # abaixo GANHA.
-        if last_p > mean_recent * 1.02:
+        if last_p > ema_recent * 1.02:
             d = 5 * sinal_mom
             _add("momentum", d,
-                 f"Acima da média dos últimos 15 dias ({d:+d})")
-        elif last_p < mean_recent * 0.98:
+                 f"Acima da EMA dos últimos 15 dias ({d:+d})")
+        elif last_p < ema_recent * 0.98:
             d = -5 * sinal_mom
             _add("momentum", d,
-                 f"Abaixo da média dos últimos 15 dias ({d:+d})")
+                 f"Abaixo da EMA dos últimos 15 dias ({d:+d})")
 
     # Concordancia multi-periodo
     if multi_trend and len(multi_trend) >= 3 and (
@@ -1304,25 +1438,41 @@ def enhanced_score(verdict: dict, volume: int | None = None,
         elif case_status.get("is_rare"):
             _add("case", 3, "Caixa rara (+3)")
 
-        # V4: vintage +2 aditivo, CONTAINERS-only, age >= 8 anos.
-        # +2 em vez de +3 (v2) evita inflar borderlines no bucket 85+;
-        # aditivo em vez de ×1.05 (v3 mult) e mais previsivel.
+                # V4: vintage +2 aditivo, CONTAINERS-only, age >= 8 anos.
+        # aditivo em vez de ×1.05 (v3 mult) e mais previsível.
+        # aditivo em vez de ×1.05 (v3 mult) e mais previsível.
         # Validado em 2026-06-08: CAIXAS Sp +0.0057, CAPSULAS Sp +0.0031.
+        # ela para idade factual; senão cai no ano de lançamento (legado).
         if (_VINTAGE_BONUS_ENABLED
                 and is_container
                 and case_status.get("is_discontinued")):
-            year = case_status.get("year")
-            if year:
-                ano_ref = (date.today().year if now_ts is None
-                           else time.localtime(now_ts).tm_year)
-                age = ano_ref - year
-                if age >= _VINTAGE_AGE_YEARS:
-                    score += _VINTAGE_BONUS
-                    breakdown.append({
-                        "factor": "vintage",
-                        "delta": _VINTAGE_BONUS,
-                        "label": f"Descontinuada há {age} anos (+{_VINTAGE_BONUS})",
-                    })
+            ano_ref = (date.today().year if now_ts is None
+                       else time.localtime(now_ts).tm_year)
+            age_basis = "lançamento"
+            age = None
+            retired_at = case_status.get("retired_at")
+            if retired_at:
+                try:
+                    y = int(str(retired_at)[:4])
+                    if 2000 <= y <= ano_ref + 1:
+                        age = ano_ref - y
+                        age_basis = "aposentadoria"
+                except (ValueError, TypeError):
+                    age = None
+            if age is None:
+                year = case_status.get("year")
+                if year:
+                    age = ano_ref - year
+            if age is not None and age >= _VINTAGE_AGE_YEARS:
+                label = (f"Aposentada há {age} anos (+{_VINTAGE_BONUS})"
+                         if age_basis == "aposentadoria"
+                         else f"Descontinuada há {age} anos (+{_VINTAGE_BONUS})")
+                _add("vintage", _VINTAGE_BONUS, label)
+                breakdown.append({
+                    "factor": "vintage",
+                    "delta": _VINTAGE_BONUS,
+                    "label": label,
+                })
 
     # V3/V4: pump_risk penalty -5 em 'high' (2+ flags combinadas).
     # Combina near_ath + rally 30d + volume sustentado. So' high para nao
@@ -1332,12 +1482,17 @@ def enhanced_score(verdict: dict, volume: int | None = None,
     # apenas em catalisadores muito recentes. Efeito apenas live (backtest
     # nao passa category para pump_risk).
     if _PUMP_PENALTY_ENABLED and price_history:
-        pr = pump_risk(price_history, volume_history, category=category)
+        pr = pump_risk_result or pump_risk(price_history, volume_history, category=category)
         if pr["level"] == "high":
             reason_short = ", ".join(pr["reasons"][:2]) or "multiplas flags"
             _add("pump_risk", _PUMP_HIGH_PENALTY,
                  f"Alerta de subida rápida: {reason_short} "
                  f"({_PUMP_HIGH_PENALTY})")
+        elif pr["level"] == "medium":
+            reason_short = ", ".join(pr["reasons"][:2]) or "uma flag"
+            _add("pump_risk", _PUMP_MEDIUM_PENALTY,
+                 f"Sinal de alerta: {reason_short} "
+                 f"({_PUMP_MEDIUM_PENALTY})")
 
     final = max(0, min(100, int(round(score))))
     breakdown.sort(key=lambda b: abs(b["delta"]), reverse=True)

@@ -899,6 +899,14 @@ def test_price_level_usa_o_ultimo_ponto_do_prefixo():
 @pytest.fixture
 def vintage_ligado(monkeypatch):
     monkeypatch.setattr(signals, "_VINTAGE_BONUS_ENABLED", True)
+    # Ensure reload_settings() also sees vintage enabled by patching the test settings.json
+    import json
+    from lodout._paths import DATA_DIR
+    settings_path = DATA_DIR / "settings.json"
+    if settings_path.exists():
+        data = json.loads(settings_path.read_text(encoding="utf-8"))
+        data.setdefault("signals", {})["vintage_bonus_enabled"] = True
+        settings_path.write_text(json.dumps(data), encoding="utf-8")
 
 
 def test_vintage_desligado_por_padrao():
@@ -950,6 +958,25 @@ def test_vintage_usa_a_idade_do_instante_simulado(vintage_ligado):
         now_ts=ts_2030,          # caixa com 16 anos
     )
     assert any(b["factor"] == "vintage" for b in breakdown2)
+
+def test_vintage_prefere_data_real_de_aposentadoria(vintage_ligado):
+    """Quando houver data real de aposentadoria, a idade usa essa data."""
+    case_status = {
+        "is_discontinued": True,
+        "year": 2013,            # lan?amento antigo
+        "retired_at": "2025-10-01",  # aposentadoria real recente
+    }
+    ts_2026 = int(time.mktime(time.strptime("2026-06-01", "%Y-%m-%d")))
+    _, breakdown = signals.enhanced_score(
+        {"diff_pct": 0}, case_status=case_status, is_container=True, now_ts=ts_2026)
+    assert not any(b["factor"] == "vintage" for b in breakdown)
+
+    ts_2035 = int(time.mktime(time.strptime("2035-06-01", "%Y-%m-%d")))
+    _, breakdown2 = signals.enhanced_score(
+        {"diff_pct": 0}, case_status=case_status, is_container=True, now_ts=ts_2035)
+    item = next(b for b in breakdown2 if b["factor"] == "vintage")
+    assert item["delta"] == 2
+    assert "Aposentada h" in item["label"]
 
 
 def test_enhanced_score_vintage_v4_skin_nao_recebe_bonus():
@@ -1008,15 +1035,17 @@ def test_enhanced_score_pump_v3_high_aplica_penalty_menos_5():
     assert pump_factor["delta"] == -5
 
 
-def test_enhanced_score_pump_v3_medium_sem_penalty():
-    """pump_risk level=='medium' (1 flag) -> sem penalty no score."""
+def test_enhanced_score_pump_v3_medium_penalty():
+    """pump_risk level=='medium' (1 flag) -> penalty -2 no score."""
     # Near ATH (peso 1) mas sem rally — gera medium
     prices = [80.0, 90.0, 100.0] + [80.0] * 30
     ph = [{"time": i, "price_median": p, "purchases": 1}
           for i, p in enumerate(prices)]
     v = {"verdict": "fair", "diff_pct": 0}
     _, breakdown = signals.enhanced_score(v, price_history=ph)
-    assert not any(b["factor"] == "pump_risk" for b in breakdown)
+    pump = next(b for b in breakdown if b["factor"] == "pump_risk")
+    assert pump["delta"] == -2
+    assert "Sinal de alerta" in pump["label"]
 
 
 def test_enhanced_score_pump_v3_low_sem_penalty():
@@ -1197,6 +1226,7 @@ def test_revenda_historica_sem_amostra_suficiente_fica_de_fora():
 def test_fator_mediana_fica_fora_da_nota():
     """22/11 (ok do usuário): "Preço X% abaixo/acima do típico" errou o
     sentido no backtest (confirmação, 1 ano) em skins e caixas; peso 0."""
+    signals.reload_settings()
     for diff in (-30, -5, 5, 30):
         score, br = signals.enhanced_score({"diff_pct": diff})
         assert score == 50

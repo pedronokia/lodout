@@ -316,6 +316,170 @@ def _admin_ativo() -> bool:
 
 _PARAMS_RASTREIO = frozenset({"fbclid", "gclid", "msclkid", "dclid", "yclid", "mc_eid"})
 
+# ── /avaliar: avaliador público de inventário (Fase 2) ──────────────────
+#
+# Sem login, sem cookie de identificação, sem salvar inventário no servidor.
+# O usuário cola o link do inventário público da Steam (SteamID64 ou vanity URL).
+# Cache em memória 5 min por SteamID. Rate limit por IP.
+
+_STEAMID64_RE = re.compile(r"^7656119\d{10}$")
+_VANITY_URL_RE = re.compile(
+    r"^(?:https?://)?steamcommunity\.com/(?:id|profiles)/([^/?#]+)",
+    re.IGNORECASE
+)
+
+# Cache simples em memória: {steamid: {"ts": float, "data": {...}}}
+_AVALIAR_CACHE: dict = {}
+_AVALIAR_CACHE_TTL_S = 300.0  # 5 min
+
+
+def _extrair_steamid(entrada: str) -> str | None:
+    """Extrai SteamID64 de link ou aceita SteamID64 direto.
+    Vanity URL -> resolve via Steam Web API (ResolveVanityURL) no futuro;
+    por ora só aceita SteamID64 explícito no link ou digitado."""
+    if not entrada:
+        return None
+    entrada = entrada.strip()
+    # SteamID64 direto
+    if _STEAMID64_RE.match(entrada):
+        return entrada
+    # Link do inventário Steam
+    m = _VANITY_URL_RE.match(entrada)
+    if m:
+        # Se for profiles/7656119..., já é SteamID64
+        possivel = m.group(1)
+        if _STEAMID64_RE.match(possivel):
+            return possivel
+        # Vanity URL (ex.: steamcommunity.com/id/meunome) - não resolvemos
+        # aqui sem API key; o usuário deve colar o SteamID64 ou o link
+        # completo do inventário que já contém o 7656119...
+    return None
+
+
+def _preco_do_dia_publico(positions: list[dict]) -> callable:
+    """price_fn para portfolio.evaluate_portfolio: usa scan + catálogo.
+    Igual a account._preco_do_dia mas sem user_portfolio/PriceCache legados."""
+    scan = scan_store.load_last_scan()
+    do_scan: dict = {}
+    scan_ts = None
+    if scan:
+        scan_ts = scan.get("ts")
+        for r in scan.get("results") or []:
+            nome_r = r.get("name")
+            preco_r = r.get("price")
+            if nome_r and isinstance(preco_r, (int, float)):
+                do_scan[nome_r] = float(preco_r)
+    # catálogo para itens fora do scan
+    from lodout.public_site import catalogo
+    nomes = [p.get("name") for p in positions if p.get("name")]
+    faltam = [n for n in nomes if n and n not in do_scan]
+    do_catalogo = catalogo.precos(faltam) if faltam else {}
+
+    def _preco(nome: str):
+        if nome in do_scan:
+            return do_scan[nome]
+        return do_catalogo.get(nome)
+
+    _preco._scan_ts = scan_ts
+    _preco._do_scan = do_scan
+    _preco._do_catalogo = do_catalogo
+    return _preco
+
+
+def _avaliar_inventario(steamid: str) -> dict:
+    """Busca inventário público e avalia. Retorna dict com resultado ou erro."""
+    from lodout import steam_api
+    from lodout import portfolio as portfolio_mod
+
+    # Rate limit da Steam (inventory) - usa o disjuntor do módulo
+    if steam_api.em_cooldown("inventory"):
+        return {"erro": "steam_rate_limited", "mensagem": "A Steam pediu pausa na leitura de inventários. Tente novamente em alguns minutos."}
+
+    status, itens = steam_api.fetch_inventory(steamid)
+
+    if status == steam_api.INV_PRIVATE:
+        return {"erro": "private", "mensagem": "Este inventário está privado. Na Steam: Perfil → Editar perfil → Privacidade → Inventário: Público."}
+    if status == steam_api.INV_EMPTY:
+        return {"erro": "empty", "mensagem": "O inventário não tem itens vendíveis no Mercado da Steam (CS2)."}
+    if status == steam_api.INV_RATE_LIMITED:
+        return {"erro": "steam_rate_limited", "mensagem": "A Steam bloqueou a leitura (429). Tente novamente mais tarde."}
+    if status != steam_api.INV_OK or not itens:
+        return {"erro": "error", "mensagem": "Não foi possível ler o inventário. Confira o link e tente novamente."}
+
+    # Converte para formato de posições (sem custo, source="steam")
+    positions = []
+    for it in itens:
+        positions.append({
+            "name": it["name"],
+            "cost": None,
+            "quantity": int(it.get("quantity") or 1),
+            "source": "steam",
+            "icon": it.get("icon"),
+        })
+
+    # Avalia com portfolio.evaluate_portfolio
+    preco_fn = _preco_do_dia_publico(positions)
+    avaliacao = portfolio_mod.evaluate_portfolio(positions, preco_fn)
+
+    # Enriquece linhas com nota, ícone, rótulos
+    scan = scan_store.load_last_scan()
+    scan_by_name = {r["name"]: r for r in (scan.get("results") or [])} if scan else {}
+
+    for row in avaliacao["rows"]:
+        raw = scan_by_name.get(row["name"])
+        row["score"] = raw.get("score") if raw else None
+        row["has_score"] = row["score"] is not None
+        row["price_fmt"] = fmt.brl(row.get("price"))
+        row["valor_total_fmt"] = fmt.brl((row.get("price") or 0) * (row.get("quantity") or 1))
+        row["name_fmt"] = localize_name(row["name"])
+        row["icon"] = raw.get("icon") if raw else row.get("icon")
+        row["raridade"] = raw.get("raridade_id") if raw else None
+        row["name_color"] = raw.get("name_color") if raw else None
+        # Rótulo "Dado limitado" ou "Sem nota no Lodout"
+        if raw and raw.get("data_quality", {}).get("level") == "low":
+            row["aviso_dado"] = "Dado limitado"
+        elif not raw:
+            row["aviso_dado"] = "Sem nota no Lodout"
+        else:
+            row["aviso_dado"] = None
+
+    # Totais
+    t = avaliacao["totals"]
+    total_bruto = t.get("market", 0.0)
+    total_liquido = t.get("net_if_sold", 0.0)
+    com_preco = sum(1 for r in avaliacao["rows"] if r.get("price") is not None)
+    sem_preco = len(avaliacao["rows"]) - com_preco
+    com_nota = sum(1 for r in avaliacao["rows"] if r.get("has_score"))
+    sem_nota = len(avaliacao["rows"]) - com_nota
+
+    return {
+        "ok": True,
+        "steamid": steamid,
+        "positions": avaliacao["rows"],
+        "totais": {
+            "bruto_fmt": fmt.brl(total_bruto),
+            "liquido_fmt": fmt.brl(total_liquido),
+            "itens": len(avaliacao["rows"]),
+            "com_preco": com_preco,
+            "sem_preco": sem_preco,
+            "com_nota": com_nota,
+            "sem_nota": sem_nota,
+        },
+        "idade_precos": scan_store.idade_txt(preco_fn._scan_ts) if preco_fn._scan_ts else None,
+    }
+
+
+def _avaliar_com_cache(steamid: str) -> dict:
+    """Wrapper com cache em memória (5 min)."""
+    agora = time.time()
+    entry = _AVALIAR_CACHE.get(steamid)
+    if entry and (agora - entry["ts"]) < _AVALIAR_CACHE_TTL_S:
+        return {"cached": True, **entry["data"]}
+    resultado = _avaliar_inventario(steamid)
+    if resultado.get("ok"):
+        _AVALIAR_CACHE[steamid] = {"ts": agora, "data": resultado}
+    return {"cached": False, **resultado}
+
 
 def create_app() -> Flask:
     app = Flask(
@@ -1148,6 +1312,32 @@ def create_app() -> Flask:
         resp = Response(dados, mimetype="image/png")
         resp.headers["Cache-Control"] = "public, max-age=3600"
         return resp
+
+    @app.route("/avaliar", methods=["GET", "POST"])
+    @rate_limit.rate_limited(10, 60.0)  # 10 req/min por IP
+    def avaliar():
+        """Avaliador público de inventário Steam."""
+        erro = None
+        resultado = None
+        entrada_usuario = ""
+
+        if request.method == "POST":
+            entrada_usuario = (request.form.get("steam_input") or "").strip()
+            steamid = _extrair_steamid(entrada_usuario)
+            if not steamid:
+                erro = "Cole o link do inventário público da Steam (ex.: https://steamcommunity.com/profiles/76561198xxxxxxxxx/inventory/#730) ou o SteamID64 (76561198...)."
+            else:
+                resultado = _avaliar_com_cache(steamid)
+                if not resultado.get("ok"):
+                    erro = resultado.get("mensagem", "Erro ao avaliar inventário.")
+
+        return render_template(
+            "avaliar.html",
+            erro=erro,
+            resultado=resultado,
+            entrada_usuario=entrada_usuario,
+            taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
+        )
 
     @app.route("/comparar")
     def comparar():

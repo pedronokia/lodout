@@ -19,4 +19,52 @@
     </div>
   </div>
 </div>
+
+{# Keyboard Shortcuts Help Dialog (Base-inspired: ? / Cmd+/) #}
+<div id="atalhos-ajuda" class="atalhos-ajuda-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="{{ t('Atalhos de teclado') }}">
+  <div class="atalhos-ajuda-modal">
+    <div class="atalhos-ajuda-topo">
+      <h2 class="atalhos-ajuda-titulo">{{ t('Atalhos de teclado') }}</h2>
+      <button type="button" class="atalhos-ajuda-fechar" id="atalhos-ajuda-fechar" aria-label="{{ t('Fechar atalhos') }}">{{ icone("fechar") }}</button>
+    </div>
+    <div class="atalhos-ajuda-corpo">
+      <section class="atalhos-grupo">
+        <h3 class="atalhos-grupo-titulo">{{ t('Navega??o global') }}</h3>
+        <dl class="atalhos-lista">
+          <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt><dd>{{ t('Busca r?pida (Spotlight)') }}</dd>
+          <dt><kbd>?</kbd></dt><dd>{{ t('Abrir esta ajuda') }}</dd>
+          <dt><kbd>/</kbd></dt><dd>{{ t('Busca na p?gina de conta') }}</dd>
+          <dt><kbd>Esc</kbd></dt><dd>{{ t('Fechar di?logos / limpar sele??o') }}</dd>
+        </dl>
+      </section>
+      <section class="atalhos-grupo">
+        <h3 class="atalhos-grupo-titulo">{{ t('Tabela (modo Lista)') }}</h3>
+        <dl class="atalhos-lista">
+          <dt><kbd>?</kbd> / <kbd>?</kbd></dt><dd>{{ t('Navegar entre linhas') }}</dd>
+          <dt><kbd>Enter</kbd></dt><dd>{{ t('Abrir item') }}</dd>
+          <dt><kbd>Home</kbd> / <kbd>End</kbd></dt><dd>{{ t('Primeira / ?ltima linha') }}</dd>
+          <dt><kbd>?</kbd> / <kbd>?</kbd></dt><dd>{{ t('Pagina??o anterior / pr?xima') }}</dd>
+        </dl>
+      </section>
+      <section class="atalhos-grupo">
+        <h3 class="atalhos-grupo-titulo">{{ t('A??es r?pidas') }}</h3>
+        <dl class="atalhos-lista">
+          <dt><kbd>F</kbd></dt><dd>{{ t('Alternar favoritos') }}</dd>
+          <dt><kbd>C</kbd></dt><dd>{{ t('Comparar (at? 3 itens)') }}</dd>
+        </dl>
+      </section>
+      <section class="atalhos-grupo">
+        <h3 class="atalhos-grupo-titulo">{{ t('Spotlight (busca r?pida)') }}</h3>
+        <dl class="atalhos-lista">
+          <dt><kbd>?</kbd> / <kbd>?</kbd></dt><dd>{{ t('Selecionar resultado') }}</dd>
+          <dt><kbd>Enter</kbd></dt><dd>{{ t('Abrir item') }}</dd>
+          <dt><kbd>Esc</kbd></dt><dd>{{ t('Fechar Spotlight') }}</dd>
+        </dl>
+      </section>
+    </div>
+    <div class="atalhos-ajuda-rodape">
+      <p class="atalhos-dica">{{ t('Dica: a maioria dos atalhos funciona sem segurar Ctrl ? pressione a tecla diretamente.') }}</p>
+    </div>
+  </div>
+</div>
 <script src="{{ static_v('busca_topo.js') }}" defer></script>

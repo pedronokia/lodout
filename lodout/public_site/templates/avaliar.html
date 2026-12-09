@@ -1,0 +1,185 @@
+{% from "partials/_icons.html" import icone %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t('Avaliar inventário') }} — Lodout</title>
+  <meta name="robots" content="noindex">
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body class="pagina-avaliar">
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo">
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="avaliar-painel">
+    {% include "partials/_aviso_idioma.html" %}
+    {% include "partials/_mensagens.html" %}
+
+    <section class="avaliar-hero cabecalho-pagina" aria-labelledby="avaliar-titulo">
+      <div class="avaliar-hero-conteudo">
+        <h1 class="titulo-pagina" id="avaliar-titulo">{{ t('Avaliar inventário') }}</h1>
+        <p class="avaliar-subtitulo">{{ t('Cole o link do seu inventário público da Steam e veja o valor total, preços e notas. Sem login, sem salvar seus dados.') }}</p>
+      </div>
+    </section>
+
+    <section class="avaliar-formulario" aria-labelledby="form-titulo">
+      <h2 id="form-titulo" class="visualmente-oculto">{{ t('Formulário de avaliação') }}</h2>
+      <form method="post" action="{{ url_for('avaliar') }}" class="avaliar-form">
+        <div class="avaliar-input-grupo">
+          <label class="avaliar-label" for="steam_input">
+            {{ t('Link do inventário Steam ou SteamID64') }}
+            <div class="avaliar-input-wrapper">
+              <span class="avaliar-input-icone" aria-hidden="true">{{ icone("vapor") }}</span>
+              <input type="text"
+                     id="steam_input"
+                     name="steam_input"
+                     class="avaliar-input"
+                     placeholder="{{ t('https://steamcommunity.com/profiles/76561198xxxxxxxxx/inventory/#730') }}"
+                     value="{{ entrada_usuario }}"
+                     autocomplete="off"
+                     spellcheck="false"
+                     aria-describedby="steam-ajuda">
+            </div>
+          </label>
+          <p id="steam-ajuda" class="avaliar-ajuda">{{ t('Link do inventário público (SteamID64 ou vanity URL). Ex.: steamcommunity.com/profiles/76561198.../inventory/#730') }}</p>
+        </div>
+        <button type="submit" class="botao botao-primario avaliar-botao">{{ icone("lupa") }} {{ t('Avaliar') }}</button>
+      </form>
+    </section>
+
+    {% if erro %}
+    <section class="avaliar-erro" role="alert" aria-live="polite">
+      {{ icone("alerta") }}
+      <p>{{ erro }}</p>
+    </section>
+    {% endif %}
+
+    {% if resultado and resultado.ok %}
+    <section class="avaliar-resumo" aria-labelledby="resumo-titulo">
+      <h2 id="resumo-titulo" class="secao-titulo">{{ t('Resumo do inventário') }}</h2>
+      <div class="resumo-cards">
+        <article class="card resumo-card">
+          <span class="card-label">{{ t('Itens no inventário') }}</span>
+          <strong class="card-valor">{{ resultado.totais.itens }}</strong>
+        </article>
+        <article class="card resumo-card">
+          <span class="card-label">{{ t('Valor bruto total') }}</span>
+          <strong class="card-valor">{{ resultado.totais.bruto_fmt }}</strong>
+          <span class="card-sub">{{ t('Soma dos preços atuais') }}</span>
+        </article>
+        <article class="card resumo-card">
+          <span class="card-label">{{ t('Líquido após taxa') }}</span>
+          <strong class="card-valor">{{ resultado.totais.liquido_fmt }}</strong>
+          <span class="card-sub">{{ t('Menos {pct}% da Steam', pct=taxa_steam_pct) }}</span>
+        </article>
+        <article class="card resumo-card">
+          <span class="card-label">{{ t('Com preço conhecido') }}</span>
+          <strong class="card-valor">{{ resultado.totais.com_preco }}</strong>
+          <span class="card-sub">{{ t('de {n} itens', n=resultado.totais.itens) }}</span>
+        </article>
+        <article class="card resumo-card">
+          <span class="card-label">{{ t('Com nota Lodout') }}</span>
+          <strong class="card-valor">{{ resultado.totais.com_nota }}</strong>
+          <span class="card-sub">{{ t('de {n} itens', n=resultado.totais.itens) }}</span>
+        </article>
+      </div>
+      {% if resultado.idade_precos %}
+      <p class="avaliar-idade-precos">{{ t('Preços coletados {quando}.', quando=resultado.idade_precos|trad) }}</p>
+      {% endif %}
+      {% if resultado.cached %}
+      <p class="avaliar-cache-aviso">{{ t('Resultado do cache (atualizado há menos de 5 min).') }}</p>
+      {% endif %}
+    </section>
+
+    <section class="avaliar-lista" aria-labelledby="lista-titulo">
+      <h2 id="lista-titulo" class="secao-titulo">{{ t('Seus itens') }}</h2>
+
+      <div class="tabela-wrap tabela-wrap-cards avaliar-tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Tabela de itens do inventário') }}">
+        <table role="grid" class="tabela-candidatos tabela-cards-mobile avaliar-tabela">
+          <thead role="rowgroup" class="cabecalho-fixo">
+            <tr role="row">
+              <th role="columnheader" scope="col">{{ t('Item') }}</th>
+              <th role="columnheader" scope="col" class="col-num">{{ t('Qtd') }}</th>
+              <th role="columnheader" scope="col" class="col-num">{{ t('Preço (cada)') }}</th>
+              <th role="columnheader" scope="col" class="col-num">{{ t('Valor total') }}</th>
+              <th role="columnheader" scope="col" class="col-num">{{ t('Nota') }}</th>
+              <th role="columnheader" scope="col">{{ t('Observação') }}</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {% for row in resultado.positions %}
+            <tr role="row" class="{{ 'linha-sem-preco' if row.price is none else '' }}">
+              <td role="cell" data-label="{{ t('Item') }}">
+                <div class="celula-item-avaliar">
+                  <span class="icone-item-quadro icone-item-quadro-compacto{% if row.icon %} icone-item-quadro-com-imagem{% endif %}{% if row.raridade %} {{ row.raridade }}{% endif %}{% if row.name_color %} icone-raridade-{{ row.name_color | replace('#', '') }}{% endif %}" aria-hidden="true">
+                    {% if row.icon %}
+                    <img class="icone-item-imagem" src="{{ url_for('static', filename='icone/' ~ row.icon ~ '.webp') }}" alt="" width="48" height="48" loading="lazy" decoding="async">
+                    {% else %}
+                    <span class="icone-item-placeholder"></span>
+                    {% endif %}
+                  </span>
+                  <div class="item-info">
+                    <a class="item-nome" href="{{ url_for('item_detail', name=row.name) }}">{{ row.name_fmt }}</a>
+                    {% if row.exterior_fmt %}
+                    <span class="item-exterior">{{ row.exterior_fmt }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </td>
+              <td role="cell" data-label="{{ t('Qtd') }}" class="col-num">{{ row.quantity or 1 }}</td>
+              <td role="cell" data-label="{{ t('Preço (cada)') }}" class="col-num">
+                {% if row.price is not none %}
+                {{ row.price_fmt }}
+                {% else %}
+                <span class="sem-dado">{{ t('—') }}</span>
+                {% endif %}
+              </td>
+              <td role="cell" data-label="{{ t('Valor total') }}" class="col-num">
+                {% if row.price is not none %}
+                {{ row.valor_total_fmt }}
+                {% else %}
+                <span class="sem-dado">{{ t('—') }}</span>
+                {% endif %}
+              </td>
+              <td role="cell" data-label="{{ t('Nota') }}" class="col-num">
+                {% if row.has_score %}
+                <span class="nota-valor">{{ row.score }}</span>
+                {% else %}
+                <span class="sem-nota">{{ t('—') }}</span>
+                {% endif %}
+              </td>
+              <td role="cell" data-label="{{ t('Observação') }}">
+                {% if row.aviso_dado %}
+                <span class="aviso-dado {% if row.aviso_dado == 'Dado limitado' %}aviso-dado-limitado{% else %}aviso-sem-nota{% endif %}">
+                  <a href="{{ url_for('item_detail', name=row.name) }}" class="aviso-link">
+                    {{ row.aviso_dado }}
+                  </a>
+                </span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="avaliar-rodape-info">
+      <p class="avaliar-afiliado-aviso">{{ t('Preços da Steam Community Market. Links de lojas parceiras são afiliados — a comissão não altera a nota.') }}</p>
+      <p class="avaliar-taxa-aviso">{{ t('A taxa da Steam (~15%) já está descontada no "Líquido após taxa". O valor bruto é o que o comprador paga; você recebe o líquido.') }}</p>
+    </section>
+    {% endif %}
+  </main>
+
+  <footer class="rodape">
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+  {% include "partials/_scripts.html" %}
+</body>
+</html>

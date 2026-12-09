@@ -98,10 +98,13 @@
     {{ hero_centered(
     title="Ranking",
     subtitle=(t("As melhores notas médias do período.") if modo == "media" else t("Itens mais frequentes no Top 20 no período.")),
-    eyebrow=none,
+    eyebrow=t("Dados públicos da Steam"),
     image=none,
     badge=none,
-    actions=none,
+    actions=[
+        {'label': t('Ver itens avaliados'), 'href': url_for('index'), 'icon': 'seta-direita', 'class': 'home-hero-link-acao'},
+        {'label': t('Como a nota funciona'), 'href': url_for('metodo'), 'class': 'home-hero-link-acao'}
+    ],
     meta=(t("Última coleta completa {quando}.", quando=quando|trad) if quando else none),
     classes_extra="pagina-ranking",
 ) }}

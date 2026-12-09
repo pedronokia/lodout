@@ -14,7 +14,7 @@ def _mock_steam_ok(monkeypatch, price_history=None):
             "order_book": {"spread": 5, "buy_count": 10, "sell_count": 20},
             "price_history": price_history or [],
             "order_book_approx": False,
-            "meta": {},
+            "meta": {"collection": "Test Collection"},
         })
     monkeypatch.setattr(
         "lodout.steam_api.fair_value_verdict",
@@ -29,6 +29,20 @@ def _mock_steam_ok(monkeypatch, price_history=None):
                         lambda *a, **kw: None)
     monkeypatch.setattr("lodout.signals.record_item_supply",
                         lambda *a, **kw: None)
+    monkeypatch.setattr("lodout.signals.record_item_snapshot",
+                        lambda *a, **kw: None)
+    monkeypatch.setattr("lodout.cases.case_status",
+                        lambda name, collection=None: {"label": "", "case": "Test Case", "retired_at": None, "year": 2015, "is_discontinued": False, "is_rare": False})
+    monkeypatch.setattr("lodout.cases.is_container",
+                        lambda name: False)
+    monkeypatch.setattr("lodout.signals.load_item_volume",
+                        lambda name: [])
+    monkeypatch.setattr("lodout.signals.pump_risk",
+                        lambda price_history=None, volume_history=None, category=None: {"level": "low", "flags": 0, "reasons": []})
+    monkeypatch.setattr("lodout.signals.enhanced_score",
+                        lambda verdict, volume, supply, multi_trend=None, price_history=None, case_status=None, is_container=False, volume_history=None, category=None, pump_risk_result=None: (50, []))
+    monkeypatch.setattr("lodout.signals.data_quality",
+                        lambda ph: {"score": 100})
 
 
 # ── scan_item ────────────────────────────────────────────────

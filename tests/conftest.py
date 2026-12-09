@@ -13,6 +13,32 @@ import pytest
 _TEST_ROOT = Path(tempfile.mkdtemp(prefix="lodout-tests-"))
 DATA_DIR_TESTE = _TEST_ROOT / "data"
 DATA_DIR_TESTE.mkdir()
+# Create settings.json for test isolation
+import json
+settings_json = {
+    "signals": {
+        "vintage_bonus_enabled": False,
+        "vintage_age_years": 8,
+        "vintage_bonus_points": 2,
+        "pump_penalty_enabled": True,
+        "pump_high_penalty": -5,
+        "pump_medium_penalty": -2,
+        "drawdown_at_high_enabled": True,
+        "rel_ath_peso_caixas": 1.0,
+        "price_level_enabled": True,
+        "mediana_peso": 0.0,
+        "mediana_bonus_caixas": 1.0,
+        "momentum_sign": -1,
+        "multi_period_sign": -1,
+        "multi_period_em_skins": False,
+        "reversal_in_containers": False,
+        "drawdown_at_high_enabled": True
+    },
+    "scan_engine": {
+        "csmarket_supply_ratio_threshold": 10.0
+    }
+}
+(DATA_DIR_TESTE / "settings.json").write_text(json.dumps(settings_json), encoding="utf-8")
 os.environ["LODOUT_DATA_DIR"] = str(DATA_DIR_TESTE)
 # Nome antigo (ainda aceito como fallback) não pode vazar do ambiente.
 os.environ.pop("SKINVAULT_DATA_DIR", None)

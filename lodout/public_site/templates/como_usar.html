@@ -52,11 +52,17 @@
   {# Guia para iniciantes (pedido do usuário, 26/11). Resume e linka: a
      explicação completa da nota continua só no Método (AGENTS.md). Sem a
      escala da nota no texto e sem promessa de lucro. #}
-  <main id="conteudo" class="pagina-texto pagina-como-usar">
+    <main id="conteudo" class="pagina-texto pagina-como-usar">
     {% include "partials/_aviso_idioma.html" %}
-    <header class="cabecalho-pagina">
+    {% from "partials/_icons.html" import icone %}
+    <header class="cabecalho-pagina pagina-como-usar-hero">
+      <p class="home-tese-eyebrow">{{ t("Guia rápido") }}</p>
       <h1 class="titulo-pagina">{{ t('Como usar o Lodout') }}</h1>
       <p class="descricao-pagina">{{ t('Quatro passos, do primeiro item até acompanhar o que é seu.') }}</p>
+      <div class="home-tese-acoes">
+        <a class="home-cta home-cta-primaria" href="{{ url_for('ranking_page') }}">{{ t('Ver ranking') }} {{ icone("seta-direita") }}</a>
+        <a class="home-cta home-cta-secundaria" href="{{ url_for('index') }}">{{ t('Ver itens avaliados') }}</a>
+      </div>
     </header>
 
     <ol class="passos-uso">

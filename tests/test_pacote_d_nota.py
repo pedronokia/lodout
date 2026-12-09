@@ -95,7 +95,10 @@ def test_scan_item_alinha_volume_history_e_category_entre_badge_e_nota(monkeypat
     res_com_evento = scan_engine.scan_item("★ Karambit | Teste", category="Facas")
     assert res_com_evento is not None
     assert res_com_evento["pump_risk"]["level"] == "medium"
-    assert not any(b["factor"] == "pump_risk" for b in res_com_evento["breakdown"])
+    # Medium pump risk now carries a -2 penalty (configurable)
+    pump_factors = [b for b in res_com_evento["breakdown"] if b["factor"] == "pump_risk"]
+    assert len(pump_factors) == 1
+    assert pump_factors[0]["delta"] == -2
 
     # Sem evento de regime, ATH + rally + volume disparam high nos dois lugares
     res_sem_evento = scan_engine.scan_item("★ Karambit | Teste", category="Rifles")

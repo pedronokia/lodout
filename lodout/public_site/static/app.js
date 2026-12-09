@@ -553,6 +553,239 @@ document.addEventListener("keydown", function (e) {
   e.preventDefault();
   link.click();
 });
+
+// ============================================================
+// Table keyboard navigation (Base-inspired: arrow keys to navigate,
+// Enter to open, Escape to clear selection)
+// Works on .tabela-candidatos tables in list mode
+// ============================================================
+(function () {
+  var tabela = document.querySelector(".tabela-candidatos.tabela-itens tbody");
+  if (!tabela) return;
+
+  var linhas = Array.prototype.slice.call(tabela.querySelectorAll("tr[data-nome]"));
+  if (!linhas.length) return;
+
+  var indiceAtivo = -1;
+
+  function limparSelecao() {
+    if (indiceAtivo >= 0 && linhas[indiceAtivo]) {
+      linhas[indiceAtivo].classList.remove("linha-focada");
+    }
+    indiceAtivo = -1;
+  }
+
+  function focarLinha(novoIndice) {
+    limparSelecao();
+    indiceAtivo = Math.max(0, Math.min(novoIndice, linhas.length - 1));
+    var linha = linhas[indiceAtivo];
+    linha.classList.add("linha-focada");
+    linha.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    // Focus the first focusable element in the row for screen readers
+    var link = linha.querySelector(".link-item");
+    if (link) link.focus({ preventScroll: true });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    // Only activate when not in a form field and table is visible
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT" || e.target.isContentEditable) return;
+
+    var spot = document.getElementById("spotlight-overlay");
+    if (spot && !spot.hidden) return;
+
+    var tabelaWrap = document.querySelector(".tabela-wrap");
+    if (!tabelaWrap) return;
+
+    // Check if table is in viewport (rough check)
+    var rect = tabelaWrap.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (indiceAtivo === -1) {
+        focarLinha(0);
+      } else if (indiceAtivo < linhas.length - 1) {
+        focarLinha(indiceAtivo + 1);
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (indiceAtivo === -1) {
+        focarLinha(linhas.length - 1);
+      } else if (indiceAtivo > 0) {
+        focarLinha(indiceAtivo - 1);
+      }
+    } else if (e.key === "Enter") {
+      if (indiceAtivo >= 0) {
+        var link = linhas[indiceAtivo].querySelector(".link-item");
+        if (link) {
+          e.preventDefault();
+          link.click();
+        }
+      }
+    } else if (e.key === "Escape") {
+      if (indiceAtivo >= 0) {
+        e.preventDefault();
+        limparSelecao();
+      }
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      focarLinha(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      focarLinha(linhas.length - 1);
+    }
+  });
+
+  // Clear selection on click outside
+  document.addEventListener("click", function (e) {
+    if (!tabela.contains(e.target) && indiceAtivo >= 0) {
+      limparSelecao();
+    }
+  });
+})();
+
+// ============================================================
+// Table density toggle (Base-inspired: compact/cozy/comfortable)
+// ============================================================
+(function () {
+  var botoes = document.querySelectorAll(".btn-densidade[data-densidade]");
+  if (!botoes.length) return;
+
+  var tabela = document.querySelector(".tabela-candidatos.tabela-itens");
+  var seletor = document.querySelector(".seletor-densidade");
+  if (!tabela || !seletor) return;
+
+  // Load saved preference
+  var salva = localStorage.getItem("tabela-densidade");
+  if (salva) {
+    aplicarDensidade(salva);
+  } else {
+    // Default to confortavel
+    aplicarDensidade("confortavel");
+  }
+
+  function aplicarDensidade(densidade) {
+    // Update table classes
+    tabela.classList.remove("tabela-densidade-compacta", "tabela-densidade-confortavel", "tabela-densidade-espacosa");
+    tabela.classList.add("tabela-densidade-" + densidade);
+
+    // Update button states
+    botoes.forEach(function (btn) {
+      var ativo = btn.getAttribute("data-densidade") === densidade;
+      btn.setAttribute("aria-pressed", ativo ? "true" : "false");
+    });
+
+    // Save preference
+    localStorage.setItem("tabela-densidade", densidade);
+  }
+
+  botoes.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var densidade = this.getAttribute("data-densidade");
+      aplicarDensidade(densidade);
+    });
+  });
+
+  // Show/hide density selector based on view mode
+  function atualizarVisibilidadeDensidade() {
+    var verLista = document.querySelector(".faixa-lista");
+    if (verLista && !verLista.hidden) {
+      seletor.hidden = false;
+    } else {
+      seletor.hidden = true;
+    }
+  }
+
+  // Initial check
+  atualizarVisibilidadeDensidade();
+
+  // Watch for view changes (vitrine/lista)
+  var observer = new MutationObserver(function () {
+    atualizarVisibilidadeDensidade();
+  });
+  observer.observe(document.body, { attributes: true, subtree: true, attributeFilter: ["class", "hidden"] });
+})();
+
+
+
+// ============================================================
+// Keyboard Shortcuts Help Dialog (Base-inspired: ? / Cmd+/)
+// ============================================================
+(function () {
+  var overlay = document.getElementById("atalhos-ajuda");
+  if (!overlay) return;
+
+  var fecharBtn = document.getElementById("atalhos-ajuda-fechar");
+  var modal = overlay.querySelector(".atalhos-ajuda-modal");
+
+  function abrir() {
+    overlay.hidden = false;
+    overlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    // Focus trap
+    var focusable = modal.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])");
+    if (focusable.length) {
+      focusable[0].focus();
+    }
+  }
+
+  function fechar() {
+    overlay.hidden = true;
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  // Open with ? or Cmd+/
+  document.addEventListener("keydown", function (e) {
+    var isQuestion = e.key === "?" || (e.key === "/" && e.shiftKey);
+    var isCmdSlash = (e.metaKey || e.ctrlKey) && e.key === "/";
+    if (isQuestion || isCmdSlash) {
+      e.preventDefault();
+      if (overlay.hidden) {
+        abrir();
+      } else {
+        fechar();
+      }
+    }
+    // Close with Esc
+    if (e.key === "Escape" && !overlay.hidden) {
+      e.preventDefault();
+      fechar();
+    }
+  });
+
+  // Close on backdrop click
+  overlay.addEventListener("click", function (e) {
+    if (e.target === overlay) {
+      fechar();
+    }
+  });
+
+  // Close button
+  if (fecharBtn) {
+    fecharBtn.addEventListener("click", fechar);
+  }
+
+  // Focus trap inside modal
+  modal.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab") return;
+    var focusable = modal.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])");
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+})();
+
+
+
+
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(function () {});
 }

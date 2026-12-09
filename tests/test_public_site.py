@@ -28,18 +28,26 @@ from lodout.public_site.server import create_app
 def client():
     app = create_app()
     app.config["TESTING"] = True
+    app.config["TEMPLATES_AUTO_RELOAD"] = True
+    # Enable auto_reload on the jinja environment (created during create_app)
+    app.jinja_env.auto_reload = True
+    # Clear template cache
+    app.jinja_env.cache = {}
     return app.test_client()
 
 
 def _salva_scan(tmp_path, monkeypatch, resultados, category="Facas"):
     # Captura a funcao ORIGINAL antes do monkeypatch -- referenciar
-    # `scan_store.load_last_scan` de dentro do lambda, depois de
-    # patcheado, chamaria o proprio lambda (auto-referencia infinita).
+    # `scan_store.load_last_scan` de dentro da funcao, depois de
+    # patcheado, chamaria a propria funcao (auto-referencia infinita).
     original_load = scan_store.load_last_scan
     p = tmp_path / "scanner_last.json"
     scan_store.save_last_scan(category, resultados, path=p)
-    monkeypatch.setattr(
-        scan_store, "load_last_scan", lambda: original_load(path=p))
+    
+    def _patched_load():
+        return original_load(path=p)
+    
+    monkeypatch.setattr(scan_store, "load_last_scan", _patched_load)
 
 
 # ── server: / ────────────────────────────────────────────────

@@ -15,6 +15,39 @@ from lodout import (_paths, cases, discovery, fonte_csmarket, fonte_skinstrack,
 from lodout.prices import PriceCache
 from lodout import textos
 
+# Runtime settings for scan_engine
+def _load_scan_settings():
+    import json
+    from lodout._paths import DATA_DIR
+    path = DATA_DIR / "settings.json"
+    defaults = {
+        "scan_engine": {
+            "csmarket_supply_ratio_threshold": 10.0
+        }
+    }
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for k, v in defaults.items():
+            if k not in data:
+                data[k] = v
+            elif isinstance(v, dict):
+                for kk, vv in v.items():
+                    if kk not in data[k]:
+                        data[k][kk] = vv
+        return data
+    except (OSError, ValueError):
+        return defaults
+
+_SCAN_SETTINGS = _load_scan_settings()
+_CSMARKET_SUPPLY_RATIO_THRESHOLD = _SCAN_SETTINGS["scan_engine"].get("csmarket_supply_ratio_threshold", 10.0)
+
+
+def reload_settings():
+    """Recarrega settings.json (útil para testes / runtime)."""
+    global _SCAN_SETTINGS, _CSMARKET_SUPPLY_RATIO_THRESHOLD
+    _SCAN_SETTINGS = _load_scan_settings()
+    _CSMARKET_SUPPLY_RATIO_THRESHOLD = _SCAN_SETTINGS["scan_engine"].get("csmarket_supply_ratio_threshold", 10.0)
+
 
 def _overview_da_pagina(page: "dict | None",
                         fator_preco: float) -> "dict | None":
@@ -182,13 +215,25 @@ def scan_item(name: str, category: str | None = None,
     if lowest is None:
         return None
 
-    if price_cache is not None:
-        price_cache.put(name, lowest)
-
     ob = page.get("order_book") if page else None
     # Metadados oficiais da Steam (tags da description) -- vem na mesma
     # pagina, sem requisicao extra.
     meta = (page.get("meta") or {}) if page else {}
+    supply = ob.get("sell_count") if ob else None
+
+    # Persiste sinais locais de forma atomica por item (evita 3x lock/save).
+    if hasattr(signals, "record_item_snapshot"):
+        signals.record_item_snapshot(name, price=lowest, volume=volume, supply=supply)
+    else:
+        signals.record_item_price(name, lowest)
+        if volume:
+            signals.record_item_volume(name, volume)
+        if supply is not None:
+            signals.record_item_supply(name, supply)
+
+    if price_cache is not None:
+        price_cache.put(name, lowest)
+
     verdict = steam_api.fair_value_verdict(
         lowest, median,
         spread=ob.get("spread") if ob else None,
@@ -198,31 +243,43 @@ def scan_item(name: str, category: str | None = None,
         tradable_restriction=meta.get("tradable_restriction"),
         best_ask=ob.get("best_ask") if ob else None,
     ) if page else steam_api.fair_value_verdict(lowest, median)
-    signals.record_item_price(name, lowest)
-    if volume:
-        signals.record_item_volume(name, volume)
-    supply = ob.get("sell_count") if ob else None
-    if supply is not None:
-        signals.record_item_supply(name, supply)
 
     # Fator "Subindo/Caindo em todos os períodos" com MÉDIAS DO DIA
     # (2026-11-14), não com um ponto horário isolado: no modo sombra da
     # coleta das 22:02, 27 de 172 itens (16%) mudavam -- 15 só estavam
     # "caindo" por uma venda avulsa e 11 tinham a queda real escondida por
     # uma venda avulsa mais alta. Mesma correção da tendência de 7 dias.
-    multi = signals.multi_trend_diario(
-        page.get("price_history", [])
-    ) if page and page.get("price_history") else None
-    # A colecao vem da tag ItemSet da Steam: resolve item que o mapa
-    # manual _SKIN_TO_CASE nao cobre, sem sobrescrever o que ja' cobre.
+
+    # Metadados para caso e tipo
     cs = cases.case_status(name, collection=meta.get("collection"))
     is_cont = cases.is_container(name)
     vol_hist = signals.load_item_volume(name)
 
+    multi = signals.multi_trend_diario(
+        page.get("price_history", [])
+    ) if page and page.get("price_history") else None
     # CSMarketAPI (30/11): a fonte dá a quantidade à venda de toda skin, e
     # "Muito mais à venda do que se vende (-10)" caía em 270 de 273 itens.
-    # O fator fica só em caixas e cápsulas (ver o diagnóstico da comparação).
-    supply_nota = (supply if (fonte != "csmarket" or is_cont) else None)
+    # O fator fica só em caixas e cápsulas, ou quando a razão
+    # sell_count/volume indica supply significativo (ver diagnóstico).
+    # Threshold configurável via settings.json (default 10.0).
+
+    # CSMarketAPI (30/11): a fonte dá a quantidade à venda de toda skin, e
+    # "Muito mais à venda do que se vende (-10)" caía em 270 de 273 itens.
+    # O fator fica só em caixas e cápsulas, ou quando a razão
+    # sell_count/volume indica supply significativo (ver diagnóstico).
+    # Threshold configurável via settings.json (default 10.0).
+    if fonte == "csmarket" and not is_cont:
+        ratio = (supply / volume) if (volume and volume > 0) else 0
+        supply_nota = supply if ratio >= _CSMARKET_SUPPLY_RATIO_THRESHOLD else None
+    else:
+        supply_nota = supply
+    pr = signals.pump_risk(
+        price_history=page.get("price_history") if page else None,
+        volume_history=vol_hist,
+        category=category,
+    )
+
     score, breakdown = signals.enhanced_score(
         verdict, volume, supply_nota,
         multi_trend=multi,
@@ -231,16 +288,11 @@ def scan_item(name: str, category: str | None = None,
         is_container=is_cont,
         volume_history=vol_hist,
         category=category,
+        pump_risk_result=pr,
     )
 
     dq = signals.data_quality(
         page.get("price_history") if page else []
-    )
-
-    pr = signals.pump_risk(
-        price_history=page.get("price_history") if page else None,
-        volume_history=vol_hist,
-        category=category,
     )
 
     ob_approx = bool(page.get("order_book_approx")) if page else False
@@ -272,7 +324,11 @@ def scan_item(name: str, category: str | None = None,
         "is_container": is_cont,
         # Codigo interno traduzido na hora (textos.py) -- quem exibe nao
         # precisa saber "tight"/"buyer_dominant"/"rising".
-        "verdict": verdict.get("label", "—"),
+        "verdict": verdict.get("label", "?"),
+        # `.get("diff_pct", 0)` sozinho nao bastava: o default so vale
+        # para chave ausente, nao quando ela existe mas e None.
+        "verdict_ok": (verdict.get("diff_pct")
+                       if verdict.get("diff_pct") is not None else 0) <= 0,
         # `.get("diff_pct", 0)` sozinho não bastava: o default só vale
         # para chave ausente, não quando ela existe mas é None.
         "verdict_ok": (verdict.get("diff_pct")
@@ -312,7 +368,7 @@ def scan_item(name: str, category: str | None = None,
         "encomenda": _encomenda(ob, ob_approx, lowest, fator_preco),
         "derived_price": derived_price,
         "variantes": _resumo_variantes(name, page),
-        # "Isso já aconteceu antes?" na página do item: calculado aqui, com
+        # "Isso já aconteceu antes? na página do item: calculado aqui, com
         # o histórico completo que a página já trouxe (anos), em vez de
         # guardar o histórico inteiro. Nenhuma consulta a mais.
         "revenda_historica": signals.revenda_historica(

@@ -12,6 +12,9 @@
     <span class="spotlight-gatilho-txt">{{ t('Buscar') }}</span>
     <kbd class="spotlight-gatilho-kbd" aria-hidden="true">Ctrl K</kbd>
   </button>
+  <button type="button" class="botao-atalhos-ajuda" id="botao-atalhos-ajuda" title="{{ t('Atalhos de teclado') }} (?)" aria-label="{{ t('Atalhos de teclado') }}">
+    {{ icone("interrogacao") }}
+  </button>
   <span class="topo-busca-divisor" aria-hidden="true"></span>
   <button type="button" class="botao-filtro-topo{{ ' ativo' if n_filtros and n_filtros > 0 else '' }}" id="gatilho-filtros-topo" title="{{ t('Filtros do catálogo') }}" aria-label="{{ t('Filtros') }}" aria-expanded="false">
     {{ icone("filtro") }}
