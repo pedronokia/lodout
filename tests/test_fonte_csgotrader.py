@@ -160,3 +160,81 @@ def test_metodo_nao_cita_a_fonte(monkeypatch):
     assert "CSGOTrader" not in antes
     assert "CSGOTrader" not in depois and "Skinstrack" not in depois
     assert "CS2" not in depois
+
+
+def test_precos_recentes_usa_cache_local_e_complementa_reserva(monkeypatch, tmp_path):
+    from lodout import fonte_skinstrack
+
+    from lodout import _paths
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setenv("LODOUT_CSGOTRADER", "1")
+    chamadas = {"n": 0}
+
+    def fake_baixar():
+        chamadas["n"] += 1
+        return {
+            "Glove Case": 9.50,
+            "Shanghai 2024 Contenders Sticker Capsule": 0.40,
+            "Budapest 2025 Challengers Sticker Capsule": 0.15,
+        }
+
+    monkeypatch.setattr(fonte_csgotrader, "baixar", fake_baixar)
+    agora = 1796750000.0
+    p1 = fonte_csgotrader.precos_recentes(agora=agora)
+    assert chamadas["n"] == 1
+    assert p1["Shanghai 2024 Contenders Sticker Capsule"] == pytest.approx(0.40)
+
+    # Segunda chamada dentro da janela usa o cache local sem baixar de novo
+    p2 = fonte_csgotrader.precos_recentes(agora=agora + 3600)
+    assert chamadas["n"] == 1
+    assert p2 == p1
+
+    # Complementa contexto do Skinstrack SEM sobrescrever itens já cobertos
+    fonte_skinstrack._CONTEXTO.clear()
+    fonte_skinstrack._CONTEXTO.update(
+        ts=agora,
+        novo=True,
+        cambio=5.50,
+        itens={"Glove Case": {"usd": 10.0, "anuncios": 500, "encomenda_usd": 9.8}},
+        ajustes={},
+        fator_encomenda=1.0,
+    )
+    alvos = [
+        "Glove Case",
+        "Shanghai 2024 Contenders Sticker Capsule",
+        "Budapest 2025 Challengers Sticker Capsule",
+    ]
+    n = fonte_skinstrack.complementar_com_precos(p2, alvos, agora=agora)
+    assert n == 2
+    # Skinstrack preservado intacto
+    assert fonte_skinstrack._CONTEXTO["itens"]["Glove Case"]["usd"] == pytest.approx(10.0)
+    assert fonte_skinstrack._CONTEXTO["itens"]["Glove Case"]["anuncios"] == 500
+    # Cápsula complementada sem inventar fila/anúncios
+    cap = fonte_skinstrack._CONTEXTO["itens"]["Shanghai 2024 Contenders Sticker Capsule"]
+    assert cap["usd"] == pytest.approx(0.40)
+    assert cap["anuncios"] is None
+    assert cap["encomenda_usd"] is None
+
+    page, ov = fonte_skinstrack.pagina_e_overview("Shanghai 2024 Contenders Sticker Capsule")
+    assert page is not None and ov is not None
+    assert page["order_book"]["best_ask"] == pytest.approx(2.20)
+    assert page["order_book"]["sell_count"] is None
+    assert page["order_book"]["buy_count"] is None
+
+
+def test_preparar_so_csgotrader_quando_skinstrack_falha(monkeypatch, tmp_path):
+    from lodout import fonte_skinstrack
+
+    from lodout import _paths
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(fonte_skinstrack, "cotacao_ptax", lambda *a, **kw: 5.60)
+    fonte_skinstrack._gravar_estado({"cambio_base": 5.60, "ptax_base": 5.60})
+
+    ctx = fonte_skinstrack.preparar_so_csgotrader(
+        {"Glove Case": 9.50, "Shanghai 2024 Contenders Sticker Capsule": 0.40},
+        ["Glove Case", "Shanghai 2024 Contenders Sticker Capsule"],
+        agora=1796750000.0,
+    )
+    assert ctx is not None
+    assert len(ctx["itens"]) == 2
+    assert ctx["cambio"] == pytest.approx(5.60)

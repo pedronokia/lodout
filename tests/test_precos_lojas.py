@@ -249,3 +249,42 @@ def test_formato_do_dolar_no_padrao_brasileiro():
     assert fmt.usd(1234.5) == "US$ 1.234,50"
     assert fmt.usd(None) == "—"
     assert fmt.usd(-2) == "−US$ 2,00"
+
+
+def _dm(ts=None, preco=20.41, disponivel=True):
+    linha = {"market": "DMARKET", "ask_price": preco, "listings": 10, "available": disponivel}
+    if ts is not None:
+        linha["timestamp"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ts))
+    return 200, {"listings": [linha]}
+
+
+def test_api_guarda_a_hora_do_dado_e_descarta_o_velho(monkeypatch, ligado):
+    """08/12: "visto há N h" conta da hora do dado na fonte, não da busca;
+    dado de mais de 36 h não vira preço."""
+    chamadas = []
+    respostas = {NOME: _dm(AGORA - 5 * 3600), "Velho": _dm(AGORA - 40 * 3600),
+                 "Futuro": _dm(AGORA + 600)}
+    monkeypatch.setattr(fonte_csmarket, "_get", _api_falsa(20_000, respostas, chamadas))
+    res = precos_lojas.atualizar_pela_api([NOME, "Velho", "Futuro"], agora=AGORA)
+    assert res["com_preco"] == 2 and res["sem_preco"] == 1
+    assert precos_lojas.precos_do_item(NOME, agora=AGORA)["dmarket"]["ts"] == AGORA - 5 * 3600
+    assert precos_lojas.precos_do_item("Velho", agora=AGORA) == {}
+    assert precos_lojas.precos_do_item("Futuro", agora=AGORA)["dmarket"]["ts"] == AGORA
+
+
+def test_api_para_a_loja_depois_de_5_respostas_velhas(monkeypatch, ligado):
+    chamadas = []
+    nomes = [f"Item {i}" for i in range(12)]
+    respostas = {n: _dm(AGORA - 50 * 3600) for n in nomes}
+    monkeypatch.setattr(fonte_csmarket, "_get", _api_falsa(20_000, respostas, chamadas))
+    res = precos_lojas.atualizar_pela_api(nomes, agora=AGORA)
+    assert len(chamadas) == precos_lojas._SONDA_N
+    assert res["parada"] == ["dmarket"]
+
+
+def test_api_nao_consulta_com_a_fonte_principal_parada(monkeypatch, ligado):
+    chamadas = []
+    monkeypatch.setattr(fonte_csmarket, "_get", _api_falsa(20_000, {}, chamadas))
+    monkeypatch.setattr(fonte_csmarket, "fonte_parada", lambda: {"desde": AGORA - 86400})
+    res = precos_lojas.atualizar_pela_api([NOME], agora=AGORA)
+    assert chamadas == [] and res["verba"] == 0 and res["parada"] == ["dmarket"]

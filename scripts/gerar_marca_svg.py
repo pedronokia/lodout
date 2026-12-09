@@ -10,9 +10,10 @@ desenho não depender da fonte carregada no navegador nem no rasterizador.
 
 Saídas:
 - `templates/partials/_logo_svg.html`: marca completa do topo e do rodapé.
-- `static/favicon.svg`: ícone da aba e dos favoritos: a etiqueta com
-  "lod" / "out" ocupando o quadro inteiro, sem fundo (como o avatar do
-  grupo na Steam).
+- `static/favicon.svg`: ícone da aba e dos favoritos: quadrado branco
+  cheio, de canto reto, com "lod" / "out" escuro (07/12, escolha do
+  usuário: "quadrada igual a da Base", mantendo o branco; o amarelo
+  #FFC72C ficou no ar por algumas horas e ele preferiu voltar).
 - `static/logo-escura-app.svg`: a mesma etiqueta no quadrado inteiro
   escuro, com margem para a máscara do iOS/Android.
 - `static/logo-L.svg`: símbolo de reserva do cartão de compartilhamento
@@ -36,6 +37,7 @@ FONTE = SITE / "static" / "fonts" / "outfit-latin.woff2"
 BRANCO = "#FFFFFF"
 LETRA = "#07090D"      # --chrome-fundo: as letras parecem vazadas no topo
 FUNDO = "#0B0E14"      # --bg
+FUNDO_ABA = BRANCO     # fundo do ícone da aba (07/12, escolha do usuário)
 
 _fonte = instantiateVariableFont(TTFont(FONTE), {"wght": 700})
 _glifos = _fonte.getGlyphSet()
@@ -120,17 +122,34 @@ def _icone_corpo(c: float = 26, x: float = 8, base: float = 90,
     raise RuntimeError("o texto do ícone não coube na etiqueta")
 
 
+def _quadrado_corpo(margem: float = 6, x: float = 8, base: float = 90) -> str:
+    """Quadrado 100 x 100 cheio em FUNDO_ABA (branco) com "lod" / "out" no maior
+    tamanho que cabe com `margem` das bordas."""
+    track, passo = 0.6, 1.55
+    alt = 70.0
+    while alt > 5:
+        partes, ok = [], True
+        for i, t in enumerate(("lod", "out")):
+            x0, y0, x1, _ = _limites(t, alt, track)
+            b = base - (1 - i) * alt * passo
+            if b + y0 < margem or x + (x1 - x0) > 100 - margem:
+                ok = False
+                break
+            partes.append(_texto(t, alt, track, x, b))
+        if ok:
+            return (f'<rect width="100" height="100" fill="{FUNDO_ABA}"/>'
+                    f'<path fill="{LETRA}" d="{" ".join(partes)}"/>')
+        alt -= 0.5
+    raise RuntimeError("o texto do ícone não coube no quadrado")
+
+
 def favicon() -> str:
-    """Ícone da aba e dos favoritos (pedido do usuário, 05/12): a mesma
-    etiqueta "lod" / "out" do avatar do grupo na Steam, ocupando o quadro
-    inteiro, sem o quadrado escuro em volta (que deixava as letras pequenas
-    demais em 16 px)."""
-    # Chanfro de 14 (não 26) e margens menores: mais quadrado e com as
-    # letras ~20% maiores (pedido do usuário: "mais quadrado, que ocupe
-    # mais espaço").
+    """Ícone da aba e dos favoritos. 07/12 (pedido do usuário): a etiqueta
+    branca de 05/12 virou um quadrado cheio de canto reto, como o ícone da
+    Base, com o mesmo "lod" / "out" escuro. Ele viu laranja e amarelo e
+    preferiu o branco ("como está em branco, só muda o formato")."""
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" '
-            f'role="img" aria-label="Lodout">'
-            f'{_icone_corpo(c=14, x=5, base=94, margem=2)}</svg>')
+            f'role="img" aria-label="Lodout">{_quadrado_corpo()}</svg>')
 
 
 def aplicativo() -> str:

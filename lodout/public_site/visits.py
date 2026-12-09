@@ -7,6 +7,10 @@ Não é analytics de verdade, é um termômetro.
 from __future__ import annotations
 
 import datetime
+import hashlib
+import hmac
+import os
+import re
 import sqlite3
 import threading
 import time
@@ -359,3 +363,130 @@ def retornos_7d(dias: int = 7, path: "Path | str | None" = None,
         return 0
     finally:
         conn.close()
+
+
+# ── Pessoas únicas por mês (08/12) ───────────────────────────────────
+# Pedido do usuário para a candidatura de afiliado do CSFloat, que exige
+# "usuários ativos por mês" e não aceita visualizações. Sem cookie e sem
+# guardar IP: cada visita vira um código HMAC(sal do mês, IP + navegador).
+# O sal é aleatório, só existe no banco durante o mês e é apagado com os
+# códigos na virada (ficam só as contagens). Com o sal apagado, não há como
+# refazer o código a partir de um IP, nem ligar um mês ao outro.
+_UNICOS_DIAS_GUARDADOS = 400
+_ROBOS = re.compile(
+    r"bot|crawl|spider|slurp|preview|monitor|uptime|curl|wget|python|httpx|"
+    r"aiohttp|go-http|java/|okhttp|headless|lighthouse|pagespeed|"
+    r"facebookexternalhit|whatsapp|telegram|discord|skype|embedly|scan|"
+    r"archive|feed|check", re.I)
+
+
+def eh_robo(user_agent: "str | None") -> bool:
+    """Robô conhecido (ou sem navegador): fora da contagem de pessoas."""
+    ua = (user_agent or "").strip()
+    return not ua or "mozilla" not in ua.lower() or bool(_ROBOS.search(ua))
+
+
+def _garantir_schema_unicos(conn: sqlite3.Connection) -> None:
+    conn.execute("CREATE TABLE IF NOT EXISTS unicos_sal ("
+                 "mes TEXT PRIMARY KEY, sal BLOB NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS unicos_vistos ("
+                 "mes TEXT NOT NULL, dia TEXT NOT NULL, codigo TEXT NOT NULL, "
+                 "PRIMARY KEY (dia, codigo))")
+    conn.execute("CREATE TABLE IF NOT EXISTS unicos_dia ("
+                 "dia TEXT PRIMARY KEY, pessoas INTEGER NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS unicos_mes ("
+                 "mes TEXT PRIMARY KEY, pessoas INTEGER NOT NULL)")
+
+
+def _fechar_meses(conn: sqlite3.Connection, mes: str) -> None:
+    """Guarda as contagens dos meses anteriores e apaga códigos e sais."""
+    if conn.execute("SELECT 1 FROM unicos_sal WHERE mes < ? LIMIT 1",
+                    (mes,)).fetchone() is None:
+        return
+    conn.execute(
+        "INSERT OR REPLACE INTO unicos_dia (dia, pessoas) "
+        "SELECT dia, COUNT(*) FROM unicos_vistos WHERE mes < ? GROUP BY dia", (mes,))
+    conn.execute(
+        "INSERT OR REPLACE INTO unicos_mes (mes, pessoas) "
+        "SELECT mes, COUNT(DISTINCT codigo) FROM unicos_vistos WHERE mes < ? "
+        "GROUP BY mes", (mes,))
+    conn.execute("DELETE FROM unicos_vistos WHERE mes < ?", (mes,))
+    conn.execute("DELETE FROM unicos_sal WHERE mes < ?", (mes,))
+
+
+def registrar_unico(ip: "str | None", user_agent: "str | None",
+                    path: "Path | str | None" = None,
+                    now: "float | None" = None) -> bool:
+    """Marca a pessoa (IP + navegador) como vista hoje. Devolve True se
+    contou. Robô ou sem IP não conta. Falha de disco não derruba a página."""
+    if not ip or eh_robo(user_agent):
+        return False
+    db_path, _ = _resolver_caminhos(path)
+    dia = dia_local(now)
+    mes = dia[:7]
+    momento = time.time() if now is None else now
+    corte = dia_local(momento - _UNICOS_DIAS_GUARDADOS * 86400)
+    with _LOCK:
+        conn = None
+        try:
+            conn = _conectar(db_path)
+            _garantir_schema_unicos(conn)
+            conn.execute("BEGIN IMMEDIATE")
+            _fechar_meses(conn, mes)
+            linha = conn.execute("SELECT sal FROM unicos_sal WHERE mes = ?", (mes,)).fetchone()
+            if linha is None:
+                sal = os.urandom(32)
+                conn.execute("INSERT INTO unicos_sal (mes, sal) VALUES (?, ?)", (mes, sal))
+                conn.execute("DELETE FROM unicos_dia WHERE dia < ?", (corte,))
+            else:
+                sal = bytes(linha[0])
+            codigo = hmac.new(sal, f"{ip}|{(user_agent or '')[:300]}".encode(),
+                              hashlib.sha256).hexdigest()[:24]
+            conn.execute("INSERT OR IGNORE INTO unicos_vistos (mes, dia, codigo) "
+                          "VALUES (?, ?, ?)", (mes, dia, codigo))
+            conn.execute("COMMIT")
+            return True
+        except (sqlite3.Error, OSError):
+            if conn is not None and conn.in_transaction:
+                try:
+                    conn.execute("ROLLBACK")
+                except sqlite3.Error:
+                    pass
+            return False
+        finally:
+            if conn is not None:
+                conn.close()
+
+
+def pessoas_unicas(path: "Path | str | None" = None,
+                   now: "float | None" = None, dias: int = 30) -> dict:
+    """{mes_atual: {mes, pessoas}, meses: [(mes, pessoas)] fechados, mais
+    novo primeiro, por_dia: [(dia, pessoas)] dos últimos `dias` dias}."""
+    db_path, _ = _resolver_caminhos(path)
+    mes = dia_local(now)[:7]
+    vazio = {"mes_atual": {"mes": mes, "pessoas": 0}, "meses": [], "por_dia": []}
+    if not db_path.exists():
+        return vazio
+    momento = time.time() if now is None else now
+    corte = dia_local(momento - (max(1, int(dias)) - 1) * 86400)
+    conn = sqlite3.connect(str(db_path), timeout=5.0)
+    try:
+        conn.execute("PRAGMA busy_timeout=5000")
+        _garantir_schema_unicos(conn)
+        atual = conn.execute("SELECT COUNT(DISTINCT codigo) FROM unicos_vistos "
+                             "WHERE mes = ?", (mes,)).fetchone()[0]
+        meses = conn.execute("SELECT mes, pessoas FROM unicos_mes WHERE mes < ? "
+                             "ORDER BY mes DESC LIMIT 12", (mes,)).fetchall()
+        vivos = conn.execute("SELECT dia, COUNT(*) FROM unicos_vistos WHERE dia >= ? "
+                             "GROUP BY dia", (corte,)).fetchall()
+        fechados = conn.execute("SELECT dia, pessoas FROM unicos_dia WHERE dia >= ?",
+                                (corte,)).fetchall()
+    except sqlite3.Error:
+        return vazio
+    finally:
+        conn.close()
+    por_dia = {str(d): int(c) for d, c in fechados}
+    por_dia.update({str(d): int(c) for d, c in vivos})
+    return {"mes_atual": {"mes": mes, "pessoas": int(atual or 0)},
+            "meses": [(str(m), int(c)) for m, c in meses],
+            "por_dia": sorted(por_dia.items())}

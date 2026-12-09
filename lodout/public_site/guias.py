@@ -49,6 +49,38 @@ GUIAS: tuple[GuiaDef, ...] = (
         introducao="Rifles como AK-47, M4A1-S, M4A4 e AWP concentram grande parte da procura no Counter-Strike 2. Veja os rifles com maior pontuação hoje (uma variante principal por skin), sempre com o motivo detalhado da nota.",
         link_filtro={"categoria": "Rifles"},
     ),
+    GuiaDef(
+        slug="mais-baratos-fora-da-steam",
+        titulo="Mais baratos fora da Steam hoje",
+        titulo_seo="Skins de Counter-Strike 2 mais baratas fora da Steam — Lodout",
+        descricao="Skins e caixas de Counter-Strike 2 com menor preço anunciado em lojas parceiras em comparação ao Mercado da Steam hoje, com nota e diferença percentual.",
+        introducao="Algumas skins aparecem anunciadas abaixo do menor preço do Mercado da Steam em lojas externas. Abaixo estão os itens acompanhados hoje com maior diferença de preço em lojas parceiras — sempre considerando que taxas, câmbio e a trava de 7 dias na troca podem alterar o custo final.",
+        link_filtro={},
+    ),
+    GuiaDef(
+        slug="abaixo-da-media",
+        titulo="Itens abaixo da média recente",
+        titulo_seo="Skins e caixas de Counter-Strike 2 abaixo da média recente — Lodout",
+        descricao="Skins, caixas e cápsulas de Counter-Strike 2 negociados abaixo da média recente de preço no Mercado da Steam, com nota explicada e desvio percentual.",
+        introducao="Quando um item negocia abaixo da sua própria média dos últimos 15 a 30 dias, o preço atual destoa do padrão recente. Esta lista reúne os itens acompanhados hoje que estão abaixo da média recente, ordenados pela nota — sem promessa de recuperação.",
+        link_filtro={},
+    ),
+    GuiaDef(
+        slug="em-alta-recente",
+        titulo="Itens em alta nos últimos dias",
+        titulo_seo="Skins e caixas de Counter-Strike 2 em alta nos últimos dias — Lodout",
+        descricao="Skins, caixas e cápsulas de Counter-Strike 2 com tendência de alta recente no Mercado da Steam e boa pontuação objetiva hoje no Lodout.",
+        introducao="Tendência de alta indica que o preço recente vem subindo em relação à janela anterior. Abaixo estão os itens com tendência de alta e melhor nota hoje no Lodout — lembre-se de conferir liquidez e histórico antes de qualquer decisão.",
+        link_filtro={},
+    ),
+    GuiaDef(
+        slug="perto-da-buff163",
+        titulo="Mais próximos da Buff163 hoje",
+        titulo_seo="Skins de Counter-Strike 2 na Steam mais próximas do preço da Buff163 — Lodout",
+        descricao="Itens de Counter-Strike 2 negociados no Mercado da Steam com o menor prêmio em relação à referência global da Buff163 hoje, com nota e diferença percentual.",
+        introducao="No Mercado da Steam, skins costumam custar acima da referência global de liquidez da Buff163. Abaixo estão os itens acompanhados hoje (dentro da faixa normal da Steam) cuja diferença entre Steam e Buff163 está mais baixa — apenas comparação objetiva, sem promessa de lucro.",
+        link_filtro={},
+    ),
 )
 
 GUIAS_POR_SLUG: dict[str, GuiaDef] = {g.slug: g for g in GUIAS}
@@ -98,6 +130,36 @@ def filtrar_itens(slug: str, candidatos: "list[dict]", limite: int = 30) -> list
             ]
     elif slug == "melhores-rifles":
         out = [c for c in candidatos if c.get("category") == "Rifles"]
+    elif slug == "abaixo-da-media":
+        def _z(c: dict) -> float:
+            zs = c.get("zscore")
+            return float(zs["z"]) if isinstance(zs, dict) and zs.get("z") is not None else 0.0
+
+        def _abaixo(c: dict) -> bool:
+            zs = c.get("zscore")
+            if not isinstance(zs, dict):
+                return False
+            mean = zs.get("mean")
+            price = c.get("price")
+            z = zs.get("z")
+            if price and mean and float(mean) > 0 and float(price) <= float(mean) * 0.97:
+                return True
+            return z is not None and float(z) <= -0.5
+
+        out = [c for c in candidatos if _abaixo(c)]
+        out.sort(key=lambda c: (-(c.get("score") or 0), _z(c)))
+    elif slug == "em-alta-recente":
+        def _z_hi(c: dict) -> float:
+            zs = c.get("zscore")
+            return float(zs["z"]) if isinstance(zs, dict) and zs.get("z") is not None else 0.0
+
+        out = [
+            c for c in candidatos
+            if c.get("trend_code") == "rising" and (c.get("score") or 0) >= 60
+        ]
+        if not out:
+            out = [c for c in candidatos if c.get("trend_code") == "rising"]
+        out.sort(key=lambda c: (-(c.get("score") or 0), -_z_hi(c)))
     else:
         out = []
     return out[:limite]

@@ -24,7 +24,7 @@ import time
 # (só com time()), e a home quebrava com 500 lá.
 from time import perf_counter as _relogio
 import urllib.parse
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from functools import wraps
 from pathlib import Path
 from xml.sax.saxutils import escape as _xml_escape
@@ -635,6 +635,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["rotulo_caixa"] = _rotulo_caixa
     app.jinja_env.filters["rotulo_caixa_curto"] = _rotulo_caixa_curto
     app.jinja_env.filters["motivo_sem_pontos"] = _motivo_sem_pontos
+    app.jinja_env.filters["motivo_pontos"] = _motivo_pontos
     app.jinja_env.filters["trad"] = i18n.traduzir
     app.jinja_env.filters["pontos_fmt"] = _pontos_fmt
     app.jinja_env.filters["motivo_fmt"] = _motivo_fmt
@@ -741,8 +742,11 @@ def create_app() -> Flask:
     def _inject_moeda():
         disponiveis = cotacoes.ler()
         escolhida = (request.cookies.get("pref_moeda") or "BRL").upper()
-        opcoes = [("BRL", "BRL")]
-        opcoes += [(c, c) for c in ("USD", "EUR") if c in disponiveis]
+        # Nome da moeda; o código (BRL, USD, EUR) vai ao lado no menu do
+        # topo (07/12, pedido do usuário: "R$ trocar para BRL").
+        opcoes = [("BRL", i18n.t("Real"))]
+        opcoes += [(c, i18n.t(r)) for c, r in (("USD", "Dólar"), ("EUR", "Euro"))
+                   if c in disponiveis]
         ingles = i18n.ingles()
         traduzida = request.endpoint in i18n.PAGINAS_TRADUZIDAS
         return {
@@ -817,6 +821,21 @@ def create_app() -> Flask:
         resp.headers["Cache-Control"] = cc
         resp.set_etag(etag)
         return resp.make_conditional(request)
+
+    @app.after_request
+    def _contar_pessoa(resp):
+        """Pessoas únicas por mês (08/12, `visits.registrar_unico`): só
+        página HTML aberta com sucesso, fora do admin; sem cookie e sem
+        guardar IP."""
+        if (request.method == "GET" and resp.status_code == 200
+                and resp.mimetype == "text/html"
+                and not request.path.startswith("/admin")):
+            try:
+                visits.registrar_unico(request.remote_addr,
+                                       request.headers.get("User-Agent"))
+            except Exception:  # pragma: no cover - contagem nunca derruba a página
+                _logger.warning("contagem de pessoas falhou", exc_info=True)
+        return resp
 
     @app.after_request
     def _registrar_latencia(resp):
@@ -900,11 +919,7 @@ def create_app() -> Flask:
         if busca:
             buscas.registrar(busca)
 
-        base_candidatos = (
-            recommendations.buy_candidates(
-                scan["results"], owned_names=set(),
-                limit=len(scan["results"]) or 1)
-            if scan else [])
+        base_candidatos = _base_candidatos_scan(scan)
         # Abas de categoria contam o que a pessoa VAI VER ao clicar: a
         # mesma lista filtrada (busca, nota, preço, liquidez), só sem a
         # categoria. Filtra uma vez só (sem formatar os ~270 itens fora da
@@ -915,12 +930,20 @@ def create_app() -> Flask:
         # de propósito -- aí a lista continua mostrando todas.
         dedup_ativo = (ordenar == "nota" and not busca
                        and not exterior and not versao and not arma)
-        sem_categoria = _candidatos_filtrados(
-            scan, None, nota_min, preco_max, busca, ordenar, liquidez_min,
-            com_historico=False, com_icone=False, formatar=False,
-            base_candidatos=base_candidatos, dedup_skin=dedup_ativo,
-            preco_min=preco_min, arma=arma,
-            **filtros_steam)
+        sem_filtros_scan = (
+            ordenar == "nota" and nota_min is None and preco_min is None
+            and preco_max is None and not busca and not liquidez_min
+            and not arma and not any(filtros_steam.values())
+        )
+        if sem_filtros_scan:
+            sem_categoria = _sem_categoria_padrao(scan, base_candidatos)
+        else:
+            sem_categoria = _candidatos_filtrados(
+                scan, None, nota_min, preco_max, busca, ordenar, liquidez_min,
+                com_historico=False, com_icone=False, formatar=False,
+                base_candidatos=base_candidatos, dedup_skin=dedup_ativo,
+                preco_min=preco_min, arma=arma,
+                **filtros_steam)
         fonte_armas = sem_categoria if busca else base_candidatos
         armas_set = {
             w for w in (_extrair_arma(c.get("name") or "") for c in fonte_armas)
@@ -946,10 +969,14 @@ def create_app() -> Flask:
         # que têm nota e depois traz o resto do mercado, "sem nota ainda".
         # Nota mínima e liquidez só existem nos itens com nota. Sem busca
         # nem filtro, a home fica igual (as notas de hoje). Só SQLite local.
-        usa_catalogo = bool(busca or exterior or raridade_sel or versao
-                            or preco_max is not None or preco_min is not None
-                            or arma) \
-            and nota_min is None and not liquidez_min
+        catalogo_completo = request.args.get("catalogo") == "1"
+        filtros_extras_cat = bool(
+            busca or exterior or raridade_sel or versao
+            or preco_max is not None or preco_min is not None or arma
+        )
+        usa_catalogo = bool(
+            categoria or catalogo_completo or filtros_extras_cat
+        ) and nota_min is None and not liquidez_min
         filtros_cat = {"busca": busca, "categoria": categoria,
                        "exterior": exterior, "raridade": raridade_sel,
                        "versao": versao, "preco_min": preco_min,
@@ -957,17 +984,29 @@ def create_app() -> Flask:
         nomes_com_nota = ([r["name"] for r in scan["results"]]
                           if scan else [])
         total_cat = 0
+        total_mercado_catalogo = 0
         if usa_catalogo:
             # Uma contagem só, por categoria (revisão 17/11: a busca contava
-            # o catálogo duas vezes, 0,1-0,4 s): o total da aba escolhida
-            # sai dela, e a página de itens não conta de novo.
-            por_categoria = catalogo.contar_por_categoria(
-                filtros_cat, nomes_com_nota)
+            # o catálogo duas vezes, 0,1-0,4 s): sem filtros extras usa o
+            # cache leve por mtime do SQLite.
+            por_categoria = (
+                catalogo.contar_por_categoria(filtros_cat, nomes_com_nota)
+                if filtros_extras_cat
+                else _contagem_catalogo_total(nomes_com_nota)
+            )
             total_cat = (por_categoria.get(categoria, 0) if categoria
                          else sum(por_categoria.values()))
             for cat, n in por_categoria.items():
                 contagem_abas[cat] = contagem_abas.get(cat, 0) + n
                 total_geral += n
+        somente_catalogo: set[str] = set()
+        if not usa_catalogo and nota_min is None and not liquidez_min and catalogo.tem_dados():
+            por_cat_mercado = _contagem_catalogo_total(nomes_com_nota)
+            total_mercado_catalogo = sum(por_cat_mercado.values())
+            for cat, n in por_cat_mercado.items():
+                if cat not in contagem_abas and n > 0:
+                    contagem_abas[cat] = n
+                    somente_catalogo.add(cat)
         total_itens = len(todos) + total_cat
         # Busca vazia por erro de digitação: "Você quis dizer" (29/11).
         sugestao_busca = None
@@ -995,15 +1034,26 @@ def create_app() -> Flask:
             # por preço (escolha da pessoa) continua mandando.
             ordenar_cat = ("relevancia" if busca and ordenar == "nota"
                            else ordenar)
+            nomes_excluir_consulta = (
+                [r["name"] for r in (scan or {}).get("results") or []
+                 if r.get("name") and r.get("category") == categoria]
+                if categoria else nomes_com_nota
+            )
             _total_ignorado, linhas = catalogo.consultar(
-                filtros_cat, nomes_com_nota, ordenar_cat, limite=falta,
+                filtros_cat, nomes_excluir_consulta, ordenar_cat, limite=falta,
                 offset=max(0, inicio - len(todos)), contar=False)
             itens_catalogo_pagina = [_cartao_do_catalogo(r) for r in linhas]
+            _enriquecer_buff163_lista(itens_catalogo_pagina)
         _marca("filtro")
         _enriquecer_com_historico(candidatos_pagina)
         _marca("historico")
         _enriquecer_com_icone(candidatos_pagina)
         _marca("icones")
+        descontos_pag = _melhor_desconto_por_item(candidatos_pagina, minimo_pct=10.0)
+        for _c in candidatos_pagina:
+            _ml = descontos_pag.get(_c.get("name") or "")
+            if _ml:
+                _c["melhor_loja"] = _ml
         intervalo_horas = float(ambiente("WORKER_INTERVAL_HORAS", _INTERVALO_HORAS_DEFAULT))
         # Banner de "dado pode estar desatualizado" -- pedido depois do
         # bloqueio real de 429 que durou horas (2026-10-25): sem isto, a
@@ -1018,7 +1068,7 @@ def create_app() -> Flask:
         # abaixo, confuso. Reaproveita o MESMO snapshot do Top 20 que o
         # Ranking já usa (_resumo_do_dia) -- sem inventar uma segunda
         # fonte de comparação histórica.
-        sem_filtro_ativo = not (categoria or nota_min is not None
+        sem_filtro_ativo = not (categoria or catalogo_completo or nota_min is not None
                                 or preco_min is not None
                                 or preco_max is not None or busca
                                 or liquidez_min or exterior or raridade_sel
@@ -1057,11 +1107,17 @@ def create_app() -> Flask:
             # A faixa de atraso já aparece; o rodapé não repete (28/11).
             aviso_atraso_na_pagina=bool(scan and scan_desatualizado),
             ocultos_risco=ocultos_risco,
+            total_catalogo_notas_txt=(
+                f"{(sum(_contagem_catalogo_total(nomes_com_nota).values()) + len(scan['results'])):,}".replace(",", ".")
+                if scan and catalogo.tem_dados() and sum(_contagem_catalogo_total(nomes_com_nota).values()) > 0
+                else None
+            ),
             categorias=sorted(set(scan_targets.SCAN_BY_CATEGORY.keys())
                               | set(contagem_abas.keys())),
             **_abas_categoria(sorted(set(scan_targets.SCAN_BY_CATEGORY.keys())
                                      | set(contagem_abas.keys())),
-                              contagem_abas, categoria),
+                              contagem_abas, categoria,
+                              somente_catalogo=somente_catalogo),
             contagem_categorias=_contagem_por_categoria(scan),
             contagem_abas=contagem_abas,
             filtro_alem_da_categoria=bool(
@@ -1104,6 +1160,9 @@ def create_app() -> Flask:
             itens_catalogo=itens_catalogo_pagina,
             total_com_nota=len(todos),
             total_catalogo=total_cat,
+            catalogo_sel=catalogo_completo,
+            total_mercado_catalogo=total_mercado_catalogo,
+            total_mercado_catalogo_fmt=f"{total_mercado_catalogo:,}".replace(",", "."),
             total_paginas=total_paginas,
             paginas_visiveis=_paginas_visiveis(pagina, total_paginas),
         ))
@@ -1163,13 +1222,15 @@ def create_app() -> Flask:
                 "item_catalogo.html", item=item_cat,
                 variacao_txt=_variacao_do_catalogo(name),
                 preco_empate=fmt.reais(portfolio.break_even_price(item_cat["price"])),
-                # Sem fila de encomendas no catálogo. Passar None evita que
-                # o partial pegue a função global de mesmo nome (revisão 20/11:
-                # aparecia um botão de copiar vazio e "…encomenda, , e %").
-                encomenda_sugestao=None,
+                encomenda_sugestao=(
+                    encomenda.sugestao(item_cat["price"], {"maior": item_cat["encomenda_brl"]})
+                    if item_cat.get("encomenda_brl") and item_cat.get("price")
+                    else None
+                ),
                 taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
                 na_conta=na_conta,
-                parceiros_compra=_parceiros_com_preco(name)), na_conta)
+                parceiros_compra=_parceiros_com_preco(name),
+                ref_buff163=_referencia_buff163(name, item_cat.get("price"))), na_conta)
         # Página enxuta (21/11, pedido do usuário): sem gráficos, parecidos,
         # outras versões e histórico no ranking. Ícone só deste item.
         if scan:
@@ -1177,7 +1238,7 @@ def create_app() -> Flask:
         if not _eh_bot_ou_prefetch():
             visits.registrar_item_aberto(name)
         _enriquecer_com_icone([item])
-        hist = signals.load_item_history(name)
+        hist = _historico_do_item(name)
         periodo_arg = request.args.get("periodo", "30")
         periodo_hist = int(periodo_arg) if periodo_arg in ("7", "30", "90") else 30
         hist_pontos = notas_historico.historico_combinado(
@@ -1212,13 +1273,22 @@ def create_app() -> Flask:
         na_conta = _na_sua_conta(name)
         fila_encomenda = next((r.get("encomenda") for r in (scan or {}).get("results") or []
                                if r.get("name") == name), None)
+        outros_desgastes = _outros_desgastes_da_skin(scan, name)
+        url_comparar_desgastes = _url_comparar_desgastes(outros_desgastes, name)
+        if url_comparar_desgastes:
+            similares_comparar, url_comparar_similares = [], None
+        else:
+            similares_comparar, url_comparar_similares = _similares_para_comparar(scan, item)
         return _resposta_item(render_template(
             "item.html",
             item=item,
             periodo_hist=periodo_hist,
             grafico_duplo_svg=grafico_duplo_svg,
             hist_resumo=hist_resumo,
-            outros_desgastes=_outros_desgastes_da_skin(scan, name),
+            outros_desgastes=outros_desgastes,
+            url_comparar_desgastes=url_comparar_desgastes,
+            similares_comparar=similares_comparar,
+            url_comparar_similares=url_comparar_similares,
             na_conta=na_conta,
             tempo_aposentadoria=_tempo_desde_aposentadoria(item.get("case_retired_at")),
             eventos_jogo=_eventos_do_jogo(set(), so_do_item=name),
@@ -1247,6 +1317,7 @@ def create_app() -> Flask:
             # JSON-LD (bloco 80): oferta só com preço de até 36 h.
             preco_fresco=_preco_fresco(item, scan),
             parceiros_compra=_parceiros_com_preco(name),
+            ref_buff163=_referencia_buff163(name, item.get("price")),
         ), na_conta)
 
     @app.route("/ir/<slug>")
@@ -1308,7 +1379,8 @@ def create_app() -> Flask:
         dados = og_cards.cartao_item_em_cache(
             item.get("name_fmt") or nome, item.get("score"),
             item.get("price_fmt") or "",
-            raridade.raridade_suffix(item) or None, icone)
+            raridade.raridade_suffix(item) or None, icone,
+            [m for m in (item.get("reasons") or []) if isinstance(m, str)][:3])
         resp = Response(dados, mimetype="image/png")
         resp.headers["Cache-Control"] = "public, max-age=3600"
         return resp
@@ -1400,11 +1472,39 @@ def create_app() -> Flask:
             itens = [por_nome[n] for n in nomes if n in por_nome]
         _enriquecer_com_historico(itens)
         _enriquecer_com_icone(itens)
+        melhores_lojas = _melhor_desconto_por_item(itens, minimo_pct=1.0)
+        for it in itens:
+            ref_buff = _referencia_buff163(it["name"], it.get("price"))
+            it["ref_buff163"] = ref_buff
+            it["_buff_premio"] = (
+                ref_buff["steam_premio_pct"]
+                if ref_buff and ref_buff.get("steam_premio_pct") is not None
+                else None
+            )
+            ml = melhores_lojas.get(it["name"])
+            it["melhor_loja"] = ml
+            it["_desconto_loja"] = ml["desconto_pct"] if ml else None
+            if ml and it.get("price") and ml.get("preco_reais"):
+                it["melhor_loja_calc_url"] = url_for(
+                    "calculadora_page",
+                    steam=f"{float(it['price']):.2f}",
+                    loja=f"{float(ml['preco_reais']):.2f}",
+                    item=it["name"],
+                )
+            else:
+                it["melhor_loja_calc_url"] = None
+
         menor_preco, _ = _destaques_comparar(itens, "price")
         _, maior_nota = _destaques_comparar(itens, "score")
+        menor_premio_buff, _ = _destaques_comparar(itens, "_buff_premio")
+        _, maior_desconto_loja = _destaques_comparar(itens, "_desconto_loja")
         for it in itens:
             it["preco_destaque"] = it.get("name") in menor_preco
             it["nota_destaque"] = it.get("name") in maior_nota
+            it["buff_destaque"] = it.get("name") in menor_premio_buff
+            it["loja_destaque"] = it.get("name") in maior_desconto_loja
+        tem_buff163 = any(it.get("ref_buff163") for it in itens)
+        tem_melhor_loja = any(it.get("melhor_loja") for it in itens)
 
         nomes_escolhidos = [it["name"] for it in itens]
         nomes_escolhidos_set = set(nomes_escolhidos)
@@ -1434,6 +1534,8 @@ def create_app() -> Flask:
         return render_template(
             "comparar.html",
             itens=itens,
+            tem_buff163=tem_buff163,
+            tem_melhor_loja=tem_melhor_loja,
             nomes_atuais=nomes_escolhidos,
             opcoes_comparar=opcoes_comparar,
             top3_nomes=top3_nomes,
@@ -1672,7 +1774,7 @@ def create_app() -> Flask:
                 else:
                     preco_num = dado.get("preco")
                     h = dado.get("icon")
-                    score = None
+                    score = int(dado["nota"]) if dado.get("nota") is not None else None
                     rar_cls = f"raridade-{dado['raridade']}" if dado.get("raridade") else ""
                 out.append({
                     "nome": nome,
@@ -1815,18 +1917,32 @@ def create_app() -> Flask:
             dedup_skin=True,
         ) if scan else []
         lista = []
+        descontos_lojas = _melhor_desconto_por_item(candidatos, minimo_pct=5.0)
+        perto_buff = _itens_perto_da_buff163(candidatos, limite=50)
         for g in guias.GUIAS:
-            itens = guias.filtrar_itens(g.slug, candidatos, limite=50)
+            if g.slug == "mais-baratos-fora-da-steam":
+                total_g = len(descontos_lojas)
+            elif g.slug == "perto-da-buff163":
+                total_g = len(perto_buff)
+            else:
+                total_g = len(guias.filtrar_itens(g.slug, candidatos, limite=50))
             lista.append({
                 "slug": g.slug,
                 "titulo": g.titulo,
                 "descricao": g.descricao,
-                "total": len(itens),
+                "total": total_g,
                 "link_filtro": g.link_filtro,
             })
+        total_caixas = sum(1 for c in candidatos if c.get("category") == "Caixas")
+        total_capsulas = sum(
+            1 for c in candidatos
+            if c.get("category") in ("Cápsulas", "Cápsulas de autógrafo")
+        )
         return render_template(
             "guias.html",
             guias_lista=lista,
+            total_caixas=total_caixas,
+            total_capsulas=total_capsulas,
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,
         )
 
@@ -1841,7 +1957,61 @@ def create_app() -> Flask:
             scan, com_historico=False, com_icone=False, formatar=False,
             dedup_skin=True,
         ) if scan else []
-        itens = guias.filtrar_itens(slug, candidatos, limite=30)
+        if slug == "mais-baratos-fora-da-steam":
+            descontos_lojas = _melhor_desconto_por_item(candidatos, minimo_pct=5.0)
+            itens = []
+            for c in candidatos:
+                info = descontos_lojas.get(c.get("name") or "")
+                if info:
+                    copia = dict(c)
+                    copia["melhor_loja"] = {
+                        **info,
+                        "url_ir": url_for("ir_parceiro", slug=info["slug"], item=c["name"]),
+                        "url_calc": url_for(
+                            "calculadora_page",
+                            steam=f"{float(c['price']):.2f}",
+                            loja=f"{float(info['preco_reais']):.2f}",
+                            item=c["name"],
+                        ),
+                    }
+                    eh_cont = bool(c.get("is_container")) or c.get("category") in (
+                        "Caixas", "Cápsulas", "Cápsulas de autógrafo"
+                    )
+                    copia["grupo_oferta"] = "container" if eh_cont else "skin"
+                    itens.append(copia)
+            itens.sort(key=lambda x: (-x["melhor_loja"]["desconto_pct"], -(x.get("score") or 0)))
+            itens = itens[:40]
+        elif slug == "perto-da-buff163":
+            itens = _itens_perto_da_buff163(candidatos, limite=40)
+        else:
+            itens = guias.filtrar_itens(slug, candidatos, limite=30)
+            if slug == "abaixo-da-media":
+                enriquecidos = []
+                for c in itens:
+                    copia = dict(c)
+                    zs = c.get("zscore") if isinstance(c.get("zscore"), dict) else None
+                    mean = zs.get("mean") if zs else None
+                    price = c.get("price")
+                    if price and mean and float(mean) > float(price):
+                        pct_m = int(round((1.0 - float(price) / float(mean)) * 100.0))
+                        if pct_m >= 1:
+                            copia["desvio_media_pct"] = pct_m
+                    enriquecidos.append(copia)
+                itens = enriquecidos
+            elif slug == "melhores-rifles":
+                enriquecidos = []
+                mapa_armas = {
+                    "AK-47": "ak47",
+                    "M4A1-S": "m4a1s",
+                    "M4A4": "m4a4",
+                    "AWP": "awp",
+                }
+                for c in itens:
+                    copia = dict(c)
+                    arma = (c.get("name") or "").split(" | ", 1)[0].replace("StatTrak™ ", "").replace("Souvenir ", "").strip()
+                    copia["arma_grupo"] = mapa_armas.get(arma, "outros")
+                    enriquecidos.append(copia)
+                itens = enriquecidos
         _enriquecer_formatacao(itens)
         _enriquecer_com_icone(itens)
         outros_guias = [g for g in guias.GUIAS if g.slug != slug]
@@ -1853,13 +2023,202 @@ def create_app() -> Flask:
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,
         )
 
+    @app.route("/caixas")
+    def caixas_page():
+        """Hub interativo de caixas de Counter-Strike 2 (ativas e descontinuadas)."""
+        scan = scan_store.load_last_scan()
+        candidatos = _candidatos_filtrados(
+            scan, com_historico=False, com_icone=False, formatar=False,
+            dedup_skin=True,
+        ) if scan else []
+        caixas = [dict(c) for c in candidatos if c.get("category") == "Caixas"]
+        descontos = _melhor_desconto_por_item(caixas, minimo_pct=5.0)
+        skins_por_caixa: dict[str, int] = {}
+        for item_scan in ((scan or {}).get("results") or []):
+            if not isinstance(item_scan, dict):
+                continue
+            if item_scan.get("is_container") or item_scan.get("category") == "Caixas":
+                continue
+            cx = item_scan.get("case")
+            if cx:
+                skins_por_caixa[cx] = skins_por_caixa.get(cx, 0) + 1
+
+        total_ativas = 0
+        total_descontinuadas = 0
+        for cx in caixas:
+            nome = cx.get("name") or ""
+            st = cases.case_status(nome)
+            eh_desc = bool(st.get("is_discontinued")) or st.get("status") in ("discontinued", "rare")
+            cx["caixa_status"] = "descontinuada" if eh_desc else "ativa"
+            cx["caixa_ano"] = st.get("year") or 0
+            cx["caixa_skins_n"] = max(skins_por_caixa.get(nome, 0), cases.skins_in_case(nome))
+            if eh_desc:
+                total_descontinuadas += 1
+            else:
+                total_ativas += 1
+            info = descontos.get(nome)
+            if info:
+                cx["melhor_loja"] = {
+                    **info,
+                    "url_ir": url_for("ir_parceiro", slug=info["slug"], item=nome),
+                    "url_calc": url_for(
+                        "calculadora_page",
+                        steam=f"{float(cx['price']):.2f}",
+                        loja=f"{float(info['preco_reais']):.2f}",
+                        item=nome,
+                    ),
+                }
+
+        _enriquecer_formatacao(caixas)
+        _enriquecer_com_icone(caixas)
+        tem_buff_caixas = _enriquecer_buff163_lista(caixas)
+        caixas.sort(key=lambda x: (-(x.get("score") or 0), float(x.get("price") or 0)))
+        url_comparar_top3 = (
+            url_for("comparar", nomes=",".join(x["name"] for x in caixas[:3]))
+            if len(caixas) >= 2 else None
+        )
+
+        return render_template(
+            "caixas.html",
+            caixas=caixas,
+            total_caixas=len(caixas),
+            total_ativas=total_ativas,
+            total_descontinuadas=total_descontinuadas,
+            tem_buff163=tem_buff_caixas,
+            url_comparar_top3=url_comparar_top3,
+            idade=scan_store.idade_txt(scan["ts"]) if scan else None,
+        )
+
+    @app.route("/capsulas")
+    def capsulas_page():
+        """Hub interativo de cápsulas de adesivos e autógrafos de Counter-Strike 2."""
+        scan = scan_store.load_last_scan()
+        candidatos = _candidatos_filtrados(
+            scan, com_historico=False, com_icone=False, formatar=False,
+            dedup_skin=True,
+        ) if scan else []
+        capsulas = [
+            dict(c) for c in candidatos
+            if c.get("category") in ("Cápsulas", "Cápsulas de autógrafo")
+        ]
+        descontos = _melhor_desconto_por_item(capsulas, minimo_pct=5.0)
+        total_adesivos = 0
+        total_autografos = 0
+        for cap in capsulas:
+            nome = cap.get("name") or ""
+            eh_autografo = cap.get("category") == "Cápsulas de autógrafo"
+            cap["capsula_tipo"] = "autografo" if eh_autografo else "adesivo"
+            if eh_autografo:
+                total_autografos += 1
+            else:
+                total_adesivos += 1
+            st = cases.case_status(nome)
+            ano = st.get("year")
+            if not ano:
+                m_ano = re.search(r"\b(20\d{2})\b", nome)
+                ano = int(m_ano.group(1)) if m_ano else 0
+            cap["capsula_ano"] = ano or 0
+            info = descontos.get(nome)
+            if info:
+                cap["melhor_loja"] = {
+                    **info,
+                    "url_ir": url_for("ir_parceiro", slug=info["slug"], item=nome),
+                    "url_calc": url_for(
+                        "calculadora_page",
+                        steam=f"{float(cap['price']):.2f}",
+                        loja=f"{float(info['preco_reais']):.2f}",
+                        item=nome,
+                    ),
+                }
+
+        _enriquecer_formatacao(capsulas)
+        _enriquecer_com_icone(capsulas)
+        tem_buff_caps = _enriquecer_buff163_lista(capsulas)
+        capsulas.sort(key=lambda x: (-(x.get("score") or 0), float(x.get("price") or 0)))
+        url_comparar_top3 = (
+            url_for("comparar", nomes=",".join(x["name"] for x in capsulas[:3]))
+            if len(capsulas) >= 2 else None
+        )
+
+        return render_template(
+            "capsulas.html",
+            capsulas=capsulas,
+            total_capsulas=len(capsulas),
+            total_adesivos=total_adesivos,
+            total_autografos=total_autografos,
+            tem_buff163=tem_buff_caps,
+            url_comparar_top3=url_comparar_top3,
+            idade=scan_store.idade_txt(scan["ts"]) if scan else None,
+        )
+
+    @app.route("/calculadora")
+    def calculadora_page():
+        """Calculadora de taxa da Steam (~15%) e revenda loja externa -> Steam."""
+        from lodout import portfolio as _portfolio
+
+        def _parse_val(chave: str) -> "float | None":
+            bruto = (request.args.get(chave) or "").strip()
+            if not bruto or len(bruto) > 20:
+                return None
+            bruto = bruto.replace(",", ".")
+            try:
+                v = float(bruto)
+            except ValueError:
+                return None
+            if not math.isfinite(v) or v <= 0 or v > 1_000_000:
+                return None
+            return round(v, 2)
+
+        def _fmt_input(val: "float | None", padrao: str) -> str:
+            if val is None:
+                return padrao
+            s = f"{val:.2f}"
+            return s if i18n.idioma_atual() == "en" else s.replace(".", ",")
+
+        taxa_steam = float(_portfolio.STEAM_FEE)
+        cambio_usd = catalogo.cambio()
+        cambio_real = cambio_usd is not None and cambio_usd > 0
+        cambio_valor = round(float(cambio_usd), 2) if cambio_real else 5.50
+
+        q_steam = _parse_val("steam")
+        q_loja = _parse_val("loja")
+        q_custo = _parse_val("custo")
+        q_item = (request.args.get("item") or "").strip()[:140]
+        item_no_scan = False
+        if q_item:
+            scan = scan_store.load_last_scan() or {}
+            item_no_scan = any(
+                isinstance(r, dict) and r.get("name") == q_item
+                for r in (scan.get("results") or [])
+            )
+
+        sep = "." if i18n.idioma_atual() == "en" else ","
+        prefill_steam = _fmt_input(q_steam, f"100{sep}00")
+        prefill_custo = _fmt_input(q_custo if q_custo is not None else q_loja, "")
+        prefill_loja = _fmt_input(q_loja, f"75{sep}00")
+        prefill_loja_steam = _fmt_input(q_steam, f"100{sep}00")
+
+        return render_template(
+            "calculadora.html",
+            taxa_steam=taxa_steam,
+            taxa_steam_pct=round(taxa_steam * 100),
+            cambio_usd=cambio_valor,
+            cambio_real=cambio_real,
+            prefill_steam=prefill_steam,
+            prefill_custo=prefill_custo,
+            prefill_loja=prefill_loja,
+            prefill_loja_steam=prefill_loja_steam,
+            prefill_item=q_item,
+            prefill_item_valido=item_no_scan,
+        )
+
     @app.route("/sitemap.xml")
     @rate_limit.rate_limited(rate_limit.API_MAX_HITS, rate_limit.API_WINDOW_S)
     def sitemap():
         base = request.url_root.rstrip("/")
         paginas = ["/", "/privacidade", "/status", "/changelog", "/api",
                   "/ranking", "/novidades", "/metodo", "/sobre", "/faq",
-                  "/glossario", "/como-usar", "/guias",
+                  "/glossario", "/como-usar", "/guias", "/caixas", "/capsulas", "/calculadora",
                   *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
             f"  <url><loc>{_xml_escape(base + p)}</loc></url>" for p in paginas)
@@ -2106,6 +2465,17 @@ def create_app() -> Flask:
             it["name"] for fonte in (consistente["itens"], (atual or {}).get("items") or [],
                                      (anterior or {}).get("items") or [])
             for it in fonte if it.get("name")}))
+        nomes_rk = [it["name"] for it in consistente["itens"] if it.get("name")]
+        try:
+            lote_buff_rk = (
+                precos_lojas.precos_dos_itens(nomes_rk, ["buff163"])
+                if nomes_rk else {}
+            )
+            cambio_rk = catalogo.cambio() if lote_buff_rk else None
+        except Exception:
+            lote_buff_rk, cambio_rk = {}, None
+        usa_usd_rk = fmt.moeda_atual() == "USD"
+
         lista = []
         for pos, it in enumerate(consistente["itens"], start=1):
             atual_scan = por_nome_scan.get(it["name"])
@@ -2123,8 +2493,27 @@ def create_app() -> Flask:
                 motivo_enc = "frente_no_preco"
             else:
                 motivo_enc = "sem_fila"
+            preco_hoje_num = (atual_scan or {}).get("price")
+            buff_rk = None
+            pr_buff = (lote_buff_rk.get(it["name"]) or {}).get("buff163")
+            if pr_buff and cambio_rk and pr_buff.get("usd") and float(pr_buff["usd"]) > 0:
+                buff_usd = float(pr_buff["usd"])
+                buff_brl = buff_usd * cambio_rk
+                premio_rk = None
+                if (
+                    preco_hoje_num
+                    and 0 < float(preco_hoje_num) <= 8000.0
+                    and 0 < buff_brl <= 8000.0
+                ):
+                    premio_rk = int(round((float(preco_hoje_num) / buff_brl - 1.0) * 100.0))
+                buff_rk = {
+                    "preco_txt": fmt.usd(buff_usd) if usa_usd_rk else fmt.brl(buff_brl),
+                    "steam_premio_pct": premio_rk,
+                }
             lista.append({
                 "encomenda": sugestao_enc,
+                "buff163": buff_rk,
+                "tem_preco_hoje": preco_hoje_num is not None and float(preco_hoje_num) > 0,
                 "encomenda_motivo": motivo_enc,
                 "preco_hoje_fmt": fmt.brl((atual_scan or {}).get("price")),
                 "market_url": _MARKET_LISTING_URL.format(
@@ -2189,6 +2578,16 @@ def create_app() -> Flask:
             sem_fila_n=sum(1 for it in lista if it["encomenda_motivo"] == "sem_fila"),
             tamanho_top=len((atual or {}).get("items") or []),
             visiveis_por_bloco=_MOVIMENTO_VISIVEIS,
+            url_comparar_top3=(
+                url_for(
+                    "comparar",
+                    nomes=",".join(
+                        [x["name"] for x in lista if x.get("tem_pagina")][:3]
+                    ),
+                )
+                if sum(1 for x in lista if x.get("tem_pagina")) >= 2
+                else None
+            ),
         )
 
     @app.route("/admin/login", methods=["GET", "POST"])
@@ -2281,9 +2680,21 @@ def create_app() -> Flask:
              f"{'visita' if qtd == 1 else 'visitas'}"
              for dia, qtd in serie_visitas],
             aria_label="Visitas por dia") if serie_visitas else None
+        # Pessoas únicas (08/12): base do pedido de afiliado do CSFloat
+        # ("2.000 usuários ativos por mês"; visualizações não contam).
+        pessoas = visits.pessoas_unicas(dias=30)
+        grafico_pessoas = charts.bar_chart_svg(
+            [qtd for _dia, qtd in pessoas["por_dia"]],
+            [date.fromisoformat(dia).strftime("%d/%m") for dia, _q in pessoas["por_dia"]],
+            [f"{date.fromisoformat(dia).strftime('%d/%m/%Y')} — {qtd} "
+             f"{'pessoa' if qtd == 1 else 'pessoas'}"
+             for dia, qtd in pessoas["por_dia"]],
+            aria_label="Pessoas por dia") if pessoas["por_dia"] else None
         usuarios_info = _resumo_usuarios_admin()
         return render_template(
             "admin.html",
+            pessoas=pessoas,
+            grafico_pessoas=grafico_pessoas,
             build=_build_id(),
             visitas=visitas_total,
             visitas_fmt=f"{visitas_total:,}".replace(",", "."),
@@ -2557,12 +2968,21 @@ def _quando_comparacao(atual: "dict | None", anterior: "dict | None") -> dict:
 _ABAS_VISIVEIS = 3
 
 
-def _abas_categoria(categorias: list, contagem: dict, sel: "str | None") -> dict:
+def _abas_categoria(
+    categorias: list,
+    contagem: dict,
+    sel: "str | None",
+    somente_catalogo: "set[str] | None" = None,
+) -> dict:
     """Abas de categoria da home (crítica 29/11: 9 abas à vista). Ficam à
-    vista as 3 maiores e a escolhida, na ordem de sempre; o resto vai para
-    "Mais categorias". Sobrando só 1, mostra todas (o botão não vale)."""
+    vista as 3 maiores (priorizando categorias com nota) e a escolhida, na
+    ordem de sempre; o resto vai para "Mais categorias". Sobrando só 1,
+    mostra todas (o botão não vale)."""
+    so_cat = somente_catalogo or set()
     abas = [c for c in categorias if contagem.get(c) or c == sel]
-    maiores = set(sorted(abas, key=lambda c: (-contagem.get(c, 0), c))[:_ABAS_VISIVEIS])
+    maiores = set(
+        sorted(abas, key=lambda c: (1 if c in so_cat else 0, -contagem.get(c, 0), c))[:_ABAS_VISIVEIS]
+    )
     visiveis = [c for c in abas if c in maiores or c == sel]
     extras = [c for c in abas if c not in visiveis]
     if len(extras) <= 1:
@@ -2890,6 +3310,14 @@ def _pontos_fmt(delta) -> str:
     return f"+{n}" if n > 0 else (f"\u2212{-n}" if n < 0 else "0")
 
 
+def _motivo_pontos(label: "str | None") -> str:
+    """"Preço 22% abaixo do típico (+26)" -> "+26" (sinal de menos de
+    verdade no negativo); "" quando o motivo não traz pontos. É a etiqueta
+    dos motivos do destaque da home, igual à do "Por quê" do item."""
+    m = _PONTOS_NO_FIM_RE.search(label or "")
+    return _pontos_fmt(m.group(1)) if m else ""
+
+
 def _motivo_sem_pontos(label: "str | None") -> str:
     """"Mais gente querendo comprar (+20)" -> "Mais gente querendo
     comprar": no "Por quê" os pontos vão numa etiqueta própria."""
@@ -3161,6 +3589,254 @@ def _variacao_do_catalogo(nome: str, agora: "float | None" = None) -> "str | Non
 _LOJAS_COM_PRECO = frozenset(precos_lojas.LOJAS_API) | frozenset(precos_lojas.LOJAS_ARQUIVO)
 
 
+def _melhor_desconto_por_item(
+    candidatos: "list[dict]",
+    minimo_pct: float = 5.0,
+    agora: "float | None" = None,
+) -> "dict[str, dict]":
+    """Encontra, em uma única leitura do SQLite de lojas, a loja parceira
+    ativa mais barata que a Steam para cada candidato (`>= minimo_pct`%)."""
+    ativos = [p for p in afiliados.ativos() if p["slug"] in _LOJAS_COM_PRECO]
+    if not ativos or not candidatos:
+        return {}
+    slugs = [p["slug"] for p in ativos]
+    nomes_loja = {p["slug"]: p["nome"] for p in ativos}
+    nomes_itens = [c["name"] for c in candidatos if c.get("name")]
+    try:
+        lote = precos_lojas.precos_dos_itens(nomes_itens, slugs, agora=agora)
+        cambio = catalogo.cambio() if lote else None
+    except Exception:
+        _logger.warning("preço das lojas (descontos): leitura falhou", exc_info=True)
+        return {}
+    if not lote or not cambio:
+        return {}
+    out: dict[str, dict] = {}
+    for c in candidatos:
+        nome = c.get("name")
+        steam_brl = c.get("price")
+        if not nome or not steam_brl or steam_brl <= 0:
+            continue
+        lojas_item = lote.get(nome)
+        if not lojas_item:
+            continue
+        melhor = None
+        for slug, pr in lojas_item.items():
+            preco_reais = pr["usd"] * cambio
+            if preco_reais <= 0 or preco_reais >= steam_brl:
+                continue
+            pct = round((1.0 - preco_reais / steam_brl) * 100.0, 1)
+            if pct < minimo_pct:
+                continue
+            if melhor is None or preco_reais < melhor["preco_reais"]:
+                melhor = {
+                    "slug": slug,
+                    "loja_nome": nomes_loja.get(slug, slug),
+                    "preco_reais": preco_reais,
+                    "preco_txt": (fmt.usd(pr["usd"]) if fmt.moeda_atual() == "USD"
+                                  else fmt.brl(preco_reais)),
+                    "preco_usd_txt": fmt.usd(pr["usd"]),
+                    "desconto_pct": pct,
+                    "desconto_int": int(round(pct)),
+                    "idade_txt": scan_store.idade_txt(pr["ts"], now=agora),
+                }
+        if melhor is not None:
+            out[nome] = melhor
+    return out
+
+
+def _referencia_buff163(
+    name: str,
+    steam_brl: "float | None" = None,
+    agora: "float | None" = None,
+) -> "dict | None":
+    """Referência global de liquidez na Buff163 (via Pricempire), lida só do
+    SQLite local (zero chamada externa por visitante)."""
+    try:
+        precos = precos_lojas.precos_do_item(name, ["buff163"], agora=agora)
+        pr = precos.get("buff163")
+        cambio = catalogo.cambio() if pr else None
+    except Exception:
+        return None
+    if not pr or not cambio:
+        return None
+    reais = pr["usd"] * cambio
+    steam_premio_pct = None
+    # Evita distorção do teto de anúncio da Steam (~R$ 8.000+)
+    if steam_brl and 0 < float(steam_brl) <= 8000.0 and 0 < reais <= 8000.0:
+        steam_premio_pct = int(round((float(steam_brl) / reais - 1.0) * 100.0))
+    return {
+        "preco_reais": reais,
+        "preco_txt": fmt.usd(pr["usd"]) if fmt.moeda_atual() == "USD" else fmt.brl(reais),
+        "preco_usd_txt": fmt.usd(pr["usd"]),
+        "anuncios": pr.get("anuncios"),
+        "steam_premio_pct": steam_premio_pct,
+        "idade": scan_store.idade_txt(pr["ts"], now=agora),
+    }
+
+
+
+
+
+_CACHE_CONTAGEM_CAT: dict = {"chave": None, "dados": {}}
+_CACHE_BASE_CANDIDATOS: dict = {"chave": None, "dados": ()}
+_CACHE_SEM_CAT_PADRAO: dict = {"chave": None, "dados": ()}
+
+
+def _base_candidatos_scan(scan: "dict | None") -> "list[dict]":
+    """Cache em memória de `buy_candidates(scan["results"])` por identidade do
+    scan carregado (~115 ms -> <1 ms na Home e abas de categoria)."""
+    if not scan:
+        return []
+    resultados = scan.get("results") or []
+    chave = (
+        id(recommendations.buy_candidates),
+        scan.get("ts"),
+        len(resultados),
+        resultados[0].get("name") if resultados else None,
+        resultados[-1].get("name") if resultados else None,
+    )
+    if _CACHE_BASE_CANDIDATOS["chave"] != chave:
+        calculados = recommendations.buy_candidates(
+            resultados, owned_names=set(), limit=len(resultados) or 1
+        )
+        _CACHE_BASE_CANDIDATOS["chave"] = chave
+        _CACHE_BASE_CANDIDATOS["dados"] = tuple(calculados)
+    return [dict(c) for c in _CACHE_BASE_CANDIDATOS["dados"]]
+
+
+def _sem_categoria_padrao(scan: "dict | None", base_candidatos: "list[dict]") -> "list[dict]":
+    """Cache da lista dedup/ordenada padrão (ordenar=nota, sem filtros extras)."""
+    if not scan:
+        return []
+    resultados = scan.get("results") or []
+    chave = (
+        id(recommendations.buy_candidates),
+        scan.get("ts"),
+        len(resultados),
+        len(base_candidatos),
+        resultados[0].get("name") if resultados else None,
+        resultados[-1].get("name") if resultados else None,
+    )
+    if _CACHE_SEM_CAT_PADRAO["chave"] != chave:
+        calc = _candidatos_filtrados(
+            scan, None, None, None, "", "nota", None,
+            com_historico=False, com_icone=False, formatar=False,
+            base_candidatos=base_candidatos, dedup_skin=True,
+            preco_min=None, arma="",
+        )
+        _CACHE_SEM_CAT_PADRAO["chave"] = chave
+        _CACHE_SEM_CAT_PADRAO["dados"] = tuple(calc)
+    return [dict(c) for c in _CACHE_SEM_CAT_PADRAO["dados"]]
+
+
+def _contagem_catalogo_total(nomes_com_nota: "list[str]") -> "dict[str, int]":
+    """Contagem por categoria do catálogo sem filtros, com cache em memória
+    invalidado pelo mtime de `catalogo.sqlite3` e quantidade de itens com nota."""
+    if not catalogo.tem_dados():
+        return {}
+    try:
+        arq = catalogo._caminho_banco()
+        mtime = arq.stat().st_mtime if arq.exists() else 0.0
+    except OSError:
+        arq, mtime = "", 0.0
+    chave = (str(arq), mtime, len(nomes_com_nota))
+    if _CACHE_CONTAGEM_CAT["chave"] == chave:
+        return dict(_CACHE_CONTAGEM_CAT["dados"])
+    dados = catalogo.contar_por_categoria({}, nomes_com_nota)
+    _CACHE_CONTAGEM_CAT["chave"] = chave
+    _CACHE_CONTAGEM_CAT["dados"] = dict(dados)
+    return dados
+
+
+def _enriquecer_buff163_lista(itens: "list[dict]", agora: "float | None" = None) -> bool:
+    """Anexa `ref_buff163` em lote (1 leitura SQLite, zero chamada externa) em
+    uma lista de itens com `name` e `price`. Retorna True se ao menos um item
+    tiver diferença percentual Steam vs. Buff163 calculável."""
+    if not itens:
+        return False
+    nomes = list(dict.fromkeys(it.get("name") for it in itens if it.get("name")))
+    if not nomes:
+        return False
+    try:
+        lote = precos_lojas.precos_dos_itens(nomes, ["buff163"], agora=agora)
+        cambio = catalogo.cambio() if lote else None
+    except Exception:
+        return False
+    if not lote or not cambio:
+        return False
+    usa_usd = fmt.moeda_atual() == "USD"
+    tem_premio = False
+    for it in itens:
+        nome = it.get("name") or ""
+        pr = (lote.get(nome) or {}).get("buff163")
+        if not pr or not pr.get("usd") or float(pr["usd"]) <= 0:
+            continue
+        usd = float(pr["usd"])
+        brl = usd * cambio
+        steam_brl = it.get("price")
+        premio = None
+        if steam_brl and 0 < float(steam_brl) <= 8000.0 and 0 < brl <= 8000.0:
+            premio = int(round((float(steam_brl) / brl - 1.0) * 100.0))
+            tem_premio = True
+        it["ref_buff163"] = {
+            "preco_reais": brl,
+            "preco_txt": fmt.usd(usd) if usa_usd else fmt.brl(brl),
+            "steam_premio_pct": premio,
+        }
+    return tem_premio
+
+
+def _itens_perto_da_buff163(
+    candidatos: "list[dict]",
+    limite: int = 40,
+    agora: "float | None" = None,
+) -> "list[dict]":
+    """Itens acompanhados (dentro do teto normal da Steam) com o menor prêmio
+    do Mercado da Steam frente à referência Buff163."""
+    if not candidatos:
+        return []
+    nomes = [c["name"] for c in candidatos if c.get("name")]
+    try:
+        lote = precos_lojas.precos_dos_itens(nomes, ["buff163"], agora=agora)
+        cambio = catalogo.cambio() if lote else None
+    except Exception:
+        return []
+    if not lote or not cambio:
+        return []
+    out = []
+    for c in candidatos:
+        nome = c.get("name")
+        steam_brl = c.get("price")
+        if not nome or not steam_brl or not (0 < float(steam_brl) <= 8000.0):
+            continue
+        pr = (lote.get(nome) or {}).get("buff163")
+        if not pr:
+            continue
+        buff_brl = pr["usd"] * cambio
+        if not (0 < buff_brl <= 8000.0):
+            continue
+        premio = round((float(steam_brl) / buff_brl - 1.0) * 100.0, 1)
+        if not (-15.0 <= premio <= 25.0):
+            continue
+        copia = dict(c)
+        copia["buff163_cmp"] = {
+            "preco_reais": buff_brl,
+            "preco_txt": fmt.usd(pr["usd"]) if fmt.moeda_atual() == "USD" else fmt.brl(buff_brl),
+            "preco_usd_txt": fmt.usd(pr["usd"]),
+            "premio_pct": premio,
+            "premio_int": int(round(premio)),
+            "url_calc": url_for(
+                "calculadora_page",
+                steam=f"{float(steam_brl):.2f}",
+                loja=f"{float(buff_brl):.2f}",
+                item=nome,
+            ),
+        }
+        out.append(copia)
+    out.sort(key=lambda x: (x["buff163_cmp"]["premio_pct"], -(x.get("score") or 0)))
+    return out[:limite]
+
+
 def _parceiros_com_preco(name: str, agora: "float | None" = None) -> "list[dict]":
     """Parceiros ativos do item, com `preco_txt` e `preco_idade` quando a
     loja tem preço de até 36 h. Com preço vêm primeiro, do mais barato ao
@@ -3214,6 +3890,7 @@ _REGUA_PUBLICA = {
     "steam_pesos_novos": "de_22_a_29_11",
     "skinstrack_sem_livro": "em_30_11",
     "csmarket_livro_completo": "desde_01_12",
+    "reserva_sem_livro": "dias_sem_fila",
     # 06/12: a contagem por série do para-frente (`fontes`) também dizia o
     # nome do fornecedor.
     "csmarket": "vendas_diarias",
@@ -3329,6 +4006,7 @@ def _cobertura_coleta(ultimo_ciclo: "dict | None") -> dict:
     mantidos = int(ultimo_ciclo.get("mantidos") or 0)
     falhas = ultimo_ciclo.get("falhas") or []
     gasto = fonte_csmarket._ler_estado().get("ultimo_ciclo") or {}
+    parada = fonte_csmarket.fonte_parada()
     gastos = int(gasto.get("listagens") or 0) + int(gasto.get("historicos") or 0)
     cobertura = round(100 * itens / alvos, 1) if alvos else None
     estimado = gastos * 30 if gastos else None
@@ -3343,6 +4021,11 @@ def _cobertura_coleta(ultimo_ciclo: "dict | None") -> dict:
         "creditos_estimados_mes": estimado,
         "plano_creditos_mes": 20000,
         "estimativa_acima_do_plano": estimado is not None and estimado > 20000,
+        # Sondagem de 08/12: a fonte respondeu, mas com dado parado.
+        "fonte_parada": parada,
+        "fonte_parada_desde_txt": (
+            datetime.fromtimestamp(float(parada["desde"]), timezone.utc).strftime("%d/%m %H:%M UTC")
+            if parada and isinstance(parada.get("desde"), (int, float)) else None),
     }
 
 
@@ -3809,6 +4492,25 @@ def _enriquecer_com_icone(candidatos: list[dict]) -> None:
             if c.get("icon") else None)
 
 
+
+
+def _historico_do_item(name: str) -> "list[dict]":
+    """Lê o histórico de preço do item (`item_history.json`); para itens da
+    expansão Skinstrack (que não gravam no JSON para não inflá-lo), recorre à
+    série diária local de `skinstrack/historico.sqlite3`."""
+    hist = signals.load_item_history(name)
+    if len(hist) >= 2 or not name:
+        return hist
+    try:
+        from lodout import fonte_skinstrack as _fs
+        pts = _fs.serie(name)
+    except Exception:
+        return hist
+    if len(pts) > len(hist):
+        return [{"ts": float(p[0]), "price": float(p[1])} for p in pts if len(p) >= 2 and p[1]]
+    return hist
+
+
 def _enriquecer_com_historico(candidatos: list[dict]) -> None:
     """Preenche `tendencia`/`sparkline` -- feito à parte de
     `_candidatos_filtrados` (acima) de propósito: ler o histórico de
@@ -3817,7 +4519,7 @@ def _enriquecer_com_historico(candidatos: list[dict]) -> None:
     desta função existir). Só chamar com a fatia que vai renderizar de
     verdade (a página atual, ou o grupo aberto)."""
     for c in candidatos:
-        hist = signals.load_item_history(c.get("name") or "")
+        hist = _historico_do_item(c.get("name") or "")
         c["tendencia"] = _tendencia_do_historico(hist)
         c["variacao_pct"] = _variacao_pct_do_historico(hist)
         c["sparkline"] = _sparkline_do_historico(hist, c["name"])
@@ -3858,9 +4560,38 @@ def _cartao_do_catalogo(r: dict) -> dict:
         origem = "Preço de venda no Mercado da Steam nas últimas 24 h"
     else:
         origem = "Menor anúncio no Mercado da Steam"
+    nota_cat = int(r["nota"]) if r.get("nota") is not None else None
+    risco_cat = r.get("risco") or "low"
+    bd_cat: list = []
+    if r.get("breakdown_json"):
+        try:
+            parsed_bd = json.loads(r["breakdown_json"])
+            if isinstance(parsed_bd, list):
+                bd_cat = parsed_bd
+        except Exception:
+            bd_cat = []
+    nota_soma_cat = (
+        50 + sum(int(b.get("delta") or 0) for b in bd_cat if isinstance(b, dict))
+        if nota_cat is not None else None
+    )
+    motivo_cat = (r.get("motivo") or "").strip()
+    if not motivo_cat and bd_cat:
+        top_b = max(bd_cat, key=lambda b: abs(float(b.get("delta") or 0)))
+        motivo_cat = str(top_b.get("label") or "")
+    enc_brl_cat = (
+        float(r["encomenda_brl"])
+        if isinstance(r.get("encomenda_brl"), (int, float)) and r["encomenda_brl"] > 0
+        else None
+    )
     return {
         "catalogo": True,
         "name": r["nome"],
+        "score": nota_cat,
+        "nota_soma": nota_soma_cat,
+        "breakdown": bd_cat,
+        "motivo_catalogo": motivo_cat,
+        "pump_risk": {"level": risco_cat},
+        "encomenda_brl": enc_brl_cat,
         # Tradução atual, não a gravada na varredura (17/11: "Bastante
         # Usada" virou "Bem Desgastada", o nome da Steam).
         "name_fmt": localize_name(r["nome"]),
@@ -4057,6 +4788,60 @@ def _outros_desgastes_da_skin(scan: "dict | None", name: str) -> list[dict]:
                 "atual": cand_nome == name,
             })
     return variantes if len(variantes) >= 2 else []
+
+
+
+
+def _url_comparar_desgastes(outros_desgastes: "list[dict]", atual_nome: str) -> "str | None":
+    """Monta link 1-clique para /comparar com o desgaste atual + até 2 outros
+    desgastes desta mesma skin presentes no último scan (com nota)."""
+    com_nota = [dg["name"] for dg in outros_desgastes if dg.get("score") is not None]
+    if atual_nome not in com_nota or len(com_nota) < 2:
+        return None
+    outros = [n for n in com_nota if n != atual_nome]
+    escolhidos = [atual_nome] + outros[:2]
+    return url_for("comparar", nomes=",".join(escolhidos))
+
+
+def _similares_para_comparar(scan: "dict | None", item: dict) -> "tuple[list[dict], str | None]":
+    """Para itens sem múltiplos desgastes com nota (caixas, cápsulas ou skins
+    com 1 desgaste), sugere até 2 itens da mesma categoria na faixa de preço
+    mais próxima para comparação lado a lado com 1 clique."""
+    if not scan or not item.get("name"):
+        return [], None
+    atual_nome = item["name"]
+    atual_cat = (item.get("category") or "").strip().lower()
+    atual_preco = float(item.get("price") or 0)
+    if atual_preco <= 0:
+        return [], None
+    candidatos = []
+    vistos: set[str] = {atual_nome}
+    for r in scan.get("results") or []:
+        if not isinstance(r, dict):
+            continue
+        rn = r.get("name") or ""
+        rp = r.get("price")
+        rs = r.get("score")
+        if not rn or rn in vistos or rp is None or float(rp) <= 0 or rs is None:
+            continue
+        rcat = (r.get("category") or "").strip().lower()
+        if atual_cat and rcat != atual_cat:
+            continue
+        vistos.add(rn)
+        diff_rel = abs(float(rp) - atual_preco) / max(atual_preco, 0.01)
+        candidatos.append((diff_rel, -int(rs), {
+            "name": rn,
+            "name_fmt": localize_name(rn),
+            "price_fmt": fmt.brl(float(rp)),
+            "score": int(rs),
+            "url_comparar": url_for("comparar", nomes=f"{atual_nome},{rn}"),
+        }))
+    if not candidatos:
+        return [], None
+    candidatos.sort(key=lambda x: (x[0], x[1]))
+    top2 = [c[2] for c in candidatos[:2]]
+    nomes_todos = [atual_nome] + [c["name"] for c in top2]
+    return top2, url_for("comparar", nomes=",".join(nomes_todos))
 
 
 def _candidato_por_nome(scan: "dict | None", name: str) -> "dict | None":

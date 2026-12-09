@@ -160,6 +160,27 @@ def _regua(dia: str) -> str:
     return next(k for k, de, ate in _REGUAS if de <= dia <= ate)
 
 
+# Foto de nota tirada num ciclo pela reserva (08/12: a fonte principal
+# parou e o ciclo usou a do catálogo, sem fila de encomendas): régua à parte.
+_REGUA_RESERVA = "reserva_sem_livro"
+_RESERVA_TOLERANCIA_S = 15 * 60
+
+
+def _tempos_de_reserva() -> "list[float]":
+    from lodout import fonte_csmarket
+    try:
+        return fonte_csmarket.tempos_de_reserva()
+    except Exception:  # medir não pode derrubar o backtest do dia
+        _logger.exception("Horas da reserva ilegíveis")
+        return []
+
+
+def _regua_da_foto(ts: float, dia: str, reserva: "list[float]") -> str:
+    if any(abs(ts - t) <= _RESERVA_TOLERANCIA_S for t in reserva):
+        return _REGUA_RESERVA
+    return _regua(dia)
+
+
 def _resumo(linhas: "list[dict]") -> dict:
     """n, itens, mediana e (com pares suficientes) o Spearman de um recorte."""
     import statistics
@@ -205,7 +226,8 @@ def _series_csmarket(desde_ts: "float | None") -> "dict[str, list[dict]]":
 def teste_para_frente(itens: "list[dict]", horizonte_dias: int = 30,
                       agora: "float | None" = None,
                       series: "dict | None" = None,
-                      top20: "dict | None" = None) -> dict:
+                      top20: "dict | None" = None,
+                      reserva: "list[float] | None" = None) -> dict:
     from lodout.public_site import notas_historico
     agora = time.time() if agora is None else agora
     inicio = notas_historico.primeiro_ts_completo()
@@ -213,6 +235,8 @@ def teste_para_frente(itens: "list[dict]", horizonte_dias: int = 30,
         series = _series_csmarket(inicio)
     if top20 is None:
         top20 = _top20_salvo()
+    if reserva is None:
+        reserva = _tempos_de_reserva()
     copias = {i["name"]: i["price_history"] for i in itens if i.get("price_history")}
     fotos = notas_historico.fotos_diarias(agora - horizonte_dias * 86400)
     # Dias sem Top 20 gravado: as 20 maiores notas da foto do dia.
@@ -237,6 +261,7 @@ def teste_para_frente(itens: "list[dict]", horizonte_dias: int = 30,
         dia = _dia_br(ts)
         fontes[fonte] += 1
         linhas.append({"name": nome, "score": nota, "retorno_pct": ret, "dia": dia,
+                       "regua": _regua_da_foto(ts, dia, reserva),
                        "is_container": cases.is_container(nome),
                        "top20": nome in top_do_dia.get(dia, ())})
     out = {"horizonte_dias": horizonte_dias, "pares": len(linhas),
@@ -263,12 +288,17 @@ def teste_para_frente(itens: "list[dict]", horizonte_dias: int = 30,
                     "dias_pela_foto_do_dia": len(dias_top - set(top20))}
     out["por_regua"] = {}
     for chave, de, ate in _REGUAS:
-        recorte = [r for r in linhas if de <= r["dia"] <= ate]
+        recorte = [r for r in linhas if r["regua"] == chave]
         if recorte:
             out["por_regua"][chave] = {
                 "de": de if de[0] != "0" else None, "ate": ate if ate[0] != "9" else None,
                 **_resumo(recorte),
                 "top20": _resumo([r for r in recorte if r["top20"]])}
+    recorte = [r for r in linhas if r["regua"] == _REGUA_RESERVA]
+    if recorte:
+        out["por_regua"][_REGUA_RESERVA] = {
+            "dias": sorted({r["dia"] for r in recorte}), **_resumo(recorte),
+            "top20": _resumo([r for r in recorte if r["top20"]])}
     # Split por item, a mesma semente dos fatores do replay: o que se
     # reporta numa decisão é a confirmação (plans/experimento-liquidez-fila.md).
     nomes = [{"name": n, "is_container": cases.is_container(n)}

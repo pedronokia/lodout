@@ -319,6 +319,9 @@ def test_comparar(dados, monkeypatch):
         "ts": AGORA - 4 * DIA, "items": [{"name": n, "score": 60, "position": i}
                                          for i, n in enumerate(nomes)]})
     _api(monkeypatch)
+    # A listagem falsa é de 01/12: com o relógio real, a sondagem de 08/12
+    # a veria como dado parado.
+    monkeypatch.setattr(fc.time, "time", lambda: AGORA)
     gravou = []
     monkeypatch.setattr(signals, "record_item_price", lambda *a, **k: gravou.append(a))
     saida = io.StringIO()
@@ -377,8 +380,10 @@ def test_worker_csmarket_roda_e_usa_skinstrack_no_catalogo(monkeypatch, tmp_path
                         lambda: {"itens": {"A": {"usd": 1}}, "ts": 3.0})
     monkeypatch.setattr(worker.fonte_skinstrack, "atualizar_catalogo",
                         lambda itens, ts: chamadas.append(("catalogo", ts)))
+    ctx_ok = {"listagens": {n: {"disponivel": True, "ask": 1.0}
+                            for n in ("A", "Velho Skinstrack")}}
     monkeypatch.setattr(worker.fonte_csmarket, "preparar",
-                        lambda nomes: chamadas.append(("csmarket", list(nomes))) or {"ok": 1})
+                        lambda nomes: chamadas.append(("csmarket", list(nomes))) or ctx_ok)
     anterior = {"ts": 1.0, "results": [
         {"name": "Velho Skinstrack", "score": 99, "fonte": "skinstrack",
          "coletado_em": __import__("time").time() - 3600}]}
@@ -460,3 +465,169 @@ def test_diagnostico_de_oferta(dados, monkeypatch):
     d = fc._diagnostico_oferta({n: {} for n in nomes + ["Glove Case"]})
     assert d["caixas_com_oferta"] == 1 and d["skins_sem"] == 30
     assert d["volume_aqui_sobre_steam"]["itens"] >= 1
+
+
+# ── Reserva quando a fonte para (08/12) ─────────────────────────────
+
+def test_disponiveis_e_dado_mais_novo():
+    ctx = {"listagens": {
+        "A": {"disponivel": True, "ask": 2.0, "ts": 10.0},
+        "B": {"disponivel": False, "ask": 9.59, "ts": 30.0},  # 07/12: tudo assim
+        "C": {"disponivel": True, "ask": None, "ts": 20.0}}}
+    assert fc.disponiveis(ctx, ["A", "B", "C", "D"]) == 1
+    assert fc.dado_mais_novo(ctx) == 30.0
+    assert fc.disponiveis(None, ["A"]) == 0 and fc.dado_mais_novo(None) is None
+
+
+def test_registrar_reserva_guarda_e_descarta_o_muito_velho():
+    assert fc.tempos_de_reserva() == []
+    fc.registrar_reserva(AGORA - 500 * DIA)
+    fc.registrar_reserva(AGORA)
+    assert fc.tempos_de_reserva() == [AGORA]
+
+
+def _worker_com_fontes(monkeypatch, tmp_path, ctx_cm, ctx_sk):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "csmarket")
+    monkeypatch.setenv("LODOUT_SKINSTRACK_KEY", "x")
+    monkeypatch.setattr(worker.fonte_skinstrack, "preparar", lambda: ctx_sk)
+    monkeypatch.setattr(worker.fonte_skinstrack, "atualizar_catalogo", lambda i, t: None)
+    monkeypatch.setattr(worker.fonte_csmarket, "preparar", lambda nomes: ctx_cm)
+    monkeypatch.setattr(worker, "_precos_lojas", lambda ordem: None)
+    monkeypatch.setattr(worker.scan_store, "load_last_scan", lambda: None)
+    rec = {"ciclo": {}, "reserva": []}
+
+    def falso(categories, **kw):
+        rec["fonte"] = kw["fonte"]
+        return [{"name": "A", "score": 70, "fonte": kw["fonte"]}]
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", falso)
+    monkeypatch.setattr(worker.scan_store, "save_last_scan", lambda cat, res: None)
+    monkeypatch.setattr(worker.scan_store, "registrar_ciclo",
+                        lambda *a, **k: rec["ciclo"].update(k.get("extras") or {}))
+    monkeypatch.setattr(worker.ranking, "save_snapshot", lambda res: None)
+    monkeypatch.setattr(worker.notas_historico, "gravar_snapshot",
+                        lambda snap: rec.update(foto=snap["ts"]))
+    monkeypatch.setattr(worker.fonte_csmarket, "registrar_reserva",
+                        lambda ts: rec["reserva"].append(ts))
+    monkeypatch.setattr(worker, "_caminho_sem_anuncio", lambda: tmp_path / "s.json")
+    worker.run_once({"Rifles": ["A", "B"]})
+    return rec
+
+
+def test_worker_fonte_parada_usa_a_reserva(monkeypatch, tmp_path, caplog):
+    # 07/12: a fonte respondia, mas com `available: false` em todo item.
+    parada = {"listagens": {n: {"disponivel": False, "ask": 9.0, "ts": AGORA}
+                            for n in ("A", "B")}}
+    with caplog.at_level(logging.WARNING):
+        rec = _worker_com_fontes(monkeypatch, tmp_path, parada,
+                                 {"itens": {"A": {}}, "ts": 3.0})
+    assert rec["fonte"] == "skinstrack"
+    assert rec["ciclo"]["fonte"] == "skinstrack" and rec["ciclo"]["reserva"] is True
+    assert rec["reserva"] == [rec["foto"]]
+    assert "0 de 2 itens" in caplog.text and "reserva" in caplog.text
+
+
+def test_worker_fonte_parada_sem_reserva_nao_roda(monkeypatch, tmp_path):
+    from lodout.public_site import worker
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "csmarket")
+    monkeypatch.setenv("LODOUT_SKINSTRACK_KEY", "x")
+    monkeypatch.setattr(worker.fonte_skinstrack, "preparar", lambda: None)
+    monkeypatch.setattr(worker.fonte_csmarket, "preparar", lambda nomes: None)
+    monkeypatch.setattr(worker, "_precos_lojas", lambda ordem: None)
+
+    def nao(*a, **k):
+        raise AssertionError("não devia escanear")
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", nao)
+    assert worker.run_once({"Facas": ["A"]}) == []
+
+
+def test_worker_fonte_com_metade_segue_nela(monkeypatch, tmp_path):
+    meia = {"listagens": {"A": {"disponivel": True, "ask": 2.0},
+                          "B": {"disponivel": False, "ask": 2.0}}}
+    rec = _worker_com_fontes(monkeypatch, tmp_path, meia, {"itens": {}, "ts": 3.0})
+    assert rec["fonte"] == "csmarket" and rec["ciclo"]["reserva"] is False
+    assert rec["reserva"] == []
+
+
+def test_aviso_de_ciclo_vazio_cita_a_fonte(monkeypatch):
+    avisos = []
+    monkeypatch.setattr(fc, "pagina_e_overview", lambda name: (None, None))
+    nomes = [f"Item {i}" for i in range(scan_engine._ABORTA_SEM_NADA + 2)]
+    scan_engine.run_full_scan({"Rifles": nomes}, on_progress=avisos.append,
+                              fonte="csmarket", falhas=[])
+    assert any("fonte de preços sem dado disponível. Ciclo encerrado" in a
+               for a in avisos)
+    assert not any("Steam fora do ar" in a for a in avisos)
+
+
+# ── Sondagem (08/12): fonte congelada não gasta o ciclo inteiro ─────
+
+def _listagem_parada():
+    lst = _listagem(disponivel=False)
+    lst["listings"][1]["timestamp"] = "2026-11-29T05:30:00Z"
+    return lst
+
+
+def test_preparar_para_depois_das_sondas_sem_dado_fresco(dados, monkeypatch, caplog):
+    nomes = _calibravel(monkeypatch)
+    chamadas = []
+    _api(monkeypatch, listagem=_listagem_parada(), chamadas=chamadas)
+    with caplog.at_level(logging.WARNING):
+        ctx = fc.preparar(nomes, AGORA)
+    listagens = [u for u, _p in chamadas if u.endswith("/v2/listings/latest/aggregate")]
+    assert len(listagens) == fc._SONDA_N
+    assert fc.disponiveis(ctx, nomes) == 0
+    estado = fc._ler_estado()
+    assert estado["ultimo_ciclo"]["fonte_parada"] is True
+    assert estado["ultimo_ciclo"]["listagens"] == fc._SONDA_N
+    parada = fc.fonte_parada()
+    assert parada["detectado_em"] == AGORA
+    assert parada["desde"] == pytest.approx(fc._ts_iso("2026-11-29T05:30:00Z"))
+    assert "sem dado fresco" in caplog.text
+
+    # No ciclo seguinte, ainda parada: guarda a 1ª detecção.
+    fc.preparar(nomes, AGORA + 25 * 3600)
+    assert fc.fonte_parada()["detectado_em"] == AGORA
+    assert fc.fonte_parada()["ultima_sonda"] == AGORA + 25 * 3600
+
+    # A fonte volta: a sondagem limpa a marca e o ciclo busca tudo.
+    volta = AGORA + 50 * 3600
+    lst = _listagem()
+    lst["listings"][1]["timestamp"] = fc.time.strftime(
+        "%Y-%m-%dT%H:%M:%SZ", fc.time.gmtime(volta - 3600))
+    chamadas.clear()
+    _api(monkeypatch, listagem=lst, chamadas=chamadas)
+    fc.preparar(nomes, volta)
+    assert fc.fonte_parada() is None
+    assert len([u for u, _p in chamadas if u.endswith("/v2/listings/latest/aggregate")]) == 30
+
+
+def test_listagem_fresca():
+    agora = 1_800_000_000.0
+    base = {"disponivel": True, "ask": 2.0, "ts": agora - 3600}
+    assert fc.listagem_fresca(base, agora)
+    assert fc.listagem_fresca({**base, "ts": None}, agora)
+    assert not fc.listagem_fresca({**base, "ts": agora - 13 * 3600}, agora)
+    assert not fc.listagem_fresca({**base, "disponivel": False}, agora)
+    assert not fc.listagem_fresca({**base, "ask": None}, agora)
+    assert not fc.listagem_fresca({}, agora) and not fc.listagem_fresca(None, agora)
+
+
+def test_uma_sonda_fresca_basta_para_seguir(dados, monkeypatch):
+    """Itens sem anúncio de verdade (ex.: luva rara) não param o ciclo:
+    basta uma das sondas vir fresca."""
+    nomes = _calibravel(monkeypatch)
+    chamadas = []
+    respostas = iter([_listagem_parada()] * 4 + [_listagem()] * 100)
+
+    def falso(url, params=None, **kw):
+        chamadas.append(url)
+        if url.endswith("/v2/account"):
+            return _Resp(200, {"usage": {"remaining": 5000}})
+        if url.endswith("/v2/listings/latest/aggregate"):
+            return _Resp(200, next(respostas))
+        return _Resp(200, _dias())
+    monkeypatch.setattr(fc, "_http_get", falso)
+    fc.preparar(nomes, AGORA)
+    assert len([u for u in chamadas if u.endswith("/v2/listings/latest/aggregate")]) == 30
+    assert fc.fonte_parada() is None

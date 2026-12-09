@@ -333,6 +333,31 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   página do item já avisa "A fonte de preços atual não traz este item;
   valores da última coleta na Steam" (item.html:124), então nenhuma mensagem
   nova é necessária.
+  **Reserva quando a fonte para (08/12, escolha do usuário):** em 07/12 às
+  05:30 UTC o CSMarketAPI parou de atualizar; seguia respondendo 200 (e
+  cobrando), mas com `available: false` em TODO item (até Glove Case com 21
+  mil anúncios), e os ciclos fechavam com 0 itens ("Steam fora do ar?") --
+  o site passou de 29 h sem preço novo. Agora, se menos de
+  `fonte_csmarket.RESERVA_FRACAO_MIN` (50%) dos alvos tem preço utilizável,
+  o ciclo roda pelo Skinstrack (`fonte="skinstrack"`, sem fila de
+  encomendas, como em 30/11), registra `reserva: true` no ciclo e grava a
+  hora da foto em `data/csmarket/reserva.json`; o para-frente põe essas
+  fotos na régua `reserva_sem_livro` (pública: `dias_sem_fila`), fora da
+  `csmarket_livro_completo`. Sem Skinstrack fresco, o ciclo não roda (como
+  antes). Diagnóstico sem SSH: workflow `teste-csmarketapi` modo `csmarket`
+  (~5 créditos) mostra `available` e `timestamp` crus.
+  **Sondagem antes de gastar (08/12, ok do usuário):** em 07/12 o ciclo
+  pagou ~600 créditos em dado parado. Agora as `_SONDA_N` (5) primeiras
+  listagens pagas de `preparar` (ciclo e rodada do Top 20) são o teste: se
+  nenhuma vier com preço e `timestamp` da fonte de menos de
+  `_SONDA_FRESCO_H` (12 h, `listagem_fresca`), o resto não é consultado, o
+  estado ganha `fonte_parada` {desde, detectado_em, ultima_sonda} e o
+  `ultimo_ciclo` leva `fonte_parada: true`; uma sonda fresca limpa a marca.
+  Custo de um ciclo com a fonte parada: 5 créditos. A rodada rápida do Top
+  20 (sem reserva) não consulta nada enquanto houver `fonte_parada`. Aparece no `/admin`
+  ("Fonte principal parada") e em `cobertura.fonte_parada`. Os preços da
+  DMarket (mesma API, `precos_lojas`) também param: nada de consulta com
+  `fonte_parada`, e a loja para sozinha após 5 respostas sem preço fresco.
   **1ª coleta real (01/12 18:43 UTC, 4,6 min, 0 pausas 429):** 274 com dado
   novo + 8 mantidos = 282 no ar; 14 falhas (as 8 previstas + 6 novas: as 3
   cápsulas Singapore 2026, EMS Katowice 2014 Legends, ★ Hand Wraps Cobalt
@@ -411,6 +436,14 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   mostrou (notas_historico) com o preço 30 dias depois; primeiro
   resultado por volta de 17/12. Notas antes e depois de 22/11 usam
   réguas diferentes.
+- **"Maior preço recente" pela série diária (08/12, ok do usuário):** o
+  fator drawdown pegava como topo dos 90 dias um ponto HORÁRIO com 1-3
+  compras (Desert Eagle Heat Treated FT: R$ 77,63 num item de ~R$ 10,
+  "92% abaixo"). `signals._DRAWDOWN_DIARIO` usa a série diária ponderada
+  por volume, como o rel_ath. Medido ao vivo: 24 de 282 itens mudam 5
+  pontos (1 do Top 20). As caixas seguem "fundas" porque a queda delas é
+  real (Fracture Case R$ 4,20 -> 1,74 de agosto a novembro, ~25 mil
+  vendas/dia, confirmada pelas vendas diárias em dólar).
 - **Teste para a frente corrigido (Wave 17, 05/12):** ele lia o preço 30
   dias depois só das cópias da Steam, que pararam em ~27/11 (com fonte
   externa o scan não as renova) -- em 17/12 sairia com 0 pares. Agora o
@@ -473,6 +506,16 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   2026-11-17): 1 POST por minuto por aba visível a `/api/online`, com um
   código aleatório do sessionStorage, sem cookie; `online.py` guarda só
   código e hora por 10 min. Não use esse código para rastrear ninguém.
+- Pessoas únicas por mês (08/12, pedido do usuário para a candidatura de
+  afiliado do CSFloat: "2.000 usuários ativos por mês", visualizações não
+  contam; `tests/test_pessoas_unicas.py`): `visits.registrar_unico`, chamado
+  no `after_request` de toda página HTML 200 fora do `/admin`, grava
+  HMAC(sal do mês, IP + navegador) por dia; o sal é aleatório, vive no banco
+  só durante o mês e, na virada, sal e códigos são apagados e ficam só
+  `unicos_dia`/`unicos_mes`. Sem cookie e sem IP guardado; robôs
+  (`visits.eh_robo`) ficam fora. Aparece só no `/admin` ("Pessoas únicas") e
+  a Privacidade explica. O contador antigo (`visits.registrar`, 21 mil em
+  08/12) soma cada abertura da home: é visualização, não pessoa.
 - Ações destrutivas pedem confirmação antes de enviar a requisição.
 - A busca da home (`/?q=`) mostra primeiro os itens com nota (por nota) e depois
   o bloco do catálogo ("sem nota ainda"). Com busca e sem a escolha de ordenar
@@ -666,7 +709,10 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   **DMarket** pela API de preços (`markets=DMARKET`, 1 crédito por loja por
   item; o parâmetro se repete, vírgula dá 422; 404 e erro não cobram),
   depois da coleta e só com a sobra (`precos_lojas.orcamento`: guarda
-  `_RESERVA` + 400 créditos por dia que falta no mês para a nota);
+  `_RESERVA` + 400 créditos por dia que falta no mês para a nota). Desde
+  08/12 a linha guarda a hora do DADO na fonte (`timestamp`, nunca no
+  futuro), não a da busca: o "visto há N h" diz a idade real, e dado de
+  mais de 36 h não vira preço;
   **Skinport/CSFloat** pelos arquivos públicos por loja (1 download a cada
   20 h, ~49 mil e ~41 mil itens; não há arquivo de DMarket nem Tradeit).
   Skinport e CSFloat só aparecem quando o usuário se cadastrar como
@@ -703,9 +749,15 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   Cotação: `lodout/cotacoes.py`, PTAX de venda do Banco Central (Olinda),
   só pelo worker, a cada 12 h, em `data/cotacoes.json`; falha mantém a
   anterior, e cotação com mais de 10 dias some do seletor (o site volta
-  a reais). A escolha (idioma e moeda) fica SÓ no globo do topo
-  (`partials/_menu_exibicao.html`, também no celular, só o ícone); saiu
-  do rodapé a pedido do usuário (07/12), que guarda só a nota da cotação.
+  a reais). A escolha (idioma e moeda) fica SÓ no botão do topo
+  (`partials/_menu_exibicao.html`); saiu do rodapé a pedido do usuário
+  (07/12), que guarda só a nota da cotação. Desenho (07/12, "outros sites
+  de skins têm botões mais bonitos"): pílula [PT | bandeira BRL ⌄] com a
+  borda e o fundo da busca e do "Entrar com Steam"; no celular, só a
+  bandeira (32 px). Bandeiras em SVG próprio (`partials/_bandeira.html`,
+  sem emoji, que vira letras no Windows). Moeda SEMPRE pelo código (BRL,
+  USD, EUR), nunca pelo símbolo, no botão e no painel (pedido do usuário:
+  "R$ trocar para BRL, os demais também").
   A moeda só aparece com cotação válida.
   JSON-LD (`priceCurrency: BRL`) não muda.
 - **Inglês (07/12, partes 1 a 5 do pedido acima; `tests/test_idioma.py`).**
@@ -753,7 +805,12 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
 - Tese do site, numa frase: o Lodout analisa o mercado de skins de CS2
   com dados públicos da Steam; cada skin tem uma nota com o porquê, além de
   preços e encomendas, sem prometer lucro. Título da home (20/11): "Entenda
-  o mercado de skins de Counter-Strike 2". No texto do site, sempre
+  o mercado de skins de Counter-Strike 2"; desde 08/12 (pedido do usuário,
+  "o atrativo do site": a nota com o porquê) é "Antes de comprar uma skin
+  de Counter-Strike 2, entenda o preço dela", e o destaque do dia mostra os
+  3 motivos da nota (`hero_base(reasons=...)`, filtro `motivo_pontos`),
+  como a imagem de compartilhamento do item (`og_cards.cartao_item(...,
+  motivos)`). No texto do site, sempre
   "Counter-Strike 2" por extenso, nunca "CS2" (pedido do usuário, 20/11). A escala da nota (0 a 100) NÃO aparece no
   texto do site, nem como "/100" (pedido do usuário, 20/11).
   Público: iniciantes em skins de CS2 (tom baixo-médio, termos explicados).

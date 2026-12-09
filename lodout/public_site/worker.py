@@ -25,7 +25,7 @@ from lodout import (
     gamedata, ranking, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
-from lodout import _paths, cotacoes, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, precos_lojas
+from lodout import _paths, cotacoes, expansao_skinstrack, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, precos_lojas
 
 # Fontes de fora da Steam (que barra a VM desde 28/11): nenhuma consulta à
 # Steam, ciclo diário, sem rodada rápida do Top 20.
@@ -522,6 +522,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
     historico_ciclos = scan_store.load_historico_ciclos()
     ritmo = _ritmo_do_ciclo(historico_ciclos)
     fonte, fator_preco = _fonte_do_ciclo(historico_ciclos)
+    reserva = False
     if fonte == "pagina":
         _logger.info("Modo 1 requisição por item (fator de preço %s)",
                      fator_preco)
@@ -551,12 +552,14 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
     if fonte == "csmarket":
         # CSMarketAPI (01/12): livro, volume e histórico por item, 1 crédito
         # cada. O Skinstrack, se tem chave, segue no preço do catálogo inteiro.
+        ctx_sk = None
         if fonte_skinstrack._chave():
             try:
                 ctx_sk = fonte_skinstrack.preparar()
                 if ctx_sk:
                     fonte_skinstrack.atualizar_catalogo(ctx_sk["itens"], ctx_sk["ts"])
             except Exception:
+                ctx_sk = None
                 _logger.warning("catálogo pelo Skinstrack falhou", exc_info=True)
         _cotacoes()
         _catalogo_csgotrader()
@@ -564,9 +567,45 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                  for n in nomes]
         prioridade = _prioridade_do_scan_anterior()
         ordem.sort(key=lambda n: prioridade.get(n, 0.0))
-        if not fonte_csmarket.preparar(ordem):
-            _logger.warning("CSMarketAPI sem dado recente: ciclo não rodou")
-            return []
+        ctx_cm = fonte_csmarket.preparar(ordem)
+        uteis = fonte_csmarket.disponiveis(ctx_cm, ordem)
+        if ordem and uteis < fonte_csmarket.RESERVA_FRACAO_MIN * len(ordem):
+            mais_novo = fonte_csmarket.dado_mais_novo(ctx_cm)
+            if ctx_sk:
+                # Reserva (08/12 + Wave 54): a fonte principal parou; o preço do
+                # dia sai do Skinstrack e os itens fora dele (ex.: 100 cápsulas)
+                # são complementados pelo CSGOTrader (100% grátis, sem inventar fila).
+                extras_ct = 0
+                try:
+                    precos_ct = fonte_csgotrader.precos_recentes()
+                    if precos_ct:
+                        extras_ct = fonte_skinstrack.complementar_com_precos(precos_ct, ordem)
+                except Exception:
+                    _logger.warning("Complemento CSGOTrader na reserva falhou", exc_info=True)
+                _logger.warning(
+                    "CSMarketAPI com preço para %d de %d itens (dado mais novo: "
+                    "%s): ciclo pela reserva (Skinstrack + %d itens via CSGOTrader)",
+                    uteis, len(ordem),
+                    time.strftime("%d/%m %H:%M UTC", time.gmtime(mais_novo))
+                    if mais_novo else "nenhum",
+                    extras_ct)
+                fonte, reserva = "skinstrack", True
+            else:
+                ctx_ct = None
+                try:
+                    precos_ct = fonte_csgotrader.precos_recentes()
+                    if precos_ct:
+                        ctx_ct = fonte_skinstrack.preparar_so_csgotrader(precos_ct, ordem)
+                except Exception:
+                    _logger.warning("Reserva de 2o nível (CSGOTrader) falhou", exc_info=True)
+                if ctx_ct:
+                    _logger.warning(
+                        "CSMarketAPI e Skinstrack indisponíveis: ciclo pela reserva "
+                        "CSGOTrader (%d itens)", len(ctx_ct.get("itens") or {}))
+                    fonte, reserva = "skinstrack", True
+                elif not ctx_cm:
+                    _logger.warning("CSMarketAPI sem dado recente: ciclo não rodou")
+                    return []
         _precos_lojas(ordem)
     if ritmo > 1.0:
         _logger.info("Ciclo anterior levou 429: ritmo %.2fx", ritmo)
@@ -664,7 +703,15 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         if falhas:
             _logger.info("Sem resultado neste ciclo (%d): %s", len(falhas),
                          ", ".join(falhas[:30]))
-        resultados = novos + mantidos
+        resultados_base = novos + mantidos
+        extras_expansao: list[dict] = []
+        if novos:
+            try:
+                ja_res = {r["name"] for r in resultados_base if r.get("name")}
+                extras_expansao = expansao_skinstrack.avaliar_expansao(ja_res)
+            except Exception:
+                _logger.warning("Expansão Skinstrack falhou", exc_info=True)
+        resultados = resultados_base + extras_expansao
         if novos:
             scan_store.save_last_scan("Todas as categorias", resultados)
             # Ordena ANTES de cortar: `resultados` vem na ordem do scan
@@ -683,12 +730,18 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
             ranking.save_snapshot(ordenados[:_TOP_RANKING])
             # Nota de TODOS os itens, para o gráfico da nota (até 1 ano) e o
             # Ranking de 90 dias / 1 ano (notas_historico.py, pedido 17/11).
-            notas_historico.gravar_snapshot({"ts": time.time(), "items": [
+            ts_foto = time.time()
+            if reserva:
+                try:
+                    fonte_csmarket.registrar_reserva(ts_foto)
+                except OSError:
+                    _logger.warning("hora da reserva não gravada", exc_info=True)
+            notas_historico.gravar_snapshot({"ts": ts_foto, "items": [
                 {"name": r["name"], "score": int(r.get("score") or 0), "position": i + 1}
                 for i, r in enumerate(ordenados) if r.get("name")]})
             try:
                 from lodout.public_site import oportunidades_alerta
-                oportunidades_alerta.verificar_e_enviar(resultados)
+                oportunidades_alerta.verificar_e_enviar(resultados_base)
             except Exception:
                 _logger.exception("Falha silenciosa ao processar alerta de oportunidades Discord")
             # Wave 19 (05/12): alerta pessoal dos favoritos no Discord de
@@ -716,6 +769,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                 "abortado": bool(relatorio.get("abortado")),
                 "encerrou_por_429": bool(relatorio.get("encerrou_por_429")),
                 "fonte": fonte,
+                "reserva": reserva,
                 "em_espera": em_espera,
                 "comparacao_fontes": relatorio.get("comparacao_fontes"),
             })
@@ -843,6 +897,11 @@ def _catalogo_csgotrader() -> None:
         fonte_csgotrader.atualizar_catalogo()
     except Exception:
         _logger.warning("catálogo pelo CSGOTrader falhou", exc_info=True)
+    try:
+        from lodout import notas_catalogo
+        notas_catalogo.atualizar_notas_catalogo(baixar_csgotrader=False)
+    except Exception:
+        _logger.warning("notas do catálogo amplo falharam", exc_info=True)
 
 
 def _precos_lojas(ordem: "list[str]") -> None:
@@ -851,6 +910,7 @@ def _precos_lojas(ordem: "list[str]") -> None:
     aqui nunca derruba o ciclo."""
     try:
         precos_lojas.atualizar_pelos_arquivos()
+        precos_lojas.atualizar_pricempire()
         precos_lojas.atualizar_pela_api(ordem)
     except Exception:
         _logger.warning("preço das lojas falhou", exc_info=True)
@@ -1057,10 +1117,19 @@ def rodada_top() -> "list[dict]":
         # Rodada rápida pelo CSMarketAPI (01/12): 1 crédito por item, sem
         # histórico novo e sem apagar o `ultimo_ciclo` do painel de
         # cobertura (o gasto fica em `ultima_rodada_top` no estado).
+        # Fonte parada (sondagem de 08/12): a rodada não tem reserva, então
+        # espera a coleta diária achar dado fresco em vez de gastar crédito
+        # e registrar uma rodada vazia a cada 6 h.
+        if fonte_csmarket.fonte_parada():
+            _logger.info("Rodada rápida: fonte principal parada; pulando")
+            return []
         if not fonte_csmarket.preparar(
                 nomes, renovar_h=_TOP_CSMARKET_RENOVA_H,
                 com_historico=False, registrar_em="ultima_rodada_top"):
             _logger.info("Rodada rápida: CSMarketAPI sem dado recente")
+            return []
+        if fonte_csmarket.fonte_parada():
+            _logger.info("Rodada rápida: a sondagem achou a fonte parada; pulando")
             return []
         fonte_rapida = "csmarket"
     inicio = time.time()

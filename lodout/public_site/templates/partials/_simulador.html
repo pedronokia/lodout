@@ -51,6 +51,6 @@
     </div>
   </div>
   <p class="visualmente-oculto" aria-live="polite" data-copiado></p>
-  <p class="conta-revenda-nota"><a href="{{ url_for('glossario') }}#termo-taxa">{{ t('Taxa da Steam') }}</a> {{ t('de {n}% incluída. Não é previsão. Revenda não é imediata: a Steam só libera o item após a data indicada no inventário', n=taxa_steam_pct|string|trad) }} (<a href="https://help.steampowered.com/{{ 'en' if idioma == 'en' else 'pt-br' }}/faqs/view/451E-96B3-D194-50FC" target="_blank" rel="noopener">{{ t('regras da Steam') }}</a>).</p>
+  <p class="conta-revenda-nota"><a href="{{ url_for('glossario') }}#termo-taxa">{{ t('Taxa da Steam') }}</a> {{ t('de {n}% incluída. Não é previsão. Revenda não é imediata: a Steam só libera o item após a data indicada no inventário', n=taxa_steam_pct|string|trad) }} (<a href="https://help.steampowered.com/{{ 'en' if idioma == 'en' else 'pt-br' }}/faqs/view/451E-96B3-D194-50FC" target="_blank" rel="noopener">{{ t('regras da Steam') }}</a>).{% if item.price %} · <a href="{{ url_for('calculadora_page', steam='%.2f'|format(item.price), item=item.name) }}">{{ t('Abrir na calculadora completa') }}</a>{% endif %}</p>
 </section>
 {% endif %}

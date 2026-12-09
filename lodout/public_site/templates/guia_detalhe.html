@@ -54,13 +54,69 @@
       <div class="guia-meta-barra">
         {% if idade %}<span class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</span>{% endif %}
         <a class="link-com-seta" href="{{ url_for('index', **guia.link_filtro) }}">{{ t('Abrir no catálogo filtrado') }} {{ icone("seta-direita") }}</a>
+        {% if guia.slug == 'mais-baratos-fora-da-steam' %}
+        <a class="link-com-seta" href="{{ url_for('calculadora_page') }}">{{ t('Simular taxas na calculadora') }} {{ icone("seta-direita") }}</a>
+        {% endif %}
       </div>
     </header>
 
     {% if itens %}
-    <ol class="guia-lista-itens">
+    <section class="caixas-controles guia-ofertas-controles" aria-label="{{ t('Filtrar e ordenar lista') }}">
+      {% if guia.slug == 'mais-baratos-fora-da-steam' %}
+      {% set n_skins = itens|selectattr('grupo_oferta', 'equalto', 'skin')|list|length %}
+      {% set n_conts = itens|selectattr('grupo_oferta', 'equalto', 'container')|list|length %}
+      <div class="caixas-abas" role="group" aria-label="{{ t('Filtrar ofertas por tipo') }}">
+        <button type="button" class="caixas-aba caixas-aba-ativa" data-filtro-status="todas" aria-pressed="true">{{ t('Todos') }} <span class="caixas-aba-n">{{ itens|length }}</span></button>
+        <button type="button" class="caixas-aba" data-filtro-status="skin" aria-pressed="false">{{ t('Skins') }} <span class="caixas-aba-n">{{ n_skins }}</span></button>
+        <button type="button" class="caixas-aba" data-filtro-status="container" aria-pressed="false">{{ t('Caixas e cápsulas') }} <span class="caixas-aba-n">{{ n_conts }}</span></button>
+      </div>
+      {% elif guia.slug == 'melhores-rifles' %}
+      <div class="caixas-abas" role="group" aria-label="{{ t('Filtrar por rifle') }}">
+        <button type="button" class="caixas-aba caixas-aba-ativa" data-filtro-status="todas" aria-pressed="true">{{ t('Todos') }} <span class="caixas-aba-n">{{ itens|length }}</span></button>
+        <button type="button" class="caixas-aba" data-filtro-status="ak47" aria-pressed="false">AK-47</button>
+        <button type="button" class="caixas-aba" data-filtro-status="m4a1s" aria-pressed="false">M4A1-S</button>
+        <button type="button" class="caixas-aba" data-filtro-status="m4a4" aria-pressed="false">M4A4</button>
+        <button type="button" class="caixas-aba" data-filtro-status="awp" aria-pressed="false">AWP</button>
+      </div>
+      {% else %}
+      <span class="caixas-contagem-viva guia-contagem-esq" id="caixas-contagem-viva" aria-live="polite" hidden></span>
+      {% endif %}
+      <div class="caixas-filtros-dir">
+        <label class="caixas-busca-wrap">
+          <span class="visualmente-oculto">{{ t('Filtrar item pelo nome') }}</span>
+          <input id="caixas-busca" class="caixas-busca-input" type="search" placeholder="{{ t('Filtrar item...') }}" autocomplete="off">
+        </label>
+        <div class="caixas-ordenar" role="group" aria-label="{{ t('Ordenar lista') }}">
+          {% if guia.slug == 'mais-baratos-fora-da-steam' %}
+          <button type="button" class="caixas-ord-btn caixas-ord-ativa" data-ordenar="desconto" aria-pressed="true">{{ t('Maior desconto') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="nota" aria-pressed="false">{{ t('Maior nota') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="preco" aria-pressed="false">{{ t('Menor preço') }}</button>
+          {% elif guia.slug == 'abaixo-da-media' %}
+          <button type="button" class="caixas-ord-btn caixas-ord-ativa" data-ordenar="nota" aria-pressed="true">{{ t('Maior nota') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="desvio" aria-pressed="false">{{ t('Maior queda') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="preco" aria-pressed="false">{{ t('Menor preço') }}</button>
+          {% elif guia.slug == 'perto-da-buff163' %}
+          <button type="button" class="caixas-ord-btn caixas-ord-ativa" data-ordenar="premio" aria-pressed="true">{{ t('Mais próximos') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="nota" aria-pressed="false">{{ t('Maior nota') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="preco" aria-pressed="false">{{ t('Menor preço') }}</button>
+          {% else %}
+          <button type="button" class="caixas-ord-btn caixas-ord-ativa" data-ordenar="nota" aria-pressed="true">{{ t('Maior nota') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="preco" aria-pressed="false">{{ t('Menor preço') }}</button>
+          <button type="button" class="caixas-ord-btn" data-ordenar="preco-desc" aria-pressed="false">{{ t('Maior preço') }}</button>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+    <ol class="guia-lista-itens" id="caixas-lista" data-ordem-padrao="{{ 'desconto' if guia.slug == 'mais-baratos-fora-da-steam' else ('premio' if guia.slug == 'perto-da-buff163' else 'nota') }}">
       {% for c in itens %}
-      <li class="card guia-item-linha">
+      <li class="card guia-item-linha"
+          data-caixa-status="{{ c.grupo_oferta if guia.slug == 'mais-baratos-fora-da-steam' else (c.arma_grupo if guia.slug == 'melhores-rifles' else 'item') }}"
+          data-caixa-nome="{{ (c.name_fmt ~ ' ' ~ c.name)|lower }}"
+          data-caixa-nota="{{ c.score or 0 }}"
+          data-caixa-preco="{{ '%.4f'|format((c.melhor_loja.preco_reais if c.melhor_loja else c.price) or 0) }}"
+          data-caixa-desconto="{{ '%.2f'|format(c.melhor_loja.desconto_pct if c.melhor_loja else 0) }}"
+          data-caixa-desvio="{{ c.desvio_media_pct or 0 }}"
+          data-caixa-premio="{{ '%.2f'|format(c.buff163_cmp.premio_pct if c.buff163_cmp else 999) }}">
         <a class="guia-item-principal" href="{{ url_for('item_detail', name=c.name) }}">
           <span class="icone-item-quadro{{ ' icone-item-quadro-com-imagem' if c.icon_url else '' }}{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}" aria-hidden="true">
             <span class="icone-item-placeholder"></span>
@@ -69,17 +125,40 @@
             {% endif %}
           </span>
           <span class="guia-item-info">
-            <strong class="guia-item-nome" translate="no">{{ c.name_fmt }}</strong>
+            <strong class="guia-item-nome" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</strong>
             <span class="guia-item-detalhe">{% if c.reasons %}{{ c.reasons[0]|motivo_fmt }}{% elif c.case_label %}{{ c.case_label|rotulo_caixa_curto(c.name) }}{% else %}{{ t('Sem fator em destaque') }}{% endif %}</span>
           </span>
         </a>
         <div class="guia-item-metricas">
+          {% if c.melhor_loja %}
+          <div class="guia-item-desconto-bloco">
+            <span class="guia-item-steam-ref">{{ t('Steam: {preco}', preco=c.price_fmt) }}</span>
+            <span class="guia-item-loja-preco">
+              <strong>{{ c.melhor_loja.preco_txt }}</strong>
+              <span class="guia-desconto-selo">−{{ c.melhor_loja.desconto_int }}%</span>
+            </span>
+          </div>
+          <a class="guia-calc-link" href="{{ c.melhor_loja.url_calc }}" title="{{ t('Simular taxas e margem na calculadora') }}">{{ t('Simular') }}</a>
+          <a class="guia-loja-link" href="{{ c.melhor_loja.url_ir }}" target="_blank" rel="nofollow sponsored noopener">{{ t('Ver na {loja}', loja=c.melhor_loja.loja_nome) }} {{ icone("seta-direita") }}</a>
+          {% elif c.buff163_cmp %}
+          <div class="guia-item-desconto-bloco">
+            <span class="guia-item-steam-ref">{{ t('Buff163: {preco}', preco=c.buff163_cmp.preco_txt) }}</span>
+            <span class="guia-item-loja-preco">
+              <strong>{{ c.price_fmt }}</strong>
+              <span class="guia-desconto-selo">Steam {{ ('+' ~ c.buff163_cmp.premio_int) if c.buff163_cmp.premio_int > 0 else c.buff163_cmp.premio_int }}%</span>
+            </span>
+          </div>
+          <a class="guia-calc-link" href="{{ c.buff163_cmp.url_calc }}" title="{{ t('Simular taxas e margem na calculadora') }}">{{ t('Simular') }}</a>
+          {% else %}
+          {% if c.desvio_media_pct %}<span class="guia-media-selo">{{ t('−{pct}% vs. média', pct=c.desvio_media_pct) }}</span>{% endif %}
           <span class="guia-item-preco">{{ c.price_fmt }}</span>
-          <span class="nota nota-mini nota-{{ c.score|nota_classe }}" title="{{ t('Nota de hoje') }}"><span class="nota-numero">{{ c.score }}</span></span>
+          {% endif %}
+          <span class="nota nota-mini{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota de hoje') }}: {{ c.score }}" aria-label="{{ t('{rotulo} {n} de 100', rotulo=t('Nota de hoje'), n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>
         </div>
       </li>
       {% endfor %}
     </ol>
+    <p class="status status-vazio" id="caixas-vazio" hidden>{{ t('Nenhum item corresponde a este filtro.') }}</p>
     {% else %}
     <p class="status status-vazio">{{ t('Nenhum item atende a este critério na coleta atual.') }}</p>
     {% endif %}
@@ -104,5 +183,8 @@
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>
     {% include "partials/_rodape_links.html" %}
   </footer>
+  {% if itens %}
+  <script src="{{ static_v('caixas.js') }}" defer></script>
+  {% endif %}
 </body>
 </html>

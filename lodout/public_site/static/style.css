@@ -456,245 +456,11 @@ summary:focus-visible,
 
 /* Dentro de uma frase (guia da nota na home), o link segue a altura da
    linha: os 44px mínimos de link isolado abriam um vão na última linha. */
-/* Link dentro de uma frase (guia da nota na home), o link segue a altura da
-   linha: os 44px m?nimos de link isolado abriam um v?o na ?ltima linha. */
 .ajuda-nota .link-com-seta,
 .home-tese-texto .link-com-seta {
   display: inline;
   min-height: 0;
   white-space: nowrap;
-}
-
-/* Hero home (Base-inspired): eyebrow + CTAs + trust stats */
-.home-tese-eyebrow {
-  margin: 0 0 var(--sp-2);
-  color: var(--text-muted);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.home-tese-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-3);
-  margin: var(--sp-5) 0 0;
-}
-
-.home-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  text-decoration: none;
-  border: 1px solid transparent;
-  transition: background-color var(--dur-base) var(--ease-standard), border-color var(--dur-base) var(--ease-standard), color var(--dur-base) var(--ease-standard), box-shadow var(--dur-base) var(--ease-standard), transform var(--dur-base) var(--ease-standard);
-}
-
-.home-cta:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.home-cta-primaria {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-}
-
-.home-cta-primaria:hover {
-  background: #1D4ED8;
-  color: #ffffff;
-  transform: translateY(-1px);
-}
-
-.home-cta-secundaria {
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text);
-  border-color: var(--border);
-}
-
-.home-cta-secundaria:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-strong);
-  color: var(--text-bright);
-}
-
-.home-stats {
-  margin: 0 0 var(--sp-6);
-}
-
-.home-stats-grid {
-  margin: 0;
-}
-
-.home-stats-grid .home-stat {
-  min-width: 0;
-}
-
-.home-stats-grid .card-sub {
-  color: var(--text-muted);
-  font-size: var(--fs-xs);
-  line-height: 1.4;
-}
-
-/* Confian?a / fechamento (Base-like: prova + CTA final) */
-.home-secao-cabecalho {
-  margin: 0 0 var(--sp-4);
-}
-
-.home-secao-titulo {
-  margin: 0;
-  color: var(--text-bright);
-  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-.home-confianca {
-  margin: var(--sp-8) 0 var(--sp-6);
-}
-
-.home-confianca-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-4);
-}
-
-.home-confianca-card {
-  min-width: 0;
-}
-
-.home-confianca-texto {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  line-height: 1.6;
-}
-
-.home-confianca-texto .link-com-seta {
-  display: inline;
-  min-height: 0;
-  white-space: nowrap;
-}
-
-.home-fechamento {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-5);
-  margin: var(--sp-6) 0 var(--sp-8);
-  padding: var(--sp-6);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: linear-gradient(145deg, rgba(21, 28, 42, 0.9) 0%, rgba(16, 21, 32, 0.9) 100%);
-}
-
-.home-fechamento-conteudo {
-  max-width: 720px;
-}
-
-.home-fechamento-texto {
-  margin: var(--sp-2) 0 0;
-  color: var(--text-muted);
-  font-size: var(--fs-base);
-  line-height: 1.6;
-}
-
-.home-fechamento-acoes {
-  margin: 0;
-}
-
-@media (max-width: 900px) {
-  .home-confianca-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Home: se??o de caminhos por inten??o (Base-like). */
-.home-caminhos {
-  margin: var(--sp-6) 0;
-}
-
-.home-caminhos-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-4);
-}
-
-.home-caminho {
-  min-width: 0;
-}
-
-.home-caminho-topo {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-2);
-  color: var(--accent-bright);
-}
-
-.home-caminho-topo .card-label {
-  color: var(--text-bright);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-
-.home-caminho-texto {
-  margin: 0 0 var(--sp-3);
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  line-height: 1.6;
-}
-
-.home-caminho .link-com-seta {
-  margin-top: auto;
-}
-
-/* CTA expl?cito no destaque da home */
-.home-hero-link-acao {
-  border-color: rgba(255,255,255,0.14);
-  background: rgba(255,255,255,0.04);
-}
-.home-hero-link-acao:hover {
-  background: rgba(37,99,235,0.14);
-}
-
-@media (max-width: 640px) {
-  .home-tese-acoes {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .home-cta {
-    justify-content: center;
-    width: 100%;
-  }
-  .home-fechamento {
-    padding: var(--sp-4);
-  }
-}
-
-@media (max-width: 900px) {
-  .home-caminhos-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-cta {
-    transition: none;
-  }
-  .home-cta-primaria:hover {
-    transform: none;
-  }
 }
 
 .link-com-seta {
@@ -1922,112 +1688,6 @@ footer.rodape .rodape-base a:hover {
 /* Controle segmentado da Apple: trilho cinza, item escolhido em
    branco com sombra suave. */
 .seletor-visao {
-
-/* Density selector (Base-inspired: compact/cozy/comfortable) */
-.seletor-densidade {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 16px;
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-}
-
-.densidade-rotulo {
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.btn-densidade {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.btn-densidade:hover {
-  background: var(--surface-hover);
-  color: var(--text);
-  border-color: var(--border);
-}
-
-.btn-densidade:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.btn-densidade[aria-pressed="true"] {
-  background: var(--accent-soft);
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-.btn-densidade svg {
-  width: 20px;
-  height: 20px;
-}
-
-/* Table density classes */
-.tabela-candidatos.tabela-densidade-compacta tbody td {
-  padding: 4px 8px;
-  font-size: var(--fs-xs);
-}
-
-.tabela-candidatos.tabela-densidade-compacta .icone-item {
-  width: 16px;
-  height: 16px;
-}
-
-.tabela-candidatos.tabela-densidade-compacta .celula-item-principal {
-  gap: 6px;
-}
-
-.tabela-candidatos.tabela-densidade-confortavel tbody td {
-  padding: 8px 12px;
-  font-size: var(--fs-sm);
-}
-
-.tabela-candidatos.tabela-densidade-confortavel .icone-item {
-  width: 20px;
-  height: 20px;
-}
-
-.tabela-candidatos.tabela-densidade-espacosa tbody td {
-  padding: 12px 16px;
-  font-size: var(--fs-base);
-}
-
-.tabela-candidatos.tabela-densidade-espacosa .icone-item {
-  width: 24px;
-  height: 24px;
-}
-
-.tabela-candidatos.tabela-densidade-espacosa .celula-item-principal {
-  gap: 10px;
-}
-
-/* Show density selector only in list mode */
-.faixa-lista .seletor-densidade {
-  display: inline-flex;
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .btn-densidade {
-    transition: none;
-  }
-}
-
   display: inline-flex;
   gap: 2px;
   padding: 2px;
@@ -2152,28 +1812,6 @@ table.tabela-candidatos tbody tr {
 
 /* Hover: destaque da linha inteira + elevação sutil. */
 table.tabela-candidatos tbody tr:hover {
-
-/* Keyboard navigation focus state (Base-inspired: visible focus ring on row) */
-.tabela-candidatos tbody tr.linha-focada {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-  background: var(--accent-soft);
-  z-index: 1;
-}
-
-/* Ensure focus is visible even when not hovered */
-.tabela-candidatos tbody tr.linha-focada:focus-within {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-
-/* Reduce motion: instant scroll for keyboard nav */
-@media (prefers-reduced-motion: reduce) {
-  .tabela-candidatos tbody tr.linha-focada {
-    scroll-behavior: auto;
-  }
-}
-
   background: var(--surface-hover);
 }
 
@@ -2540,6 +2178,14 @@ table.tabela-itens th.celula-sparkline { white-space: nowrap; }
   border-radius: var(--radius-sm);
   background: var(--bg-elevated);
   box-shadow: var(--shadow-md);
+}
+
+/* popover.js põe esta classe quando a caixa, aberta para a direita do
+   botão, passaria da borda da tela (a 390 px o botão "Cores da borda" fica
+   à direita da barra e a caixa abria 145 px para fora). */
+html .popover-legenda.popover-legenda-a-direita .popover-legenda-conteudo {
+  left: auto;
+  right: 0;
 }
 
 .popover-legenda-titulo {
@@ -7065,78 +6711,6 @@ padding-top: 10vh;
 .spotlight-overlay[hidden] {
 display: none !important;
 }
-.botao-spotlight-gatilho {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-height: 44px;
-  padding: 0 var(--sp-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.botao-spotlight-gatilho:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-strong);
-}
-
-.botao-spotlight-gatilho:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-/* Keyboard shortcuts help button */
-.botao-atalhos-ajuda {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.botao-atalhos-ajuda:hover {
-  background: var(--surface-hover);
-  color: var(--text);
-  border-color: var(--border-strong);
-}
-
-.botao-atalhos-ajuda:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.botao-atalhos-ajuda svg {
-  width: 20px;
-  height: 20px;
-}
-
-/* Mobile: hide text, show only icon */
-@media (max-width: 640px) {
-  .botao-spotlight-gatilho .spotlight-gatilho-txt {
-    display: none;
-  }
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .botao-spotlight-gatilho,
-  .botao-atalhos-ajuda {
-    transition: none;
-  }
-}
-
 .spotlight-modal {
 width: 92%;
 max-width: 620px;
@@ -16839,17 +16413,42 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     width: 160px;
     height: 160px;
   }
-  /* 07/12: idioma e moeda só no topo (saiu do rodapé); no celular, só o
-     globo, no tamanho dos outros controles da barra (32 px, ícone 13). */
+  /* 07/12: idioma e moeda só no topo (saiu do rodapé); no celular, só a
+     bandeira da moeda, na pílula de 32 px dos outros controles da barra. */
   html body header.topo .exibicao-pill {
-    min-height: 32px;
-    min-width: 32px;
+    width: 32px;
+    height: 32px;
     padding: 0;
     justify-content: center;
   }
-  html body header.topo .exibicao-pill .icone-ui { width: 13px; height: 13px; }
-  html body header.topo .exibicao-pill .exibicao-txt,
-  html body header.topo .exibicao-pill .exibicao-seta { display: none; }
+  html body header.topo .exibicao-pill > :not(.bandeira):not(.visualmente-oculto) { display: none; }
+  html body header.topo .menu-exibicao { margin-right: 6px; }
+
+  /* Gráfico de preço e nota do item: o SVG tem 640 de largura e encolhe
+     para caber (escala ~0,5 a 390 px). A fonte do eixo dobra para dar
+     ~12 px na tela; sem a altura mínima, o desenho (que mantém a
+     proporção) não fica entre duas faixas vazias. */
+  html body .grafico-duplo-eixo {
+    font-size: var(--fs-titulo);
+    stroke-width: 6px;
+  }
+
+  html body .grafico-duplo {
+    min-height: 0;
+  }
+
+  /* Guias: preço em cima da nota, à direita. Lado a lado, os dois tomavam
+     ~120 px e o nome quebrava em três linhas. */
+  html body .pagina-guia-detalhe li.card.guia-item-linha {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  html body .pagina-guia-detalhe .guia-item-metricas {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
@@ -23538,6 +23137,54 @@ main#conteudo {
   margin-top: var(--sp-2);
 }
 
+/* "Por quê" do destaque da home (08/12): os 3 motivos que mais somaram,
+   com a mesma etiqueta de pontos do "Por quê" do item. */
+.hero-motivos {
+  display: grid;
+  gap: 6px;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-motivo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.hero-motivo-pts {
+  flex: 0 0 auto;
+  min-width: 3.2em;
+  padding: 1px 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.hero-motivo-pts-pos {
+  background: rgba(57, 194, 102, 0.14);
+  color: var(--positive-selo);
+}
+
+.hero-motivo-pts-neg {
+  background: rgba(255, 110, 112, 0.14);
+  color: var(--danger-selo);
+}
+
+.hero-motivos-link {
+  display: inline-flex;
+  margin-top: var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
 .hero-item .titulo-desgaste {
   margin-top: 6px;
 }
@@ -24474,12 +24121,15 @@ footer.rodape .rodape-moeda-nota {
   font-size: var(--fs-2xs);
   color: var(--text-muted);
 }
-/* 07/12: idioma e moeda no topo ([globo PT · R$ ▾]). Mesmo desenho do
+/* 07/12: idioma e moeda no topo ([PT | bandeira BRL ▾]). Mesmo desenho do
    menu da conta: <details>, painel à direita, opção atual com check. */
 .menu-exibicao {
   position: relative;
   display: inline-flex;
 }
+/* Espaço até o "Entrar com Steam" / menu da conta (o .entrar-cta não tem
+   gap; sem isto os dois botões ficavam colados). */
+header.topo .menu-exibicao { margin-right: 8px; }
 .menu-exibicao > summary {
   list-style: none;
   cursor: pointer;
@@ -24487,27 +24137,67 @@ footer.rodape .rodape-moeda-nota {
 }
 .menu-exibicao > summary::-webkit-details-marker { display: none; }
 .menu-exibicao > summary::marker { content: ""; }
+/* Pílula (07/12, "outros sites de skins têm botões mais bonitos"): mesma
+   borda, fundo e altura da busca e do "Entrar com Steam", ao lado dela.
+   [PT | bandeira BRL ⌄]; o código fica em caixa alta e números de largura
+   fixa, para o botão não mudar de tamanho ao trocar de moeda. */
 header.topo .exibicao-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  color: var(--chrome-texto);
-  font-size: var(--fs-2xs);
+  gap: 7px;
+  height: 32px;
+  padding: 0 9px 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.028);
+  color: #B4BDCB;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-header.topo .exibicao-pill .icone-ui { width: 16px; height: 16px; }
-header.topo .exibicao-pill:hover { color: var(--chrome-texto-forte); }
+header.topo .exibicao-pill:hover {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #D4DCE7;
+}
 header.topo .exibicao-pill:focus-visible { outline: 2px solid var(--chrome-foco); outline-offset: 2px; }
 header.topo .menu-exibicao[open] > .exibicao-pill {
-  background: rgba(255, 255, 255, 0.085);
-  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.18);
   color: var(--text-bright);
 }
+.exibicao-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.exibicao-moeda { margin-left: -1px; }
+header.topo .exibicao-pill > .icone-ui {
+  width: 12px;
+  height: 12px;
+  margin-left: -1px;
+  color: #7A8494;
+  transition: transform 0.15s ease;
+}
+header.topo .menu-exibicao[open] > .exibicao-pill > .icone-ui { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  header.topo .exibicao-pill > .icone-ui { transition: none; }
+}
+/* Bandeira em círculo: o anel de 1px separa o branco (EUA) e o azul
+   escuro (UE) do fundo do topo. */
+.bandeira {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.bandeira svg { width: 100%; height: 100%; display: block; }
 .menu-exibicao-painel {
   position: absolute;
   top: calc(100% + 6px);
@@ -24542,7 +24232,6 @@ header.topo .menu-exibicao[open] > .exibicao-pill {
 .menu-exibicao-painel a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   min-height: 36px;
   padding: 0 10px;
@@ -24556,6 +24245,40 @@ header.topo .menu-exibicao[open] > .exibicao-pill {
 .menu-exibicao-painel a:hover { background: var(--surface-hover); color: var(--text-bright); }
 .menu-exibicao-painel a[aria-current="true"] { color: var(--text-bright); }
 .menu-exibicao-painel a .icone-ui { width: 14px; height: 14px; color: var(--accent-bright); }
+.menu-exibicao-painel .exibicao-rotulo { flex: 1; }
+.menu-exibicao-painel .bandeira { width: 18px; height: 18px; }
+.exibicao-codigo-moeda {
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.menu-exibicao-painel a[aria-current="true"] .exibicao-codigo-moeda { color: var(--text); }
+/* Código do idioma numa etiqueta do mesmo tamanho da bandeira das moedas,
+   para os rótulos das duas listas começarem na mesma coluna. */
+.exibicao-codigo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 18px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  line-height: 1;
+}
+/* A bandeira ocupa a mesma largura do código do idioma (22 px), para os
+   nomes das duas listas ficarem na mesma coluna. */
+.menu-exibicao-painel .bandeira { margin: 0 2px; }
+.bandeira[hidden], .exibicao-codigo[hidden] { display: none; }
+.menu-exibicao-painel a[aria-current="true"] .exibicao-codigo {
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+}
 .menu-exibicao-painel a:focus-visible { outline: 2px solid var(--chrome-foco); outline-offset: -2px; }
 /* Sugestão do inglês a quem tem o navegador em inglês (07/12). */
 .sugestao-idioma {
@@ -24685,199 +24408,8 @@ table.tabela-comparar .celula-comparar-cabecalho .pipe-colado {
 }
 
 
-/* === WAVE 41: SELETOR DE IDIOMA E MOEDA MINIMALISTA (ISO BRL/USD/EUR) ===
-   Inspirado nos seletores minimalistas de plataformas modernas de skins e
-   fintech (CSFloat, Skinport, Linear/Apple dark): gatilho retangular 8px
-   alinhado a busca (32px) com codigo ISO (PT / BRL) e painel segmentado
-   compacto em vidro escuro, sem lista vertical verbosa. */
-header.topo .exibicao-pill {
-  height: 32px;
-  min-height: 32px;
-  padding: 0 9px 0 8px;
-  gap: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.028);
-  color: rgba(220, 228, 240, 0.78);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif;
-  font-size: var(--fs-2xs);
-  font-weight: 500;
-  font-feature-settings: normal;
-  letter-spacing: 0.015em;
-  line-height: 1;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-header.topo .exibicao-pill:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
-}
-
-header.topo .menu-exibicao[open] > .exibicao-pill {
-  background: rgba(255, 255, 255, 0.085);
-  border-color: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-}
-
-header.topo .exibicao-pill .icone-ui {
-  width: 14px;
-  height: 14px;
-  opacity: 0.72;
-}
-
-header.topo .exibicao-pill:hover .icone-ui,
-header.topo .menu-exibicao[open] > .exibicao-pill .icone-ui {
-  opacity: 1;
-}
-
-header.topo .exibicao-txt {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-header.topo .exibicao-sep {
-  color: rgba(255, 255, 255, 0.28);
-  font-weight: 400;
-}
-
-header.topo .exibicao-seta {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 1px;
-  color: rgba(255, 255, 255, 0.45);
-  transition: transform 0.16s ease, color 0.15s ease;
-}
-
-header.topo .exibicao-seta .icone-ui {
-  width: 11px;
-  height: 11px;
-  opacity: 1;
-}
-
-header.topo .menu-exibicao[open] > .exibicao-pill .exibicao-seta {
-  transform: rotate(180deg);
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.menu-exibicao-painel {
-  top: calc(100% + 8px);
-  min-width: 236px;
-  padding: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 12px;
-  background: rgba(14, 18, 27, 0.96);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif;
-  font-size: var(--fs-2xs);
-  font-feature-settings: normal;
-}
-
-.menu-exibicao-bloco {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.menu-exibicao-divisor {
-  height: 1px;
-  margin: 10px 0;
-  background: rgba(255, 255, 255, 0.07);
-}
-
-.menu-exibicao-titulo {
-  margin: 0 2px;
-  color: rgba(220, 228, 240, 0.48);
-  font-size: 0.85em;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  line-height: 1.2;
-}
-
-.menu-exibicao-painel ul.menu-exibicao-seg {
-  display: grid;
-  gap: 3px;
-  padding: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.065);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.menu-exibicao-painel ul.menu-exibicao-seg-idioma {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.menu-exibicao-painel ul.menu-exibicao-seg-moeda {
-  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
-}
-
-.menu-exibicao-painel ul.menu-exibicao-seg a {
-  justify-content: center;
-  min-height: 32px;
-  padding: 5px 8px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: rgba(220, 228, 240, 0.68);
-  font-size: var(--fs-2xs);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  text-align: center;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-}
-
-.menu-exibicao-painel ul.menu-exibicao-seg-moeda a {
-  flex-direction: column;
-  gap: 2px;
-  min-height: 44px;
-  padding: 6px 4px;
-}
-
-.menu-exibicao-painel .exibicao-moeda-cod {
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  line-height: 1.1;
-}
-
-.menu-exibicao-painel .exibicao-moeda-simb {
-  color: rgba(220, 228, 240, 0.42);
-  font-size: 0.85em;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.menu-exibicao-painel ul.menu-exibicao-seg a:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #ffffff;
-}
-
-.menu-exibicao-painel ul.menu-exibicao-seg a[aria-current="true"] {
-  background: rgba(255, 255, 255, 0.105);
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.10);
-}
-
-.menu-exibicao-painel ul.menu-exibicao-seg-moeda a[aria-current="true"] {
-  background: color-mix(in srgb, var(--accent) 16%, rgba(255, 255, 255, 0.05));
-  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
-}
-
-.menu-exibicao-painel ul.menu-exibicao-seg-moeda a[aria-current="true"] .exibicao-moeda-simb {
-  color: var(--accent-bright);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  header.topo .exibicao-pill,
-  header.topo .exibicao-seta,
-  .menu-exibicao-painel ul.menu-exibicao-seg a {
-    transition: none;
-  }
-}
+/* Wave 41 (seletor segmentado de idioma e moeda) saiu em 07/12: o usuário
+   escolheu o botão com bandeira (ver .exibicao-pill mais acima). */
 
 /* =====================================================================
    Wave 42 (Fase 0 + Fase 1): gráfico duplo (preço + nota), alertas
@@ -25091,6 +24623,12 @@ table.tabela-candidatos[hidden],
   font-size: var(--fs-2xs);
   font-family: var(--font-mono, inherit);
   font-variant-numeric: tabular-nums;
+  /* Contorno da cor do cartão: o rótulo fica dentro do gráfico e precisa
+     ler bem por cima da área e das linhas. */
+  paint-order: stroke fill;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 
 .grafico-duplo-eixo-preco {
@@ -25399,7 +24937,7 @@ footer.rodape a.rodape-donate:hover .rodape-donate-coracao,
    1. Gaveta de motivos expandida no cartão (.detalhe-motivo-cartao)
    2. Barra de controles da lista (Filtros, Favoritos, Cores da borda)
       + Popover de Raridade da skin (.popover-legenda)
-   3. Seletor Idioma/Moeda unificado (.menu-exibicao-painel)
+   3. (Seletor Idioma/Moeda: saiu em 07/12, ficou o botão com bandeira)
    4. Menu dropdown da conta (.menu-conta-lista)
    5. Cabeçalho e patente em /conta (.conta-identidade / .conta-patente-link)
    ===================================================================== */
@@ -25594,53 +25132,6 @@ footer.rodape a.rodape-donate:hover .rodape-donate-coracao,
 
 .popover-legenda .popover-legenda-lista .icone-item-placeholder::before {
   display: none;
-}
-
-/* 3. Seletor Idioma / Moeda (.menu-exibicao-painel): mesmo thumb elevado nas duas linhas */
-.menu-exibicao-painel {
-  padding: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 12px;
-  background: rgba(15, 20, 30, 0.96);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-.menu-exibicao-painel .menu-exibicao-titulo {
-  margin-bottom: 6px;
-  color: rgba(190, 202, 220, 0.56);
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-}
-
-.menu-exibicao-painel ul.menu-exibicao-seg {
-  gap: 3px;
-  padding: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.055);
-  border-radius: 9px;
-  background: rgba(0, 0, 0, 0.24);
-}
-
-.menu-exibicao-painel ul.menu-exibicao-seg a {
-  border-radius: 6px;
-  color: rgba(220, 228, 240, 0.64);
-  font-weight: 500;
-}
-
-.menu-exibicao-painel ul.menu-exibicao-seg a[aria-current="true"],
-.menu-exibicao-painel ul.menu-exibicao-seg-moeda a[aria-current="true"] {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.08));
-  border-color: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-.menu-exibicao-painel ul.menu-exibicao-seg-moeda a[aria-current="true"] .exibicao-moeda-simb {
-  color: var(--accent-bright);
-  font-weight: 600;
 }
 
 /* 4. Menu dropdown da conta (.menu-conta-lista) — alinhado ao mesmo vidro obsidian */
@@ -26300,200 +25791,950 @@ table.tabela-conta .form-remover .botao-remover:hover {
   }
 }
 
-/* ============================================================
-   Keyboard Shortcuts Help Dialog (Base-inspired: ? / Cmd+/)
-   ============================================================ */
-.atalhos-ajuda-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  padding: var(--sp-4);
-}
-
-.atalhos-ajuda-overlay[hidden] {
-  display: none;
-}
-
-.atalhos-ajuda-modal {
-  width: 100%;
-  max-width: 560px;
-  max-height: 85vh;
-  overflow-y: auto;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
-}
-
-.atalhos-ajuda-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  padding: var(--sp-4) var(--sp-4) var(--sp-3);
-  border-bottom: 1px solid var(--border);
-}
-
-.atalhos-ajuda-topo h2 {
-  margin: 0;
-  font-size: var(--fs-lg);
-  color: var(--text-bright);
-}
-
-.atalhos-fechar {
-  min-width: 44px;
-  min-height: 44px;
-}
-
-.atalhos-ajuda-corpo {
-  padding: var(--sp-3) var(--sp-4) var(--sp-4);
-}
-
-.atalhos-lista {
-  margin: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: var(--sp-2) var(--sp-4);
-}
-
-.atalhos-lista dt {
-  margin: 0;
-  color: var(--text-bright);
-  font-weight: 600;
-  font-size: var(--fs-sm);
-}
-
-.atalhos-lista dd {
-  margin: 0;
+/* Wave 47: comparador de descontos em lojas parceiras (/guias/mais-baratos-fora-da-steam)
+   e selo discreto de loja mais barata na Vitrine */
+.home-tese-sep {
+  margin: 0 6px;
   color: var(--text-muted);
-  font-size: var(--fs-sm);
-  display: flex;
+}
+
+.cartao-item-desconto-loja {
+  display: inline-flex;
   align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--positive) 32%, transparent);
+  background: color-mix(in srgb, var(--positive) 11%, transparent);
+  color: var(--positive);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.cartao-item-desconto-loja:hover {
+  background: color-mix(in srgb, var(--positive) 18%, transparent);
+  border-color: color-mix(in srgb, var(--positive) 52%, transparent);
+  text-decoration: none;
+}
+
+.guia-item-desconto-bloco {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.guia-item-steam-ref {
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  white-space: nowrap;
+}
+
+.guia-item-loja-preco {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.guia-item-loja-preco strong {
+  color: var(--text-bright);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.guia-desconto-selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--positive) 15%, transparent);
+  color: var(--positive);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+.guia-loja-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(232, 238, 248, 0.90);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.guia-loja-link:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.guia-loja-link svg {
+  width: 12px;
+  height: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartao-item-desconto-loja,
+  .guia-loja-link {
+    transition: none;
+  }
+}
+
+/* Wave 47.1: linhas compactas e alinhadas de ponta a ponta (940px) em /guias/<slug> */
+main.pagina-texto.pagina-guia-detalhe > ol.guia-lista-itens {
+  max-width: none;
+  width: 100%;
+  margin: 20px 0 0;
+  padding: 0;
+}
+
+main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-linha {
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  max-width: none;
+  padding: 13px 18px;
+  gap: 16px;
+}
+
+main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* Wave 48: corrige altura de 180px nas linhas de /guias/<slug> (.card tinha flex: 1 1 180px em container column)
+   e adiciona layout responsivo da página /calculadora */
+main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-linha {
+  flex: 0 0 auto;
+  padding: 12px 18px;
+}
+
+.pagina-calculadora {
+  max-width: 980px;
+}
+
+.calc-grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-top: 8px;
+}
+
+.calc-card {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  text-align: left;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(15, 22, 34, 0.72);
+}
+
+.calc-card-topo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.calc-card-titulo {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text-bright);
+  letter-spacing: -0.015em;
+}
+
+.calc-card-sub {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.calc-atalhos {
+  display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.atalhos-lista kbd {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  padding: 2px 6px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-sunken);
-  color: var(--text);
-}
-
-.atalhos-footnote {
-  margin: var(--sp-4) 0 0;
-  color: var(--text-muted);
-  font-size: var(--fs-xs);
-}
-
-.atalho-botao {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
-}
-
-/* Density toggle */
-.densidade-controles {
+.calc-atalho {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.calc-atalho:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--text-bright);
+}
+
+.calc-campos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.calc-campos-dupla {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.calc-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.calc-rotulo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.calc-rotulo {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.calc-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(8, 12, 20, 0.78);
+  color: var(--text-bright);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.calc-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.calc-moeda-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(8, 12, 20, 0.70);
+  gap: 2px;
+}
+
+.calc-moeda-btn {
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.calc-moeda-btn.calc-moeda-ativa {
+  background: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.08));
+  color: var(--text-bright);
+}
+
+.calc-ajuda-cambio {
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-resultados {
+  margin: 4px 0 0;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(8, 12, 20, 0.56);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.calc-res-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.densidade-botao {
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-muted);
+.calc-res-linha[hidden] {
+  display: none;
+}
+
+.pagina-texto.pagina-calculadora .calc-res-linha dt {
+  margin: 0;
   font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.pagina-texto.pagina-calculadora .calc-res-linha dd {
+  margin: 0;
+  font-size: var(--fs-sm);
   font-weight: 600;
-  cursor: pointer;
-}
-
-.densidade-botao:hover {
-  background: var(--surface-hover);
-  color: var(--text);
-}
-
-.densidade-botao.is-active,
-.densidade-botao[aria-pressed="true"] {
-  background: var(--surface-hover);
   color: var(--text-bright);
-  border-color: var(--border-strong);
+  font-variant-numeric: tabular-nums;
 }
 
-.densidade-botao:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+.calc-res-destaque {
+  padding: 9px 11px;
+  margin: 0 -4px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-/* Table keyboard navigation */
-.tabela-interativa [data-kbd-row="true"] {
+.pagina-texto.pagina-calculadora .calc-res-destaque dt {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.pagina-texto.pagina-calculadora .calc-res-destaque dd {
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.pagina-texto.pagina-calculadora .calc-res-linha dd.calc-val-pos {
+  color: var(--positive);
+}
+
+.pagina-texto.pagina-calculadora .calc-res-linha dd.calc-val-neg {
+  color: var(--danger);
+}
+
+.calc-res-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.calc-copiar {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-bright);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
-.tabela-interativa [data-kbd-row="true"]:focus {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-  background: rgba(77, 156, 255, 0.08);
+.calc-copiar:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
-.tabela-interativa [data-kbd-row="true"]:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
+.calc-explicacao {
+  margin-top: 28px;
 }
 
-/* Density: compact/comfortable/spacious on ranking table */
-.ranking-bloco.densidade-compacta .ranking-tabela th,
-.ranking-bloco.densidade-compacta .ranking-tabela td {
-  padding-top: 6px;
-  padding-bottom: 6px;
+.calc-lista-regras {
+  margin: 12px 0 22px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  text-align: left;
 }
 
-.ranking-bloco.densidade-confortavel .ranking-tabela th,
-.ranking-bloco.densidade-confortavel .ranking-tabela td {
-  padding-top: 10px;
-  padding-bottom: 10px;
+.calc-atalhos-rodape {
+  margin-top: 16px;
 }
 
-.ranking-bloco.densidade-espacosa .ranking-tabela th,
-.ranking-bloco.densidade-espacosa .ranking-tabela td {
-  padding-top: 14px;
-  padding-bottom: 14px;
-}
-
-@media (max-width: 640px) {
-  .atalhos-lista {
-    grid-template-columns: 1fr;
-    gap: 4px;
+@media (min-width: 641px) {
+  .calc-campos-dupla {
+    grid-template-columns: 1fr 1fr;
   }
-  .atalhos-lista dd {
-    margin-bottom: var(--sp-2);
+}
+
+@media (min-width: 860px) {
+  .calc-grade {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
   }
-  .conta-ferramentas .conta-filtro { white-space: nowrap; }
-  .conta-ferramentas .conta-filtro { min-width: 0; max-width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .atalhos-ajuda-overlay,
-  .atalhos-ajuda-modal {
-    animation: none;
+  .calc-atalho,
+  .calc-input,
+  .calc-moeda-btn,
+  .calc-copiar {
+    transition: none;
   }
 }
 
+/* Wave 49: faixa de contexto de simulação pré-preenchida em /calculadora,
+   atalho Simular nos guias de loja e selo de desvio abaixo da média */
+.calc-contexto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 11px 15px;
+  margin: 0 0 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, rgba(255, 255, 255, 0.08));
+  background: color-mix(in srgb, var(--accent) 9%, rgba(15, 22, 34, 0.78));
+  font-size: var(--fs-xs);
+}
+
+.calc-contexto-texto {
+  color: var(--text-muted);
+}
+
+.calc-contexto-texto strong {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.calc-contexto-acoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.calc-contexto-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-bright);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.calc-contexto-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.calc-contexto-link svg {
+  width: 12px;
+  height: 12px;
+}
+
+.calc-contexto-limpar {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.calc-contexto-limpar:hover {
+  color: var(--text-bright);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.guia-calc-link {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.guia-calc-link:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-bright);
+  text-decoration: none;
+}
+
+.guia-media-selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--positive) 28%, transparent);
+  background: color-mix(in srgb, var(--positive) 11%, transparent);
+  color: var(--positive);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guia-calc-link {
+    transition: none;
+  }
+}
+
+/* Wave 50: polimento mobile-first das linhas de /guias/<slug> e hub /caixas */
+main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-linha {
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 13px 14px;
+}
+
+main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-linha[hidden] {
+  display: none;
+}
+
+main.pagina-texto.pagina-guia-detalhe .guia-item-principal {
+  width: 100%;
+}
+
+main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.caixas-resumo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.caixas-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 22, 34, 0.68);
+}
+
+.caixas-kpi-rotulo {
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+}
+
+.caixas-kpi-val {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.caixas-kpi-ativa {
+  color: var(--positive);
+}
+
+.caixas-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.caixas-abas {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.caixas-aba {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.caixas-aba:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.20);
+  color: var(--text-bright);
+}
+
+.caixas-aba.caixas-aba-ativa {
+  background: color-mix(in srgb, var(--accent) 18%, rgba(255, 255, 255, 0.06));
+  border-color: color-mix(in srgb, var(--accent) 48%, rgba(255, 255, 255, 0.16));
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.caixas-aba-n {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.caixas-filtros-dir {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.caixas-busca-wrap {
+  display: block;
+  width: 100%;
+}
+
+.caixas-busca-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(8, 12, 20, 0.72);
+  color: var(--text-bright);
+  font-size: var(--fs-xs);
+}
+
+.caixas-busca-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.caixas-ordenar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.caixas-ord-btn {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.caixas-ord-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-bright);
+}
+
+.caixas-ord-btn.caixas-ord-ativa {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.caixas-item-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+}
+
+.caixas-selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.caixas-selo-ativa {
+  border: 1px solid color-mix(in srgb, var(--positive) 34%, transparent);
+  background: color-mix(in srgb, var(--positive) 12%, transparent);
+  color: var(--positive);
+}
+
+.caixas-selo-desc {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-muted);
+}
+
+.caixas-meta-sep {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 641px) {
+  main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-linha {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 18px;
+  }
+
+  main.pagina-texto.pagina-guia-detalhe .guia-item-principal {
+    width: auto;
+  }
+
+  main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
+    width: auto;
+    padding-top: 0;
+    border-top: 0;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .caixas-controles {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .caixas-filtros-dir {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .caixas-busca-wrap {
+    width: 190px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caixas-aba,
+  .caixas-ord-btn {
+    transition: none;
+  }
+}
+
+/* Wave 51: polimento mobile-first (linha horizontal de métricas nos cards de
+   /guias, /caixas e /capsulas + respiro nos KPIs mobile + selo Autógrafos) */
+html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+
+.caixas-kpi {
+  padding: 10px 10px;
+  min-width: 0;
+}
+
+.caixas-kpi-rotulo {
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.caixas-selo-auto {
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent-bright);
+}
+
+@media (min-width: 641px) {
+  html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .caixas-kpi {
+    padding: 12px 14px;
+  }
+}
+
+/* Wave 52: evita quebra no meio da palavra nos KPIs mobile, adiciona chips de
+   ano/Major em /capsulas e controles de filtro em /guias/mais-baratos-fora-da-steam */
+.caixas-kpi-rotulo {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.caixas-anos-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 0 16px;
+}
+
+.caixas-ano-chip {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.caixas-ano-chip:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.20);
+  color: var(--text-bright);
+}
+
+.caixas-ano-chip.caixas-ano-ativo {
+  background: color-mix(in srgb, var(--accent) 18%, rgba(255, 255, 255, 0.06));
+  border-color: color-mix(in srgb, var(--accent) 48%, rgba(255, 255, 255, 0.16));
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.caixas-contagem-viva {
+  margin-left: auto;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.caixas-contagem-viva[hidden] {
+  display: none;
+}
+
+.guia-ofertas-controles {
+  margin: 18px 0 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caixas-ano-chip {
+    transition: none;
+  }
+}
+
+/* Wave 53: faixa de 3 hubs em destaque no topo de /guias (Caixas, Cápsulas, Calculadora) */
+.guias-hubs-grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+
+.guias-hub-card {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.08));
+  background: color-mix(in srgb, var(--accent) 7%, rgba(15, 22, 34, 0.72));
+  text-decoration: none;
+  text-align: left;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.guias-hub-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 52%, rgba(255, 255, 255, 0.16));
+  background: color-mix(in srgb, var(--accent) 13%, rgba(15, 22, 34, 0.82));
+  text-decoration: none;
+}
+
+.guias-hub-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guias-hub-topo strong {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-bright);
+}
+
+.guias-hub-selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--accent-bright);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.guias-hub-desc {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.guia-contagem-esq {
+  margin-left: 0;
+}
+
+@media (min-width: 641px) {
+  .guias-hubs-grade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+
 /* ============================================================
-   /avaliar — Avaliador público de inventário (Fase 2)
+   /avaliar ? Avaliador p?blico de invent?rio (Fase 2)
    ============================================================ */
 
 /* CS2 rarity border colors (name_color from Steam API) */
@@ -26619,23 +26860,6 @@ table.tabela-conta .form-remover .botao-remover:hover {
   font-size: var(--fs-base);
 }
 
-.avaliar-erro {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-3);
-  padding: var(--sp-4);
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: var(--radius-md);
-  color: var(--danger);
-  margin-bottom: var(--sp-6);
-}
-
-.avaliar-erro .icone-ui {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
 .avaliar-resumo {
   margin-bottom: var(--sp-8);
 }
@@ -26672,19 +26896,6 @@ table.tabela-conta .form-remover .botao-remover:hover {
 .resumo-card .card-sub {
   display: block;
   margin-top: var(--sp-1);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-.avaliar-idade-precos {
-  text-align: center;
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  margin-bottom: var(--sp-2);
-}
-
-.avaliar-cache-aviso {
-  text-align: center;
   font-size: var(--fs-xs);
   color: var(--text-muted);
 }
@@ -26826,7 +27037,7 @@ table.tabela-conta .form-remover .botao-remover:hover {
 
 .avaliar-rodape-info {
   padding: var(--sp-4);
-  background: var(--surface);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   font-size: var(--fs-sm);
@@ -26887,4 +27098,210 @@ table.tabela-conta .form-remover .botao-remover:hover {
   .avaliar-tabela tbody tr {
     transition: none;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guias-hub-card {
+    transition: none;
+  }
+}
+
+/* Wave 55: referência global Buff163 (via Pricempire) no cartão de preço de /item/<nome> */
+.card-ref-buff163 {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Wave 56: largura ampla (980px) no hub /guias alinhada a /caixas e /capsulas
+   + destaque sutil quando o preço Steam está próximo da referência Buff163 */
+main.pagina-texto.pagina-guias {
+  max-width: 980px;
+}
+
+.card-ref-buff-ok {
+  color: var(--positive);
+  font-weight: 600;
+}
+
+/* Wave 57: /guias ocupa toda a largura do container (980px) nas grades
+   + linhas Ref. Buff163 e Menor preço externo em /comparar */
+main#conteudo.pagina-texto.pagina-guias > section.guias-hubs-grade,
+main#conteudo.pagina-texto.pagina-guias > section.guias-grade {
+  max-width: none;
+  width: 100%;
+}
+
+.comparar-buff-cell,
+.comparar-loja-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.comparar-buff-preco {
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.comparar-buff-diff {
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.comparar-loja-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.comparar-loja-preco {
+  color: var(--text-bright);
+  font-weight: 600;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.comparar-loja-preco:hover {
+  color: var(--accent-bright);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.comparar-loja-desc {
+  color: var(--positive);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.comparar-loja-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+}
+
+.comparar-loja-nome,
+.comparar-loja-simular {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.comparar-loja-nome:hover,
+.comparar-loja-simular:hover {
+  color: var(--accent-bright);
+}
+
+table.tabela-comparar .comparar-buff-cell .rotulo-destaque-linha,
+table.tabela-comparar .comparar-loja-cell .rotulo-destaque-linha {
+  margin-left: 0;
+  margin-top: 2px;
+}
+
+/* Wave 58: Ref. Buff163 por linha em /conta + cabeçalho com link 1-clique
+   para /comparar nos cartões de desgastes e itens parecidos em /item/<nome> */
+.conta-row-buff {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-desgastes-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.item-desgastes-comparar {
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+/* Wave 59: alinha lista de desgastes/similares sem recuo esquerdo em /item/<nome>
+   + linha de preço/Buff163 e barra de atalhos em /ranking */
+.pagina-texto .item-desgastes-card ul.item-desgastes-lista {
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.ranking-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 0 0 var(--sp-3);
+}
+
+.ranking-atalhos .ranking-atalho-link {
+  margin: 0;
+  padding: 6px 0;
+  min-height: 32px;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.ranking-item-sub {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-item-buff-gap {
+  white-space: nowrap;
+}
+
+.ranking-item-preco {
+  color: var(--text);
+  font-weight: 500;
+}
+
+@media (min-width: 641px) {
+  .ranking-item-sub {
+    margin-top: 3px;
+    padding-left: 52px;
+  }
+}
+
+/* Wave 61: atalho compacto para explorar o catálogo amplo na home */
+.home-catalogo-atalho {
+  display: flex;
+  justify-content: flex-start;
+  margin: 0 0 var(--sp-3);
+}
+
+.home-catalogo-atalho .home-catalogo-link {
+  margin: 0;
+  padding: 4px 0;
+  min-height: 32px;
+  font-size: var(--fs-xs);
+}
+
+/* Wave 61.1: garante quebra limpa da linha Buff163 nos cards do catálogo no mobile (390px) */
+.grade-cards > li.cartao-item,
+.cartao-item-corpo {
+  min-width: 0;
+}
+
+.cartao-catalogo-buff {
+  margin: 2px 0 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.3;
+  max-width: 100%;
 }

@@ -298,8 +298,8 @@ def test_svgs_dos_icones_sao_a_marca_oficial():
     """05/12 (desenho do usuário): marca oficial "Etiqueta" -- etiqueta
     branca com os cantos opostos chanfrados e as letras em contorno escuro,
     sem TM e sem <text> (não depende da fonte). O favicon e o app trazem o
-    ícone "lod/out": na aba, a etiqueta ocupa o quadro inteiro, sem fundo
-    (como o avatar do grupo na Steam, pedido do usuário em 05/12); no app,
+    ícone "lod/out": na aba, desde 07/12, um quadrado branco de canto
+    reto (como o da Base, escolha do usuário); no app, a etiqueta
     fica num quadrado escuro #0B0E14. Todos saem de
     scripts/gerar_marca_svg.py."""
     static = STYLE.parent
@@ -308,13 +308,18 @@ def test_svgs_dos_icones_sao_a_marca_oficial():
     partial = (static.parent / "templates" / "partials" / "_logo_svg.html").read_text(encoding="utf-8")
 
     for fonte in (svg, app, partial):
-        assert 'fill="#FFFFFF"' in fonte and 'fill="#07090D"' in fonte
+        assert 'fill="#07090D"' in fonte         # letras escuras
         assert "TM" not in fonte and "™" not in fonte
         assert "<text" not in fonte
         assert "#3B82F6" not in fonte            # anel de 30/11 saiu
+    for fonte in (svg, app, partial):
+        assert 'fill="#FFFFFF"' in fonte         # branco da marca
 
+    # Aba (07/12, escolha do usuário): quadrado branco cheio, canto reto
+    # como o da Base, sem os chanfros da etiqueta.
     assert 'viewBox="0 0 100 100"' in svg
-    assert "<rect" not in svg                    # sem fundo: a etiqueta ocupa tudo
+    assert '<rect width="100" height="100" fill="#FFFFFF"/>' in svg
+    assert "rx=" not in svg and "#FFC72C" not in svg
     assert 'viewBox="0 0 512 512"' in app
     # Fundo escuro do tema e margem de segurança no quadrado do app.
     assert '<rect width="512" height="512" fill="#0B0E14"/>' in app

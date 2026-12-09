@@ -178,7 +178,12 @@ def dual_history_chart_svg(
     if price_formatter is None:
         price_formatter = lambda v: f"R$ {v:.2f}".replace(".", ",")
 
-    pad_l, pad_r, pad_t, pad_b = 68, 38, 18, 28
+    # Os rótulos dos eixos Y ficam DENTRO da área do gráfico, logo acima de
+    # cada linha da grade (preço à esquerda, nota à direita). Assim o desenho
+    # usa a largura toda e, no celular, a fonte maior (style.css) não corta o
+    # rótulo na borda: com o rótulo fora da área, um "R$ 1.234,56" a 12 px
+    # ficava com ~6 px na tela de 390 px.
+    pad_l, pad_r, pad_t, pad_b = 10, 10, 30, 32
     plot_w = width - pad_l - pad_r
     plot_h = height - pad_t - pad_b
 
@@ -225,14 +230,14 @@ def dual_history_chart_svg(
         if precos:
             val_p = p_hi - frac * (p_hi - p_lo)
             eixos_partes.append(
-                f'<text x="{pad_l - 8}" y="{y + 3.5:.1f}" text-anchor="end" '
+                f'<text x="{pad_l + 2}" y="{y - 6:.1f}" text-anchor="start" '
                 f'class="grafico-duplo-eixo grafico-duplo-eixo-preco">'
                 f'{_xml_escape(str(price_formatter(val_p)))}</text>'
             )
         if notas:
             val_s = int(round(s_hi - frac * (s_hi - s_lo)))
             eixos_partes.append(
-                f'<text x="{width - pad_r + 8}" y="{y + 3.5:.1f}" text-anchor="start" '
+                f'<text x="{width - pad_r - 2}" y="{y - 6:.1f}" text-anchor="end" '
                 f'class="grafico-duplo-eixo grafico-duplo-eixo-nota">{val_s}</text>'
             )
 

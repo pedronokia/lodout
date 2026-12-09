@@ -342,7 +342,7 @@ def obter(hash_icone: str, tamanho: int = TAMANHO_PADRAO) -> "bytes | None":
 
 # 6000 (era 4000): desde 28/11 cada ícone tem até 3 tamanhos. 7500 desde
 # 06/12 (5 tamanhos): mantém ~1500 ícones guardados, como com 4.
-_CACHE_MAX_ARQUIVOS = 7500
+_CACHE_MAX_ARQUIVOS = 40000
 _LEGADO_DIAS_MAX = 30
 
 

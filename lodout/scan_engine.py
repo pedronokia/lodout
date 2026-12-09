@@ -15,39 +15,6 @@ from lodout import (_paths, cases, discovery, fonte_csmarket, fonte_skinstrack,
 from lodout.prices import PriceCache
 from lodout import textos
 
-# Runtime settings for scan_engine
-def _load_scan_settings():
-    import json
-    from lodout._paths import DATA_DIR
-    path = DATA_DIR / "settings.json"
-    defaults = {
-        "scan_engine": {
-            "csmarket_supply_ratio_threshold": 10.0
-        }
-    }
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        for k, v in defaults.items():
-            if k not in data:
-                data[k] = v
-            elif isinstance(v, dict):
-                for kk, vv in v.items():
-                    if kk not in data[k]:
-                        data[k][kk] = vv
-        return data
-    except (OSError, ValueError):
-        return defaults
-
-_SCAN_SETTINGS = _load_scan_settings()
-_CSMARKET_SUPPLY_RATIO_THRESHOLD = _SCAN_SETTINGS["scan_engine"].get("csmarket_supply_ratio_threshold", 10.0)
-
-
-def reload_settings():
-    """Recarrega settings.json (útil para testes / runtime)."""
-    global _SCAN_SETTINGS, _CSMARKET_SUPPLY_RATIO_THRESHOLD
-    _SCAN_SETTINGS = _load_scan_settings()
-    _CSMARKET_SUPPLY_RATIO_THRESHOLD = _SCAN_SETTINGS["scan_engine"].get("csmarket_supply_ratio_threshold", 10.0)
-
 
 def _overview_da_pagina(page: "dict | None",
                         fator_preco: float) -> "dict | None":
@@ -125,7 +92,8 @@ def scan_item(name: str, category: str | None = None,
              price_cache: "PriceCache | None" = None,
              fonte: str = "ambas",
              fator_preco: "float | None" = None,
-             ritmo: float = 1.0) -> dict | None:
+             ritmo: float = 1.0,
+             persistir_historico: bool = True) -> dict | None:
     """Avalia um item: preço, veredito, score + breakdown, riscos.
 
     `category` alimenta a exclusão de `pump_risk` por evento da Valve
@@ -215,25 +183,13 @@ def scan_item(name: str, category: str | None = None,
     if lowest is None:
         return None
 
+    if price_cache is not None:
+        price_cache.put(name, lowest)
+
     ob = page.get("order_book") if page else None
     # Metadados oficiais da Steam (tags da description) -- vem na mesma
     # pagina, sem requisicao extra.
     meta = (page.get("meta") or {}) if page else {}
-    supply = ob.get("sell_count") if ob else None
-
-    # Persiste sinais locais de forma atomica por item (evita 3x lock/save).
-    if hasattr(signals, "record_item_snapshot"):
-        signals.record_item_snapshot(name, price=lowest, volume=volume, supply=supply)
-    else:
-        signals.record_item_price(name, lowest)
-        if volume:
-            signals.record_item_volume(name, volume)
-        if supply is not None:
-            signals.record_item_supply(name, supply)
-
-    if price_cache is not None:
-        price_cache.put(name, lowest)
-
     verdict = steam_api.fair_value_verdict(
         lowest, median,
         spread=ob.get("spread") if ob else None,
@@ -243,43 +199,32 @@ def scan_item(name: str, category: str | None = None,
         tradable_restriction=meta.get("tradable_restriction"),
         best_ask=ob.get("best_ask") if ob else None,
     ) if page else steam_api.fair_value_verdict(lowest, median)
+    supply = ob.get("sell_count") if ob else None
+    if persistir_historico:
+        signals.record_item_price(name, lowest)
+        if volume:
+            signals.record_item_volume(name, volume)
+        if supply is not None:
+            signals.record_item_supply(name, supply)
 
     # Fator "Subindo/Caindo em todos os períodos" com MÉDIAS DO DIA
     # (2026-11-14), não com um ponto horário isolado: no modo sombra da
     # coleta das 22:02, 27 de 172 itens (16%) mudavam -- 15 só estavam
     # "caindo" por uma venda avulsa e 11 tinham a queda real escondida por
     # uma venda avulsa mais alta. Mesma correção da tendência de 7 dias.
-
-    # Metadados para caso e tipo
-    cs = cases.case_status(name, collection=meta.get("collection"))
-    is_cont = cases.is_container(name)
-    vol_hist = signals.load_item_volume(name)
-
     multi = signals.multi_trend_diario(
         page.get("price_history", [])
     ) if page and page.get("price_history") else None
-    # CSMarketAPI (30/11): a fonte dá a quantidade à venda de toda skin, e
-    # "Muito mais à venda do que se vende (-10)" caía em 270 de 273 itens.
-    # O fator fica só em caixas e cápsulas, ou quando a razão
-    # sell_count/volume indica supply significativo (ver diagnóstico).
-    # Threshold configurável via settings.json (default 10.0).
+    # A colecao vem da tag ItemSet da Steam: resolve item que o mapa
+    # manual _SKIN_TO_CASE nao cobre, sem sobrescrever o que ja' cobre.
+    cs = cases.case_status(name, collection=meta.get("collection"))
+    is_cont = cases.is_container(name)
+    vol_hist = signals.load_item_volume(name) if persistir_historico else []
 
     # CSMarketAPI (30/11): a fonte dá a quantidade à venda de toda skin, e
     # "Muito mais à venda do que se vende (-10)" caía em 270 de 273 itens.
-    # O fator fica só em caixas e cápsulas, ou quando a razão
-    # sell_count/volume indica supply significativo (ver diagnóstico).
-    # Threshold configurável via settings.json (default 10.0).
-    if fonte == "csmarket" and not is_cont:
-        ratio = (supply / volume) if (volume and volume > 0) else 0
-        supply_nota = supply if ratio >= _CSMARKET_SUPPLY_RATIO_THRESHOLD else None
-    else:
-        supply_nota = supply
-    pr = signals.pump_risk(
-        price_history=page.get("price_history") if page else None,
-        volume_history=vol_hist,
-        category=category,
-    )
-
+    # O fator fica só em caixas e cápsulas (ver o diagnóstico da comparação).
+    supply_nota = (supply if (fonte != "csmarket" or is_cont) else None)
     score, breakdown = signals.enhanced_score(
         verdict, volume, supply_nota,
         multi_trend=multi,
@@ -288,11 +233,16 @@ def scan_item(name: str, category: str | None = None,
         is_container=is_cont,
         volume_history=vol_hist,
         category=category,
-        pump_risk_result=pr,
     )
 
     dq = signals.data_quality(
         page.get("price_history") if page else []
+    )
+
+    pr = signals.pump_risk(
+        price_history=page.get("price_history") if page else None,
+        volume_history=vol_hist,
+        category=category,
     )
 
     ob_approx = bool(page.get("order_book_approx")) if page else False
@@ -324,11 +274,7 @@ def scan_item(name: str, category: str | None = None,
         "is_container": is_cont,
         # Codigo interno traduzido na hora (textos.py) -- quem exibe nao
         # precisa saber "tight"/"buyer_dominant"/"rising".
-        "verdict": verdict.get("label", "?"),
-        # `.get("diff_pct", 0)` sozinho nao bastava: o default so vale
-        # para chave ausente, nao quando ela existe mas e None.
-        "verdict_ok": (verdict.get("diff_pct")
-                       if verdict.get("diff_pct") is not None else 0) <= 0,
+        "verdict": verdict.get("label", "—"),
         # `.get("diff_pct", 0)` sozinho não bastava: o default só vale
         # para chave ausente, não quando ela existe mas é None.
         "verdict_ok": (verdict.get("diff_pct")
@@ -368,7 +314,7 @@ def scan_item(name: str, category: str | None = None,
         "encomenda": _encomenda(ob, ob_approx, lowest, fator_preco),
         "derived_price": derived_price,
         "variantes": _resumo_variantes(name, page),
-        # "Isso já aconteceu antes? na página do item: calculado aqui, com
+        # "Isso já aconteceu antes?" na página do item: calculado aqui, com
         # o histórico completo que a página já trouxe (anos), em vez de
         # guardar o histórico inteiro. Nenhuma consulta a mais.
         "revenda_historica": signals.revenda_historica(
@@ -686,6 +632,183 @@ def _algum_cooldown() -> bool:
     return any(steam_api.em_cooldown(f) for f in _FAMILIAS_SCAN)
 
 
+
+# ── /avaliar: avaliador público de inventário (Fase 2) ──────────────────
+#
+# Cache simples em memória: {steamid: {"ts": float, "data": {...}}}
+_AVALIAR_CACHE: dict = {}
+_AVALIAR_CACHE_TTL_S = 300.0  # 5 min
+
+
+def _extrair_steamid(entrada: str) -> str | None:
+    """Extrai SteamID64 de link ou aceita SteamID64 direto.
+    Vanity URL -> resolve via Steam Web API (ResolveVanityURL) no futuro;
+    por ora só aceita SteamID64 explícito no link ou digitado."""
+    import re
+    _STEAMID64_RE = re.compile(r"^7656119\d{10}$")
+    _VANITY_URL_RE = re.compile(
+        r"^(?:https?://)?steamcommunity\.com/(?:id|profiles)/([^/?#]+)",
+        re.IGNORECASE
+    )
+    if not entrada:
+        return None
+    entrada = entrada.strip()
+    # SteamID64 direto
+    _STEAMID64_RE = re.compile(r"^7656119\d{10}$")
+    _VANITY_URL_RE = re.compile(
+        r"^(?:https?://)?steamcommunity\.com/(?:id|profiles)/([^/?#]+)",
+        re.IGNORECASE
+    )
+    if not entrada:
+        return None
+    entrada = entrada.strip()
+    # SteamID64 direto
+    if _STEAMID64_RE.match(entrada):
+        return entrada
+    # Link do inventário Steam
+    m = _VANITY_URL_RE.match(entrada)
+    if m:
+        # Se for profiles/7656119..., já é SteamID64
+        possivel = m.group(1)
+        if _STEAMID64_RE.match(possivel):
+            return possivel
+        # Vanity URL (ex.: steamcommunity.com/id/meunome) - não resolvemos
+        # aqui sem API key; o usuário deve colar o SteamID64 ou o link
+        # completo do inventário que já contém o 7656119...
+    return None
+
+
+def _preco_do_dia_publico(positions: list[dict]) -> callable:
+    """price_fn para portfolio.evaluate_portfolio: usa scan + catálogo.
+    Igual a account._preco_do_dia mas sem user_portfolio/PriceCache legados."""
+    scan = scan_store.load_last_scan()
+    do_scan: dict = {}
+    scan_ts = None
+    if scan:
+        scan_ts = scan.get("ts")
+        for r in scan.get("results") or []:
+            nome_r = r.get("name")
+            preco_r = r.get("price")
+            if nome_r and isinstance(preco_r, (int, float)):
+                do_scan[nome_r] = float(preco_r)
+    # catálogo para itens fora do scan
+    from lodout.public_site import catalogo
+    nomes = [p.get("name") for p in positions if p.get("name")]
+    faltam = [n for n in nomes if n and n not in do_scan]
+    do_catalogo = catalogo.precos(faltam) if faltam else {}
+
+    def _preco(nome: str):
+        if nome in do_scan:
+            return do_scan[nome]
+        return do_catalogo.get(nome)
+
+    _preco._scan_ts = scan_ts
+    _preco._do_scan = do_scan
+    _preco._do_catalogo = do_catalogo
+    return _preco
+
+
+def _avaliar_inventario(steamid: str) -> dict:
+    """Busca inventário público e avalia. Retorna dict com resultado ou erro."""
+    from lodout import steam_api
+    from lodout import portfolio as portfolio_mod
+
+    # Rate limit da Steam (inventory) - usa o disjuntor do módulo
+    if steam_api.em_cooldown("inventory"):
+        return {"erro": "steam_rate_limited", "mensagem": "A Steam pediu pausa na leitura de inventários. Tente novamente em alguns minutos."}
+
+    status, itens = steam_api.fetch_inventory(steamid)
+
+    if status == steam_api.INV_PRIVATE:
+        return {"erro": "private", "mensagem": "Este inventário está privado. Na Steam: Perfil → Editar perfil → Privacidade → Inventário: Público."}
+    if status == steam_api.INV_EMPTY:
+        return {"erro": "empty", "mensagem": "O inventário não tem itens vendíveis no Mercado da Steam (CS2)."}
+    if status == steam_api.INV_RATE_LIMITED:
+        return {"erro": "steam_rate_limited", "mensagem": "A Steam bloqueou a leitura (429). Tente novamente mais tarde."}
+    if status != steam_api.INV_OK or not itens:
+        return {"erro": "error", "mensagem": "Não foi possível ler o inventário. Confira o link e tente novamente."}
+
+    # Converte para formato de posições (sem custo, source="steam")
+    positions = []
+    for it in itens:
+        positions.append({
+            "name": it["name"],
+            "cost": None,
+            "quantity": int(it.get("quantity") or 1),
+            "source": "steam",
+            "icon": it.get("icon"),
+        })
+
+    # Avalia com portfolio.evaluate_portfolio
+    preco_fn = _preco_do_dia_publico(positions)
+    avaliacao = portfolio_mod.evaluate_portfolio(positions, preco_fn)
+
+    # Enriquece linhas com nota, ícone, rótulos
+    scan = scan_store.load_last_scan()
+    scan_by_name = {r["name"]: r for r in (scan.get("results") or [])} if scan else {}
+
+    for row in avaliacao["rows"]:
+        raw = scan_by_name.get(row["name"])
+        row["score"] = raw.get("score") if raw else None
+        row["has_score"] = row["score"] is not None
+        row["price_fmt"] = fmt.brl(row.get("price"))
+        row["valor_total_fmt"] = fmt.brl((row.get("price") or 0) * (row.get("quantity") or 1))
+        row["name_fmt"] = localize_name(row["name"])
+        row["icon"] = raw.get("icon") if raw else row.get("icon")
+        row["raridade"] = raw.get("raridade_id") if raw else None
+        row["name_color"] = raw.get("name_color") if raw else None
+        # Rótulo "Dado limitado" ou "Sem nota no Lodout"
+        if raw and raw.get("data_quality", {}).get("level") == "low":
+            row["aviso_dado"] = "Dado limitado"
+        elif not raw:
+            row["aviso_dado"] = "Sem nota no Lodout"
+        else:
+            row["aviso_dado"] = None
+
+    # Totais
+    t = avaliacao["totals"]
+    total_bruto = t.get("market", 0.0)
+    total_liquido = t.get("net_if_sold", 0.0)
+    com_preco = sum(1 for r in avaliacao["rows"] if r.get("price") is not None)
+    sem_preco = len(avaliacao["rows"]) - com_preco
+    com_nota = sum(1 for r in avaliacao["rows"] if r.get("has_score"))
+    sem_nota = len(avaliacao["rows"]) - com_nota
+
+    return {
+        "ok": True,
+        "steamid": steamid,
+        "positions": avaliacao["rows"],
+        "totais": {
+            "bruto_fmt": fmt.brl(total_bruto),
+            "liquido_fmt": fmt.brl(total_liquido),
+            "itens": len(avaliacao["rows"]),
+            "com_preco": com_preco,
+            "sem_preco": sem_preco,
+            "com_nota": com_nota,
+            "sem_nota": sem_nota,
+        },
+        "idade_precos": scan_store.idade_txt(preco_fn._scan_ts) if preco_fn._scan_ts else None,
+    }
+
+
+def _avaliar_com_cache(steamid: str) -> dict:
+    """Wrapper com cache em memória (5 min)."""
+    import time
+    agora = time.time()
+    entry = _AVALIAR_CACHE.get(steamid)
+    if entry and (agora - entry["ts"]) < _AVALIAR_CACHE_TTL_S:
+        return {"cached": True, **entry["data"]}
+    resultado = _avaliar_inventario(steamid)
+    if resultado.get("ok"):
+        _AVALIAR_CACHE[steamid] = {"ts": agora, "data": resultado}
+    return {"cached": False, **resultado}
+
+
+# Module-level cache for /avaliar
+_AVALIAR_CACHE: dict = {}
+_AVALIAR_CACHE_TTL_S = 300.0  # 5 min
+
+
 def run_full_scan(categories: "dict[str, list[str]] | None" = None,
                   on_progress: "Callable[[str], None] | None" = None,
                   discovery_enabled: bool = False,
@@ -889,8 +1012,11 @@ def run_full_scan(categories: "dict[str, list[str]] | None" = None,
             sem_preco.append(name)
             if (len(sem_preco) >= _ABORTA_SEM_NADA and not results
                     and not suspeitos and not adiados):
+                motivo_vazio = ("fonte de preços sem dado disponível."
+                          if fonte in ("skinstrack", "csmarket")
+                          else "Steam fora do ar?")
                 _avisa(f"{len(sem_preco)} primeiros itens sem nenhuma "
-                       "resposta: Steam fora do ar? Ciclo encerrado")
+                       f"resposta: {motivo_vazio} Ciclo encerrado")
                 interrompido = abortado = True
                 if relatorio is not None:
                     relatorio["abortado"] = True

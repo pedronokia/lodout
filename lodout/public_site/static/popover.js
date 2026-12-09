@@ -30,6 +30,15 @@
     var alvo = e.target;
     if (!alvo || !alvo.matches || !alvo.matches(SELETOR_BASE)) return;
     sincronizarAria(alvo);
+    if (alvo.open && alvo.classList && alvo.classList.contains("popover-legenda")) {
+      // Abre para a direita do botão; se passar da borda da tela, abre para
+      // a esquerda (alinhada à direita do botão).
+      alvo.classList.remove("popover-legenda-a-direita");
+      var caixa = alvo.querySelector(".popover-legenda-conteudo");
+      if (caixa && caixa.getBoundingClientRect().right > document.documentElement.clientWidth - 8) {
+        alvo.classList.add("popover-legenda-a-direita");
+      }
+    }
     if (!alvo.open || !alvo.classList || !alvo.classList.contains("menu-acoes-item")) return;
     document.querySelectorAll(".menu-acoes-item[open]").forEach(function (outro) {
       if (outro !== alvo) outro.open = false;

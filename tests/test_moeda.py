@@ -132,7 +132,13 @@ def test_topo_so_oferece_moeda_com_cotacao(client):
     assert 'id="menu-exibicao-moeda"' in body
     assert "/preferencias?moeda=USD" in body
     assert "/preferencias?moeda=EUR" in body
-    assert ">BRL<" in body and ">USD<" in body and ">EUR<" in body
+    # Nome e código, sem símbolo (07/12, pedido do usuário: "R$ trocar
+    # para BRL, os demais também").
+    assert '<span class="exibicao-rotulo">Dólar</span> <span class="exibicao-codigo-moeda">USD</span>' in body
+    assert '<span class="exibicao-rotulo">Euro</span> <span class="exibicao-codigo-moeda">EUR</span>' in body
+    assert '<span class="exibicao-rotulo">Real</span> <span class="exibicao-codigo-moeda">BRL</span>' in body
+    assert '<span class="exibicao-moeda">BRL</span>' in body
+    assert "US$)" not in body.split('class="menu-exibicao"')[1].split("</details>")[0]
 
 
 def test_escolher_moeda_grava_cookie_e_volta_para_a_pagina(client):

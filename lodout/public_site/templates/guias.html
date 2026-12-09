@@ -30,6 +30,30 @@
       {% endif %}
     </header>
 
+    <section class="guias-hubs-grade" aria-label="{{ t('Ferramentas e exploradores') }}">
+      <a class="card guias-hub-card" href="{{ url_for('caixas_page') }}">
+        <span class="guias-hub-topo">
+          <strong>{{ t('Caixas') }}</strong>
+          <span class="guias-hub-selo">{{ total_caixas|default(0) }}</span>
+        </span>
+        <span class="guias-hub-desc">{{ t('Drop ativo vs. descontinuadas, ano e notas') }}</span>
+      </a>
+      <a class="card guias-hub-card" href="{{ url_for('capsulas_page') }}">
+        <span class="guias-hub-topo">
+          <strong>{{ t('Cápsulas') }}</strong>
+          <span class="guias-hub-selo">{{ total_capsulas|default(0) }}</span>
+        </span>
+        <span class="guias-hub-desc">{{ t('Adesivos e autógrafos filtrados por Major') }}</span>
+      </a>
+      <a class="card guias-hub-card" href="{{ url_for('calculadora_page') }}">
+        <span class="guias-hub-topo">
+          <strong>{{ t('Calculadora') }}</strong>
+          <span class="guias-hub-selo">~15%</span>
+        </span>
+        <span class="guias-hub-desc">{{ t('Taxa da Steam, empate e revenda de lojas') }}</span>
+      </a>
+    </section>
+
     <section class="guias-grade" aria-label="{{ t('Guias disponíveis') }}">
       {% for g in guias_lista %}
       <article class="card guia-card">

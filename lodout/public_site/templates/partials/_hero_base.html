@@ -17,6 +17,9 @@
    - title_class: classe extra para o elemento do título (default: "hero-title")
    - title_attrs: atributos extras para o elemento do título (ex: translate="no")
    - extra_content: conteúdo extra opcional (bloco de conteúdo adicional)
+   - reasons: até 3 motivos da nota ("Preço 22% abaixo do típico (+26)"),
+     cada um com a etiqueta de pontos, como no "Por quê" do item
+   - reasons_link: endereço do "Por quê" completo (aparece com reasons)
 #}
 {% from "partials/_icons.html" import icone %}
 {% macro hero_base(
@@ -38,7 +41,9 @@
     title_attrs="",
     extra_content=None,
     meta=None,
-    status_badge=None
+    status_badge=None,
+    reasons=None,
+    reasons_link=None
 ) -%}
 <section class="{{ 'hero-' ~ variant if variant else 'hero-base ' ~ layout }}{{ ' ' ~ classes_extra if classes_extra else '' }}{% if aria_label %}" aria-labelledby="{{ aria_label }}{% endif %}">
   {% if variant == "item" %}
@@ -58,6 +63,17 @@
       {% endif %}
       {% if subtitle %}
       <p class="hero-subtitle {{ subtitle_classes }}">{{ subtitle }}</p>
+      {% endif %}
+      {% if reasons %}
+      {#- 08/12: o "porquê" à vista logo de cara (atrativo do site: a nota
+          explicada). Mesmos rótulos e pontos do "Por quê" do item. #}
+      <ul class="hero-motivos" aria-label="{{ t('Por quê') }}">
+        {% for r in reasons %}
+        {% set pts = r|motivo_pontos %}
+        <li class="hero-motivo">{% if pts %}<span class="hero-motivo-pts {{ 'hero-motivo-pts-neg' if pts.startswith('−') else ('hero-motivo-pts-pos' if pts.startswith('+') else '') }}" role="img" aria-label="{{ t('{n} pontos', n=pts|replace('−', t('menos '))) }}">{{ pts }}</span>{% endif %}<span class="hero-motivo-texto">{{ r|motivo_sem_pontos }}</span></li>
+        {% endfor %}
+      </ul>
+      {% if reasons_link %}<a class="link-com-seta hero-motivos-link" href="{{ reasons_link }}">{{ t('Ver o porquê completo') }} {{ icone("seta-direita") }}</a>{% endif %}
       {% endif %}
       {% if meta %}
       <p class="cabecalho-meta">{{ meta }}</p>

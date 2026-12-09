@@ -1344,9 +1344,12 @@ def test_index_detalhe_motivo_mostra_breakdown_completo(client, monkeypatch,
     # ocorrência DENTRO DA LINHA continua única (o que esta asserção
     # protege); o total é 2 porque o item "X" aqui é o único candidato,
     # então também vira destaque_hero (hero "nota mais alta hoje",
-    # 2026-11-08) -- a 2a ocorrência é o resumo do hero, uma seção
-    # diferente da linha da tabela, não a mesma duplicação de novo.
-    assert body.count("Preço baixo · +10 pts") == 2
+    # 2026-11-08). Desde 08/12 o hero mostra os 3 motivos com a etiqueta
+    # de pontos separada (como o "Por quê" do item), então o texto
+    # "· +10 pts" aparece só na linha.
+    assert body.count("Preço baixo · +10 pts") == 1
+    assert '<span class="hero-motivo-texto">Preço baixo</span>' in body
+    assert 'class="hero-motivo-pts hero-motivo-pts-pos"' in body
 
 
 def test_index_dica_expandir_so_aparece_com_breakdown(client, monkeypatch,
@@ -3193,7 +3196,7 @@ def test_index_banner_scan_desatualizado(client, monkeypatch, tmp_path):
         scan_store, "load_last_scan", lambda: original_load(path=p))
     resp = client.get("/")
     body = resp.data.decode("utf-8")
-    assert "Preços atrasados, provavelmente por limite de acesso da Steam" in body
+    assert "Preços atrasados." in body and "Os valores são da última coleta completa, de " in body
     assert "status-scan-desatualizado" in body
     assert "1 item, coleta completa" in body
     # Atraso dito uma vez (28/11): só a faixa; a linha de status e o
@@ -3209,7 +3212,7 @@ def test_index_sem_banner_quando_scan_recente(client, monkeypatch, tmp_path):
                   "pump_risk": {"level": "low"}, "breakdown": []}]
     _salva_scan(tmp_path, monkeypatch, resultados)
     body = client.get("/").data.decode("utf-8")
-    assert "Preços atrasados, provavelmente por limite de acesso da Steam" not in body
+    assert "Preços atrasados." not in body
     assert "status-scan-recente" in body
 
 
@@ -4287,7 +4290,7 @@ def test_icones_do_site_usam_a_marca_oficial(client):
     svg = client.get("/static/favicon.svg").data.decode("utf-8").lower()
     xml.dom.minidom.parseString(svg)           # SVG válido (sem "--" em comentário)
     for trecho in ('fill="#ffffff"', 'fill="#07090d"'):
-        assert trecho in svg                     # etiqueta branca e letras escuras
+        assert trecho in svg                     # quadrado branco e letras escuras (07/12)
     for proibido in ('™', 'tm', '#0e0e10', '#17171b', '#fe540c', '<text',
                      '#3b82f6'):
         assert proibido not in svg
@@ -6202,6 +6205,8 @@ def test_dormir_com_rodadas_csmarket_usa_6h(monkeypatch):
 
 
 def test_status_mostra_rodada_top(client, monkeypatch):
+    monkeypatch.setattr(scan_store, "load_last_scan",
+                        lambda: {"ts": time.time() - 3600, "results": []})
     monkeypatch.setattr(scan_store, "load_rodada_top",
                         lambda: {"ts": time.time() - 600, "itens": 20,
                                  "alvos": 20, "duracao_min": 3.1})
@@ -6718,9 +6723,12 @@ def test_desde_txt_diz_ontem_ou_a_data():
 
 
 def test_home_mostra_a_tese_do_site(client):
-    """Revisão 17/11: o <h1> era oculto e o celular não dizia o que é o site."""
+    """Revisão 17/11: o <h1> era oculto e o celular não dizia o que é o site.
+    08/12 (pedido do usuário, "o atrativo do site"): o título fala de quem
+    vai comprar; "Counter-Strike 2" não quebra no hífen."""
     body = client.get("/").data.decode("utf-8")
-    assert '<h1 class="home-tese-titulo">Entenda o mercado de skins de Counter-Strike 2</h1>' in body
+    assert ('<h1 class="home-tese-titulo">Antes de comprar uma skin de '
+            '<span class="sem-quebra">Counter-Strike 2</span>, entenda o preço dela</h1>') in body
     assert "e o motivo de cada nota" in body and 'href="/metodo"' in body
 
 
@@ -6761,9 +6769,10 @@ def test_pessoas_no_site_agora_tem_limite_por_ip(client):
 
 
 def test_icone_da_aba_em_png_com_a_marca_oficial(client):
-    """05/12: 16/32/48 px saem do favicon (a etiqueta "lod/out" ocupando o
-    quadro inteiro). Os cantos chanfrados ficam transparentes e a etiqueta
-    branca centrada vale também no favicon.ico."""
+    """07/12 (escolha do usuário): 16/32/48 px saem do favicon, um quadrado
+    branco cheio, de canto reto como o da Base, com "lod/out" escuro (a
+    etiqueta de 05/12 com os cantos chanfrados saiu). Vale também no
+    favicon.ico."""
     import io
 
     from PIL import Image
@@ -6775,20 +6784,15 @@ def test_icone_da_aba_em_png_com_a_marca_oficial(client):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         assert img.size == (lado, lado)
         px = img.load()
-        # Os dois chanfros (cima à esquerda, baixo à direita) deixam os
-        # cantos da imagem vazios: é o que diferencia a etiqueta de um
-        # quadrado.
-        for x, y in ((0, 0), (lado - 1, lado - 1)):
-            assert px[x, y][3] < 128
-        cores = [px[x, y] for y in range(lado) for x in range(lado)
-                 if px[x, y][3] > 200]
-        brancos = [(x, y) for y in range(lado) for x in range(lado)
-                   if px[x, y][3] > 200 and min(px[x, y][:3]) > 200]
-        assert len(cores) >= 3 and len(brancos) >= 3   # letras e etiqueta
-        # A etiqueta fica no meio, não colada numa borda.
-        meio = sum(x for x, _ in brancos) / len(brancos)
-        assert abs(meio - lado / 2) <= lado * 0.2
-        assert not any(c[0] > 150 and c[0] - c[2] > 90 for c in cores)  # sem laranja
+        # Quadrado cheio: os quatro cantos são brancos e opacos (na
+        # etiqueta, dois deles eram transparentes).
+        for x, y in ((0, 0), (lado - 1, 0), (0, lado - 1), (lado - 1, lado - 1)):
+            assert px[x, y][3] > 250 and min(px[x, y][:3]) > 235
+        escuros = [(x, y) for y in range(lado) for x in range(lado)
+                   if max(px[x, y][:3]) < 80]
+        assert len(escuros) >= lado * lado * 0.08   # as letras aparecem
+        cores = [px[x, y] for y in range(lado) for x in range(lado)]
+        assert not any(c[0] > 150 and c[0] - c[2] > 90 for c in cores)  # sem laranja nem amarelo
 
 def test_historico_da_nota_compacta_e_apaga_o_velho():
     """notas_historico (17/11): 35 dias completos; mais velho, 1 foto por
@@ -7957,3 +7961,36 @@ def test_sem_skinstrack_textos_de_sempre(client, monkeypatch, tmp_path):
     assert "Última atualização do Top 20" in status
     item = client.get("/item/Nova Fonte").data.decode("utf-8")
     assert "não trazem quantas encomendas" not in item
+
+
+def test_rodada_top_espera_com_a_fonte_parada(monkeypatch, tmp_path):
+    """08/12: com a sondagem marcando a fonte parada, a rodada rápida
+    (que não tem reserva) nem consulta a fonte."""
+    original_save = scan_store.save_last_scan
+    original_load = scan_store.load_last_scan
+    scan_path = tmp_path / "scan.json"
+    original_save("Todas", [
+        {"name": "Top", "score": 90, "price": 10.0, "category": "Facas"},
+    ], path=scan_path, now=1000.0)
+    monkeypatch.setattr(worker.scan_store, "load_last_scan",
+                        lambda: original_load(path=scan_path))
+    monkeypatch.setattr(worker.ranking, "load_snapshots", lambda: [
+        {"ts": 1, "items": [{"name": "Top", "score": 90, "position": 1}]}])
+    monkeypatch.setattr(worker.fonte_csmarket, "ligado", lambda: True)
+    monkeypatch.setattr(worker.fonte_csmarket, "fonte_parada", lambda: {"desde": 1.0})
+
+    def _nao_pode_chamar(*a, **kw):
+        raise AssertionError("com a fonte parada, a rodada não consulta nada")
+    monkeypatch.setattr(worker.fonte_csmarket, "preparar", _nao_pode_chamar)
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", _nao_pode_chamar)
+    assert worker.rodada_top() == []
+
+    # A sondagem da própria rodada acha a fonte parada: também não roda.
+    estado = {"parada": None}
+    monkeypatch.setattr(worker.fonte_csmarket, "fonte_parada", lambda: estado["parada"])
+
+    def _preparar(*a, **k):
+        estado["parada"] = {"desde": 1.0}
+        return {"listagens": {}}
+    monkeypatch.setattr(worker.fonte_csmarket, "preparar", _preparar)
+    assert worker.rodada_top() == []

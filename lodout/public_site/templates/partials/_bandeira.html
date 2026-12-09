@@ -1,0 +1,21 @@
+{#- Bandeira da moeda (07/12, botão de idioma e moeda): desenho próprio
+    em SVG, sem emoji (no Windows o emoji de bandeira vira duas letras).
+    Quadro 20x20; o círculo vem do CSS (.bandeira: border-radius e
+    overflow), sem clipPath, para não repetir id quando a bandeira
+    aparece duas vezes na página (botão e painel). Só cores de
+    apresentação no SVG: o CSP proíbe style inline, não atributos. -#}
+{% macro bandeira(moeda) -%}
+<span class="bandeira" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false">
+{%- if moeda == "USD" -%}
+<rect width="20" height="20" fill="#fff"/>
+{%- for y in (0, 3.08, 6.15, 9.23, 12.31, 15.38, 18.46) %}<rect y="{{ y }}" width="20" height="1.54" fill="#B22234"/>{% endfor -%}
+<rect width="9.5" height="10.77" fill="#3C3B6E"/>
+{%- for cx, cy in ((2.2, 2), (4.7, 2), (7.2, 2), (3.45, 4.2), (5.95, 4.2), (2.2, 6.4), (4.7, 6.4), (7.2, 6.4), (3.45, 8.6), (5.95, 8.6)) %}<circle cx="{{ cx }}" cy="{{ cy }}" r=".55" fill="#fff"/>{% endfor -%}
+{%- elif moeda == "EUR" -%}
+<rect width="20" height="20" fill="#003399"/>
+{%- for cx, cy in ((10, 4.6), (12.7, 5.32), (14.68, 7.3), (15.4, 10), (14.68, 12.7), (12.7, 14.68), (10, 15.4), (7.3, 14.68), (5.32, 12.7), (4.6, 10), (5.32, 7.3), (7.3, 5.32)) %}<circle cx="{{ cx }}" cy="{{ cy }}" r=".8" fill="#FFCC00"/>{% endfor -%}
+{%- else -%}
+<rect width="20" height="20" fill="#009C3B"/><path d="M10 3.2 17.6 10 10 16.8 2.4 10z" fill="#FFDF00"/><circle cx="10" cy="10" r="4.1" fill="#002776"/><path d="M6.05 9.1c2.7-.75 5.6-.45 7.9.95" fill="none" stroke="#fff" stroke-width=".8"/>
+{%- endif -%}
+</svg></span>
+{%- endmacro %}

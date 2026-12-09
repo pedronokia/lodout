@@ -101,6 +101,49 @@
       </thead>
       <tbody>
         <tr role="row"><td role="cell">{{ t('Preço') }}</td>{% for it in itens %}<td role="cell"{% if it.preco_destaque %} class="valor-destaque-linha"{% endif %}>{{ it.price_fmt }}{% if it.preco_destaque %}<span class="rotulo-destaque-linha">{{ t('menor preço nesta linha') }}</span>{% endif %}</td>{% endfor %}</tr>
+        {% if tem_buff163 %}
+        <tr role="row" class="linha-comparar-buff">
+          <td role="cell">{{ t('Ref. Buff163') }}</td>
+          {% for it in itens %}
+          <td role="cell"{% if it.buff_destaque %} class="valor-destaque-linha"{% endif %}>
+            {% if it.ref_buff163 %}
+            <div class="comparar-buff-cell">
+              <span class="comparar-buff-preco" title="{{ t('Referência global de liquidez na Buff163 (via Pricempire), vista {quando}. Não altera a nota.', quando=it.ref_buff163.idade|trad) }}">{{ it.ref_buff163.preco_txt }}</span>
+              {% if it.ref_buff163.steam_premio_pct is not none %}
+              <span class="comparar-buff-diff{{ ' card-ref-buff-ok' if it.ref_buff163.steam_premio_pct <= 15 else '' }}">Steam {{ '%+d'|format(it.ref_buff163.steam_premio_pct) }}%</span>
+              {% endif %}
+              {% if it.buff_destaque %}<span class="rotulo-destaque-linha">{{ t('menor diferença nesta linha') }}</span>{% endif %}
+            </div>
+            {% else %}<span class="status-muted">—</span>{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endif %}
+        {% if tem_melhor_loja %}
+        <tr role="row" class="linha-comparar-loja">
+          <td role="cell">{{ t('Menor preço externo') }}</td>
+          {% for it in itens %}
+          <td role="cell"{% if it.loja_destaque %} class="valor-destaque-linha"{% endif %}>
+            {% if it.melhor_loja %}
+            <div class="comparar-loja-cell">
+              <div class="comparar-loja-topo">
+                <a class="comparar-loja-preco" href="{{ url_for('ir_parceiro', slug=it.melhor_loja.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer">{{ it.melhor_loja.preco_txt }}</a>
+                <span class="comparar-loja-desc">−{{ it.melhor_loja.desconto_int }}%</span>
+              </div>
+              <div class="comparar-loja-meta">
+                <a class="comparar-loja-nome" href="{{ url_for('ir_parceiro', slug=it.melhor_loja.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer">{{ it.melhor_loja.loja_nome }}</a>
+                {% if it.melhor_loja_calc_url %}
+                <span class="comparar-loja-sep" aria-hidden="true">·</span>
+                <a class="comparar-loja-simular" href="{{ it.melhor_loja_calc_url }}">{{ t('Simular') }}</a>
+                {% endif %}
+              </div>
+              {% if it.loja_destaque %}<span class="rotulo-destaque-linha">{{ t('maior desconto nesta linha') }}</span>{% endif %}
+            </div>
+            {% else %}<span class="status-muted">—</span>{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endif %}
         <tr role="row"><td role="cell">{{ t('Nota') }}</td>{% for it in itens %}<td role="cell"{% if it.nota_destaque %} class="valor-destaque-linha"{% endif %}><span class="nota nota-{{ it.score|nota_classe }}">{{ it.score|nota_anel|safe }}<span class="nota-numero">{{ it.score }}</span></span>{% if it.nota_margem %}<span class="nota-margem" title="{{ t('A soma dos fatores passou do limite da nota: sem o corte, a nota seria {n}.', n=it.score + it.nota_margem) }}">{{ "%+d"|format(it.nota_margem) }}</span>{% endif %}{% if it.confianca_baixa %}<span class="selo-confianca-baixa" title="{{ it.confianca_baixa_titulo|trad }}">{{ icone("dado-limitado") }}{{ t('Dado limitado') }}</span>{% endif %}{% if it.nota_destaque %}<span class="rotulo-destaque-linha">{{ t('maior nota nesta linha') }}</span>{% endif %}</td>{% endfor %}</tr>
         <tr role="row"><td role="cell">{{ t('Caixa/Cápsula') }}</td>{% for it in itens %}<td role="cell">{{ it.case_label|rotulo_caixa(it.name) or "—" }}</td>{% endfor %}</tr>
         <tr role="row"><td role="cell">{{ t('Risco') }}</td>{% for it in itens %}<td role="cell" class="risco risco-{{ it.pump_risk|risco_nivel }}">{{ it.pump_risk|risco_label }}</td>{% endfor %}</tr>

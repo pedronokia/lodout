@@ -44,8 +44,14 @@ LOJAS_ARQUIVO = {
 _RENOVA_H = 20.0
 _FRESCO_H = 36.0          # mais velho que isto não aparece no site
 _POR_DIA_COLETA = 400     # créditos/dia guardados para a coleta da nota
+_SONDA_N = 5              # respostas sem preço fresco seguidas antes de parar
+URL_PRICEMPIRE = "https://api.pricempire.com/v4/trader/items/prices?app_id=730"
 _TIMEOUT_S = 90.0
 _FAIXA_USD = (0.01, 200_000.0)
+
+
+def _chave_pricempire() -> str:
+    return str(ambiente("PRICEMPIRE_KEY", "") or "").strip()
 
 
 def ligado() -> bool:
@@ -88,7 +94,20 @@ def _conectar() -> sqlite3.Connection:
         ts REAL NOT NULL,
         PRIMARY KEY (loja, nome)
     )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_preco_nome ON preco (nome, ts)")
     return conn
+
+
+def _conectar_leitura() -> "sqlite3.Connection | None":
+    arq = _arq_banco()
+    if not arq.exists():
+        return None
+    try:
+        conn = sqlite3.connect(f"file:{arq}?mode=ro", uri=True, timeout=5)
+        conn.execute("PRAGMA busy_timeout=5000")
+        return conn
+    except sqlite3.Error:
+        return None
 
 
 def _usd(v) -> "float | None":
@@ -98,9 +117,11 @@ def _usd(v) -> "float | None":
     return v if _FAIXA_USD[0] <= v <= _FAIXA_USD[1] else None
 
 
-def gravar(loja: str, precos: "dict[str, tuple[float, int | None]]", ts: float) -> int:
-    """Grava {nome: (usd, anúncios)} da loja; devolve quantos entraram."""
-    linhas = [(loja, nome, usd, anuncios, ts) for nome, (usd, anuncios) in precos.items()]
+def gravar(loja: str, precos: "dict[str, tuple]", ts: float) -> int:
+    """Grava {nome: (usd, anúncios[, ts da fonte])} da loja; devolve quantos
+    entraram. Sem o 3º campo, vale `ts` (hora da busca)."""
+    linhas = [(loja, nome, v[0], v[1], v[2] if len(v) > 2 and v[2] else ts)
+              for nome, v in precos.items()]
     if not linhas:
         return 0
     conn = _conectar()
@@ -122,9 +143,8 @@ def precos_do_item(nome: str, lojas: "list[str] | None" = None,
     agora = time.time() if agora is None else agora
     if not nome or not _arq_banco().exists():
         return {}
-    try:
-        conn = _conectar()
-    except sqlite3.Error:
+    conn = _conectar_leitura()
+    if conn is None:
         return {}
     try:
         linhas = conn.execute(
@@ -142,6 +162,45 @@ def precos_do_item(nome: str, lojas: "list[str] | None" = None,
         saida[loja] = {"usd": float(usd), "anuncios": anuncios, "ts": float(ts)}
     return saida
 
+
+def precos_dos_itens(nomes: "list[str]", lojas: "list[str] | None" = None,
+                     agora: "float | None" = None) -> "dict[str, dict[str, dict]]":
+    """Consulta em lote `{nome: {loja: {usd, anuncios, ts}}}` (até `_FRESCO_H`).
+    Uma única leitura SQLite para listas e páginas de guias (evita N+1)."""
+    unicos = [n for n in dict.fromkeys(nomes or ()) if n]
+    if not unicos or not _arq_banco().exists():
+        return {}
+    agora = time.time() if agora is None else agora
+    corte = agora - _FRESCO_H * 3600
+    lojas_set = set(lojas) if lojas is not None else None
+    conn = _conectar_leitura()
+    if conn is None:
+        return {}
+    saida: dict[str, dict[str, dict]] = {}
+    try:
+        # Fatia em blocos de 400 para respeitar o limite de parâmetros do SQLite
+        for i in range(0, len(unicos), 400):
+            bloco = unicos[i:i + 400]
+            ph = ",".join("?" * len(bloco))
+            linhas = conn.execute(
+                f"SELECT nome, loja, usd, anuncios, ts FROM preco "
+                f"WHERE nome IN ({ph}) AND ts >= ?",
+                (*bloco, corte),
+            ).fetchall()
+            for nome, loja, usd, anuncios, ts in linhas:
+                if lojas_set is not None and loja not in lojas_set:
+                    continue
+                saida.setdefault(str(nome), {})[str(loja)] = {
+                    "usd": float(usd),
+                    "anuncios": anuncios,
+                    "ts": float(ts),
+                }
+    except sqlite3.Error:
+        _logger.warning("preço das lojas (lote): leitura falhou", exc_info=True)
+        return {}
+    finally:
+        conn.close()
+    return saida
 
 # ---------------------------------------------------------------- pela API
 
@@ -166,8 +225,13 @@ def orcamento(resta: "int | None", dias: "int | None") -> int:
     return max(0, resta - guardar)
 
 
-def _buscar_api(nome: str, codigo: str) -> "tuple[int, tuple[float, int | None] | None]":
+def _buscar_api(nome: str, codigo: str, agora: "float | None" = None
+                ) -> "tuple[int, tuple[float, int | None, float] | None]":
+    """(status, (usd, anúncios, hora do dado na fonte) ou None). Preço com
+    dado da fonte de mais de `_FRESCO_H` é descartado: em 07/12 a fonte
+    congelou e o site mostraria preço velho como "visto há 2 h"."""
     from lodout import fonte_csmarket
+    agora = time.time() if agora is None else agora
     status, dados = fonte_csmarket._get("/v2/listings/latest/aggregate", {
         "market_hash_name": nome, "markets": codigo, "currency": "USD"})
     if status != 200 or not isinstance(dados, dict):
@@ -179,8 +243,12 @@ def _buscar_api(nome: str, codigo: str) -> "tuple[int, tuple[float, int | None] 
     usd = _usd(linha.get("ask_price"))
     if usd is None:
         return status, None
+    ts = fonte_csmarket._ts_iso(linha.get("timestamp"))
+    ts = agora if ts is None else min(ts, agora)
+    if agora - ts >= _FRESCO_H * 3600:
+        return status, None
     anuncios = linha.get("listings")
-    return status, (usd, int(anuncios) if isinstance(anuncios, (int, float)) else None)
+    return status, (usd, int(anuncios) if isinstance(anuncios, (int, float)) else None, ts)
 
 
 def atualizar_pela_api(nomes: "list[str]", agora: "float | None" = None) -> "dict | None":
@@ -192,18 +260,33 @@ def atualizar_pela_api(nomes: "list[str]", agora: "float | None" = None) -> "dic
     agora = time.time() if agora is None else agora
     resta, dias = _conta()
     verba = orcamento(resta, dias)
-    gastos = {"consultas": 0, "com_preco": 0, "sem_preco": 0, "verba": verba}
+    gastos = {"consultas": 0, "com_preco": 0, "sem_preco": 0, "verba": verba,
+              "parada": []}
+    if verba > 0 and fonte_csmarket.fonte_parada():
+        # A sondagem da coleta achou a fonte parada neste ciclo: a loja vem
+        # pela mesma API, então nem tenta (o crédito iria para dado velho).
+        _logger.warning("preço das lojas: fonte parada; sem consultas neste ciclo")
+        verba = gastos["verba"] = 0
+        gastos["parada"] = list(LOJAS_API)
     estado = ler_estado()
     vistos = estado.get("api_vistos") if isinstance(estado.get("api_vistos"), dict) else {}
     for slug, codigo in LOJAS_API.items():
         ja = vistos.get(slug) if isinstance(vistos.get(slug), dict) else {}
-        novos: "dict[str, tuple[float, int | None]]" = {}
+        novos: "dict[str, tuple]" = {}
+        teste = frescos = 0
         for nome in nomes:
             if verba <= 0:
                 break
             if agora - float(ja.get(nome) or 0) < _RENOVA_H * 3600:
                 continue
-            status, preco = _buscar_api(nome, codigo)
+            if teste >= _SONDA_N and not frescos:
+                # As `_SONDA_N` primeiras respostas da loja vieram sem preço
+                # fresco: o dado dela parou; o resto do crédito fica guardado.
+                _logger.warning("preço das lojas: %s sem dado fresco nas %d "
+                                "primeiras; parando", slug, _SONDA_N)
+                gastos["parada"].append(slug)
+                break
+            status, preco = _buscar_api(nome, codigo, agora)
             time.sleep(fonte_csmarket._PAUSA_S)
             if status == 429:
                 _logger.warning("preço das lojas: limite (429); parando")
@@ -216,6 +299,8 @@ def atualizar_pela_api(nomes: "list[str]", agora: "float | None" = None) -> "dic
                 if status == 200:
                     verba -= 1
                     gastos["consultas"] += 1
+                    teste += 1
+                    frescos += preco is not None
             if preco is not None:
                 novos[nome] = preco
                 gastos["com_preco"] += 1
@@ -281,10 +366,77 @@ def atualizar_pelos_arquivos(agora: "float | None" = None, forcar: bool = False)
     return res
 
 
+def ler_pricempire(dados) -> "dict[str, tuple[float, int | None]]":
+    """Extrai {nome: (usd, anuncios)} da referência Buff163 do payload v4
+    trader do Pricempire (`price` vem em centavos de dólar)."""
+    if not isinstance(dados, list):
+        raise ValueError("resposta do Pricempire fora do formato (esperava lista)")
+    out: dict[str, tuple[float, int | None]] = {}
+    for item in dados:
+        if not isinstance(item, dict):
+            continue
+        nome = item.get("market_hash_name")
+        if not nome or not isinstance(nome, str):
+            continue
+        for p in item.get("prices") or ():
+            if not isinstance(p, dict) or p.get("provider_key") != "buff163":
+                continue
+            bruto = p.get("price")
+            if isinstance(bruto, bool) or not isinstance(bruto, (int, float)):
+                continue
+            usd = _usd(float(bruto) / 100.0)
+            if usd is None:
+                continue
+            cnt = p.get("count")
+            anuncios = int(cnt) if isinstance(cnt, int) and not isinstance(cnt, bool) and cnt >= 0 else None
+            out[nome] = (usd, anuncios)
+            break
+    return out
+
+
+def atualizar_pricempire(agora: "float | None" = None, forcar: bool = False) -> "dict | None":
+    """Baixa a referência global Buff163 em 1 chamada bulk pelo plano Trader
+    grátis do Pricempire (no máximo 1x por `_RENOVA_H` ~ 36 req/mês de 1.000).
+    Grava em `precos.sqlite3` sob `loja='buff163'`."""
+    chave = _chave_pricempire()
+    if not chave:
+        return None
+    agora = time.time() if agora is None else agora
+    estado = ler_estado()
+    if not forcar and agora - float(estado.get("ultimo_pricempire_ts") or 0) < _RENOVA_H * 3600:
+        return None
+    try:
+        resp = _http_get(
+            URL_PRICEMPIRE,
+            timeout=120.0,
+            follow_redirects=True,
+            headers={
+                "Authorization": f"Bearer {chave}",
+                "User-Agent": "lodout.com (referencia)",
+                "Accept": "application/json",
+            },
+        )
+        resp.raise_for_status()
+        precos = ler_pricempire(resp.json())
+        n = gravar("buff163", precos, agora)
+        res = {"buff163": n}
+    except Exception as e:
+        res = {"erro": type(e).__name__}
+        _logger.warning("preço de referência (Pricempire) falhou (%s)", type(e).__name__)
+    estado["ultimo_pricempire_ts"] = agora
+    estado["ultimo_pricempire"] = res
+    _gravar_estado(estado)
+    _logger.info("preço de referência (Pricempire/Buff163): %s", res)
+    return res
+
+
 def resumo() -> dict:
     """Para o /admin (sem nomes nem preços)."""
     e = ler_estado()
-    out = {k: e[k] for k in ("ultima_api", "ultimo_arquivo", "ultimo_arquivo_ts") if k in e}
+    out = {k: e[k] for k in (
+        "ultima_api", "ultimo_arquivo", "ultimo_arquivo_ts",
+        "ultimo_pricempire", "ultimo_pricempire_ts",
+    ) if k in e}
     if _arq_banco().exists():
         try:
             conn = _conectar()

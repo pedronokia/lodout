@@ -1,0 +1,206 @@
+{% from "partials/_icons.html" import icone %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t('Calculadora de taxa da Steam e revenda de skins de Counter-Strike 2 — Lodout') }}</title>
+  <meta name="description" content="{{ t('Calcule quanto você recebe líquido após a taxa de 15% do Mercado da Steam, o preço mínimo para empatar e a diferença ao comprar skins de Counter-Strike 2 em lojas externas.') }}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Lodout", "item": {{ request.url_root|tojson }}},
+      {"@type": "ListItem", "position": 2, "name": {{ t('Calculadora')|tojson }}, "item": {{ request.base_url|tojson }}}
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": {{ t('Calculadora de taxa da Steam — Lodout')|tojson }},
+    "description": {{ t('Calcule quanto você recebe líquido após a taxa de 15% do Mercado da Steam, o preço mínimo para empatar e a diferença ao comprar skins de Counter-Strike 2 em lojas externas.')|tojson }},
+    "url": {{ request.base_url|tojson }},
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Any",
+    "isAccessibleForFree": true,
+    "inLanguage": {{ ("en" if html_lang == "en" else "pt-BR")|tojson }}
+  }
+  </script>
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-texto pagina-calculadora" data-taxa-steam="{{ '%.4f'|format(taxa_steam) }}" data-cambio-usd="{{ '%.2f'|format(cambio_usd) }}" data-txt-copiado="{{ t('Copiado') }}" data-txt-copiar="{{ t('Copiar') }}">
+    {% include "partials/_aviso_idioma.html" %}
+    <p><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} {{ t('Voltar para o catálogo') }}</a></p>
+
+    <header class="cabecalho-pagina">
+      <h1 class="titulo-pagina">{{ t('Calculadora de taxa da Steam') }}</h1>
+      <p class="descricao-pagina">{{ t('Simule quanto sobra líquido após a taxa de {pct}% do Mercado da Steam, descubra o preço mínimo para empatar e compare o custo de comprar em loja externa.', pct=taxa_steam_pct) }}</p>
+    </header>
+
+    {% if prefill_item %}
+    <div class="calc-contexto" role="status">
+      <span class="calc-contexto-texto">{{ t('Simulando:') }} <strong translate="no">{{ prefill_item }}</strong></span>
+      <span class="calc-contexto-acoes">
+        {% if prefill_item_valido %}
+        <a class="calc-contexto-link" href="{{ url_for('item_detail', name=prefill_item) }}">{{ t('Ver página do item') }} {{ icone("seta-direita") }}</a>
+        {% endif %}
+        <a class="calc-contexto-limpar" href="{{ url_for('calculadora_page') }}">{{ t('Limpar') }}</a>
+      </span>
+    </div>
+    {% endif %}
+
+    <div class="calc-grade">
+      <section class="card calc-card" aria-labelledby="calc-steam-titulo">
+        <div class="calc-card-topo">
+          <h2 class="calc-card-titulo" id="calc-steam-titulo">{{ t('Venda no Mercado da Steam') }}</h2>
+          <p class="calc-card-sub">{{ t('Taxa padrão de ~{pct}% (10% do Counter-Strike 2 + 5% da Steam sobre o líquido).', pct=taxa_steam_pct) }}</p>
+        </div>
+
+        <div class="calc-atalhos" role="group" aria-label="{{ t('Valores de exemplo') }}">
+          <button type="button" class="calc-atalho" data-preset-venda="10">R$ 10</button>
+          <button type="button" class="calc-atalho" data-preset-venda="50">R$ 50</button>
+          <button type="button" class="calc-atalho" data-preset-venda="100">R$ 100</button>
+          <button type="button" class="calc-atalho" data-preset-venda="500">R$ 500</button>
+        </div>
+
+        <div class="calc-campos">
+          <label class="calc-campo">
+            <span class="calc-rotulo">{{ t('Preço anunciado na Steam (R$)') }}</span>
+            <input id="calc-venda" class="calc-input" type="text" inputmode="decimal" value="{{ prefill_steam }}" placeholder="100,00" autocomplete="off">
+          </label>
+          <div class="calc-campos-dupla">
+            <label class="calc-campo">
+              <span class="calc-rotulo">{{ t('Quanto você pagou (R$)') }}</span>
+              <input id="calc-custo" class="calc-input" type="text" inputmode="decimal" value="{{ prefill_custo }}" placeholder="{{ t('Opcional, ex: 80,00') }}" autocomplete="off">
+            </label>
+            <label class="calc-campo">
+              <span class="calc-rotulo">{{ t('Meta de lucro (%)') }}</span>
+              <input id="calc-meta" class="calc-input" type="text" inputmode="decimal" value="20" placeholder="20" autocomplete="off">
+            </label>
+          </div>
+        </div>
+
+        <dl class="calc-resultados" aria-live="polite">
+          <div class="calc-res-linha calc-res-destaque">
+            <dt>{{ t('Você recebe líquido') }}</dt>
+            <dd id="calc-res-liquido">R$ 86,96</dd>
+          </div>
+          <div class="calc-res-linha">
+            <dt>{{ t('Taxa da Steam (~15%)') }}</dt>
+            <dd id="calc-res-taxa">R$ 13,04</dd>
+          </div>
+          <div class="calc-res-linha" id="calc-linha-pnl" hidden>
+            <dt>{{ t('Resultado líquido') }}</dt>
+            <dd id="calc-res-pnl">—</dd>
+          </div>
+          <div class="calc-res-linha" id="calc-linha-empate" hidden>
+            <dt>{{ t('Anunciar para empatar (0%)') }}</dt>
+            <dd class="calc-res-acao">
+              <span id="calc-res-empate">—</span>
+              <button type="button" class="calc-copiar" data-copiar-alvo="calc-res-empate" aria-label="{{ t('Copiar preço para empatar') }}">{{ t('Copiar') }}</button>
+            </dd>
+          </div>
+          <div class="calc-res-linha" id="calc-linha-alvo" hidden>
+            <dt id="calc-rotulo-alvo">{{ t('Anunciar para lucrar {pct}%', pct=20) }}</dt>
+            <dd class="calc-res-acao">
+              <span id="calc-res-alvo">—</span>
+              <button type="button" class="calc-copiar" data-copiar-alvo="calc-res-alvo" aria-label="{{ t('Copiar preço para meta de lucro') }}">{{ t('Copiar') }}</button>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card calc-card" aria-labelledby="calc-loja-titulo">
+        <div class="calc-card-topo">
+          <h2 class="calc-card-titulo" id="calc-loja-titulo">{{ t('Comprar em loja externa e revender na Steam') }}</h2>
+          <p class="calc-card-sub">{{ t('Compare o preço em sites externos com o valor líquido recebido na carteira Steam.') }}</p>
+        </div>
+
+        <div class="calc-campos">
+          <div class="calc-campo">
+            <div class="calc-rotulo-linha">
+              <label class="calc-rotulo" for="calc-loja-preco">{{ t('Preço na loja externa') }}</label>
+              <div class="calc-moeda-toggle" role="group" aria-label="{{ t('Moeda da loja externa') }}">
+                <button type="button" class="calc-moeda-btn calc-moeda-ativa" data-loja-moeda="BRL" aria-pressed="true">R$</button>
+                <button type="button" class="calc-moeda-btn" data-loja-moeda="USD" aria-pressed="false">US$</button>
+              </div>
+            </div>
+            <input id="calc-loja-preco" class="calc-input" type="text" inputmode="decimal" value="{{ prefill_loja }}" placeholder="75,00" autocomplete="off" aria-label="{{ t('Preço na loja externa') }}">
+            <span class="calc-ajuda-cambio" id="calc-cambio-nota" hidden>{{ t('Câmbio de referência: 1 US$ ≈ R$ {cambio}', cambio=('%.2f'|format(cambio_usd))|replace('.', ',')) }}</span>
+          </div>
+
+          <div class="calc-campos-dupla">
+            <label class="calc-campo">
+              <span class="calc-rotulo">{{ t('Taxa de depósito ou cartão (%)') }}</span>
+              <input id="calc-loja-taxa" class="calc-input" type="text" inputmode="decimal" value="0" placeholder="0" autocomplete="off">
+            </label>
+            <label class="calc-campo">
+              <span class="calc-rotulo">{{ t('Preço de venda na Steam (R$)') }}</span>
+              <input id="calc-loja-steam" class="calc-input" type="text" inputmode="decimal" value="{{ prefill_loja_steam }}" placeholder="100,00" autocomplete="off">
+            </label>
+          </div>
+        </div>
+
+        <dl class="calc-resultados" aria-live="polite">
+          <div class="calc-res-linha">
+            <dt>{{ t('Custo total estimado') }}</dt>
+            <dd id="calc-loja-custo">R$ 75,00</dd>
+          </div>
+          <div class="calc-res-linha">
+            <dt>{{ t('Líquido recebido na Steam') }}</dt>
+            <dd id="calc-loja-liquido">R$ 86,96</dd>
+          </div>
+          <div class="calc-res-linha calc-res-destaque">
+            <dt>{{ t('Diferença líquida') }}</dt>
+            <dd id="calc-loja-diff" class="calc-val-pos">+R$ 11,96 (+15,9%)</dd>
+          </div>
+          <div class="calc-res-linha">
+            <dt>{{ t('Preço mínimo na Steam para empatar') }}</dt>
+            <dd id="calc-loja-empate">R$ 86,25</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <p class="guia-disclaimer">{{ t('Simulação educativa baseada na taxa padrão do Mercado da Steam (~15%). Considere a trava de 7 dias na troca, oscilações de preço, câmbio e taxas extras da loja externa — os números não são recomendação nem promessa de lucro.') }}</p>
+
+    <section class="calc-explicacao" aria-labelledby="calc-como-funciona">
+      <h2 class="secao-titulo" id="calc-como-funciona">{{ t('Como a taxa do Mercado da Steam funciona') }}</h2>
+      <ul class="calc-lista-regras">
+        <li>{{ t('Em itens de Counter-Strike 2, a Steam soma 10% de taxa do jogo e 5% de taxa da plataforma sobre o valor líquido que o vendedor recebe.') }}</li>
+        <li>{{ t('Por isso, ao anunciar um item por R$ 115,00, você recebe cerca de R$ 100,00 líquidos (equivalente a ~13,04% descontados do preço final ao comprador).') }}</li>
+        <li>{{ t('Para não sair no prejuízo ao revender na Steam, o preço de anúncio precisa cobrir pelo menos o seu custo multiplicado por 1,15.') }}</li>
+      </ul>
+
+      <div class="guias-grade guias-grade-compacta calc-atalhos-rodape">
+        <a class="card guia-outro-link" href="{{ url_for('guia_detalhe', slug='mais-baratos-fora-da-steam') }}">
+          <strong>{{ t('Mais baratos fora da Steam hoje') }}</strong>
+          <span>{{ t('Veja itens acompanhados hoje com preço menor em lojas parceiras em relação ao Mercado da Steam.') }}</span>
+        </a>
+        <a class="card guia-outro-link" href="{{ url_for('guias_index') }}">
+          <strong>{{ t('Guias e listas atualizadas') }}</strong>
+          <span>{{ t('Explore caixas descontinuadas, skins baratas com boa liquidez e os rifles com maior nota hoje.') }}</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+  <script src="{{ static_v('calculadora.js') }}" defer></script>
+</body>
+</html>

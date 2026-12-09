@@ -8,16 +8,33 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-08",
+        "titulo": "O porquê da nota logo de cara",
+        "itens": [
+            "Página inicial: título novo, “Antes de comprar uma skin de Counter-Strike 2, entenda o preço dela”, e o destaque do dia mostra os 3 motivos que mais somaram pontos na nota, com um link para o porquê completo.",
+            "Ao compartilhar o link de um item no Discord, WhatsApp ou X, a imagem de prévia mostra, além da nota e do preço, os 3 motivos da nota com os pontos de cada um. O desgaste do item fica numa linha própria, para o nome não ser cortado.",
+            "Gráfico de preço e nota do item: no celular, os valores dos eixos ficaram do tamanho do texto (antes quase ilegíveis) e o gráfico usa a largura toda, sem faixas vazias em cima e embaixo.",
+            "Página inicial no celular: a legenda “Cores da borda” abre dentro da tela (abria pela metade para fora). Numa busca com uma página só, somem os botões apagados de “Anterior” e “Próxima”.",
+            "Guias: no celular, preço e nota ficam um sobre o outro e o nome do item cabe numa linha; a nota ganhou o anel colorido, como no resto do site. No alerta do item, o exemplo de preço usa vírgula.",
+            "Nota mais justa em skins pouco negociadas: o motivo “abaixo do maior preço recente” usa o preço médio de cada dia, e não mais uma única compra fora da curva (a Desert Eagle Heat Treated aparecia “92% abaixo” por causa de 3 compras a R$ 77 num item de R$ 10). Muda 5 pontos em 24 itens.",
+            "Quando os preços atrasam, o aviso da página inicial diz de que dia são os valores, sem adivinhar o motivo.",
+            "Em \"Preço em outras lojas\", o \"visto há\" passa a contar da hora em que a loja mostrou o preço, e preço com mais de um dia e meio não aparece.",
+            "A página de Privacidade explica a nova contagem de quantas pessoas diferentes usam o site por mês: sem cookie, sem guardar o endereço de internet, e tudo apagado na virada do mês, ficando só o número.",
+        ],
+    },
+    {
         "data": "2026-12-07",
         "titulo": "Site em inglês e preços em dólar ou euro",
         "itens": [
-            "Inglês: no globo do topo dá para trocar o idioma para English. O site inteiro já está em inglês, inclusive o “Por quê” da nota, o Método, o Glossário e as páginas da sua conta; só as anotações desta página “O que mudou” seguem em português. O site lembra a escolha.",
-            "Preços em dólar ou euro, além de reais, escolhidos no mesmo globo do topo. A conversão usa a cotação do Banco Central e o site lembra a escolha. Encomenda, simulador e sua conta seguem em reais, como no Mercado da Steam no Brasil.",
-            "Idioma e moeda ficam só no globo do topo, também no celular; o rodapé ficou mais limpo.",
+            "Inglês: no botão de idioma e moeda do topo dá para trocar o idioma para English. O site inteiro já está em inglês, inclusive o “Por quê” da nota, o Método, o Glossário e as páginas da sua conta; só as anotações desta página “O que mudou” seguem em português. O site lembra a escolha.",
+            "Preços em dólar ou euro, além de reais, escolhidos no mesmo botão do topo. A conversão usa a cotação do Banco Central e o site lembra a escolha. Encomenda, simulador e sua conta seguem em reais, como no Mercado da Steam no Brasil.",
+            "Ícone novo na aba do navegador: o mesmo “lod out” em preto no branco, agora num quadrado de cantos retos.",
+            "Botão de idioma e moeda redesenhado: mostra o idioma e a moeda com a bandeira (PT | BRL), no mesmo estilo da busca e do “Entrar com Steam”. As moedas aparecem pelo código (BRL, USD, EUR) em vez do símbolo. No celular, fica só a bandeira da moeda.",
+            "Idioma e moeda ficam só no topo, também no celular; o rodapé ficou mais limpo.",
             "Quem usa o navegador em inglês vê, no alto da página, um aviso de que o site também está em inglês, com um botão para trocar e outro para continuar em português. Depois da escolha, o aviso não aparece mais.",
             "Em inglês, o desgaste (Field-Tested, Minimal Wear...) desce para a linha menor embaixo do nome, como em português, e o título da página inicial não corta mais “Counter-Strike 2” no hífen. No Ranking, “Rose” e “Fell” viraram “Moved up” e “Moved down”.",
             "Status no celular: some o aviso “deslize a tabela”, que aparecia mesmo com a tabela já em cartões.",
-            "Mais contraste no número da aba de categoria escolhida e nos filtros de Recompensas. No teclado, o globo e o menu da conta fecham quando o foco sai deles com Tab.",
+            "Mais contraste no número da aba de categoria escolhida e nos filtros de Recompensas. No teclado, o botão de idioma e moeda e o menu da conta fecham quando o foco sai deles com Tab.",
             "Página do item: quando uma loja parceira tem o item mais barato que o Mercado da Steam, o cartão do preço mostra esse valor logo abaixo, e um toque leva à comparação completa.",
             "Favoritos: quando uma loja parceira tem o item mais barato que o Mercado da Steam, o valor aparece embaixo do preço de hoje, com o link direto para a loja.",
             "Preço das lojas parceiras: junto do valor em reais aparece o preço original em dólar, que é como a loja cobra (na página do item, no cartão do preço e nos favoritos).",

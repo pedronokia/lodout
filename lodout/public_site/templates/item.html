@@ -110,7 +110,7 @@
       {#- 07/12: loja parceira mais barata que a Steam aparece no cartão do
           preço e leva ao bloco das lojas (lá fica a comparação completa). -#}
       {% set loja_barata = (parceiros_compra or [])|selectattr("preco_reais", "defined")|first %}
-      <div class="card"><span class="card-label">{{ t('Preço') }}</span><span class="card-valor">{{ item.price_fmt }}</span>{% if preco_coletado_txt %}<span class="card-sub">{{ t('coletado {quando}', quando=preco_coletado_txt|trad) }}</span>{% endif %}{% if loja_barata and item.price and loja_barata.preco_reais < item.price %}<a class="card-sub card-preco-loja" href="#titulo-onde-comprar"><span class="sem-quebra">{{ loja_barata.preco_txt }}</span> {% if moeda_atual != 'USD' %}<span class="sem-quebra">({{ loja_barata.preco_usd_txt }})</span> {% endif %}<span class="sem-quebra">{{ t('na {loja}', loja=loja_barata.nome) }}</span></a>{% endif %}</div>
+      <div class="card"><span class="card-label">{{ t('Preço') }}</span><span class="card-valor">{{ item.price_fmt }}</span>{% if preco_coletado_txt %}<span class="card-sub">{{ t('coletado {quando}', quando=preco_coletado_txt|trad) }}</span>{% endif %}{% if loja_barata and item.price and loja_barata.preco_reais < item.price %}<a class="card-sub card-preco-loja" href="#titulo-onde-comprar"><span class="sem-quebra">{{ loja_barata.preco_txt }}</span> {% if moeda_atual != 'USD' %}<span class="sem-quebra">({{ loja_barata.preco_usd_txt }})</span> {% endif %}<span class="sem-quebra">{{ t('na {loja}', loja=loja_barata.nome) }}</span></a>{% endif %}{% if ref_buff163 %}<span class="card-sub card-ref-buff163" title="{{ t('Referência global de liquidez na Buff163 (via Pricempire), vista {quando}. Não altera a nota.', quando=ref_buff163.idade|trad) }}"><span class="sem-quebra">{{ t('Ref. Buff163:') }} {{ ref_buff163.preco_txt }}</span>{% if moeda_atual != 'USD' %} <span class="sem-quebra">({{ ref_buff163.preco_usd_txt }})</span>{% endif %}{% if ref_buff163.steam_premio_pct is not none %} · <span class="sem-quebra{{ ' card-ref-buff-ok' if ref_buff163.steam_premio_pct <= 12 else '' }}">Steam {{ ('+' ~ ref_buff163.steam_premio_pct) if ref_buff163.steam_premio_pct > 0 else ref_buff163.steam_premio_pct }}%</span>{% endif %}</span>{% endif %}</div>
       <div class="card card-caixa"><span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-caixa-descontinuada">{{ t('Caixa/Cápsula') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a></span><span class="card-valor card-valor-texto">{{ item.case_label|rotulo_caixa(item.name) or "—" }}{% if itens_da_caixa %}<span class="card-sub" title="{{ t('Skins desta caixa que o Lodout já acompanha (não é o total do jogo)') }}">{{ tn('{n} item desta caixa no Lodout', '{n} itens desta caixa no Lodout', itens_da_caixa) }}</span>{% endif %}</span></div>
       <div class="card card-risco"><span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-risco">{{ t('Risco') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a></span><span class="card-valor risco risco-{{ item.pump_risk|risco_nivel }}"><span class="gauge-barras gauge-risco gauge-risco-{{ item.pump_risk|risco_nivel }}" role="img" aria-label="{{ t('Nível de risco: {nivel}', nivel=item.pump_risk|risco_label) }}"><span class="gauge-seg"></span><span class="gauge-seg"></span><span class="gauge-seg"></span></span>{{ item.pump_risk|risco_label }}</span></div>
       {% if item.liquidity_depth and item.liquidity_depth.band %}
@@ -135,7 +135,7 @@
       {% endif %}
     </section>
 
-    <h2 class="secao-titulo">{{ t('Por quê') }}</h2>
+    <h2 class="secao-titulo" id="por-que">{{ t('Por quê') }}</h2>
     {#- Sem fatores (crítica 29/11, 2ª rodada): a nota 50 parecia uma nota
         média, mas era o ponto de partida sem nada somado -- muitas vezes
         porque a coleta não trouxe a fila. O extrato aparece igual, dizendo
@@ -211,7 +211,7 @@
         <div class="alerta-local-campos">
           <label class="alerta-local-campo">
             <span class="filtro-campo-label">{{ t('Avisar se o preço cair abaixo de (R$)') }}</span>
-            <input type="number" name="preco_abaixo" min="0.01" step="0.01" placeholder="{{ '%.2f'|format((item.price * 0.9)|round(2)) if item.price else '10.00' }}">
+            <input type="number" name="preco_abaixo" min="0.01" step="0.01" {% set _ex_preco = '%.2f'|format((item.price * 0.9)|round(2)) if item.price else '10.00' %}placeholder="{{ _ex_preco if idioma == 'en' else _ex_preco|replace('.', ',') }}">
           </label>
           <label class="alerta-local-campo">
             <span class="filtro-campo-label">{{ t('Avisar se a nota subir (pontos)') }}</span>
@@ -234,7 +234,12 @@
 
     {% if outros_desgastes %}
     <section class="card item-desgastes-card" aria-labelledby="titulo-outros-desgastes">
-      <h2 class="item-desgastes-titulo" id="titulo-outros-desgastes">{{ t('Outros desgastes desta skin') }}</h2>
+      <div class="item-desgastes-topo">
+        <h2 class="item-desgastes-titulo" id="titulo-outros-desgastes">{{ t('Outros desgastes desta skin') }}</h2>
+        {% if url_comparar_desgastes %}
+        <a class="link-com-seta item-desgastes-comparar" href="{{ url_comparar_desgastes }}">{{ t('Comparar desgastes') }} {{ icone("seta-direita") }}</a>
+        {% endif %}
+      </div>
       <ul class="item-desgastes-lista">
         {% for dg in outros_desgastes %}
         <li>
@@ -243,6 +248,29 @@
             <span class="item-desgaste-dados">
               <span class="item-desgaste-preco">{{ dg.price_fmt }}</span>
               {% if dg.score is not none %}<span class="item-desgaste-nota nota-{{ dg.score|nota_classe }}">{{ dg.score }}</span>{% endif %}
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    {% if similares_comparar %}
+    <section class="card item-desgastes-card item-similares-card" aria-labelledby="titulo-similares-comparar">
+      <div class="item-desgastes-topo">
+        <h2 class="item-desgastes-titulo" id="titulo-similares-comparar">{{ t('Comparar na mesma faixa de preço') }}</h2>
+        {% if url_comparar_similares %}
+        <a class="link-com-seta item-desgastes-comparar" href="{{ url_comparar_similares }}">{{ t('Comparar todos') }} {{ icone("seta-direita") }}</a>
+        {% endif %}
+      </div>
+      <ul class="item-desgastes-lista">
+        {% for sim in similares_comparar %}
+        <li>
+          <a class="item-desgaste-pill" href="{{ sim.url_comparar }}">
+            <span class="item-desgaste-nome" translate="no">{{ sim.name_fmt }}</span>
+            <span class="item-desgaste-dados">
+              <span class="item-desgaste-preco">{{ sim.price_fmt }}</span>
+              <span class="item-desgaste-nota nota-{{ sim.score|nota_classe }}">{{ sim.score }}</span>
             </span>
           </a>
         </li>

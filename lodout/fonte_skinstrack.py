@@ -592,6 +592,93 @@ def preparar(agora: "float | None" = None, baixar_se_preciso: bool = True) -> "d
     return dict(_CONTEXTO)
 
 
+def complementar_com_precos(
+    precos_usd: "dict[str, float]",
+    alvos: "list[str] | set[str]",
+    agora: "float | None" = None,
+) -> int:
+    """Complementa o contexto de reserva com preços em dólar (CSGOTrader)
+    APENAS para itens em `alvos` que o Skinstrack não trouxe (ex.: cápsulas).
+    Nunca sobrescreve um item já presente no Skinstrack e nunca inventa fila
+    ou volume (anuncios=None, encomenda_usd=None)."""
+    if not precos_usd or not _CONTEXTO.get("cambio"):
+        return 0
+    itens = _CONTEXTO.get("itens")
+    if not isinstance(itens, dict):
+        return 0
+    agora = time.time() if agora is None else agora
+    adicionados: dict[str, dict] = {}
+    for nome in alvos:
+        if nome in itens:
+            continue
+        usd = precos_usd.get(nome)
+        if isinstance(usd, (int, float)) and not isinstance(usd, bool) and usd > 0:
+            adicionados[nome] = {
+                "usd": float(usd),
+                "anuncios": None,
+                "encomenda_usd": None,
+                "origem": "csgotrader",
+            }
+    if not adicionados:
+        return 0
+    itens.update(adicionados)
+    try:
+        atualizar_historico(adicionados, float(_CONTEXTO["cambio"]), agora)
+    except Exception:
+        _logger.warning("Skinstrack+CSGOTrader: falha ao gravar histórico complementar", exc_info=True)
+    return len(adicionados)
+
+
+def preparar_so_csgotrader(
+    precos_usd: "dict[str, float]",
+    alvos: "list[str] | set[str]",
+    agora: "float | None" = None,
+) -> "dict | None":
+    """Reserva de segundo nível (custo zero) quando tanto CSMarketAPI quanto
+    Skinstrack falham: monta contexto mínimo só com CSGOTrader e o último
+    câmbio conhecido, sem inventar livro de ofertas."""
+    if not precos_usd:
+        return None
+    agora = time.time() if agora is None else agora
+    estado = _ler_estado()
+    ptax = cotacao_ptax(agora)
+    cambio = cambio_do_dia(estado, ptax)
+    if not cambio:
+        try:
+            from lodout.public_site import catalogo
+            cambio = catalogo.cambio()
+        except Exception:
+            cambio = None
+    if not cambio or cambio <= 0:
+        return None
+    itens: dict[str, dict] = {}
+    for nome in alvos:
+        usd = precos_usd.get(nome)
+        if isinstance(usd, (int, float)) and not isinstance(usd, bool) and usd > 0:
+            itens[nome] = {
+                "usd": float(usd),
+                "anuncios": None,
+                "encomenda_usd": None,
+                "origem": "csgotrader",
+            }
+    if not itens:
+        return None
+    try:
+        atualizar_historico(itens, float(cambio), agora)
+    except Exception:
+        _logger.warning("CSGOTrader (reserva): falha ao gravar histórico", exc_info=True)
+    _CONTEXTO.clear()
+    _CONTEXTO.update(
+        ts=float(agora),
+        novo=True,
+        cambio=float(cambio),
+        itens=itens,
+        ajustes=estado.get("ajustes") or {},
+        fator_encomenda=float(estado.get("fator_encomenda") or 1.0),
+    )
+    return dict(_CONTEXTO)
+
+
 # ── Dados de um item no formato da listing page ──────────────────────
 
 def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":

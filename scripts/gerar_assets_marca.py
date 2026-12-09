@@ -9,8 +9,8 @@ Fontes:
   (`og_cards.py`).
 - `logo-L.svg`: o ícone "lod/out" na etiqueta, usado quando um item do
   cartão não tem ícone em cache.
-- `favicon.svg`: a etiqueta "lod/out" ocupando o quadro inteiro, sem
-  fundo (aba e marcadores).
+- `favicon.svg`: quadrado amarelo cheio com "lod/out" escuro (aba e
+  marcadores; 07/12).
 - `logo-escura-app.svg`: a mesma etiqueta "lod/out" em quadrado seguro
   (apple-touch-icon e ícones do manifest).
 
@@ -112,7 +112,7 @@ def main(apenas_marca_og: bool = False) -> None:
         _salvar_png(_render(pagina, simbolo_og, 440, 440, fator=1),
                     "logo-L.png")
 
-        # Aba e marcadores: a etiqueta "lod/out" no quadro inteiro.
+        # Aba e marcadores: o quadrado amarelo "lod/out" (07/12).
         for lado in (16, 32, 48):
             _salvar_png(_render(pagina, simbolo, lado, lado),
                         f"favicon-{lado}.png")
