@@ -897,6 +897,11 @@ def _catalogo_csgotrader() -> None:
         fonte_csgotrader.atualizar_catalogo()
     except Exception:
         _logger.warning("catálogo pelo CSGOTrader falhou", exc_info=True)
+    try:
+        from lodout import notas_catalogo
+        notas_catalogo.atualizar_notas_catalogo(baixar_csgotrader=False)
+    except Exception:
+        _logger.warning("notas do catálogo amplo falharam", exc_info=True)
 
 
 def _precos_lojas(ordem: "list[str]") -> None:

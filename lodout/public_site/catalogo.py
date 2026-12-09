@@ -258,13 +258,60 @@ def conectar(caminho: "Path | None" = None) -> sqlite3.Connection:
 
 
 def _migrar(conn: sqlite3.Connection) -> None:
-    """Wave 18 (05/12): `fonte_preco` diz de onde veio o preço quando NÃO
-    é o menor anúncio (NULL = busca da Steam ou Skinstrack; 'csgotrader' =
-    preço de venda das últimas 24 h, `fonte_csgotrader`)."""
+    """Migrações incrementais do catálogo (Wave 18 `fonte_preco`;
+    Wave 63 colunas indexadas de nota para todos os ~32k itens)."""
     colunas = {r[1] for r in conn.execute("PRAGMA table_info(itens)")}
-    if "fonte_preco" not in colunas:
+    novas = (
+        ("fonte_preco", "TEXT"),
+        ("nota", "INTEGER"),
+        ("risco", "TEXT"),
+        ("motivo", "TEXT"),
+        ("breakdown_json", "TEXT"),
+        ("encomenda_brl", "REAL"),
+        ("nota_atualizada_em", "REAL"),
+    )
+    faltando = [(c, t) for c, t in novas if c not in colunas]
+    if faltando:
         with conn:
-            conn.execute("ALTER TABLE itens ADD COLUMN fonte_preco TEXT")
+            for col, tipo in faltando:
+                conn.execute(f"ALTER TABLE itens ADD COLUMN {col} {tipo}")
+    with conn:
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_itens_cat_nota"
+            " ON itens (categoria, nota DESC, a_venda DESC)"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_itens_nota"
+            " ON itens (nota DESC, a_venda DESC)"
+        )
+
+
+def gravar_notas(
+    registros: "list[tuple]",
+    agora: "float | None" = None,
+    caminho: "Path | None" = None,
+) -> int:
+    """Grava notas em lote em `catalogo.sqlite3` numa única transação.
+    Cada tupla: `(nota, risco, motivo, breakdown_json, encomenda_brl, nome)`."""
+    if not registros:
+        return 0
+    agora = time.time() if agora is None else agora
+    conn = conectar(caminho)
+    try:
+        lote = [
+            (nota, risco, motivo, bd_json, enc_brl, agora, nome)
+            for (nota, risco, motivo, bd_json, enc_brl, nome) in registros
+        ]
+        with conn:
+            cur = conn.executemany(
+                "UPDATE itens SET nota = ?, risco = ?, motivo = ?,"
+                " breakdown_json = ?, encomenda_brl = ?, nota_atualizada_em = ?"
+                " WHERE nome = ?",
+                lote,
+            )
+            return int(cur.rowcount or 0)
+    finally:
+        conn.close()
 
 
 def gravar(conn: sqlite3.Connection, fatia: str, itens: "list[dict]",
@@ -1286,6 +1333,8 @@ def consultar(filtros: dict, excluir: "list[str]" = (), ordenar: str = "a_venda"
             ordem = "preco ASC"
         elif ordenar == "relevancia" and (filtros.get("busca") or "").strip():
             ordem, ordem_args = _ordem_relevancia(filtros["busca"])
+        elif ordenar == "nota":
+            ordem = "COALESCE(nota, -1) DESC, a_venda DESC, nome"
         else:
             ordem = "a_venda DESC, nome"
         linhas = conn.execute(

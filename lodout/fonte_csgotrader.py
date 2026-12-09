@@ -55,6 +55,33 @@ def _arq_precos() -> Path:
     return _pasta() / "precos_24h.json.gz"
 
 
+def _arq_tendencias() -> Path:
+    return _pasta() / "tendencias.json.gz"
+
+
+def _gravar_tendencias(tendencias: "dict[str, list]", ts: float) -> None:
+    _pasta().mkdir(parents=True, exist_ok=True)
+    payload = gzip.compress(
+        json.dumps({"ts": ts, "tendencias": tendencias}, separators=(",", ":")).encode("utf-8")
+    )
+    tmp = _arq_tendencias().with_suffix(".gz.tmp")
+    tmp.write_bytes(payload)
+    tmp.replace(_arq_tendencias())
+
+
+def _carregar_tendencias() -> "tuple[float, dict[str, list]] | None":
+    arq = _arq_tendencias()
+    if not arq.exists():
+        return None
+    try:
+        dados = json.loads(gzip.decompress(arq.read_bytes()).decode("utf-8"))
+        if isinstance(dados, dict) and isinstance(dados.get("tendencias"), dict):
+            return float(dados.get("ts") or 0), dados["tendencias"]
+    except Exception:
+        _logger.warning("CSGOTrader: cache local de tendências ilegível", exc_info=True)
+    return None
+
+
 def _gravar_precos(precos: "dict[str, float]", ts: float) -> None:
     _pasta().mkdir(parents=True, exist_ok=True)
     payload = gzip.compress(
@@ -93,21 +120,49 @@ def _http_get(url: str, **kw) -> httpx.Response:
     return httpx.get(url, **kw)
 
 
-def baixar() -> "dict[str, float]":
-    """{nome: preço em dólar} pelo `last_24h` do arquivo. Item sem preço nas
-    últimas 24 h fica de fora: o preço de 7 ou 30 dias não é "do dia"."""
+def _num_pos(v) -> "float | None":
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
+        return round(float(v), 4)
+    return None
+
+
+def baixar_completo() -> "tuple[dict[str, float], dict[str, list]]":
+    """Baixa `steam.json` uma única vez e devolve:
+    - `precos_24h`: {nome: preco_usd} apenas com `last_24h` válido
+    - `tendencias`: {nome: [last_24h, last_7d, last_30d, last_90d]} para itens
+      com ao menos um preço válido."""
     resp = _http_get(URL, timeout=_TIMEOUT_S, follow_redirects=True,
                      headers={"User-Agent": "lodout.com (catalogo)"})
     resp.raise_for_status()
     dados = resp.json()
     if not isinstance(dados, dict):
         raise ValueError("arquivo do CSGOTrader fora do formato")
-    out = {}
+    out_24: dict[str, float] = {}
+    out_tend: dict[str, list] = {}
     for nome, v in dados.items():
-        preco = v.get("last_24h") if isinstance(v, dict) else None
-        if isinstance(preco, (int, float)) and not isinstance(preco, bool) and preco > 0:
-            out[nome] = float(preco)
-    return out
+        if not isinstance(v, dict):
+            continue
+        p24 = _num_pos(v.get("last_24h"))
+        p7 = _num_pos(v.get("last_7d"))
+        p30 = _num_pos(v.get("last_30d"))
+        p90 = _num_pos(v.get("last_90d"))
+        if p24 is not None:
+            out_24[nome] = p24
+        if p24 is not None or p7 is not None or p30 is not None or p90 is not None:
+            out_tend[nome] = [p24, p7, p30, p90]
+    return out_24, out_tend
+
+
+def baixar() -> "dict[str, float]":
+    """{nome: preço em dólar} pelo `last_24h` do arquivo. Também atualiza
+    o cache local de tendências (7d/30d/90d) aproveitando o mesmo download."""
+    precos, tend = baixar_completo()
+    try:
+        if tend:
+            _gravar_tendencias(tend, time.time())
+    except OSError:
+        _logger.warning("CSGOTrader: não gravou cache local de tendências", exc_info=True)
+    return precos
 
 
 def atualizar_catalogo(agora: "float | None" = None, forcar: bool = False) -> "dict | None":
@@ -185,3 +240,31 @@ def resumo() -> dict:
     return {k: e[k] for k in ("ultimo_download_ts", "ultima_tentativa_ts",
                               "itens_no_arquivo", "ultimo_resultado",
                               "ultimo_erro", "ultimo_erro_ts") if k in e}
+
+
+def tendencias_recentes(
+    agora: "float | None" = None,
+    max_idade_h: float = 36.0,
+    baixar_se_preciso: bool = True,
+) -> "dict[str, list]":
+    """Devolve {nome: [last_24h, last_7d, last_30d, last_90d]} do cache local
+    (ou baixa uma única vez se o cache estiver ausente/antigo)."""
+    agora = time.time() if agora is None else agora
+    cache = _carregar_tendencias()
+    if cache is not None and agora - cache[0] < max_idade_h * 3600:
+        return cache[1]
+    if not baixar_se_preciso:
+        return cache[1] if cache is not None else {}
+    try:
+        precos, tend = baixar_completo()
+    except Exception as e:
+        _logger.warning("CSGOTrader (tendências): download falhou (%s)", type(e).__name__)
+        return cache[1] if cache is not None else {}
+    try:
+        if precos:
+            _gravar_precos(precos, agora)
+        if tend:
+            _gravar_tendencias(tend, agora)
+    except OSError:
+        pass
+    return tend
