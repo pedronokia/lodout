@@ -3499,11 +3499,11 @@ def _base_candidatos_scan(scan: "dict | None") -> "list[dict]":
         return []
     resultados = scan.get("results") or []
     chave = (
-        id(scan),
-        id(resultados),
         id(recommendations.buy_candidates),
         scan.get("ts"),
         len(resultados),
+        resultados[0].get("name") if resultados else None,
+        resultados[-1].get("name") if resultados else None,
     )
     if _CACHE_BASE_CANDIDATOS["chave"] != chave:
         calculados = recommendations.buy_candidates(
@@ -3520,12 +3520,12 @@ def _sem_categoria_padrao(scan: "dict | None", base_candidatos: "list[dict]") ->
         return []
     resultados = scan.get("results") or []
     chave = (
-        id(scan),
-        id(resultados),
         id(recommendations.buy_candidates),
         scan.get("ts"),
         len(resultados),
         len(base_candidatos),
+        resultados[0].get("name") if resultados else None,
+        resultados[-1].get("name") if resultados else None,
     )
     if _CACHE_SEM_CAT_PADRAO["chave"] != chave:
         calc = _candidatos_filtrados(
