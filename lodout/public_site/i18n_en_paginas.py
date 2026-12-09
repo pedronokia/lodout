@@ -879,4 +879,7 @@ TEXTOS = {
     'Explorar todo o catálogo (+{n} itens)': 'Explore full catalog (+{n} items)',
     'Voltar só aos itens com nota': 'Back to scored items only',
     'Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência Buff163.': 'Not scored yet: more catalog items in this category, each with updated price and Buff163 reference.',
+    'Nota calculada a partir do histórico recente e oferta do catálogo, sem volume diário da Steam.': 'Score calculated from recent price history and catalog supply, without daily Steam volume.',
+    'Catálogo completo: mais itens desta categoria com nota baseada no histórico recente e referência Buff163.': 'Full catalog: more items in this category with scores based on recent history and Buff163 reference.',
+    'Nota calculada a partir do histórico recente e oferta do catálogo, sem volume diário da Steam. Não é recomendação nem promessa de lucro.': 'Score calculated from recent price history and catalog supply, without daily Steam volume. Not financial advice or a promise of profit.',
 }

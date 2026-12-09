@@ -92,7 +92,7 @@ def _ph_de_csgotrader(
 def _motivo_principal(breakdown: "list[dict]") -> str:
     if not breakdown:
         return ""
-    ordenado = sorted(breakdown, key=lambda b: abs(float(b.get("points") or 0)), reverse=True)
+    ordenado = sorted(breakdown, key=lambda b: abs(float(b.get("delta") if b.get("delta") is not None else (b.get("points") or 0))), reverse=True)
     return str(ordenado[0].get("label") or "")[:160]
 
 

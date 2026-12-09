@@ -1044,10 +1044,11 @@ def create_app() -> Flask:
                 "item_catalogo.html", item=item_cat,
                 variacao_txt=_variacao_do_catalogo(name),
                 preco_empate=fmt.reais(portfolio.break_even_price(item_cat["price"])),
-                # Sem fila de encomendas no catálogo. Passar None evita que
-                # o partial pegue a função global de mesmo nome (revisão 20/11:
-                # aparecia um botão de copiar vazio e "…encomenda, , e %").
-                encomenda_sugestao=None,
+                encomenda_sugestao=(
+                    encomenda.sugestao(item_cat["price"], {"maior": item_cat["encomenda_brl"]})
+                    if item_cat.get("encomenda_brl") and item_cat.get("price")
+                    else None
+                ),
                 taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
                 na_conta=na_conta,
                 parceiros_compra=_parceiros_com_preco(name),
@@ -4306,9 +4307,38 @@ def _cartao_do_catalogo(r: dict) -> dict:
         origem = "Preço de venda no Mercado da Steam nas últimas 24 h"
     else:
         origem = "Menor anúncio no Mercado da Steam"
+    nota_cat = int(r["nota"]) if r.get("nota") is not None else None
+    risco_cat = r.get("risco") or "low"
+    bd_cat: list = []
+    if r.get("breakdown_json"):
+        try:
+            parsed_bd = json.loads(r["breakdown_json"])
+            if isinstance(parsed_bd, list):
+                bd_cat = parsed_bd
+        except Exception:
+            bd_cat = []
+    nota_soma_cat = (
+        50 + sum(int(b.get("delta") or 0) for b in bd_cat if isinstance(b, dict))
+        if nota_cat is not None else None
+    )
+    motivo_cat = (r.get("motivo") or "").strip()
+    if not motivo_cat and bd_cat:
+        top_b = max(bd_cat, key=lambda b: abs(float(b.get("delta") or 0)))
+        motivo_cat = str(top_b.get("label") or "")
+    enc_brl_cat = (
+        float(r["encomenda_brl"])
+        if isinstance(r.get("encomenda_brl"), (int, float)) and r["encomenda_brl"] > 0
+        else None
+    )
     return {
         "catalogo": True,
         "name": r["nome"],
+        "score": nota_cat,
+        "nota_soma": nota_soma_cat,
+        "breakdown": bd_cat,
+        "motivo_catalogo": motivo_cat,
+        "pump_risk": {"level": risco_cat},
+        "encomenda_brl": enc_brl_cat,
         # Tradução atual, não a gravada na varredura (17/11: "Bastante
         # Usada" virou "Bem Desgastada", o nome da Steam).
         "name_fmt": localize_name(r["nome"]),

@@ -242,12 +242,17 @@
         {% endif %}
       </a>
       <div class="cartao-item-nota-area">
+        {% if c.score is not none %}
+        <span class="selo-confianca-baixa" title="{{ t('Nota calculada a partir do histórico recente e oferta do catálogo, sem volume diário da Steam.') }}">{{ icone("dado-limitado") }}{{ t('Dado limitado') }}</span>
+        <span class="nota{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota') }}: {{ c.score }}" aria-label="{{ t('Nota {n} de 100', n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>
+        {% else %}
         <span class="selo-sem-nota" title="{{ t('Este item ainda não tem nota, só o preço (atualizado {quando})', quando=c.atualizado_txt|trad) if c.atualizado_txt else t('Este item ainda não tem nota, só o preço') }}">{{ t('sem nota ainda') }}</span>
+        {% endif %}
       </div>
     </div>
     <div class="cartao-item-corpo">
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</a>
-      <p class="detalhe-motivo-cartao cartao-item-a-venda">{{ t('{n} à venda na Steam', n=c.a_venda|trad) }}</p>
+      <p class="detalhe-motivo-cartao cartao-item-a-venda">{% if c.score is not none and c.motivo_catalogo %}{{ c.motivo_catalogo|motivo_fmt }} · {% endif %}{{ t('{n} à venda na Steam', n=c.a_venda|trad) }}</p>
       <div class="cartao-item-rodape">
         <span class="cartao-item-preco"><span class="cartao-item-preco-valor">{{ c.price_fmt }}</span></span>
       </div>
@@ -277,9 +282,9 @@
     </td>
     <td class="celula-preco" data-label="{{ t('Preço') }}">{{ c.price_fmt }}<span class="preco-catalogo-idade">{{ c.preco_rotulo|trad }}</span>{% if c.ref_buff163 %}<span class="card-ref-buff163" title="{{ t('Referência global na Buff163 (via Pricempire)') }}">Buff163 {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}</td>
     <td class="celula-sparkline" data-label="{{ t('Histórico') }}">—</td>
-    <td class="celula-nota" data-label="{{ t('Nota') }}"><span class="selo-sem-nota">{{ t('sem nota ainda') }}</span></td>
+    <td class="celula-nota" data-label="{{ t('Nota') }}">{% if c.score is not none %}<span class="nota nota-mini{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota') }}: {{ c.score }}" aria-label="{{ t('Nota {n} de 100', n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>{% else %}<span class="selo-sem-nota">{{ t('sem nota ainda') }}</span>{% endif %}</td>
     <td data-label="{{ t('Caixa/Cápsula') }}">—</td>
-    <td data-label="{{ t('Por quê') }}">{{ t('{n} à venda', n=c.a_venda|trad) }} · <a href="{{ c.market_url }}" target="_blank" rel="noopener" aria-label="{{ t('Ver na Steam: {nome} (nova aba)', nome=c.name_fmt) }}">{{ t('Ver na Steam') }}</a></td>
+    <td data-label="{{ t('Por quê') }}">{% if c.score is not none and c.motivo_catalogo %}{{ c.motivo_catalogo|motivo_fmt }} · {% endif %}{{ t('{n} à venda', n=c.a_venda|trad) }} · <a href="{{ c.market_url }}" target="_blank" rel="noopener" aria-label="{{ t('Ver na Steam: {nome} (nova aba)', nome=c.name_fmt) }}">{{ t('Ver na Steam') }}</a></td>
   </tr>
   {% endmacro %}
 
@@ -647,7 +652,7 @@
       <tbody>
         {% for c in candidatos %}{{ linha_candidato(c, pagina == 1 and loop.first) }}{% endfor %}
         {% if itens_catalogo %}
-        <tr class="linha-divisor-catalogo"><td colspan="6">{% if busca_sel %}{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}{% else %}{{ t('Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência Buff163.') }}{% endif %}</td></tr>
+        <tr class="linha-divisor-catalogo"><td colspan="6">{% if busca_sel %}{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}{% elif itens_catalogo and itens_catalogo[0].score is not none %}{{ t('Catálogo completo: mais itens desta categoria com nota baseada no histórico recente e referência Buff163.') }}{% else %}{{ t('Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência Buff163.') }}{% endif %}</td></tr>
         {% for c in itens_catalogo %}{{ linha_catalogo(c) }}{% endfor %}
         {% endif %}
       </tbody>
@@ -660,7 +665,7 @@
     <ul class="grade-cards" aria-label="{{ t('Vitrine de itens') }}">
       {% for c in candidatos %}{{ cartao_candidato(c, loop.index0) }}{% endfor %}
       {% if itens_catalogo %}
-      <li class="divisor-catalogo">{% if busca_sel %}{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}{% else %}{{ t('Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência Buff163.') }}{% endif %}</li>
+      <li class="divisor-catalogo">{% if busca_sel %}{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}{% elif itens_catalogo and itens_catalogo[0].score is not none %}{{ t('Catálogo completo: mais itens desta categoria com nota baseada no histórico recente e referência Buff163.') }}{% else %}{{ t('Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência Buff163.') }}{% endif %}</li>
       {% for c in itens_catalogo %}{{ cartao_catalogo(c) }}{% endfor %}
       {% endif %}
     </ul>
