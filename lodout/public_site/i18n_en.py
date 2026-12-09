@@ -351,6 +351,7 @@ TEXTOS: "dict[str, str]" = {
     'Destaque do dia': "Today's highlight",
     '{n} item, coleta completa {quando}': '{n} item, full collection {quando}',
     '{n} itens, coleta completa {quando}': '{n} items, full collection {quando}',
+    '{n} no catálogo com nota': '{n} scored in catalog',
     '{n} fora da lista por': '{n} left out for',
     'Próxima atualização: {quando}': 'Next update: {quando}',
     'Nenhum item novo entrou no Top 20': 'No new item entered the Top 20',

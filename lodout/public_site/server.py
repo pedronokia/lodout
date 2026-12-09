@@ -934,6 +934,11 @@ def create_app() -> Flask:
             # A faixa de atraso já aparece; o rodapé não repete (28/11).
             aviso_atraso_na_pagina=bool(scan and scan_desatualizado),
             ocultos_risco=ocultos_risco,
+            total_catalogo_notas_txt=(
+                f"{(sum(_contagem_catalogo_total(nomes_com_nota).values()) + len(scan['results'])):,}".replace(",", ".")
+                if scan and catalogo.tem_dados() and sum(_contagem_catalogo_total(nomes_com_nota).values()) > 0
+                else None
+            ),
             categorias=sorted(set(scan_targets.SCAN_BY_CATEGORY.keys())
                               | set(contagem_abas.keys())),
             **_abas_categoria(sorted(set(scan_targets.SCAN_BY_CATEGORY.keys())

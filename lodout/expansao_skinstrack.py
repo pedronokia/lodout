@@ -132,27 +132,41 @@ def avaliar_expansao(
     if not alvos:
         return []
 
-    if preparar_se_preciso and not fonte_skinstrack._CONTEXTO.get("itens"):
+    # Quando o ciclo principal cai na reserva CSGOTrader (~269 itens),
+    # `_CONTEXTO["itens"]` fica não-vazio porém restrito ao núcleo do scan.
+    # Recarrega o snapshot completo local do Skinstrack (~16k itens, zero HTTP)
+    # e restaura o contexto anterior ao final.
+    ctx_anterior = None
+    if preparar_se_preciso and len(fonte_skinstrack._CONTEXTO.get("itens") or {}) < 1000:
+        ctx_anterior = dict(fonte_skinstrack._CONTEXTO) if fonte_skinstrack._CONTEXTO else None
         ctx = fonte_skinstrack.preparar(baixar_se_preciso=False)
-        if not ctx:
+        if not ctx or not ctx.get("itens"):
+            if ctx_anterior is not None:
+                fonte_skinstrack._CONTEXTO.clear()
+                fonte_skinstrack._CONTEXTO.update(ctx_anterior)
             return []
 
     t0 = time.perf_counter()
     resultados: list[dict] = []
-    for nome, cat in alvos:
-        try:
-            r = scan_engine.scan_item(
-                nome,
-                category=cat,
-                fonte="skinstrack",
-                persistir_historico=False,
-            )
-        except Exception:
-            continue
-        if not r:
-            continue
-        r["expansao_skinstrack"] = True
-        resultados.append(r)
+    try:
+        for nome, cat in alvos:
+            try:
+                r = scan_engine.scan_item(
+                    nome,
+                    category=cat,
+                    fonte="skinstrack",
+                    persistir_historico=False,
+                )
+            except Exception:
+                continue
+            if not r:
+                continue
+            r["expansao_skinstrack"] = True
+            resultados.append(r)
+    finally:
+        if ctx_anterior is not None:
+            fonte_skinstrack._CONTEXTO.clear()
+            fonte_skinstrack._CONTEXTO.update(ctx_anterior)
 
     if resultados:
         _completar_icones_catalogo(resultados)

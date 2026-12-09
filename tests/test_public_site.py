@@ -6197,6 +6197,8 @@ def test_dormir_com_rodadas_csmarket_usa_6h(monkeypatch):
 
 
 def test_status_mostra_rodada_top(client, monkeypatch):
+    monkeypatch.setattr(scan_store, "load_last_scan",
+                        lambda: {"ts": time.time() - 3600, "results": []})
     monkeypatch.setattr(scan_store, "load_rodada_top",
                         lambda: {"ts": time.time() - 600, "itens": 20,
                                  "alvos": 20, "duracao_min": 3.1})

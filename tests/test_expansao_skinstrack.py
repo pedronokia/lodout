@@ -1,6 +1,8 @@
 """Testes da expansão gratuita de notas pelo histórico local do Skinstrack (Wave 62)."""
 from __future__ import annotations
 
+import time
+
 from lodout import _paths, expansao_skinstrack, fonte_skinstrack, scan_store, signals
 from lodout.public_site import catalogo, server
 
@@ -112,3 +114,50 @@ def test_avaliar_expansao_gera_notas_sem_inflar_item_history_e_renderiza_grafico
     assert "Hyper Beast" in html
     assert "<svg" in html
     assert 'style="' not in html
+
+
+def test_avaliar_expansao_recarrega_contexto_quando_reserva_tem_poucos_itens(tmp_path, monkeypatch):
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    agora = time.time()
+
+    # Simula reserva CSGOTrader com apenas 1 item no contexto em memória
+    ctx_reserva = {
+        "itens": {"Item Reserva": {"usd": 1.0, "anuncios": 5}},
+        "cambio": 5.5,
+        "fator_encomenda": 1.0,
+        "ajustes": {},
+        "ts": agora,
+    }
+    monkeypatch.setattr(fonte_skinstrack, "_CONTEXTO", dict(ctx_reserva))
+
+    chamou_preparar = {"ok": False}
+
+    def _fake_preparar(agora=None, baixar_se_preciso=True):
+        assert baixar_se_preciso is False
+        chamou_preparar["ok"] = True
+        ctx_cheio = {
+            "itens": {
+                "AK-47 | Slate (Field-Tested)": {
+                    "usd": 10.0, "encomenda_usd": 9.5, "anuncios": 100, "atualizado": agora or time.time(),
+                }
+            },
+            "cambio": 5.5,
+            "fator_encomenda": 1.0,
+            "ajustes": {},
+            "ts": time.time(),
+        }
+        fonte_skinstrack._CONTEXTO.clear()
+        fonte_skinstrack._CONTEXTO.update(ctx_cheio)
+        return ctx_cheio
+
+    monkeypatch.setattr(fonte_skinstrack, "preparar", _fake_preparar)
+    monkeypatch.setattr(expansao_skinstrack, "selecionar_alvos", lambda ja, limite=None: [("AK-47 | Slate (Field-Tested)", "Rifles")])
+    monkeypatch.setattr(expansao_skinstrack.scan_engine, "scan_item", lambda nome, **kw: {"name": nome, "score": 72, "price": 55.0})
+    monkeypatch.setattr(expansao_skinstrack, "_completar_icones_catalogo", lambda itens: None)
+
+    extras = expansao_skinstrack.avaliar_expansao(ja=set(), limite=10, preparar_se_preciso=True)
+    assert chamou_preparar["ok"] is True
+    assert len(extras) == 1
+    assert extras[0]["name"] == "AK-47 | Slate (Field-Tested)"
+    # Contexto anterior da reserva preservado após a expansão
+    assert list(fonte_skinstrack._CONTEXTO["itens"].keys()) == ["Item Reserva"]
