@@ -27,7 +27,7 @@
     "@type": "Product",
     "name": {{ item.name_fmt|tojson }},
     "image": {{ (request.url_root.rstrip('/') ~ (item.icon_url_2x if item.icon_url_2x else url_for('static', filename='og-image.png')))|tojson }},
-    "description": {{ ("Preço e anúncios no Mercado da Steam" ~ (", atualizado " ~ item.atualizado_txt if item.atualizado_txt else "") ~ ". Ainda sem nota no Lodout.")|tojson }}
+    "description": {{ ("Preço e anúncios no Mercado da Steam" ~ (", atualizado " ~ item.atualizado_txt if item.atualizado_txt else "") ~ (" · Nota " ~ item.score ~ " no Lodout." if item.score is not none else ". Ainda sem nota no Lodout."))|tojson }}
     {%- if item.preco_fresco and item.price is not none %},
     "offers": {
       "@type": "Offer",

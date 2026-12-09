@@ -55,7 +55,7 @@ def _carregar_series_skinstrack() -> "dict[str, list[tuple]]":
 
 def _ph_de_skinstrack(pts: "list[tuple]") -> "list[dict]":
     return [
-        {"ts": ts, "price_median": preco, "volume": 0}
+        {"time": ts, "price_median": preco, "purchases": None}
         for ts, preco, _enc, _av in pts
         if preco and preco > 0
     ]
@@ -70,7 +70,7 @@ def _ph_de_csgotrader(
     """Monta pontos de âncora cronológicos (90d, 30d, 7d, 24h) a partir das
     medianas reais do CSGOTrader convertidas em reais."""
     if not tend or len(tend) < 4:
-        return [{"ts": agora, "price_median": preco_brl, "volume": 0}]
+        return [{"time": agora, "price_median": preco_brl, "purchases": None}]
     p24, p7, p30, p90 = tend[0], tend[1], tend[2], tend[3]
     janelas = (
         (90, p90),
@@ -82,11 +82,11 @@ def _ph_de_csgotrader(
     for dias_atras, usd in janelas:
         if usd and usd > 0:
             ph.append({
-                "ts": agora - dias_atras * 86400.0,
+                "time": agora - dias_atras * 86400.0,
                 "price_median": round(float(usd) * cambio, 2),
-                "volume": 0,
+                "purchases": None,
             })
-    return ph or [{"ts": agora, "price_median": preco_brl, "volume": 0}]
+    return ph or [{"time": agora, "price_median": preco_brl, "purchases": None}]
 
 
 def _motivo_principal(breakdown: "list[dict]") -> str:
@@ -108,9 +108,11 @@ def _avaliar_item_catalogo(
 ) -> "tuple[int, str, str, str, float | None]":
     encomenda_brl = None
     spread = None
+    best_ask = None
     supply = int(a_venda or 0) or None
+    usou_sk = bool(pts_sk and len(pts_sk) >= 2)
 
-    if pts_sk and len(pts_sk) >= 2:
+    if usou_sk:
         ph = _ph_de_skinstrack(pts_sk)
         ultimo = pts_sk[-1]
         if ultimo[1] and ultimo[1] > 0:
@@ -118,7 +120,10 @@ def _avaliar_item_catalogo(
         if ultimo[2] and float(ultimo[2]) > 0:
             encomenda_brl = round(float(ultimo[2]), 2)
             if preco_brl > 0:
-                spread = max(0.0, (preco_brl - encomenda_brl) / preco_brl)
+                # Mesma convenção adimensional de `fonte_skinstrack.pagina_e_overview`:
+                # `spread` e `best_ask` ambos em reais (`spread / best_ask * 100`).
+                spread = round(max(0.0, preco_brl - encomenda_brl), 2)
+                best_ask = preco_brl
         if ultimo[3] is not None and int(ultimo[3]) > 0:
             supply = int(ultimo[3])
     else:
@@ -130,7 +135,31 @@ def _avaliar_item_catalogo(
         spread=spread,
         sell_count=supply,
         price_history=ph,
+        best_ask=best_ask,
     )
+    # Sem série diária do Skinstrack (~17k itens, ex.: adesivos), usa a variação
+    # real de 7 dias do CSGOTrader (mediana 24h vs mediana 7d) com o mesmo limiar
+    # de `signals.tendencia_7d` — sem inventar pontos intermediários.
+    if (
+        not usou_sk
+        and verdict.get("trend_verdict") is None
+        and tend_ct
+        and len(tend_ct) >= 2
+        and tend_ct[1]
+        and float(tend_ct[1]) > 0
+    ):
+        p_atual = float(tend_ct[0]) if (tend_ct[0] and float(tend_ct[0]) > 0) else (
+            preco_brl / max(cambio, 0.1)
+        )
+        p_7d = float(tend_ct[1])
+        if p_atual > 0:
+            pct_7d = (p_atual - p_7d) / p_7d * 100.0
+            limiar = float(getattr(signals, "_TENDENCIA_LIMIAR_PCT", 3.0))
+            verdict["trend_pct"] = round(pct_7d, 2)
+            verdict["trend_verdict"] = (
+                "rising" if pct_7d > limiar
+                else ("falling" if pct_7d < -limiar else "stable")
+            )
     multi = signals.multi_trend_diario(ph) if len(ph) >= 2 else None
     cs = cases.case_status(nome)
     is_cont = cases.is_container(nome)

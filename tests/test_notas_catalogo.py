@@ -133,3 +133,49 @@ def test_home_e_pagina_item_exibem_nota_e_breakdown_do_catalogo(tmp_path, monkey
     assert "Ponto de partida: todo item começa aqui" in html_it
     assert "Nota de hoje" in html_it
     assert 'style="' not in html_it
+
+
+def test_ph_usa_chave_time_e_spread_respeita_unidade():
+    agora = 1_765_000_000.0
+    pts_sk = [
+        (agora - (10 - i) * 86400.0, 100.0, 70.0, 40)
+        for i in range(11)
+    ]
+    ph_sk = notas_catalogo._ph_de_skinstrack(pts_sk)
+    assert all("time" in p and "ts" not in p for p in ph_sk)
+
+    # Spread de 30% (100 vs 70) DEVE ser penalizado como "wide" (-15),
+    # jamais tratado como "tight" (+25) por erro de unidade.
+    nota_wide, _risco, _motivo, bd_json, enc = notas_catalogo._avaliar_item_catalogo(
+        "AK-47 | Slate (Field-Tested)", "Rifles", 100.0, 40, pts_sk, None, 5.5, agora,
+    )
+    assert enc == 70.0
+    assert nota_wide < 50
+    assert any(b.get("factor") == "spread" and b.get("delta", 0) < 0 for b in json.loads(bd_json))
+
+    # Spread de 1% (100 vs 99) deve ser reconhecido como "tight" (+25).
+    pts_tight = [(agora - (10 - i) * 86400.0, 100.0, 99.0, 40) for i in range(11)]
+    nota_tight, _r2, _m2, bd2, _e2 = notas_catalogo._avaliar_item_catalogo(
+        "AK-47 | Slate (Field-Tested)", "Rifles", 100.0, 40, pts_tight, None, 5.5, agora,
+    )
+    assert nota_tight > 60
+    assert any(b.get("factor") == "spread" and b.get("delta", 0) > 0 for b in json.loads(bd2))
+
+
+def test_csgotrader_adesivo_usa_tendencia_real_7d():
+    agora = 1_765_000_000.0
+    ph_ct = notas_catalogo._ph_de_csgotrader([1.20, 1.00, 0.95, 0.90], 6.60, 5.5, agora)
+    assert all("time" in p and "ts" not in p for p in ph_ct)
+
+    nota_up, _r1, motivo_up, bd_up, _e1 = notas_catalogo._avaliar_item_catalogo(
+        "Sticker | Rising | Test", "Adesivos", 6.60, 500, None, [1.20, 1.00, 0.95, 0.90], 5.5, agora,
+    )
+    assert nota_up == 65
+    assert "7 dias" in motivo_up
+    assert any(b.get("factor") == "trend" and b.get("delta") == 15 for b in json.loads(bd_up))
+
+    nota_down, _r2, _m2, bd_down, _e2 = notas_catalogo._avaliar_item_catalogo(
+        "Sticker | Falling | Test", "Adesivos", 4.40, 500, None, [0.80, 1.00, 1.05, 1.10], 5.5, agora,
+    )
+    assert nota_down == 40
+    assert any(b.get("factor") == "trend" and b.get("delta") == -10 for b in json.loads(bd_down))

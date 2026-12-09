@@ -1570,7 +1570,7 @@ def create_app() -> Flask:
                 else:
                     preco_num = dado.get("preco")
                     h = dado.get("icon")
-                    score = None
+                    score = int(dado["nota"]) if dado.get("nota") is not None else None
                     rar_cls = f"raridade-{dado['raridade']}" if dado.get("raridade") else ""
                 out.append({
                     "nome": nome,
