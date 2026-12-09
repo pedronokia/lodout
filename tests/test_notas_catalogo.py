@@ -179,3 +179,65 @@ def test_csgotrader_adesivo_usa_tendencia_real_7d():
     )
     assert nota_down == 40
     assert any(b.get("factor") == "trend" and b.get("delta") == -10 for b in json.loads(bd_down))
+
+
+def test_indices_sqlite_usados_em_catalogo_e_precos_lojas(tmp_path, monkeypatch):
+    import sqlite3
+    import time
+    from lodout import precos_lojas
+
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    agora = time.time()
+
+    # 1. precos_lojas cria índice por nome e evita full table scan
+    precos_lojas.gravar("buff163", {"AK-47 | Slate (Field-Tested)": (5.0, 120)}, agora)
+    precos_lojas.gravar("csfloat", {"AK-47 | Slate (Field-Tested)": (5.2, 40)}, agora)
+    conn_pl = sqlite3.connect(str(precos_lojas._arq_banco()))
+    try:
+        plan_pl = " ".join(
+            r[3] for r in conn_pl.execute(
+                "EXPLAIN QUERY PLAN SELECT loja, usd, anuncios, ts FROM preco WHERE nome = ? AND ts >= ?",
+                ("AK-47 | Slate (Field-Tested)", agora - 3600),
+            ).fetchall()
+        )
+    finally:
+        conn_pl.close()
+    assert "idx_preco_nome" in plan_pl
+    assert "buff163" in precos_lojas.precos_do_item("AK-47 | Slate (Field-Tested)", agora=agora)
+
+    # 2. catalogo.consultar(ordenar="nota") usa idx_itens_cat_nota e mantém NULL por último
+    conn_cat = catalogo.conectar()
+    try:
+        catalogo.gravar(
+            conn_cat,
+            "Adesivos",
+            [
+                {"hash_name": "Sticker | A", "price": 1.0, "listings": 500},
+                {"hash_name": "Sticker | B", "price": 1.0, "listings": 100},
+                {"hash_name": "Sticker | C", "price": 1.0, "listings": 999},
+            ],
+            agora=agora,
+        )
+    finally:
+        conn_cat.close()
+    catalogo.gravar_notas(
+        [
+            (65, "low", "Subindo", "[]", None, "Sticker | B"),
+            (50, "low", "", "[]", None, "Sticker | A"),
+        ],
+        agora=agora,
+    )
+    conn_check = catalogo.conectar()
+    try:
+        plan_cat = " ".join(
+            r[3] for r in conn_check.execute(
+                "EXPLAIN QUERY PLAN SELECT * FROM itens WHERE preco IS NOT NULL AND categoria = 'Adesivos' ORDER BY nota DESC, a_venda DESC, nome LIMIT 12"
+            ).fetchall()
+        )
+    finally:
+        conn_check.close()
+    assert "idx_itens_cat_nota" in plan_cat
+    assert "USE TEMP B-TREE FOR ORDER BY" not in plan_cat
+
+    _tot, linhas = catalogo.consultar({"categoria": "Adesivos"}, ordenar="nota", limite=10, contar=False)
+    assert [r["nome"] for r in linhas] == ["Sticker | B", "Sticker | A", "Sticker | C"]

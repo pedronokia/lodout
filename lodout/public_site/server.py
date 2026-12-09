@@ -755,11 +755,7 @@ def create_app() -> Flask:
         if busca:
             buscas.registrar(busca)
 
-        base_candidatos = (
-            recommendations.buy_candidates(
-                scan["results"], owned_names=set(),
-                limit=len(scan["results"]) or 1)
-            if scan else [])
+        base_candidatos = _base_candidatos_scan(scan)
         # Abas de categoria contam o que a pessoa VAI VER ao clicar: a
         # mesma lista filtrada (busca, nota, preço, liquidez), só sem a
         # categoria. Filtra uma vez só (sem formatar os ~270 itens fora da
@@ -770,12 +766,20 @@ def create_app() -> Flask:
         # de propósito -- aí a lista continua mostrando todas.
         dedup_ativo = (ordenar == "nota" and not busca
                        and not exterior and not versao and not arma)
-        sem_categoria = _candidatos_filtrados(
-            scan, None, nota_min, preco_max, busca, ordenar, liquidez_min,
-            com_historico=False, com_icone=False, formatar=False,
-            base_candidatos=base_candidatos, dedup_skin=dedup_ativo,
-            preco_min=preco_min, arma=arma,
-            **filtros_steam)
+        sem_filtros_scan = (
+            ordenar == "nota" and nota_min is None and preco_min is None
+            and preco_max is None and not busca and not liquidez_min
+            and not arma and not any(filtros_steam.values())
+        )
+        if sem_filtros_scan:
+            sem_categoria = _sem_categoria_padrao(scan, base_candidatos)
+        else:
+            sem_categoria = _candidatos_filtrados(
+                scan, None, nota_min, preco_max, busca, ordenar, liquidez_min,
+                com_historico=False, com_icone=False, formatar=False,
+                base_candidatos=base_candidatos, dedup_skin=dedup_ativo,
+                preco_min=preco_min, arma=arma,
+                **filtros_steam)
         fonte_armas = sem_categoria if busca else base_candidatos
         armas_set = {
             w for w in (_extrair_arma(c.get("name") or "") for c in fonte_armas)
@@ -866,8 +870,13 @@ def create_app() -> Flask:
             # por preço (escolha da pessoa) continua mandando.
             ordenar_cat = ("relevancia" if busca and ordenar == "nota"
                            else ordenar)
+            nomes_excluir_consulta = (
+                [r["name"] for r in (scan or {}).get("results") or []
+                 if r.get("name") and r.get("category") == categoria]
+                if categoria else nomes_com_nota
+            )
             _total_ignorado, linhas = catalogo.consultar(
-                filtros_cat, nomes_com_nota, ordenar_cat, limite=falta,
+                filtros_cat, nomes_excluir_consulta, ordenar_cat, limite=falta,
                 offset=max(0, inicio - len(todos)), contar=False)
             itens_catalogo_pagina = [_cartao_do_catalogo(r) for r in linhas]
             _enriquecer_buff163_lista(itens_catalogo_pagina)
@@ -3479,6 +3488,55 @@ def _referencia_buff163(
 
 
 _CACHE_CONTAGEM_CAT: dict = {"chave": None, "dados": {}}
+_CACHE_BASE_CANDIDATOS: dict = {"chave": None, "dados": ()}
+_CACHE_SEM_CAT_PADRAO: dict = {"chave": None, "dados": ()}
+
+
+def _base_candidatos_scan(scan: "dict | None") -> "list[dict]":
+    """Cache em memória de `buy_candidates(scan["results"])` por identidade do
+    scan carregado (~115 ms -> <1 ms na Home e abas de categoria)."""
+    if not scan:
+        return []
+    resultados = scan.get("results") or []
+    chave = (
+        id(scan),
+        id(resultados),
+        id(recommendations.buy_candidates),
+        scan.get("ts"),
+        len(resultados),
+    )
+    if _CACHE_BASE_CANDIDATOS["chave"] != chave:
+        calculados = recommendations.buy_candidates(
+            resultados, owned_names=set(), limit=len(resultados) or 1
+        )
+        _CACHE_BASE_CANDIDATOS["chave"] = chave
+        _CACHE_BASE_CANDIDATOS["dados"] = tuple(calculados)
+    return [dict(c) for c in _CACHE_BASE_CANDIDATOS["dados"]]
+
+
+def _sem_categoria_padrao(scan: "dict | None", base_candidatos: "list[dict]") -> "list[dict]":
+    """Cache da lista dedup/ordenada padrão (ordenar=nota, sem filtros extras)."""
+    if not scan:
+        return []
+    resultados = scan.get("results") or []
+    chave = (
+        id(scan),
+        id(resultados),
+        id(recommendations.buy_candidates),
+        scan.get("ts"),
+        len(resultados),
+        len(base_candidatos),
+    )
+    if _CACHE_SEM_CAT_PADRAO["chave"] != chave:
+        calc = _candidatos_filtrados(
+            scan, None, None, None, "", "nota", None,
+            com_historico=False, com_icone=False, formatar=False,
+            base_candidatos=base_candidatos, dedup_skin=True,
+            preco_min=None, arma="",
+        )
+        _CACHE_SEM_CAT_PADRAO["chave"] = chave
+        _CACHE_SEM_CAT_PADRAO["dados"] = tuple(calc)
+    return [dict(c) for c in _CACHE_SEM_CAT_PADRAO["dados"]]
 
 
 def _contagem_catalogo_total(nomes_com_nota: "list[str]") -> "dict[str, int]":

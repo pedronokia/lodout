@@ -1334,7 +1334,7 @@ def consultar(filtros: dict, excluir: "list[str]" = (), ordenar: str = "a_venda"
         elif ordenar == "relevancia" and (filtros.get("busca") or "").strip():
             ordem, ordem_args = _ordem_relevancia(filtros["busca"])
         elif ordenar == "nota":
-            ordem = "COALESCE(nota, -1) DESC, a_venda DESC, nome"
+            ordem = "nota DESC, a_venda DESC, nome"
         else:
             ordem = "a_venda DESC, nome"
         linhas = conn.execute(

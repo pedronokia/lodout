@@ -94,7 +94,20 @@ def _conectar() -> sqlite3.Connection:
         ts REAL NOT NULL,
         PRIMARY KEY (loja, nome)
     )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_preco_nome ON preco (nome, ts)")
     return conn
+
+
+def _conectar_leitura() -> "sqlite3.Connection | None":
+    arq = _arq_banco()
+    if not arq.exists():
+        return None
+    try:
+        conn = sqlite3.connect(f"file:{arq}?mode=ro", uri=True, timeout=5)
+        conn.execute("PRAGMA busy_timeout=5000")
+        return conn
+    except sqlite3.Error:
+        return None
 
 
 def _usd(v) -> "float | None":
@@ -130,9 +143,8 @@ def precos_do_item(nome: str, lojas: "list[str] | None" = None,
     agora = time.time() if agora is None else agora
     if not nome or not _arq_banco().exists():
         return {}
-    try:
-        conn = _conectar()
-    except sqlite3.Error:
+    conn = _conectar_leitura()
+    if conn is None:
         return {}
     try:
         linhas = conn.execute(
@@ -161,9 +173,8 @@ def precos_dos_itens(nomes: "list[str]", lojas: "list[str] | None" = None,
     agora = time.time() if agora is None else agora
     corte = agora - _FRESCO_H * 3600
     lojas_set = set(lojas) if lojas is not None else None
-    try:
-        conn = _conectar()
-    except sqlite3.Error:
+    conn = _conectar_leitura()
+    if conn is None:
         return {}
     saida: dict[str, dict[str, dict]] = {}
     try:
