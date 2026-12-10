@@ -609,7 +609,6 @@ TEXTOS: "dict[str, str]" = {
     # ---- Ranking / Como usar / Status pages ----
     "Guia rápido": "Quick guide",
     # ---- Home (additional) ----
-    "Quatro passos, do primeiro item at? acompanhar o que ? seu.": "Four steps, from the first item to tracking what is yours.",
     "Buscar item": "Search item",
     "Salve itens e receba alertas na sua conta Steam. Consultar o mercado não exige login.": "Save items and get alerts on your Steam account. Browsing the market does not require login.",
     "Como o Lodout funciona": "How Lodout works",
@@ -703,25 +702,19 @@ TEXTOS: "dict[str, str]" = {
     "Guia rápido": "Quick guide",
     "Como usar o Lodout": "How to use Lodout",
     "Pular para o conte?do": "Skip to content",
-    "Quatro passos, do primeiro item at? acompanhar o que ? seu.": "Four steps, from the first item to tracking what is yours.",
     "Ver itens avaliados": "View scored items",
     "Encontre um item": "Find an item",
     "Leia a nota e o porqu?": "Read the score and the why",
     "Veja o preço e a encomenda": "See the price and the buy order",
     "O Lodout não compra nem vende: a encomenda ? feita por você, direto na Steam.": "Lodout does not buy or sell: the buy order is placed by you, directly on Steam.",
     "Bom saber": "Good to know",
-    "O Lodout não ? loja, não ? afiliado ? Valve e não faz recomenda??o de investimento.": "Lodout is not a store, not affiliated with Valve, and does not make investment recommendations.",
     # ---- Ranking page ----
-    "Per?odo da nota m?dia": "Score average period",
     "Per?odo:": "Period:",
     "At? completar {n} dias de histórico, a ordem ? pela frequ?ncia no Top 20": "Until {n} days of history are completed, order is by Top 20 frequency",
     "desde {dia}": "since {day}",
     "S? itens presentes em metade delas ou mais.": "Only items present in half or more.",
     "Os 20 melhores no perídodo": "Top 20 in the period",
-    "Ranking pela nota m?dia": "Ranking by average score",
     "Item": "Item",
-    "Nota m?dia no perídodo": "Average score in period",
-    "Nota m?dia": "Average score",
     "Nota na Última coleta": "Score in last collection",
     "Nota hoje": "Score today",
     "Em quantos dias do perídodo o item esteve no Top 20": "Days in Top 20 during period",
@@ -733,9 +726,7 @@ TEXTOS: "dict[str, str]" = {
     "Frequ?ncia no Top 20: {n}%": "Top 20 frequency: {n}%",
     "hoje ? sem fatores": "today has no factors",
     "hoje": "today",
-    "O item não entrou na Última coleta com nota; a m?dia do perídodo continua valendo.": "Item did not enter last collection with score; period average still applies.",
     "sem nota hoje": "no score today",
-    "Entrou no Ranking pela nota m?dia, sem ter ficado no Top 20 do dia no perídodo.": "Entered Ranking by average score, without having been in daily Top 20 during period.",
     "nenhum dia": "no days",
     "Encomendar por": "Buy order at",
     "Copiar {valor} para colar na encomenda da Steam. Maior encomenda hoje: {maior}": "Copy {valor} to paste in Steam buy order. Highest buy order today: {maior}",
@@ -756,7 +747,6 @@ TEXTOS: "dict[str, str]" = {
     "O que mudou no Top 20 de {a} para {b}": "What changed in Top 20 from {a} to {b}",
     "Comparando o Top 20 de agora com o de {a}.": "Comparing current Top 20 with {a}.",
     "Comparando o Top 20 de {a} com o de {b}; a coleta não atualizou o Top 20 depois disso.": "Comparing Top 20 from {a} with {b}; collection did not update Top 20 after that.",
-    "Aqui conta a nota de cada atualiza??o, que varia muito de um dia para outro; a lista de cima usa a m?dia do perídodo, por isso um item pode aparecer aqui e não l?.": "Here counts each update score, which varies day to day; the list above uses period average, so an item may appear here and not there.",
     "{n} das {total} sa?das sóo de itens que ficaram sem nenhum fator na Última coleta, porque ela não trouxe os dados deles. Nesses, a queda vem da falta de dado, não do mercado.": "{n} of {total} exits are items that had no factors in last collection, because it did not bring their data. In these, the drop comes from missing data, not the market.",
     "Ver mais {n}": "View more {n}",
     "{n} posi??o": "{n} position",
@@ -778,7 +768,6 @@ TEXTOS: "dict[str, str]" = {
     "A Última tentativa ({quando}) não trouxe preços novos.": "Last attempt ({quando}) did not bring new prices.",
     "Enquanto isso, o site mostra os valores guardados e avisa o atraso nas p?ginas.": "Meanwhile, the site shows stored values and warns of delay on pages.",
     "No ar": "Uptime",
-    "Última atualiza??o do Top 20": "Last Top 20 update",
     "Últimas coletas de preços": "Latest price collections",
     ", termina em {quando}": ", ends in {quando}",
     "Progresso da coleta: {i} de {n} itens": "Collection progress: {i} of {n} items",
@@ -802,7 +791,6 @@ TEXTOS: "dict[str, str]" = {
 
     # ---- Keyboard Shortcuts Help ----
     "Atalhos de teclado": "Keyboard shortcuts",
-    "Navega??o global": "Global navigation",
     "Busca r?pida (Spotlight)": "Quick search (Spotlight)",
     "Abrir esta ajuda": "Open this help",
     "Busca na p?gina de conta": "Search on account page",
@@ -810,17 +798,72 @@ TEXTOS: "dict[str, str]" = {
     "Tabela (modo Lista)": "Table (List mode)",
     "Navegar entre linhas": "Navigate between rows",
     "Abrir item": "Open item",
-    "Primeira / ?ltima linha": "First / last row",
-    "Pagina??o anterior / pr?xima": "Previous / next page",
     "A??es r?pidas": "Quick actions",
     "Alternar favoritos": "Toggle favorites",
-    "Comparar (at? 3 itens)": "Compare (up to 3 items)",
     "Spotlight (busca r?pida)": "Spotlight (quick search)",
     "Selecionar resultado": "Select result",
     "Fechar Spotlight": "Close Spotlight",
     "Dica: a maioria dos atalhos funciona sem segurar Ctrl ? pressione a tecla diretamente.": "Tip: most shortcuts work without holding Ctrl ? just press the key directly.",
 
     "Fechar atalhos": "Close shortcuts",
+    # /avaliar
+    "https://steamcommunity.com/profiles/76561198xxxxxxxxx/inventory/#730": "https://steamcommunity.com/profiles/76561198xxxxxxxxx/inventory/#730",
+    "Avaliar": "Evaluate",
+    "Valor bruto total": "Total gross value",
+    "Menos {pct}% da Steam": "Less {pct}% Steam fee",
+    "de {n} itens": "of {n} items",
+    "Com nota Lodout": "With Lodout score",
+    "Pre?os coletados {quando}.": "Prices collected {quando}.",
+    "Resultado do cache (atualizado h? menos de 5 min).": "Cached result (updated less than 5 min ago).",
+    "Seus itens": "Your items",
+    "Qtd": "Qty",
+    "Pre?o (cada)": "Price (each)",
+    "Valor total": "Total value",
+    "Nota": "Score",
+    "Dado limitado": "Limited data",
+    "Sem nota no Lodout": "No score on Lodout",
+
+    # /avaliar
+    "Avaliar invent?rio": "Evaluate inventory",
+    "Cole o link do seu invent?rio p?blico da Steam e veja o valor total, pre?os e notas. Sem login, sem salvar seus dados.": "Paste the link to your public Steam inventory and see the total value, prices, and scores. No login, no data saved.",
+    "Formul?rio de avalia??o": "Evaluation form",
+    "Link do invent?rio Steam ou SteamID64": "Steam inventory link or SteamID64",
+    "https://steamcommunity.com/profiles/76561198xxxxxxxxx/inventory/#730": "https://steamcommunity.com/profiles/76561198xxxxxxxxx/inventory/#730",
+    "Link do invent?rio p?blico (SteamID64 ou vanity URL). Ex.: steamcommunity.com/profiles/76561198.../inventory/#730": "Public inventory link (SteamID64 or vanity URL). E.g. steamcommunity.com/profiles/76561198.../inventory/#730",
+    "Avaliar": "Evaluate",
+    "Cole o link do invent?rio p?blico da Steam (ex.: https://steamcommunity.com/profiles/76561198xxxxxxxxx/inventory/#730) ou o SteamID64 (76561198...).": "Paste the public Steam inventory link (e.g. https://steamcommunity.com/profiles/76561198xxxxxxxxx/inventory/#730) or the SteamID64 (76561198...).",
+    "Resumo do invent?rio": "Inventory summary",
+    "Itens no invent?rio": "Items in inventory",
+    "Valor bruto total": "Total gross value",
+    "Soma dos pre?os atuais": "Sum of current prices",
+    "L?quido ap?s taxa": "Net after fee",
+    "Menos {pct}% da Steam": "Less {pct}% Steam fee",
+    "Com pre?o conhecido": "With known price",
+    "de {n} itens": "of {n} items",
+    "Com nota Lodout": "With Lodout score",
+    "Pre?os coletados {quando}.": "Prices collected {quando}.",
+    "Resultado do cache (atualizado h? menos de 5 min).": "Cached result (updated less than 5 min ago).",
+    "Seus itens": "Your items",
+    "Qtd": "Qty",
+    "Pre?o (cada)": "Price (each)",
+    "Valor total": "Total value",
+    "Nota": "Score",
+    "Observa??o": "Note",
+    "Dado limitado": "Limited data",
+    "Sem nota no Lodout": "No score on Lodout",
+    "Pre?os da Steam Community Market. Links de lojas parceiras s?o afiliados ? a comiss?o n?o altera a nota.": "Prices from the Steam Community Market. Partner store links are affiliates ? the commission does not affect the score.",
+    "A taxa da Steam (~15%) j? est? descontada no \"L?quido ap?s taxa\". O valor bruto ? o que o comprador paga; voc? recebe o l?quido.": "The Steam fee (~15%) is already deducted in \"Net after fee\". The gross value is what the buyer pays; you receive the net amount.",
+
+    # /avaliar - additional
+    # _spotlight.html
+    "Navega??o global": "Global navigation",
+    "Primeira / ?ltima linha": "First / last row",
+    "Pagina??o anterior / pr?xima": "Previous / next page",
+    "Comparar (at? 3 itens)": "Compare (up to 3 items)",
+
+    # /avaliar - additional
+
+    # /avaliar
 }
 
 # Páginas de texto (Método, FAQ, Glossário...): parágrafos inteiros,
@@ -902,7 +945,11 @@ _REGRAS = (
 _PROGRESSO = {"itens": "items", "vendas": "sales", "bordas": "borders", "dias": "days"}
 
 
+
 PADROES: "list[tuple[str, object]]" = [
+    # /avaliar
+    (r"de (\\d+) itens", "of {0} items"),
+    (r"\u2014", "|"),
     # Conta: alertas (alerts.py), novidades e semana dos favoritos,
     # histórico, recompensas e mensagens depois de uma ação (flash).
     (r"Alerta disparou: (.+)", lambda m: "Alert triggered: " + _traduzir(m.group(1))),
@@ -992,4 +1039,5 @@ PADROES: "list[tuple[str, object]]" = [
     (r"de (\d+) itens", "of {0} items"),
     (r"Menos ([\d,]+)% da Steam", "Less {0}% Steam fee"),
     (r"Preços coletados (.+)\.", lambda m: "Prices collected " + _traduzir(m.group(1)) + "."),
+    (r"de (\\d+) itens", "of {0} items"),
 ]

@@ -137,21 +137,21 @@
                 {% if row.price is not none %}
                 {{ row.price_fmt }}
                 {% else %}
-                <span class="sem-dado">{{ t('—') }}</span>
+                <span class="sem-dado">{{ — }}</span>
                 {% endif %}
               </td>
               <td role="cell" data-label="{{ t('Valor total') }}" class="col-num">
                 {% if row.price is not none %}
                 {{ row.valor_total_fmt }}
                 {% else %}
-                <span class="sem-dado">{{ t('—') }}</span>
+                <span class="sem-dado">{{ — }}</span>
                 {% endif %}
               </td>
               <td role="cell" data-label="{{ t('Nota') }}" class="col-num">
                 {% if row.has_score %}
                 <span class="nota-valor">{{ row.score }}</span>
                 {% else %}
-                <span class="sem-nota">{{ t('—') }}</span>
+                <span class="sem-nota">{{ — }}</span>
                 {% endif %}
               </td>
               <td role="cell" data-label="{{ t('Observação') }}">

@@ -329,6 +329,8 @@ TEXTOS = {
     'Atalhos': 'Shortcuts',
     'Clique num preço para copiar. No valor pago: Enter salva, ↑ ↓ mudam de item.': 'Click a price to copy it. In the price paid: Enter saves, ↑ ↓ move between items.',
     'Tabela do inventário': 'Inventory table',
+    "Tabela de itens do inventário": "Inventory items table",
+    "Tabela de itens do inventário": "Inventory items table",
     'Digite quanto pagou e aperte Enter ou saia do campo para salvar': 'Type what you paid and press Enter or leave the field to save',
     'Se vender hoje, já descontados os {pct}% da Steam': "If you sell today, with Steam's {pct}% already taken off",
     'O que o comprador paga, já com a taxa da Steam: na Steam, cole em “O comprador paga”': 'What the buyer pays, already with the Steam fee: on Steam, paste into “Buyer pays”',

@@ -169,6 +169,9 @@ _TN = re.compile(r"""\btn\(\s*(['"])((?:(?!\1).)+?)\1\s*,\s*(['"])((?:(?!\3).)+?
 
 
 def test_toda_chave_literal_dos_modelos_tem_ingles():
+    import sys
+    print(f"DEBUG: i18n_en.TEXTOS id = {id(i18n_en.TEXTOS)}", file=sys.stderr)
+    print(f"DEBUG: Key in TEXTOS = {'Tabela de itens do invent?rio' in i18n_en.TEXTOS}", file=sys.stderr)
     faltando = []
     for arquivo in sorted(glob.glob(str(_TEMPLATES / "**" / "*.html"), recursive=True)):
         texto = Path(arquivo).read_text(encoding="utf-8")
