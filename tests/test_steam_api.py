@@ -661,6 +661,28 @@ def test_fetch_inventory_invalid_json(monkeypatch):
     assert status == "error"
 
 
+def test_fetch_inventory_timeout_geral_limita_a_busca(monkeypatch):
+    paginas = [
+        json.dumps({
+            "assets": [{"classid": "1", "instanceid": "1", "amount": 1}],
+            "descriptions": [{
+                "classid": "1", "instanceid": "1", "marketable": True,
+                "market_hash_name": "Item A", "tradable": 1,
+            }],
+            "more_items": True, "last_assetid": "999",
+        }),
+    ]
+    ticks = iter([0.0, 0.0, 0.11])
+    monkeypatch.setattr("lodout.steam_api.time.monotonic", lambda: next(ticks))
+    monkeypatch.setattr("lodout.steam_api._http_get",
+                        lambda url: (200, paginas[0]))
+
+    status, items = steam_api.fetch_inventory("123", timeout_s=0.1)
+
+    assert status == steam_api.INV_TIMEOUT
+    assert items == []
+
+
 def test_fetch_inventory_empty_no_assets(monkeypatch):
     monkeypatch.setattr("lodout.steam_api._http_get", lambda url: (200, "{}"))
     status, items = steam_api.fetch_inventory("123")

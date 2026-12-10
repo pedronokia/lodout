@@ -30,7 +30,10 @@
 
     <section class="avaliar-formulario" aria-labelledby="form-titulo">
       <h2 id="form-titulo" class="visualmente-oculto">{{ t('Formulário de avaliação') }}</h2>
-      <form method="post" action="{{ url_for('avaliar') }}" class="avaliar-form">
+      <form method="post"
+            action="{{ url_for('avaliar') }}"
+            class="avaliar-form"
+            data-avaliar-aguarde="{{ t('Consultando inventário na Steam...') }}">
         <div class="avaliar-input-grupo">
           <label class="avaliar-label" for="steam_input">
             {{ t('Link do inventário Steam ou SteamID64') }}
@@ -50,13 +53,14 @@
           <p id="steam-ajuda" class="avaliar-ajuda">{{ t('Link do inventário público (SteamID64 ou vanity URL). Ex.: steamcommunity.com/profiles/76561198.../inventory/#730') }}</p>
         </div>
         <button type="submit" class="botao botao-primario avaliar-botao">{{ icone("lupa") }} {{ t('Avaliar') }}</button>
+        <p class="avaliar-progresso" data-avaliar-progresso role="status" aria-live="polite"></p>
       </form>
     </section>
 
     {% if erro %}
     <section class="avaliar-erro" role="alert" aria-live="polite">
       {{ icone("alerta") }}
-      <p>{{ erro }}</p>
+      <p>{{ erro|trad }}</p>
     </section>
     {% endif %}
 
@@ -180,5 +184,6 @@
   <footer class="rodape">
     {% include "partials/_rodape_links.html" %}
   </footer>
+  <script src="{{ static_v('avaliar.js') }}" defer></script>
 </body>
 </html>

@@ -395,7 +395,12 @@ def _avaliar_inventario(steamid: str) -> dict:
     if steam_api.em_cooldown("inventory"):
         return {"erro": "steam_rate_limited", "mensagem": "A Steam pediu pausa na leitura de inventários. Tente novamente em alguns minutos."}
 
+    inicio = time.monotonic()
     status, itens = steam_api.fetch_inventory(steamid)
+    duracao = time.monotonic() - inicio
+    if status != steam_api.INV_OK:
+        _logger.warning(
+            "avaliar: Steam retornou %s em %.1fs", status, duracao)
 
     if status == steam_api.INV_PRIVATE:
         return {"erro": "private", "mensagem": "Este inventário está privado. Na Steam: Perfil → Editar perfil → Privacidade → Inventário: Público."}
@@ -403,8 +408,10 @@ def _avaliar_inventario(steamid: str) -> dict:
         return {"erro": "empty", "mensagem": "O inventário não tem itens vendíveis no Mercado da Steam (CS2)."}
     if status == steam_api.INV_RATE_LIMITED:
         return {"erro": "steam_rate_limited", "mensagem": "A Steam bloqueou a leitura (429). Tente novamente mais tarde."}
+    if status == steam_api.INV_TIMEOUT:
+        return {"erro": "steam_timeout", "mensagem": "A Steam não respondeu a tempo. Tente novamente em alguns minutos."}
     if status != steam_api.INV_OK or not itens:
-        return {"erro": "error", "mensagem": "Não foi possível ler o inventário. Confira o link e tente novamente."}
+        return {"erro": "error", "mensagem": "A Steam não respondeu agora. Tente novamente em alguns minutos."}
 
     # Converte para formato de posições (sem custo, source="steam")
     positions = []

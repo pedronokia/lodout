@@ -118,6 +118,7 @@ _INV_PAGE = 75
 # Trava do loop de paginacao: 75 * 40 = 3000 itens. Evita loop infinito se o
 # Steam (ou um mock) devolver more_items=true pra sempre.
 _INV_MAX_PAGES = 40
+_INV_TIMEOUT_S = 45.0
 
 # Status do fetch de inventario -- nascido de um teste real: perfil publico
 # NAO garante inventario publico, e o Steam sinaliza cada caso diferente.
@@ -128,6 +129,7 @@ INV_OK = "ok"
 # "Publico" e ainda assim 400.)
 INV_PRIVATE = "private"
 INV_RATE_LIMITED = "rate_limited"  # 429: bater de novo daqui a pouco
+INV_TIMEOUT = "timeout"         # busca geral passou do limite
 INV_EMPTY = "empty"             # 200 porem sem itens marketaveis de CS2
 INV_ERROR = "error"             # rede/erro inesperado
 
@@ -212,7 +214,7 @@ def _inventory_url(steam_id: str, start_assetid: str | None = None) -> str:
     )
 
 
-def _collect_inventory(get_page) -> tuple[str, list[dict]]:
+def _collect_inventory(get_page, timeout_s: float = _INV_TIMEOUT_S) -> tuple[str, list[dict]]:
     """Pagina o inventario ate o fim e agrega. `get_page(start)` -> (code, body).
 
     Sem paginacao o Steam devolve so' a primeira pagina (75 itens) e nao avisa:
@@ -222,11 +224,14 @@ def _collect_inventory(get_page) -> tuple[str, list[dict]]:
     """
     if em_cooldown("inventory"):
         return INV_RATE_LIMITED, []
+    inicio = time.monotonic()
     assets: list[dict] = []
     descriptions: list[dict] = []
     start: str | None = None
     completo = False
     for i in range(_INV_MAX_PAGES):
+        if time.monotonic() - inicio >= timeout_s:
+            return INV_TIMEOUT, []
         # Faltava aqui -- toda outra sequencia de chamadas do modulo
         # (scanner, tradeup) dorme RATE_LIMIT_DELAY_S entre uma chamada
         # e outra, mas um inventario grande (75+ itens) paginava sem
@@ -243,6 +248,8 @@ def _collect_inventory(get_page) -> tuple[str, list[dict]]:
             return INV_RATE_LIMITED, []
         if code != 200 or body is None:
             return INV_ERROR, []
+        if time.monotonic() - inicio >= timeout_s:
+            return INV_TIMEOUT, []
         try:
             data = json.loads(body)
         except ValueError:
@@ -278,14 +285,15 @@ def _collect_inventory(get_page) -> tuple[str, list[dict]]:
     return (INV_OK, items) if items else (INV_EMPTY, [])
 
 
-def fetch_inventory(steam_id: str) -> tuple[str, list[dict]]:
+def fetch_inventory(steam_id: str, timeout_s: float = _INV_TIMEOUT_S) -> tuple[str, list[dict]]:
     """Le o inventario publico e DIZ por que falhou, se falhar.
 
     Retorna (status, items). status em {ok, private, rate_limited, empty, error}.
     items so' vem preenchido quando status == 'ok'.
     """
     return _collect_inventory(
-        lambda start: _http_get(_inventory_url(steam_id, start))
+        lambda start: _http_get(_inventory_url(steam_id, start)),
+        timeout_s=timeout_s,
     )
 
 

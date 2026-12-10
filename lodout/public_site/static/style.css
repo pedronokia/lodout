@@ -16463,6 +16463,12 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     font-size: var(--fs-base);
   }
 
+  .avaliar-progresso {
+    min-height: 1.5em;
+    margin: var(--sp-2) 0 0;
+    color: var(--text-muted);
+  }
+
   .resumo-cards {
     grid-template-columns: repeat(2, 1fr);
   }
