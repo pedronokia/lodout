@@ -3,8 +3,11 @@ facas e luvas, e alvos de toque/endereço."""
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 import pytest
+
+from tests.css_contract import css_text
 
 from lodout import scan_store
 from lodout.public_site import server
@@ -92,9 +95,9 @@ def test_mudancas_leva_para_a_pagina_de_mudancas(client):
 
 
 def test_area_de_toque_das_linhas_e_dos_rotulos():
-    from pathlib import Path
-    css = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "static" / "style.css").read_text(encoding="utf-8")
-    bloco = css[css.index("/* === ÁREA DE TOQUE NO CELULAR (bloco 87"):]
+    css = css_text(Path(__file__).resolve().parents[1] / "lodout" / "public_site"
+                   / "static" / "style.css")
+    bloco = css[css.rindex(".movimento-linha {"):]
     assert ".movimento-linha {\n  position: relative;" in bloco
     assert ".movimento-linha-texto a.link-item::after" in bloco and "inset: 0;" in bloco
     assert ".resumo-cards-item .card-label .card-label-termo {\n  padding-block: 4px;" in bloco

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+
+from tests.css_contract import css_text
 import re
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -130,7 +132,7 @@ def test_nenhum_target_blank_sem_noopener():
 
 
 def test_css_suporta_alto_contraste_forced_colors_e_reduced_motion():
-    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(STATIC / "style.css")
     assert "@media (prefers-contrast: more)" in css
     assert "@media (forced-colors: active)" in css
     assert "scroll-behavior: auto;" in css
@@ -163,7 +165,7 @@ def test_wave10_paginas_erro_noindex_e_robots_cache():
 
 
 def test_wave10_css_scrollbars_overscroll_e_scroll_margin():
-    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(STATIC / "style.css")
     assert "scrollbar-color:" in css
     assert "overscroll-behavior-x: contain;" in css
     assert "scroll-margin-top: calc(var(--altura-topo) + 16px);" in css
@@ -236,7 +238,7 @@ def test_wave12_popover_aria_expanded_sync():
 
 
 def test_wave12_css_focus_within_e_print_polish():
-    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(STATIC / "style.css")
     assert "tr.linha-watchlist:focus-within" in css
     assert "table.tabela-top20 tbody tr:focus-within" in css
     assert ".spotlight-overlay," in css
@@ -258,12 +260,12 @@ def test_lote6_comparar_no_item_e_api_copiar_margin():
     ajs = (STATIC / "app.js").read_text(encoding="utf-8")
     assert "pintarBotoesComparar" in ajs
     assert 'closest(".botao-comparar-item")' in ajs
-    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(STATIC / "style.css")
     assert "button.copiar-preco.botao-copiar-api" in css
 
 
 def test_lote7_grid_item_api_margin_e_comparar_remover():
-    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(STATIC / "style.css")
     assert "grid-template-columns: repeat(2, minmax(0, 1fr));" in css
     assert "button.copiar-preco.api-copiar-btn" in css
     cmp = (TEMPLATES / "comparar.html").read_text(encoding="utf-8")
@@ -275,7 +277,7 @@ def test_lote7_grid_item_api_margin_e_comparar_remover():
 
 
 def test_wave17_toast_mobile_comparar_block_e_catalogo():
-    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(STATIC / "style.css")
     assert "bottom: calc(74px + env(safe-area-inset-bottom, 0px));" in css
     assert ".hero-item > .hero-item-grade {" in css
     assert ".watchlist-cabecalho-lista {" in css
@@ -284,7 +286,7 @@ def test_wave17_toast_mobile_comparar_block_e_catalogo():
 
 
 def test_wave18_filtros_3x2_barra_comparar_item_e_404_mobile():
-    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(STATIC / "style.css")
     assert "grid-template-columns: repeat(3, minmax(0, 1fr));" in css
     assert ".barra-comparar .link-comparar {" in css
     assert ".hero-item-acoes .botao-copiar:not(.copiado) .icone-ui-copiar {" in css
@@ -292,7 +294,7 @@ def test_wave18_filtros_3x2_barra_comparar_item_e_404_mobile():
     assert "main.pagina-texto form.form-404 > input[type=\"search\"] {" in css
 
 def test_wave19_filtros_scroll_metodo_940_e_conta_mobile_select():
-    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(STATIC / "style.css")
     assert "scroll-margin-top: 64px;" in css
     assert ":not(.metodo-secao):not(.como-usar-limites)" in css
     assert "body.pagina-conta main.conta-painel .conta-lista-cabecalho > .conta-lista-titulos {" in css
@@ -303,7 +305,7 @@ def test_wave19_filtros_scroll_metodo_940_e_conta_mobile_select():
     assert "rectFiltros.bottom > window.innerHeight" in bjs
 
 def test_wave20_paginacao_mobile_vitrine_conta_rodape_e_spotlight_eager():
-    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(STATIC / "style.css")
     assert "nav.paginacao .paginacao-numeros {" in css
     assert ".grade-cards > .cartao-item .cartao-item-nome {" in css
     assert "body.pagina-conta .campo-adicionar input[name=\"cost\"] {" in css
@@ -313,7 +315,7 @@ def test_wave20_paginacao_mobile_vitrine_conta_rodape_e_spotlight_eager():
     assert 'loading="eager" decoding="async">' in bjs
 
 def test_wave21_popover_cores_mobile_dialogos_50_50_e_como_ler_simetrico():
-    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(STATIC / "style.css")
     assert ".barra-visao .popover-legenda .popover-legenda-conteudo," in css
     assert "dialog.dialogo-confirmar .dialogo-acoes {" in css
     assert "form.form-filtros .filtros-mais-acoes a.botao-limpar-filtros {" in css
@@ -322,7 +324,7 @@ def test_wave21_popover_cores_mobile_dialogos_50_50_e_como_ler_simetrico():
     assert "header.topo .topo-busca-grupo .botao-filtro-topo {" in css
 
 def test_wave22_lcp_fetchpriority_e_navbar_anonima_mobile():
-    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(STATIC / "style.css")
     assert "@media (max-width: 640px) {\n}" not in css
     assert "header.topo .topo-linha > .entrar-cta {" in css
     assert "'fetchpriority': 'high'" in (TEMPLATES / "item.html").read_text(encoding="utf-8")
@@ -331,7 +333,7 @@ def test_wave22_lcp_fetchpriority_e_navbar_anonima_mobile():
     assert 'fetchpriority="high"' in (TEMPLATES / "ranking.html").read_text(encoding="utf-8")
 
 def test_wave23_avatar_circulo_1_1_fonte_nitida_e_navbar_polida():
-    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(STATIC / "style.css")
     assert "min-width: 28px;" in css
     assert "aspect-ratio: 1 / 1;" in css
     assert "header.topo .nav-principal a[aria-current=\"page\"] {" in css

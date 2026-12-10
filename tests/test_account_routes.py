@@ -945,7 +945,7 @@ def test_conta_js_envia_um_valor_por_vez_e_sem_travar():
     assert 'form.getAttribute("data-enviando")' in js
     assert "metaEnviando" in js
     realce = js[js.index("function realcar"):]
-    realce = realce[:realce.index("\n  }\n")]
+    realce = realce[:realce.index("\n}\n")]
     assert "el.offsetWidth" not in realce and "requestAnimationFrame" in realce
 
 

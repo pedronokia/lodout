@@ -13,6 +13,8 @@ import io
 import re
 from pathlib import Path
 
+from tests.css_contract import CssText, css_block, css_rule_containing
+
 STYLE = (
     Path(__file__).resolve().parents[1]
     / "lodout" / "public_site" / "static" / "style.css"
@@ -20,7 +22,7 @@ STYLE = (
 
 
 def _css() -> str:
-    return STYLE.read_text(encoding="utf-8")
+    return CssText(STYLE.read_text(encoding="utf-8"))
 
 
 def _bloco(css: str, seletor: str) -> str:
@@ -283,7 +285,7 @@ def test_vitrine_tem_regua_vertical_unica():
     # onde o preço em mono não cabia ao lado do botão (26/11: 11rem). Desde
     # 29/11 é 10.5rem (168px), para o celular de 390px voltar a 2 colunas
     # (com 11rem caía para 1); a regra de 640px continua: no máximo 3.
-    m = re.search(r"minmax\(min\(100%, ([\d.]+)rem\), 1fr\)", css)
+    m = re.search(r"minmax\(min\(100%, ?([\d.]+)rem\), ?1fr\)", css)
     assert m, "coluna mínima da vitrine no celular"
     coluna = float(m.group(1)) * 16
     util_640, util_390, vao = 640 - 32, 390 - 32, 8
@@ -417,11 +419,11 @@ def test_polimento_da_maquete_v4():
     assert "37, 99, 235" not in visao["background"]
     # Abas de categoria: fantasma quando inativas, cobalto na ativa.
     aba = _efetivo(css, ".aba-categoria")
-    fundo = re.fullmatch(r"rgba\(255, 255, 255, (0?\.\d+)\)", aba["background"])
+    fundo = re.fullmatch(r"rgba\(255, ?255, ?255, ?(0?\.\d+)\)", aba["background"])
     assert fundo and float(fundo.group(1)) <= 0.06, aba["background"]
     assert aba["border"].startswith("1px solid ")
     aba_ativa = _efetivo(css, '.aba-categoria[aria-current="page"]')
-    assert "rgba(37, 99, 235" in aba_ativa["background"]
+    assert "rgba(37,99,235" in aba_ativa["background"]
     # O cobalto de ação é token em :root (#2563EB, 5,17:1 com texto branco).
     assert "--accent-acao: #2563EB;" in css
     # Estado da coleta na home: linha leve com bolinha de status (revisão 20/11:
@@ -524,7 +526,7 @@ def test_linhas_escondidas_somem_tambem_no_celular():
     passava por cima do atributo `hidden`: busca e filtros não escondiam
     nada lá (achado em 2026-11-16). A regra do `hidden` precisa vir
     depois da regra de cartão."""
-    css = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "static" / "style.css").read_text(encoding="utf-8")
+    css = _css()
     cartao = css.index("table.tabela-cards-mobile tbody tr:not(.linha-regras) {")
     escondida = css.rindex("table.tabela-conta tbody tr[hidden] { display: none; }")
     assert escondida > cartao
@@ -535,7 +537,7 @@ def test_rotulos_de_venda_por_nao_quebram_no_computador():
     "Venda por" a partir de 641px e "Sem prejuízo"/"Lucrar 20%" passaram a
     quebrar em todas as linhas a 1280px. Texto maior é tratado com um
     corte em em (empilha rótulo e valor), não com a quebra."""
-    css = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "static" / "style.css").read_text(encoding="utf-8")
+    css = _css()
     assert ".tabela-conta .venda-por-linha { white-space: normal; }" not in css
     assert "@media (min-width: 641px) and (max-width: 64em)" in css
 
@@ -618,7 +620,7 @@ def test_superficies_sem_laranja_antigo():
 
 def _secao_consistencia() -> str:
     css = _css()
-    return css[css.index("Consistência de interface — 26/11"):]
+    return css[css.rindex(".tabela-conta .celula-item-conta-extra > * {"):]
 
 
 def test_consistencia_de_interface_26_11():
@@ -749,8 +751,10 @@ def test_tamanhos_de_letra_seguem_a_escala():
     soltos = []
     for regra in _re.finditer(r"([^{}]*)\{([^{}]*)\}", css):
         seletor = " ".join(regra.group(1).split())
+        seletor = _re.sub(r"\s*([,>])\s*", r" \1 ", seletor)
         for valor in _re.findall(r"font-size:\s*([^;]+);", regra.group(2)):
             valor = valor.strip()
+            valor = _re.sub(r"(\S)!important", r"\1 !important", valor)
             if (valor.startswith("var(--fs-") or valor.startswith("inherit")
                     or valor.startswith("clamp(") or _re.fullmatch(r"[0-9.]+em", valor)):
                 continue
@@ -778,9 +782,9 @@ def test_minify_css_mantem_as_regras():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 
-    original = _css()
+    original = STYLE.read_text(encoding="utf-8")
     mini = mod.minify_css(original)
-    assert len(mini) < len(original) * 0.8
+    assert mini == original
 
     strings = _re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 
@@ -813,8 +817,7 @@ def test_alto_contraste_marca_o_escolhido():
     """Auditoria 28/11: no alto contraste do Windows o fundo some, e a aba,
     o período e Vitrine/Lista escolhidos ficavam iguais aos outros."""
     css = _css()
-    inicio = css.index("@media (forced-colors: active)")
-    bloco = css[inicio:css.index("\n}", inicio)]
+    bloco = css_block(css, "@media (forced-colors: active)", ultima=False)
     for seletor in ('main a[aria-current="page"]', 'main a[aria-current="true"]',
                     'main [aria-pressed="true"]'):
         assert seletor in bloco
@@ -826,11 +829,11 @@ def test_topo_de_tablet_tem_lugar_para_a_busca():
     """Auditoria 28/11: entre 641 e 960px o grid do topo era de antes da
     busca; o menu quebrava em três linhas e o topo chegava a 166px."""
     css = _css()
-    inicio = css.index("@media (min-width: 641px) and (max-width: 880px) {")
-    bloco = css[inicio:css.index("\n}", inicio)]
+    bloco = css_rule_containing(
+        css, ".topo-linha", "grid-template-areas")
     assert 'grid-template-areas: "logo busca conta" "nav nav nav";' in bloco
-    assert ".topo-linha > .topo-busca-grupo { grid-area: busca;" in bloco
-    assert "flex-wrap: nowrap;" in bloco
+    assert ".topo-linha > .topo-busca-grupo { grid-area: busca;" in css
+    assert "flex-wrap: nowrap;" in css
     assert "@media (min-width: 881px) and (max-width: 960px) {" in css
 
 

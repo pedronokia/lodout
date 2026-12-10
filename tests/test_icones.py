@@ -5,12 +5,14 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests.css_contract import css_text
+
 import pytest
 
 from lodout.public_site.server import create_app
 
 _SITE = Path(__file__).resolve().parents[1] / "lodout" / "public_site"
-_CSS = (_SITE / "static" / "style.css").read_text(encoding="utf-8")
+_CSS = css_text(_SITE / "static" / "style.css")
 
 
 @pytest.fixture
@@ -62,12 +64,12 @@ def test_todo_icone_usado_nas_paginas_tem_desenho():
 
 
 def test_css_mostra_a_versao_cheia_so_quando_marcado():
-    assert re.search(r"\.icone-ph \{\s*fill: currentColor;\s*stroke: none;", _CSS)
+    assert ".icone-ph { fill: currentColor; stroke: none;" in _CSS
     assert ".icone-ph .ic-c { display: none; }" in _CSS
     assert '[aria-current="page"] > .icone-ph .ic-c { display: inline; }' in _CSS
     assert ".botao-favorito.favoritado .icone-ui-favorito .ic-c," in _CSS
     # Regra antiga que apagava o desenho cheio do ícone no Compartilhar.
-    assert not re.search(r"\.botao-compartilhar \.icone-ui \{[^}]*fill: none", _CSS)
+    assert ".botao-compartilhar .icone-ui { fill: none" not in _CSS
 
 
 def test_barra_do_celular_marca_a_pagina_atual(client):

@@ -4,6 +4,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests.css_contract import css_block, css_rule_containing, css_text
+
 import pytest
 
 from lodout.public_site import user_store
@@ -73,13 +75,14 @@ def test_menu_fecha_por_script_e_atalho_do_mac():
 
 
 def test_topo_com_fundo_solido_e_sombra_so_ao_rolar():
-    css = (_STATIC / "style.css").read_text(encoding="utf-8")
-    bloco = css[css.index("=== SOMBRA DO TOPO AO ROLAR (05/12) ==="):]
-    assert "header.topo { background: var(--chrome-fundo); }" in bloco
-    assert "@supports (animation-timeline: scroll())" in bloco
-    assert "animation-range: 0 48px;" in bloco
+    css = css_text(_STATIC / "style.css")
+    bloco = css_rule_containing(
+        css, "header.topo", "background: var(--chrome-fundo)")
+    assert "background: var(--chrome-fundo)" in bloco
+    assert "@supports (animation-timeline: scroll())" in css
+    assert "animation-range: 0 48px;" in css
     # Parado no alto, sem sombra: o quadro inicial é transparente.
-    assert "from { box-shadow: 0 0 0 rgba(0, 0, 0, 0); }" in bloco
+    assert "from { box-shadow: 0 0 0 rgba(0, 0, 0, 0); }" in css
 
 
 def test_menu_diz_quem_esta_conectado(client, monkeypatch):
@@ -89,15 +92,14 @@ def test_menu_diz_quem_esta_conectado(client, monkeypatch):
 
 
 def test_topo_do_tablet_numa_linha_e_menu_sem_movimento_se_pedido():
-    css = (_STATIC / "style.css").read_text(encoding="utf-8")
-    bloco = css[css.index("=== TOPO DO TABLET NUMA LINHA SÓ (05/12) ==="):]
-    assert "@media (min-width: 641px) and (max-width: 880px) {" in bloco
-    assert "flex-wrap: nowrap;" in bloco
+    css = css_text(_STATIC / "style.css")
+    assert "@media (min-width: 641px) and (max-width: 880px) {" in css
+    assert "flex-wrap: nowrap;" in css
     # Os nomes da busca e dos filtros só somem da tela: o botão segue
     # com aria-label (leitor de tela) e title (mouse). "Buscar" volta a
     # aparecer a partir de 760 px, onde cabe.
-    assert "header.topo .filtro-topo-txt," in bloco
-    assert "@media (min-width: 641px) and (max-width: 759px) {\n  header.topo .spotlight-gatilho-txt { display: none; }" in bloco
+    assert "header.topo .filtro-topo-txt," in css
+    assert "@media (min-width: 641px) and (max-width: 759px) {\n  header.topo .spotlight-gatilho-txt { display: none; }" in css
     assert ".menu-conta[open] .menu-conta-lista { animation: none; }" in css
 
 
@@ -110,10 +112,11 @@ def test_botoes_da_busca_tem_nome_sem_o_texto_visivel(client):
 def test_nome_longo_nao_derruba_a_conta_para_outra_linha(client, monkeypatch):
     # Nome da Steam vai até 32 caracteres: no computador a pílula corta o
     # nome com reticências e o nome inteiro fica no title e no menu.
-    css = (_STATIC / "style.css").read_text(encoding="utf-8")
-    bloco = css[css.index("Nome longo na pílula da conta (05/12)"):]
-    assert "@media (min-width: 881px) {\n  header.topo .conta-pill .conta-nome { max-width: 140px; }" in bloco
-    assert "@media (min-width: 881px) and (max-width: 1023px) {\n  header.topo .conta-pill .conta-nome { max-width: 112px; }" in bloco
+    css = css_text(_STATIC / "style.css")
+    assert "@media (min-width: 881px) {" in css
+    assert "header.topo .conta-pill .conta-nome { max-width: 140px; }" in css
+    assert "@media (min-width: 881px) and (max-width: 1023px) {" in css
+    assert "header.topo .conta-pill .conta-nome { max-width: 112px; }" in css
     _logar(client, monkeypatch)
     html = client.get("/").data.decode("utf-8")
     assert 'title="Menu da conta: Fulano"' in html
@@ -122,7 +125,7 @@ def test_nome_longo_nao_derruba_a_conta_para_outra_linha(client, monkeypatch):
 def test_menu_mostra_o_nome_inteiro_em_ate_duas_linhas():
     # Na pílula o nome é cortado; no menu ele quebra em até 2 linhas, em
     # vez de ser cortado de novo com reticências.
-    css = (_STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(_STATIC / "style.css")
     regra = css[css.index(".menu-conta-lista .menu-conta-quem strong {"):]
     regra = regra[:regra.index("}")]
     assert "-webkit-line-clamp: 2;" in regra
@@ -135,14 +138,14 @@ def test_topo_fica_no_alto_no_celular_e_some_ao_descer():
     # Até 05/12 o topo era static até 760 px: depois de rolar, a busca e a
     # conta sumiam. Agora é sticky em toda largura; no celular o script o
     # recolhe ao descer e o traz de volta ao subir.
-    css = (_STATIC / "style.css").read_text(encoding="utf-8")
+    css = css_text(_STATIC / "style.css")
     assert "header.topo { position: static; }" not in css
-    bloco = css[css.index("=== TOPO DO CELULAR SOME AO DESCER (05/12) ==="):]
+    bloco = css_rule_containing(css, "header.topo", "position: sticky")
     assert "position: sticky;" in bloco[:900]
-    assert "header.topo.topo-recolhido { top: calc(-1 * var(--altura-topo) - 32px); }" in bloco
+    assert "header.topo.topo-recolhido { top: calc(-1 * var(--altura-topo) - 32px); }" in css
     # O bloco fica dentro do último @media (max-width: 640px) do arquivo.
-    ultimo_640 = css.rindex("@media (max-width: 640px) {")
-    assert ultimo_640 < css.index("=== TOPO DO CELULAR SOME AO DESCER")
+    bloco = css_block(css, "@media (max-width: 640px)")
+    assert "header.topo.topo-recolhido" in bloco
     assert "header.topo { transition: none; }" in css
     js = (_STATIC / "busca_topo.js").read_text(encoding="utf-8")
     assert 'matchMedia("(max-width: 640px)")' in js

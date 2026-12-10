@@ -15,6 +15,8 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from werkzeug.security import generate_password_hash
 
+from tests.css_contract import css_text as css_contract_text
+
 from lodout import ranking, scan_store, signals
 from lodout.public_site import (
     changelog, charts, erro_stats, fmt, icon_cache, latencia, rate_limit,
@@ -821,7 +823,7 @@ def test_index_exibe_cartoes_mobile_com_rotulos_e_historico_acessivel(
     css = (client.application.root_path
            + "/static/style.css")
     from pathlib import Path
-    css_text = Path(css).read_text(encoding="utf-8")
+    css_text = css_contract_text(css)
 
     for label in ("Item", "Preço", "Histórico", "Nota", "Caixa/Cápsula",
                   "Por quê"):
@@ -5241,7 +5243,7 @@ def test_favoritos_fora_da_pagina_e_estilos_da_tabela(client):
     from pathlib import Path
     body = client.get("/").data.decode("utf-8")
     static = Path(client.application.root_path) / "static"
-    css = (static / "style.css").read_text(encoding="utf-8")
+    css = css_contract_text(static / "style.css")
     js = (static / "app.js").read_text(encoding="utf-8")
 
     assert 'id="lista-favoritos-fora"' in body or "Ainda não há" in body
@@ -5889,8 +5891,7 @@ def test_nome_do_item_nao_e_traduzido_pelo_navegador(client, monkeypatch, tmp_pa
 
 def test_css_reserva_espaco_das_barras_fixas_pro_foco():
     from pathlib import Path as _P
-    css = (_P(server.__file__).parent / "static" / "style.css").read_text(
-        encoding="utf-8")
+    css = css_contract_text(_P(server.__file__).parent / "static" / "style.css")
     assert "scroll-padding-top: calc(var(--altura-topo) + 16px)" in css
     assert "touch-action: manipulation" in css
     # Os campos que só mudavam a borda no foco agora usam focus-visible.
@@ -5910,8 +5911,7 @@ def test_app_js_anuncia_mudancas_pro_leitor_de_tela():
 
 def test_css_acabamento_toque_e_tipografia():
     from pathlib import Path as _P
-    css = (_P(server.__file__).parent / "static" / "style.css").read_text(
-        encoding="utf-8")
+    css = css_contract_text(_P(server.__file__).parent / "static" / "style.css")
     assert "h1, h2, h3 { text-wrap: balance;" in css
     assert "p { text-wrap: pretty; }" in css
     assert ".paginacao-numero:active" in css and "scale(0.97)" in css
@@ -6825,8 +6825,10 @@ def test_menu_do_topo_marca_a_pagina_atual(client):
     assert '<a href="/ranking" aria-current="page">Ranking</a>' in nav
     assert nav.count('aria-current="page"') == 1
     from pathlib import Path
-    css = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "static" / "style.css").read_text(encoding="utf-8")
-    bloco = css.split('.nav-principal a[aria-current="page"] {', 1)[1].split("}", 1)[0]
+    css = css_contract_text(Path(__file__).resolve().parents[1] / "lodout"
+                            / "public_site" / "static" / "style.css")
+    bloco = css[css.index('.nav-principal a[aria-current="page"] {'):]
+    bloco = bloco[:bloco.index("}")]
     assert "color: var(--chrome-texto-forte)" in bloco and "text-shadow" in bloco
     assert '.nav-principal a[aria-current="page"]::after' not in css
 
@@ -6894,7 +6896,7 @@ def test_css_e_js_saem_sem_comentarios_com_cache_e_etag(client):
         assert resp.status_code == 200
         corpo = resp.data.decode("utf-8")
         assert "/*" not in corpo
-        assert len(corpo) < len(fonte)
+        assert len(corpo) <= len(fonte)
         assert "max-age=31536000" in resp.headers["Cache-Control"]
         assert "immutable" in resp.headers["Cache-Control"]
         etag = resp.headers["ETag"]

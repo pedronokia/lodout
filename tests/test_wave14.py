@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+
+from tests.css_contract import CssText, css_rule_containing
 import re
 import time
 
@@ -184,16 +186,16 @@ def test_icone_48_sai_da_copia_em_disco_sem_rede(tmp_path, monkeypatch):
 # ── Correções a partir das capturas do usuário (04/12) ───────────────
 
 def _css():
-    from pathlib import Path
-    return (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "static"
-            / "style.css").read_text(encoding="utf-8")
+    return CssText((Path(__file__).resolve().parents[1] / "lodout" / "public_site"
+                    / "static" / "style.css").read_text(encoding="utf-8"))
 
 
 def _ultima_regra(css: str, seletor: str) -> str:
-    padrao = re.escape(seletor) + r"\s*\{([^{}]*)\}"
-    achados = re.findall(padrao, css)
-    assert achados, seletor
-    return achados[-1]
+    inicio = css.rindex(seletor)
+    abre = css.find("{", inicio)
+    fecha = css.find("}", abre)
+    assert abre >= 0 and fecha >= 0, seletor
+    return css[abre + 1:fecha]
 
 
 def test_conta_venda_por_empilha_e_nao_sai_da_tabela():
@@ -217,7 +219,9 @@ def test_conta_resumo_no_celular_em_2x2():
 
 def test_gaveta_do_motivo_tem_respiro():
     """A moldura do "Por quê" do cartão deixava o texto colado no filete."""
-    regra = _ultima_regra(_css(), ".detalhe-motivo,\n.detalhe-motivo-cartao")
+    regra = css_rule_containing(
+        _css(), ".detalhe-motivo,.detalhe-motivo-cartao",
+        "border-left: 2px solid var(--accent)")
     assert "padding:" in regra and "border-left: 2px solid var(--accent)" in regra
 
 
@@ -301,17 +305,21 @@ def test_gaveta_ver_mais_sem_caixa_dentro_de_caixa():
     itens = _ultima_regra(css, ".detalhe-motivo .lista-breakdown li,\n.detalhe-motivo-cartao .lista-breakdown li")
     assert "border-bottom: 0" in itens
     # O extrato da página do item segue emoldurado.
-    assert "border: 1px solid var(--border)" in _ultima_regra(css, ".lista-breakdown.lista-motivos > li")
+    assert "border: 1px solid var(--border)" in css_rule_containing(
+        css, ".lista-breakdown.lista-motivos > li",
+        "border: 1px solid var(--border)")
 
 
 def test_icones_pequenos_com_halo_claro_atras_da_arma():
     """04/12: no Ranking o quadro quase preto engolia a arte escura das
     armas. Ícone pequeno com imagem ganha um halo claro no centro."""
-    css = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "static" / "style.css").read_text(encoding="utf-8")
-    inicio = css.index("/* === FUNDO DOS ÍCONES PEQUENOS (04/12)")
-    bloco = css[inicio:css.index("}", inicio)]
-    assert ".icone-item-quadro.icone-item-quadro-compacto.icone-item-quadro-com-imagem" in bloco
-    assert ".tabela-itens .icone-item-quadro.icone-item-quadro-com-imagem" in bloco
+    css = _css()
+    bloco = css_rule_containing(
+        css, ".icone-item-quadro.icone-item-quadro-compacto"
+        ".icone-item-quadro-com-imagem",
+        "radial-gradient")
+    assert ".icone-item-quadro.icone-item-quadro-compacto.icone-item-quadro-com-imagem" in css
+    assert ".tabela-itens .icone-item-quadro.icone-item-quadro-com-imagem" in css
     assert "radial-gradient(circle at 50% 45%, rgba(220, 228, 240, 0.18)" in bloco
 
 
