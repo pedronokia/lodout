@@ -33,3 +33,19 @@ def test_avaliar_mostra_progresso_e_carrega_js():
         encoding="utf-8")
     assert 'form.setAttribute("aria-busy", "true")' in js
     assert 'progresso.textContent' in js
+    assert "botao.disabled = true" not in js
+    assert 'form.dataset.avaliando' in js
+
+
+def test_avaliar_vanity_url_mostra_erro_no_frontend():
+    app = server.create_app()
+    app.config["TESTING"] = True
+    r = app.test_client().post(
+        "/avaliar",
+        data={"steam_input": "https://steamcommunity.com/id/EGOnokia/inventory"},
+    )
+
+    assert r.status_code == 200
+    html = r.data.decode("utf-8")
+    assert "Cole o link do inventário público da Steam" in html
+    assert "data-avaliar-progresso" in html
