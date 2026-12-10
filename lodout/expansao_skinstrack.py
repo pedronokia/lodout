@@ -128,8 +128,16 @@ def avaliar_expansao(
 ) -> "list[dict]":
     """Avalia localmente os alvos selecionados usando o contexto em memória do
     Skinstrack + SQLite local. Zero chamada HTTP e zero escrita em item_history.json."""
+    if not catalogo.tem_dados():
+        _logger.warning("Expansão Skinstrack vazia: motivo=catalogo_sem_dados")
+        return []
+    if not fonte_skinstrack.dias_por_item(_DIAS_MIN):
+        _logger.warning("Expansão Skinstrack vazia: motivo=historico_7d_vazio")
+        return []
+
     alvos = selecionar_alvos(ja, limite=limite)
     if not alvos:
+        _logger.warning("Expansão Skinstrack vazia: motivo=sem_alvos")
         return []
 
     # Quando o ciclo principal cai na reserva CSGOTrader (~269 itens),
@@ -139,11 +147,25 @@ def avaliar_expansao(
     ctx_anterior = None
     if preparar_se_preciso and len(fonte_skinstrack._CONTEXTO.get("itens") or {}) < 1000:
         ctx_anterior = dict(fonte_skinstrack._CONTEXTO) if fonte_skinstrack._CONTEXTO else None
+        ultimo = fonte_skinstrack.carregar_ultimo()
+        ultimo_ts = ultimo.get("ts") if isinstance(ultimo, dict) else None
+        agora = time.time()
+        if isinstance(ultimo_ts, (int, float)) and not isinstance(ultimo_ts, bool):
+            idade_h = max(0.0, agora - float(ultimo_ts)) / 3600
+            if idade_h > fonte_skinstrack._VALIDADE_H:
+                _logger.warning(
+                    "Expansão Skinstrack vazia: motivo=contexto_stale "
+                    "ultimo_ts=%.3f idade_h=%.1f",
+                    float(ultimo_ts), idade_h,
+                )
+                return []
         ctx = fonte_skinstrack.preparar(baixar_se_preciso=False)
         if not ctx or not ctx.get("itens"):
             if ctx_anterior is not None:
                 fonte_skinstrack._CONTEXTO.clear()
                 fonte_skinstrack._CONTEXTO.update(ctx_anterior)
+            _logger.warning(
+                "Expansão Skinstrack vazia: motivo=contexto_indisponivel")
             return []
 
     t0 = time.perf_counter()
@@ -170,6 +192,8 @@ def avaliar_expansao(
 
     if resultados:
         _completar_icones_catalogo(resultados)
+    else:
+        _logger.warning("Expansão Skinstrack vazia: motivo=sem_resultados")
     _logger.info(
         "Expansão Skinstrack: %d/%d itens avaliados localmente em %.1fs",
         len(resultados), len(alvos), time.perf_counter() - t0,

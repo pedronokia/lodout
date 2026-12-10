@@ -151,6 +151,8 @@ def test_avaliar_expansao_recarrega_contexto_quando_reserva_tem_poucos_itens(tmp
         return ctx_cheio
 
     monkeypatch.setattr(fonte_skinstrack, "preparar", _fake_preparar)
+    monkeypatch.setattr(expansao_skinstrack.catalogo, "tem_dados", lambda: True)
+    monkeypatch.setattr(fonte_skinstrack, "dias_por_item", lambda minimo: {"AK-47 | Slate (Field-Tested)": 7})
     monkeypatch.setattr(expansao_skinstrack, "selecionar_alvos", lambda ja, limite=None: [("AK-47 | Slate (Field-Tested)", "Rifles")])
     monkeypatch.setattr(expansao_skinstrack.scan_engine, "scan_item", lambda nome, **kw: {"name": nome, "score": 72, "price": 55.0})
     monkeypatch.setattr(expansao_skinstrack, "_completar_icones_catalogo", lambda itens: None)
@@ -161,3 +163,71 @@ def test_avaliar_expansao_recarrega_contexto_quando_reserva_tem_poucos_itens(tmp
     assert extras[0]["name"] == "AK-47 | Slate (Field-Tested)"
     # Contexto anterior da reserva preservado após a expansão
     assert list(fonte_skinstrack._CONTEXTO["itens"].keys()) == ["Item Reserva"]
+
+
+def test_avaliar_expansao_registra_motivo_catalogo_sem_dados(monkeypatch, caplog):
+    monkeypatch.setattr(expansao_skinstrack.catalogo, "tem_dados", lambda: False)
+
+    assert expansao_skinstrack.avaliar_expansao(set()) == []
+    assert "motivo=catalogo_sem_dados" in caplog.text
+
+
+def test_avaliar_expansao_registra_motivo_historico_7d_vazio(monkeypatch, caplog):
+    monkeypatch.setattr(expansao_skinstrack.catalogo, "tem_dados", lambda: True)
+    monkeypatch.setattr(fonte_skinstrack, "dias_por_item", lambda minimo: {})
+
+    assert expansao_skinstrack.avaliar_expansao(set()) == []
+    assert "motivo=historico_7d_vazio" in caplog.text
+
+
+def test_avaliar_expansao_registra_motivo_sem_alvos(monkeypatch, caplog):
+    monkeypatch.setattr(expansao_skinstrack.catalogo, "tem_dados", lambda: True)
+    monkeypatch.setattr(fonte_skinstrack, "dias_por_item", lambda minimo: {"Item": 7})
+    monkeypatch.setattr(expansao_skinstrack, "selecionar_alvos", lambda ja, limite=None: [])
+
+    assert expansao_skinstrack.avaliar_expansao(set()) == []
+    assert "motivo=sem_alvos" in caplog.text
+
+
+def test_avaliar_expansao_registra_motivo_contexto_stale(monkeypatch, caplog):
+    agora = time.time()
+    monkeypatch.setattr(expansao_skinstrack.catalogo, "tem_dados", lambda: True)
+    monkeypatch.setattr(fonte_skinstrack, "dias_por_item", lambda minimo: {"Item": 7})
+    monkeypatch.setattr(expansao_skinstrack, "selecionar_alvos",
+                        lambda ja, limite=None: [("Item", "Rifles")])
+    monkeypatch.setattr(fonte_skinstrack, "carregar_ultimo",
+                        lambda: {"ts": agora - (fonte_skinstrack._VALIDADE_H + 1) * 3600})
+    monkeypatch.setattr(fonte_skinstrack, "_CONTEXTO", {})
+
+    assert expansao_skinstrack.avaliar_expansao(set()) == []
+    assert "motivo=contexto_stale" in caplog.text
+    assert "ultimo_ts=" in caplog.text
+    assert "idade_h=" in caplog.text
+
+
+def test_avaliar_expansao_registra_motivo_contexto_indisponivel(monkeypatch, caplog):
+    monkeypatch.setattr(expansao_skinstrack.catalogo, "tem_dados", lambda: True)
+    monkeypatch.setattr(fonte_skinstrack, "dias_por_item", lambda minimo: {"Item": 7})
+    monkeypatch.setattr(expansao_skinstrack, "selecionar_alvos",
+                        lambda ja, limite=None: [("Item", "Rifles")])
+    monkeypatch.setattr(fonte_skinstrack, "carregar_ultimo", lambda: None)
+    monkeypatch.setattr(fonte_skinstrack, "preparar", lambda **kw: None)
+    monkeypatch.setattr(fonte_skinstrack, "_CONTEXTO", {})
+
+    assert expansao_skinstrack.avaliar_expansao(set()) == []
+    assert "motivo=contexto_indisponivel" in caplog.text
+
+
+def test_avaliar_expansao_registra_motivo_sem_resultados(monkeypatch, caplog):
+    monkeypatch.setattr(expansao_skinstrack.catalogo, "tem_dados", lambda: True)
+    monkeypatch.setattr(fonte_skinstrack, "dias_por_item", lambda minimo: {"Item": 7})
+    monkeypatch.setattr(expansao_skinstrack, "selecionar_alvos",
+                        lambda ja, limite=None: [("Item", "Rifles")])
+    monkeypatch.setattr(expansao_skinstrack.scan_engine, "scan_item",
+                        lambda nome, **kw: None)
+    monkeypatch.setattr(fonte_skinstrack, "_CONTEXTO", {
+        "itens": {f"Item {i}": {} for i in range(1000)},
+    })
+
+    assert expansao_skinstrack.avaliar_expansao(set()) == []
+    assert "motivo=sem_resultados" in caplog.text
