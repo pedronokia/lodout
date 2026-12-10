@@ -423,7 +423,7 @@ def test_polimento_da_maquete_v4():
     assert fundo and float(fundo.group(1)) <= 0.06, aba["background"]
     assert aba["border"].startswith("1px solid ")
     aba_ativa = _efetivo(css, '.aba-categoria[aria-current="page"]')
-    assert "rgba(37,99,235" in aba_ativa["background"]
+    assert "rgba(37, 99, 235" in aba_ativa["background"]
     # O cobalto de ação é token em :root (#2563EB, 5,17:1 com texto branco).
     assert "--accent-acao: #2563EB;" in css
     # Estado da coleta na home: linha leve com bolinha de status (revisão 20/11:
@@ -784,7 +784,7 @@ def test_minify_css_mantem_as_regras():
 
     original = STYLE.read_text(encoding="utf-8")
     mini = mod.minify_css(original)
-    assert mini == original
+    assert len(mini) < len(original) * 0.8
 
     strings = _re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 

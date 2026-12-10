@@ -16446,7 +16446,9 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
 
   html body .pagina-guia-detalhe .guia-item-metricas {
     flex-direction: column;
-    align-items: f
+    align-items: flex-start;
+    gap: 6px;
+  }
 
 
   .pagina-avaliar .avaliar-painel {
@@ -16486,9 +16488,6 @@ table.tabela-conta .venda-por-bloco .copiar-preco.copiado {
     font-size: var(--fs-sm);
   }
 
-lex-end;
-    gap: 6px;
-  }
 }
 
 /* 16. Teclado e mouse: o mesmo laranja de foco, sem anel duplo e sem
