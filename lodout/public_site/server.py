@@ -482,7 +482,7 @@ def _avaliar_inventario(steamid: str) -> dict:
         row["raridade"] = raw.get("raridade_id") if raw else None
         row["name_color"] = raw.get("name_color") if raw else None
         # Rótulo "Dado limitado" ou "Sem nota no Lodout"
-        if raw and raw.get("data_quality", {}).get("level") == "low":
+        if raw and recommendations.selo_do_dado(raw) == "limitado":
             row["aviso_dado"] = "Dado limitado"
         elif not raw:
             row["aviso_dado"] = "Sem nota no Lodout"
@@ -1038,6 +1038,7 @@ def create_app() -> Flask:
                 com_historico=False, com_icone=False, formatar=False,
                 base_candidatos=base_candidatos, dedup_skin=dedup_ativo,
                 preco_min=preco_min, arma=arma,
+                completos_primeiro=dedup_ativo,
                 **filtros_steam)
         fonte_armas = sem_categoria if busca else base_candidatos
         armas_set = {
@@ -1650,7 +1651,7 @@ def create_app() -> Flask:
         if not itens and resultados:
             top3 = _candidatos_filtrados(
                 scan, com_historico=False, com_icone=False, formatar=False,
-                dedup_skin=True)[:3]
+                dedup_skin=True, completos_primeiro=True)[:3]
             top3_nomes = [c["name"] for c in top3 if c.get("name")]
 
         # Idade da coleta na frase do topo (auditoria 29/11: dizia só "da
@@ -1674,7 +1675,7 @@ def create_app() -> Flask:
         scan = scan_store.load_last_scan()
         candidatos = _candidatos_filtrados(
             scan, com_historico=False, com_icone=False, formatar=False,
-            dedup_skin=True)[:_LIMIT_CANDIDATOS]
+            dedup_skin=True, completos_primeiro=True)[:_LIMIT_CANDIDATOS]
         _enriquecer_formatacao(candidatos)
         _enriquecer_com_historico(candidatos)
         _enriquecer_com_icone(candidatos)
@@ -3893,7 +3894,7 @@ def _sem_categoria_padrao(scan: "dict | None", base_candidatos: "list[dict]") ->
             scan, None, None, None, "", "nota", None,
             com_historico=False, com_icone=False, formatar=False,
             base_candidatos=base_candidatos, dedup_skin=True,
-            preco_min=None, arma="",
+            preco_min=None, arma="", completos_primeiro=True,
         )
         _CACHE_SEM_CAT_PADRAO["chave"] = chave
         _CACHE_SEM_CAT_PADRAO["dados"] = tuple(calc)
@@ -4829,6 +4830,49 @@ def _passa_filtros_steam(c: dict, exterior: "str | None",
     return True
 
 
+def _frases_do_dado(c: dict, faltas: "list[str]") -> "list[str]":
+    """Frases do selo "Dado limitado" / "Nota parcial", uma por falta, em
+    português (cada uma passa por `|trad` no modelo). Fala do histórico
+    de preço sem dizer de onde ele vem: na expansão ele não é da Steam."""
+    dq = c.get("data_quality") or {}
+    n = dq.get("n") or 0
+    frases: "list[str]" = []
+    if "sem_historico" in faltas:
+        frases.append("Sem histórico de preço guardado para este item.")
+    elif "historico_curto" in faltas:
+        dias = dq.get("dias") or 0
+        desde = dq.get("desde_ts")
+        if dias and isinstance(desde, (int, float)):
+            data = datetime.fromtimestamp(desde, tz=timezone.utc).strftime("%d/%m/%Y")
+            frases.append(f"Histórico de preço curto: {dias} dia"
+                          f"{'s' if dias != 1 else ''}, desde {data}.")
+        else:
+            frases.append(f"Histórico de preço curto: {n} ponto"
+                          f"{'s' if n != 1 else ''} de preço.")
+        if n < recommendations.SELO_MIN_PONTOS:
+            frases.append(
+                f"Com menos de {recommendations.SELO_MIN_PONTOS} dias, ficam "
+                "de fora a média dos últimos 15 dias, o maior preço já "
+                "registrado e o maior preço recente.")
+        else:
+            frases.append(
+                f"Com menos de {recommendations.HIST_MIN_PONTOS} dias, fica "
+                "de fora o maior preço recente.")
+    if "historico_velho" in faltas:
+        idade = round(dq.get("age_days") or 0)
+        frases.append(f"O preço mais recente do histórico é de {idade} dias "
+                      "atrás: a tendência pode não ser a de agora.")
+    if "fila" in faltas:
+        frases.append("Sem a fila de encomendas: fica de fora o fator de "
+                      "quem quer comprar ou vender.")
+    if "vendas" in faltas:
+        frases.append("Sem as vendas do dia: ficam de fora “Muito negociado” "
+                      "e a comparação entre vendas e anúncios.")
+    if "oferta" in faltas:
+        frases.append("Sem a quantidade à venda.")
+    return frases
+
+
 def _formatar_candidato(c: dict, *, com_icone: bool = False,
                         com_historico: bool = False,
                         name_fmt: "str | None" = None) -> dict:
@@ -4872,33 +4916,17 @@ def _formatar_candidato(c: dict, *, com_icone: bool = False,
     if c.get("breakdown"):
         margem = round(signals.raw_score(c["breakdown"])) - (c.get("score") or 0)
         c["nota_margem"] = margem if margem != 0 else None
-    # Confiança do dado por trás da nota (signals.data_quality) --
-    # achado 2026-11-04: calculada a cada scan, nunca exibida em
-    # lugar nenhum (a própria função já dizia "Util para... UI
-    # badge: mostrar ao usuário quando confiar no score"). Um item
-    # com poucos pontos de histórico (ou histórico velho) calcula a
-    # MESMA nota que um com dado rico -- vários fatores (momentum,
-    # drawdown, rel_ath, pump_risk) são gateados por tamanho mínimo
-    # de amostra, mas isso não aparece pro visitante hoje. Mostra só
-    # quando a confiança é baixa -- caso raro é o esperado (como
-    # risco baixo não vira coluna), então sem selo nenhum na maioria
-    # das linhas.
-    dq = c.get("data_quality") or {}
-    c["confianca_baixa"] = dq.get("level") in ("low", "very_low", "none")
-    if c["confianca_baixa"]:
-        n = dq.get("n") or 0
-        age = dq.get("age_days")
-        if age is not None:
-            c["confianca_baixa_titulo"] = (
-                f"Nota calculada com só {n} ponto{'s' if n != 1 else ''} de "
-                f"histórico da Steam, o mais recente de {age:.0f} dia"
-                f"{'s' if round(age) != 1 else ''} atrás — alguns fatores "
-                "podem não ter tido dado suficiente para entrar no cálculo.")
-        else:
-            c["confianca_baixa_titulo"] = (
-                "Nota calculada sem histórico de preço da Steam para esse "
-                "item — a maioria dos fatores não tinha dado suficiente "
-                "para entrar no cálculo.")
+    # O que falta para a nota ter todos os fatores (11/12): "Dado limitado"
+    # só quando o histórico não deixa os fatores de preço rodarem; com
+    # fatores faltando (fila, vendas, oferta, histórico de 10 a 29 dias),
+    # "Nota parcial". O texto diz o que falta e desde quando, sem nome de
+    # fonte (`recommendations.faltas_da_nota` / `selo_do_dado`).
+    selo = recommendations.selo_do_dado(c)
+    c["confianca_baixa"] = selo == "limitado"
+    c["nota_parcial"] = selo == "parcial"
+    c["dado_frases"] = (_frases_do_dado(c, recommendations.faltas_da_nota(c))
+                        if selo else [])
+    c["confianca_baixa_titulo"] = " ".join(c["dado_frases"]) or None
     # icon_url_2x pede 384px (2x de 192) -- até 2026-11-08 era cópia
     # do icon_url de 192px (achado da revisão de direção visual: o
     # hero/vitrine mostra esse ícone bem maior que o nativo, perda
@@ -5091,8 +5119,14 @@ def _candidatos_filtrados(
         formatar: bool = True,
         dedup_skin: bool = False,
         preco_min: "float | None" = None,
-        arma: "str | None" = None) -> list[dict]:
+        arma: "str | None" = None,
+        completos_primeiro: bool = False) -> list[dict]:
     """Candidatos públicos: sem dono (sem login ainda), já filtrados.
+
+    `completos_primeiro` (11/12): no ranking por nota da home e no Top 20
+    da API, os itens com todos os fatores da nota vêm antes
+    (`recommendations.completos_primeiro`); busca, Ranking e página do
+    item não mudam.
 
     Sem limite aqui de propósito -- a paginação é responsabilidade de quem
     chama (a rota), não desta função. `buy_candidates` já ordena por nota
@@ -5169,6 +5203,11 @@ def _candidatos_filtrados(
     if ordenar == "preco":
         out.sort(key=lambda c: c.get("price") if c.get("price") is not None
                  else float("inf"))
+    if completos_primeiro and ordenar == "nota":
+        # Antes da vaga por skin: se a skin tem um desgaste com todos os
+        # fatores, é ele que a representa no ranking da home.
+        out = recommendations.completos_primeiro(
+            out, universo=scan.get("results") or [])
     if dedup_skin:
         # Uma vaga por skin: a lista já vem ordenada (nota desc, desempate
         # pela nota crua), então a 1ª variante de cada skin é a melhor.

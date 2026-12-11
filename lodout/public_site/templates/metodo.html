@@ -162,7 +162,7 @@
       <li>{{ t('“Risco” mede apenas alta rápida e possivelmente artificial.') }}</li>
       <li>{{ t('Os pesos podem mudar conforme os dados crescem. O preço abaixo ou acima do típico foi removido da nota após testes no histórico: itens “baratos” continuavam caindo em vez de se recuperar.') }}</li>
       <li>{{ t('Quando a soma passa do limite, a nota para no máximo e um número ao lado (ex.: “+23”) mostra o excedente.') }}</li>
-      <li>{{ t('Com pouco histórico, a nota usa menos fatores e mostra “Dado limitado”. Tendências usam o preço médio diário, então uma venda isolada não muda a nota.') }}</li>
+      <li>{{ t('Com menos de 10 dias de histórico de preço, a nota usa menos fatores e mostra “Dado limitado”. Quando falta outro dado (a fila de encomendas, as vendas do dia ou 30 dias de histórico), mostra “Nota parcial”; o selo diz o que falta. Só itens com todos os fatores entram no Top 20 da página inicial. Tendências usam o preço médio diário, então uma venda isolada não muda a nota.') }}</li>
       <li>{{ th('Itens menos negociados ainda não têm nota e aparecem como <a href="{v1}#termo-sem-nota">“sem nota ainda”</a>.', v1=url_for('glossario')) }}</li>
     </ul>
 

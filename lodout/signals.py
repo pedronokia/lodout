@@ -1103,7 +1103,8 @@ def data_quality(price_history: list[dict],
     now: timestamp de referencia (default time.time()). Util para
     backtest historico onde queremos calcular confianca em t passado.
 
-    Retorna {confidence, n, age_days, level, label}.
+    Retorna {confidence, n, age_days, level, desde_ts, dias, label}
+    (`desde_ts`: hora do 1º ponto; `dias`: dias UTC distintos).
     level: high (>=0.8), medium (>=0.5), low (>=0.2), very_low (<0.2).
 
     Util para:
@@ -1123,6 +1124,13 @@ def data_quality(price_history: list[dict],
                 "level": "none", "label": "dados invalidos"}
     ref_now = now if now is not None else time.time()
     age_days = (ref_now - last_ts) / 86400
+    # Desde quando e quantos DIAS (11/12): a série da expansão tem 1 ponto
+    # por dia, a cópia da Steam tem pontos por hora no último mês. O selo
+    # "Dado limitado" diz os dias e a 1ª data, não só os pontos.
+    tempos = [p["time"] for p in price_history
+              if isinstance(p, dict) and isinstance(p.get("time"), (int, float))]
+    desde_ts = min(tempos) if tempos else None
+    dias = len({int(t // 86400) for t in tempos})
     if age_days < 30:
         recency = 1.0
     elif age_days < 180:
@@ -1143,6 +1151,8 @@ def data_quality(price_history: list[dict],
         "n": n,
         "age_days": round(age_days, 1),
         "level": level,
+        "desde_ts": desde_ts,
+        "dias": dias,
         "label": f"Confiança {level} ({confidence:.2f}) — n={n}, "
                   f"último {age_days:.0f}d atrás",
     }

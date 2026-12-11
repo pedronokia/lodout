@@ -149,7 +149,12 @@ TEXTOS: "dict[str, str]" = {
     "Secreto (rosa)": "Classified (pink)",
     "Oculto (vermelho)": "Covert (red)",
     "Item especial — faca, luva ou contrabando (dourado)": "Special item — knife, gloves or contraband (gold)",
-    "Nota calculada sem histórico de preço da Steam para esse item — a maioria dos fatores não tinha dado suficiente para entrar no cálculo.": "Score calculated without Steam price history for this item — most factors did not have enough data to count.",
+    # Selo "Dado limitado" / "Nota parcial" (11/12): uma frase por falta.
+    "Nota parcial": "Partial score",
+    "Sem histórico de preço guardado para este item.": "No stored price history for this item.",
+    "Sem a fila de encomendas: fica de fora o fator de quem quer comprar ou vender.": "Without the buy order queue: the factor about who wants to buy or sell is left out.",
+    "Sem as vendas do dia: ficam de fora “Muito negociado” e a comparação entre vendas e anúncios.": "Without the day's sales: “Heavily traded” and the sales-to-listings comparison are left out.",
+    "Sem a quantidade à venda.": "Without the number of listings for sale.",
     # ---- categorias, desgaste, ritmo da coleta
     "Rifles": "Rifles", "Pistolas": "Pistols", "Facas": "Knives", "Luvas": "Gloves",
     "SMGs": "SMGs", "Caixas": "Cases", "Cápsulas": "Capsules",
@@ -965,6 +970,14 @@ def _dia_mes(m) -> str:
     return m.group(0)
 
 
+def _data_en(dia: str, mes: str, ano: str) -> str:
+    """"02", "12", "2026" -> "Dec 2, 2026"."""
+    d, m = int(dia), int(mes)
+    if 1 <= m <= 12:
+        return f"{_MESES[m - 1]} {d}, {ano}"
+    return f"{dia}/{mes}/{ano}"
+
+
 def _num(texto: str) -> str:
     from lodout.public_site import i18n
     return i18n._num(texto)
@@ -1091,8 +1104,18 @@ PADROES: "list[tuple[str, object]]" = [
     (r"Preço entre R\$ (\d+) e (\d+)", "Price between R$ {0} and {1}"),
     (r"Preço acima de R\$ (\d+)", "Price above R$ {0}"),
     (r"Descontinuada há (\d+) anosó", "Discontinued for {0} years"),
-    (r"Nota calculada com só (\d+) pontosó de histórico da Steam, o mais recente de (\d+) diasó atrás — alguns fatores podem não ter tido dado suficiente para entrar no cálculo\.",
-     "Score calculated with only {0} Steam history point(s), the latest {1} day(s) ago — some factors may not have had enough data to count."),
+    # Selo "Dado limitado" / "Nota parcial" (server._frases_do_dado, 11/12).
+    (r"Histórico de preço curto: (\d+) dias?, desde (\d{2})/(\d{2})/(\d{4})\.",
+     lambda m: (f"Short price history: {m.group(1)} day{'' if m.group(1) == '1' else 's'}, since "
+                + _data_en(m.group(2), m.group(3), m.group(4)) + ".")),
+    (r"Histórico de preço curto: (\d+) pontos? de preço\.",
+     lambda m: f"Short price history: {m.group(1)} price point{'' if m.group(1) == '1' else 's'}."),
+    (r"Com menos de (\d+) dias, ficam de fora a média dos últimos 15 dias, o maior preço já registrado e o maior preço recente\.",
+     "With fewer than {0} days, the 15-day average, the all-time high and the recent high are left out."),
+    (r"Com menos de (\d+) dias, fica de fora o maior preço recente\.",
+     "With fewer than {0} days, the recent high is left out."),
+    (r"O preço mais recente do histórico é de (\d+) dias atrás: a tendência pode não ser a de agora\.",
+     "The latest price in the history is {0} days old: the trend may not be today's."),
     # scan_store.idade_txt
     (r"(\d+) de (\d+) coletas com sucesso", "{0} of {1} collections succeeded"),
     (r"Preços coletados há até (.+)\.", lambda m: "Prices collected up to " + _traduzir("há " + m.group(1)) + "."),

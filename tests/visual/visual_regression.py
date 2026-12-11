@@ -118,7 +118,9 @@ def _item(nome, categoria, nota, preco, cor, raridade, motivo, tendencia,
         "quality_id": quality_id,
         "data_quality": {
             "confidence": 0.95 if confianca == "high" else 0.10,
-            "n": 20,
+            # Série longa: com menos de 30 pontos o item ganharia o selo
+            # "Nota parcial" (11/12) e mudaria as capturas.
+            "n": 200 if confianca == "high" else 3,
             "age_days": 1.0,
             "level": confianca,
             "label": "Confiança fixa do dataset visual",

@@ -2401,6 +2401,14 @@ table.tabela-candidatos td.celula-preco {
 
 .selo-confianca-baixa .icone-ui { width: 0.9em; height: 0.9em; }
 
+/* "Nota parcial" (11/12): faltou algum fator, mas o histórico deu para os
+   fatores de preço. Mais discreta que "Dado limitado": borda tracejada,
+   sem ícone. */
+.selo-confianca-baixa.selo-nota-parcial {
+  border-style: dashed;
+  font-weight: 500;
+}
+
 /* Quebra a linha em vez de cortar (crítica 29/11: saía "Descontinuada ·…"
    na lista, e o resto só no title). Quebra entre palavras, nunca no meio
    ("descontinuad/a", 2ª rodada): break-word só parte a palavra que não

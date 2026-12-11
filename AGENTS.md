@@ -854,6 +854,36 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   sucesso de 7/30 dias NÃO voltaram ao /status: contrariam o pedido de 06/12
   e esperam a decisão do usuário.
 
+- **Top 20 só com nota completa e selo recalibrado (11/12, pedido do
+  usuário).** A expansão (`expansao_skinstrack`, ~1.800 itens sem fila de
+  encomendas com contagem e sem vendas do dia, histórico diário desde
+  ~30/11) ocupava 10 das 20 primeiras vagas: com menos fatores, sobram
+  menos negativos. `recommendations.faltas_da_nota` lista o que o
+  resultado da coleta traz VAZIO ("fila" = `book` vazio ou aproximado,
+  "vendas" = `volume`, "oferta" = `supply`, "sem_historico"/
+  "historico_curto" = `data_quality.n` 0 ou < `HIST_MIN_PONTOS` (30, o
+  corte do drawdown), "historico_velho" = último ponto há 30+ dias);
+  campo ausente não conta. `completos_primeiro` põe os completos antes,
+  cada grupo na ordem da nota, e só se o scan inteiro tiver 20+
+  completos (ciclo de reserva: ordem pura da nota). Aplicado na lista
+  padrão da home (`dedup_ativo`), em `/api/recommendations`, no top 3 do
+  Comparar e no Top 20 que o worker grava (`ranking.save_snapshot`, que
+  alimenta "O que mudou no Top 20", a rodada rápida e o para-frente --
+  por isso a publicação precisa de `[restart-worker]`); busca, filtros de
+  desgaste/versão/arma, Ranking, guias, caixas e cápsulas não mudam. O
+  critério é o dado, não a data. Selo (`recommendations.selo_do_dado`):
+  "Dado limitado" só com histórico de menos de `SELO_MIN_PONTOS` (10, o
+  mínimo da média de 15 dias e do "maior preço já registrado"), nenhum
+  ou parado; qualquer outra falta vira "Nota parcial" (borda tracejada,
+  sem ícone). A régua antiga (`data_quality.level`, 200 pontos) foi
+  feita para a série por hora da Steam e marcava 73% da lista até
+  ~março/2027; `level` segue calculado, mas nenhuma tela usa. O texto
+  (`server._frases_do_dado`) tem uma frase por falta, traduzida uma a
+  uma (`dado_frases|map('trad')`), diz dias e a 1ª data
+  (`data_quality.dias`/`desde_ts`, novos: só aparecem depois do
+  `[restart-worker]`; antes disso o texto diz os pontos) e nunca o nome
+  da fonte nem "da Steam". Testes em `tests/test_completude_nota.py`.
+
 ### Arquitetura da informação (revisão 2026-11-14)
 
 - Tese do site, numa frase: o Lodout analisa o mercado de skins de CS2
