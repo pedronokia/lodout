@@ -17,13 +17,81 @@ on:
       modo:
         description: "csmarket = teste original; lojas = preços das lojas parceiras (07/12); logos = logotipos oficiais das lojas parceiras"
         type: choice
-        options: [csmarket, lojas, logos, cotacoes]
+        options: [csmarket, lojas, logos, cotacoes, steamwebapi]
         default: csmarket
 
 permissions:
   contents: read
 
 jobs:
+  steamwebapi:
+    # 11/12 (pedido do usuário): a chave comum da Steam Web API (segredo
+    # STEAM_WEB_API_KEY) lê inventário de Counter-Strike 2? Desde 28/11 o
+    # steamcommunity.com/inventory responde 429 ao servidor. Duas requisições
+    # a api.steampowered.com: ResolveVanityURL (o /id/ do teste do usuário)
+    # e UMA de IEconService/GetInventoryItemsWithDescriptions. A chave vai
+    # só no parâmetro e nunca é impressa; do SteamID saem só os 4 últimos
+    # dígitos.
+    if: inputs.modo == 'steamwebapi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install httpx
+      - name: Uma leitura de inventário pela API oficial
+        env:
+          STEAM_KEY: ${{ secrets.STEAM_WEB_API_KEY }}
+          VANITY: EGOnokia
+        run: |
+          python - <<'PY'
+          import json, os, httpx
+          key = os.environ["STEAM_KEY"].strip()
+          print("chave presente:", bool(key), "tamanho:", len(key))
+          def limpa(t):
+              return t.replace(key, "[oculto]") if key else t
+          api = "https://api.steampowered.com"
+          r = httpx.get(f"{api}/ISteamUser/ResolveVanityURL/v1/",
+                        params={"key": key, "vanityurl": os.environ["VANITY"]},
+                        timeout=20)
+          print("ResolveVanityURL: HTTP", r.status_code)
+          try:
+              resp = r.json().get("response", {})
+          except ValueError:
+              print("corpo:", limpa(r.text[:300])); raise SystemExit(0)
+          sid = resp.get("steamid")
+          print("  success:", resp.get("success"), "steamid termina em:", (sid or "")[-4:])
+          if not sid:
+              print("  resposta:", limpa(json.dumps(resp)[:300])); raise SystemExit(0)
+          r = httpx.get(f"{api}/IEconService/GetInventoryItemsWithDescriptions/v1/",
+                        params={"key": key, "steamid": sid, "appid": 730,
+                                "contextid": 2, "get_descriptions": "true",
+                                "language": "english", "count": 75},
+                        timeout=30)
+          print("GetInventoryItemsWithDescriptions: HTTP", r.status_code)
+          print("  content-type:", r.headers.get("content-type"))
+          try:
+              dados = r.json()
+          except ValueError:
+              print("  corpo:", limpa(r.text[:400])); raise SystemExit(0)
+          resp = dados.get("response", dados)
+          print("  chaves:", sorted(resp.keys()) if isinstance(resp, dict) else type(resp).__name__)
+          if isinstance(resp, dict):
+              assets = resp.get("assets") or []
+              descr = resp.get("descriptions") or []
+              print("  assets:", len(assets), "descriptions:", len(descr),
+                    "total_inventory_count:", resp.get("total_inventory_count"),
+                    "more_items:", resp.get("more_items"),
+                    "last_assetid presente:", bool(resp.get("last_assetid")))
+              vendaveis = [d for d in descr if d.get("marketable")]
+              print("  descrições vendáveis no Mercado:", len(vendaveis))
+              for d in vendaveis[:5]:
+                  print("   -", d.get("market_hash_name"))
+              if not assets and not descr:
+                  print("  resposta:", limpa(json.dumps(resp)[:400]))
+          PY
+
   logos:
     # 07/12: baixa os logotipos que cada loja parceira serve no próprio site
     # (o proxy da sessão de desenvolvimento não alcança esses domínios).
