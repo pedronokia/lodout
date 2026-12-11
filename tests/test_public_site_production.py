@@ -112,7 +112,13 @@ def test_deploy_workflow_endurecido():
         assert "${{ secrets." not in script
 
     assert "envs: SITE_DOMAIN,ADMIN_DISCORD_WEBHOOK,ADMIN_PASSWORD,RESTART_CADDY,FORCE_REBUILD,TARGET_SHA" in wf
-    assert "envs: SITE_DOMAIN,ADMIN_DISCORD_WEBHOOK,ADMIN_PASSWORD,RESTART_CADDY\n" in wf
+    assert "envs: SITE_DOMAIN,ADMIN_DISCORD_WEBHOOK,ADMIN_PASSWORD,RESTART_CADDY,STEAM_WEB_API_KEY\n" in wf
+    # Chave da API oficial da Steam (11/12, /id/ no /avaliar): no deploy e
+    # no rollback do web, só por variável, nunca persistida em .env.
+    assert "AFILIADO_KEYDROP,STEAM_WEB_API_KEY\n" in wf
+    assert wf.count("STEAM_WEB_API_KEY: ${{ secrets.STEAM_WEB_API_KEY }}") == 2
+    assert wf.count('LODOUT_STEAM_WEB_API_KEY="${STEAM_WEB_API_KEY:-}"') == 2
+    assert '"LODOUT_STEAM_WEB_API_KEY"' not in wf
     assert "envs: SITE_DOMAIN,ADMIN_DISCORD_WEBHOOK,ADMIN_PASSWORD,FORCE_REBUILD" in wf
     assert 'git reset --hard "$RESOLVED_SHA"' in wf
     assert "up -d --no-deps --force-recreate caddy" in wf

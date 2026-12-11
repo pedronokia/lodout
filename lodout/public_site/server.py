@@ -60,6 +60,7 @@ from lodout.public_site import (
     discord_notify, encomenda,
     erro_stats, estaticos_minificados, fmt, guias, i18n, icon_cache, latencia,
     leituras_inventario,
+    perfil_steam,
     notas_historico, og_cards, online,
     profile_fetcher,
     raridade, rate_limit, reserva,
@@ -326,7 +327,7 @@ _PARAMS_RASTREIO = frozenset({"fbclid", "gclid", "msclkid", "dclid", "yclid", "m
 
 _STEAMID64_RE = re.compile(r"^7656119\d{10}$")
 _VANITY_URL_RE = re.compile(
-    r"^(?:https?://)?steamcommunity\.com/(?:id|profiles)/([^/?#]+)",
+    r"^(?:https?://)?(?:www\.)?steamcommunity\.com/(id|profiles)/([^/?#\s]+)",
     re.IGNORECASE
 )
 
@@ -335,27 +336,66 @@ _AVALIAR_CACHE: dict = {}
 _AVALIAR_CACHE_TTL_S = 300.0  # 5 min
 
 
-def _extrair_steamid(entrada: str) -> str | None:
-    """Extrai SteamID64 de link ou aceita SteamID64 direto.
-    Vanity URL -> resolve via Steam Web API (ResolveVanityURL) no futuro;
-    por ora só aceita SteamID64 explícito no link ou digitado."""
+def _interpretar_entrada(entrada: str) -> tuple[str | None, str | None]:
+    """Lê o que a pessoa colou. Devolve ("steamid", SteamID64),
+    ("nome", nome de /id/seu-nome) ou (None, None).
+
+    Aceita o SteamID64 direto e o endereço do perfil ou do inventário,
+    com número (/profiles/7656119...) ou com nome (/id/seu-nome), com ou
+    sem /inventory no fim (11/12)."""
     if not entrada:
-        return None
+        return None, None
     entrada = entrada.strip()
-    # SteamID64 direto
     if _STEAMID64_RE.match(entrada):
-        return entrada
-    # Link do inventário Steam
+        return "steamid", entrada
     m = _VANITY_URL_RE.match(entrada)
-    if m:
-        # Se for profiles/7656119..., já é SteamID64
-        possivel = m.group(1)
-        if _STEAMID64_RE.match(possivel):
-            return possivel
-        # Vanity URL (ex.: steamcommunity.com/id/meunome) - não resolvemos
-        # aqui sem API key; o usuário deve colar o SteamID64 ou o link
-        # completo do inventário que já contém o 7656119...
-    return None
+    if not m:
+        return None, None
+    tipo, valor = m.group(1).lower(), m.group(2)
+    if tipo == "profiles":
+        return ("steamid", valor) if _STEAMID64_RE.match(valor) else (None, None)
+    return "nome", valor
+
+
+def _extrair_steamid(entrada: str) -> str | None:
+    """SteamID64 quando a entrada já o traz (sem resolver nome)."""
+    tipo, valor = _interpretar_entrada(entrada)
+    return valor if tipo == "steamid" else None
+
+
+_MSG_ENTRADA_INVALIDA = (
+    "Cole o link do inventário público da Steam (ex.: "
+    "https://steamcommunity.com/id/seu-nome/inventory ou "
+    "https://steamcommunity.com/profiles/76561198xxxxxxxxx/inventory) "
+    "ou o SteamID64 (76561198...).")
+_MSG_PERFIL_NAO_ENCONTRADO = (
+    "Não achamos esse perfil na Steam. Confira o nome no endereço "
+    "(steamcommunity.com/id/seu-nome) ou cole o link com o número.")
+_MSG_NOME_SEM_RESOLVER = (
+    "Não deu para converter o endereço com nome agora. Abra o seu perfil, "
+    "vá em Inventário e copie o endereço com o número, ou cole só o "
+    "SteamID64.")
+
+
+def _steamid_da_entrada(entrada: str) -> tuple[str | None, str | None]:
+    """(steamid, erro). Endereço com nome passa pelo ResolveVanityURL.
+
+    Com a leitura bloqueada a resolução continua (11/12, pedido do
+    usuário): só ela diz se o perfil existe, e um /id/ inválido recebe o
+    erro de perfil não encontrado, não o aviso de bloqueio. Nome fora do
+    formato da Steam responde sem chamada. Nada é guardado: o SteamID64
+    resolvido segue para a avaliação e não é gravado em lugar nenhum."""
+    tipo, valor = _interpretar_entrada(entrada)
+    if tipo == "steamid":
+        return valor, None
+    if tipo != "nome":
+        return None, _MSG_ENTRADA_INVALIDA
+    resultado, steamid = perfil_steam.resolver(valor)
+    if resultado == perfil_steam.OK and steamid:
+        return steamid, None
+    if resultado == perfil_steam.NAO_ENCONTRADO:
+        return None, _MSG_PERFIL_NAO_ENCONTRADO
+    return None, _MSG_NOME_SEM_RESOLVER
 
 
 def _preco_do_dia_publico(positions: list[dict]) -> callable:
@@ -1465,10 +1505,8 @@ def create_app() -> Flask:
 
         if request.method == "POST":
             entrada_usuario = (request.form.get("steam_input") or "").strip()
-            steamid = _extrair_steamid(entrada_usuario)
-            if not steamid:
-                erro = "Cole o link do inventário público da Steam (ex.: https://steamcommunity.com/profiles/76561198xxxxxxxxx/inventory/#730) ou o SteamID64 (76561198...)."
-            else:
+            steamid, erro = _steamid_da_entrada(entrada_usuario)
+            if steamid:
                 resultado = _avaliar_com_cache(steamid)
                 if not resultado.get("ok"):
                     erro = resultado.get("mensagem", "Erro ao avaliar inventário.")
