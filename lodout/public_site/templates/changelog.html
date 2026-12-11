@@ -39,7 +39,7 @@
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Mudanças') }}</h1>
-      <p class="descricao-pagina">{{ t('O que mudou no site, por data.') }}</p>
+      <p class="descricao-pagina">{{ t('O que mudou no site, por data.') }} {{ th('As novidades do jogo ficam em <a href="{url}">Novidades do <span class="sem-quebra">Counter-Strike 2</span></a>.', url=url_for('novidades')) }}</p>
     </header>
     {# As 6 mais recentes à vista; as outras recolhidas (a página passava
        de 30 mil pixels no celular -- revisão 20/11). #}

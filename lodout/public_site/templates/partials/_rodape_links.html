@@ -1,7 +1,8 @@
 {% from "partials/_icons.html" import icone %}
 <div class="rodape-marca">
   <a class="rodape-marca-nome" href="{{ url_for('index') }}" aria-label="{{ t('Lodout — página inicial') }}"><span class="rodape-marca-logo">{% include "partials/_logo_svg.html" %}</span></a>
-  <p>{{ th('Análise do mercado de skins de <span class="sem-quebra">Counter-Strike 2</span>, com dados públicos do Mercado da Steam. Não é afiliado à Valve nem recomendação de investimento.') }}</p>
+  {#- Duas linhas (11/12, rodapé compacto): o que é e o que não é. -#}
+  <p class="rodape-marca-texto"><span>{{ th('Mercado de skins de <span class="sem-quebra">Counter-Strike 2</span> com dados públicos da Steam.') }}</span> <span>{{ t('Não é afiliado à Valve nem recomendação de investimento.') }}</span></p>
   {% if coleta_quando %}
   {# Frescor dos dados em toda página (era só na home). Cor + texto: o
      atraso também muda a frase, não só a bolinha. #}
@@ -24,18 +25,21 @@
   {% endif %}
 </div>
 <nav class="rodape-nav" aria-label="{{ t('Navegação do site') }}">
-  <div class="rodape-nav-grupo">
+  {#- Rodapé compacto (11/12, pedido do usuário): Início e Status já estão
+      no topo e na linha de frescor; Novidades e Mudanças viram um link
+      (as duas páginas se ligam); os links legais descem para a barra de
+      baixo. -#}
+  <div class="rodape-nav-grupo rodape-nav-explorar">
     <h2>{{ t('Explorar') }}</h2>
-    <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>{{ t('Início') }}</a>
-    <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
-    <a class="rodape-destaque" href="{{ url_for('avaliar') }}"{% if request.endpoint == 'avaliar' %} aria-current="page"{% endif %}>{{ t('Avaliar inventário') }}</a>
-    <a href="{{ url_for('guias_index') }}"{% if request.endpoint in ('guias_index', 'guia_detalhe') %} aria-current="page"{% endif %}>{{ t('Guias') }}</a>
-    <a href="{{ url_for('caixas_page') }}"{% if request.endpoint == 'caixas_page' %} aria-current="page"{% endif %}>{{ t('Caixas') }}</a>
-    <a href="{{ url_for('capsulas_page') }}"{% if request.endpoint == 'capsulas_page' %} aria-current="page"{% endif %}>{{ t('Cápsulas') }}</a>
-    <a href="{{ url_for('calculadora_page') }}"{% if request.endpoint == 'calculadora_page' %} aria-current="page"{% endif %}>{{ t('Calculadora') }}</a>
-    <a href="{{ url_for('novidades') }}"{% if request.endpoint == 'novidades' %} aria-current="page"{% endif %}>{{ t('Novidades') }}</a>
-    <a href="{{ url_for('status') }}"{% if request.endpoint == 'status' %} aria-current="page"{% endif %}>Status</a>
-    <a href="{{ url_for('changelog_page') }}"{% if request.endpoint == 'changelog_page' %} aria-current="page"{% endif %}>{{ t('Mudanças') }}</a>
+    <div class="rodape-nav-links">
+      <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
+      <a class="rodape-destaque" href="{{ url_for('avaliar') }}"{% if request.endpoint == 'avaliar' %} aria-current="page"{% endif %}>{{ t('Avaliar inventário') }}</a>
+      <a href="{{ url_for('guias_index') }}"{% if request.endpoint in ('guias_index', 'guia_detalhe') %} aria-current="page"{% endif %}>{{ t('Guias') }}</a>
+      <a href="{{ url_for('caixas_page') }}"{% if request.endpoint == 'caixas_page' %} aria-current="page"{% endif %}>{{ t('Caixas') }}</a>
+      <a href="{{ url_for('capsulas_page') }}"{% if request.endpoint == 'capsulas_page' %} aria-current="page"{% endif %}>{{ t('Cápsulas') }}</a>
+      <a href="{{ url_for('calculadora_page') }}"{% if request.endpoint == 'calculadora_page' %} aria-current="page"{% endif %}>{{ t('Calculadora') }}</a>
+      <a href="{{ url_for('novidades') }}"{% if request.endpoint in ('novidades', 'changelog_page') %} aria-current="page"{% endif %}>{{ t('Novidades e mudanças') }}</a>
+    </div>
   </div>
   <div class="rodape-nav-grupo">
     <h2>{{ t('Entenda') }}</h2>
@@ -44,14 +48,6 @@
     <a href="{{ url_for('faq') }}"{% if request.endpoint == 'faq' %} aria-current="page"{% endif %}>FAQ</a>
     <a href="{{ url_for('glossario') }}"{% if request.endpoint == 'glossario' %} aria-current="page"{% endif %}>{{ t('Glossário') }}</a>
     <a href="{{ url_for('sobre') }}"{% if request.endpoint == 'sobre' %} aria-current="page"{% endif %}>{{ t('Sobre') }}</a>
-  </div>
-  <div class="rodape-nav-grupo">
-    <h2>{{ t('Mais') }}</h2>
-    <a href="{{ url_for('api_docs') }}"{% if request.endpoint == 'api_docs' %} aria-current="page"{% endif %}>API</a>
-    <a href="{{ url_for('feed') }}">RSS</a>
-    <a href="{{ url_for('privacidade') }}"{% if request.endpoint == 'privacidade' %} aria-current="page"{% endif %}>{{ t('Privacidade') }}</a>
-    <a href="{{ url_for('termos') }}"{% if request.endpoint == 'termos' %} aria-current="page"{% endif %}>{{ t('Termos de uso') }}</a>
-    <a href="{{ url_for('transparencia') }}"{% if request.endpoint == 'transparencia' %} aria-current="page"{% endif %}>{{ t('Transparência') }}</a>
   </div>
 </nav>
 {# Visitas em frase de gente ("357 visitas hoje · 8.465 no total") em
@@ -66,6 +62,13 @@
       <span>{{ t('Doação') }}</span>
     </a>
   </div>
+  <nav class="rodape-legal" aria-label="{{ t('Privacidade, termos e dados abertos') }}">
+    <a href="{{ url_for('privacidade') }}"{% if request.endpoint == 'privacidade' %} aria-current="page"{% endif %}>{{ t('Privacidade') }}</a>
+    <a href="{{ url_for('termos') }}"{% if request.endpoint == 'termos' %} aria-current="page"{% endif %}>{{ t('Termos de uso') }}</a>
+    <a href="{{ url_for('transparencia') }}"{% if request.endpoint == 'transparencia' %} aria-current="page"{% endif %}>{{ t('Transparência') }}</a>
+    <a href="{{ url_for('api_docs') }}"{% if request.endpoint == 'api_docs' %} aria-current="page"{% endif %}>API</a>
+    <a href="{{ url_for('feed') }}">RSS</a>
+  </nav>
   {# "N pessoas no site agora" (pedido 17/11): abas que deram sinal nos
      últimos 3 min (online.py). online.js atualiza o número a cada minuto. #}
   <p class="versao rodape-versao" title="Lodout {{ versao }}"><span class="rodape-online" data-online title="{{ t('Pessoas com o Lodout aberto nos últimos 3 minutos') }}"{{ '' if online_agora else ' hidden' }}><span class="rodape-online-ponto" aria-hidden="true"></span><strong data-online-n>{{ "{:,}".format(online_agora or 0)|replace(",", _sep) }}</strong>&nbsp;<span class="rodape-online-rotulo">online</span></span>{{ tn('{n} visita hoje', '{n} visitas hoje', visitas_hoje or 0, n="{:,}".format(visitas_hoje or 0)|replace(",", _sep)) }} · {{ t('{n} no total', n="{:,}".format(visitas_total or 0)|replace(",", _sep)) }}</p>

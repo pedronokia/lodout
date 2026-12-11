@@ -39,7 +39,7 @@
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Novidades do Counter-Strike 2') }}</h1>
-      <p class="descricao-pagina">{{ t('O que mudou no jogo e o que a Valve anunciou. Mudanças na oferta afetam o mercado.') }}</p>
+      <p class="descricao-pagina">{{ t('O que mudou no jogo e o que a Valve anunciou. Mudanças na oferta afetam o mercado.') }} {{ th('O que mudou no site fica em <a href="{url}">Mudanças</a>.', url=url_for('changelog_page')) }}</p>
     </header>
 
     <section aria-labelledby="titulo-arquivos">

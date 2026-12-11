@@ -81,7 +81,12 @@ TEXTOS: "dict[str, str]" = {
     "fechar": "close",
     # ---- rodapé
     "Lodout — página inicial": "Lodout — home page",
-    'Análise do mercado de skins de <span class="sem-quebra">Counter-Strike 2</span>, com dados públicos do Mercado da Steam. Não é afiliado à Valve nem recomendação de investimento.': 'Analysis of the <span class="sem-quebra">Counter-Strike 2</span> skin market, using public data from the Steam Community Market. Not affiliated with Valve and not investment advice.',
+    'Mercado de skins de <span class="sem-quebra">Counter-Strike 2</span> com dados públicos da Steam.': 'The <span class="sem-quebra">Counter-Strike 2</span> skin market, with public Steam data.',
+    "Não é afiliado à Valve nem recomendação de investimento.": "Not affiliated with Valve and not investment advice.",
+    "Novidades e mudanças": "Updates and changes",
+    "Privacidade, termos e dados abertos": "Privacy, terms and open data",
+    'O que mudou no site fica em <a href="{url}">Mudanças</a>.': 'What changed on the site is in <a href="{url}">Changes</a>.',
+    'As novidades do jogo ficam em <a href="{url}">Novidades do <span class="sem-quebra">Counter-Strike 2</span></a>.': 'Game updates are in <a href="{url}"><span class="sem-quebra">Counter-Strike 2</span> updates</a>.',
     "Conta também a atualização rápida do Top 20, feita entre as coletas completas.": "Also counts the quick Top 20 update made between full collections.",
     "Dados atrasados: última atualização {quando}": "Data delayed: last updated {quando}",
     "Última atualização {quando}": "Last updated {quando}",

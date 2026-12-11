@@ -916,6 +916,15 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   fornecedor de dados. Regra de 20/11 mantida: "Counter-Strike 2" por
   extenso, nunca "CS2", também na assinatura.
 
+- **Rodapé compacto (11/12, pedido do usuário; `test_identidade.py::
+  test_rodape_compacto`).** Dois grupos: Explorar (Ranking, Avaliar
+  inventário, Guias, Caixas, Cápsulas, Calculadora, "Novidades e mudanças"
+  -> /novidades, que liga para /changelog e vice-versa) em duas colunas
+  internas, e Entenda (Como usar, Método, FAQ, Glossário, Sobre). Início e
+  Status saíram (topo e linha de frescor). Privacidade, Termos de uso,
+  Transparência, API e RSS ficam em `nav.rodape-legal` na barra de baixo
+  (`--fs-2xs`), com assinatura, contato, Doação e visitas. A descrição da
+  marca são duas frases, uma por linha, com a não-afiliação à Valve.
 - **Apresentação da home e números coerentes (11/12, auditoria de
   confiança; `tests/test_apresentacao_home.py`).** Acima da lista, no
   `header.home-tese`: a promessa ("Nota explicada pra cada skin de

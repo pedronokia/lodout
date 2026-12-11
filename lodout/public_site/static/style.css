@@ -27549,3 +27549,38 @@ header.topo .nav-principal a.nav-destaque:hover,
   color: var(--text-muted);
   font-size: var(--fs-2xs);
 }
+
+/* Rodapé compacto (11/12, pedido do usuário: eram 11 linhas de links).
+   Explorar em duas colunas internas (7 links em 4 linhas) ao lado do
+   Entenda (5 linhas); os links legais descem para a barra de baixo, em
+   letra menor; a descrição da marca vira duas frases, uma por linha. */
+footer.rodape { grid-template-columns: minmax(0, 440px) 1fr; }
+.rodape-nav { grid-template-columns: repeat(2, max-content); }
+.rodape-nav-explorar .rodape-nav-links {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 2px var(--sp-7);
+}
+.rodape-marca-texto > span { display: block; }
+.rodape-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  font-size: var(--fs-2xs);
+}
+footer.rodape .rodape-base .rodape-legal a {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+footer.rodape .rodape-base .rodape-legal a:hover,
+footer.rodape .rodape-base .rodape-legal a[aria-current="page"] { color: var(--text-bright); }
+@media not all and (min-width: 641px) {
+  .rodape-nav { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .rodape-nav-explorar .rodape-nav-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--sp-4);
+  }
+  .rodape-legal { gap: 0 14px; }
+  .rodape-legal a { min-height: 32px; display: inline-flex; align-items: center; }
+}

@@ -1,5 +1,6 @@
 """Pacote de identidade e confiança (11/12): Sobre, Termos, Transparência e rodapé."""
 import re
+from pathlib import Path
 
 import pytest
 
@@ -88,3 +89,31 @@ def test_paginas_em_ingles(client, rota):
 
 def test_paginas_novas_marcadas_como_traduzidas():
     assert {"termos", "transparencia"} <= i18n.PAGINAS_TRADUZIDAS
+
+
+def test_rodape_compacto(client):
+    """11/12, pedido do usuário: Explorar enxuta (sem Início e Status, que
+    estão no topo e na linha de frescor; Novidades e Mudanças num link
+    só, com as duas páginas ligadas), Entenda igual e os links legais na
+    barra de baixo, em letra menor."""
+    html = client.get("/").data.decode("utf-8")
+    rodape = html[html.index('<footer class="rodape"'):]
+    nav = rodape.split('class="rodape-nav"', 1)[1].split("</nav>", 1)[0]
+    explorar, entenda = nav.split('<div class="rodape-nav-grupo">', 1)
+    hrefs = lambda t: re.findall(r'href="([^"]+)"', t)
+    assert hrefs(explorar) == ["/ranking", "/avaliar", "/guias", "/caixas",
+                               "/capsulas", "/calculadora", "/novidades"]
+    assert "Novidades e mudanças" in explorar
+    assert hrefs(entenda) == ["/como-usar", "/metodo", "/faq", "/glossario", "/sobre"]
+    base = rodape.split('class="rodape-base"', 1)[1]
+    legal = base.split('class="rodape-legal"', 1)[1].split("</nav>", 1)[0]
+    assert hrefs(legal) == ["/privacidade", "/termos", "/transparencia", "/api", "/feed.xml"]
+    assert "rodape-donate" in base and "visita" in base and "contato@lodout.com" in base
+    marca = rodape.split('class="rodape-marca-texto"', 1)[1].split("</p>", 1)[0]
+    assert marca.count("<span>") == 2 and "Não é afiliado à Valve" in marca
+    assert "CS2" not in _visivel(rodape)
+    # Mudanças continua a um clique: as duas páginas se ligam.
+    assert 'href="/changelog"' in client.get("/novidades").data.decode("utf-8")
+    assert 'href="/novidades"' in client.get("/changelog").data.decode("utf-8")
+    css = (Path(__file__).resolve().parents[1] / "lodout/public_site/static/style.css").read_text(encoding="utf-8")
+    assert ".rodape-legal {" in css and "font-size: var(--fs-2xs);" in css.split(".rodape-legal {", 1)[1].split("}", 1)[0]

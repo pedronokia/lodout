@@ -11,6 +11,7 @@ ENTRADAS = [
         "data": "2026-12-11",
         "titulo": "Aviso quando a nota sai sem a fila de encomendas",
         "itens": [
+            "Rodapé mais curto: Explorar com Ranking, Avaliar inventário, Guias, Caixas, Cápsulas, Calculadora e um link só para Novidades e mudanças (as duas páginas agora se ligam); Entenda igual; Privacidade, Termos de uso, Transparência, API e RSS na barra de baixo, em letra menor.",
             "Página inicial com apresentação: o que o Lodout entrega numa frase, três números (itens com nota na lista, coleta de preços todo dia com a idade da última, e o motivo de cada ponto da nota) e “Como funciona” em 3 passos. O percentual ao lado da seta diz que é a variação na última coleta, e os motivos da nota dizem “média dos últimos 15 dias” em vez de “EMA”.",
             "Os números da página inicial e do Status agora têm a mesma redação e dizem o que contam: itens com nota na lista, itens da coleta completa (preço, encomendas e vendas do dia) e itens acompanhados no catálogo. A idade dos preços aparece igual nas duas páginas (“Coleta completa de preços há X”), e o selo do Status troca “Preços em dia” por essa idade real.",
             "Correções de texto: o passo 2 do Avaliar inventário dizia que só valia o link com número (o nome do perfil também vale); o Método citava um fator que saiu da nota em 22/11 (o preço em relação ao típico); e a Privacidade agora diz exatamente o que o servidor guarda de quem não entra com a Steam.",

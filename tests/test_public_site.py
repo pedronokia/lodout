@@ -98,15 +98,18 @@ def test_rodape_mostra_grade_por_categoria(client):
     # 05/12 (repositório privado): sem links para o GitHub.
     assert "Sugerir melhoria" not in rodape and "github.com" not in rodape
     assert 'class="rodape-nav"' in rodape
-    assert rodape.count('class="rodape-nav-grupo"') == 3
+    # 11/12 (rodapé compacto, pedido do usuário): "Mais" saiu; os links
+    # legais foram para a barra de baixo (teste em test_identidade.py).
+    assert rodape.count('class="rodape-nav-grupo') == 2
 
 
 def test_rodape_link_da_pagina_atual_nao_tem_classe_propria(client):
     """Acompanha o achado 2026-11-03 (ver teste acima): aria-current no
     rodapé não pode carregar nenhuma classe/estilo próprio -- foi o
     "fundo + box-shadow só nele" que lia como bug da vez passada. Fica
-    puramente semântico pra leitor de tela."""
-    body = client.get("/").data.decode("utf-8")
+    puramente semântico pra leitor de tela. Desde 11/12 a Início não está
+    mais no rodapé (fica no topo): o teste usa o Método."""
+    body = client.get("/metodo").data.decode("utf-8")
     rodape = body.split("<footer", 1)[1]
     tag = re.search(r'<a\b[^>]*aria-current="page"[^>]*>', rodape)
     assert tag, "esperava um link com aria-current no rodapé"
@@ -1446,7 +1449,10 @@ def test_rodape_tem_link_changelog_api(client):
         pagina = client.get(rota).data.decode("utf-8")
         assert "github.com/pedronokia" not in pagina
         assert "código aberto" not in pagina.lower()
-    assert "/changelog" in body
+    # 11/12 (rodapé compacto): Novidades e Mudanças viraram um link só,
+    # para /novidades, que liga para /changelog.
+    assert 'href="/novidades"' in body
+    assert 'href="/changelog"' in client.get("/novidades").data.decode("utf-8")
     assert "/api" in body
 
 
