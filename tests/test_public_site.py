@@ -732,8 +732,10 @@ def test_index_confianca_baixa_vira_selo_ao_lado_da_nota(client, monkeypatch, tm
     assert 'class="selo-confianca-baixa"' in celula
     assert "icone-ui-dado-limitado" in celula
     assert ">Dado limitado</span>" in celula
-    assert "só 3 pontos de histórico" in celula
+    # Texto por falta (11/12), sem "histórico da Steam".
+    assert "Histórico de preço curto: 3 pontos de preço." in celula
     assert "60 dias atrás" in celula
+    assert "da Steam" not in celula
 
 
 def test_index_confianca_alta_nao_mostra_selo(client, monkeypatch, tmp_path):
@@ -759,7 +761,7 @@ def test_index_sem_historico_nenhum_mostra_selo_com_texto_proprio(
     body = client.get("/?ver=lista").data.decode("utf-8")
     celula = body.split('class="celula-nota"', 1)[1].split("</td>", 1)[0]
     assert 'class="selo-confianca-baixa"' in celula
-    assert "sem histórico de preço da Steam" in celula
+    assert "Sem histórico de preço guardado para este item." in celula
 
 
 def test_index_risco_medio_vira_selo_ao_lado_da_nota(client, monkeypatch, tmp_path):

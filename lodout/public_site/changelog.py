@@ -11,6 +11,8 @@ ENTRADAS = [
         "data": "2026-12-11",
         "titulo": "Aviso quando a nota sai sem a fila de encomendas",
         "itens": [
+            "Top 20 da página inicial só com itens cuja nota teve todos os fatores: a fila de encomendas, as vendas do dia, a quantidade à venda e pelo menos 30 dias de histórico de preço. Os itens sem algum desses dados continuam com nota na busca, no Ranking e na página deles, e voltam a disputar o Top 20 quando o dado chegar.",
+            "O selo \"Dado limitado\" agora só aparece quando o histórico de preço tem menos de 10 dias (ou nenhum, ou está parado há mais de um mês), e diz desde quando há preço. Quando só falta algum fator, o item mostra \"Nota parcial\", e passar o mouse diz o que falta.",
             "Corrigido um erro que, desde 09/12, desligava os botões que dependem do navegador, como favoritar e comparar itens.",
             "Skinport em \"Preço em outras lojas\" na página do item, com o menor anúncio de lá ao lado do Mercado da Steam.",
             "Quando a coleta não consegue trazer a fila de encomendas, as notas saem mais baixas sem o mercado ter mudado. Agora a página inicial e o Ranking avisam disso, e o aviso some na primeira coleta normal.",

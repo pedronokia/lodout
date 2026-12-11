@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 from lodout import (
-    gamedata, ranking, scan_engine, scan_store, scan_targets, signals,
+    gamedata, ranking, recommendations, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
 from lodout import _paths, cotacoes, expansao_skinstrack, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, precos_lojas
@@ -727,7 +727,12 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
             ordenados = sorted(
                 na_disputa, key=lambda r: (
                     -r.get("score", 0), -signals.raw_score(r.get("breakdown"))))
-            ranking.save_snapshot(ordenados[:_TOP_RANKING])
+            # Top 20 só com itens de nota completa (11/12), igual à home:
+            # sem isso "O que mudou no Top 20" e a rodada rápida (que
+            # renova exatamente estes nomes) seguiam os itens da expansão.
+            # `ordenados` continua inteiro para o histórico das notas.
+            ranking.save_snapshot(recommendations.completos_primeiro(
+                ordenados)[:_TOP_RANKING])
             # Nota de TODOS os itens, para o gráfico da nota (até 1 ano) e o
             # Ranking de 90 dias / 1 ano (notas_historico.py, pedido 17/11).
             ts_foto = time.time()
