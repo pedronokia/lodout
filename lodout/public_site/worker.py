@@ -749,7 +749,8 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
             try:
                 from lodout.public_site import alertas_favoritos
                 _logger.info("Alertas dos favoritos: %s",
-                             alertas_favoritos.verificar_e_enviar(resultados))
+                             alertas_favoritos.verificar_e_enviar(
+                                 resultados, reserva=reserva))
             except Exception:
                 _logger.exception("Falha ao avaliar os alertas dos favoritos")
         _apagar_checkpoint()

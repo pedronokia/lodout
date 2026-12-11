@@ -16,7 +16,7 @@ from __future__ import annotations
 import time
 
 from lodout import scan_store
-from lodout.public_site import fmt, user_store
+from lodout.public_site import fmt, reserva, user_store
 
 _KIND = "favoritos_visto"
 LIMIAR_NOTA = 5
@@ -30,14 +30,21 @@ def limpar_cache() -> None:
     _cache_contagem.clear()
 
 
-def foto(avaliados: "list[dict]") -> dict:
-    """{nome: {s: nota, p: preço, a: [alertas]}} dos itens já avaliados
-    (`watchlist_routes._avaliar`)."""
+def foto(avaliados: "list[dict]", na_reserva: "bool | None" = None) -> dict:
+    """{nome: {s: nota, p: preço, a: [alertas], an: [alertas de nota],
+    r: coleta pela reserva}} dos itens já avaliados
+    (`watchlist_routes._avaliar`). `r` (11/12): nota tirada sem a fila de
+    encomendas não se compara com nota tirada com ela."""
+    if na_reserva is None:
+        na_reserva = reserva.ativa()
     return {
         it["name"]: {
             "s": it.get("score"),
             "p": it.get("price") if isinstance(it.get("price"), (int, float)) else None,
             "a": sorted({a["label"] for a in it.get("alertas") or [] if a.get("label")}),
+            "an": sorted({a["label"] for a in it.get("alertas") or []
+                          if a.get("label") and a.get("rule") == "score_above"}),
+            "r": bool(na_reserva),
         }
         for it in avaliados if it.get("name")
     }
@@ -60,7 +67,13 @@ def comparar(base: dict, atual: dict, nomes_fmt: "dict[str, str] | None" = None)
         if not isinstance(antes, dict):
             continue
         linhas, peso, tipo = [], 0.0, None
-        novos = [a for a in agora.get("a") or [] if a not in (antes.get("a") or [])]
+        # Uma visita com a coleta pela reserva (sem a fila) e a outra não:
+        # a nota mudou pela falta do dado, não pelo mercado (11/12). Preço e
+        # os outros alertas continuam valendo.
+        mesma_regua = bool(antes.get("r")) == bool(agora.get("r"))
+        de_nota = set() if mesma_regua else set(agora.get("an") or [])
+        novos = [a for a in agora.get("a") or []
+                 if a not in (antes.get("a") or []) and a not in de_nota]
         for a in novos:
             linhas.append(f"Alerta disparou: {a}")
             peso, tipo = peso + 1000, tipo or "alerta"
@@ -68,7 +81,8 @@ def comparar(base: dict, atual: dict, nomes_fmt: "dict[str, str] | None" = None)
         if s0 is None and s1 is not None:
             linhas.append(f"Ganhou nota: {s1}")
             peso, tipo = peso + 50, tipo or "nota"
-        elif s0 is not None and s1 is not None and abs(s1 - s0) >= LIMIAR_NOTA:
+        elif (mesma_regua and s0 is not None and s1 is not None
+              and abs(s1 - s0) >= LIMIAR_NOTA):
             verbo = "subiu" if s1 > s0 else "caiu"
             linhas.append(f"Nota {verbo} de {s0} para {s1}")
             peso, tipo = peso + abs(s1 - s0), tipo or ("nota_sobe" if s1 > s0 else "nota_cai")

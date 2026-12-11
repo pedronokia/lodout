@@ -7996,3 +7996,74 @@ def test_rodada_top_espera_com_a_fonte_parada(monkeypatch, tmp_path):
         return {"listagens": {}}
     monkeypatch.setattr(worker.fonte_csmarket, "preparar", _preparar)
     assert worker.rodada_top() == []
+
+
+# ── Coleta pela reserva, sem a fila (11/12) ──────────────────
+
+def _ranking_com_reserva(tmp_path, monkeypatch, reserva_em):
+    from lodout import fonte_csmarket
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "A", "score": 40, "price": 1.0, "case_label": "",
+         "pump_risk": {"level": "low"},
+         "breakdown": [{"factor": "trend", "delta": -10, "label": "Caindo (-10)"}]}])
+    agora = time.time()
+    snaps = [
+        {"ts": agora - 25 * 3600, "items": [{"name": "A", "score": 90, "position": 1},
+                                             {"name": "B", "score": 85, "position": 2}]},
+        {"ts": agora, "items": [{"name": "Z", "score": 95, "position": 1},
+                                {"name": "A", "score": 40, "position": 2}]},
+    ]
+    monkeypatch.setattr("lodout.scan_store._HISTORICO_PATH", tmp_path / "historico.json")
+    monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda: snaps)
+    monkeypatch.setattr("lodout.public_site.server.ranking.latest_before",
+                        lambda ts: next((s for s in reversed(snaps) if s["ts"] < ts), None))
+    if reserva_em is not None:
+        fonte_csmarket.registrar_reserva(snaps[reserva_em]["ts"] + 5)
+    return client_get_ranking
+
+
+def client_get_ranking(client):
+    return client.get("/ranking").data.decode("utf-8")
+
+
+def test_ranking_nao_compara_nota_com_a_coleta_pela_reserva(client, monkeypatch, tmp_path):
+    _ranking_com_reserva(tmp_path, monkeypatch, reserva_em=1)
+    body = client_get_ranking(client)
+    assert "saiu sem a fila de encomendas, que estava indisponível" in body
+    assert "ranking-aviso-reserva" in body
+    assert "nota era 90" not in body       # A: 90 -> 40 pela falta da fila
+    assert "nota era 85" not in body       # B saiu: nota de antes some
+    assert "fora" in body                  # a saída continua listada
+
+
+def test_ranking_compara_nota_quando_as_duas_coletas_tem_a_fila(client, monkeypatch, tmp_path):
+    _ranking_com_reserva(tmp_path, monkeypatch, reserva_em=None)
+    body = client_get_ranking(client)
+    assert "ranking-aviso-reserva" not in body
+    assert "nota era 90" in body and "nota era 85" in body
+
+
+def test_aviso_da_reserva_na_home_e_no_ranking(client, monkeypatch, tmp_path):
+    from lodout import scan_store
+    from lodout.public_site import reserva
+    monkeypatch.setattr("lodout.scan_store._HISTORICO_PATH", tmp_path / "historico.json")
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "A", "score": 40, "price": 1.0, "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": []}])
+    frase = "A última coleta não trouxe a fila de encomendas, que ficou indisponível."
+    scan_store.registrar_ciclo(1, 1.0, alvos=1, extras={"reserva": False})
+    reserva.limpar_cache()
+    assert frase not in client.get("/").data.decode("utf-8")
+    scan_store.registrar_ciclo(1, 1.0, alvos=1, extras={"reserva": True})
+    reserva.limpar_cache()
+    for url in ("/", "/ranking"):
+        body = client.get(url).data.decode("utf-8")
+        assert frase in body and 'class="aviso-reserva"' in body, url
+    # Em inglês, traduzido.
+    client.set_cookie("pref_idioma", "en")
+    assert "did not include the buy order queue" in client.get("/").data.decode("utf-8")
+    client.delete_cookie("pref_idioma")
+    # A primeira coleta normal tira o aviso.
+    scan_store.registrar_ciclo(1, 1.0, alvos=1, extras={"reserva": False})
+    reserva.limpar_cache()
+    assert frase not in client.get("/ranking").data.decode("utf-8")

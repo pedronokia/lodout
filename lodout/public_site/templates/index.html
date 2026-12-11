@@ -332,8 +332,9 @@
       {% for c in candidatos if c.pump_risk|risco_nivel != "low" %}{% set ns_risco.tem = true %}{% endfor %}
       <p class="home-tese-texto">{{ t('Notas, preços e encomendas de cada skin, e o motivo de cada nota, a partir de dados públicos da Steam. O Lodout') }} <strong>{{ t('não vende, compra nem intermedia skins') }}</strong>{{ t(', e a nota não é previsão nem promessa de lucro.') }}{% if ns_risco.tem %} {{ t('O selo de risco indica possível alta artificial.') }}{% endif %} <a class="link-com-seta" href="{{ url_for('metodo') }}">{{ t('Como funciona') }} {{ icone("seta-direita") }}</a></p>
       {# Guia para quem chega pela primeira vez (pedido do usuário, 26/11). #}
-      <p class="home-tese-guia">{{ t('Novo aqui?') }} <a class="link-com-seta" href="{{ url_for('como_usar') }}">{{ t('Veja como usar o Lodout') }} {{ icone("seta-direita") }}</a> <span class="home-tese-sep" aria-hidden="true">·</span> <a class="link-com-seta" href="{{ url_for('guias_index') }}">{{ t('Guias e ofertas por loja') }} {{ icone("seta-direita") }}</a> <span class="home-tese-sep" aria-hidden="true">|</span> <a class="link-com-seta" href="{{ url_for('avaliar') }}">{{ t('Avaliar invent?rio') }} {{ icone("seta-direita") }}</a></p>
+      <p class="home-tese-guia">{{ t('Novo aqui?') }} <a class="link-com-seta" href="{{ url_for('como_usar') }}">{{ t('Veja como usar o Lodout') }} {{ icone("seta-direita") }}</a> <span class="home-tese-sep" aria-hidden="true">·</span> <a class="link-com-seta" href="{{ url_for('guias_index') }}">{{ t('Guias e ofertas por loja') }} {{ icone("seta-direita") }}</a> <span class="home-tese-sep" aria-hidden="true">|</span> <a class="link-com-seta" href="{{ url_for('avaliar') }}">{{ t('Avaliar inventário') }} {{ icone("seta-direita") }}</a></p>
     </header>
+    {% include "partials/_aviso_reserva.html" %}
 
     {% if destaque_hero %}
     {% from "partials/_hero_base.html" import hero_base %}

@@ -26778,3 +26778,29 @@ html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
 }
 
 
+
+/* Coleta pela reserva (11/12): sem a fila de encomendas, a nota cai sem o
+   mercado mudar. Aviso na home e no Ranking; some na primeira coleta normal.
+   Mesmo desenho do aviso de saídas sem fatores do Ranking. */
+.aviso-reserva {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  max-width: var(--largura-texto);
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+.aviso-reserva .icone-ui {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--warn);
+}

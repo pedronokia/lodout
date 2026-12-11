@@ -60,7 +60,7 @@ from lodout.public_site import (
     erro_stats, estaticos_minificados, fmt, guias, i18n, icon_cache, latencia,
     notas_historico, og_cards, online,
     profile_fetcher,
-    raridade, rate_limit,
+    raridade, rate_limit, reserva,
     scan_progress, user_store, uptime, visits,
 )
 from lodout.public_site.auth import csrf_token, csrf_valid
@@ -616,6 +616,13 @@ def create_app() -> Flask:
             "coleta_quando": scan_store.idade_txt(ts),
             "coleta_atrasada": (time.time() - ts) > intervalo_horas * 3600 * 2,
         }
+
+    @app.context_processor
+    def _inject_reserva():
+        """Aviso da home e do Ranking quando a última coleta saiu pela
+        reserva, sem a fila de encomendas (11/12). Cache de 60 s em
+        `reserva.ativa()`: não lê o histórico a cada página."""
+        return {"coleta_na_reserva": reserva.ativa()}
 
     @app.context_processor
     def _inject_legenda_raridade():
@@ -2537,6 +2544,15 @@ def create_app() -> Flask:
                 **_icone_raridade(atual_scan),
             })
         itens_antigos = {it["name"]: it for it in (anterior or {}).get("items") or []}
+        # Uma das duas fotos saiu pela reserva, sem a fila (11/12, pedido do
+        # usuário): a diferença de nota vem da falta da fila, não do mercado.
+        # As posições ficam; a nota de antes some e a tela diz o porquê.
+        quando_comp = _quando_comparacao(atual, anterior)
+        reserva_na_comparacao = None
+        if atual and anterior and not reserva.mesma_regua(atual["ts"], anterior["ts"]):
+            reserva_na_comparacao = (quando_comp["atual_quando"]
+                                     if reserva.foi_reserva(atual["ts"])
+                                     else quando_comp["anterior_quando"])
         itens = []
         if atual:
             for it in atual["items"]:
@@ -2546,12 +2562,15 @@ def create_app() -> Flask:
                     "name": it["name"], "name_fmt": localize_name(it["name"]),
                     "position": it["position"], "score": it["score"],
                     "tem_pagina": it["name"] in com_pagina,
-                    "nota_diff": (it.get("score", 0) - velho.get("score", 0)) if velho else None,
+                    "nota_diff": ((it.get("score", 0) - velho.get("score", 0))
+                                  if velho and not reserva_na_comparacao else None),
                     **delta, **_icone_raridade(por_nome_scan.get(it["name"])),
                 })
         movimento = None
         if anterior is not None:
             saidas = _saidas_do_top(atual, anterior, por_nome_scan, com_pagina)
+            if reserva_na_comparacao:
+                saidas = [{**it, "prev_score": None} for it in saidas]
             movimento = {
                 "entraram": [it for it in itens if it.get("label") == "NOVO"],
                 "saidas": saidas,
@@ -2578,7 +2597,8 @@ def create_app() -> Flask:
             periodo_sel=periodo,
             periodos=_PERIODOS_CONSISTENCIA,
             movimento=movimento,
-            **_quando_comparacao(atual, anterior),
+            reserva_na_comparacao=reserva_na_comparacao,
+            **quando_comp,
             # A foto "de agora" pode ser de outro dia quando a coleta para
             # (29/11: título "desde ontem" com a foto de 28/11 contra 27/11).
             top_de_hoje=bool(atual) and fmt.data_hora_br(atual["ts"])[:10] == fmt.data_hora_br(time.time())[:10],

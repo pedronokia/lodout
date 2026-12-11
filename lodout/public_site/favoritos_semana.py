@@ -22,6 +22,11 @@ def _nota_antes(nome: str, agora: float) -> "int | None":
     pontos = notas_historico.serie(nome, _DIAS + 0.5, agora=agora)
     if not pontos or agora - pontos[0]["ts"] < (_DIAS - 1) * 86400:
         return None
+    # Nota de uma coleta pela reserva (sem a fila de encomendas) contra uma
+    # com a fila, ou o contrário: não se comparam (11/12).
+    from lodout.public_site import reserva
+    if reserva.foi_reserva(pontos[0]["ts"]) != reserva.ativa():
+        return None
     return pontos[0]["score"]
 
 

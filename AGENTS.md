@@ -346,6 +346,17 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `csmarket_livro_completo`. Sem Skinstrack fresco, o ciclo não roda (como
   antes). Diagnóstico sem SSH: workflow `teste-csmarketapi` modo `csmarket`
   (~5 créditos) mostra `available` e `timestamp` crus.
+  **O que quem visita vê na reserva (11/12, pedido do usuário):**
+  `public_site/reserva.py` responde `ativa()` (último ciclo com
+  `reserva: true`, cache de 60 s), `foi_reserva(ts)` e `mesma_regua(a, b)`
+  (horas de `reserva.json`, folga de 15 min). Com a reserva ativa, a home e
+  o Ranking mostram `partials/_aviso_reserva.html` (sem nome de fonte). Foto
+  da reserva contra foto normal não compara nota: o "O que mudou no Top 20"
+  esconde a nota de antes e explica (`reserva_na_comparacao`), as novidades
+  dos favoritos guardam `r`/`an` por item e ignoram nota e alerta de nota
+  entre réguas, o resumo da semana não usa a nota de 7 dias de outra régua,
+  e `alertas_favoritos.verificar_e_enviar(..., reserva=True)` não avalia o
+  alerta de nota e mantém o estado dele (senão reavisava na volta da fila).
   **Sondagem antes de gastar (08/12, ok do usuário):** em 07/12 o ciclo
   pagou ~600 créditos em dado parado. Agora as `_SONDA_N` (5) primeiras
   listagens pagas de `preparar` (ciclo e rodada do Top 20) são o teste: se

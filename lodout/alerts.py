@@ -33,6 +33,11 @@ _ALERTS_LOG_PATH = DATA_DIR / "alerts_log.json"
 _LOG_CAP = 500
 
 
+# Começo do rótulo do alerta de nota: o alerta do Discord reconhece por ele
+# as chaves de nota guardadas (`alertas_favoritos`, coleta pela reserva).
+ROTULO_NOTA = "Nota chegou a "
+
+
 def evaluate_item(
     item: dict,
     current_price: float | None,
@@ -110,7 +115,7 @@ def evaluate_item(
     if score_thr and current_score is not None and current_score >= int(score_thr):
         alerts.append({
             "rule": "score_above",
-            "label": (f"Nota chegou a {current_score} "
+            "label": (f"{ROTULO_NOTA}{current_score} "
                       f"(aviso a partir de {int(score_thr)})"),
             "value": current_score,
             "severity": "opportunity",

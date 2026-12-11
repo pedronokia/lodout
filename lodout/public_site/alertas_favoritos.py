@@ -70,8 +70,18 @@ def _texto(itens: "list[dict]") -> str:
             + "\n".join(linhas))
 
 
-def verificar_e_enviar(resultados: "list[dict]", agora: "float | None" = None) -> dict:
-    """Avalia todas as contas com webhook. Devolve contagens (para o log)."""
+def _eh_de_nota(chave: str) -> bool:
+    return chave.split(_SEP, 1)[-1].startswith(alerts.ROTULO_NOTA)
+
+
+def verificar_e_enviar(resultados: "list[dict]", agora: "float | None" = None,
+                       reserva: bool = False) -> dict:
+    """Avalia todas as contas com webhook. Devolve contagens (para o log).
+
+    `reserva` (11/12): a coleta saiu sem a fila de encomendas e a nota caiu
+    sem o mercado mudar. O alerta de nota não é avaliado nessa coleta e o
+    estado dele fica como estava: assim ele não "volta a disparar" quando a
+    fila voltar e a nota subir de novo."""
     agora = time.time() if agora is None else agora
     por_nome = {r["name"]: r for r in resultados or [] if r.get("name")}
     cache = PriceCache()
@@ -87,9 +97,15 @@ def verificar_e_enviar(resultados: "list[dict]", agora: "float | None" = None) -
         except Exception:
             _logger.warning("alerta dos favoritos: avaliação falhou", exc_info=True)
             continue
+        if reserva:
+            avaliados = [{**it, "alertas": [a for a in it["alertas"]
+                                            if a.get("rule") != "score_above"]}
+                         for it in avaliados]
         ativos = {f"{it['name']}{_SEP}{a['label']}"
                   for it in avaliados for a in it["alertas"] if a.get("label")}
         estado = user_store.load_user_json(sid, _KIND, None)
+        if reserva and isinstance(estado, dict):
+            ativos |= {k for k in estado.get("ativos") or [] if _eh_de_nota(k)}
         if not isinstance(estado, dict):
             user_store.save_user_json(sid, _KIND, {"ativos": sorted(ativos), "ts": agora})
             res["primeira_vez"] += 1

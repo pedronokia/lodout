@@ -1,0 +1,9 @@
+{#- 11/12 (pedido do usuário): quando a fonte principal para, a coleta sai
+    pela reserva, sem a fila de encomendas, e as notas caem sem o mercado
+    ter mudado. O aviso some sozinho na primeira coleta normal. Sem nome
+    de fonte (decisão de 05/12). `coleta_na_reserva` vem do context
+    processor (`reserva.ativa()`). -#}
+{% if coleta_na_reserva %}
+{% from "partials/_icons.html" import icone %}
+<p class="aviso-reserva" role="note">{{ icone("aviso") }}<span>{{ t('A última coleta não trouxe a fila de encomendas, que ficou indisponível. Por isso as notas estão mais baixas que o normal: a queda vem da falta desse dado, não do mercado. O aviso some quando a fila voltar.') }}</span></p>
+{% endif %}

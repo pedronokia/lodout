@@ -76,7 +76,7 @@
       <span class="movimento-linha-numeros">
         {% if saiu %}
         <span><span class="visualmente-oculto">{{ t('era') }} </span>#{{ it.prev_pos }} {{ icone("seta-direita") }} <strong>{{ t('fora') }}</strong></span>
-        <span>{{ t('nota era {n}', n=it.prev_score) }}</span>
+        {% if it.prev_score is not none %}<span>{{ t('nota era {n}', n=it.prev_score) }}</span>{% endif %}
         {% else %}
         <span>{% if it.prev_pos %}<span class="visualmente-oculto">{{ t('era') }} </span>#{{ it.prev_pos }} {{ icone("seta-direita") }} <span class="visualmente-oculto">{{ t('agora') }} </span>{% endif %}<strong>#{{ it.position }}</strong></span>
         {% if it.nota_diff is not none and it.nota_diff != 0 %}<span>{{ t('nota era {n}', n=it.score - it.nota_diff) }}</span>{% endif %}
@@ -108,6 +108,7 @@
     meta=(t("Última coleta completa {quando}.", quando=quando|trad) if quando else none),
     classes_extra="pagina-ranking",
 ) }}
+    {% include "partials/_aviso_reserva.html" %}
     <div class="ranking-controles">
     <nav class="barra-periodo-ranking" aria-label="{{ t('Período da nota média') }}">
       <span class="barra-periodo-ranking-rotulo" id="rotulo-periodo-ranking">{{ t('Período:') }}</span>
@@ -186,7 +187,10 @@
        mostra até `visiveis_por_bloco` e guarda o resto em "Ver mais"
        (17/11: 17 entradas num dia deixavam um bloco 3x mais alto). #}
     {% set sf = movimento.saidas_sem_fatores %}
-    {% if sf >= 3 %}
+    {% if reserva_na_comparacao %}
+    {#- 11/12: uma das duas fotos saiu pela reserva (sem a fila). -#}
+    <p class="ranking-aviso-sem-fatores ranking-aviso-reserva">{{ t('A coleta de {quando} saiu sem a fila de encomendas, que estava indisponível. Por isso a nota dos dois dias não se compara: a mudança de nota não aparece aqui, e parte das entradas e saídas vem da falta desse dado, não do mercado.', quando=reserva_na_comparacao|trad) }}</p>
+    {% elif sf >= 3 %}
     <p class="ranking-aviso-sem-fatores">{{ t('{n} das {total} saídas são de itens que ficaram sem nenhum fator na última coleta, porque ela não trouxe os dados deles. Nesses, a queda vem da falta de dado, não do mercado.', n=sf, total=movimento.saidas|length) }}</p>
     {% endif %}
     <div class="ranking-movimento">
