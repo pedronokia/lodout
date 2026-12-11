@@ -27714,3 +27714,22 @@ footer.rodape .rodape-base .rodape-legal a[aria-current="page"] { color: var(--t
 }
 .item-parecidos-card .item-parecidos-lista { padding: 0; margin: 0; }
 .item-parecidos-card .item-parecidos-lista > li { margin: 0; padding: 0; }
+
+/* Comparar na mesma faixa de preço (11/12): nome longo ("AK-47 | Blue
+   Laminate (Nova de Fábrica)") estourava a largura da página no celular.
+   A coluna encolhe, o nome quebra em linhas e preço e nota ficam inteiros. */
+.item-desgastes-lista { grid-template-columns: minmax(0, 1fr); }
+.item-similares-card .item-desgastes-lista,
+.item-desgastes-card .item-desgastes-lista { padding: 0; }
+.item-desgastes-lista > li { min-width: 0; }
+.item-desgastes-lista .item-desgaste-pill .item-desgaste-nome {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.item-desgastes-lista .item-desgaste-pill .item-desgaste-dados { flex: none; }
+@media (min-width: 641px) {
+  .item-desgastes-lista {
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  }
+}

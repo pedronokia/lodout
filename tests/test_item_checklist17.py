@@ -257,3 +257,11 @@ def test_novidades_quebra_endereco_longo():
     css = _CSS.read_text(encoding="utf-8")
     bloco = css.split("/* /novidades (11/12)", 1)[1].split("}", 1)[0]
     assert ".lista-novidades .novidade-texto" in bloco and "overflow-wrap: anywhere;" in bloco
+
+
+def test_css_mesma_faixa_nao_estoura_no_celular():
+    css = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "static" / "style.css").read_text(encoding="utf-8")
+    bloco = css[css.index("Comparar na mesma faixa de preço (11/12)"):]
+    assert "grid-template-columns: minmax(0, 1fr)" in bloco
+    assert "white-space: normal" in bloco
+    assert "overflow-wrap: anywhere" in bloco
