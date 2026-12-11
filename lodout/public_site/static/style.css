@@ -26804,3 +26804,10 @@ html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
   margin-top: 2px;
   color: var(--warn);
 }
+
+/* Botão "?" dos atalhos de teclado no topo (09/12): chegou sem estilo
+   (quadrado cinza do navegador), sem ação no clique e com a janela de
+   ajuda sem CSS. Fica escondido até a ajuda ficar pronta; o HTML segue lá. */
+.botao-atalhos-ajuda {
+  display: none;
+}

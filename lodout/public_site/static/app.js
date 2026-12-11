@@ -714,7 +714,10 @@ document.addEventListener("keydown", function (e) {
 // ============================================================
 (function () {
   var overlay = document.getElementById("atalhos-ajuda");
-  if (!overlay) return;
+  // Estacionada (11/12): a janela de ajuda ainda não tem CSS; aberta pelo
+  // "?" ela aparecia sem forma e travava a rolagem. O botão do topo também
+  // está escondido (style.css). Para religar, estilize a janela e tire isto.
+  if (!overlay || !overlay.hasAttribute("data-pronta")) return;
 
   var fecharBtn = document.getElementById("atalhos-ajuda-fechar");
   var modal = overlay.querySelector(".atalhos-ajuda-modal");
@@ -724,7 +727,7 @@ document.addEventListener("keydown", function (e) {
     overlay.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
     // Focus trap
-    var focusable = modal.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])");
+    var focusable = modal.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
     if (focusable.length) {
       focusable[0].focus();
     }
@@ -738,6 +741,9 @@ document.addEventListener("keydown", function (e) {
 
   // Open with ? or Cmd+/
   document.addEventListener("keydown", function (e) {
+    // Digitando num campo (busca, preço): o "?" é texto, não atalho.
+    var alvo = e.target;
+    if (alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName))) return;
     var isQuestion = e.key === "?" || (e.key === "/" && e.shiftKey);
     var isCmdSlash = (e.metaKey || e.ctrlKey) && e.key === "/";
     if (isQuestion || isCmdSlash) {
@@ -770,7 +776,7 @@ document.addEventListener("keydown", function (e) {
   // Focus trap inside modal
   modal.addEventListener("keydown", function (e) {
     if (e.key !== "Tab") return;
-    var focusable = modal.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])");
+    var focusable = modal.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
     var first = focusable[0];
     var last = focusable[focusable.length - 1];
     if (e.shiftKey && document.activeElement === first) {

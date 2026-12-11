@@ -874,6 +874,12 @@ scan não gera requisição à Steam. Reiniciar no meio de um scan não perde ma
 coleta: o worker grava um checkpoint (`data/scan_parcial.json`) a cada 5 itens e
 no SIGTERM, e ao subir retoma do ponto se o checkpoint tiver menos de 3 h.
 
+`tests/test_js_sintaxe.py` (11/12) roda `node --check` em todo JS de
+`static/`, no fonte e na versão minificada: em 09/12 um `"...[tabindex="-1"]"`
+quebrou o app.js inteiro no ar por dois dias. A ajuda de atalhos de teclado
+(`#atalhos-ajuda`, botão `.botao-atalhos-ajuda`) está estacionada: sem CSS,
+o botão fica escondido e o JS só abre a janela com `data-pronta`.
+
 ## Publicar no `main` (várias sessões ao mesmo tempo)
 
 Mais de uma sessão publica no `main` no mesmo dia. Em 21/11, uma publicação

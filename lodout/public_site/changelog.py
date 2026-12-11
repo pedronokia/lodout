@@ -11,10 +11,11 @@ ENTRADAS = [
         "data": "2026-12-11",
         "titulo": "Aviso quando a nota sai sem a fila de encomendas",
         "itens": [
+            "Corrigido um erro que, desde 09/12, desligava os botões que dependem do navegador, como favoritar e comparar itens.",
             "Skinport em \"Preço em outras lojas\" na página do item, com o menor anúncio de lá ao lado do Mercado da Steam.",
             "Quando a coleta não consegue trazer a fila de encomendas, as notas saem mais baixas sem o mercado ter mudado. Agora a página inicial e o Ranking avisam disso, e o aviso some na primeira coleta normal.",
             "Nesses dias, o \"O que mudou no Top 20\" do Ranking não mostra a nota de antes, porque as duas não se comparam, e explica que parte das entradas e saídas vem da falta da fila. Nos favoritos, a novidade \"nota caiu\" e o resumo da semana também ignoram essa diferença, e o alerta de nota no Discord não volta a disparar quando a fila retorna.",
-            "Acentos corrigidos no selo da página Status (\"Preços em dia\") e na ajuda de atalhos do teclado, que mostrava as setas como \"?\".",
+            "Acentos corrigidos no selo da página Status (\"Preços em dia\"). Sai do topo, por enquanto, o botão \"?\" de atalhos do teclado, que aparecia como um quadrado cinza e não abria nada.",
         ],
     },
     {
