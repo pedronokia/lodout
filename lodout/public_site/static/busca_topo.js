@@ -193,6 +193,15 @@
       resultados.innerHTML = '<div class="' + classe + '"><p class="spotlight-dica-texto">' + escapeHtml(texto) + "</p></div>";
     }
 
+    // A dica inicial vem do HTML com as "buscas comuns" (11/12); guarda
+    // para voltar a ela ao abrir e ao apagar o que foi digitado.
+    var dicaInicialHtml = resultados.innerHTML;
+    function mostrarDicaInicial() {
+      limparAtivo();
+      input.setAttribute("aria-expanded", "false");
+      resultados.innerHTML = dicaInicialHtml;
+    }
+
     var focusTrap = setupFocusTrap(overlay, "#spotlight-input");
 
     function abrirSpotlight() {
@@ -203,10 +212,7 @@
       overlay.hidden = false;
       overlay.removeAttribute("aria-hidden");
       input.value = "";
-      mostrarMensagem(
-        "spotlight-dica-inicial",
-        T("Digite o nome em português ou inglês para buscar instantaneamente no catálogo e nas notas do Lodout.")
-      );
+      mostrarDicaInicial();
       focusTrap.activate();
     }
 
@@ -364,6 +370,10 @@
       cancelarBuscaPendente();
       resultados.removeAttribute("aria-busy");
       var q = input.value.trim();
+      if (!q) {
+        mostrarDicaInicial();
+        return;
+      }
       if (q.length < 2) {
         mostrarMensagem("spotlight-dica-inicial", T("Digite pelo menos 2 letras para buscar..."));
         return;

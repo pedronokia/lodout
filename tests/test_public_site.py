@@ -1776,6 +1776,32 @@ def test_ranking_ordena_pela_nota_media_e_nao_pelo_pico(client, monkeypatch, tmp
     assert client.get("/ranking?periodo=xyz").status_code == 200
 
 
+def test_ranking_sem_fila_em_nenhum_item_esconde_a_coluna(client, monkeypatch, tmp_path):
+    """Pedido 11/12: quando a coleta não trouxe a fila de nenhum item, a
+    coluna "Encomenda sugerida" sai e fica um aviso só, em vez de
+    "conferir na Steam" em todas as linhas. O título diz o critério e o
+    período, com atalho para o Top 20 de hoje."""
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "Sem Fila A", "score": 90, "price": 15.0, "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": []},
+        {"name": "Sem Fila B", "score": 80, "price": 10.0, "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": []},
+    ])
+    agora = time.time()
+    snaps = [{"ts": agora - h * 3600, "items": [{"name": "Sem Fila A", "score": 90, "position": 1},
+                                                {"name": "Sem Fila B", "score": 80, "position": 2}]}
+             for h in (12, 6, 0)]
+    monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda *a, **k: snaps)
+    body = client.get("/ranking").data.decode("utf-8")
+    assert "conferir na Steam" not in body
+    assert 'class="th-encomenda"' not in body and "celula-encomenda" not in body
+    assert "a coluna &#34;Encomenda sugerida&#34; não aparece agora" in body or \
+        'a coluna "Encomenda sugerida" não aparece agora' in body
+    assert body.count("ranking-aviso-sem-fila") == 1
+    assert 'id="titulo-top20"' in body and "Ver Top 20 de hoje" in body
+    assert "— 7 dias" in body
+
+
 def test_ranking_sugere_encomenda_da_frente_da_fila(client, monkeypatch, tmp_path):
     """Escolha do usuário (17/11): o site sugere a encomenda e a pessoa só
     copia (mudar fica a critério dela). Sugestão = R$ 0,01 acima da maior
@@ -3200,7 +3226,7 @@ def test_index_banner_scan_desatualizado(client, monkeypatch, tmp_path):
     body = resp.data.decode("utf-8")
     assert "Preços atrasados." in body and "Os valores são da última coleta completa, de " in body
     assert "status-scan-desatualizado" in body
-    assert "1 item, coleta completa" in body
+    assert "1 item com nota · coleta completa" in body
     # Atraso dito uma vez (28/11): só a faixa; a linha de status e o
     # rodapé não repetem.
     assert "atualização atrasada" not in body
@@ -6457,7 +6483,8 @@ def test_index_status_conta_itens_ocultos_por_risco_alto(
          "pump_risk": {"level": "high"}, "breakdown": []},
     ])
     body = client.get("/").data.decode("utf-8")
-    assert "2 itens, coleta completa" in body
+    # 11/12: o número principal é o da lista (o mesmo da aba "Todas").
+    assert "1 item com nota" in body and "coleta completa" in body
     # 29/11: "oculto" colidia com a raridade "Oculto" do Glossário.
     assert "(1 fora da lista por <a" in body
     assert "#termo-risco" in body

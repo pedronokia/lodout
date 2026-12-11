@@ -28,6 +28,11 @@
         <span class="parceiro-compra-preco">
           <span class="parceiro-compra-a-partir">{{ t('a partir de') }}</span>
           <strong class="parceiro-compra-valor">{{ p.preco_txt }}</strong>
+          {#- % contra a Steam (11/12, pedido do usuário): mesmo número que a
+              pessoa faria de cabeça com o preço da Steam ao lado. -#}
+          {% if item.price and p.preco_reais is defined and item.price > 0 %}{% set _vs = ((p.preco_reais / item.price) - 1) * 100 %}{% set _vs_txt = '%.0f'|format(_vs|abs) %}
+          <span class="parceiro-compra-vs-steam {{ 'delta-positivo' if _vs <= -0.5 else ('delta-negativo' if _vs >= 0.5 else 'delta-neutro') }}">{% if _vs <= -0.5 %}{{ t('{n}% abaixo da Steam', n=_vs_txt) }}{% elif _vs >= 0.5 %}{{ t('{n}% acima da Steam', n=_vs_txt) }}{% else %}{{ t('igual à Steam') }}{% endif %}</span>
+          {% endif %}
           <span class="parceiro-compra-idade">{% if moeda_atual != 'USD' %}<span class="sem-quebra" title="{{ t('Preço original na loja, em dólar') }}">{{ p.preco_usd_txt }}</span> · {% endif %}<span class="sem-quebra">{{ t('visto {quando}', quando=p.preco_idade|trad) }}</span></span>
         </span>
         {% else %}

@@ -1,5 +1,6 @@
 """Gráfico de linha em SVG, gerado no servidor sem dependência de charting."""
 from __future__ import annotations
+import datetime
 
 from xml.sax.saxutils import escape as _xml_escape
 
@@ -149,6 +150,29 @@ def bar_chart_svg(valores: "list[float]", dias: "list[str]",
         f'{linha_base}{"".join(partes)}</svg>')
 
 
+def lacunas_de_coleta(pontos: "list[dict]") -> "list[tuple[int, list[str]]]":
+    """Dias sem coleta entre dois pontos seguidos do gráfico duplo.
+
+    Devolve [(i, ["29/11", ...])]: entre o ponto i-1 e o i faltaram esses
+    dias. O gráfico só tem pontos de dias com dado, então sem isto a linha
+    ligava 28/11 a 30/11 como se 29/11 existisse (pedido do usuário,
+    11/12)."""
+    saida = []
+    anterior = None
+    for i, pt in enumerate(pontos):
+        try:
+            dia = datetime.date.fromisoformat(str(pt.get("day") or ""))
+        except ValueError:
+            anterior = None
+            continue
+        if anterior is not None and (dia - anterior).days > 1:
+            faltam = [(anterior + datetime.timedelta(days=k)).strftime("%d/%m")
+                      for k in range(1, (dia - anterior).days)]
+            saida.append((i, faltam))
+        anterior = dia
+    return saida
+
+
 def dual_history_chart_svg(
     pontos: "list[dict]",
     width: int = 640,
@@ -158,6 +182,7 @@ def dual_history_chart_svg(
     price_formatter=None,
     rotulo_preco: str = "Preço",
     rotulo_nota: str = "Nota",
+    rotulo_sem_coleta: str = "Sem coleta",
 ) -> str:
     """SVG com preço (eixo esquerdo) e nota (eixo direito) no mesmo eixo de datas.
 
@@ -254,11 +279,18 @@ def dual_history_chart_svg(
             f'class="grafico-duplo-eixo grafico-duplo-eixo-data">{rot}</text>'
         )
 
+    lacunas = lacunas_de_coleta(pontos)
+    inicio_depois_de_lacuna = {i for i, _ in lacunas}
+
     def _segmentos(chave: str, fn_y):
         segs = []
         atual = []
         for i, pt in enumerate(pontos):
             val = pt.get(chave)
+            if i in inicio_depois_de_lacuna and atual:
+                # Dia sem coleta no meio: a linha para e recomeça depois.
+                segs.append(atual)
+                atual = []
             if val is None:
                 if atual:
                     segs.append(atual)
@@ -342,10 +374,27 @@ def dual_history_chart_svg(
             f'height="{plot_h}" fill="transparent"/>{"".join(pontos_g)}</g>'
         )
 
+    # Dias sem coleta: faixa estreita entre os dois pontos vizinhos, com o
+    # nome dos dias no <title>. Vai depois das faixas de dica para ganhar
+    # o hover dela.
+    lacunas_partes = []
+    for i, faltam in lacunas:
+        x_meio = (_x(i - 1) + _x(i)) / 2.0
+        larg = max(4.0, min(12.0, (_x(i) - _x(i - 1)) * 0.5))
+        dias_txt = faltam[0] if len(faltam) == 1 else f"{faltam[0]}–{faltam[-1]}"
+        lacunas_partes.append(
+            f'<g class="grafico-duplo-lacuna"><title>'
+            f'{_xml_escape(f"{rotulo_sem_coleta}: {dias_txt}")}</title>'
+            f'<rect x="{x_meio - larg / 2:.1f}" y="{pad_t}" width="{larg:.1f}" '
+            f'height="{plot_h}"/>'
+            f'<line x1="{x_meio:.1f}" y1="{pad_t}" x2="{x_meio:.1f}" '
+            f'y2="{pad_t + plot_h}"/></g>'
+        )
+
     label_esc = _xml_escape(aria_label or f"{rotulo_preco} / {rotulo_nota}", {'"': '&quot;'})
     return (
         f'<svg viewBox="0 0 {width} {height}" class="{css_class}" role="img" '
         f'aria-label="{label_esc}" focusable="false" xmlns="http://www.w3.org/2000/svg">'
         f'{defs_svg}{"".join(grade_partes)}{"".join(series_partes)}'
-        f'{"".join(eixos_partes)}{"".join(alvos_partes)}</svg>'
+        f'{"".join(eixos_partes)}{"".join(alvos_partes)}{"".join(lacunas_partes)}</svg>'
     )

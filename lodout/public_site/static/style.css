@@ -26811,3 +26811,454 @@ html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
 .botao-atalhos-ajuda {
   display: none;
 }
+
+/* /avaliar (11/12): a página chegou quase sem estilo -- campo estreito
+   que cortava o exemplo, botão cinza do navegador e texto de ajuda
+   vazando da tela no celular. Agora: três passos numerados, campo na
+   largura toda, botão na cor de ação do site e um exemplo do resultado. */
+.pagina-avaliar .avaliar-painel {
+  max-width: var(--largura-conteudo);
+  margin: 0 auto;
+  padding: var(--sp-6, 24px) var(--sp-4) var(--sp-8, 48px);
+}
+.avaliar-passos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin: var(--sp-4) 0 var(--sp-5, 20px);
+  padding: 0;
+  list-style: none;
+}
+.avaliar-passo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.avaliar-passo strong {
+  display: block;
+  color: var(--text-bright);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.avaliar-passo p {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+.avaliar-passo a { color: var(--accent); }
+.avaliar-passo-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.avaliar-form { margin: 0; }
+.avaliar-label {
+  display: block;
+  margin-bottom: var(--sp-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.avaliar-linha {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: stretch;
+}
+.avaliar-input-wrapper {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.avaliar-input-icone {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  display: inline-flex;
+  color: var(--text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.avaliar-input-icone .icone-ui { width: 18px; height: 18px; }
+.pagina-avaliar .avaliar-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px 0 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-bright);
+  font: inherit;
+  font-size: var(--fs-md);
+}
+.pagina-avaliar .avaliar-input::placeholder { color: var(--text-muted); opacity: 1; }
+.pagina-avaliar .avaliar-input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+.pagina-avaliar .avaliar-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  flex: none;
+  min-width: 132px;
+  height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent-acao);
+  color: var(--text-bright);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-base) var(--ease-standard);
+}
+.pagina-avaliar .avaliar-botao .icone-ui { width: 18px; height: 18px; }
+.pagina-avaliar .avaliar-botao:hover { background: var(--accent-hover); }
+.pagina-avaliar .avaliar-botao:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pagina-avaliar .avaliar-botao[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
+.avaliar-ajuda {
+  margin: var(--sp-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.pagina-avaliar .avaliar-progresso {
+  min-height: 1.5em;
+  margin: var(--sp-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.avaliar-exemplo {
+  margin-top: var(--sp-5, 20px);
+  padding: var(--sp-4);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+.avaliar-exemplo-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-3);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.avaliar-exemplo-selo {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.pagina-avaliar .resumo-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+.pagina-avaliar .resumo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-4);
+}
+.pagina-avaliar .resumo-card .card-label { color: var(--text-muted); font-size: var(--fs-xs); }
+.pagina-avaliar .resumo-card .card-valor {
+  color: var(--text-bright);
+  font-size: var(--fs-lg);
+  font-variant-numeric: tabular-nums;
+}
+.pagina-avaliar .resumo-card .card-sub { color: var(--text-muted); font-size: var(--fs-2xs); }
+.resumo-cards-exemplo .card-valor { opacity: 0.85; }
+.avaliar-exemplo-nota {
+  margin: var(--sp-3) 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+.avaliar-afiliado-aviso {
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+}
+@media (max-width: 760px) {
+  .avaliar-passos { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  .pagina-avaliar .resumo-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .avaliar-linha { flex-direction: column; }
+  .pagina-avaliar .avaliar-botao { width: 100%; }
+}
+
+/* "Avaliar inventário" com destaque no menu, na barra do celular e no
+   rodapé (11/12): ponto azul de ação ao lado do texto, sem virar botão
+   -- o botão de destaque da tela continua sendo o "Entrar com Steam". */
+header.topo .nav-principal a.nav-destaque,
+.rodape-nav a.rodape-destaque { color: var(--accent-bright); }
+header.topo .nav-principal a.nav-destaque:hover,
+.rodape-nav a.rodape-destaque:hover { color: var(--text-bright); }
+.nav-inferior a.nav-destaque:not([aria-current="page"]) { color: var(--accent-bright); }
+/* No topo o link diz só "Avaliar" (o topo tem 980 px e, com
+   "inventário", "Entrar com Steam" caía para a 2ª linha); a palavra segue
+   no nome acessível e no title. */
+.pagina-avaliar .resumo-card .card-valor { white-space: nowrap; }
+@media (max-width: 480px) {
+  .pagina-avaliar .resumo-card { padding: var(--sp-3); }
+  .pagina-avaliar .resumo-card .card-valor { font-size: var(--fs-md); }
+}
+/* Barra de baixo com 6 itens (Avaliar entrou em 11/12): a 320 px
+   "Ranking" era cortado; sem a folga das bordas, cabe inteiro. */
+@media (max-width: 340px) {
+  html body .nav-inferior { padding-left: 2px; padding-right: 2px; gap: 0; }
+  html body .nav-inferior a { padding-left: 0; padding-right: 0; }
+}
+/* Seis links no menu do topo (Avaliar entrou em 11/12): com 10 px entre
+   eles, "Entrar com Steam" caía para a 2ª linha a 1280 px. */
+@media (min-width: 881px) {
+  header.topo .nav-principal { column-gap: 4px; }
+}
+
+/* Comparar sempre à vista no cartão (11/12): só aparecia ao passar o
+   mouse, então quem não passava não sabia que existia. Em repouso fica
+   discreto; marcado, ganha o azul de seleção. */
+.grade-cards .cartao-item-comparar-alvo { opacity: 1; transform: none; }
+.grade-cards .cartao-item-comparar-alvo:not(:has(:checked)) { color: var(--text-muted); }
+.grade-cards .cartao-item:hover .cartao-item-comparar-alvo:not(:has(:checked)) { color: var(--text); }
+
+/* Filtro "Favoritos" ligado (11/12): o botão da barra não mudava ao
+   ligar o filtro, só a lista. Agora fica aceso, com a estrela cheia. */
+.barra-acao-pill[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-bright);
+}
+.barra-acao-pill[aria-pressed="true"] .icone-ui-favorito .ic-l { display: none; }
+.barra-acao-pill[aria-pressed="true"] .icone-ui-favorito .ic-c { display: inline; color: var(--warn); }
+
+/* /ranking (11/12): título da tabela com o critério e o período, atalho
+   para o Top 20 de hoje, nome do item numa linha só (o resto no title) e
+   preço / Buff163 em duas linhas fixas -- antes "(Steam +25%)" quebrava
+   sozinho para uma linha nova. */
+.ranking-tabela-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  margin: var(--sp-4) 0 var(--sp-3);
+}
+.ranking-tabela-cabeca .ranking-tabela-titulo { margin: 0; font-size: var(--fs-lg); line-height: 1.3; }
+.ranking-tabela-periodo { color: var(--text-muted); font-weight: 500; }
+.ranking-ver-hoje { font-size: var(--fs-sm); white-space: nowrap; }
+.ranking-aviso-sem-fila {
+  max-width: var(--largura-texto);
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+@media (min-width: 641px) {
+  .tabela-top20 .celula-item-ranking { min-width: 0; }
+  .tabela-top20 .celula-item-ranking .link-item {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tabela-top20 .celula-item-ranking .link-item .titulo-desgaste {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+.tabela-top20 .ranking-item-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.tabela-top20 .ranking-item-sub > span:not(.visualmente-oculto) { white-space: nowrap; }
+
+/* Buscas comuns (11/12): na busca rápida vazia e na busca sem resultado. */
+.buscas-comuns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--sp-3);
+}
+.status-vazio + .buscas-comuns { justify-content: center; margin: var(--sp-3) 0 var(--sp-5); }
+.buscas-comuns-rotulo { color: var(--text-muted); font-size: var(--fs-xs); }
+.buscas-comuns-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+}
+.buscas-comuns-chip:hover { border-color: var(--accent); color: var(--text-bright); }
+
+/* Filtros aplicados (11/12): quantos itens sobraram e "Limpar filtros"
+   como botão, não como link de texto no fim dos chips. */
+.filtros-ativos-contagem {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.filtros-ativos a.botao-limpar-filtros-ativos {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+}
+.filtros-ativos a.botao-limpar-filtros-ativos .icone-ui { width: 12px; height: 12px; }
+.filtros-ativos a.botao-limpar-filtros-ativos:hover { border-color: var(--accent); color: var(--text-bright); }
+
+/* ===== 11/12: item -- gráfico com dias sem coleta, simulador e alerta ===== */
+.grafico-duplo-lacuna rect {
+  fill: var(--text-muted);
+  opacity: 0.12;
+}
+.grafico-duplo-lacuna line {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.7;
+}
+.grafico-duplo-lacuna:hover rect {
+  opacity: 0.22;
+}
+
+.simulador-usar-exemplo {
+  display: inline;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+}
+.simulador-copiar-dica {
+  margin: 6px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.alerta-local-campo .alerta-local-dica {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.alerta-local-card.alerta-local-ativo {
+  border-color: color-mix(in srgb, var(--accent-bright) 55%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent-bright);
+}
+
+/* ===== 11/12: /status -- barra com eixo, legenda e "Sem preços novos" em âmbar ===== */
+.saude-ciclos .saude-ciclo-falha,
+.saude-legenda-cor.saude-ciclo-falha {
+  background: var(--warn);
+}
+.saude-ciclos-eixo {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 0 6px;
+  font-size: var(--fs-2xs, 0.6875rem);
+  color: var(--text-muted);
+}
+.saude-ciclos-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 var(--sp-4, 16px);
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.saude-ciclos-legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.saude-legenda-cor {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.status-col-quando time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.status-nota-tabela {
+  margin: var(--sp-2, 8px) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.tabela-status .selo-resultado.falha {
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 32%, transparent);
+}
+
+/* 11/12: "a partir de" no cartão do catálogo e % contra a Steam nas lojas */
+.cartao-item-a-partir {
+  font-size: var(--fs-2xs, 0.6875rem);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.parceiro-compra-vs-steam {
+  display: block;
+  font-size: var(--fs-2xs, 0.6875rem);
+  font-weight: 600;
+}
+
+/* Guardas [hidden] das classes novas de 11/12 (teste das classes com hidden). */
+.avaliar-input-icone[hidden],
+.avaliar-passo-num[hidden],
+.resumo-cards[hidden],
+.saude-ciclos-eixo[hidden],
+.saude-legenda-cor[hidden] {
+  display: none;
+}

@@ -2,6 +2,10 @@
 <nav class="nav-principal" aria-label="{{ t('Navegação principal') }}">
   <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>{{ t('Início') }}</a>
   <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
+  {# Avaliar inventário com destaque (pedido 11/12): a ferramenta que
+     mais responde "quanto vale o que eu tenho" estava só num link do
+     fim da home. #}
+  <a class="nav-destaque" href="{{ url_for('avaliar') }}"{% if request.endpoint == 'avaliar' %} aria-current="page"{% endif %} title="{{ t('Avaliar inventário') }}">{{ t('Avaliar') }}<span class="visualmente-oculto"> {{ t('inventário') }}</span></a>
   <a href="{{ url_for('metodo') }}"{% if request.endpoint == 'metodo' %} aria-current="page"{% endif %}>{{ t('Método') }}</a>
   <a href="{{ url_for('faq') }}"{% if request.endpoint == 'faq' %} aria-current="page"{% endif %}>FAQ</a>
   <a href="{{ url_for('status') }}"{% if request.endpoint == 'status' %} aria-current="page"{% endif %}>Status</a>
@@ -67,6 +71,7 @@
 <nav class="nav-inferior" aria-label="{{ t('Navegação principal no celular') }}">
   <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>{{ icone("inicio") }}<span>{{ t('Início') }}</span></a>
   <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>{{ icone("ranking") }}<span>Ranking</span></a>
+  <a class="nav-destaque" href="{{ url_for('avaliar') }}"{% if request.endpoint == 'avaliar' %} aria-current="page"{% endif %}>{{ icone("etiqueta") }}<span>{{ t('Avaliar') }}</span></a>
   <a href="{{ url_for('metodo') }}"{% if request.endpoint == 'metodo' %} aria-current="page"{% endif %}>{{ icone("metodo") }}<span>{{ t('Método') }}</span></a>
   <a href="{{ url_for('faq') }}"{% if request.endpoint == 'faq' %} aria-current="page"{% endif %}>{{ icone("ajuda") }}<span>FAQ</span></a>
   <a href="{{ url_for('status') }}"{% if request.endpoint == 'status' %} aria-current="page"{% endif %}>{{ icone("grafico") }}<span>Status</span></a>

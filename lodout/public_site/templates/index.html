@@ -254,7 +254,7 @@
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</a>
       <p class="detalhe-motivo-cartao cartao-item-a-venda">{% if c.score is not none and c.motivo_catalogo %}{{ c.motivo_catalogo|motivo_fmt }} · {% endif %}{{ t('{n} à venda na Steam', n=c.a_venda|trad) }}</p>
       <div class="cartao-item-rodape">
-        <span class="cartao-item-preco"><span class="cartao-item-preco-valor">{{ c.price_fmt }}</span></span>
+        <span class="cartao-item-preco">{% if c.price and not c.preco_venda_24h %}<span class="cartao-item-a-partir">{{ t('a partir de') }}</span> {% endif %}<span class="cartao-item-preco-valor">{{ c.price_fmt }}</span></span>
       </div>
       {% if c.ref_buff163 %}
       <p class="card-ref-buff163 cartao-catalogo-buff" title="{{ t('Referência global na Buff163 (via Pricempire)') }}">Buff163 {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</p>
@@ -375,7 +375,9 @@
        duas barras laranja pra duas frases curtas. #}
     <p class="status-coleta {{ 'status-scan-desatualizado' if scan_desatualizado else 'status-scan-recente' }}">
       <span class="status-coleta-ponto" aria-hidden="true"></span>
-      {% if scan %}<span>{{ tn('{n} item, coleta completa {quando}', '{n} itens, coleta completa {quando}', scan.results|length, quando=idade|trad) }}{% if total_catalogo_notas_txt %} · {{ t('{n} no catálogo com nota', n=total_catalogo_notas_txt) }}{% endif %}{% if ocultos_risco %} ({{ t('{n} fora da lista por', n=ocultos_risco) }} <a href="{{ url_for('glossario') }}#termo-risco" title="{{ t('Itens com risco alto de alta artificial ficam fora da lista') }}">{{ t('risco alto') }}</a>){% endif %}</span>{# Com a coleta atrasada, "Próxima atualização: a qualquer momento"
+      {% if scan %}{# Um número principal (11/12): os itens com nota da lista, o
+         mesmo da aba "Todas"; o total acompanhado vem junto, e a diferença
+         para a coleta é explicada em seguida. #}<span>{% if total_catalogo_notas_txt %}{{ tn('{n} item com nota, de {total} acompanhados', '{n} itens com nota, de {total} acompanhados', n_na_lista, total=total_catalogo_notas_txt) }}{% else %}{{ tn('{n} item com nota', '{n} itens com nota', n_na_lista) }}{% endif %} · {{ t('coleta completa {quando}', quando=idade|trad) }}{% if ocultos_risco %} ({{ t('{n} fora da lista por', n=ocultos_risco) }} <a href="{{ url_for('glossario') }}#termo-risco" title="{{ t('Itens com risco alto de alta artificial ficam fora da lista') }}">{{ t('risco alto') }}</a>){% endif %}{% if n_repetidos %}<span class="status-coleta-explica" title="{{ t('A lista mostra uma versão de cada skin; busque o nome para ver todos os desgastes e o StatTrak.') }}"> · {{ tn('{n} outra versão do mesmo skin fica só na busca', '{n} outras versões do mesmo skin ficam só na busca', n_repetidos) }}</span>{% endif %}</span>{# Com a coleta atrasada, "Próxima atualização: a qualquer momento"
          prometia o que não vinha (auditoria 28/11: ficou assim por 20 h);
          a faixa abaixo explica o atraso. #}{% if proximo_scan and not scan_desatualizado %}<span class="badge-cooldown" title="{{ t('A coleta é automática e não depende de visitas, para não sobrecarregar a Steam') }}">{{ t('Próxima atualização: {quando}', quando=proximo_scan|trad) }}</span>{% endif %}{% endif %}
       {% if resumo_do_dia %}<span class="resumo-do-dia">{% if resumo_do_dia.novos_no_top == 0 %}{{ t('Nenhum item novo entrou no Top 20') }}{% else %}{{ tn('{n} item entrou no Top 20', '{n} itens entraram no Top 20', resumo_do_dia.novos_no_top) }}{% endif %} {{ resumo_do_dia.desde|trad }}</span>{% endif %}
@@ -558,7 +560,10 @@
         {{ t('Versão:') }} {{ versao_opcoes[versao_sel]|trad }} <span class="visualmente-oculto">{{ t('— remover filtro') }}</span> <span aria-hidden="true">×</span>
       </a>
       {% endif %}
-      <a id="limpar-filtros-ativos" class="botao-link" href="{{ url_for('index', ordenar=ordenar_sel, ver=ver_sel) }}">{{ t('Limpar todos') }}</a>
+      {# Contagem e "Limpar filtros" à vista (11/12): era um link de texto
+         "Limpar todos" no fim dos chips, fácil de perder. #}
+      <span class="filtros-ativos-contagem">{{ tn('{n} item encontrado', '{n} itens encontrados', total_candidatos or 0) }}</span>
+      <a id="limpar-filtros-ativos" class="botao-limpar-filtros-ativos" href="{{ url_for('index', ordenar=ordenar_sel, ver=ver_sel) }}">{{ icone("fechar") }}<span>{{ t('Limpar filtros') }}</span></a>
     </nav>
     {% endif %}
 
@@ -601,7 +606,7 @@
     </nav>
     {% if total_mercado_catalogo and not catalogo_sel %}
     <div class="home-catalogo-atalho">
-      <a class="link-com-seta home-catalogo-link" href="{{ url_for('index', catalogo='1', ordenar=ordenar_sel, ver=ver_sel) }}">{{ t('Explorar todo o catálogo (+{n} itens)', n=total_mercado_catalogo_fmt) }} {{ icone("seta-direita") }}</a>
+      <a class="link-com-seta home-catalogo-link" href="{{ url_for('index', catalogo='1', ordenar=ordenar_sel, ver=ver_sel) }}">{{ t('Explorar todo o catálogo ({n} itens)', n=total_catalogo_notas_txt) if total_catalogo_notas_txt else t('Explorar todo o catálogo (+{n} itens)', n=total_mercado_catalogo_fmt) }} {{ icone("seta-direita") }}</a>
     </div>
     {% elif catalogo_sel %}
     <div class="home-catalogo-atalho">
@@ -639,7 +644,7 @@
     {% endif %}
 
     <div id="msg-sem-favoritos" class="status status-vazio" hidden>
-      <p id="texto-sem-favoritos">{{ t('Nenhum favorito. Toque na estrela de um item.') }}</p>
+      <p id="texto-sem-favoritos">{{ t('Você ainda não favoritou nada — toque na estrela de um item.') }}</p>
       <ul id="lista-favoritos-fora" class="lista-favoritos-fora" hidden></ul>
     </div>
 
@@ -713,6 +718,7 @@
          a busca -- "Nenhum candidato com esses filtros" era jargão e não
          ajudava a sair do vazio. #}
       <p class="status status-vazio"><span class="status-vazio-icone" aria-hidden="true">{{ icone("lupa") }}</span>{% if busca_sel %}{{ t('Nenhum item com “{q}”', q=busca_sel) }}{% if categoria_sel %} {{ t('em {cat}', cat=categoria_sel|trad) }}{% endif %}{% if nota_min_sel or preco_max_sel or liquidez_min_sel %} {{ t('com esses filtros') }}{% endif %}.{% if sugestao_busca %} {{ t('Você quis dizer') }} <a href="{{ url_for('index', q=sugestao_busca, categoria=categoria_sel, ver=ver_sel) }}">“{{ sugestao_busca }}”</a>?{% else %} {{ t('Tente parte do nome, como “AK-47” ou “Caixa”.') }}{% endif %}{% else %}{{ t('Nenhum item com esses filtros.') }}{% endif %} <a href="{{ url_for('index', ordenar=ordenar_sel, ver=ver_sel) }}">{{ t("Limpar busca e filtros") if busca_sel and (categoria_sel or nota_min_sel or preco_max_sel or liquidez_min_sel) else (t("Limpar busca") if busca_sel else t("Limpar filtros")) }}</a></p>
+      {% if busca_sel %}{% include "partials/_buscas_comuns.html" %}{% endif %}
     {% else %}
       <section class="status status-vazio">
         <span class="status-vazio-icone" aria-hidden="true">{{ icone("grafico") }}</span>

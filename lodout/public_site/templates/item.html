@@ -154,7 +154,7 @@
       {% endif %}
       {% for b in item.breakdown %}
       {% set pts = b.delta|pontos_fmt %}
-      <li class="{{ 'delta-positivo' if pts.startswith('+') else ('delta-neutro' if pts == '0' else 'delta-negativo') }}"><span class="breakdown-pontos" role="img" aria-label="{{ t('{n} pontos', n=pts|replace('−', t('menos '))) }}">{{ pts }}</span><span class="breakdown-texto">{{ b.label|motivo_sem_pontos }}{% if item.order_book_approx and b.factor in ("book", "spread") %}<span class="extrato-limite"> {{ t('· pela fila de outro desgaste do mesmo skin, porque a deste não veio') }}</span>{% endif %}</span></li>
+      <li class="{{ 'delta-positivo' if pts.startswith('+') else ('delta-neutro' if pts == '0' else 'delta-negativo') }}"><span class="breakdown-pontos" role="img" aria-label="{{ t('{n} pontos', n=pts|replace('−', t('menos '))) }}">{{ pts }}</span><span class="breakdown-texto">{{ b.label|motivo_sem_pontos(preco_max_hist_fmt if b.factor == 'rel_ath' else none) }}{% if item.order_book_approx and b.factor in ("book", "spread") %}<span class="extrato-limite"> {{ t('· pela fila de outro desgaste do mesmo skin, porque a deste não veio') }}</span>{% endif %}</span></li>
       {% endfor %}
       {% if item.nota_soma is not none %}
       <li class="extrato-total"><span class="breakdown-pontos" role="img" aria-label="{{ t('igual a {n}', n=item.score) }}">= {{ item.score }}</span><span class="breakdown-texto">{{ t('Nota de hoje') }}{% if item.nota_soma != item.score %}<span class="extrato-limite">{{ t(': a soma dá {n}, mas a nota para no limite', n=item.nota_soma) }}</span>{% endif %}</span></li>
@@ -193,7 +193,7 @@
         </div>
       </div>
       <div class="grafico-duplo-wrap">{{ grafico_duplo_svg|safe }}</div>
-      <p class="item-historico-legenda-rodape">{{ t('Cada ponto mostra o preço na Steam e a nota registrados naquele dia.') }}</p>
+      <p class="item-historico-legenda-rodape">{{ t('Cada ponto mostra o preço na Steam e a nota registrados naquele dia.') }}{% if hist_resumo and hist_resumo.dias_sem_coleta %} {{ tn('A faixa tracejada marca {n} dia sem coleta: a linha para ali em vez de inventar o valor.', 'A faixa tracejada marca {n} dias sem coleta: a linha para ali em vez de inventar o valor.', hist_resumo.dias_sem_coleta) }}{% endif %} {{ t('A nota muda alguns pontos de um dia para o outro com a fila de encomendas e as vendas do dia; olhe a tendência, não um dia só.') }}</p>
       {% else %}
       <p class="status-muted item-historico-vazio">{{ t('Ainda estamos reunindo dias suficientes para o gráfico de {dias} dias deste item.', dias=periodo_hist) }}</p>
       {% endif %}
@@ -211,11 +211,13 @@
         <div class="alerta-local-campos">
           <label class="alerta-local-campo">
             <span class="filtro-campo-label">{{ t('Avisar se o preço cair abaixo de (R$)') }}</span>
-            <input type="number" name="preco_abaixo" min="0.01" step="0.01" {% set _ex_preco = '%.2f'|format((item.price * 0.9)|round(2)) if item.price else '10.00' %}placeholder="{{ _ex_preco if idioma == 'en' else _ex_preco|replace('.', ',') }}">
+            <input type="number" name="preco_abaixo" min="0.01" step="0.01" {% set _ex_preco = '%.2f'|format((item.price * 0.9)|round(2)) if item.price else '10.00' %}placeholder="{{ _ex_preco if idioma == 'en' else _ex_preco|replace('.', ',') }}"{% if item.price %} aria-describedby="alerta-dica-preco"{% endif %}>
+            {% if item.price %}<span class="alerta-local-dica" id="alerta-dica-preco">{{ t('O exemplo é 10% abaixo do preço de hoje ({preco}).', preco=item.price_fmt) }}</span>{% endif %}
           </label>
           <label class="alerta-local-campo">
             <span class="filtro-campo-label">{{ t('Avisar se a nota subir (pontos)') }}</span>
-            <input type="number" name="nota_subir" min="1" max="50" step="1" placeholder="{{ t('Ex.: 10') }}">
+            <input type="number" name="nota_subir" min="1" max="50" step="1" placeholder="{{ t('Ex.: 10') }}"{% if item.score is not none %} aria-describedby="alerta-dica-nota"{% endif %}>
+            {% if item.score is not none %}<span class="alerta-local-dica" id="alerta-dica-nota">{{ t('A nota de hoje é {n}; o aviso conta a partir dela.', n=item.score) }}</span>{% endif %}
           </label>
         </div>
         <div class="alerta-local-acoes">

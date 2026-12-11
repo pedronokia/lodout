@@ -811,6 +811,19 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   conta troca "1,234.56" por "1234,56" antes de copiar (a Steam usa
   vírgula).
 
+- Melhorias de front-end de 11/12 (pedido do usuário, lista P1-P4):
+  "Avaliar" é o 6º link do topo e da barra de baixo (rótulo visível curto,
+  "inventário" só no nome acessível, para o topo caber numa linha a 1280 px);
+  o Ranking esconde a coluna "Encomenda sugerida" quando nenhum item tem a
+  fila; o "maior preço" da nota é reescrito SÓ na exibição
+  (`server._janela_do_preco_maximo`: "histórico" para o rel_ath, com o valor
+  em R$ quando a série guardada dá o mesmo %, e "dos últimos 90 dias" para o
+  drawdown) -- `signals` e a nota não mudam; o gráfico duplo para a linha nos
+  dias sem coleta (`charts.lacunas_de_coleta`); o /status mostra data e hora
+  exatas e "Sem preços novos" em âmbar. A "próxima coleta em ~X" e a taxa de
+  sucesso de 7/30 dias NÃO voltaram ao /status: contrariam o pedido de 06/12
+  e esperam a decisão do usuário.
+
 ### Arquitetura da informação (revisão 2026-11-14)
 
 - Tese do site, numa frase: o Lodout analisa o mercado de skins de CS2

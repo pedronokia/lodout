@@ -1,0 +1,11 @@
+{#- Buscas comuns (11/12): atalhos fixos para quem chega na busca vazia
+    ou numa busca sem resultado. Links simples para /?q=, sem consulta
+    automática à Steam nem ao servidor. -#}
+<nav class="buscas-comuns" aria-label="{{ t('Buscas comuns') }}">
+  <span class="buscas-comuns-rotulo">{{ t('Experimente:') }}</span>
+  {#- Rótulo em português, busca pelo nome do Mercado da Steam (em inglês):
+      "Caixa" não está nos apelidos em português da busca e podia dar zero. -#}
+  {% for rotulo, termo in (('AK-47', 'AK-47'), ('AWP', 'AWP'), ('Karambit', 'Karambit'), (t('Luvas'), 'Gloves'), (t('Caixas'), 'Case'), (t('Adesivos'), 'Sticker')) %}
+  <a class="buscas-comuns-chip" href="{{ url_for('index', q=termo) }}">{{ rotulo }}</a>
+  {% endfor %}
+</nav>

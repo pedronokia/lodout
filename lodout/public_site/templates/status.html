@@ -77,9 +77,17 @@
     {% if ciclos %}
     <div class="saude-ciclos" role="img" aria-label="{{ ciclos_sucesso_txt|trad }}">
       {% for c in ciclos|reverse %}
-      <span class="saude-ciclo saude-ciclo-{{ 'ok' if c.sucesso else 'falha' }}"></span>
+      <span class="saude-ciclo saude-ciclo-{{ 'ok' if c.sucesso else 'falha' }}" title="{{ c.quando_exato }} · {{ t('Sucesso') if c.sucesso else t('Sem preços novos') }}"></span>
       {% endfor %}
     </div>
+    {#- Legenda da barra (11/12): eixo do tempo e o que cada cor quer dizer.
+        "Sem preços novos" em âmbar, não vermelho: o site segue no ar com os
+        preços guardados. -#}
+    <div class="saude-ciclos-eixo" aria-hidden="true"><span>{{ t('Mais antiga') }}</span><span>{{ t('Mais recente') }}</span></div>
+    <ul class="saude-ciclos-legenda">
+      <li><span class="saude-legenda-cor saude-ciclo-ok" aria-hidden="true"></span>{{ t('Sucesso: preços novos no site') }}</li>
+      <li><span class="saude-legenda-cor saude-ciclo-falha" aria-hidden="true"></span>{{ t('Sem preços novos: a coleta rodou, mas o site seguiu com os preços guardados') }}</li>
+    </ul>
 
     <p class="dica-rolagem-tabela dica-rolagem-tabela-status">{{ t('Deslize a tabela para ver mais colunas.') }}</p>
     <div class="tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Tabela das últimas coletas de preços, com rolagem lateral') }}">
@@ -94,14 +102,15 @@
       <tbody>
         {% for c in ciclos %}
         <tr role="row">
-          <td role="cell" class="status-col-quando" data-label="{{ t('Quando') }}">{{ c.quando|trad }}</td>
-          <td role="cell" class="status-col-itens" data-label="{{ t('Itens avaliados') }}">{{ c.itens }}{% if c.alvos %} {{ t('de') }} {{ c.alvos }}{% endif %}{% if c.mantidos %} <span class="status-muted">{{ t('(+{n} mantidos)', n=c.mantidos) }}</span>{% endif %}</td>
+          <td role="cell" class="status-col-quando" data-label="{{ t('Quando') }}"><time datetime="{{ c.quando_iso }}" title="{{ c.quando|trad }}">{{ c.quando_exato }}</time></td>
+          <td role="cell" class="status-col-itens" data-label="{{ t('Itens avaliados') }}">{{ c.itens }}{% if c.alvos %} {{ t('de') }} {{ c.alvos }}{% endif %}{% if c.mantidos %} <span class="status-muted" title="{{ t('Itens que não vieram nesta coleta e ficaram com o preço anterior') }}">{{ t('(+{n} mantidos)', n=c.mantidos) }}</span>{% endif %}</td>
           <td role="cell" class="status-col-resultado" data-label="{{ t('Resultado') }}"><span class="selo-resultado {{ 'ok' if c.sucesso else 'falha' }}">{% if c.sucesso %}{{ t('Sucesso') }}{% else %}{{ t('Sem preços novos') }}{% endif %}</span></td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
     </div>
+    {% if ciclos|selectattr('mantidos')|list %}<p class="status-nota-tabela">{{ t('“Mantidos” são itens que não vieram numa coleta: eles ficam com o preço anterior, com a data dele, até a próxima coleta trazer um novo.') }}</p>{% endif %}
     {% else %}
       <p class="status status-vazio">{{ t('Ainda não há histórico de coletas registrado.') }}</p>
     {% endif %}

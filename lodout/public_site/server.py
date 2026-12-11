@@ -450,6 +450,12 @@ def _avaliar_inventario(steamid: str) -> dict:
         else:
             row["aviso_dado"] = None
 
+    # Do mais valioso ao mais barato; sem preço no fim (11/12).
+    avaliacao["rows"].sort(key=lambda r: (
+        r.get("price") is None,
+        -((r.get("price") or 0) * (r.get("quantity") or 1)),
+    ))
+
     # Totais
     t = avaliacao["totals"]
     total_bruto = t.get("market", 0.0)
@@ -969,6 +975,12 @@ def create_app() -> Flask:
         todos = ([c for c in sem_categoria if c.get("category") == categoria]
                  if categoria else sem_categoria)
         total_geral = len(sem_categoria)
+        # Número principal da linha de status (11/12): os itens com nota da
+        # lista padrão (o mesmo da aba "Todas" sem filtro), e não o scan
+        # inteiro -- a home mostrava 278, 246 e 32.550 sem dizer de onde.
+        n_na_lista = (len(sem_categoria) if sem_filtros_scan
+                      else (len(_sem_categoria_padrao(scan, base_candidatos))
+                            if scan else 0))
         # Itens coletados que a lista nunca mostra (risco alto de alta
         # artificial, descartados em `buy_candidates`). A linha de status
         # conta o scan inteiro; sem isto ela dizia 183 e a aba "Todas" 173,
@@ -1126,6 +1138,11 @@ def create_app() -> Flask:
                 if scan and catalogo.tem_dados() and sum(_contagem_catalogo_total(nomes_com_nota).values()) > 0
                 else None
             ),
+            n_na_lista=n_na_lista,
+            # Fora da lista sem ser por risco: outras versões (desgaste,
+            # StatTrak) do mesmo skin, que a busca continua mostrando.
+            n_repetidos=max(0, (len(scan["results"]) if scan else 0)
+                            - ocultos_risco - n_na_lista),
             categorias=sorted(set(scan_targets.SCAN_BY_CATEGORY.keys())
                               | set(contagem_abas.keys())),
             **_abas_categoria(sorted(set(scan_targets.SCAN_BY_CATEGORY.keys())
@@ -1253,6 +1270,7 @@ def create_app() -> Flask:
             visits.registrar_item_aberto(name)
         _enriquecer_com_icone([item])
         hist = _historico_do_item(name)
+        preco_max_hist_fmt = _preco_maximo_historico_fmt(item, hist)
         periodo_arg = request.args.get("periodo", "30")
         periodo_hist = int(periodo_arg) if periodo_arg in ("7", "30", "90") else 30
         hist_pontos = notas_historico.historico_combinado(
@@ -1273,12 +1291,14 @@ def create_app() -> Flask:
             "nota_min": min(notas_h) if notas_h else None,
             "nota_max": max(notas_h) if notas_h else None,
             "nota_delta": nota_delta,
+            "dias_sem_coleta": sum(len(f) for _, f in charts.lacunas_de_coleta(hist_pontos)),
         }
         grafico_duplo_svg = charts.dual_history_chart_svg(
             hist_pontos,
             price_formatter=fmt.brl,
             rotulo_preco=i18n.t("Preço"),
             rotulo_nota=i18n.t("Nota"),
+            rotulo_sem_coleta=i18n.t("Sem coleta"),
             aria_label=i18n.t(
                 "Histórico de preço e nota de {nome} nos últimos {dias} dias",
                 nome=item["name_fmt"], dias=periodo_hist,
@@ -1299,6 +1319,7 @@ def create_app() -> Flask:
             periodo_hist=periodo_hist,
             grafico_duplo_svg=grafico_duplo_svg,
             hist_resumo=hist_resumo,
+            preco_max_hist_fmt=preco_max_hist_fmt,
             outros_desgastes=outros_desgastes,
             url_comparar_desgastes=url_comparar_desgastes,
             similares_comparar=similares_comparar,
@@ -1417,12 +1438,23 @@ def create_app() -> Flask:
                 if not resultado.get("ok"):
                     erro = resultado.get("mensagem", "Erro ao avaliar inventário.")
 
+        # Exemplo de resultado (pedido 11/12): mostra o que a pessoa vai
+        # ver antes de colar o link. Valores fixos e marcados como
+        # exemplo; o líquido passa pela mesma conta da taxa da Steam.
+        exemplo_bruto = 1240.50
+        exemplo = {
+            "itens": 37,
+            "com_nota": 21,
+            "bruto_fmt": fmt.brl(exemplo_bruto),
+            "liquido_fmt": fmt.brl(portfolio.net_proceeds(exemplo_bruto)),
+        }
         return render_template(
             "avaliar.html",
             erro=erro,
             resultado=resultado,
             entrada_usuario=entrada_usuario,
             taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
+            exemplo=exemplo,
         )
 
     @app.route("/comparar")
@@ -2824,6 +2856,12 @@ def create_app() -> Flask:
         ciclos = list(reversed(scan_store.load_historico_ciclos()))
         for c in ciclos:
             c["quando"] = scan_store.idade_txt(c["ts"])
+            # Data e hora exatas por linha (11/12, pedido do usuário): "há
+            # 2 dias" em todas as linhas não separava uma coleta da outra.
+            dt = datetime.fromtimestamp(float(c["ts"]), tz=fmt.FUSO_BR)
+            c["quando_exato"] = (dt.strftime("%b %d, %H:%M") if i18n.ingles()
+                                 else dt.strftime("%d/%m, %Hh%M"))
+            c["quando_iso"] = dt.isoformat(timespec="minutes")
         desde = uptime.no_ar_desde()
         # Visitas fora do /status (05/12, pedido do usuário): ficam no /admin.
         ciclos_ok = sum(1 for c in ciclos if c.get("sucesso"))
@@ -3070,7 +3108,7 @@ def _motivo_fmt(texto: "str | None") -> str:
     última palavra do motivo desce junto ("comprar · +20 pts")."""
     if not texto:
         return ""
-    return _PONTOS_NO_FIM_RE.sub(" · \\1 pts", i18n.traduzir(texto))
+    return _PONTOS_NO_FIM_RE.sub(" · \\1 pts", _janela_do_preco_maximo(i18n.traduzir(texto)))
 
 
 def _tamanho_fmt(bytes_: int) -> str:
@@ -3345,10 +3383,38 @@ def _motivo_pontos(label: "str | None") -> str:
     return _pontos_fmt(m.group(1)) if m else ""
 
 
-def _motivo_sem_pontos(label: "str | None") -> str:
+# Os dois "maiores preços" da nota usam janelas diferentes: o rel_ath
+# olha a série inteira e o drawdown só os últimos 90 dias. Com os rótulos
+# de `signals` ("já registrado" x "recente"), "Está em 3% do maior preço já
+# registrado" e "58% abaixo do maior preço recente" pareciam se contradizer
+# (pedido do usuário, 11/12). Só a exibição muda; `signals` e a nota não.
+_PRECO_MAXIMO_TROCAS = (
+    ("do maior preço já registrado", "do maior preço histórico"),
+    ("maior preço recente", "maior preço dos últimos 90 dias"),
+    ("the recent high", "the 90-day high"),
+)
+_PRECO_HISTORICO_RE = re.compile(
+    r"(?:do maior preço histórico|of the all-time high)$")
+
+
+def _janela_do_preco_maximo(texto: str, preco_max_fmt: "str | None" = None) -> str:
+    for antes, depois in _PRECO_MAXIMO_TROCAS:
+        if antes in texto:
+            texto = texto.replace(antes, depois)
+    if preco_max_fmt and _PRECO_HISTORICO_RE.search(texto):
+        texto = f"{texto} ({preco_max_fmt})"
+    return texto
+
+
+def _motivo_sem_pontos(label: "str | None",
+                       preco_max_fmt: "str | None" = None) -> str:
     """"Mais gente querendo comprar (+20)" -> "Mais gente querendo
-    comprar": no "Por quê" os pontos vão numa etiqueta própria."""
-    return i18n.traduzir(_PONTOS_NO_FIM.sub("", label or ""))
+    comprar": no "Por quê" os pontos vão numa etiqueta própria.
+
+    `preco_max_fmt` (só na página do item) põe o maior preço histórico ao
+    lado do motivo "Está em X% do maior preço histórico"."""
+    return _janela_do_preco_maximo(
+        i18n.traduzir(_PONTOS_NO_FIM.sub("", label or "")), preco_max_fmt)
 
 
 _STATUS_PT = {
@@ -4519,6 +4585,29 @@ def _enriquecer_com_icone(candidatos: list[dict]) -> None:
             if c.get("icon") else None)
 
 
+
+
+def _preco_maximo_historico_fmt(item: dict, hist: "list[dict]") -> "str | None":
+    """Maior preço histórico (em R$ ou na moeda da visita) para pôr ao
+    lado do motivo "Está em X% do maior preço histórico". Só aparece se a
+    série guardada der o MESMO percentual do motivo: com outra cópia da
+    série, o valor ao lado contradiria a frase."""
+    m = None
+    for b in item.get("breakdown") or []:
+        if isinstance(b, dict) and b.get("factor") == "rel_ath":
+            m = re.search(r"(\d+)% do maior preço", str(b.get("label") or ""))
+            break
+    if not m or not hist:
+        return None
+    serie = [{"time": float(p.get("ts") or 0), "price_median": float(p["price"])}
+             for p in hist if isinstance(p, dict) and p.get("price")]
+    try:
+        rta = signals.relative_to_ath(serie)
+    except Exception:
+        return None
+    if not rta or round(rta["pct_of_ath"] * 100) != int(m.group(1)):
+        return None
+    return fmt.brl(rta["ath"])
 
 
 def _historico_do_item(name: str) -> "list[dict]":

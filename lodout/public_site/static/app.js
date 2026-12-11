@@ -18,11 +18,12 @@ var LODOUT_TEXTOS_EN = {
   "Copiado": "Copied",
   "Copiado!": "Copied!",
   "Remover? Essa ação não pode ser desfeita.": "Remove? This cannot be undone.",
-  "Nenhum favorito ainda. Toque na estrela de um item para salvar.": "No favorites yet. Tap the star on an item to save it.",
+  "Você ainda não favoritou nada — toque na estrela de um item.": "You haven’t favorited anything yet — tap the star on an item.",
   "Seu favorito está em outra página da lista:": "Your favorite is on another page of the list:",
   "Seus {n} favoritos estão em outras páginas da lista:": "Your {n} favorites are on other pages of the list:",
   "Comparar ({n}) →": "Compare ({n}) →",
   "Comparar ({n}/{max})": "Compare ({n}/{max})",
+  "Comparar ({n})": "Compare ({n})",
   "Comparar": "Compare",
   "Limite de {max} itens para comparar. Desmarque um para trocar.": "Limit of {max} items to compare. Uncheck one to swap.",
   "Limite de {max} itens para comparar.": "Limit of {max} items to compare.",
@@ -55,6 +56,8 @@ var LODOUT_TEXTOS_EN = {
   "Link do item: {url}": "Item link: {url}",
   "Alerta salvo neste navegador.": "Alert saved in this browser.",
   "Alerta removido.": "Alert removed.",
+  "Atualizar alerta": "Update alert",
+  "Salvar alerta": "Save alert",
   "Preencha um preço ou quantos pontos a nota deve subir.": "Enter a target price or how many points the score should rise.",
   "Seus alertas dispararam": "Your alerts triggered",
   "Preço caiu para {preco} (meta: {meta})": "Price dropped to {preco} (target: {meta})",
@@ -268,7 +271,7 @@ document.addEventListener("error", function (e) {
     if (!texto || !lista) return;
     lista.textContent = "";
     if (!nomes.length) {
-      texto.textContent = lodoutT("Nenhum favorito ainda. Toque na estrela de um item para salvar.");
+      texto.textContent = lodoutT("Você ainda não favoritou nada — toque na estrela de um item.");
       lista.hidden = true;
       return;
     }
@@ -380,7 +383,10 @@ document.addEventListener("error", function (e) {
     var contagem = barra.querySelector(".contagem-comparar");
     if (contagem) contagem.textContent = lista.length;
     var link = barra.querySelector(".link-comparar");
-    if (link) link.href = "/comparar?nomes=" + lista.map(encodeURIComponent).join(",");
+    if (link) {
+      link.href = "/comparar?nomes=" + lista.map(encodeURIComponent).join(",");
+      link.textContent = lodoutT("Comparar ({n})", {n: lista.length});
+    }
   }
   function pintarBotoesComparar(selecionados) {
     document.querySelectorAll(".botao-comparar-item").forEach(function (btn) {
@@ -1029,9 +1035,11 @@ if ("serviceWorker" in navigator) {
   // em vez de deixar na tela o resultado do valor anterior (auditoria
   // 28/11: "abc" e "0" mantinham "Na frente da fila" e o lucro antigo, e
   // "Copiar oferta" copiava o valor velho).
+  var dicaCopiar = document.getElementById("sim-copiar-dica");
   function invalido(sim) {
     input.setAttribute("aria-invalid", sim ? "true" : "false");
     if (btnCopiarSimOferta) btnCopiarSimOferta.disabled = sim;
+    if (dicaCopiar) dicaCopiar.hidden = !sim;
     if (!sim) return;
     if (elFila) {
       elFila.textContent = lodoutT("Valor inválido");
@@ -1047,6 +1055,17 @@ if ("serviceWorker" in navigator) {
       elRetorno.textContent = "";
       elRetorno.className = "simulador-metrica-sub";
     }
+  }
+
+  // Exemplo clicável (11/12): sem fila, o campo começa vazio e o exemplo
+  // só aparecia como texto de fundo. O botão preenche e calcula.
+  var botaoExemplo = box.parentNode && box.parentNode.querySelector(".simulador-usar-exemplo");
+  if (botaoExemplo && input) {
+    botaoExemplo.addEventListener("click", function () {
+      input.value = botaoExemplo.getAttribute("data-valor") || "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+    });
   }
 
   if (input && slider) {
@@ -1197,6 +1216,14 @@ if ("serviceWorker" in navigator) {
     var btnRemover = form.querySelector(".alerta-local-remover");
     var statusEl = form.querySelector(".alerta-local-status");
     var seloEl = document.getElementById("selo-alerta-local");
+    var cardAlerta = document.getElementById("alerta-local");
+    var btnSalvar = form.querySelector(".alerta-local-salvar");
+    // Estado "alerta ativo" (11/12): moldura em destaque e o botão diz
+    // "Atualizar alerta" enquanto houver regra salva para este item.
+    function marcarAtivo(ativo) {
+      if (cardAlerta) cardAlerta.classList.toggle("alerta-local-ativo", ativo);
+      if (btnSalvar) btnSalvar.textContent = lodoutT(ativo ? "Atualizar alerta" : "Salvar alerta");
+    }
 
     function hidratarForm() {
       var todos = lerAlertas();
@@ -1206,6 +1233,7 @@ if ("serviceWorker" in navigator) {
         if (inputNota) inputNota.value = regra.nota_subir ? String(regra.nota_subir) : "";
         if (btnRemover) btnRemover.hidden = false;
         if (seloEl) seloEl.hidden = false;
+        marcarAtivo(true);
         if (statusEl) {
           statusEl.textContent = lodoutT("Alerta ativo: ") + resumirRegra(regra);
           statusEl.hidden = false;
@@ -1256,8 +1284,9 @@ if ("serviceWorker" in navigator) {
       } catch (err) {}
       if (btnRemover) btnRemover.hidden = false;
       if (seloEl) seloEl.hidden = false;
+      marcarAtivo(true);
       if (statusEl) {
-        statusEl.textContent = lodoutT("Alerta salvo neste navegador.") + " " + resumirRegra(todos[nomeItem]);
+        statusEl.textContent = lodoutT("Alerta ativo: ") + resumirRegra(todos[nomeItem]);
         statusEl.hidden = false;
       }
       anunciar("Alerta salvo neste navegador.");
@@ -1272,6 +1301,7 @@ if ("serviceWorker" in navigator) {
         if (inputNota) inputNota.value = "";
         btnRemover.hidden = true;
         if (seloEl) seloEl.hidden = true;
+        marcarAtivo(false);
         if (statusEl) {
           statusEl.textContent = lodoutT("Alerta removido.");
           statusEl.hidden = false;
