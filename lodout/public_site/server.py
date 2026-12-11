@@ -2342,7 +2342,7 @@ def create_app() -> Flask:
     def sitemap():
         base = request.url_root.rstrip("/")
         paginas = ["/", "/privacidade", "/status", "/changelog", "/api",
-                  "/ranking", "/novidades", "/metodo", "/sobre", "/faq",
+                  "/ranking", "/novidades", "/metodo", "/sobre", "/termos", "/transparencia", "/faq",
                   "/glossario", "/como-usar", "/guias", "/caixas", "/capsulas", "/calculadora",
                   *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
@@ -2543,6 +2543,14 @@ def create_app() -> Flask:
     @app.route("/sobre")
     def sobre():
         return render_template("sobre.html")
+
+    @app.route("/termos")
+    def termos():
+        return render_template("termos.html")
+
+    @app.route("/transparencia")
+    def transparencia():
+        return render_template("transparencia.html")
 
     @app.route("/novidades")
     def novidades():

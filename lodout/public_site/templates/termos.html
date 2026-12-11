@@ -1,0 +1,75 @@
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t('Termos de uso') }} — Lodout</title>
+  <meta name="description" content="Os termos de uso do Lodout: o que o serviço é, o que a nota não é e como falar com a gente.">
+  <meta property="og:title" content="Termos de uso — Lodout">
+  <meta property="og:description" content="Os termos de uso do Lodout: o que o serviço é, o que a nota não é e como falar com a gente.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta name="twitter:title" content="Termos de uso — Lodout">
+  <meta name="twitter:description" content="Os termos de uso do Lodout: o que o serviço é, o que a nota não é e como falar com a gente.">
+  <meta property="og:locale" content="pt_BR">
+  <link rel="canonical" href="{{ request.base_url }}">
+  {% include "partials/_head_pwa.html" %}
+  <link rel="alternate" type="application/rss+xml" title="Lodout — Preços e notas" href="{{ url_for('feed') }}">
+  {% include "partials/_styles.html" %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Lodout", "item": {{ request.url_root|tojson }}},
+      {"@type": "ListItem", "position": 2, "name": "Termos de uso", "item": {{ request.base_url|tojson }}}
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-texto">
+    {% include "partials/_aviso_idioma.html" %}
+    <header class="cabecalho-pagina">
+      <h1 class="titulo-pagina">{{ t('Termos de uso') }}</h1>
+      <p class="descricao-pagina">{{ t('Em vigor desde 11 de dezembro de 2026.') }}</p>
+    </header>
+    <p>{{ t('Ao usar o Lodout, você concorda com estes termos. Eles são curtos de propósito.') }}</p>
+
+    <h2 class="secao-titulo">{{ t('O que é o serviço') }}</h2>
+    <p>{{ th('O Lodout é um site grátis, mantido por nokia (pessoa física), que mostra dados do mercado de skins de <span class="sem-quebra">Counter-Strike 2</span>: preços, encomendas, uma nota com o motivo e ferramentas como o simulador e a calculadora. Não vende skins, não guarda itens e não é afiliado à Valve nem à Steam.') }}</p>
+
+    <h2 class="secao-titulo">{{ t('A nota e o simulador') }}</h2>
+    <p>{{ t('A nota resume dados passados de cada item, e o simulador faz contas com os valores que você digita. Nenhum dos dois é previsão de lucro nem recomendação de investimento. A decisão de comprar ou vender, e o risco dela, é sua.') }}</p>
+
+    <h2 class="secao-titulo">{{ t('Preços') }}</h2>
+    <p>{{ t('Os preços vêm de fontes públicas, como o Mercado da Steam e lojas de skins. Eles mudam a todo momento, podem chegar com atraso e podem ter erro. Confira o preço na loja antes de comprar.') }}</p>
+
+    <h2 class="secao-titulo">{{ t('Lojas e links de parceiros') }}</h2>
+    <p>{{ th('A compra feita a partir de um link do Lodout acontece na loja escolhida, sob as regras dela. Alguns links são de afiliado: veja como funcionam na <a href="{v1}">Transparência</a>.', v1=url_for('transparencia')) }}</p>
+
+    <h2 class="secao-titulo">{{ t('Conta e dados') }}</h2>
+    <p>{{ th('O login pela Steam é opcional. O que guardamos e como apagar está na <a href="{v1}">Privacidade</a>.', v1=url_for('privacidade')) }}</p>
+
+    <h2 class="secao-titulo">{{ t('Uso do site e da API') }}</h2>
+    <p>{{ th('Use o site e a <a href="{v1}">API pública</a> dentro dos limites de acesso. Coleta automática em massa pode ser bloqueada.', v1=url_for('api_docs')) }}</p>
+
+    <h2 class="secao-titulo">{{ t('Mudanças nestes termos') }}</h2>
+    <p>{{ th('Se os termos mudarem, a data no topo muda e a mudança aparece em <a href="{v1}">Mudanças</a>.', v1=url_for('changelog_page')) }}</p>
+
+    <h2 class="secao-titulo">{{ t('Contato') }}</h2>
+    <p>{{ th('Dúvida sobre estes termos: <a href="mailto:{v1}">{v1}</a>.', v1="contato@lodout.com") }}</p>
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+</body>
+</html>

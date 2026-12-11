@@ -897,6 +897,25 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `overflow: hidden` e a linha da tabela `content-visibility: auto`,
   que cortam o que passa da borda.
 
+- **Identidade e confiança (11/12, pedido do usuário; `tests/test_identidade.py`).**
+  O site é de pessoa física: assina como **nokia** (nick; o nome real NÃO
+  aparece, nada de empresa nem CNPJ). Contato público: `contato@lodout.com`.
+  Rodapé de toda página: "Lodout — feito por nokia" (link do perfil da
+  Steam), o e-mail, os links Sobre/Método/FAQ (grupo "Entenda") e
+  Privacidade/Termos de uso/Transparência ("Mais") e a frase de
+  não-afiliação à Valve (`rodape-marca`). `/sobre` apresenta em prosa ("Sou
+  o nokia, jogo Counter-Strike 2 e fiz o Lodout pensando na comunidade
+  trader — pra decidir compra e venda de skin com dado, não no escuro.",
+  frase exata do usuário), o que o
+  Lodout é e não é e como se mantém (links de afiliado). `/termos` é
+  datado ("Em vigor desde 11 de dezembro de 2026"): mudou o texto, mude a
+  data e registre no changelog. `/transparencia`: como funcionam os links
+  de afiliado, os critérios para uma loja entrar (proposta de 11/12,
+  aguardando o ok da redação) e o antifraude (nunca senha, código do Steam
+  Guard nem API key; confira lodout.com). Nenhuma dessas páginas nomeia
+  fornecedor de dados. Regra de 20/11 mantida: "Counter-Strike 2" por
+  extenso, nunca "CS2", também na assinatura.
+
 ### Arquitetura da informação (revisão 2026-11-14)
 
 - Tese do site, numa frase: o Lodout analisa o mercado de skins de CS2

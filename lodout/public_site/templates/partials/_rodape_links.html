@@ -50,6 +50,8 @@
     <a href="{{ url_for('api_docs') }}"{% if request.endpoint == 'api_docs' %} aria-current="page"{% endif %}>API</a>
     <a href="{{ url_for('feed') }}">RSS</a>
     <a href="{{ url_for('privacidade') }}"{% if request.endpoint == 'privacidade' %} aria-current="page"{% endif %}>{{ t('Privacidade') }}</a>
+    <a href="{{ url_for('termos') }}"{% if request.endpoint == 'termos' %} aria-current="page"{% endif %}>{{ t('Termos de uso') }}</a>
+    <a href="{{ url_for('transparencia') }}"{% if request.endpoint == 'transparencia' %} aria-current="page"{% endif %}>{{ t('Transparência') }}</a>
   </div>
 </nav>
 {# Visitas em frase de gente ("357 visitas hoje · 8.465 no total") em
@@ -58,7 +60,7 @@
 {%- set _sep = "," if idioma == "en" else "." -%}
 <div class="rodape-base">
   <div class="rodape-autor-apoio">
-    <p class="versao">{{ t('Criado por') }} <a href="https://steamcommunity.com/profiles/76561199685192075" target="_blank" rel="noopener">nokia</a></p>
+    <p class="versao">Lodout — {{ t('feito por') }} <a href="https://steamcommunity.com/profiles/76561199685192075" target="_blank" rel="noopener">nokia</a> · <a href="mailto:contato@lodout.com">contato@lodout.com</a></p>
     <a class="rodape-donate" href="https://steamcommunity.com/tradeoffer/new/?partner=1724926347&amp;token=BF-doIBi" target="_blank" rel="noopener noreferrer" title="{{ t('Presentear o criador com uma skin via troca na Steam') }}">
       <span class="rodape-donate-coracao" aria-hidden="true">{{ icone("coracao") }}</span>
       <span>{{ t('Doação') }}</span>

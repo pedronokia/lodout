@@ -1452,7 +1452,7 @@ def test_rodape_tem_link_changelog_api(client):
 
 def test_rodape_nao_afirma_data_futura(client):
     body = client.get("/").data.decode("utf-8")
-    assert "Criado por" in body
+    assert "Lodout — feito por" in body
     assert "desde novembro de 2026" not in body
 
 
