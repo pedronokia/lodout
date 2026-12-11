@@ -141,16 +141,26 @@ def fatores_completos(r: dict) -> bool:
 
 def completos_primeiro(itens: "list[dict]",
                        universo: "list[dict] | None" = None,
-                       minimo: int = TOP_MIN_COMPLETOS) -> "list[dict]":
+                       minimo: int = TOP_MIN_COMPLETOS,
+                       vagas: "int | None" = None) -> "list[dict]":
     """Itens completos antes dos outros, cada grupo na ordem que já tinha.
 
     `universo` (padrão: os próprios itens) decide a reserva: com menos de
     `minimo` itens completos nele, devolve a lista como veio. Uma aba de
     categoria passa o scan inteiro, para não trocar de regra só porque a
-    aba tem poucos itens completos."""
+    aba tem poucos itens completos.
+
+    Com `vagas` (11/12, lista da home), só os `vagas` primeiros completos
+    vão para a frente; todo o resto (completos ou não) segue na ordem em
+    que veio -- na lista por nota, a partir da vaga 21 volta a ordem da
+    nota para todos."""
     base = itens if universo is None else universo
     if sum(1 for r in base if fatores_completos(r)) < minimo:
         return list(itens)
+    if vagas is not None:
+        frente = [r for r in itens if fatores_completos(r)][:max(0, vagas)]
+        na_frente = {id(r) for r in frente}
+        return frente + [r for r in itens if id(r) not in na_frente]
     completos, outros = [], []
     for r in itens:
         (completos if fatores_completos(r) else outros).append(r)

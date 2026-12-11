@@ -865,7 +865,12 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   corte do drawdown), "historico_velho" = último ponto há 30+ dias);
   campo ausente não conta. `completos_primeiro` põe os completos antes,
   cada grupo na ordem da nota, e só se o scan inteiro tiver 20+
-  completos (ciclo de reserva: ordem pura da nota). Aplicado na lista
+  completos (ciclo de reserva: ordem pura da nota). Na lista da home e na
+  API (`vagas=20`, ajuste aprovado pelo usuário em 11/12) só as 20
+  primeiras vagas são dos completos; da 21ª em diante volta a ordem da
+  nota para todos (`server._candidatos_filtrados` reordena pela posição
+  na nota depois da vaga por skin, que segue escolhendo o desgaste
+  completo da skin). Aplicado na lista
   padrão da home (`dedup_ativo`), em `/api/recommendations`, no top 3 do
   Comparar e no Top 20 que o worker grava (`ranking.save_snapshot`, que
   alimenta "O que mudou no Top 20", a rodada rápida e o para-frente --
