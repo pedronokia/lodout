@@ -23,6 +23,7 @@ ENTRADAS = [
             "Simulador e alerta do item: sem fila de encomendas, um botão testa um valor de exemplo; o \"Copiar oferta\" explica quando liga; o aviso da taxa da Steam ficou mais curto. No alerta, cada campo diz de onde vem o exemplo, e depois de salvar o quadro fica marcado como ativo.",
             "\"Preço em outras lojas\" mostra quanto cada loja está abaixo ou acima da Steam, e os cartões do catálogo dizem \"a partir de\" antes do menor anúncio.",
             "Status: cada coleta mostra dia e hora exatos, a barra ganhou legenda (mais antiga à esquerda) e \"Sem preços novos\" aparece em amarelo, com a explicação de que o site seguiu com os preços guardados. A tabela explica o que são os itens \"mantidos\".",
+            "Avaliar inventário: quando a Steam não está deixando o site ler inventários, a página avisa antes de você colar o link e mostra o exemplo do resultado. Enquanto dura o bloqueio, o site só tenta de novo de tempos em tempos, em vez de a cada pedido.",
         ],
     },
     {

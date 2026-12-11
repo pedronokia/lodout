@@ -20,7 +20,7 @@ import threading
 import time
 
 from lodout import steam_api
-from lodout.public_site import user_portfolio, user_store
+from lodout.public_site import leituras_inventario, user_portfolio, user_store
 
 _logger = logging.getLogger(__name__)
 
@@ -240,14 +240,15 @@ def _gravar_estado(steamid: str, est: dict) -> None:
     user_store.save_user_json(steamid, _KIND_ESTADO, est)
 
 
-def sincronizar(steamid: str) -> dict:
+def sincronizar(steamid: str, origem: str = "login") -> dict:
     """Busca o inventário público e mescla na conta. Devolve o estado.
 
     A mesclagem acontece sob `BEGIN IMMEDIATE` (evita perder custos
     digitados enquanto a Steam respondia) e aborta sem gravar se a conta
     existia ao iniciar e foi excluída (`/conta/excluir`) no meio da busca."""
     existia_antes = user_store.get_user(steamid) is not None
-    status, itens = steam_api.fetch_inventory(steamid)
+    # Ponto único de leitura (11/12): log, placar e bloqueio compartilhado.
+    status, itens = leituras_inventario.ler(steamid, origem)
     est = estado(steamid)
     est.update({"status": status, "ts": time.time(), "em_andamento": False})
     if status == steam_api.INV_OK or status == steam_api.INV_EMPTY:
@@ -323,6 +324,10 @@ def sincronizar_pendentes(ate_ts: float, deve_parar=lambda: False) -> int:
     quantos inventários foram lidos."""
     if steam_api.em_cooldown("inventory"):
         return 0
+    # Bloqueio compartilhado (11/12): sem a vez da sonda, nem mexe no
+    # estado das contas.
+    if not leituras_inventario.pode_consultar():
+        return 0
     agora = time.time()
     feitos = 0
     for steamid in user_store.usuarios_ativos(agora - DIAS_ATIVO * 86400):
@@ -333,7 +338,7 @@ def sincronizar_pendentes(ate_ts: float, deve_parar=lambda: False) -> int:
             continue
         if feitos:
             time.sleep(steam_api.RATE_LIMIT_DELAY_S * _FATOR_PAUSA)
-        est = sincronizar(steamid)
+        est = sincronizar(steamid, origem="worker")
         feitos += 1
         if est.get("status") == steam_api.INV_RATE_LIMITED:
             _logger.warning("Inventários: bloqueio (429); para até a próxima janela")

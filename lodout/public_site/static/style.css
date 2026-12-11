@@ -27262,3 +27262,16 @@ header.topo .nav-principal a.nav-destaque:hover,
 .saude-legenda-cor[hidden] {
   display: none;
 }
+
+/* /avaliar com a leitura de inventários bloqueada pela Steam (11/12): mesmo
+   desenho do aviso da reserva, na largura do painel e com dois parágrafos. */
+.avaliar-bloqueio {
+  max-width: none;
+  margin: 0 0 var(--sp-4);
+}
+.avaliar-bloqueio p {
+  margin: 0;
+}
+.avaliar-bloqueio p + p {
+  margin-top: var(--sp-1);
+}

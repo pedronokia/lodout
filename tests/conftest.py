@@ -157,7 +157,8 @@ def _sem_historico_de_notas_nem_online_de_outro_teste():
     icon_cache.limpar_cache_negativo()
     prices.limpar_cache()
     signals.limpar_cache_metricas()
-    for base in ("notas_historico.sqlite3", "online.sqlite3", "visitas.sqlite3"):
+    for base in ("notas_historico.sqlite3", "online.sqlite3", "visitas.sqlite3",
+                 "leituras_inventario.sqlite3"):
         for extra in ("", "-wal", "-shm"):
             p = paths.DATA_DIR / (base + extra)
             if p.exists():

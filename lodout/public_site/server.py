@@ -18,6 +18,7 @@ import re
 import secrets
 import shutil
 import sqlite3
+import threading
 import time
 # Relógio da medição Server-Timing importado à parte: o roteiro dos testes
 # visuais troca o módulo `time` deste arquivo por um relógio congelado
@@ -58,6 +59,7 @@ from lodout.public_site import (
     afiliados, backtest_diario, buscas, catalogo, changelog, charts, db_backup,
     discord_notify, encomenda,
     erro_stats, estaticos_minificados, fmt, guias, i18n, icon_cache, latencia,
+    leituras_inventario,
     notas_historico, og_cards, online,
     profile_fetcher,
     raridade, rate_limit, reserva,
@@ -395,19 +397,16 @@ def _avaliar_inventario(steamid: str) -> dict:
     if steam_api.em_cooldown("inventory"):
         return {"erro": "steam_rate_limited", "mensagem": "A Steam pediu pausa na leitura de inventários. Tente novamente em alguns minutos."}
 
-    inicio = time.monotonic()
-    status, itens = steam_api.fetch_inventory(steamid)
-    duracao = time.monotonic() - inicio
-    if status != steam_api.INV_OK:
-        _logger.warning(
-            "avaliar: Steam retornou %s em %.1fs", status, duracao)
+    # Leitura pelo ponto único (11/12): log com origem e resultado, placar
+    # do dia e o bloqueio compartilhado com o worker.
+    status, itens = leituras_inventario.ler(steamid, "avaliar")
 
     if status == steam_api.INV_PRIVATE:
         return {"erro": "private", "mensagem": "Este inventário está privado. Na Steam: Perfil → Editar perfil → Privacidade → Inventário: Público."}
     if status == steam_api.INV_EMPTY:
         return {"erro": "empty", "mensagem": "O inventário não tem itens vendíveis no Mercado da Steam (CS2)."}
     if status == steam_api.INV_RATE_LIMITED:
-        return {"erro": "steam_rate_limited", "mensagem": "A Steam bloqueou a leitura (429). Tente novamente mais tarde."}
+        return {"erro": "steam_rate_limited", "mensagem": "A Steam não deixou ler o inventário agora. O Lodout tenta de novo sozinho de tempos em tempos; volte mais tarde."}
     if status == steam_api.INV_TIMEOUT:
         return {"erro": "steam_timeout", "mensagem": "A Steam não respondeu a tempo. Tente novamente em alguns minutos."}
     if status != steam_api.INV_OK or not itens:
@@ -482,15 +481,51 @@ def _avaliar_inventario(steamid: str) -> dict:
     }
 
 
-def _avaliar_com_cache(steamid: str) -> dict:
-    """Wrapper com cache em memória (5 min)."""
-    agora = time.time()
+def _limpar_cache_avaliar(agora: "float | None" = None) -> None:
+    """Apaga da memória toda avaliação com 5 min ou mais (11/12): antes a
+    entrada vencida só deixava de ser usada e ficava no processo até ele
+    reiniciar, o que não batia com a promessa de não guardar dados."""
+    agora = time.time() if agora is None else agora
+    for sid, entry in list(_AVALIAR_CACHE.items()):
+        if agora - entry["ts"] >= _AVALIAR_CACHE_TTL_S:
+            _AVALIAR_CACHE.pop(sid, None)
+
+
+def _expirar_avaliacao(steamid: str, ts: float) -> None:
+    """Chamado pelo timer: apaga a entrada se ainda for a mesma gravação."""
     entry = _AVALIAR_CACHE.get(steamid)
-    if entry and (agora - entry["ts"]) < _AVALIAR_CACHE_TTL_S:
+    if entry is not None and entry["ts"] == ts:
+        _AVALIAR_CACHE.pop(steamid, None)
+
+
+def _bloqueio_para_exibir() -> "dict | None":
+    """Bloqueio da leitura de inventários com a data no idioma da visita."""
+    b = leituras_inventario.bloqueio()
+    if not b:
+        return None
+    dt = datetime.fromtimestamp(b["desde"], tz=fmt.FUSO_BR)
+    return {
+        "desde_txt": (dt.strftime("%b %d, %H:%M") if i18n.ingles()
+                      else dt.strftime("%d/%m, %Hh%M")),
+        "desde_iso": dt.isoformat(timespec="minutes"),
+    }
+
+
+def _avaliar_com_cache(steamid: str) -> dict:
+    """Wrapper com cache em memória (5 min). Cada entrada é apagada aos
+    5 min por um timer e, de garantia, a cada nova avaliação."""
+    agora = time.time()
+    _limpar_cache_avaliar(agora)
+    entry = _AVALIAR_CACHE.get(steamid)
+    if entry:
         return {"cached": True, **entry["data"]}
     resultado = _avaliar_inventario(steamid)
     if resultado.get("ok"):
         _AVALIAR_CACHE[steamid] = {"ts": agora, "data": resultado}
+        timer = threading.Timer(_AVALIAR_CACHE_TTL_S, _expirar_avaliacao,
+                                args=(steamid, agora))
+        timer.daemon = True
+        timer.start()
     return {"cached": False, **resultado}
 
 
@@ -1448,6 +1483,10 @@ def create_app() -> Flask:
             "bruto_fmt": fmt.brl(exemplo_bruto),
             "liquido_fmt": fmt.brl(portfolio.net_proceeds(exemplo_bruto)),
         }
+        # Bloqueio da leitura (11/12): estado compartilhado com o worker,
+        # avisado antes de a pessoa colar o link. Lido depois do POST para
+        # já refletir o resultado desta tentativa.
+        bloqueio = _bloqueio_para_exibir()
         return render_template(
             "avaliar.html",
             erro=erro,
@@ -1455,6 +1494,7 @@ def create_app() -> Flask:
             entrada_usuario=entrada_usuario,
             taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
             exemplo=exemplo,
+            bloqueio=bloqueio,
         )
 
     @app.route("/comparar")
@@ -4081,6 +4121,9 @@ def saude_completa() -> dict:
         # alimenta o alerta de backup atrasado (worker_alert.py).
         "backups": db_backup.idade_dos_backups(),
         "visitas_total": visits.total(),
+        # Leituras de inventário (11/12): bloqueio compartilhado e placar
+        # diário de tentativas/ok/429 por origem (avaliar, login, worker).
+        "inventarios": leituras_inventario.resumo(),
     })
     return dados
 

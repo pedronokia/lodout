@@ -882,6 +882,11 @@ TEXTOS: "dict[str, str]" = {
     'steamcommunity.com/profiles/7656119…': 'steamcommunity.com/profiles/7656119…',
     'Ainda não aceita o endereço com nome (/id/seu-nome). Abra o seu perfil, vá em Inventário e copie o endereço com o número, ou cole só o SteamID64.': 'Custom profile addresses (/id/your-name) are not supported yet. Open your profile, go to Inventory and copy the address with the number, or paste just the SteamID64.',
     'O resultado vem assim': 'This is what the result looks like',
+    # 11/12: leitura de inventário bloqueada pela Steam (/avaliar)
+    'A Steam não está deixando o Lodout ler inventários agora.': 'Steam is not letting Lodout read inventories right now.',
+    'Desde {quando}, as leituras pedidas pelo site voltam recusadas. Você pode tentar, mas o mais provável é não dar certo; o Lodout tenta de novo sozinho de tempos em tempos.': 'Since {quando}, every read the site asks for comes back refused. You can still try, but it will most likely fail; Lodout tries again on its own from time to time.',
+    'Enquanto isso, o exemplo abaixo mostra como o resultado aparece.': 'Meanwhile, the example below shows what the result looks like.',
+    'A Steam não deixou ler o inventário agora. O Lodout tenta de novo sozinho de tempos em tempos; volte mais tarde.': 'Steam did not let us read the inventory right now. Lodout tries again on its own from time to time; please come back later.',
     'Exemplo: 37 itens, valor bruto de {bruto}, líquido de {liquido} depois da taxa da Steam e 21 itens com nota.': 'Example: 37 items, gross value of {bruto}, net {liquido} after the Steam fee, and 21 items with a score.',
     'Depois vem a lista dos seus itens, do mais valioso ao mais barato, cada um com o link para a página dele.': 'Then comes the list of your items, from most to least valuable, each with a link to its page.',
     'coleta completa {quando}': 'full collection {quando}',

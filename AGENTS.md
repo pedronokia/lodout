@@ -811,6 +811,20 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   conta troca "1,234.56" por "1234,56" antes de copiar (a Steam usa
   vírgula).
 
+- **Leituras de inventário (11/12, `public_site/leituras_inventario.py`):**
+  toda leitura (/avaliar, login e worker) passa por `ler(steamid, origem)`,
+  que loga 1 linha com origem e resultado (sem SteamID) e soma num placar
+  diário (`data/leituras_inventario.sqlite3`, 30 dias, só contagens). O
+  mesmo banco guarda o bloqueio compartilhado entre web e worker: começa
+  no 1º 429 e acaba na 1ª resposta sem 429 (ok, vazio ou privado); durante
+  ele, só 1 leitura real a cada 30 min (`INTERVALO_SONDA_S`, web e worker
+  somados), as outras respondem bloqueado sem consultar (`sem_consulta`).
+  O /avaliar avisa o bloqueio antes do formulário e mantém o exemplo à
+  vista. Placar em `/admin/saude` -> `inventarios`. O web só configura o
+  log sob o Gunicorn (`wsgi.configurar_log`), e o modo `logs` do
+  `manutencao-vm` lê também o container web. O `_AVALIAR_CACHE` apaga
+  cada entrada aos 5 min (timer + limpeza a cada avaliação). Mudança no
+  worker só vale com `[restart-worker]`.
 - Melhorias de front-end de 11/12 (pedido do usuário, lista P1-P4):
   "Avaliar" é o 6º link do topo e da barra de baixo (rótulo visível curto,
   "inventário" só no nome acessível, para o topo caber numa linha a 1280 px);

@@ -26,6 +26,14 @@
       <p class="descricao-pagina avaliar-subtitulo">{{ t('Cole o link do seu inventário público da Steam e veja o valor total, preços e notas. Sem login, sem salvar seus dados.') }}</p>
     </header>
 
+    {# Bloqueio da leitura (11/12): a Steam recusa as leituras de inventário
+       que saem do servidor. Avisa antes de a pessoa colar o link; o estado é
+       o mesmo do worker (leituras_inventario.py) e some na primeira leitura
+       que a Steam aceitar. #}
+    {% if bloqueio %}
+    <div class="aviso-reserva avaliar-bloqueio" role="note">{{ icone("aviso") }}<div><p><strong>{{ t('A Steam não está deixando o Lodout ler inventários agora.') }}</strong> {{ t('Desde {quando}, as leituras pedidas pelo site voltam recusadas. Você pode tentar, mas o mais provável é não dar certo; o Lodout tenta de novo sozinho de tempos em tempos.', quando=bloqueio.desde_txt) }}</p><p>{{ t('Enquanto isso, o exemplo abaixo mostra como o resultado aparece.') }}</p></div></div>
+    {% endif %}
+
     {# Três passos (pedido 11/12): quem chegava aqui não sabia que o
        inventário precisa estar público, e o erro só aparecia depois. #}
     <ol class="avaliar-passos" aria-label="{{ t('Como funciona') }}">
@@ -81,8 +89,16 @@
       </form>
     </section>
 
-    {% if not resultado and not erro %}
-    {# Exemplo do resultado: valores fixos, marcados como exemplo. #}
+    {% if erro %}
+    <section class="avaliar-erro" role="alert" aria-live="polite">
+      {{ icone("alerta") }}
+      <p>{{ erro|trad }}</p>
+    </section>
+    {% endif %}
+
+    {% if not (resultado and resultado.ok) and (not erro or bloqueio) %}
+    {# Exemplo do resultado: valores fixos, marcados como exemplo. Com a
+       leitura bloqueada, fica à vista mesmo depois de um erro. #}
     <section class="avaliar-exemplo" aria-labelledby="exemplo-titulo">
       <h2 id="exemplo-titulo" class="avaliar-exemplo-titulo"><span class="avaliar-exemplo-selo">{{ t('Exemplo') }}</span> {{ t('O resultado vem assim') }}</h2>
       <div class="resumo-cards resumo-cards-exemplo" aria-hidden="true">
@@ -109,12 +125,6 @@
     </section>
     {% endif %}
 
-    {% if erro %}
-    <section class="avaliar-erro" role="alert" aria-live="polite">
-      {{ icone("alerta") }}
-      <p>{{ erro|trad }}</p>
-    </section>
-    {% endif %}
 
     {% if resultado and resultado.ok %}
     <section class="avaliar-resumo" aria-labelledby="resumo-titulo">

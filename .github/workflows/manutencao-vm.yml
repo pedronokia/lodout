@@ -25,6 +25,7 @@
 #             as notas ao lado das da Steam de 27/11 e das do Skinstrack. Não
 #             grava scan nem ranking. Chave: segredo CSMARKETAPI_KEY.
 #   csmarket-estado -> cotação e gasto do último ciclo do CSMarketAPI.
+#   logs    -> últimas 150 linhas do worker e (11/12) do web (só leitura).
 #   saude   -> (05/12) o /api/health completo de antes (fonte, créditos,
 #             catálogo, rodadas do Top 20, backups), que saiu do ar público.
 #   chave-deploy -> (05/12, plano plans/pending/repo-privado.md) prepara a
@@ -173,17 +174,21 @@ jobs:
               exit 0
             fi
             if [ "$ACAO" = "logs" ]; then
-              # Só leitura (30/11): as últimas linhas do worker, para ver o
-              # que a Steam respondeu. O log da tarefa é público no GitHub:
-              # webhooks, tokens e chaves são trocados por [oculto].
-              W=$(sudo docker ps -a --format '{{.Names}}' | grep -E 'worker' | head -1)
-              echo "--- container: ${W:-nenhum}"
-              if [ -n "$W" ]; then
-                sudo docker inspect -f 'status={{.State.Status}} iniciado={{.State.StartedAt}} reinicios={{.RestartCount}}' "$W"
-                echo "--- últimas 150 linhas do worker"
-                sudo docker logs --tail 150 "$W" 2>&1 \
-                  | sed -E 's#https://(discord(app)?\.com)/api/webhooks/[^ "]*#[oculto]#g; s#([Tt]oken|[Kk]ey|[Cc]have|[Ss]enha|[Pp]assword|[Ss]ecret)[=: ]+[^ ,"]+#\1=[oculto]#g; s#steamLoginSecure=[^; ]*#[oculto]#g'
-              fi
+              # Só leitura (30/11): as últimas linhas do worker e (11/12) do
+              # web, para ver o que a Steam respondeu (o web loga cada
+              # leitura de inventário do /avaliar e do login, sem SteamID).
+              # O log da tarefa fica no GitHub: webhooks, tokens e chaves
+              # são trocados por [oculto].
+              for papel in worker web; do
+                C=$(sudo docker ps -a --format '{{.Names}}' | grep -E -- "-${papel}-[0-9]+$" | head -1)
+                echo "--- container ($papel): ${C:-nenhum}"
+                if [ -n "$C" ]; then
+                  sudo docker inspect -f 'status={{.State.Status}} iniciado={{.State.StartedAt}} reinicios={{.RestartCount}}' "$C"
+                  echo "--- últimas 150 linhas do $papel"
+                  sudo docker logs --tail 150 "$C" 2>&1 \
+                    | sed -E 's#https://(discord(app)?\.com)/api/webhooks/[^ "]*#[oculto]#g; s#([Tt]oken|[Kk]ey|[Cc]have|[Ss]enha|[Pp]assword|[Ss]ecret)[=: ]+[^ ,"]+#\1=[oculto]#g; s#steamLoginSecure=[^; ]*#[oculto]#g'
+                fi
+              done
               exit 0
             fi
             echo "--- memória"; free -h
