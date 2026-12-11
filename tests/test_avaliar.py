@@ -37,12 +37,14 @@ def test_avaliar_mostra_progresso_e_carrega_js():
     assert 'form.dataset.avaliando' in js
 
 
-def test_avaliar_vanity_url_mostra_erro_no_frontend():
+def test_avaliar_entrada_invalida_mostra_erro_no_frontend():
+    # Desde 11/12 o /id/ é aceito (tests/test_perfil_steam.py); um
+    # endereço que não é de perfil continua recebendo a explicação.
     app = server.create_app()
     app.config["TESTING"] = True
     r = app.test_client().post(
         "/avaliar",
-        data={"steam_input": "https://steamcommunity.com/id/EGOnokia/inventory"},
+        data={"steam_input": "https://steamcommunity.com/groups/lodout"},
     )
 
     assert r.status_code == 200

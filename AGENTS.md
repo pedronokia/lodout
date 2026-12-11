@@ -825,6 +825,22 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `manutencao-vm` lê também o container web. O `_AVALIAR_CACHE` apaga
   cada entrada aos 5 min (timer + limpeza a cada avaliação). Mudança no
   worker só vale com `[restart-worker]`.
+  **Endereço com nome no /avaliar (11/12, `public_site/perfil_steam.py`):**
+  `/id/seu-nome` vira SteamID64 pelo ResolveVanityURL da API oficial
+  (api.steampowered.com segue respondendo do servidor). A chave é o
+  segredo STEAM_WEB_API_KEY -> `LODOUT_STEAM_WEB_API_KEY`, injetada só no
+  web pelo `deploy.yml` (deploy e rollback), como a senha do admin: não
+  vai para `.env`; um `--force-recreate web` fora do deploy a apaga (regra
+  10) e o /avaliar volta a pedir o link com número. A chave vai na URL da
+  chamada: o log diz só o resultado, sem URL, nome nem SteamID. Nada é
+  guardado (sem cache da resolução). Nome fora do formato da Steam
+  (2-32 caracteres de letras, números, `_`, `-`) responde "não achamos
+  esse perfil" sem chamada; com a leitura bloqueada a resolução continua,
+  porque só ela separa o nome inexistente (erro de perfil) do válido
+  (aviso de bloqueio), e não gasta a sonda de 30 min. Teste de 11/12
+  (workflow `teste-csmarketapi` modo `steamwebapi`, no branch): a chave
+  comum NÃO lê inventário de CS2 pela API oficial
+  (`GetInventoryItemsWithDescriptions` devolve `{}`).
 - Melhorias de front-end de 11/12 (pedido do usuário, lista P1-P4):
   "Avaliar" é o 6º link do topo e da barra de baixo (rótulo visível curto,
   "inventário" só no nome acessível, para o topo caber numa linha a 1280 px);
