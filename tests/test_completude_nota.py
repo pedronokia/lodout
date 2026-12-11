@@ -176,20 +176,29 @@ def test_item_da_expansao_mostra_o_que_falta_sem_citar_a_steam(
         tmp_path, monkeypatch):
     c = _cliente(tmp_path, monkeypatch, _scan_misto())
     pagina = c.get("/item/AK-47 | Frontside Misty (Field-Tested)").data.decode("utf-8")
-    selo = pagina.split('class="selo-confianca-baixa"', 1)[1].split("</span>", 1)[0]
-    assert "Histórico de preço curto: 9 dias, desde" in selo
-    assert "Sem a fila de encomendas" in selo
-    assert "Sem as vendas do dia" in selo
-    assert "Steam" not in selo
-    assert "Dado limitado" in selo
+    # O selo leva ao bloco visível logo abaixo do resumo da nota.
+    assert 'class="selo-confianca-baixa selo-dado-link" href="#dado-da-nota"' in pagina
+    bloco = pagina.split('id="dado-da-nota"', 1)[1].split("</div>", 1)[0]
+    assert "Histórico de preço curto: 9 dias, desde" in bloco
+    assert "Sem a fila de encomendas" in bloco
+    assert "Sem as vendas do dia" in bloco
+    assert "Steam" not in bloco
+    assert "Dado limitado" in bloco
+    # Texto à vista, não num atributo: cada frase é um parágrafo.
+    assert '<p class="card-dado-nota-frase">Histórico de preço curto' in bloco
+    # O bloco fica no resumo da nota, antes do "Por quê".
+    assert pagina.index('id="dado-da-nota"') < pagina.index('id="por-que"')
 
 
 def test_item_com_historico_longo_e_fatores_faltando_tem_nota_parcial(
         tmp_path, monkeypatch):
     c = _cliente(tmp_path, monkeypatch, _scan_misto())
     pagina = c.get("/item/AWP | Atheris (Factory New)").data.decode("utf-8")
-    assert 'class="selo-confianca-baixa selo-nota-parcial"' in pagina
-    assert ">Nota parcial</span>" in pagina
+    assert 'class="selo-confianca-baixa selo-nota-parcial selo-dado-link"' in pagina
+    assert ">Nota parcial</a>" in pagina
+    bloco = pagina.split('id="dado-da-nota"', 1)[1].split("</div>", 1)[0]
+    assert "Sem a fila de encomendas" in bloco
+    assert "Nota parcial" in bloco
     assert "Histórico de preço curto" not in pagina
 
 
@@ -205,9 +214,31 @@ def test_selo_em_ingles(tmp_path, monkeypatch):
     pagina = c.get("/item/AK-47 | Frontside Misty (Field-Tested)").data.decode("utf-8")
     assert "Short price history: 9 days, since" in pagina
     assert "Without the buy order queue" in pagina
-    assert ">Limited data</span>" in pagina
+    assert ">Limited data</a>" in pagina
     parcial = c.get("/item/AWP | Atheris (Factory New)").data.decode("utf-8")
-    assert ">Partial score</span>" in parcial
+    assert ">Partial score</a>" in parcial
+    busca = c.get("/?q=frontside").data.decode("utf-8")
+    assert ">Limited data</span></button>" in busca
+    assert ">Close</button>" in busca
+
+
+def test_busca_abre_o_texto_do_selo_ao_tocar(tmp_path, monkeypatch):
+    # No celular o `title` não aparece (11/12): o selo é um botão que abre
+    # um popover com as mesmas frases, na lista e nos cartões.
+    c = _cliente(tmp_path, monkeypatch, _scan_misto())
+    for ver, onde in (("lista", "lista"), ("vitrine", "cartao")):
+        pagina = c.get(f"/?q=frontside&ver={ver}").data.decode("utf-8")
+        assert f'popovertarget="selo-dado-{onde}-' in pagina
+        assert '<button type="button" class="selo-confianca-baixa selo-dado-botao" popovertarget="selo-dado-' in pagina
+        pid = pagina.split('popovertarget="', 1)[1].split('"', 1)[0]
+        painel = pagina.split(f'id="{pid}" popover', 1)[1].split("</div>", 1)[0]
+        assert '<p class="selo-dado-titulo">Dado limitado</p>' in painel
+        assert "Histórico de preço curto: 9 dias, desde" in painel
+        assert "Sem a fila de encomendas" in painel
+        assert "Steam" not in painel
+        assert f'popovertarget="{pid}" popovertargetaction="hide">Fechar</button>' in painel
+    parcial = c.get("/?q=atheris").data.decode("utf-8")
+    assert "selo-confianca-baixa selo-dado-botao selo-nota-parcial" in parcial
 
 
 # ── worker: Top 20 gravado ──────────────────────────────────────────

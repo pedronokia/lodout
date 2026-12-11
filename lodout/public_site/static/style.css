@@ -27283,3 +27283,100 @@ header.topo .nav-principal a.nav-destaque:hover,
 .avaliar-bloqueio p + p {
   margin-top: var(--sp-1);
 }
+
+/* === O QUE FALTA NA NOTA (11/12) ===
+   "Dado limitado" / "Nota parcial": o texto ficava só no `title` e não
+   aparecia no celular. Na lista, nos cartões e no Comparar o selo é um
+   botão que abre um painel `popover` (camada de cima: o cartão e a linha
+   da tabela não o cortam); na página do item o texto fica à vista, logo
+   abaixo do resumo da nota (`.card-dado-nota`). */
+.selo-dado-botao {
+  appearance: none;
+  background: transparent;
+  line-height: inherit;
+  cursor: pointer;
+}
+.selo-dado-botao:hover,
+.selo-dado-botao:focus-visible {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+@media (pointer: coarse) {
+  .selo-dado-botao { min-height: 24px; }
+}
+.selo-dado-painel { display: none; }
+.selo-dado-painel:popover-open {
+  display: block;
+  position: fixed;
+  inset: auto 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px;
+  width: auto;
+  max-width: 420px;
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  margin: 0 auto;
+  padding: 14px 16px;
+  overflow: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+@media (min-width: 641px) {
+  .selo-dado-painel:popover-open {
+    inset: 0;
+    width: min(420px, calc(100vw - 32px));
+    margin: auto;
+  }
+}
+.selo-dado-painel::backdrop { background: rgba(0, 0, 0, 0.4); }
+.selo-dado-titulo {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.selo-dado-frase {
+  margin: 0 0 6px;
+  color: var(--text-muted);
+}
+.selo-dado-fechar {
+  min-height: 32px;
+  margin-top: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+.selo-dado-fechar:hover { border-color: var(--border-strong); }
+
+.selo-dado-link { text-decoration: none; }
+.selo-dado-link:hover { border-color: var(--border-strong); color: var(--text); }
+
+.pagina-item .resumo-cards-item .card-dado-nota {
+  color: var(--text);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+.pagina-item .resumo-cards-item .card-dado-nota .card-dado-nota-titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 2px;
+  font-weight: 600;
+}
+.card-dado-nota-titulo .icone-ui { width: 0.95em; height: 0.95em; }
+.pagina-item .resumo-cards-item .card-dado-nota .card-dado-nota-frase {
+  margin: 0;
+  color: var(--text-muted);
+}
+.pagina-item .resumo-cards-item .card-dado-nota .card-dado-nota-frase + .card-dado-nota-frase {
+  margin-top: 4px;
+}

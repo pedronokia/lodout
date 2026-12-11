@@ -1,0 +1,22 @@
+{#- Selo "Dado limitado" / "Nota parcial" com o que falta na nota (11/12).
+    O texto ficava só no `title` e, no celular, não aparecia. Agora o selo
+    é um botão que abre um painel `popover` nativo: abre ao tocar ou com
+    Enter, fecha ao tocar fora, com Esc ou com "Fechar", sem JavaScript.
+    O popover vai para a camada de cima da página, então o painel não é
+    cortado pelo cartão (`overflow: hidden`) nem pela linha da tabela
+    (`content-visibility`). O `title` fica para o navegador sem popover.
+    `onde` separa os ids quando o mesmo item aparece duas vezes. -#}
+{% from "partials/_icons.html" import icone %}
+{% macro selo_dado(c, onde) -%}
+{%- if c.confianca_baixa or c.nota_parcial -%}
+{%- set texto = c.dado_frases|map('trad')|join(' ') -%}
+{%- set rotulo = t('Dado limitado') if c.confianca_baixa else t('Nota parcial') -%}
+{%- set pid = 'selo-dado-' ~ onde ~ '-' ~ (c.name|id_html) -%}
+<button type="button" class="selo-confianca-baixa selo-dado-botao{{ '' if c.confianca_baixa else ' selo-nota-parcial' }}" popovertarget="{{ pid }}" title="{{ texto }}">{% if c.confianca_baixa %}{{ icone("dado-limitado") }}{% endif %}<span class="selo-dado-rotulo">{{ rotulo }}</span></button>
+<div class="selo-dado-painel" id="{{ pid }}" popover role="note" aria-label="{{ rotulo }}">
+  <p class="selo-dado-titulo">{{ rotulo }}</p>
+  {% for frase in c.dado_frases %}<p class="selo-dado-frase">{{ frase|trad }}</p>{% endfor %}
+  <button type="button" class="selo-dado-fechar" popovertarget="{{ pid }}" popovertargetaction="hide">{{ t('Fechar') }}</button>
+</div>
+{%- endif -%}
+{%- endmacro %}
