@@ -235,6 +235,15 @@
     if (fecharBtn) {
       fecharBtn.addEventListener("click", fecharSpotlight);
     }
+    // Links que abrem a busca (11/12: passo 1 do "Como funciona" da home).
+    // Sem JS, o link segue para o catálogo, onde a busca também funciona.
+    var abreBusca = document.querySelectorAll("[data-abrir-busca]");
+    for (var ab = 0; ab < abreBusca.length; ab++) {
+      abreBusca[ab].addEventListener("click", function (e) {
+        e.preventDefault();
+        if (overlay.hidden) abrirSpotlight();
+      });
+    }
     // Toque fora da janela fecha (27/11: no celular não havia como sair
     // sem o botão quando ele ficava fora da tela).
     overlay.addEventListener("click", function (e) {

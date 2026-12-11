@@ -34,7 +34,7 @@
       {
         "@type": "Question",
         "name": "O que a nota do Lodout mede?",
-        "acceptedAnswer": {"@type": "Answer", "text": "Um número que resume dados de mercado de um item (quanto maior, mais fatores positivos): facilidade de comprar e vender, preço em relação ao habitual, tendência, se a caixa ainda sai no jogo e alta rápida demais (tratada como risco)."}
+        "acceptedAnswer": {"@type": "Answer", "text": "Um número que resume dados de mercado de um item (quanto maior, mais fatores positivos): facilidade de comprar e vender, procura (encomendas contra anúncios), tendência de preço, vendas do dia, distância do maior preço, se a caixa ainda sai no jogo e alta rápida demais (tratada como risco)."}
       },
       {
         "@type": "Question",
@@ -64,14 +64,17 @@
       <h1 class="titulo-pagina">{{ t('Como funciona a nota') }}</h1>
       <p class="descricao-pagina">{{ t('O que ela mede e o que ela não é.') }}</p>
     </header>
+    {#- Lista conferida contra signals.py em 11/12 (auditoria): "vendas
+        perto do preço anunciado" e "preço em relação ao habitual" eram o
+        fator da mediana, que saiu da nota em 22/11. -#}
     <section class="metodo-secao metodo-sinais">
       <h2 class="secao-titulo">{{ t('O que a nota mede') }}</h2>
       <p class="metodo-intro">{{ t('Um resumo dos dados de mercado do item, recalculado a cada coleta. Quanto maior, mais fatores positivos. Os principais:') }}</p>
       <ul class="metodo-sinais-lista">
         <li>{{ th('<strong>Facilidade de comprar e vender</strong>: distância entre a maior oferta de compra e o menor anúncio, e se há mais compradores que vendedores.') }}</li>
         <li>{{ th('<strong>Tendência</strong> dos últimos dias. Em caixas e cápsulas, conta também subir ou cair em todos os períodos, de um dia a um mês.') }}</li>
-        <li>{{ th('<strong>Vendas</strong> perto do preço anunciado e distância do maior preço registrado.') }}</li>
-        <li>{{ th('<strong>Caixas e cápsulas</strong>: se ainda saem no jogo e o nível do preço.') }}</li>
+        <li>{{ th('<strong>Vendas do dia</strong>: item muito negociado soma pontos. E a <strong>distância do maior preço</strong>, dos últimos 90 dias e do histórico.') }}</li>
+        <li>{{ th('<strong>Caixas e cápsulas</strong>: se ainda saem no jogo, há quanto tempo saíram e o nível do preço.') }}</li>
         <li>{{ th('<strong>Alta rápida demais</strong>: conta como risco, não bônus.') }}</li>
       </ul>
       <div class="metodo-exemplo">

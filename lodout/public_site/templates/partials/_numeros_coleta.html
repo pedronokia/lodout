@@ -1,0 +1,21 @@
+{#- Números do site com a mesma redação na home e no /status (auditoria de
+    11/12). `numeros` e `frescor` vêm de server._numeros_do_site e
+    server._frescor_coleta. -#}
+{#- O rótulo diz só a idade, sem "atrasada": o atraso é dito uma vez, pela
+    faixa da home e pela frase do /status (regra de 28/11); aqui ele aparece
+    só na cor âmbar. -#}
+{% macro rotulo_frescor(frescor) -%}
+{{ t('Coleta completa de preços {quando}', quando=frescor.quando|trad) }}
+{%- endmacro %}
+
+{% macro explica_numeros(numeros) %}
+<ul class="numeros-explica">
+  <li><strong>{{ numeros.na_lista|milhar }}</strong> {{ tn('item com nota na lista', 'itens com nota na lista', numeros.na_lista) }}: {{ t('uma versão de cada skin.') }}{% if numeros.repetidos %} {{ tn('{n} outra versão (desgaste, StatTrak) fica só na busca.', '{n} outras versões (desgaste, StatTrak) ficam só na busca.', numeros.repetidos, n=numeros.repetidos|milhar) }}{% endif %}{% if numeros.ocultos_risco %} ({{ t('{n} fora da lista por', n=numeros.ocultos_risco) }} <a href="{{ url_for('glossario') }}#termo-risco" title="{{ t('Itens com risco alto de alta artificial ficam fora da lista') }}">{{ t('risco alto') }}</a>){% endif %}</li>
+  {% if numeros.coleta_completa %}
+  <li><strong>{{ numeros.coleta_completa|milhar }}</strong> {{ tn('item na coleta completa', 'itens na coleta completa', numeros.coleta_completa) }}: {{ t('preço, encomendas e vendas do dia, todo dia. Os outros itens com nota usam o histórico de preço guardado e mostram um selo dizendo o que falta na nota.') }}</li>
+  {% endif %}
+  {% if numeros.acompanhados %}
+  <li><strong>{{ numeros.acompanhados|milhar }}</strong> {{ t('itens acompanhados no catálogo: todos os itens com preço, com ou sem nota. Os sem nota aparecem na busca.') }}</li>
+  {% endif %}
+</ul>
+{% endmacro %}

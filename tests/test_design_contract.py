@@ -841,7 +841,10 @@ def test_status_nao_diz_operacional_com_coleta_atrasada():
     from pathlib import Path
     html = (Path(__file__).resolve().parents[1] / "lodout" / "public_site"
             / "templates" / "status.html").read_text(encoding="utf-8")
-    assert "{% if coleta_atrasada %}" in html and "atraso nas páginas" in html
+    # 11/12: o atraso vem da idade da coleta completa (`frescor`), com o
+    # mesmo critério da faixa da home.
+    assert "{% if frescor_atrasada and frescor_quando %}" in html and "atraso nas páginas" in html
+    assert "Preços em dia" not in html
 
 
 def test_polimento_29_11_cobalto_so_em_acao_e_nota_em_anel():

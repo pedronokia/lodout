@@ -48,7 +48,9 @@
         <span class="avaliar-passo-num" aria-hidden="true">2</span>
         <div>
           <strong>{{ t('Cole o link') }}</strong>
-          <p>{{ t('O link do seu perfil ou do inventário, com o número que começa em 7656119.') }}</p>
+          {#- Alinhado com a ajuda do campo (11/12, auditoria): o passo pedia
+              só o link com número, mas o campo também aceita /id/seu-nome. -#}
+          <p>{{ t('O endereço do seu perfil ou do inventário na Steam, com nome (/id/seu-nome) ou com número (/profiles/7656119…), ou só o SteamID64.') }}</p>
         </div>
       </li>
       <li class="avaliar-passo">
@@ -84,7 +86,7 @@
           </div>
           <button type="submit" class="avaliar-botao">{{ icone("lupa") }}<span>{{ t('Avaliar') }}</span></button>
         </div>
-        <p id="steam-ajuda" class="avaliar-ajuda">{{ t('Vale o endereço do perfil ou do inventário, com nome (/id/seu-nome) ou com número (/profiles/7656119...), ou só o SteamID64.') }}</p>
+        <p id="steam-ajuda" class="avaliar-ajuda">{{ t('Exemplos: steamcommunity.com/id/seu-nome, steamcommunity.com/profiles/76561198… ou 76561198…') }}</p>
         <p class="avaliar-progresso" data-avaliar-progresso role="status" aria-live="polite"></p>
       </form>
     </section>

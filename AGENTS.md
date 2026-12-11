@@ -916,6 +916,37 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   fornecedor de dados. Regra de 20/11 mantida: "Counter-Strike 2" por
   extenso, nunca "CS2", também na assinatura.
 
+- **Apresentação da home e números coerentes (11/12, auditoria de
+  confiança; `tests/test_apresentacao_home.py`).** Acima da lista, no
+  `header.home-tese`: a promessa ("Nota explicada pra cada skin de
+  Counter-Strike 2: preço, histórico e o porquê da nota, pra decidir compra
+  e venda com dado, não no escuro."), três números em `dl.home-numeros`
+  (itens com nota na lista; "Todo dia" + a idade da coleta completa; "Cada
+  ponto" da nota tem o motivo) e "Como funciona" em 3 passos
+  (`ol.home-passos`; o link "busca" abre o spotlight por `data-abrir-busca`
+  em `busca_topo.js`). No celular os números são linhas, não cartões, para
+  a lista começar antes do que começava. **Os números vêm de
+  `server._numeros_do_site` e a idade de `server._frescor_coleta`, com a
+  MESMA redação na home e no /status** (`partials/_numeros_coleta.html`:
+  `rotulo_frescor`, `explica_numeros`): `na_lista` = aba "Todas" (uma versão
+  por skin), `coleta_completa` = alvos do último ciclo (preço, encomendas,
+  vendas do dia), `acompanhados` = catálogo + itens com nota. Número novo
+  numa das duas páginas? Defina-o ali, com o que ele conta. O rótulo de
+  frescor é só a idade ("Coleta completa de preços há X", de `scan["ts"]`,
+  sem "atrasada": o atraso é dito uma vez, regra de 28/11, e aparece na cor
+  âmbar); "Preços em dia" saiu do selo do /status. O rodapé segue com
+  "Dados atualizados" (mtime do arquivo, que inclui a rodada do Top 20).
+  "EMA" sai do texto do visitante em `i18n.sem_jargao` (dentro de
+  `traduzir`, nos dois idiomas); o rótulo em `signals` não muda. O
+  percentual da tendência diz "na última coleta". Também em 11/12: o passo
+  2 do /avaliar aceita os mesmos formatos da ajuda do campo; a lista de
+  fatores e o FAQ (JSON-LD) do Método foram conferidos contra
+  `signals.py` (sem "preço em relação ao habitual" nem "vendas perto do
+  preço anunciado", que eram o fator da mediana); a Privacidade promete só
+  o que é feito (IP do limite de acessos só na memória, contagem mensal
+  com código embaralhado, buscas sem resultado contadas, `pref_idioma`
+  grava também o português).
+
 ### Arquitetura da informação (revisão 2026-11-14)
 
 - Tese do site, numa frase: o Lodout analisa o mercado de skins de CS2

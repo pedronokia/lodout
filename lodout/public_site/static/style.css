@@ -27380,3 +27380,172 @@ header.topo .nav-principal a.nav-destaque:hover,
 .pagina-item .resumo-cards-item .card-dado-nota .card-dado-nota-frase + .card-dado-nota-frase {
   margin-top: 4px;
 }
+
+/* === Apresentação da home (11/12): promessa, três números e "Como
+   funciona". Compacta e móvel primeiro; o computador ganha as colunas no
+   bloco min-width: o último bloco max-width: 640px fica com o topo. === */
+.pagina-inicial .home-tese .home-tese-texto {
+  color: var(--text);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  margin: var(--sp-2, 8px) 0 4px;
+  max-width: 60ch;
+}
+.pagina-inicial .home-tese .home-tese-aviso {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  margin: 0 0 12px;
+  max-width: 70ch;
+}
+.pagina-inicial .home-tese .home-tese-aviso strong { color: var(--text); font-weight: 600; }
+.pagina-inicial .home-numeros {
+  margin: 0 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+/* Celular: uma linha por número (valor à esquerda, rótulo ao lado), para
+   a apresentação caber antes do destaque do dia. */
+.pagina-inicial .home-numero {
+  display: grid;
+  grid-template-columns: 6.2em minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: baseline;
+  padding: 7px 12px;
+  min-width: 0;
+}
+.pagina-inicial .home-numero + .home-numero { border-top: 1px solid var(--border); }
+.pagina-inicial .home-numero dt,
+.pagina-inicial .home-numero dd { margin: 0; }
+.pagina-inicial .home-numero-valor {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  color: var(--text-bright);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.pagina-inicial .home-numero-principal .home-numero-valor { font-size: var(--fs-md); }
+.pagina-inicial .home-numero-rotulo {
+  grid-column: 2;
+  color: var(--text);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+.pagina-inicial .home-numero-sub {
+  grid-column: 2;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  line-height: 1.35;
+}
+.pagina-inicial .home-numero-sub a { color: var(--accent); }
+.pagina-inicial .home-numero-atrasado .home-numero-frescor { color: var(--warn); }
+.pagina-inicial .home-numeros-detalhe {
+  margin: 0 0 12px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.pagina-inicial .home-numeros-detalhe summary {
+  cursor: pointer;
+  color: var(--accent);
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+}
+.numeros-explica {
+  margin: 6px 0 0;
+  padding-left: 1.1em;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.numeros-explica li { margin: 2px 0; }
+.numeros-explica strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.pagina-inicial .home-passos-titulo {
+  margin: 4px 0 6px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.pagina-inicial .home-passos {
+  margin: 0 0 10px;
+  padding-left: 1.4em;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.pagina-inicial .home-passos li { margin: 2px 0; padding-left: 2px; }
+.pagina-inicial .home-passos li::marker { color: var(--text); font-weight: 700; }
+.pagina-inicial .home-passos a { color: var(--accent); }
+.pagina-status .numeros-explica,
+.status-numeros .numeros-explica { font-size: var(--fs-sm); }
+
+@media (min-width: 641px) {
+  .pagina-inicial .home-numeros {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 860px;
+    border: 0;
+    background: none;
+  }
+  .pagina-inicial .home-numero {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .pagina-inicial .home-numero + .home-numero { border-top: 1px solid var(--border); }
+  .pagina-inicial .home-numero-valor { order: 1; font-size: var(--fs-lg); }
+  .pagina-inicial .home-numero-principal .home-numero-valor { font-size: var(--fs-xl); }
+  .pagina-inicial .home-numero-rotulo { order: 2; font-size: var(--fs-sm); }
+  .pagina-inicial .home-numero-sub { order: 3; margin-top: 4px; font-size: var(--fs-xs); }
+  .pagina-inicial .home-numero-atrasado { border-color: var(--warn); }
+  .pagina-inicial .home-passos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 24px;
+    max-width: 860px;
+    padding-left: 0;
+    list-style: none;
+    counter-reset: passo;
+  }
+  .pagina-inicial .home-passos li { counter-increment: passo; padding-left: 0; }
+  .pagina-inicial .home-passos li::before {
+    content: counter(passo) ". ";
+    color: var(--text);
+    font-weight: 700;
+  }
+}
+/* Celular: os dois links do guia ficam lado a lado ou um embaixo do outro,
+   sem o "·" sobrando no fim da linha. */
+@media not all and (min-width: 641px) {
+  .pagina-inicial .home-tese .home-tese-guia {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 14px;
+    margin-top: 0;
+  }
+  .pagina-inicial .home-tese .home-tese-guia .home-tese-sep { display: none; }
+  .pagina-inicial .home-tese .home-tese-guia .link-com-seta { min-height: 32px; }
+  .pagina-inicial .home-tese .home-passos-titulo { margin-top: 10px; }
+}
+/* /status: o que cada número conta (11/12), mesma redação da home. */
+.status-numeros { margin: 8px 0 24px; }
+.status-numeros .status-numeros-frescor {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+.status-numeros .status-numeros-atrasada { color: var(--warn); }
+/* Percentual da tendência com rótulo à vista (11/12): "↓ 0,6%" sozinho não
+   dizia desde quando. */
+.icone-tendencia .tendencia-rotulo {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+}

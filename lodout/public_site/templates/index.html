@@ -77,7 +77,7 @@
       {% if c.tendencia in ("alta", "baixa") %}
       {% set _pct = "%.1f"|format(c.variacao_pct|abs) if c.variacao_pct is number else "" %}{% set pct_txt = ((_pct if idioma == "en" else _pct|replace(".", ",")) ~ "%") if _pct else "" %}
       {% set verbo = t("subiu") if c.tendencia == "alta" else t("caiu") %}{% set _tend = t("Preço subiu {pct} desde a coleta anterior", pct=pct_txt) if c.tendencia == "alta" else t("Preço caiu {pct} desde a coleta anterior", pct=pct_txt) %}
-      <span class="icone-tendencia tendencia-{{ c.tendencia }}" title="{{ _tend }}" aria-label="{{ _tend }}">{{ icone("seta-cima" if c.tendencia == "alta" else "seta-baixo") }} {{ pct_txt or verbo|capitalize }}</span>
+      <span class="icone-tendencia tendencia-{{ c.tendencia }}" title="{{ _tend }}" aria-label="{{ _tend }}">{{ icone("seta-cima" if c.tendencia == "alta" else "seta-baixo") }} {{ pct_txt or verbo|capitalize }}{% if pct_txt %} <span class="tendencia-rotulo">{{ t('na última coleta') }}</span>{% endif %}</span>
       {% endif %}
     </td>
     <td class="celula-sparkline" data-label="{{ t('Histórico') }}">
@@ -207,7 +207,7 @@
           {% if c.tendencia in ("alta", "baixa") %}
           {% set _pct = "%.1f"|format(c.variacao_pct|abs) if c.variacao_pct is number else "" %}{% set pct_txt = ((_pct if idioma == "en" else _pct|replace(".", ",")) ~ "%") if _pct else "" %}
           {% set verbo = t("subiu") if c.tendencia == "alta" else t("caiu") %}{% set _tend = t("Preço subiu {pct} desde a coleta anterior", pct=pct_txt) if c.tendencia == "alta" else t("Preço caiu {pct} desde a coleta anterior", pct=pct_txt) %}
-          <span class="icone-tendencia tendencia-{{ c.tendencia }}" title="{{ _tend }}" aria-label="{{ _tend }}">{{ icone("seta-cima" if c.tendencia == "alta" else "seta-baixo") }} {{ pct_txt or verbo|capitalize }}</span>
+          <span class="icone-tendencia tendencia-{{ c.tendencia }}" title="{{ _tend }}" aria-label="{{ _tend }}">{{ icone("seta-cima" if c.tendencia == "alta" else "seta-baixo") }} {{ pct_txt or verbo|capitalize }}{% if pct_txt %} <span class="tendencia-rotulo">{{ t('na última coleta') }}</span>{% endif %}</span>
           {% endif %}
         </span>
         <button type="button" class="botao-favorito" data-favorito="{{ c.name }}" data-favorito-label="{{ c.name_fmt }}" aria-pressed="false" title="{{ t('Favoritar (fica só neste navegador)') }}" aria-label="{{ t('Favoritar {nome}', nome=c.name_fmt) }}">{{ icone("favorito") }}</button>
@@ -322,14 +322,46 @@
        linha, com o link para o Método. #}
     <header class="home-tese">
       <h1 class="home-tese-titulo">{{ th('Antes de comprar uma skin de <span class="sem-quebra">Counter-Strike 2</span>, entenda o preço dela') }}</h1>
-      {# Abertura em 2 frases (crítica 29/11: eram 5 linhas antes do
-         primeiro item). Mantém o que a tese de 22/11 pediu: dados públicos,
-         não vende/compra/intermedia, e nota sem promessa de lucro. #}
+      {# Apresentação (11/12, pedido do usuário): promessa, três números
+         verificáveis e "Como funciona" em 3 passos. Compacta: no celular
+         cabe antes do destaque do dia. Mantém o que a tese de 22/11 pediu
+         (não vende/compra/intermedia; nota sem promessa de lucro). #}
+      {% from "partials/_numeros_coleta.html" import rotulo_frescor, explica_numeros %}
       {% set ns_risco = namespace(tem=false) %}
       {% for c in candidatos if c.pump_risk|risco_nivel != "low" %}{% set ns_risco.tem = true %}{% endfor %}
-      <p class="home-tese-texto">{{ t('Notas, preços e encomendas de cada skin, e o motivo de cada nota, a partir de dados públicos da Steam. O Lodout') }} <strong>{{ t('não vende, compra nem intermedia skins') }}</strong>{{ t(', e a nota não é previsão nem promessa de lucro.') }}{% if ns_risco.tem %} {{ t('O selo de risco indica possível alta artificial.') }}{% endif %} <a class="link-com-seta" href="{{ url_for('metodo') }}">{{ t('Como funciona') }} {{ icone("seta-direita") }}</a></p>
+      <p class="home-tese-texto">{{ th('Nota explicada pra cada skin de <span class="sem-quebra">Counter-Strike 2</span>: preço, histórico e o porquê da nota, pra decidir compra e venda com dado, não no escuro.') }}</p>
+      <p class="home-tese-aviso">{{ t('O Lodout') }} <strong>{{ t('não vende, compra nem intermedia skins') }}</strong>{{ t(', e a nota não é previsão nem promessa de lucro.') }}{% if ns_risco.tem %} {{ t('O selo de risco indica possível alta artificial.') }}{% endif %}</p>
+      {% if scan %}
+      <dl class="home-numeros">
+        <div class="home-numero home-numero-principal">
+          <dt class="home-numero-rotulo">{{ tn('item com nota na lista', 'itens com nota na lista', numeros.na_lista) }}</dt>
+          <dd class="home-numero-valor">{{ numeros.na_lista|milhar }}</dd>
+          {% if numeros.acompanhados %}<dd class="home-numero-sub">{{ t('de {total} acompanhados no catálogo', total=numeros.acompanhados|milhar) }}</dd>{% endif %}
+        </div>
+        <div class="home-numero{{ ' home-numero-atrasado' if frescor and frescor.atrasada else '' }}">
+          <dt class="home-numero-rotulo">{{ t('preços coletados') }}</dt>
+          <dd class="home-numero-valor">{{ t('Todo dia') }}</dd>
+          {% if frescor %}<dd class="home-numero-sub home-numero-frescor">{{ rotulo_frescor(frescor) }}</dd>{% endif %}
+        </div>
+        <div class="home-numero">
+          <dt class="home-numero-rotulo">{{ t('da nota tem o motivo') }}</dt>
+          <dd class="home-numero-valor">{{ t('Cada ponto') }}</dd>
+          <dd class="home-numero-sub"><a href="{{ url_for('metodo') }}">{{ t('Como a nota é calculada') }}</a></dd>
+        </div>
+      </dl>
+      <details class="home-numeros-detalhe">
+        <summary>{{ t('O que cada número conta') }}</summary>
+        {{ explica_numeros(numeros) }}
+      </details>
+      {% endif %}
+      <h2 class="home-passos-titulo">{{ t('Como funciona') }}</h2>
+      <ol class="home-passos">
+        <li>{{ th('Ache a skin na <a href="{v1}" data-abrir-busca>busca</a> ou no <a href="{v2}">ranking</a>.', v1=url_for('index', catalogo='1'), v2=url_for('ranking_page')) }}</li>
+        <li>{{ th('Veja a nota e o <a href="{v1}">porquê de cada ponto</a>.', v1=url_for('metodo')) }}</li>
+        <li>{{ th('Compare preços e <a href="{v1}">simule a venda</a> com a taxa da Steam antes de decidir.', v1=url_for('calculadora_page')) }}</li>
+      </ol>
       {# Guia para quem chega pela primeira vez (pedido do usuário, 26/11). #}
-      <p class="home-tese-guia">{{ t('Novo aqui?') }} <a class="link-com-seta" href="{{ url_for('como_usar') }}">{{ t('Veja como usar o Lodout') }} {{ icone("seta-direita") }}</a> <span class="home-tese-sep" aria-hidden="true">·</span> <a class="link-com-seta" href="{{ url_for('guias_index') }}">{{ t('Guias e ofertas por loja') }} {{ icone("seta-direita") }}</a> <span class="home-tese-sep" aria-hidden="true">|</span> <a class="link-com-seta" href="{{ url_for('avaliar') }}">{{ t('Avaliar inventário') }} {{ icone("seta-direita") }}</a></p>
+      <p class="home-tese-guia">{{ t('Novo aqui?') }} <a class="link-com-seta" href="{{ url_for('como_usar') }}">{{ t('Veja como usar o Lodout') }} {{ icone("seta-direita") }}</a> <span class="home-tese-sep" aria-hidden="true">·</span> <a class="link-com-seta" href="{{ url_for('guias_index') }}">{{ t('Guias e ofertas por loja') }} {{ icone("seta-direita") }}</a></p>
     </header>
     {% include "partials/_aviso_reserva.html" %}
 
@@ -367,16 +399,13 @@
     ) }}
 {% endif %}
 
-    {% if scan or resumo_do_dia %}
-    {# Estado da coleta numa linha leve (2026-11-14) -- era uma caixa com
-       duas barras laranja pra duas frases curtas. #}
+    {% if (proximo_scan and not scan_desatualizado) or resumo_do_dia %}
+    {# Estado da coleta numa linha leve (2026-11-14). Desde 11/12 os números
+       e a idade da coleta ficam na apresentação acima; aqui só o que vem a
+       seguir e o que mudou no Top 20. #}
     <p class="status-coleta {{ 'status-scan-desatualizado' if scan_desatualizado else 'status-scan-recente' }}">
       <span class="status-coleta-ponto" aria-hidden="true"></span>
-      {% if scan %}{# Um número principal (11/12): os itens com nota da lista, o
-         mesmo da aba "Todas"; o total acompanhado vem junto, e a diferença
-         para a coleta é explicada em seguida. #}<span>{% if total_catalogo_notas_txt %}{{ tn('{n} item com nota, de {total} acompanhados', '{n} itens com nota, de {total} acompanhados', n_na_lista, total=total_catalogo_notas_txt) }}{% else %}{{ tn('{n} item com nota', '{n} itens com nota', n_na_lista) }}{% endif %} · {{ t('coleta completa {quando}', quando=idade|trad) }}{% if ocultos_risco %} ({{ t('{n} fora da lista por', n=ocultos_risco) }} <a href="{{ url_for('glossario') }}#termo-risco" title="{{ t('Itens com risco alto de alta artificial ficam fora da lista') }}">{{ t('risco alto') }}</a>){% endif %}{% if n_repetidos %}<span class="status-coleta-explica" title="{{ t('A lista mostra uma versão de cada skin; busque o nome para ver todos os desgastes e o StatTrak.') }}"> · {{ tn('{n} outra versão do mesmo skin fica só na busca', '{n} outras versões do mesmo skin ficam só na busca', n_repetidos) }}</span>{% endif %}</span>{# Com a coleta atrasada, "Próxima atualização: a qualquer momento"
-         prometia o que não vinha (auditoria 28/11: ficou assim por 20 h);
-         a faixa abaixo explica o atraso. #}{% if proximo_scan and not scan_desatualizado %}<span class="badge-cooldown" title="{{ t('A coleta é automática e não depende de visitas, para não sobrecarregar a Steam') }}">{{ t('Próxima atualização: {quando}', quando=proximo_scan|trad) }}</span>{% endif %}{% endif %}
+      {% if proximo_scan and not scan_desatualizado %}<span class="badge-cooldown" title="{{ t('A coleta é automática e não depende de visitas, para não sobrecarregar a Steam') }}">{{ t('Próxima atualização: {quando}', quando=proximo_scan|trad) }}</span>{% endif %}
       {% if resumo_do_dia %}<span class="resumo-do-dia">{% if resumo_do_dia.novos_no_top == 0 %}{{ t('Nenhum item novo entrou no Top 20') }}{% else %}{{ tn('{n} item entrou no Top 20', '{n} itens entraram no Top 20', resumo_do_dia.novos_no_top) }}{% endif %} {{ resumo_do_dia.desde|trad }}</span>{% endif %}
     </p>
     {% endif %}

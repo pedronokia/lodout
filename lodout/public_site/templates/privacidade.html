@@ -45,8 +45,11 @@
        inventário e que tudo era digitado. Desde 15/11 a conta lê o
        inventário PÚBLICO da Steam (inventario.py). Mantenha esta página
        em dia com o que o site guarda de verdade. #}
+    {#- Resumo alinhado com a prática (11/12, auditoria): "nada seu fica no
+        servidor" prometia mais do que a contagem mensal e o limite de
+        acessos descritos abaixo. -#}
     <h2 class="secao-titulo">{{ t('Sem login') }}</h2>
-    <p>{{ t('Nada seu fica no servidor. Sem conta e sem cookie de rastreamento.') }}</p>
+    <p>{{ t('Sem conta, sem cookie de rastreamento e sem seu endereço de internet gravado em disco. O servidor guarda só contagens e códigos embaralhados que não dizem quem você é (pessoas por mês, buscas sem resultado), explicadas em “Cookies e navegador”.') }}</p>
 
     <h2 class="secao-titulo">{{ t('Com login pela Steam') }}</h2>
     <p>{{ th('O login usa o <strong>Steam OpenID</strong>: você entra no site da Steam, nunca digita senha aqui, e recebemos só seu <strong>SteamID64</strong> (um número público). Guardamos:') }}</p>
@@ -62,13 +65,16 @@
     <ul>
       <li>{{ th('<code>session</code>: só com login. Mantém você conectado por até 30 dias (ou até “Sair”) e protege os formulários.') }}</li>
       <li>{{ th('<code>pref_ordenar</code> e <code>pref_ver</code>: lembram como você prefere ver a página inicial, por um ano.') }}</li>
-      <li>{{ th('<code>pref_moeda</code>: a moeda escolhida no topo ou no rodapé (dólar ou euro), por um ano. Escolher “Real” apaga o cookie.') }}</li>
-      <li>{{ th('<code>pref_idioma</code>: o idioma escolhido no topo ou no rodapé (inglês), por um ano. Escolher “Português” apaga o cookie.') }}</li>
+      <li>{{ th('<code>pref_moeda</code>: a moeda escolhida no topo (dólar ou euro), por um ano. Escolher “Real” apaga o cookie.') }}</li>
+      <li>{{ th('<code>pref_idioma</code>: o idioma escolhido no topo ou na sugestão de idioma, por um ano.') }}</li>
     </ul>
     <p>{{ t('Favoritos, comparação, buscas salvas e outras preferências ficam só no seu navegador.') }}</p>
     <p>{{ t('O contador “online” do rodapé usa um código aleatório por aba, enviado uma vez por minuto, sem cookie e sem IP, guardado por no máximo 10 minutos só para contar.') }}</p>
     <p>{{ t('Para saber quantas pessoas diferentes usam o site por mês, cada página aberta vira um código embaralhado a partir do endereço de internet e do navegador, com uma chave aleatória que muda todo mês. O endereço não é guardado. Na virada do mês, a chave e os códigos são apagados e fica só o número de pessoas. Não dá para saber quem é ninguém.') }}</p>
 
+    <p>{{ t('Para limitar excesso de acessos, o servidor conta os pedidos de cada endereço de internet no último minuto. Essa conta fica só na memória, não vai para o disco e some quando o servidor reinicia.') }}</p>
+    <p>{{ t('Termos buscados que não acharam nada são contados, sem dizer quem buscou, para ensinar palavras novas à busca.') }}</p>
+    <p>{{ t('Em “Avaliar inventário”, o resultado fica na memória por 5 minutos e depois é apagado. O SteamID não vai para os registros do servidor.') }}</p>
     <h2 class="secao-titulo">{{ t('Armazenamento') }}</h2>
     <p>{{ t('Banco de dados no servidor do Lodout, com cópia de segurança diária mantida por 7 dias. Não vendemos nem compartilhamos seus dados.') }}</p>
 

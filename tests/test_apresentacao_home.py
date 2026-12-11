@@ -1,0 +1,188 @@
+"""Apresentação da home e coerência interna (auditoria de confiança, 11/12).
+
+- Home: promessa, três números (itens com nota na lista, coleta de preços
+  com a idade, nota com o motivo) e "Como funciona" em 3 passos.
+- Números com a mesma redação na home e no /status.
+- Um rótulo só para a idade da coleta, igual nas duas páginas, sem
+  "Preços em dia" com coleta velha.
+- /avaliar, /metodo e Privacidade dizendo o que o site faz hoje.
+"""
+import json
+import re
+import time
+
+import pytest
+
+from lodout import scan_store
+from lodout.public_site import i18n
+from lodout.public_site.server import create_app
+
+
+@pytest.fixture
+def client():
+    app = create_app()
+    app.config["TESTING"] = True
+    app.jinja_env.auto_reload = True
+    app.jinja_env.cache = {}
+    return app.test_client()
+
+
+def _item(nome, score=80, reasons=None):
+    return {"name": nome, "score": score, "price": 10.0, "case_label": "",
+            "pump_risk": {"level": "low"}, "breakdown": [],
+            "reasons": reasons or []}
+
+
+def _cenario(tmp_path, monkeypatch, idade_h=15.0, intervalo_h="24",
+             alvos=288, resultados=None):
+    """Scan com `idade_h` horas e um ciclo com `alvos` itens no histórico."""
+    original = scan_store.load_last_scan
+    p = tmp_path / "scanner_last.json"
+    scan_store.save_last_scan(
+        "Facas", resultados or [_item("AK-47 | A (Field-Tested)", 80),
+                                _item("AWP | B (Field-Tested)", 70)], path=p)
+    ts = time.time() - idade_h * 3600
+
+    def _carregar():
+        scan = original(path=p)
+        scan["ts"] = ts
+        return scan
+
+    monkeypatch.setattr(scan_store, "load_last_scan", _carregar)
+    hist = tmp_path / "scan_historico.json"
+    monkeypatch.setattr(scan_store, "_HISTORICO_PATH", hist)
+    scan_store.registrar_ciclo(alvos - 13, 5.0, path=hist, now=ts,
+                               alvos=alvos, mantidos=7)
+    monkeypatch.setenv("LODOUT_WORKER_INTERVAL_HORAS", intervalo_h)
+
+
+def _texto(html):
+    sem_tags = re.sub(r"<[^>]+>", " ", html)
+    return re.sub(r"\s+", " ", sem_tags)
+
+
+def test_home_tem_promessa_tres_numeros_e_como_funciona(client, monkeypatch, tmp_path):
+    _cenario(tmp_path, monkeypatch)
+    body = client.get("/").data.decode("utf-8")
+    assert ('Nota explicada pra cada skin de <span class="sem-quebra">Counter-Strike 2</span>: '
+            "preço, histórico e o porquê da nota, pra decidir compra e venda com dado, "
+            "não no escuro.") in body
+    ini = body.index('class="home-numeros"')
+    numeros = body[ini:body.index("</dl>", ini)]
+    assert numeros.count('<div class="home-numero') == 3
+    assert "itens com nota na lista" in numeros
+    assert "Todo dia" in numeros and "preços coletados" in numeros
+    assert "Coleta completa de preços há 15 h" in numeros
+    assert "Cada ponto" in numeros and "da nota tem o motivo" in numeros
+    # Só três números: nenhum percentual solto no bloco.
+    assert "%" not in _texto(numeros)
+    passos = body[body.index('class="home-passos"'):]
+    passos = passos[:passos.index("</ol>")]
+    assert passos.count("<li>") == 3
+    assert "Ache a skin na" in passos and "data-abrir-busca" in passos
+    assert "porquê de cada ponto" in passos
+    assert "simule a venda</a> com a taxa da Steam antes de decidir." in passos
+    # O que a tese de 22/11 já pedia continua.
+    assert "não vende, compra nem intermedia skins" in body
+    assert "a nota não é previsão nem promessa de lucro" in body
+    visivel = _texto(body)
+    assert "CS2" not in visivel and "/100" not in visivel
+
+
+def test_numeros_tem_a_mesma_redacao_na_home_e_no_status(client, monkeypatch, tmp_path):
+    _cenario(tmp_path, monkeypatch, alvos=288)
+    home = client.get("/").data.decode("utf-8")
+    status = client.get("/status").data.decode("utf-8")
+    for frase in ("<strong>2</strong> itens com nota na lista: uma versão de cada skin.",
+                  "<strong>288</strong> itens na coleta completa: preço, encomendas e "
+                  "vendas do dia, todo dia."):
+        assert frase in home, frase
+        assert frase in status, frase
+    assert "O que cada número conta" in home and "O que cada número conta" in status
+    # A coluna da tabela diz o que conta.
+    assert "Itens da coleta completa" in status
+    assert "Itens avaliados" not in status
+
+
+def test_frescor_um_rotulo_so_e_sem_precos_em_dia_com_coleta_velha(client, monkeypatch, tmp_path):
+    _cenario(tmp_path, monkeypatch, idade_h=15.0, intervalo_h="24")
+    home = client.get("/").data.decode("utf-8")
+    status = client.get("/status").data.decode("utf-8")
+    assert "Coleta completa de preços há 15 h" in home
+    assert "Coleta completa de preços há 15 h" in status
+    assert "Preços em dia" not in status and "Preços em dia" not in home
+
+
+def test_frescor_atrasada_igual_nas_duas_paginas(client, monkeypatch, tmp_path):
+    _cenario(tmp_path, monkeypatch, idade_h=15.0, intervalo_h="6")
+    home = client.get("/").data.decode("utf-8")
+    status = client.get("/status").data.decode("utf-8")
+    # Mesmo rótulo, só com a idade; o atraso aparece na cor e é dito uma
+    # vez (faixa da home, frase do /status), pela regra de 28/11.
+    assert "Coleta completa de preços há 15 h" in home
+    assert "Coleta completa de preços há 15 h" in status
+    assert "atrasada" not in home.split('class="home-numeros"')[1].split("</dl>")[0]
+    assert "Preços atrasados." in home
+    assert "Os preços do site foram atualizados pela última vez há 15 h" in status
+    assert "home-numero-atrasado" in home
+    assert "cabecalho-status-badge-atrasada" in status
+
+
+def test_ema_nao_aparece_para_quem_visita(client, monkeypatch, tmp_path):
+    assert i18n.sem_jargao("Acima da EMA dos últimos 15 dias (-5)") == \
+        "Acima da média dos últimos 15 dias (-5)"
+    _cenario(tmp_path, monkeypatch, resultados=[
+        dict(_item("AK-47 | A (Field-Tested)", 80,
+                   reasons=["Abaixo da EMA dos últimos 15 dias (+5)"]),
+             breakdown=[{"factor": "momentum", "delta": 5,
+                         "label": "Abaixo da EMA dos últimos 15 dias (+5)"}]),
+        _item("AWP | B (Field-Tested)", 70)])
+    body = client.get("/").data.decode("utf-8")
+    assert "Abaixo da média dos últimos 15 dias" in body
+    assert "EMA" not in _texto(body)
+
+
+def test_avaliar_passo_2_e_ajuda_aceitam_os_mesmos_formatos(client):
+    body = client.get("/avaliar").data.decode("utf-8")
+    passos = body[body.index('class="avaliar-passos"'):body.index("</ol>")]
+    assert "/id/seu-nome" in passos and "/profiles/7656119" in passos
+    assert "SteamID64" in passos
+    assert "com o número que começa em 7656119" not in body
+    ajuda = body[body.index('id="steam-ajuda"'):]
+    ajuda = ajuda[:ajuda.index("</p>")]
+    assert "/id/seu-nome" in ajuda and "/profiles/76561198" in ajuda
+
+
+def test_metodo_nao_cita_fator_removido(client):
+    for cookie in (None, "en"):
+        if cookie:
+            client.set_cookie("pref_idioma", cookie)
+        body = client.get("/metodo").data.decode("utf-8")
+        assert "preço em relação ao habitual" not in body
+        assert "perto do preço anunciado" not in body
+        assert "close to the listed price" not in body
+        faq = re.search(r'<script type="application/ld\+json">\s*(\{\s*"@context"[^<]*"FAQPage".*?)</script>',
+                        body, re.S)
+        dados = json.loads(faq.group(1))
+        resposta = dados["mainEntity"][0]["acceptedAnswer"]["text"]
+        assert "habitual" not in resposta and "típico" not in resposta
+
+
+def test_privacidade_promete_so_o_que_faz(client):
+    body = client.get("/privacidade").data.decode("utf-8")
+    assert "Nada seu fica no servidor" not in body
+    assert "sem seu endereço de internet gravado em disco" in body
+    assert "fica só na memória, não vai para o disco" in body
+    assert "no topo ou no rodapé" not in body
+    assert "Escolher “Português” apaga o cookie" not in body
+
+
+def test_apresentacao_em_ingles(client, monkeypatch, tmp_path):
+    _cenario(tmp_path, monkeypatch)
+    client.set_cookie("pref_idioma", "en")
+    body = client.get("/").data.decode("utf-8")
+    assert "An explained score for every" in body
+    assert "Full price collection 15 h ago" in body
+    assert "Every point" in body and "of the score comes with its reason" in body
+    status = client.get("/status").data.decode("utf-8")
+    assert "Full price collection 15 h ago" in status

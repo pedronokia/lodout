@@ -733,6 +733,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["motivo_pontos"] = _motivo_pontos
     app.jinja_env.filters["trad"] = i18n.traduzir
     app.jinja_env.filters["pontos_fmt"] = _pontos_fmt
+    app.jinja_env.filters["milhar"] = _milhar
     app.jinja_env.filters["motivo_fmt"] = _motivo_fmt
     # Globais (não só contexto): macros importadas sem `with context`,
     # como as de _hero_base.html, também traduzem.
@@ -1215,6 +1216,8 @@ def create_app() -> Flask:
                 else None
             ),
             n_na_lista=n_na_lista,
+            numeros=_numeros_do_site(scan),
+            frescor=_frescor_coleta(scan, intervalo_horas),
             # Fora da lista sem ser por risco: outras versões (desgaste,
             # StatTrak) do mesmo skin, que a busca continua mostrando.
             n_repetidos=max(0, (len(scan["results"]) if scan else 0)
@@ -2967,8 +2970,16 @@ def create_app() -> Flask:
             scan_top = scan_store.load_last_scan() or {}
             top20_quando = scan_store.idade_txt(
                 max(float(rodada_top["ts"]), float(scan_top.get("ts") or 0)))
+        # Mesmos números e mesmo rótulo de frescor da home (11/12, auditoria
+        # de confiança): "288 itens" aqui e "1.127 de 32.550" lá, sem dizer
+        # o que cada um conta, pareciam contradição.
+        scan_atual = scan_store.load_last_scan()
+        intervalo_h = float(ambiente("WORKER_INTERVAL_HORAS",
+                                     _INTERVALO_HORAS_DEFAULT))
         return render_template(
             "status.html",
+            numeros=_numeros_do_site(scan_atual) if scan_atual else None,
+            frescor=_frescor_coleta(scan_atual, intervalo_h),
             rodada_top=rodada_top,
             top20_quando=top20_quando,
             cobertura=_cobertura_coleta(ciclos[0] if ciclos else None),
@@ -3907,6 +3918,69 @@ def _sem_categoria_padrao(scan: "dict | None", base_candidatos: "list[dict]") ->
         _CACHE_SEM_CAT_PADRAO["chave"] = chave
         _CACHE_SEM_CAT_PADRAO["dados"] = tuple(calc)
     return [dict(c) for c in _CACHE_SEM_CAT_PADRAO["dados"]]
+
+
+def _milhar(n) -> str:
+    """1127 -> "1.127" (inglês: "1,127")."""
+    try:
+        txt = f"{int(n):,}"
+    except (TypeError, ValueError):
+        return str(n)
+    return txt if i18n.ingles() else txt.replace(",", ".")
+
+
+def _numeros_do_site(scan: "dict | None") -> dict:
+    """Os três números que a home e o /status mostram, com a mesma
+    definição nas duas páginas (auditoria de 11/12: o /status dizia "288
+    itens" e a home "1.127 de 32.550" sem dizer o que cada um conta).
+
+    - `na_lista`: itens com nota na lista padrão (uma versão de cada skin;
+      é o número da aba "Todas").
+    - `coleta_completa`: alvos da última coleta completa (preço,
+      encomendas e vendas do dia).
+    - `acompanhados`: todos os itens com preço que o site acompanha
+      (catálogo + itens com nota), com ou sem nota."""
+    if not scan:
+        return {"na_lista": 0, "coleta_completa": None, "acompanhados": None,
+                "repetidos": 0, "ocultos_risco": 0}
+    resultados = scan.get("results") or []
+    base = _base_candidatos_scan(scan)
+    na_lista = len(_sem_categoria_padrao(scan, base))
+    ocultos_risco = len(resultados) - len(base)
+    ciclos = scan_store.load_historico_ciclos()
+    alvos = None
+    for c in reversed(ciclos):
+        if c.get("alvos"):
+            alvos = int(c["alvos"])
+            break
+    acompanhados = None
+    if catalogo.tem_dados():
+        extra = sum(_contagem_catalogo_total([r["name"] for r in resultados]).values())
+        if extra > 0:
+            acompanhados = extra + len(resultados)
+    return {
+        "na_lista": na_lista,
+        "coleta_completa": alvos,
+        "acompanhados": acompanhados,
+        "repetidos": max(0, len(resultados) - ocultos_risco - na_lista),
+        "ocultos_risco": ocultos_risco,
+    }
+
+
+def _frescor_coleta(scan: "dict | None", intervalo_horas: float,
+                    agora: "float | None" = None) -> "dict | None":
+    """Idade da última coleta COMPLETA de preços, com um rótulo só para a
+    home e o /status (11/12): antes, o /status dizia "Preços em dia" com
+    a coleta de 15 h atrás. Atrasada = mesmo critério da faixa da home
+    (2x o intervalo configurado)."""
+    if not scan or not scan.get("ts"):
+        return None
+    agora = time.time() if agora is None else agora
+    ts = float(scan["ts"])
+    return {
+        "quando": scan_store.idade_txt(ts, now=agora),
+        "atrasada": (agora - ts) > intervalo_horas * 3600 * 2,
+    }
 
 
 def _contagem_catalogo_total(nomes_com_nota: "list[str]") -> "dict[str, int]":

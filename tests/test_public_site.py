@@ -1486,7 +1486,9 @@ def test_index_tendencia_mostra_variacao_percentual(client, monkeypatch, tmp_pat
     ])
     body = client.get("/").data.decode("utf-8")
     assert "tendencia-baixa" in body
-    assert "> 3,2%</span>" in body
+    # O percentual vem com o rótulo à vista (11/12, auditoria: "3,2%"
+    # sozinho não dizia desde quando).
+    assert '> 3,2% <span class="tendencia-rotulo">na última coleta</span></span>' in body
     assert 'title="Preço caiu 3,2% desde a coleta anterior"' in body
 
 
@@ -3230,8 +3232,12 @@ def test_index_banner_scan_desatualizado(client, monkeypatch, tmp_path):
     resp = client.get("/")
     body = resp.data.decode("utf-8")
     assert "Preços atrasados." in body and "Os valores são da última coleta completa, de " in body
-    assert "status-scan-desatualizado" in body
-    assert "1 item com nota · coleta completa" in body
+    # 11/12: os números saíram da linha de status para a apresentação, com
+    # a idade da coleta completa (sem repetir "atrasada") e a cor âmbar.
+    assert "home-numero-atrasado" in body
+    assert "<strong>1</strong> item com nota na lista" in body
+    assert "Coleta completa de preços há 4 dias" in body
+    assert "Coleta completa de preços há 4 dias, atrasada" not in body
     # Atraso dito uma vez (28/11): só a faixa; a linha de status e o
     # rodapé não repetem.
     assert "atualização atrasada" not in body
@@ -6489,7 +6495,8 @@ def test_index_status_conta_itens_ocultos_por_risco_alto(
     ])
     body = client.get("/").data.decode("utf-8")
     # 11/12: o número principal é o da lista (o mesmo da aba "Todas").
-    assert "1 item com nota" in body and "coleta completa" in body
+    assert "<strong>1</strong> item com nota na lista" in body
+    assert "Coleta completa de preços" in body
     # 29/11: "oculto" colidia com a raridade "Oculto" do Glossário.
     assert "(1 fora da lista por <a" in body
     assert "#termo-risco" in body
@@ -6761,7 +6768,9 @@ def test_home_mostra_a_tese_do_site(client):
     body = client.get("/").data.decode("utf-8")
     assert ('<h1 class="home-tese-titulo">Antes de comprar uma skin de '
             '<span class="sem-quebra">Counter-Strike 2</span>, entenda o preço dela</h1>') in body
-    assert "e o motivo de cada nota" in body and 'href="/metodo"' in body
+    # 11/12 (pedido do usuário): a promessa troca "e o motivo de cada nota"
+    # por "o porquê da nota"; segue o link para o Método.
+    assert "o porquê da nota" in body and 'href="/metodo"' in body
 
 
 def test_pessoas_no_site_agora(client):
@@ -7834,6 +7843,9 @@ def test_status_conta_a_historia_antes_dos_numeros(client, monkeypatch):
          "duracao_min": 31.2, "sucesso": False, "encerrou_por_429": True,
          "pausas_429": 6, "falhas": [f"Item {i}" for i in range(40)]}])
     monkeypatch.setattr(scan_store, "ts_ultima_gravacao", lambda *a, **k: agora - 3 * 86400)
+    # 11/12: o /status usa a idade da coleta completa; sem scan carregado,
+    # volta para a hora do arquivo (isolado de scans de outros testes).
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda *a, **k: None)
     body = client.get("/status").data.decode("utf-8")
     assert "Os preços do site foram atualizados pela última vez há 3 dias" in body
     # 05/12: sem dizer que a Steam recusou (bastidor) e sem textos extras

@@ -218,7 +218,7 @@ def test_ajuda_e_erros_em_ingles(api, leitura):
     c = app.test_client()
     c.set_cookie("pref_idioma", "en")
     html = c.get("/avaliar").data.decode("utf-8")
-    assert "Your profile or inventory address works" in html
+    assert "Examples: steamcommunity.com/id/your-name" in html
     assert "/id/your-name" in html
     assert "Ainda não aceita" not in html
     api["resp"] = _Resp(200, {"response": {"success": 42}})

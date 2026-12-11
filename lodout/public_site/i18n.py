@@ -91,7 +91,25 @@ def th(texto: str, **valores) -> Markup:
 # gravados assim), "há 3 h" etc.: a tradução é por padrão, na hora de
 # mostrar (filtro `|trad`).
 
+# Jargão que o visitante não precisa decifrar (auditoria de 11/12): o
+# rótulo do fator nasce em `signals` com "EMA" (média móvel exponencial);
+# na tela vira "média". Só a exibição muda; a nota e o rótulo guardado não.
+_JARGAO = (
+    ("da EMA dos últimos 15 dias", "da média dos últimos 15 dias"),
+)
+
+
+def sem_jargao(texto: "str | None") -> "str | None":
+    if not texto or not isinstance(texto, str):
+        return texto
+    for antes, depois in _JARGAO:
+        if antes in texto:
+            texto = texto.replace(antes, depois)
+    return texto
+
+
 def traduzir(texto: "str | None") -> "str | None":
+    texto = sem_jargao(texto)
     if not texto or not ingles() or not isinstance(texto, str):
         return texto
     exato = i18n_en.MOTIVOS.get(texto)
