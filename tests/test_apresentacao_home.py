@@ -186,3 +186,19 @@ def test_apresentacao_em_ingles(client, monkeypatch, tmp_path):
     assert "Every point" in body and "of the score comes with its reason" in body
     status = client.get("/status").data.decode("utf-8")
     assert "Full price collection 15 h ago" in status
+
+
+def test_nenhum_nome_de_fornecedor_no_texto_do_site():
+    """11/12 (pedido do usuário): nome de fornecedor de dados não vai para o
+    site. Comentários e blocos de lógica do Jinja ({# #}, {% %}) não chegam
+    à página e ficam de fora."""
+    from pathlib import Path
+    base = Path(__file__).resolve().parents[1] / "lodout" / "public_site"
+    nomes = re.compile(r"pricempire|csmarket|skinstrack|csgotrader", re.I)
+    achados = []
+    for arq in sorted((base / "templates").rglob("*.html")):
+        texto = re.sub(r"\{#.*?#\}|\{%.*?%\}", "", arq.read_text(encoding="utf-8"), flags=re.S)
+        achados += [f"{arq.name}: {m.group(0)}" for m in nomes.finditer(texto)]
+    from lodout.public_site import i18n_en
+    achados += [f"i18n: {v}" for v in i18n_en.TEXTOS.values() if nomes.search(v)]
+    assert achados == []

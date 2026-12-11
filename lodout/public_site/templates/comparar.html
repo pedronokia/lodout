@@ -109,7 +109,7 @@
           <td role="cell"{% if it.buff_destaque %} class="valor-destaque-linha"{% endif %}>
             {% if it.ref_buff163 %}
             <div class="comparar-buff-cell">
-              <span class="comparar-buff-preco" title="{{ t('Referência global de liquidez na Buff163 (via Pricempire), vista {quando}. Não altera a nota.', quando=it.ref_buff163.idade|trad) }}">{{ it.ref_buff163.preco_txt }}</span>
+              <span class="comparar-buff-preco" title="{{ t('Referência global de liquidez na Buff163, vista {quando}. Não altera a nota.', quando=it.ref_buff163.idade|trad) }}">{{ it.ref_buff163.preco_txt }}</span>
               {% if it.ref_buff163.steam_premio_pct is not none %}
               <span class="comparar-buff-diff{{ ' card-ref-buff-ok' if it.ref_buff163.steam_premio_pct <= 15 else '' }}">Steam {{ '%+d'|format(it.ref_buff163.steam_premio_pct) }}%</span>
               {% endif %}
