@@ -5124,8 +5124,9 @@ def _candidatos_filtrados(
     """Candidatos públicos: sem dono (sem login ainda), já filtrados.
 
     `completos_primeiro` (11/12): no ranking por nota da home e no Top 20
-    da API, os itens com todos os fatores da nota vêm antes
-    (`recommendations.completos_primeiro`); busca, Ranking e página do
+    da API, as 20 primeiras vagas são dos itens com todos os fatores da
+    nota (`recommendations.completos_primeiro(..., vagas=20)`); da 21ª em
+    diante volta a ordem da nota para todos. Busca, Ranking e página do
     item não mudam.
 
     Sem limite aqui de propósito -- a paginação é responsabilidade de quem
@@ -5203,11 +5204,13 @@ def _candidatos_filtrados(
     if ordenar == "preco":
         out.sort(key=lambda c: c.get("price") if c.get("price") is not None
                  else float("inf"))
-    if completos_primeiro and ordenar == "nota":
+    reservar = completos_primeiro and ordenar == "nota"
+    if reservar:
+        universo = scan.get("results") or []
+        pos_nota = {id(c): i for i, c in enumerate(out)}
         # Antes da vaga por skin: se a skin tem um desgaste com todos os
         # fatores, é ele que a representa no ranking da home.
-        out = recommendations.completos_primeiro(
-            out, universo=scan.get("results") or [])
+        out = recommendations.completos_primeiro(out, universo=universo)
     if dedup_skin:
         # Uma vaga por skin: a lista já vem ordenada (nota desc, desempate
         # pela nota crua), então a 1ª variante de cada skin é a melhor.
@@ -5219,6 +5222,12 @@ def _candidatos_filtrados(
             vistos.add(base)
             unicos.append(c)
         out = unicos
+    if reservar:
+        # Só as 20 primeiras vagas são dos itens completos; da 21ª em
+        # diante volta a ordem da nota para todos (pedido de 11/12).
+        out.sort(key=lambda c: pos_nota[id(c)])
+        out = recommendations.completos_primeiro(
+            out, universo=universo, vagas=_LIMIT_CANDIDATOS)
     return out
 
 

@@ -97,6 +97,21 @@ def test_completos_primeiro_sem_itens_completos_suficientes_nao_reordena():
     assert [r["name"] for r in out] == ["C1", "X1", "X2"]
 
 
+def test_completos_primeiro_com_vagas_so_reserva_as_primeiras():
+    # Só as `vagas` primeiras posições são dos completos; o resto volta
+    # à ordem em que veio (a da nota), completos e incompletos juntos.
+    itens = ([_expansao("X1", 99), _completo("C1", 95), _expansao("X2", 94)]
+             + [_completo(f"C{i}", 90 - i) for i in range(2, 22)]
+             + [_expansao("X3", 60), _completo("C22", 59)])
+    out = recommendations.completos_primeiro(itens, vagas=20)
+    nomes = [r["name"] for r in out]
+    assert nomes[:20] == ["C1"] + [f"C{i}" for i in range(2, 21)]
+    assert nomes[20:] == ["X1", "X2", "C21", "X3", "C22"]
+    # Na reserva (menos de 20 completos no universo), nada muda.
+    poucos = [_expansao("X1", 99), _completo("C1", 95)]
+    assert recommendations.completos_primeiro(poucos, vagas=20) == poucos
+
+
 def test_data_quality_diz_dias_e_desde():
     dia = 86400
     base = 1_700_000_000 - (1_700_000_000 % dia)
@@ -236,3 +251,26 @@ def test_skin_com_desgaste_completo_e_representada_por_ele(tmp_path, monkeypatch
              c.get("/api/recommendations").get_json()["candidatos"]]
     assert "AK-47 | Redline (Field-Tested)" in nomes
     assert "AK-47 | Redline (Minimal Wear)" not in nomes
+
+
+def test_lista_padrao_da_vaga_21_em_diante_volta_a_ordem_da_nota(
+        tmp_path, monkeypatch):
+    from lodout.public_site import server
+    itens = _scan_misto() + [_expansao("M4A1-S | Nightmare (Field-Tested)",
+                                       60, n=3)]
+    _cliente(tmp_path, monkeypatch, itens)
+    scan = scan_store.load_last_scan()
+    lista = server._candidatos_filtrados(
+        scan, None, None, None, "", "nota", None, com_historico=False,
+        com_icone=False, formatar=False, dedup_skin=True,
+        completos_primeiro=True)
+    nomes = [c["name"] for c in lista]
+    assert nomes[:20] == [f"Glock-18 | Skin {i} (Field-Tested)"
+                          for i in range(20)]
+    # Vaga 21 em diante: nota pura (99 e 98 da expansão antes dos 70-66).
+    assert nomes[20:23] == ["AK-47 | Frontside Misty (Field-Tested)",
+                            "AWP | Atheris (Factory New)",
+                            "Glock-18 | Skin 20 (Field-Tested)"]
+    notas = [c["score"] for c in lista[20:]]
+    assert notas == sorted(notas, reverse=True)
+    assert nomes[-1] == "M4A1-S | Nightmare (Field-Tested)"
