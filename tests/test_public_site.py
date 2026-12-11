@@ -729,9 +729,12 @@ def test_index_confianca_baixa_vira_selo_ao_lado_da_nota(client, monkeypatch, tm
     ])
     body = client.get("/?ver=lista").data.decode("utf-8")
     celula = body.split('class="celula-nota"', 1)[1].split("</td>", 1)[0]
-    assert 'class="selo-confianca-baixa"' in celula
+    assert 'class="selo-confianca-baixa selo-dado-botao"' in celula
     assert "icone-ui-dado-limitado" in celula
     assert ">Dado limitado</span>" in celula
+    # O texto abre ao tocar no selo (popover), não só no `title`.
+    assert 'popovertarget="selo-dado-lista-x"' in celula
+    assert 'id="selo-dado-lista-x" popover' in celula
     # Texto por falta (11/12), sem "histórico da Steam".
     assert "Histórico de preço curto: 3 pontos de preço." in celula
     assert "60 dias atrás" in celula
@@ -760,7 +763,7 @@ def test_index_sem_historico_nenhum_mostra_selo_com_texto_proprio(
     ])
     body = client.get("/?ver=lista").data.decode("utf-8")
     celula = body.split('class="celula-nota"', 1)[1].split("</td>", 1)[0]
-    assert 'class="selo-confianca-baixa"' in celula
+    assert 'class="selo-confianca-baixa selo-dado-botao"' in celula
     assert "Sem histórico de preço guardado para este item." in celula
 
 

@@ -1,4 +1,5 @@
 {% from "partials/_icons.html" import icone %}
+{% from "partials/_selo_dado.html" import selo_dado %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
@@ -95,11 +96,7 @@
       {% if c.pump_risk|risco_nivel != "low" %}
       <span class="selo-risco risco-{{ c.pump_risk|risco_nivel }}" aria-label="{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}" title="{{ t('Risco {nivel}: possibilidade de uma alta rápida e artificial do preço.', nivel=c.pump_risk|risco_label|lower) }}">{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}</span>
       {% endif %}
-      {% if c.confianca_baixa %}
-      <span class="selo-confianca-baixa" title="{{ c.dado_frases|map('trad')|join(' ') }}">{{ icone("dado-limitado") }}{{ t('Dado limitado') }}</span>
-      {% elif c.nota_parcial %}
-      <span class="selo-confianca-baixa selo-nota-parcial" title="{{ c.dado_frases|map('trad')|join(' ') }}">{{ t('Nota parcial') }}</span>
-      {% endif %}
+      {{ selo_dado(c, 'lista') }}
     </td>
     <td data-label="{{ t('Caixa/Cápsula') }}">
       {% if c.descontinuada %}
@@ -183,11 +180,7 @@
         {% if c.pump_risk|risco_nivel != "low" %}
         <span class="selo-risco risco-{{ c.pump_risk|risco_nivel }}" aria-label="{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}" title="{{ t('Risco {nivel}: possibilidade de uma alta rápida e artificial do preço.', nivel=c.pump_risk|risco_label|lower) }}">{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}</span>
         {% endif %}
-        {% if c.confianca_baixa %}
-        <span class="selo-confianca-baixa" title="{{ c.dado_frases|map('trad')|join(' ') }}">{{ icone("dado-limitado") }}{{ t('Dado limitado') }}</span>
-      {% elif c.nota_parcial %}
-      <span class="selo-confianca-baixa selo-nota-parcial" title="{{ c.dado_frases|map('trad')|join(' ') }}">{{ t('Nota parcial') }}</span>
-        {% endif %}
+        {{ selo_dado(c, 'cartao') }}
         {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" title="{% set _q = (' (' ~ (c.coletado_txt|trad) ~ ')') if c.coletado_txt else '' %}{% if c.fora_da_fonte %}{{ t('A fonte de preços atual não traz este item. Este é o último preço da Steam{quando}.', quando=_q) }}{% else %}{{ t('A Steam não enviou preço novo na última coleta. Este é o anterior{quando}; a próxima coleta tenta de novo.', quando=_q) }}{% endif %}">{{ t('Preço anterior') }}</span>{% endif %}
       </div>
       {% endif %}

@@ -888,6 +888,14 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   (`data_quality.dias`/`desde_ts`, novos: só aparecem depois do
   `[restart-worker]`; antes disso o texto diz os pontos) e nunca o nome
   da fonte nem "da Steam". Testes em `tests/test_completude_nota.py`.
+  **Texto à vista (11/12, pedido do usuário):** na página do item vai
+  num bloco `#dado-da-nota` logo abaixo do resumo da nota (o selo vira
+  link para ele); na lista, nos cartões e no Comparar o selo é um
+  `<button popovertarget>` que abre `partials/_selo_dado.html`
+  (`popover` nativo, sem JS: fecha ao tocar fora, com Esc e com
+  "Fechar"). Não troque por balão absoluto: o cartão tem
+  `overflow: hidden` e a linha da tabela `content-visibility: auto`,
+  que cortam o que passa da borda.
 
 ### Arquitetura da informação (revisão 2026-11-14)
 

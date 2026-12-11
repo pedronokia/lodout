@@ -151,6 +151,7 @@ TEXTOS: "dict[str, str]" = {
     "Item especial — faca, luva ou contrabando (dourado)": "Special item — knife, gloves or contraband (gold)",
     # Selo "Dado limitado" / "Nota parcial" (11/12): uma frase por falta.
     "Nota parcial": "Partial score",
+    "Fechar": "Close",
     "Sem histórico de preço guardado para este item.": "No stored price history for this item.",
     "Sem a fila de encomendas: fica de fora o fator de quem quer comprar ou vender.": "Without the buy order queue: the factor about who wants to buy or sell is left out.",
     "Sem as vendas do dia: ficam de fora “Muito negociado” e a comparação entre vendas e anúncios.": "Without the day's sales: “Heavily traded” and the sales-to-listings comparison are left out.",
