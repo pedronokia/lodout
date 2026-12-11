@@ -27550,18 +27550,35 @@ header.topo .nav-principal a.nav-destaque:hover,
   font-size: var(--fs-2xs);
 }
 
-/* Rodapé compacto (11/12, pedido do usuário: eram 11 linhas de links).
-   Explorar em duas colunas internas (7 links em 4 linhas) ao lado do
-   Entenda (5 linhas); os links legais descem para a barra de baixo, em
-   letra menor; a descrição da marca vira duas frases, uma por linha. */
-footer.rodape { grid-template-columns: minmax(0, 440px) 1fr; }
-.rodape-nav { grid-template-columns: repeat(2, max-content); }
-.rodape-nav-explorar .rodape-nav-links {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  gap: 2px var(--sp-7);
+/* Rodapé compacto (11/12, pedido do usuário: eram 11 linhas de links;
+   2ª rodada: "sobrou vazio"). Mesma largura do conteúdo da página (980 px,
+   o padding lateral do footer), colunas logo depois da marca em vez de
+   empurradas para a direita, Explorar numa coluna só (ordem de leitura de
+   cima para baixo) e menos espaço vertical. Os links legais ficam na barra
+   de baixo, em letra menor. */
+footer.rodape {
+  grid-template-columns: 440px max-content;
+  justify-content: start;
+  column-gap: var(--sp-10);
+  padding-top: var(--sp-7);
+  padding-bottom: var(--sp-6);
 }
+footer.rodape .rodape-nav {
+  grid-template-columns: repeat(2, max-content);
+  justify-content: start;
+  column-gap: var(--sp-9);
+}
+footer.rodape .rodape-nav-grupo { gap: 0; }
+footer.rodape .rodape-nav-grupo h2 { margin-bottom: var(--sp-1); }
+footer.rodape .rodape-nav-grupo a { min-height: 26px; line-height: 1.35; }
+footer.rodape .rodape-marca-nome { margin-bottom: var(--sp-1); }
+footer.rodape .rodape-frescor { margin-top: var(--sp-2); }
 .rodape-marca-texto > span { display: block; }
+footer.rodape .rodape-base {
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-4);
+  row-gap: var(--sp-1);
+}
 .rodape-legal {
   display: flex;
   flex-wrap: wrap;
@@ -27575,12 +27592,125 @@ footer.rodape .rodape-base .rodape-legal a {
 }
 footer.rodape .rodape-base .rodape-legal a:hover,
 footer.rodape .rodape-base .rodape-legal a[aria-current="page"] { color: var(--text-bright); }
+@media (max-width: 900px) {
+  footer.rodape { grid-template-columns: minmax(0, 1fr); }
+  footer.rodape .rodape-nav { margin-top: var(--sp-5); }
+}
 @media not all and (min-width: 641px) {
-  .rodape-nav { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-  .rodape-nav-explorar .rodape-nav-links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  footer.rodape { padding-top: var(--sp-6); }
+  footer.rodape .rodape-nav {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: var(--sp-4);
   }
+  /* 32 px de toque no celular (o mínimo do site é 24). */
+  footer.rodape .rodape-nav-grupo a { min-height: 32px; }
+  /* Em coluna, o align-items: center da barra centralizava as linhas. */
+  footer.rodape .rodape-base { margin-top: var(--sp-5); align-items: flex-start; }
   .rodape-legal { gap: 0 14px; }
   .rodape-legal a { min-height: 32px; display: inline-flex; align-items: center; }
 }
+
+/* /novidades (11/12): anúncio da Valve com endereço de imagem enorme não
+   quebrava e saía cortado na borda do celular. */
+.novidade-texto,
+.lista-novidades .novidade-texto { overflow-wrap: anywhere; }
+
+/* Página do item, item 17 do checklist (11/12): preço por desgaste com
+   StatTrak™/Souvenir lado a lado, itens parecidos e vendas por dia. As
+   tabelas rolam dentro da própria caixa se faltar largura (nunca a
+   página inteira). */
+.tabela-desgastes-wrap,
+.tabela-vendas-wrap { overflow-x: auto; }
+.tabela-desgastes,
+.tabela-vendas {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.tabela-desgastes th,
+.tabela-desgastes td,
+.tabela-vendas th,
+.tabela-vendas td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+.tabela-desgastes thead th,
+.tabela-vendas thead th {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: var(--fs-2xs);
+}
+.tabela-desgastes tbody th,
+.tabela-vendas tbody th { font-weight: 500; color: var(--text); white-space: nowrap; }
+.tabela-desgastes td { padding: 4px; }
+.tabela-desgastes-celula {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-bright);
+  text-decoration: none;
+}
+.tabela-desgastes-celula:hover { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); }
+.tabela-desgastes-celula.atual {
+  border-color: color-mix(in srgb, var(--accent) 46%, rgba(255, 255, 255, 0.12));
+  background: color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.03));
+}
+.tabela-desgastes-preco { font-weight: 600; white-space: nowrap; }
+.tabela-desgastes-vazia { display: inline-block; padding: 4px 8px; color: var(--text-muted); }
+.tabela-vendas td:not(:first-child),
+.tabela-vendas th[scope="col"]:not(:first-child) { text-align: right; }
+.tabela-vendas-sem-dado td { color: var(--text-muted); font-style: italic; }
+.tabela-vendas-sem-dado td[colspan] { text-align: right; }
+.item-vendas-card {
+  margin: 20px 0 24px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.item-vendas-resumo { margin: 0; color: var(--text-muted); font-size: var(--fs-xs); }
+.item-parecidos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.item-parecido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "nome dados" "motivo dados";
+  align-items: center;
+  column-gap: 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  color: rgba(232, 238, 248, 0.88);
+  text-decoration: none;
+  font-size: var(--fs-xs);
+}
+.item-parecido:hover { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: #ffffff; }
+.item-parecido-nome { grid-area: nome; font-weight: 500; overflow-wrap: anywhere; }
+.item-parecido-motivo { grid-area: motivo; color: var(--text-muted); font-size: var(--fs-2xs); }
+.item-parecido .item-desgaste-dados { grid-area: dados; }
+@media not all and (min-width: 641px) {
+  .item-parecidos-lista { grid-template-columns: minmax(0, 1fr); }
+  .tabela-desgastes th,
+  .tabela-desgastes td { padding-inline: 2px; }
+  .tabela-desgastes-celula { flex-direction: column; align-items: flex-start; gap: 2px; padding: 4px 6px; }
+  .tabela-desgastes tbody th { white-space: normal; }
+  .item-vendas-card { padding: 14px 16px; }
+}
+.item-parecidos-card .item-parecidos-lista { padding: 0; margin: 0; }
+.item-parecidos-card .item-parecidos-lista > li { margin: 0; padding: 0; }

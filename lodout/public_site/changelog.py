@@ -11,6 +11,9 @@ ENTRADAS = [
         "data": "2026-12-11",
         "titulo": "Aviso quando a nota sai sem a fila de encomendas",
         "itens": [
+            "Página do item com três partes novas: vendas por dia nos últimos 14 dias (o preço do meio e quantas vendas houve em cada dia; dia sem dado aparece como “sem dado”), até 4 itens parecidos da mesma coleção ou da mesma arma, com preço e nota, e os preços por desgaste com StatTrak™ e Souvenir lado a lado com a versão normal.",
+            "Itens sem nota mostram a data e a hora do preço ao lado dele, além de há quanto tempo foi coletado.",
+            "Rodapé mais junto: as colunas ficam ao lado da marca, Explorar numa coluna só e menos espaço entre as linhas. Em Novidades, endereços longos nos anúncios agora quebram a linha em vez de sair cortados no celular.",
             "Rodapé mais curto: Explorar com Ranking, Avaliar inventário, Guias, Caixas, Cápsulas, Calculadora e um link só para Novidades e mudanças (as duas páginas agora se ligam); Entenda igual; Privacidade, Termos de uso, Transparência, API e RSS na barra de baixo, em letra menor.",
             "Página inicial com apresentação: o que o Lodout entrega numa frase, três números (itens com nota na lista, coleta de preços todo dia com a idade da última, e o motivo de cada ponto da nota) e “Como funciona” em 3 passos. O percentual ao lado da seta diz que é a variação na última coleta, e os motivos da nota dizem “média dos últimos 15 dias” em vez de “EMA”.",
             "Os números da página inicial e do Status agora têm a mesma redação e dizem o que contam: itens com nota na lista, itens da coleta completa (preço, encomendas e vendas do dia) e itens acompanhados no catálogo. A idade dos preços aparece igual nas duas páginas (“Coleta completa de preços há X”), e o selo do Status troca “Preços em dia” por essa idade real.",

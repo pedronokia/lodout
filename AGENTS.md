@@ -925,6 +925,23 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   Transparência, API e RSS ficam em `nav.rodape-legal` na barra de baixo
   (`--fs-2xs`), com assinatura, contato, Doação e visitas. A descrição da
   marca são duas frases, uma por linha, com a não-afiliação à Valve.
+  2ª rodada (11/12, "sobrou vazio"): marca em 440 px e as colunas logo
+  depois dela (`justify-content: start`, não `end`), Explorar numa coluna
+  só e menos padding; no celular a barra de baixo alinha à esquerda.
+- **Página do item, item 17 do checklist (11/12, `tests/test_item_checklist17.py`).**
+  (1) "Outros desgastes desta skin" virou tabela desgaste x versão
+  (`server._tabela_desgastes`): Normal, StatTrak™ e Souvenir lado a lado;
+  coluna só com algum preço, célula sem item = "—". (2) "Itens parecidos"
+  (`_itens_parecidos`): até 4 com nota, mesma coleção (`case_label` antes
+  de " (") primeiro e depois mesma arma, uma versão por skin, fora a
+  própria skin e o que `buy_candidates` esconde (risco alto). A comparação
+  "na mesma faixa de preço" continua para caixas. (3) "Vendas por dia"
+  (`_vendas_por_dia`): 14 dias até o último dia de `fonte_csmarket.vendas`
+  (SQLite do worker, renovado 1x/semana, sem rede na página), mediana em
+  dólar x PTAX de `cotacoes.ler()` (sem cotação, fica em US$); dia que falta
+  = "sem dado"; sem dado ou último dia com mais de 30 dias, a seção some.
+  (4) Item do catálogo: "preço de 11/12, 14h30" (`atualizado_data`, horário
+  de Brasília) no cartão do preço.
 - **Apresentação da home e números coerentes (11/12, auditoria de
   confiança; `tests/test_apresentacao_home.py`).** Acima da lista, no
   `header.home-tese`: a promessa ("Nota explicada pra cada skin de

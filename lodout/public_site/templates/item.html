@@ -207,6 +207,35 @@
       {% endif %}
     </section>
 
+    {#- Vendas por dia (11/12, item 17): só com o histórico diário guardado.
+        Sem ele a seção não aparece; dia sem dado fica "sem dado". -#}
+    {% if vendas_por_dia %}
+    <section class="card item-vendas-card" id="vendas-por-dia" aria-labelledby="titulo-vendas-por-dia">
+      <h2 class="item-desgastes-titulo" id="titulo-vendas-por-dia">{{ t('Vendas por dia') }}</h2>
+      <p class="item-vendas-resumo">{{ tn('{n} venda em {d} dias com dado, até {ate}.', '{n} vendas em {d} dias com dado, até {ate}.', vendas_por_dia.total_vendas, n=vendas_por_dia.total_vendas|milhar, d=vendas_por_dia.dias_com_dado, ate=vendas_por_dia.ate) }}</p>
+      <div class="tabela-vendas-wrap">
+        <table class="tabela-vendas">
+          <caption class="visualmente-oculto">{{ t('Mediana do preço e número de vendas por dia, nos últimos 14 dias') }}</caption>
+          <thead><tr><th scope="col">{{ t('Dia') }}</th><th scope="col">{{ t('Mediana') }}</th><th scope="col">{{ t('Vendas') }}</th></tr></thead>
+          <tbody>
+          {% for d in vendas_por_dia.dias %}
+            <tr{% if d.mediana_fmt is none %} class="tabela-vendas-sem-dado"{% endif %}>
+              <th scope="row"><time datetime="{{ d.iso }}">{{ d.dia }}</time></th>
+              {% if d.mediana_fmt is none %}
+              <td colspan="2">{{ t('sem dado') }}</td>
+              {% else %}
+              <td>{{ d.mediana_fmt }}</td>
+              <td>{{ d.vendas|milhar }}</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="item-historico-legenda-rodape">{{ t('Mediana = o preço do meio entre as vendas do dia no Mercado da Steam, pelo horário UTC. O dado diário chega com alguns dias de atraso.') }}{% if vendas_por_dia.em_dolar %} {{ t('Valores em dólar: a cotação do dia não está disponível.') }}{% else %} {{ t('Convertido de dólar pela cotação do Banco Central.') }}{% endif %}</p>
+    </section>
+    {% endif %}
+
     <section class="card alerta-local-card" id="alerta-local" aria-labelledby="titulo-alerta-local">
       <div class="alerta-local-cabecalho">
         <div class="alerta-local-titulo-grupo">
@@ -250,6 +279,26 @@
         <a class="link-com-seta item-desgastes-comparar" href="{{ url_comparar_desgastes }}">{{ t('Comparar desgastes') }} {{ icone("seta-direita") }}</a>
         {% endif %}
       </div>
+      {#- StatTrak™ e Souvenir ao lado da versão normal (11/12, item 17).
+          "—" = essa versão não existe nesse desgaste ou não temos preço. -#}
+      {% if tabela_desgastes %}
+      <div class="tabela-desgastes-wrap">
+        <table class="tabela-desgastes">
+          <caption class="visualmente-oculto">{{ t('Preço por desgaste e versão desta skin') }}</caption>
+          <thead><tr><th scope="col">{{ t('Desgaste') }}</th>{% for col in tabela_desgastes.colunas %}<th scope="col">{{ t(col) }}</th>{% endfor %}</tr></thead>
+          <tbody>
+          {% for ln in tabela_desgastes.linhas %}
+            <tr>
+              <th scope="row">{{ ln.desgaste }}</th>
+              {% for cel in ln.celulas %}
+              <td>{% if cel %}<a class="tabela-desgastes-celula{{ ' atual' if cel.atual else '' }}" href="{{ url_for('item_detail', name=cel.name) }}"{% if cel.atual %} aria-current="page"{% endif %}><span class="tabela-desgastes-preco">{{ cel.price_fmt }}</span>{% if cel.score is not none %}<span class="item-desgaste-nota nota-{{ cel.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ cel.score }}</span>{% endif %}</a>{% else %}<span class="tabela-desgastes-vazia" title="{{ t('Sem esta versão neste desgaste, ou sem preço guardado') }}">—</span>{% endif %}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
       <ul class="item-desgastes-lista">
         {% for dg in outros_desgastes %}
         <li>
@@ -258,6 +307,28 @@
             <span class="item-desgaste-dados">
               <span class="item-desgaste-preco">{{ dg.price_fmt }}</span>
               {% if dg.score is not none %}<span class="item-desgaste-nota nota-{{ dg.score|nota_classe }}">{{ dg.score }}</span>{% endif %}
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+    {% endif %}
+    {% if itens_parecidos %}
+    <section class="card item-desgastes-card item-parecidos-card" aria-labelledby="titulo-itens-parecidos">
+      <div class="item-desgastes-topo">
+        <h2 class="item-desgastes-titulo" id="titulo-itens-parecidos">{{ t('Itens parecidos') }}</h2>
+      </div>
+      <ul class="item-parecidos-lista">
+        {% for p in itens_parecidos %}
+        <li>
+          <a class="item-parecido" href="{{ url_for('item_detail', name=p.name) }}">
+            <span class="item-parecido-nome" translate="no">{{ p.name_fmt }}</span>
+            <span class="item-parecido-motivo">{{ t(p.motivo) }}</span>
+            <span class="item-desgaste-dados">
+              <span class="item-desgaste-preco">{{ p.price_fmt }}</span>
+              <span class="item-desgaste-nota nota-{{ p.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ p.score }}</span>
             </span>
           </a>
         </li>

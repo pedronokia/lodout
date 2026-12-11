@@ -1387,6 +1387,7 @@ def create_app() -> Flask:
         fila_encomenda = next((r.get("encomenda") for r in (scan or {}).get("results") or []
                                if r.get("name") == name), None)
         outros_desgastes = _outros_desgastes_da_skin(scan, name)
+        tabela_desgastes = _tabela_desgastes(scan, name)
         url_comparar_desgastes = _url_comparar_desgastes(outros_desgastes, name)
         if url_comparar_desgastes:
             similares_comparar, url_comparar_similares = [], None
@@ -1400,6 +1401,9 @@ def create_app() -> Flask:
             hist_resumo=hist_resumo,
             preco_max_hist_fmt=preco_max_hist_fmt,
             outros_desgastes=outros_desgastes,
+            tabela_desgastes=tabela_desgastes,
+            itens_parecidos=_itens_parecidos(scan, item),
+            vendas_por_dia=_vendas_por_dia(name),
             url_comparar_desgastes=url_comparar_desgastes,
             similares_comparar=similares_comparar,
             url_comparar_similares=url_comparar_similares,
@@ -4821,6 +4825,15 @@ _VERSOES = catalogo.VERSOES
 _versao_do_item = catalogo.versao_do_item
 
 
+def _data_hora_do_preco(ts) -> "str | None":
+    """"11/12, 14h30" (horário de Brasília) / "Dec 11, 14:30"."""
+    try:
+        dt = datetime.fromtimestamp(float(ts), tz=fmt.FUSO_BR)
+    except (TypeError, ValueError, OverflowError, OSError):
+        return None
+    return dt.strftime("%b %d, %H:%M") if i18n.ingles() else dt.strftime("%d/%m, %Hh%M")
+
+
 def _cartao_do_catalogo(r: dict) -> dict:
     """Item do catálogo amplo (sem nota) no formato que os templates
     usam: nome, preço e a data dele, quantos à venda, imagem e raridade."""
@@ -4888,6 +4901,9 @@ def _cartao_do_catalogo(r: dict) -> dict:
         "market_url": _MARKET_LISTING_URL.format(
             name=urllib.parse.quote(r["nome"], safe="")),
         "atualizado_txt": idade_txt,
+        # Data e hora do preço ao lado dele (11/12, item 17): o "há 3 dias"
+        # sozinho não diz de que dia é o preço.
+        "atualizado_data": _data_hora_do_preco(atualizado),
         # JSON-LD (bloco 75): só preço de até 36 h vira `Offer`.
         "preco_fresco": fresco and not venda_24h,
         "preco_venda_24h": venda_24h,
@@ -5097,6 +5113,181 @@ def _outros_desgastes_da_skin(scan: "dict | None", name: str) -> list[dict]:
     return variantes if len(variantes) >= 2 else []
 
 
+
+
+_VERSOES_ITEM = (("", "Normal"), ("StatTrak™ ", "StatTrak™"), ("Souvenir ", "Souvenir"))
+
+
+def _partes_do_nome(nome: str) -> "tuple[str, str, str] | None":
+    """("★ " ou "", versão "StatTrak™ "/"Souvenir "/"", skin sem desgaste)
+    de um nome com desgaste; None se o nome não tem desgaste."""
+    if not nome or not _SUFIXO_DESGASTE_RE.search(nome):
+        return None
+    n = nome.strip()
+    estrela = ""
+    if n.startswith("★ "):
+        estrela, n = "★ ", n[2:]
+    versao = next((v for v, _r in _VERSOES_ITEM if v and n.startswith(v)), "")
+    n = n[len(versao):]
+    return estrela, versao, _SUFIXO_DESGASTE_RE.sub("", n).strip()
+
+
+def _tabela_desgastes(scan: "dict | None", name: str) -> "dict | None":
+    """Preço por desgaste com StatTrak™ e Souvenir lado a lado (11/12,
+    item 17 do checklist). Só scan + catálogo local, sem rede. Coluna só
+    aparece se tiver ao menos um preço; célula sem item fica "—" (não
+    existe ou não temos preço), nunca um valor estimado."""
+    partes = _partes_do_nome(name)
+    if partes is None:
+        return None
+    estrela, _versao, base = partes
+    indice = {r.get("name"): r for r in ((scan or {}).get("results") or [])
+              if isinstance(r, dict) and r.get("name")}
+    linhas, usadas, total = [], set(), 0
+    for wear_en, wear_pt in _ORDEM_DESGASTES:
+        celulas = []
+        for prefixo, _rotulo in _VERSOES_ITEM:
+            cand = f"{estrela}{prefixo}{base} ({wear_en})"
+            r = indice.get(cand)
+            cel = None
+            if r is not None and r.get("price") is not None:
+                cel = {"name": cand, "price_fmt": fmt.brl(float(r["price"])),
+                       "score": int(r["score"]) if r.get("score") is not None else None}
+            else:
+                linha = catalogo.item(cand)
+                if linha and linha.get("preco") is not None:
+                    cel = {"name": cand,
+                           "price_fmt": _cartao_do_catalogo(linha).get("price_fmt") or "—",
+                           "score": None}
+            if cel is not None:
+                cel["atual"] = cand == name
+                usadas.add(prefixo)
+                total += 1
+            celulas.append(cel)
+        linhas.append({"desgaste": wear_en if i18n.ingles() else wear_pt, "celulas": celulas})
+    if total < 2:
+        return None
+    idx = [i for i, (pref, _r) in enumerate(_VERSOES_ITEM) if pref in usadas]
+    linhas = [{"desgaste": ln["desgaste"], "celulas": [ln["celulas"][i] for i in idx]}
+              for ln in linhas if any(ln["celulas"][i] for i in idx)]
+    return {"colunas": [_VERSOES_ITEM[i][1] for i in idx], "linhas": linhas}
+
+
+def _arma_do_item(nome: str) -> str:
+    """"AK-47" de "StatTrak™ AK-47 | Redline (Field-Tested)"; "" sem " | "."""
+    n = (nome or "").strip()
+    for prefixo in ("★ ", "StatTrak™ ", "Souvenir "):
+        if n.startswith(prefixo):
+            n = n[len(prefixo):]
+    arma, sep, _resto = n.partition(" | ")
+    return arma.strip() if sep else ""
+
+
+def _colecao_do_item(item: dict) -> str:
+    """Caixa/cápsula de origem ("Glove Case" de "Glove Case (ativa)"),
+    nunca a própria caixa: a caixa não é "da mesma coleção" de si mesma."""
+    rotulo = (item.get("case_label") or "").partition(" (")[0].strip()
+    return "" if not rotulo or rotulo == item.get("name") else rotulo
+
+
+def _itens_parecidos(scan: "dict | None", item: dict, limite: int = 4) -> "list[dict]":
+    """Até 4 itens com nota da mesma coleção (caixa de origem) ou da mesma
+    arma (11/12, item 17). Uma versão por skin (a de maior nota), fora a
+    própria skin (os desgastes dela já estão na tabela). Primeiro os da
+    mesma coleção; dentro de cada grupo, maior nota primeiro. Só itens que
+    a lista pública mostra (o mesmo filtro da página do item)."""
+    if not scan or not item.get("name"):
+        return []
+    colecao = _colecao_do_item(item)
+    arma = _arma_do_item(item["name"])
+    if not colecao and not arma:
+        return []
+    proprio = _skin_base(item["name"])
+    brutos = []
+    for r in scan.get("results") or []:
+        if not isinstance(r, dict) or not r.get("name") or r.get("score") is None:
+            continue
+        if r.get("price") is None or _skin_base(r["name"]) == proprio:
+            continue
+        mesma_colecao = bool(colecao) and _colecao_do_item(r) == colecao
+        mesma_arma = bool(arma) and _arma_do_item(r["name"]) == arma
+        if mesma_colecao or mesma_arma:
+            brutos.append((r, mesma_colecao))
+    if not brutos:
+        return []
+    visiveis = {c["name"] for c in recommendations.buy_candidates(
+        [r for r, _m in brutos], owned_names=set(), limit=len(brutos))}
+    melhores: "dict[str, tuple[dict, bool]]" = {}
+    for r, mesma_colecao in brutos:
+        if r["name"] not in visiveis:
+            continue
+        chave = _skin_base(r["name"])
+        atual = melhores.get(chave)
+        if atual is None or int(r["score"]) > int(atual[0]["score"]):
+            melhores[chave] = (r, mesma_colecao)
+    ordem = sorted(melhores.values(), key=lambda x: (not x[1], -int(x[0]["score"]), x[0]["name"]))
+    return [{
+        "name": r["name"],
+        "name_fmt": localize_name(r["name"]),
+        "price_fmt": fmt.brl(float(r["price"])),
+        "score": int(r["score"]),
+        "motivo": "Mesma coleção" if mesma_colecao else "Mesma arma",
+    } for r, mesma_colecao in ordem[:limite]]
+
+
+_VENDAS_DIAS = 14
+_VENDAS_VALIDADE_DIAS = 30
+
+
+def _vendas_por_dia(nome: str, hoje: "date | None" = None) -> "dict | None":
+    """Os últimos 14 dias do histórico diário de vendas do Mercado da Steam
+    (mediana e número de vendas), já guardado pelo worker; a página só lê o
+    SQLite, sem rede. Sem dado, ou com o último dia de mais de 30 dias
+    atrás, devolve None e a seção não aparece. Dia que falta na janela
+    fica "sem dado", nunca um valor estimado. A mediana vem em dólar e é
+    convertida pela cotação do Banco Central guardada (sem cotação, fica
+    em dólar)."""
+    from lodout import cotacoes, fonte_csmarket
+    try:
+        linhas = fonte_csmarket.vendas(nome)
+    except Exception:
+        _logger.warning("vendas por dia: leitura falhou", exc_info=True)
+        return None
+    por_dia = {}
+    for dia, mediana, volume in linhas:
+        try:
+            por_dia[date.fromisoformat(str(dia))] = (float(mediana), int(volume or 0))
+        except (TypeError, ValueError):
+            continue
+    if not por_dia:
+        return None
+    hoje = hoje or datetime.now(timezone.utc).date()
+    ultimo = max(por_dia)
+    if (hoje - ultimo).days > _VENDAS_VALIDADE_DIAS:
+        return None
+    cot = (cotacoes.ler().get("USD") or {}).get("brl")
+    em_ingles = i18n.ingles()
+    dias = []
+    for i in range(_VENDAS_DIAS):
+        d = ultimo - timedelta(days=i)
+        valor = por_dia.get(d)
+        rotulo = d.strftime("%b %d") if em_ingles else d.strftime("%d/%m")
+        if valor is None:
+            dias.append({"dia": rotulo, "iso": d.isoformat(), "mediana_fmt": None, "vendas": None})
+            continue
+        mediana_usd, vendas_n = valor
+        dias.append({
+            "dia": rotulo, "iso": d.isoformat(), "vendas": vendas_n,
+            "mediana_fmt": fmt.brl(mediana_usd * cot) if cot else fmt.usd(mediana_usd),
+        })
+    com_dado = [x for x in dias if x["mediana_fmt"] is not None]
+    return {
+        "dias": dias,
+        "dias_com_dado": len(com_dado),
+        "total_vendas": sum(x["vendas"] or 0 for x in com_dado),
+        "ate": dias[0]["dia"],
+        "em_dolar": not cot,
+    }
 
 
 def _url_comparar_desgastes(outros_desgastes: "list[dict]", atual_nome: str) -> "str | None":
