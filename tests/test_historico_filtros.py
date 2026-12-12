@@ -24,6 +24,10 @@ def cliente_logado(monkeypatch):
     return c, sid
 
 
+def _main(html):
+    return html.split("<main", 1)[1].split("</main>", 1)[0]
+
+
 def test_historico_busca_ordenacao_e_resultado(cliente_logado):
     c, sid = cliente_logado
     user_vendidos.adicionar(sid, "SSG 08 | Calligrafaux (Minimal Wear)", 10.0, 20.0, 1)
@@ -31,18 +35,20 @@ def test_historico_busca_ordenacao_e_resultado(cliente_logado):
     user_vendidos.adicionar(sid, "AK-47 | Redline (Field-Tested)", 100.0, 200.0, 1)
 
     r_lucro = c.get("/conta/historico?ordem=maior_lucro")
-    html_lucro = r_lucro.get_data(as_text=True)
+    # Só o conteúdo da página (<main>): desde 12/12 a busca rápida do topo
+    # traz "AK-47 | Redline" como exemplo em toda página (<template>).
+    html_lucro = _main(r_lucro.get_data(as_text=True))
     assert r_lucro.status_code == 200
     assert html_lucro.index("AK-47 | Redline") < html_lucro.index("SSG 08 | Calligrafaux")
     assert html_lucro.index("SSG 08 | Calligrafaux") < html_lucro.index("Glock-18 | Candy Apple")
 
     r_prej = c.get("/conta/historico?resultado=prejuizo")
-    html_prej = r_prej.get_data(as_text=True)
+    html_prej = _main(r_prej.get_data(as_text=True))
     assert "Glock-18 | Candy Apple" in html_prej
     assert "AK-47 | Redline" not in html_prej
 
     r_q = c.get("/conta/historico?q=Glock")
-    html_q = r_q.get_data(as_text=True)
+    html_q = _main(r_q.get_data(as_text=True))
     assert "Glock-18 | Candy Apple" in html_q
     assert "AK-47 | Redline" not in html_q
     # KPIs continuam mostrando o resumo completo da conta.

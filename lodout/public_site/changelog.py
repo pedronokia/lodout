@@ -12,8 +12,8 @@ ENTRADAS = [
         "titulo": "Perguntas frequentes revistas e busca que ensina",
         "itens": [
             "Perguntas frequentes reescritas e com data: o que a nota é e o que ela não é, de onde vêm os preços e com que frequência atualizam, se o link de loja parceira muda a nota (não muda), se o Lodout vende skins (não vende), se precisa de login, o que fica guardado de quem visita, como avaliar o inventário e como falar com o Lodout.",
-            "Busca sem resultado agora mostra exemplos para clicar (uma skin, uma caixa e uma cápsula), a dica de buscar pelo nome da arma ou da skin e um link para o Ranking.",
-            "Rodapé em tela larga: a marca e as colunas Explorar e Entenda dividem a largura com o mesmo espaço entre elas, sem o vão no meio.",
+            "Busca sem resultado agora mostra exemplos para clicar (uma skin, uma caixa e uma cápsula), a dica de buscar pelo nome da arma ou da skin e um link para o Ranking, tanto na página de resultados quanto na busca rápida do topo, logo abaixo de “Nenhum item encontrado”.",
+            "Rodapé em tela larga: a marca e as colunas Explorar e Entenda dividem a largura com o mesmo espaço entre elas, sem o vão no meio; no computador, Explorar ganhou duas colunas e o rodapé ficou mais baixo.",
         ],
     },
     {

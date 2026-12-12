@@ -343,6 +343,11 @@
       limparAtivo();
       if (!lista.length) {
         mostrarMensagem("spotlight-sem-resultado", T("Nenhum item encontrado para") + ' "' + q + '".');
+        // 12/12: a busca sem resultado também ensina (exemplos, dica e
+        // Ranking), copiados do <template> que o servidor já traduziu.
+        var ensina = document.getElementById("spotlight-ensina");
+        var caixa = resultados.querySelector(".spotlight-sem-resultado");
+        if (ensina && ensina.content && caixa) caixa.appendChild(ensina.content.cloneNode(true));
         return;
       }
       var html = "";

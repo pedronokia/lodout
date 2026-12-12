@@ -78,8 +78,11 @@ def ambiente_isolado(tmp_path, monkeypatch):
     # Histórico real de preços (item_history.json) para AK-47 (5 dias) e só 1 ponto para AWP
     hist = {
         "AK-47 | Slate (Field-Tested)": [
-            {"ts": now - 5 * 86400, "price": 16.00},
-            {"ts": now - 3 * 86400, "price": 17.20},
+            # Dias seguidos (12/12): com 2 dias de intervalo, a regra de
+            # "linha para em dia sem coleta" (charts.lacunas_de_coleta)
+            # deixava só pontos soltos entre 00h e 01h de Brasília.
+            {"ts": now - 3 * 86400, "price": 16.00},
+            {"ts": now - 2 * 86400, "price": 17.20},
             {"ts": now - 1 * 86400, "price": 18.50},
         ],
         "AWP | Atheris (Field-Tested)": [
@@ -90,7 +93,7 @@ def ambiente_isolado(tmp_path, monkeypatch):
     monkeypatch.setattr(server.signals, "load_item_history", lambda nome, *a, **k: hist.get(nome, []))
 
     # Pontos reais de nota no SQLite (3 dias para AK-47)
-    for dias_atras, nota in ((5, 70), (3, 75), (1, 82)):
+    for dias_atras, nota in ((3, 70), (2, 75), (1, 82)):
         notas_historico.gravar_snapshot({
             "ts": now - dias_atras * 86400,
             "items": [{"name": "AK-47 | Slate (Field-Tested)", "score": nota, "position": 1}],

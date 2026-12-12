@@ -942,6 +942,14 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   marca, Explorar e Entenda ficarem com o mesmo espaço entre si e Entenda
   terminar na borda direita. "online · visitas" mora na coluna da marca (na barra
   de baixo, com a largura do conteúdo, ela quebrava em 2 linhas).
+  4ª rodada (12/12, "ainda sobra vão entre a marca e Explorar"): a coluna da
+  marca é `fit-content(440px)` (largura do próprio texto, não 440 fixos) e,
+  só ≥ 901 px, Explorar tem duas colunas internas (grid no próprio grupo,
+  sem wrapper `.rodape-nav-links`); espaços iguais medidos do texto e
+  rodapé de 280 px. A busca rápida do topo (Spotlight) sem resultado copia
+  o mesmo `_busca_vazia.html` de um `<template id="spotlight-ensina">`
+  (id do título `titulo-busca-vazia-spotlight`, para não repetir o da
+  página).
 - **Página do item, item 17 do checklist (11/12, `tests/test_item_checklist17.py`).**
   (1) "Outros desgastes desta skin" virou tabela desgaste x versão
   (`server._tabela_desgastes`): Normal, StatTrak™ e Souvenir lado a lado;

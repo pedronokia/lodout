@@ -13,6 +13,12 @@
         {% include "partials/_buscas_comuns.html" %}
       </div>
     </div>
+    {#- Busca rápida sem resultado (12/12): além do "Nenhum item
+        encontrado", os mesmos exemplos, a dica e o Ranking da busca vazia
+        da home. Fica num <template> (inerte); o busca_topo.js copia. -#}
+    <template id="spotlight-ensina">
+      {% with busca_vazia_id='titulo-busca-vazia-spotlight', busca_vazia_spotlight=true %}{% include "partials/_busca_vazia.html" %}{% endwith %}
+    </template>
     <div class="spotlight-rodape">
       <span class="spotlight-atalho"><kbd>↑</kbd><kbd>↓</kbd> {{ t('navegar') }}</span>
       <span class="spotlight-atalho"><kbd>Enter</kbd> {{ t('abrir item') }}</span>

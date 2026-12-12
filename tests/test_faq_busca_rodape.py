@@ -33,10 +33,43 @@ def client():
 
 def test_rodape_distribuido_em_tela_larga():
     css = _CSS.read_text(encoding="utf-8")
-    bloco = css.split("Rodapé em tela larga (11/12, 3ª rodada", 1)[1].split("/* ", 1)[0]
+    bloco = css.split("Rodapé em tela larga (12/12, 4ª rodada", 1)[1].split("/* ", 1)[0]
     assert "@media (min-width: 901px)" in bloco
     assert "justify-content: space-between;" in bloco
     assert ".rodape-nav::before" in bloco
+    # A marca ocupa a largura do próprio texto: 440 fixos deixavam o vão.
+    assert "grid-template-columns: fit-content(440px) minmax(0, 1fr);" in bloco
+    # Explorar em duas colunas internas só no computador.
+    assert ".rodape-nav-explorar" in bloco and "repeat(2, max-content)" in bloco
+
+
+def test_spotlight_sem_resultado_ensina(client):
+    """Busca rápida do topo (12/12): o mesmo bloco da busca vazia fica num
+    <template> e o busca_topo.js copia abaixo do "Nenhum item encontrado"."""
+    html = client.get("/metodo").data.decode("utf-8")
+    tpl = html.split('<template id="spotlight-ensina">', 1)[1].split("</template>", 1)[0]
+    assert tpl.count('class="busca-vazia-exemplo"') == 3
+    assert 'id="titulo-busca-vazia-spotlight"' in tpl
+    assert "nome da arma" in tpl and 'href="/ranking"' in tpl
+    assert "coleção" not in tpl and "CS2" not in tpl
+    js = (_CSS.parent / "busca_topo.js").read_text(encoding="utf-8")
+    trecho = js.split("if (!lista.length) {", 1)[1].split("return;", 1)[0]
+    assert 'getElementById("spotlight-ensina")' in trecho and "cloneNode(true)" in trecho
+
+
+def test_spotlight_sem_resultado_em_ingles(client):
+    client.set_cookie("pref_idioma", "en")
+    html = client.get("/metodo").data.decode("utf-8")
+    tpl = html.split('<template id="spotlight-ensina">', 1)[1].split("</template>", 1)[0]
+    assert "What you can search for" in tpl and "See the Ranking" in tpl
+    assert "Tip: search by weapon name" in tpl
+
+
+def test_spotlight_e_pagina_sem_id_repetido(client, monkeypatch, tmp_path):
+    _scan(tmp_path, monkeypatch)
+    html = client.get("/?q=xyzabc").data.decode("utf-8")
+    assert html.count('id="titulo-busca-vazia"') == 1
+    assert html.count('id="titulo-busca-vazia-spotlight"') == 1
 
 
 # ── FAQ ───────────────────────────────────────────────────────────────

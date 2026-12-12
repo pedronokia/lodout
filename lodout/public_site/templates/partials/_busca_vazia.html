@@ -4,8 +4,12 @@
     ao abrir a página. A busca entende o nome do item (arma, skin, caixa ou
     cápsula), em português ou inglês; nome de coleção NÃO é pesquisável,
     então a dica não fala em coleção. -#}
-<section class="busca-vazia" aria-labelledby="titulo-busca-vazia">
-  <h2 id="titulo-busca-vazia" class="busca-vazia-titulo">{{ t('O que dá para procurar') }}</h2>
+{#- 12/12: também no Spotlight (busca rápida do topo), dentro de um
+    <template>; lá o id do título muda (busca_vazia_id) para não repetir o
+    da página. -#}
+{%- set _bv_id = busca_vazia_id|default('titulo-busca-vazia') -%}
+<section class="busca-vazia{% if busca_vazia_spotlight|default(false) %} busca-vazia-spotlight{% endif %}" aria-labelledby="{{ _bv_id }}">
+  <h2 id="{{ _bv_id }}" class="busca-vazia-titulo">{{ t('O que dá para procurar') }}</h2>
   <ul class="busca-vazia-exemplos">
     {% for tipo, rotulo, termo in ((t('Skin'), 'AK-47 | Redline', 'AK-47 Redline'), (t('Caixa'), t('Caixa de Luvas'), 'Glove Case'), (t('Cápsula'), 'Copenhagen 2024 Legends', 'Copenhagen 2024 Legends')) %}
     <li><a class="busca-vazia-exemplo" href="{{ url_for('index', q=termo) }}"><span class="busca-vazia-tipo">{{ tipo }}</span><span class="busca-vazia-nome">{{ rotulo }}</span></a></li>
