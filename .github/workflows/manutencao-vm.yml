@@ -43,6 +43,8 @@
 #   pontos-podres -> (12/12) só leitura: pontos de preço com salto absurdo
 #             isolado nas três séries guardadas (vendas diárias, série do
 #             catálogo, cópias da Steam). Não apaga nada.
+#   ponto-butterfly -> (12/12) só leitura: de onde veio a alta absurda da
+#             ★ Butterfly Knife | Fade (FN) na coleta.
 #   memoria-worker -> (12/12) só leitura: memória do processo do worker e o
 #             custo de cada estrutura que ele carrega, medido num processo
 #             à parte, uma de cada vez.
@@ -68,7 +70,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, memoria-worker, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
         required: true
 
 permissions:
@@ -437,6 +439,50 @@ jobs:
             for r in (scan_store.load_last_scan() or {}).get('results') or []:
                 if r.get('name') == ALVO:
                     print('== scan atual:', ALVO, '| preço', r.get('price'), '| alerta', (r.get('pump_risk') or {}).get('reasons'))
+            PY
+              exit 0
+            fi
+            if [ "$ACAO" = "ponto-butterfly" ]; then
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-worker-[0-9]+$' | head -1)
+              sudo docker exec -i -u lodout "$W" python - <<'PY'
+            # Só leitura: de onde veio a "alta" absurda da ★ Butterfly Knife | Fade (FN).
+            import json, time
+            from lodout import scan_engine, scan_store, signals, fonte_csmarket, fonte_skinstrack
+            ALVO = '★ Butterfly Knife | Fade (Factory New)'
+            s = scan_store.load_last_scan() or {}
+            print('scan ts', time.strftime('%Y-%m-%d %H:%M', time.gmtime(s.get('ts') or 0)))
+            for r in s.get('results') or []:
+                if r.get('name') != ALVO:
+                    continue
+                curto = {k: v for k, v in r.items() if not isinstance(v, (list, dict)) or k in ('pump_risk', 'data_quality')}
+                print('linha da coleta:', json.dumps(curto, ensure_ascii=False, default=str)[:1500])
+                print('campos com lista/dict:', {k: len(v) for k, v in r.items() if isinstance(v, (list, dict))})
+            cp = scan_engine._ler_pagina_guardada(ALVO)
+            if cp:
+                ts, page = cp
+                ph = page.get('price_history') or []
+                print('cópia da Steam: guardada em', time.strftime('%Y-%m-%d', time.gmtime(ts)), '| pontos', len(ph))
+                menores = sorted(ph, key=lambda p: p.get('price_median') or 0)[:8]
+                print('8 menores pontos da cópia:', [(time.strftime('%Y-%m-%d %H:%M', time.gmtime(p['time'])), p.get('price_median'), p.get('purchases')) for p in menores])
+                ds = signals.daily_series(ph)
+                print('série diária: dias', len(ds), '| menores:', sorted((round(p['price_median'], 4), time.strftime('%Y-%m-%d', time.gmtime(p['time']))) for p in ds)[:5])
+                for nome_fonte, mod in (('fonte principal', fonte_csmarket), ('catálogo', fonte_skinstrack)):
+                    try:
+                        print(nome_fonte, 'tem o item no contexto?', ALVO in ((mod._CONTEXTO.get('listagens') or mod._CONTEXTO.get('itens') or {})))
+                    except Exception as e:
+                        print(nome_fonte, 'erro', type(e).__name__)
+                print('vendas diárias:', len(fonte_csmarket.vendas(ALVO)), '| série do catálogo:', len(list(fonte_skinstrack.serie(ALVO))))
+                pr = signals.pump_risk(ph, None, category=None)
+                print('alerta recalculado só com a cópia da Steam, hoje:', pr)
+                # o mesmo, no dia da coleta guardada
+                agora_scan = s.get('ts') or time.time()
+                janela = signals.daily_series(ph, days=31, now=agora_scan)
+                print('janela de 31 dias até a coleta:', [(time.strftime('%Y-%m-%d', time.gmtime(p['time'])), round(p['price_median'], 4)) for p in janela][:6], '...', len(janela))
+            else:
+                print('sem cópia da Steam')
+            lst = json.load(open(fonte_csmarket._arq_listagens())) if fonte_csmarket._arq_listagens().exists() else {}
+            x = (lst.get('listagens') or lst).get(ALVO) if isinstance(lst, dict) else None
+            print('listagens guardadas da fonte principal para o item:', json.dumps(x, default=str)[:400] if x else None)
             PY
               exit 0
             fi
