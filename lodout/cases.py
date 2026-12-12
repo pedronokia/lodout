@@ -88,7 +88,7 @@ _CASES: dict[str, dict] = {
     "The Anubis Collection": {"status": "collection", "year": 2022},
     "The Ancient Collection": {"status": "collection", "year": 2021},
     "The St. Marc Collection": {"status": "collection", "year": 2023},
-    # Sem ano: nos arquivos do jogo não há data (13/12).
+    # Sem ano: nos arquivos do jogo não há data (12/12).
     "The Canals Collection": {"status": "collection"},
     "The Baggage Collection": {"status": "collection"},
 }
@@ -1012,7 +1012,7 @@ _SKIN_TO_CASE: dict[str, str] = {
     "AWP | Dragon Lore": "The Cobblestone Collection",
     "M4A4 | Howl": "Huntsman Weapon Case",
     "AK-47 | Jet Set": "The Baggage Collection",
-    # Coleções sem caixa (13/12, conferido nos arquivos do jogo):
+    # Coleções sem caixa (12/12, conferido nos arquivos do jogo):
     "M4A4 | Eye of Horus": "The Anubis Collection",
     "AWP | The Prince": "The Canals Collection",
 }

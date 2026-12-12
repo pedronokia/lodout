@@ -961,7 +961,7 @@ TEXTOS = {
     'Pelo e-mail <a href="mailto:contato@lodout.com">contato@lodout.com</a>. O Lodout é feito pelo nokia, que joga <span class="sem-quebra">Counter-Strike 2</span>; é um projeto pessoal, sem empresa por trás. Mais na página <a href="{v1}">Sobre</a>.': 'By email at <a href="mailto:contato@lodout.com">contato@lodout.com</a>. Lodout is made by nokia, who plays <span class="sem-quebra">Counter-Strike 2</span>; it is a personal project with no company behind it. More on the <a href="{v1}">About</a> page.',
     'Este item está fora da lista com nota por enquanto: o preço dele subiu rápido demais nos últimos dias, e uma alta assim pode ser artificial. A nota volta quando o alerta passar. Veja <a href="{v1}">como a nota é calculada</a> e o que é <a href="{v2}">risco</a>.': 'This item is off the scored list for now: its price rose too fast in the last few days, and a rise like that may be artificial. The score comes back when the alert clears. See <a href="{v1}">how the score is calculated</a> and what <a href="{v2}">risk</a> means.',
     'Nota fora da lista': 'Score off the list',
-    # Calculadora de trade-up (13/12)
+    # Calculadora de trade-up (12/12)
     'Calculadora de trade-up de Counter-Strike 2 — Lodout': 'Counter-Strike 2 trade-up calculator — Lodout',
     'Monte um trade-up de 10 skins de Counter-Strike 2 e veja as saídas possíveis, a chance de cada uma, o float estimado e o valor esperado já com a taxa da Steam.': 'Build a 10-skin Counter-Strike 2 trade-up and see the possible outcomes, the chance of each, the estimated float and the expected value after the Steam fee.',
     'Calculadora de trade-up': 'Trade-up calculator',

@@ -287,7 +287,7 @@ def test_arquivo_consistente():
 
 def test_site_nao_carrega_o_extrator():
     # O extrator (pesado, ~115 MB de pico) nunca roda na produção. A base
-    # leve (tradeup_base) é lida pela calculadora /trade-up desde 13/12.
+    # leve (tradeup_base) é lida pela calculadora /trade-up desde 12/12.
     for p in (RAIZ / "lodout" / "public_site").rglob("*.py"):
         texto = p.read_text(encoding="utf-8")
         assert "tradeup_extrair" not in texto, p
@@ -317,7 +317,7 @@ def test_carregar_padrao_e_arquivo_ausente(monkeypatch, tmp_path):
 
 
 def test_mapa_manual_de_caixas_bate_com_os_arquivos_do_jogo():
-    # 13/12: 12 skins estavam na caixa errada em cases._SKIN_TO_CASE e 2
+    # 12/12: 12 skins estavam na caixa errada em cases._SKIN_TO_CASE e 2
     # nomes de coleção nunca casavam. Toda skin de arma do mapa tem de cair
     # numa caixa (ou coleção) da sua coleção no jogo.
     from lodout import cases

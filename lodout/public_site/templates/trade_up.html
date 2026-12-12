@@ -1,5 +1,5 @@
 {% from "partials/_icons.html" import icone %}
-{#- Calculadora de trade-up (13/12). Funciona sem JavaScript: o formulário é
+{#- Calculadora de trade-up (12/12). Funciona sem JavaScript: o formulário é
     GET e o endereço guarda os 10 itens (é o link para compartilhar). -#}
 {% macro float_fmt(v, casas=4) -%}
 {%- if v is none -%}—{%- else -%}{{ ('%.' ~ casas ~ 'f')|format(v) if idioma == 'en' else (('%.' ~ casas ~ 'f')|format(v))|replace('.', ',') }}{%- endif -%}

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
-        "data": "2026-12-13",
+        "data": "2026-12-12",
         "titulo": "Calculadora de trade-up",
         "itens": [
             "Cerca de 1.300 itens voltaram para a lista com nota. O alerta de alta rápida demais tratava como risco qualquer item no maior preço já registrado, e nos itens com poucos dias de histórico esse “maior preço” era só o de 10 ou 20 dias: o alerta disparava sem o preço ter subido. Agora esse sinal só conta com 30 dias ou mais de histórico; a alta de 20% em 30 dias e as vendas acima do normal continuam valendo como antes. O Top 20 segue só com itens de nota completa.",

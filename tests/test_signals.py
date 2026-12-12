@@ -789,7 +789,7 @@ def test_pump_risk_medium_near_ath_sem_rally():
 
 def test_pump_risk_high_com_volume():
     # Near ATH + volume sustentado 7d 3x acima da media 30d
-    # (30 pontos: desde 13/12 o sinal de maior preco pede 30+ dias)
+    # (30 pontos: desde 12/12 o sinal de maior preco pede 30+ dias)
     prices = [50.0] * 25 + [55.0, 60.0, 70.0, 80.0, 90.0]
     ph = [{"time": i, "price_median": p, "purchases": 1}
           for i, p in enumerate(prices)]
@@ -808,7 +808,7 @@ def _ph_diario(prices):
 
 
 def test_pump_risk_maior_preco_nao_conta_com_menos_de_30_dias():
-    """Ajuste B (13/12): com 10-29 dias de historico diario, estar no
+    """Ajuste B (12/12): com 10-29 dias de historico diario, estar no
     maior preco da serie nao dispara o alerta (o maximo e' so' de dias)."""
     for n in (10, 20, 29):
         r = signals.pump_risk(_ph_diario([10.0] * n), volume_history=None)

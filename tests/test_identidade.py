@@ -103,7 +103,7 @@ def test_rodape_compacto(client):
     hrefs = lambda t: re.findall(r'href="([^"]+)"', t)
     assert hrefs(explorar) == ["/ranking", "/avaliar", "/guias", "/caixas",
                                "/capsulas", "/calculadora", "/trade-up",
-                               "/novidades"]  # Trade-up: pedido de 13/12
+                               "/novidades"]  # Trade-up: pedido de 12/12
     assert "Novidades e mudanças" in explorar
     assert hrefs(entenda) == ["/como-usar", "/metodo", "/faq", "/glossario", "/sobre"]
     base = rodape.split('class="rodape-base"', 1)[1]

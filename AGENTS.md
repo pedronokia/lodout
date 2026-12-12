@@ -448,7 +448,7 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   resultado por volta de 17/12. Notas antes e depois de 22/11 usam
   réguas diferentes.
 - **Alerta de alta: "perto do maior preço" só com 30+ dias (ajuste B,
-  13/12, ok do usuário):** `signals.pump_risk` só conta o sinal de
+  12/12, ok do usuário):** `signals.pump_risk` só conta o sinal de
   `relative_to_ath` (at_ath = 2 sinais, near_ath = 1) quando a série tem
   `PUMP_ATH_MIN_DIAS` (30) dias UTC distintos (`_dias_de_historico`; série
   sem hora conta os pontos). Diagnóstico de 12/12 (`manutencao-vm` ->
@@ -1055,7 +1055,7 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   respondia 404; agora `_linha_de_item_oculto` abre `item_catalogo.html`
   com o preço (catálogo, ou o da coleta), SEM nota nem motivos, "Nota fora
   da lista" e o aviso `#alerta-alta`. A lista com nota continua sem eles.
-- **Base da calculadora de trade-up (12/12; usada pela calculadora desde 13/12).**
+- **Base da calculadora de trade-up (12/12; usada pela calculadora no mesmo dia).**
   `lodout/tradeup_base.json` (~118 KB; ~2,1 MB de memória ao carregar, sob
   demanda e 1x por processo) traz, por skin de arma ("Arma | Skin"), a
   coleção, a raridade dentro dela (índice 0 Consumer ... 6 Contraband) e a
@@ -1082,14 +1082,14 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   coleção e faixa (falta só a M4A4 | Howl, que saiu de toda coleção nos
   arquivos), 12.434 com raridade. Conferido contra um conjunto comunitário
   independente: 1.455 skins, 0 divergências de coleção, raridade e float.
-  **Caixas corrigidas pela base (13/12):** as 12 skins na caixa errada de
+  **Caixas corrigidas pela base (12/12):** as 12 skins na caixa errada de
   `cases._SKIN_TO_CASE` e os nomes "The Operation Hydra Collection" e "The
   Operation Broken Fang Collection" em `_COLLECTION_TO_CASE` seguem os
   arquivos do jogo; `test_mapa_manual_de_caixas_bate_com_os_arquivos_do_jogo`
   confere o mapa inteiro. Skin de coleção sem caixa aponta para a coleção
   (Eye of Horus -> Anubis, The Prince -> Canals, Jet Set -> Baggage; as duas
   últimas entraram em `_CASES` sem ano, que os arquivos não trazem).
-- **Calculadora de trade-up (`/trade-up`, 13/12, `tests/test_tradeup_calc.py`).**
+- **Calculadora de trade-up (`/trade-up`, 12/12, `tests/test_tradeup_calc.py`).**
   Conta em `public_site/tradeup.py` (regras de out/2025: cada coleção leva
   n/10 da chance, dividida igualmente entre as saídas dela; float da saída =
   mín + média dos floats normalizados x (máx - mín)); a rota só lê o

@@ -1,4 +1,4 @@
-"""Calculadora de trade-up (/trade-up, 13/12): regras de montagem, conta
+"""Calculadora de trade-up (/trade-up, 12/12): regras de montagem, conta
 de chance e float, valor esperado com a taxa da Steam e a página."""
 from __future__ import annotations
 

@@ -777,7 +777,7 @@ def create_app() -> Flask:
         if request.blueprint or (request.path.startswith(_ROTAS_SEMPRE_REAIS)
                                  and request.path not in _API_NA_ESCOLHA_DA_VISITA):
             return None
-        if request.path == "/trade-up":  # preço digitado em reais (13/12)
+        if request.path == "/trade-up":  # preço digitado em reais (12/12)
             return None
         cot = cotacoes.ler().get(codigo)
         if not cot:
@@ -2365,7 +2365,7 @@ def create_app() -> Flask:
 
     @app.route("/trade-up")
     def trade_up():
-        """Calculadora de trade-up (13/12). Tudo pela URL (GET): os itens
+        """Calculadora de trade-up (12/12). Tudo pela URL (GET): os itens
         (`n`), o float (`f`) e o preço (`p`) de cada um, na ordem; os
         atalhos (`acao`, `add`) redirecionam para o endereço limpo, que é
         o link para compartilhar. Lê a base do jogo sob demanda e o

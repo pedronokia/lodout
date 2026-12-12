@@ -1,4 +1,4 @@
-"""Calculadora de trade-up (13/12): a conta, sem tela.
+"""Calculadora de trade-up (12/12): a conta, sem tela.
 
 Usa a base dos arquivos do jogo (`lodout.tradeup_base`) e preços que a
 rota passa prontos. Nada de rede: preço e existência no catálogo chegam

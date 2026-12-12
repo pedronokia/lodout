@@ -999,7 +999,7 @@ def relative_to_ath(price_history: list[dict]) -> dict:
 
 
 # Minimo de dias de historico para o sinal "perto do maior preco" contar
-# no alerta de alta (ajuste B, 13/12). Mesmo corte do drawdown (30 pontos).
+# no alerta de alta (ajuste B, 12/12). Mesmo corte do drawdown (30 pontos).
 PUMP_ATH_MIN_DIAS = 30
 
 
@@ -1016,7 +1016,7 @@ def pump_risk(price_history: list[dict] | None = None,
 
     Combina 3 sinais factuais (v2, 2026-06-08):
        1. Near/at ATH (rel_ath band) — at_ath conta como 2 flags; so' com
-          30+ dias de historico (PUMP_ATH_MIN_DIAS, desde 13/12)
+          30+ dias de historico (PUMP_ATH_MIN_DIAS, desde 12/12)
        2. Rally recente >= +20% em 30d — mais flexivel que v1 (+30%/14d)
        3. Volume sustentado 7d >= 2x media 30d — atividade anormal
 
@@ -1041,7 +1041,7 @@ def pump_risk(price_history: list[dict] | None = None,
     regime_recent = (regime_change
                      and (date.today() - regime_change["date"]).days < 30)
 
-    # Flag 1: near/at ATH (at_ath peso 2). Desde 13/12 (ajuste B, ok do
+    # Flag 1: near/at ATH (at_ath peso 2). Desde 12/12 (ajuste B, ok do
     # usuario) so' conta com 30+ dias de historico: com 10 dias, "maior
     # preco ja registrado" e' so' o maior de 10 dias, e 1.320 itens da
     # expansao (historico diario de 10-29 dias) ficavam com alerta alto
