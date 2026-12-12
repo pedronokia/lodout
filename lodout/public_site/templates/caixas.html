@@ -130,7 +130,7 @@
           <a class="cartao-item-desconto-loja" href="{{ c.melhor_loja.url_calc }}" title="{{ t('Simular taxas e margem na calculadora') }}">−{{ c.melhor_loja.desconto_int }}% {{ c.melhor_loja.loja_nome }}</a>
           {% endif %}
           <span class="guia-item-preco">{{ c.price_fmt }}</span>
-          <span class="nota nota-mini{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota de hoje') }}: {{ c.score }}" aria-label="{{ t('{rotulo} {n} de 100', rotulo=t('Nota de hoje'), n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>
+          <span class="nota nota-mini{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota de hoje') }}: {{ c.score }}" aria-label="{{ t('{rotulo} {n} de 100', rotulo=t('Nota de hoje'), n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>{{ nota_rotulo_html(c.score) }}
         </div>
       </li>
       {% endfor %}

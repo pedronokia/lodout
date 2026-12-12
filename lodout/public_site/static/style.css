@@ -27991,3 +27991,512 @@ footer.rodape .rodape-marca .rodape-versao {
 @media (min-width: 720px) {
   .pagina-tradeup .tradeup-campos { grid-template-columns: 1fr 1fr; }
 }
+
+/* ============================================================
+   Reforma visual (12/12, pedido do usuário): azul, branco e cinza
+   serviam para tudo. Camadas novas, com classes próprias (as antigas
+   ficam como estão, para não mexer no que os testes de contrato fixam):
+   - .botao-primario: o único botão azul preenchido, só para a ação
+     principal da tela; .botao-contorno para a ação secundária.
+   - .secao-rotulo: rótulo pequeno em caixa alta acima do título da
+     seção (MERCADO, FERRAMENTA, ENTENDA).
+   - .aviso-caixa (+ -atencao âmbar / -alerta vermelho): aviso com fundo
+     suave, borda de 1px e ícone, em vez de texto cinza pequeno.
+   - .nota-rotulo: a palavra da faixa da nota (forte, neutra, fraca),
+     para a cor nunca ser o único sinal.
+   - .mini-cartoes: até 3 cartões curtos lado a lado (trade-up, home).
+   O celular aqui usa "@media screen and (max-width: 640px)" de propósito:
+   os testes acham o ÚLTIMO "@media (max-width: 640px)" do arquivo e
+   exigem regras do topo dentro dele.
+   ============================================================ */
+.botao-primario,
+a.botao-primario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--accent-acao);
+  color: #ffffff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+.botao-primario:hover,
+a.botao-primario:hover { background: var(--accent-hover); color: #ffffff; text-decoration: none; }
+.botao-primario:focus-visible,
+.botao-contorno:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.botao-primario .icone-ui { width: 16px; height: 16px; }
+.botao-contorno,
+a.botao-contorno {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
+}
+.botao-contorno:hover,
+a.botao-contorno:hover { background: var(--surface-hover); border-color: var(--text-muted); color: var(--text-bright); text-decoration: none; }
+.botao-contorno .icone-ui { width: 16px; height: 16px; }
+.acoes-principais {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin: var(--sp-4) 0 0;
+}
+
+.secao-rotulo {
+  display: block;
+  margin: 0 0 var(--sp-1);
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.secao-rotulo + h2,
+.secao-rotulo + h3 { margin-top: 0; }
+
+.aviso-caixa {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  margin: var(--sp-3) 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.aviso-caixa > .icone-ui,
+.aviso-caixa-icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.aviso-caixa-icone .icone-ui { width: 18px; height: 18px; }
+.aviso-caixa p { margin: 0; }
+.aviso-caixa strong { color: var(--text-bright); }
+.aviso-atencao {
+  border-color: rgba(242, 187, 37, 0.38);
+  background: rgba(242, 187, 37, 0.09);
+}
+.aviso-atencao .aviso-caixa-icone { color: var(--warn); }
+.aviso-alerta {
+  border-color: rgba(255, 110, 112, 0.42);
+  background: rgba(255, 110, 112, 0.09);
+}
+.aviso-alerta .aviso-caixa-icone { color: var(--danger); }
+
+.nota-rotulo {
+  display: inline-block;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.nota-rotulo-alta { color: var(--positive-selo); }
+.nota-rotulo-media { color: var(--warn); }
+.nota-rotulo-baixa { color: var(--danger-selo); }
+.nota-com-rotulo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.legenda-nota {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-4);
+  margin: var(--sp-2) 0 var(--sp-3);
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+.legenda-nota li { display: inline-flex; align-items: baseline; gap: 6px; }
+
+.selo-pts {
+  display: inline-block;
+  flex: 0 0 auto;
+  min-width: 2.8em;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.selo-pts-pos { background: rgba(57, 194, 102, 0.14); color: var(--positive-selo); }
+.selo-pts-neg { background: rgba(255, 110, 112, 0.14); color: var(--danger-selo); }
+
+.mini-cartoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin: var(--sp-3) 0 var(--sp-4);
+  padding: 0;
+  list-style: none;
+}
+.mini-cartao {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.mini-cartao-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.mini-cartao-titulo {
+  display: block;
+  margin: 0;
+  color: var(--text-bright);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.mini-cartao-texto {
+  display: block;
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+.mini-cartao-texto a { color: var(--accent); }
+@media screen and (max-width: 640px) {
+  .mini-cartoes { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  .acoes-principais .botao-primario,
+  .acoes-principais .botao-contorno { flex: 1 1 100%; }
+}
+
+/* Rótulo da nota em cada lugar onde ela aparece (12/12). */
+.cartao-item-nota-area .nota-rotulo {
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.hero-badge:has(.nota-rotulo) {
+  flex-direction: column;
+  gap: 4px;
+}
+.hero-badge .nota-rotulo { font-size: var(--fs-xs); }
+.celula-nota .nota-com-rotulo,
+.celula-valor-ranking .nota-com-rotulo { vertical-align: middle; }
+
+/* Ranking: a nota de hoje é um número simples, sem anel; a média (o
+   assunto da página) fica com o anel e a palavra da faixa. */
+.nota-hoje-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.4em;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.nota-hoje-num-alta { color: var(--positive-selo); }
+.nota-hoje-num-media { color: var(--warn); }
+.nota-hoje-num-baixa { color: var(--danger-selo); }
+
+/* Encomenda sugerida: "Copiar" escrito, não só o ícone escondido. */
+.copiar-preco-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+.copiar-preco-rotulo .icone-ui,
+.copiar-preco-rotulo svg { width: 12px; height: 12px; }
+.copiar-preco:hover .copiar-preco-rotulo,
+.copiar-preco:focus-visible .copiar-preco-rotulo { color: var(--text-bright); }
+
+/* Pódio discreto também no celular, onde a coluna "#" some. */
+.tabela-top20 tbody tr:nth-child(1) .ranking-pos-celular { color: #ffd700; }
+.tabela-top20 tbody tr:nth-child(2) .ranking-pos-celular { color: #e2e8f0; }
+.tabela-top20 tbody tr:nth-child(3) .ranking-pos-celular { color: #fbbf24; }
+
+/* Selo de desconto da loja: informação, não chamariz; não pode chamar
+   mais atenção que a nota. */
+.grade-cards .cartao-item-desconto-loja {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.grade-cards .cartao-item-desconto-loja:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* Reforma visual (12/12), bloco 3: home e abas. */
+/* A aba escolhida não é mais botão cheio: o azul preenchido fica só para a
+   ação principal da tela. Fundo neutro e uma linha azul embaixo. */
+.abas-categoria .aba-categoria[aria-current="page"] {
+  border-color: var(--border-strong);
+  background: var(--surface-strong);
+  color: var(--text-bright);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.abas-categoria .aba-categoria[aria-current="page"] .aba-contagem { color: var(--text); }
+
+.pagina-inicial .home-tese .home-acoes { margin: 14px 0 12px; }
+.pagina-inicial .home-tese .home-tese-aviso.aviso-caixa {
+  max-width: 860px;
+  margin: 0 0 14px;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.pagina-inicial .home-tese .secao-rotulo { margin: 18px 0 2px; }
+
+/* "Como funciona" em 3 cartões curtos: os <li> continuam simples (o
+   número vem do contador), só a lista muda de desenho. */
+.pagina-inicial .home-tese ol.home-passos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 860px;
+  margin: 6px 0 14px;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.pagina-inicial .home-tese ol.home-passos li {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 12px 14px 12px 50px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  counter-increment: passo;
+}
+.pagina-inicial .home-tese ol.home-passos li::before {
+  content: counter(passo);
+  position: absolute;
+  top: 11px;
+  left: 14px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.pagina-inicial .ler-nota { max-width: 860px; margin-top: 6px; }
+.ler-nota .mini-cartao { align-items: center; }
+.ler-nota .nota-rotulo {
+  flex: none;
+  min-width: 4.6em;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+  text-align: center;
+}
+.legenda-nota .nota-rotulo {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+}
+
+/* Motivo do cartão: selo com os pontos + uma frase. */
+.texto-motivo-selo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.texto-motivo-selo .texto-motivo-frase { min-width: 0; }
+
+@media screen and (max-width: 640px) {
+  .pagina-inicial .home-tese ol.home-passos { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pagina-inicial .home-tese ol.home-passos li { padding: 10px 12px 10px 48px; }
+  .pagina-inicial .home-tese ol.home-passos li::before { top: 9px; left: 12px; }
+}
+
+/* Reforma visual (12/12), bloco 4: /trade-up. Ferramenta no topo, grade
+   dos espaços do contrato, números grandes no resultado e no exemplo. */
+.pagina-tradeup .cabecalho-pagina + .secao-rotulo { margin-top: 8px; }
+.pagina-tradeup .tradeup-espacos {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 640px;
+  margin: 4px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.pagina-tradeup .tradeup-espacos-restantes { margin-top: 10px; }
+.pagina-tradeup .tradeup-espaco {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.pagina-tradeup .tradeup-busca .botao-primario { flex: 0 0 auto; gap: 6px; }
+.pagina-tradeup .tradeup-busca .botao-primario .icone-ui { width: 16px; height: 16px; }
+
+.pagina-tradeup .tradeup-numeros,
+.pagina-tradeup .tradeup-resumo.tradeup-resumo-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.pagina-tradeup .tradeup-numero,
+.pagina-tradeup .tradeup-resumo-cards .calc-res-linha {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.pagina-tradeup .tradeup-numero dt,
+.pagina-tradeup .tradeup-resumo-cards .calc-res-linha dt {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+.pagina-tradeup .tradeup-numero dd,
+.pagina-tradeup .tradeup-resumo-cards .calc-res-linha dd {
+  margin: 0;
+  color: var(--text-bright);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+/* Melhor e pior saída trazem nome de skin: número menor. */
+.pagina-tradeup .tradeup-resumo-cards .calc-res-saida dd {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.pagina-tradeup .tradeup-resumo-cards .calc-res-destaque { border-color: var(--border-strong); }
+.pagina-tradeup .tradeup-exemplo { margin-top: 8px; }
+.pagina-tradeup .tradeup-exemplo-selo {
+  display: inline-block;
+  margin: 0 0 4px;
+  padding: 2px 10px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.pagina-tradeup .tradeup-exemplo .tradeup-numero { border-style: dashed; }
+.pagina-tradeup .tradeup-exemplo .tradeup-numero dd { color: var(--text); }
+.pagina-tradeup p.tradeup-aviso.aviso-caixa,
+.pagina-tradeup p.guia-disclaimer.aviso-caixa { color: var(--text); font-size: var(--fs-sm); margin: 12px 0 0; }
+.pagina-tradeup .tradeup-entenda { margin-top: 32px; }
+
+@media screen and (max-width: 640px) {
+  .pagina-tradeup .tradeup-espacos { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 320px; }
+  .pagina-tradeup .tradeup-numeros,
+  .pagina-tradeup .tradeup-resumo.tradeup-resumo-cards { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pagina-tradeup .tradeup-numero,
+  .pagina-tradeup .tradeup-resumo-cards .calc-res-linha { padding: 12px 14px; }
+  .pagina-tradeup .tradeup-numero dd,
+  .pagina-tradeup .tradeup-resumo-cards .calc-res-linha dd { font-size: var(--fs-lg); }
+}
+
+/* Reforma visual (12/12), bloco 5: ajustes finos. */
+.nota-rotulo-mini { margin-left: 4px; font-size: var(--fs-2xs); }
+.aviso-reserva.aviso-caixa,
+.aviso-alerta-alta.aviso-caixa { border-left-width: 1px; border-radius: var(--radius-md); }
+.aviso-alerta-alta.aviso-alerta { border-color: rgba(255, 110, 112, 0.42); background: rgba(255, 110, 112, 0.09); }
+.onde-comprar .onde-comprar-acoes { margin: 12px 0 4px; }
+.onde-comprar .onde-comprar-acoes .botao-primario { gap: 6px; }
+.onde-comprar .onde-comprar-acoes .icone-ui { width: 16px; height: 16px; }
+.ranking-top20 .ranking-nota-encomenda.aviso-caixa,
+.ranking-top20 .ranking-aviso-sem-fila.aviso-caixa { max-width: var(--largura-texto); }
+.card-negociacao.aviso-caixa { margin: 0; }
+.copiar-preco-rotulo[hidden] { display: none; }
+.pagina-texto ul.mini-cartoes { padding-left: 0; margin-left: 0; }
+.pagina-texto ul.mini-cartoes > li.mini-cartao { margin: 0; }
+.pagina-tradeup .tradeup-entenda .mini-cartoes { max-width: none; }
+.pagina-tradeup .tradeup-exemplo .tradeup-numeros { margin-bottom: 8px; }
+.pagina-texto .secao-rotulo + .secao-titulo,
+.pagina-texto .secao-rotulo + h2 { margin-top: 0; }
+.pagina-tradeup .tradeup-secao > .secao-rotulo:first-child { margin-top: 8px; }
+@media screen and (max-width: 640px) {
+  .pagina-tradeup .tradeup-espacos { max-width: 260px; }
+}
+.alerta-local-titulo-grupo:has(.secao-rotulo) { flex-wrap: wrap; }
+.alerta-local-titulo-grupo .secao-rotulo { flex-basis: 100%; margin: 0; }
+.pagina-tradeup .tradeup-espacos > .tradeup-espaco { margin: 0; padding: 0; }
+.pagina-texto p.secao-rotulo, main p.secao-rotulo { margin-bottom: 4px; }

@@ -116,6 +116,7 @@
   {% if badge %}
   <div class="hero-badge">
     <span class="nota{{ ' nota-' ~ badge.classe if badge.classe else '' }}" role="img" title="{{ badge.label }}: {{ badge.score }}" aria-label="{{ t('{rotulo} {n} de 100', rotulo=badge.label, n=badge.score) }}">{{ badge.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ badge.score }}</span></span>
+    {% if badge.score is not none %}{{ nota_rotulo_html(badge.score) }}{% endif %}
   </div>
   {% endif %}
   {% if extra_content %}

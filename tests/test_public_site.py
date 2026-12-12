@@ -796,7 +796,9 @@ def test_index_resume_um_motivo_e_preserva_fatores_completos(
     body = client.get("/").data.decode("utf-8")
 
     assert '<main id="conteudo" class="pagina-inicial">' in body
-    assert '<span class="texto-motivo">Preço baixo</span>' in body
+    # Reforma visual (12/12): no cartão, o motivo é uma frase; os pontos,
+    # quando o rótulo os traz, vão num selo à parte.
+    assert '<span class="texto-motivo-frase">Preço baixo</span>' in body
     assert '<li class="delta-positivo">Boa liquidez</li>' in body
     assert "<li class=\"delta-positivo\">Caixa descontinuada</li>" in body
 
@@ -1341,7 +1343,9 @@ def test_index_detalhe_motivo_mostra_breakdown_completo(client, monkeypatch,
     # "(+10)" é contribuição pra nota, não porcentagem -- vira "+10 pts".
     # Espaço fixo ( ) entre "·"/número/"pts" pra não quebrar linha
     # deixando "pts" sozinho -- ver _motivo_fmt.
-    assert "Preço baixo · +10 pts" in body
+    # Reforma visual (12/12): no cartão, o motivo principal é selo
+    # numérico + frase; os outros seguem no formato "· +5 pts".
+    assert 'aria-label="+10 pontos">+10</span> <span class="texto-motivo-frase">Preço baixo</span>' in body
     assert "Bônus de liquidez · +5 pts" in body
     assert "Subiu rápido · -5 pts" in body
     assert "(+10)" not in body
@@ -1357,7 +1361,8 @@ def test_index_detalhe_motivo_mostra_breakdown_completo(client, monkeypatch,
     # 2026-11-08). Desde 08/12 o hero mostra os 3 motivos com a etiqueta
     # de pontos separada (como o "Por quê" do item), então o texto
     # "· +10 pts" aparece só na linha.
-    assert body.count("Preço baixo · +10 pts") == 1
+    assert body.count('<span class="texto-motivo-frase">Preço baixo</span>') == 1
+    assert "Preço baixo · +10 pts" not in body
     assert '<span class="hero-motivo-texto">Preço baixo</span>' in body
     assert 'class="hero-motivo-pts hero-motivo-pts-pos"' in body
 

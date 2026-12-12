@@ -1004,6 +1004,37 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   com código embaralhado, buscas sem resultado contadas, `pref_idioma`
   grava também o português).
 
+- **Reforma visual (12/12, pedido do usuário; modelo: a página /avaliar).**
+  Peças novas no fim de `style.css` (blocos "Reforma visual"), em
+  `partials/_ui.html` (`rotulo(texto)`, `aviso(tipo)`) e em `server.py`
+  (`nota_rotulo` / `nota_rotulo_html`). (1) **Botão primário único**:
+  `.botao-primario` (azul cheio) só na ação principal da tela -- home
+  "Avaliar inventário", trade-up "Buscar" (e "Calcular" quando o contrato
+  está cheio), item "Salvar alerta" e a loja mais barata em "Preço em
+  outras lojas"; o resto é `.botao-contorno`. A aba ativa da home não é
+  mais azul cheia (fundo neutro + linha azul). Link azul = navegação.
+  (2) **Rótulo de seção** `.secao-rotulo` (caixa alta, pequeno) ANTES do
+  `<h2>`, fora dele: Mercado, Ferramenta, Entenda. O craft-floor do
+  impeccable proíbe "kicker", mas o pedido do usuário vence. (3) **Avisos**:
+  `.aviso-caixa` + `.aviso-atencao` (âmbar) ou `.aviso-alerta` (vermelho),
+  com `.aviso-caixa-icone` e o texto num `<span>` (o pai é flex: texto
+  solto viraria colunas). Texto de honestidade igual, só a caixa muda.
+  (4) **Nota com nome**: `nota_rotulo_html(score)` = forte (>= 70), neutra
+  (45-69), fraca (< 45), mesmas faixas de `_nota_classe`; toda lista com
+  nota mostra a palavra, e a home tem a legenda `.legenda-nota` e "Como ler
+  a nota". O desconto de loja no cartão (`.cartao-item-desconto-loja`) é
+  neutro: não compete com a nota. Ranking: média = anel + palavra; hoje =
+  `.nota-hoje-num` (número simples, mesmo `aria-label`); a encomenda mostra
+  "Copiar" visível (`.copiar-preco-rotulo`). Home: os `<li>` de
+  `ol.home-passos` continuam `<li>` puros (teste conta `<li>`), o desenho
+  de cartão é só CSS; o motivo do cartão é `.selo-pts` + `.texto-motivo-
+  frase`. Trade-up: ferramenta primeiro, grade `.tradeup-espacos`, exemplo
+  `.tradeup-exemplo` SEMPRE com o selo "Exemplo ilustrativo, com números
+  inventados" (nunca preço real), resultado em `.tradeup-resumo-cards`,
+  regras completas no fim. **Regras de 640 px novas usam
+  `@media screen and (max-width: 640px)`**: os testes leem o ÚLTIMO bloco
+  `@media (max-width: 640px)`, e um bloco novo no fim o trocaria.
+
 ### Arquitetura da informação (revisão 2026-11-14)
 
 - Tese do site, numa frase: o Lodout analisa o mercado de skins de CS2

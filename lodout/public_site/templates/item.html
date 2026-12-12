@@ -1,4 +1,5 @@
 {% from "partials/_icons.html" import icone %}
+{% from "partials/_ui.html" import rotulo %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
@@ -93,7 +94,7 @@
             'decoding': 'sync',
         },
         actions=[
-            {'label': t('Ver no Mercado da Steam'), 'href': item.market_url, 'target': '_blank', 'rel': 'noopener', 'class': 'botao-acao'},
+            {'label': t('Ver no Mercado da Steam'), 'href': item.market_url, 'target': '_blank', 'rel': 'noopener', 'class': 'botao-contorno'},
             {'label': t('Copiar nome'), 'icon': 'copiar', 'class': 'botao-copiar', 'data-copiar': item.name, 'aria-label': t('Copiar nome'), 'title': t('Copiar nome do item')},
             {'label': t('Compartilhar'), 'icon': 'compartilhar', 'class': 'botao-compartilhar', 'data-nome': item.name_fmt, 'data-nota': item.score, 'data-preco': item.price_fmt, 'data-url': request.base_url, 'title': t('Copiar resumo e link'), 'aria-label': t('Compartilhar análise')},
             {'label': t('Favoritar'), 'icon': 'favorito', 'class': 'botao-favorito', 'data-favorito': item.name, 'data-favorito-label': item.name_fmt, 'aria-pressed': 'false', 'title': t('Favoritar (fica só neste navegador)'), 'aria-label': t('Favoritar {nome}', nome=item.name_fmt)},
@@ -106,7 +107,7 @@
     ) }}
 
     <section class="resumo-cards resumo-cards-item" aria-label="{{ t('Resumo do item') }}">
-      <div class="card card-nota-destaque"><span class="card-label">{{ t('Nota') }}</span><span class="card-valor nota nota-grande nota-{{ item.score|nota_classe }}">{{ item.score|nota_anel|safe }}<span class="nota-numero">{{ item.score }}</span></span>{% if item.nota_margem %}<span class="nota-margem" title="{{ t('A soma dos fatores passou do limite da nota: sem o corte, a nota seria {n}.', n=item.score + item.nota_margem) }}">{{ "%+d"|format(item.nota_margem) }}</span>{% endif %}{% if item.confianca_baixa %}<a class="selo-confianca-baixa selo-dado-link" href="#dado-da-nota">{{ icone("dado-limitado") }}{{ t('Dado limitado') }}</a>{% elif item.nota_parcial %}<a class="selo-confianca-baixa selo-nota-parcial selo-dado-link" href="#dado-da-nota">{{ t('Nota parcial') }}</a>{% endif %}</div>
+      <div class="card card-nota-destaque"><span class="card-label">{{ t('Nota') }}</span><span class="card-valor nota nota-grande nota-{{ item.score|nota_classe }}">{{ item.score|nota_anel|safe }}<span class="nota-numero">{{ item.score }}</span></span>{{ nota_rotulo_html(item.score) }}{% if item.nota_margem %}<span class="nota-margem" title="{{ t('A soma dos fatores passou do limite da nota: sem o corte, a nota seria {n}.', n=item.score + item.nota_margem) }}">{{ "%+d"|format(item.nota_margem) }}</span>{% endif %}{% if item.confianca_baixa %}<a class="selo-confianca-baixa selo-dado-link" href="#dado-da-nota">{{ icone("dado-limitado") }}{{ t('Dado limitado') }}</a>{% elif item.nota_parcial %}<a class="selo-confianca-baixa selo-nota-parcial selo-dado-link" href="#dado-da-nota">{{ t('Nota parcial') }}</a>{% endif %}</div>
       {#- 07/12: loja parceira mais barata que a Steam aparece no cartão do
           preço e leva ao bloco das lojas (lá fica a comparação completa). -#}
       {% set loja_barata = (parceiros_compra or [])|selectattr("preco_reais", "defined")|first %}
@@ -132,7 +133,7 @@
       {% endif %}
       {# Vendas do dia ao lado da fila (bloco 85): só descreve, não muda a nota. #}
       {% if negociacao %}
-      <p class="card-coleta card-negociacao">{% if negociacao.contraste %}<a class="negociacao-contraste" href="{{ url_for('glossario') }}#termo-fila-grande">{{ t('Fila grande e pouca venda.') }}</a> {% endif %}{% for trecho, termo in negociacao.partes %}{% if termo %}<a class="negociacao-termo" href="{{ url_for('glossario') }}#{{ termo }}">{{ trecho|trad }}</a>{% else %}{{ trecho|trad }}{% endif %}{% endfor %}</p>
+      <p class="card-coleta card-negociacao{{ ' aviso-caixa aviso-atencao' if negociacao.contraste else '' }}">{% if negociacao.contraste %}<span class="aviso-caixa-icone" aria-hidden="true">{{ icone("aviso") }}</span>{% endif %}<span>{% if negociacao.contraste %}<a class="negociacao-contraste" href="{{ url_for('glossario') }}#termo-fila-grande">{{ t('Fila grande e pouca venda.') }}</a> {% endif %}{% for trecho, termo in negociacao.partes %}{% if termo %}<a class="negociacao-termo" href="{{ url_for('glossario') }}#{{ termo }}">{{ trecho|trad }}</a>{% else %}{{ trecho|trad }}{% endif %}{% endfor %}</span></p>
       {% endif %}
       {# A idade do preço já aparece embaixo do preço ("há 4 h"); esta linha
          só aparece quando o preço não foi atualizado na última coleta. #}
@@ -143,6 +144,7 @@
       {% endif %}
     </section>
 
+    {{ rotulo(t('Entenda')) }}
     <h2 class="secao-titulo" id="por-que">{{ t('Por quê') }}</h2>
     {#- Sem fatores (crítica 29/11, 2ª rodada): a nota 50 parecia uma nota
         média, mas era o ponto de partida sem nada somado -- muitas vezes
@@ -178,6 +180,7 @@
 
     <section class="card item-historico-card" id="historico-item" aria-labelledby="titulo-historico-item">
       <div class="item-historico-topo">
+        {{ rotulo(t('Mercado')) }}
         <h2 class="secao-titulo item-historico-titulo" id="titulo-historico-item">{{ t('Histórico de preço e nota') }}</h2>
         <nav class="item-historico-periodos" aria-label="{{ t('Período do histórico') }}">
           {% for d in (7, 30, 90) %}
@@ -211,6 +214,7 @@
         Sem ele a seção não aparece; dia sem dado fica "sem dado". -#}
     {% if vendas_por_dia %}
     <section class="card item-vendas-card" id="vendas-por-dia" aria-labelledby="titulo-vendas-por-dia">
+      {{ rotulo(t('Mercado')) }}
       <h2 class="item-desgastes-titulo" id="titulo-vendas-por-dia">{{ t('Vendas por dia') }}</h2>
       <p class="item-vendas-resumo">{{ tn('{n} venda em {d} dias com dado, até {ate}.', '{n} vendas em {d} dias com dado, até {ate}.', vendas_por_dia.total_vendas, n=vendas_por_dia.total_vendas|milhar, d=vendas_por_dia.dias_com_dado, ate=vendas_por_dia.ate) }}</p>
       <div class="tabela-vendas-wrap">
@@ -239,6 +243,7 @@
     <section class="card alerta-local-card" id="alerta-local" aria-labelledby="titulo-alerta-local">
       <div class="alerta-local-cabecalho">
         <div class="alerta-local-titulo-grupo">
+          {{ rotulo(t('Ferramenta')) }}
           <h2 class="alerta-local-titulo" id="titulo-alerta-local">{{ t('Alerta neste navegador') }}</h2>
           <span class="alerta-local-selo" id="selo-alerta-local" hidden>{{ t('Ativo') }}</span>
         </div>
@@ -258,7 +263,7 @@
           </label>
         </div>
         <div class="alerta-local-acoes">
-          <button type="submit" class="botao-acao alerta-local-salvar">{{ t('Salvar alerta') }}</button>
+          <button type="submit" class="botao-primario alerta-local-salvar">{{ t('Salvar alerta') }}</button>
           <button type="button" class="botao-link botao-remover alerta-local-remover" hidden>{{ t('Remover alerta') }}</button>
         </div>
         <p class="alerta-local-status" role="status" hidden></p>
@@ -274,6 +279,7 @@
     {% if outros_desgastes %}
     <section class="card item-desgastes-card" aria-labelledby="titulo-outros-desgastes">
       <div class="item-desgastes-topo">
+        {{ rotulo(t('Mercado')) }}
         <h2 class="item-desgastes-titulo" id="titulo-outros-desgastes">{{ t('Outros desgastes desta skin') }}</h2>
         {% if url_comparar_desgastes %}
         <a class="link-com-seta item-desgastes-comparar" href="{{ url_comparar_desgastes }}">{{ t('Comparar desgastes') }} {{ icone("seta-direita") }}</a>
@@ -306,7 +312,7 @@
             <span class="item-desgaste-nome">{{ dg.desgaste }}</span>
             <span class="item-desgaste-dados">
               <span class="item-desgaste-preco">{{ dg.price_fmt }}</span>
-              {% if dg.score is not none %}<span class="item-desgaste-nota nota-{{ dg.score|nota_classe }}">{{ dg.score }}</span>{% endif %}
+              {% if dg.score is not none %}<span class="item-desgaste-nota nota-{{ dg.score|nota_classe }}">{{ dg.score }}</span>{{ nota_rotulo_html(dg.score, 'nota-rotulo-mini') }}{% endif %}
             </span>
           </a>
         </li>
@@ -328,7 +334,7 @@
             <span class="item-parecido-motivo">{{ t(p.motivo) }}</span>
             <span class="item-desgaste-dados">
               <span class="item-desgaste-preco">{{ p.price_fmt }}</span>
-              <span class="item-desgaste-nota nota-{{ p.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ p.score }}</span>
+              <span class="item-desgaste-nota nota-{{ p.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ p.score }}</span>{{ nota_rotulo_html(p.score, 'nota-rotulo-mini') }}
             </span>
           </a>
         </li>
@@ -351,7 +357,7 @@
             <span class="item-desgaste-nome" translate="no">{{ sim.name_fmt }}</span>
             <span class="item-desgaste-dados">
               <span class="item-desgaste-preco">{{ sim.price_fmt }}</span>
-              <span class="item-desgaste-nota nota-{{ sim.score|nota_classe }}">{{ sim.score }}</span>
+              <span class="item-desgaste-nota nota-{{ sim.score|nota_classe }}">{{ sim.score }}</span>{{ nota_rotulo_html(sim.score, 'nota-rotulo-mini') }}
             </span>
           </a>
         </li>

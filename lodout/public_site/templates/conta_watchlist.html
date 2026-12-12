@@ -162,7 +162,7 @@
             </span>
             <a class="link-item" href="{{ url_for('item_detail', name=it.name) }}" translate="no">{{ it.name_fmt }}</a>
           {% if it.score is not none %}
-            <span class="nota nota-{{ it.score|nota_classe }}">{{ it.score|nota_anel|safe }}<span class="nota-numero">{{ it.score }}</span></span>
+            <span class="nota nota-{{ it.score|nota_classe }}">{{ it.score|nota_anel|safe }}<span class="nota-numero">{{ it.score }}</span></span>{{ nota_rotulo_html(it.score) }}
           {% endif %}
             </div>
           </td>

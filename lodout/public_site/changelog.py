@@ -9,6 +9,19 @@ from __future__ import annotations
 ENTRADAS = [
     {
         "data": "2026-12-12",
+        "titulo": "Visual mais claro: uma ação por tela, avisos e nota com nome",
+        "itens": [
+            "Cada nota agora tem o nome da faixa ao lado do número: forte (70 ou mais), neutra (45 a 69) ou fraca (abaixo de 45), na lista, nos cartões, no item, no Ranking e nas outras páginas. A cor deixa de ser a única pista, e nota fraca não se confunde com item sem dado, que segue com o selo próprio. A página inicial explica as três faixas em “Como ler a nota”.",
+            "Um botão principal por tela, azul e cheio: “Avaliar inventário” na página inicial, “Buscar” na calculadora de trade-up, “Salvar alerta” e o botão da loja mais barata na página do item. As outras ações ficam com contorno, e o azul de texto fica só para links.",
+            "Calculadora de trade-up reorganizada: a ferramenta vem primeiro, com os espaços do contrato à vista quando ainda está vazio, e um exemplo com números inventados mostra como aparecem o custo, o valor esperado e a chance de lucro. O resultado mostra esses números grandes, e a explicação virou três cartões curtos, com as regras completas logo abaixo.",
+            "Avisos parecem avisos: o lembrete de que o Lodout não vende skins e de que a nota não é promessa de lucro, as notas do Ranking e da calculadora e o “Fila grande e pouca venda” ganharam caixa âmbar com ícone; o alerta de alta rápida demais ficou em vermelho. O texto é o mesmo.",
+            "Página inicial: “Como funciona” em três cartões, e o motivo de cada cartão de item virou uma frase com os pontos num selo. O selo de desconto em outra loja ficou mais discreto que a nota.",
+            "Ranking: os 3 primeiros ganham destaque também no celular, a nota de hoje aparece como número simples (a média do período segue com o círculo e o nome da faixa) e a encomenda sugerida mostra o botão “Copiar”.",
+            "Seções com um rótulo pequeno acima do título (Mercado, Ferramenta, Entenda), para separar o que é dado do mercado, o que é ferramenta e o que é explicação.",
+        ],
+    },
+    {
+        "data": "2026-12-12",
         "titulo": "Calculadora de trade-up",
         "itens": [
             "Calculadora de trade-up com faca e luva: 5 skins Ocultas (Covert) viram uma faca ou luva do sorteio raro da coleção delas. A tela mostra cada faca e luva possível com a chance, o float estimado e o desgaste que sai, e o preço nesse desgaste com a data; o resumo traz o custo dos 5, o valor esperado, a chance de sair no lucro e a melhor e a pior saída, já descontando a taxa de 15% da Steam.",

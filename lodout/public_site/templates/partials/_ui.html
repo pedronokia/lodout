@@ -1,0 +1,16 @@
+{% from "partials/_icons.html" import icone %}
+{#- Peças da reforma visual (12/12):
+    - rotulo(texto): rótulo pequeno em caixa alta acima do título da seção
+      (MERCADO, FERRAMENTA, ENTENDA). Fica fora do <h2>: o título continua
+      sendo o nome da seção para leitor de tela e buscador.
+    - aviso(tipo): caixa de aviso com ícone. tipo "atencao" (âmbar) ou
+      "alerta" (vermelho); o conteúdo vem do `caller()`. -#}
+{% macro rotulo(texto) -%}
+<p class="secao-rotulo">{{ texto }}</p>
+{%- endmacro %}
+{% macro aviso(tipo="atencao", classe="", papel="note") -%}
+<div class="aviso-caixa aviso-{{ tipo }}{{ ' ' ~ classe if classe else '' }}" role="{{ papel }}">
+  <span class="aviso-caixa-icone" aria-hidden="true">{{ icone("alerta" if tipo == "alerta" else "aviso") }}</span>
+  <div class="aviso-caixa-texto">{{ caller() }}</div>
+</div>
+{%- endmacro %}

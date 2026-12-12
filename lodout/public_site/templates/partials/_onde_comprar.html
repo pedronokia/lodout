@@ -1,4 +1,5 @@
 {% from "partials/_icons.html" import icone %}
+{% from "partials/_ui.html" import rotulo %}
 {% from "partials/_logo_loja.html" import logo_loja with context %}
 {#- Bloco de lojas parceiras (afiliados): só aparece quando pelo menos uma
     variável `LODOUT_AFILIADO_*` está configurada no ambiente. Sem parceiro
@@ -8,6 +9,7 @@
     (`server._parceiros_com_preco`), já em ordem do mais barato. -#}
 {% set com_preco = parceiros_compra|selectattr("preco_txt", "defined")|list %}
 <section class="conta-revenda onde-comprar" aria-labelledby="titulo-onde-comprar">
+  {{ rotulo(t('Mercado')) }}
   <h2 class="conta-revenda-titulo" id="titulo-onde-comprar">{% if com_preco %}{{ t('Preço em outras lojas') }}{% else %}{{ t('Outras lojas para pesquisar este item') }}{% endif %}</h2>
   {% if com_preco and item.price %}
   <p class="onde-comprar-referencia">{{ t('Para comparar, no Mercado da Steam:') }} <strong>{{ item.price_fmt }}</strong>.{% if com_preco[0].preco_reais is defined %} · <a href="{{ url_for('calculadora_page', steam='%.2f'|format(item.price), loja='%.2f'|format(com_preco[0].preco_reais), item=item.name) }}">{{ t('Simular revenda na calculadora') }}</a>{% endif %}</p>
@@ -43,6 +45,11 @@
     {% endfor %}
   </ul>
   {% if com_preco %}
+  {#- Reforma visual (12/12): a ação principal do bloco é o botão cheio da
+      loja mais barata; a lista acima segue com todas as lojas. -#}
+  <div class="acoes-principais onde-comprar-acoes">
+    <a class="botao-primario" href="{{ url_for('ir_parceiro', slug=com_preco[0].slug, item=item.name) }}" target="_blank" rel="sponsored noopener noreferrer">{{ t('Ver na {loja}', loja=com_preco[0].nome) }} {{ icone("seta-direita") }}</a>
+  </div>
   <p class="conta-revenda-nota">{{ t('O preço é o menor anúncio que o Lodout viu em cada loja,') }} {% if moeda_atual == 'USD' %}{{ t('em dólar, como a loja cobra.') }}{% else %}{{ t('convertido do dólar (o valor original, em dólar, aparece embaixo).') }}{% endif %} {{ t('Na loja ele pode ter mudado, e a taxa e o câmbio dela podem mudar o valor final.') }}</p>
   {% endif %}
   <p class="conta-revenda-nota">{{ t('Links de parceiros: se você comprar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota do item.') }}</p>

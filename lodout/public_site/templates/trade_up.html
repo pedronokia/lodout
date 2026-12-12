@@ -1,4 +1,5 @@
 {% from "partials/_icons.html" import icone %}
+{% from "partials/_ui.html" import rotulo %}
 {#- Calculadora de trade-up (12/12). Funciona sem JavaScript: o formulário é
     GET e o endereço guarda os 10 itens (é o link para compartilhar). -#}
 {% macro float_fmt(v, casas=4) -%}
@@ -44,18 +45,12 @@
       <p class="descricao-pagina">{{ t('No trade-up, você troca 10 skins da mesma raridade por 1 skin da raridade acima, sorteada entre as coleções das 10. Monte o contrato e veja o que pode sair, com que chance e quanto vale hoje.') }} {{ t('Com 5 skins Ocultas (Covert), a troca é por uma faca ou luva.') }}</p>
     </header>
 
-    <ul class="tradeup-regras">
-      <li>{{ t('O primeiro item define a raridade e se o contrato é StatTrak™ ou normal; os outros 9 seguem o primeiro.') }}</li>
-      <li>{{ t('Souvenir entra misturado com itens normais da mesma raridade: a coleção dele conta na chance como a de qualquer item, e a skin que sai é normal (regra do jogo desde maio de 2026). Souvenir não mistura com StatTrak™.') }}</li>
-      <li>{{ t('Faca ou luva: 5 itens Ocultos (Covert) viram 1 faca ou luva do sorteio raro da caixa de um dos 5. Cada caixa leva a fatia dos 5 que vem dela (2 de 5 itens = 40%), dividida por igual entre as facas e luvas que ela sorteia; cada fase do Doppler e afins conta como uma entrada. 5 Ocultos StatTrak™ dão só faca StatTrak™, porque não existe luva StatTrak™. Oculto de coleção sem sorteio de faca ou luva não entra.') }}</li>
-      <li>{{ th('A chance de cada coleção é a fatia dos 10 itens que vem dela, dividida igualmente entre as skins da raridade acima. O float da saída é uma estimativa pela média dos 10. Veja o que é <a href="{v1}">trade-up</a> e <a href="{v2}">float</a> no Glossário.', v1=url_for('glossario') ~ '#termo-trade-up', v2=url_for('glossario') ~ '#termo-float') }}</li>
-    </ul>
-
     <form class="tradeup-form" method="get" action="{{ url_for('trade_up') }}">
       {#- Enter num campo usa o 1º botão de envio do formulário: sem este,
           seria o "Duplicar"/"Remover" do 1º item. Este só recalcula. -#}
       <button type="submit" class="tradeup-padrao" tabindex="-1" aria-hidden="true">{{ t('Calcular') }}</button>
       <section class="tradeup-secao" aria-labelledby="tradeup-itens-titulo">
+        {{ rotulo(t('Ferramenta')) }}
         <h2 class="secao-titulo" id="tradeup-itens-titulo">{{ t('Seus itens ({n} de {total})', n=aceitos|length, total=max_itens) }}</h2>
         {% if ref %}
         <p class="tradeup-ref">{{ t('Contrato de {raridade}, versão {versao}: definidos pelo primeiro item.', raridade=ref.raridade_nome|raridade_tu, versao=('StatTrak™' if ref.stattrak else t('normal'))) }}{% if max_itens == 5 %} {{ t('Com Ocultos, o contrato é de 5 itens e a saída é uma faca ou luva.') if not ref.stattrak else t('Com Ocultos StatTrak™, o contrato é de 5 itens e a saída é uma faca StatTrak™.') }}{% endif %}</p>
@@ -109,7 +104,10 @@
           </li>
           {% endfor %}
         </ol>
+        {% if aceitos|length < max_itens %}<ol class="tradeup-espacos tradeup-espacos-restantes" aria-hidden="true">{% for _ in range(max_itens - aceitos|length) %}<li class="tradeup-espaco"><span>{{ aceitos|length + loop.index }}</span></li>{% endfor %}</ol>{% endif %}
         {% else %}
+        {#- Estado vazio (12/12): a grade mostra os espaços do contrato. -#}
+        <ol class="tradeup-espacos" aria-hidden="true">{% for _ in range(max_itens) %}<li class="tradeup-espaco"><span>{{ loop.index }}</span></li>{% endfor %}</ol>
         <p class="tradeup-vazio">{{ t('Nenhum item ainda. Busque abaixo a primeira skin: ela define a raridade e a versão do contrato.') }}</p>
         {% endif %}
       </section>
@@ -120,7 +118,7 @@
         <div class="tradeup-busca">
           <label class="visualmente-oculto" for="tradeup-q">{{ t('Nome da skin') }}</label>
           <input id="tradeup-q" aria-label="{{ t('Nome da skin') }}" class="calc-input" type="search" name="q" value="{{ q }}" placeholder="{{ t('Ex.: Redline, AK-47, Asiimov') }}" autocomplete="off">
-          <button type="submit" class="botao-acao">{{ t('Buscar') }}</button>
+          <button type="submit" class="botao-primario">{{ icone("lupa") }}{{ t('Buscar') }}</button>
         </div>
         {% if ref %}<p class="tradeup-ajuda">{{ t('A busca mostra só skins de {raridade}, versão {versao}, que podem entrar no contrato.', raridade=ref.raridade_nome|raridade_tu, versao=('StatTrak™' if ref.stattrak else t('normal'))) }}{% if not ref.stattrak %} {{ t('Souvenir da mesma raridade também entra.') }}{% endif %}</p>{% endif %}
         {% if q %}
@@ -143,7 +141,7 @@
 
       {% if aceitos %}
       <div class="tradeup-calcular">
-        <button type="submit" class="botao-acao">{{ t('Calcular') }}</button>
+        <button type="submit" class="{{ 'botao-primario' if aceitos|length >= max_itens else 'botao-contorno' }}">{{ t('Calcular') }}</button>
         {% if faltam %}<p class="tradeup-ajuda">{{ tn('Falta {n} item para o contrato.', 'Faltam {n} itens para o contrato.', faltam) }}</p>{% endif %}
       </div>
       {% endif %}
@@ -152,7 +150,7 @@
     {% if resultado %}
     <section class="tradeup-secao tradeup-resultado" aria-labelledby="tradeup-resultado-titulo">
       <h2 class="secao-titulo" id="tradeup-resultado-titulo">{{ t('Resultado') }}</h2>
-      <dl class="calc-resultados tradeup-resumo">
+      <dl class="calc-resultados tradeup-resumo tradeup-resumo-cards">
         <div class="calc-res-linha">
           <dt>{{ t('Custo dos 5') if resultado.modo == 'raro' else t('Custo dos 10') }}</dt>
           <dd>{{ resultado.custo|reais if resultado.custo is not none else t('falta preço de algum item') }}</dd>
@@ -174,24 +172,24 @@
         </div>
         {% endif %}
         {% if resultado.melhor %}
-        <div class="calc-res-linha">
+        <div class="calc-res-linha calc-res-saida">
           <dt>{{ t('Melhor saída') }}</dt>
           <dd><span translate="no">{{ resultado.melhor.nome|nome_pt }}</span> · {{ resultado.melhor.liquido|reais }}</dd>
         </div>
-        <div class="calc-res-linha">
+        <div class="calc-res-linha calc-res-saida">
           <dt>{{ t('Pior saída') }}</dt>
           <dd><span translate="no">{{ resultado.pior.nome|nome_pt }}</span> · {{ resultado.pior.liquido|reais }}</dd>
         </div>
         {% endif %}
       </dl>
       {% if resultado.parcial %}
-      <p class="tradeup-aviso">{{ t('Valor esperado parcial: {p} das chances caem em saídas sem preço conhecido no catálogo, que ficaram de fora da soma. Ele não é o valor completo do contrato.', p=chance_fmt(resultado.chance_sem_preco)) }}</p>
+      <p class="tradeup-aviso aviso-caixa aviso-atencao"><span class="aviso-caixa-icone" aria-hidden="true">{{ icone("aviso") }}</span><span>{{ t('Valor esperado parcial: {p} das chances caem em saídas sem preço conhecido no catálogo, que ficaram de fora da soma. Ele não é o valor completo do contrato.', p=chance_fmt(resultado.chance_sem_preco)) }}</span></p>
       {% endif %}
 
       {% if resultado.modo == 'raro' %}
       <h3 class="tradeup-subtitulo">{{ t('Saídas possíveis: faca ou luva ({n})', n=resultado.saidas|length) if resultado.tem_luva else t('Saídas possíveis: faca ({n})', n=resultado.saidas|length) }}</h3>
       {% if resultado.chance_fase > 0 %}
-      <p class="tradeup-aviso">{{ t('Doppler, Gamma Doppler e afins: o anúncio no Mercado não diz a fase, então o catálogo tem um preço só para todas as fases do mesmo nome, e uma fase rara pode valer várias vezes mais que as outras. Por isso essas saídas ficam sem preço por fase e fora do valor esperado ({p} das chances). O menor anúncio do nome aparece só como referência.', p=chance_fmt(resultado.chance_fase)) }}</p>
+      <p class="tradeup-aviso aviso-caixa aviso-atencao"><span class="aviso-caixa-icone" aria-hidden="true">{{ icone("aviso") }}</span><span>{{ t('Doppler, Gamma Doppler e afins: o anúncio no Mercado não diz a fase, então o catálogo tem um preço só para todas as fases do mesmo nome, e uma fase rara pode valer várias vezes mais que as outras. Por isso essas saídas ficam sem preço por fase e fora do valor esperado ({p} das chances). O menor anúncio do nome aparece só como referência.', p=chance_fmt(resultado.chance_fase)) }}</span></p>
       {% endif %}
       {% else %}
       <h3 class="tradeup-subtitulo">{{ t('Saídas possíveis ({raridade})', raridade=resultado.raridade_saida|raridade_tu) }}</h3>
@@ -225,7 +223,7 @@
         </ul>
       </details>
       {% endif %}
-      <p class="guia-disclaimer">{{ t('Simulação com os preços guardados no catálogo, com a data de cada um; o float da saída é uma estimativa. Preço muda, a Steam segura o item por dias antes da revenda, e o valor esperado é uma média: o sorteio pode dar qualquer uma das saídas. Não é recomendação nem promessa de lucro.') }}</p>
+      <p class="guia-disclaimer aviso-caixa aviso-atencao"><span class="aviso-caixa-icone" aria-hidden="true">{{ icone("aviso") }}</span><span>{{ t('Simulação com os preços guardados no catálogo, com a data de cada um; o float da saída é uma estimativa. Preço muda, a Steam segura o item por dias antes da revenda, e o valor esperado é uma média: o sorteio pode dar qualquer uma das saídas. Não é recomendação nem promessa de lucro.') }}</span></p>
     </section>
     {% endif %}
 
@@ -238,6 +236,37 @@
       <p><a class="link-com-seta" href="{{ url_for('trade_up') }}">{{ t('Começar outro trade-up') }}</a></p>
     </section>
     {% endif %}
+    {% if not resultado %}
+    {#- Exemplo (12/12): números inventados, só para mostrar como o
+        resultado aparece. Nunca é preço de item real. -#}
+    <section class="tradeup-secao tradeup-exemplo" aria-labelledby="tradeup-exemplo-titulo">
+      <h2 class="secao-titulo" id="tradeup-exemplo-titulo">{{ t('Como o resultado aparece') }}</h2>
+      <p class="tradeup-exemplo-selo">{{ t('Exemplo ilustrativo, com números inventados') }}</p>
+      <dl class="tradeup-numeros">
+        <div class="tradeup-numero"><dt>{{ t('Custo dos 10') }}</dt><dd>{{ 120.0|reais }}</dd></div>
+        <div class="tradeup-numero"><dt>{{ t('Valor esperado, já sem a taxa') }}</dt><dd>{{ 131.5|reais }}</dd></div>
+        <div class="tradeup-numero"><dt>{{ t('Chance de sair no lucro') }}</dt><dd>{{ chance_fmt(0.3) }}</dd></div>
+      </dl>
+      <p class="tradeup-ajuda">{{ t('O valor esperado é uma média: o sorteio dá uma saída só, que pode valer mais ou menos que o custo.') }}</p>
+    </section>
+    {% endif %}
+
+    <section class="tradeup-secao tradeup-entenda" aria-labelledby="tradeup-entenda-titulo">
+      {{ rotulo(t('Entenda')) }}
+      <h2 class="secao-titulo" id="tradeup-entenda-titulo">{{ t('Como funciona o trade-up') }}</h2>
+      <ul class="mini-cartoes">
+        <li class="mini-cartao"><span class="mini-cartao-num">1</span><span><span class="mini-cartao-titulo">{{ t('10 itens da mesma raridade') }}</span><span class="mini-cartao-texto">{{ t('Viram 1 skin da raridade acima. Com 5 Ocultos, a troca é por uma faca ou luva.') }}</span></span></li>
+        <li class="mini-cartao"><span class="mini-cartao-num">2</span><span><span class="mini-cartao-titulo">{{ t('O float médio define o desgaste') }}</span><span class="mini-cartao-texto">{{ t('O float da saída sai da média dos itens, dentro da faixa da skin sorteada.') }}</span></span></li>
+        <li class="mini-cartao"><span class="mini-cartao-num">3</span><span><span class="mini-cartao-titulo">{{ t('Chance por coleção') }}</span><span class="mini-cartao-texto">{{ t('Cada coleção leva a fatia dos itens que vem dela: 3 de 10 itens dão 30%.') }}</span></span></li>
+      </ul>
+      <h3 class="tradeup-subtitulo">{{ t('Regras completas') }}</h3>
+      <ul class="tradeup-regras">
+      <li>{{ t('O primeiro item define a raridade e se o contrato é StatTrak™ ou normal; os outros 9 seguem o primeiro.') }}</li>
+      <li>{{ t('Souvenir entra misturado com itens normais da mesma raridade: a coleção dele conta na chance como a de qualquer item, e a skin que sai é normal (regra do jogo desde maio de 2026). Souvenir não mistura com StatTrak™.') }}</li>
+      <li>{{ t('Faca ou luva: 5 itens Ocultos (Covert) viram 1 faca ou luva do sorteio raro da caixa de um dos 5. Cada caixa leva a fatia dos 5 que vem dela (2 de 5 itens = 40%), dividida por igual entre as facas e luvas que ela sorteia; cada fase do Doppler e afins conta como uma entrada. 5 Ocultos StatTrak™ dão só faca StatTrak™, porque não existe luva StatTrak™. Oculto de coleção sem sorteio de faca ou luva não entra.') }}</li>
+      <li>{{ th('A chance de cada coleção é a fatia dos 10 itens que vem dela, dividida igualmente entre as skins da raridade acima. O float da saída é uma estimativa pela média dos 10. Veja o que é <a href="{v1}">trade-up</a> e <a href="{v2}">float</a> no Glossário.', v1=url_for('glossario') ~ '#termo-trade-up', v2=url_for('glossario') ~ '#termo-float') }}</li>
+    </ul>
+    </section>
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>

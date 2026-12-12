@@ -738,6 +738,8 @@ def create_app() -> Flask:
     app.jinja_env.filters["icone_3x"] = _icone_3x
     app.jinja_env.filters["icone_1x"] = _icone_1x
     app.jinja_env.filters["nota_classe"] = _nota_classe
+    app.jinja_env.filters["nota_rotulo"] = _nota_rotulo
+    app.jinja_env.globals["nota_rotulo_html"] = _nota_rotulo_html
     app.jinja_env.filters["rotulo_caixa_partes"] = _rotulo_caixa_partes
     app.jinja_env.filters["nota_anel"] = _nota_anel
     app.jinja_env.filters["risco_nivel"] = _risco_nivel
@@ -4562,6 +4564,28 @@ def _nota_classe(score: "int | float | None") -> str:
     if score >= 45:
         return "media"
     return "baixa"
+
+
+_NOTA_ROTULOS = {"alta": "forte", "media": "neutra", "baixa": "fraca"}
+
+
+def _nota_rotulo(score: "int | float | None") -> str:
+    """Palavra da faixa da nota (12/12, reforma visual): a cor nunca é o
+    único sinal. Mesma faixa de `_nota_classe`; em português (passa por
+    `t()` na hora de mostrar)."""
+    return _NOTA_ROTULOS[_nota_classe(score)]
+
+
+def _nota_rotulo_html(score: "int | float | None", classe_extra: str = "") -> Markup:
+    """`<span class="nota-rotulo ...">forte</span>` traduzido. Só para item
+    COM nota: "sem nota ainda" continua com o próprio selo, para nota baixa
+    não parecer item sem dado."""
+    if score is None:
+        return Markup("")
+    cls = _nota_classe(score)
+    extra = f" {classe_extra}" if classe_extra else ""
+    return Markup('<span class="nota-rotulo nota-rotulo-{}{}">{}</span>').format(
+        cls, extra, i18n.t(_NOTA_ROTULOS[cls]))
 
 
 # Raridade (cor da borda no ícone) fatorada em raridade.py 2026-11-07,
