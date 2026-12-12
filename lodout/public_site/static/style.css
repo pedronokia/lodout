@@ -28484,7 +28484,22 @@ a.botao-contorno:hover { background: var(--surface-hover); border-color: var(--t
 .onde-comprar .onde-comprar-acoes .icone-ui { width: 16px; height: 16px; }
 .ranking-top20 .ranking-nota-encomenda.aviso-caixa,
 .ranking-top20 .ranking-aviso-sem-fila.aviso-caixa { max-width: var(--largura-texto); }
-.card-negociacao.aviso-caixa { margin: 0; }
+.pagina-item .resumo-cards-item .card-negociacao-aviso {
+  grid-column: 1 / -1;
+  flex: 1 1 100%;
+  box-sizing: border-box;
+  width: auto;
+  margin: 8px 12px 12px;
+}
+.pagina-item .resumo-cards-item .card-negociacao-aviso .card-coleta {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
 .copiar-preco-rotulo[hidden] { display: none; }
 .pagina-texto ul.mini-cartoes { padding-left: 0; margin-left: 0; }
 .pagina-texto ul.mini-cartoes > li.mini-cartao { margin: 0; }

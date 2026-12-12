@@ -133,7 +133,7 @@
       {% endif %}
       {# Vendas do dia ao lado da fila (bloco 85): só descreve, não muda a nota. #}
       {% if negociacao %}
-      <p class="card-coleta card-negociacao{{ ' aviso-caixa aviso-atencao' if negociacao.contraste else '' }}">{% if negociacao.contraste %}<span class="aviso-caixa-icone" aria-hidden="true">{{ icone("aviso") }}</span>{% endif %}<span>{% if negociacao.contraste %}<a class="negociacao-contraste" href="{{ url_for('glossario') }}#termo-fila-grande">{{ t('Fila grande e pouca venda.') }}</a> {% endif %}{% for trecho, termo in negociacao.partes %}{% if termo %}<a class="negociacao-termo" href="{{ url_for('glossario') }}#{{ termo }}">{{ trecho|trad }}</a>{% else %}{{ trecho|trad }}{% endif %}{% endfor %}</span></p>
+      {% if negociacao.contraste %}<div class="aviso-caixa aviso-atencao card-negociacao-aviso"><span class="aviso-caixa-icone" aria-hidden="true">{{ icone("aviso") }}</span>{% endif %}<p class="card-coleta card-negociacao">{% if negociacao.contraste %}<a class="negociacao-contraste" href="{{ url_for('glossario') }}#termo-fila-grande">{{ t('Fila grande e pouca venda.') }}</a> {% endif %}{% for trecho, termo in negociacao.partes %}{% if termo %}<a class="negociacao-termo" href="{{ url_for('glossario') }}#{{ termo }}">{{ trecho|trad }}</a>{% else %}{{ trecho|trad }}{% endif %}{% endfor %}</p>{% if negociacao.contraste %}</div>{% endif %}
       {% endif %}
       {# A idade do preço já aparece embaixo do preço ("há 4 h"); esta linha
          só aparece quando o preço não foi atualizado na última coleta. #}
