@@ -9,6 +9,20 @@
 #     up --build -d
 services:
   web:
+    # 12/12 (VM de 1 GB no limite: carga 4,5, 1,1 GB de swap, home de 4 a
+    # 23 s medida de dentro da VM): 1 processo com 8 linhas em vez de 2
+    # processos com 4 (Dockerfile). Com 1/8 de núcleo e 50-76% do tempo
+    # tomado pelo hipervisor, o 2º processo não dava CPU a mais, só
+    # ~80 MB de memória e um 2º cache frio. --max-requests sobe para 3000
+    # porque, com 1 processo só, cada reciclagem faz a próxima página
+    # esperar a subida (o wsgi.py aquece os caches logo ao subir).
+    # Trocar aqui não reconstrói a imagem (o BUILD_HASH do deploy não lê
+    # este arquivo). Para voltar: apague o `command:`.
+    command: ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "1",
+              "--threads", "8", "--timeout", "60", "--graceful-timeout", "30",
+              "--max-requests", "3000", "--max-requests-jitter", "300",
+              "--control-socket", "/tmp/gunicorn.ctl",
+              "lodout.public_site.wsgi:app"]
     environment:
       - LODOUT_PUBLIC_SITE_SECURE_COOKIES=1
       # Mesmo intervalo do worker: o aviso de "dados atrasados" aparece com

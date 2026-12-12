@@ -1033,6 +1033,14 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `rankings.json` (só Top 20) entram como `completo=0`: servem para a
   comparação do Ranking, nunca para o gráfico de um item.
 
+- **VM de 1 GB no limite (12/12, `manutencao-vm` -> `memoria`, só leitura).**
+  O web em produção roda com 1 processo e 8 linhas (`command:` em
+  `docker-compose.oracle.yml`, sem rebuild da imagem; o Dockerfile segue com
+  2x4 para uso local) e `wsgi.aquecer` abre `/` e `/ranking` por HEAD ao
+  subir (HEAD não conta visita). Medido antes: carga 5,4, roubo de CPU do
+  hipervisor 50-76%, swap 1,1 GB, worker com ~480 MB (quase tudo em swap).
+  Teto da VM: 1/8 de núcleo e 945 MB; o que passa disso só a Ampere resolve.
+
 ## Testes e comandos
 
 O pytest isola `DATA_DIR` e bloqueia chamadas de rede. Testes que simulam rede

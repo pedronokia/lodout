@@ -584,3 +584,36 @@ def test_backup_offsite_workflow_endurecido():
 
 
 
+
+
+def test_compose_oracle_web_um_processo_com_linhas():
+    """12/12: VM de 1 GB no limite -- 1 processo com 8 linhas (o 2º
+    processo não dava CPU a mais, só memória e um 2º cache frio)."""
+    oracle = (_REPO_ROOT / "docker-compose.oracle.yml").read_text(encoding="utf-8")
+    trecho = oracle.split("command:", 1)[1].split("environment:", 1)[0]
+    assert '"--workers", "1"' in trecho
+    assert '"--threads", "8"' in trecho
+    assert '"--control-socket", "/tmp/gunicorn.ctl"' in trecho
+    assert '"--timeout", "60"' in trecho
+    assert "lodout.public_site.wsgi:app" in trecho
+
+
+def test_aquecer_abre_rotas_sem_contar_visita():
+    from lodout.public_site import visits, wsgi
+
+    antes = visits.total()
+    chamadas = []
+    original = wsgi_app.test_client
+
+    class _Cliente:
+        def __init__(self):
+            self._c = original()
+
+        def head(self, rota):
+            chamadas.append(rota)
+            return self._c.head(rota)
+
+    app_falso = type("A", (), {"test_client": staticmethod(_Cliente)})()
+    wsgi.aquecer(app_falso, rotas=("/", "/ranking"))
+    assert chamadas == ["/", "/ranking"]
+    assert visits.total() == antes

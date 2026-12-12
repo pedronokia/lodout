@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import logging
 import sys
+import threading
+import time
 
 from lodout.public_site.server import create_app
 
@@ -34,6 +36,29 @@ def configurar_log() -> None:
         logging.getLogger(nome).setLevel(logging.WARNING)
 
 
+def aquecer(aplicacao, rotas=("/", "/ranking")) -> None:
+    """Abre a home e o Ranking uma vez, por dentro, logo que o processo
+    sobe (12/12). Na VM de 1 GB, o 1º acesso depois de um deploy carregava
+    a coleta (3 MB de JSON) e o catálogo do zero e passava dos 15 s do
+    teste pós-deploy; quem pagava era o 1º visitante. HEAD não conta
+    visita nem pessoa única (`index` e `_contar_pessoa` só contam GET) e
+    não consulta a rede: só lê os arquivos locais, como qualquer página."""
+    log = logging.getLogger(__name__)
+    cliente = aplicacao.test_client()
+    for rota in rotas:
+        inicio = time.monotonic()
+        try:
+            status = cliente.head(rota).status_code
+        except Exception:  # pragma: no cover - aquecer nunca derruba o site
+            log.warning("aquecimento de %s falhou", rota, exc_info=True)
+            continue
+        log.info("aquecimento %s: %s em %.1f s", rota, status,
+                 time.monotonic() - inicio)
+
+
 if "gunicorn" in sys.modules:
     configurar_log()
 app = create_app()
+if "gunicorn" in sys.modules:
+    threading.Thread(target=aquecer, args=(app,), name="aquecer",
+                     daemon=True).start()
