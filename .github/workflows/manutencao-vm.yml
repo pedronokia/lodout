@@ -40,6 +40,10 @@
 #   diagnostico-risco -> (13/12) só leitura: distribuição das altas que
 #             disparam o alerta de alta rápida (pump_risk) e quantos itens
 #             voltariam com outros limiares. Só contagens e alguns nomes.
+#   reaplicar-expansao -> (13/12) recalcula a nota dos itens da expansão com
+#             os dados já guardados (sem rede, sem créditos) e regrava o
+#             último scan mantendo a hora da coleta. Itens da coleta base
+#             ficam iguais. Usado após o ajuste B do alerta de alta.
 #   logs    -> últimas 150 linhas do worker e (11/12) do web (só leitura).
 #   saude   -> (05/12) o /api/health completo de antes (fonte, créditos,
 #             catálogo, rodadas do Top 20, backups), que saiu do ar público.
@@ -58,7 +62,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
         required: true
 
 permissions:
@@ -312,6 +316,25 @@ jobs:
             print('--- exemplos que continuam high na simulacao D')
             for x in ficam[:10]:
                 print('  ', x['nome'], '| ath', x['ath'], '| alta', x['rally'], '| vol', x['vol'], '| dias', x['dias'])
+            "
+              exit 0
+            fi
+            if [ "$ACAO" = "reaplicar-expansao" ]; then
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-web-[0-9]+$' | head -1)
+              sudo docker exec -u lodout "$W" python -c "
+            from lodout import expansao_skinstrack, recommendations, scan_store
+            s = scan_store.load_last_scan() or {}
+            res = [r for r in (s.get('results') or []) if r.get('name')]
+            def vis(rs):
+                return len(recommendations.buy_candidates(rs, owned_names=set(), limit=10**6))
+            print('antes: coleta', len(res), '| visiveis', vis(res))
+            base = [r for r in res if not r.get('expansao_skinstrack')]
+            extras = expansao_skinstrack.avaliar_expansao({r['name'] for r in base})
+            if not extras:
+                print('sem extras: nada gravado'); raise SystemExit(0)
+            novos = base + extras
+            scan_store.save_last_scan(s.get('category') or 'Todas as categorias', novos, now=s.get('ts'))
+            print('depois: coleta', len(novos), '| visiveis', vis(novos), '| hora da coleta mantida:', s.get('ts'))
             "
               exit 0
             fi
