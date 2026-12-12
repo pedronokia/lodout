@@ -29,6 +29,14 @@
 #             fora dos containers), pressão de memória/CPU, tamanho dos
 #             arquivos em /data e o tempo da home e de um item medidos de
 #             dentro da VM (com o Server-Timing). Não muda nada.
+#   fechar-antigravity -> (12/12, pedido do usuário) encerra SÓ o
+#             language_server do Antigravity que ficou aberto na sessão do
+#             usuário opc (~130 MB). Mostra o processo antes, o pai, e se
+#             ele voltou 30 s depois. Não mexe em mais nada.
+#   inventario -> (12/12) só leitura: leituras de inventário nos logs do web
+#             e do worker (sem SteamID) e o bloqueio/placar do /admin/saude.
+#   itens-ocultos -> (12/12) só leitura: itens da coleta que a lista com nota
+#             esconde (alerta de alta artificial) e se estão no catálogo.
 #   logs    -> últimas 150 linhas do worker e (11/12) do web (só leitura).
 #   saude   -> (05/12) o /api/health completo de antes (fonte, créditos,
 #             catálogo, rodadas do Top 20, backups), que saiu do ar público.
@@ -47,7 +55,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
         required: true
 
 permissions:
@@ -175,6 +183,54 @@ jobs:
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
               sudo docker exec -u lodout "$W" python -m lodout.public_site.saude
+              exit 0
+            fi
+            if [ "$ACAO" = "fechar-antigravity" ]; then
+              set +e +o pipefail
+              PAD='/home/opc/\.antigravity-hub-server/bin/[^ ]*/language_server'
+              mostrar() { for pid in $(pgrep -u opc -f "$PAD"); do
+                  rss=$(sudo awk '/^VmRSS/{print int($2/1024)}' /proc/$pid/status); sw=$(sudo awk '/^VmSwap/{print int($2/1024)}' /proc/$pid/status)
+                  pp=$(ps -o ppid= -p $pid | tr -d ' ')
+                  echo "  pid=$pid rss=${rss}MB swap=${sw}MB pai=$pp ($(ps -o comm= -p $pp))"
+                done; }
+              echo "=== antes"; free -m; uptime; mostrar
+              PIDS=$(pgrep -u opc -f "$PAD")
+              if [ -z "$PIDS" ]; then echo "nenhum language_server do Antigravity rodando"; exit 0; fi
+              sudo kill -TERM $PIDS; sleep 5
+              VIVOS=$(pgrep -u opc -f "$PAD" | grep -xF "$PIDS")
+              [ -n "$VIVOS" ] && { echo "não saiu com TERM, mandando KILL: $VIVOS"; sudo kill -KILL $VIVOS; sleep 2; }
+              sleep 25
+              echo "=== 30 s depois"; free -m; uptime
+              NOVOS=$(pgrep -u opc -f "$PAD")
+              if [ -n "$NOVOS" ]; then echo "VOLTOU (outro processo subiu):"; mostrar; else echo "language_server encerrado e não voltou"; fi
+              exit 0
+            fi
+            if [ "$ACAO" = "inventario" ]; then
+              set +e +o pipefail
+              for papel in web worker; do
+                C=$(sudo docker ps --format '{{.Names}}' | grep -E -- "-${papel}-[0-9]+$" | head -1)
+                echo "--- $papel: leituras de inventário no log (sem SteamID)"
+                sudo docker logs "$C" 2>&1 | grep -E 'Inventário|Inventários' | sed -E 's/[0-9]{17}/[id]/g' | tail -40
+              done
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-worker-[0-9]+$' | head -1)
+              echo "--- /admin/saude -> inventarios"
+              sudo docker exec -u lodout "$W" python -c "import json; from lodout.public_site import leituras_inventario as l; print(json.dumps(l.resumo(14), ensure_ascii=False, indent=1, default=str))" | sed -E 's/[0-9]{17}/[id]/g'
+              exit 0
+            fi
+            if [ "$ACAO" = "itens-ocultos" ]; then
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-web-[0-9]+$' | head -1)
+              sudo docker exec -u lodout "$W" python -c "
+            from lodout.public_site import scan_store, catalogo
+            from lodout import recommendations
+            s = scan_store.load_last_scan() or {}
+            res = s.get('results') or []
+            vis = {r['name'] for r in recommendations.buy_candidates(res, owned_names=set(), limit=10**6)}
+            ocultos = [r for r in res if r.get('name') and r['name'] not in vis]
+            print('itens na coleta:', len(res), '| visíveis:', len(vis), '| escondidos:', len(ocultos))
+            for r in ocultos:
+                linha = catalogo.item(r['name'])
+                print(' -', r['name'], '| risco:', (r.get('pump_risk') or {}).get('level'), '| no catálogo com preço:', bool(linha and linha.get('preco') is not None))
+            "
               exit 0
             fi
             if [ "$ACAO" = "memoria" ]; then
