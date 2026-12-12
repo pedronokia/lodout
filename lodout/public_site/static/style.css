@@ -27816,3 +27816,13 @@ footer.rodape .rodape-base .rodape-legal a[aria-current="page"] { color: var(--t
   .busca-vazia { padding: var(--sp-4); }
   .busca-vazia-exemplos { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Rodapé (12/12): "online · visitas" sobe para a coluna da marca, logo
+   abaixo de "Dados atualizados". Na barra de baixo, com a largura do
+   conteúdo, ela quebrava em duas linhas e o rodapé crescia. */
+footer.rodape .rodape-marca .rodape-versao {
+  margin: var(--sp-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
+}

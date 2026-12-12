@@ -124,3 +124,12 @@ def test_busca_com_resultado_nao_mostra_o_bloco(client, monkeypatch, tmp_path):
     _scan(tmp_path, monkeypatch)
     html = client.get("/?q=redline").data.decode("utf-8")
     assert 'class="busca-vazia"' not in html
+
+
+def test_online_e_visitas_na_coluna_da_marca(client):
+    html = client.get("/metodo").data.decode("utf-8")
+    rodape = html.split('<footer class="rodape"', 1)[1]
+    marca = rodape.split('<div class="rodape-marca">', 1)[1].split('<nav class="rodape-nav"', 1)[0]
+    base = rodape.split('<div class="rodape-base">', 1)[1]
+    assert 'class="versao rodape-versao"' in marca
+    assert 'rodape-versao' not in base

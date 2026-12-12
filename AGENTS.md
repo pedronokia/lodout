@@ -940,7 +940,8 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   item, em PT e EN): não escreva dica que prometa isso. (3) Rodapé
   ≥ 901 px: nav em flex `space-between` com um `::before` vazio, para
   marca, Explorar e Entenda ficarem com o mesmo espaço entre si e Entenda
-  terminar na borda direita.
+  terminar na borda direita. "online · visitas" mora na coluna da marca (na barra
+  de baixo, com a largura do conteúdo, ela quebrava em 2 linhas).
 - **Página do item, item 17 do checklist (11/12, `tests/test_item_checklist17.py`).**
   (1) "Outros desgastes desta skin" virou tabela desgaste x versão
   (`server._tabela_desgastes`): Normal, StatTrak™ e Souvenir lado a lado;
