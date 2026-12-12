@@ -220,8 +220,8 @@ jobs:
             if [ "$ACAO" = "itens-ocultos" ]; then
               W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-web-[0-9]+$' | head -1)
               sudo docker exec -u lodout "$W" python -c "
-            from lodout.public_site import scan_store, catalogo
-            from lodout import recommendations
+            from lodout.public_site import catalogo
+            from lodout import recommendations, scan_store
             s = scan_store.load_last_scan() or {}
             res = s.get('results') or []
             vis = {r['name'] for r in recommendations.buy_candidates(res, owned_names=set(), limit=10**6)}
