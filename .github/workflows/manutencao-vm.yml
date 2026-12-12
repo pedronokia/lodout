@@ -662,35 +662,60 @@ jobs:
               set +e +o pipefail
               W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-worker-[0-9]+$' | head -1)
               echo "=== memória da VM antes"; free -m
-              sudo docker exec -u lodout -e LODOUT_BACKTEST_SAIDA=/tmp/bt_dentro.json "$W" python -c "
-            import os, resource, time
+              # Cópia congelada dos dados de produção em /tmp do container (o
+              # backtest inteiro leva horas nesta VM): N itens da coleta, com
+              # as mesmas cópias da Steam, notas, vendas e livro. As duas
+              # rodadas leem a MESMA cópia; nada do data/ do site muda.
+              sudo docker exec -u lodout "$W" python -c "
+            import json, shutil, sqlite3
+            from pathlib import Path
+            from lodout import _paths, scan_store
+            D = _paths.DATA_DIR; T = Path('/tmp/bt_eq'); shutil.rmtree(T, ignore_errors=True)
+            (T / 'csmarket').mkdir(parents=True)
+            N = 40
+            s = scan_store.load_last_scan() or {}
+            res = sorted((r for r in s.get('results') or [] if r.get('name')), key=lambda r: r['name'])
+            from lodout import scan_engine
+            com = [r for r in res if scan_engine._rodizio_arquivo(r['name']).exists()][:N]
+            (T / 'rodizio_paginas').mkdir()
+            for r in com:
+                a = scan_engine._rodizio_arquivo(r['name']); shutil.copy2(a, T / 'rodizio_paginas' / a.name)
+            (T / 'scanner_last.json').write_text(json.dumps({'ts': s.get('ts'), 'category': s.get('category'), 'results': com}))
+            for rel in ('notas_historico.sqlite3', 'csmarket/historico.sqlite3', 'csmarket/livro_diario.sqlite3'):
+                if (D / rel).exists():
+                    o = sqlite3.connect(f'file:{D / rel}?mode=ro', uri=True); d = sqlite3.connect(str(T / rel)); o.backup(d); d.close(); o.close()
+            for rel in ('rankings.json', 'csmarket/reserva.json', 'settings.json'):
+                if (D / rel).exists(): shutil.copy2(D / rel, T / rel)
+            print('cópia pronta:', len(com), 'itens com cópia da Steam de', len(res), 'na coleta')
+            "
+              sudo docker exec -u lodout -e LODOUT_DATA_DIR=/tmp/bt_eq -e LODOUT_BACKTEST_SAIDA=/tmp/bt_eq/dentro.json "$W" python -c "
+            import resource, time
             from lodout.public_site import backtest_diario as b
-            if os.path.exists(b._caminho()): os.remove(b._caminho())
             t = time.time(); ok = b.rodar_se_preciso()
             print('dentro do processo: rodou', ok, 'em', round(time.time() - t), 's | pico de memória', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, 'MB')
             "
-              sudo docker exec -u lodout -e LODOUT_BACKTEST_SAIDA=/tmp/bt_filho.json "$W" python -c "
-            import os, resource, time
+              sudo docker exec -u lodout -e LODOUT_DATA_DIR=/tmp/bt_eq -e LODOUT_BACKTEST_SAIDA=/tmp/bt_eq/filho.json "$W" python -c "
+            import resource, time
             from lodout.public_site import backtest_diario as b
-            if os.path.exists(b._caminho()): os.remove(b._caminho())
             t = time.time(); ok = b.rodar_em_processo_filho()
-            print('processo filho: rodou', ok, 'em', round(time.time() - t), 's | pico do processo que chama', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, 'MB | pico do filho', resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024, 'MB')
+            print('processo filho: rodou', ok, 'em', round(time.time() - t), 's | pico de quem chama', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, 'MB | pico do filho', resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024, 'MB')
             "
               sudo docker exec -u lodout "$W" python -c "
             import json
-            a = json.load(open('/tmp/bt_dentro.json')); b = json.load(open('/tmp/bt_filho.json'))
+            a = json.load(open('/tmp/bt_eq/dentro.json')); b = json.load(open('/tmp/bt_eq/filho.json'))
             for r in (a, b):
                 r.pop('ts', None); r.pop('duracao_s', None)
-            print('IDÊNTICO' if a == b else 'DIFERENTE', '| bytes', len(json.dumps(a, sort_keys=True)), len(json.dumps(b, sort_keys=True)))
-            print('itens', a.get('itens'), b.get('itens'))
+            print('IDÊNTICO' if a == b else 'DIFERENTE', '| JSON com', len(json.dumps(a, sort_keys=True)), 'e', len(json.dumps(b, sort_keys=True)), 'bytes | itens', a.get('itens'), b.get('itens'))
             for h, x in sorted((a.get('horizontes') or {}).items(), key=lambda kv: int(kv[0])):
                 y = (b.get('horizontes') or {}).get(h) or {}
-                print(f'horizonte {h} d: n {x.get(\"n\")} x {y.get(\"n\")} | spearman {x.get(\"spearman\")} x {y.get(\"spearman\")}')
-            if a != b:
-                for k in sorted(set(a) | set(b)):
-                    if a.get(k) != b.get(k): print('  chave diferente:', k)
+                print('horizonte', h, 'd: n', x.get('n'), 'x', y.get('n'), '| spearman', x.get('spearman'), 'x', y.get('spearman'))
+            for h, x in sorted((a.get('para_frente') or {}).items()):
+                y = (b.get('para_frente') or {}).get(h) or {}
+                print('para a frente', h, 'd:', json.dumps((x.get('todos') or {}), sort_keys=True)[:160], '| igual:', x == y)
+            for k in sorted(set(a) | set(b)):
+                if a.get(k) != b.get(k): print('  chave diferente:', k)
             "
-              sudo docker exec -u lodout "$W" rm -f /tmp/bt_dentro.json /tmp/bt_filho.json
+              sudo docker exec -u lodout "$W" rm -rf /tmp/bt_eq
               echo "=== memória da VM depois"; free -m
               exit 0
             fi

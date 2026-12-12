@@ -354,8 +354,9 @@ def rodar_se_preciso() -> bool:
 # MB medidos na VM de 945 MB). Dentro do worker, essa memória não voltava
 # ao sistema depois do backtest e ia para o swap. Num processo filho que
 # termina, ela volta inteira no fim. A conta é a mesma função
-# (`rodar_se_preciso`), com o mesmo ambiente e o mesmo DATA_DIR.
-_TIMEOUT_FILHO_S = 3 * 3600
+# (`rodar_se_preciso`), com o mesmo ambiente e o mesmo DATA_DIR. O prazo é
+# só rede de segurança: na VM de 945 MB o backtest de 12/12 levou 5,2 h.
+_TIMEOUT_FILHO_S = 10 * 3600
 
 
 def rodar_em_processo_filho() -> bool:
