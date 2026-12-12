@@ -472,6 +472,13 @@ def _avaliar_inventario(steamid: str) -> dict:
     # Enriquece linhas com nota, ícone, rótulos
     scan = scan_store.load_last_scan()
     scan_by_name = {r["name"]: r for r in (scan.get("results") or [])} if scan else {}
+    # Sem imagem na coleta nem no inventário: tenta o catálogo do Mercado
+    # (leitura local, sem rede), como em /conta.
+    sem_imagem = [r["name"] for r in avaliacao["rows"]
+                  if not (scan_by_name.get(r["name"]) or {}).get("icon")
+                  and not r.get("icon")]
+    do_catalogo = (raridade.completar_com_catalogo({}, sem_imagem)
+                   if sem_imagem else {})
 
     for row in avaliacao["rows"]:
         raw = scan_by_name.get(row["name"])
@@ -480,9 +487,15 @@ def _avaliar_inventario(steamid: str) -> dict:
         row["price_fmt"] = fmt.brl(row.get("price"))
         row["valor_total_fmt"] = fmt.brl((row.get("price") or 0) * (row.get("quantity") or 1))
         row["name_fmt"] = localize_name(row["name"])
-        row["icon"] = raw.get("icon") if raw else row.get("icon")
-        row["raridade"] = raw.get("raridade_id") if raw else None
-        row["name_color"] = raw.get("name_color") if raw else None
+        # Imagem (12/12): até aqui o template montava /static/icone/<hash>,
+        # que não existe (404) -- o ícone é servido pela rota /icone/<hash>.
+        # Mesma montagem de /conta: coleta, senão catálogo, senão o hash que
+        # o próprio inventário trouxe. Sem hash nenhum, fica o quadro vazio.
+        base = dict(raw or do_catalogo.get(row["name"]) or {})
+        if not base.get("icon"):
+            base["icon"] = (row.get("icon")
+                            or (do_catalogo.get(row["name"]) or {}).get("icon"))
+        row.update(raridade.icone_raridade(base))
         # Rótulo "Dado limitado" ou "Sem nota no Lodout"
         if raw and recommendations.selo_do_dado(raw) == "limitado":
             row["aviso_dado"] = "Dado limitado"

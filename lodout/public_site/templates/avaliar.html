@@ -185,11 +185,10 @@
             <tr role="row" class="{{ 'linha-sem-preco' if row.price is none else '' }}">
               <td role="cell" data-label="{{ t('Item') }}">
                 <div class="celula-item-avaliar">
-                  <span class="icone-item-quadro icone-item-quadro-compacto{% if row.icon %} icone-item-quadro-com-imagem{% endif %}{% if row.raridade %} {{ row.raridade }}{% endif %}{% if row.name_color %} icone-raridade-{{ row.name_color | replace('#', '') }}{% endif %}" aria-hidden="true">
-                    {% if row.icon %}
-                    <img class="icone-item-imagem" src="{{ url_for('static', filename='icone/' ~ row.icon ~ '.webp') }}" alt="" width="48" height="48" loading="lazy" decoding="async">
-                    {% else %}
+                  <span class="icone-item-quadro icone-item-quadro-compacto{{ ' icone-item-quadro-com-imagem' if row.icon_url else '' }}{{ ' ' ~ row.raridade_classe if row.raridade_classe else '' }}" aria-hidden="true"{% if row.raridade_titulo %} title="{{ row.raridade_titulo|trad }}"{% endif %}>
                     <span class="icone-item-placeholder"></span>
+                    {% if row.icon_url %}
+                    <img class="icone-item" src="{{ row.icon_url|icone_1x }}" srcset="{{ row.icon_url|icone_1x }} 1x, {{ row.icon_url|icone_mini }} 2x, {{ row.icon_url|icone_3x }} 3x" alt="" aria-hidden="true" loading="lazy" width="40" height="40" decoding="async">
                     {% endif %}
                   </span>
                   <div class="item-info">

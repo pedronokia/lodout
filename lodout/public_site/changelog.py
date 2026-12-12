@@ -11,6 +11,7 @@ ENTRADAS = [
         "data": "2026-12-12",
         "titulo": "Calculadora de trade-up",
         "itens": [
+            "Corrigido: no resultado do Avaliar inventário, as miniaturas da tabela “Seus itens” apareciam quebradas. Agora cada item mostra a própria imagem, com a cor da raridade quando ela é conhecida; item sem imagem conhecida fica com o quadro vazio, sem foto trocada.",
             "Histórico de preço sem pontos impossíveis: 28 registros de facas, luvas e da M4A4 | Howl com uma única venda a centavos num item de milhares (por exemplo, R$ 0,03 numa faca de R$ 7.000) saíram das séries de preço. O critério é estrito: só sai o ponto isolado, cem vezes ou mais abaixo dos dias vizinhos, com no máximo uma venda no dia; tudo o mais fica como estava, e a lista do que saiu está guardada.",
             "Páginas mais rápidas logo depois de cada atualização dos preços: a página inicial e o Ranking já ficam prontos assim que a coleta nova chega, em vez de o primeiro visitante esperar o carregamento.",
             "Cerca de 1.300 itens voltaram para a lista com nota. O alerta de alta rápida demais tratava como risco qualquer item no maior preço já registrado, e nos itens com poucos dias de histórico esse “maior preço” era só o de 10 ou 20 dias: o alerta disparava sem o preço ter subido. Agora esse sinal só conta com 30 dias ou mais de histórico; a alta de 20% em 30 dias e as vendas acima do normal continuam valendo como antes. O Top 20 segue só com itens de nota completa.",
