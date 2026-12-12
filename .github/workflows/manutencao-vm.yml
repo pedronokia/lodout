@@ -48,6 +48,16 @@
 #   memoria-worker -> (12/12) só leitura: memória do processo do worker e o
 #             custo de cada estrutura que ele carrega, medido num processo
 #             à parte, uma de cada vez.
+#   memoria-leve -> (12/12) só leitura: memória do processo do worker (atual
+#             e pico), a hora do último backtest diário e a memória da VM.
+#   backtest-equivalencia -> (12/12) roda o backtest diário duas vezes com os
+#             dados de produção, dentro do processo e num processo filho,
+#             gravando em /tmp do container (o arquivo do site não muda), e
+#             compara os números. Mede a memória de cada jeito.
+#   limpar-pontos-podres -> (12/12) GRAVA: backup e quarentena dos pontos de
+#             preço no critério estrito (lodout/quarentena_precos.py) e tira
+#             esses pontos das vendas diárias e das cópias da Steam. Só
+#             apaga se as contagens forem as esperadas (13 e 15).
 #   reaplicar-expansao -> (12/12) recalcula a nota dos itens da expansão com
 #             os dados já guardados (sem rede, sem créditos) e regrava o
 #             último scan mantendo a hora da coleta. Itens da coleta base
@@ -70,7 +80,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
         required: true
 
 permissions:
@@ -626,6 +636,69 @@ jobs:
             print(f'=== RSS final do medidor: {rss():.0f} MB | pico (maxrss) {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024:.0f} MB')
             PY
               echo "=== memória da VM depois da medição"; free -m
+              exit 0
+            fi
+            if [ "$ACAO" = "memoria-leve" ]; then
+              set +e +o pipefail
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-worker-[0-9]+$' | head -1)
+              echo "=== worker: $(sudo docker inspect -f '{{.State.StartedAt}}' "$W")"
+              for pid in $(sudo docker top "$W" -eo pid | tail -n +2); do
+                st=/proc/$pid/status; [ -r "$st" ] || continue
+                sudo awk '/^(Name|VmHWM|VmRSS|VmSwap|Threads)/{v=$2; if ($3=="kB") v=int(v/1024)" MB"; printf "%s %s  ", $1, v} END{print ""}' $st
+              done
+              sudo docker exec -u lodout "$W" python -c "
+            import time
+            from lodout.public_site import backtest_diario as b
+            from lodout import scan_store
+            r = b.ler(); s = scan_store.load_last_scan() or {}
+            f = lambda t: time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(t)) if t else '-'
+            print('último backtest:', f(r.get('ts')), '| duração', r.get('duracao_s'), 's | itens', r.get('itens'))
+            print('última coleta:', f(s.get('ts')))
+            "
+              echo "=== memória da VM"; free -m
+              exit 0
+            fi
+            if [ "$ACAO" = "backtest-equivalencia" ]; then
+              set +e +o pipefail
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-worker-[0-9]+$' | head -1)
+              echo "=== memória da VM antes"; free -m
+              sudo docker exec -u lodout -e LODOUT_BACKTEST_SAIDA=/tmp/bt_dentro.json "$W" python -c "
+            import os, resource, time
+            from lodout.public_site import backtest_diario as b
+            if os.path.exists(b._caminho()): os.remove(b._caminho())
+            t = time.time(); ok = b.rodar_se_preciso()
+            print('dentro do processo: rodou', ok, 'em', round(time.time() - t), 's | pico de memória', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, 'MB')
+            "
+              sudo docker exec -u lodout -e LODOUT_BACKTEST_SAIDA=/tmp/bt_filho.json "$W" python -c "
+            import os, resource, time
+            from lodout.public_site import backtest_diario as b
+            if os.path.exists(b._caminho()): os.remove(b._caminho())
+            t = time.time(); ok = b.rodar_em_processo_filho()
+            print('processo filho: rodou', ok, 'em', round(time.time() - t), 's | pico do processo que chama', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, 'MB | pico do filho', resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024, 'MB')
+            "
+              sudo docker exec -u lodout "$W" python -c "
+            import json
+            a = json.load(open('/tmp/bt_dentro.json')); b = json.load(open('/tmp/bt_filho.json'))
+            for r in (a, b):
+                r.pop('ts', None); r.pop('duracao_s', None)
+            print('IDÊNTICO' if a == b else 'DIFERENTE', '| bytes', len(json.dumps(a, sort_keys=True)), len(json.dumps(b, sort_keys=True)))
+            print('itens', a.get('itens'), b.get('itens'))
+            for h, x in sorted((a.get('horizontes') or {}).items(), key=lambda kv: int(kv[0])):
+                y = (b.get('horizontes') or {}).get(h) or {}
+                print(f'horizonte {h} d: n {x.get(\"n\")} x {y.get(\"n\")} | spearman {x.get(\"spearman\")} x {y.get(\"spearman\")}')
+            if a != b:
+                for k in sorted(set(a) | set(b)):
+                    if a.get(k) != b.get(k): print('  chave diferente:', k)
+            "
+              sudo docker exec -u lodout "$W" rm -f /tmp/bt_dentro.json /tmp/bt_filho.json
+              echo "=== memória da VM depois"; free -m
+              exit 0
+            fi
+            if [ "$ACAO" = "limpar-pontos-podres" ]; then
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-worker-[0-9]+$' | head -1)
+              sudo docker exec -u lodout "$W" python -m lodout.quarentena_precos --aplicar --esperado-vendas 13 --esperado-copias 15
+              echo "=== conferência depois (deve achar 0 e 0)"
+              sudo docker exec -u lodout "$W" python -m lodout.quarentena_precos
               exit 0
             fi
             if [ "$ACAO" = "reaplicar-expansao" ]; then

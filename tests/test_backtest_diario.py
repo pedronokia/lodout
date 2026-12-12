@@ -56,7 +56,7 @@ def test_rodar_se_preciso_usa_as_copias_guardadas_e_roda_1x_por_dia(monkeypatch,
 
 def test_worker_roda_o_backtest_so_com_a_chave_ligada(monkeypatch):
     chamadas = []
-    monkeypatch.setattr(backtest_diario, "rodar_se_preciso",
+    monkeypatch.setattr(backtest_diario, "rodar_em_processo_filho",
                         lambda: chamadas.append(1))
     monkeypatch.setattr(worker.time, "sleep", lambda s: None)
     worker._esperar(3600)
@@ -299,3 +299,46 @@ def test_para_frente_separa_as_fotos_da_reserva():
     assert pr["reserva_sem_livro"]["pares"] == 4
     assert pr["reserva_sem_livro"]["dias"] == ["2026-12-07", "2026-12-08"]
     assert pr["csmarket_livro_completo"]["pares"] == 16
+
+
+def test_processo_filho_da_o_mesmo_resultado_que_dentro_do_worker():
+    """12/12 (corte 1 de memória): o backtest roda num processo filho que
+    termina. A conta é a mesma: o resultado é idêntico, tirando a hora e a
+    duração."""
+    import json
+    import shutil
+    from lodout import _paths
+    shutil.rmtree(_paths.DATA_DIR / "rodizio_paginas", ignore_errors=True)
+    arq = _paths.DATA_DIR / "backtest_resultado.json"
+    arq.unlink(missing_ok=True)
+    nomes = ["AK-47 | Redline (Field-Tested)", "Snakebite Case",
+             "AWP | Asiimov (Field-Tested)"]
+    for i, nome in enumerate(nomes):
+        scan_engine._guardar_pagina(nome, {"price_history": _hist(500, 0.01 * i)}, 1.0)
+    scan_store.save_last_scan("Todas", [{"name": n, "score": 50} for n in nomes],
+                              path=_paths.DATA_DIR / "scanner_last.json")
+    assert backtest_diario.rodar_se_preciso() is True
+    dentro = json.loads(arq.read_text())
+    arq.unlink()
+    assert backtest_diario.rodar_em_processo_filho() is True
+    filho = json.loads(arq.read_text())
+    for r in (dentro, filho):
+        r.pop("ts"), r.pop("duracao_s")
+    assert dentro["itens"] == 3
+    assert filho == dentro
+    assert backtest_diario.rodar_em_processo_filho() is False  # já rodou hoje
+    (_paths.DATA_DIR / "scanner_last.json").unlink(missing_ok=True)
+
+
+def test_processo_filho_que_falha_nao_derruba_o_worker(monkeypatch):
+    import subprocess
+    from lodout import _paths
+    (_paths.DATA_DIR / "backtest_resultado.json").unlink(missing_ok=True)
+    monkeypatch.setattr(backtest_diario.subprocess, "run",
+                        lambda *a, **k: subprocess.CompletedProcess(a, 1))
+    assert backtest_diario.rodar_em_processo_filho() is False
+
+    def estoura(*a, **k):
+        raise subprocess.TimeoutExpired("x", 1)
+    monkeypatch.setattr(backtest_diario.subprocess, "run", estoura)
+    assert backtest_diario.rodar_em_processo_filho() is False

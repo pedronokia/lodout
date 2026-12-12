@@ -293,12 +293,16 @@ def _conectar() -> sqlite3.Connection:
 
 
 def gravar_vendas(nome: str, dias: list, ts: float) -> None:
+    # Dias em quarentena (ponto de centavos num item de milhares, 12/12,
+    # lodout/quarentena_precos.py) não voltam com a renovação semanal.
+    from lodout import quarentena_precos
+    pular = quarentena_precos.dias_vendas().get(nome) or ()
     conn = _conectar()
     try:
         with conn:
             conn.executemany(
                 "INSERT OR REPLACE INTO vendas (nome, dia, mediana, volume) VALUES (?, ?, ?, ?)",
-                [(nome, d, m, v) for d, m, v in dias])
+                [(nome, d, m, v) for d, m, v in dias if d not in pular])
             conn.execute("INSERT OR REPLACE INTO buscas (nome, ts) VALUES (?, ?)", (nome, ts))
     finally:
         conn.close()

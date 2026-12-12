@@ -14,7 +14,11 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import subprocess
+import sys
 import time
+from pathlib import Path
 
 from lodout import _paths, cases, scan_engine, scan_store, score_backtest
 
@@ -27,7 +31,10 @@ _FATORES_SEED = 20261117
 
 
 def _caminho():
-    return _paths.DATA_DIR / "backtest_resultado.json"
+    # LODOUT_BACKTEST_SAIDA: só para conferir, na VM, o resultado de dois
+    # jeitos de rodar sem tocar no arquivo que o site lê (12/12).
+    outro = os.environ.get("LODOUT_BACKTEST_SAIDA")
+    return Path(outro) if outro else _paths.DATA_DIR / "backtest_resultado.json"
 
 
 def ler() -> dict:
@@ -340,3 +347,39 @@ def rodar_se_preciso() -> bool:
     _paths.atomic_write_text(_caminho(), json.dumps(rel, ensure_ascii=False))
     _logger.info("Backtest diário: %d itens em %.0fs", len(itens), rel["duracao_s"])
     return True
+
+
+# ── Processo filho (12/12, corte 1 de memória do worker) ─────────────
+# `montar_itens` abre o histórico inteiro de ~536 cópias de uma vez (~380
+# MB medidos na VM de 945 MB). Dentro do worker, essa memória não voltava
+# ao sistema depois do backtest e ia para o swap. Num processo filho que
+# termina, ela volta inteira no fim. A conta é a mesma função
+# (`rodar_se_preciso`), com o mesmo ambiente e o mesmo DATA_DIR.
+_TIMEOUT_FILHO_S = 3 * 3600
+
+
+def rodar_em_processo_filho() -> bool:
+    """Roda `rodar_se_preciso` num processo à parte. True se o filho rodou
+    e gravou um resultado novo."""
+    antes = float(ler().get("ts") or 0)
+    if time.time() - antes < INTERVALO_S:
+        return False
+    env = dict(os.environ)
+    env["LODOUT_DATA_DIR"] = str(_paths.DATA_DIR)
+    try:
+        r = subprocess.run([sys.executable, "-m", "lodout.public_site.backtest_diario"],
+                           env=env, timeout=_TIMEOUT_FILHO_S,
+                           cwd=str(Path(__file__).resolve().parents[2]))
+    except subprocess.TimeoutExpired:
+        _logger.error("Backtest diário: processo filho passou de %d s", _TIMEOUT_FILHO_S)
+        return False
+    if r.returncode != 0:
+        _logger.error("Backtest diário: processo filho saiu com %d", r.returncode)
+        return False
+    return float(ler().get("ts") or 0) > antes
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO,
+                        format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    rodar_se_preciso()

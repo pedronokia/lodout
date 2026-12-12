@@ -1052,6 +1052,27 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   1º visitante pagar a recarga (27,9 s medidos na VM). Medido antes: carga 5,4, roubo de CPU do
   hipervisor 50-76%, swap 1,1 GB, worker com ~480 MB (quase tudo em swap).
   Teto da VM: 1/8 de núcleo e 945 MB; o que passa disso só a Ampere resolve.
+  **Corte 1 de memória do worker (12/12, `manutencao-vm` -> `memoria-worker`):**
+  o vilão era `backtest_diario.montar_itens`, que abre o histórico das ~536
+  cópias da Steam de uma vez (~380 MB) e, dentro do worker, não devolvia a
+  memória. Agora o worker chama `backtest_diario.rodar_em_processo_filho()`
+  (`python -m lodout.public_site.backtest_diario`, mesmo ambiente, timeout de
+  3 h): a conta é a mesma função e o filho termina, então a memória volta ao
+  sistema. Conferência na VM: modo `backtest-equivalencia` (roda dos dois
+  jeitos em /tmp, `LODOUT_BACKTEST_SAIDA`, e compara); memória: `memoria-leve`.
+- **Pontos de preço impossíveis em quarentena (12/12,
+  `lodout/quarentena_precos.py`, `tests/test_quarentena_precos.py`).** Facas
+  e luvas ★ tinham dias com 1 venda a centavos num item de milhares (ex.: ★
+  Butterfly Knife | Fade FN a R$ 0,03 em 21/11/2020), nas vendas diárias e
+  nas cópias da Steam. Critério ESTRITO, o único que tira ponto: isolado,
+  100x ou mais ABAIXO da mediana dos 3 vizinhos de cada lado (vizinhos
+  coerentes, maior/menor <= 3), no máximo 1 venda no dia. Saíram 13 pontos
+  das vendas diárias e 15 das cópias (modo `limpar-pontos-podres`, backup em
+  `data/backups/pontos_podres-*`). `data/quarentena_precos.json` lista cada
+  ponto (fonte, item, dia, valor, mediana dos vizinhos, motivo) e
+  `fonte_csmarket.gravar_vendas` pula esses dias na renovação semanal, para
+  não voltarem. Cópias da Steam não são renovadas desde 28/11; se voltarem a
+  ser, rode a varredura de novo (`python -m lodout.quarentena_precos`).
 - **Item escondido por alerta de alta (12/12, `tests/test_catalogo.py`).**
   A busca rápida e `/api/sugestoes` mostram a coleta inteira, inclusive o
   que `buy_candidates` esconde (risco acima de médio). A página desses itens

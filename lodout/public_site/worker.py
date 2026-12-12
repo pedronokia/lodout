@@ -1225,7 +1225,7 @@ def _esperar(segundos: float, permitido: bool = True) -> None:
     if backtest_diario.ligado() and not _parar:
         try:
             with _secao_critica():
-                backtest_diario.rodar_se_preciso()
+                backtest_diario.rodar_em_processo_filho()
         except Exception:
             _logger.error("backtest diário falhou", exc_info=True)
     if catalogo.ligado() and not _parar:
