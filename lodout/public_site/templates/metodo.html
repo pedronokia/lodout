@@ -75,7 +75,7 @@
         <li>{{ th('<strong>Tendência</strong> dos últimos dias. Em caixas e cápsulas, conta também subir ou cair em todos os períodos, de um dia a um mês.') }}</li>
         <li>{{ th('<strong>Vendas do dia</strong>: item muito negociado soma pontos. E a <strong>distância do maior preço</strong>, dos últimos 90 dias e do histórico.') }}</li>
         <li>{{ th('<strong>Caixas e cápsulas</strong>: se ainda saem no jogo, há quanto tempo saíram e o nível do preço.') }}</li>
-        <li>{{ th('<strong>Alta rápida demais</strong>: conta como risco, não bônus.') }}</li>
+        <li>{{ th('<strong>Alta rápida demais</strong>: conta como risco, não bônus. O alerta olha três sinais: preço perto do maior já registrado, alta de 20% ou mais em 30 dias e vendas da semana pelo menos o dobro do normal. O sinal do maior preço só conta quando o item tem 30 dias ou mais de histórico: com menos, o “maior preço” é só o de poucos dias, e o alerta disparava em itens que nem tinham subido.') }}</li>
       </ul>
       <div class="metodo-exemplo">
         <p class="metodo-exemplo-intro">{{ t('Todo item começa em 50, e cada fator soma ou tira pontos. A conta completa de cada item fica em “Por quê”, na página dele:') }}</p>

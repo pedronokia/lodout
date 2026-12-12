@@ -789,7 +789,8 @@ def test_pump_risk_medium_near_ath_sem_rally():
 
 def test_pump_risk_high_com_volume():
     # Near ATH + volume sustentado 7d 3x acima da media 30d
-    prices = [50.0] * 15 + [55.0, 60.0, 70.0, 80.0, 90.0]
+    # (30 pontos: desde 13/12 o sinal de maior preco pede 30+ dias)
+    prices = [50.0] * 25 + [55.0, 60.0, 70.0, 80.0, 90.0]
     ph = [{"time": i, "price_median": p, "purchases": 1}
           for i, p in enumerate(prices)]
     # 30 entries de volume: baseline ~100, recent 7d ~300
@@ -799,6 +800,35 @@ def test_pump_risk_high_com_volume():
     # rally (90/50 = +80%) + at_ath + volume = 3 flags -> high
     assert r["level"] == "high"
     assert r["flags"] >= 2
+
+
+def _ph_diario(prices):
+    return [{"time": 1_700_000_000 + i * 86400, "price_median": p,
+             "purchases": 10} for i, p in enumerate(prices)]
+
+
+def test_pump_risk_maior_preco_nao_conta_com_menos_de_30_dias():
+    """Ajuste B (13/12): com 10-29 dias de historico diario, estar no
+    maior preco da serie nao dispara o alerta (o maximo e' so' de dias)."""
+    for n in (10, 20, 29):
+        r = signals.pump_risk(_ph_diario([10.0] * n), volume_history=None)
+        assert r["level"] == "low", n
+        assert r["flags"] == 0, n
+
+
+def test_pump_risk_maior_preco_conta_a_partir_de_30_dias():
+    r = signals.pump_risk(_ph_diario([10.0] * 30), volume_history=None)
+    assert r["flags"] == 2
+    assert r["level"] == "high"
+    assert any("maior preço" in reason for reason in r["reasons"])
+
+
+def test_pump_risk_dias_contam_dias_distintos_nao_pontos():
+    """Serie horaria de 2 dias com 48 pontos tem 2 dias, nao 48."""
+    ph = [{"time": 1_700_000_000 + h * 3600, "price_median": 10.0,
+           "purchases": 1} for h in range(48)]
+    r = signals.pump_risk(ph, volume_history=None)
+    assert r["flags"] == 0
 
 
 def test_pump_risk_historico_curto_retorna_low():

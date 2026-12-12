@@ -447,6 +447,15 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   mostrou (notas_historico) com o preço 30 dias depois; primeiro
   resultado por volta de 17/12. Notas antes e depois de 22/11 usam
   réguas diferentes.
+- **Alerta de alta: "perto do maior preço" só com 30+ dias (ajuste B,
+  13/12, ok do usuário):** `signals.pump_risk` só conta o sinal de
+  `relative_to_ath` (at_ath = 2 sinais, near_ath = 1) quando a série tem
+  `PUMP_ATH_MIN_DIAS` (30) dias UTC distintos (`_dias_de_historico`; série
+  sem hora conta os pontos). Diagnóstico de 12/12 (`manutencao-vm` ->
+  `diagnostico-risco`): 1.329 de 2.082 itens escondidos, 1.323 só pelo
+  maior preço, 1.320 da expansão com 10-29 dias. Rally e volume não
+  mudaram; itens de histórico longo seguem com a regra validada. Roda no
+  worker (scan): mudança aqui só vale com `[restart-worker]`.
 - **"Maior preço recente" pela série diária (08/12, ok do usuário):** o
   fator drawdown pegava como topo dos 90 dias um ponto HORÁRIO com 1-3
   compras (Desert Eagle Heat Treated FT: R$ 77,63 num item de ~R$ 10,
