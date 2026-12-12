@@ -28515,3 +28515,18 @@ a.botao-contorno:hover { background: var(--surface-hover); border-color: var(--t
 .alerta-local-titulo-grupo .secao-rotulo { flex-basis: 100%; margin: 0; }
 .pagina-tradeup .tradeup-espacos > .tradeup-espaco { margin: 0; padding: 0; }
 .pagina-texto p.secao-rotulo, main p.secao-rotulo { margin-bottom: 4px; }
+/* Ranking (12/12): com o "Copiar" visível, o ícone da Steam não cai de linha. */
+@media (min-width: 641px) {
+  .tabela-top20 .celula-encomenda .encomenda-acoes { flex-wrap: nowrap; }
+}
+
+/* Item (12/12): "Ver no Mercado da Steam" virou botão de contorno; no
+   celular ele ocupa a linha inteira, como o antigo .botao-acao. */
+@media screen and (max-width: 640px) {
+  .hero-item .hero-acoes .botao-contorno {
+    flex: 1 0 100%;
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+  }
+}
