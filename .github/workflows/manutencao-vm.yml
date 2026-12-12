@@ -25,6 +25,10 @@
 #             as notas ao lado das da Steam de 27/11 e das do Skinstrack. Não
 #             grava scan nem ranking. Chave: segredo CSMARKETAPI_KEY.
 #   csmarket-estado -> cotação e gasto do último ciclo do CSMarketAPI.
+#   memoria -> (12/12) só leitura: memória e swap por processo (dentro e
+#             fora dos containers), pressão de memória/CPU, tamanho dos
+#             arquivos em /data e o tempo da home e de um item medidos de
+#             dentro da VM (com o Server-Timing). Não muda nada.
 #   logs    -> últimas 150 linhas do worker e (11/12) do web (só leitura).
 #   saude   -> (05/12) o /api/health completo de antes (fonte, créditos,
 #             catálogo, rodadas do Top 20, backups), que saiu do ar público.
@@ -43,7 +47,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
+        options: [estado, memoria, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
         required: true
 
 permissions:
@@ -171,6 +175,48 @@ jobs:
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
               sudo docker exec -u lodout "$W" python -m lodout.public_site.saude
+              exit 0
+            fi
+            if [ "$ACAO" = "memoria" ]; then
+              RED='s#https://(discord(app)?\.com)/api/webhooks/[^ "]*#[oculto]#g; s#([Tt]oken|[Kk]ey|[Cc]have|[Ss]enha|[Pp]assword|[Ss]ecret)[=: ]+[^ ,"]+#\1=[oculto]#g'
+              echo "=== carga e CPU"; uptime; nproc
+              echo "=== memória (MB)"; free -m
+              echo "=== pressão (PSI: % do tempo esperando)"; for r in memory cpu io; do echo "$r: $(cat /proc/pressure/$r 2>/dev/null | tr '\n' ' ')"; done
+              echo "=== vmstat 5 x 2 s (si/so = swap entrando/saindo)"; vmstat -w 2 5
+              echo "=== cgroups por memória"; sudo systemd-cgtop -b -n 1 -m --depth=3 2>/dev/null | head -25 || true
+              echo "=== containers"; sudo docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.PIDs}}'
+              for C in $(sudo docker ps --format '{{.Names}}'); do
+                echo "--- processos em $C (RSS e swap em MB)"
+                for pid in $(sudo docker top "$C" -eo pid | tail -n +2); do
+                  st=/proc/$pid/status
+                  [ -r "$st" ] || continue
+                  rss=$(sudo awk '/^VmRSS/{print int($2/1024)}' $st); sw=$(sudo awk '/^VmSwap/{print int($2/1024)}' $st)
+                  args=$(sudo tr '\0' ' ' < /proc/$pid/cmdline | cut -c1-110 | sed -E "$RED")
+                  echo "  pid=$pid rss=${rss:-0} swap=${sw:-0}  $args"
+                done
+              done
+              echo "=== processos do sistema (top 20 por RSS+swap, MB)"
+              for st in /proc/[0-9]*/status; do
+                sudo awk -v f="$st" '/^Name/{n=$2} /^VmRSS/{r=int($2/1024)} /^VmSwap/{s=int($2/1024)} END{if (r+s>5) printf "%5d %5d  %s\n", r, s, n}' "$st" 2>/dev/null
+              done | sort -k1,1nr -k2,2nr | awk 'BEGIN{print "  RSS  SWAP  nome"} {t+=$1; w+=$2; print} END{printf "total RSS=%d MB, swap=%d MB\n", t, w}' | head -24
+              echo "=== processos por swap (top 10)"
+              for st in /proc/[0-9]*/status; do sudo awk '/^Name/{n=$2} /^VmSwap/{s=int($2/1024)} END{if (s>2) printf "%5d  %s\n", s, n}' "$st" 2>/dev/null; done | sort -nr | head -10
+              echo "=== arquivos em /data (maiores)"
+              V=$(sudo docker volume ls --format '{{.Name}}' | grep -E '(^|_)skinvault_data$' | head -1)
+              M=$(sudo docker volume inspect -f '{{.Mountpoint}}' "$V")
+              sudo du -sh "$M"
+              sudo find "$M" -type f -size +1M -printf '%s %P\n' | sort -nr | head -30 | awk '{printf "%8.1f MB  %s\n", $1/1048576, $2}'
+              echo "=== tempos medidos de dentro da VM (3x cada)"
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-web-[0-9]+$' | head -1)
+              for u in / "/item/AK-47%20%7C%20Redline%20(Field-Tested)" /ranking /readyz; do
+                for i in 1 2 3; do
+                  sudo docker exec "$W" python -c "import sys,time,urllib.request as u; t=time.time(); r=u.urlopen('http://127.0.0.1:8000'+sys.argv[1],timeout=90); r.read(); print('%-40s %d %.2fs  %s' % (sys.argv[1][:40], r.status, time.time()-t, (r.headers.get('Server-Timing') or '')[:160]))" "$u" || echo "$u falhou"
+                done
+              done
+              echo "=== worker agora (últimas 8 linhas)"
+              WK=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-worker-[0-9]+$' | head -1)
+              sudo docker logs --tail 8 "$WK" 2>&1 | sed -E "$RED" | cut -c1-200
+              echo "=== tarefas agendadas na VM"; sudo crontab -l 2>/dev/null | grep -v '^#' || true; crontab -l 2>/dev/null | grep -v '^#' || true
               exit 0
             fi
             if [ "$ACAO" = "logs" ]; then
