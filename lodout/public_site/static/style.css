@@ -27733,3 +27733,86 @@ footer.rodape .rodape-base .rodape-legal a[aria-current="page"] { color: var(--t
     grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   }
 }
+
+/* Rodapé em tela larga (11/12, 3ª rodada: "ainda sobra vão"). Marca,
+   Explorar e Entenda dividem a largura do conteúdo com o MESMO espaço
+   entre eles, e Entenda termina na borda direita, alinhada à barra de
+   baixo. O ::before vazio é o 1º item do space-between: sem ele, Explorar
+   colaria na marca e o vão iria todo para o meio. Altura igual (as
+   colunas continuam com 7 e 5 links). */
+@media (min-width: 901px) {
+  footer.rodape {
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    column-gap: 0;
+  }
+  footer.rodape .rodape-nav {
+    display: flex;
+    justify-content: space-between;
+    column-gap: var(--sp-9);
+  }
+  footer.rodape .rodape-nav::before {
+    content: "";
+    flex: none;
+    width: 0;
+  }
+}
+
+/* FAQ datada (11/12): a data de atualização fica logo abaixo da descrição,
+   discreta, como a vigência dos Termos. */
+.cabecalho-pagina .faq-data {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* Busca sem resultado que ensina (11/12): exemplos clicáveis (skin, caixa
+   e cápsula), uma dica do que a busca entende e o caminho para o Ranking. */
+.busca-vazia {
+  max-width: 560px;
+  margin: var(--sp-3) auto var(--sp-6);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.busca-vazia-titulo {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-bright);
+}
+.busca-vazia-exemplos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.busca-vazia-exemplos > li { margin: 0; padding: 0; min-width: 0; }
+.busca-vazia-exemplo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+.busca-vazia-exemplo:hover { border-color: var(--accent); color: var(--text-bright); }
+.busca-vazia-tipo { color: var(--text-muted); font-size: var(--fs-2xs); }
+.busca-vazia-nome { font-size: var(--fs-xs); font-weight: 500; overflow-wrap: anywhere; }
+.busca-vazia-dica,
+.busca-vazia-ranking {
+  margin: var(--sp-3) 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+.busca-vazia-ranking a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.busca-vazia-ranking .icone-ui { width: 14px; height: 14px; }
+@media not all and (min-width: 641px) {
+  .busca-vazia { padding: var(--sp-4); }
+  .busca-vazia-exemplos { grid-template-columns: minmax(0, 1fr); }
+}

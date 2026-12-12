@@ -992,6 +992,15 @@ TEXTOS: "dict[str, str]" = {
     'Ainda não há coleta completa de preços': 'No full price collection yet',
     'Ver itens com nota': 'See items with a score',
     'Itens da coleta completa': 'Items in the full collection',
+    # Busca sem resultado que ensina (11/12)
+    'O que dá para procurar': 'What you can search for',
+    'Skin': 'Skin',
+    'Caixa': 'Case',
+    'Cápsula': 'Capsule',
+    'Caixa de Luvas': 'Glove Case',
+    'Dica: busque pelo nome da arma, como <a href="{v1}">AK-47</a>, ou só pelo nome da skin, como <a href="{v2}">Redline</a>, em português ou em inglês.': 'Tip: search by weapon name, like <a href="{v1}">AK-47</a>, or just by skin name, like <a href="{v2}">Redline</a>, in Portuguese or English.',
+    'Ver o Ranking': 'See the Ranking',
+    'os itens com nota mais alta e mais estável.': 'the items with the highest, steadiest scores.',
 }
 
 # Páginas de texto (Método, FAQ, Glossário...): parágrafos inteiros,

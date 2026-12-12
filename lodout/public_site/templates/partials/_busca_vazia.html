@@ -1,0 +1,16 @@
+{#- Busca sem resultado que ensina (11/12). Três exemplos que a busca acha
+    (uma skin, uma caixa e uma cápsula, pelo nome do Mercado), a dica do que
+    a busca entende e o caminho para o Ranking. Só links: nada é consultado
+    ao abrir a página. A busca entende o nome do item (arma, skin, caixa ou
+    cápsula), em português ou inglês; nome de coleção NÃO é pesquisável,
+    então a dica não fala em coleção. -#}
+<section class="busca-vazia" aria-labelledby="titulo-busca-vazia">
+  <h2 id="titulo-busca-vazia" class="busca-vazia-titulo">{{ t('O que dá para procurar') }}</h2>
+  <ul class="busca-vazia-exemplos">
+    {% for tipo, rotulo, termo in ((t('Skin'), 'AK-47 | Redline', 'AK-47 Redline'), (t('Caixa'), t('Caixa de Luvas'), 'Glove Case'), (t('Cápsula'), 'Copenhagen 2024 Legends', 'Copenhagen 2024 Legends')) %}
+    <li><a class="busca-vazia-exemplo" href="{{ url_for('index', q=termo) }}"><span class="busca-vazia-tipo">{{ tipo }}</span><span class="busca-vazia-nome">{{ rotulo }}</span></a></li>
+    {% endfor %}
+  </ul>
+  <p class="busca-vazia-dica">{{ th('Dica: busque pelo nome da arma, como <a href="{v1}">AK-47</a>, ou só pelo nome da skin, como <a href="{v2}">Redline</a>, em português ou em inglês.', v1=url_for('index', q='AK-47'), v2=url_for('index', q='Redline')) }}</p>
+  <p class="busca-vazia-ranking"><a href="{{ url_for('ranking_page') }}">{{ t('Ver o Ranking') }} {{ icone("seta-direita") }}</a> <span>{{ t('os itens com nota mais alta e mais estável.') }}</span></p>
+</section>

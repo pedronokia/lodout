@@ -928,6 +928,19 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   2ª rodada (11/12, "sobrou vazio"): marca em 440 px e as colunas logo
   depois dela (`justify-content: start`, não `end`), Explorar numa coluna
   só e menos padding; no celular a barra de baixo alinha à esquerda.
+- **FAQ, busca vazia e rodapé largo (12/12, `tests/test_faq_busca_rodape.py`).**
+  (1) `/faq` reescrita e datada ("Atualizada em 12 de dezembro de 2026",
+  `<time>` + `dateModified` no JSON-LD): mudou uma resposta, mude a data.
+  Respostas só repetem o que Sobre, Método, Privacidade, Transparência e
+  Termos já dizem (preços "de fontes públicas, como o Mercado da Steam e
+  lojas de skins", sem nome de fornecedor); o JSON-LD tem as MESMAS
+  perguntas dos `<h2>`, na mesma ordem (teste). (2) Busca sem resultado:
+  `partials/_busca_vazia.html` (3 exemplos: skin, caixa, cápsula; dica;
+  link do Ranking). A busca NÃO procura nome de coleção (só o nome do
+  item, em PT e EN): não escreva dica que prometa isso. (3) Rodapé
+  ≥ 901 px: nav em flex `space-between` com um `::before` vazio, para
+  marca, Explorar e Entenda ficarem com o mesmo espaço entre si e Entenda
+  terminar na borda direita.
 - **Página do item, item 17 do checklist (11/12, `tests/test_item_checklist17.py`).**
   (1) "Outros desgastes desta skin" virou tabela desgaste x versão
   (`server._tabela_desgastes`): Normal, StatTrak™ e Souvenir lado a lado;

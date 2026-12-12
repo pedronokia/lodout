@@ -744,7 +744,7 @@
          a busca -- "Nenhum candidato com esses filtros" era jargão e não
          ajudava a sair do vazio. #}
       <p class="status status-vazio"><span class="status-vazio-icone" aria-hidden="true">{{ icone("lupa") }}</span>{% if busca_sel %}{{ t('Nenhum item com “{q}”', q=busca_sel) }}{% if categoria_sel %} {{ t('em {cat}', cat=categoria_sel|trad) }}{% endif %}{% if nota_min_sel or preco_max_sel or liquidez_min_sel %} {{ t('com esses filtros') }}{% endif %}.{% if sugestao_busca %} {{ t('Você quis dizer') }} <a href="{{ url_for('index', q=sugestao_busca, categoria=categoria_sel, ver=ver_sel) }}">“{{ sugestao_busca }}”</a>?{% else %} {{ t('Tente parte do nome, como “AK-47” ou “Caixa”.') }}{% endif %}{% else %}{{ t('Nenhum item com esses filtros.') }}{% endif %} <a href="{{ url_for('index', ordenar=ordenar_sel, ver=ver_sel) }}">{{ t("Limpar busca e filtros") if busca_sel and (categoria_sel or nota_min_sel or preco_max_sel or liquidez_min_sel) else (t("Limpar busca") if busca_sel else t("Limpar filtros")) }}</a></p>
-      {% if busca_sel %}{% include "partials/_buscas_comuns.html" %}{% endif %}
+      {% if busca_sel %}{% include "partials/_busca_vazia.html" %}{% endif %}
     {% else %}
       <section class="status status-vazio">
         <span class="status-vazio-icone" aria-hidden="true">{{ icone("grafico") }}</span>
