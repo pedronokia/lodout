@@ -56,9 +56,49 @@ def aquecer(aplicacao, rotas=("/", "/ranking")) -> None:
                  time.monotonic() - inicio)
 
 
+def _chave_coleta():
+    """Identidade do arquivo da coleta (mtime, tamanho), ou None. O caminho
+    é lido na hora (`scan_store._DEFAULT_PATH`), para os testes isolarem."""
+    from lodout import scan_store
+    try:
+        st = scan_store._DEFAULT_PATH.stat()
+    except OSError:
+        return None
+    return (st.st_mtime_ns, st.st_size)
+
+
+def vigiar_coleta(aplicacao, intervalo: float = 10.0, parar=None,
+                  rotas=("/", "/ranking")) -> None:
+    """Aquece ao subir e de novo a cada coleta nova (12/12).
+
+    O aquecimento só rodava quando o processo subia: quando o worker
+    gravava a coleta nova, o 1º visitante pagava a recarga (medido em
+    27,9 s na VM). Agora uma linha olha só a data e o tamanho do arquivo
+    da coleta a cada `intervalo` segundos (um `stat`, sem ler o arquivo)
+    e, se mudou, abre a home e o Ranking por dentro com `aquecer` (HEAD:
+    não conta visita, não consulta a rede). Vale também para a rodada
+    rápida do Top 20, que regrava o mesmo arquivo."""
+    log = logging.getLogger(__name__)
+    parar = parar or threading.Event()
+    ultima = object()
+    while not parar.is_set():
+        try:
+            chave = _chave_coleta()
+            if chave != ultima:
+                if chave is not None and not isinstance(ultima, tuple):
+                    log.info("aquecimento: ao subir")
+                elif chave is not None:
+                    log.info("aquecimento: coleta nova")
+                aquecer(aplicacao, rotas)
+                ultima = chave
+        except Exception:  # pragma: no cover - o vigia nunca derruba o site
+            log.warning("vigia da coleta falhou", exc_info=True)
+        parar.wait(intervalo)
+
+
 if "gunicorn" in sys.modules:
     configurar_log()
 app = create_app()
 if "gunicorn" in sys.modules:
-    threading.Thread(target=aquecer, args=(app,), name="aquecer",
+    threading.Thread(target=vigiar_coleta, args=(app,), name="aquecer",
                      daemon=True).start()

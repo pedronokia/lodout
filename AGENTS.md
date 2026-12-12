@@ -1046,7 +1046,10 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   O web em produção roda com 1 processo e 8 linhas (`command:` em
   `docker-compose.oracle.yml`, sem rebuild da imagem; o Dockerfile segue com
   2x4 para uso local) e `wsgi.aquecer` abre `/` e `/ranking` por HEAD ao
-  subir (HEAD não conta visita). Medido antes: carga 5,4, roubo de CPU do
+  subir (HEAD não conta visita). Desde 12/12 quem chama é `wsgi.vigiar_coleta`
+  (linha do Gunicorn): um `stat` do `scanner_last.json` a cada 10 s e novo
+  aquecimento quando ele muda (coleta nova ou rodada do Top 20), em vez de o
+  1º visitante pagar a recarga (27,9 s medidos na VM). Medido antes: carga 5,4, roubo de CPU do
   hipervisor 50-76%, swap 1,1 GB, worker com ~480 MB (quase tudo em swap).
   Teto da VM: 1/8 de núcleo e 945 MB; o que passa disso só a Ampere resolve.
 - **Item escondido por alerta de alta (12/12, `tests/test_catalogo.py`).**

@@ -617,3 +617,55 @@ def test_aquecer_abre_rotas_sem_contar_visita():
     wsgi.aquecer(app_falso, rotas=("/", "/ranking"))
     assert chamadas == ["/", "/ranking"]
     assert visits.total() == antes
+
+
+def test_vigiar_coleta_aquece_ao_subir_e_a_cada_coleta_nova(tmp_path, monkeypatch):
+    """12/12: o aquecimento roda ao subir e de novo quando o worker grava
+    uma coleta nova; sem mudança no arquivo, não reaquece."""
+    import os
+    import threading
+    from lodout import scan_store
+    from lodout.public_site import wsgi
+
+    arq = tmp_path / "scanner_last.json"
+    arq.write_text('{"ts": 1, "results": []}', encoding="utf-8")
+    monkeypatch.setattr(scan_store, "_DEFAULT_PATH", arq)
+    chamadas = []
+    passos = iter(range(10))
+
+    class _Parar:
+        def __init__(self):
+            self._e = threading.Event()
+
+        def is_set(self):
+            return self._e.is_set()
+
+        def wait(self, _intervalo):
+            n = next(passos)
+            if n == 1:  # o worker grava a coleta nova
+                arq.write_text('{"ts": 2, "results": [1]}', encoding="utf-8")
+                os.utime(arq, (arq.stat().st_atime, arq.stat().st_mtime + 5))
+            if n == 3:
+                self._e.set()
+
+    monkeypatch.setattr(wsgi, "aquecer", lambda app, rotas: chamadas.append(rotas))
+    wsgi.vigiar_coleta(object(), intervalo=0, parar=_Parar())
+    assert chamadas == [("/", "/ranking"), ("/", "/ranking")]
+
+
+def test_vigiar_coleta_nao_cai_sem_arquivo(tmp_path, monkeypatch):
+    import threading
+    from lodout import scan_store
+    from lodout.public_site import wsgi
+
+    monkeypatch.setattr(scan_store, "_DEFAULT_PATH", tmp_path / "nao-existe.json")
+    chamadas = []
+    parar = threading.Event()
+
+    def _aquecer(app, rotas):
+        chamadas.append(rotas)
+        parar.set()
+
+    monkeypatch.setattr(wsgi, "aquecer", _aquecer)
+    wsgi.vigiar_coleta(object(), intervalo=0, parar=parar)
+    assert len(chamadas) == 1  # aquece uma vez ao subir, mesmo sem coleta
