@@ -75,7 +75,11 @@ def test_float_inicial_e_o_meio_do_desgaste_dentro_da_faixa_da_skin():
 def test_inelegiveis_covert_e_fora_de_colecao():
     # Souvenir entra desde maio de 2026 (saída normal).
     assert tradeup.motivo_inelegivel("Souvenir AK-47 | Safari Mesh (Field-Tested)") is None
-    assert tradeup.motivo_inelegivel("AWP | Asiimov (Field-Tested)")  # Covert
+    # Oculto entra (contrato de 5 por faca/luva) se a coleção tiver
+    # sorteio raro; o Dragon Lore (Cobblestone) não tem.
+    assert tradeup.motivo_inelegivel("AWP | Asiimov (Field-Tested)") is None
+    assert "sorteio de faca ou luva" in tradeup.motivo_inelegivel(
+        "AWP | Dragon Lore (Field-Tested)")
     assert tradeup.motivo_inelegivel("Coisa que não existe")
     assert tradeup.motivo_inelegivel(REDLINE) is None
 
@@ -237,7 +241,7 @@ def test_busca_lista_so_elegiveis(client):
     html = client.get("/trade-up?q=ak-47").get_data(as_text=True)
     assert 'value="AK-47 | Redline (Field-Tested)"' in html
     assert 'value="Souvenir AK-47 | Safari Mesh (Field-Tested)"' in html
-    assert 'value="AWP | Asiimov' not in html  # Covert continua fora
+    assert 'value="AWP | Asiimov' not in html  # não casa com "ak-47"
 
 
 def test_pagina_em_ingles(client):

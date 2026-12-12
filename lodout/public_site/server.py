@@ -2413,7 +2413,8 @@ def create_app() -> Flask:
         adicionar = (request.args.get("add") or "").strip()[:160]
         if acao or adicionar:
             nova = tradeup.aplicar_acao(entradas, acao or "add",
-                                        adicionar or None)
+                                        adicionar or None,
+                                        maximo=tradeup.maximo_do_primeiro(entradas))
             return redirect(_endereco(nova), code=303)
 
         # Catálogo: preço com data das entradas e, para StatTrak, se cada
@@ -2422,6 +2423,8 @@ def create_app() -> Flask:
         for e in entradas:
             candidatos.append(e["nome"])
             info = tradeup_base.skin(e["nome"])
+            # Ocultos (faca/luva): os nomes das saídas só se sabem depois
+            # do float; o preço delas vem em `_precos_saidas`.
             if info and info["raridade"] is not None and info["raridade"] <= 4:
                 for c in info["colecoes"]:
                     for s_ in tradeup_base.saidas(c, info["raridade"]):
@@ -2445,6 +2448,9 @@ def create_app() -> Flask:
         aceitos, recusados = tradeup.montar(entradas, existe.__contains__)
 
         def _precos_saidas(nomes_saida):
+            faltam_nomes = [n for n in nomes_saida if n not in cat]
+            if faltam_nomes:
+                cat.update(catalogo.precos_datados(faltam_nomes))
             return {n: (cat[n]["preco"], cat[n]["ts"]) for n in nomes_saida
                     if n in cat and cat[n].get("preco")}
 
@@ -2464,6 +2470,8 @@ def create_app() -> Flask:
             for s_ in resultado["saidas"]:
                 s_["icone"] = _icone(s_["nome"])
                 s_["preco_data"] = _data_hora_do_preco(s_["preco_ts"]) if s_["preco_ts"] else None
+                s_["preco_referencia_data"] = (_data_hora_do_preco(s_["preco_referencia_ts"])
+                                               if s_.get("preco_referencia_ts") else None)
 
         # Link para compartilhar: só o que difere do padrão.
         limpos = []
@@ -2493,7 +2501,7 @@ def create_app() -> Flask:
                 info = tradeup_base.skin(nome)
                 if ref is not None and info["raridade"] != ref["raridade"]:
                     continue
-                # Contrato normal aceita normal e Souvenir (out/2025); o
+                # Contrato normal aceita normal e Souvenir (maio de 2026); o
                 # StatTrak só StatTrak (filtrado na consulta).
                 if ref is not None and not ref["stattrak"] and info["versao"] == "stattrak":
                     continue
@@ -2504,13 +2512,14 @@ def create_app() -> Flask:
                 if len(achados) >= 12:
                     break
 
+        max_itens = tradeup.maximo_para(aceitos[0]["raridade"] if aceitos else None)
         return render_template(
             "trade_up.html",
             aceitos=aceitos,
             recusados=recusados,
             resultado=resultado,
-            faltam=max(0, tradeup.MAX_ITENS - len(aceitos)),
-            max_itens=tradeup.MAX_ITENS,
+            faltam=max(0, max_itens - len(aceitos)),
+            max_itens=max_itens,
             q=q,
             achados=achados,
             link=link if aceitos else None,

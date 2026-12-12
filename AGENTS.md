@@ -1123,7 +1123,7 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   desde a versão 2 (12/12, pedido do usuário; regra do jogo de 21/05/2026) Souvenir entra no contrato
   NORMAL (conta a coleção dele, saída normal; `souvenir` no item aceito) e
   não mistura com StatTrak (motivo próprio em `montar`). Oculto virando
-  faca/luva segue fora: a base não tem facas e luvas. Em StatTrak, só entra
+  faca/luva entrou em 12/12 (bullet seguinte). Em StatTrak, só entra
   a saída cuja versão StatTrak existe no catálogo. Valor esperado e lucro já
   descontam a taxa (`portfolio.net_proceeds`); saída sem preço some da soma
   e o valor esperado vira "parcial". Página sempre em reais (fora da troca
@@ -1131,6 +1131,43 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   inglês vem de `tradeup.RARIDADES_EN`, não do dicionário geral (lá
   "Secreto" é o selo das recompensas). O 1º botão do formulário é um
   "Calcular" oculto: o Enter num campo usava o "Duplicar" do 1º item.
+- **Oculto -> faca/luva na calculadora (12/12, pedido do usuário;
+  `tests/test_tradeup_ocultos.py`).** 5 Ocultos (Covert), não 10
+  (`tradeup.MAX_OCULTOS`, `maximo_para`/`maximo_do_primeiro`); cada coleção
+  leva n/5 da chance, dividida igualmente entre as entradas do sorteio raro
+  dela, e **cada fase (Doppler, Gamma Doppler...) é uma entrada própria**.
+  Float = mesma conta da base; faca "vanilla" (`★ Karambit`) não tem float
+  nem desgaste no nome. StatTrak: só facas (`st` da lista; não existe luva
+  StatTrak); coleção só de luvas recusa o StatTrak com motivo. Souvenir
+  Oculto entra como normal, mas na prática é sempre recusado: nenhuma
+  coleção com sorteio raro tem pacote Souvenir. Coleção sem sorteio raro
+  (ex.: Cobblestone, a do Dragon Lore) é recusada com motivo, sem inventar
+  saída. **Fase sem preço próprio: "sem preço por fase"** (escolha mais
+  honesta): a saída fica fora do valor esperado, que vira parcial, e o
+  menor anúncio do nome (qualquer fase) aparece só como referência
+  (`preco_referencia`). Os preços das saídas são buscados no catálogo na
+  hora (`_precos_saidas`), sem rede.
+  **Base do sorteio raro: `lodout/tradeup_raros.json`** (41,6 KB, 4,6 KB
+  gzip; ~0,3 MB de pico ao carregar, sob demanda e 1x por processo;
+  leitor `lodout/tradeup_raros.py`). Fonte do CONTEÚDO das listas: o
+  conjunto comunitário **ByMykel/CSGO-API (licença MIT)**,
+  `public/api/en/crates.json` (`contains_rare`) e `skins.json` (fase,
+  float), porque os arquivos do jogo trazem só o NOME da lista, não as
+  facas e luvas dentro dela. Conferido contra o jogo (`item_sets` ->
+  `unusuals` {unique, strange} no items_game): 43 coleções com lista de
+  raros, 20 listas distintas; lista "strange" ausente = coleção só de
+  luvas (8). Medido em 12/12: 1.873 pares coleção -> raro, 670 nome+fase
+  (522 nomes, 176 com fase, 94 luvas), **0 divergências** (coleção sem
+  caixa, caixa sem coleção, lista dividida diferente, luva em lista
+  StatTrak, float diferente do paint kit do jogo -- o do jogo vence e a
+  divergência é registrada --, fase no meio do nome, raro sem dados); 650
+  dos 670 floats conferidos no paint kit (os 20 sem float são as vanilla).
+  O site NÃO nomeia a fonte. **Regenerar FORA da VM, depois de
+  `gerar_base_tradeup.py`:** `python scripts/gerar_raros_tradeup.py`
+  (baixa items_game e os dois JSON; ou `--items-game`/`--crates`/`--skins`
+  com os arquivos já baixados e `--commit`). Confira o diagnóstico
+  impresso (divergências aparecem ali, não são sobrescritas em silêncio),
+  rode a suíte e commite o JSON; deploy só do site.
 
 ## Testes e comandos
 

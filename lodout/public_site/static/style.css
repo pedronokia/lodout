@@ -27960,6 +27960,19 @@ footer.rodape .rodape-marca .rodape-versao {
 }
 .pagina-tradeup .tradeup-aviso { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--text-muted); }
 .pagina-tradeup .tradeup-subtitulo { margin: 20px 0 10px; font-size: var(--fs-base); }
+.pagina-tradeup .tradeup-fase { font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
+.pagina-tradeup .tradeup-mais { margin-top: 10px; }
+.pagina-tradeup .tradeup-mais > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+.pagina-tradeup .tradeup-mais > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm, 6px); }
+.pagina-tradeup .tradeup-mais[open] > summary { margin-bottom: 10px; }
 .pagina-tradeup .tradeup-chance {
   flex: none;
   font-weight: 700;

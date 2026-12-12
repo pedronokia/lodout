@@ -5,13 +5,15 @@
 {%- if v is none -%}—{%- else -%}{{ ('%.' ~ casas ~ 'f')|format(v) if idioma == 'en' else (('%.' ~ casas ~ 'f')|format(v))|replace('.', ',') }}{%- endif -%}
 {%- endmacro %}
 {% macro chance_fmt(v) -%}{{ (v * 100)|pct1 }}%{%- endmacro %}
+{% macro chance_fina(v) -%}{%- if v < 0.01 -%}{{ ('%.2f'|format(v * 100)) if idioma == 'en' else ('%.2f'|format(v * 100))|replace('.', ',') }}%{%- else -%}{{ chance_fmt(v) }}{%- endif -%}{%- endmacro %}
+{% macro fase_txt(f) -%}{{ f if idioma == 'en' else f|replace('Phase', 'Fase') }}{%- endmacro %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="BRL">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ t('Calculadora de trade-up de Counter-Strike 2 — Lodout') }}</title>
-  <meta name="description" content="{{ t('Monte um trade-up de 10 skins de Counter-Strike 2 e veja as saídas possíveis, a chance de cada uma, o float estimado e o valor esperado já com a taxa da Steam.') }}">
+  <meta name="description" content="{{ t('Monte um trade-up de 10 skins de Counter-Strike 2, ou de 5 Ocultos por uma faca ou luva, e veja as saídas possíveis, a chance de cada uma, o float estimado e o valor esperado já com a taxa da Steam.') }}">
   <link rel="canonical" href="{{ request.base_url }}">
   {% if aceitos %}<meta name="robots" content="noindex">{% endif %}
   <script type="application/ld+json">
@@ -39,13 +41,13 @@
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Calculadora de trade-up') }}</h1>
-      <p class="descricao-pagina">{{ t('No trade-up, você troca 10 skins da mesma raridade por 1 skin da raridade acima, sorteada entre as coleções das 10. Monte o contrato e veja o que pode sair, com que chance e quanto vale hoje.') }}</p>
+      <p class="descricao-pagina">{{ t('No trade-up, você troca 10 skins da mesma raridade por 1 skin da raridade acima, sorteada entre as coleções das 10. Monte o contrato e veja o que pode sair, com que chance e quanto vale hoje.') }} {{ t('Com 5 skins Ocultas (Covert), a troca é por uma faca ou luva.') }}</p>
     </header>
 
     <ul class="tradeup-regras">
       <li>{{ t('O primeiro item define a raridade e se o contrato é StatTrak™ ou normal; os outros 9 seguem o primeiro.') }}</li>
       <li>{{ t('Souvenir entra misturado com itens normais da mesma raridade: a coleção dele conta na chance como a de qualquer item, e a skin que sai é normal (regra do jogo desde maio de 2026). Souvenir não mistura com StatTrak™.') }}</li>
-      <li>{{ t('Oculto (Covert) virando faca ou luva ainda não está nesta calculadora.') }}</li>
+      <li>{{ t('Faca ou luva: 5 itens Ocultos (Covert) viram 1 faca ou luva do sorteio raro da caixa de um dos 5. Cada caixa leva a fatia dos 5 que vem dela (2 de 5 itens = 40%), dividida por igual entre as facas e luvas que ela sorteia; cada fase do Doppler e afins conta como uma entrada. 5 Ocultos StatTrak™ dão só faca StatTrak™, porque não existe luva StatTrak™. Oculto de coleção sem sorteio de faca ou luva não entra.') }}</li>
       <li>{{ th('A chance de cada coleção é a fatia dos 10 itens que vem dela, dividida igualmente entre as skins da raridade acima. O float da saída é uma estimativa pela média dos 10. Veja o que é <a href="{v1}">trade-up</a> e <a href="{v2}">float</a> no Glossário.', v1=url_for('glossario') ~ '#termo-trade-up', v2=url_for('glossario') ~ '#termo-float') }}</li>
     </ul>
 
@@ -56,7 +58,7 @@
       <section class="tradeup-secao" aria-labelledby="tradeup-itens-titulo">
         <h2 class="secao-titulo" id="tradeup-itens-titulo">{{ t('Seus itens ({n} de {total})', n=aceitos|length, total=max_itens) }}</h2>
         {% if ref %}
-        <p class="tradeup-ref">{{ t('Contrato de {raridade}, versão {versao}: definidos pelo primeiro item.', raridade=ref.raridade_nome|raridade_tu, versao=('StatTrak™' if ref.stattrak else t('normal'))) }}</p>
+        <p class="tradeup-ref">{{ t('Contrato de {raridade}, versão {versao}: definidos pelo primeiro item.', raridade=ref.raridade_nome|raridade_tu, versao=('StatTrak™' if ref.stattrak else t('normal'))) }}{% if max_itens == 5 %} {{ t('Com Ocultos, o contrato é de 5 itens e a saída é uma faca ou luva.') if not ref.stattrak else t('Com Ocultos StatTrak™, o contrato é de 5 itens e a saída é uma faca StatTrak™.') }}{% endif %}</p>
         {% endif %}
 
         {% if recusados %}
@@ -100,7 +102,7 @@
             <div class="tradeup-acoes">
               {% if aceitos|length < max_itens %}
               <button type="submit" class="botao-secundario" name="acao" value="dup:{{ i }}">{{ t('Duplicar') }}</button>
-              <button type="submit" class="botao-secundario" name="acao" value="completar:{{ i }}">{{ t('Completar os 10 com este') }}</button>
+              <button type="submit" class="botao-secundario" name="acao" value="completar:{{ i }}">{{ t('Completar os 5 com este') if max_itens == 5 else t('Completar os 10 com este') }}</button>
               {% endif %}
               <button type="submit" class="botao-secundario tradeup-remover" name="acao" value="remover:{{ i }}">{{ t('Remover') }}</button>
             </div>
@@ -152,7 +154,7 @@
       <h2 class="secao-titulo" id="tradeup-resultado-titulo">{{ t('Resultado') }}</h2>
       <dl class="calc-resultados tradeup-resumo">
         <div class="calc-res-linha">
-          <dt>{{ t('Custo dos 10') }}</dt>
+          <dt>{{ t('Custo dos 5') if resultado.modo == 'raro' else t('Custo dos 10') }}</dt>
           <dd>{{ resultado.custo|reais if resultado.custo is not none else t('falta preço de algum item') }}</dd>
         </div>
         <div class="calc-res-linha calc-res-destaque">
@@ -186,26 +188,43 @@
       <p class="tradeup-aviso">{{ t('Valor esperado parcial: {p} das chances caem em saídas sem preço conhecido no catálogo, que ficaram de fora da soma. Ele não é o valor completo do contrato.', p=chance_fmt(resultado.chance_sem_preco)) }}</p>
       {% endif %}
 
+      {% if resultado.modo == 'raro' %}
+      <h3 class="tradeup-subtitulo">{{ t('Saídas possíveis: faca ou luva ({n})', n=resultado.saidas|length) if resultado.tem_luva else t('Saídas possíveis: faca ({n})', n=resultado.saidas|length) }}</h3>
+      {% if resultado.chance_fase > 0 %}
+      <p class="tradeup-aviso">{{ t('Doppler, Gamma Doppler e afins: o anúncio no Mercado não diz a fase, então o catálogo tem um preço só para todas as fases do mesmo nome, e uma fase rara pode valer várias vezes mais que as outras. Por isso essas saídas ficam sem preço por fase e fora do valor esperado ({p} das chances). O menor anúncio do nome aparece só como referência.', p=chance_fmt(resultado.chance_fase)) }}</p>
+      {% endif %}
+      {% else %}
       <h3 class="tradeup-subtitulo">{{ t('Saídas possíveis ({raridade})', raridade=resultado.raridade_saida|raridade_tu) }}</h3>
-      <ul class="tradeup-saidas">
-        {% for s in resultado.saidas %}
+      {% endif %}
+      {% macro saida_li(s) %}
         <li class="tradeup-saida">
           <div class="tradeup-item-topo">
             {% if s.icone %}<img class="tradeup-icone" src="{{ s.icone }}" alt="" width="48" height="48" loading="lazy">{% endif %}
             <div class="tradeup-item-nome">
               <a href="{{ url_for('item_detail', name=s.nome) }}" translate="no">{{ s.nome|nome_pt }}</a>
+              {% if s.fase %}<span class="tradeup-fase">{{ t('Fase: {f}', f=fase_txt(s.fase)) }}</span>{% endif %}
               <span class="tradeup-item-colecao" translate="no">{{ nomes_colecao.get(s.colecao) or '' }}</span>
             </div>
-            <span class="tradeup-chance">{{ chance_fmt(s.chance) }}</span>
+            <span class="tradeup-chance">{{ chance_fina(s.chance) }}</span>
           </div>
           <dl class="tradeup-saida-dados">
-            <div><dt>{{ t('Float estimado') }}</dt><dd>{{ float_fmt(s.float, 4) }}</dd></div>
-            <div><dt>{{ t('Preço') }}</dt><dd>{% if s.preco is not none %}{{ s.preco|reais }}{% if s.preco_data %} <span class="tradeup-data">({{ s.preco_data }})</span>{% endif %}{% else %}{{ t('sem preço conhecido') }}{% endif %}</dd></div>
+            <div><dt>{{ t('Float estimado') }}</dt><dd>{% if s.float is none and resultado.modo == 'raro' %}{{ t('sem desgaste') }}{% else %}{{ float_fmt(s.float, 4) }}{% endif %}</dd></div>
+            <div><dt>{{ t('Preço') }}</dt><dd>{% if s.preco is not none %}{{ s.preco|reais }}{% if s.preco_data %} <span class="tradeup-data">({{ s.preco_data }})</span>{% endif %}{% elif s.fase %}{{ t('sem preço por fase') }}{% if s.preco_referencia is not none %} <span class="tradeup-data">{{ t('(menor anúncio do nome, qualquer fase: {v})', v=s.preco_referencia|reais) }}</span>{% endif %}{% else %}{{ t('sem preço conhecido') }}{% endif %}</dd></div>
             <div><dt>{{ t('Você recebe') }}</dt><dd>{{ s.liquido|reais if s.liquido is not none else '—' }}</dd></div>
           </dl>
         </li>
-        {% endfor %}
+      {% endmacro %}
+      <ul class="tradeup-saidas">
+        {% for s in resultado.saidas[:12] %}{{ saida_li(s) }}{% endfor %}
       </ul>
+      {% if resultado.saidas|length > 12 %}
+      <details class="tradeup-mais">
+        <summary>{{ tn('Ver mais {n} saída', 'Ver mais {n} saídas', resultado.saidas|length - 12) }}</summary>
+        <ul class="tradeup-saidas">
+          {% for s in resultado.saidas[12:] %}{{ saida_li(s) }}{% endfor %}
+        </ul>
+      </details>
+      {% endif %}
       <p class="guia-disclaimer">{{ t('Simulação com os preços guardados no catálogo, com a data de cada um; o float da saída é uma estimativa. Preço muda, a Steam segura o item por dias antes da revenda, e o valor esperado é uma média: o sorteio pode dar qualquer uma das saídas. Não é recomendação nem promessa de lucro.') }}</p>
     </section>
     {% endif %}

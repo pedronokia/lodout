@@ -17,6 +17,16 @@ maio de 2026, conforme as notas do jogo e os testes da comunidade):
 - StatTrak: a saída só vale se a versão StatTrak dela existir no catálogo.
 - Revenda: o líquido desconta a taxa da Steam (`portfolio.net_proceeds`).
 
+Contrato de Ocultos (desde a atualização de outubro de 2025): 5 itens
+Ocultos (Covert) viram 1 faca ou luva do sorteio raro da coleção de um
+deles (`lodout.tradeup_raros`). Cada coleção leva n/5 da chance, dividida
+por igual entre as entradas da lista dela (cada fase do Doppler e afins é
+uma entrada). StatTrak dá só faca StatTrak (não existe luva StatTrak); a
+coleção sem sorteio raro, ou só de luvas num contrato StatTrak, é recusada
+com motivo. Fase sem preço próprio: o anúncio do Mercado não diz a fase,
+então a saída fica "sem preço por fase" e fora do valor esperado (o menor
+anúncio do nome aparece só como referência).
+
 Nenhum número inventado: saída sem preço fica sem valor e o valor
 esperado vira "parcial", com a fatia de chance que ele cobre.
 """
@@ -25,9 +35,11 @@ from __future__ import annotations
 import math
 from typing import Callable, Optional
 
-from lodout import portfolio, tradeup_base
+from lodout import portfolio, tradeup_base, tradeup_raros
 
 MAX_ITENS = 10
+MAX_OCULTOS = 5
+RARIDADE_OCULTO = 5
 TAXA = portfolio.STEAM_FEE
 # Nomes das raridades como o site já usa (raridade.py), por índice.
 RARIDADES_PT = ("Nível Consumidor", "Nível Industrial", "Nível Militar",
@@ -114,15 +126,39 @@ def ajustar_float(nome: str, valor: "float | None",
     return valor, False
 
 
-def motivo_inelegivel(nome: str, base: "dict | None" = None) -> "str | None":
+def maximo_para(raridade: "int | None") -> int:
+    """Itens do contrato: 5 para Ocultos (faca/luva), 10 nos outros."""
+    return MAX_OCULTOS if raridade == RARIDADE_OCULTO else MAX_ITENS
+
+
+def maximo_do_primeiro(entradas: "list[dict]", base: "dict | None" = None) -> int:
+    """Tamanho do contrato pelo primeiro item que pode entrar."""
+    for e in entradas:
+        nome = (e.get("nome") or "").strip()
+        if not motivo_inelegivel(nome, base):
+            return maximo_para((tradeup_base.skin(nome, base=base) or {}).get("raridade"))
+    return MAX_ITENS
+
+
+def motivo_inelegivel(nome: str, base: "dict | None" = None,
+                      raros: "dict | None" = None) -> "str | None":
     """Por que este item não entra (texto em português), ou None."""
     info = tradeup_base.skin(nome, base=base)
     if info is None:
         return "Este item não está em nenhuma coleção de trade-up."
     if info["raridade"] is None:
         return "A raridade deste item não é conhecida nos arquivos do jogo."
-    if info["raridade"] > 4:
-        return "Itens Ocultos (Covert) e acima não têm degrau acima nesta calculadora."
+    if info["raridade"] > RARIDADE_OCULTO:
+        return "Itens Contrabando não têm raridade acima para trocar."
+    if info["raridade"] == RARIDADE_OCULTO:
+        col = info["colecoes"][0]
+        if tradeup_raros.sorteio(col, False, base=raros) is None:
+            return ("A coleção deste Oculto não tem sorteio de faca ou luva, "
+                    "então ele não entra no trade-up.")
+        if (info["versao"] == "stattrak"
+                and tradeup_raros.sorteio(col, True, base=raros) is None):
+            return ("A coleção deste Oculto só sorteia luvas, e não existe "
+                    "luva StatTrak™.")
     if desgaste_do_nome(nome) is None or faixa_do_item(nome, base) is None:
         return "Este desgaste não existe para esta skin."
     return None
@@ -140,7 +176,8 @@ def _saidas_validas(colecao: str, raridade: int, stattrak: bool,
 
 
 def montar(entradas: "list[dict]", existe_fn: Callable[[str], bool],
-           base: "dict | None" = None) -> "tuple[list[dict], list[dict]]":
+           base: "dict | None" = None, raros: "dict | None" = None
+           ) -> "tuple[list[dict], list[dict]]":
     """Valida a lista na ordem: (aceitos, recusados). O primeiro aceito
     define raridade e versão; cada recusado traz `motivo`."""
     aceitos: "list[dict]" = []
@@ -148,7 +185,7 @@ def montar(entradas: "list[dict]", existe_fn: Callable[[str], bool],
     ref: "dict | None" = None
     for e in entradas:
         nome = (e.get("nome") or "").strip()
-        motivo = motivo_inelegivel(nome, base)
+        motivo = motivo_inelegivel(nome, base, raros)
         info = tradeup_base.skin(nome, base=base) if not motivo else None
         if info and ref is not None:
             if info["raridade"] != ref["raridade"]:
@@ -161,7 +198,7 @@ def montar(entradas: "list[dict]", existe_fn: Callable[[str], bool],
                 else:
                     motivo = ("Não dá para misturar StatTrak e normal: siga "
                               "a versão do primeiro item.")
-        if info and not motivo:
+        if info and not motivo and info["raridade"] != RARIDADE_OCULTO:
             colecao = info["colecoes"][0]
             if not _saidas_validas(colecao, info["raridade"],
                                    info["versao"] == "stattrak",
@@ -169,8 +206,10 @@ def montar(entradas: "list[dict]", existe_fn: Callable[[str], bool],
                 motivo = ("A coleção deste item não tem saída em StatTrak "
                           "no catálogo." if info["versao"] == "stattrak"
                           else "A coleção deste item não tem degrau acima.")
-        if len(aceitos) >= MAX_ITENS and not motivo:
-            motivo = "O contrato já tem 10 itens."
+        limite = maximo_para(ref["raridade"] if ref is not None else None)
+        if len(aceitos) >= limite and not motivo:
+            motivo = ("O contrato de Ocultos já tem 5 itens."
+                      if limite == MAX_OCULTOS else "O contrato já tem 10 itens.")
         if motivo:
             recusados.append({
                 "nome": nome, "motivo": motivo,
@@ -207,10 +246,14 @@ def _normalizado(f: float, lo: float, hi: float) -> float:
 
 def calcular(aceitos: "list[dict]", existe_fn: Callable[[str], bool],
              precos_fn: Callable[[list], dict],
-             base: "dict | None" = None) -> "dict | None":
+             base: "dict | None" = None,
+             raros: "dict | None" = None) -> "dict | None":
     """Resultado do contrato com exatamente 10 itens aceitos (senão None).
 
-    `precos_fn(nomes)` -> {nome: (preço em reais, ts)} dos que têm preço."""
+    `precos_fn(nomes)` -> {nome: (preço em reais, ts)} dos que têm preço.
+    Com o primeiro item Oculto, o contrato é de 5 e a saída é faca/luva."""
+    if aceitos and aceitos[0]["raridade"] == RARIDADE_OCULTO:
+        return calcular_raro(aceitos, precos_fn, raros=raros)
     if len(aceitos) != MAX_ITENS:
         return None
     raridade = aceitos[0]["raridade"]
@@ -240,14 +283,35 @@ def calcular(aceitos: "list[dict]", existe_fn: Callable[[str], bool],
         nomes.append(reg["nome"])
     precos = precos_fn(nomes) or {}
 
+    resumo = _resumir(aceitos, saidas.values(), precos)
+    resumo.update({
+        "modo": "normal",
+        "raridade_saida": RARIDADES_PT[raridade + 1],
+        "stattrak": st,
+        "media_normalizada": round(media, 6),
+        "colecoes": por_colecao,
+    })
+    return resumo
+
+
+def _resumir(aceitos: "list[dict]", saidas, precos: dict) -> dict:
+    """Preço, líquido e resultado de cada saída e o resumo do contrato.
+    Saída com `fase` não usa o preço do nome (ele não separa a fase):
+    fica sem preço e guarda o do nome como `preco_referencia`."""
     custo_ok = all(isinstance(a["preco"], (int, float)) and a["preco"] > 0
                    for a in aceitos)
     custo = round(sum(a["preco"] for a in aceitos), 2) if custo_ok else None
 
     lista = []
-    for reg in saidas.values():
+    for reg in saidas:
         p = precos.get(reg["nome"])
-        if p and p[0] and p[0] > 0:
+        tem = bool(p and p[0] and p[0] > 0)
+        reg["preco_referencia"] = reg["preco_referencia_ts"] = None
+        if tem and reg.get("fase"):
+            reg["preco_referencia"] = round(float(p[0]), 2)
+            reg["preco_referencia_ts"] = p[1]
+            tem = False
+        if tem:
             reg["preco"] = round(float(p[0]), 2)
             reg["preco_ts"] = p[1]
             reg["liquido"] = round(portfolio.net_proceeds(reg["preco"]), 2)
@@ -257,7 +321,7 @@ def calcular(aceitos: "list[dict]", existe_fn: Callable[[str], bool],
                             if reg["liquido"] is not None and custo is not None
                             else None)
         lista.append(reg)
-    lista.sort(key=lambda r: (-r["chance"], r["nome"]))
+    lista.sort(key=lambda r: (-r["chance"], r["nome"], r.get("fase") or ""))
 
     com_preco = [r for r in lista if r["liquido"] is not None]
     cobertura = sum(r["chance"] for r in com_preco)
@@ -271,22 +335,78 @@ def calcular(aceitos: "list[dict]", existe_fn: Callable[[str], bool],
     pior = min(com_preco, key=lambda r: r["liquido"]) if com_preco else None
     return {
         "saidas": lista,
-        "raridade_saida": RARIDADES_PT[raridade + 1],
-        "stattrak": st,
-        "media_normalizada": round(media, 6),
         "custo": custo,
         "valor_esperado": valor_esperado if com_preco else None,
         "parcial": parcial,
         "cobertura": cobertura,
         "chance_sem_preco": sem_preco if parcial else 0.0,
+        "chance_fase": sum(r["chance"] for r in lista if r.get("fase")),
         "resultado_esperado": (round(valor_esperado - custo, 2)
                                if custo is not None and com_preco and not parcial
                                else None),
         "chance_lucro": lucro,
         "melhor": melhor,
         "pior": pior,
-        "colecoes": por_colecao,
     }
+
+
+def nome_mercado_raro(nome_base: str, desgaste: "str | None",
+                      stattrak: bool) -> str:
+    """"★ Bayonet | Fade" -> "★ StatTrak™ Bayonet | Fade (Factory New)".
+    Faca sem acabamento ("★ Bayonet") não tem desgaste no nome."""
+    nome = nome_base
+    if stattrak:
+        nome = ("★ StatTrak™ " + nome[2:]) if nome.startswith("★ ") \
+            else "StatTrak™ " + nome
+    return f"{nome} ({desgaste})" if desgaste else nome
+
+
+def calcular_raro(aceitos: "list[dict]", precos_fn: Callable[[list], dict],
+                  raros: "dict | None" = None) -> "dict | None":
+    """Contrato de 5 Ocultos -> faca ou luva (None sem os 5)."""
+    if len(aceitos) != MAX_OCULTOS:
+        return None
+    st = aceitos[0]["stattrak"]
+    media = sum(_normalizado(a["float"], *a["faixa_skin"])
+                for a in aceitos) / MAX_OCULTOS
+    por_colecao: "dict[str, int]" = {}
+    for a in aceitos:
+        por_colecao[a["colecao"]] = por_colecao.get(a["colecao"], 0) + 1
+
+    saidas: "dict[tuple, dict]" = {}
+    for colecao, n in por_colecao.items():
+        lista = tradeup_raros.sorteio(colecao, st, base=raros) or []
+        for r in lista:
+            reg = saidas.setdefault((r["nome"], r["fase"]), {
+                "nome_base": r["nome"], "fase": r["fase"], "tipo": r["tipo"],
+                "colecao": colecao, "chance": 0.0,
+                "float_min": r["float_min"], "float_max": r["float_max"]})
+            reg["chance"] += (n / MAX_OCULTOS) / len(lista)
+
+    for reg in saidas.values():
+        if reg["float_min"] is None:
+            reg["float"] = reg["desgaste"] = None
+        else:
+            f = reg["float_min"] + media * (reg["float_max"] - reg["float_min"])
+            reg["float"] = round(f, 6)
+            reg["desgaste"] = desgaste_do_float(f)
+        reg["nome"] = nome_mercado_raro(reg["nome_base"], reg["desgaste"], st)
+    precos = precos_fn(sorted({r["nome"] for r in saidas.values()})) or {}
+    resumo = _resumir(aceitos, saidas.values(), precos)
+    # Até ~125 saídas de chance parecida: na mesma chance, as com preço
+    # (da mais valiosa para a menos) vêm antes das sem preço.
+    resumo["saidas"].sort(key=lambda r: (-round(r["chance"], 12),
+                                         -(r["liquido"] if r["liquido"] is not None else -1),
+                                         r["nome"], r.get("fase") or ""))
+    resumo.update({
+        "modo": "raro",
+        "raridade_saida": None,
+        "stattrak": st,
+        "media_normalizada": round(media, 6),
+        "colecoes": por_colecao,
+        "tem_luva": any(r["tipo"] == "luva" for r in resumo["saidas"]),
+    })
+    return resumo
 
 
 # ---------------------------------------------------------------------------
@@ -294,7 +414,8 @@ def calcular(aceitos: "list[dict]", existe_fn: Callable[[str], bool],
 # ---------------------------------------------------------------------------
 
 def aplicar_acao(entradas: "list[dict]", acao: str,
-                 adicionar: "str | None" = None) -> "list[dict]":
+                 adicionar: "str | None" = None,
+                 maximo: int = MAX_ITENS) -> "list[dict]":
     """Duplicar, completar os 10, remover ou adicionar. Ação inválida
     devolve a lista como estava."""
     itens = [dict(e) for e in entradas]
@@ -311,7 +432,7 @@ def aplicar_acao(entradas: "list[dict]", acao: str,
     if tipo == "dup":
         itens.insert(k + 1, dict(itens[k]))
     elif tipo == "completar":
-        while len(itens) < MAX_ITENS:
+        while len(itens) < maximo:
             itens.append(dict(itens[k]))
     elif tipo == "remover":
         itens.pop(k)
