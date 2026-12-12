@@ -1046,6 +1046,40 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   respondia 404; agora `_linha_de_item_oculto` abre `item_catalogo.html`
   com o preço (catálogo, ou o da coleta), SEM nota nem motivos, "Nota fora
   da lista" e o aviso `#alerta-alta`. A lista com nota continua sem eles.
+- **Base da calculadora de trade-up (12/12, só a base; nenhuma tela usa).**
+  `lodout/tradeup_base.json` (~118 KB; ~2,1 MB de memória ao carregar, sob
+  demanda e 1x por processo) traz, por skin de arma ("Arma | Skin"), a
+  coleção, a raridade dentro dela (índice 0 Consumer ... 6 Contraband) e a
+  faixa de float, mais os containers de cada coleção. Leitor:
+  `lodout/tradeup_base.py` (`skin`, `saidas`, `versao`; Souvenir nunca é
+  elegível, StatTrak sai do nome). Testes: `tests/test_tradeup_base.py`.
+  **Regenerar quando o jogo atualizar, FORA da VM** (o parser lê o
+  items_game inteiro, ~115 MB de pico): `python scripts/gerar_base_tradeup.py`
+  (baixa `items_game.txt` e `csgo_english.txt` do GameTracking-CS2, o mesmo
+  caminho do `gamedata.py`; ou `--items-game`/`--english`/`--commit` com os
+  arquivos já baixados). `--nomes arquivo` (um nome de mercado por linha,
+  por exemplo os itens dos dois sitemaps) imprime a cobertura. Confira o
+  diagnóstico impresso, rode a suíte e commite o JSON; deploy só do site.
+  Regras da extração (`lodout/tradeup_extrair.py`): raridade SÓ das listas
+  de sorteio (`client_loot_lists` com sufixo de raridade); a de
+  `paint_kits_rarity` não serve (difere em ~30% das skins); skin fora de
+  toda lista fica sem raridade (as 5 retiradas da Huntsman, P250 X-Ray,
+  MP5-SD Lab Rats). Float: `wear_remap_min`/`max` do paint kit, cada limite
+  sozinho (o Fire Serpent só traz o máximo); o que faltar vem do paint kit
+  "0" e fica marcado em `fp` ("ambos", "min", "max"). Facas e luvas ficam de
+  fora. Mesmo nome com kits diferentes (fases da Gamma Doppler da Glock) só
+  fica se os dados baterem. Medido em 12/12 contra 32.550 nomes do catálogo
+  (sitemaps + itens escondidos por alerta): 12.497 skins de arma, 12.496 com
+  coleção e faixa (falta só a M4A4 | Howl, que saiu de toda coleção nos
+  arquivos), 12.434 com raridade. Conferido contra um conjunto comunitário
+  independente: 1.455 skins, 0 divergências de coleção, raridade e float.
+  **Divergências com o site, não corrigidas (aguardam decisão):** o mapa
+  manual `cases._SKIN_TO_CASE` vence a coleção da Steam em `case_status` e
+  tem 12 skins na caixa errada (ex.: AK-47 | Frontside Misty -> "Glove
+  Case", no jogo é Shadow Case; P90 | Asiimov -> Winter Offensive, no jogo é
+  Breakout), e `_COLLECTION_TO_CASE` usa "The Hydra Collection" e "The
+  Broken Fang Collection", que no jogo são "The Operation Hydra Collection"
+  e "The Operation Broken Fang Collection".
 
 ## Testes e comandos
 
