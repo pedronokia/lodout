@@ -14,7 +14,8 @@ Formato do arquivo (compacto):
 - `raridades`: nomes em inglês por índice (0 Consumer ... 6 Contraband).
 
 Regras do trade-up refletidas aqui (só as que a base precisa):
-- Souvenir não entra em trade-up (`elegivel` False).
+- Souvenir entra como item normal (desde maio de 2026; a saída é
+  normal) e não mistura com StatTrak.
 - StatTrak só troca com StatTrak; a saída é a versão StatTrak.
 - Facas e luvas não fazem parte da base.
 - Covert (5) e Contraband (6) não têm degrau acima nesta base.
@@ -100,7 +101,7 @@ def skin(nome_mercado: str, base: "dict | None" = None) -> Optional[dict]:
         "float_min": faixa[0] if faixa else None,
         "float_max": faixa[1] if faixa else None,
         "faixa_padrao": reg.get("fp"),
-        "elegivel": (v != "souvenir" and raridade is not None
+        "elegivel": (raridade is not None
                      and raridade <= _RARIDADE_MAX_ENTRADA),
     }
 

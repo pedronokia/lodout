@@ -2482,8 +2482,8 @@ def create_app() -> Flask:
         if q:
             ref = aceitos[0] if aceitos else None
             filtros = {"busca": q}
-            if ref is not None:
-                filtros["versao"] = "stattrak" if ref["stattrak"] else "normal"
+            if ref is not None and ref["stattrak"]:
+                filtros["versao"] = "stattrak"
             _t, linhas = catalogo.consultar(filtros, ordenar="relevancia",
                                             limite=120, contar=False)
             for li in linhas:
@@ -2493,7 +2493,9 @@ def create_app() -> Flask:
                 info = tradeup_base.skin(nome)
                 if ref is not None and info["raridade"] != ref["raridade"]:
                     continue
-                if ref is None and info["versao"] not in ("normal", "stattrak"):
+                # Contrato normal aceita normal e Souvenir (out/2025); o
+                # StatTrak só StatTrak (filtrado na consulta).
+                if ref is not None and not ref["stattrak"] and info["versao"] == "stattrak":
                     continue
                 achados.append({"nome": nome, "preco": li.get("preco"),
                                 "raridade": tradeup.RARIDADES_PT[info["raridade"]],

@@ -1057,7 +1057,7 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   cópias da Steam de uma vez (~380 MB) e, dentro do worker, não devolvia a
   memória. Agora o worker chama `backtest_diario.rodar_em_processo_filho()`
   (`python -m lodout.public_site.backtest_diario`, mesmo ambiente, timeout de
-  3 h): a conta é a mesma função e o filho termina, então a memória volta ao
+  10 h; o backtest leva ~5,2 h na VM): a conta é a mesma função e o filho termina, então a memória volta ao
   sistema. Conferência na VM: modo `backtest-equivalencia` (roda dos dois
   jeitos em /tmp, `LODOUT_BACKTEST_SAIDA`, e compara); memória: `memoria-leve`.
 - **Pontos de preço impossíveis em quarentena (12/12,
@@ -1120,8 +1120,10 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   catálogo (`catalogo.precos_datados`) e a base, sem rede. Tudo pela URL
   (GET `n`/`f`/`p` na ordem; `acao`/`add` redirecionam 303 para o endereço
   limpo, que é o link de compartilhar). O 1º item define raridade e versão;
-  Souvenir fica de fora a pedido do usuário (o jogo aceita desde out/2025,
-  com saída normal) e também Oculto virando faca/luva. Em StatTrak, só entra
+  desde a versão 2 (12/12, pedido do usuário; regra do jogo de 21/05/2026) Souvenir entra no contrato
+  NORMAL (conta a coleção dele, saída normal; `souvenir` no item aceito) e
+  não mistura com StatTrak (motivo próprio em `montar`). Oculto virando
+  faca/luva segue fora: a base não tem facas e luvas. Em StatTrak, só entra
   a saída cuja versão StatTrak existe no catálogo. Valor esperado e lucro já
   descontam a taxa (`portfolio.net_proceeds`); saída sem preço some da soma
   e o valor esperado vira "parcial". Página sempre em reais (fora da troca

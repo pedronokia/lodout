@@ -174,7 +174,7 @@ def test_leitor_versoes_e_saidas(extraido):
     assert st["raridade_nome"] == "Classified"
     assert (st["float_min"], st["float_max"]) == (0.1, 0.7)
     sv = tb.skin("Souvenir P250 | Sand Dune (Battle-Scarred)", base=base)
-    assert sv["versao"] == "souvenir" and not sv["elegivel"]
+    assert sv["versao"] == "souvenir" and sv["elegivel"]  # out/2025
     assert tb.skin("AK-47 | Fire Serpent (Minimal Wear)",
                    base=base)["elegivel"] is False  # Covert: sem degrau acima
     assert tb.skin("P250 | Lost (Field-Tested)", base=base)["elegivel"] is False

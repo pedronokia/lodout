@@ -72,8 +72,9 @@ def test_float_inicial_e_o_meio_do_desgaste_dentro_da_faixa_da_skin():
     assert not ajustado and f == 0.2
 
 
-def test_inelegiveis_souvenir_covert_e_fora_de_colecao():
-    assert "Souvenir" in tradeup.motivo_inelegivel("Souvenir AK-47 | Safari Mesh (Field-Tested)")
+def test_inelegiveis_covert_e_fora_de_colecao():
+    # Souvenir entra desde maio de 2026 (saída normal).
+    assert tradeup.motivo_inelegivel("Souvenir AK-47 | Safari Mesh (Field-Tested)") is None
     assert tradeup.motivo_inelegivel("AWP | Asiimov (Field-Tested)")  # Covert
     assert tradeup.motivo_inelegivel("Coisa que não existe")
     assert tradeup.motivo_inelegivel(REDLINE) is None
@@ -235,7 +236,8 @@ def test_busca_lista_so_elegiveis(client):
              "Souvenir AK-47 | Safari Mesh (Field-Tested)": 1.0})
     html = client.get("/trade-up?q=ak-47").get_data(as_text=True)
     assert 'value="AK-47 | Redline (Field-Tested)"' in html
-    assert 'value="Souvenir' not in html
+    assert 'value="Souvenir AK-47 | Safari Mesh (Field-Tested)"' in html
+    assert 'value="AWP | Asiimov' not in html  # Covert continua fora
 
 
 def test_pagina_em_ingles(client):
@@ -264,3 +266,85 @@ def test_enter_num_campo_nao_dispara_duplicar(client):
     form = html[html.find('<form class="tradeup-form"'):]
     primeiro = form[form.find("<button"):form.find("</button>")]
     assert "name=" not in primeiro and "tradeup-padrao" in primeiro
+
+
+# ── Souvenir misturado com normal (versão 2, 12/12) ──────────────────
+
+GOLD_SV = "Souvenir MAC-10 | Gold Brick (Field-Tested)"   # Ancient, Restrito
+SERGEANT = "FAMAS | Sergeant (Field-Tested)"              # Phoenix, Restrito
+
+
+def test_souvenir_entra_no_contrato_normal_e_conta_a_colecao():
+    aceitos, recusados = tradeup.montar(_entradas(
+        (SERGEANT, None, 1.0), (GOLD_SV, None, 3.0)), _tudo_existe)
+    assert recusados == []
+    assert [a["souvenir"] for a in aceitos] == [False, True]
+    assert not aceitos[1]["stattrak"]
+    # Souvenir primeiro também define um contrato normal.
+    aceitos, recusados = tradeup.montar(_entradas(
+        (GOLD_SV, None, 3.0), (SERGEANT, None, 1.0)), _tudo_existe)
+    assert len(aceitos) == 2 and recusados == []
+
+
+def test_souvenir_nao_mistura_com_stattrak_e_diz_por_que():
+    for ordem in ((GOLD_SV, "StatTrak™ " + SERGEANT),
+                  ("StatTrak™ " + SERGEANT, GOLD_SV)):
+        aceitos, recusados = tradeup.montar(
+            _entradas(*[(n, None, 1.0) for n in ordem]), _tudo_existe)
+        assert len(aceitos) == 1 and len(recusados) == 1
+        assert "Souvenir não mistura com StatTrak" in recusados[0]["motivo"]
+
+
+def test_souvenir_de_raridade_diferente_continua_recusado():
+    aceitos, recusados = tradeup.montar(_entradas(
+        (SERGEANT, None, 1.0),
+        ("Souvenir AK-47 | Safari Mesh (Field-Tested)", None, 1.0)),
+        _tudo_existe)
+    assert len(aceitos) == 1
+    assert "Raridade diferente" in recusados[0]["motivo"]
+
+
+def test_souvenir_misturado_conferido_a_mao():
+    """4 Souvenir MAC-10 Gold Brick (Ancient, faixa 0,00-0,70) + 6 FAMAS
+    Sergeant (Phoenix, faixa 0,10-1,00), todos no meio do Field-Tested
+    (0,265). Conta à mão:
+    - Chances: Ancient 4/10 ÷ 2 Secretos = 20% cada (Panthera onca, Run and
+      Hide); Phoenix 6/10 ÷ 3 = 20% cada (Redline, Nova Antique, P90
+      Trigon). Soma 100%.
+    - Float: Gold Brick 0,265/0,70 = 0,378571; Sergeant 0,165/0,90 =
+      0,183333; média (4×0,378571 + 6×0,183333)/10 = 0,261429.
+      Redline (0,10-0,70) = 0,256857 FT; Nova (0,00-0,30) = 0,078429 MW.
+    - Líquido = preço ÷ 1,15: 43,48 + 17,39 + 86,96 + 8,70 = 156,53;
+      valor esperado = 0,2 × 156,53 = 31,31, parcial (Trigon sem preço,
+      20%). Custo 4×3 + 6×1 = 18.
+    """
+    aceitos, _ = tradeup.montar(_entradas(*([(GOLD_SV, None, 3.0)] * 4
+                                           + [(SERGEANT, None, 1.0)] * 6)),
+                                _tudo_existe)
+    precos = {"AK-47 | Panthera onca (Field-Tested)": (50.0, 1.0),
+              "P90 | Run and Hide (Field-Tested)": (20.0, 1.0),
+              "AK-47 | Redline (Field-Tested)": (100.0, 1.0),
+              "Nova | Antique (Minimal Wear)": (10.0, 1.0)}
+    r = tradeup.calcular(aceitos, _tudo_existe,
+                         lambda nomes: {n: precos[n] for n in nomes if n in precos})
+    chances = {s["nome_base"]: s["chance"] for s in r["saidas"]}
+    assert sum(chances.values()) == pytest.approx(1.0)
+    assert all(c == pytest.approx(0.2) for c in chances.values()) and len(chances) == 5
+    assert r["media_normalizada"] == pytest.approx(0.261429, abs=1e-6)
+    saida = {s["nome_base"]: s for s in r["saidas"]}
+    assert saida["AK-47 | Redline"]["float"] == pytest.approx(0.256857, abs=1e-6)
+    assert saida["Nova | Antique"]["desgaste"] == "Minimal Wear"
+    assert all(not s["nome"].startswith(("Souvenir", "StatTrak")) for s in r["saidas"])
+    assert r["custo"] == 18.0
+    assert r["valor_esperado"] == pytest.approx(31.31, abs=0.01)
+    assert r["parcial"] and r["chance_sem_preco"] == pytest.approx(0.2)
+    assert r["resultado_esperado"] is None  # parcial: sem lucro "esperado"
+
+
+def test_pagina_explica_souvenir_misturado(client):
+    html = client.get("/trade-up").get_data(as_text=True)
+    assert "Souvenir não entra" not in html
+    assert "Souvenir entra" in html and "StatTrak" in html
+    client.set_cookie("pref_idioma", "en")
+    html = client.get("/trade-up").get_data(as_text=True)
+    assert "Souvenir items count" in html

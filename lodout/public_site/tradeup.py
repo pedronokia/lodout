@@ -4,10 +4,12 @@ Usa a base dos arquivos do jogo (`lodout.tradeup_base`) e preços que a
 rota passa prontos. Nada de rede: preço e existência no catálogo chegam
 por funções (`precos_fn`, `existe_fn`), para os testes isolarem.
 
-Regras (CS2 depois da atualização de outubro de 2025, conforme os testes
-da comunidade):
+Regras (Counter-Strike 2 depois das atualizações de outubro de 2025 e de
+maio de 2026, conforme as notas do jogo e os testes da comunidade):
 - 10 itens da mesma raridade, todos StatTrak ou todos normais; o primeiro
-  define a raridade e a versão. Souvenir não entra (decisão do usuário).
+  define a raridade e a versão. Souvenir conta como normal (desde maio
+  de 2026 o jogo aceita Souvenir misturado com normais, e a saída é
+  normal); Souvenir não mistura com StatTrak.
 - Chance: cada coleção leva a fatia de entradas dela (n/10), dividida por
   igual entre as saídas válidas da coleção no degrau acima.
 - Float: cada entrada é normalizada pela faixa da própria skin
@@ -117,8 +119,6 @@ def motivo_inelegivel(nome: str, base: "dict | None" = None) -> "str | None":
     info = tradeup_base.skin(nome, base=base)
     if info is None:
         return "Este item não está em nenhuma coleção de trade-up."
-    if info["versao"] == "souvenir":
-        return "Souvenir não entra nesta calculadora."
     if info["raridade"] is None:
         return "A raridade deste item não é conhecida nos arquivos do jogo."
     if info["raridade"] > 4:
@@ -155,8 +155,12 @@ def montar(entradas: "list[dict]", existe_fn: Callable[[str], bool],
                 motivo = ("Raridade diferente do primeiro item: todos "
                           "precisam ser {r}.")
             elif (info["versao"] == "stattrak") != (ref["versao"] == "stattrak"):
-                motivo = ("Não dá para misturar StatTrak e normal: siga "
-                          "a versão do primeiro item.")
+                if "souvenir" in (info["versao"], ref["versao"]):
+                    motivo = ("Souvenir não mistura com StatTrak™: o "
+                              "contrato segue a versão do primeiro item.")
+                else:
+                    motivo = ("Não dá para misturar StatTrak e normal: siga "
+                              "a versão do primeiro item.")
         if info and not motivo:
             colecao = info["colecoes"][0]
             if not _saidas_validas(colecao, info["raridade"],
@@ -183,6 +187,7 @@ def montar(entradas: "list[dict]", existe_fn: Callable[[str], bool],
             "raridade": info["raridade"],
             "raridade_nome": RARIDADES_PT[info["raridade"]],
             "stattrak": info["versao"] == "stattrak",
+            "souvenir": info["versao"] == "souvenir",
             "float": f,
             "float_ajustado": ajustado,
             "faixa_skin": (info["float_min"], info["float_max"]),

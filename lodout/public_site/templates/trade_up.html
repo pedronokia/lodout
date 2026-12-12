@@ -44,7 +44,8 @@
 
     <ul class="tradeup-regras">
       <li>{{ t('O primeiro item define a raridade e se o contrato é StatTrak™ ou normal; os outros 9 seguem o primeiro.') }}</li>
-      <li>{{ t('Souvenir não entra nesta calculadora, nem Oculto (Covert) virando faca ou luva.') }}</li>
+      <li>{{ t('Souvenir entra misturado com itens normais da mesma raridade: a coleção dele conta na chance como a de qualquer item, e a skin que sai é normal (regra do jogo desde maio de 2026). Souvenir não mistura com StatTrak™.') }}</li>
+      <li>{{ t('Oculto (Covert) virando faca ou luva ainda não está nesta calculadora.') }}</li>
       <li>{{ th('A chance de cada coleção é a fatia dos 10 itens que vem dela, dividida igualmente entre as skins da raridade acima. O float da saída é uma estimativa pela média dos 10. Veja o que é <a href="{v1}">trade-up</a> e <a href="{v2}">float</a> no Glossário.', v1=url_for('glossario') ~ '#termo-trade-up', v2=url_for('glossario') ~ '#termo-float') }}</li>
     </ul>
 
@@ -77,6 +78,7 @@
               <div class="tradeup-item-nome">
                 <a href="{{ url_for('item_detail', name=a.nome) }}" translate="no">{{ a.nome|nome_pt }}</a>
                 <span class="tradeup-item-colecao" translate="no">{{ nomes_colecao.get(a.colecao) or '' }}</span>
+                {% if a.souvenir %}<span class="tradeup-item-colecao">{{ t('Souvenir: entra como item normal.') }}</span>{% endif %}
               </div>
             </div>
             <div class="tradeup-campos">
@@ -118,7 +120,7 @@
           <input id="tradeup-q" aria-label="{{ t('Nome da skin') }}" class="calc-input" type="search" name="q" value="{{ q }}" placeholder="{{ t('Ex.: Redline, AK-47, Asiimov') }}" autocomplete="off">
           <button type="submit" class="botao-acao">{{ t('Buscar') }}</button>
         </div>
-        {% if ref %}<p class="tradeup-ajuda">{{ t('A busca mostra só skins de {raridade}, versão {versao}, que podem entrar no contrato.', raridade=ref.raridade_nome|raridade_tu, versao=('StatTrak™' if ref.stattrak else t('normal'))) }}</p>{% endif %}
+        {% if ref %}<p class="tradeup-ajuda">{{ t('A busca mostra só skins de {raridade}, versão {versao}, que podem entrar no contrato.', raridade=ref.raridade_nome|raridade_tu, versao=('StatTrak™' if ref.stattrak else t('normal'))) }}{% if not ref.stattrak %} {{ t('Souvenir da mesma raridade também entra.') }}{% endif %}</p>{% endif %}
         {% if q %}
         {% if achados %}
         <ul class="tradeup-achados">
