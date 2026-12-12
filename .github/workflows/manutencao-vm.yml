@@ -178,6 +178,7 @@ jobs:
               exit 0
             fi
             if [ "$ACAO" = "memoria" ]; then
+              set +e +o pipefail
               RED='s#https://(discord(app)?\.com)/api/webhooks/[^ "]*#[oculto]#g; s#([Tt]oken|[Kk]ey|[Cc]have|[Ss]enha|[Pp]assword|[Ss]ecret)[=: ]+[^ ,"]+#\1=[oculto]#g'
               echo "=== carga e CPU"; uptime; nproc
               echo "=== memória (MB)"; free -m
@@ -201,6 +202,16 @@ jobs:
               done | sort -k1,1nr -k2,2nr | awk 'BEGIN{print "  RSS  SWAP  nome"} {t+=$1; w+=$2; print} END{printf "total RSS=%d MB, swap=%d MB\n", t, w}' | head -24
               echo "=== processos por swap (top 10)"
               for st in /proc/[0-9]*/status; do sudo awk '/^Name/{n=$2} /^VmSwap/{s=int($2/1024)} END{if (s>2) printf "%5d  %s\n", s, n}' "$st" 2>/dev/null; done | sort -nr | head -10
+              echo "=== quem são os processos fora dos containers (RSS+swap > 20 MB)"
+              for d in /proc/[0-9]*; do
+                pid=${d#/proc/}
+                t=$(sudo awk '/^VmRSS/{r=$2} /^VmSwap/{s=$2} END{print int((r+s)/1024)}' $d/status 2>/dev/null)
+                [ "${t:-0}" -gt 20 ] || continue
+                u=$(sudo stat -c %U $d 2>/dev/null)
+                cg=$(sudo cut -d: -f3 $d/cgroup 2>/dev/null | head -1 | cut -c1-70)
+                args=$(sudo tr '\0' ' ' < $d/cmdline 2>/dev/null | cut -c1-140 | sed -E "$RED")
+                echo "  pid=$pid total=${t}MB user=$u cgroup=$cg :: $args"
+              done
               echo "=== arquivos em /data (maiores)"
               V=$(sudo docker volume ls --format '{{.Name}}' | grep -E '(^|_)skinvault_data$' | head -1)
               M=$(sudo docker volume inspect -f '{{.Mountpoint}}' "$V")
