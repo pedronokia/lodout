@@ -1598,6 +1598,36 @@ def precos(nomes: "list[str]") -> "dict[str, float]":
     return {n: round(v * taxa, 2) for n, v in _precos_usd(nomes).items()}
 
 
+def precos_datados(nomes: "list[str]") -> "dict[str, dict]":
+    """{nome: {"preco": reais|None, "ts": atualizado_em, "icon": hash}} de
+    todos os nomes que o catálogo tem (com ou sem preço), para a
+    calculadora de trade-up: a página mostra a data de cada preço e
+    precisa saber se a versão StatTrak de uma saída existe. Só leitura."""
+    nomes = list(dict.fromkeys(n for n in nomes if n))
+    conn = _conectar_leitura()
+    if conn is None or not nomes:
+        if conn is not None:
+            conn.close()
+        return {}
+    taxa = cambio()
+    try:
+        out: dict = {}
+        for i in range(0, len(nomes), 500):
+            lote = nomes[i:i + 500]
+            for r in conn.execute(
+                    "SELECT nome, preco, atualizado_em, icon FROM itens WHERE nome IN "
+                    f"({','.join('?' * len(lote))})", lote):
+                preco = (round(r["preco"] * taxa, 2)
+                         if r["preco"] is not None and taxa else None)
+                out[r["nome"]] = {"preco": preco, "ts": r["atualizado_em"],
+                                  "icon": r["icon"]}
+        return out
+    except sqlite3.Error:
+        return {}
+    finally:
+        conn.close()
+
+
 def tem_dados() -> bool:
     agora = time.time()
     if agora - _tem_dados_cache["ts"] < _TEM_DADOS_TTL_S:

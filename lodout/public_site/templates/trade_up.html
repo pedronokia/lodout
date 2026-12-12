@@ -1,0 +1,226 @@
+{% from "partials/_icons.html" import icone %}
+{#- Calculadora de trade-up (13/12). Funciona sem JavaScript: o formulário é
+    GET e o endereço guarda os 10 itens (é o link para compartilhar). -#}
+{% macro float_fmt(v, casas=4) -%}
+{%- if v is none -%}—{%- else -%}{{ ('%.' ~ casas ~ 'f')|format(v) if idioma == 'en' else (('%.' ~ casas ~ 'f')|format(v))|replace('.', ',') }}{%- endif -%}
+{%- endmacro %}
+{% macro chance_fmt(v) -%}{{ (v * 100)|pct1 }}%{%- endmacro %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="BRL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t('Calculadora de trade-up de Counter-Strike 2 — Lodout') }}</title>
+  <meta name="description" content="{{ t('Monte um trade-up de 10 skins de Counter-Strike 2 e veja as saídas possíveis, a chance de cada uma, o float estimado e o valor esperado já com a taxa da Steam.') }}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  {% if aceitos %}<meta name="robots" content="noindex">{% endif %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Lodout", "item": {{ request.url_root|tojson }}},
+      {"@type": "ListItem", "position": 2, "name": {{ t('Calculadora de trade-up')|tojson }}, "item": {{ request.base_url|tojson }}}
+    ]
+  }
+  </script>
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-texto pagina-tradeup">
+    {% include "partials/_aviso_idioma.html" %}
+    <header class="cabecalho-pagina">
+      <h1 class="titulo-pagina">{{ t('Calculadora de trade-up') }}</h1>
+      <p class="descricao-pagina">{{ t('No trade-up, você troca 10 skins da mesma raridade por 1 skin da raridade acima, sorteada entre as coleções das 10. Monte o contrato e veja o que pode sair, com que chance e quanto vale hoje.') }}</p>
+    </header>
+
+    <ul class="tradeup-regras">
+      <li>{{ t('O primeiro item define a raridade e se o contrato é StatTrak™ ou normal; os outros 9 seguem o primeiro.') }}</li>
+      <li>{{ t('Souvenir não entra nesta calculadora, nem Oculto (Covert) virando faca ou luva.') }}</li>
+      <li>{{ th('A chance de cada coleção é a fatia dos 10 itens que vem dela, dividida igualmente entre as skins da raridade acima. O float da saída é uma estimativa pela média dos 10. Veja o que é <a href="{v1}">trade-up</a> e <a href="{v2}">float</a> no Glossário.', v1=url_for('glossario') ~ '#termo-trade-up', v2=url_for('glossario') ~ '#termo-float') }}</li>
+    </ul>
+
+    <form class="tradeup-form" method="get" action="{{ url_for('trade_up') }}">
+      {#- Enter num campo usa o 1º botão de envio do formulário: sem este,
+          seria o "Duplicar"/"Remover" do 1º item. Este só recalcula. -#}
+      <button type="submit" class="tradeup-padrao" tabindex="-1" aria-hidden="true">{{ t('Calcular') }}</button>
+      <section class="tradeup-secao" aria-labelledby="tradeup-itens-titulo">
+        <h2 class="secao-titulo" id="tradeup-itens-titulo">{{ t('Seus itens ({n} de {total})', n=aceitos|length, total=max_itens) }}</h2>
+        {% if ref %}
+        <p class="tradeup-ref">{{ t('Contrato de {raridade}, versão {versao}: definidos pelo primeiro item.', raridade=ref.raridade_nome|raridade_tu, versao=('StatTrak™' if ref.stattrak else t('normal'))) }}</p>
+        {% endif %}
+
+        {% if recusados %}
+        <ul class="tradeup-recusados" role="status">
+          {% for r in recusados %}
+          <li><strong translate="no">{{ r.nome|nome_pt }}</strong>: {{ t(r.motivo, r=r.raridade_ref|raridade_tu) }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if aceitos %}
+        <ol class="tradeup-itens">
+          {% for a in aceitos %}
+          {% set i = loop.index0 %}
+          <li class="tradeup-item">
+            <input type="hidden" name="n" value="{{ a.nome }}">
+            <div class="tradeup-item-topo">
+              {% if a.icone %}<img class="tradeup-icone" src="{{ a.icone }}" alt="" width="48" height="48" loading="lazy">{% endif %}
+              <div class="tradeup-item-nome">
+                <a href="{{ url_for('item_detail', name=a.nome) }}" translate="no">{{ a.nome|nome_pt }}</a>
+                <span class="tradeup-item-colecao" translate="no">{{ nomes_colecao.get(a.colecao) or '' }}</span>
+              </div>
+            </div>
+            <div class="tradeup-campos">
+              <label class="tradeup-campo">
+                <span class="tradeup-rotulo">{{ t('Float') }}</span>
+                <input class="calc-input" type="text" inputmode="decimal" name="f" value="{{ float_fmt(a.float, 4) if a.float is not none else '' }}" autocomplete="off" aria-describedby="tradeup-faixa-{{ i }}">
+                <span class="tradeup-ajuda" id="tradeup-faixa-{{ i }}">{{ t('Entre {a} e {b} neste desgaste.', a=float_fmt(a.faixa[0], 2), b=float_fmt(a.faixa[1], 2)) }}{% if a.float_ajustado %} <strong>{{ t('Ajustado para caber no desgaste.') }}</strong>{% endif %}</span>
+              </label>
+              <label class="tradeup-campo">
+                <span class="tradeup-rotulo">{{ t('Preço (R$)') }}</span>
+                <input class="calc-input" type="text" inputmode="decimal" name="p" value="{{ a.preco_txt }}" placeholder="{{ t('Digite o preço') }}" autocomplete="off" aria-describedby="tradeup-preco-{{ i }}">
+                <span class="tradeup-ajuda" id="tradeup-preco-{{ i }}">
+                  {%- if a.preco_editado -%}{{ t('Preço digitado por você.') }}
+                  {%- elif a.preco is not none and a.preco_data -%}{{ t('Preço do catálogo de {data}.', data=a.preco_data) }}
+                  {%- else -%}{{ t('Sem preço no catálogo: digite um para calcular o custo.') }}{%- endif -%}
+                </span>
+              </label>
+            </div>
+            <div class="tradeup-acoes">
+              {% if aceitos|length < max_itens %}
+              <button type="submit" class="botao-secundario" name="acao" value="dup:{{ i }}">{{ t('Duplicar') }}</button>
+              <button type="submit" class="botao-secundario" name="acao" value="completar:{{ i }}">{{ t('Completar os 10 com este') }}</button>
+              {% endif %}
+              <button type="submit" class="botao-secundario tradeup-remover" name="acao" value="remover:{{ i }}">{{ t('Remover') }}</button>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="tradeup-vazio">{{ t('Nenhum item ainda. Busque abaixo a primeira skin: ela define a raridade e a versão do contrato.') }}</p>
+        {% endif %}
+      </section>
+
+      {% if aceitos|length < max_itens %}
+      <section class="tradeup-secao" aria-labelledby="tradeup-busca-titulo">
+        <h2 class="secao-titulo" id="tradeup-busca-titulo">{{ t('Adicionar skin') }}</h2>
+        <div class="tradeup-busca">
+          <label class="visualmente-oculto" for="tradeup-q">{{ t('Nome da skin') }}</label>
+          <input id="tradeup-q" aria-label="{{ t('Nome da skin') }}" class="calc-input" type="search" name="q" value="{{ q }}" placeholder="{{ t('Ex.: Redline, AK-47, Asiimov') }}" autocomplete="off">
+          <button type="submit" class="botao-acao">{{ t('Buscar') }}</button>
+        </div>
+        {% if ref %}<p class="tradeup-ajuda">{{ t('A busca mostra só skins de {raridade}, versão {versao}, que podem entrar no contrato.', raridade=ref.raridade_nome|raridade_tu, versao=('StatTrak™' if ref.stattrak else t('normal'))) }}</p>{% endif %}
+        {% if q %}
+        {% if achados %}
+        <ul class="tradeup-achados">
+          {% for c in achados %}
+          <li class="tradeup-achado">
+            {% if c.icone %}<img class="tradeup-icone" src="{{ c.icone }}" alt="" width="40" height="40" loading="lazy">{% endif %}
+            <span class="tradeup-achado-nome"><span translate="no">{{ c.nome|nome_pt }}</span><span class="tradeup-item-colecao">{{ c.raridade|raridade_tu }} · {{ c.preco|reais if c.preco is not none else t('sem preço') }}</span></span>
+            <button type="submit" class="botao-secundario" name="add" value="{{ c.nome }}">{{ t('Adicionar') }}<span class="visualmente-oculto"> {{ c.nome }}</span></button>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="tradeup-ajuda" role="status">{{ t('Nenhuma skin que possa entrar no contrato com esse nome.') }}</p>
+        {% endif %}
+        {% endif %}
+      </section>
+      {% endif %}
+
+      {% if aceitos %}
+      <div class="tradeup-calcular">
+        <button type="submit" class="botao-acao">{{ t('Calcular') }}</button>
+        {% if faltam %}<p class="tradeup-ajuda">{{ tn('Falta {n} item para o contrato.', 'Faltam {n} itens para o contrato.', faltam) }}</p>{% endif %}
+      </div>
+      {% endif %}
+    </form>
+
+    {% if resultado %}
+    <section class="tradeup-secao tradeup-resultado" aria-labelledby="tradeup-resultado-titulo">
+      <h2 class="secao-titulo" id="tradeup-resultado-titulo">{{ t('Resultado') }}</h2>
+      <dl class="calc-resultados tradeup-resumo">
+        <div class="calc-res-linha">
+          <dt>{{ t('Custo dos 10') }}</dt>
+          <dd>{{ resultado.custo|reais if resultado.custo is not none else t('falta preço de algum item') }}</dd>
+        </div>
+        <div class="calc-res-linha calc-res-destaque">
+          <dt>{{ t('Valor esperado da saída, já sem a taxa de {pct}%', pct=taxa_pct) }}</dt>
+          <dd>{% if resultado.valor_esperado is not none %}{{ resultado.valor_esperado|reais }}{% if resultado.parcial %} <span class="tradeup-parcial">{{ t('parcial') }}</span>{% endif %}{% else %}{{ t('sem preço das saídas') }}{% endif %}</dd>
+        </div>
+        {% if resultado.resultado_esperado is not none %}
+        <div class="calc-res-linha">
+          <dt>{{ t('Valor esperado menos o custo') }}</dt>
+          <dd class="{{ 'calc-val-pos' if resultado.resultado_esperado >= 0 else 'calc-val-neg' }}">{{ resultado.resultado_esperado|reais }}</dd>
+        </div>
+        {% endif %}
+        {% if resultado.chance_lucro is not none %}
+        <div class="calc-res-linha">
+          <dt>{{ t('Chance de sair no lucro') }}</dt>
+          <dd>{% if resultado.parcial %}{{ t('pelo menos {p}', p=chance_fmt(resultado.chance_lucro)) }}{% else %}{{ chance_fmt(resultado.chance_lucro) }}{% endif %}</dd>
+        </div>
+        {% endif %}
+        {% if resultado.melhor %}
+        <div class="calc-res-linha">
+          <dt>{{ t('Melhor saída') }}</dt>
+          <dd><span translate="no">{{ resultado.melhor.nome|nome_pt }}</span> · {{ resultado.melhor.liquido|reais }}</dd>
+        </div>
+        <div class="calc-res-linha">
+          <dt>{{ t('Pior saída') }}</dt>
+          <dd><span translate="no">{{ resultado.pior.nome|nome_pt }}</span> · {{ resultado.pior.liquido|reais }}</dd>
+        </div>
+        {% endif %}
+      </dl>
+      {% if resultado.parcial %}
+      <p class="tradeup-aviso">{{ t('Valor esperado parcial: {p} das chances caem em saídas sem preço conhecido no catálogo, que ficaram de fora da soma. Ele não é o valor completo do contrato.', p=chance_fmt(resultado.chance_sem_preco)) }}</p>
+      {% endif %}
+
+      <h3 class="tradeup-subtitulo">{{ t('Saídas possíveis ({raridade})', raridade=resultado.raridade_saida|raridade_tu) }}</h3>
+      <ul class="tradeup-saidas">
+        {% for s in resultado.saidas %}
+        <li class="tradeup-saida">
+          <div class="tradeup-item-topo">
+            {% if s.icone %}<img class="tradeup-icone" src="{{ s.icone }}" alt="" width="48" height="48" loading="lazy">{% endif %}
+            <div class="tradeup-item-nome">
+              <a href="{{ url_for('item_detail', name=s.nome) }}" translate="no">{{ s.nome|nome_pt }}</a>
+              <span class="tradeup-item-colecao" translate="no">{{ nomes_colecao.get(s.colecao) or '' }}</span>
+            </div>
+            <span class="tradeup-chance">{{ chance_fmt(s.chance) }}</span>
+          </div>
+          <dl class="tradeup-saida-dados">
+            <div><dt>{{ t('Float estimado') }}</dt><dd>{{ float_fmt(s.float, 4) }}</dd></div>
+            <div><dt>{{ t('Preço') }}</dt><dd>{% if s.preco is not none %}{{ s.preco|reais }}{% if s.preco_data %} <span class="tradeup-data">({{ s.preco_data }})</span>{% endif %}{% else %}{{ t('sem preço conhecido') }}{% endif %}</dd></div>
+            <div><dt>{{ t('Você recebe') }}</dt><dd>{{ s.liquido|reais if s.liquido is not none else '—' }}</dd></div>
+          </dl>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="guia-disclaimer">{{ t('Simulação com os preços guardados no catálogo, com a data de cada um; o float da saída é uma estimativa. Preço muda, a Steam segura o item por dias antes da revenda, e o valor esperado é uma média: o sorteio pode dar qualquer uma das saídas. Não é recomendação nem promessa de lucro.') }}</p>
+    </section>
+    {% endif %}
+
+    {% if link %}
+    <section class="tradeup-secao" aria-labelledby="tradeup-link-titulo">
+      <h2 class="secao-titulo" id="tradeup-link-titulo">{{ t('Link deste trade-up') }}</h2>
+      <p class="tradeup-ajuda">{{ t('O endereço guarda os itens, os floats e os preços que você digitou. Copie para compartilhar.') }}</p>
+      <label class="visualmente-oculto" for="tradeup-link">{{ t('Link deste trade-up') }}</label>
+      <input id="tradeup-link" aria-label="{{ t('Link deste trade-up') }}" class="calc-input tradeup-link" type="text" value="{{ link }}" readonly>
+      <p><a class="link-com-seta" href="{{ url_for('trade_up') }}">{{ t('Começar outro trade-up') }}</a></p>
+    </section>
+    {% endif %}
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+</body>
+</html>

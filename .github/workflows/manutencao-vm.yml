@@ -37,6 +37,9 @@
 #             e do worker (sem SteamID) e o bloqueio/placar do /admin/saude.
 #   itens-ocultos -> (12/12) só leitura: itens da coleta que a lista com nota
 #             esconde (alerta de alta artificial) e se estão no catálogo.
+#   diagnostico-risco -> (13/12) só leitura: distribuição das altas que
+#             disparam o alerta de alta rápida (pump_risk) e quantos itens
+#             voltariam com outros limiares. Só contagens e alguns nomes.
 #   logs    -> últimas 150 linhas do worker e (11/12) do web (só leitura).
 #   saude   -> (05/12) o /api/health completo de antes (fonte, créditos,
 #             catálogo, rodadas do Top 20, backups), que saiu do ar público.
@@ -55,7 +58,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
         required: true
 
 permissions:
@@ -230,6 +233,85 @@ jobs:
             for r in ocultos:
                 linha = catalogo.item(r['name'])
                 print(' -', r['name'], '| risco:', (r.get('pump_risk') or {}).get('level'), '| no catálogo com preço:', bool(linha and linha.get('preco') is not None))
+            "
+              exit 0
+            fi
+            if [ "$ACAO" = "diagnostico-risco" ]; then
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-web-[0-9]+$' | head -1)
+              sudo docker exec -u lodout "$W" python -c "
+            import re, collections
+            from lodout import recommendations, scan_store
+            s = scan_store.load_last_scan() or {}
+            res = [r for r in (s.get('results') or []) if r.get('name')]
+            vis = {r['name'] for r in recommendations.buy_candidates(res, owned_names=set(), limit=10**6)}
+            print('coleta:', len(res), '| visiveis:', len(vis), '| escondidos:', len(res) - len(vis))
+            def sinais(r):
+                pr = r.get('pump_risk') or {}
+                ath = rally = vol = None
+                for t in pr.get('reasons') or []:
+                    m = re.search(r'Em (\d+)% do maior', t)
+                    if m: ath = int(m.group(1))
+                    m = re.search(r'Subiu (\d+)% em 30', t)
+                    if m: rally = int(m.group(1))
+                    m = re.search(r'([0-9.]+)x acima', t)
+                    if m: vol = float(m.group(1))
+                dq = r.get('data_quality') or {}
+                return dict(nome=r['name'], nivel=pr.get('level', 'low'), flags=pr.get('flags', 0),
+                            ath=ath, rally=rally, vol=vol, dias=dq.get('dias'), n=dq.get('n') or 0,
+                            exp=bool(r.get('expansao_skinstrack')), cont=bool(r.get('is_container')),
+                            preco=r.get('price') or 0, oculto=r['name'] not in vis)
+            S = [sinais(r) for r in res]
+            def fl(x, ath_peso2=90, ath_min_dias=0, peso_at=2):
+                d = x['dias'] if x['dias'] is not None else 10**6  # sem o campo: nao filtra
+                f = 0
+                if x['ath'] is not None and d >= ath_min_dias:
+                    f += peso_at if x['ath'] >= ath_peso2 else 1
+                f += (x['rally'] is not None) + (x['vol'] is not None)
+                return f
+            alto = [x for x in S if x['nivel'] == 'high']
+            print('itens sem o campo dias (worker antigo):', sum(x['dias'] is None for x in S))
+            print('nivel high:', len(alto), '| high e escondido:', sum(x['oculto'] for x in alto),
+                  '| escondidos sem ser high:', sum(1 for x in S if x['oculto'] and x['nivel'] != 'high'))
+            print('recontagem bate com flags gravados:', sum(fl(x) == x['flags'] for x in S), 'de', len(S))
+            print('--- composicao dos high')
+            comp = collections.Counter(('ATH>=90' if (x['ath'] or 0) >= 90 else ('ATH50-89' if x['ath'] else '-'))
+                                       + (' +alta30d' if x['rally'] is not None else '') + (' +volume' if x['vol'] is not None else '') for x in alto)
+            for k, v in comp.most_common(): print(f'  {k}: {v}')
+            print('high SEM alta de 20% em 30 dias:', sum(x['rally'] is None for x in alto))
+            def faixa(v, cortes):
+                for c in cortes:
+                    if v < c: return f'<{c}'
+                return f'>={cortes[-1]}'
+            print('--- % do maior preco nos high:', sorted(collections.Counter(faixa(x['ath'] or 0, [90, 95, 99, 100, 101]) for x in alto).items()))
+            print('--- alta 30d nos que tem a flag (todos):', sorted(collections.Counter(faixa(x['rally'], [30, 50, 100, 200]) for x in S if x['rally'] is not None).items()))
+            print('--- volume 7d/30d nos que tem a flag (todos):', sorted(collections.Counter(faixa(x['vol'], [3, 5, 10]) for x in S if x['vol'] is not None).items()))
+            print('--- dias de historico: total / high / % high')
+            for nome, a, b in (('<10', 0, 10), ('10-29', 10, 30), ('30-89', 30, 90), ('90-364', 90, 365), ('365+', 365, 10**9)):
+                g = [x for x in S if a <= (x['dias'] or 0) < b]
+                h = sum(x['nivel'] == 'high' for x in g)
+                print(f'  {nome}: {len(g)} / {h} / {(100 * h / len(g)) if g else 0:.0f}%')
+            for rot, cond in (('expansao', lambda x: x['exp']), ('coleta base', lambda x: not x['exp']), ('containers', lambda x: x['cont'])):
+                g = [x for x in S if cond(x)]
+                print(f'{rot}: {len(g)} itens, high', sum(x['nivel'] == 'high' for x in g))
+            print('--- simulacoes: quantos dos high deixam de ser high (e voltariam a lista se nada mais esconde)')
+            sims = [
+                ('A: maior preco conta 1 sinal (high exige 2 sinais diferentes)', dict(peso_at=1)),
+                ('B: maior preco so com 30+ dias de historico', dict(ath_min_dias=30)),
+                ('C: maior preco so com 90+ dias de historico', dict(ath_min_dias=90)),
+                ('D: A + B', dict(peso_at=1, ath_min_dias=30)),
+                ('E: peso 2 so a partir de 99% do maior preco', dict(ath_peso2=99)),
+            ]
+            for rot, kw in sims:
+                voltam = [x for x in alto if fl(x, **kw) < 2]
+                print(f'  {rot}: {len(voltam)} de {len(alto)} saem do high; ficam {len(alto) - len(voltam)}')
+            ficam = [x for x in alto if fl(x, peso_at=1, ath_min_dias=30) >= 2]
+            print('  F: high exige alta de 20%/30d e mais um sinal (maior preco conta 1): ficam', sum(1 for x in alto if x['rally'] is not None and fl(x, peso_at=1) >= 2))
+            print('--- exemplos de high sem alta 30d (nome | % do maior | dias | n)')
+            for x in [x for x in alto if x['rally'] is None][:12]:
+                print('  ', x['nome'], '|', x['ath'], '|', x['dias'], '|', x['n'])
+            print('--- exemplos que continuam high na simulacao D')
+            for x in ficam[:10]:
+                print('  ', x['nome'], '| ath', x['ath'], '| alta', x['rally'], '| vol', x['vol'], '| dias', x['dias'])
             "
               exit 0
             fi

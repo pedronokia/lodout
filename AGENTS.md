@@ -1046,7 +1046,7 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   respondia 404; agora `_linha_de_item_oculto` abre `item_catalogo.html`
   com o preço (catálogo, ou o da coleta), SEM nota nem motivos, "Nota fora
   da lista" e o aviso `#alerta-alta`. A lista com nota continua sem eles.
-- **Base da calculadora de trade-up (12/12, só a base; nenhuma tela usa).**
+- **Base da calculadora de trade-up (12/12; usada pela calculadora desde 13/12).**
   `lodout/tradeup_base.json` (~118 KB; ~2,1 MB de memória ao carregar, sob
   demanda e 1x por processo) traz, por skin de arma ("Arma | Skin"), a
   coleção, a raridade dentro dela (índice 0 Consumer ... 6 Contraband) e a
@@ -1073,13 +1073,29 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   coleção e faixa (falta só a M4A4 | Howl, que saiu de toda coleção nos
   arquivos), 12.434 com raridade. Conferido contra um conjunto comunitário
   independente: 1.455 skins, 0 divergências de coleção, raridade e float.
-  **Divergências com o site, não corrigidas (aguardam decisão):** o mapa
-  manual `cases._SKIN_TO_CASE` vence a coleção da Steam em `case_status` e
-  tem 12 skins na caixa errada (ex.: AK-47 | Frontside Misty -> "Glove
-  Case", no jogo é Shadow Case; P90 | Asiimov -> Winter Offensive, no jogo é
-  Breakout), e `_COLLECTION_TO_CASE` usa "The Hydra Collection" e "The
-  Broken Fang Collection", que no jogo são "The Operation Hydra Collection"
-  e "The Operation Broken Fang Collection".
+  **Caixas corrigidas pela base (13/12):** as 12 skins na caixa errada de
+  `cases._SKIN_TO_CASE` e os nomes "The Operation Hydra Collection" e "The
+  Operation Broken Fang Collection" em `_COLLECTION_TO_CASE` seguem os
+  arquivos do jogo; `test_mapa_manual_de_caixas_bate_com_os_arquivos_do_jogo`
+  confere o mapa inteiro. Skin de coleção sem caixa aponta para a coleção
+  (Eye of Horus -> Anubis, The Prince -> Canals, Jet Set -> Baggage; as duas
+  últimas entraram em `_CASES` sem ano, que os arquivos não trazem).
+- **Calculadora de trade-up (`/trade-up`, 13/12, `tests/test_tradeup_calc.py`).**
+  Conta em `public_site/tradeup.py` (regras de out/2025: cada coleção leva
+  n/10 da chance, dividida igualmente entre as saídas dela; float da saída =
+  mín + média dos floats normalizados x (máx - mín)); a rota só lê o
+  catálogo (`catalogo.precos_datados`) e a base, sem rede. Tudo pela URL
+  (GET `n`/`f`/`p` na ordem; `acao`/`add` redirecionam 303 para o endereço
+  limpo, que é o link de compartilhar). O 1º item define raridade e versão;
+  Souvenir fica de fora a pedido do usuário (o jogo aceita desde out/2025,
+  com saída normal) e também Oculto virando faca/luva. Em StatTrak, só entra
+  a saída cuja versão StatTrak existe no catálogo. Valor esperado e lucro já
+  descontam a taxa (`portfolio.net_proceeds`); saída sem preço some da soma
+  e o valor esperado vira "parcial". Página sempre em reais (fora da troca
+  de moeda, mas com inglês): o preço é digitado em reais. Raridade em
+  inglês vem de `tradeup.RARIDADES_EN`, não do dicionário geral (lá
+  "Secreto" é o selo das recompensas). O 1º botão do formulário é um
+  "Calcular" oculto: o Enter num campo usava o "Duplicar" do 1º item.
 
 ## Testes e comandos
 

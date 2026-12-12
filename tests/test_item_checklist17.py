@@ -250,7 +250,7 @@ def test_rodape_explorar_sem_subcolunas(client):
     html = client.get("/metodo").data.decode("utf-8")
     explorar = html.split('class="rodape-nav-grupo rodape-nav-explorar"', 1)[1].split("</div>", 1)[0]
     assert "rodape-nav-links" not in explorar
-    assert explorar.count("<a ") == 7
+    assert explorar.count("<a ") == 8  # + Trade-up (pedido de 13/12)
 
 
 def test_novidades_quebra_endereco_longo():

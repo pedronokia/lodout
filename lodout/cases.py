@@ -88,6 +88,9 @@ _CASES: dict[str, dict] = {
     "The Anubis Collection": {"status": "collection", "year": 2022},
     "The Ancient Collection": {"status": "collection", "year": 2021},
     "The St. Marc Collection": {"status": "collection", "year": 2023},
+    # Sem ano: nos arquivos do jogo não há data (13/12).
+    "The Canals Collection": {"status": "collection"},
+    "The Baggage Collection": {"status": "collection"},
 }
 
 
@@ -855,7 +858,6 @@ _SKIN_TO_CASE: dict[str, str] = {
 
     # Winter Offensive (2013)
     "M4A4 | Asiimov": "Winter Offensive Weapon Case",
-    "P90 | Asiimov": "Winter Offensive Weapon Case",
 
     # Operation Bravo (2013)
     "AK-47 | Fire Serpent": "Operation Bravo Case",
@@ -872,7 +874,7 @@ _SKIN_TO_CASE: dict[str, str] = {
     "M4A1-S | Cyrex": "Operation Breakout Weapon Case",
     "Glock-18 | Water Elemental": "Operation Breakout Weapon Case",
     "Butterfly Knife": "Operation Breakout Weapon Case",
-    "P250 | Muertos": "Operation Breakout Weapon Case",
+    "P90 | Asiimov": "Operation Breakout Weapon Case",
 
     # Operation Vanguard (2014)
     "AK-47 | Wasteland Rebel": "Operation Vanguard Weapon Case",
@@ -889,6 +891,7 @@ _SKIN_TO_CASE: dict[str, str] = {
     # Nome de mercado real leva os ideogramas: "M4A4 | 龍王 (Dragon King)".
     "M4A4 | 龍王 (Dragon King)": "Chroma Case",
     "AWP | Man-o'-war": "Chroma Case",
+    "P250 | Muertos": "Chroma Case",
 
     # Chroma 2 (2015)
     "AK-47 | Elite Build": "Chroma 2 Case",
@@ -896,20 +899,27 @@ _SKIN_TO_CASE: dict[str, str] = {
     "MAC-10 | Neon Rider": "Chroma 2 Case",
 
     # Chroma 3 (2016)
-    "AWP | Phobos": "Chroma 3 Case",
     "M4A1-S | Chantico's Fire": "Chroma 3 Case",
 
     # Operation Wildfire (2016)
     "AK-47 | Fuel Injector": "Operation Wildfire Case",
     "M4A4 | The Battlestar": "Operation Wildfire Case",
 
+    # Falchion (2015)
+    "AK-47 | Aquamarine Revenge": "Falchion Case",
+
+    # Shadow (2015)
+    "AK-47 | Frontside Misty": "Shadow Case",
+
     # Gamma (2016)
-    "AK-47 | Neon Revolution": "Gamma Case",
+    "AWP | Phobos": "Gamma Case",
     "Glock-18 | Wasteland Rebel": "Gamma Case",
     "M4A1-S | Mecha Industries": "Gamma Case",
 
+    # Gamma 2 (2016)
+    "AK-47 | Neon Revolution": "Gamma 2 Case",
+
     # Glove Case (2016)
-    "AK-47 | Frontside Misty": "Glove Case",
     "M4A4 | Buzz Kill": "Glove Case",
     "Sport Gloves": "Glove Case",
     "Specialist Gloves": "Glove Case",
@@ -923,16 +933,14 @@ _SKIN_TO_CASE: dict[str, str] = {
     "AWP | Fever Dream": "Spectrum Case",
 
     # Operation Hydra (2017)
-    "AK-47 | Aquamarine Revenge": "Operation Hydra Case",
+    "AK-47 | Orbit Mk01": "Operation Hydra Case",
     "AWP | Oni Taiji": "Operation Hydra Case",
 
     # Clutch Case (2018)
     "M4A4 | Neo-Noir": "Clutch Case",
-    "AK-47 | Orbit Mk01": "Clutch Case",
 
     # Horizon (2018)
     "AK-47 | Neon Rider": "Horizon Case",
-    "Glock-18 | Vogue": "Horizon Case",
 
     # Danger Zone (2018)
     "AK-47 | Asiimov": "Danger Zone Case",
@@ -959,11 +967,13 @@ _SKIN_TO_CASE: dict[str, str] = {
     "AK-47 | Legion of Anubis": "Fracture Case",
     "Desert Eagle | Printstream": "Fracture Case",
     "M4A4 | Tooth Fairy": "Fracture Case",
+    "Glock-18 | Vogue": "Fracture Case",
 
     # Operation Broken Fang (2020)
     "M4A1-S | Printstream": "Operation Broken Fang Case",
     "USP-S | Monster Mashup": "Operation Broken Fang Case",
     "Glock-18 | Neo-Noir": "Operation Broken Fang Case",
+    "Five-SeveN | Fairy Tale": "Operation Broken Fang Case",
 
     # Snakebite (2021)
     "AK-47 | Slate": "Snakebite Case",
@@ -972,18 +982,16 @@ _SKIN_TO_CASE: dict[str, str] = {
 
     # Operation Riptide (2021)
     "AK-47 | Leet Museo": "Operation Riptide Case",
-    "M4A1-S | Night Terror": "Operation Riptide Case",
 
     # === ACTIVE ===
     # Dreams & Nightmares (2022)
     "AK-47 | Nightwish": "Dreams & Nightmares Case",
-    "FN57 | Fairy Tale": "Dreams & Nightmares Case",
+    "M4A1-S | Night Terror": "Dreams & Nightmares Case",
     "USP-S | Ticket to Hell": "Dreams & Nightmares Case",
 
     # Recoil (2022)
     "AK-47 | Ice Coaled": "Recoil Case",
     "AWP | Chromatic Aberration": "Recoil Case",
-    "M4A4 | Eye of Horus": "Recoil Case",
 
     # Revolution (2023)
     "AK-47 | Head Shot": "Revolution Case",
@@ -996,7 +1004,6 @@ _SKIN_TO_CASE: dict[str, str] = {
     "Kukri Knife": "Kilowatt Case",
 
     # Gallery (2024)
-    "AWP | The Prince": "Gallery Case",
 
     # Fever (2025)
     "AK-47 | Searing Rage": "Fever Case",
@@ -1004,7 +1011,10 @@ _SKIN_TO_CASE: dict[str, str] = {
     # === COLECOES ===
     "AWP | Dragon Lore": "The Cobblestone Collection",
     "M4A4 | Howl": "Huntsman Weapon Case",
-    "AK-47 | Jet Set": "The Anubis Collection",
+    "AK-47 | Jet Set": "The Baggage Collection",
+    # Coleções sem caixa (13/12, conferido nos arquivos do jogo):
+    "M4A4 | Eye of Horus": "The Anubis Collection",
+    "AWP | The Prince": "The Canals Collection",
 }
 
 _WEAR_RE = re.compile(r"\s*\([^)]+\)\s*$")
@@ -1054,7 +1064,7 @@ _COLLECTION_TO_CASE: dict[str, str] = {
     "The Glove Collection": "Glove Case",
     "The Spectrum Collection": "Spectrum Case",
     "The Spectrum 2 Collection": "Spectrum 2 Case",
-    "The Hydra Collection": "Operation Hydra Case",
+    "The Operation Hydra Collection": "Operation Hydra Case",
     "The Clutch Collection": "Clutch Case",
     "The Horizon Collection": "Horizon Case",
     "The Danger Zone Collection": "Danger Zone Case",
@@ -1063,7 +1073,7 @@ _COLLECTION_TO_CASE: dict[str, str] = {
     "The Shattered Web Collection": "Shattered Web Case",
     "The Prisma 2 Collection": "Prisma 2 Case",
     "The Fracture Collection": "Fracture Case",
-    "The Broken Fang Collection": "Operation Broken Fang Case",
+    "The Operation Broken Fang Collection": "Operation Broken Fang Case",
     "The Snakebite Collection": "Snakebite Case",
     "The Operation Riptide Collection": "Operation Riptide Case",
     "The Dreams & Nightmares Collection": "Dreams & Nightmares Case",

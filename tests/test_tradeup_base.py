@@ -285,13 +285,23 @@ def test_arquivo_consistente():
             assert 0.0 <= reg["f"][0] < reg["f"][1] <= 1.0, nome
 
 
-def test_site_nao_carrega_a_base_nem_o_extrator():
-    # Rodada de 12/12: só a base. Nenhuma tela usa, e o extrator (pesado)
-    # nunca roda na produção.
+def test_site_nao_carrega_o_extrator():
+    # O extrator (pesado, ~115 MB de pico) nunca roda na produção. A base
+    # leve (tradeup_base) é lida pela calculadora /trade-up desde 13/12.
     for p in (RAIZ / "lodout" / "public_site").rglob("*.py"):
         texto = p.read_text(encoding="utf-8")
         assert "tradeup_extrair" not in texto, p
-        assert "tradeup_base" not in texto, p
+
+
+def test_base_so_carrega_sob_demanda():
+    # Subir o site não lê o JSON: só a rota /trade-up, 1x por processo.
+    import subprocess
+    import sys
+    codigo = ("from lodout.public_site.server import create_app; create_app(); "
+              "from lodout import tradeup_base as tb; print(tb._CACHE is None)")
+    saida = subprocess.run([sys.executable, "-c", codigo], cwd=RAIZ,
+                           capture_output=True, text=True, timeout=120)
+    assert saida.stdout.strip().endswith("True"), saida.stderr[-500:]
 
 
 def test_carregar_padrao_e_arquivo_ausente(monkeypatch, tmp_path):
@@ -304,3 +314,23 @@ def test_carregar_padrao_e_arquivo_ausente(monkeypatch, tmp_path):
     assert tb.skin("AK-47 | Redline (Field-Tested)") is None
     assert tb.saidas("set_community_2", 4) == []
     monkeypatch.setattr(tb, "_CACHE", None)
+
+
+def test_mapa_manual_de_caixas_bate_com_os_arquivos_do_jogo():
+    # 13/12: 12 skins estavam na caixa errada em cases._SKIN_TO_CASE e 2
+    # nomes de coleção nunca casavam. Toda skin de arma do mapa tem de cair
+    # numa caixa (ou coleção) da sua coleção no jogo.
+    from lodout import cases
+    base = tb.carregar()
+    nomes = {c["nome"] for c in base["colecoes"].values()}
+    for skin, caso in cases._SKIN_TO_CASE.items():
+        info = next((tb.skin(f"{skin} ({d})") for d in
+                     ("Field-Tested", "Factory New", "Minimal Wear",
+                      "Well-Worn", "Battle-Scarred") if tb.skin(f"{skin} ({d})")), None)
+        if info is None:
+            continue  # faca, luva e itens fora de toda coleção
+        cols = [base["colecoes"][c] for c in info["colecoes"]]
+        aceitos = {c["nome"] for c in cols} | {k["nome"] for c in cols for k in c["containers"]}
+        assert caso in aceitos, (skin, caso, aceitos)
+    for colecao in cases._COLLECTION_TO_CASE:
+        assert colecao in nomes, colecao

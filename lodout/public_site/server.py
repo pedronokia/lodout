@@ -73,6 +73,8 @@ _MARKET_LISTING_URL = "https://steamcommunity.com/market/listings/730/{name}"
 _MOEDAS_ESCOLHA = ("BRL", "USD", "EUR")
 _ROTAS_SEMPRE_REAIS = ("/api/", "/og/", "/feed", "/rss", "/sitemap", "/admin",
                        "/static/", "/icone/", "/robots", "/preferencias/")
+# O /trade-up fica fora da lista (ela também desliga o inglês): o modelo
+# usa só o filtro `reais`, porque o preço é digitado em reais.
 _COOKIE_MOEDA_S = 365 * 24 * 3600
 # Sugestões da busca rápida: cache privado (do navegador da pessoa), então
 # seguem o idioma e a moeda da visita; a busca_topo.js põe os dois no
@@ -744,6 +746,13 @@ def create_app() -> Flask:
     app.jinja_env.filters["id_html"] = _id_html
     app.jinja_env.filters["nome_pt"] = localize_name
     app.jinja_env.filters["data_extenso"] = _data_extenso
+    app.jinja_env.filters["reais"] = fmt.reais
+    app.jinja_env.filters["pct1"] = fmt.pct
+
+    def _raridade_tu(nome_pt):
+        from lodout.public_site import tradeup
+        return tradeup.nome_raridade(nome_pt or "")
+    app.jinja_env.filters["raridade_tu"] = _raridade_tu
     app.jinja_env.globals["encomenda_sugestao"] = encomenda.sugestao
     app.jinja_env.globals["fonte_skinstrack_ativa"] = _fonte_skinstrack_ativa
     app.jinja_env.globals["fonte_precos"] = _fonte_precos
@@ -767,6 +776,8 @@ def create_app() -> Flask:
             return None
         if request.blueprint or (request.path.startswith(_ROTAS_SEMPRE_REAIS)
                                  and request.path not in _API_NA_ESCOLHA_DA_VISITA):
+            return None
+        if request.path == "/trade-up":  # preço digitado em reais (13/12)
             return None
         cot = cotacoes.ler().get(codigo)
         if not cot:
@@ -2352,6 +2363,148 @@ def create_app() -> Flask:
             prefill_item_valido=item_no_scan,
         )
 
+    @app.route("/trade-up")
+    def trade_up():
+        """Calculadora de trade-up (13/12). Tudo pela URL (GET): os itens
+        (`n`), o float (`f`) e o preço (`p`) de cada um, na ordem; os
+        atalhos (`acao`, `add`) redirecionam para o endereço limpo, que é
+        o link para compartilhar. Lê a base do jogo sob demanda e o
+        catálogo local; nenhuma consulta de rede."""
+        from lodout import tradeup_base
+        from lodout.public_site import tradeup
+
+        nomes = [n.strip()[:160] for n in request.args.getlist("n")][:20]
+        floats = request.args.getlist("f")
+        precos_q = request.args.getlist("p")
+        entradas = []
+        for i, nome in enumerate(nomes):
+            if not nome:
+                continue
+            entradas.append({
+                "nome": nome,
+                "f_txt": (floats[i] if i < len(floats) else "")[:20],
+                "p_txt": (precos_q[i] if i < len(precos_q) else "")[:20],
+            })
+
+        def _endereco(lista):
+            if not lista:
+                return url_for("trade_up")
+            params = {"n": [e["nome"] for e in lista]}
+            for chave, campo in (("f", "f_txt"), ("p", "p_txt")):
+                valores = [e.get(campo) or "" for e in lista]
+                if any(valores):  # posição a posição; vazio inteiro sai
+                    params[chave] = valores
+            return url_for("trade_up", **params)
+
+        acao = (request.args.get("acao") or "").strip()[:20]
+        adicionar = (request.args.get("add") or "").strip()[:160]
+        if acao or adicionar:
+            nova = tradeup.aplicar_acao(entradas, acao or "add",
+                                        adicionar or None)
+            return redirect(_endereco(nova), code=303)
+
+        # Catálogo: preço com data das entradas e, para StatTrak, se cada
+        # saída existe em StatTrak (um só acesso ao banco).
+        candidatos = []
+        for e in entradas:
+            candidatos.append(e["nome"])
+            info = tradeup_base.skin(e["nome"])
+            if info and info["raridade"] is not None and info["raridade"] <= 4:
+                for c in info["colecoes"]:
+                    for s_ in tradeup_base.saidas(c, info["raridade"]):
+                        for d, _a, _b in tradeup.DESGASTES:
+                            candidatos.append(tradeup.nome_mercado(s_["nome"], d, False))
+                            candidatos.append(tradeup.nome_mercado(s_["nome"], d, True))
+        cat = catalogo.precos_datados(candidatos)
+        existe = set(cat)
+
+        for e in entradas:
+            linha = cat.get(e["nome"]) or {}
+            preco_cat = linha.get("preco")
+            p_digitado = tradeup.ler_numero(e["p_txt"], 1_000_000)
+            if p_digitado is not None and (preco_cat is None
+                                           or abs(p_digitado - preco_cat) >= 0.005):
+                e["preco"], e["preco_ts"], e["preco_editado"] = round(p_digitado, 2), None, True
+            else:
+                e["preco"], e["preco_ts"] = preco_cat, linha.get("ts")
+            e["float"] = tradeup.ler_numero(e["f_txt"], 1.0)
+
+        aceitos, recusados = tradeup.montar(entradas, existe.__contains__)
+
+        def _precos_saidas(nomes_saida):
+            return {n: (cat[n]["preco"], cat[n]["ts"]) for n in nomes_saida
+                    if n in cat and cat[n].get("preco")}
+
+        resultado = tradeup.calcular(aceitos, existe.__contains__, _precos_saidas)
+
+        def _icone(nome):
+            h = (cat.get(nome) or {}).get("icon")
+            return url_for("icone_cache", hash_icone=h, v=3, tam=96) if h else None
+
+        for a in aceitos:
+            a["icone"] = _icone(a["nome"])
+            a["preco_data"] = _data_hora_do_preco(a["preco_ts"]) if a["preco_ts"] else None
+            a["float_txt"] = f"{a['float']:.4f}".rstrip("0").rstrip(".") if a["float"] is not None else ""
+            a["preco_txt"] = (f"{a['preco']:.2f}".replace(".", "," if not i18n.ingles() else ".")
+                              if a["preco"] is not None else "")
+        if resultado:
+            for s_ in resultado["saidas"]:
+                s_["icone"] = _icone(s_["nome"])
+                s_["preco_data"] = _data_hora_do_preco(s_["preco_ts"]) if s_["preco_ts"] else None
+
+        # Link para compartilhar: só o que difere do padrão.
+        limpos = []
+        for a in aceitos:
+            padrao = tradeup.float_inicial(a["nome"])
+            f_txt = "" if padrao is not None and abs((a["float"] or 0) - padrao) < 5e-5 \
+                else f"{a['float']:.6f}".rstrip("0").rstrip(".")
+            p_txt = f"{a['preco']:.2f}" if a["preco_editado"] else ""
+            limpos.append({"nome": a["nome"], "f_txt": f_txt, "p_txt": p_txt})
+        link = request.url_root.rstrip("/") + _endereco(limpos)
+
+        # Busca: só itens elegíveis do catálogo (e, com o 1º item, da mesma
+        # raridade e versão).
+        q = (request.args.get("q") or "").strip()[:80]
+        achados = []
+        if q:
+            ref = aceitos[0] if aceitos else None
+            filtros = {"busca": q}
+            if ref is not None:
+                filtros["versao"] = "stattrak" if ref["stattrak"] else "normal"
+            _t, linhas = catalogo.consultar(filtros, ordenar="relevancia",
+                                            limite=120, contar=False)
+            for li in linhas:
+                nome = li.get("nome") or ""
+                if tradeup.motivo_inelegivel(nome):
+                    continue
+                info = tradeup_base.skin(nome)
+                if ref is not None and info["raridade"] != ref["raridade"]:
+                    continue
+                if ref is None and info["versao"] not in ("normal", "stattrak"):
+                    continue
+                achados.append({"nome": nome, "preco": li.get("preco"),
+                                "raridade": tradeup.RARIDADES_PT[info["raridade"]],
+                                "icone": (url_for("icone_cache", hash_icone=li["icon"], v=3, tam=96)
+                                          if li.get("icon") else None)})
+                if len(achados) >= 12:
+                    break
+
+        return render_template(
+            "trade_up.html",
+            aceitos=aceitos,
+            recusados=recusados,
+            resultado=resultado,
+            faltam=max(0, tradeup.MAX_ITENS - len(aceitos)),
+            max_itens=tradeup.MAX_ITENS,
+            q=q,
+            achados=achados,
+            link=link if aceitos else None,
+            taxa_pct=round(tradeup.TAXA * 100),
+            ref=aceitos[0] if aceitos else None,
+            nomes_colecao={a["colecao"]: (tradeup_base.colecao(a["colecao"]) or {}).get("nome")
+                           for a in aceitos},
+        )
+
     @app.route("/sitemap.xml")
     @rate_limit.rate_limited(rate_limit.API_MAX_HITS, rate_limit.API_WINDOW_S)
     def sitemap():
@@ -2359,6 +2512,7 @@ def create_app() -> Flask:
         paginas = ["/", "/privacidade", "/status", "/changelog", "/api",
                   "/ranking", "/novidades", "/metodo", "/sobre", "/termos", "/transparencia", "/faq",
                   "/glossario", "/como-usar", "/guias", "/caixas", "/capsulas", "/calculadora",
+                  "/trade-up",
                   *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
             f"  <url><loc>{_xml_escape(base + p)}</loc></url>" for p in paginas)

@@ -8,6 +8,16 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-13",
+        "titulo": "Calculadora de trade-up",
+        "itens": [
+            "Nova calculadora de trade-up: monte um contrato de 10 skins e veja as saídas possíveis, a chance de cada uma, o float estimado e o desgaste que sai, e o preço da saída nesse desgaste. O resumo traz o custo dos 10, o valor esperado, a chance de sair no lucro e a melhor e a pior saída, tudo já descontando a taxa de 15% da Steam na revenda. Fica no rodapé, em Explorar.",
+            "Na calculadora, o primeiro item define a raridade e se o contrato é StatTrak™ ou normal; a busca mostra só as skins que podem entrar. Cada item tem o float e o preço editáveis, com a data do preço à vista, e dá para duplicar um item ou completar os 10 com ele. Saída sem preço conhecido aparece sem valor, e o valor esperado avisa que é parcial.",
+            "O link da calculadora guarda os 10 itens, os floats e os preços digitados, para compartilhar o contrato. Souvenir e Oculto virando faca ou luva ficam de fora desta versão.",
+            "Corrigida a caixa de 12 skins que apareciam na caixa errada, conferidas nos arquivos do jogo (por exemplo, AK-47 | Frontside Misty é da Shadow Case, não da Glove Case, e P90 | Asiimov é da Operation Breakout, não da Winter Offensive). Skins das coleções Operation Hydra e Operation Broken Fang agora também mostram a caixa delas.",
+        ],
+    },
+    {
         "data": "2026-12-12",
         "titulo": "Perguntas frequentes revistas e busca que ensina",
         "itens": [

@@ -27850,3 +27850,131 @@ footer.rodape .rodape-marca .rodape-versao {
   text-align: left;
 }
 .spotlight-sem-resultado .busca-vazia-spotlight .busca-vazia-titulo { font-size: var(--fs-xs); }
+
+/* ── Calculadora de trade-up (13/12) ─────────────────────────────────
+   Celular primeiro: tudo em uma coluna, sem rolagem lateral; a partir
+   de 720 px os dois campos de cada item ficam lado a lado. */
+.pagina-tradeup .tradeup-regras {
+  margin: 0 0 20px;
+  padding-left: 1.2em;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  display: grid;
+  gap: 6px;
+}
+.pagina-tradeup .tradeup-secao { margin: 0 0 24px; }
+.pagina-tradeup .tradeup-ref,
+.pagina-tradeup .tradeup-vazio { color: var(--text-muted); font-size: var(--fs-sm); margin: 0 0 12px; }
+.pagina-tradeup .tradeup-recusados {
+  margin: 0 0 12px;
+  padding: 10px 12px 10px 1.6em;
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  border-radius: 10px;
+  font-size: var(--fs-sm);
+  display: grid;
+  gap: 4px;
+}
+.pagina-tradeup .tradeup-itens,
+.pagina-tradeup .tradeup-saidas,
+.pagina-tradeup .tradeup-achados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.pagina-tradeup .tradeup-item,
+.pagina-tradeup .tradeup-saida {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  display: grid;
+  gap: 10px;
+}
+.pagina-tradeup .tradeup-item-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.pagina-tradeup .tradeup-icone { flex: none; object-fit: contain; }
+.pagina-tradeup .tradeup-item-nome {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.pagina-tradeup .tradeup-item-colecao,
+.pagina-tradeup .tradeup-ajuda,
+.pagina-tradeup .tradeup-data {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+.pagina-tradeup .tradeup-campos { display: grid; gap: 10px; }
+.pagina-tradeup .tradeup-campo { display: grid; gap: 4px; min-width: 0; }
+.pagina-tradeup .tradeup-rotulo { font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); }
+.pagina-tradeup .tradeup-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.pagina-tradeup .tradeup-acoes .botao-secundario { min-height: 40px; padding: 8px 14px; font-size: var(--fs-sm); }
+.pagina-tradeup .tradeup-remover { color: var(--text-muted); }
+.pagina-tradeup .tradeup-busca { display: flex; gap: 8px; }
+.pagina-tradeup .tradeup-busca .calc-input { flex: 1; min-width: 0; height: 44px; }
+.pagina-tradeup .tradeup-busca .botao-acao { flex: 0 0 auto; width: auto; min-width: 96px; }
+.pagina-tradeup .tradeup-padrao {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  padding: 0;
+}
+.pagina-tradeup .tradeup-achados { margin-top: 10px; }
+.pagina-tradeup .tradeup-achado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.pagina-tradeup .tradeup-achado-nome { display: grid; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pagina-tradeup .tradeup-achado .botao-secundario { min-height: 40px; padding: 8px 14px; font-size: var(--fs-sm); flex: none; }
+.pagina-tradeup .tradeup-calcular { display: grid; gap: 6px; justify-items: start; margin: 0 0 24px; }
+.pagina-tradeup .tradeup-resumo .calc-res-linha dt { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
+.pagina-tradeup .tradeup-resumo .calc-res-linha dd { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text-bright); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pagina-tradeup .tradeup-resumo dd.calc-val-pos { color: var(--positive); }
+.pagina-tradeup .tradeup-resumo dd.calc-val-neg { color: var(--danger); }
+.pagina-tradeup .tradeup-parcial {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.pagina-tradeup .tradeup-aviso { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--text-muted); }
+.pagina-tradeup .tradeup-subtitulo { margin: 20px 0 10px; font-size: var(--fs-base); }
+.pagina-tradeup .tradeup-chance {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-bright);
+}
+.pagina-tradeup .tradeup-saida-dados {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+.pagina-tradeup .tradeup-saida-dados dt { font-size: var(--fs-2xs); color: var(--text-muted); }
+.pagina-tradeup .tradeup-saida-dados dd { margin: 0; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pagina-tradeup .tradeup-link { margin: 6px 0 10px; }
+@media (min-width: 720px) {
+  .pagina-tradeup .tradeup-campos { grid-template-columns: 1fr 1fr; }
+}
