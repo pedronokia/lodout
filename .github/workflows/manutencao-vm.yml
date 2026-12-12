@@ -439,6 +439,36 @@ jobs:
             for r in (scan_store.load_last_scan() or {}).get('results') or []:
                 if r.get('name') == ALVO:
                     print('== scan atual:', ALVO, '| preço', r.get('price'), '| alerta', (r.get('pump_risk') or {}).get('reasons'))
+            # 5) critério estrito (o que seria removido): isolado, 100x ou mais longe
+            #    dos vizinhos e com no máximo 1 venda no dia (ou volume desconhecido).
+            print('== critério estrito: 100x ou mais, no máximo 1 venda no dia')
+            def estritos(series):
+                out = []
+                for nome, s in series:
+                    for i, r, med in isolados(s):
+                        x = r if r >= 1 else 1 / r
+                        v = s[i][2]
+                        if x >= 100 and (v is None or v <= 1):
+                            out.append((nome, s[i][0], round(s[i][1], 4), round(med, 4), v, 'abaixo' if r < 1 else 'acima'))
+                return out
+            fontes = {}
+            arq = D / 'csmarket' / 'historico.sqlite3'
+            if arq.exists():
+                c = ro(arq); por = collections.defaultdict(list)
+                for nome, dia, med, vol in c.execute('SELECT nome, dia, mediana, volume FROM vendas ORDER BY nome, dia'):
+                    por[nome].append((dia, med, vol))
+                c.close(); fontes['vendas diárias'] = estritos(por.items()); del por
+            arq = D / 'skinstrack' / 'historico.sqlite3'
+            if arq.exists():
+                c = ro(arq); por = collections.defaultdict(list)
+                for nome, dia, preco in c.execute('SELECT n.nome, p.dia, p.preco FROM pontos p JOIN nomes n ON n.id = p.item ORDER BY n.nome, p.dia'):
+                    por[nome].append((dia, preco, None))
+                c.close(); fontes['série do catálogo'] = estritos(por.items()); del por
+            fontes['cópias da Steam'] = estritos(series)
+            for f, lst in fontes.items():
+                print(f'-- {f}: {len(lst)} pontos em {len({x[0] for x in lst})} itens')
+                for x in lst:
+                    print('   ', ' | '.join(str(v) for v in x))
             PY
               exit 0
             fi
