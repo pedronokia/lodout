@@ -1313,9 +1313,16 @@ def create_app() -> Flask:
             # fase 2): página simples com preço do dia e a conta da revenda.
             # Item que tem nota mas está fora da lista (risco alto de alta
             # artificial) não vira "sem nota ainda": continua como antes.
-            no_scan = any(r.get("name") == name
-                          for r in (scan or {}).get("results") or [])
-            linha = None if no_scan else catalogo.item(name)
+            no_scan = next((r for r in (scan or {}).get("results") or []
+                            if r.get("name") == name), None)
+            linha = catalogo.item(name)
+            if no_scan is not None:
+                # 12/12 (AK-47 | Frontside Misty FT): item com alerta de
+                # alta rápida demais sai da lista com nota, mas a busca
+                # rápida do topo e as sugestões mostram a coleta inteira, e
+                # a página respondia "Não achamos esse item". Agora abre a
+                # página simples com o preço, sem a nota e dizendo por quê.
+                linha = _linha_de_item_oculto(no_scan, linha, scan)
             if linha is None or linha.get("preco") is None:
                 # Nome errado ou link antigo (revisão 17/11): diz qual item
                 # não achou, deixa o nome na busca e sugere parecidos.
@@ -1327,6 +1334,7 @@ def create_app() -> Flask:
                     item_procurado_fmt=localize_name(name)[:120],
                     parecidos=parecidos), 404
             item_cat = _cartao_do_catalogo(linha)
+            item_cat["alerta_alta"] = no_scan is not None
             na_conta = _na_sua_conta(name)
             return _resposta_item(render_template(
                 "item_catalogo.html", item=item_cat,
@@ -4832,6 +4840,29 @@ def _data_hora_do_preco(ts) -> "str | None":
     except (TypeError, ValueError, OverflowError, OSError):
         return None
     return dt.strftime("%b %d, %H:%M") if i18n.ingles() else dt.strftime("%d/%m, %Hh%M")
+
+
+def _linha_de_item_oculto(r_scan: dict, linha: "dict | None",
+                          scan: "dict | None") -> dict:
+    """Linha no formato do catálogo para um item da coleta que a lista com
+    nota esconde (alerta de alta rápida demais, `buy_candidates`). Usa o
+    catálogo quando ele tem preço; senão, o preço da própria coleta. A nota
+    e os motivos ficam de fora: a lista não os mostra enquanto o alerta
+    durar, e a página não deve mostrar o que a lista esconde."""
+    if linha is not None and linha.get("preco") is not None:
+        base = dict(linha)
+    else:
+        preco = r_scan.get("price")
+        if not isinstance(preco, (int, float)) or preco <= 0:
+            return linha
+        base = {"nome": r_scan.get("name"), "preco": float(preco),
+                "icon": r_scan.get("icon"), "raridade": None,
+                "a_venda": r_scan.get("supply") or 0,
+                "categoria": r_scan.get("category"),
+                "atualizado_em": (scan or {}).get("ts")}
+    base.update({"nota": None, "breakdown_json": None, "motivo": None,
+                 "risco": None})
+    return base
 
 
 def _cartao_do_catalogo(r: dict) -> dict:

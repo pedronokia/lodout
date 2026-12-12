@@ -1040,6 +1040,12 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   subir (HEAD não conta visita). Medido antes: carga 5,4, roubo de CPU do
   hipervisor 50-76%, swap 1,1 GB, worker com ~480 MB (quase tudo em swap).
   Teto da VM: 1/8 de núcleo e 945 MB; o que passa disso só a Ampere resolve.
+- **Item escondido por alerta de alta (12/12, `tests/test_catalogo.py`).**
+  A busca rápida e `/api/sugestoes` mostram a coleta inteira, inclusive o
+  que `buy_candidates` esconde (risco acima de médio). A página desses itens
+  respondia 404; agora `_linha_de_item_oculto` abre `item_catalogo.html`
+  com o preço (catálogo, ou o da coleta), SEM nota nem motivos, "Nota fora
+  da lista" e o aviso `#alerta-alta`. A lista com nota continua sem eles.
 
 ## Testes e comandos
 

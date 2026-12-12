@@ -561,7 +561,14 @@ def test_pagina_de_item_so_do_catalogo(client):
     assert 'data-copiar-preco=""' not in body
     assert "copiar_preco.js" in body
     assert ", , e" not in body
-    assert client.get("/item/Item Arriscado").status_code == 404
+    # 12/12: item com alerta de alta (escondido da lista com nota) abre a
+    # página simples com o preço da coleta, sem a nota e dizendo por quê;
+    # antes respondia "Não achamos esse item" (AK-47 | Frontside Misty FT).
+    r_oculto = client.get("/item/Item Arriscado")
+    assert r_oculto.status_code == 200
+    corpo = r_oculto.data.decode("utf-8")
+    assert "Nota fora da lista" in corpo and 'id="alerta-alta"' in corpo
+    assert "R$ 5,00" in corpo and "nota-numero" not in corpo
     assert client.get("/item/Nao Existe").status_code == 404
 
 
@@ -1075,3 +1082,15 @@ def test_busca_em_portugues_parte_2_bloco_90():
     assert nomes("kit de música") == {"Deluge Music Kit Box"}
     assert nomes("estatrak redline") == {"StatTrak™ AK-47 | Redline (Field-Tested)"}
     assert nomes("stattrack ak") == {"StatTrak™ AK-47 | Redline (Field-Tested)"}
+
+
+def test_item_oculto_usa_preco_do_catalogo_e_ingles(client):
+    _catalogo_com(("Rifles", [_linha("Item Arriscado", preco=7.0)]))
+    r = client.get("/item/Item Arriscado")
+    assert r.status_code == 200
+    corpo = r.data.decode("utf-8")
+    assert "Nota fora da lista" in corpo and "Sem nota ainda" not in corpo
+    client.set_cookie("pref_idioma", "en")
+    en = client.get("/item/Item Arriscado").data.decode("utf-8")
+    assert "Score off the list" in en and "off the scored list for now" in en
+    assert "fora da lista com nota" not in en
