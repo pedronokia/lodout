@@ -133,3 +133,11 @@ def test_online_e_visitas_na_coluna_da_marca(client):
     base = rodape.split('<div class="rodape-base">', 1)[1]
     assert 'class="versao rodape-versao"' in marca
     assert 'rodape-versao' not in base
+
+
+def test_contador_de_visitas_mantem_separador_de_milhar():
+    # 12/12: ao subir para a coluna da marca, o contador passou a vir
+    # antes do `set _sep` e saiu "2394" em vez de "2.394".
+    tpl = (Path(__file__).resolve().parents[1]
+           / "lodout/public_site/templates/partials/_rodape_links.html").read_text(encoding="utf-8")
+    assert tpl.index("set _sep") < tpl.index('replace(",", _sep)')

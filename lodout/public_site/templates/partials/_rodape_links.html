@@ -1,3 +1,4 @@
+{%- set _sep = "," if idioma == "en" else "." -%}
 {% from "partials/_icons.html" import icone %}
 <div class="rodape-marca">
   <a class="rodape-marca-nome" href="{{ url_for('index') }}" aria-label="{{ t('Lodout — página inicial') }}"><span class="rodape-marca-logo">{% include "partials/_logo_svg.html" %}</span></a>
@@ -55,7 +56,6 @@
 {# Visitas em frase de gente ("357 visitas hoje · 8.465 no total") em
    vez de "Lodout v1.0.0 (20261114-...) · Hoje: · Total:"; a versão e o
    build ficam no title, pra conferir deploy passando o mouse. #}
-{%- set _sep = "," if idioma == "en" else "." -%}
 <div class="rodape-base">
   <div class="rodape-autor-apoio">
     <p class="versao">Lodout — {{ t('feito por') }} <a href="https://steamcommunity.com/profiles/76561199685192075" target="_blank" rel="noopener">nokia</a> · <a href="mailto:contato@lodout.com">contato@lodout.com</a></p>
