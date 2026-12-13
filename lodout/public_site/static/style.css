@@ -28977,3 +28977,73 @@ header.topo .nav-principal a.nav-destaque:not([aria-current="page"]),
 .nav-inferior a.nav-destaque:not([aria-current="page"]) { color: var(--ouro); }
 header.topo .nav-principal a.nav-destaque:not([aria-current="page"]):hover,
 .rodape-nav a.rodape-destaque:hover { color: var(--ouro-claro); }
+
+/* =====================================================================
+   Identidade, rodada de escala (13/12, pedido do usuário: "coragem de
+   escala, não conceito novo").
+   ===================================================================== */
+/* 1. Marca no topo, em dourado metálico, e fio dourado sob o cabeçalho. */
+.defs-marca { position: absolute; width: 0; height: 0; overflow: hidden; }
+header.topo .logo-topo {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  border-radius: 4px;
+}
+header.topo .logo-topo .logo-marca svg { display: block; width: auto; height: 30px; }
+header.topo .logo-topo svg path:first-child,
+.rodape-marca-logo svg path:first-child { fill: url(#lodout-ouro-metal) var(--ouro); }
+header.topo .logo-topo svg path:last-child,
+.rodape-marca-logo svg path:last-child { fill: var(--texto-sobre-ouro); }
+header.topo { position: sticky; }
+header.topo::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(245, 195, 24, 0.15), var(--ouro) 18%, var(--ouro-claro) 50%, var(--ouro) 82%, rgba(245, 195, 24, 0.15));
+  pointer-events: none;
+}
+@media screen and (max-width: 640px) {
+  header.topo .logo-topo .logo-marca svg { height: 26px; }
+}
+
+/* 7. Largura: em tela larga o conteúdo deixa de ficar espremido no centro.
+   O texto corrido segue limitado pela própria medida de leitura. */
+@media (min-width: 1100px) {
+  :root { --largura-conteudo: 1200px; }
+}
+@media (min-width: 1440px) {
+  :root { --largura-conteudo: 1320px; }
+}
+@media (min-width: 1100px) {
+  main.pagina-texto :is(p, dd, blockquote),
+  main.pagina-texto :is(ul, ol):not([class]) > li { max-width: 75ch; }
+}
+
+/* 3. Faixa de pregão: largura inteira, colada sob o cabeçalho, sem caixa
+   e sem cortar o nome no meio. */
+body > .faixa-cotacoes {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-strong);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+body > .faixa-cotacoes .faixa-cotacoes-janela {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
+}
+.faixa-cotacao-nome {
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+}
+.faixa-cotacao-link { padding-block: 10px; }
+body > .faixa-cotacoes .faixa-cotacoes-pausar { margin-left: max(12px, calc((100vw - var(--largura-conteudo)) / 2)); }
+@media screen and (max-width: 640px) {
+  body > .faixa-cotacoes { margin: 0; }
+  body > .faixa-cotacoes .faixa-cotacoes-pausar { margin-left: 12px; }
+}

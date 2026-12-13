@@ -1600,15 +1600,19 @@ def test_index_aba_todas_bate_com_total_mostrado(client, monkeypatch, tmp_path):
 
 
 def test_index_logo_no_topo(client, monkeypatch, tmp_path):
-    """Topo sem logo (05/12, pedido do usuário): o cabeçalho começa direto em
-    "Início" e nas outras opções em texto; a marca oficial "Etiqueta" segue
-    no rodapé (SVG inline, etiqueta branca e "lodout" em contorno escuro)."""
+    """13/12 (pedido do usuário, rodada de escala): a etiqueta "lodout" volta
+    ao cabeçalho, à esquerda, como assinatura, em dourado metálico (o topo sem
+    logo era de 05/12). Mesmo SVG oficial do rodapé, recolorido pelo CSS; o
+    gradiente é definido uma vez por página."""
     _salva_scan(tmp_path, monkeypatch, [])
     body = client.get("/").data.decode("utf-8")
     cabecalho = body.split('<header class="topo', 1)[1].split("</header>", 1)[0]
     rodape = body.split('class="rodape-marca-nome"', 1)[1].split("</a>", 1)[0]
-    assert 'class="logo-marca"' not in cabecalho
-    assert 'viewBox="0 0 236 139"' not in cabecalho
+    assert 'class="logo logo-topo"' in cabecalho
+    assert 'viewBox="0 0 236 139"' in cabecalho
+    # A marca vem antes da navegação.
+    assert cabecalho.index('class="logo logo-topo"') < cabecalho.index('class="nav-principal"')
+    assert body.count('id="lodout-ouro-metal"') == 1
     assert 'class="nav-principal"' in cabecalho
     assert ">Início</a>" in cabecalho
     assert '<svg' in rodape and 'viewBox="0 0 236 139"' in rodape
@@ -3214,6 +3218,9 @@ def test_index_sparkline_nao_tem_preenchimento_em_gradiente(client, monkeypatch,
         "lodout.public_site.server.signals.load_item_history",
         lambda name: hist)
     body = client.get("/").data.decode("utf-8")
+    # O gradiente metálico da marca (13/12) é o único permitido na página.
+    import re as _re
+    body = _re.sub(r'<svg class="defs-marca".*?</svg>', "", body, flags=_re.S)
     assert "<linearGradient" not in body
     assert "<polygon" not in body
 
