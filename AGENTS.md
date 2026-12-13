@@ -1093,6 +1093,32 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `active`; pacotes de lembrança, música, grafite, patches e sem registro
   vão para `outra` ("Outros pacotes", aba e contagem; eram 133 de 170).
 
+- **Item e celular (13/12, pedido do usuário).** Gráfico do item
+  (`charts.dual_history_chart_svg`): rótulos dos eixos Y nas calhas, fora
+  da área do desenho (largura da calha pelo maior rótulo, `fonte_eixo`),
+  em cinza; a nota só com um toque de verde. Duas versões no HTML: a larga
+  (`grafico-duplo-largo`, 640) e a compacta (`grafico_duplo_compacto`,
+  360x230, 3 datas, `id_grad` próprio para o gradiente não depender de
+  um SVG escondido); o CSS mostra uma por largura. Linhas com
+  `vector-effect: non-scaling-stroke`. Topo do item: botões em grade
+  (principal "Ver no Mercado da Steam" cheia em tom claro, sem dourado; 4
+  contornadas em 4 colunas, 2x2 com container query abaixo de 520 px e no
+  celular, uma fileira a partir de 1100 px); raridade como texto com ponto
+  na cor do jogo (sem pílula); no celular nome na largura toda e imagem
+  pequena ao lado da raridade (nota e preço na primeira dobra). Resumo do
+  item em grade com divisórias de 1 px (Risco em cima de Liquidez; o bloco
+  antigo "Ficha Técnica" usa `!important`, por isso o novo também).
+  Seções do item: rótulo em todas (Ferramenta no simulador, Conta em "Na
+  sua conta", Mercado em parecidos e comparar, Jogo em mudanças), título à
+  esquerda e a ação do bloco na mesma linha. /avaliar: o formulário vem
+  ANTES dos 3 passos (DOM); /entrar: segurança e botão antes da lista do
+  que a conta libera (DOM). Toque no celular: >= 40-44 px em abas,
+  seletores, pílulas, rodapé e botões do item; os controles do topo seguem
+  com 32 px visíveis (pedido de 06/12) e ganham área de toque por
+  `::before`. Faixa de cotações no celular: 13 px, "Pausar" à direita,
+  esmaecimento de 40 px. /caixas: "skins acompanhadas" conta skins
+  DISTINTAS (`server._skin_distinta`, que tira também "★ StatTrak™ ",
+  unida ao mapa `cases.skins_mapeadas`); antes cada anúncio contava.
 - **Conta (13/12, pedido do usuário; `tests/test_account_routes.py`).**
   `/entrar` (`account.entrar`, `templates/entrar.html`, no padrão do
   /avaliar): o que a conta libera, a frase de segurança e o botão dourado

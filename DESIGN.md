@@ -233,6 +233,8 @@ Páginas de leitura (FAQ, Privacidade, Termos, Sobre, Transparência, 13/12): um
 
 No celular (até 640px), tabelas viram cartões: o nome e a figurinha da nota em cima, e os valores numa linha de rótulo + número embaixo; a navegação principal desce para uma barra fixa no rodapé com ícone e texto. Abaixo de 375px, o que não cabe desce para uma linha própria em vez de espremer.
 
+**Página do item e celular (13/12).** Cada seção do item: rótulo pequeno, título à esquerda e a ação do bloco na mesma linha, 24 px de respiro (20/16 no celular). Gráficos com rótulos de eixo nas calhas, fora do desenho, em cinza; no celular, um desenho próprio (360x230). Na primeira dobra do celular aparece a ação principal da página (item: nota e preço; Avaliar: campo e botão; Entrar: segurança e botão). Alvo de toque mínimo de 40-44 px fora do topo (o topo segue com 32 px visíveis e área de toque invisível maior).
+
 ## Elevation & Depth
 
 O sistema é tonal com vidro: a profundidade vem de camadas de cinza (moldura → caderno → folha → rebaixo), bordas finas claras e um vidro escuro estilo Apple (cinza translúcido + desfoque leve) em cartões, abas, destaque do dia, FAQ, blocos do Ranking e cápsulas (decisão do usuário, 22/11, que substitui o "cinza sólido" de 21/11). O pódio do Ranking tem fundo dourado/prata/bronze bem suave. O vidro é escuro e discreto: o texto mantém contraste de pelo menos 4,5:1 e nada fica claro ou azulado.
