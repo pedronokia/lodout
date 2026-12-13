@@ -740,6 +740,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["nota_classe"] = _nota_classe
     app.jinja_env.filters["nota_rotulo"] = _nota_rotulo
     app.jinja_env.globals["nota_rotulo_html"] = _nota_rotulo_html
+    app.jinja_env.filters["raridade_curta"] = raridade.raridade_curta
     app.jinja_env.filters["rotulo_caixa_partes"] = _rotulo_caixa_partes
     app.jinja_env.filters["nota_anel"] = _nota_anel
     app.jinja_env.filters["risco_nivel"] = _risco_nivel
@@ -1217,12 +1218,22 @@ def create_app() -> Flask:
         # "destaque") -- é uma leitura do dado, não uma recomendação (ver
         # AGENTS.md, "não promete retorno").
         destaque_hero = None
+        faixa_top = []
         if pagina == 1 and sem_filtro_ativo and ordenar == "nota" and candidatos_pagina:
             destaque_hero = candidatos_pagina[0]
+            # Faixa de cotações (12/12): o Top 20 da lista, com a variação
+            # da última coleta. A página já leu o histórico dos 12 primeiros;
+            # aqui só os que faltam (sem rede, 2 leituras de disco cada).
+            faixa_top = todos[:20]
+            _resto = [c for c in faixa_top[len(candidatos_pagina):]
+                      if "tendencia" not in c]
+            if _resto:
+                _enriquecer_com_historico(_resto)
         resp = make_response(render_template(
             "index.html",
             candidatos=candidatos_pagina,
             destaque_hero=destaque_hero,
+            faixa_top=faixa_top,
             scan=scan,
             resumo_do_dia=resumo_do_dia,
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,

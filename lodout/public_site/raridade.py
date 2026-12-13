@@ -90,6 +90,31 @@ def raridade_titulo(item: dict) -> str:
     return "Raridade: " + _RARIDADE_LABELS[suf] if suf else ""
 
 
+# Nome curto da raridade para a etiqueta do cartão e do destaque (12/12,
+# identidade visual). Nomes da Steam em pt-BR; em inglês, os do jogo.
+# Tradução própria aqui: no dicionário geral "Secreto"/"Oculto" já são
+# selos das recompensas, com outro sentido.
+_RARIDADE_CURTA = {
+    "consumer": ("Consumidor", "Consumer"),
+    "industrial": ("Industrial", "Industrial"),
+    "milspec": ("Militar", "Mil-Spec"),
+    "restricted": ("Restrito", "Restricted"),
+    "classified": ("Secreto", "Classified"),
+    "covert": ("Oculto", "Covert"),
+    "dourado": ("Especial", "Special"),
+}
+
+
+def raridade_curta(classe: "str | None") -> str:
+    """'raridade-covert' -> 'Oculto' ('Covert' em inglês); '' se não houver."""
+    suf = (classe or "").removeprefix("raridade-")
+    par = _RARIDADE_CURTA.get(suf)
+    if not par:
+        return ""
+    from lodout.public_site import i18n
+    return par[1] if i18n.ingles() else par[0]
+
+
 def legenda_raridade() -> list:
     """As 7 raridades, na ordem (cinza -> dourado), pro popover de legenda
     perto da tabela -- lê de `_RARIDADE_LABELS` em vez de duplicar a

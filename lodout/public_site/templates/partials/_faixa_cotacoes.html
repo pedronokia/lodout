@@ -1,0 +1,34 @@
+{#- Faixa de cotações (12/12, identidade visual): os itens do Top 20 com o
+    preço e a variação da última coleta. Rola devagar só para quem não
+    pediu menos movimento (CSS); com redução de movimento, vira uma faixa
+    que se arrasta com o dedo. A 2ª cópia existe só para o laço contínuo:
+    fica escondida do leitor de tela e fora do Tab. Sem rede: só lê o que
+    a página já tem. -#}
+{% macro faixa_cotacoes(itens) %}
+{% set lista = itens|selectattr('price_fmt')|list %}
+{% if lista|length >= 4 %}
+<section class="faixa-cotacoes" aria-label="{{ t('Cotações do Top 20') }}">
+  <button type="button" class="faixa-cotacoes-pausar" data-faixa-pausar aria-pressed="false" hidden>{{ t('Pausar') }}</button>
+  <div class="faixa-cotacoes-janela">
+    <div class="faixa-cotacoes-trilho">
+      {% for copia in (0, 1) %}
+      <ul class="faixa-cotacoes-lista"{% if copia %} aria-hidden="true"{% endif %}>
+        {% for c in lista %}
+        <li class="faixa-cotacao {{ c.raridade_classe or '' }}">
+          <a class="faixa-cotacao-link" href="{{ url_for('item_detail', name=c.name) }}"{% if copia %} tabindex="-1"{% endif %}>
+            <span class="faixa-cotacao-nome" translate="no" title="{{ c.name_fmt }}">{{ (c.name_fmt or '').split(' (')[0] }}</span>
+            <span class="faixa-cotacao-preco">{{ c.price_fmt }}</span>
+            {% if c.tendencia in ("alta", "baixa") and c.variacao_pct is number %}
+            {% set _pct = "%.1f"|format(c.variacao_pct|abs) %}
+            <span class="faixa-cotacao-var faixa-cotacao-{{ c.tendencia }}"><span aria-hidden="true">{{ "▲" if c.tendencia == "alta" else "▼" }}</span><span class="visualmente-oculto">{{ t('subiu') if c.tendencia == "alta" else t('caiu') }}</span> {{ _pct if idioma == "en" else _pct|replace(".", ",") }}%</span>
+            {% endif %}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endmacro %}

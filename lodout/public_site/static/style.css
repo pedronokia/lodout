@@ -28636,3 +28636,264 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
 
 /* Logo do rodapé: a etiqueta em dourado (assinatura). */
 .rodape-marca-logo svg path:first-child { fill: var(--ouro); }
+
+/* ---- Home: faixa de cotações do Top 20 ----
+   Leve: só transform numa faixa, sem script de animação. Rola apenas com
+   prefers-reduced-motion: no-preference; para no hover, no foco e no
+   botão "Pausar" (que o app.js mostra). Com redução de movimento vira
+   uma faixa que se arrasta, sem a cópia duplicada. */
+.faixa-cotacoes {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-5);
+  padding: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-strong);
+}
+.faixa-cotacoes-janela {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.faixa-cotacoes-trilho {
+  display: flex;
+  width: max-content;
+}
+.faixa-cotacoes-lista {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.faixa-cotacao { display: flex; }
+.faixa-cotacao + .faixa-cotacao,
+.faixa-cotacoes-lista + .faixa-cotacoes-lista .faixa-cotacao:first-child {
+  border-left: 1px solid var(--border);
+}
+.faixa-cotacao-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 16px;
+  color: var(--text);
+  text-decoration: none;
+  font-family: var(--font-num);
+  font-size: var(--fs-2xs);
+  white-space: nowrap;
+}
+.faixa-cotacao-link:hover { background: var(--surface-hover); }
+.faixa-cotacao-link:focus-visible { outline-offset: -2px; }
+.faixa-cotacao-nome {
+  max-width: 26ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: color-mix(in srgb, var(--rar-cor, var(--text-muted)) 70%, #ffffff);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.faixa-cotacao-preco { color: var(--text-bright); font-weight: 600; }
+.faixa-cotacao-alta { color: var(--positive); font-weight: 700; }
+.faixa-cotacao-baixa { color: var(--danger); font-weight: 700; }
+.faixa-cotacoes-pausar {
+  flex: 0 0 auto;
+  margin-right: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-num);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: var(--rotulo-espaco);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.faixa-cotacoes-pausar:hover { color: var(--ouro); border-color: var(--ouro); }
+@keyframes faixa-rolar { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .faixa-cotacoes-trilho { animation: faixa-rolar 80s linear infinite; }
+  .faixa-cotacoes:hover .faixa-cotacoes-trilho,
+  .faixa-cotacoes:focus-within .faixa-cotacoes-trilho,
+  .faixa-cotacoes-pausada .faixa-cotacoes-trilho { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faixa-cotacoes-janela {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+    scrollbar-width: thin;
+  }
+  .faixa-cotacoes-lista[aria-hidden="true"] { display: none; }
+}
+
+/* ---- Home: abertura com o título forte e o destaque do dia ao lado ---- */
+.pagina-inicial .home-tese-titulo {
+  font-size: clamp(2.125rem, 3.9vw, 3.125rem);
+  font-weight: 850;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--text-bright);
+  text-wrap: balance;
+}
+.home-abertura-com-destaque {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--sp-6);
+  align-items: start;
+  margin-bottom: var(--sp-6);
+}
+.home-abertura-texto { min-width: 0; }
+@media (max-width: 900px) {
+  .home-abertura-com-destaque { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* O destaque: imagem protagonista com o brilho da raridade, título, motivos,
+   painel de preço (mono) e a nota com nome. */
+.home-abertura .hero-destaque {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "img img"
+    "topo topo"
+    "extra badge";
+  gap: var(--sp-4) var(--sp-4);
+  margin: 0;
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--rar-cor, var(--ouro));
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: left;
+}
+.home-abertura .hero-destaque::before { display: none; }
+.home-abertura .hero-destaque > .hero-base-topo { grid-area: topo; min-width: 0; }
+.home-abertura .hero-destaque > .hero-imagem {
+  grid-area: img;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: var(--sp-2) 0;
+  background: radial-gradient(50% 62% at 50% 55%, color-mix(in srgb, var(--rar-cor, var(--ouro)) 34%, transparent), transparent 74%);
+}
+.home-abertura .hero-destaque > .hero-badge {
+  grid-area: badge;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: static;
+}
+.home-abertura .hero-destaque > .hero-extra-bottom { grid-area: extra; min-width: 0; margin: 0; }
+.home-abertura .hero-destaque .hero-item-quadro {
+  flex: 0 0 auto;
+  width: min(100%, 300px);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.home-abertura .hero-destaque .hero-item-quadro img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
+}
+.home-abertura .hero-destaque .hero-title { font-size: clamp(1.375rem, 2.2vw, 1.75rem); }
+.home-abertura .hero-destaque .hero-badge .nota { width: 88px; height: 88px; }
+.home-abertura .hero-destaque .hero-badge .nota svg { width: 88px; height: 88px; }
+.home-abertura .hero-destaque .hero-badge .nota-numero {
+  font-family: var(--font-num);
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+.destaque-painel {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+}
+.destaque-painel-preco { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.destaque-painel-rotulo {
+  width: 100%;
+  font-family: var(--font-num);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: var(--rotulo-espaco);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.destaque-painel-valor {
+  font-family: var(--font-num);
+  font-size: clamp(1.625rem, 3vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.destaque-painel-var { font-family: var(--font-num); font-size: var(--fs-sm); }
+.destaque-painel-var-rotulo { font-family: var(--font-sans); font-weight: 400; color: var(--text-muted); }
+.destaque-painel-grafico { height: 40px; color: var(--text); }
+.destaque-painel-grafico svg,
+.destaque-painel-grafico .mini-sparkline { display: block; width: 100%; height: 40px; color: inherit; }
+.destaque-painel-grafico.sparkline-alta { color: var(--positive); }
+.destaque-painel-grafico.sparkline-baixa { color: var(--danger); }
+
+/* Etiqueta da raridade (cartão, destaque e item). */
+.cartao-item-raridade,
+.raridade-etiqueta {
+  display: inline-block;
+  font-family: var(--font-num);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: var(--rotulo-espaco);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--rar-cor, var(--text-muted)) 72%, #ffffff);
+}
+.raridade-etiqueta { justify-self: start; }
+.cartao-item-raridade { margin-bottom: 2px; }
+
+/* Cartões da vitrine: a raridade pinta a borda de cima e o brilho atrás da
+   imagem; preço maior em mono. */
+.grade-cards > .cartao-item {
+  border-top: 3px solid var(--rar-cor, var(--border-strong));
+  border-radius: 6px;
+}
+.grade-cards > .cartao-item .cartao-item-imagem {
+  background: radial-gradient(58% 52% at 50% 46%, color-mix(in srgb, var(--rar-cor, transparent) 30%, transparent), transparent 72%);
+}
+.grade-cards > .cartao-item .cartao-item-preco-valor {
+  font-family: var(--font-num);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text-bright);
+}
+.pagina-inicial .home-numero-principal .home-numero-valor { font-family: var(--font-num); }
+.pagina-inicial .home-numeros-detalhe summary { color: var(--text-muted); }
+.pagina-inicial .home-numeros-detalhe summary:hover { color: var(--ouro); }
+
+@media screen and (max-width: 640px) {
+  .faixa-cotacoes { margin-left: -16px; margin-right: -16px; }
+  .faixa-cotacao-link { padding: 8px 12px; }
+  .faixa-cotacao-nome { max-width: 16ch; }
+  .home-abertura .hero-destaque { padding: var(--sp-4); }
+  html body .home-abertura .hero-destaque .hero-item-quadro { width: min(100%, 240px); height: auto; aspect-ratio: 4 / 3; margin-top: 0; }
+  .home-abertura .hero-destaque .hero-badge .nota,
+  .home-abertura .hero-destaque .hero-badge .nota svg { width: 72px; height: 72px; }
+  .home-abertura .hero-destaque .hero-badge .nota-numero { font-size: 1.375rem; }
+}
+/* Motivo do cartão: fio neutro (o dourado era um por cartão, demais). */
+.detalhe-motivo,
+.detalhe-motivo-cartao { border-left-color: var(--border-strong); }
+.detalhe-motivo-cartao .dica-expandir { color: var(--text-muted); }
+.detalhe-motivo-cartao summary:hover .dica-expandir { color: var(--ouro); }

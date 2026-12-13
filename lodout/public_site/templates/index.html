@@ -187,6 +187,7 @@
       {% endif %}
     </div>
     <div class="cartao-item-corpo">
+      {% if c.raridade_classe and c.raridade_classe|raridade_curta %}<span class="cartao-item-raridade" title="{{ c.raridade_titulo|trad if c.raridade_titulo else '' }}">{{ c.raridade_classe|raridade_curta }}</span>{% endif %}
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</a>
       <details class="detalhe-motivo detalhe-motivo-cartao" aria-expanded="false">
         <summary>
@@ -249,6 +250,7 @@
       </div>
     </div>
     <div class="cartao-item-corpo">
+      {% if c.raridade_classe and c.raridade_classe|raridade_curta %}<span class="cartao-item-raridade" title="{{ c.raridade_titulo|trad if c.raridade_titulo else '' }}">{{ c.raridade_classe|raridade_curta }}</span>{% endif %}
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</a>
       <p class="detalhe-motivo-cartao cartao-item-a-venda">{% if c.score is not none and c.motivo_catalogo %}{{ c.motivo_catalogo|motivo_fmt }} · {% endif %}{{ t('{n} à venda na Steam', n=c.a_venda|trad) }}</p>
       <div class="cartao-item-rodape">
@@ -321,7 +323,10 @@
        quem chegava pela 1ª vez via só o ícone e um cartão de cápsula, sem
        saber o que é o Lodout (revisão 17/11). Agora é a tese em uma
        linha, com o link para o Método. #}
+    {% if faixa_top %}{% from "partials/_faixa_cotacoes.html" import faixa_cotacoes %}{{ faixa_cotacoes(faixa_top) }}{% endif %}
     <header class="home-tese">
+      <div class="home-abertura{{ ' home-abertura-com-destaque' if destaque_hero else '' }}">
+      <div class="home-abertura-texto">
       <h1 class="home-tese-titulo">{{ th('Antes de comprar uma skin de <span class="sem-quebra">Counter-Strike 2</span>, entenda o preço dela') }}</h1>
       {# Apresentação (11/12, pedido do usuário): promessa, três números
          verificáveis e "Como funciona" em 3 passos. Compacta: no celular
@@ -339,6 +344,64 @@
         <a class="botao-contorno" href="{{ url_for('ranking_page') }}">{{ t('Ver o Ranking') }}</a>
       </div>
       <p class="home-tese-aviso aviso-caixa aviso-atencao"><span class="aviso-caixa-icone" aria-hidden="true">{{ icone("aviso") }}</span><span>{{ t('O Lodout') }} <strong>{{ t('não vende, compra nem intermedia skins') }}</strong>{{ t(', e a nota não é previsão nem promessa de lucro.') }}{% if ns_risco.tem %} {{ t('O selo de risco indica possível alta artificial.') }}{% endif %}</span></p>
+      </div>
+    {% if destaque_hero %}
+      {% from "partials/_hero_base.html" import hero_base %}
+      {#- Painel do destaque (12/12, identidade): preço grande em mono, a
+          variação da última coleta, o mini-gráfico das últimas coletas e a
+          raridade do item. Só o que o cartão já mostra, maior. -#}
+      {% set painel_destaque %}
+      <div class="destaque-painel">
+        <div class="destaque-painel-preco">
+          <span class="destaque-painel-rotulo">{{ t('Preço') }}</span>
+          <span class="destaque-painel-valor">{{ destaque_hero.price_fmt }}</span>
+          {% if destaque_hero.tendencia in ("alta", "baixa") and destaque_hero.variacao_pct is number %}
+          {% set _pct = "%.1f"|format(destaque_hero.variacao_pct|abs) %}{% set _pct = (_pct if idioma == "en" else _pct|replace(".", ",")) ~ "%" %}
+          <span class="destaque-painel-var faixa-cotacao-{{ destaque_hero.tendencia }}"><span aria-hidden="true">{{ "▲" if destaque_hero.tendencia == "alta" else "▼" }}</span><span class="visualmente-oculto">{{ t('subiu') if destaque_hero.tendencia == "alta" else t('caiu') }}</span> {{ _pct }} <span class="destaque-painel-var-rotulo">{{ t('na última coleta') }}</span></span>
+          {% endif %}
+        </div>
+        {% if destaque_hero.sparkline %}
+        <div class="destaque-painel-grafico sparkline-{{ destaque_hero.tendencia or 'estavel' }}" role="img" aria-label="{{ t('Preço nas últimas 20 coletas') }}">{{ destaque_hero.sparkline|safe }}</div>
+        {% endif %}
+        {% if destaque_hero.raridade_classe and destaque_hero.raridade_classe|raridade_curta %}
+        <span class="raridade-etiqueta {{ destaque_hero.raridade_classe }}" title="{{ destaque_hero.raridade_titulo|trad if destaque_hero.raridade_titulo else '' }}">{{ destaque_hero.raridade_classe|raridade_curta }}</span>
+        {% endif %}
+      </div>
+      {% endset %}
+      {#- title_tag h2 (bloco 79, 04/12): o h1 da home é a tese ("Entenda o
+          mercado de skins de Counter-Strike 2"); dois h1 confundiam leitor de
+          tela e buscador. O visual vem da classe .hero-title, igual. #}
+      {{ hero_base(
+          title=destaque_hero.name_fmt|titulo_com_desgaste,
+          subtitle=(t("Destaque de {dia}, a última coleta", dia=destaque_dia|trad) if destaque_dia else none) if destaque_hero.reasons else ((t("Destaque de {dia}, a última coleta · ", dia=destaque_dia|trad) if destaque_dia else "") ~ t("Sem fator em destaque")),
+          reasons=(destaque_hero.reasons[:3] if destaque_hero.reasons else none),
+          reasons_link=(url_for('item_detail', name=destaque_hero.name) ~ '#por-que') if destaque_hero.reasons else none,
+          eyebrow=t("Destaque do dia"),
+          image={
+              'url': destaque_hero.icon_url,
+              'url_2x': destaque_hero.icon_url_2x or destaque_hero.icon_url,
+              'alt': '',
+              'classe': destaque_hero.raridade_classe,
+              'width': 260,
+              'height': 260,
+              'fetchpriority': 'high',
+              'decoding': 'async'
+          } if destaque_hero.icon_url else none,
+          badge={
+              'score': destaque_hero.score,
+              'classe': destaque_hero.score|nota_classe,
+              'label': t('Nota')
+          },
+          layout="centered",
+          variant="destaque",
+          classes_extra=destaque_hero.raridade_classe or "",
+          extra_content=painel_destaque,
+          title_tag="h2",
+          title_link=url_for('item_detail', name=destaque_hero.name),
+          title_link_attrs='translate="no"'
+      ) }}
+{% endif %}
+      </div>
       {% if scan %}
       <dl class="home-numeros">
         <div class="home-numero home-numero-principal">
@@ -382,39 +445,6 @@
     </header>
     {% include "partials/_aviso_reserva.html" %}
 
-    {% if destaque_hero %}
-    {% from "partials/_hero_base.html" import hero_base %}
-    {#- title_tag h2 (bloco 79, 04/12): o h1 da home é a tese ("Entenda o
-        mercado de skins de Counter-Strike 2"); dois h1 confundiam leitor de
-        tela e buscador. O visual vem da classe .hero-title, igual. #}
-    {{ hero_base(
-        title=destaque_hero.name_fmt|titulo_com_desgaste,
-        subtitle=(t("Destaque de {dia}, a última coleta", dia=destaque_dia|trad) if destaque_dia else none) if destaque_hero.reasons else ((t("Destaque de {dia}, a última coleta · ", dia=destaque_dia|trad) if destaque_dia else "") ~ t("Sem fator em destaque")),
-        reasons=(destaque_hero.reasons[:3] if destaque_hero.reasons else none),
-        reasons_link=(url_for('item_detail', name=destaque_hero.name) ~ '#por-que') if destaque_hero.reasons else none,
-        eyebrow=t("Destaque do dia"),
-        image={
-            'url': destaque_hero.icon_url,
-            'url_2x': destaque_hero.icon_url_2x or destaque_hero.icon_url,
-            'alt': '',
-            'classe': destaque_hero.raridade_classe,
-            'width': 260,
-            'height': 260,
-            'fetchpriority': 'high',
-            'decoding': 'async'
-        } if destaque_hero.icon_url else none,
-        badge={
-            'score': destaque_hero.score,
-            'classe': destaque_hero.score|nota_classe,
-            'label': t('Nota')
-        },
-        layout="centered",
-        variant="destaque",
-        title_tag="h2",
-        title_link=url_for('item_detail', name=destaque_hero.name),
-        title_link_attrs='translate="no"'
-    ) }}
-{% endif %}
 
     {% if (proximo_scan and not scan_desatualizado) or resumo_do_dia %}
     {# Estado da coleta numa linha leve (2026-11-14). Desde 11/12 os números
