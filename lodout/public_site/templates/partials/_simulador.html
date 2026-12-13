@@ -1,10 +1,12 @@
 {% from "partials/_icons.html" import icone %}
+{% from "partials/_ui.html" import rotulo %}
 {#- Simulador de compra (revisão 21/11, pedido do usuário: página do item
     bem mais enxuta). Usado na página do item com nota e na do catálogo.
     Precisa de: item.price, preco_empate, encomenda_sugestao (mapping ou
     None), fila_encomenda (opcional) e taxa_steam_pct. -#}
 {% if preco_empate %}
 <section class="conta-revenda simulador-unico" aria-labelledby="titulo-simulador">
+  {{ rotulo(t('Ferramenta')) }}
   <h2 class="conta-revenda-titulo" id="titulo-simulador">{{ t('Simular compra') }}</h2>
   {% if encomenda_sugestao is mapping %}
   <p class="simulador-sugestao">{{ t('Sugestão: R$ 0,01 acima da maior') }} <a href="{{ url_for('glossario') }}#termo-encomenda">{{ t('encomenda') }}</a> ({{ encomenda_sugestao.maior_fmt }}{% if encomenda_sugestao.pedidos %} · {{ tn('{n} pedido', '{n} pedidos', encomenda_sugestao.pedidos, n="{:,}".format(encomenda_sugestao.pedidos).replace(",", "," if idioma == "en" else ".")) }}{% endif %}{% if preco_coletado_txt %}, {{ preco_coletado_txt|trad }}{% endif %}).</p>

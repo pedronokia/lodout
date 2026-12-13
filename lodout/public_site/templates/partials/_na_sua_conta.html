@@ -1,7 +1,9 @@
+{% from "partials/_ui.html" import rotulo %}
 {# Página do item: o que a pessoa logada tem deste item (2026-11-15).
    Dados pessoais: item_detail marca a resposta como privada. #}
 {% if na_conta %}
 <section class="na-sua-conta" aria-labelledby="titulo-na-conta">
+  {{ rotulo(t('Conta')) }}
   <h2 class="na-sua-conta-titulo" id="titulo-na-conta">{{ t('Na sua conta') }}</h2>
   {% if na_conta.unidades %}
   <p class="na-sua-conta-texto">{{ th(tn('Você tem <strong>{n}</strong> unidade deste item.', 'Você tem <strong>{n}</strong> unidades deste item.', na_conta.unidades)) }}{% if na_conta.anunciado_unid %} {% if na_conta.anunciado_unid == na_conta.unidades %}{{ t("Ela está anunciada no Mercado") if na_conta.unidades == 1 else t("As {n} estão anunciadas no Mercado", n=na_conta.unidades) }}{% else %}{{ tn("{n} está anunciada no Mercado", "{n} estão anunciadas no Mercado", na_conta.anunciado_unid) }}{% endif %}{% if na_conta.anuncio_fmt %} {{ t('por {preco}', preco=na_conta.anuncio_fmt) }}{{ t(" cada") if na_conta.anunciado_unid > 1 else "" }}{% endif %}.{% endif %}</p>

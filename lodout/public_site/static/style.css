@@ -29808,3 +29808,304 @@ html body .grafico-duplo .grafico-duplo-grade,
 html body .grafico-duplo-lacuna line { vector-effect: non-scaling-stroke; }
 html body .grafico-duplo .grafico-duplo-linha-preco { stroke-width: 2px; }
 html body .grafico-duplo .grafico-duplo-linha-nota { stroke-width: 1.75px; }
+
+/* 2. Título do item: o "|" é texto calmo (sem a barra solta, que mudava
+   de tamanho e subia da linha) e a raridade vira uma linha de texto com o
+   ponto na cor do jogo, sem a pílula sozinha embaixo do desgaste. */
+html body .hero-item .titulo-item .titulo-pipe {
+  display: inline;
+  font-size: 1em;
+  opacity: 1;
+  vertical-align: baseline;
+  color: var(--text-muted);
+  font-weight: 300;
+}
+html body .hero-item .titulo-item .titulo-desgaste { margin-top: 6px; }
+html body .hero-item p.hero-subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: color-mix(in srgb, var(--rar-cor, var(--text-muted)) 50%, #ffffff);
+}
+html body .hero-item p.hero-subtitle::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--rar-cor, var(--text-muted));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rar-cor, var(--text-muted)) 22%, transparent);
+}
+
+/* 3. Botões do item: a ação principal (ver no Mercado da Steam) é cheia
+   em tom claro (o dourado fica para a marca e o "Salvar alerta"); as
+   outras quatro são contornadas e do mesmo tamanho. No computador largo,
+   uma fileira; abaixo disso, a principal numa linha e as quatro numa
+   grade de 4 (ou 2x2 no celular), sem botão sozinho na segunda linha. */
+html body .hero-item .hero-acoes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 40rem;
+  margin-top: var(--sp-5, 20px);
+}
+html body .hero-item .hero-acoes > * {
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  white-space: nowrap;
+}
+html body .hero-item .hero-acoes > :first-child { grid-column: 1 / -1; }
+/* Coluna estreita (tablet, com a imagem ao lado): 2x2 em vez de 4. */
+html body .hero-item .hero-base-topo { container-type: inline-size; }
+@container (max-width: 520px) {
+  html body .hero-item .hero-acoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  html body .hero-item .hero-acoes {
+    grid-template-columns: auto repeat(4, auto);
+    max-width: none;
+    width: auto;
+    justify-content: start;
+  }
+  html body .hero-item .hero-acoes > :first-child { grid-column: auto; }
+}
+html body .hero-item .hero-acoes > a.botao-contorno:first-child {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: var(--text-bright);
+  font-weight: 600;
+  padding-inline: 18px;
+}
+html body .hero-item .hero-acoes > a.botao-contorno:first-child:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+@media screen and (max-width: 640px) {
+  html body .hero-item .hero-acoes { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
+}
+
+/* 4. Resumo rápido do item numa grade: Nota | Preço | Caixa | Risco em
+   cima de Liquidez. As divisórias são o fundo da grade (1 px entre as
+   células), então nenhuma coluna fica com um vão embaixo. */
+/* `!important` só para vencer o bloco antigo "Ficha Técnica", que usa
+   `display: flex !important` e fundo transparente com `!important`. */
+html body main.pagina-item section.resumo-cards.resumo-cards-item {
+  display: grid !important;
+  grid-template-columns: auto minmax(12rem, 1.2fr) minmax(12rem, 1.5fr) minmax(10rem, 1fr);
+  grid-auto-flow: row dense;
+  gap: 1px;
+  padding: 0;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+html body main.pagina-item section.resumo-cards.resumo-cards-item > * {
+  margin: 0;
+  min-width: 0;
+  max-width: none;
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--surface) !important;
+}
+html body main.pagina-item section.resumo-cards.resumo-cards-item > .card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 16px 20px;
+  flex: none;
+  grid-column: auto;
+  grid-row: auto;
+  min-height: 0 !important;
+}
+html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-nota-destaque { grid-row: span 2; align-items: center; padding-inline: 24px; }
+html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-nota-destaque ~ .card:not(.card-risco):not(.card-liquidez):not(.card-aposentada) { grid-row: span 2; }
+html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-risco { grid-column: 4; }
+html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-liquidez { grid-column: 4; }
+html body main.pagina-item section.resumo-cards.resumo-cards-item:not(:has(> .card-liquidez)) > .card-risco { grid-row: span 2; }
+html body main.pagina-item section.resumo-cards.resumo-cards-item:has(> .card-aposentada) > .card-caixa { grid-row: span 1; }
+html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-aposentada { grid-column: 3; }
+html body main.pagina-item section.resumo-cards.resumo-cards-item > :not(.card) {
+  grid-column: 1 / -1;
+  padding: 12px 20px;
+}
+html body main.pagina-item section.resumo-cards.resumo-cards-item > .aviso-caixa { padding: 12px 20px; }
+html body main.pagina-item section.resumo-cards.resumo-cards-item .card-sub { line-height: 1.45; }
+html body main.pagina-item section.resumo-cards.resumo-cards-item .card-sub .sem-quebra { white-space: nowrap; }
+/* O preço da loja parceira é dado, não ação: texto claro, sem dourado. */
+html body main.pagina-item section.resumo-cards.resumo-cards-item a.card-preco-loja {
+  color: var(--text-bright);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+@media (max-width: 899px) {
+  html body main.pagina-item section.resumo-cards.resumo-cards-item {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  }
+  html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-nota-destaque ~ .card:not(.card-risco):not(.card-liquidez):not(.card-aposentada) { grid-row: span 1; }
+  html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-risco { grid-column: 2; }
+  html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-liquidez { grid-column: 3; }
+  html body main.pagina-item section.resumo-cards.resumo-cards-item:not(:has(> .card-liquidez)) > .card-risco { grid-row: auto; grid-column: 2 / -1; }
+  html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-aposentada { grid-column: 2 / -1; }
+}
+@media screen and (max-width: 640px) {
+  html body main.pagina-item section.resumo-cards.resumo-cards-item {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+  html body main.pagina-item section.resumo-cards.resumo-cards-item > .card { padding: 14px 16px; }
+  html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-nota-destaque { grid-row: auto; padding-inline: 16px; }
+  html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-caixa { grid-column: 1 / -1; }
+  html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-risco { grid-column: 1; }
+  html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-liquidez { grid-column: 2; }
+  html body main.pagina-item section.resumo-cards.resumo-cards-item:not(:has(> .card-liquidez)) > .card-risco { grid-column: 1 / -1; }
+  html body main.pagina-item section.resumo-cards.resumo-cards-item > .card-aposentada { grid-column: 1 / -1; }
+  html body main.pagina-item section.resumo-cards.resumo-cards-item > :not(.card) { padding: 12px 16px; }
+}
+/* Celular: o nome usa a largura toda; a raridade e a imagem (pequena)
+   dividem a linha de baixo, e os botões vêm logo depois. Antes a imagem
+   ocupava ~180 px depois dos botões e a nota só aparecia rolando. */
+@media screen and (max-width: 640px) {
+  html body section.hero-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 112px;
+    column-gap: 12px;
+    align-items: center;
+    padding: 20px 20px 18px;
+    min-height: 0;
+    row-gap: 0;
+    position: relative;
+  }
+  html body section.hero-item > .hero-item-glow { position: absolute; inset: 0; pointer-events: none; }
+  html body main.pagina-item > p:has(> .link-com-seta):first-of-type { margin: 4px 0 12px; }
+  html body section.hero-item > .hero-base-topo,
+  html body section.hero-item .hero-base-titulos { display: contents; }
+  html body section.hero-item .titulo-item { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+  html body section.hero-item p.hero-subtitle { grid-column: 1; grid-row: 2; margin: 0; align-self: center; }
+  html body section.hero-item > .hero-imagem {
+    grid-column: 2;
+    grid-row: 2;
+    width: 112px;
+    height: auto;
+    min-height: 0;
+    margin: 4px 0 0;
+    padding: 0;
+  }
+  html body section.hero-item > .hero-imagem .hero-item-quadro { width: 112px; height: 84px; }
+  html body section.hero-item .hero-acoes { grid-column: 1 / -1; grid-row: 3; margin-top: 14px; }
+}
+
+/* 5. Ritmo das seções do item: todo bloco tem o mesmo respiro por dentro,
+   rótulo pequeno em cima e título alinhado à esquerda, com a mesma
+   distância até o conteúdo. A ação do bloco (períodos, "Comparar
+   todos") fica à direita do título, na mesma linha, em vez de abrir um
+   vão embaixo dele. */
+html body main.pagina-item :is(.item-historico-card, .item-vendas-card, .alerta-local-card, .item-desgastes-card, section.conta-revenda, section.na-sua-conta, section.onde-comprar) {
+  padding: 24px;
+  margin: 0 0 20px;
+}
+html body main.pagina-item :is(.item-historico-topo, .item-desgastes-topo, .alerta-local-titulo-grupo) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 0;
+  margin: 0 0 14px;
+  padding: 0;
+  text-align: left;
+}
+html body main.pagina-item :is(.item-historico-topo, .item-desgastes-topo, .alerta-local-titulo-grupo) > .secao-rotulo { grid-column: 1 / -1; }
+html body main.pagina-item :is(.item-historico-topo, .item-desgastes-topo, .alerta-local-titulo-grupo) > h2 {
+  grid-column: 1;
+  margin: 0;
+  text-align: left;
+  justify-self: start;
+}
+html body main.pagina-item :is(.item-historico-topo, .item-desgastes-topo, .alerta-local-titulo-grupo) > :not(h2):not(.secao-rotulo) {
+  grid-column: 2;
+  margin: 0;
+  justify-self: end;
+}
+html body main.pagina-item .alerta-local-cabecalho { display: block; margin: 0 0 14px; text-align: left; }
+html body main.pagina-item .alerta-local-cabecalho .alerta-local-titulo-grupo { margin-bottom: 4px; }
+html body main.pagina-item .alerta-local-cabecalho .alerta-local-sub { margin: 0; text-align: left; }
+html body main.pagina-item .secao-rotulo { margin: 0 0 4px; }
+html body main.pagina-item :is(.item-historico-card, .item-vendas-card, .alerta-local-card, .item-desgastes-card, section.conta-revenda, section.na-sua-conta, section.onde-comprar) h2 {
+  margin: 0 0 14px;
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+  text-align: left;
+}
+html body main.pagina-item :is(.item-historico-topo, .item-desgastes-topo, .alerta-local-titulo-grupo) h2 { margin: 0; }
+html body main.pagina-item :is(.item-parecidos-lista, .item-desgastes-lista) { margin: 0; }
+html body main.pagina-item .item-desgastes-card > :is(ul, .tabela-desgastes-wrap) { margin-top: 0; }
+@media screen and (max-width: 640px) {
+  html body main.pagina-item :is(.item-historico-card, .item-vendas-card, .alerta-local-card, .item-desgastes-card, section.conta-revenda, section.na-sua-conta, section.onde-comprar) {
+    padding: 20px 16px;
+  }
+  html body main.pagina-item :is(.item-historico-topo, .item-desgastes-topo, .alerta-local-titulo-grupo) { grid-template-columns: minmax(0, 1fr); }
+  html body main.pagina-item :is(.item-historico-topo, .item-desgastes-topo, .alerta-local-titulo-grupo) > :not(h2):not(.secao-rotulo) {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    margin-top: 10px;
+  }
+}
+
+/* "Por quê": cada linha do tamanho do que diz. A coluna de leitura fica
+   em 46rem (antes as linhas iam de borda a borda com uma frase curta) e
+   o respiro vertical cai de ~14 para 9 px. */
+html body main.pagina-item ul.lista-breakdown.lista-motivos {
+  max-width: 46rem;
+  gap: 6px;
+}
+html body main.pagina-item ul.lista-breakdown.lista-motivos > li {
+  padding: 9px 14px;
+  min-height: 0;
+  gap: 12px;
+  align-items: center;
+}
+html body main.pagina-item :is(.item-historico-topo, .item-desgastes-topo, .alerta-local-titulo-grupo) { grid-auto-flow: row dense; }
+/* Tabela de vendas do dia: 3 colunas curtas, numa largura de leitura. */
+html body main.pagina-item .tabela-vendas-wrap { max-width: 34rem; }
+/* Preço das lojas é dado, não ação: claro e em mono, sem dourado; o
+   "Ver ofertas" é link de leitura. O dourado fica no botão da loja. */
+html body main.pagina-item .onde-comprar .parceiro-compra-valor { color: var(--text-bright); }
+html body main.pagina-item .onde-comprar .parceiro-compra-acao {
+  color: var(--text-bright);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+html body main.pagina-item :is(.item-historico-card, .item-vendas-card, .alerta-local-card, .item-desgastes-card, section.conta-revenda, section.na-sua-conta, section.onde-comprar) { row-gap: 0; }
+html body main.pagina-item .item-historico-card .item-historico-meta { margin: 0 0 12px; }
+/* Célula do desgaste atual: destaque neutro (borda clara), sem dourado. */
+html body main.pagina-item .tabela-desgastes-celula.atual {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.07);
+}
+html body main.pagina-item .item-historico-legenda-rodape { margin: 14px 0 0; max-width: 46rem; }
+html body main.pagina-item .item-vendas-resumo { margin: 0 0 12px; }
+html body main.pagina-item .item-desgastes-card :is(.item-desgastes-lista, .item-parecidos-lista) > li { margin: 0; }
+html body main.pagina-item .item-desgastes-card :is(.item-desgastes-lista, .item-parecidos-lista) { gap: 8px; }
+/* Simulador no celular: os dois cartões (venda mínima, lucro) um embaixo
+   do outro; lado a lado, a frase de baixo encostava na borda. */
+@media screen and (max-width: 640px) {
+  html body .simulador-unico .simulador-metricas-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  html body .simulador-unico .simulador-metrica-card { padding: 14px 16px; }
+}

@@ -1007,6 +1007,7 @@ TEXTOS: "dict[str, str]" = {
     # Reforma visual (12/12): rótulos de seção, faixa da nota, trade-up
     'Mercado': 'Market',
     'Ferramenta': 'Tool',
+    'Jogo': 'Game',
     'forte': 'strong',
     'neutra': 'neutral',
     'fraca': 'weak',

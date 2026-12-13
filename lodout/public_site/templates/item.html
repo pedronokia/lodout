@@ -121,7 +121,7 @@
       </div>
       {% endif %}
       {% if tempo_aposentadoria %}
-      <div class="card"><span class="card-label">{{ t('Aposentada há') }}</span><span class="card-valor">{{ tempo_aposentadoria|trad }}</span></div>
+      <div class="card card-aposentada"><span class="card-label">{{ t('Aposentada há') }}</span><span class="card-valor">{{ tempo_aposentadoria|trad }}</span></div>
       {% endif %}
       {#- O que falta na nota (11/12): visível, sem depender de passar o
           mouse no selo (no celular o `title` não aparecia). -#}
@@ -324,6 +324,7 @@
     {% if itens_parecidos %}
     <section class="card item-desgastes-card item-parecidos-card" aria-labelledby="titulo-itens-parecidos">
       <div class="item-desgastes-topo">
+        {{ rotulo(t('Mercado')) }}
         <h2 class="item-desgastes-titulo" id="titulo-itens-parecidos">{{ t('Itens parecidos') }}</h2>
       </div>
       <ul class="item-parecidos-lista">
@@ -345,6 +346,7 @@
     {% if similares_comparar %}
     <section class="card item-desgastes-card item-similares-card" aria-labelledby="titulo-similares-comparar">
       <div class="item-desgastes-topo">
+        {{ rotulo(t('Mercado')) }}
         <h2 class="item-desgastes-titulo" id="titulo-similares-comparar">{{ t('Comparar na mesma faixa de preço') }}</h2>
         {% if url_comparar_similares %}
         <a class="link-com-seta item-desgastes-comparar" href="{{ url_comparar_similares }}">{{ t('Comparar todos') }} {{ icone("seta-direita") }}</a>
@@ -367,6 +369,7 @@
     {% endif %}
 
     {% if eventos_jogo %}
+    {{ rotulo(t('Jogo')) }}
     <h2 class="secao-titulo">{{ t('Mudanças no jogo') }}</h2>
     <ol class="lista-novidades">
       {% for ev in eventos_jogo %}
