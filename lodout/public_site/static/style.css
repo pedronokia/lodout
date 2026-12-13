@@ -98,6 +98,11 @@
   --ouro: #F5C318;
   --ouro-claro: #FFD54A;
   --ouro-suave: rgba(245, 195, 24, 0.12);
+  /* Assinatura (13/12): chanfro dos cantos e grade do fundo. */
+  --chanfro: 12px;
+  --chanfro-p: 8px;
+  --grade-linha: rgba(255, 255, 255, 0.028);
+  --grade-passo: 32px;
   --texto-sobre-ouro: #0A0A0C;
   --link-linha: rgba(232, 230, 225, 0.38);
   --rotulo-espaco: 0.12em;
@@ -29167,4 +29172,71 @@ button.botao-primario:hover {
 .num-sep {
   display: inline-block;
   margin-inline: -0.12em;
+}
+
+
+/* =====================================================================
+   Identidade, rodada de assinatura (13/12, pedido do usuário).
+   ===================================================================== */
+
+/* 1. Corte angular: o chanfro da etiqueta "lodout" (canto de cima à
+   esquerda e de baixo à direita) vira o gesto de cartões, botões e
+   painéis. Com corner-shape a borda e o anel de foco seguem o corte; sem
+   ele, clip-path recorta o mesmo desenho e o foco vai para dentro. */
+@supports (corner-shape: bevel) {
+  html body :is(.card, .cartao-item, .hero-destaque, .destaque-painel, .home-numero, .home-passos > li, .aviso-caixa, .mini-cartao, .guia-card, .glossario-card, .simulador-metrica-card, .metodo-achado-card, .recompensa-card, .fav-semana-card, .fav-mudou-card, .item-vendas-card, .item-historico-card, .item-desgastes-card, .tabela-wrap, .hero-item, .resumo-cards > *, .tradeup-resumo-cards > *, .lista-breakdown > li, .detalhe-motivo-cartao, .menu-exibicao-painel, .menu-conta-lista, .status-coleta) {
+    border-radius: var(--chanfro) 0 var(--chanfro) 0;
+    corner-shape: bevel;
+  }
+  html body :is(.botao-primario, .botao-contorno, .botao-acao, .aba-categoria, .topo-busca-grupo, .exibicao-pill, .conta-link-entrar, .entrar-com-steam, .faixa-cotacoes-pausar, .paginacao-numero, .barra-acao-pill, .popover-legenda-toggle, .seletor-visao, .seletor-ordenar, .comparar-rotulo, .botao-favorito, .botao-copiar) {
+    border-radius: var(--chanfro-p) 0 var(--chanfro-p) 0;
+    corner-shape: bevel;
+  }
+}
+@supports not (corner-shape: bevel) {
+  html body :is(.card, .cartao-item, .hero-destaque, .destaque-painel, .home-numero, .home-passos > li, .aviso-caixa, .mini-cartao, .guia-card, .glossario-card, .simulador-metrica-card, .metodo-achado-card, .recompensa-card, .fav-semana-card, .fav-mudou-card, .item-vendas-card, .item-historico-card, .item-desgastes-card, .tabela-wrap, .hero-item, .resumo-cards > *, .tradeup-resumo-cards > *, .lista-breakdown > li, .detalhe-motivo-cartao, .menu-exibicao-painel, .menu-conta-lista, .status-coleta) {
+    border-radius: 0;
+    clip-path: polygon(var(--chanfro) 0, 100% 0, 100% calc(100% - var(--chanfro)), calc(100% - var(--chanfro)) 100%, 0 100%, 0 var(--chanfro));
+  }
+  html body :is(.botao-primario, .botao-contorno, .botao-acao, .aba-categoria, .topo-busca-grupo, .exibicao-pill, .conta-link-entrar, .entrar-com-steam, .faixa-cotacoes-pausar, .paginacao-numero, .barra-acao-pill, .popover-legenda-toggle, .seletor-visao, .seletor-ordenar, .comparar-rotulo, .botao-favorito, .botao-copiar) {
+    border-radius: 0;
+    clip-path: polygon(var(--chanfro-p) 0, 100% 0, 100% calc(100% - var(--chanfro-p)), calc(100% - var(--chanfro-p)) 100%, 0 100%, 0 var(--chanfro-p));
+  }
+  html body :is(.botao-primario, .botao-contorno, .botao-acao, .aba-categoria, .topo-busca-grupo, .exibicao-pill, .conta-link-entrar, .entrar-com-steam, .faixa-cotacoes-pausar, .paginacao-numero, .barra-acao-pill, .popover-legenda-toggle, .seletor-visao, .seletor-ordenar, .comparar-rotulo, .botao-favorito, .botao-copiar):focus-visible,
+  html body :is(.card, .cartao-item, .hero-destaque, .destaque-painel, .home-numero, .home-passos > li, .aviso-caixa, .mini-cartao, .guia-card, .glossario-card, .simulador-metrica-card, .metodo-achado-card, .recompensa-card, .fav-semana-card, .fav-mudou-card, .item-vendas-card, .item-historico-card, .item-desgastes-card, .tabela-wrap, .hero-item, .resumo-cards > *, .tradeup-resumo-cards > *, .lista-breakdown > li, .detalhe-motivo-cartao, .menu-exibicao-painel, .menu-conta-lista, .status-coleta):focus-visible,
+  html body :is(.card, .cartao-item, .hero-destaque, .destaque-painel, .home-numero, .home-passos > li, .aviso-caixa, .mini-cartao, .guia-card, .glossario-card, .simulador-metrica-card, .metodo-achado-card, .recompensa-card, .fav-semana-card, .fav-mudou-card, .item-vendas-card, .item-historico-card, .item-desgastes-card, .tabela-wrap, .hero-item, .resumo-cards > *, .tradeup-resumo-cards > *, .lista-breakdown > li, .detalhe-motivo-cartao, .menu-exibicao-painel, .menu-conta-lista, .status-coleta):focus-within :focus-visible { outline-offset: -3px; }
+}
+
+/* 2. Grade fina no preto: duas linhas de 1 px a cada 32 px, quase
+   invisíveis (2,8% de branco). Só gradientes, sem imagem. */
+body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grade-linha) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grade-linha) 1px, transparent 1px);
+  background-size: var(--grade-passo) var(--grade-passo);
+  background-position: -1px -1px;
+}
+
+/* 4. Espectro das raridades acima do rodapé, no site inteiro: as cores do
+   jogo em sequência (Consumidor, Militar, Restrito, Secreto, Oculto,
+   Especial). */
+footer.rodape { position: relative; }
+footer.rodape::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg,
+    #b0c3d9 0 16.66%, #4b69ff 16.66% 33.33%, #8847ff 33.33% 50%,
+    #d32ce6 50% 66.66%, #eb4b4b 66.66% 83.33%, #e4ae39 83.33% 100%);
+  pointer-events: none;
+}
+
+/* 5. Marca maior no topo. */
+header.topo .logo-topo .logo-marca svg { height: 40px; }
+@media screen and (max-width: 640px) {
+  header.topo .logo-topo .logo-marca svg { height: 30px; }
 }
