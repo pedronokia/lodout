@@ -2219,19 +2219,28 @@ def create_app() -> Flask:
             if cx:
                 skins_por_caixa[cx] = skins_por_caixa.get(cx, 0) + 1
 
+        # Contagem (13/12): só conta como "Drop ativo" o que o registro das
+        # caixas diz que está no drop (status "active"). Pacotes de lembrança,
+        # caixas de música e de grafite, patches e caixa sem registro iam
+        # para "Drop ativo" por exclusão (133 de 170); agora ficam em "Outros".
         total_ativas = 0
         total_descontinuadas = 0
+        total_outras = 0
         for cx in caixas:
             nome = cx.get("name") or ""
             st = cases.case_status(nome)
             eh_desc = bool(st.get("is_discontinued")) or st.get("status") in ("discontinued", "rare")
-            cx["caixa_status"] = "descontinuada" if eh_desc else "ativa"
+            if eh_desc:
+                cx["caixa_status"] = "descontinuada"
+                total_descontinuadas += 1
+            elif st.get("status") == "active":
+                cx["caixa_status"] = "ativa"
+                total_ativas += 1
+            else:
+                cx["caixa_status"] = "outra"
+                total_outras += 1
             cx["caixa_ano"] = st.get("year") or 0
             cx["caixa_skins_n"] = max(skins_por_caixa.get(nome, 0), cases.skins_in_case(nome))
-            if eh_desc:
-                total_descontinuadas += 1
-            else:
-                total_ativas += 1
             info = descontos.get(nome)
             if info:
                 cx["melhor_loja"] = {
@@ -2260,6 +2269,7 @@ def create_app() -> Flask:
             total_caixas=len(caixas),
             total_ativas=total_ativas,
             total_descontinuadas=total_descontinuadas,
+            total_outras=total_outras,
             tem_buff163=tem_buff_caixas,
             url_comparar_top3=url_comparar_top3,
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,

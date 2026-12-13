@@ -72,13 +72,21 @@
         <span class="caixas-kpi-rotulo">{{ t('Descontinuadas') }}</span>
         <strong class="caixas-kpi-val">{{ total_descontinuadas }}</strong>
       </div>
+      {% if total_outras %}
+      <div class="caixas-kpi">
+        <span class="caixas-kpi-rotulo">{{ t('Outros pacotes') }}</span>
+        <strong class="caixas-kpi-val">{{ total_outras }}</strong>
+      </div>
+      {% endif %}
     </section>
+    {% if total_outras %}<p class="caixas-nota-outros texto-suave">{{ t('Outros pacotes: lembranças de campeonato, caixas de música e de grafite, patches e itens sem registro no drop semanal.') }}</p>{% endif %}
 
     <section class="caixas-controles" aria-label="{{ t('Filtrar e ordenar caixas') }}">
       <div class="caixas-abas" role="group" aria-label="{{ t('Filtrar por status do drop') }}">
         <button type="button" class="caixas-aba caixas-aba-ativa" data-filtro-status="todas" aria-pressed="true">{{ t('Todas') }} <span class="caixas-aba-n">{{ total_caixas }}</span></button>
         <button type="button" class="caixas-aba" data-filtro-status="ativa" aria-pressed="false">{{ t('Drop ativo') }} <span class="caixas-aba-n">{{ total_ativas }}</span></button>
         <button type="button" class="caixas-aba" data-filtro-status="descontinuada" aria-pressed="false">{{ t('Descontinuadas') }} <span class="caixas-aba-n">{{ total_descontinuadas }}</span></button>
+        {% if total_outras %}<button type="button" class="caixas-aba" data-filtro-status="outra" aria-pressed="false">{{ t('Outros pacotes') }} <span class="caixas-aba-n">{{ total_outras }}</span></button>{% endif %}
       </div>
       <div class="caixas-filtros-dir">
         <label class="caixas-busca-wrap">
@@ -116,6 +124,8 @@
             <span class="caixas-item-meta">
               {% if c.caixa_status == 'ativa' %}
               <span class="caixas-selo caixas-selo-ativa">{{ t('Drop ativo') }}</span>
+              {% elif c.caixa_status == 'outra' %}
+              <span class="caixas-selo caixas-selo-desc">{{ t('Fora do registro do drop') }}</span>
               {% else %}
               <span class="caixas-selo caixas-selo-desc">{{ t('Descontinuada') }}</span>
               {% endif %}

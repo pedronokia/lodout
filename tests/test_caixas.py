@@ -130,7 +130,7 @@ def test_guias_hub_tem_3_ferramentas_e_rifles_tem_filtro_por_arma(cliente, monke
             },
         ],
     }
-    monkeypatch.setattr(scan_store, "load_last_scan", lambda *a, **kw: fake_scan)
+    monkeypatch.setattr(server.scan_store, "load_last_scan", lambda *a, **kw: fake_scan)
 
     r_hub = cliente.get("/guias")
     assert r_hub.status_code == 200
@@ -154,3 +154,22 @@ def test_guias_hub_tem_3_ferramentas_e_rifles_tem_filtro_por_arma(cliente, monke
     html_m = r_media.get_data(as_text=True)
     assert 'data-ordenar="desvio"' in html_m
     assert 'data-caixa-desvio="14"' in html_m
+
+
+def test_drop_ativo_conta_so_o_que_o_registro_diz_estar_no_drop(cliente, monkeypatch):
+    """Contagem de 13/12: pacote de lembrança, caixa de música e item sem
+    registro iam para "Drop ativo" por exclusão (133 de 170 no ar)."""
+    itens = [
+        {"name": "Kilowatt Case", "category": "Caixas", "price": 3.0, "score": 60},
+        {"name": "Chroma 2 Case", "category": "Caixas", "price": 9.0, "score": 55},
+        {"name": "Paris 2023 Anubis Souvenir Package", "category": "Caixas", "price": 5.0, "score": 50},
+        {"name": "NIGHTMODE Music Kit Box", "category": "Caixas", "price": 20.0, "score": 40},
+    ]
+    monkeypatch.setattr(server.scan_store, "load_last_scan", lambda: {"ts": 0, "results": []})
+    monkeypatch.setattr(server, "_candidatos_filtrados", lambda *a, **k: [dict(i) for i in itens])
+    html = cliente.get("/caixas").get_data(as_text=True)
+    import re
+    abas = dict(re.findall(r'data-filtro-status="(\w+)"[^>]*>[^<]*<span class="caixas-aba-n">(\d+)<', html))
+    assert abas == {"todas": "4", "ativa": "1", "descontinuada": "1", "outra": "2"}
+    assert html.count('data-caixa-status="ativa"') == 1
+    assert html.count('data-caixa-status="outra"') == 2
