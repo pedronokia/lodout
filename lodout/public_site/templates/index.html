@@ -326,7 +326,7 @@
        saber o que é o Lodout (revisão 17/11). Agora é a tese em uma
        linha, com o link para o Método. #}
     <header class="home-tese">
-      <div class="home-abertura{{ ' home-abertura-com-destaque' if destaque_hero else '' }}">
+      <div class="home-abertura{{ (' home-abertura-com-destaque home-vitrine ' ~ (destaque_hero.raridade_classe or '')) if destaque_hero else '' }}">
       <div class="home-abertura-texto">
       <h1 class="home-tese-titulo">{{ th('Antes de comprar uma skin de <span class="sem-quebra">Counter-Strike 2</span>, entenda <span class="titulo-destaque">o preço dela</span>') }}</h1>
       {# Apresentação (11/12, pedido do usuário): promessa, três números
