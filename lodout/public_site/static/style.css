@@ -29047,3 +29047,31 @@ body > .faixa-cotacoes .faixa-cotacoes-pausar { margin-left: max(12px, calc((100
   body > .faixa-cotacoes { margin: 0; }
   body > .faixa-cotacoes .faixa-cotacoes-pausar { margin-left: 12px; }
 }
+
+/* 2. Destaque grande de verdade: a skin protagonista, 2 a 3x maior, com o
+   brilho na cor EXATA da raridade (núcleo forte, para o magenta do Secreto
+   não virar violeta ao se apagar no preto) e sem o vazio acima do título. */
+@media (min-width: 901px) {
+  .home-abertura-com-destaque { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+}
+.home-abertura .hero-destaque { padding-top: 0; overflow: hidden; }
+.home-abertura .hero-destaque > .hero-imagem {
+  margin: 0 calc(-1 * var(--sp-5));
+  padding: var(--sp-4) var(--sp-4) 0;
+  background:
+    radial-gradient(42% 46% at 50% 52%, color-mix(in srgb, var(--rar-cor, var(--ouro)) 62%, transparent), transparent 100%),
+    radial-gradient(70% 78% at 50% 55%, color-mix(in srgb, var(--rar-cor, var(--ouro)) 26%, transparent), transparent 80%);
+}
+.home-abertura .hero-destaque .hero-item-quadro {
+  width: min(100%, 640px);
+  aspect-ratio: 16 / 9;
+}
+.home-abertura .hero-destaque .hero-item-quadro img {
+  transform: scale(1.18);
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.6));
+}
+.home-abertura .hero-destaque > .hero-base-topo { margin-top: calc(-1 * var(--sp-2)); }
+@media screen and (max-width: 640px) {
+  .home-abertura .hero-destaque > .hero-imagem { margin: 0 calc(-1 * var(--sp-4)); padding: var(--sp-3) var(--sp-3) 0; }
+  html body .home-abertura .hero-destaque .hero-item-quadro { width: 100%; aspect-ratio: 16 / 10; }
+}
