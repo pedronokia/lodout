@@ -229,6 +229,8 @@ Quase preto neutro com um único dourado de voz, três cores de significado e a 
 
 Coluna única centrada de até 980px de largura de conteúdo (texto puro em até 692px), com espaçamento em degraus de 4px (4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64). Grupos relacionados ficam a 8–12px; seções separam-se por 48px. Barra de controles (período, ações, legenda) numa linha acima da tabela, quebrando no celular.
 
+Páginas de leitura (FAQ, Privacidade, Termos, Sobre, Transparência, 13/12): uma coluna de leitura centrada de 46rem, com o divisor do cabeçalho acompanhando a coluna, em vez do texto à esquerda com metade da tela vazia. Dentro da conta, o mesmo padrão do resto do site: dourado só na ação principal da tela, a raridade tingindo o quadro do item, números em mono e estados vazios com título e próximo passo.
+
 No celular (até 640px), tabelas viram cartões: o nome e a figurinha da nota em cima, e os valores numa linha de rótulo + número embaixo; a navegação principal desce para uma barra fixa no rodapé com ícone e texto. Abaixo de 375px, o que não cabe desce para uma linha própria em vez de espremer.
 
 ## Elevation & Depth

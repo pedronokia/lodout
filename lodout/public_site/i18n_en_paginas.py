@@ -1058,4 +1058,9 @@ TEXTOS = {
     'Estes ficam neste navegador. Os favoritos e alertas da sua conta estão em Minha conta.': 'These stay in this browser. Your account’s favorites and alerts are in My account.',
     'Abrir favoritos da conta': 'Open account favorites',
     'Sem login, os favoritos ficam só neste navegador. Entrando com Steam, você guarda favoritos e alertas na conta e vê em qualquer aparelho; os que estão aqui não passam sozinhos.': 'Without signing in, favorites stay only in this browser. Signing in with Steam, you keep favorites and alerts in your account and see them on any device; the ones here do not move over on their own.',
+    'Nenhum favorito ainda': 'No favorites yet',
+    'Ver as notas de hoje': 'See today’s scores',
+    'Nenhuma venda registrada': 'No sales recorded',
+    'Abrir o inventário': 'Open the inventory',
+    'Adicionar um item à mão': 'Add an item by hand',
 }

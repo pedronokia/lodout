@@ -1093,6 +1093,25 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `active`; pacotes de lembrança, música, grafite, patches e sem registro
   vão para `outra` ("Outros pacotes", aba e contagem; eram 133 de 170).
 
+- **Conta (13/12, pedido do usuário; `tests/test_account_routes.py`).**
+  `/entrar` (`account.entrar`, `templates/entrar.html`, no padrão do
+  /avaliar): o que a conta libera, a frase de segurança e o botão dourado
+  "Entrar com Steam", que leva ao `/login` de sempre (o login NÃO mudou).
+  `login_required` manda para `/entrar` (antes `/login`); quem já entrou
+  vai direto para `/conta`. O "Entrar" do topo aponta para `/entrar` e
+  ganhou presença sem dourado (claro e contornado). "Minha conta" está no
+  Explorar do rodapé para todos e vira link no FAQ e na Privacidade
+  (placeholder `{vc}`). Favoritos sem login (home, `#msg-sem-favoritos`):
+  título e o aviso de que ficam SÓ no navegador e não passam sozinhos
+  para a conta (não há sincronização; não prometa). Interior da conta
+  (`body.pagina-conta` também em favoritos, histórico e excluir):
+  dourado só na ação principal ("Preencher agora", "+ Favoritar"), o
+  quadro do item tingido pela `--rar-cor` e estados vazios em
+  `.conta-vazio-bloco` (título + texto + próximo passo). FAQ, Privacidade,
+  Termos, Sobre e Transparência têm `main.pagina-leitura`: coluna de
+  leitura centrada (46rem), com o divisor do cabeçalho do mesmo tamanho.
+  Ícone `cadeado` (Framework7 `lock`) entrou em `_icons.html`.
+
 - **Reforma visual (12/12, pedido do usuário; modelo: a página /avaliar).**
   Peças novas no fim de `style.css` (blocos "Reforma visual"), em
   `partials/_ui.html` (`rotulo(texto)`, `aviso(tipo)`) e em `server.py`

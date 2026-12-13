@@ -10,7 +10,7 @@
   {% include "partials/_head_pwa.html" %}
   {% include "partials/_styles.html" %}
 </head>
-<body>
+<body class="pagina-conta">
   <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
@@ -232,7 +232,12 @@
     <p class="status-muted nota-parceiros-inline">{{ t('Links de parceiros: se você comprar ou trocar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota nem os alertas.') }}</p>
     {% endif %}
     {% else %}
+      {#- Estado vazio com título e próximo passo (13/12, pedido do usuário). -#}
+      <div class="conta-vazio-bloco">
+      <p class="conta-vazio-bloco-titulo">{{ icone("favorito") }}<strong>{{ t('Nenhum favorito ainda') }}</strong></p>
       <p class="status status-vazio">{{ th('Nenhum item nos favoritos ainda. Toque na estrela de um item na <a href="{v1}">página inicial</a> ou digite o nome acima.', v1=url_for('index')) }}</p>
+      <p class="conta-vazio-bloco-acoes"><a class="botao-contorno" href="{{ url_for('index') }}">{{ t('Ver as notas de hoje') }}</a></p>
+      </div>
     {% endif %}
   </main>
 

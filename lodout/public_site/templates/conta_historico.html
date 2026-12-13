@@ -1,3 +1,4 @@
+{% from "partials/_icons.html" import icone %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
@@ -8,7 +9,7 @@
   {% include "partials/_head_pwa.html" %}
   {% include "partials/_styles.html" %}
 </head>
-<body>
+<body class="pagina-conta">
   <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
@@ -145,7 +146,11 @@
       <p class="status status-vazio">{{ th('Nenhuma venda corresponde a este filtro. <a href="{v1}">Limpar filtros</a>.', v1=url_for('history.listar')) }}</p>
     {% endif %}
     {% else %}
+      <div class="conta-vazio-bloco">
+      <p class="conta-vazio-bloco-titulo">{{ icone("grafico") }}<strong>{{ t('Nenhuma venda registrada') }}</strong></p>
       <p class="status status-vazio">{{ th('Nenhum item vendido. Marque “Vendi” no seu <a href="{v1}">inventário</a> para registrar.', v1=url_for('account.conta')) }}</p>
+      <p class="conta-vazio-bloco-acoes"><a class="botao-contorno" href="{{ url_for('account.conta') }}">{{ t('Abrir o inventário') }}</a></p>
+      </div>
     {% endif %}
   </main>
 

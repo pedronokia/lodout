@@ -29632,3 +29632,134 @@ html body #msg-sem-favoritos.favoritos-vazio p { text-align: left; }
 html body #msg-sem-favoritos.favoritos-vazio[hidden],
 .entrar-libera-icone[hidden],
 .entrar-seguranca-icone[hidden] { display: none; }
+
+/* 6. Interior da conta (13/12, pedido do usuário): o mesmo padrão do
+   resto do site. Dourado só na ação principal da tela ("Preencher
+   agora" no inventário, "+ Favoritar" nos favoritos); o resto neutro.
+   A raridade colore o quadro do item; números seguem em mono. */
+html body.pagina-conta .card-falta {
+  border-color: var(--border);
+  box-shadow: none;
+}
+html body.pagina-conta .card-falta::before { content: none; }
+html body.pagina-conta .botao-preencher:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: linear-gradient(180deg, #FFD84A 0%, var(--ouro) 55%, #D9A90E 100%);
+  color: var(--texto-sobre-ouro);
+  font-weight: 700;
+}
+html body.pagina-conta .botao-preencher:hover {
+  background: var(--ouro);
+  color: var(--texto-sobre-ouro);
+}
+html body.pagina-conta table.tabela-conta .preco-alvo,
+html body.pagina-conta table.tabela-conta .venda-por-bloco .copiar-preco.preco-alvo {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text-bright);
+}
+html body.pagina-conta table.tabela-conta .preco-alvo:hover,
+html body.pagina-conta table.tabela-conta .venda-por-bloco .copiar-preco.preco-alvo:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+}
+html body.pagina-conta table.tabela-conta tbody tr.linha-sem-custo > td:first-child {
+  box-shadow: inset 2px 0 0 var(--border-strong);
+}
+html body.pagina-conta .meta-lucro-barra { accent-color: var(--text-bright); }
+html body.pagina-conta .meta-lucro-valor { color: var(--text-bright); font-family: var(--font-num); }
+html body.pagina-conta .card-progresso { accent-color: var(--text-muted); }
+html body.pagina-conta .resumo-cards-conta .card-progresso::-webkit-progress-value,
+html body.pagina-conta .conta-kpi .card-progresso::-webkit-progress-value { background: var(--text-muted); }
+html body.pagina-conta .resumo-cards-conta .card-progresso::-moz-progress-bar,
+html body.pagina-conta .conta-kpi .card-progresso::-moz-progress-bar { background: var(--text-muted); }
+html body.pagina-conta .adicionar-manual-icone {
+  background: var(--surface-hover);
+  color: var(--text-bright);
+}
+html body.pagina-conta .botao-comparar-favoritos {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--raio);
+  color: var(--text-bright);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+html body.pagina-conta .botao-comparar-favoritos:hover { background: var(--surface-hover); }
+/* Raridade no quadro do item (inventário e favoritos): fundo tingido
+   e fio embaixo na cor do jogo, como os cartões da home. */
+html body.pagina-conta .icone-item-quadro.icone-item-quadro-compacto[class*="raridade-"] {
+  background: color-mix(in srgb, var(--rar-cor) 16%, var(--surface));
+  box-shadow: inset 0 -2px 0 var(--rar-cor);
+}
+/* Estados vazios: título, o texto de sempre e o próximo passo. */
+.conta-vazio-bloco {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-2);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--raio);
+  background: var(--surface);
+}
+.conta-vazio-bloco[hidden] { display: none; }
+.conta-vazio-bloco > p { margin: 0; }
+.conta-vazio-bloco-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-bright);
+  font-size: var(--fs-md);
+}
+.conta-vazio-bloco-titulo .icone-ui { width: 16px; height: 16px; }
+html body .conta-vazio-bloco .status.status-vazio {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.conta-vazio-bloco-acoes { margin-top: var(--sp-2) !important; }
+html body.pagina-conta .conta-vazia {
+  border: 1px solid var(--border);
+  border-radius: var(--raio);
+  background: var(--surface);
+  text-align: left;
+  max-width: none;
+  margin-inline: 0;
+}
+html body.pagina-conta .conta-vazia .conta-vazia-titulo {
+  color: var(--text-bright);
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+html body.pagina-conta .conta-vazia p { text-align: left; }
+html body.pagina-conta .resumo-cards-conta .card.card-falta,
+html body.pagina-conta .card-falta:not(.card-pronto) {
+  border-color: var(--border) !important;
+  background: var(--surface) !important;
+}
+html body.pagina-conta .meta-lucro-barra::-webkit-slider-thumb { background: var(--text-bright); }
+html body.pagina-conta .meta-lucro-barra::-moz-range-thumb { background: var(--text-bright); }
+html body.pagina-conta .meta-lucro-barra::-moz-range-progress { background: var(--text-muted); }
+html body.pagina-conta .caixa-marcar input[type="checkbox"] { accent-color: var(--text-bright); }
+html body.pagina-conta table.tabela-conta .item-fora .caixa-marcar input[type="checkbox"]:checked {
+  background: var(--text-bright);
+  border-color: var(--text-bright);
+}
+html body.pagina-conta table.tabela-conta .item-fora .caixa-marcar:has(input:checked) {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-bright);
+}
+html body.pagina-conta table.tabela-conta .item-fora .caixa-marcar:has(input:checked)::before {
+  border-color: var(--text-bright);
+  background: var(--text-bright) center / 9px 9px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.6 3.6' fill='none' stroke='%230A0A0C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}

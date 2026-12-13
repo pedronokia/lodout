@@ -11,6 +11,10 @@ ENTRADAS = [
         "data": "2026-12-13",
         "titulo": "Visual novo: preto e dourado, números alinhados e a raridade de cada item",
         "itens": [
+            "Conta: “Entrar” agora abre uma página do Lodout antes da Steam, com o que a conta libera (inventário acompanhado, favoritos e alertas, histórico) e o lembrete de segurança: você entra no site da Steam, nunca digita sua senha aqui, e o Lodout recebe só o seu SteamID64 público. O login em si não mudou, e quem já entrou continua indo direto para a conta.",
+            "“Minha conta” aparece no rodapé também para quem não entrou, e as menções a ela no FAQ e na Privacidade viraram link. O botão de entrar no topo ficou mais visível, sem tirar o lugar da ação principal de cada página.",
+            "Favoritos sem login: a lista vazia agora tem título, explica que os favoritos ficam só neste navegador e convida a entrar para guardá-los na conta. As contagens das abas da página inicial usam ponto no milhar.",
+            "Dentro da conta, o dourado ficou só na ação principal de cada tela, o quadro de cada item ganhou a cor da raridade e as listas vazias de inventário, favoritos e histórico têm título e o próximo passo. FAQ, Privacidade, Termos, Sobre e Transparência viraram uma coluna de leitura centrada.",
             "Caixas: “Drop ativo” agora conta só as caixas que estão de fato no sorteio semanal. Pacotes de lembrança de campeonato, caixas de música e de grafite, patches e itens sem registro do drop entravam ali por engano e passaram para “Outros pacotes”, com aba e contagem próprias.",
             "Polimento do visual: cartões, botões, painéis, tabelas e caixas com um só canto arredondado e a borda inteira; o corte em diagonal ficou só na etiqueta da marca. No menu do topo, na barra de baixo do celular e no rodapé, só a página em que você está fica acesa.",
             "Página inicial: o preço, o gráfico e a nota do destaque do dia ficam logo abaixo da skin, alinhados com o nome dela, sem o vão no meio. Os números do topo têm o mesmo tamanho e a mesma largura, e todo número com milhar usa ponto (“1.116 itens”), também na contagem de páginas.",

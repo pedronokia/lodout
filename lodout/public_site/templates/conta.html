@@ -386,7 +386,7 @@
 
     {# O inventário vem sozinho; adicionar à mão fica recolhido, no fim. #}
     <section class="conta-rodape-acoes" aria-label="{{ t('Ações da conta') }}">
-      <details class="adicionar-manual" aria-expanded="false">
+      <details class="adicionar-manual" id="adicionar-manual" aria-expanded="false">
       <summary>{{ th('<span class="adicionar-manual-icone" aria-hidden="true">+</span> Adicionar um item à mão') }}</summary>
       <form class="form-adicionar" method="post" action="{{ url_for('account.adicionar_posicao') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
