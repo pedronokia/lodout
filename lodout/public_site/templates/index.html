@@ -408,7 +408,7 @@
       <dl class="home-numeros">
         <div class="home-numero home-numero-principal">
           <dt class="home-numero-rotulo">{{ tn('item com nota na lista', 'itens com nota na lista', numeros.na_lista) }}</dt>
-          <dd class="home-numero-valor">{{ numeros.na_lista|milhar }}</dd>
+          <dd class="home-numero-valor">{{ numeros.na_lista|milhar|preco_mono }}</dd>
           {% if numeros.acompanhados %}<dd class="home-numero-sub">{{ t('de {total} acompanhados no catálogo', total=numeros.acompanhados|milhar) }}</dd>{% endif %}
           {#- Sem o número da coleta completa, a hora dela fica aqui (nunca some). -#}
           {% if frescor and not numeros.coleta_completa %}<dd class="home-numero-sub home-numero-frescor{{ ' home-numero-atrasado' if frescor.atrasada else '' }}">{{ rotulo_frescor(frescor) }}</dd>{% endif %}
@@ -416,7 +416,7 @@
         {% if numeros.coleta_completa %}
         <div class="home-numero{{ ' home-numero-atrasado' if frescor and frescor.atrasada else '' }}">
           <dt class="home-numero-rotulo">{{ tn('item na coleta completa', 'itens na coleta completa', numeros.coleta_completa) }}</dt>
-          <dd class="home-numero-valor">{{ numeros.coleta_completa|milhar }}</dd>
+          <dd class="home-numero-valor">{{ numeros.coleta_completa|milhar|preco_mono }}</dd>
           {% if frescor %}<dd class="home-numero-sub home-numero-frescor">{{ rotulo_frescor(frescor) }}</dd>{% endif %}
         </div>
         {% endif %}
@@ -643,13 +643,8 @@
 
     {% if candidatos or itens_catalogo %}
     <h2 class="visualmente-oculto">{{ t('Todos os itens') }}</h2>
-    {% if candidatos %}
-    <ul class="legenda-nota" aria-label="{{ t('Legenda da nota') }}">
-      <li><span class="nota-rotulo nota-rotulo-alta">{{ t('forte') }}</span> {{ t('70 ou mais') }}</li>
-      <li><span class="nota-rotulo nota-rotulo-media">{{ t('neutra') }}</span> {{ t('45 a 69') }}</li>
-      <li><span class="nota-rotulo nota-rotulo-baixa">{{ t('fraca') }}</span> {{ t('abaixo de 45') }}</li>
-    </ul>
-    {% endif %}
+    {#- A legenda forte/neutra/fraca fica só em "Como ler a nota", acima
+        (polimento de 13/12: aparecia duas vezes na home). -#}
     {% endif %}
 
     {% if candidatos or itens_catalogo %}
@@ -763,7 +758,7 @@
     <nav class="paginacao" aria-label="{{ t('Paginação') }}">
       {# Uma linha só: Anterior · números · Próxima (2026-11-14). "Ver mais"
          era ambíguo, e "· página N" repetia o número destacado. #}
-      <p class="paginacao-resumo">{{ tn('Mostrando {a}–{b} de {n} item', 'Mostrando {a}–{b} de {n} itens', total_candidatos, a=primeiro_item, b=ultimo_item) }}</p>
+      <p class="paginacao-resumo">{{ tn('Mostrando {a}–{b} de {n} item', 'Mostrando {a}–{b} de {n} itens', total_candidatos, a=primeiro_item|milhar, b=ultimo_item|milhar) }}</p>
       {# Uma página só: fica só o resumo. Os dois botões apagados de
          "Anterior/Próxima" pareciam clicáveis e não levavam a lugar nenhum. #}
       {% if tem_pagina_anterior or tem_proxima_pagina or total_paginas > 1 %}

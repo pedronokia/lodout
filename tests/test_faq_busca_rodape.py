@@ -31,16 +31,19 @@ def client():
 # ── Rodapé ────────────────────────────────────────────────────────────
 
 
-def test_rodape_distribuido_em_tela_larga():
+def test_rodape_em_grade_sem_vao_em_tela_larga():
+    """Polimento de 13/12 (pedido do usuário: "colunas alinhadas sem vão
+    enorme"): substitui o space-between de 12/12, que empurrava Explorar
+    para o meio e Entenda para a borda. Agora marca, Explorar (duas colunas
+    internas) e Entenda ficam numa grade fixa."""
     css = _CSS.read_text(encoding="utf-8")
-    bloco = css.split("Rodapé em tela larga (12/12, 4ª rodada", 1)[1].split("/* ", 1)[0]
+    assert "Rodapé em tela larga (12/12, 4ª rodada" not in css
+    bloco = css.split("/* 6. Rodapé limpo", 1)[1].split("/* ", 1)[0]
     assert "@media (min-width: 901px)" in bloco
-    assert "justify-content: space-between;" in bloco
-    assert ".rodape-nav::before" in bloco
-    # A marca ocupa a largura do próprio texto: 440 fixos deixavam o vão.
-    assert "grid-template-columns: fit-content(440px) minmax(0, 1fr);" in bloco
-    # Explorar em duas colunas internas só no computador.
-    assert ".rodape-nav-explorar" in bloco and "repeat(2, max-content)" in bloco
+    assert "grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);" in bloco
+    assert ".rodape-nav::before { content: none; }" in bloco
+    assert ".rodape-nav-explorar" in bloco and "repeat(2, minmax(0, 1fr))" in bloco
+    assert "justify-content: space-between" not in bloco
 
 
 def test_spotlight_sem_resultado_ensina(client):

@@ -101,7 +101,7 @@
   /* Polimento (13/12): um só raio de canto para cartões, painéis e
      botões; o chanfro fica só na etiqueta da marca. Grade do fundo. */
   --raio: 8px;
-  --grade-linha: rgba(255, 255, 255, 0.028);
+  --grade-linha: rgba(255, 255, 255, 0.018);
   --grade-passo: 32px;
   --texto-sobre-ouro: #0A0A0C;
   --link-linha: rgba(232, 230, 225, 0.38);
@@ -27742,39 +27742,6 @@ footer.rodape .rodape-base .rodape-legal a[aria-current="page"] { color: var(--t
   }
 }
 
-/* Rodapé em tela larga (12/12, 4ª rodada: "ainda sobra um vão entre a
-   marca e Explorar"). A coluna da marca tem a largura do PRÓPRIO texto
-   (fit-content, até 440 px), não 440 fixos: o vão de antes era a sobra
-   dessa caixa. Explorar vira duas colunas internas (7 links em 4 linhas,
-   sem crescer a altura) e marca, Explorar e Entenda ficam com o MESMO
-   espaço entre si, medido do texto; Entenda termina na borda direita,
-   alinhada à barra de baixo. O ::before vazio é o 1º item do
-   space-between: sem ele, Explorar colaria na marca. */
-@media (min-width: 901px) {
-  footer.rodape {
-    grid-template-columns: fit-content(440px) minmax(0, 1fr);
-    column-gap: 0;
-  }
-  footer.rodape .rodape-nav {
-    display: flex;
-    justify-content: space-between;
-    column-gap: var(--sp-8);
-  }
-  footer.rodape .rodape-nav::before {
-    content: "";
-    flex: none;
-    width: 0;
-  }
-  footer.rodape .rodape-nav-explorar {
-    display: grid;
-    grid-template-columns: repeat(2, max-content);
-    column-gap: var(--sp-8);
-    align-content: start;
-    justify-items: start;
-  }
-  footer.rodape .rodape-nav-explorar h2 { grid-column: 1 / -1; }
-}
-
 /* FAQ datada (11/12): a data de atualização fica logo abaixo da descrição,
    discreta, como a vigência dos Termos. */
 .cabecalho-pagina .faq-data {
@@ -29332,3 +29299,170 @@ header.topo .nav-principal a[aria-current="page"],
 }
 .nav-inferior a[aria-current="page"] svg { color: var(--ouro); }
 
+
+/* 3. Hero composto (computador): a skin fica na 1ª linha e, logo abaixo
+   dela, o preço com o gráfico e a nota, lado a lado e alinhados pelo topo
+   com o "Destaque do dia" à esquerda. Antes os dois painéis flutuavam no
+   canto de baixo da imagem e sobrava um vão no meio. */
+@media (min-width: 1100px) {
+  html body .home-vitrine .hero-destaque > .hero-imagem {
+    grid-row: 1;
+    align-self: end;
+    padding-bottom: 0;
+  }
+  html body .home-vitrine .hero-destaque .hero-item-quadro { aspect-ratio: 16 / 10; }
+  html body .home-vitrine .hero-destaque > .hero-base-topo { align-self: start; }
+  html body .home-vitrine .hero-destaque > .hero-extra-bottom {
+    grid-row: 2;
+    align-self: start;
+    justify-self: start;
+    width: min(360px, calc(100% - 140px));
+    margin: 0;
+  }
+  html body .home-vitrine .hero-destaque > .hero-badge {
+    grid-row: 2;
+    align-self: start;
+    justify-self: start;
+    margin-left: calc(min(360px, calc(100% - 140px)) + var(--sp-3));
+  }
+}
+
+/* 3. Números da home: os dois cartões com a mesma largura, a mesma
+   altura e o mesmo tamanho de número (antes o 1º era maior e o 2º
+   espremido); o separador de milhar não abre espaço na fonte mono. */
+@media (min-width: 641px) {
+  .pagina-inicial .home-numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+    align-items: stretch;
+  }
+  .pagina-inicial .home-numero { justify-content: flex-start; }
+  .pagina-inicial .home-numero-valor,
+  .pagina-inicial .home-numero-principal .home-numero-valor {
+    font-family: var(--font-num);
+    font-size: var(--fs-xl);
+    line-height: 1.1;
+  }
+}
+.home-numero-valor .num-sep,
+.paginacao .num-sep { margin-inline: -0.18em; }
+
+/* 4. Faixa de cotações legível: nome em letra de leitura (sem caixa
+   alta), na cor da raridade clareada para passar de 4,5:1 sobre o preto,
+   e esmaecimento largo nas bordas no lugar do corte seco no meio da
+   palavra. */
+.faixa-cotacao-link { font-size: var(--fs-xs); gap: 10px; }
+.faixa-cotacao-nome {
+  font-family: var(--font-sans, inherit);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--rar-cor, var(--text-muted)) 55%, #ffffff);
+}
+body > .faixa-cotacoes .faixa-cotacoes-janela,
+.faixa-cotacoes-janela {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  body > .faixa-cotacoes .faixa-cotacoes-janela,
+  .faixa-cotacoes-janela { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* 5. Uma largura: os blocos da home e da calculadora usam a largura do
+   conteúdo inteira, como o Ranking, o item e o Avaliar (eram 860 e 692 px
+   dentro de 1.200, com metade da tela vazia). O texto corrido segue na
+   medida de leitura. A grade do fundo fica mais fraca. */
+.pagina-inicial .home-tese ol.home-passos,
+.pagina-inicial .ler-nota,
+.pagina-inicial .home-tese .home-tese-aviso.aviso-caixa,
+.pagina-tradeup .tradeup-entenda .mini-cartoes,
+html body main.pagina-tradeup > section.tradeup-secao { max-width: none; }
+@media (min-width: 641px) {
+  .pagina-tradeup .tradeup-espacos { max-width: none; }
+}
+.pagina-tradeup .tradeup-secao > p { max-width: 75ch; }
+
+/* 6. Rodapé limpo: um fio neutro no lugar do arco-íris, as três colunas
+   numa grade fixa (marca, Explorar com duas colunas, Entenda) sem o vão
+   que o space-between abria, e "online · visitas" como texto discreto. */
+footer.rodape::before {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong) 12%, var(--border-strong) 88%, transparent);
+}
+@media (min-width: 901px) {
+  footer.rodape {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--sp-8);
+  }
+  footer.rodape .rodape-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: var(--sp-8);
+    justify-content: stretch;
+  }
+  footer.rodape .rodape-nav::before { content: none; }
+  footer.rodape .rodape-nav-explorar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+footer.rodape .rodape-marca-logo svg { height: 40px; width: auto; }
+.rodape-online {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.rodape-online strong,
+footer.rodape .rodape-versao strong {
+  font-family: inherit;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* 5/7. Página do item: o quadro do topo ocupa a largura do conteúdo
+   (a regra antiga de 940 px valia para a página toda) e os botões ficam
+   numa fileira só, todos da mesma altura; no celular, grade de 2. */
+html body section.hero-item.pagina-item { max-width: none; }
+.hero-item .hero-acoes { align-items: stretch; }
+.hero-item .hero-acoes > * {
+  min-height: 40px;
+  padding-block: 0;
+  display: inline-flex;
+  align-items: center;
+}
+@media (min-width: 1000px) {
+  .hero-item .hero-acoes { flex-wrap: nowrap; }
+}
+@media screen and (max-width: 640px) {
+  .hero-item .hero-acoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .hero-item .hero-acoes > * { justify-content: center; }
+  .hero-item .hero-acoes > :first-child { grid-column: 1 / -1; }
+}
+
+/* 7. Gráfico de preço e nota: o SVG tem 640 de largura e cresce até
+   ~1.100 px no computador, então a fonte do eixo é dada em unidades do
+   desenho para dar ~11 px na tela em cada faixa de largura. O rótulo do
+   preço sai do dourado (só marca e ação principal) para o texto claro. */
+html body .grafico-duplo-eixo-preco { fill: var(--text); }
+@media (min-width: 641px) {
+  html body .grafico-duplo-eixo { font-size: 11px; stroke-width: 3px; }
+}
+@media (min-width: 900px) {
+  html body .grafico-duplo-eixo { font-size: 8.5px; stroke-width: 2.5px; }
+}
+@media (min-width: 1100px) {
+  html body .grafico-duplo-eixo { font-size: 6.6px; stroke-width: 2px; }
+}
+
+/* 7. Contraste da raridade: a etiqueta (cartão, destaque e item) fica por
+   cima do brilho tingido pela própria raridade; com 72% da cor o roxo e o
+   azul ficavam perto de 4,3:1 ali. Com 58% passam de 5,5:1 e a cor do
+   jogo continua reconhecível. */
+.cartao-item-raridade,
+.raridade-etiqueta,
+.hero-item .hero-subtitle {
+  color: color-mix(in srgb, var(--rar-cor, var(--text-muted)) 58%, #ffffff);
+}

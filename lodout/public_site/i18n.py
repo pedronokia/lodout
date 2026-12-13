@@ -73,7 +73,13 @@ def nome_item(nome: str) -> str:
 
 def tn(singular: str, plural: str, quantidade: int, **valores) -> str:
     """Singular/plural: `tn("{n} item", "{n} itens", n)`. `{n}` é a
-    quantidade, a menos que `valores` traga um `n` já formatado."""
+    quantidade, a menos que `valores` traga um `n` já formatado. Inteiro
+    de 1.000 para cima sai com o separador de milhar do idioma ("1.116
+    itens", "1,116 items"), como os outros números do site (13/12)."""
+    if "n" not in valores and isinstance(quantidade, int) and not isinstance(quantidade, bool) \
+            and abs(quantidade) >= 1000:
+        txt = f"{quantidade:,}"
+        valores["n"] = txt if ingles() else txt.replace(",", ".")
     valores.setdefault("n", quantidade)
     return t(singular if quantidade == 1 else plural, **valores)
 
