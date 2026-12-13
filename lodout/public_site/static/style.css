@@ -93,6 +93,16 @@
 :root {
   color-scheme: dark;
 
+  /* Identidade (13/12): dourado só na marca e na ação principal; texto
+     escuro sobre ele (branco no dourado dava ~1,7:1). */
+  --ouro: #F5C318;
+  --ouro-claro: #FFD54A;
+  --ouro-suave: rgba(245, 195, 24, 0.12);
+  --texto-sobre-ouro: #0A0A0C;
+  --link-linha: rgba(232, 230, 225, 0.38);
+  --rotulo-espaco: 0.12em;
+  --grafico-preco: #E8E6E1;
+
   /* Superfícies -- identidade "terminal de trader" (pedido do usuário,
      12/12): quase preto neutro #0A0A0C, topo #060607, cartões #141417,
      hover #1C1C21, rebaixo #0F0F12 e divisórias #2A2A31. */
@@ -20646,7 +20656,7 @@ table.tabela-conta tbody tr td {
   :root {
     --border: rgba(255, 255, 255, 0.24);
     --border-strong: rgba(255, 255, 255, 0.42);
-    --text-muted: #c8d1e0;
+    --text-muted: #D3D0C9;
   }
 
   .card,
@@ -28537,14 +28547,7 @@ a.botao-contorno:hover { background: var(--surface-hover); border-color: var(--t
    cada tela, destaques pontuais), números em mono do sistema, raridade
    do jogo colorindo cada item. Só CSS e as imagens que o site já tem.
    ===================================================================== */
-:root {
-  --ouro: #F5C318;
-  --ouro-claro: #FFD54A;
-  --ouro-suave: rgba(245, 195, 24, 0.12);
-  --texto-sobre-ouro: #0A0A0C;
-  --link-linha: rgba(232, 230, 225, 0.38);
-  --rotulo-espaco: 0.12em;
-}
+/* Tokens da identidade (--ouro, --texto-sobre-ouro...) ficam no :root do topo. */
 
 /* Fundo dourado leva sempre texto escuro (o branco no dourado dava ~1,7:1). */
 .botao-primario,
@@ -28603,7 +28606,7 @@ main :is(p, dd, ol.home-passos > li, .pagina-texto li, .lista-regras li, blockqu
   align-items: center;
   gap: 8px;
   font-family: var(--font-num);
-  font-size: 0.6875rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: var(--rotulo-espaco);
   text-transform: uppercase;
@@ -28664,6 +28667,7 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
   display: flex;
   width: max-content;
 }
+.faixa-cotacoes-lista[hidden], .faixa-cotacoes-pausar[hidden] { display: none; }
 .faixa-cotacoes-lista {
   display: flex;
   margin: 0;
@@ -28709,7 +28713,7 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-num);
-  font-size: 0.6875rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: var(--rotulo-espaco);
   text-transform: uppercase;
@@ -28812,7 +28816,7 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
 .home-abertura .hero-destaque .hero-badge .nota svg { width: 88px; height: 88px; }
 .home-abertura .hero-destaque .hero-badge .nota-numero {
   font-family: var(--font-num);
-  font-size: 1.75rem;
+  font-size: var(--fs-titulo);
   font-weight: 800;
 }
 .destaque-painel {
@@ -28827,7 +28831,7 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
 .destaque-painel-rotulo {
   width: 100%;
   font-family: var(--font-num);
-  font-size: 0.6875rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: var(--rotulo-espaco);
   text-transform: uppercase;
@@ -28854,7 +28858,7 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
 .raridade-etiqueta {
   display: inline-block;
   font-family: var(--font-num);
-  font-size: 0.6875rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: var(--rotulo-espaco);
   text-transform: uppercase;
@@ -28890,7 +28894,7 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
   html body .home-abertura .hero-destaque .hero-item-quadro { width: min(100%, 240px); height: auto; aspect-ratio: 4 / 3; margin-top: 0; }
   .home-abertura .hero-destaque .hero-badge .nota,
   .home-abertura .hero-destaque .hero-badge .nota svg { width: 72px; height: 72px; }
-  .home-abertura .hero-destaque .hero-badge .nota-numero { font-size: 1.375rem; }
+  .home-abertura .hero-destaque .hero-badge .nota-numero { font-size: var(--fs-lg); }
 }
 /* Motivo do cartão: fio neutro (o dourado era um por cartão, demais). */
 .detalhe-motivo,
@@ -28921,7 +28925,6 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
 }
 
 /* Gráfico do item: o preço em tom claro (o dourado fica para a ação). */
-:root { --grafico-preco: #E8E6E1; }
 .legenda-traco-preco { background: var(--grafico-preco); }
 .grafico-duplo-linha-preco { stroke: var(--grafico-preco); }
 .grafico-duplo-ponto-preco { fill: var(--grafico-preco); }
@@ -28949,11 +28952,11 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
   color: var(--text-bright);
 }
 @media (max-width: 480px) {
-  .pagina-avaliar .resumo-card .card-valor { font-size: 1.125rem; }
+  .pagina-avaliar .resumo-card .card-valor { font-size: var(--fs-lead); }
 }
 .pagina-avaliar .resumo-card .card-label {
   font-family: var(--font-num);
-  font-size: 0.6875rem;
+  font-size: var(--fs-2xs);
   letter-spacing: var(--rotulo-espaco);
   text-transform: uppercase;
 }

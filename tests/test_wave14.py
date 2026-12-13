@@ -320,7 +320,7 @@ def test_icones_pequenos_com_halo_claro_atras_da_arma():
         "radial-gradient")
     assert ".icone-item-quadro.icone-item-quadro-compacto.icone-item-quadro-com-imagem" in css
     assert ".tabela-itens .icone-item-quadro.icone-item-quadro-com-imagem" in css
-    assert "radial-gradient(circle at 50% 45%, rgba(220, 228, 240, 0.18)" in bloco
+    assert "radial-gradient(circle at 50% 45%, rgba(232, 230, 225, 0.18)" in bloco
 
 
 def test_icone_3x_pede_144_e_rota_aceita():

@@ -90,37 +90,40 @@ def _bloco_apos(css: str, trecho: str) -> str:
 
 def test_tokens_de_superficie_opencode():
     css = _css()
-    # Tema Cobalto & Grafite (escolha do usuário, 29/11):
-    # topo #07090D, fundo #0B0E14, folha #121722, hover #182030, rebaixo
-    # #0E121B, texto #DCE4F0, secundário #9AA8BF (6,78:1 no hover), bordas #263248.
-    assert "--bg: #0B0E14" in css
-    assert "--bg-elevated: #121722" in css
-    assert "--surface: #121722" in css
-    assert "--surface-hover: #182030" in css
-    assert "--surface-strong: #07090D" in css
-    assert "--surface-sunken: #0E121B" in css
-    assert "--surface-escura: #0B0E14" in css
-    assert "--text: #DCE4F0" in css
-    assert "--text-muted: #9AA8BF" in css
-    assert "--border: #263248" in css
+    # Identidade "terminal de trader" (pedido do usuário, 12-13/12):
+    # quase preto neutro, sem o azulado do Cobalto & Grafite de 29/11.
+    assert "--bg: #0A0A0C" in css
+    assert "--bg-elevated: #141417" in css
+    assert "--surface: #141417" in css
+    assert "--surface-hover: #1C1C21" in css
+    assert "--surface-strong: #060607" in css
+    assert "--surface-sunken: #0F0F12" in css
+    assert "--surface-escura: #0A0A0C" in css
+    assert "--text: #E8E6E1" in css
+    assert "--text-muted: #A8A59E" in css
+    assert "--border: #2A2A31" in css
 
 
 def test_laranja_da_casa():
     css = _css()
-    # Acento Cobalto de mercado (escolha do usuário, 29/11):
-    # botões cheios em #2563EB (5,17:1 com texto branco) e hover #1D4ED8
-    # (6,70:1); links e marcadores em #5CA4FF (7,01:1 em --surface).
-    assert "--accent: #4D9CFF" in css
-    assert "--accent-bright: #5CA4FF" in css
-    assert "--accent-acao: #2563EB" in css
-    assert "--accent-hover: #1D4ED8" in css
+    # Dourado #F5C318 na marca e na ação principal (pedido do usuário,
+    # 12-13/12), sempre com texto escuro (--texto-sobre-ouro, ~11,9:1);
+    # links de leitura ficam claros e sublinhados, não dourados.
+    assert "--accent: #F5C318" in css
+    assert "--accent-bright: #F3EFE6" in css
+    assert "--accent-acao: #F5C318" in css
+    assert "--accent-hover: #FFD54A" in css
+    assert "--ouro: #F5C318" in css
+    assert "--texto-sobre-ouro: #0A0A0C" in css
     assert "background: var(--accent-hover);" in css
-    # Foco de teclado e item ativo das barras escuras acompanham o cobalto.
-    assert "--focus: #4D9CFF" in css
-    assert "--chrome-foco: #7BB9FF" in css
-    # Anel de foco dos formulários e fundo suave acompanham o cobalto.
-    assert "rgba(77, 156, 255, 0.28)" in css
-    assert "rgba(59, 130, 246, 0.14)" in css
+    # Foco de teclado e item ativo das barras escuras acompanham o dourado.
+    assert "--focus: #F5C318" in css
+    assert "--chrome-foco: #FFD54A" in css
+    assert "rgba(245, 195, 24, 0.28)" in css
+    assert "rgba(245, 195, 24, 0.14)" in css
+    # Nada do azul antigo como cor de ação.
+    for antigo in ("#4D9CFF", "#2563EB", "#1D4ED8", "#5CA4FF"):
+        assert antigo not in css
 
 
 def test_raios_da_apple():
@@ -168,7 +171,8 @@ def test_fontes_oficiais_autohospedadas():
     assert "--font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
     assert "--font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
     assert "--font-mono: 'Geist Mono', monospace;" in css
-    assert "--font-num: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
+    # 13/12 (identidade): números em mono do sistema, sem baixar fonte.
+    assert "--font-num: ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, 'Liberation Mono', monospace;" in css
 
 
 def test_fallback_com_a_medida_das_fontes():
@@ -368,15 +372,15 @@ def test_cards_sem_fio_com_elevacao_hover():
     css = _css()
     card = _bloco(css, ".cartao-item")
     # Card-tile: sem fio em repouso; elevação sutil (shadow-lg) + fio
-    # cobalto 35% no hover/focus. Transição suave, respeita reduced-motion.
+    # dourado 35% no hover/focus (identidade de 13/12). Transição suave, respeita reduced-motion.
     assert "border: 0;" in card
     assert "border-radius: var(--radius-md);" in card
     assert "transition: box-shadow var(--dur-emphasis) var(--ease-standard), border-color var(--dur-emphasis) var(--ease-standard);" in card
     assert "box-shadow: var(--shadow-lg);" in css
-    assert "border: 1px solid rgba(77, 156, 255, 0.35);" in css
+    assert "border: 1px solid rgba(245, 195, 24, 0.35);" in css
     # Brilho diagonal animado no hover/focus (reduced-motion o esconde).
     assert ".cartao-item-brilho {" in css
-    assert "rgba(77, 156, 255, 0.12)" in css
+    assert "rgba(245, 195, 24, 0.12)" in css
     # Focus visível no card.
     assert ".cartao-item:focus-visible {" in css
     assert "outline: 2px solid var(--focus);" in css
@@ -416,16 +420,16 @@ def test_polimento_da_maquete_v4():
     # Vitrine/Lista ativo fica neutro (o acento fica só na aba de categoria).
     visao = _efetivo(css, '.seletor-visao a[aria-current="page"]')
     assert visao["background"] == "var(--surface-hover)"
-    assert "37, 99, 235" not in visao["background"]
+    assert "245, 195, 24" not in visao["background"]
     # Abas de categoria: fantasma quando inativas, cobalto na ativa.
     aba = _efetivo(css, ".aba-categoria")
     fundo = re.fullmatch(r"rgba\(255, ?255, ?255, ?(0?\.\d+)\)", aba["background"])
     assert fundo and float(fundo.group(1)) <= 0.06, aba["background"]
     assert aba["border"].startswith("1px solid ")
     aba_ativa = _efetivo(css, '.aba-categoria[aria-current="page"]')
-    assert "rgba(37, 99, 235" in aba_ativa["background"]
-    # O cobalto de ação é token em :root (#2563EB, 5,17:1 com texto branco).
-    assert "--accent-acao: #2563EB;" in css
+    assert "rgba(245, 195, 24" in aba_ativa["background"]
+    # O dourado de ação é token em :root (#F5C318, com texto escuro).
+    assert "--accent-acao: #F5C318;" in css
     # Estado da coleta na home: linha leve com bolinha de status (revisão 20/11:
     # polimento compacto com fs-xs).
     linha = _efetivo(css, ".status-coleta")
@@ -628,9 +632,9 @@ def test_consistencia_de_interface_26_11():
     rodapé e estados interativos. A seção fica no fim da folha para valer
     sobre as regras antigas sem mudar regra de negócio."""
     secao = _secao_consistencia()
-    # Fundo Cobalto & Grafite (escolha do usuário, 29/11) e mesma rampa de tokens.
-    assert "--bg: #0B0E14" in _css()
-    assert "--surface-escura: #0B0E14" in _css()
+    # Fundo quase preto da identidade de 13/12 e mesma rampa de tokens.
+    assert "--bg: #0A0A0C" in _css()
+    assert "--surface-escura: #0A0A0C" in _css()
     # Cards: altura cheia e respiro lateral (há uma variante só no celular).
     assert "height: 100%;\n  padding-inline: 22px;" in secao
     sub = _bloco_apos(secao, ".resumo-cards-conta .card-sub {")

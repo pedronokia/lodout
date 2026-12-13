@@ -7,7 +7,7 @@
 {% macro faixa_cotacoes(itens) %}
 {% set lista = itens|selectattr('price_fmt')|list %}
 {% if lista|length >= 4 %}
-<section class="faixa-cotacoes" aria-label="{{ t('Cotações do Top 20') }}">
+<section class="faixa-cotacoes" aria-label="{{ t('Cotações do topo da lista') }}">
   <button type="button" class="faixa-cotacoes-pausar" data-faixa-pausar aria-pressed="false" hidden>{{ t('Pausar') }}</button>
   <div class="faixa-cotacoes-janela">
     <div class="faixa-cotacoes-trilho">

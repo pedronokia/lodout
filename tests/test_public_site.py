@@ -3077,7 +3077,9 @@ def test_item_detail_tem_hero_cinematografico(client, monkeypatch, tmp_path):
     _salva_scan(tmp_path, monkeypatch, resultados)
     body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
 
-    assert 'class="hero-item pagina-texto pagina-item"' in body
+    # 13/12 (identidade): a raridade do item vai na seção, para o fio e o
+    # brilho na cor dela.
+    assert 'class="hero-item pagina-texto pagina-item raridade-covert"' in body
     assert 'class="hero-item-glow"' in body
     assert 'class="hero-imagem hero-imagem-side"' in body
     assert 'class="icone-item-quadro hero-item-quadro' in body

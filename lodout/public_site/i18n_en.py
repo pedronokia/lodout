@@ -379,6 +379,8 @@ TEXTOS: "dict[str, str]" = {
     'A Steam não enviou preço novo na última coleta. Este é o anterior{quando}; a próxima coleta tenta de novo.': 'Steam sent no new price in the last collection. This is the previous one{quando}; the next collection will try again.',
     'subiu': 'rose',
     'caiu': 'fell',
+    'Cotações do topo da lista': 'Prices at the top of the list',
+    'Pausar': 'Pause',
     'Preço subiu {pct} desde a coleta anterior': 'Price rose {pct} since the previous collection',
     'Preço caiu {pct} desde a coleta anterior': 'Price fell {pct} since the previous collection',
     'Ver histórico completo de {nome}': 'See the full history of {nome}',

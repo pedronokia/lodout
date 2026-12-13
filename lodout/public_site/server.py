@@ -1221,14 +1221,10 @@ def create_app() -> Flask:
         faixa_top = []
         if pagina == 1 and sem_filtro_ativo and ordenar == "nota" and candidatos_pagina:
             destaque_hero = candidatos_pagina[0]
-            # Faixa de cotações (12/12): o Top 20 da lista, com a variação
-            # da última coleta. A página já leu o histórico dos 12 primeiros;
-            # aqui só os que faltam (sem rede, 2 leituras de disco cada).
-            faixa_top = todos[:20]
-            _resto = [c for c in faixa_top[len(candidatos_pagina):]
-                      if "tendencia" not in c]
-            if _resto:
-                _enriquecer_com_historico(_resto)
+            # Faixa de cotações (13/12): os itens desta página, que já têm
+            # a variação lida do histórico. Não lê histórico de mais ninguém
+            # (o tempo de abertura da home é medido por teste).
+            faixa_top = list(candidatos_pagina)
         resp = make_response(render_template(
             "index.html",
             candidatos=candidatos_pagina,

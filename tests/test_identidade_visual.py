@@ -1,0 +1,129 @@
+"""Identidade visual "terminal de trader" (pedido do usuário, 12-13/12).
+
+Preto quase puro, dourado só na marca e na ação principal, números em
+mono do sistema, faixa de cotações na home, destaque grande com o brilho
+da raridade e a raridade de cada item nos cartões e na página do item.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+
+from lodout import scan_store
+from lodout.public_site import raridade
+from lodout.public_site.server import create_app
+
+_CSS = (Path(__file__).parent.parent / "lodout" / "public_site" / "static"
+        / "style.css").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def client():
+    app = create_app()
+    app.config["TESTING"] = True
+    app.jinja_env.auto_reload = True
+    app.jinja_env.cache = {}
+    return app.test_client()
+
+
+_LOAD_ORIGINAL = scan_store.load_last_scan
+
+
+def _salva(tmp_path, monkeypatch, resultados):
+    original = _LOAD_ORIGINAL
+    p = tmp_path / "scanner_last.json"
+    scan_store.save_last_scan("Rifles", resultados, path=p)
+    monkeypatch.setattr(scan_store, "load_last_scan", lambda: original(path=p))
+
+
+def _itens(n=6):
+    # A raridade sai da cor do nome que o próprio item traz (dado real).
+    cores = ["EB4B4B", "D32CE6", "8847FF", "4B69FF", "5E98D9", "B0C3D9"]
+    return [
+        {"name": f"AK-47 | Teste {i} (Field-Tested)", "score": 90 - i,
+         "price": 10.0 + i, "case_label": "", "pump_risk": {"level": "low"},
+         "breakdown": [], "name_color": cores[i % len(cores)]}
+        for i in range(n)
+    ]
+
+
+def test_raridade_curta_nos_dois_idiomas():
+    assert raridade.raridade_curta("raridade-covert") == "Oculto"
+    assert raridade.raridade_curta("milspec") == "Militar"
+    assert raridade.raridade_curta("") == ""
+    assert raridade.raridade_curta("raridade-inexistente") == ""
+
+
+def test_home_tem_faixa_de_cotacoes_sem_ler_historico_extra(
+        client, tmp_path, monkeypatch):
+    _salva(tmp_path, monkeypatch, _itens(30))
+    body = client.get("/").data.decode("utf-8")
+    assert 'class="faixa-cotacoes"' in body
+    # A 2ª cópia (laço contínuo) fica fora do leitor de tela e do Tab.
+    assert body.count('class="faixa-cotacoes-lista"') == 2
+    assert 'class="faixa-cotacoes-lista" aria-hidden="true"' in body
+    assert 'tabindex="-1"' in body
+    # Só os itens da página (12), não o Top 20 inteiro.
+    lista = body.split('class="faixa-cotacoes-lista"')[1]
+    assert lista.count('class="faixa-cotacao-link"') == 12
+
+
+def test_sem_faixa_com_busca(client, tmp_path, monkeypatch):
+    _salva(tmp_path, monkeypatch, _itens(30))
+    body = client.get("/?q=AK").data.decode("utf-8")
+    assert 'class="faixa-cotacoes"' not in body
+
+
+def test_cartao_e_destaque_mostram_a_raridade_do_dado(
+        client, tmp_path, monkeypatch):
+    _salva(tmp_path, monkeypatch, _itens(6))
+    body = client.get("/").data.decode("utf-8")
+    assert 'class="cartao-item-raridade"' in body
+    assert ">Oculto<" in body and ">Secreto<" in body
+    # Destaque grande: a seção leva a classe de raridade do 1º item.
+    assert re.search(r'<section[^>]*hero-destaque[^>]*raridade-covert', body)
+    # Item sem raridade no dado: nada de etiqueta inventada.
+    itens = _itens(6)
+    for it in itens:
+        it.pop("name_color")
+    _salva(tmp_path, monkeypatch, itens)
+    body = client.get("/").data.decode("utf-8")
+    assert 'class="cartao-item-raridade"' not in body
+
+
+def test_home_em_ingles_traduz_a_raridade_e_a_faixa(
+        client, tmp_path, monkeypatch):
+    _salva(tmp_path, monkeypatch, _itens(30))
+    client.set_cookie("pref_idioma", "en")
+    body = client.get("/").data.decode("utf-8")
+    assert "Prices at the top of the list" in body
+    assert ">Covert<" in body and ">Classified<" in body
+
+
+def test_dourado_sempre_com_texto_escuro():
+    # Fundo dourado com texto branco dava ~1,7:1: as peças cheias de
+    # dourado usam --texto-sobre-ouro.
+    trecho = _CSS[_CSS.index("Fundo dourado leva sempre texto escuro"):]
+    bloco = trecho[:trecho.index("}") + 1]
+    assert "color: var(--texto-sobre-ouro)" in bloco
+    assert ".botao-primario" in bloco
+
+
+def test_faixa_so_se_move_sem_reducao_de_movimento():
+    # A animação só existe dentro de no-preference; com reduce, a faixa
+    # vira rolagem manual e a 2ª cópia some.
+    for m in re.finditer(r"animation:\s*faixa-rolar", _CSS):
+        antes = _CSS[:m.start()]
+        assert antes.rindex("@media (prefers-reduced-motion: no-preference)") > \
+            antes.rindex("@media (prefers-reduced-motion: reduce)")
+    reduz = _CSS[_CSS.index("@keyframes faixa-rolar"):]
+    reduz = reduz[reduz.index("@media (prefers-reduced-motion: reduce)"):]
+    assert '.faixa-cotacoes-lista[aria-hidden="true"] { display: none; }' in reduz[:800]
+
+
+def test_numeros_em_mono_do_sistema_sem_fonte_externa():
+    assert "--font-num: ui-monospace, 'SF Mono'" in _CSS
+    assert "fonts.googleapis" not in _CSS
+    assert "@import url(" not in _CSS
