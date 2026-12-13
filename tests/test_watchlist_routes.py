@@ -64,7 +64,7 @@ def _csrf_token(client):
 def test_listar_sem_login_redireciona(client):
     resp = client.get("/conta/watchlist")
     assert resp.status_code == 302
-    assert "/login" in resp.headers["Location"]
+    assert "/entrar" in resp.headers["Location"]
 
 
 def test_listar_vazio_mostra_empty_state(client, monkeypatch):

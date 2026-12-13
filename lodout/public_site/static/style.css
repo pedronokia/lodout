@@ -29481,3 +29481,150 @@ main > section.caixas-resumo:not(#_) {
   max-width: none;
 }
 .caixas-nota-outros { margin: -8px 0 18px; font-size: var(--fs-xs); }
+
+/* ============================================================
+   Conta (13/12, pedido do usuário): tela de entrada, botão de
+   entrar com presença, favoritos vazios e coluna de leitura.
+   ============================================================ */
+
+/* 1. Tela de entrada (/entrar), no padrão do /avaliar. */
+.pagina-entrar .entrar-rotulo { margin: var(--sp-6) 0 0; }
+.pagina-entrar .entrar-libera { margin-top: var(--sp-3); }
+.entrar-libera-icone {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--raio);
+  background: var(--surface-hover);
+  color: var(--text-bright);
+}
+.entrar-libera-icone .icone-ui { width: 16px; height: 16px; }
+.entrar-seguranca {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  margin: var(--sp-6) 0 0;
+  padding: var(--sp-5) var(--sp-5);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--positive);
+  border-radius: var(--raio);
+  background: var(--surface);
+}
+.entrar-seguranca-icone {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--positive) 16%, transparent);
+  color: var(--positive);
+}
+.entrar-seguranca-icone .icone-ui { width: 20px; height: 20px; }
+.entrar-seguranca-titulo {
+  margin: 0;
+  color: var(--text-bright);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.entrar-seguranca p {
+  margin: var(--sp-2) 0 0;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+.entrar-seguranca .entrar-seguranca-mais { font-size: var(--fs-xs); }
+.entrar-seguranca a { color: var(--text-bright); text-decoration: underline; text-underline-offset: 3px; }
+.entrar-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-5);
+  margin: var(--sp-6) 0 0;
+}
+.entrar-acoes .entrar-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  padding: 0 var(--sp-6);
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+.entrar-acoes .entrar-botao .icone-ui { width: 20px; height: 20px; }
+.entrar-sem-conta { margin: 0; font-size: var(--fs-sm); }
+.entrar-sem-conta a { color: var(--text-bright); text-decoration: underline; text-underline-offset: 3px; }
+@media screen and (max-width: 640px) {
+  .entrar-seguranca { padding: var(--sp-4); gap: var(--sp-3); }
+  .entrar-seguranca-titulo { font-size: var(--fs-md); }
+  .entrar-acoes .entrar-botao { width: 100%; justify-content: center; }
+}
+
+/* 2. Entrar com presença no topo: claro e contornado, sem o dourado
+   (que fica para a ação principal de cada página), com hover visível. */
+html body header.topo .conta-link-entrar {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: var(--text-bright);
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+html body header.topo .conta-link-entrar .icone-ui { color: var(--text-bright); }
+html body header.topo .conta-link-entrar:hover,
+html body header.topo .conta-link-entrar[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.46);
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body header.topo .conta-link-entrar { transition: none; }
+}
+
+/* 4. Favoritos vazio na home: título, onde ficam e o próximo passo. */
+.status-vazio.favoritos-vazio {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-2);
+  text-align: left;
+  padding: var(--sp-5);
+  border-style: solid;
+}
+.favoritos-vazio > p { margin: 0; }
+.favoritos-vazio-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-bright);
+  font-size: var(--fs-md);
+}
+.favoritos-vazio-titulo .icone-ui { width: 16px; height: 16px; }
+.favoritos-vazio .favoritos-vazio-nota {
+  max-width: 62ch;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+.favoritos-vazio-acoes { margin-top: var(--sp-2) !important; }
+.favoritos-vazio-acoes .botao-contorno { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.favoritos-vazio-acoes .icone-ui { width: 16px; height: 16px; }
+
+/* 5. Páginas de texto (FAQ, Privacidade, Termos, Sobre, Transparência):
+   uma coluna de leitura centrada, com o divisor do cabeçalho do tamanho
+   da coluna, em vez do texto à esquerda e metade da tela vazia. */
+main.pagina-texto.pagina-leitura:not(#_) {
+  max-width: calc(46rem + 2 * var(--sp-4));
+  margin-inline: auto;
+}
+main.pagina-texto.pagina-leitura:not(#_) > :is(section, header, div, ul, ol, p, dl, h2),
+main.pagina-texto.pagina-leitura:not(#_) :is(p, li, .faq-resposta) {
+  max-width: none;
+}
+/* Na coluna de leitura, itens de lista longos quebram como parágrafo:
+   o "balance" partia "session: só com login..." ao meio da linha. */
+main.pagina-texto.pagina-leitura:not(#_) li { text-wrap: pretty; }
+html body #msg-sem-favoritos.favoritos-vazio { border-style: solid; text-align: left; }
+html body #msg-sem-favoritos.favoritos-vazio p { text-align: left; }

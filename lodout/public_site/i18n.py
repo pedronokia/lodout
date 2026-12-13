@@ -26,7 +26,7 @@ PAGINAS_TRADUZIDAS = frozenset({
     "index", "item_detail", "ranking_page",
     "metodo", "faq", "glossario", "sobre", "como_usar", "guias_index", "guia_detalhe", "caixas_page", "capsulas_page", "calculadora_page", "trade_up", "privacidade", "termos", "transparencia",
     "status", "changelog_page", "novidades", "comparar", "api_docs", "offline",
-    "account.conta", "account.excluir_confirmar", "watchlist.listar",
+    "account.entrar", "account.conta", "account.excluir_confirmar", "watchlist.listar",
     "history.listar", "rewards.listar",
 })
 

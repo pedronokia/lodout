@@ -16,7 +16,7 @@ def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
         if not session.get("steamid"):
-            return redirect(url_for("account.login"))
+            return redirect(url_for("account.entrar"))
         return view(*args, **kwargs)
     return wrapped
 

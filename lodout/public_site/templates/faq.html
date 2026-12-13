@@ -157,7 +157,7 @@
     </div>
   </header>
 
-  <main id="conteudo" class="pagina-texto pagina-faq">
+  <main id="conteudo" class="pagina-texto pagina-faq pagina-leitura">
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Perguntas frequentes') }}</h1>
@@ -218,7 +218,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Preciso de conta ou login?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('Não. Notas, preços, Ranking e Avaliar inventário funcionam sem login. O login é opcional, pelo <strong>Steam OpenID</strong>, e só serve para Minha conta (Inventário, Favoritos e Histórico). Você entra no site da Steam e nunca digita sua senha aqui.') }}</p>
+          <p>{{ th('Não. Notas, preços, Ranking e Avaliar inventário funcionam sem login. O login é opcional, pelo <strong>Steam OpenID</strong>, e só serve para <a href="{vc}">Minha conta</a> (Inventário, Favoritos e Histórico). Você entra no site da Steam e nunca digita sua senha aqui.', vc=url_for('account.conta')) }}</p>
         </div>
         </details>
       </article>
@@ -227,7 +227,7 @@
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O que fica guardado de quem visita?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
           <p>{{ th('<strong>Sem login:</strong> nenhum cookie de rastreamento e nenhum endereço de internet gravado em disco, só contagens e códigos embaralhados que não dizem quem você é. Idioma e moeda ficam num cookie só se você escolher.') }}</p>
-          <p>{{ th('<strong>Com login:</strong> seu SteamID64 (um número público), os itens do inventário público e o que você digitar. Em Minha conta dá para baixar ou apagar tudo. Detalhes em <a href="{v1}">privacidade</a>.', v1=url_for('privacidade')) }}</p>
+          <p>{{ th('<strong>Com login:</strong> seu SteamID64 (um número público), os itens do inventário público e o que você digitar. Em <a href="{vc}">Minha conta</a> dá para baixar ou apagar tudo. Detalhes em <a href="{v1}">privacidade</a>.', v1=url_for('privacidade'), vc=url_for('account.conta')) }}</p>
         </div>
         </details>
       </article>

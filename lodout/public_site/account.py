@@ -329,6 +329,18 @@ def _textos_totais(t: dict) -> dict:
     }
 
 
+@bp.route("/entrar")
+def entrar():
+    """Tela de entrada da conta (13/12, pedido do usuário): antes, /conta
+    e o "Entrar com Steam" do topo iam direto para a Steam, sem nada do
+    Lodout. Aqui a pessoa vê o que a conta libera e a frase de segurança;
+    o botão leva ao /login de sempre (o login em si não muda). Quem já
+    entrou vai direto para a conta."""
+    if session.get("steamid"):
+        return redirect(url_for("account.conta"))
+    return render_template("entrar.html")
+
+
 @bp.route("/login")
 @rate_limited(LOGIN_MAX_HITS, LOGIN_WINDOW_S)
 def login():

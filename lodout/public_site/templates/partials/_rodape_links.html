@@ -38,6 +38,7 @@
     <h2>{{ t('Explorar') }}</h2>
     <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
     <a href="{{ url_for('avaliar') }}"{% if request.endpoint == 'avaliar' %} aria-current="page"{% endif %}>{{ t('Avaliar inventário') }}</a>
+    <a href="{{ url_for('account.conta') }}"{% if request.endpoint and (request.endpoint.startswith(('account.', 'watchlist.', 'history.', 'rewards.', 'trades.'))) %} aria-current="page"{% endif %}>{{ t('Minha conta') }}</a>
     <a href="{{ url_for('guias_index') }}"{% if request.endpoint in ('guias_index', 'guia_detalhe') %} aria-current="page"{% endif %}>{{ t('Guias') }}</a>
     <a href="{{ url_for('caixas_page') }}"{% if request.endpoint == 'caixas_page' %} aria-current="page"{% endif %}>{{ t('Caixas') }}</a>
     <a href="{{ url_for('capsulas_page') }}"{% if request.endpoint == 'capsulas_page' %} aria-current="page"{% endif %}>{{ t('Cápsulas') }}</a>

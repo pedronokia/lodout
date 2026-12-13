@@ -37,7 +37,7 @@ def _login(client, monkeypatch, steamid="76561198000000000"):
 def test_trades_sem_login_redireciona(client):
     resp = client.get("/conta/trades")
     assert resp.status_code == 302
-    assert "/login" in resp.headers["Location"]
+    assert "/entrar" in resp.headers["Location"]
 
 
 def test_trades_logado_redireciona_para_conta(client, monkeypatch):

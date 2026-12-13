@@ -136,7 +136,7 @@ def test_logout_limpa_sessao(client, monkeypatch):
     client.get("/logout")
     resp = client.get("/conta")
     assert resp.status_code == 302
-    assert "/login" in resp.headers["Location"]
+    assert "/entrar" in resp.headers["Location"]
 
 
 # ── /conta exige login ───────────────────────────────────────
@@ -144,7 +144,7 @@ def test_logout_limpa_sessao(client, monkeypatch):
 def test_conta_sem_login_redireciona(client):
     resp = client.get("/conta")
     assert resp.status_code == 302
-    assert "/login" in resp.headers["Location"]
+    assert "/entrar" in resp.headers["Location"]
 
 
 def test_conta_logado_mostra_pagina(client, monkeypatch):
@@ -241,7 +241,7 @@ def test_adicionar_posicao_sem_csrf_falha(client, monkeypatch):
 def test_adicionar_posicao_sem_login_redireciona(client):
     resp = client.post("/conta/posicoes", data={"name": "X"})
     assert resp.status_code == 302
-    assert "/login" in resp.headers["Location"]
+    assert "/entrar" in resp.headers["Location"]
 
 
 def test_adicionar_posicao_rejeita_custo_nao_numerico(client, monkeypatch):
@@ -327,7 +327,7 @@ def test_posicoes_isoladas_entre_contas(client, monkeypatch):
 def test_excluir_confirmar_sem_login_redireciona(client):
     resp = client.get("/conta/excluir")
     assert resp.status_code == 302
-    assert "/login" in resp.headers["Location"]
+    assert "/entrar" in resp.headers["Location"]
 
 
 def test_excluir_confirmar_mostra_pagina(client, monkeypatch):
@@ -1240,3 +1240,41 @@ def test_conta_e_favoritos_dizem_de_quando_sao_os_precos(client, monkeypatch, tm
     assert "conta-idade-precos" in conta and "Preços coletados há 1 dia e 6 h." in conta
     fav = client.get("/conta/favoritos").data.decode("utf-8")
     assert "Preços coletados há 1 dia e 6 h." in fav
+
+
+# ── tela de entrada (13/12, pedido do usuário) ───────────────
+
+def test_entrar_mostra_o_que_a_conta_libera_e_a_seguranca(client):
+    """Antes, /conta e o "Entrar com Steam" iam direto para a Steam. A tela
+    de entrada diz o que a conta libera e a frase de segurança, e o botão
+    leva ao /login de sempre."""
+    resp = client.get("/entrar")
+    assert resp.status_code == 200
+    html = resp.data.decode("utf-8")
+    for trecho in ("Inventário acompanhado", "Favoritos e alertas", "Histórico",
+                   "nunca digita sua senha aqui", "SteamID64"):
+        assert trecho in html
+    assert 'class="botao-primario entrar-botao" href="/login"' in html
+    assert "CS2" not in html
+    # O botão do topo aponta para a tela, não direto para a Steam.
+    assert 'class="conta-link-entrar" href="/entrar" aria-current="page"' in html
+
+
+def test_entrar_logado_vai_direto_para_a_conta(client, monkeypatch):
+    _login(client, monkeypatch)
+    resp = client.get("/entrar")
+    assert resp.status_code == 302
+    assert resp.headers["Location"].endswith("/conta")
+
+
+def test_entrar_em_ingles(client):
+    client.set_cookie("pref_idioma", "en")
+    html = client.get("/entrar").data.decode("utf-8")
+    assert 'lang="en"' in html
+    assert "you never type your password here" in html
+
+
+def test_minha_conta_vira_link_no_faq_e_na_privacidade(client):
+    for url in ("/faq", "/privacidade"):
+        html = client.get(url).data.decode("utf-8")
+        assert '<a href="/conta">Minha conta</a>' in html, url

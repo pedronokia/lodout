@@ -33,7 +33,7 @@ def _logar(cliente, steamid="76561198000000123", nome="tester"):
 def test_recompensas_exige_login(cliente):
     r = cliente.get("/conta/recompensas")
     assert r.status_code == 302
-    assert "/login" in r.headers["Location"]
+    assert "/entrar" in r.headers["Location"]
 
 
 def test_recompensas_desbloqueia_cobalto_e_equipa_com_csrf(cliente):

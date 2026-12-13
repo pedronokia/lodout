@@ -1,0 +1,77 @@
+{% from "partials/_icons.html" import icone %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t('Entrar no Lodout') }} — Lodout</title>
+  <meta name="description" content="{{ t('A conta do Lodout acompanha seu inventário, seus favoritos e alertas e o histórico da conta. Você entra pelo site da Steam e nunca digita sua senha aqui.') }}">
+  <meta name="robots" content="noindex">
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body class="pagina-avaliar pagina-entrar">
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  {#- Tela de entrada da conta (13/12, pedido do usuário), no padrão do
+      /avaliar: antes, /conta e o "Entrar com Steam" iam direto para a
+      Steam. O botão leva ao /login de sempre; o login não muda. -#}
+  <main id="conteudo" class="avaliar-painel entrar-painel">
+    {% include "partials/_aviso_idioma.html" %}
+    {% include "partials/_mensagens.html" %}
+
+    <header class="cabecalho-pagina avaliar-hero">
+      <h1 class="titulo-pagina" id="entrar-titulo">{{ t('Entrar no Lodout') }}</h1>
+      <p class="descricao-pagina avaliar-subtitulo">{{ t('A conta é opcional: notas, preços, Ranking e Avaliar inventário funcionam sem ela. Com ela, o Lodout acompanha o que é seu.') }}</p>
+    </header>
+
+    <h2 class="secao-rotulo entrar-rotulo">{{ t('O que a conta libera') }}</h2>
+    <ul class="avaliar-passos entrar-libera" aria-label="{{ t('O que a conta libera') }}">
+      <li class="avaliar-passo">
+        <span class="entrar-libera-icone" aria-hidden="true">{{ icone("caixa") }}</span>
+        <div>
+          <strong>{{ t('Inventário acompanhado') }}</strong>
+          <p>{{ t('Seu inventário público é lido quando você entra e uma vez por dia. Você digita quanto pagou e vê o valor de hoje e o resultado de cada item.') }}</p>
+        </div>
+      </li>
+      <li class="avaliar-passo">
+        <span class="entrar-libera-icone" aria-hidden="true">{{ icone("favorito") }}</span>
+        <div>
+          <strong>{{ t('Favoritos e alertas') }}</strong>
+          <p>{{ t('Favoritos guardados na conta, em qualquer aparelho, com alerta de preço e de nota e aviso no Discord se você cadastrar.') }}</p>
+        </div>
+      </li>
+      <li class="avaliar-passo">
+        <span class="entrar-libera-icone" aria-hidden="true">{{ icone("grafico") }}</span>
+        <div>
+          <strong>{{ t('Histórico') }}</strong>
+          <p>{{ t('O valor da sua conta ao longo do tempo e as vendas e trocas que você registrar.') }}</p>
+        </div>
+      </li>
+    </ul>
+
+    <section class="entrar-seguranca" aria-labelledby="entrar-seguranca-titulo">
+      <span class="entrar-seguranca-icone" aria-hidden="true">{{ icone("cadeado") }}</span>
+      <div>
+        <h2 id="entrar-seguranca-titulo" class="entrar-seguranca-titulo">{{ t('Você entra no site da Steam e nunca digita sua senha aqui.') }}</h2>
+        <p>{{ t('O Lodout recebe só o seu SteamID64, o número público do seu perfil. Não pedimos senha, código do Steam Guard nem chave de API.') }}</p>
+        <p class="entrar-seguranca-mais"><a href="{{ url_for('privacidade') }}">{{ t('O que guardamos e como apagar') }}</a></p>
+      </div>
+    </section>
+
+    <div class="entrar-acoes">
+      <a class="botao-primario entrar-botao" href="{{ url_for('account.login') }}">{{ icone("steam") }}<span>{{ t('Entrar com Steam') }}</span></a>
+      <p class="entrar-sem-conta texto-suave">{{ th('Prefere não entrar? <a href="{v1}">Continue pelo site</a>, sem conta.', v1=url_for('index')) }}</p>
+    </div>
+  </main>
+
+  <footer class="rodape">
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+</body>
+</html>

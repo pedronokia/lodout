@@ -35,7 +35,7 @@
     </div>
   </header>
 
-  <main id="conteudo" class="pagina-texto">
+  <main id="conteudo" class="pagina-texto pagina-leitura">
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Privacidade') }}</h1>
@@ -59,7 +59,7 @@
       <li>{{ t('O que você digita: valores pagos e lotes, itens adicionados à mão, meta de lucro, anúncios e vendas, trocas, favoritos e alertas, e o webhook do Discord, se cadastrar.') }}</li>
       <li>{{ t('O valor da sua conta ao longo do tempo.') }}</li>
     </ul>
-    <p>{{ th('O Lodout <strong>não</strong> pede nem guarda senha, chave de API ou sessão da Steam, não vê suas compras e não age na sua conta. Abrir “Minha conta” não consulta a Steam.') }}</p>
+    <p>{{ th('O Lodout <strong>não</strong> pede nem guarda senha, chave de API ou sessão da Steam, não vê suas compras e não age na sua conta. Abrir <a href="{vc}">Minha conta</a> não consulta a Steam.', vc=url_for('account.conta')) }}</p>
 
     <h2 class="secao-titulo">{{ t('Cookies e navegador') }}</h2>
     <ul>
@@ -79,10 +79,10 @@
     <p>{{ t('Banco de dados no servidor do Lodout, com cópia de segurança diária mantida por 7 dias. Não vendemos nem compartilhamos seus dados.') }}</p>
 
     <h2 class="secao-titulo">{{ t('Exportar') }}</h2>
-    <p>{{ th('Em “Minha conta” → “Baixar”: <em>uma cópia dos meus dados (.json)</em> com tudo o que guardamos, ou <em>a tabela (.csv)</em> para planilhas.') }}</p>
+    <p>{{ th('Em <a href="{vc}">Minha conta</a> → “Baixar”: <em>uma cópia dos meus dados (.json)</em> com tudo o que guardamos, ou <em>a tabela (.csv)</em> para planilhas.', vc=url_for('account.conta')) }}</p>
 
     <h2 class="secao-titulo">{{ t('Excluir') }}</h2>
-    <p>{{ t('Em “Minha conta” → “Excluir minha conta no Lodout”: apaga tudo na hora. Sua conta e seus itens na Steam não são afetados. As cópias de segurança somem em até 7 dias.') }}</p>
+    <p>{{ th('Em <a href="{vc}">Minha conta</a> → “Excluir minha conta no Lodout”: apaga tudo na hora. Sua conta e seus itens na Steam não são afetados. As cópias de segurança somem em até 7 dias.', vc=url_for('account.conta')) }}</p>
 
     <p>{{ t('Não é recomendação de investimento. O Lodout não é afiliado à Valve nem à Steam.') }}</p>
   </main>

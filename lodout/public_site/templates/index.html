@@ -664,11 +664,11 @@
        primeiro item. À vista ficam "Todas", as 3 maiores e a escolhida; o
        resto em "Mais categorias" (abre aberto se a escolhida estiver lá). #}
     {% macro aba(cat) -%}
-      <a class="aba-categoria" href="{{ url_categoria(cat) }}"{% if cat == categoria_sel %} aria-current="page"{% endif %}>{{ t("Autógrafos") if cat == "Cápsulas de autógrafo" else cat|trad }} <span class="aba-contagem">{{ contagem_abas.get(cat, 0) }}</span></a>
+      <a class="aba-categoria" href="{{ url_categoria(cat) }}"{% if cat == categoria_sel %} aria-current="page"{% endif %}>{{ t("Autógrafos") if cat == "Cápsulas de autógrafo" else cat|trad }} <span class="aba-contagem">{{ contagem_abas.get(cat, 0)|milhar }}</span></a>
     {%- endmacro %}
     <nav class="abas-categoria-grupo" aria-label="{{ t('Categorias') }}">
       <div class="abas-categoria">
-        <a class="aba-categoria" href="{{ url_categoria(None) }}"{% if not categoria_sel %} aria-current="page"{% endif %}>{{ t('Todas') }} <span class="aba-contagem">{{ total_geral }}</span></a>
+        <a class="aba-categoria" href="{{ url_categoria(None) }}"{% if not categoria_sel %} aria-current="page"{% endif %}>{{ t('Todas') }} <span class="aba-contagem">{{ total_geral|milhar }}</span></a>
         {% for cat in abas_visiveis %}{{ aba(cat) }}{% endfor %}
       </div>
       {% if abas_extras %}
@@ -719,9 +719,20 @@
     </nav>
     {% endif %}
 
-    <div id="msg-sem-favoritos" class="status status-vazio" hidden>
+    {#- Favoritos vazio (13/12, pedido do usuário): título, onde os
+        favoritos ficam e o próximo passo. Sem login eles ficam só no
+        navegador e NÃO passam sozinhos para a conta: o texto diz isso. -#}
+    <div id="msg-sem-favoritos" class="status status-vazio favoritos-vazio" hidden>
+      <p class="favoritos-vazio-titulo">{{ icone("favorito") }}<strong>{{ t('Seus favoritos') }}</strong></p>
       <p id="texto-sem-favoritos">{{ t('Você ainda não favoritou nada — toque na estrela de um item.') }}</p>
       <ul id="lista-favoritos-fora" class="lista-favoritos-fora" hidden></ul>
+      {% if usuario %}
+      <p class="favoritos-vazio-nota">{{ t('Estes ficam neste navegador. Os favoritos e alertas da sua conta estão em Minha conta.') }}</p>
+      <p class="favoritos-vazio-acoes"><a class="botao-contorno" href="{{ url_for('watchlist.listar') }}">{{ t('Abrir favoritos da conta') }}</a></p>
+      {% else %}
+      <p class="favoritos-vazio-nota">{{ t('Sem login, os favoritos ficam só neste navegador. Entrando com Steam, você guarda favoritos e alertas na conta e vê em qualquer aparelho; os que estão aqui não passam sozinhos.') }}</p>
+      <p class="favoritos-vazio-acoes"><a class="botao-contorno" href="{{ url_for('account.entrar') }}">{{ icone("steam") }}<span>{{ t('Entrar com Steam') }}</span></a></p>
+      {% endif %}
     </div>
 
     {% if candidatos or itens_catalogo %}
