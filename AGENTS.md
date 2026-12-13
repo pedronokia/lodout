@@ -1004,6 +1004,34 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   com código embaralhado, buscas sem resultado contadas, `pref_idioma`
   grava também o português).
 
+- **Identidade "terminal de trader" (13/12, pedido do usuário;
+  `tests/test_identidade_visual.py`, DESIGN.md).** Substitui o azul da
+  reforma de 12/12 (as peças dela seguem: botão primário único, rótulo de
+  seção, avisos, nota com nome). Quase preto neutro (`--bg #0A0A0C`,
+  folha `#141417`) e dourado `--ouro #F5C318` SÓ na marca e na ação
+  principal (`.botao-primario`, foco, item ativo). **Fundo dourado leva
+  sempre `color: var(--texto-sobre-ouro)` (#0A0A0C)**: branco no dourado
+  dá ~1,7:1; peça nova com fundo `--ouro`/`--accent` entra na lista desse
+  bloco. `--accent-bright` virou o claro neutro dos links de leitura
+  (sublinhados, dourado só no hover), então não use `--accent-bright`
+  como FUNDO. Números em mono do sistema (`--font-num`, sem fonte
+  baixada); rótulos de texto (risco, liquidez, tendência) ficam em sans.
+  Home: `partials/_faixa_cotacoes.html` (faixa no topo, só com os itens da
+  PÁGINA já enriquecidos -- `faixa_top = candidatos_pagina`; o teste de
+  leituras de histórico da home proíbe ler mais), anima só em
+  `prefers-reduced-motion: no-preference`, pausa no hover/foco/botão
+  "Pausar" (`app.js`), 2ª cópia `aria-hidden` e fora do Tab. Destaque
+  grande (`.home-abertura-com-destaque`): `hero_base(..., classes_extra=
+  raridade_classe, extra_content=painel)` com preço mono, variação,
+  sparkline e etiqueta de raridade. Raridade: filtro `|raridade_curta`
+  (`raridade.raridade_curta`, PT/EN próprios -- "Secreto"/"Oculto" do
+  dicionário geral são das recompensas), cor `--rar-cor` das classes
+  `.raridade-*`, que vêm da cor real do item (`name_color`); sem dado,
+  sem etiqueta. Cartão: fio de cima + etiqueta + brilho; item: classe na
+  seção do `hero_side`; Ranking: fio na 1ª célula da linha. Todo token
+  novo vai no `:root` do TOPO (teste de custom properties lê só ele) e
+  todo tamanho de letra na escala `--fs-*`.
+
 - **Reforma visual (12/12, pedido do usuário; modelo: a página /avaliar).**
   Peças novas no fim de `style.css` (blocos "Reforma visual"), em
   `partials/_ui.html` (`rotulo(texto)`, `aviso(tipo)`) e em `server.py`

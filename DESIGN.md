@@ -1,27 +1,27 @@
 ---
 name: Lodout
-description: Notas explicadas para skins de Counter-Strike 2, em tema Cobalto & Grafite de mercado.
+description: Notas explicadas para skins de Counter-Strike 2, em identidade de terminal de trader (preto e dourado).
 colors:
   preto-marca: "#000000"
   branco-marca: "#ffffff"
-  cobalto-interface: "#4D9CFF"
-  cobalto-link: "#5CA4FF"
-  cobalto-acao: "#2563EB"
-  cobalto-pressionado: "#1D4ED8"
+  ouro: "#F5C318"
+  ouro-claro: "#FFD54A"
+  texto-sobre-ouro: "#0A0A0C"
+  link-leitura: "#F3EFE6"
   azul-steam: "#66c0f4"
-  verde-alta: "#39c266"
-  amarelo-media: "#f2bb25"
-  vermelho-queda: "#ff6e70"
-  fundo-caderno: "#0B0E14"
-  folha: "#121722"
-  folha-hover: "#182030"
-  rebaixo: "#0E121B"
-  moldura: "#07090D"
-  linha: "#263248"
-  linha-forte: "#3B4C6B"
-  texto: "#DCE4F0"
+  verde-alta: "#3DDC84"
+  ambar-media: "#f0a030"
+  vermelho-queda: "#FF5A5F"
+  fundo-caderno: "#0A0A0C"
+  folha: "#141417"
+  folha-hover: "#1C1C21"
+  rebaixo: "#0F0F12"
+  moldura: "#060607"
+  linha: "#2A2A31"
+  linha-forte: "#3D3D46"
+  texto: "#E8E6E1"
   texto-forte: "#ffffff"
-  texto-apagado: "#9AA8BF"
+  texto-apagado: "#A8A59E"
 typography:
   display:
     fontFamily: "Outfit, sans-serif"
@@ -87,14 +87,14 @@ spacing:
   sp-10: "56px"
 components:
   button-primary:
-    backgroundColor: "{colors.cobalto-acao}"
-    textColor: "{colors.texto-forte}"
+    backgroundColor: "{colors.ouro}"
+    textColor: "{colors.texto-sobre-ouro}"
     typography: "{typography.small}"
     rounded: "{rounded.pill}"
     padding: "8px 20px"
     height: "44px"
   button-primary-hover:
-    backgroundColor: "{colors.cobalto-pressionado}"
+    backgroundColor: "{colors.ouro-claro}"
   button-ghost:
     backgroundColor: "transparent"
     textColor: "{colors.texto-apagado}"
@@ -111,8 +111,8 @@ components:
     padding: "5px 13px"
     height: "34px"
   segmented-item-active:
-    backgroundColor: "{colors.cobalto-acao}"
-    textColor: "{colors.texto-forte}"
+    backgroundColor: "{colors.ouro}"
+    textColor: "{colors.texto-sobre-ouro}"
   card:
     backgroundColor: "{colors.folha}"
     rounded: "{rounded.md}"
@@ -142,53 +142,56 @@ components:
 
 ## Overview
 
-**Creative North Star: "Terminal de Mercado — Cobalto & Grafite" (revisão 2026-11-29, escolha do usuário)**
+**Creative North Star: "Terminal de trader — preto e dourado" (revisão 2026-12-13, pedido do usuário; substitui o Cobalto & Grafite de 29/11)**
 
-O Lodout é uma plataforma independente e calma de leitura do Mercado da Steam: cada página mostra números observados e, ao lado de cada um, a conta de onde ele veio. Quem chega é iniciante e precisa decidir o que comprar e por quanto; o visual existe para que o número certo seja lido primeiro e a explicação esteja sempre a um olhar de distância, nunca para impressionar.
+O Lodout é uma plataforma independente e calma de leitura do mercado de skins: cada página mostra números observados e, ao lado de cada um, a conta de onde ele veio. Quem chega é iniciante e precisa decidir o que comprar e por quanto; o visual existe para que o número certo seja lido primeiro e a explicação esteja sempre a um olhar de distância.
 
-O clima é escuro, frio, preciso e confiável. O fundo grafite-aço (`#0B0E14`) e os cartões em camadas limpas (`#121722` / `#182030`) deixam as artes das skins e os números em primeiro plano; a cor aparece pouco e sempre com significado: um único azul-cobalto para ação e marca (`#2563EB` nos botões cheios, `#4D9CFF` / `#5CA4FF` em links, foco e marcadores), e verde, amarelo e vermelho só para dizer se uma nota ou um movimento é alto, médio ou de queda. Nada pisca sem motivo, e a idade dos dados fica à vista. A densidade é média: tabelas que viram cartões no celular, números grandes com tabulação alinhada e texto explicativo em medida de leitura.
+O clima é de terminal de trader: fundo quase preto neutro (`#0A0A0C`), cartões em camadas (`#141417` / `#1C1C21`), números em mono do sistema e um único dourado (`#F5C318`) **só na marca e na ação principal** de cada tela, sempre com texto escuro (`#0A0A0C`) por cima. Links de leitura ficam claros e sublinhados (`#F3EFE6`), não dourados. Verde, âmbar e vermelho só dizem alto/médio/baixo ou subiu/caiu, e a cor da raridade do jogo (o dado do próprio item) colore cada item: fio de cima do cartão, etiqueta e brilho suave atrás da imagem. Nada pesado: sem fonte externa, sem desfoque, sem animação além da faixa de cotações, que respeita a redução de movimento.
 
-A tipografia usa três famílias auto-hospedadas (escolha do usuário em 26/11): Outfit nos títulos, em peso 700, tracking -0,025em e entrelinha 1,15; Geist no corpo (450); nos preços, variações, desgastes e notas, a própria Geist com algarismos tabulares (revisão de 26/11, pedido do usuário: a Geist Mono nos números dava "cara de IA genérica" e vazava para textos como o nome da caixa); a Geist Mono ficou só para código. Nada vem do Google Fonts em runtime: o CSP de produção só aceita `self`. Os rótulos de dado são pequenos, em caixa alta e espaçados, como cabeçalhos de coluna de uma mesa de mercado.
+Tipografia: a fonte do sistema (SF Pro no iPhone/Mac, Inter auto-hospedada nos outros) no texto, títulos em peso 800, e **mono do sistema** (`ui-monospace`, SF Mono, Cascadia Mono, Roboto Mono, Menlo, Consolas) em preços, variações, notas e contadores (`--font-num`). Rótulos de seção em mono, caixa alta e espaçados, com um quadradinho dourado.
 
 **Key Characteristics:**
-- Fundo grafite-aço em camadas tonais (`#07090D` moldura, `#0B0E14` fundo, `#121722` folha, `#182030` hover, `#0E121B` rebaixo), com borda precisa `#263248`.
-- Um único azul-cobalto de ação e marca (`#2563EB` / `#4D9CFF` / `#5CA4FF`); verde/amarelo/vermelho reservados a significado.
-- A nota como figurinha: anel colorido com o número no centro, sempre o mesmo em todo o site.
-- Números tabulares e grandes onde a decisão acontece (preço, encomenda, nota).
+- Quase preto neutro em camadas (`#060607` moldura, `#0A0A0C` fundo, `#141417` folha, `#1C1C21` hover, `#0F0F12` rebaixo), borda `#2A2A31`.
+- Dourado `#F5C318` só na marca e no botão principal (`.botao-primario`, texto `--texto-sobre-ouro`); hover `#FFD54A`.
+- Raridade do item (`--rar-cor`, das classes `.raridade-*`) nos cartões, no destaque da home, na página do item e na linha do Ranking.
+- Números em mono do sistema; subida `#3DDC84`, queda `#FF5A5F`.
+- Faixa de cotações no topo da home (itens da página, sem leitura extra).
 - Explicação sempre ao lado do número, em português simples.
 
 ## Colors
 
-Paleta grafite-aço escura com um único azul-cobalto de voz e três cores de significado (escolha do usuário em 29/11, substituindo o cinza neutro + laranja de 26/11).
+Quase preto neutro com um único dourado de voz, três cores de significado e a cor da raridade de cada item (pedido do usuário em 12-13/12, substituindo o Cobalto & Grafite de 29/11).
 
 ### Primary
 - **Preto da marca** (#000000): reservado a usos isolados de marca.
 - **Branco da marca** (#ffffff): a etiqueta da logomarca e do ícone (as letras são `#07090D`, a cor do topo).
-- **Cobalto da interface** (#4D9CFF) e **Cobalto de link** (#5CA4FF): links de destaque (7,01:1 sobre `#121722` e 6,37:1 sobre `#182030`), anel de foco e trecho preenchido de barras e medidores. Nunca para texto corrido.
+- **Dourado** (#F5C318) e **Dourado claro** (#FFD54A, hover e foco no topo): marca, botão principal, foco de teclado, item ativo e marcadores. Fundo dourado leva SEMPRE texto `#0A0A0C` (branco no dourado dá ~1,7:1). Nunca em texto corrido nem em fundo claro.
+- **Link de leitura** (#F3EFE6, `--accent-bright`): links dentro de parágrafos, sublinhados (`--link-linha`), dourado só no hover.
 - **Logomarca oficial "Etiqueta"** (05/12, desenho do próprio usuário, que pediu a versão branca para combinar com o site): etiqueta branca (`#FFFFFF`) com os cantos de cima à esquerda e de baixo à direita chanfrados a 45° (proporção 236x139) e "lodout" minúsculo em Outfit 700 escuro (`#07090D`, a cor do topo, então as letras parecem vazadas), embaixo à esquerda. Sem TM no site (o ™ do desenho original não se lê nos tamanhos de tela). As letras são contorno (fontTools), sem `<text>`: o desenho não depende da fonte carregada. O SVG está em `templates/partials/_logo_svg.html` e vai inline no topo (`_logo.html`, 40px; 34px no celular; 32px abaixo de 375px) e no rodapé (`_rodape_links.html`, 44px). O texto do site continua "Lodout" com maiúscula; o "lodout" minúsculo vale só dentro do desenho, e o `aria-label` lê "Lodout". O cartão de compartilhamento usa `logo-escura-og.png`, gerado do partial. A marca anterior ("Anel de Nota Vibrante", 30/11) saiu; `static/logo-lodout.svg` segue só como histórico. Não há versão 3D da marca: relevo, sombra, brilho e extrusão são usos proibidos.
 - **Ícones da aba e do app** (05/12, escolha do usuário entre várias versões): "lod" em cima e "out" embaixo, no maior tamanho que cabe na etiqueta sem encostar nos chanfros. O usuário recusou "lo", "l", "ldt" e "lodout" numa linha (ilegível em 16 px). **Na aba e nos favoritos, desde 07/12** (`favicon.svg`, escolha do usuário: "quadrada igual a da Base"): quadrado branco cheio, de canto reto, com o mesmo "lod" / "out" escuro `#07090D`. Ele viu laranja `#F97316` e amarelo `#FFC72C` (o amarelo ficou no ar por algumas horas em 07/12) e preferiu o branco: "como está em branco, só muda o formato". Antes (05/12) a etiqueta ocupava o quadro inteiro, sem fundo, como o avatar do grupo na Steam, e com chanfro menor (14 em vez de 26) e letras ~20% maiores, para ficar "mais quadrado" e "ocupar mais espaço" (pedido do usuário): dentro do quadrado escuro as letras ficavam pequenas demais em 16 px ("fica estranho"), e as versões sem letras (etiqueta num círculo, etiqueta lisa com contorno) foram testadas e trocadas por esta no mesmo dia. **No app** (`logo-escura-app.svg`) a etiqueta fica em 64% de um quadrado inteiro escuro `#0B0E14`, dentro da zona segura da máscara. `favicon.svg` gera `favicon.ico` e `favicon-16/32/48.png`; `logo-escura-app.svg` gera `apple-touch-icon.png`, `icon-192.png` e `icon-512.png`; `logo-L.svg` é o símbolo de reserva do cartão de item. Os quatro SVGs saem de `scripts/gerar_marca_svg.py` (um teste confere que estão em dia) e os rasterizados de `scripts/gerar_assets_marca.py`; nada é editado à mão. No manifest, `?v=4` desde a troca.
-- **Cobalto de Ação** (#2563EB): fundo do botão principal e da aba/período escolhido (5,17:1 com texto branco `#FFFFFF`).
-- **Cobalto Pressionado** (#1D4ED8): hover do botão principal (6,70:1 com texto branco).
+- **Raridade** (`--rar-cor`, cores do jogo nas classes `.raridade-*`): só a partir do dado do item (`name_color`/raridade); item sem raridade conhecida fica neutro, sem etiqueta.
 
 ### Secondary
 - **Azul Steam** (#66c0f4): reservado ao botão "Entrar com Steam" e referências diretas à própria Steam.
 
 ### Tertiary
-- **Verde Alta** (#39c266): nota alta, item que entrou ou subiu, lucro, confirmação ("copiado").
-- **Amarelo Média** (#f2bb25): nota média e avisos de atenção.
-- **Vermelho Queda** (#ff6e70): nota baixa, item que caiu ou saiu, prejuízo e erros.
+- **Verde Alta** (#3DDC84): nota alta, item que entrou ou subiu, lucro, confirmação ("copiado").
+- **Âmbar Média** (#f0a030): nota média e avisos de atenção.
+- **Vermelho Queda** (#FF5A5F): nota baixa, item que caiu ou saiu, prejuízo e erros.
 
 ### Neutral
-- **Moldura** (#07090D): barra do topo e navegação do celular.
-- **Fundo Grafite** (#0B0E14): fundo da página e de campos de texto (29/11).
-- **Folha** (#121722): cartões, quadros e a tabela.
-- **Folha em Foco** (#182030): hover de linhas e botões discretos; trilho de barras.
-- **Rebaixo** (#0E121B): cabeçalho de tabela, fundo do seletor de período e do rodapé.
-- **Linha** (#263248) e **Linha Forte** (#3B4C6B): bordas de cartões, divisórias e campos.
-- **Texto** (#DCE4F0), **Texto Forte** (#ffffff) e **Texto Apagado** (#9AA8BF, 6,78:1 sobre #182030): corpo, títulos/números e legendas/rótulos.
+- **Moldura** (#060607): barra do topo e navegação do celular.
+- **Fundo** (#0A0A0C): fundo da página e de campos de texto (13/12).
+- **Folha** (#141417): cartões, quadros e a tabela.
+- **Folha em Foco** (#1C1C21): hover de linhas e botões discretos; trilho de barras.
+- **Rebaixo** (#0F0F12): cabeçalho de tabela, fundo do seletor de período e do rodapé.
+- **Linha** (#2A2A31) e **Linha Forte** (#3D3D46): bordas de cartões, divisórias e campos.
+- **Texto** (#E8E6E1), **Texto Forte** (#ffffff) e **Texto Apagado** (#A8A59E): corpo, títulos/números e legendas/rótulos.
 
 ### Named Rules
-**The One Cobalt Rule.** O azul-cobalto (`#2563EB` / `#4D9CFF` / `#5CA4FF`) é a única cor de ação. Se algo cobalto não é clicável nem marcador ativo/medidor, troque a cor.
+**The One Gold Rule.** O dourado (`#F5C318` / `#FFD54A`) é só marca e ação principal (mais foco e item ativo). Se algo dourado não é a marca, o botão principal ou um marcador ativo, troque a cor. Dourado cheio leva texto escuro.
+
+**The Real Rarity Rule.** A cor e o nome da raridade vêm do dado do item; nunca se inventa raridade para enfeitar.
 
 **The Meaning Colors Rule.** Verde, amarelo e vermelho só aparecem quando dizem alto/médio/baixo, subiu/caiu ou deu certo/errado. Nunca como decoração.
 
@@ -196,7 +199,7 @@ Paleta grafite-aço escura com um único azul-cobalto de voz e três cores de si
 
 **Display Font:** Outfit (600/700/800) — h1/h2/h3 e títulos de página.
 **Body Font:** Geist (400/500/600/700) — texto corrido, rótulos e botões.
-**Number Font:** Geist com `tnum` (token `--font-num`) — preços, variações, faixas de desgaste e notas. Nos anéis de nota, algarismos proporcionais (o "100" cabe no anel pequeno).
+**Number Font:** mono do sistema (token `--font-num`: ui-monospace, SF Mono, Cascadia Mono, Roboto Mono, Menlo, Consolas; 13/12) — preços, variações, notas e contadores. Sem fonte baixada. Rótulos de texto (risco, liquidez) seguem na fonte do corpo.
 **Mono Font:** Geist Mono (500/600/700) — só código (API, exemplos).
 
 **Character:** três famílias auto-hospedadas; a hierarquia vem de tamanho, peso e da troca controlada entre título, corpo e número.
@@ -246,8 +249,8 @@ Cantos suaves e consistentes por escala: 8px em controles pequenos e campos, 12p
 
 ### Buttons
 - **Shape:** pílula (980px).
-- **Primary:** Cobalto de Ação (#2563EB) com texto branco, 44px de altura, 8px 20px; hover em Cobalto Pressionado (#1D4ED8). Um por área de decisão ("Ver no Steam Market", "Devolver com o valor pago").
-- **Hover / Focus:** transição de cor em 200ms (cubic-bezier(0.4, 0, 0.2, 1)); foco com anel cobalto da interface (#4D9CFF) de 2px.
+- **Primary:** Dourado (#F5C318) com texto escuro (#0A0A0C), peso 700, raio 6px; hover em Dourado claro (#FFD54A). Um por tela, só na ação principal (13/12).
+- **Hover / Focus:** transição de cor em 200ms (cubic-bezier(0.4, 0, 0.2, 1)); foco com anel dourado (#F5C318) de 2px.
 - **Ghost:** texto apagado sem fundo, borda fina em pílula ("Cores da borda"); ações de texto sublinhadas para ações secundárias ("Ver mais", "apagar").
 
 ### Chips
@@ -263,15 +266,15 @@ Cantos suaves e consistentes por escala: 8px em controles pequenos e campos, 12p
 
 ### Inputs / Fields
 - **Style:** fundo do caderno, borda 1px Linha, cantos de 8px, texto em 1.0625rem para não dar zoom no celular.
-- **Focus:** anel cobalto da interface (#4D9CFF) visível; no topo escuro, o cobalto claro (#7BB9FF).
+- **Focus:** anel dourado (#F5C318) visível; no topo escuro, o dourado claro (#FFD54A).
 - **Error / Disabled:** mensagem em Vermelho Queda logo abaixo, dizendo o problema e como resolver.
 
 ### Navigation
 - **Desktop:** barra Moldura (#080808) com a marca à esquerda, links centrais em texto translúcido e "Entrar com Steam" à direita. A página atual fica com o texto aceso: branco forte e um brilho leve, sem traço embaixo (pedido do usuário, 23/11) e sem negrito, para os vizinhos não mudarem de lugar; nos links da conta, o atual fica em texto forte.
-- **Celular:** barra fixa no rodapé com cinco itens (ícone + texto), o atual em cobalto.
+- **Celular:** barra fixa no rodapé com cinco itens (ícone + texto), o atual em dourado.
 
 ### Segmented Control (seletor de período)
-Trilho Rebaixo com borda fina e cantos de 12px; cada opção é um texto apagado de 34px de altura, e a escolhida ganha o fundo Cobalto de Ação com texto branco. Usado para período do Ranking, do gráfico e da nota.
+Trilho Rebaixo com borda fina e cantos de 12px; cada opção é um texto apagado de 34px de altura, e a escolhida ganha o fundo dourado com texto escuro. Usado para período do Ranking, do gráfico e da nota.
 
 ### A Figurinha da Nota (signature)
 A nota de 0 a 100 é sempre um anel: trilho cinza e arco de progresso na cor de significado (verde ≥ alto, amarelo médio, cinza baixo), com o número em peso 600 no centro. 40px nas listas, 28–32px em linhas compactas, 72px no item. Nunca aparece como número solto quando é a nota do Lodout.
@@ -307,10 +310,10 @@ dados, cálculo, workers, chamadas à Steam, CSP ou Caddyfile:
 - **Vitrine:** régua vertical de 8 px entre imagem, nome, motivo, preço e
   rodapé; nenhum filho acrescenta margem vertical a essa régua.
 - **Filtros da conta:** busca, pílulas e ordenação alinhados na mesma faixa;
-  só a pílula ativa recebe o cobalto de ação.
+  só a pílula ativa recebe o dourado de ação.
 - **Telas estreitas (390–640 px):** largura mínima zero e truncamento
   controlado em títulos, rótulos e contadores, sem rolagem horizontal.
-- **Interação:** `:focus-visible` com contorno de 2 px em `#4D9CFF` e
+- **Interação:** `:focus-visible` com contorno de 2 px em `#F5C318` e
   deslocamento de 3 px; `:hover` discreto em botões, links, abas e linhas,
   sem mudar a cor dos números.
 - **Rodapé:** três colunas com o mesmo intervalo, marca oficial chanfrada sem
@@ -323,7 +326,7 @@ da marca oficial, com fundo `#161616`; ela não faz parte da rampa da página.
 
 ### Do:
 - **Do** usar o anel colorido sempre que mostrar a nota do Lodout, do mesmo jeito em todas as páginas.
-- **Do** manter um único cobalto como voz de ação (#2563EB no fundo do botão principal, #4D9CFF / #5CA4FF em links, foco e marcadores); a marca é preto e branco.
+- **Do** manter um único dourado como voz de marca e ação (#F5C318 no botão principal, com texto escuro; foco e marcadores); links de leitura claros e sublinhados.
 - **Do** separar quadros com borda fina (#4a4a4a) e tom (#1e1e1e sobre #0F1012).
 - **Do** usar algarismos tabulares em preços, notas e porcentagens.
 - **Do** transformar tabelas em cartões no celular, com rótulo em caixa alta acima de cada valor.
@@ -343,4 +346,4 @@ da marca oficial, com fundo `#161616`; ela não faz parte da rampa da página.
 - **Don't** pôr faixa colorida grossa (mais de 1px) na lateral de quadros, avisos ou itens de lista.
 - **Don't** pôr um cartão dentro de outro; dentro de um quadro, separe partes com um fio de 1px.
 - **Don't** justificar texto nem partir palavras com hífen automático; texto corrido é alinhado à esquerda.
-- **Don't** usar azul saturado de fundo em quadros, cartões ou tabelas; as superfícies são as do grafite-aço (#0B0E14, #121722, #182030, #07090D). O cobalto fica para ação, marcador ativo e o trecho preenchido de medidores (One Cobalt Rule); selos e etiquetas usam neutro ou as cores de significado.
+- **Don't** usar dourado de fundo em quadros, cartões ou tabelas, nem dourado com texto branco; as superfícies são as do quase preto (#0A0A0C, #141417, #1C1C21, #060607). O dourado fica para a marca, a ação principal e marcadores ativos (One Gold Rule); selos e etiquetas usam neutro, as cores de significado ou a cor da raridade do item.
