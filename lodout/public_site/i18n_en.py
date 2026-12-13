@@ -414,7 +414,7 @@ TEXTOS: "dict[str, str]" = {
     'Destaque de {dia}, a última coleta · ': 'Highlight from {dia}, the latest collection · ',
     'Destaque de {dia}, a última coleta': 'Highlight from {dia}, the latest collection',
     'Ver o porquê completo': 'See the full why',
-    'Antes de comprar uma skin de <span class="sem-quebra">Counter-Strike 2</span>, entenda o preço dela': 'Before you buy a <span class="sem-quebra">Counter-Strike 2</span> skin, understand its price',
+    'Antes de comprar uma skin de <span class="sem-quebra">Counter-Strike 2</span>, entenda <span class="titulo-destaque">o preço dela</span>': 'Before you buy a <span class="sem-quebra">Counter-Strike 2</span> skin, understand <span class="titulo-destaque">its price</span>',
     'Destaque do dia': "Today's highlight",
     '{n} item, coleta completa {quando}': '{n} item, full collection {quando}',
     '{n} itens, coleta completa {quando}': '{n} items, full collection {quando}',

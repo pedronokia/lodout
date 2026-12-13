@@ -6780,7 +6780,10 @@ def test_home_mostra_a_tese_do_site(client):
     vai comprar; "Counter-Strike 2" não quebra no hífen."""
     body = client.get("/").data.decode("utf-8")
     assert ('<h1 class="home-tese-titulo">Antes de comprar uma skin de '
-            '<span class="sem-quebra">Counter-Strike 2</span>, entenda o preço dela</h1>') in body
+            '<span class="sem-quebra">Counter-Strike 2</span>, entenda '
+            '<span class="titulo-destaque">o preço dela</span></h1>') in body
+    # 13/12 (identidade, maquete do usuário): "o preço dela" em dourado;
+    # o texto do título não muda.
     # 11/12 (pedido do usuário): a promessa troca "e o motivo de cada nota"
     # por "o porquê da nota"; segue o link para o Método.
     assert "o porquê da nota" in body and 'href="/metodo"' in body

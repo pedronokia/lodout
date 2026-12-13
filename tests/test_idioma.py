@@ -59,7 +59,7 @@ def test_escolher_idioma_grava_cookie_inclusive_portugues(client):
 def test_portugues_e_o_padrao(client):
     body = client.get("/").data.decode()
     assert '<html lang="pt-BR"' in body
-    assert "Antes de comprar uma skin de" in body and "entenda o preço dela" in body
+    assert "Antes de comprar uma skin de" in body and 'entenda <span class="titulo-destaque">o preço dela</span>' in body
     assert "only in Portuguese" not in body
     assert 'aria-label="Buscar skin ou caixa"' in body
 
@@ -69,7 +69,7 @@ def test_portugues_e_o_padrao(client):
 def test_home_item_e_ranking_em_ingles(client):
     home = _en(client, "/").data.decode()
     assert '<html lang="en"' in home
-    assert "Before you buy a <span class=\"sem-quebra\">Counter-Strike 2</span> skin, understand its price" in home
+    assert "Before you buy a <span class=\"sem-quebra\">Counter-Strike 2</span> skin, understand <span class=\"titulo-destaque\">its price</span>" in home
     assert "only in Portuguese" not in home
     item = _en(client, _URL).data.decode()
     assert '<html lang="en"' in item
@@ -315,7 +315,8 @@ def test_desgaste_em_ingles_desce_para_a_linha_menor(client):
 def test_titulo_da_home_nao_quebra_o_nome_do_jogo_em_ingles(client):
     body = _en(client, "/").data.decode()
     assert ('<h1 class="home-tese-titulo">Before you buy a <span class="sem-quebra">'
-            'Counter-Strike 2</span> skin, understand its price</h1>') in body
+            'Counter-Strike 2</span> skin, understand '
+            '<span class="titulo-destaque">its price</span></h1>') in body
 
 
 def test_wave39_correcoes_ingles_rotulo_caixa_conta_favoritos_status(client):

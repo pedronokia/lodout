@@ -28742,6 +28742,8 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
 }
 
 /* ---- Home: abertura com o título forte e o destaque do dia ao lado ---- */
+/* Maquete do usuário (13/12): "o preço dela" em dourado (~11:1 no fundo). */
+.home-tese-titulo .titulo-destaque { color: var(--ouro); }
 .pagina-inicial .home-tese-titulo {
   font-size: clamp(2.125rem, 3.9vw, 3.125rem);
   font-weight: 850;
