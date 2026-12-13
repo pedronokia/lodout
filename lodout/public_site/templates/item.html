@@ -100,7 +100,7 @@
             {'label': t('Favoritar'), 'icon': 'favorito', 'class': 'botao-favorito', 'data-favorito': item.name, 'data-favorito-label': item.name_fmt, 'aria-pressed': 'false', 'title': t('Favoritar (fica só neste navegador)'), 'aria-label': t('Favoritar {nome}', nome=item.name_fmt)},
             {'label': t('Comparar'), 'icon': 'troca', 'class': 'botao-comparar-item', 'data-comparar-item': item.name, 'aria-pressed': 'false', 'title': t('Adicionar à comparação lado a lado (até 3 itens)'), 'aria-label': t('Comparar {nome}', nome=item.name_fmt)},
         ],
-        classes_extra="pagina-texto pagina-item",
+        classes_extra="pagina-texto pagina-item" ~ ((" " ~ item.raridade_classe) if item.raridade_classe else ""),
         variant="item",
         title_class="titulo-item",
         title_attrs='translate="no"',

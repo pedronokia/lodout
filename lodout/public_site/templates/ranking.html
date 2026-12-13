@@ -164,7 +164,7 @@
         </thead>
         <tbody>
           {% for it in lista %}
-          <tr role="row">
+          <tr role="row"{% if it.raridade_classe %} class="{{ it.raridade_classe }}"{% endif %}>
             <td role="cell" class="ranking-pos" data-label="#"><span class="ranking-pos-num">{{ it.position }}</span></td>
             <td role="cell" class="celula-item-top" data-label="{{ t('Item') }}"><div class="celula-item-ranking">
               <span class="ranking-pos-celular" aria-hidden="true">#{{ it.position }}</span>

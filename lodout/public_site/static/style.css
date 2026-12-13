@@ -28897,3 +28897,74 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
 .detalhe-motivo-cartao { border-left-color: var(--border-strong); }
 .detalhe-motivo-cartao .dica-expandir { color: var(--text-muted); }
 .detalhe-motivo-cartao summary:hover .dica-expandir { color: var(--ouro); }
+
+/* ---- Página do item: imagem protagonista, brilho e borda da raridade ---- */
+.hero-item { border-top: 3px solid var(--rar-cor, var(--border-strong)); }
+.hero-item .hero-item-glow {
+  display: block;
+  background: radial-gradient(55% 60% at 80% 50%, color-mix(in srgb, var(--rar-cor, var(--ouro)) 26%, transparent), transparent 75%);
+}
+.hero-item .hero-imagem {
+  background: radial-gradient(50% 58% at 50% 52%, color-mix(in srgb, var(--rar-cor, var(--ouro)) 34%, transparent), transparent 74%);
+}
+.hero-item .hero-subtitle {
+  color: color-mix(in srgb, var(--rar-cor, var(--text-muted)) 72%, #ffffff);
+  border-color: color-mix(in srgb, var(--rar-cor, var(--border-strong)) 55%, transparent);
+  font-family: var(--font-num);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+@media (min-width: 761px) {
+  .hero-item .hero-imagem { flex: 0 0 auto; width: auto; }
+  .hero-item .hero-base-topo { flex: 1 1 0; min-width: 0; }
+  .hero-item .hero-item-quadro { width: 264px; height: 198px; }
+}
+
+/* Gráfico do item: o preço em tom claro (o dourado fica para a ação). */
+:root { --grafico-preco: #E8E6E1; }
+.legenda-traco-preco { background: var(--grafico-preco); }
+.grafico-duplo-linha-preco { stroke: var(--grafico-preco); }
+.grafico-duplo-ponto-preco { fill: var(--grafico-preco); }
+.grafico-duplo-grad-ini,
+.grafico-duplo-grad-fim { stop-color: var(--grafico-preco); }
+
+/* ---- Ranking: fio da raridade em cada linha, posição em mono, o 1º em
+   dourado (pódio discreto). ---- */
+.tabela-top20 tbody tr[class*="raridade-"] td:first-child { box-shadow: inset 3px 0 0 var(--rar-cor); }
+.tabela-top20 .ranking-pos-num { font-family: var(--font-num); font-weight: 700; }
+.tabela-top20 tbody tr:first-child .ranking-pos-num { color: var(--ouro); }
+
+/* ---- Ferramentas (trade-up e /avaliar): números grandes em mono ---- */
+.tradeup-numeros dd,
+.tradeup-resumo-cards dd,
+.tradeup-espacos li,
+.pagina-avaliar .resumo-card .card-valor {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.pagina-avaliar .resumo-card .card-valor {
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 700;
+  color: var(--text-bright);
+}
+@media (max-width: 480px) {
+  .pagina-avaliar .resumo-card .card-valor { font-size: 1.125rem; }
+}
+.pagina-avaliar .resumo-card .card-label {
+  font-family: var(--font-num);
+  font-size: 0.6875rem;
+  letter-spacing: var(--rotulo-espaco);
+  text-transform: uppercase;
+}
+
+/* Rodapé: assinatura e contato no tom do texto (o dourado fica na marca). */
+.rodape a:not([class]):not(#_) { color: var(--text-bright); }
+.rodape a:not([class]):not(#_):hover { color: var(--ouro); }
+/* "Avaliar" no topo, na barra de baixo e no rodapé: destaque pontual em
+   dourado (no tom do texto parecia a página atual). */
+header.topo .nav-principal a.nav-destaque:not([aria-current="page"]),
+.rodape-nav a.rodape-destaque,
+.nav-inferior a.nav-destaque:not([aria-current="page"]) { color: var(--ouro); }
+header.topo .nav-principal a.nav-destaque:not([aria-current="page"]):hover,
+.rodape-nav a.rodape-destaque:hover { color: var(--ouro-claro); }
