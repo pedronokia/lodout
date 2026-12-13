@@ -29859,7 +29859,7 @@ html body .hero-item .hero-acoes {
   max-width: 40rem;
   margin-top: var(--sp-5, 20px);
 }
-html body .hero-item .hero-acoes > * {
+html body .hero-item .hero-acoes > .hero-acao {
   justify-content: center;
   min-height: 44px;
   margin: 0;
@@ -30108,4 +30108,94 @@ html body main.pagina-item .item-desgastes-card :is(.item-desgastes-lista, .item
 @media screen and (max-width: 640px) {
   html body .simulador-unico .simulador-metricas-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   html body .simulador-unico .simulador-metrica-card { padding: 14px 16px; }
+}
+/* Outros desgastes no celular: 4 colunas cabem em 390 px com letra
+   menor e respiro curto; a nota desce para baixo do preço. Se um nome
+   longo passar, só a tabela rola (a página não). */
+@media screen and (max-width: 640px) {
+  html body main.pagina-item .tabela-desgastes-wrap { overflow-x: auto; margin-inline: -4px; }
+  html body main.pagina-item table.tabela-desgastes { font-size: var(--fs-xs); width: 100%; table-layout: auto; }
+  html body main.pagina-item table.tabela-desgastes :is(th, td) { padding: 8px 4px; }
+  html body main.pagina-item table.tabela-desgastes .tabela-desgastes-celula {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 6px;
+    min-width: 0;
+  }
+}
+
+/* 6. Celular: área de toque confortável (>= 40-44 px) em abas, seletores,
+   pílulas e links soltos, sem mudar a cor nem o desenho. No topo, os
+   controles seguem com 32 px de altura visível (pedido de 06/12) e
+   ganham a área de toque por uma margem invisível. */
+@media screen and (max-width: 640px) {
+  html body :is(.seletor-visao, .seletor-ordenar) > a,
+  html body main nav[aria-label] > a:not(.link-com-seta),
+  html body .barra-acao-pill,
+  html body .popover-legenda-toggle,
+  html body a.home-hero-link-acao,
+  html body .rodape-donate {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  html body main :is(.seletor-visao, .seletor-ordenar) { align-items: stretch; }
+  html body footer.rodape nav a { min-height: 40px; display: inline-flex; align-items: center; }
+  html body footer.rodape nav.rodape-legal a { min-width: 40px; justify-content: center; }
+  html body .cartao-item .botao-favorito { min-width: 40px; min-height: 40px; }
+  html body .cartao-item .cartao-item-steam { min-height: 40px; display: inline-flex; align-items: center; }
+  html body .cartao-item-comparar-alvo { min-height: 40px; min-width: 40px; display: inline-flex; align-items: center; justify-content: center; }
+  html body :is(.faixa-cotacoes-pausar, header.topo .botao-spotlight-gatilho, header.topo .botao-filtro-topo, header.topo .conta-link-entrar, header.topo .exibicao-pill) {
+    position: relative;
+  }
+  html body .faixa-cotacoes-pausar::before,
+  html body header.topo .botao-spotlight-gatilho::before,
+  html body header.topo .botao-filtro-topo::before {
+    content: "";
+    position: absolute;
+    inset: -8px -2px;
+  }
+}
+@media screen and (max-width: 640px) {
+  html body footer.rodape nav.rodape-nav .rodape-nav-grupo a { min-height: 40px; }
+  html body main .ranking-controles .seletor-periodo > a { min-height: 44px; }
+  html body main nav.barra-visao details.popover-legenda > summary.popover-legenda-toggle { min-height: 44px; }
+  html body main a.link-com-seta { min-height: 40px; }
+  html body main .cartao-item input.checkbox-comparar { width: 18px; height: 18px; }
+}
+@media screen and (max-width: 640px) {
+  html body main section.hero-item .hero-acoes > .hero-acao { min-height: 44px; }
+  html body main :is(p, li) > a.link-com-seta:not(#_) { min-height: 40px; }
+  html body main .simulador-unico .btn-copiar-simulador { min-height: 40px; }
+}
+
+/* 7. Primeira dobra no celular: o título das páginas-ferramenta (Avaliar,
+   Entrar) desce de 56 para 32 px e o campo (ou o botão) vem logo depois
+   da apresentação, sem rolar. */
+@media screen and (max-width: 640px) {
+  html body main.avaliar-painel .avaliar-hero .titulo-pagina { font-size: var(--fs-xl); line-height: 1.15; }
+  html body main.avaliar-painel .avaliar-hero { margin-bottom: 16px; padding-bottom: 16px; }
+  html body main.avaliar-painel .avaliar-hero .descricao-pagina { font-size: var(--fs-md); margin-top: 8px; }
+  html body main.avaliar-painel > .avaliar-formulario { margin-bottom: 20px; }
+  html body main.entrar-painel .entrar-acoes { margin-bottom: 28px; }
+}
+html body main.avaliar-painel > .avaliar-formulario + .avaliar-passos { margin-top: 24px; }
+html body main.entrar-painel .entrar-acoes + .entrar-rotulo { margin-top: 32px; }
+
+/* 8. Faixa de cotações no celular: letra um degrau maior (13 px), nome e
+   preço com mais contraste, o "Pausar" na ponta direita (antes ficava à
+   esquerda e o esmaecimento começava colado nele) e esmaecimento de
+   40 px nas duas bordas. */
+@media screen and (max-width: 640px) {
+  html body > .faixa-cotacoes .faixa-cotacoes-pausar { order: 2; margin: 0 12px 0 4px; padding: 5px 10px; }
+  html body > .faixa-cotacoes .faixa-cotacao-link { font-size: var(--fs-xs); padding: 11px 14px; gap: 7px; }
+  html body > .faixa-cotacoes .faixa-cotacao-nome { color: color-mix(in srgb, var(--rar-cor, var(--text-muted)) 45%, #ffffff); }
+}
+@media screen and (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  html body > .faixa-cotacoes .faixa-cotacoes-janela {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  }
 }

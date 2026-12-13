@@ -34,34 +34,6 @@
     <div class="aviso-reserva avaliar-bloqueio" role="note">{{ icone("aviso") }}<div><p><strong>{{ t('A Steam não está deixando o Lodout ler inventários agora.') }}</strong> {{ t('Desde {quando}, as leituras pedidas pelo site voltam recusadas. Você pode tentar, mas o mais provável é não dar certo; o Lodout tenta de novo sozinho de tempos em tempos.', quando=bloqueio.desde_txt) }}</p><p>{{ t('Enquanto isso, o exemplo abaixo mostra como o resultado aparece.') }}</p></div></div>
     {% endif %}
 
-    {# Três passos (pedido 11/12): quem chegava aqui não sabia que o
-       inventário precisa estar público, e o erro só aparecia depois. #}
-    <ol class="avaliar-passos" aria-label="{{ t('Como funciona') }}">
-      <li class="avaliar-passo">
-        <span class="avaliar-passo-num" aria-hidden="true">1</span>
-        <div>
-          <strong>{{ t('Deixe o inventário público') }}</strong>
-          <p>{{ th('Na Steam, em <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener">Editar perfil → Privacidade</a>, marque o inventário como Público.') }}</p>
-        </div>
-      </li>
-      <li class="avaliar-passo">
-        <span class="avaliar-passo-num" aria-hidden="true">2</span>
-        <div>
-          <strong>{{ t('Cole o link') }}</strong>
-          {#- Alinhado com a ajuda do campo (11/12, auditoria): o passo pedia
-              só o link com número, mas o campo também aceita /id/seu-nome. -#}
-          <p>{{ t('O endereço do seu perfil ou do inventário na Steam, com nome (/id/seu-nome) ou com número (/profiles/7656119…), ou só o SteamID64.') }}</p>
-        </div>
-      </li>
-      <li class="avaliar-passo">
-        <span class="avaliar-passo-num" aria-hidden="true">3</span>
-        <div>
-          <strong>{{ t('Veja o valor total') }}</strong>
-          <p>{{ t('Preço de cada item, o total antes e depois da taxa da Steam e a nota de cada um.') }}</p>
-        </div>
-      </li>
-    </ol>
-
     <section class="avaliar-formulario" aria-labelledby="form-titulo">
       <h2 id="form-titulo" class="visualmente-oculto">{{ t('Formulário de avaliação') }}</h2>
       <form method="post"
@@ -90,6 +62,37 @@
         <p class="avaliar-progresso" data-avaliar-progresso role="status" aria-live="polite"></p>
       </form>
     </section>
+
+    {# Três passos (pedido 11/12): quem chegava aqui não sabia que o
+       inventário precisa estar público, e o erro só aparecia depois.
+       Desde 13/12 vêm logo depois do campo: no celular, o campo e o
+       botão "Avaliar" aparecem sem rolar. #}
+    <ol class="avaliar-passos" aria-label="{{ t('Como funciona') }}">
+      <li class="avaliar-passo">
+        <span class="avaliar-passo-num" aria-hidden="true">1</span>
+        <div>
+          <strong>{{ t('Deixe o inventário público') }}</strong>
+          <p>{{ th('Na Steam, em <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener">Editar perfil → Privacidade</a>, marque o inventário como Público.') }}</p>
+        </div>
+      </li>
+      <li class="avaliar-passo">
+        <span class="avaliar-passo-num" aria-hidden="true">2</span>
+        <div>
+          <strong>{{ t('Cole o link') }}</strong>
+          {#- Alinhado com a ajuda do campo (11/12, auditoria): o passo pedia
+              só o link com número, mas o campo também aceita /id/seu-nome. -#}
+          <p>{{ t('O endereço do seu perfil ou do inventário na Steam, com nome (/id/seu-nome) ou com número (/profiles/7656119…), ou só o SteamID64.') }}</p>
+        </div>
+      </li>
+      <li class="avaliar-passo">
+        <span class="avaliar-passo-num" aria-hidden="true">3</span>
+        <div>
+          <strong>{{ t('Veja o valor total') }}</strong>
+          <p>{{ t('Preço de cada item, o total antes e depois da taxa da Steam e a nota de cada um.') }}</p>
+        </div>
+      </li>
+    </ol>
+
 
     {% if erro %}
     <section class="avaliar-erro" role="alert" aria-live="polite">

@@ -30,6 +30,23 @@
       <p class="descricao-pagina avaliar-subtitulo">{{ t('A conta é opcional: notas, preços, Ranking e Avaliar inventário funcionam sem ela. Com ela, o Lodout acompanha o que é seu.') }}</p>
     </header>
 
+    {#- 13/12: a frase de segurança e o botão vêm logo depois da
+        apresentação, para o "Entrar com Steam" aparecer sem rolar no
+        celular; o que a conta libera vem depois. -#}
+    <section class="entrar-seguranca" aria-labelledby="entrar-seguranca-titulo">
+      <span class="entrar-seguranca-icone" aria-hidden="true">{{ icone("cadeado") }}</span>
+      <div>
+        <h2 id="entrar-seguranca-titulo" class="entrar-seguranca-titulo">{{ t('Você entra no site da Steam e nunca digita sua senha aqui.') }}</h2>
+        <p>{{ t('O Lodout recebe só o seu SteamID64, o número público do seu perfil. Não pedimos senha, código do Steam Guard nem chave de API.') }}</p>
+        <p class="entrar-seguranca-mais"><a href="{{ url_for('privacidade') }}">{{ t('O que guardamos e como apagar') }}</a></p>
+      </div>
+    </section>
+
+    <div class="entrar-acoes">
+      <a class="botao-primario entrar-botao" href="{{ url_for('account.login') }}">{{ icone("steam") }}<span>{{ t('Entrar com Steam') }}</span></a>
+      <p class="entrar-sem-conta texto-suave">{{ th('Prefere não entrar? <a href="{v1}">Continue pelo site</a>, sem conta.', v1=url_for('index')) }}</p>
+    </div>
+
     <h2 class="secao-rotulo entrar-rotulo">{{ t('O que a conta libera') }}</h2>
     <ul class="avaliar-passos entrar-libera" aria-label="{{ t('O que a conta libera') }}">
       <li class="avaliar-passo">
@@ -54,20 +71,6 @@
         </div>
       </li>
     </ul>
-
-    <section class="entrar-seguranca" aria-labelledby="entrar-seguranca-titulo">
-      <span class="entrar-seguranca-icone" aria-hidden="true">{{ icone("cadeado") }}</span>
-      <div>
-        <h2 id="entrar-seguranca-titulo" class="entrar-seguranca-titulo">{{ t('Você entra no site da Steam e nunca digita sua senha aqui.') }}</h2>
-        <p>{{ t('O Lodout recebe só o seu SteamID64, o número público do seu perfil. Não pedimos senha, código do Steam Guard nem chave de API.') }}</p>
-        <p class="entrar-seguranca-mais"><a href="{{ url_for('privacidade') }}">{{ t('O que guardamos e como apagar') }}</a></p>
-      </div>
-    </section>
-
-    <div class="entrar-acoes">
-      <a class="botao-primario entrar-botao" href="{{ url_for('account.login') }}">{{ icone("steam") }}<span>{{ t('Entrar com Steam') }}</span></a>
-      <p class="entrar-sem-conta texto-suave">{{ th('Prefere não entrar? <a href="{v1}">Continue pelo site</a>, sem conta.', v1=url_for('index')) }}</p>
-    </div>
   </main>
 
   <footer class="rodape">
