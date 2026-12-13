@@ -742,6 +742,7 @@ def create_app() -> Flask:
     app.jinja_env.globals["nota_rotulo_html"] = _nota_rotulo_html
     app.jinja_env.filters["raridade_curta"] = raridade.raridade_curta
     app.jinja_env.filters["raridade_titulo_exibido"] = raridade.raridade_titulo_exibido
+    app.jinja_env.filters["raridade_basico"] = raridade.raridade_cinza_basico
     app.jinja_env.filters["rotulo_caixa_partes"] = _rotulo_caixa_partes
     app.jinja_env.filters["nota_anel"] = _nota_anel
     app.jinja_env.filters["risco_nivel"] = _risco_nivel
@@ -753,6 +754,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["trad"] = i18n.traduzir
     app.jinja_env.filters["pontos_fmt"] = _pontos_fmt
     app.jinja_env.filters["milhar"] = _milhar
+    app.jinja_env.filters["preco_mono"] = _preco_mono
     app.jinja_env.filters["motivo_fmt"] = _motivo_fmt
     # Globais (não só contexto): macros importadas sem `with context`,
     # como as de _hero_base.html, também traduzem.
@@ -4118,6 +4120,16 @@ def _sem_categoria_padrao(scan: "dict | None", base_candidatos: "list[dict]") ->
         _CACHE_SEM_CAT_PADRAO["chave"] = chave
         _CACHE_SEM_CAT_PADRAO["dados"] = tuple(calc)
     return [dict(c) for c in _CACHE_SEM_CAT_PADRAO["dados"]]
+
+
+def _preco_mono(texto) -> Markup:
+    """Preço grande em mono (13/12): na fonte mono a vírgula e o ponto ocupam
+    a largura de um dígito e o número parecia espaçado. Envolve os dois
+    separadores num <span class="num-sep"> que o CSS estreita. Só formata:
+    o texto lido (e copiado) é o mesmo."""
+    from markupsafe import escape
+    seguro = str(escape(texto or ""))
+    return Markup(re.sub(r"(?<=\d)([.,])(?=\d)", r'<span class="num-sep">\1</span>', seguro))
 
 
 def _milhar(n) -> str:

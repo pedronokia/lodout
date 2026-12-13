@@ -29075,3 +29075,96 @@ body > .faixa-cotacoes .faixa-cotacoes-pausar { margin-left: max(12px, calc((100
   .home-abertura .hero-destaque > .hero-imagem { margin: 0 calc(-1 * var(--sp-4)); padding: var(--sp-3) var(--sp-3) 0; }
   html body .home-abertura .hero-destaque .hero-item-quadro { width: 100%; aspect-ratio: 16 / 10; }
 }
+
+/* 4. Dourado é marca, não alerta. Ouro metálico (gradiente) só na marca e
+   na ação principal; o texto continua escuro (~9:1 no tom mais escuro). */
+.botao-primario,
+a.botao-primario,
+button.botao-primario {
+  border: 1px solid #B8860B;
+  background: linear-gradient(180deg, #FFE38A 0%, var(--ouro) 42%, #D6A20D 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.5);
+  color: var(--texto-sobre-ouro);
+}
+.botao-primario:hover,
+a.botao-primario:hover,
+button.botao-primario:hover {
+  background: linear-gradient(180deg, #FFEDAE 0%, var(--ouro-claro) 45%, #E4B11A 100%);
+  color: var(--texto-sobre-ouro);
+}
+/* Os avisos de atenção deixam o âmbar (parecido demais com o dourado):
+   caixa escura neutra com borda clara. Texto igual; o vermelho do alerta
+   continua para o que é perigo. */
+.aviso-atencao {
+  border-color: rgba(232, 230, 225, 0.28);
+  background: #111114;
+}
+.aviso-atencao .aviso-caixa-icone { color: var(--text-bright); }
+
+/* 5. Raridade manda no cartão: faixa mais grossa e fundo tingido. */
+.grade-cards > .cartao-item {
+  border-top-width: 5px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--rar-cor, transparent) 11%, transparent), color-mix(in srgb, var(--rar-cor, transparent) 4%, transparent) 60%),
+    var(--surface);
+}
+/* Caixa/cápsula "Básico" num cinza neutro; arma "Consumidor" fica no
+   cinza-azulado do jogo. */
+.raridade-basico { --rar-cor: #7d8088; }
+/* Verde repetido mais discreto: chip de pontos só com o texto colorido e
+   o rótulo "forte" sem peso de carimbo. */
+.selo-pts-pos,
+.hero-motivo-pts-pos {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(61, 220, 132, 0.28);
+}
+.selo-pts-neg,
+.hero-motivo-pts-neg {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(255, 90, 95, 0.3);
+}
+.selo-pts,
+.hero-motivo-pts { font-family: var(--font-num); font-weight: 600; }
+.nota-rotulo { font-weight: 500; }
+.nota-rotulo-alta { color: color-mix(in srgb, var(--positive-selo) 78%, var(--text-muted)); }
+
+/* 6. Tipografia até o fim: títulos de seção com a força do título
+   principal, todo número em mono, e a vírgula do preço grande sem o vão
+   da célula mono. */
+.secao-titulo,
+.pagina-inicial .home-passos-titulo,
+.ranking-tabela-titulo,
+.ranking-mudou-titulo {
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: var(--text-bright);
+}
+.secao-titulo,
+.pagina-inicial .home-passos-titulo { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+.home-numero-valor,
+.aba-contagem,
+.contagem-comparar,
+.contagem-favoritos,
+.guia-card-contagem,
+.caixas-contagem-viva,
+.filtros-ativos-contagem,
+.badge-contagem-filtros,
+.paginacao-numero,
+.paginacao a,
+.paginacao span,
+.nota-hoje-num,
+.cartao-item-preco-valor,
+.selo-pts,
+.mini-cartao-valor,
+.status-tabela td,
+.tabela-ranking td.num,
+.numeros-explica strong {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.destaque-painel-valor { letter-spacing: -0.04em; word-spacing: -0.35em; }
+.num-sep {
+  display: inline-block;
+  margin-inline: -0.12em;
+}

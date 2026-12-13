@@ -127,6 +127,14 @@ def raridade_curta(classe: "str | None", nome: str = "") -> str:
     return par[1] if i18n.ingles() else par[0]
 
 
+def raridade_cinza_basico(classe: "str | None", nome: str = "") -> str:
+    """Classe extra ' raridade-basico' para a caixa/cápsula cinza (13/12,
+    pedido do usuário: "Básico e Consumidor com tons distinguíveis"). A cor
+    do jogo é a mesma; o tom do Básico é só um cinza neutro no cartão."""
+    suf = (classe or "").removeprefix("raridade-")
+    return " raridade-basico" if _cinza_de_container(suf, nome) else ""
+
+
 def raridade_titulo_exibido(classe: "str | None", titulo: str, nome: str = "") -> str:
     """Título (dica) da etiqueta, em português; corrige o cinza de container."""
     suf = (classe or "").removeprefix("raridade-")

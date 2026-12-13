@@ -69,12 +69,16 @@ def test_home_tem_promessa_tres_numeros_e_como_funciona(client, monkeypatch, tmp
             "não no escuro.") in body
     ini = body.index('class="home-numeros"')
     numeros = body[ini:body.index("</dl>", ini)]
-    assert numeros.count('<div class="home-numero') == 3
+    # Rodada de escala (13/12, pedido do usuário): "número de verdade ou
+    # nada" -- saíram as estatísticas de texto "Todo dia" e "Cada ponto".
+    assert numeros.count('<div class="home-numero') == 2
     assert "itens com nota na lista" in numeros
-    assert "Todo dia" in numeros and "preços coletados" in numeros
+    assert "itens na coleta completa" in numeros
     assert "Coleta completa de preços há 15 h" in numeros
-    assert "Cada ponto" in numeros and "da nota tem o motivo" in numeros
-    # Só três números: nenhum percentual solto no bloco.
+    assert "Todo dia" not in numeros and "Cada ponto" not in numeros
+    valores = re.findall(r'class="home-numero-valor">([^<]*)<', numeros)
+    assert valores and all(re.fullmatch(r"[\d.]+", v.strip()) for v in valores)
+    # Nenhum percentual solto no bloco.
     assert "%" not in _texto(numeros)
     passos = body[body.index('class="home-passos"'):]
     passos = passos[:passos.index("</ol>")]
@@ -183,7 +187,8 @@ def test_apresentacao_em_ingles(client, monkeypatch, tmp_path):
     body = client.get("/").data.decode("utf-8")
     assert "An explained score for every" in body
     assert "Full price collection 15 h ago" in body
-    assert "Every point" in body and "of the score comes with its reason" in body
+    assert "items in the full collection" in body
+    assert "Every point" not in body and "Every day" not in body
     status = client.get("/status").data.decode("utf-8")
     assert "Full price collection 15 h ago" in status
 

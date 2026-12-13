@@ -145,7 +145,7 @@
      essencial e esconde o resto atrás de "ver mais". #}
   {% macro cartao_candidato(c, indice=0) %}
   {% set extras = (c.breakdown|rejectattr('label', 'equalto', c.reasons[0])|list) if (c.breakdown and c.reasons) else (c.breakdown or []) %}
-  <li class="cartao-item{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}" data-nome="{{ c.name }}" data-nota="{{ c.score }}">
+  <li class="cartao-item{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}{{ c.raridade_classe|raridade_basico(c.name) }}" data-nome="{{ c.name }}" data-nota="{{ c.score }}">
     <span class="cartao-item-brilho"></span>
     <div class="cartao-item-imagem">
       <a class="cartao-item-imagem-link" href="{{ url_for('item_detail', name=c.name) }}" aria-label="{{ t('Abrir detalhes e histórico de {nome}', nome=c.name_fmt) }}">
@@ -231,7 +231,7 @@
      da busca do Mercado da Steam. Aparecem depois dos itens com nota,
      quando há busca ou filtro. #}
   {% macro cartao_catalogo(c) %}
-  <li class="cartao-item cartao-item-catalogo{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}" data-nome="{{ c.name }}">
+  <li class="cartao-item cartao-item-catalogo{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}{{ c.raridade_classe|raridade_basico(c.name) }}" data-nome="{{ c.name }}">
     <div class="cartao-item-imagem">
       <a class="cartao-item-imagem-link" href="{{ url_for('item_detail', name=c.name) }}" aria-label="{{ t('Abrir {nome}', nome=c.name_fmt) }}">
         {% if c.icon_url %}
@@ -355,7 +355,7 @@
       <div class="destaque-painel">
         <div class="destaque-painel-preco">
           <span class="destaque-painel-rotulo">{{ t('Preço') }}</span>
-          <span class="destaque-painel-valor">{{ destaque_hero.price_fmt }}</span>
+          <span class="destaque-painel-valor">{{ destaque_hero.price_fmt|preco_mono }}</span>
           {% if destaque_hero.tendencia in ("alta", "baixa") and destaque_hero.variacao_pct is number %}
           {% set _pct = "%.1f"|format(destaque_hero.variacao_pct|abs) %}{% set _pct = (_pct if idioma == "en" else _pct|replace(".", ",")) ~ "%" %}
           <span class="destaque-painel-var faixa-cotacao-{{ destaque_hero.tendencia }}"><span aria-hidden="true">{{ "▲" if destaque_hero.tendencia == "alta" else "▼" }}</span><span class="visualmente-oculto">{{ t('subiu') if destaque_hero.tendencia == "alta" else t('caiu') }}</span> {{ _pct }} <span class="destaque-painel-var-rotulo">{{ t('na última coleta') }}</span></span>
@@ -411,16 +411,13 @@
           <dd class="home-numero-valor">{{ numeros.na_lista|milhar }}</dd>
           {% if numeros.acompanhados %}<dd class="home-numero-sub">{{ t('de {total} acompanhados no catálogo', total=numeros.acompanhados|milhar) }}</dd>{% endif %}
         </div>
+        {% if numeros.coleta_completa %}
         <div class="home-numero{{ ' home-numero-atrasado' if frescor and frescor.atrasada else '' }}">
-          <dt class="home-numero-rotulo">{{ t('preços coletados') }}</dt>
-          <dd class="home-numero-valor">{{ t('Todo dia') }}</dd>
+          <dt class="home-numero-rotulo">{{ tn('item na coleta completa', 'itens na coleta completa', numeros.coleta_completa) }}</dt>
+          <dd class="home-numero-valor">{{ numeros.coleta_completa|milhar }}</dd>
           {% if frescor %}<dd class="home-numero-sub home-numero-frescor">{{ rotulo_frescor(frescor) }}</dd>{% endif %}
         </div>
-        <div class="home-numero">
-          <dt class="home-numero-rotulo">{{ t('da nota tem o motivo') }}</dt>
-          <dd class="home-numero-valor">{{ t('Cada ponto') }}</dd>
-          <dd class="home-numero-sub"><a href="{{ url_for('metodo') }}">{{ t('Como a nota é calculada') }}</a></dd>
-        </div>
+        {% endif %}
       </dl>
       <details class="home-numeros-detalhe">
         <summary>{{ t('O que cada número conta') }}</summary>
