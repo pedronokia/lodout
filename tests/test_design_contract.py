@@ -438,7 +438,9 @@ def test_polimento_da_maquete_v4():
     # CTA laranja da página do item, em pílula com texto branco (70% opacidade).
     acao = _efetivo(css, ".botao-acao")
     assert acao["background"] == "var(--accent-acao)"
-    assert acao["border-radius"] == "var(--radius-pill)"
+    # 13/12 (pedido do usuário: "um raio de canto único e consistente"):
+    # o botão de ação deixou a pílula e usa o raio único de cartões e botões.
+    assert acao["border-radius"] == "var(--raio)"
     # Linha de coleta fechando a ficha do item (régua de baixo).
     coleta = _efetivo(css, ".resumo-cards-item .card-coleta")
     assert coleta["border-top"] == "1px solid var(--border)"

@@ -29455,13 +29455,13 @@ html body section.hero-item.pagina-item { max-width: none; }
    preço sai do dourado (só marca e ação principal) para o texto claro. */
 html body .grafico-duplo-eixo-preco { fill: var(--text); }
 @media (min-width: 641px) {
-  html body .grafico-duplo-eixo { font-size: 11px; stroke-width: 3px; }
+  html body .grafico-duplo-eixo { font-size: 0.6875em; stroke-width: 3px; }
 }
 @media (min-width: 900px) {
-  html body .grafico-duplo-eixo { font-size: 8.5px; stroke-width: 2.5px; }
+  html body .grafico-duplo-eixo { font-size: 0.53125em; stroke-width: 2.5px; }
 }
 @media (min-width: 1100px) {
-  html body .grafico-duplo-eixo { font-size: 6.6px; stroke-width: 2px; }
+  html body .grafico-duplo-eixo { font-size: 0.4125em; stroke-width: 2px; }
 }
 
 /* 7. Contraste da raridade: a etiqueta (cartão, destaque e item) fica por
