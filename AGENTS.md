@@ -1277,7 +1277,9 @@ python -m pytest -q
 ```
 
 O CI mede a cobertura (`pytest-cov`, mínimo 90% de `lodout/`; estava em
-92% em 2026-11-17) e roda a regressão visual (`tests/visual/`): home,
+92% em 2026-11-17) com `pytest -n 2` (`pytest-xdist`, desde 13/12: os 2
+núcleos do runner; mesma contagem e mesma cobertura total conferidas no
+Actions; localmente `-n 2` também funciona) e roda a regressão visual (`tests/visual/`): home,
 ranking e item, mais a `/conta` de uma conta de exemplo e as janelas
 "Vendi" e "Está anunciado". Mudou o visual de propósito? Regere a base com
 o workflow `imagens-base` (só a parte visual, ~2 min; até 13/12 era o input

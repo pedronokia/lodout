@@ -173,7 +173,31 @@ cobertura combinada (`pytest-cov` soma os workers) e testes que dependem de
 ordem (um desses apareceu e foi corrigido em 13/12). Depois disso, o que
 sobra é volume: ~13 publicações/dia contra as ~6 da regra 9.
 
-Remedição: semana de 13/12 ~16:00 UTC a 20/12, mesmo método, agendada.
+**Testes em paralelo LIGADOS (13/12, ok do usuário):** `pytest -n 2`
+(`pytest-xdist==3.9.0`) no passo "python -m pytest -q" do `tests`; mesmo
+`--cov=lodout`, mesmo mínimo de 90%. Conferido no Actions antes de valer,
+no branch, contra a rodada em série do push 3dcd7800 (run 49129765532):
+
+| Rodada | pytest | Testes | Cobertura total | Job (cobrado) |
+| --- | --- | --- | --- | --- |
+| Série, 3dcd7800 | 796 s | 2.291 passed | 16.440 / 1.235 / 92,49% | 14:29 (15 min) |
+| Paralelo 1 (run 49153262166) | 434 s | 2.291 passed | 16.440 / 1.235 / 92,49% | 9:01 (10 min) |
+| Paralelo 2 (run 49154249669) | 535 s | 2.291 passed | 16.440 / 1.235 / 92,49% | 10:14 (11 min) |
+
+Por arquivo, as duas rodadas em paralelo diferem da série só em 1 linha
+que troca de arquivo (`account.py` 42 -> 43 sem teste, `server.py` 173 ->
+172): efeito da ordem dos testes, total igual. Nenhum teste instável nas
+duas rodadas. Economia medida: ~4-5 min por rodada com pytest (15 -> 10-11
+cobrados). Com os 77 pushes de código da semana passada, **~300-380
+min/semana**. Projeção somando os dois cortes: ~1.260 - 200 - 340 = ~720
+min/semana, **~3.100 min/mês**: ainda ~1,5x os 2.000. O que sobra é volume
+(~13 publicações/dia contra ~6 da regra 9) e o próprio pytest (~7-9 min por
+rodada). Próximo corte sem afrouxar teste: cumprir a regra 9 (com ~6/dia e
+~11 min por publicação + deploy, dá ~2.300/mês, perto do limite); depois,
+executor próprio na Ampere.
+
+Remedição: semana de 13/12 ~16:00 UTC a 20/12, mesmo método, agendada
+(o paralelo vale a partir desta publicação, ~20:00 UTC de 13/12).
 
 
 | Decisão | Escolha | Por quê |
