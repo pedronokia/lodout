@@ -11,6 +11,11 @@ ENTRADAS = [
         "data": "2026-12-13",
         "titulo": "Visual novo: preto e dourado, números alinhados e a raridade de cada item",
         "itens": [
+            "O visual ficou mais forte: a marca dourada do Lodout voltou ao topo de todas as páginas, com um fio dourado fino embaixo, e o destaque do dia ganhou a skin bem maior, com o brilho exatamente na cor da raridade dela. Em telas largas o conteúdo usa mais da largura, e os textos longos seguem com linhas de leitura confortável.",
+            "A faixa de preços da página inicial atravessa a tela inteira logo abaixo do topo, sem caixa em volta e com os nomes inteiros. Ela continua parando com o mouse, com o foco do teclado e no botão “Pausar”, e fica parada para quem pediu menos movimento.",
+            "O dourado agora é só da marca e da ação principal (com um acabamento metálico): os avisos, como o de que o Lodout não vende skins e a nota não é promessa de lucro, passaram para uma caixa escura com borda clara. O texto dos avisos é o mesmo.",
+            "Cartões com a raridade mais visível (faixa mais grossa e fundo levemente na cor dela; caixas “Básico” num cinza diferente do “Consumidor”) e com os pontos e o nome da nota mais discretos. Títulos de seção mais fortes, todos os números em fonte de largura fixa, e a vírgula do preço grande sem o vão que sobrava.",
+            "Página inicial: os números do topo são só números de verdade (itens com nota na lista e itens na coleta completa, com a hora da última coleta).",
             "Visual novo em todo o site: fundo quase preto e dourado só na marca e na ação principal de cada tela (o botão dourado tem texto escuro, para ler bem). Os links dentro dos textos ficam claros e sublinhados, sem competir com o botão.",
             "Preços, variações, notas e contadores em fonte de largura fixa, do próprio aparelho: os números ficam alinhados coluna a coluna e não se mexem quando mudam. Subida em verde e queda em vermelho, mais fáceis de ver.",
             "Página inicial: uma faixa no topo com o preço e a variação dos itens do começo da lista. Ela rola devagar, para com o mouse, com o foco do teclado ou no botão “Pausar”, e fica parada para quem pediu menos movimento no aparelho.",

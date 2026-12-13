@@ -1031,6 +1031,27 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   seção do `hero_side`; Ranking: fio na 1ª célula da linha. Todo token
   novo vai no `:root` do TOPO (teste de custom properties lê só ele) e
   todo tamanho de letra na escala `--fs-*`.
+  **Rodada de escala (13/12, pedido do usuário; mesmos testes + o
+  `test_index_logo_no_topo` reescrito):** a etiqueta "lodout" voltou ao
+  topo (`partials/_conta_link.html`, `a.logo.logo-topo` antes da
+  `nav-principal`) com o gradiente metálico num `<svg class="defs-marca">`
+  (`#lodout-ouro-metal`, uma vez por página; a marca do rodapé usa o mesmo
+  id) e um fio dourado de 1 px em `header.topo::after`. A faixa de cotações
+  saiu do `main`: vai logo depois do `</header>` do topo, largura inteira,
+  sem caixa e sem cortar nome. `--largura-conteudo` sobe para 1200 px a
+  partir de 1100 px e 1320 px a partir de 1440 px (o 980 do `:root` segue,
+  um teste o fixa), com medida de 75ch no texto corrido de
+  `main.pagina-texto`. Destaque do dia: quadro 16/9 de até 640 px, brilho
+  em dois gradientes com núcleo de 62% da `--rar-cor` (34% sobre o preto
+  virava violeta no Secreto). `.botao-primario` em gradiente de ouro com
+  texto escuro; **`.aviso-atencao` agora é caixa escura neutra com borda
+  clara** (o dourado é só marca e ação); `.aviso-alerta` segue vermelho.
+  Cartão: faixa de 5 px e fundo tingido pela raridade; `|raridade_basico`
+  acrescenta `raridade-basico` (cinza neutro) na caixa/cápsula cinza,
+  separando-a da arma "Consumidor". Chip de pontos e rótulo "forte"
+  discretos. A home perdeu "Todo dia" e "Cada ponto": os números do topo
+  são `na_lista` e `coleta_completa` (com o frescor). Preço grande em mono
+  passa por `|preco_mono` (`span.num-sep` estreita vírgula e ponto).
 
 - **Reforma visual (12/12, pedido do usuário; modelo: a página /avaliar).**
   Peças novas no fim de `style.css` (blocos "Reforma visual"), em

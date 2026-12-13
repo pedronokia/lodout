@@ -176,7 +176,7 @@ Quase preto neutro com um único dourado de voz, três cores de significado e a 
 
 ### Tertiary
 - **Verde Alta** (#3DDC84): nota alta, item que entrou ou subiu, lucro, confirmação ("copiado").
-- **Âmbar Média** (#f0a030): nota média e avisos de atenção.
+- **Âmbar Média** (#f0a030): nota média. Desde 13/12 os avisos de atenção NÃO são âmbar (parecia dourado): caixa escura neutra (#111114) com borda clara.
 - **Vermelho Queda** (#FF5A5F): nota baixa, item que caiu ou saiu, prejuízo e erros.
 
 ### Neutral
@@ -189,9 +189,11 @@ Quase preto neutro com um único dourado de voz, três cores de significado e a 
 - **Texto** (#E8E6E1), **Texto Forte** (#ffffff) e **Texto Apagado** (#A8A59E): corpo, títulos/números e legendas/rótulos.
 
 ### Named Rules
-**The One Gold Rule.** O dourado (`#F5C318` / `#FFD54A`) é só marca e ação principal (mais foco e item ativo). Se algo dourado não é a marca, o botão principal ou um marcador ativo, troque a cor. Dourado cheio leva texto escuro.
+**The One Gold Rule.** O dourado (`#F5C318` / `#FFD54A`) é só marca e ação principal (mais foco e item ativo). Na marca (topo e rodapé, gradiente `#lodout-ouro-metal`) e no botão principal ele é metálico (gradiente de #FFE38A a #D6A20D, 13/12); aviso nunca é dourado nem âmbar. Se algo dourado não é a marca, o botão principal ou um marcador ativo, troque a cor. Dourado cheio leva texto escuro.
 
 **The Real Rarity Rule.** A cor e o nome da raridade vêm do dado do item; nunca se inventa raridade para enfeitar.
+
+**The Scale Rule (13/12).** A identidade aparece em escala, não em detalhe: marca dourada à esquerda do topo em toda página, fio dourado de 1 px sob o topo, faixa de cotações de borda a borda sob o topo (sem caixa), skin do destaque do dia em quadro 16/9 de até 640 px com o brilho na cor exata da raridade, cartões com faixa de raridade de 5 px e fundo tingido por ela (caixa "Básico" num cinza neutro, #7d8088, distinto do "Consumidor" do jogo), títulos de seção com o peso do título principal e todo número em mono. Em tela larga o conteúdo vai a 1200 px (1320 px a partir de 1440), com texto corrido limitado a 75ch.
 
 **The Meaning Colors Rule.** Verde, amarelo e vermelho só aparecem quando dizem alto/médio/baixo, subiu/caiu ou deu certo/errado. Nunca como decoração.
 
@@ -249,7 +251,7 @@ Cantos suaves e consistentes por escala: 8px em controles pequenos e campos, 12p
 
 ### Buttons
 - **Shape:** pílula (980px).
-- **Primary:** Dourado (#F5C318) com texto escuro (#0A0A0C), peso 700, raio 6px; hover em Dourado claro (#FFD54A). Um por tela, só na ação principal (13/12).
+- **Primary:** ouro metálico (gradiente #FFE38A → #F5C318 → #D6A20D, borda #B8860B) com texto escuro (#0A0A0C), peso 700, raio 6px; hover mais claro. Um por tela, só na ação principal (13/12).
 - **Hover / Focus:** transição de cor em 200ms (cubic-bezier(0.4, 0, 0.2, 1)); foco com anel dourado (#F5C318) de 2px.
 - **Ghost:** texto apagado sem fundo, borda fina em pílula ("Cores da borda"); ações de texto sublinhadas para ações secundárias ("Ver mais", "apagar").
 
