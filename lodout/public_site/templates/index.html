@@ -187,7 +187,7 @@
       {% endif %}
     </div>
     <div class="cartao-item-corpo">
-      {% if c.raridade_classe and c.raridade_classe|raridade_curta %}<span class="cartao-item-raridade" title="{{ c.raridade_titulo|trad if c.raridade_titulo else '' }}">{{ c.raridade_classe|raridade_curta }}</span>{% endif %}
+      {% set _rar = c.raridade_classe|raridade_curta(c.name) if c.raridade_classe else "" %}{% if _rar %}<span class="cartao-item-raridade" title="{{ c.raridade_classe|raridade_titulo_exibido(c.raridade_titulo, c.name)|trad }}">{{ _rar }}</span>{% endif %}
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</a>
       <details class="detalhe-motivo detalhe-motivo-cartao" aria-expanded="false">
         <summary>
@@ -250,7 +250,7 @@
       </div>
     </div>
     <div class="cartao-item-corpo">
-      {% if c.raridade_classe and c.raridade_classe|raridade_curta %}<span class="cartao-item-raridade" title="{{ c.raridade_titulo|trad if c.raridade_titulo else '' }}">{{ c.raridade_classe|raridade_curta }}</span>{% endif %}
+      {% set _rar = c.raridade_classe|raridade_curta(c.name) if c.raridade_classe else "" %}{% if _rar %}<span class="cartao-item-raridade" title="{{ c.raridade_classe|raridade_titulo_exibido(c.raridade_titulo, c.name)|trad }}">{{ _rar }}</span>{% endif %}
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</a>
       <p class="detalhe-motivo-cartao cartao-item-a-venda">{% if c.score is not none and c.motivo_catalogo %}{{ c.motivo_catalogo|motivo_fmt }} · {% endif %}{{ t('{n} à venda na Steam', n=c.a_venda|trad) }}</p>
       <div class="cartao-item-rodape">
@@ -363,8 +363,9 @@
         {% if destaque_hero.sparkline %}
         <div class="destaque-painel-grafico sparkline-{{ destaque_hero.tendencia or 'estavel' }}" role="img" aria-label="{{ t('Preço nas últimas 20 coletas') }}">{{ destaque_hero.sparkline|safe }}</div>
         {% endif %}
-        {% if destaque_hero.raridade_classe and destaque_hero.raridade_classe|raridade_curta %}
-        <span class="raridade-etiqueta {{ destaque_hero.raridade_classe }}" title="{{ destaque_hero.raridade_titulo|trad if destaque_hero.raridade_titulo else '' }}">{{ destaque_hero.raridade_classe|raridade_curta }}</span>
+        {% set _rar_d = destaque_hero.raridade_classe|raridade_curta(destaque_hero.name) if destaque_hero.raridade_classe else "" %}
+        {% if _rar_d %}
+        <span class="raridade-etiqueta {{ destaque_hero.raridade_classe }}" title="{{ destaque_hero.raridade_classe|raridade_titulo_exibido(destaque_hero.raridade_titulo, destaque_hero.name)|trad }}">{{ _rar_d }}</span>
         {% endif %}
       </div>
       {% endset %}

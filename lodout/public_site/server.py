@@ -741,6 +741,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["nota_rotulo"] = _nota_rotulo
     app.jinja_env.globals["nota_rotulo_html"] = _nota_rotulo_html
     app.jinja_env.filters["raridade_curta"] = raridade.raridade_curta
+    app.jinja_env.filters["raridade_titulo_exibido"] = raridade.raridade_titulo_exibido
     app.jinja_env.filters["rotulo_caixa_partes"] = _rotulo_caixa_partes
     app.jinja_env.filters["nota_anel"] = _nota_anel
     app.jinja_env.filters["risco_nivel"] = _risco_nivel

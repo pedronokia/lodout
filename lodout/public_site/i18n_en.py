@@ -163,6 +163,7 @@ TEXTOS: "dict[str, str]" = {
     "Baixa liquidez": "Low liquidity", "Ilíquida": "Illiquid",
     "Descontinuada": "Discontinued", "Rara": "Rare", "Ativa": "Active", "Coleção": "Collection",
     "Raridade: Nível Consumidor (cinza)": "Rarity: Consumer Grade (gray)",
+    "Raridade: Nível Básico (cinza)": "Rarity: Base Grade (gray)",
     "Raridade: Nível Industrial (azul claro)": "Rarity: Industrial Grade (light blue)",
     "Raridade: Nível Militar (azul)": "Rarity: Mil-Spec (blue)",
     "Raridade: Restrito (roxo)": "Rarity: Restricted (purple)",

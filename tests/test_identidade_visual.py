@@ -60,6 +60,12 @@ def test_raridade_curta_nos_dois_idiomas():
     assert raridade.raridade_curta("milspec") == "Militar"
     assert raridade.raridade_curta("") == ""
     assert raridade.raridade_curta("raridade-inexistente") == ""
+    # Mesmo cinza, nome do jogo diferente: caixa/cápsula é "Nível Básico".
+    assert raridade.raridade_curta("raridade-consumer", "Revolver Case") == "Básico"
+    assert raridade.raridade_curta("raridade-consumer", "Sand Dune") == "Consumidor"
+    assert raridade.raridade_titulo_exibido(
+        "raridade-consumer", "Raridade: Nível Consumidor (cinza)",
+        "Rio 2022 Challengers Autograph Capsule") == "Raridade: Nível Básico (cinza)"
 
 
 def test_home_tem_faixa_de_cotacoes_sem_ler_historico_extra(

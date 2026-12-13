@@ -105,14 +105,34 @@ _RARIDADE_CURTA = {
 }
 
 
-def raridade_curta(classe: "str | None") -> str:
-    """'raridade-covert' -> 'Oculto' ('Covert' em inglês); '' se não houver."""
+def _cinza_de_container(suf: str, nome: str) -> bool:
+    """No jogo, o cinza vale para armas "Consumidor" e para caixas, cápsulas
+    e pacotes "Nível Básico" (Base Grade): mesma cor, nomes diferentes."""
+    if suf != "consumer" or not nome:
+        return False
+    from lodout import cases
+    return cases.is_container(nome)
+
+
+def raridade_curta(classe: "str | None", nome: str = "") -> str:
+    """'raridade-covert' -> 'Oculto' ('Covert' em inglês); '' se não houver.
+    Com o nome do item, caixa/cápsula cinza vira 'Básico' ('Base Grade')."""
     suf = (classe or "").removeprefix("raridade-")
     par = _RARIDADE_CURTA.get(suf)
     if not par:
         return ""
+    if _cinza_de_container(suf, nome):
+        par = ("Básico", "Base Grade")
     from lodout.public_site import i18n
     return par[1] if i18n.ingles() else par[0]
+
+
+def raridade_titulo_exibido(classe: "str | None", titulo: str, nome: str = "") -> str:
+    """Título (dica) da etiqueta, em português; corrige o cinza de container."""
+    suf = (classe or "").removeprefix("raridade-")
+    if _cinza_de_container(suf, nome):
+        return "Raridade: Nível Básico (cinza)"
+    return titulo or ""
 
 
 def legenda_raridade() -> list:

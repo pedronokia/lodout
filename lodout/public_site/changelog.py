@@ -15,7 +15,7 @@ ENTRADAS = [
             "Preços, variações, notas e contadores em fonte de largura fixa, do próprio aparelho: os números ficam alinhados coluna a coluna e não se mexem quando mudam. Subida em verde e queda em vermelho, mais fáceis de ver.",
             "Página inicial: uma faixa no topo com o preço e a variação dos itens do começo da lista. Ela rola devagar, para com o mouse, com o foco do teclado ou no botão “Pausar”, e fica parada para quem pediu menos movimento no aparelho.",
             "O título da página inicial ficou maior e mais pesado, com “o preço dela” em dourado, e o destaque do dia ficou maior: imagem com o brilho da cor da raridade, o preço grande, a variação na última coleta, o gráfico das últimas coletas e a nota com o nome da faixa.",
-            "Cada item mostra a raridade (Consumidor, Industrial, Militar, Restrito, Secreto, Oculto ou Especial) nos cartões, com o fio do cartão na cor dela, e na página do item, no fio e no brilho atrás da imagem. A raridade vem do próprio item; item sem raridade conhecida fica sem etiqueta.",
+            "Cada item mostra a raridade (Consumidor, Industrial, Militar, Restrito, Secreto, Oculto ou Especial; caixas, cápsulas e pacotes aparecem como Básico, o nome que o jogo dá a esse cinza) nos cartões, com o fio do cartão na cor dela, e na página do item, no fio e no brilho atrás da imagem. A raridade vem do próprio item; item sem raridade conhecida fica sem etiqueta.",
             "Ranking, Avaliar inventário e calculadora de trade-up no mesmo visual: posição e valores em fonte de largura fixa, e a linha do Ranking com um fio na cor da raridade. A nota, os preços e os textos de aviso não mudaram.",
         ],
     },
