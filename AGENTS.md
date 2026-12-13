@@ -1052,6 +1052,23 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   discretos. A home perdeu "Todo dia" e "Cada ponto": os números do topo
   são `na_lista` e `coleta_completa` (com o frescor). Preço grande em mono
   passa por `|preco_mono` (`span.num-sep` estreita vírgula e ponto).
+  **Rodada de assinatura (13/12, pedido do usuário;
+  `tests/test_identidade_visual.py`):** (1) chanfro nos cantos de cima à
+  esquerda e de baixo à direita (o gesto da etiqueta) em cartões, botões e
+  painéis: lista única no fim de `style.css`, `corner-shape: bevel` com
+  `--chanfro` (12 px) / `--chanfro-p` (8 px) e, sem suporte, o mesmo corte
+  por `clip-path` com o foco em `outline-offset: -3px` (o clip cortaria o
+  anel). Componente novo com cara de cartão/botão: acrescente na lista.
+  (2) Grade do fundo em `body` (dois gradientes de 1 px a cada
+  `--grade-passo`, `--grade-linha` 2,8% de branco). (3) Home vitrine:
+  `.home-vitrine` + a classe de raridade do destaque no container (do
+  dado do item), `::before` de borda a borda (o `html` tem
+  `overflow-x: clip`); a partir de 1100 px o `section.hero-destaque` usa
+  `subgrid` e os painéis flutuam sobre a imagem; abaixo disso empilha na
+  ordem do HTML (botões antes do destaque). Nada de `transform: scale` na
+  imagem: conta como largura extra da página. (4) Espectro das raridades
+  em `footer.rodape::before` (3 px, cores do jogo). (5) Marca do topo com
+  40 px (30 no celular, barra de 44).
 
 - **Reforma visual (12/12, pedido do usuário; modelo: a página /avaliar).**
   Peças novas no fim de `style.css` (blocos "Reforma visual"), em

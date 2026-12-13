@@ -195,6 +195,8 @@ Quase preto neutro com um único dourado de voz, três cores de significado e a 
 
 **The Scale Rule (13/12).** A identidade aparece em escala, não em detalhe: marca dourada à esquerda do topo em toda página, fio dourado de 1 px sob o topo, faixa de cotações de borda a borda sob o topo (sem caixa), skin do destaque do dia em quadro 16/9 de até 640 px com o brilho na cor exata da raridade, cartões com faixa de raridade de 5 px e fundo tingido por ela (caixa "Básico" num cinza neutro, #7d8088, distinto do "Consumidor" do jogo), títulos de seção com o peso do título principal e todo número em mono. Em tela larga o conteúdo vai a 1200 px (1320 px a partir de 1440), com texto corrido limitado a 75ch.
 
+**The Bevel Rule (13/12).** O gesto do Lodout é o chanfro da etiqueta: cantos de cima à esquerda e de baixo à direita cortados em diagonal (12 px em cartões e painéis, 8 px em botões), no lugar do arredondado. O fundo preto leva uma grade de 1 px a cada 32 px quase invisível, e acima do rodapé corre o espectro das raridades do jogo (Consumidor, Militar, Restrito, Secreto, Oculto, Especial). A home abre como vitrine: o destaque do dia de borda a borda, a skin grande no brilho da sua raridade, painéis de preço e nota flutuando sobre ela.
+
 **The Meaning Colors Rule.** Verde, amarelo e vermelho só aparecem quando dizem alto/médio/baixo, subiu/caiu ou deu certo/errado. Nunca como decoração.
 
 ## Typography

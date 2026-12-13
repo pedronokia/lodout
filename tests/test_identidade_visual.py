@@ -145,3 +145,47 @@ def test_numeros_em_mono_do_sistema_sem_fonte_externa():
     assert "--font-num: ui-monospace, 'SF Mono'" in _CSS
     assert "fonts.googleapis" not in _CSS
     assert "@import url(" not in _CSS
+
+
+# ---- Rodada de assinatura (13/12, pedido do usuário) ----------------------
+
+def _root_topo():
+    ini = _CSS.index(":root {")
+    return _CSS[ini:_CSS.index("\n}", ini)]
+
+
+def test_vitrine_leva_a_raridade_do_destaque(client, tmp_path, monkeypatch):
+    _salva(tmp_path, monkeypatch, _itens(6))
+    body = client.get("/").data.decode("utf-8")
+    # A faixa da vitrine pinta o brilho com a raridade do próprio item.
+    assert re.search(r'class="home-abertura home-abertura-com-destaque '
+                     r'home-vitrine raridade-covert"', body)
+    # A ação principal continua antes do destaque no HTML (celular empilha).
+    assert body.index("home-acoes") < body.index("hero-destaque")
+    itens = _itens(6)
+    for it in itens:
+        it.pop("name_color")
+    _salva(tmp_path, monkeypatch, itens)
+    body = client.get("/").data.decode("utf-8")
+    assert 'home-vitrine "' in body  # sem raridade no dado, sem classe
+
+
+def test_chanfro_grade_e_espectro_so_em_css():
+    root = _root_topo()
+    for token in ("--chanfro:", "--chanfro-p:", "--grade-linha:", "--grade-passo:"):
+        assert token in root
+    # Chanfro com corner-shape e, sem suporte, o mesmo corte por clip-path
+    # com o foco para dentro (não é cortado).
+    assert "@supports (corner-shape: bevel)" in _CSS
+    assert "@supports not (corner-shape: bevel)" in _CSS
+    assert "outline-offset: -3px" in _CSS
+    # Grade do fundo: gradientes, nenhuma imagem baixada.
+    bloco = _CSS[_CSS.index("/* 2. Grade fina no preto"):]
+    bloco = bloco[:bloco.index("/* 4. Espectro")]
+    assert "linear-gradient" in bloco and "url(" not in bloco
+    # Espectro das raridades acima do rodapé, nas cores do jogo, em ordem.
+    esp = _CSS[_CSS.index("footer.rodape::before {"):]
+    esp = esp[:esp.index("}")]
+    cores = ["#b0c3d9", "#4b69ff", "#8847ff", "#d32ce6", "#eb4b4b", "#e4ae39"]
+    pos = [esp.index(c) for c in cores]
+    assert pos == sorted(pos)

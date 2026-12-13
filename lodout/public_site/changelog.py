@@ -11,6 +11,9 @@ ENTRADAS = [
         "data": "2026-12-13",
         "titulo": "Visual novo: preto e dourado, números alinhados e a raridade de cada item",
         "itens": [
+            "Página inicial em vitrine: o destaque do dia atravessa a tela, com a skin grande no brilho da cor da raridade, o título e a promessa ao lado, e o preço, o gráfico e a nota em painéis sobre a imagem. No celular tudo fica empilhado, com o botão “Avaliar inventário” logo depois da promessa.",
+            "Cantos cortados em diagonal, como a etiqueta da marca, em cartões, botões e painéis do site inteiro; o contorno do foco do teclado acompanha o corte.",
+            "O fundo preto ganhou uma grade fina, quase invisível, e acima do rodapé uma faixa com as cores das raridades do jogo em sequência (Consumidor, Militar, Restrito, Secreto, Oculto e Especial). A marca no topo ficou maior.",
             "O visual ficou mais forte: a marca dourada do Lodout voltou ao topo de todas as páginas, com um fio dourado fino embaixo, e o destaque do dia ganhou a skin bem maior, com o brilho exatamente na cor da raridade dela. Em telas largas o conteúdo usa mais da largura, e os textos longos seguem com linhas de leitura confortável.",
             "A faixa de preços da página inicial atravessa a tela inteira logo abaixo do topo, sem caixa em volta e com os nomes inteiros. Ela continua parando com o mouse, com o foco do teclado e no botão “Pausar”, e fica parada para quem pediu menos movimento.",
             "O dourado agora é só da marca e da ação principal (com um acabamento metálico): os avisos, como o de que o Lodout não vende skins e a nota não é promessa de lucro, passaram para uma caixa escura com borda clara. O texto dos avisos é o mesmo.",
