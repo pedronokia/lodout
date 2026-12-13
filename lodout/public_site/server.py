@@ -1416,8 +1416,7 @@ def create_app() -> Flask:
             "nota_delta": nota_delta,
             "dias_sem_coleta": sum(len(f) for _, f in charts.lacunas_de_coleta(hist_pontos)),
         }
-        grafico_duplo_svg = charts.dual_history_chart_svg(
-            hist_pontos,
+        _args_grafico = dict(
             price_formatter=fmt.brl,
             rotulo_preco=i18n.t("Preço"),
             rotulo_nota=i18n.t("Nota"),
@@ -1427,6 +1426,16 @@ def create_app() -> Flask:
                 nome=item["name_fmt"], dias=periodo_hist,
             ),
         )
+        grafico_duplo_svg = charts.dual_history_chart_svg(hist_pontos, **_args_grafico)
+        # Celular (13/12): o desenho de 640 encolhia para ~110 px de altura a
+        # 390 px, com o texto do eixo do tamanho de um título. A versão
+        # compacta tem a proporção da tela do celular, 3 datas e texto na
+        # escala real; o CSS mostra uma ou outra pela largura.
+        grafico_duplo_compacto = charts.dual_history_chart_svg(
+            hist_pontos, width=360, height=230, rotulos_x=3, fonte_eixo=11.0,
+            css_class="grafico-duplo grafico-duplo-compacto",
+            id_grad="grad-duplo-preco-compacto", **_args_grafico,
+        ) if grafico_duplo_svg else ""
         na_conta = _na_sua_conta(name)
         fila_encomenda = next((r.get("encomenda") for r in (scan or {}).get("results") or []
                                if r.get("name") == name), None)
@@ -1442,6 +1451,7 @@ def create_app() -> Flask:
             item=item,
             periodo_hist=periodo_hist,
             grafico_duplo_svg=grafico_duplo_svg,
+            grafico_duplo_compacto=grafico_duplo_compacto,
             hist_resumo=hist_resumo,
             preco_max_hist_fmt=preco_max_hist_fmt,
             outros_desgastes=outros_desgastes,

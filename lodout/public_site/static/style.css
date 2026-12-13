@@ -29765,3 +29765,46 @@ html body.pagina-conta table.tabela-conta .item-fora .caixa-marcar:has(input:che
 }
 html body.pagina-conta .resumo-cards-conta .card.card-falta:not(.card-pronto),
 html body.pagina-conta .card.conta-kpi.card-falta:not(.card-pronto) { box-shadow: none !important; }
+
+/* ===== Página do item e celular (13/12, pedido do usuário) =====
+   1. Gráfico com cara de gráfico: rótulos dos eixos nas calhas (fora da
+   área do desenho), em tamanho de rótulo e em cinza; a nota guarda só um
+   toque do verde da linha. Duas versões do mesmo desenho: a larga (640)
+   no tablet e no computador e a compacta (360x230) no celular, que tem
+   a proporção da tela e 3 datas. 1em = 16 unidades do desenho. */
+html body .grafico-duplo { font-size: var(--fs-md); min-height: 0; }
+html body .grafico-duplo-compacto { display: none; }
+html body .grafico-duplo-wrap { overflow: visible; }
+html body .grafico-duplo .grafico-duplo-eixo {
+  fill: var(--text-muted);
+  stroke-width: 0;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+html body .grafico-duplo .grafico-duplo-eixo-nota {
+  fill: color-mix(in srgb, var(--positive) 55%, var(--text-muted));
+}
+html body .grafico-duplo .grafico-duplo-grade { stroke: var(--border); opacity: 0.55; }
+html body .grafico-duplo-largo .grafico-duplo-eixo { font-size: 0.65625em; }
+@media (min-width: 900px) {
+  html body .grafico-duplo-largo .grafico-duplo-eixo { font-size: 0.46875em; }
+}
+@media (min-width: 1100px) {
+  html body .grafico-duplo-largo .grafico-duplo-eixo { font-size: 0.3875em; }
+}
+@media (min-width: 1440px) {
+  html body .grafico-duplo-largo .grafico-duplo-eixo { font-size: 0.35em; }
+}
+@media screen and (max-width: 640px) {
+  html body .grafico-duplo-largo { display: none; }
+  html body .grafico-duplo-compacto { display: block; }
+  html body .grafico-duplo-compacto .grafico-duplo-eixo { font-size: 0.6875em; }
+}
+/* A linha tem a mesma espessura na tela em qualquer largura (no
+   computador o desenho cresce ~1,8x e a linha ficava com 4 px). */
+html body .grafico-duplo .grafico-duplo-linha-preco,
+html body .grafico-duplo .grafico-duplo-linha-nota,
+html body .grafico-duplo .grafico-duplo-grade,
+html body .grafico-duplo-lacuna line { vector-effect: non-scaling-stroke; }
+html body .grafico-duplo .grafico-duplo-linha-preco { stroke-width: 2px; }
+html body .grafico-duplo .grafico-duplo-linha-nota { stroke-width: 1.75px; }

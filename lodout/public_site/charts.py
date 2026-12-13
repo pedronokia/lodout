@@ -183,6 +183,9 @@ def dual_history_chart_svg(
     rotulo_preco: str = "Preço",
     rotulo_nota: str = "Nota",
     rotulo_sem_coleta: str = "Sem coleta",
+    rotulos_x: int = 5,
+    fonte_eixo: float = 10.0,
+    id_grad: str = "grad-duplo-preco",
 ) -> str:
     """SVG com preço (eixo esquerdo) e nota (eixo direito) no mesmo eixo de datas.
 
@@ -203,17 +206,15 @@ def dual_history_chart_svg(
     if price_formatter is None:
         price_formatter = lambda v: f"R$ {v:.2f}".replace(".", ",")
 
-    # Os rótulos dos eixos Y ficam DENTRO da área do gráfico, logo acima de
-    # cada linha da grade (preço à esquerda, nota à direita). Assim o desenho
-    # usa a largura toda e, no celular, a fonte maior (style.css) não corta o
-    # rótulo na borda: com o rótulo fora da área, um "R$ 1.234,56" a 12 px
-    # ficava com ~6 px na tela de 390 px.
-    pad_l, pad_r, pad_t, pad_b = 10, 10, 30, 32
-    plot_w = width - pad_l - pad_r
+    # Rótulos dos eixos Y FORA da área do desenho (13/12): preço numa
+    # calha à esquerda e nota numa calha à direita, centrados na linha da
+    # grade. Dentro da área, o "100" da nota caía em cima da linha
+    # tracejada quando a nota chegava ao topo. A largura de cada calha sai
+    # do maior rótulo (fonte mono, ~0,62 da altura por caractere) em
+    # unidades do desenho; `fonte_eixo` é a altura que o CSS dá ao texto.
+    pad_t, pad_b = 12, 26
+    pad_l, pad_r = 10, 10
     plot_h = height - pad_t - pad_b
-
-    def _x(i: int) -> float:
-        return pad_l + (i / (n - 1)) * plot_w
 
     # Escala do preço (eixo esquerdo)
     if precos:
@@ -243,6 +244,20 @@ def dual_history_chart_svg(
     def _y_nota(v: float) -> float:
         return pad_t + (1.0 - (v - s_lo) / s_span) * plot_h
 
+    def _larg(txt: str) -> float:
+        return len(txt) * fonte_eixo * 0.62
+
+    rot_preco = [str(price_formatter(p_hi - f * (p_hi - p_lo))) for f in (0.0, 0.5, 1.0)] if precos else []
+    rot_nota = [str(int(round(s_hi - f * (s_hi - s_lo)))) for f in (0.0, 0.5, 1.0)] if notas else []
+    if rot_preco:
+        pad_l = int(max(_larg(r) for r in rot_preco) + 10)
+    if rot_nota:
+        pad_r = int(max(_larg(r) for r in rot_nota) + 10)
+    plot_w = width - pad_l - pad_r
+
+    def _x(i: int) -> float:
+        return pad_l + (i / (n - 1)) * plot_w
+
     # Grade horizontal (3 linhas) + rótulos dos eixos Y
     grade_partes = []
     eixos_partes = []
@@ -252,22 +267,21 @@ def dual_history_chart_svg(
             f'<line x1="{pad_l}" y1="{y:.1f}" x2="{width - pad_r}" y2="{y:.1f}" '
             f'class="grafico-duplo-grade"/>'
         )
-        if precos:
-            val_p = p_hi - frac * (p_hi - p_lo)
+        k = (0.0, 0.5, 1.0).index(frac)
+        if rot_preco:
             eixos_partes.append(
-                f'<text x="{pad_l + 2}" y="{y - 6:.1f}" text-anchor="start" '
+                f'<text x="{pad_l - 6}" y="{y:.1f}" dy="0.35em" text-anchor="end" '
                 f'class="grafico-duplo-eixo grafico-duplo-eixo-preco">'
-                f'{_xml_escape(str(price_formatter(val_p)))}</text>'
+                f'{_xml_escape(rot_preco[k])}</text>'
             )
-        if notas:
-            val_s = int(round(s_hi - frac * (s_hi - s_lo)))
+        if rot_nota:
             eixos_partes.append(
-                f'<text x="{width - pad_r - 2}" y="{y - 6:.1f}" text-anchor="end" '
-                f'class="grafico-duplo-eixo grafico-duplo-eixo-nota">{val_s}</text>'
+                f'<text x="{width - pad_r + 6}" y="{y:.1f}" dy="0.35em" text-anchor="start" '
+                f'class="grafico-duplo-eixo grafico-duplo-eixo-nota">{rot_nota[k]}</text>'
             )
 
     # Eixo X (datas) — até 5 rótulos bem espaçados, sempre mostrando início e fim
-    passo_x = max(1, -(-n // 5))
+    passo_x = max(1, -(-n // max(2, rotulos_x)))
     for i, pt in enumerate(pontos):
         mostrar_x = i == 0 or i == n - 1 or (i % passo_x == 0 and (n - 1 - i) * 2 >= passo_x)
         if not mostrar_x:
@@ -303,7 +317,7 @@ def dual_history_chart_svg(
 
     base_y = pad_t + plot_h
     defs_svg = (
-        '<defs><linearGradient id="grad-duplo-preco" x1="0" y1="0" x2="0" y2="1">'
+        f'<defs><linearGradient id="{id_grad}" x1="0" y1="0" x2="0" y2="1">'
         '<stop offset="0%" class="grafico-duplo-grad-ini"/>'
         '<stop offset="100%" class="grafico-duplo-grad-fim"/>'
         '</linearGradient></defs>'
@@ -316,7 +330,7 @@ def dual_history_chart_svg(
             pts_str = " ".join(f"{x:.1f},{y:.1f}" for x, y in seg)
             area_str = f"{seg[0][0]:.1f},{base_y:.1f} {pts_str} {seg[-1][0]:.1f},{base_y:.1f}"
             series_partes.append(
-                f'<polygon points="{area_str}" fill="url(#grad-duplo-preco)"/>'
+                f'<polygon points="{area_str}" fill="url(#{id_grad})"/>'
             )
             series_partes.append(
                 f'<polyline points="{pts_str}" fill="none" stroke-width="2.2" '
