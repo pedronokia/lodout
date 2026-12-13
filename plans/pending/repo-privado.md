@@ -151,6 +151,30 @@ dias, 2,4x os 2.000**. O `tests` é 77% do total: 155 rodadas em 8 dias
 agendamento pede a cada 6 h, ~32): o GitHub pula disparos de cron também no
 privado.
 
+#### Conserto estrutural (13/12, pedido do usuário)
+O usuário pediu os itens (1)-(4) abaixo, sem afrouxar nenhum teste e com o
+deploy ainda exigindo `tests` verde no `main`. Commits ffaf9ef9 e 3dcd7800.
+
+| Item | O que já existia | O que mudou | Economia estimada |
+| --- | --- | --- | --- |
+| 1. Workflow só de imagens-base | O `workflow_dispatch` do `tests` com `atualizar_baselines` já pulava o pytest: as 45 rodadas da semana custaram **89 min** (~1,4 min reais, 2 cobrados), não 45 x 6 | `imagens-base.yml` separado (só Playwright + captura, run 49128301731: 71 s); o input saiu do `tests` | ~0-10 min/semana; o ganho é não confundir as duas coisas |
+| 2. Cancelar rodada superada | `concurrency` com `cancel-in-progress` no `tests` desde 05/12 (por workflow + ref + evento) | nada (comentário sobre a regra 8 do AGENTS) | 0 nova (4 rodadas canceladas, 25 min, na semana) |
+| 3. Só texto não roda suíte | `paths-ignore` de `**.md`, `plans/**`, `docs/**` desde 05/12; o changelog é `changelog.py`, então segue o caminho normal | nada; conferido: nenhum teste lê `.md`, e o push 471e2de8 (só `.md`) não disparou rodada | 0 nova |
+| Novo: push só de PNG de `tests/visual/baseline/` | rodava o pytest inteiro (~11,5 min) | se o pytest já passou no commit anterior (mesmo código, conferido pela API do Actions), roda só a comparação visual; se a consulta falhar, roda tudo | 19 desses pushes na semana: **~200 min/semana** |
+| AGENTS regra 2 | | regerar as imagens-base ANTES de publicar o visual | as 46 rodadas com falha da semana (325 min) eram visual sem base nova |
+
+Projeção depois do conserto, com o mesmo volume de pushes: ~1.260 - 200 =
+~1.060 min/semana, **~4.500/mês**: ainda acima dos 2.000. A maior fatia
+continua sendo o pytest de cada push de código no `main` (77 de 100 pushes;
+~11,5 min por rodada). Corte proposto, sem tirar teste: `pytest-xdist -n 2`
+(o runner tem 2 núcleos). Medido nesta sessão: suíte inteira 216 s em série,
+108 s com `-n 2`, 2.291 testes passando nos dois. Falta conferir no CI a
+cobertura combinada (`pytest-cov` soma os workers) e testes que dependem de
+ordem (um desses apareceu e foi corrigido em 13/12). Depois disso, o que
+sobra é volume: ~13 publicações/dia contra as ~6 da regra 9.
+
+Remedição: semana de 13/12 ~16:00 UTC a 20/12, mesmo método, agendada.
+
 
 | Decisão | Escolha | Por quê |
 | --- | --- | --- |
@@ -164,10 +188,9 @@ privado.
 
 ## Ainda em aberto
 - Fase 4 respondida (13/12): sim, os crons seguem irregulares no privado.
-- Minutos acima do plano (13/12): decisão do usuário entre (a) cumprir a
-  regra de ~6 publicações/dia e regerar imagens-base só 1x por publicação,
-  (b) imagens-base num workflow separado que só roda a regressão visual,
-  (c) executor próprio quando a Ampere existir, (d) pagar o excedente.
+- Minutos acima do plano (13/12): (b) feito em 13/12 (acima); (d) recusado
+  pelo usuário. Seguem (a) cumprir a regra de ~6 publicações/dia, (c)
+  executor próprio quando a Ampere existir e o próximo corte, `pytest-xdist`.
 - Executor próprio na Ampere: fog até a VM existir.
 
 ## Sempre / Nunca
