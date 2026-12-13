@@ -126,7 +126,32 @@ funcionando, e o armazenamento do Actions abaixo de 500 MB.
   comparar com 2.000/mês. Se passar de 1.700, levar os números ao usuário.
 - Bloqueado por: 4.2
 
-## Registro de decisões
+#### Medição da semana (13/12, passo 4.3)
+Método: todas as rodadas criadas de 06/12 a 13/12 15:00 UTC (365 rodadas,
+381 jobs; `actions/runs` + `runs/{id}/jobs`), cada job arredondado para o
+minuto de cima, como o GitHub cobra. O campo `billable` de `runs/{id}/timing`
+veio zerado em todas, e a API de cobrança da conta não é alcançável desta
+sessão: o número é a soma dos jobs, não a fatura.
+
+| Workflow | Jobs | Minutos |
+| --- | --- | --- |
+| tests | 155 | 964 |
+| deploy | 67 | 139 |
+| manutencao-vm | 45 | 83 |
+| criar-ampere | 7 | 34 |
+| health-check, tls-check, backup-offsite, teste-csmarketapi, Dependabot | 39 | 39 |
+| **Total** | **313 com tempo** | **1.260** |
+
+Por dia: 06/12 107, 07/12 181, 08/12 233, 09/12 59, 10/12 119, 11/12 169,
+12/12 305, 13/12 87 (até 15:00). Média ~158 min/dia, **~4.700 min em 30
+dias, 2,4x os 2.000**. O `tests` é 77% do total: 155 rodadas em 8 dias
+(~19/dia, contra a regra de ~6 publicações), sendo 45 por `workflow_dispatch`
+(regerar imagens-base) e 46 com falha (08-10/12). Cada rodada leva ~6,2 min
+(o plano previa ~5,5). Crons: o health-check rodou 11 vezes em 8 dias (o
+agendamento pede a cada 6 h, ~32): o GitHub pula disparos de cron também no
+privado.
+
+
 | Decisão | Escolha | Por quê |
 | --- | --- | --- |
 | Como a VM recebe o código | Deploy key só de leitura, criada na VM | A chave privada nunca sai da VM; o `deploy.yml` não muda. O `git bundle` foi descartado: mexia no deploy e no rollback. |
@@ -138,8 +163,11 @@ funcionando, e o armazenamento do Actions abaixo de 500 MB.
 | Links para o GitHub | Tirar os três (portão, 05/12) | Rodapé "Sugerir melhoria" e "Código aberto", Sobre; o FAQ também citava o código aberto. |
 
 ## Ainda em aberto
-- Fase 4: o GitHub dispara os crons de repositório privado com a mesma
-  irregularidade dos públicos? Só dá para medir depois da troca (passo 4.3).
+- Fase 4 respondida (13/12): sim, os crons seguem irregulares no privado.
+- Minutos acima do plano (13/12): decisão do usuário entre (a) cumprir a
+  regra de ~6 publicações/dia e regerar imagens-base só 1x por publicação,
+  (b) imagens-base num workflow separado que só roda a regressão visual,
+  (c) executor próprio quando a Ampere existir, (d) pagar o excedente.
 - Executor próprio na Ampere: fog até a VM existir.
 
 ## Sempre / Nunca
@@ -154,4 +182,4 @@ funcionando, e o armazenamento do Actions abaixo de 500 MB.
 | 1 | feito (06/12): chave cadastrada pelo usuário e testada na VM (fetch ok) |
 | 2 | feito (05-06/12): tests num job (~5,5 min), crons, regra no AGENTS.md |
 | 3 | feito (05/12) |
-| 4 | feito (06/12): artefatos antigos apagados (103 restantes, 382 MB), repositório privado pelo usuário e deploy de conferência ok (run 47673382426). Falta: medir uma semana de minutos do Actions (até ~13/12). |
+| 4 | feito (06/12): artefatos antigos apagados (103 restantes, 382 MB), repositório privado pelo usuário e deploy de conferência ok (run 47673382426). Semana medida em 13/12 (abaixo): **passou do limite**, números levados ao usuário. |
