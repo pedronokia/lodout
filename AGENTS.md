@@ -1280,7 +1280,8 @@ O CI mede a cobertura (`pytest-cov`, mínimo 90% de `lodout/`; estava em
 92% em 2026-11-17) e roda a regressão visual (`tests/visual/`): home,
 ranking e item, mais a `/conta` de uma conta de exemplo e as janelas
 "Vendi" e "Está anunciado". Mudou o visual de propósito? Regere a base com
-o workflow `tests` (input `atualizar_baselines`) e commite os PNGs.
+o workflow `imagens-base` (só a parte visual, ~2 min; até 13/12 era o input
+`atualizar_baselines` do `tests`) e commite os PNGs.
 
 Para validar a página no navegador, use o preview local e confira desktop,
 celular, console e fluxo de teclado. O deploy automático atualiza `web` depois
@@ -1307,8 +1308,13 @@ desatualizadas. Regras para toda sessão:
    merge) e rode a suíte inteira **depois do merge**:
    `python -m pytest -q`. Só publique com tudo passando.
 2. **Mudou o visual?** Na mesma rodada, regere as imagens-base (workflow
-   `tests` com `atualizar_baselines`), confira as diferenças e commite só os
-   PNGs que mudaram **antes** de publicar no `main`.
+   `imagens-base`, rodado no branch da sessão), confira as diferenças e
+   commite só os PNGs que mudaram **antes** de publicar no `main`. Publicar
+   o visual sem a base nova faz o `tests` do `main` falhar e obriga um 2º
+   push (foram 46 rodadas com falha na semana de 06-13/12, ~325 min). Push
+   no `main` só com PNG de `tests/visual/baseline/` não roda o pytest de
+   novo se ele já passou no commit anterior (mesmo código); a comparação
+   visual roda sempre.
 3. **Arquivos gerados não se editam à mão.** `static/og-image.png` sai de
    `scripts/gerar_og_image.py`, e um teste compara os dois. Os PNGs e o ICO
    da marca saem de `scripts/gerar_assets_marca.py`: o cartão usa
