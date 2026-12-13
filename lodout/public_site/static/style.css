@@ -29628,3 +29628,7 @@ main.pagina-texto.pagina-leitura:not(#_) :is(p, li, .faq-resposta) {
 main.pagina-texto.pagina-leitura:not(#_) li { text-wrap: pretty; }
 html body #msg-sem-favoritos.favoritos-vazio { border-style: solid; text-align: left; }
 html body #msg-sem-favoritos.favoritos-vazio p { text-align: left; }
+.favoritos-vazio[hidden],
+html body #msg-sem-favoritos.favoritos-vazio[hidden],
+.entrar-libera-icone[hidden],
+.entrar-seguranca-icone[hidden] { display: none; }
