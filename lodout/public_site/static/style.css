@@ -1011,7 +1011,7 @@ footer.rodape .rodape-base a:hover {
 }
 
 .botao-topo:hover {
-  background: rgba(24, 32, 48, 0.92);
+  background: var(--surface-hover);
 }
 
 .botao-topo .icone-ui { width: 20px; height: 20px; }
@@ -7115,9 +7115,9 @@ circle.grafico-ponto-interativo:hover {
   left: 50%;
   transform: translateX(-50%) translateY(20px);
   opacity: 0;
-  background: rgba(24, 32, 48, 0.95);
+  background: rgba(20, 20, 23, 0.96);
   backdrop-filter: blur(10px);
-  border: 1px solid var(--accent);
+  border: 1px solid var(--border-strong);
   color: var(--text-bright);
   padding: 10px 20px;
   border-radius: 980px;
@@ -7608,8 +7608,8 @@ circle.grafico-ponto-interativo:hover {
 }
 
 .metodo-achado-card {
-  background: linear-gradient(180deg, rgba(24, 32, 48, 0.7) 0%, rgba(18, 23, 34, 0.9) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 20px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
@@ -8823,7 +8823,7 @@ h3,
 
 .filtros-mais[open] {
   margin: 8px 0 24px;
-  background: rgba(18, 23, 34, 0.90);
+  background: rgba(20, 20, 23, 0.96);
   backdrop-filter: blur(24px) saturate(1.4);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -10753,7 +10753,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 }
 
 .hero-destaque-preco {
-  font-family: var(--font-sans);
+  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-titulo);
   font-weight: 700;
@@ -11259,7 +11259,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 }
 
 .resumo-cards.resumo-cards-item .card-valor.nota .nota-numero {
-  font-family: var(--font-sans);
+  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
   font-size: 1.5rem !important;
   font-weight: 700 !important;
@@ -19128,7 +19128,7 @@ main > header.cabecalho-pagina .descricao-pagina {
 .simulador-metrica-card.card-destaque-lucro {
   background: var(--surface-sunken);
   border-color: var(--border-strong);
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--border-strong);
   box-shadow: none;
 }
 
@@ -21222,7 +21222,15 @@ main .resumo-cards.resumo-cards-item .card-nota-destaque .card-valor.nota .nota-
 
 .simulador-metrica-card.card-destaque-lucro {
   border-color: var(--border-strong);
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--border-strong);
+}
+
+.simulador-metrica-card.card-destaque-lucro:has(.texto-positivo) {
+  border-left-color: var(--positive);
+}
+
+.simulador-metrica-card.card-destaque-lucro:has(.texto-perigo) {
+  border-left-color: var(--danger);
 }
 
 /* === LOTE 3: SEPARADOR DE IDENTIDADE NA /CONTA === */
@@ -24077,6 +24085,7 @@ header.topo .conta-link-entrar:hover {
 /* 06/12: a regra geral `.copiar-preco` (fs-base, posta depois) deixava
    "Copiar oferta" com letra de 17 px, maior que os botões do item (13 px). */
 .copiar-preco.btn-copiar-simulador {
+  font-family: var(--font-sans);
   font-size: var(--fs-xs);
   font-weight: 500;
 }
@@ -25156,9 +25165,9 @@ footer.rodape a.rodape-donate:hover .rodape-donate-coracao,
 .popover-legenda .popover-legenda-conteudo {
   min-width: 268px;
   padding: 13px 15px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid var(--border-strong);
   border-radius: 12px;
-  background: rgba(15, 20, 30, 0.96);
+  background: rgba(20, 20, 23, 0.96);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -25205,9 +25214,9 @@ footer.rodape a.rodape-donate:hover .rodape-donate-coracao,
 /* 4. Menu dropdown da conta (.menu-conta-lista) — alinhado ao mesmo vidro obsidian */
 .menu-conta .menu-conta-lista {
   padding: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid var(--border-strong);
   border-radius: 12px;
-  background: rgba(15, 20, 30, 0.96);
+  background: rgba(20, 20, 23, 0.96);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -25634,17 +25643,17 @@ a.recompensa-patente.conta-patente-link:hover {
 .grade-cards .cartao-item .comparar-cartao {
   border-radius: 7px;
   border: 1px solid rgba(255, 255, 255, 0.11);
-  background: rgba(11, 16, 25, 0.60);
+  background: rgba(10, 10, 12, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  color: rgba(226, 232, 240, 0.80);
+  color: rgba(232, 230, 225, 0.84);
   transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
 }
 
 .grade-cards .cartao-item .cartao-item-comparar:hover,
 .grade-cards .cartao-item .comparar-cartao:hover {
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(15, 22, 34, 0.78);
+  border-color: var(--border-strong);
+  background: rgba(28, 28, 33, 0.88);
   color: #ffffff;
 }
 
@@ -26010,8 +26019,8 @@ main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-li
   padding: 20px;
   text-align: left;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(15, 22, 34, 0.72);
+  border: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .calc-card-topo {
@@ -26100,9 +26109,10 @@ main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-li
   height: 40px;
   padding: 0 12px;
   border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(8, 12, 20, 0.78);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
   color: var(--text-bright);
+  font-family: var(--font-num);
   font-size: var(--fs-sm);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -26119,8 +26129,8 @@ main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-li
   display: inline-flex;
   padding: 2px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  background: rgba(8, 12, 20, 0.70);
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
   gap: 2px;
 }
 
@@ -26152,8 +26162,8 @@ main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-li
   margin: 4px 0 0;
   padding: 14px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(8, 12, 20, 0.56);
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -26288,8 +26298,8 @@ main.pagina-texto.pagina-guia-detalhe ol.guia-lista-itens > li.card.guia-item-li
   padding: 11px 15px;
   margin: 0 0 16px;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, rgba(255, 255, 255, 0.08));
-  background: color-mix(in srgb, var(--accent) 9%, rgba(15, 22, 34, 0.78));
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
   font-size: var(--fs-xs);
 }
 
@@ -26420,8 +26430,8 @@ main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
   gap: 4px;
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(15, 22, 34, 0.68);
+  border: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .caixas-kpi-rotulo {
@@ -26430,6 +26440,7 @@ main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
 }
 
 .caixas-kpi-val {
+  font-family: var(--font-num);
   font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--text-bright);
@@ -26506,8 +26517,8 @@ main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
   height: 34px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  background: rgba(8, 12, 20, 0.72);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
   color: var(--text-bright);
   font-size: var(--fs-xs);
 }
@@ -26745,16 +26756,16 @@ html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
   gap: 5px;
   padding: 14px 16px;
   border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.08));
-  background: color-mix(in srgb, var(--accent) 7%, rgba(15, 22, 34, 0.72));
+  border: 1px solid var(--border);
+  background: var(--surface);
   text-decoration: none;
   text-align: left;
   transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .guias-hub-card:hover {
-  border-color: color-mix(in srgb, var(--accent) 52%, rgba(255, 255, 255, 0.16));
-  background: color-mix(in srgb, var(--accent) 13%, rgba(15, 22, 34, 0.82));
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
   text-decoration: none;
 }
 
@@ -28211,6 +28222,7 @@ a.botao-contorno:hover { background: var(--surface-hover); border-color: var(--t
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
   color: var(--text);
+  font-family: var(--font-num);
   font-size: var(--fs-sm);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -30197,5 +30209,86 @@ html body main.entrar-painel .entrar-acoes + .entrar-rotulo { margin-top: 32px; 
   html body > .faixa-cotacoes .faixa-cotacoes-janela {
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
     mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  }
+}
+
+/* ===== Polimento visual por ondas (13/12, rodada 2) ===== */
+
+/* Wave 2 — Item e /conta:
+   - No celular, o cartão "Lucro hoje" do simulador perdia o padding inferior
+     para a regra antiga `.simulador-unico .simulador-metrica-card.card-destaque-lucro`,
+     fazendo "-X% depois da taxa" encostar na borda.
+   - Na /conta, `.conta-row-buff` não tinha estilo próprio e colava inline no
+     preço ("R$ 286,94Buff163: ..."); agora quebra em linha discreta em mono.
+   - Folga entre o anel de nota e o rótulo ("fraca"/"forte") na /conta. */
+@media screen and (max-width: 640px) {
+  html body .simulador-unico .simulador-metrica-card,
+  html body .simulador-unico .simulador-metrica-card.card-destaque-lucro {
+    padding: 14px 16px;
+  }
+}
+body.pagina-conta .tabela-conta .conta-row-buff {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-num);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+body.pagina-conta .tabela-conta .celula-item-conta-cabeca .nota-com-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+body.pagina-conta .card-ref-buff163 {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.4;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Wave 3 — Rodapé mobile e páginas-ferramenta (/caixas, /capsulas, /status, /comparar, /avaliar):
+   - No celular, o rodapé precisa de respiro inferior para a barra fixa `.nav-inferior`
+     não cobrir a linha legal ("RSS" etc.).
+   - Em /capsulas (3 KPIs), 3 colunas iguais no celular evitam o 3º cartão órfão.
+   - Em /caixas e /capsulas, `.guia-meta-barra` alinha a data da coleta aos links.
+   - Em /status no celular, "Ver itens com nota" não quebra em duas linhas.
+   - Em /comparar no celular, "+ Adicionar" mantém proporção equilibrada sem virar
+     faixa dourada de ponta a ponta sobre o estado vazio.
+   - Em /avaliar, os números grandes do resumo e do exemplo usam `--font-num`. */
+main.avaliar-painel :is(.avaliar-resumo, .avaliar-exemplo) .card-valor {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.guia-meta-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+@media screen and (max-width: 640px) {
+  html body footer.rodape {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  html body main > section.caixas-resumo:has(> .caixas-kpi:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  html body main.pagina-status .hero-acoes {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  html body main.pagina-status .hero-acoes a.home-hero-link-acao {
+    white-space: nowrap;
+  }
+  html body .comparar-btn-adicionar {
+    width: auto;
+    align-self: flex-start;
+    padding: 0 20px;
   }
 }
