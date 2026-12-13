@@ -28680,6 +28680,10 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
   border-left: 1px solid var(--border);
 }
 .faixa-cotacao-link {
+  /* Prende o texto oculto (subiu/caiu) dentro da faixa: sem isso, com a
+     faixa rolável (redução de movimento), ele escapava e a página rolava
+     para o lado. */
+  position: relative;
   display: inline-flex;
   align-items: baseline;
   gap: 8px;

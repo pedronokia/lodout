@@ -323,7 +323,7 @@
        quem chegava pela 1ª vez via só o ícone e um cartão de cápsula, sem
        saber o que é o Lodout (revisão 17/11). Agora é a tese em uma
        linha, com o link para o Método. #}
-    {% if faixa_top %}{% from "partials/_faixa_cotacoes.html" import faixa_cotacoes %}{{ faixa_cotacoes(faixa_top) }}{% endif %}
+    {% if faixa_top %}{% from "partials/_faixa_cotacoes.html" import faixa_cotacoes with context %}{{ faixa_cotacoes(faixa_top) }}{% endif %}
     <header class="home-tese">
       <div class="home-abertura{{ ' home-abertura-com-destaque' if destaque_hero else '' }}">
       <div class="home-abertura-texto">

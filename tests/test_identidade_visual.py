@@ -38,6 +38,12 @@ def _salva(tmp_path, monkeypatch, resultados):
     monkeypatch.setattr(scan_store, "load_last_scan", lambda: original(path=p))
 
 
+def _historico(nome, *a, **kw):
+    # Série que termina em alta, para a faixa ter variação.
+    return [{"ts": 1_700_000_000 + i * 3600, "price": 10.0 + i * 0.37}
+            for i in range(30)]
+
+
 def _itens(n=6):
     # A raridade sai da cor do nome que o próprio item traz (dado real).
     cores = ["EB4B4B", "D32CE6", "8847FF", "4B69FF", "5E98D9", "B0C3D9"]
@@ -96,9 +102,15 @@ def test_cartao_e_destaque_mostram_a_raridade_do_dado(
 def test_home_em_ingles_traduz_a_raridade_e_a_faixa(
         client, tmp_path, monkeypatch):
     _salva(tmp_path, monkeypatch, _itens(30))
+    monkeypatch.setattr(
+        "lodout.public_site.server.signals.load_item_history", _historico)
     client.set_cookie("pref_idioma", "en")
     body = client.get("/").data.decode("utf-8")
     assert "Prices at the top of the list" in body
+    # Número em inglês com ponto, também na faixa.
+    faixa = body.split('class="faixa-cotacoes"')[1].split("</section>")[0]
+    assert re.search(r"\d\.\d%", faixa)
+    assert not re.search(r"\d,\d%", faixa)
     assert ">Covert<" in body and ">Classified<" in body
 
 
