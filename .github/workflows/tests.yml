@@ -11,23 +11,24 @@ on:
   # sem mudança no requirements: CVE nova aparece sem commit nosso.
   schedule:
     - cron: "17 6 * * 1"
+  # Rodada manual = a suíte inteira. Regerar as imagens-base é o workflow
+  # `imagens-base` (13/12): só a parte visual, sem pytest.
   workflow_dispatch:
-    inputs:
-      atualizar_baselines:
-        description: "Regerar as imagens-base da regressão visual (baixar o artefato visual-baselines e commitar os PNGs)"
-        type: boolean
-        default: false
 
 # Cancela o run anterior do mesmo branch/PR quando chega um commit novo --
 # sem isso, dois pushes seguidos rodavam os dois workflows até o fim.
+# Cuidado (AGENTS.md, regra 8): o run cancelado leva junto o
+# [restart-worker] da mensagem dele.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 # Nenhum job daqui escreve no repositório (artefatos e PRs não contam) --
-# leitura basta.
+# leitura basta. `actions: read` serve só para o atalho do push com apenas
+# imagens-base (abaixo): ler se o pytest passou no commit anterior.
 permissions:
   contents: read
+  actions: read
 
 jobs:
   # UM job só (05/12, plans/pending/repo-privado.md): no repositório
@@ -54,24 +55,41 @@ jobs:
       # O que este push mudou decide o que roda: a captura visual só quando
       # muda algo que aparece na tela; o pip-audit quando muda dependência.
       # Sem como saber (push sem "before", PR, rodada manual), roda tudo.
+      #
+      # Push SÓ com imagens-base (13/12, economia de minutos): o código é
+      # idêntico ao do commit anterior. Se o pytest daquele commit passou
+      # (passo "python -m pytest -q" com sucesso, cobertura incluída), ele
+      # não roda de novo; a comparação visual roda sempre, contra os PNGs
+      # novos. Sem essa prova (rodada cancelada, falha, pytest pulado,
+      # erro na consulta), roda tudo como antes.
       - name: O que mudou
         id: mudou
         shell: bash
         env:
           ANTES: ${{ github.event.before }}
           EVENTO: ${{ github.event_name }}
-          REGERAR: ${{ inputs.atualizar_baselines == true }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           visual=true; audit=true; pytest=true
           if [ "$EVENTO" = "schedule" ]; then
             visual=false; pytest=false
-          elif [ "$REGERAR" = "true" ]; then
-            pytest=false; audit=false
           elif [ "$EVENTO" = "push" ] && [ -n "$ANTES" ] && git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
             arquivos=$(git diff --name-only "$ANTES" HEAD)
             echo "$arquivos"
             if printf '%s\n' "$arquivos" | grep -qE '^(lodout/|tests/visual/|requirements)'; then visual=true; else visual=false; fi
             if printf '%s\n' "$arquivos" | grep -qE '^requirements.*\.txt$|^tests/visual/requirements\.txt$'; then audit=true; else audit=false; fi
+            if [ -n "$arquivos" ] && ! printf '%s\n' "$arquivos" | grep -qvE '^tests/visual/baseline/[^/]+\.png$'; then
+              passou=$(gh api "repos/$REPO/actions/workflows/tests.yml/runs?head_sha=$ANTES&event=push&per_page=10" \
+                --jq '.workflow_runs[].id' 2>/dev/null | while read -r rid; do
+                  gh api "repos/$REPO/actions/runs/$rid/jobs?filter=all" \
+                    --jq '.jobs[].steps[]? | select(.name == "python -m pytest -q" and .conclusion == "success") | .name' 2>/dev/null
+                done | head -1) || passou=""
+              if [ -n "$passou" ]; then
+                pytest=false
+                echo "::notice title=Só imagens-base::O pytest já passou no commit $ANTES (mesmo código); aqui roda só a comparação visual."
+              fi
+            fi
           fi
           echo "visual=$visual" >> "$GITHUB_OUTPUT"
           echo "audit=$audit" >> "$GITHUB_OUTPUT"
@@ -135,19 +153,15 @@ jobs:
         if: steps.mudou.outputs.visual == 'true'
         shell: bash
         run: |
-          flags=""
-          if [ "${{ inputs.atualizar_baselines }}" = "true" ]; then
-            flags="--atualizar"
-          fi
-          python tests/visual/visual_regression.py $flags
+          python tests/visual/visual_regression.py
       - name: Falha se as imagens-base mudaram sem commit novo
-        if: steps.mudou.outputs.visual == 'true' && inputs.atualizar_baselines != true
+        if: steps.mudou.outputs.visual == 'true'
         shell: bash
         run: |
           status=$(git status --porcelain tests/visual/baseline)
           modificados=$(printf '%s\n' "$status" | grep -E '^(M| M|AM|MM)' || true)
           if [ -n "$modificados" ]; then
-            echo "::error::As imagens-base mudaram neste run -- a captura divergiu da base comitada. Se a mudança é de propósito, regere a base (workflow_dispatch com atualizar_baselines) e commite os PNGs do artefato visual-baselines."
+            echo "::error::As imagens-base mudaram neste run -- a captura divergiu da base comitada. Se a mudança é de propósito, regere a base (workflow imagens-base, no branch) e commite os PNGs do artefato visual-baselines."
             printf '%s\n' "$modificados"
             exit 1
           fi
@@ -157,14 +171,7 @@ jobs:
             printf '%s\n' "$novos"
           fi
       # Artefatos por 2 dias (repositório privado grátis: 500 MB no total).
-      # As imagens-base só quando pedidas; capturas e diffs só na falha.
-      - name: Sobe as imagens-base (regerar)
-        if: always() && inputs.atualizar_baselines == true
-        uses: actions/upload-artifact@v7
-        with:
-          name: visual-baselines
-          path: tests/visual/baseline/
-          retention-days: 2
+      # Capturas e diffs só na falha.
       - name: Sobe as capturas e os diffs
         if: failure() && steps.mudou.outputs.visual == 'true'
         uses: actions/upload-artifact@v7

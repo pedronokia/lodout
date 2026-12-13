@@ -410,6 +410,8 @@
           <dt class="home-numero-rotulo">{{ tn('item com nota na lista', 'itens com nota na lista', numeros.na_lista) }}</dt>
           <dd class="home-numero-valor">{{ numeros.na_lista|milhar }}</dd>
           {% if numeros.acompanhados %}<dd class="home-numero-sub">{{ t('de {total} acompanhados no catálogo', total=numeros.acompanhados|milhar) }}</dd>{% endif %}
+          {#- Sem o número da coleta completa, a hora dela fica aqui (nunca some). -#}
+          {% if frescor and not numeros.coleta_completa %}<dd class="home-numero-sub home-numero-frescor{{ ' home-numero-atrasado' if frescor.atrasada else '' }}">{{ rotulo_frescor(frescor) }}</dd>{% endif %}
         </div>
         {% if numeros.coleta_completa %}
         <div class="home-numero{{ ' home-numero-atrasado' if frescor and frescor.atrasada else '' }}">

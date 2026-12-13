@@ -36,8 +36,8 @@ Modos:
 As imagens-base SÓ valem renderizadas no Linux do CI (ubuntu-latest):
 no Windows a pilha de fontes é outra e cada PNG diverge. Por isso o modo
 de comparação NUNCA grava em `baseline/` -- quem regenera a base é o
-modo `--atualizar`, rodado via workflow_dispatch (input
-`atualizar_baselines` de .github/workflows/tests.yml), e os PNGs saem no
+modo `--atualizar`, rodado pelo workflow `imagens-base`
+(.github/workflows/imagens-base.yml, desde 13/12), e os PNGs saem no
 artefato `visual-baselines` pra serem baixados e commitados.
 """
 from __future__ import annotations

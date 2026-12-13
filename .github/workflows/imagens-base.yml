@@ -1,0 +1,53 @@
+name: imagens-base
+
+# Regera as imagens-base da regressão visual (13/12, economia de minutos do
+# Actions, plans/pending/repo-privado.md). Antes era o input
+# `atualizar_baselines` do workflow `tests`; aqui só roda a parte visual:
+# sem pytest, sem pip-audit, sem o passo de "o que mudou". Não é teste nem
+# deploy: o `deploy` só escuta o workflow `tests`. Rode no branch da sessão
+# (Run workflow -> branch), baixe o artefato `visual-baselines`, confira e
+# commite os PNGs que mudaram. Quem PROTEGE a base continua sendo o `tests`,
+# que compara as telas com os PNGs commitados em todo push que mexe no site.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  imagens-base:
+    # Mesmo executor do `tests`: as fontes do sistema mudam a captura.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements-public-site.txt
+            tests/visual/requirements.txt
+      - name: Dependências do site e do Playwright
+        run: python -m pip install -r requirements-public-site.txt -r tests/visual/requirements.txt
+      - name: Cache do Chromium do Playwright
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('tests/visual/requirements.txt') }}
+      - name: Instala o Chromium do Playwright
+        run: python -m playwright install --with-deps chromium
+      - name: Captura as telas e grava a nova base
+        run: python tests/visual/visual_regression.py --atualizar
+      # 2 dias: repositório privado grátis tem 500 MB de artefatos no total.
+      - name: Sobe as imagens-base
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-baselines
+          path: tests/visual/baseline/
+          retention-days: 2
