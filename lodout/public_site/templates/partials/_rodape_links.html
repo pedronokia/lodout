@@ -37,7 +37,7 @@
   <div class="rodape-nav-grupo rodape-nav-explorar">
     <h2>{{ t('Explorar') }}</h2>
     <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
-    <a class="rodape-destaque" href="{{ url_for('avaliar') }}"{% if request.endpoint == 'avaliar' %} aria-current="page"{% endif %}>{{ t('Avaliar inventário') }}</a>
+    <a href="{{ url_for('avaliar') }}"{% if request.endpoint == 'avaliar' %} aria-current="page"{% endif %}>{{ t('Avaliar inventário') }}</a>
     <a href="{{ url_for('guias_index') }}"{% if request.endpoint in ('guias_index', 'guia_detalhe') %} aria-current="page"{% endif %}>{{ t('Guias') }}</a>
     <a href="{{ url_for('caixas_page') }}"{% if request.endpoint == 'caixas_page' %} aria-current="page"{% endif %}>{{ t('Caixas') }}</a>
     <a href="{{ url_for('capsulas_page') }}"{% if request.endpoint == 'capsulas_page' %} aria-current="page"{% endif %}>{{ t('Cápsulas') }}</a>

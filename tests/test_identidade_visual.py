@@ -170,15 +170,21 @@ def test_vitrine_leva_a_raridade_do_destaque(client, tmp_path, monkeypatch):
     assert 'home-vitrine "' in body  # sem raridade no dado, sem classe
 
 
-def test_chanfro_grade_e_espectro_so_em_css():
+def test_raio_unico_e_chanfro_so_na_marca():
+    """Polimento de 13/12 (pedido do usuário): o chanfro da rodada de
+    assinatura saiu de cartões, botões, painéis, tabela e caixas; fica só no
+    desenho da etiqueta "lodout". O resto usa um raio único, sem recorte
+    por clip-path (que apagava a borda na diagonal)."""
     root = _root_topo()
-    for token in ("--chanfro:", "--chanfro-p:", "--grade-linha:", "--grade-passo:"):
+    for token in ("--raio:", "--grade-linha:", "--grade-passo:"):
         assert token in root
-    # Chanfro com corner-shape e, sem suporte, o mesmo corte por clip-path
-    # com o foco para dentro (não é cortado).
-    assert "@supports (corner-shape: bevel)" in _CSS
-    assert "@supports not (corner-shape: bevel)" in _CSS
-    assert "outline-offset: -3px" in _CSS
+    assert "--chanfro" not in _CSS
+    assert "corner-shape" not in _CSS
+    assert "clip-path: polygon(" not in _CSS
+    bloco = _CSS[_CSS.index("/* 1. Raio único"):]
+    bloco = bloco[:bloco.index("}")]
+    assert ".cartao-item" in bloco and ".botao-primario" in bloco and ".tabela-wrap" in bloco
+    assert "border-radius: var(--raio)" in bloco
     # Grade do fundo: gradientes, nenhuma imagem baixada.
     bloco = _CSS[_CSS.index("/* 2. Grade fina no preto"):]
     bloco = bloco[:bloco.index("/* 4. Espectro")]

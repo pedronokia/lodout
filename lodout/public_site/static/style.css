@@ -98,9 +98,9 @@
   --ouro: #F5C318;
   --ouro-claro: #FFD54A;
   --ouro-suave: rgba(245, 195, 24, 0.12);
-  /* Assinatura (13/12): chanfro dos cantos e grade do fundo. */
-  --chanfro: 12px;
-  --chanfro-p: 8px;
+  /* Polimento (13/12): um só raio de canto para cartões, painéis e
+     botões; o chanfro fica só na etiqueta da marca. Grade do fundo. */
+  --raio: 8px;
   --grade-linha: rgba(255, 255, 255, 0.028);
   --grade-passo: 32px;
   --texto-sobre-ouro: #0A0A0C;
@@ -27034,14 +27034,6 @@ html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
   .pagina-avaliar .avaliar-botao { width: 100%; }
 }
 
-/* "Avaliar inventário" com destaque no menu, na barra do celular e no
-   rodapé (11/12): ponto azul de ação ao lado do texto, sem virar botão
-   -- o botão de destaque da tela continua sendo o "Entrar com Steam". */
-header.topo .nav-principal a.nav-destaque,
-.rodape-nav a.rodape-destaque { color: var(--accent-bright); }
-header.topo .nav-principal a.nav-destaque:hover,
-.rodape-nav a.rodape-destaque:hover { color: var(--text-bright); }
-.nav-inferior a.nav-destaque:not([aria-current="page"]) { color: var(--accent-bright); }
 /* No topo o link diz só "Avaliar" (o topo tem 980 px e, com
    "inventário", "Entrar com Steam" caía para a 2ª linha); a palavra segue
    no nome acessível e no title. */
@@ -28975,13 +28967,6 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
 /* Rodapé: assinatura e contato no tom do texto (o dourado fica na marca). */
 .rodape a:not([class]):not(#_) { color: var(--text-bright); }
 .rodape a:not([class]):not(#_):hover { color: var(--ouro); }
-/* "Avaliar" no topo, na barra de baixo e no rodapé: destaque pontual em
-   dourado (no tom do texto parecia a página atual). */
-header.topo .nav-principal a.nav-destaque:not([aria-current="page"]),
-.rodape-nav a.rodape-destaque,
-.nav-inferior a.nav-destaque:not([aria-current="page"]) { color: var(--ouro); }
-header.topo .nav-principal a.nav-destaque:not([aria-current="page"]):hover,
-.rodape-nav a.rodape-destaque:hover { color: var(--ouro-claro); }
 
 /* =====================================================================
    Identidade, rodada de escala (13/12, pedido do usuário: "coragem de
@@ -29179,32 +29164,14 @@ button.botao-primario:hover {
    Identidade, rodada de assinatura (13/12, pedido do usuário).
    ===================================================================== */
 
-/* 1. Corte angular: o chanfro da etiqueta "lodout" (canto de cima à
-   esquerda e de baixo à direita) vira o gesto de cartões, botões e
-   painéis. Com corner-shape a borda e o anel de foco seguem o corte; sem
-   ele, clip-path recorta o mesmo desenho e o foco vai para dentro. */
-@supports (corner-shape: bevel) {
-  html body :is(.card, .cartao-item, .hero-destaque, .destaque-painel, .home-numero, .home-passos > li, .aviso-caixa, .mini-cartao, .guia-card, .glossario-card, .simulador-metrica-card, .metodo-achado-card, .recompensa-card, .fav-semana-card, .fav-mudou-card, .item-vendas-card, .item-historico-card, .item-desgastes-card, .tabela-wrap, .hero-item, .resumo-cards > *, .tradeup-resumo-cards > *, .lista-breakdown > li, .detalhe-motivo-cartao, .menu-exibicao-painel, .menu-conta-lista, .status-coleta) {
-    border-radius: var(--chanfro) 0 var(--chanfro) 0;
-    corner-shape: bevel;
-  }
-  html body :is(.botao-primario, .botao-contorno, .botao-acao, .aba-categoria, .topo-busca-grupo, .exibicao-pill, .conta-link-entrar, .entrar-com-steam, .faixa-cotacoes-pausar, .paginacao-numero, .barra-acao-pill, .popover-legenda-toggle, .seletor-visao, .seletor-ordenar, .comparar-rotulo, .botao-favorito, .botao-copiar) {
-    border-radius: var(--chanfro-p) 0 var(--chanfro-p) 0;
-    corner-shape: bevel;
-  }
-}
-@supports not (corner-shape: bevel) {
-  html body :is(.card, .cartao-item, .hero-destaque, .destaque-painel, .home-numero, .home-passos > li, .aviso-caixa, .mini-cartao, .guia-card, .glossario-card, .simulador-metrica-card, .metodo-achado-card, .recompensa-card, .fav-semana-card, .fav-mudou-card, .item-vendas-card, .item-historico-card, .item-desgastes-card, .tabela-wrap, .hero-item, .resumo-cards > *, .tradeup-resumo-cards > *, .lista-breakdown > li, .detalhe-motivo-cartao, .menu-exibicao-painel, .menu-conta-lista, .status-coleta) {
-    border-radius: 0;
-    clip-path: polygon(var(--chanfro) 0, 100% 0, 100% calc(100% - var(--chanfro)), calc(100% - var(--chanfro)) 100%, 0 100%, 0 var(--chanfro));
-  }
-  html body :is(.botao-primario, .botao-contorno, .botao-acao, .aba-categoria, .topo-busca-grupo, .exibicao-pill, .conta-link-entrar, .entrar-com-steam, .faixa-cotacoes-pausar, .paginacao-numero, .barra-acao-pill, .popover-legenda-toggle, .seletor-visao, .seletor-ordenar, .comparar-rotulo, .botao-favorito, .botao-copiar) {
-    border-radius: 0;
-    clip-path: polygon(var(--chanfro-p) 0, 100% 0, 100% calc(100% - var(--chanfro-p)), calc(100% - var(--chanfro-p)) 100%, 0 100%, 0 var(--chanfro-p));
-  }
-  html body :is(.botao-primario, .botao-contorno, .botao-acao, .aba-categoria, .topo-busca-grupo, .exibicao-pill, .conta-link-entrar, .entrar-com-steam, .faixa-cotacoes-pausar, .paginacao-numero, .barra-acao-pill, .popover-legenda-toggle, .seletor-visao, .seletor-ordenar, .comparar-rotulo, .botao-favorito, .botao-copiar):focus-visible,
-  html body :is(.card, .cartao-item, .hero-destaque, .destaque-painel, .home-numero, .home-passos > li, .aviso-caixa, .mini-cartao, .guia-card, .glossario-card, .simulador-metrica-card, .metodo-achado-card, .recompensa-card, .fav-semana-card, .fav-mudou-card, .item-vendas-card, .item-historico-card, .item-desgastes-card, .tabela-wrap, .hero-item, .resumo-cards > *, .tradeup-resumo-cards > *, .lista-breakdown > li, .detalhe-motivo-cartao, .menu-exibicao-painel, .menu-conta-lista, .status-coleta):focus-visible,
-  html body :is(.card, .cartao-item, .hero-destaque, .destaque-painel, .home-numero, .home-passos > li, .aviso-caixa, .mini-cartao, .guia-card, .glossario-card, .simulador-metrica-card, .metodo-achado-card, .recompensa-card, .fav-semana-card, .fav-mudou-card, .item-vendas-card, .item-historico-card, .item-desgastes-card, .tabela-wrap, .hero-item, .resumo-cards > *, .tradeup-resumo-cards > *, .lista-breakdown > li, .detalhe-motivo-cartao, .menu-exibicao-painel, .menu-conta-lista, .status-coleta):focus-within :focus-visible { outline-offset: -3px; }
+/* 1. Raio único (13/12, rodada de polimento): o chanfro ficou só na
+   etiqueta "lodout" (o desenho da marca). Cartões, painéis, tabela, caixas
+   e botões usam um só canto arredondado, `--raio`, e mantêm a borda
+   inteira (o recorte por clip-path apagava a borda na diagonal). */
+html body :is(.card, .cartao-item, .hero-destaque, .destaque-painel, .home-numero, .home-passos > li, .aviso-caixa, .mini-cartao, .guia-card, .glossario-card, .simulador-metrica-card, .metodo-achado-card, .recompensa-card, .fav-semana-card, .fav-mudou-card, .item-vendas-card, .item-historico-card, .item-desgastes-card, .tabela-wrap, .hero-item, .resumo-cards > *, .tradeup-resumo-cards > *, .lista-breakdown > li, .detalhe-motivo-cartao, .menu-exibicao-painel, .menu-conta-lista, .status-coleta),
+html body :is(.botao-primario, .botao-contorno, .botao-acao, .aba-categoria, .topo-busca-grupo, .exibicao-pill, .conta-link-entrar, .entrar-com-steam, .faixa-cotacoes-pausar, .paginacao-numero, .barra-acao-pill, .popover-legenda-toggle, .seletor-visao, .seletor-ordenar, .comparar-rotulo, .botao-favorito, .botao-copiar) {
+  border-radius: var(--raio);
+  clip-path: none;
 }
 
 /* 2. Grade fina no preto: duas linhas de 1 px a cada 32 px, quase
@@ -29270,7 +29237,6 @@ html body .home-vitrine .hero-destaque {
   background: transparent;
   overflow: visible;
   clip-path: none;
-  corner-shape: round;
 }
 html body .home-vitrine .hero-destaque > .hero-imagem {
   margin: 0;
@@ -29292,8 +29258,7 @@ html body .home-vitrine .hero-destaque .hero-item-quadro img { transform: none; 
 }
 .home-vitrine .hero-destaque > .hero-badge {
   padding: var(--sp-3);
-  border-radius: var(--chanfro) 0 var(--chanfro) 0;
-  corner-shape: bevel;
+  border-radius: var(--raio);
 }
 @media (min-width: 1100px) {
   .home-abertura-com-destaque.home-vitrine {
@@ -29350,3 +29315,20 @@ html body .home-vitrine .hero-destaque .hero-item-quadro img { transform: none; 
       linear-gradient(180deg, rgba(10, 10, 12, 0) 70%, var(--bg));
   }
 }
+
+
+/* =====================================================================
+   Polimento (13/12, pedido do usuário).
+   ===================================================================== */
+
+/* 2. Menu: só a página atual acende (dourado), no topo, na barra de baixo
+   e no rodapé. "Avaliar" deixou de ter cor própria: dourado nele em toda
+   página parecia que se estava nela. */
+header.topo .nav-principal a[aria-current="page"],
+.nav-inferior a[aria-current="page"],
+.rodape-nav-grupo a[aria-current="page"] {
+  color: var(--ouro);
+  text-shadow: none;
+}
+.nav-inferior a[aria-current="page"] svg { color: var(--ouro); }
+
