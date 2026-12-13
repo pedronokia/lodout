@@ -173,3 +173,24 @@ def test_drop_ativo_conta_so_o_que_o_registro_diz_estar_no_drop(cliente, monkeyp
     assert abas == {"todas": "4", "ativa": "1", "descontinuada": "1", "outra": "2"}
     assert html.count('data-caixa-status="ativa"') == 1
     assert html.count('data-caixa-status="outra"') == 2
+
+
+def test_skins_acompanhadas_conta_skins_distintas_nao_anuncios(cliente, monkeypatch):
+    """13/12: o número contava cada anúncio (desgaste, StatTrak™, Souvenir):
+    a Caixa de Luvas aparecia com 131 "skins acompanhadas"."""
+    from lodout import cases
+    itens = [{"name": "Kilowatt Case", "category": "Caixas", "price": 3.0, "score": 60}]
+    variantes = [
+        "AK-47 | Inheritance (Factory New)", "AK-47 | Inheritance (Field-Tested)",
+        "StatTrak™ AK-47 | Inheritance (Minimal Wear)",
+        "★ Kukri Knife | Fade (Factory New)", "★ StatTrak™ Kukri Knife | Fade (Minimal Wear)",
+        "M4A1-S | Black Lotus (Field-Tested)",
+    ]
+    resultados = [{"name": n, "case": "Kilowatt Case", "category": "Rifles"} for n in variantes]
+    monkeypatch.setattr(server.scan_store, "load_last_scan", lambda: {"ts": 0, "results": resultados})
+    monkeypatch.setattr(server, "_candidatos_filtrados", lambda *a, **k: [dict(i) for i in itens])
+    monkeypatch.setattr(cases, "skins_mapeadas", lambda nome: ["AK-47 | Inheritance", "Glock-18 | Block-18"])
+    html = cliente.get("/caixas").get_data(as_text=True)
+    # Inheritance, Kukri Fade, Black Lotus e Block-18 (do mapa): 4 skins.
+    assert "4 skins acompanhadas" in html
+    assert "6 skins acompanhadas" not in html

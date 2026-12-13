@@ -2219,7 +2219,11 @@ def create_app() -> Flask:
         ) if scan else []
         caixas = [dict(c) for c in candidatos if c.get("category") == "Caixas"]
         descontos = _melhor_desconto_por_item(caixas, minimo_pct=5.0)
-        skins_por_caixa: dict[str, int] = {}
+        # Skins DISTINTAS por caixa (13/12): antes cada anúncio contava --
+        # desgaste, StatTrak™ e Souvenir --, e a Caixa de Luvas aparecia com
+        # 131 "skins acompanhadas". Agora "AK-47 | Redline" conta uma vez,
+        # junto com as skins do mapa manual da caixa (`cases`).
+        skins_por_caixa: dict[str, set] = {}
         for item_scan in ((scan or {}).get("results") or []):
             if not isinstance(item_scan, dict):
                 continue
@@ -2227,7 +2231,7 @@ def create_app() -> Flask:
                 continue
             cx = item_scan.get("case")
             if cx:
-                skins_por_caixa[cx] = skins_por_caixa.get(cx, 0) + 1
+                skins_por_caixa.setdefault(cx, set()).add(_skin_distinta(item_scan.get("name") or ""))
 
         # Contagem (13/12): só conta como "Drop ativo" o que o registro das
         # caixas diz que está no drop (status "active"). Pacotes de lembrança,
@@ -2250,7 +2254,10 @@ def create_app() -> Flask:
                 cx["caixa_status"] = "outra"
                 total_outras += 1
             cx["caixa_ano"] = st.get("year") or 0
-            cx["caixa_skins_n"] = max(skins_por_caixa.get(nome, 0), cases.skins_in_case(nome))
+            cx["caixa_skins_n"] = len(
+                skins_por_caixa.get(nome, set())
+                | {_skin_distinta(k) for k in cases.skins_mapeadas(nome)}
+            )
             info = descontos.get(nome)
             if info:
                 cx["melhor_loja"] = {
@@ -5646,6 +5653,22 @@ def _skin_base(nome: str) -> str:
         if n.startswith(prefixo):
             n = n[len(prefixo):]
             break
+    return _SUFIXO_DESGASTE_RE.sub("", n).strip().lower()
+
+
+def _skin_distinta(nome: str) -> str:
+    """Chave de UMA skin para contar skins distintas: tira todos os
+    prefixos de versão (inclusive "★ StatTrak™ ", que `_skin_base` só
+    descasca pela metade) e o desgaste. "★ StatTrak™ Karambit | Fade
+    (Factory New)" e "★ Karambit | Fade (Minimal Wear)" dão a mesma chave."""
+    n = (nome or "").strip()
+    mudou = True
+    while mudou:
+        mudou = False
+        for prefixo in ("StatTrak™ ", "Souvenir ", "★ "):
+            if n.startswith(prefixo):
+                n = n[len(prefixo):]
+                mudou = True
     return _SUFIXO_DESGASTE_RE.sub("", n).strip().lower()
 
 

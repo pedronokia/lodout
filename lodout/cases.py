@@ -1092,6 +1092,13 @@ def case_from_collection(collection: str | None) -> str | None:
     return _COLLECTION_TO_CASE.get(collection.strip())
 
 
+def skins_mapeadas(case_name: "str | None") -> "list[str]":
+    """Nomes ("Arma | Skin") do mapa manual `_SKIN_TO_CASE` desta caixa."""
+    if not case_name:
+        return []
+    return [k for k, v in _SKIN_TO_CASE.items() if v == case_name]
+
+
 def skins_in_case(case_name: "str | None") -> int:
     """Quantas skins mapeadas em `_SKIN_TO_CASE` pertencem a essa caixa --
     puramente descritivo ("N itens desta caixa já mapeados"), nunca a

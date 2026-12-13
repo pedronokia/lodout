@@ -1063,4 +1063,5 @@ TEXTOS = {
     'Nenhuma venda registrada': 'No sales recorded',
     'Abrir o inventário': 'Open the inventory',
     'Adicionar um item à mão': 'Add an item by hand',
+    "Skins diferentes desta caixa que o Lodout acompanha: cada desgaste e versão (StatTrak™, Souvenir) conta uma vez só. Não é o total do jogo.": "Different skins from this case that Lodout tracks: each wear and version (StatTrak™, Souvenir) counts once. Not the game's total.",
 }
