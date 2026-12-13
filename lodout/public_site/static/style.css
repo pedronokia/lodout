@@ -29377,7 +29377,7 @@ body > .faixa-cotacoes .faixa-cotacoes-janela,
 .pagina-inicial .ler-nota,
 .pagina-inicial .home-tese .home-tese-aviso.aviso-caixa,
 .pagina-tradeup .tradeup-entenda .mini-cartoes,
-html body main.pagina-tradeup > section.tradeup-secao { max-width: none; }
+main.pagina-tradeup > section.tradeup-secao:not(#_) { max-width: none; }
 @media (min-width: 641px) {
   .pagina-tradeup .tradeup-espacos { max-width: none; }
 }
@@ -29402,7 +29402,14 @@ footer.rodape::before {
     justify-content: stretch;
   }
   footer.rodape .rodape-nav::before { content: none; }
-  footer.rodape .rodape-nav-explorar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  footer.rodape .rodape-nav-explorar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--sp-8);
+    align-content: start;
+    justify-items: start;
+  }
+  footer.rodape .rodape-nav-explorar h2 { grid-column: 1 / -1; }
 }
 footer.rodape .rodape-marca-logo svg { height: 40px; width: auto; }
 .rodape-online {
@@ -29466,3 +29473,11 @@ html body .grafico-duplo-eixo-preco { fill: var(--text); }
 .hero-item .hero-subtitle {
   color: color-mix(in srgb, var(--rar-cor, var(--text-muted)) 58%, #ffffff);
 }
+
+/* 5. Caixas: os cartões de resumo dividem a largura toda (3 ou 4, com
+   "Outros pacotes"); a nota sobre os outros pacotes fica logo abaixo. */
+main > section.caixas-resumo:not(#_) {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  max-width: none;
+}
+.caixas-nota-outros { margin: -8px 0 18px; font-size: var(--fs-xs); }

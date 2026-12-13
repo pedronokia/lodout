@@ -1069,6 +1069,29 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   imagem: conta como largura extra da página. (4) Espectro das raridades
   em `footer.rodape::before` (3 px, cores do jogo). (5) Marca do topo com
   40 px (30 no celular, barra de 44).
+  **Polimento (13/12, pedido do usuário; substitui (1), (4) e parte de
+  (3) acima):** chanfro SÓ na etiqueta da marca; cartões, botões, painéis,
+  tabela e caixas usam `--raio` (8 px) numa lista única no fim de
+  `style.css` ("1. Raio único"), sem `corner-shape` nem `clip-path`
+  (componente novo com cara de cartão/botão: acrescente na lista). Menu:
+  `nav-destaque`/`rodape-destaque` saíram; só `aria-current` acende em
+  dourado (topo, barra de baixo, rodapé). Hero no computador: imagem na
+  1ª linha da coluna 2, preço+gráfico e nota na 2ª linha, alinhados com o
+  "Destaque do dia". Números da home: 2 cartões iguais, `|preco_mono` no
+  valor; `i18n.tn` põe o separador de milhar em `n` >= 1.000 (paginação
+  com `|milhar` em a/b). Faixa: nome sem caixa alta, 55% da raridade com
+  branco, máscara de 72 px nas pontas. Largura: os `max-width` de 860/692
+  da home, da calculadora e das Caixas saíram (regra
+  `main.pagina-texto > section` de 75ch vence por especificidade: use
+  `:not(#_)`). Rodapé ≥ 901 px em grade fixa (5fr/7fr; Explorar 2
+  colunas), fio neutro de 1 px no lugar do espectro, "online" sem caixa.
+  Legenda forte/neutra/fraca só em "Como ler a nota". Item: quadro do topo
+  sem o 940 px, botões numa fileira (grade de 2 no celular), eixo do
+  gráfico com fonte em unidades do desenho por faixa de largura (o SVG tem
+  640 e escala). Etiqueta de raridade com 58% da cor (> 5,5:1 sobre o
+  brilho tingido). **Caixas:** "Drop ativo" só com `case_status` =
+  `active`; pacotes de lembrança, música, grafite, patches e sem registro
+  vão para `outra` ("Outros pacotes", aba e contagem; eram 133 de 170).
 
 - **Reforma visual (12/12, pedido do usuário; modelo: a página /avaliar).**
   Peças novas no fim de `style.css` (blocos "Reforma visual"), em
@@ -1087,8 +1110,8 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   solto viraria colunas). Texto de honestidade igual, só a caixa muda.
   (4) **Nota com nome**: `nota_rotulo_html(score)` = forte (>= 70), neutra
   (45-69), fraca (< 45), mesmas faixas de `_nota_classe`; toda lista com
-  nota mostra a palavra, e a home tem a legenda `.legenda-nota` e "Como ler
-  a nota". O desconto de loja no cartão (`.cartao-item-desconto-loja`) é
+  nota mostra a palavra, e a home tem a "Como ler a nota" (a `.legenda-nota`
+  saiu em 13/12: repetia a legenda). O desconto de loja no cartão (`.cartao-item-desconto-loja`) é
   neutro: não compete com a nota. Ranking: média = anel + palavra; hoje =
   `.nota-hoje-num` (número simples, mesmo `aria-label`); a encomenda mostra
   "Copiar" visível (`.copiar-preco-rotulo`). Home: os `<li>` de
