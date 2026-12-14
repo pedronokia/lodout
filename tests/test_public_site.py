@@ -227,24 +227,15 @@ def test_index_mostra_resumo_do_dia_com_alta_e_queda(client, monkeypatch, tmp_pa
             {"name": "Y", "score": 50, "position": 2},
         ]})
     body = client.get("/").data.decode("utf-8")
-    assert 'class="resumo-do-dia"' in body
-    resumo = body.split('class="resumo-do-dia"', 1)[1].split("</p>", 1)[0]
-    # Polimento 2026-11-13: a home não repete mais "maior alta"/"maior
-    # queda" na frase -- essa informação já vem (com mais detalhe) nos
-    # cards de movimentos-do-dia logo abaixo. ranking.html continua
-    # citando maior_alta na própria frase (não tem os cards).
-    assert "maior alta de nota foi" not in resumo
-    assert "maior queda foi" not in resumo
-    assert "Nenhum item novo entrou no Top 20" in resumo
-    # Seção 'Maiores mudanças de nota hoje' foi removida da home a pedido do usuário
+    # 14/12 (pedido do usuário): barra de status na Home mostra só
+    # "Próxima atualização em aproximadamente X horas", sem o resumo do Top 20.
+    assert 'class="resumo-do-dia"' not in body
     assert 'class="movimentos-do-dia"' not in body
 
 
 def test_index_resumo_do_dia_mostra_mesmo_sem_mudanca_de_nota(client, monkeypatch, tmp_path):
-    # item #C do planejamento de melhorias maiores (2026-11-08):
-    # novos_no_top já era calculado em _resumo_do_dia mas só aparecia no
-    # Ranking -- a home descartava o dado. Mostra mesmo quando nenhuma
-    # nota mudou, desde que haja um snapshot antigo pra comparar.
+    # 14/12 (pedido do usuário): resumo do Top 20 saiu da barra da Home
+    # (mantido na página /ranking).
     _salva_scan(tmp_path, monkeypatch, [
         {"name": "Item A", "score": 70, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
@@ -261,10 +252,7 @@ def test_index_resumo_do_dia_mostra_mesmo_sem_mudanca_de_nota(client, monkeypatc
             {"name": "X", "score": 90, "position": 1},
         ]})
     body = client.get("/").data.decode("utf-8")
-    assert 'class="resumo-do-dia"' in body
-    resumo = body.split('class="resumo-do-dia"', 1)[1].split("</p>", 1)[0]
-    assert "1 item entrou no Top 20" in resumo
-    assert "maior alta de nota foi" not in resumo
+    assert 'class="resumo-do-dia"' not in body
     assert "movimentos-do-dia" not in body
 
 

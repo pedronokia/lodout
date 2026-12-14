@@ -105,6 +105,21 @@ _LIMIT_CANDIDATOS = 20
 # fileira de 4 colunas ficava com 2 cartões e 2 buracos).
 _PAGINA_TAMANHO = 12
 _INTERVALO_HORAS_DEFAULT = 6.0
+
+
+def _proximo_scan_extenso(txt: str | None) -> str | None:
+    """Converte 'em ~9 h' / 'em ~20 min' para forma por extenso na Home."""
+    if not txt:
+        return txt
+    m = re.fullmatch(r"em ~(\d+) h", txt.strip())
+    if m:
+        n = int(m.group(1))
+        return f"em aproximadamente {n} {'hora' if n == 1 else 'horas'}"
+    m = re.fullmatch(r"em ~(\d+) min", txt.strip())
+    if m:
+        n = int(m.group(1))
+        return f"em aproximadamente {n} {'minuto' if n == 1 else 'minutos'}"
+    return txt
 _SECRET_KEY_PATH = DATA_DIR / "public_site_secret.key"
 _ERROR_LOG_PATH = DATA_DIR / "errors.log"
 # Gravado pelo Dockerfile a cada build (data/hora do build, UTC) -- sem
@@ -1232,6 +1247,10 @@ def create_app() -> Flask:
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,
             proximo_scan=(scan_store.proxima_txt(scan["ts"], intervalo_horas)
                          if scan else None),
+            proximo_scan_extenso=(
+                _proximo_scan_extenso(
+                    scan_store.proxima_txt(scan["ts"], intervalo_horas))
+                if scan else None),
             scan_desatualizado=scan_desatualizado,
             # Coleta atrasada: o destaque diz de que dia é a nota (escolha do
             # usuário, 29/11: "manter e datar").
