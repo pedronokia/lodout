@@ -30471,3 +30471,166 @@ html body footer.rodape .rodape-nav-grupo a {
 html body footer.rodape .rodape-nav-grupo a:hover {
   color: var(--text-bright);
 }
+
+/* =====================================================================
+   Identidade Grafite & Ouro Tátil — Rodada 2 (Waves E–G, 14/12):
+   - Wave E: kerning natural na Chakra Petch (zera margem negativa antiga de
+     .num-sep e word-spacing do destaque), topo com cantos 6px e grafite
+     elevado, seletores segmentados e cabeçalhos de tabela.
+   - Wave F: cartões da vitrine mais próximos da referência (quadro interno
+     rebaixado sem poluir o cartão, hierarquia de preço/pílula e rodapé
+     interno), e painel de filtros com inputs fundos e ações grafite + ouro.
+   - Wave G: rodapé clean em #111217 com divisória fina #232633.
+   ===================================================================== */
+
+/* Wave E — Kerning natural na Chakra Petch (sem aperto em 1.116 ou R$ 161,20) */
+html body .num-sep,
+html body .home-numero-valor .num-sep,
+html body .paginacao .num-sep,
+html body main.pagina-item .resumo-cards-item .card-valor .num-sep {
+  margin-inline: 0;
+}
+html body .destaque-painel-valor {
+  letter-spacing: -0.02em;
+  word-spacing: normal;
+}
+
+/* Wave E — Topo e grupo Buscar | Filtros com geometria 6px e grafite #262833 */
+html body header.topo {
+  background: var(--chrome-fundo);
+  border-bottom: 1px solid var(--border);
+}
+html body header.topo .topo-busca-grupo {
+  border-radius: var(--raio);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+}
+html body header.topo .topo-busca-grupo .botao-spotlight-gatilho,
+html body header.topo .topo-busca-grupo .botao-filtro-topo {
+  font-family: var(--font-display);
+  font-weight: 600;
+  border-radius: 0;
+}
+html body header.topo .topo-busca-grupo .botao-spotlight-gatilho {
+  border-top-left-radius: calc(var(--raio) - 1px);
+  border-bottom-left-radius: calc(var(--raio) - 1px);
+}
+html body header.topo .topo-busca-grupo .botao-filtro-topo {
+  border-top-right-radius: calc(var(--raio) - 1px);
+  border-bottom-right-radius: calc(var(--raio) - 1px);
+  background: var(--surface-2);
+}
+html body header.topo .topo-busca-grupo .botao-filtro-topo:hover {
+  background: #2E313F;
+}
+
+/* Wave E — Seletores segmentados, abas e tabelas no padrão grafite-carvão */
+html body :is(.seletor-periodo, .seletor-visao, .seletor-ordenar, .calc-moeda-toggle) {
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--raio);
+  padding: 3px;
+}
+html body :is(.seletor-periodo, .seletor-visao, .seletor-ordenar) > a,
+html body .caixas-aba,
+html body .calc-moeda-btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  border-radius: 5px;
+}
+html body :is(.seletor-periodo, .seletor-ordenar) > a[aria-current="page"],
+html body .caixas-aba.caixas-aba-ativa,
+html body .calc-moeda-btn.calc-moeda-ativa {
+  background: var(--ouro);
+  color: var(--texto-sobre-ouro);
+  box-shadow: inset 0 -2px 0 var(--ouro-borda);
+}
+html body .seletor-visao > a[aria-current="page"] {
+  background: var(--surface-2);
+  color: var(--text-bright);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+html body table :is(thead th, thead.cabecalho-fixo th) {
+  background: var(--chrome-fundo);
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+html body table tbody tr {
+  border-bottom-color: #232633;
+}
+html body table tbody tr:hover {
+  background-color: #20232E;
+}
+
+/* Wave F — Cartões da vitrine (limpos, quadro interno escuro, preço + pílula) */
+html body .grade-cards > .cartao-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+html body .grade-cards > .cartao-item:hover {
+  border-color: #3A3F52;
+  background: #1D202A;
+}
+html body .grade-cards > .cartao-item .cartao-item-imagem {
+  background: radial-gradient(circle at 50% 52%, color-mix(in srgb, var(--rar-cor, #9CA1B2) 14%, transparent), transparent 68%), var(--surface-sunken);
+  border: 1px solid #222532;
+  border-radius: var(--raio);
+}
+html body .grade-cards > .cartao-item .cartao-item-raridade {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+html body .grade-cards > .cartao-item .cartao-item-rodape {
+  border-top: 1px solid #232633;
+  padding-top: 8px;
+}
+
+/* Wave F — Painel de filtros com inputs fundos e barra de ações grafite + ouro */
+html body .filtros-mais[open] {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+html body .filtros-mais[open] :is(input, select) {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--raio);
+  color: var(--text-bright);
+}
+html body .filtros-mais[open] :is(input, select):focus {
+  border-color: var(--ouro);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+html body form.form-filtros .filtros-mais-acoes a.botao-limpar-filtros {
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--raio);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+}
+html body form.form-filtros .filtros-mais-acoes a.botao-limpar-filtros:hover {
+  background: #2E313F;
+  color: var(--text-bright);
+}
+
+/* Wave G — Rodapé ultra-clean em #111217 com divisória fina */
+html body footer.rodape {
+  background: var(--bg);
+  border-top: 1px solid #232633;
+}
+html body footer.rodape::before {
+  content: none;
+}
+html body footer.rodape .rodape-base {
+  border-top-color: #232633;
+}

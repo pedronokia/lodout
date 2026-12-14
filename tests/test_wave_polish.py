@@ -408,3 +408,13 @@ def test_polimento_ondas_15_a_17_preco_sem_gap_flex_tokens_neutros_e_ranking():
         TEMPLATES / "item.html").read_text(encoding="utf-8")
     assert '<span class="preco-valor-unico">{{ item.price_fmt|preco_mono }}</span>' in (
         TEMPLATES / "item_catalogo.html").read_text(encoding="utf-8")
+
+
+def test_identidade_grafite_ouro_waves_e_f_g():
+    css = css_text(STATIC / "style.css")
+    assert "html body .num-sep,\nhtml body .home-numero-valor .num-sep," in css
+    assert "margin-inline: 0;" in css
+    assert "box-shadow: inset 0 -3px 0 var(--ouro-borda);" in css
+    assert "html body header.topo .topo-busca-grupo .botao-filtro-topo {" in css
+    assert "html body form.form-filtros .filtros-mais-acoes a.botao-limpar-filtros {" in css
+    assert "html body footer.rodape {\n  background: var(--bg);" in css
