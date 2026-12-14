@@ -100,7 +100,7 @@ def test_rodape_mostra_grade_por_categoria(client):
     assert 'class="rodape-nav"' in rodape
     # 11/12 (rodapé compacto, pedido do usuário): "Mais" saiu; os links
     # legais foram para a barra de baixo (teste em test_identidade.py).
-    assert rodape.count('class="rodape-nav-grupo') == 2
+    assert rodape.count('class="rodape-nav-grupo') == 3
 
 
 def test_rodape_link_da_pagina_atual_nao_tem_classe_propria(client):

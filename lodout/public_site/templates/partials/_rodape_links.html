@@ -37,14 +37,17 @@
   <div class="rodape-nav-grupo rodape-nav-explorar">
     <h2>{{ t('Explorar') }}</h2>
     <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
-    <a href="{{ url_for('avaliar') }}"{% if request.endpoint == 'avaliar' %} aria-current="page"{% endif %}>{{ t('Avaliar inventário') }}</a>
-    <a href="{{ url_for('account.conta') }}"{% if request.endpoint and (request.endpoint.startswith(('account.', 'watchlist.', 'history.', 'rewards.', 'trades.'))) %} aria-current="page"{% endif %}>{{ t('Minha conta') }}</a>
-    <a href="{{ url_for('guias_index') }}"{% if request.endpoint in ('guias_index', 'guia_detalhe') %} aria-current="page"{% endif %}>{{ t('Guias') }}</a>
     <a href="{{ url_for('caixas_page') }}"{% if request.endpoint == 'caixas_page' %} aria-current="page"{% endif %}>{{ t('Caixas') }}</a>
     <a href="{{ url_for('capsulas_page') }}"{% if request.endpoint == 'capsulas_page' %} aria-current="page"{% endif %}>{{ t('Cápsulas') }}</a>
+    <a href="{{ url_for('guias_index') }}"{% if request.endpoint in ('guias_index', 'guia_detalhe') %} aria-current="page"{% endif %}>{{ t('Guias') }}</a>
+    <a href="{{ url_for('novidades') }}"{% if request.endpoint in ('novidades', 'changelog_page') %} aria-current="page"{% endif %}>{{ t('Novidades e mudanças') }}</a>
+  </div>
+  <div class="rodape-nav-grupo rodape-nav-ferramentas">
+    <h2>{{ t('Ferramentas') }}</h2>
+    <a href="{{ url_for('avaliar') }}"{% if request.endpoint == 'avaliar' %} aria-current="page"{% endif %}>{{ t('Avaliar inventário') }}</a>
     <a href="{{ url_for('calculadora_page') }}"{% if request.endpoint == 'calculadora_page' %} aria-current="page"{% endif %}>{{ t('Calculadora') }}</a>
     <a href="{{ url_for('trade_up') }}"{% if request.endpoint == 'trade_up' %} aria-current="page"{% endif %}>{{ t('Trade-up') }}</a>
-    <a href="{{ url_for('novidades') }}"{% if request.endpoint in ('novidades', 'changelog_page') %} aria-current="page"{% endif %}>{{ t('Novidades e mudanças') }}</a>
+    <a href="{{ url_for('account.conta') }}"{% if request.endpoint and (request.endpoint.startswith(('account.', 'watchlist.', 'history.', 'rewards.', 'trades.'))) %} aria-current="page"{% endif %}>{{ t('Minha conta') }}</a>
   </div>
   <div class="rodape-nav-grupo">
     <h2>{{ t('Entenda') }}</h2>
@@ -60,7 +63,7 @@
    build ficam no title, pra conferir deploy passando o mouse. #}
 <div class="rodape-base">
   <div class="rodape-autor-apoio">
-    <p class="versao">Lodout — {{ t('feito por') }} <a class="rodape-autor-nome" href="https://steamcommunity.com/profiles/76561199685192075" target="_blank" rel="noopener">nokia</a> · <a href="mailto:contato@lodout.com">contato@lodout.com</a></p>
+    <p class="versao">Lodout — {{ t('feito por') }} <a class="rodape-autor-nome" href="https://steamcommunity.com/profiles/76561199685192075" target="_blank" rel="noopener">nokia</a> · <a class="rodape-autor-email" href="mailto:contato@lodout.com">contato@lodout.com</a></p>
     <a class="rodape-donate" href="https://steamcommunity.com/tradeoffer/new/?partner=1724926347&amp;token=BF-doIBi" target="_blank" rel="noopener noreferrer" title="{{ t('Presentear o criador com uma skin via troca na Steam') }}">
       <span class="rodape-donate-coracao" aria-hidden="true">{{ icone("coracao") }}</span>
       <span>{{ t('Doação') }}</span>

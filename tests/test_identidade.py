@@ -99,14 +99,12 @@ def test_rodape_compacto(client):
     html = client.get("/").data.decode("utf-8")
     rodape = html[html.index('<footer class="rodape"'):]
     nav = rodape.split('class="rodape-nav"', 1)[1].split("</nav>", 1)[0]
-    explorar, entenda = nav.split('<div class="rodape-nav-grupo">', 1)
+    explorar_e_ferr, entenda = nav.split('<div class="rodape-nav-grupo">', 1)
+    explorar, ferramentas = explorar_e_ferr.split('<div class="rodape-nav-grupo rodape-nav-ferramentas">', 1)
     hrefs = lambda t: re.findall(r'href="([^"]+)"', t)
-    # 13/12 (pedido do usuário): "Minha conta" visível também para quem
-    # não entrou; deslogado, /conta leva à tela de entrada (/entrar).
-    assert hrefs(explorar) == ["/ranking", "/avaliar", "/conta", "/guias", "/caixas",
-                               "/capsulas", "/calculadora", "/trade-up",
-                               "/novidades"]  # Trade-up: pedido de 12/12
+    assert hrefs(explorar) == ["/ranking", "/caixas", "/capsulas", "/guias", "/novidades"]
     assert "Novidades e mudanças" in explorar
+    assert hrefs(ferramentas) == ["/avaliar", "/calculadora", "/trade-up", "/conta"]
     assert hrefs(entenda) == ["/como-usar", "/metodo", "/faq", "/glossario", "/sobre"]
     base = rodape.split('class="rodape-base"', 1)[1]
     legal = base.split('class="rodape-legal"', 1)[1].split("</nav>", 1)[0]

@@ -249,9 +249,10 @@ def test_rodape_explorar_numa_coluna_e_perto_da_marca():
 def test_rodape_explorar_sem_subcolunas(client):
     html = client.get("/metodo").data.decode("utf-8")
     explorar = html.split('class="rodape-nav-grupo rodape-nav-explorar"', 1)[1].split("</div>", 1)[0]
+    ferramentas = html.split('class="rodape-nav-grupo rodape-nav-ferramentas"', 1)[1].split("</div>", 1)[0]
     assert "rodape-nav-links" not in explorar
-    # + Trade-up (pedido de 12/12) e Minha conta (pedido de 13/12)
-    assert explorar.count("<a ") == 9
+    assert explorar.count("<a ") == 5
+    assert ferramentas.count("<a ") == 4
 
 
 def test_novidades_quebra_endereco_longo():

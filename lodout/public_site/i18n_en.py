@@ -1032,6 +1032,7 @@ TEXTOS: "dict[str, str]" = {
     'Cada coleção leva a fatia dos itens que vem dela: 3 de 10 itens dão 30%.': 'Each collection gets the share of items that comes from it: 3 of 10 items give 30%.',
     'Regras completas': 'Full rules',
     'Mais informações': 'More info',
+    'Ferramentas': 'Tools',
 }
 
 # Páginas de texto (Método, FAQ, Glossário...): parágrafos inteiros,

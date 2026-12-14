@@ -31083,13 +31083,35 @@ html body .grade-cards > .cartao-item .cartao-item-mais-info:hover {
   }
 }
 
-/* Rodapé: títulos das colunas (Explorar, Entenda) e assinatura "nokia" em ouro */
+/* Rodapé: 3 colunas equilibradas (Explorar, Ferramentas, Entenda),
+   títulos e assinatura "nokia" em amarelo ouro negrito, e-mail sem negrito */
+@media screen and (min-width: 641px) {
+  html body footer.rodape .rodape-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--sp-6);
+    justify-content: stretch;
+  }
+  html body footer.rodape .rodape-nav-explorar {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
 html body footer.rodape .rodape-nav-grupo h2,
 html body footer.rodape a.rodape-autor-nome {
   color: var(--ouro);
+  font-weight: 700;
 }
 html body footer.rodape a.rodape-autor-nome:hover {
   color: var(--ouro-claro);
+}
+html body footer.rodape a.rodape-autor-email {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+html body footer.rodape a.rodape-autor-email:hover {
+  color: var(--text-bright);
 }
 
 /* Barra Buscar | Filtros no topo: retirar fundo cinza do botão Filtros */
