@@ -152,8 +152,7 @@ def test_pagina_mostra_preco_da_loja_parceira_mais_barata_primeiro(client, monke
     # Tradeit: preço gravado NÃO aparece (decisão do usuário, só o link).
     precos_lojas.gravar("tradeit", {NOME: (38.0, 40)}, agora)
     body = client.get(_URL).data.decode("utf-8")
-    assert "Preço em outras lojas" in body
-    assert "Para comparar, no Mercado da Steam: <strong>R$ 120,50</strong>" in body
+    assert "Preços fora da Steam" in body
     assert "R$ 104,50" in body and "R$ 110,00" in body    # 19 e 20 dólares x 5,5
     assert "R$ 209,00" not in body
     assert body.index("/ir/skinport") < body.index("/ir/dmarket") < body.index("/ir/tradeit")
@@ -161,7 +160,7 @@ def test_pagina_mostra_preco_da_loja_parceira_mais_barata_primeiro(client, monke
     # O preço original, em dólar, aparece junto do convertido.
     assert "US$ 19,00" in body and "US$ 20,00" in body
     assert "US$ 38,00" not in body   # Tradeit continua sem preço
-    assert "convertido do dólar" in body
+    assert "convertidos do dólar" in body
     # O fornecedor do dado não aparece.
     for nome in ("csgotrader", "CSGOTrader", "CSMarket", "csmarket"):
         assert nome not in body
@@ -172,9 +171,8 @@ def test_pagina_sem_preco_fica_como_antes(client, monkeypatch):
     precos_lojas.gravar("dmarket", {NOME: (20.0, 1)}, time.time() - 40 * 3600)
     body = client.get(_URL).data.decode("utf-8")
     assert "Outras lojas para pesquisar este item" in body
-    assert "Preço em outras lojas" not in body
-    assert "Para comparar" not in body
-    assert "Ver ofertas" in body
+    assert "Preços fora da Steam" not in body
+    assert "Ver oferta" in body
 
 
 def test_loja_nao_parceira_nao_aparece_mesmo_com_preco(client, monkeypatch):
@@ -216,7 +214,7 @@ def test_cartao_do_preco_mostra_loja_mais_barata_so_quando_e_mais_barata(client,
     monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
     precos_lojas.gravar("dmarket", {NOME: (20.0, 1)}, time.time())   # R$ 110 < R$ 120,50
     body = client.get(_URL).data.decode("utf-8")
-    assert '<a class="card-sub card-preco-loja" href="#titulo-onde-comprar"><span class="sem-quebra">R$ 110,00</span> <span class="sem-quebra">(US$ 20,00)</span> <span class="sem-quebra">na DMarket</span></a>' in body
+    assert "card-preco-loja" in body and "R$ 110,00" in body and "DMarket" in body
 
     precos_lojas.gravar("dmarket", {NOME: (30.0, 1)}, time.time())   # R$ 165 > R$ 120,50
     body = client.get(_URL).data.decode("utf-8")

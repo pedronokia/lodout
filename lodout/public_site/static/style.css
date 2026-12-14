@@ -31115,6 +31115,472 @@ html body footer.rodape a.rodape-autor-email:hover {
   color: var(--text-bright);
 }
 
+/* =====================================================================
+   Página do item enxuta (14/12, mockup aprovado pelo usuário):
+   1. Hero unificado + pílulas de desgaste + barra de 4 KPIs
+   2. Grid 65% Gráfico / 35% Por quê (top 3 + gaveta para todos)
+   3. Preços fora da Steam em 1 fileira limpa
+   4. Ferramentas extras em gavetas recolhidas (<details>)
+   5. Veja também unificado em 4 cards compactos
+   ===================================================================== */
+html body main.pagina-item .item-voltar-wrap {
+  margin: 0 0 12px;
+}
+html body main.pagina-item section.item-hero-unificado {
+  display: block;
+  padding: 0;
+  margin: 0 0 18px;
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-top: 2px solid var(--rar-cor, #22242C);
+  border-radius: 8px;
+  overflow: hidden;
+}
+html body main.pagina-item section.item-hero-unificado .item-hero-topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.85fr);
+  align-items: center;
+  gap: 20px;
+  padding: 24px 26px 20px;
+}
+html body main.pagina-item section.item-hero-unificado .item-hero-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html body main.pagina-item section.item-hero-unificado .titulo-item {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+html body main.pagina-item section.item-hero-unificado .hero-subtitle {
+  margin: 0;
+}
+html body main.pagina-item .item-desgastes-hero {
+  list-style: none;
+  margin: 4px 0 2px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html body main.pagina-item .item-desgaste-chip {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 11px;
+  background: #131419;
+  border: 1px solid #262936;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+html body main.pagina-item .item-desgaste-chip:hover {
+  border-color: #3D4256;
+  background: #1B1D26;
+}
+html body main.pagina-item .item-desgaste-chip.atual {
+  border-color: var(--ouro);
+  background: color-mix(in srgb, var(--ouro) 10%, #131419);
+}
+html body main.pagina-item .item-desgaste-chip-nome {
+  font-size: var(--fs-2xs);
+  color: #8E95A5;
+  line-height: 1.2;
+}
+html body main.pagina-item .item-desgaste-chip.atual .item-desgaste-chip-nome {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+html body main.pagina-item .item-desgaste-chip-preco {
+  font-family: var(--font-num);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+html body main.pagina-item section.item-hero-unificado .hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+html body main.pagina-item section.item-hero-unificado .hero-acoes > * {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: var(--fs-xs);
+}
+html body main.pagina-item section.item-hero-unificado .item-hero-imagem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  padding: 8px;
+  background: radial-gradient(62% 58% at 50% 52%, color-mix(in srgb, var(--rar-cor, var(--ouro)) 26%, transparent), transparent 72%);
+}
+html body main.pagina-item section.item-hero-unificado .item-hero-imagem .hero-imagem-img {
+  max-width: 100%;
+  max-height: 200px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
+}
+
+/* Barra horizontal de 4 KPIs integrada no fundo do hero */
+html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #22242C;
+  background: #14151B;
+}
+html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item > .card {
+  border: 0;
+  border-right: 1px solid #22242C;
+  border-radius: 0;
+  background: transparent;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  box-shadow: none;
+}
+html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item > .card:last-child {
+  border-right: 0;
+}
+html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item .card-valor {
+  font-family: var(--font-num);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: #FFFFFF;
+}
+html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item .card-label {
+  font-size: var(--fs-2xs);
+  color: #8E95A5;
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item .card-preco-loja-destaque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-decoration: none;
+}
+html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item .card-preco-loja-destaque:hover .card-valor {
+  color: var(--ouro);
+}
+html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item .item-rl-valores {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item .item-rl-valores .card-valor {
+  font-size: var(--fs-md);
+}
+html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item .item-rl-sep {
+  color: #5E6578;
+}
+html body main.pagina-item .item-avisos-compactos {
+  padding: 10px 20px;
+  border-top: 1px solid #22242C;
+  background: #131419;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+html body main.pagina-item .item-avisos-compactos .card-coleta {
+  margin: 0;
+  font-size: var(--fs-xs);
+}
+
+/* 2. Grid 65% Gráfico / 35% Por quê */
+html body main.pagina-item .item-grid-principal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(270px, 1fr);
+  gap: 16px;
+  margin: 0 0 16px;
+  align-items: stretch;
+}
+html body main.pagina-item .item-grid-principal > .card {
+  margin: 0;
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+html body main.pagina-item .item-porque-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html body main.pagina-item .item-porque-card .item-porque-titulo {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+html body main.pagina-item .item-porque-card .lista-motivos {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html body main.pagina-item .item-porque-card .lista-motivos li {
+  padding: 8px 10px;
+  background: #131419;
+  border: 1px solid #22242C;
+  border-radius: 6px;
+  font-size: var(--fs-xs);
+}
+html body main.pagina-item .item-fatores-mais {
+  margin-top: 2px;
+}
+html body main.pagina-item .item-fatores-mais > summary {
+  cursor: pointer;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ouro);
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+html body main.pagina-item .item-fatores-mais > summary::-webkit-details-marker {
+  display: none;
+}
+html body main.pagina-item .item-fatores-mais > summary::before {
+  content: "▸";
+  display: inline-block;
+  transition: transform 0.14s ease;
+}
+html body main.pagina-item .item-fatores-mais[open] > summary::before {
+  transform: rotate(90deg);
+}
+html body main.pagina-item .item-fatores-mais .lista-motivos-resto {
+  margin-top: 8px;
+}
+html body main.pagina-item .item-metodo-link {
+  margin: 10px 0 0;
+  font-size: var(--fs-xs);
+}
+
+/* 3. Preços fora da Steam em 1 fileira limpa */
+html body main.pagina-item section.onde-comprar {
+  margin: 0 0 16px;
+  padding: 16px 20px;
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 8px;
+}
+html body main.pagina-item .onde-comprar-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+html body main.pagina-item .onde-comprar-topo .conta-revenda-titulo {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+html body main.pagina-item .lista-parceiros-compra {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 0 0 10px;
+}
+html body main.pagina-item .parceiro-compra-link {
+  padding: 10px 12px;
+  background: #131419;
+  border: 1px solid #22242C;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+html body main.pagina-item .parceiro-compra-link:hover {
+  border-color: var(--ouro);
+}
+html body main.pagina-item .parceiro-compra-preco {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-direction: row;
+}
+html body main.pagina-item .parceiro-compra-acao {
+  margin-left: auto;
+  color: var(--ouro);
+  font-weight: 600;
+  font-size: var(--fs-xs);
+}
+html body main.pagina-item section.onde-comprar .conta-revenda-nota {
+  margin: 0;
+  font-size: var(--fs-2xs);
+  color: #7D8496;
+}
+
+/* 4. Gavetas recolhidas (Simulador, Alerta, Vendas por dia, Tabela desgastes) */
+html body main.pagina-item .item-gavetas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+html body main.pagina-item details.item-gaveta {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 8px;
+  overflow: hidden;
+}
+html body main.pagina-item details.item-gaveta > summary.item-gaveta-titulo {
+  cursor: pointer;
+  list-style: none;
+  padding: 13px 18px;
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-bright);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background-color 0.14s ease;
+}
+html body main.pagina-item details.item-gaveta > summary.item-gaveta-titulo::-webkit-details-marker {
+  display: none;
+}
+html body main.pagina-item details.item-gaveta > summary.item-gaveta-titulo::before {
+  content: "▸";
+  color: #8E95A5;
+  font-size: var(--fs-sm);
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+html body main.pagina-item details.item-gaveta[open] > summary.item-gaveta-titulo::before {
+  transform: rotate(90deg);
+  color: var(--ouro);
+}
+html body main.pagina-item details.item-gaveta > summary.item-gaveta-titulo:hover {
+  background: #1E2028;
+}
+html body main.pagina-item details.item-gaveta .item-gaveta-corpo {
+  padding: 0 18px 18px;
+  border-top: 1px solid #22242C;
+}
+html body main.pagina-item details.item-gaveta .item-gaveta-corpo > section {
+  border: 0;
+  background: transparent;
+  padding: 14px 0 0;
+  margin: 0;
+  box-shadow: none;
+}
+
+/* 5. Veja também unificado (4 cards compactos) */
+html body main.pagina-item .item-veja-tambem {
+  margin: 0 0 12px;
+}
+html body main.pagina-item .item-veja-grid {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+html body main.pagina-item .item-veja-card {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 8px;
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+html body main.pagina-item .item-veja-card:hover {
+  border-color: #363B4D;
+  transform: translateY(-2px);
+}
+html body main.pagina-item .item-veja-link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  text-decoration: none;
+  height: 100%;
+}
+html body main.pagina-item .item-veja-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+html body main.pagina-item .item-veja-motivo {
+  font-size: var(--fs-2xs);
+  color: #8E95A5;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+html body main.pagina-item .item-veja-nome {
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.25;
+}
+html body main.pagina-item .item-veja-rodape {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid #22242C;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+html body main.pagina-item .item-veja-preco {
+  font-family: var(--font-num);
+  font-size: var(--fs-sm);
+  color: #FFFFFF;
+}
+html body main.pagina-item .item-veja-info {
+  font-size: var(--fs-2xs);
+  color: var(--ouro);
+}
+
+@media screen and (max-width: 900px) {
+  html body main.pagina-item section.item-hero-unificado .item-hero-topo {
+    grid-template-columns: 1fr;
+    padding: 18px 16px;
+  }
+  html body main.pagina-item section.item-hero-unificado .item-hero-imagem {
+    order: -1;
+    min-height: 140px;
+  }
+  html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item > .card {
+    border-bottom: 1px solid #22242C;
+  }
+  html body main.pagina-item .item-grid-principal {
+    grid-template-columns: 1fr;
+  }
+  html body main.pagina-item .item-veja-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media screen and (max-width: 520px) {
+  html body main.pagina-item .item-veja-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Barra Buscar | Filtros no topo: retirar fundo cinza do botão Filtros */
 html body header.topo .topo-busca-grupo .botao-filtro-topo {
   background: transparent;

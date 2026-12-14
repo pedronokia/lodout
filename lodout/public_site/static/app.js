@@ -1402,4 +1402,14 @@ if ("serviceWorker" in navigator) {
       banner.hidden = false;
     })
     .catch(function () {});
+
+  var btnAlerta = document.querySelector(".item-btn-alerta");
+  var gavetaAlerta = document.getElementById("gaveta-alerta");
+  if (btnAlerta && gavetaAlerta) {
+    btnAlerta.addEventListener("click", function () {
+      gavetaAlerta.open = true;
+      var campo = gavetaAlerta.querySelector("input");
+      if (campo) setTimeout(function () { campo.focus(); }, 150);
+    });
+  }
 })();

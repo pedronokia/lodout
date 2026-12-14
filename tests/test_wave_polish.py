@@ -327,7 +327,7 @@ def test_wave22_lcp_fetchpriority_e_navbar_anonima_mobile():
     css = css_text(STATIC / "style.css")
     assert "@media (max-width: 640px) {\n}" not in css
     assert "header.topo .topo-linha > .entrar-cta {" in css
-    assert "'fetchpriority': 'high'" in (TEMPLATES / "item.html").read_text(encoding="utf-8")
+    assert 'fetchpriority="high"' in (TEMPLATES / "item.html").read_text(encoding="utf-8")
     assert 'fetchpriority="high"' in (TEMPLATES / "item_catalogo.html").read_text(encoding="utf-8")
     assert 'fetchpriority="high"' in (TEMPLATES / "comparar.html").read_text(encoding="utf-8")
     assert 'fetchpriority="high"' in (TEMPLATES / "ranking.html").read_text(encoding="utf-8")

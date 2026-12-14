@@ -869,7 +869,7 @@ def test_polimento_29_11_cobalto_so_em_acao_e_nota_em_anel():
     assert ".spotlight-item-score" not in css
     base = STYLE.parent.parent / "templates"
     html = (base / "item.html").read_text(encoding="utf-8")
-    assert "'icon': 'copiar'" in html and 'Copiar nome' in html
+    assert 'icone("copiar")' in html and 'Copiar nome' in html
     # Nome acessível contém o texto visível ("Buscar"), para comando de voz.
     # (07/12: o texto passa por t(); em português sai o mesmo.)
     assert 'aria-label="{{ t(\'Buscar skin ou caixa\') }}"' in (base / "partials" / "_conta_link.html").read_text(encoding="utf-8")

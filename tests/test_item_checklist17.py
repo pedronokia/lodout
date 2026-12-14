@@ -104,7 +104,7 @@ def test_partes_do_nome_com_estrela_e_versao():
 def test_itens_parecidos_mesma_colecao_antes_e_ate_quatro(client):
     html = client.get(_REDLINE).data.decode("utf-8")
     sec = _secao(html, "titulo-itens-parecidos")
-    nomes = re.findall(r'class="item-parecido-nome" translate="no">([^<]+)<', sec)
+    nomes = re.findall(r'class="item-veja-nome" translate="no">([^<]+)<', sec)
     assert len(nomes) == 4
     # Uma versão por skin (a de maior nota: Asiimov Bem Desgastada, 90),
     # mesma coleção primeiro e por nota; nunca a própria skin.
@@ -126,15 +126,16 @@ def test_itens_parecidos_mesma_arma_quando_sobra_vaga(client, monkeypatch):
     ]}
     monkeypatch.setattr(scan_store, "load_last_scan", lambda *a, **k: scan)
     sec = _secao(client.get(_REDLINE).data.decode("utf-8"), "titulo-itens-parecidos")
-    assert "AK-47 | Slate" in sec and "Mesma arma" in sec
-    assert "Howl" not in sec
+    lista = sec.split('<ul class="item-veja-grid">', 1)[1]
+    assert "AK-47 | Slate" in lista and "Mesma arma" in lista
+    assert "Howl" not in lista
 
 
 def test_caixa_sem_parecidos_nao_mostra_secao_vazia(client):
     html = client.get("/item/Glove%20Case").data.decode("utf-8")
     assert "titulo-itens-parecidos" not in html
-    # A comparação por faixa de preço segue para caixas.
-    assert "Comparar na mesma faixa de preço" in html
+    # A comparação por faixa de preço segue para caixas no bloco "Veja também".
+    assert "Comparar na mesma faixa" in html
 
 
 # ── Vendas por dia ───────────────────────────────────────────────────
@@ -199,7 +200,7 @@ def test_vendas_por_dia_em_ingles(client):
     html = client.get(_REDLINE).data.decode("utf-8")
     sec = _secao(html, "titulo-vendas-por-dia")
     assert "Sales per day" in sec and "no data" in sec and "1,234" in sec
-    assert "Similar items" in html
+    assert "See also" in html
     assert "Wear" in html
 
 

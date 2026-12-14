@@ -314,8 +314,7 @@ def test_item_links_comparar_desgastes_e_similares(tmp_path, monkeypatch):
     r_case = c.get("/item/Glove%20Case")
     assert r_case.status_code == 200
     html_case = r_case.get_data(as_text=True)
-    assert "Comparar na mesma faixa de preço" in html_case
-    assert "Comparar todos" in html_case
+    assert "Comparar na mesma faixa" in html_case
     assert "/comparar?nomes=" in html_case
     assert 'style="' not in html_case
 

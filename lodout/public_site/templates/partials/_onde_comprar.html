@@ -9,11 +9,12 @@
     (`server._parceiros_com_preco`), já em ordem do mais barato. -#}
 {% set com_preco = parceiros_compra|selectattr("preco_txt", "defined")|list %}
 <section class="conta-revenda onde-comprar" aria-labelledby="titulo-onde-comprar">
-  {{ rotulo(t('Mercado')) }}
-  <h2 class="conta-revenda-titulo" id="titulo-onde-comprar">{% if com_preco %}{{ t('Preço em outras lojas') }}{% else %}{{ t('Outras lojas para pesquisar este item') }}{% endif %}</h2>
-  {% if com_preco and item.price %}
-  <p class="onde-comprar-referencia">{{ t('Para comparar, no Mercado da Steam:') }} <strong>{{ item.price_fmt }}</strong>.{% if com_preco[0].preco_reais is defined %} · <a href="{{ url_for('calculadora_page', steam='%.2f'|format(item.price), loja='%.2f'|format(com_preco[0].preco_reais), item=item.name) }}">{{ t('Simular revenda na calculadora') }}</a>{% endif %}</p>
-  {% endif %}
+  <div class="onde-comprar-topo">
+    <h2 class="conta-revenda-titulo" id="titulo-onde-comprar">{% if com_preco %}{{ t('Preços fora da Steam') }}{% else %}{{ t('Outras lojas para pesquisar este item') }}{% endif %}</h2>
+    {% if com_preco and item.price and com_preco[0].preco_reais is defined %}
+    <a class="link-com-seta onde-comprar-calc" href="{{ url_for('calculadora_page', steam='%.2f'|format(item.price), loja='%.2f'|format(com_preco[0].preco_reais), item=item.name) }}">{{ t('Simular revenda') }} {{ icone("seta-direita") }}</a>
+    {% endif %}
+  </div>
   <ul class="lista-parceiros-compra">
     {% for p in parceiros_compra %}
     <li class="parceiro-compra-item">
@@ -24,34 +25,22 @@
         {{ logo_loja(p, "logo-loja logo-loja-grande") }}
         <span class="parceiro-compra-corpo">
           <strong class="parceiro-compra-nome">{{ p.nome }}</strong>
-          <span class="parceiro-compra-resumo">{{ p.resumo|trad }}{% if p.cupom %} · {{ t('Cupom') }} <code translate="no">{{ p.cupom }}</code>{% endif %}</span>
+          {% if p.cupom %}<span class="parceiro-compra-resumo">{{ t('Cupom') }} <code translate="no">{{ p.cupom }}</code></span>{% endif %}
         </span>
         {% if p.preco_txt %}
-        <span class="parceiro-compra-preco">
-          <span class="parceiro-compra-a-partir">{{ t('a partir de') }}</span>
+        <span class="parceiro-compra-preco" title="{% if moeda_atual != 'USD' %}{{ p.preco_usd_txt }} · {% endif %}{{ t('visto {quando}', quando=p.preco_idade|trad) }}">
           <strong class="parceiro-compra-valor">{{ p.preco_txt }}</strong>
-          {#- % contra a Steam (11/12, pedido do usuário): mesmo número que a
-              pessoa faria de cabeça com o preço da Steam ao lado. -#}
           {% if item.price and p.preco_reais is defined and item.price > 0 %}{% set _vs = ((p.preco_reais / item.price) - 1) * 100 %}{% set _vs_txt = '%.0f'|format(_vs|abs) %}
-          <span class="parceiro-compra-vs-steam {{ 'delta-positivo' if _vs <= -0.5 else ('delta-negativo' if _vs >= 0.5 else 'delta-neutro') }}">{% if _vs <= -0.5 %}{{ t('{n}% abaixo da Steam', n=_vs_txt) }}{% elif _vs >= 0.5 %}{{ t('{n}% acima da Steam', n=_vs_txt) }}{% else %}{{ t('igual à Steam') }}{% endif %}</span>
+          <span class="parceiro-compra-vs-steam {{ 'delta-positivo' if _vs <= -0.5 else ('delta-negativo' if _vs >= 0.5 else 'delta-neutro') }}">{% if _vs <= -0.5 %}−{{ _vs_txt }}%{% elif _vs >= 0.5 %}+{{ _vs_txt }}%{% else %}0%{% endif %}</span>
           {% endif %}
-          <span class="parceiro-compra-idade">{% if moeda_atual != 'USD' %}<span class="sem-quebra" title="{{ t('Preço original na loja, em dólar') }}">{{ p.preco_usd_txt }}</span> · {% endif %}<span class="sem-quebra">{{ t('visto {quando}', quando=p.preco_idade|trad) }}</span></span>
         </span>
         {% else %}
-        <span class="parceiro-compra-acao">{{ t('Ver ofertas') }} {{ icone("seta-direita") }}</span>
+        <span class="parceiro-compra-acao">{{ t('Ver oferta') }} <span aria-hidden="true">›</span></span>
         {% endif %}
       </a>
     </li>
     {% endfor %}
   </ul>
-  {% if com_preco %}
-  {#- Reforma visual (12/12): a ação principal do bloco é o botão cheio da
-      loja mais barata; a lista acima segue com todas as lojas. -#}
-  <div class="acoes-principais onde-comprar-acoes">
-    <a class="botao-primario" href="{{ url_for('ir_parceiro', slug=com_preco[0].slug, item=item.name) }}" target="_blank" rel="sponsored noopener noreferrer">{{ t('Ver na {loja}', loja=com_preco[0].nome) }} {{ icone("seta-direita") }}</a>
-  </div>
-  <p class="conta-revenda-nota">{{ t('O preço é o menor anúncio que o Lodout viu em cada loja,') }} {% if moeda_atual == 'USD' %}{{ t('em dólar, como a loja cobra.') }}{% else %}{{ t('convertido do dólar (o valor original, em dólar, aparece embaixo).') }}{% endif %} {{ t('Na loja ele pode ter mudado, e a taxa e o câmbio dela podem mudar o valor final.') }}</p>
-  {% endif %}
-  <p class="conta-revenda-nota">{{ t('Links de parceiros: se você comprar por eles, o Lodout pode receber uma comissão sem custo extra para você. Isso não altera a nota do item.') }}</p>
+  <p class="conta-revenda-nota">{{ t('Links de parceiros (comissão sem custo extra, não altera a nota do item). Preços convertidos do dólar e sujeitos a alteração nas lojas.') }}</p>
 </section>
 {% endif %}
