@@ -30774,7 +30774,7 @@ html body .pagina-inicial .home-abertura-enxuta .home-acoes {
 html body .pagina-inicial p.status-coleta {
   width: fit-content;
   max-width: 100%;
-  padding: 6px 12px;
+  padding: 6px 14px 6px 28px;
   border-radius: 7px;
   margin: 0 0 14px;
 }
