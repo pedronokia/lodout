@@ -31014,10 +31014,10 @@ html body .grade-cards > .cartao-item .cartao-item-mais-info:hover {
 
 /* Rodapé: títulos das colunas (Explorar, Entenda) e assinatura "nokia" em ouro */
 html body footer.rodape .rodape-nav-grupo h2,
-html body footer.rodape .rodape-autor-apoio .versao > a:first-child {
+html body footer.rodape a.rodape-autor-nome {
   color: var(--ouro);
 }
-html body footer.rodape .rodape-autor-apoio .versao > a:first-child:hover {
+html body footer.rodape a.rodape-autor-nome:hover {
   color: var(--ouro-claro);
 }
 
