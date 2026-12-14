@@ -1221,18 +1221,12 @@ def create_app() -> Flask:
         # "destaque") -- é uma leitura do dado, não uma recomendação (ver
         # AGENTS.md, "não promete retorno").
         destaque_hero = None
-        faixa_top = []
         if pagina == 1 and sem_filtro_ativo and ordenar == "nota" and candidatos_pagina:
             destaque_hero = candidatos_pagina[0]
-            # Faixa de cotações (13/12): os itens desta página, que já têm
-            # a variação lida do histórico. Não lê histórico de mais ninguém
-            # (o tempo de abertura da home é medido por teste).
-            faixa_top = list(candidatos_pagina)
         resp = make_response(render_template(
             "index.html",
             candidatos=candidatos_pagina,
             destaque_hero=destaque_hero,
-            faixa_top=faixa_top,
             scan=scan,
             resumo_do_dia=resumo_do_dia,
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,

@@ -68,24 +68,18 @@ def test_raridade_curta_nos_dois_idiomas():
         "Rio 2022 Challengers Autograph Capsule") == "Raridade: Nível Básico (cinza)"
 
 
-def test_home_tem_faixa_de_cotacoes_sem_ler_historico_extra(
+def test_faixa_de_cotacoes_saiu_de_todas_as_paginas(
         client, tmp_path, monkeypatch):
+    """14/12 (pedido do usuário, "topo mais limpo"): a faixa de preços que
+    rolava sob o cabeçalho saiu da home, e o código dela também."""
     _salva(tmp_path, monkeypatch, _itens(30))
-    body = client.get("/").data.decode("utf-8")
-    assert 'class="faixa-cotacoes"' in body
-    # A 2ª cópia (laço contínuo) fica fora do leitor de tela e do Tab.
-    assert body.count('class="faixa-cotacoes-lista"') == 2
-    assert 'class="faixa-cotacoes-lista" aria-hidden="true"' in body
-    assert 'tabindex="-1"' in body
-    # Só os itens da página (12), não o Top 20 inteiro.
-    lista = body.split('class="faixa-cotacoes-lista"')[1]
-    assert lista.count('class="faixa-cotacao-link"') == 12
-
-
-def test_sem_faixa_com_busca(client, tmp_path, monkeypatch):
-    _salva(tmp_path, monkeypatch, _itens(30))
-    body = client.get("/?q=AK").data.decode("utf-8")
-    assert 'class="faixa-cotacoes"' not in body
+    for url in ("/", "/?q=AK", "/ranking"):
+        body = client.get(url).data.decode("utf-8")
+        assert "faixa-cotac" not in body and "data-faixa-pausar" not in body
+    assert "faixa-cotac" not in _CSS and "faixa-rolar" not in _CSS
+    raiz = Path(__file__).resolve().parents[1] / "lodout" / "public_site"
+    assert not (raiz / "templates" / "partials" / "_faixa_cotacoes.html").exists()
+    assert "faixa-cotac" not in (raiz / "static" / "app.js").read_text(encoding="utf-8")
 
 
 def test_cartao_e_destaque_mostram_a_raridade_do_dado(
@@ -105,18 +99,13 @@ def test_cartao_e_destaque_mostram_a_raridade_do_dado(
     assert 'class="cartao-item-raridade"' not in body
 
 
-def test_home_em_ingles_traduz_a_raridade_e_a_faixa(
+def test_home_em_ingles_traduz_a_raridade(
         client, tmp_path, monkeypatch):
     _salva(tmp_path, monkeypatch, _itens(30))
     monkeypatch.setattr(
         "lodout.public_site.server.signals.load_item_history", _historico)
     client.set_cookie("pref_idioma", "en")
     body = client.get("/").data.decode("utf-8")
-    assert "Prices at the top of the list" in body
-    # Número em inglês com ponto, também na faixa.
-    faixa = body.split('class="faixa-cotacoes"')[1].split("</section>")[0]
-    assert re.search(r"\d\.\d%", faixa)
-    assert not re.search(r"\d,\d%", faixa)
     assert ">Covert<" in body and ">Classified<" in body
 
 
@@ -127,18 +116,6 @@ def test_dourado_sempre_com_texto_escuro():
     bloco = trecho[:trecho.index("}") + 1]
     assert "color: var(--texto-sobre-ouro)" in bloco
     assert ".botao-primario" in bloco
-
-
-def test_faixa_so_se_move_sem_reducao_de_movimento():
-    # A animação só existe dentro de no-preference; com reduce, a faixa
-    # vira rolagem manual e a 2ª cópia some.
-    for m in re.finditer(r"animation:\s*faixa-rolar", _CSS):
-        antes = _CSS[:m.start()]
-        assert antes.rindex("@media (prefers-reduced-motion: no-preference)") > \
-            antes.rindex("@media (prefers-reduced-motion: reduce)")
-    reduz = _CSS[_CSS.index("@keyframes faixa-rolar"):]
-    reduz = reduz[reduz.index("@media (prefers-reduced-motion: reduce)"):]
-    assert '.faixa-cotacoes-lista[aria-hidden="true"] { display: none; }' in reduz[:800]
 
 
 def test_numeros_em_mono_do_sistema_sem_fonte_externa():

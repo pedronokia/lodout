@@ -3,15 +3,15 @@
 Uso: python scripts/gerar_assets_marca.py
 
 Fontes:
-- `templates/partials/_logo_svg.html`: marca oficial "Etiqueta" (05/12,
-  desenho do usuário), sem TM, a mesma do topo/rodapé. Vira
+- `templates/partials/_logo_svg.html`: a palavra "lodout" branca com
+  ligadura (14/12, aprovada pelo usuário), a mesma do topo/rodapé. Vira
   `logo-escura-og.png`, usado pelo cartão de compartilhamento
   (`og_cards.py`).
-- `logo-L.svg`: o ícone "lod/out" na etiqueta, usado quando um item do
-  cartão não tem ícone em cache.
-- `favicon.svg`: quadrado amarelo cheio com "lod/out" escuro (aba e
-  marcadores; 07/12).
-- `logo-escura-app.svg`: a mesma etiqueta "lod/out" em quadrado seguro
+- `logo-L.svg`: o "odo" ligado, branco e sem fundo, usado quando um item
+  do cartão não tem ícone em cache.
+- `favicon.svg`: "odo" branco no quadrado quase-preto arredondado (aba e
+  marcadores; 14/12).
+- `logo-escura-app.svg`: o mesmo "odo" em quadrado seguro
   (apple-touch-icon e ícones do manifest).
 
 Os quatro SVGs saem de `scripts/gerar_marca_svg.py` (rode-o antes).
@@ -99,9 +99,9 @@ def main(apenas_marca_og: bool = False) -> None:
         navegador = p.chromium.launch()
         pagina = navegador.new_page(device_scale_factor=1)
 
-        # Cartão de compartilhamento: marca oficial "Etiqueta", sem TM,
-        # proporção exata 4x do viewBox 236x139.
-        _salvar_png(_render(pagina, marca_oficial, 944, 556, fator=1),
+        # Cartão de compartilhamento: a palavra "lodout", sem TM,
+        # proporção exata 2x do viewBox 546x148.
+        _salvar_png(_render(pagina, marca_oficial, 1092, 296, fator=1),
                     "logo-escura-og.png")
         if apenas_marca_og:
             navegador.close()
@@ -112,18 +112,18 @@ def main(apenas_marca_og: bool = False) -> None:
         _salvar_png(_render(pagina, simbolo_og, 440, 440, fator=1),
                     "logo-L.png")
 
-        # Aba e marcadores: o quadrado amarelo "lod/out" (07/12).
+        # Aba e marcadores: o "odo" no quadrado quase-preto (14/12).
         for lado in (16, 32, 48):
             _salvar_png(_render(pagina, simbolo, lado, lado),
                         f"favicon-{lado}.png")
 
-        # iOS/Android não contam com transparência: fundo escuro do tema
-        # (#0B0E14) e a etiqueta dentro da margem de segurança.
-        _salvar_png(_render(pagina, aplicativo, 180, 180, fundo="#0B0E14"),
+        # iOS/Android não contam com transparência: fundo quase-preto do
+        # tema (#0A0A0C) e o "odo" dentro da margem de segurança.
+        _salvar_png(_render(pagina, aplicativo, 180, 180, fundo="#0A0A0C"),
                     "apple-touch-icon.png", modo="RGB")
         for lado in (192, 512):
             _salvar_png(_render(pagina, aplicativo, lado, lado,
-                                fundo="#0B0E14"),
+                                fundo="#0A0A0C"),
                         f"icon-{lado}.png", modo="RGB")
 
         # ICO com os três tamanhos usados pelo Windows.

@@ -28601,109 +28601,11 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
 .icone-tendencia .tendencia-rotulo { font-family: var(--font-sans); font-weight: 400; }
 .grade-cards .icone-tendencia { white-space: normal; }
 
-/* Logo do rodapé: a etiqueta em dourado (assinatura). */
-.rodape-marca-logo svg path:first-child { fill: var(--ouro); }
 
-/* ---- Home: faixa de cotações do Top 20 ----
-   Leve: só transform numa faixa, sem script de animação. Rola apenas com
-   prefers-reduced-motion: no-preference; para no hover, no foco e no
-   botão "Pausar" (que o app.js mostra). Com redução de movimento vira
-   uma faixa que se arrasta, sem a cópia duplicada. */
-.faixa-cotacoes {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  margin: 0 0 var(--sp-5);
-  padding: 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-strong);
-}
-.faixa-cotacoes-janela {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-}
-.faixa-cotacoes-trilho {
-  display: flex;
-  width: max-content;
-}
-.faixa-cotacoes-lista[hidden], .faixa-cotacoes-pausar[hidden] { display: none; }
-.faixa-cotacoes-lista {
-  display: flex;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.faixa-cotacao { display: flex; }
-.faixa-cotacao + .faixa-cotacao,
-.faixa-cotacoes-lista + .faixa-cotacoes-lista .faixa-cotacao:first-child {
-  border-left: 1px solid var(--border);
-}
-.faixa-cotacao-link {
-  /* Prende o texto oculto (subiu/caiu) dentro da faixa: sem isso, com a
-     faixa rolável (redução de movimento), ele escapava e a página rolava
-     para o lado. */
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 9px 16px;
-  color: var(--text);
-  text-decoration: none;
-  font-family: var(--font-num);
-  font-size: var(--fs-2xs);
-  white-space: nowrap;
-}
-.faixa-cotacao-link:hover { background: var(--surface-hover); }
-.faixa-cotacao-link:focus-visible { outline-offset: -2px; }
-.faixa-cotacao-nome {
-  max-width: 26ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: color-mix(in srgb, var(--rar-cor, var(--text-muted)) 70%, #ffffff);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.faixa-cotacao-preco { color: var(--text-bright); font-weight: 600; }
-.faixa-cotacao-alta { color: var(--positive); font-weight: 700; }
-.faixa-cotacao-baixa { color: var(--danger); font-weight: 700; }
-.faixa-cotacoes-pausar {
-  flex: 0 0 auto;
-  margin-right: 6px;
-  padding: 4px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--text-muted);
-  font-family: var(--font-num);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: var(--rotulo-espaco);
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.faixa-cotacoes-pausar:hover { color: var(--ouro); border-color: var(--ouro); }
-@keyframes faixa-rolar { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: no-preference) {
-  .faixa-cotacoes-trilho { animation: faixa-rolar 80s linear infinite; }
-  .faixa-cotacoes:hover .faixa-cotacoes-trilho,
-  .faixa-cotacoes:focus-within .faixa-cotacoes-trilho,
-  .faixa-cotacoes-pausada .faixa-cotacoes-trilho { animation-play-state: paused; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .faixa-cotacoes-janela {
-    overflow-x: auto;
-    -webkit-mask-image: none;
-    mask-image: none;
-    scrollbar-width: thin;
-  }
-  .faixa-cotacoes-lista[aria-hidden="true"] { display: none; }
-}
+/* Variação do preço no destaque do dia (as cores eram da faixa de
+   cotações, que saiu em 14/12). */
+.destaque-painel-var-alta { color: var(--positive); font-weight: 700; }
+.destaque-painel-var-baixa { color: var(--danger); font-weight: 700; }
 
 /* ---- Home: abertura com o título forte e o destaque do dia ao lado ---- */
 /* Maquete do usuário (13/12): "o preço dela" em dourado (~11:1 no fundo). */
@@ -28857,9 +28759,6 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
 .pagina-inicial .home-numeros-detalhe summary:hover { color: var(--ouro); }
 
 @media screen and (max-width: 640px) {
-  .faixa-cotacoes { margin-left: -16px; margin-right: -16px; }
-  .faixa-cotacao-link { padding: 8px 12px; }
-  .faixa-cotacao-nome { max-width: 16ch; }
   .home-abertura .hero-destaque { padding: var(--sp-4); }
   html body .home-abertura .hero-destaque .hero-item-quadro { width: min(100%, 240px); height: auto; aspect-ratio: 4 / 3; margin-top: 0; }
   .home-abertura .hero-destaque .hero-badge .nota,
@@ -28939,8 +28838,8 @@ h1, h2, .hero-title { font-weight: 800; letter-spacing: -0.02em; }
    Identidade, rodada de escala (13/12, pedido do usuário: "coragem de
    escala, não conceito novo").
    ===================================================================== */
-/* 1. Marca no topo, em dourado metálico, e fio dourado sob o cabeçalho. */
-.defs-marca { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* 1. Marca no topo e fio dourado sob o cabeçalho. Desde 14/12 a marca é
+   a palavra "lodout" branca com ligadura: a cor vem do próprio SVG. */
 header.topo .logo-topo {
   display: inline-flex;
   align-items: center;
@@ -28948,10 +28847,6 @@ header.topo .logo-topo {
   border-radius: 4px;
 }
 header.topo .logo-topo .logo-marca svg { display: block; width: auto; height: 30px; }
-header.topo .logo-topo svg path:first-child,
-.rodape-marca-logo svg path:first-child { fill: url(#lodout-ouro-metal) var(--ouro); }
-header.topo .logo-topo svg path:last-child,
-.rodape-marca-logo svg path:last-child { fill: var(--texto-sobre-ouro); }
 header.topo { position: sticky; }
 header.topo::after {
   content: "";
@@ -28978,31 +28873,6 @@ header.topo::after {
 @media (min-width: 1100px) {
   main.pagina-texto :is(p, dd, blockquote),
   main.pagina-texto :is(ul, ol):not([class]) > li { max-width: 75ch; }
-}
-
-/* 3. Faixa de pregão: largura inteira, colada sob o cabeçalho, sem caixa
-   e sem cortar o nome no meio. */
-body > .faixa-cotacoes {
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--surface-strong);
-  box-shadow: inset 0 -1px 0 var(--border);
-}
-body > .faixa-cotacoes .faixa-cotacoes-janela {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
-}
-.faixa-cotacao-nome {
-  max-width: none;
-  overflow: visible;
-  text-overflow: clip;
-}
-.faixa-cotacao-link { padding-block: 10px; }
-body > .faixa-cotacoes .faixa-cotacoes-pausar { margin-left: max(12px, calc((100vw - var(--largura-conteudo)) / 2)); }
-@media screen and (max-width: 640px) {
-  body > .faixa-cotacoes { margin: 0; }
-  body > .faixa-cotacoes .faixa-cotacoes-pausar { margin-left: 12px; }
 }
 
 /* 2. Destaque grande de verdade: a skin protagonista, 2 a 3x maior, com o
@@ -29136,7 +29006,7 @@ button.botao-primario:hover {
    e botões usam um só canto arredondado, `--raio`, e mantêm a borda
    inteira (o recorte por clip-path apagava a borda na diagonal). */
 html body :is(.card, .cartao-item, .hero-destaque, .destaque-painel, .home-numero, .home-passos > li, .aviso-caixa, .mini-cartao, .guia-card, .glossario-card, .simulador-metrica-card, .metodo-achado-card, .recompensa-card, .fav-semana-card, .fav-mudou-card, .item-vendas-card, .item-historico-card, .item-desgastes-card, .tabela-wrap, .hero-item, .resumo-cards > *, .tradeup-resumo-cards > *, .lista-breakdown > li, .detalhe-motivo-cartao, .menu-exibicao-painel, .menu-conta-lista, .status-coleta),
-html body :is(.botao-primario, .botao-contorno, .botao-acao, .aba-categoria, .topo-busca-grupo, .exibicao-pill, .conta-link-entrar, .entrar-com-steam, .faixa-cotacoes-pausar, .paginacao-numero, .barra-acao-pill, .popover-legenda-toggle, .seletor-visao, .seletor-ordenar, .comparar-rotulo, .botao-favorito, .botao-copiar) {
+html body :is(.botao-primario, .botao-contorno, .botao-acao, .aba-categoria, .topo-busca-grupo, .exibicao-pill, .conta-link-entrar, .entrar-com-steam, .paginacao-numero, .barra-acao-pill, .popover-legenda-toggle, .seletor-visao, .seletor-ordenar, .comparar-rotulo, .botao-favorito, .botao-copiar) {
   border-radius: var(--raio);
   clip-path: none;
 }
@@ -29169,10 +29039,11 @@ footer.rodape::before {
   pointer-events: none;
 }
 
-/* 5. Marca maior no topo. */
-header.topo .logo-topo .logo-marca svg { height: 40px; }
+/* 5. Marca no topo. Desde 14/12 é a palavra "lodout" (larga, ~3,7:1):
+   32 px de altura dão 22 px de altura-x no computador e 24 px no celular. */
+header.topo .logo-topo .logo-marca svg { height: 32px; }
 @media screen and (max-width: 640px) {
-  header.topo .logo-topo .logo-marca svg { height: 30px; }
+  header.topo .logo-topo .logo-marca svg { height: 24px; }
 }
 
 /* 3. Home vitrine: o destaque do dia atravessa a tela. A abertura vira uma
@@ -29347,28 +29218,6 @@ header.topo .nav-principal a[aria-current="page"],
 .home-numero-valor .num-sep,
 .paginacao .num-sep { margin-inline: -0.18em; }
 
-/* 4. Faixa de cotações legível: nome em letra de leitura (sem caixa
-   alta), na cor da raridade clareada para passar de 4,5:1 sobre o preto,
-   e esmaecimento largo nas bordas no lugar do corte seco no meio da
-   palavra. */
-.faixa-cotacao-link { font-size: var(--fs-xs); gap: 10px; }
-.faixa-cotacao-nome {
-  font-family: var(--font-sans, inherit);
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--rar-cor, var(--text-muted)) 55%, #ffffff);
-}
-body > .faixa-cotacoes .faixa-cotacoes-janela,
-.faixa-cotacoes-janela {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent);
-}
-@media (prefers-reduced-motion: reduce) {
-  body > .faixa-cotacoes .faixa-cotacoes-janela,
-  .faixa-cotacoes-janela { -webkit-mask-image: none; mask-image: none; }
-}
-
 /* 5. Uma largura: os blocos da home e da calculadora usam a largura do
    conteúdo inteira, como o Ranking, o item e o Avaliar (eram 860 e 692 px
    dentro de 1.200, com metade da tela vazia). O texto corrido segue na
@@ -29411,7 +29260,7 @@ footer.rodape::before {
   }
   footer.rodape .rodape-nav-explorar h2 { grid-column: 1 / -1; }
 }
-footer.rodape .rodape-marca-logo svg { height: 40px; width: auto; }
+footer.rodape .rodape-marca-logo svg { height: 36px; width: auto; }
 .rodape-online {
   height: auto;
   padding: 0;
@@ -30147,10 +29996,9 @@ html body main.pagina-item .item-desgastes-card :is(.item-desgastes-lista, .item
   html body .cartao-item .botao-favorito { min-width: 40px; min-height: 40px; }
   html body .cartao-item .cartao-item-steam { min-height: 40px; display: inline-flex; align-items: center; }
   html body .cartao-item-comparar-alvo { min-height: 40px; min-width: 40px; display: inline-flex; align-items: center; justify-content: center; }
-  html body :is(.faixa-cotacoes-pausar, header.topo .botao-spotlight-gatilho, header.topo .botao-filtro-topo, header.topo .conta-link-entrar, header.topo .exibicao-pill) {
+  html body :is(header.topo .botao-spotlight-gatilho, header.topo .botao-filtro-topo, header.topo .conta-link-entrar, header.topo .exibicao-pill) {
     position: relative;
   }
-  html body .faixa-cotacoes-pausar::before,
   html body header.topo .botao-spotlight-gatilho::before,
   html body header.topo .botao-filtro-topo::before {
     content: "";
@@ -30184,18 +30032,22 @@ html body main.pagina-item .item-desgastes-card :is(.item-desgastes-lista, .item
 html body main.avaliar-painel > .avaliar-formulario + .avaliar-passos { margin-top: 24px; }
 html body main.entrar-painel .entrar-acoes + .entrar-rotulo { margin-top: 32px; }
 
-/* 8. Faixa de cotações no celular: letra um degrau maior (13 px), nome e
-   preço com mais contraste, o "Pausar" na ponta direita (antes ficava à
-   esquerda e o esmaecimento começava colado nele) e esmaecimento de
-   40 px nas duas bordas. */
-@media screen and (max-width: 640px) {
-  html body > .faixa-cotacoes .faixa-cotacoes-pausar { order: 2; margin: 0 12px 0 4px; padding: 5px 10px; }
-  html body > .faixa-cotacoes .faixa-cotacao-link { font-size: var(--fs-xs); padding: 11px 14px; gap: 7px; }
-  html body > .faixa-cotacoes .faixa-cotacao-nome { color: color-mix(in srgb, var(--rar-cor, var(--text-muted)) 45%, #ffffff); }
-}
-@media screen and (max-width: 640px) and (prefers-reduced-motion: no-preference) {
-  html body > .faixa-cotacoes .faixa-cotacoes-janela {
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+
+/* =====================================================================
+   Logo nova e topo limpo (14/12, pedido do usuário). A marca é a palavra
+   "lodout" branca (mais larga que a etiqueta). Entre 641 e 780 px o topo
+   passava da tela (já passava antes, por 40 a 55 px): o "Entrar" fica só
+   com o símbolo da Steam (o nome completo segue no aria-label) e o botão
+   de idioma e moeda só com a bandeira, como no celular.
+   ===================================================================== */
+@media screen and (min-width: 641px) and (max-width: 800px) {
+  html body header.topo .exibicao-pill :is(.exibicao-idioma, .exibicao-sep, .exibicao-moeda),
+  html body header.topo .conta-link-entrar > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

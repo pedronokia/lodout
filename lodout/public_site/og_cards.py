@@ -145,10 +145,10 @@ def cartao_padrao() -> bytes:
     brilhos: o texto e a marca são os únicos elementos."""
     img = Image.new("RGB", (LARGURA, ALTURA), _FUNDO)
     d = ImageDraw.Draw(img)
-    # Etiqueta 236x139: 300 px de largura dão 177 de altura (y 110 a 287),
-    # acima do título.
-    logo = _carregar_logo(300)
-    img.paste(logo, (100, 110), logo)
+    # Palavra "lodout" (14/12, ~3,7:1): 360 px de largura dão ~98 de altura
+    # (y 200 a 298), acima do título.
+    logo = _carregar_logo(360)
+    img.paste(logo, (100, 200), logo)
     d.text((100, 350), "Entenda o mercado de skins",
            font=_fonte(64, 800, "outfit"), fill=_TEXTO)
     d.text((100, 445), "Notas, preços e histórico com dados públicos da Steam.",
@@ -297,9 +297,9 @@ def cartao_item(nome_fmt: str, nota: "int | None", preco_fmt: str,
             ym += 44
 
     # Rodapé com a mesma marca do cartão padrão, sem TM.
-    larg_marca = 96
+    larg_marca = 120
     marca = _carregar_logo(larg_marca)
-    y_rod = ALTURA - 104      # etiqueta de 57 px, base alinhada ao texto
+    y_rod = ALTURA - 74       # palavra de ~33 px, base alinhada ao texto
     img.paste(marca, (x, y_rod), marca)
     tx = x + larg_marca + 16
     f_dominio = _fonte(26, 600)

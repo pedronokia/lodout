@@ -313,8 +313,6 @@
       {% include "partials/_conta_link.html" %}
     </div>
   </header>
-  {# Faixa de pregão (13/12): colada sob o cabeçalho, largura inteira. #}
-  {% if faixa_top %}{% from "partials/_faixa_cotacoes.html" import faixa_cotacoes with context %}{{ faixa_cotacoes(faixa_top) }}{% endif %}
 
   <main id="conteudo" class="pagina-inicial">
     {% include "partials/_aviso_idioma.html" %}
@@ -358,7 +356,7 @@
           <span class="destaque-painel-valor">{{ destaque_hero.price_fmt|preco_mono }}</span>
           {% if destaque_hero.tendencia in ("alta", "baixa") and destaque_hero.variacao_pct is number %}
           {% set _pct = "%.1f"|format(destaque_hero.variacao_pct|abs) %}{% set _pct = (_pct if idioma == "en" else _pct|replace(".", ",")) ~ "%" %}
-          <span class="destaque-painel-var faixa-cotacao-{{ destaque_hero.tendencia }}"><span aria-hidden="true">{{ "▲" if destaque_hero.tendencia == "alta" else "▼" }}</span><span class="visualmente-oculto">{{ t('subiu') if destaque_hero.tendencia == "alta" else t('caiu') }}</span> {{ _pct }} <span class="destaque-painel-var-rotulo">{{ t('na última coleta') }}</span></span>
+          <span class="destaque-painel-var destaque-painel-var-{{ destaque_hero.tendencia }}"><span aria-hidden="true">{{ "▲" if destaque_hero.tendencia == "alta" else "▼" }}</span><span class="visualmente-oculto">{{ t('subiu') if destaque_hero.tendencia == "alta" else t('caiu') }}</span> {{ _pct }} <span class="destaque-painel-var-rotulo">{{ t('na última coleta') }}</span></span>
           {% endif %}
         </div>
         {% if destaque_hero.sparkline %}

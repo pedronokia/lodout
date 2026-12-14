@@ -1600,25 +1600,28 @@ def test_index_aba_todas_bate_com_total_mostrado(client, monkeypatch, tmp_path):
 
 
 def test_index_logo_no_topo(client, monkeypatch, tmp_path):
-    """13/12 (pedido do usuário, rodada de escala): a etiqueta "lodout" volta
-    ao cabeçalho, à esquerda, como assinatura, em dourado metálico (o topo sem
-    logo era de 05/12). Mesmo SVG oficial do rodapé, recolorido pelo CSS; o
-    gradiente é definido uma vez por página."""
+    """13/12 (pedido do usuário, rodada de escala): a marca volta ao
+    cabeçalho, à esquerda. 14/12 (logo nova aprovada pelo usuário): a
+    palavra "lodout" em minúsculas, TODA BRANCA, com o "d" e o "o" ligados
+    por um traço contínuo, sem dourado e sem etiqueta. A logo leva à página
+    inicial, por isso o menu do topo não tem mais "Início"."""
     _salva_scan(tmp_path, monkeypatch, [])
     body = client.get("/").data.decode("utf-8")
     cabecalho = body.split('<header class="topo', 1)[1].split("</header>", 1)[0]
     rodape = body.split('class="rodape-marca-nome"', 1)[1].split("</a>", 1)[0]
-    assert 'class="logo logo-topo"' in cabecalho
-    assert 'viewBox="0 0 236 139"' in cabecalho
-    # A marca vem antes da navegação.
+    assert 'class="logo logo-topo" href="/"' in cabecalho
+    assert 'viewBox="-1 -47 546 148"' in cabecalho
+    # A marca vem antes da navegação, e a navegação não repete o "Início".
     assert cabecalho.index('class="logo logo-topo"') < cabecalho.index('class="nav-principal"')
-    assert body.count('id="lodout-ouro-metal"') == 1
-    assert 'class="nav-principal"' in cabecalho
-    assert ">Início</a>" in cabecalho
-    assert '<svg' in rodape and 'viewBox="0 0 236 139"' in rodape
-    assert 'fill="#FFFFFF"' in rodape and 'fill="#07090D"' in rodape
+    nav = cabecalho.split('class="nav-principal"', 1)[1].split("</nav>", 1)[0]
+    assert ">Início</a>" not in nav and 'href="/"' not in nav
+    assert "lodout-ouro-metal" not in body and 'class="defs-marca"' not in body
+    for marca in (cabecalho, rodape):
+        assert 'fill="#FFFFFF"' in marca and 'stroke="#FFFFFF"' in marca
+        assert "#07090D" not in marca and "#F5C318" not in marca
+    assert '<svg' in rodape and 'viewBox="-1 -47 546 148"' in rodape
     assert 'aria-label="Lodout"' in rodape
-    assert '<text' not in rodape          # letras em contorno, sem fonte
+    assert '<text' not in rodape          # geometria, sem fonte
     assert '™' not in rodape and 'TM' not in rodape
     assert 'stroke="#3B82F6"' not in rodape   # anel antigo saiu
     assert 'class="rodape-marca-logo"' in rodape
@@ -3218,9 +3221,7 @@ def test_index_sparkline_nao_tem_preenchimento_em_gradiente(client, monkeypatch,
         "lodout.public_site.server.signals.load_item_history",
         lambda name: hist)
     body = client.get("/").data.decode("utf-8")
-    # O gradiente metálico da marca (13/12) é o único permitido na página.
-    import re as _re
-    body = _re.sub(r'<svg class="defs-marca".*?</svg>', "", body, flags=_re.S)
+    # O gradiente metálico da marca (13/12) saiu com a logo branca de 14/12.
     assert "<linearGradient" not in body
     assert "<polygon" not in body
 
@@ -4331,27 +4332,27 @@ def test_manifest_json_tem_icones_png(client):
 
 def test_manifest_any_usa_a_marca_completa(client):
     """05/12: o ícone `any` no app usa o mesmo desenho dos PNGs, com o
-    cache quebrado por `?v=4` (troca para a marca "Etiqueta")."""
+    cache quebrado por `?v=5` (14/12: troca para o "odo" da logo nova)."""
     data = client.get("/static/manifest.json").get_json()
     any_icon = next(i for i in data["icons"] if i["sizes"] == "any")
-    assert any_icon["src"] == "/static/logo-escura-app.svg?v=4"
+    assert any_icon["src"] == "/static/logo-escura-app.svg?v=5"
     resp = client.get(any_icon["src"])
     assert resp.status_code == 200
     assert resp.mimetype == "image/svg+xml"
 
 
 def test_icones_do_site_usam_a_marca_oficial(client):
-    """05/12: marca "Etiqueta". O favicon é a etiqueta "lod/out" ocupando o
-    quadro inteiro, sem fundo (como o avatar do grupo na Steam, pedido do
-    usuário); os PNGs grandes do app trazem a mesma etiqueta num quadrado
-    escuro, dentro da margem de segurança."""
+    """14/12 (logo nova aprovada pelo usuário): o favicon é o "odo" ligado,
+    branco no quadrado quase-preto arredondado; os PNGs grandes do app
+    trazem o mesmo "odo" num quadrado escuro, dentro da margem de
+    segurança."""
     import xml.dom.minidom
     svg = client.get("/static/favicon.svg").data.decode("utf-8").lower()
     xml.dom.minidom.parseString(svg)           # SVG válido (sem "--" em comentário)
-    for trecho in ('fill="#ffffff"', 'fill="#07090d"'):
-        assert trecho in svg                     # quadrado branco e letras escuras (07/12)
+    for trecho in ('fill="#0a0a0c"', 'fill="#ffffff"', 'stroke="#ffffff"'):
+        assert trecho in svg                     # fundo quase-preto e "odo" branco
     for proibido in ('™', 'tm', '#0e0e10', '#17171b', '#fe540c', '<text',
-                     '#3b82f6'):
+                     '#3b82f6', '#07090d', '#f5c318'):
         assert proibido not in svg
 
     from PIL import Image
@@ -4362,9 +4363,9 @@ def test_icones_do_site_usam_a_marca_oficial(client):
         assert img.size == (lado, lado)
         px = img.load()
         total = lado * lado
-        # Fundo #0B0E14 (grafite do tema) e a etiqueta branca no meio.
+        # Fundo #0A0A0C (quase-preto do tema) e o "odo" branco no meio.
         diferentes = [(x, y) for y in range(lado) for x in range(lado)
-                      if px[x, y] != (11, 14, 20)]
+                      if px[x, y] != (10, 10, 12)]
         brancos = sum(1 for y in range(lado) for x in range(lado)
                       if min(px[x, y]) > 200)
         laranjas = sum(1 for y in range(lado) for x in range(lado)
@@ -5930,7 +5931,7 @@ def test_theme_color_e_do_tema_escuro(client):
     manifest = _json.loads((_P(server.__file__).parent / "static"
                             / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["theme_color"] == "#07090D"
-    assert manifest["background_color"] == "#0B0E14"
+    assert manifest["background_color"] == "#0A0A0C"
 
 
 def test_nome_do_item_nao_e_traduzido_pelo_navegador(client, monkeypatch, tmp_path):
@@ -6833,10 +6834,9 @@ def test_pessoas_no_site_agora_tem_limite_por_ip(client):
 
 
 def test_icone_da_aba_em_png_com_a_marca_oficial(client):
-    """07/12 (escolha do usuário): 16/32/48 px saem do favicon, um quadrado
-    branco cheio, de canto reto como o da Base, com "lod/out" escuro (a
-    etiqueta de 05/12 com os cantos chanfrados saiu). Vale também no
-    favicon.ico."""
+    """14/12 (logo nova aprovada pelo usuário): 16/32/48 px saem do
+    favicon, o "odo" ligado, branco, no quadrado quase-preto de canto
+    arredondado. Vale também no favicon.ico."""
     import io
 
     from PIL import Image
@@ -6848,13 +6848,15 @@ def test_icone_da_aba_em_png_com_a_marca_oficial(client):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         assert img.size == (lado, lado)
         px = img.load()
-        # Quadrado cheio: os quatro cantos são brancos e opacos (na
-        # etiqueta, dois deles eram transparentes).
+        # Canto arredondado: os quatro cantos ficam transparentes; o meio
+        # da borda de cima é o fundo quase-preto, opaco.
         for x, y in ((0, 0), (lado - 1, 0), (0, lado - 1), (lado - 1, lado - 1)):
-            assert px[x, y][3] > 250 and min(px[x, y][:3]) > 235
-        escuros = [(x, y) for y in range(lado) for x in range(lado)
-                   if max(px[x, y][:3]) < 80]
-        assert len(escuros) >= lado * lado * 0.08   # as letras aparecem
+            assert px[x, y][3] < 128
+        meio = px[lado // 2, 0]
+        assert meio[3] > 250 and max(meio[:3]) < 30
+        claros = [(x, y) for y in range(lado) for x in range(lado)
+                  if px[x, y][3] > 200 and min(px[x, y][:3]) > 170]
+        assert len(claros) >= lado * lado * 0.08   # o "odo" branco aparece
         cores = [px[x, y] for y in range(lado) for x in range(lado)]
         assert not any(c[0] > 150 and c[0] - c[2] > 90 for c in cores)  # sem laranja nem amarelo
 

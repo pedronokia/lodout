@@ -1,175 +1,194 @@
-"""Gera os SVGs da marca "Etiqueta" (05/12, desenho do usuário).
+"""Gera os SVGs da marca "lodout" com ligadura (14/12, aprovada pelo usuário).
 
 Uso: python scripts/gerar_marca_svg.py   (depois: gerar_assets_marca.py
 e gerar_og_image.py, que rasterizam estes SVGs).
 
-A marca é uma etiqueta branca com os dois cantos opostos chanfrados a 45°
-(cima à esquerda e baixo à direita) e "lodout" em Outfit 700 escuro,
-embaixo à esquerda. As letras viram contorno aqui, com o fontTools, para o
-desenho não depender da fonte carregada no navegador nem no rasterizador.
+A marca é a palavra "lodout" em minúsculas, geométrica e bem grossa, TODA
+BRANCA sobre o fundo quase-preto, com o bojo do "d" e o "o" seguinte
+ligados por um traço contínuo (estilo infinito): o bojo do "d" desce,
+vira uma diagonal e entra pelo alto do "o", que passa por baixo dela.
+Sem pingo dentro do "o" e sem dourado. O desenho é geometria pura (anéis,
+hastes e a tangente interna entre dois anéis), sem fonte: não depende de
+nada carregado no navegador nem no rasterizador.
 
 Saídas:
-- `templates/partials/_logo_svg.html`: marca completa do topo e do rodapé.
-- `static/favicon.svg`: ícone da aba e dos favoritos: quadrado branco
-  cheio, de canto reto, com "lod" / "out" escuro (07/12, escolha do
-  usuário: "quadrada igual a da Base", mantendo o branco; o amarelo
-  #FFC72C ficou no ar por algumas horas e ele preferiu voltar).
-- `static/logo-escura-app.svg`: a mesma etiqueta no quadrado inteiro
-  escuro, com margem para a máscara do iOS/Android.
-- `static/logo-L.svg`: símbolo de reserva do cartão de compartilhamento
-  ("lod" / "out" na etiqueta).
+- `templates/partials/_logo_svg.html`: a palavra, no topo e no rodapé.
+- `static/favicon.svg`: "odo" ligados do mesmo jeito, branco sobre o
+  quadrado quase-preto de canto arredondado (aba e favoritos).
+- `static/logo-escura-app.svg`: o mesmo "odo" no quadrado inteiro escuro,
+  com margem para a máscara do iOS/Android.
+- `static/logo-L.svg`: "odo" branco sem fundo, símbolo de reserva do
+  cartão de compartilhamento.
 
 Nenhum destes arquivos deve ser editado à mão: mude aqui e gere de novo.
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
-
-from fontTools.pens.boundsPen import BoundsPen
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.transformPen import TransformPen
-from fontTools.ttLib import TTFont
-from fontTools.varLib.instancer import instantiateVariableFont
 
 RAIZ = Path(__file__).resolve().parent.parent
 SITE = RAIZ / "lodout" / "public_site"
-FONTE = SITE / "static" / "fonts" / "outfit-latin.woff2"
 BRANCO = "#FFFFFF"
-LETRA = "#07090D"      # --chrome-fundo: as letras parecem vazadas no topo
-FUNDO = "#0B0E14"      # --bg
-FUNDO_ABA = BRANCO     # fundo do ícone da aba (07/12, escolha do usuário)
+FUNDO = "#0A0A0C"      # --bg (quase-preto)
 
-_fonte = instantiateVariableFont(TTFont(FONTE), {"wght": 700})
-_glifos = _fonte.getGlyphSet()
-_mapa = _fonte.getBestCmap()
-_ALT_X = _fonte["OS/2"].sxHeight
-
-
-def _desenhar(txt: str, alt: float, track: float, pen, x=0.0, base=0.0):
-    esc = alt / _ALT_X
-    cur = 0.0
-    for ch in txt:
-        g = _mapa[ord(ch)]
-        _glifos[g].draw(TransformPen(pen, (esc, 0, 0, -esc, x + cur, base)))
-        cur += _glifos[g].width * esc + track
+# Unidades do desenho: altura-x de 100 (do alto do "o" à linha de base).
+S = 28.0               # espessura do traço (peso bem grosso)
+R = (100 - S) / 2      # raio da linha central de cada anel
+CY = 50.0              # centro dos anéis
+ASC = -46.0            # topo das hastes do "l" e do "d"
+TOPO_T = -24.0         # topo do "t"
+ESPACO = 12.0          # espaço entre letras
+D = 100.0              # distância entre os centros dos anéis ligados
+FOLGA = 5.0            # vão onde o anel passa por baixo da diagonal
+# Ângulo (a partir da linha dos centros) dos pontos da tangente interna.
+PHI = math.degrees(math.acos(R / (D / 2)))
 
 
-def _limites(txt: str, alt: float, track: float):
-    pen = BoundsPen(_glifos)
-    _desenhar(txt, alt, track, pen)
-    return pen.bounds
+def _n(v: float) -> str:
+    return f"{v:.2f}".rstrip("0").rstrip(".")
 
 
-def _texto(txt: str, alt: float, track: float, x: float, base: float) -> str:
-    """Contorno de `txt` com altura-x `alt`, a borda esquerda da tinta em x."""
-    x0 = _limites(txt, alt, track)[0]
-    pen = SVGPathPen(_glifos, ntos=lambda n: f"{n:.2f}".rstrip("0").rstrip("."))
-    _desenhar(txt, alt, track, pen, x - x0, base)
-    return pen.getCommands()
+def _pt(cx: float, ang: float) -> tuple[float, float]:
+    """Ponto do anel de centro (cx, CY); ângulo em graus, sentido horário
+    na tela (y para baixo)."""
+    a = math.radians(ang)
+    return (cx + R * math.cos(a), CY + R * math.sin(a))
 
 
-def _etiqueta(w: float, h: float, c: float, r: float = 5, rc: float = 14) -> str:
-    """Etiqueta w x h com chanfros de c a 45°; r nos cantos retos e rc
-    (curva) onde o chanfro encontra as bordas."""
-    k = rc * 0.4142
-    d = 0.7071
-    n = lambda v: f"{v:.2f}".rstrip("0").rstrip(".")
-    return (f"M{n(c + k)} 0H{n(w - r)}Q{n(w)} 0 {n(w)} {n(r)}V{n(h - c - k)}"
-            f"Q{n(w)} {n(h - c)} {n(w - k * d)} {n(h - c + k * d)}"
-            f"L{n(w - c + k * d)} {n(h - k * d)}Q{n(w - c)} {n(h)} {n(w - c - k)} {n(h)}"
-            f"H{n(r)}Q0 {n(h)} 0 {n(h - r)}V{n(c + k)}Q0 {n(c)} {n(k * d)} {n(c - k * d)}"
-            f"L{n(c - k * d)} {n(k * d)}Q{n(c)} 0 {n(c + k)} 0Z")
+def _p(p: tuple[float, float]) -> str:
+    return f"{_n(p[0])} {_n(p[1])}"
+
+
+def _arco(cx: float, a0: float, a1: float) -> str:
+    varre = 1 if a1 > a0 else 0
+    grande = 1 if abs(a1 - a0) > 180 else 0
+    return f"A{_n(R)} {_n(R)} 0 {grande} {varre} {_p(_pt(cx, a1))}"
+
+
+def _distancia(p, a, b) -> float:
+    (x1, y1), (x2, y2) = a, b
+    return (abs((x2 - x1) * (y1 - p[1]) - (x1 - p[0]) * (y2 - y1))
+            / math.hypot(x2 - x1, y2 - y1))
+
+
+def _corte(cx: float, inicio: float, a, b) -> float:
+    """Anda pelo anel (sentido horário) a partir de `inicio` até a ponta
+    do traço chegar a FOLGA da diagonal a-b; devolve o último ângulo livre."""
+    ang = inicio
+    while True:
+        prox = math.radians(ang + 0.5)
+        perto = min(
+            _distancia((cx + rho * math.cos(prox), CY + rho * math.sin(prox)), a, b)
+            for rho in (R - S / 2 + i * S / 20 for i in range(21)))
+        if perto < S / 2 + FOLGA:
+            return ang
+        ang += 0.5
+
+
+def _corrente(cxs: list[float]) -> str:
+    """Anéis ligados em sequência por diagonais (tangente interna, de
+    baixo à esquerda para cima à direita), num traço contínuo; o resto de
+    cada anel passa por baixo da diagonal, com um vão de FOLGA."""
+    diag = [(_pt(cxs[i], PHI), _pt(cxs[i + 1], 180 + PHI))
+            for i in range(len(cxs) - 1)]
+    c0 = _corte(cxs[0], 270, *diag[0])
+    d = f"M{_p(_pt(cxs[0], c0))}" + _arco(cxs[0], c0, PHI)
+    pecas = []
+    for i, (_a, b) in enumerate(diag):
+        d += f"L{_p(b)}"
+        if i + 1 < len(diag):
+            meio = cxs[i + 1]
+            d += _arco(meio, 180 + PHI, 360 + PHI)
+            fim = _corte(meio, PHI, *diag[i])
+            pecas.append(f"M{_p(_pt(meio, PHI))}" + _arco(meio, PHI, fim))
+    fim = _corte(cxs[-1], 90, *diag[-1])
+    d += _arco(cxs[-1], 180 + PHI, fim + 360)
+    return d + "".join(pecas)
+
+
+def _anel(cx: float) -> str:
+    return (f"M{_n(cx - R)} {_n(CY)}a{_n(R)} {_n(R)} 0 1 0 {_n(2 * R)} 0"
+            f"a{_n(R)} {_n(R)} 0 1 0 {_n(-2 * R)} 0Z")
+
+
+def _ret(x: float, y: float, w: float, h: float) -> str:
+    return f"M{_n(x)} {_n(y)}h{_n(w)}v{_n(h)}h{_n(-w)}Z"
+
+
+def _desenho(cheios: str, tracos: str, cor: str = BRANCO) -> str:
+    return (f'<path fill="{cor}" d="{cheios}"/>'
+            f'<path fill="none" stroke="{cor}" stroke-width="{_n(S)}" '
+            f'd="{tracos}"/>')
+
+
+def _palavra() -> tuple[str, str, float]:
+    cheios, tracos, x = [], [], 0.0
+    cheios.append(_ret(x, ASC, S, 100 - ASC))                  # l
+    x += S + ESPACO
+    tracos.append(_anel(x + 50))                                # o
+    x += 100 + ESPACO
+    cd, co = x + 50, x + 50 + D                                 # d∞o
+    tracos.append(_corrente([cd, co]))
+    cheios.append(_ret(cd + 50 - S, ASC, S, CY - ASC))          # haste do d
+    x = co + 50 + ESPACO
+    cu = x + 50                                                 # u
+    tracos.append(f"M{_n(cu - R)} 0V{_n(CY)}"
+                  f"A{_n(R)} {_n(R)} 0 0 0 {_n(cu + R)} {_n(CY)}")
+    cheios.append(_ret(cu + 50 - S, 0, S, 100))
+    x += 100 + ESPACO
+    cheios.append(_ret(x + 8, TOPO_T, S, 100 - TOPO_T))         # t
+    cheios.append(_ret(x - 4, 0, S + 44, S * 0.86))
+    return "".join(cheios), "".join(tracos), x - 4 + S + 44
 
 
 def marca() -> str:
-    """Etiqueta 236 x 139 (proporção do desenho original), "lodout" de
-    x 9,4 a ~175,6 com a base em 131,6."""
-    w, h, c, track = 236, 139, 67, 0.6
-    alt = 30.0
-    for _ in range(30):
-        x0, _y0, x1, _y1 = _limites("lodout", alt, track)
-        alt *= 166.0 / (x1 - x0)
-    letras = _texto("lodout", alt, track, 9.4, 131.6)
-    return (f'<svg viewBox="0 0 {w} {h}" width="100%" height="100%" '
+    """A palavra "lodout", branca, com 1 unidade de respiro em volta."""
+    cheios, tracos, largura = _palavra()
+    caixa = f"-1 {_n(ASC - 1)} {_n(largura + 2)} {_n(100 - ASC + 2)}"
+    return (f'<svg viewBox="{caixa}" width="100%" height="100%" '
             f'xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lodout">'
-            f'<path fill="{BRANCO}" d="{_etiqueta(w, h, c)}"/>'
-            f'<path fill="{LETRA}" d="{letras}"/></svg>')
+            f'{_desenho(cheios, tracos)}</svg>')
 
 
-def _icone_corpo(c: float = 26, x: float = 8, base: float = 90,
-                 margem: float = 3) -> str:
-    """Etiqueta 100 x 100 com "lod" / "out" no maior tamanho que cabe com
-    margem dos dois chanfros (escolha do usuário em 05/12). `c` é o
-    chanfro; o ícone da aba usa um menor, mais quadrado."""
-    track, passo = 0.6, 1.55
-    alt = 70.0
-    while alt > 5:
-        partes, ok = [], True
-        for i, t in enumerate(("lod", "out")):
-            x0, y0, x1, _ = _limites(t, alt, track)
-            b = base - (1 - i) * alt * passo
-            topo = b + y0
-            direita = 100 - max(0, c - (100 - b)) - margem
-            if (x + topo < c + margem or x + (x1 - x0) > direita
-                    or topo < max(margem, 4)):
-                ok = False
-                break
-            partes.append(_texto(t, alt, track, x, b))
-        if ok:
-            return (f'<path fill="{BRANCO}" d="{_etiqueta(100, 100, c, 4, 8)}"/>'
-                    f'<path fill="{LETRA}" d="{" ".join(partes)}"/>')
-        alt -= 0.5
-    raise RuntimeError("o texto do ícone não coube na etiqueta")
-
-
-def _quadrado_corpo(margem: float = 6, x: float = 8, base: float = 90) -> str:
-    """Quadrado 100 x 100 cheio em FUNDO_ABA (branco) com "lod" / "out" no maior
-    tamanho que cabe com `margem` das bordas."""
-    track, passo = 0.6, 1.55
-    alt = 70.0
-    while alt > 5:
-        partes, ok = [], True
-        for i, t in enumerate(("lod", "out")):
-            x0, y0, x1, _ = _limites(t, alt, track)
-            b = base - (1 - i) * alt * passo
-            if b + y0 < margem or x + (x1 - x0) > 100 - margem:
-                ok = False
-                break
-            partes.append(_texto(t, alt, track, x, b))
-        if ok:
-            return (f'<rect width="100" height="100" fill="{FUNDO_ABA}"/>'
-                    f'<path fill="{LETRA}" d="{" ".join(partes)}"/>')
-        alt -= 0.5
-    raise RuntimeError("o texto do ícone não coube no quadrado")
+def _odo(lado: float, largura: float) -> str:
+    """"odo" ligados, centrados num quadrado de `lado`, com `largura`."""
+    c = [50.0, 50 + D, 50 + 2 * D]
+    w, h = 100 + 2 * D, 100 - ASC
+    esc = largura / w
+    ox = (lado - w * esc) / 2
+    oy = (lado - h * esc) / 2 - ASC * esc
+    return (f'<g transform="translate({_n(ox)} {_n(oy)}) scale({esc:.5f})">'
+            f'{_desenho(_ret(c[1] + 50 - S, ASC, S, CY - ASC), _corrente(c))}</g>')
 
 
 def favicon() -> str:
-    """Ícone da aba e dos favoritos. 07/12 (pedido do usuário): a etiqueta
-    branca de 05/12 virou um quadrado cheio de canto reto, como o ícone da
-    Base, com o mesmo "lod" / "out" escuro. Ele viu laranja e amarelo e
-    preferiu o branco ("como está em branco, só muda o formato")."""
+    """Aba e favoritos: "odo" branco no quadrado quase-preto arredondado,
+    grande o bastante para ler em 16 px."""
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" '
-            f'role="img" aria-label="Lodout">{_quadrado_corpo()}</svg>')
+            'role="img" aria-label="Lodout">'
+            f'<rect width="100" height="100" rx="22" fill="{FUNDO}"/>'
+            f'{_odo(100, 90)}</svg>')
 
 
 def aplicativo() -> str:
     # Quadrado inteiro escuro (iOS/Android aplicam a própria máscara);
-    # a etiqueta "lod/out" ocupa 64% no centro, dentro da zona segura de 80%.
+    # o "odo" ocupa 64% no centro, dentro da zona segura de 80%.
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" '
             'role="img" aria-label="Lodout">'
             f'<rect width="512" height="512" fill="{FUNDO}"/>'
-            f'<g transform="translate(92 92) scale(3.28)">{_icone_corpo()}</g></svg>')
+            f'{_odo(512, 328)}</svg>')
 
 
 def simbolo() -> str:
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" '
-            f'role="img" aria-label="Lodout">{_icone_corpo()}</svg>')
+            f'role="img" aria-label="Lodout">{_odo(100, 92)}</svg>')
 
 
-_CABECALHO_PARTIAL = """{# Marca oficial "Etiqueta" (05/12, desenho do usuário): etiqueta
-   branca com os cantos de cima à esquerda e de baixo à direita chanfrados
-   e "lodout" em Outfit 700 escuro. GERADO por scripts/gerar_marca_svg.py:
-   não edite à mão. Incluído no topo (_logo.html) e no rodapé
+_CABECALHO_PARTIAL = """{# Marca "lodout" com ligadura (14/12, aprovada pelo usuário): a
+   palavra em minúsculas, branca, com o "d" e o "o" ligados por um traço
+   contínuo. GERADO por scripts/gerar_marca_svg.py:
+   não edite à mão. Incluído no topo (_conta_link.html) e no rodapé
    (_rodape_links.html); o tamanho quem decide é o CSS
    (.logo-marca svg / .rodape-marca-logo svg). #}
 """

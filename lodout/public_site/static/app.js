@@ -15,8 +15,6 @@
 // Inglês (07/12): o texto em português é a chave, como no servidor (i18n.py).
 var LODOUT_EN = document.documentElement.getAttribute("data-idioma") === "en";
 var LODOUT_TEXTOS_EN = {
-  "Pausar": "Pause",
-  "Continuar": "Resume",
   "Copiado": "Copied",
   "Copiado!": "Copied!",
   "Remover? Essa ação não pode ser desfeita.": "Remove? This cannot be undone.",
@@ -1404,20 +1402,4 @@ if ("serviceWorker" in navigator) {
       banner.hidden = false;
     })
     .catch(function () {});
-})();
-
-/* Faixa de cotações (12/12): o botão "Pausar" só aparece quando a faixa
-   rola (sem redução de movimento) e alterna a pausa. */
-(function () {
-  var faixa = document.querySelector(".faixa-cotacoes");
-  if (!faixa) return;
-  var botao = faixa.querySelector("[data-faixa-pausar]");
-  if (!botao || !window.matchMedia) return;
-  if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
-  botao.hidden = false;
-  botao.addEventListener("click", function () {
-    var pausada = faixa.classList.toggle("faixa-cotacoes-pausada");
-    botao.setAttribute("aria-pressed", pausada ? "true" : "false");
-    botao.textContent = lodoutT(pausada ? "Continuar" : "Pausar");
-  });
 })();

@@ -1,12 +1,9 @@
 {% from "partials/_icons.html" import icone %}
-{# Marca no topo (13/12, pedido do usuário: "a etiqueta dourada vai para o
-   cabeçalho, à esquerda, como assinatura"; substitui o topo sem logo de
-   05/12). O gradiente metálico mora aqui, uma vez por página, e o rodapé
-   usa o mesmo id (com o dourado liso de reserva no CSS). #}
-<svg class="defs-marca" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="lodout-ouro-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE38A"/><stop offset="0.45" stop-color="#F5C318"/><stop offset="0.75" stop-color="#C9930A"/><stop offset="1" stop-color="#F7CD3F"/></linearGradient></defs></svg>
+{# Marca no topo (13/12; desde 14/12 a palavra "lodout" branca com
+   ligadura, aprovada pelo usuário): leva à página inicial, por isso o menu
+   não tem mais "Início". #}
 <a class="logo logo-topo" href="{{ url_for('index') }}" aria-label="{{ t('Lodout — página inicial') }}"><span class="logo-marca">{% include "partials/_logo_svg.html" %}</span></a>
 <nav class="nav-principal" aria-label="{{ t('Navegação principal') }}">
-  <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>{{ t('Início') }}</a>
   <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
   {# Avaliar inventário com destaque (pedido 11/12): a ferramenta que
      mais responde "quanto vale o que eu tenho" estava só num link do

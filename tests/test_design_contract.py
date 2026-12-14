@@ -301,35 +301,32 @@ def test_vitrine_tem_regua_vertical_unica():
 
 
 def test_svgs_dos_icones_sao_a_marca_oficial():
-    """05/12 (desenho do usuário): marca oficial "Etiqueta" -- etiqueta
-    branca com os cantos opostos chanfrados e as letras em contorno escuro,
-    sem TM e sem <text> (não depende da fonte). O favicon e o app trazem o
-    ícone "lod/out": na aba, desde 07/12, um quadrado branco de canto
-    reto (como o da Base, escolha do usuário); no app, a etiqueta
-    fica num quadrado escuro #0B0E14. Todos saem de
-    scripts/gerar_marca_svg.py."""
+    """14/12 (logo nova aprovada pelo usuário): a marca é a palavra
+    "lodout" em minúsculas, TODA BRANCA, com o "d" e o "o" ligados por um
+    traço contínuo, sem pingo e sem dourado; o favicon e o app são só "odo"
+    ligados do mesmo jeito, brancos sobre o quase-preto #0A0A0C. Geometria
+    pura (sem <text>, sem fonte), saída de scripts/gerar_marca_svg.py."""
     static = STYLE.parent
     svg = (static / "favicon.svg").read_text(encoding="utf-8")
     app = (static / "logo-escura-app.svg").read_text(encoding="utf-8")
+    simbolo = (static / "logo-L.svg").read_text(encoding="utf-8")
     partial = (static.parent / "templates" / "partials" / "_logo_svg.html").read_text(encoding="utf-8")
 
-    for fonte in (svg, app, partial):
-        assert 'fill="#07090D"' in fonte         # letras escuras
+    for fonte in (svg, app, simbolo, partial):
+        assert 'fill="#FFFFFF"' in fonte and 'stroke="#FFFFFF"' in fonte
         assert "TM" not in fonte and "™" not in fonte
         assert "<text" not in fonte
-        assert "#3B82F6" not in fonte            # anel de 30/11 saiu
-    for fonte in (svg, app, partial):
-        assert 'fill="#FFFFFF"' in fonte         # branco da marca
+        for cor in ("#07090D", "#F5C318", "#FFC72C", "#3B82F6"):
+            assert cor not in fonte              # sem etiqueta nem dourado
 
-    # Aba (07/12, escolha do usuário): quadrado branco cheio, canto reto
-    # como o da Base, sem os chanfros da etiqueta.
+    # Aba: quadrado quase-preto de canto arredondado com o "odo".
     assert 'viewBox="0 0 100 100"' in svg
-    assert '<rect width="100" height="100" fill="#FFFFFF"/>' in svg
-    assert "rx=" not in svg and "#FFC72C" not in svg
+    assert '<rect width="100" height="100" rx="22" fill="#0A0A0C"/>' in svg
+    # App: quadrado inteiro escuro (o sistema aplica a máscara).
     assert 'viewBox="0 0 512 512"' in app
-    # Fundo escuro do tema e margem de segurança no quadrado do app.
-    assert '<rect width="512" height="512" fill="#0B0E14"/>' in app
-    assert 'viewBox="0 0 236 139"' in partial
+    assert '<rect width="512" height="512" fill="#0A0A0C"/>' in app
+    assert "<rect" not in simbolo               # símbolo sem fundo
+    assert 'viewBox="-1 -47 546 148"' in partial
 
     scripts = Path(__file__).resolve().parents[1] / "scripts"
     gerador = (scripts / "gerar_assets_marca.py").read_text(encoding="utf-8")
