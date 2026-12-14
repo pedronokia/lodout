@@ -8132,29 +8132,29 @@ h3,
 }
 
 .tabela-top20 tbody tr:nth-child(2) .ranking-pos-num {
-  color: #f1f5f9;
+  color: #d8dce3;
   font-weight: 750;
-  background: rgba(226, 232, 240, 0.1);
-  border: 1px solid rgba(226, 232, 240, 0.3);
+  background: rgba(216, 220, 227, 0.10);
+  border: 1px solid rgba(216, 220, 227, 0.30);
   border-radius: var(--radius-pill);
   padding: 3px 10px;
   display: inline-block;
-  box-shadow: 0 0 10px rgba(226, 232, 240, 0.15);
+  box-shadow: none;
 }
 
 .tabela-top20 tbody tr:nth-child(3) {
-  background: linear-gradient(90deg, rgba(217, 119, 6, 0.06) 0%, rgba(217, 119, 6, 0.01) 100%);
+  background: linear-gradient(90deg, rgba(212, 155, 106, 0.06) 0%, rgba(212, 155, 106, 0.01) 100%);
 }
 
 .tabela-top20 tbody tr:nth-child(3) .ranking-pos-num {
-  color: #fbbf24;
+  color: #d49b6a;
   font-weight: 750;
-  background: rgba(217, 119, 6, 0.12);
-  border: 1px solid rgba(217, 119, 6, 0.35);
+  background: rgba(212, 155, 106, 0.14);
+  border: 1px solid rgba(212, 155, 106, 0.42);
   border-radius: var(--radius-pill);
   padding: 3px 10px;
   display: inline-block;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  box-shadow: none;
 }
 
 .tabela-top20 tbody tr:nth-child(n+4) .ranking-pos-num {
@@ -28261,8 +28261,8 @@ a.botao-contorno:hover { background: var(--surface-hover); border-color: var(--t
 
 /* Pódio discreto também no celular, onde a coluna "#" some. */
 .tabela-top20 tbody tr:nth-child(1) .ranking-pos-celular { color: #ffd700; }
-.tabela-top20 tbody tr:nth-child(2) .ranking-pos-celular { color: #e2e8f0; }
-.tabela-top20 tbody tr:nth-child(3) .ranking-pos-celular { color: #fbbf24; }
+.tabela-top20 tbody tr:nth-child(2) .ranking-pos-celular { color: #d8dce3; }
+.tabela-top20 tbody tr:nth-child(3) .ranking-pos-celular { color: #d49b6a; }
 
 /* Selo de desconto da loja: informação, não chamariz; não pode chamar
    mais atenção que a nota. */
@@ -29229,15 +29229,21 @@ header.topo .nav-principal a[aria-current="page"],
   html body .home-vitrine .hero-destaque > .hero-base-topo { align-self: start; }
   html body .home-vitrine .hero-destaque > .hero-extra-bottom {
     grid-row: 2;
-    align-self: start;
+    align-self: stretch;
     justify-self: start;
     width: min(360px, calc(100% - 140px));
     margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  html body .home-vitrine .hero-destaque > .hero-extra-bottom > .destaque-painel {
+    flex: 1 1 auto;
   }
   html body .home-vitrine .hero-destaque > .hero-badge {
     grid-row: 2;
-    align-self: start;
+    align-self: stretch;
     justify-self: start;
+    justify-content: center;
     margin-left: calc(min(360px, calc(100% - 140px)) + var(--sp-3));
   }
 }
@@ -30178,5 +30184,68 @@ main.avaliar-painel :is(.avaliar-resumo, .avaliar-exemplo) .card-valor {
     width: auto;
     align-self: flex-start;
     padding: 0 20px;
+  }
+}
+
+/* ===== Polimento visual Waves 9–11 (14/12) =====
+   - Wave 9: cabeçalho "#" centralizado no Ranking; em /comparar, "Remover"
+     alinhado na mesma base em todas as colunas, "Steam +XX%" sem quebra no
+     meio e "Outras lojas" em grade 2x2 uniforme no computador.
+   - Wave 10: respiro no divisor "Ctrl K | Filtros" do topo; avisos sob
+     "Preço em outras lojas" no /item com largura de leitura confortável.
+   - Wave 11: /caixas metadados com espaçamento limpo sem "·" órfão na quebra;
+     barra legal do rodapé no celular sem jogar "RSS" sozinho para a linha 2. */
+.tabela-top20 thead th:first-child { text-align: center; }
+
+table.tabela-comparar thead th.celula-comparar-cabecalho {
+  height: 1px;
+  vertical-align: top;
+}
+.comparar-cabecalho-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  min-height: 100%;
+}
+.comparar-cabecalho-inner .comparar-remover-item {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.comparar-buff-diff {
+  white-space: nowrap;
+}
+@media screen and (min-width: 641px) {
+  table.tabela-comparar tr.linha-comparar-parceiros .parceiros-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  table.tabela-comparar tr.linha-comparar-parceiros .parceiro-chip {
+    justify-content: center;
+  }
+}
+
+header.topo .topo-busca-grupo .botao-spotlight-gatilho {
+  padding-right: 12px;
+}
+header.topo .topo-busca-grupo .botao-filtro-topo {
+  padding-left: 12px;
+}
+main.pagina-item section.onde-comprar .nota-parceiros-inline,
+main.pagina-item section.onde-comprar > p {
+  max-width: 65ch;
+}
+
+.caixas-item-meta {
+  gap: 4px 10px;
+}
+@media screen and (max-width: 640px) {
+  html body footer.rodape nav.rodape-legal {
+    gap: 4px 10px;
+  }
+  html body footer.rodape nav.rodape-legal a {
+    min-width: auto;
+    padding-inline: 2px;
   }
 }

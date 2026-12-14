@@ -82,6 +82,7 @@
           <th role="columnheader" scope="col">{{ t('Item') }}</th>
           {% for it in itens %}
           <th role="columnheader" scope="col" class="celula-comparar-cabecalho">
+            <div class="comparar-cabecalho-inner">
             {# Ícone no tamanho cheio (88px, revisão 2026-11-08) -- era o
                único lugar do site ainda com a moldura compacta de 40px
                fora de uma lista densa (Ranking/Comparar linha a linha);
@@ -96,6 +97,7 @@
             <a href="{{ url_for('item_detail', name=it.name) }}" translate="no">{{ it.name_fmt|titulo_com_desgaste }}</a>
             {% set restantes = [] %}{% for outro in itens %}{% if outro.name != it.name %}{% set _ = restantes.append(outro.name) %}{% endif %}{% endfor %}
             <a class="comparar-remover-item" href="{{ url_for('comparar', nomes=restantes|join(',')) if restantes else url_for('comparar') }}" data-remover-comparar="{{ it.name }}" aria-label="{{ t('Remover {nome} da comparação', nome=it.name_fmt) }}">{{ t('Remover') }}</a>
+            </div>
           </th>
           {% endfor %}
         </tr>
