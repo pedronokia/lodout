@@ -418,3 +418,11 @@ def test_identidade_grafite_ouro_waves_e_f_g():
     assert "html body header.topo .topo-busca-grupo .botao-filtro-topo {" in css
     assert "html body form.form-filtros .filtros-mais-acoes a.botao-limpar-filtros {" in css
     assert "html body footer.rodape {\n  background: var(--bg);" in css
+
+
+def test_proporcao_logo_topo_rodape_e_trilho_seletores_mobile():
+    css = css_text(STATIC / "style.css")
+    assert "html body header.topo .logo-topo .logo-marca svg {\n  height: 21px;" in css
+    assert "html body footer.rodape .rodape-marca-logo svg {\n  height: 26px;" in css
+    assert "html body header.topo .logo-topo .logo-marca svg {\n    height: 18px;\n  }" in css
+    assert "html body main :is(.seletor-visao, .seletor-ordenar, .seletor-periodo) {\n    height: auto;" in css

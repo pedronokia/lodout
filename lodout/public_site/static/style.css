@@ -30634,3 +30634,25 @@ html body footer.rodape::before {
 html body footer.rodape .rodape-base {
   border-top-color: #232633;
 }
+
+/* Proporção da logo nova sem caixa (14/12, pedido do usuário):
+   na etiqueta antiga 32px incluía a moldura; sem caixa, 21px no computador
+   (18px no celular) e 26px no rodapé alinham com os links de 14px e botões de 32px.
+   Aproveita para manter height: auto nos trilhos dos seletores no celular. */
+html body header.topo .logo-topo .logo-marca svg {
+  height: 21px;
+  width: auto;
+}
+html body footer.rodape .rodape-marca-logo svg {
+  height: 26px;
+  width: auto;
+}
+@media screen and (max-width: 640px) {
+  html body header.topo .logo-topo .logo-marca svg {
+    height: 18px;
+  }
+  html body main :is(.seletor-visao, .seletor-ordenar, .seletor-periodo) {
+    height: auto;
+    align-items: stretch;
+  }
+}
