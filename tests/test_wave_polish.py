@@ -339,3 +339,36 @@ def test_wave23_avatar_circulo_1_1_fonte_nitida_e_navbar_polida():
     assert "header.topo .nav-principal a[aria-current=\"page\"] {" in css
     assert "text-shadow: none;" in css
     assert "header.topo .conta-pill .conta-avatar {" in css
+
+
+def test_polimento_ondas_13_12_paleta_neutra_mono_conta_e_mobile():
+    css = css_text(STATIC / "style.css")
+    # Wave 1: sem fundos azul-marinho herdados em calculadora/caixas/guias/popovers
+    assert "rgba(15, 22, 34," not in css
+    assert "rgba(15, 20, 30," not in css
+    assert "rgba(8, 12, 20," not in css
+    # Wave 1: lucro negativo/positivo com cor de significado, sem borda dourada
+    assert ".simulador-metrica-card.card-destaque-lucro:has(.texto-positivo)" in css
+    assert ".simulador-metrica-card.card-destaque-lucro:has(.texto-perigo)" in css
+    # Wave 2: conta-row-buff em bloco próprio + padding mobile do simulador
+    assert "body.pagina-conta .tabela-conta .conta-row-buff" in css
+    assert "html body .simulador-unico .simulador-metrica-card.card-destaque-lucro" in css
+    # Wave 3: rodapé livre da barra inferior mobile + 3 KPIs em /capsulas + /avaliar mono
+    assert "padding-bottom: calc(80px + env(safe-area-inset-bottom));" in css
+    assert "section.caixas-resumo:not(#_):has(> .caixas-kpi:nth-child(3):last-child)" in css
+    assert "html body .pagina-status .hero-acoes a.home-hero-link-acao" in css
+    assert "main.avaliar-painel :is(.avaliar-resumo, .avaliar-exemplo) .card-valor" in css
+
+
+def test_polimento_ondas_4_a_6_tradeup_changelog_api_e_guias():
+    css = css_text(STATIC / "style.css")
+    # Wave 4: timeline unica no /changelog + Copiar URL em sans
+    assert ".changelog-timeline::before {\n  content: none;\n}" in css
+    assert "button.copiar-preco.api-copiar-btn {\n  margin: 0;\n  font-family: var(--font-sans);\n}" in css
+    # Wave 5: /trade-up 3 colunas no desktop, sans na busca e em Melhor/Pior saida
+    assert ".pagina-tradeup .tradeup-resumo.tradeup-resumo-cards {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));" in css
+    assert ".pagina-tradeup .tradeup-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }" in css
+    # Wave 6: .guia-meta-barra agrupa links à direita + primeiras miniaturas eager
+    assert ".guia-meta-barra > .guias-atualizacao {\n  margin-right: auto;\n}" in css
+    guia_html = (TEMPLATES / "guia_detalhe.html").read_text(encoding="utf-8")
+    assert "loading=\"{{ 'eager' if loop.index0 < 6 else 'lazy' }}\"" in guia_html
