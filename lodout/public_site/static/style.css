@@ -30958,11 +30958,10 @@ html body .grade-cards > .cartao-item .cartao-item-mais-info:hover {
   }
   html body .pagina-inicial .home-abertura-enxuta .home-acoes {
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    display: flex;
   }
   html body .pagina-inicial .home-abertura-enxuta .home-acoes > a {
+    flex: 1 1 auto;
     justify-content: center;
     text-align: center;
   }
@@ -31011,4 +31010,37 @@ html body .grade-cards > .cartao-item .cartao-item-mais-info:hover {
   html body .grade-cards > .cartao-item:hover .cartao-item-icon {
     transform: none;
   }
+}
+
+/* Rodapé: títulos das colunas (Explorar, Entenda) e assinatura "nokia" em ouro */
+html body footer.rodape .rodape-nav-grupo h2,
+html body footer.rodape .rodape-autor-apoio .versao > a:first-child {
+  color: var(--ouro);
+}
+html body footer.rodape .rodape-autor-apoio .versao > a:first-child:hover {
+  color: var(--ouro-claro);
+}
+
+/* Barra Buscar | Filtros no topo: retirar fundo cinza do botão Filtros */
+html body header.topo .topo-busca-grupo .botao-filtro-topo {
+  background: transparent;
+}
+html body header.topo .topo-busca-grupo .botao-filtro-topo:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Badge de contagem (Favoritos / Filtros): centralização óptica exata do número */
+html body .barra-acao-badge,
+html body .badge-contagem-filtros {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  line-height: 1;
+  text-align: center;
+  letter-spacing: 0;
+  font-family: var(--font-sans);
+  font-variant-numeric: proportional-nums;
 }
