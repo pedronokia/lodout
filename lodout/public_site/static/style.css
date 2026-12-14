@@ -30198,20 +30198,34 @@ main.avaliar-painel :is(.avaliar-resumo, .avaliar-exemplo) .card-valor {
      barra legal do rodapé no celular sem jogar "RSS" sozinho para a linha 2. */
 .tabela-top20 thead th:first-child { text-align: center; }
 
-table.tabela-comparar thead th.celula-comparar-cabecalho {
-  height: 1px;
-  vertical-align: top;
+@media screen and (min-width: 641px) {
+  table.tabela-comparar thead th.celula-comparar-cabecalho {
+    height: 1px;
+    vertical-align: top;
+  }
+  .comparar-cabecalho-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    min-height: 100%;
+  }
+  .comparar-cabecalho-inner .comparar-remover-item {
+    margin-top: auto;
+    padding-top: 8px;
+  }
 }
-.comparar-cabecalho-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100%;
-  min-height: 100%;
-}
-.comparar-cabecalho-inner .comparar-remover-item {
-  margin-top: auto;
-  padding-top: 8px;
+@media screen and (max-width: 640px) {
+  table.tabela-comparar thead th.celula-comparar-cabecalho {
+    height: auto;
+    vertical-align: top;
+  }
+  .comparar-cabecalho-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
 }
 .comparar-buff-diff {
   white-space: nowrap;
@@ -30262,7 +30276,7 @@ main.pagina-item section.onde-comprar > p {
    - Wave 14: motivo dos cartões da vitrine da Home limitado a 2 linhas para
      alinhar os cartões vizinhos; atalhos mobile do Ranking mais compactos. */
 main.pagina-item .resumo-cards-item .card-valor .num-sep {
-  margin-inline: -0.15em;
+  margin-inline: -0.22em;
 }
 main.avaliar-painel .resumo-cards-exemplo .resumo-card {
   justify-content: flex-start;

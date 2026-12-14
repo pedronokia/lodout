@@ -379,7 +379,7 @@ def test_polimento_ondas_9_a_11_ranking_comparar_hero_caixas_e_rodape():
     # Wave 9: #3 do Ranking em bronze (desktop e celular) + alinhamento de Remover e 2x2 no /comparar
     assert ".tabela-top20 tbody tr:nth-child(3) .ranking-pos-num {\n  color: #d49b6a;" in css
     assert ".tabela-top20 tbody tr:nth-child(3) .ranking-pos-celular { color: #d49b6a; }" in css
-    assert ".comparar-cabecalho-inner .comparar-remover-item {\n  margin-top: auto;" in css
+    assert ".comparar-cabecalho-inner .comparar-remover-item {\n    margin-top: auto;" in css
     assert "table.tabela-comparar tr.linha-comparar-parceiros .parceiros-chips {" in css
     # Wave 10: cartoes de preco e nota do destaque da Home com mesma altura
     assert "html body .home-vitrine .hero-destaque > .hero-badge {\n    grid-row: 2;\n    align-self: stretch;" in css
