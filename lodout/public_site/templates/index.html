@@ -166,7 +166,7 @@
         {% endif %}
       </a>
       <div class="cartao-item-nota-area">
-        <span class="cartao-item-nota nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota {n}', n=c.score) }}" aria-label="{{ t('Nota {n} de 100', n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="cartao-item-nota-numero" aria-hidden="true">{{ c.score }}</span></span>{{ nota_rotulo_html(c.score) }}
+        <span class="cartao-item-nota nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota {n}', n=c.score) }}" aria-label="{{ t('Nota {n} de 100', n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="cartao-item-nota-numero" aria-hidden="true">{{ c.score }}</span></span>
         {% if c.nota_margem %}<span class="cartao-item-margem" title="{{ t('A soma dos fatores passou do limite da nota: sem o corte, a nota seria {n}.', n=c.score + c.nota_margem) }}">{{ "%+d"|format(c.nota_margem) }}</span>{% endif %}
       </div>
       <label class="cartao-item-comparar-alvo" title="{{ t('Comparar (até 3 itens)') }}" for="comparar-vitrine-{{ c.name|urlencode }}">
@@ -243,7 +243,7 @@
       <div class="cartao-item-nota-area">
         {% if c.score is not none %}
         <span class="selo-confianca-baixa" title="{{ t('Nota calculada só com o histórico de preço guardado: sem a fila de encomendas e sem as vendas do dia, os fatores de procura e de negociação ficam de fora.') }}">{{ icone("dado-limitado") }}{{ t('Dado limitado') }}</span>
-        <span class="nota{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota') }}: {{ c.score }}" aria-label="{{ t('Nota {n} de 100', n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>{{ nota_rotulo_html(c.score) }}
+        <span class="nota{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota') }}: {{ c.score }}" aria-label="{{ t('Nota {n} de 100', n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>
         {% else %}
         <span class="selo-sem-nota" title="{{ t('Este item ainda não tem nota, só o preço (atualizado {quando})', quando=c.atualizado_txt|trad) if c.atualizado_txt else t('Este item ainda não tem nota, só o preço') }}">{{ t('sem nota ainda') }}</span>
         {% endif %}

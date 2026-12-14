@@ -426,3 +426,10 @@ def test_proporcao_logo_topo_rodape_e_trilho_seletores_mobile():
     assert "html body footer.rodape .rodape-marca-logo svg {\n  height: 26px;" in css
     assert "html body header.topo .logo-topo .logo-marca svg {\n    height: 18px;\n  }" in css
     assert "html body main :is(.seletor-visao, .seletor-ordenar, .seletor-periodo) {\n    height: auto;" in css
+
+
+def test_vitrine_mostra_apenas_nota_sem_rotulo_forte_fraco_na_imagem():
+    html = (TEMPLATES / "index.html").read_text(encoding="utf-8")
+    for trecho in html.split('<div class="cartao-item-nota-area">')[1:]:
+        bloco = trecho.split("</div>", 1)[0]
+        assert "nota_rotulo_html" not in bloco
