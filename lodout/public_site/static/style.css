@@ -30806,6 +30806,17 @@ html body .grade-cards > .cartao-item .cartao-item-topo-meta {
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
+  z-index: 2;
+}
+html body .grade-cards > .cartao-item .cartao-item-nota-area {
+  top: 6px;
+  right: 6px;
+  bottom: auto;
+}
+html body .grade-cards > .cartao-item .cartao-item-comparar-alvo {
+  top: auto;
+  bottom: 7px;
+  left: 7px;
 }
 html body .grade-cards > .cartao-item .cartao-item-corpo {
   padding: 2px 4px 0;
@@ -30904,13 +30915,25 @@ html body .grade-cards > .cartao-item .cartao-item-mais-info:hover {
   html body .grade-cards > .cartao-item .cartao-item-icon {
     max-height: 78px;
   }
+  html body .grade-cards > .cartao-item .cartao-item-comparar-alvo {
+    top: auto;
+    bottom: 6px;
+    left: 6px;
+    min-height: 30px;
+    min-width: 30px;
+    padding: 4px;
+  }
+  html body .grade-cards > .cartao-item .cartao-item-rodape {
+    gap: 4px;
+  }
   html body .grade-cards > .cartao-item .cartao-item-rodape .botao-favorito {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    min-height: 36px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
   }
   html body .grade-cards > .cartao-item .cartao-item-mais-info {
-    min-height: 36px;
+    min-height: 32px;
+    gap: 2px;
   }
 }
