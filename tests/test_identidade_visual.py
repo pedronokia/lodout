@@ -176,8 +176,9 @@ def test_raio_unico_e_chanfro_so_na_marca():
     desenho da etiqueta "lodout". O resto usa um raio único, sem recorte
     por clip-path (que apagava a borda na diagonal)."""
     root = _root_topo()
-    for token in ("--raio:", "--grade-linha:", "--grade-passo:"):
-        assert token in root
+    assert "--raio:" in root
+    assert "--grade-linha:" not in root
+    assert "--grade-passo:" not in root
     assert "--chanfro" not in _CSS
     assert "corner-shape" not in _CSS
     assert "clip-path: polygon(" not in _CSS
@@ -185,10 +186,11 @@ def test_raio_unico_e_chanfro_so_na_marca():
     bloco = bloco[:bloco.index("}")]
     assert ".cartao-item" in bloco and ".botao-primario" in bloco and ".tabela-wrap" in bloco
     assert "border-radius: var(--raio)" in bloco
-    # Grade do fundo: gradientes, nenhuma imagem baixada.
-    bloco = _CSS[_CSS.index("/* 2. Grade fina no preto"):]
+    # Fundo limpo (13/12, pedido do usuário): sem grade xadrez repetitiva nem imagem baixada.
+    bloco = _CSS[_CSS.index("/* 2. Fundo limpo no preto"):]
     bloco = bloco[:bloco.index("/* 4. Espectro")]
-    assert "linear-gradient" in bloco and "url(" not in bloco
+    assert "radial-gradient" in bloco and "url(" not in bloco
+    assert "background-repeat: no-repeat" in bloco
     # Espectro das raridades acima do rodapé, nas cores do jogo, em ordem.
     esp = _CSS[_CSS.index("footer.rodape::before {"):]
     esp = esp[:esp.index("}")]

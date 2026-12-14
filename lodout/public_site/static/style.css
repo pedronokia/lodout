@@ -99,10 +99,8 @@
   --ouro-claro: #FFD54A;
   --ouro-suave: rgba(245, 195, 24, 0.12);
   /* Polimento (13/12): um só raio de canto para cartões, painéis e
-     botões; o chanfro fica só na etiqueta da marca. Grade do fundo. */
+     botões; o chanfro fica só na etiqueta da marca. Fundo limpo sem grade. */
   --raio: 8px;
-  --grade-linha: rgba(255, 255, 255, 0.018);
-  --grade-passo: 32px;
   --texto-sobre-ouro: #0A0A0C;
   --link-linha: rgba(232, 230, 225, 0.38);
   --rotulo-espaco: 0.12em;
@@ -7870,8 +7868,7 @@ circle.grafico-ponto-interativo:hover {
 }
 
 .tabela-top20 tbody tr:nth-child(2) .ranking-pos-num {
-
-  text-shadow: 0 0 8px rgba(226, 232, 240, 0.3);
+  text-shadow: none;
 }
 
 .tabela-top20 tbody tr:nth-child(3) .ranking-pos-num {
@@ -10969,13 +10966,13 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
 }
 
 .tabela-top20 tbody tr:nth-child(2) td:first-child {
-  color: #e2e8f0;
+  color: #d8dce3;
   font-weight: 800;
-  text-shadow: 0 0 8px rgba(226, 232, 240, 0.25);
+  text-shadow: none;
 }
 
 .tabela-top20 tbody tr:nth-child(3) td:first-child {
-  color: var(--accent);
+  color: #d49b6a;
   font-weight: 800;
   text-shadow: none;
 }
@@ -29188,15 +29185,15 @@ html body :is(.botao-primario, .botao-contorno, .botao-acao, .aba-categoria, .to
   clip-path: none;
 }
 
-/* 2. Grade fina no preto: duas linhas de 1 px a cada 32 px, quase
-   invisíveis (2,8% de branco). Só gradientes, sem imagem. */
+/* 2. Fundo limpo no preto (13/12, pedido do usuário): sai o xadrez/grade
+   repetitiva; fica o quase preto liso com apenas uma luz ambiente ampla e
+   muito discreta no topo, sem repetição e sem imagem baixada. */
 body {
   background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--grade-linha) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grade-linha) 1px, transparent 1px);
-  background-size: var(--grade-passo) var(--grade-passo);
-  background-position: -1px -1px;
+  background-image: radial-gradient(ellipse 80% 42% at 50% -12%, rgba(255, 255, 255, 0.026), transparent 72%);
+  background-repeat: no-repeat;
+  background-size: 100% 680px;
+  background-position: top center;
 }
 
 /* 4. Espectro das raridades acima do rodapé, no site inteiro: as cores do
