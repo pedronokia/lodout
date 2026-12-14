@@ -29244,6 +29244,7 @@ header.topo .nav-principal a[aria-current="page"],
     align-self: stretch;
     justify-self: start;
     justify-content: center;
+    margin-top: 0;
     margin-left: calc(min(360px, calc(100% - 140px)) + var(--sp-3));
   }
 }
@@ -30242,10 +30243,40 @@ main.pagina-item section.onde-comprar > p {
 }
 @media screen and (max-width: 640px) {
   html body footer.rodape nav.rodape-legal {
-    gap: 4px 10px;
+    gap: 4px 8px;
   }
   html body footer.rodape nav.rodape-legal a {
     min-width: auto;
-    padding-inline: 2px;
+    padding-inline: 0;
+  }
+  /* Wave 12: cabeçalho sticky do /comparar não sobrepõe Preço/Buff163 ao rolar no celular */
+  html body table.tabela-comparar thead th,
+  html body table.tabela-comparar thead th.celula-comparar-cabecalho {
+    position: static;
+  }
+}
+
+/* ===== Polimento visual Waves 12–14 (14/12) =====
+   - Wave 13: vírgula justa no preço grande do /item (.num-sep) e equilíbrio
+     vertical nos cartões do exemplo em /avaliar.
+   - Wave 14: motivo dos cartões da vitrine da Home limitado a 2 linhas para
+     alinhar os cartões vizinhos; atalhos mobile do Ranking mais compactos. */
+main.pagina-item .resumo-cards-item .card-valor .num-sep {
+  margin-inline: -0.15em;
+}
+main.avaliar-painel .resumo-cards-exemplo .resumo-card {
+  justify-content: flex-start;
+}
+@media screen and (min-width: 641px) {
+  .grade-cards > .cartao-item .texto-motivo-selo .texto-motivo-frase {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+@media screen and (max-width: 640px) {
+  .ranking-atalhos {
+    gap: 4px 12px;
   }
 }

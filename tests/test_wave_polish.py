@@ -386,4 +386,14 @@ def test_polimento_ondas_9_a_11_ranking_comparar_hero_caixas_e_rodape():
     # Wave 11: /caixas sem ponto solto antes da contagem e rodape legal compacto no celular
     caixas_html = (TEMPLATES / "caixas.html").read_text(encoding="utf-8")
     assert ">· {{ t('{n} de {m} skins acompanhadas'" not in caixas_html
-    assert "html body footer.rodape nav.rodape-legal {\n    gap: 4px 10px;\n  }" in css
+    assert "html body footer.rodape nav.rodape-legal {\n    gap: 4px 8px;\n  }" in css
+
+
+def test_polimento_ondas_12_a_14_hero_topo_rodape_rss_preco_item_e_comparar_mobile():
+    css = css_text(STATIC / "style.css")
+    assert "margin-top: 0;\n    margin-left: calc(min(360px, calc(100% - 140px)) + var(--sp-3));" in css
+    assert "html body footer.rodape nav.rodape-legal {\n    gap: 4px 8px;\n  }" in css
+    assert "html body table.tabela-comparar thead th.celula-comparar-cabecalho {\n    position: static;\n  }" in css
+    assert "main.pagina-item .resumo-cards-item .card-valor .num-sep" in css
+    item_html = (TEMPLATES / "item.html").read_text(encoding="utf-8")
+    assert "{{ item.price_fmt|preco_mono }}" in item_html

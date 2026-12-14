@@ -11,6 +11,7 @@ ENTRADAS = [
         "data": "2026-12-14",
         "titulo": "Logo nova e topo mais limpo",
         "itens": [
+            "Ajustes finos de alinhamento: na página inicial, os cartões de preço e nota do destaque alinham no topo e na base e os motivos na vitrine fecham em até 2 linhas; no item, a vírgula do preço grande ficou justa sem vão extra; no Comparar no celular, o cabeçalho não cobre mais os preços ao rolar; e no rodapé do celular todos os links legais (incluindo RSS) cabem juntos numa linha.",
             "Polimento visual em várias telas: na página inicial, os cartões de preço e nota do destaque do dia agora têm a mesma altura; no Ranking, o 3º lugar ganhou acabamento em bronze distinto do 1º (no computador e no celular) e o cabeçalho “#” ficou centralizado; no Comparar, o link “Remover” alinha na mesma base em todas as colunas e “Outras lojas” organiza os links em grade 2×2; em Caixas, saíram os pontos soltos no começo das linhas no celular; e no rodapé do celular os links legais cabem juntos sem jogar “RSS” para outra linha.",
             "Logo nova: “lodout” em branco, com o “d” e o “o” ligados num traço só; o ícone da aba virou “odo”. O topo ficou mais limpo: sem o “Início” (a logo leva à página inicial) e sem a faixa de preços que rolava embaixo dele.",
             "Caixas: o número de cada caixa agora diz quantas das skins que ela pode dar (pelos arquivos do jogo, com facas e luvas) o Lodout acompanha, como “12 de 41 skins acompanhadas”. Antes a conta seguia um mapa de nomes que juntava luvas de outras caixas na Caixa de Luvas.",
@@ -19,6 +20,7 @@ ENTRADAS = [
         # usuário); sem ela, a entrada aparece em português, com lang="pt-BR".
         "titulo_en": "New logo and a cleaner header",
         "itens_en": [
+            "Fine alignment polish: on the home page, the spotlight price and score panels align at both top and bottom and showcase reasons stay within 2 lines; on item pages, the large price decimal separator has tight spacing; on mobile Compare, the header no longer overlaps prices while scrolling; and in the mobile footer all legal links (including RSS) fit on one line.",
             "Visual polish across the site: on the home page, the spotlight price and score panels now share the same height; on Ranking, 3rd place uses a bronze tone distinct from 1st (on desktop and mobile) and the “#” header is centered; on Compare, “Remove” aligns on the same baseline across all columns and “Other stores” uses a neat 2×2 grid; on Cases, stray leading dots on wrapped mobile lines are gone; and in the mobile footer the legal links fit together without leaving “RSS” alone on a second line.",
             "New logo: “lodout” in white, with the “d” and the “o” joined in one stroke; the tab icon is now “odo”. The header is cleaner: no “Home” link (the logo takes you to the home page) and no price ticker scrolling under it.",
             "Cases: each case’s number now says how many of the skins it can drop (from the game files, knives and gloves included) Lodout tracks, like “12 of 41 skins tracked”. Before, the count followed a name map that put gloves from other cases in the Glove Case.",
