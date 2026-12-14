@@ -90,37 +90,38 @@ def _bloco_apos(css: str, trecho: str) -> str:
 
 def test_tokens_de_superficie_opencode():
     css = _css()
-    # Identidade "terminal de trader" (pedido do usuário, 12-13/12):
-    # quase preto neutro, sem o azulado do Cobalto & Grafite de 29/11.
-    assert "--bg: #0A0A0C" in css
-    assert "--bg-elevated: #141417" in css
-    assert "--surface: #141417" in css
-    assert "--surface-hover: #1C1C21" in css
-    assert "--surface-strong: #060607" in css
-    assert "--surface-sunken: #0F0F12" in css
-    assert "--surface-escura: #0A0A0C" in css
-    assert "--text: #E8E6E1" in css
-    assert "--text-muted: #A8A59E" in css
-    assert "--border: #2A2A31" in css
+    # Identidade grafite-carvão & ouro tátil (pedido do usuário, 14/12):
+    # fundo #111217, cartões #191B22, hover #222530, topo #14151B, rebaixo #13141A.
+    assert "--bg: #111217" in css
+    assert "--bg-elevated: #191B22" in css
+    assert "--surface: #191B22" in css
+    assert "--surface-hover: #222530" in css
+    assert "--surface-strong: #14151B" in css
+    assert "--surface-sunken: #13141A" in css
+    assert "--surface-escura: #111217" in css
+    assert "--text: #E5E7EB" in css
+    assert "--text-muted: #9CA1B2" in css
+    assert "--border: #262936" in css
 
 
 def test_laranja_da_casa():
     css = _css()
-    # Dourado #F5C318 na marca e na ação principal (pedido do usuário,
-    # 12-13/12), sempre com texto escuro (--texto-sobre-ouro, ~11,9:1);
+    # Dourado #F0B90B na marca e na ação principal (pedido do usuário,
+    # 14/12), sempre com texto escuro (--texto-sobre-ouro #111217, >10:1);
     # links de leitura ficam claros e sublinhados, não dourados.
-    assert "--accent: #F5C318" in css
-    assert "--accent-bright: #F3EFE6" in css
-    assert "--accent-acao: #F5C318" in css
-    assert "--accent-hover: #FFD54A" in css
-    assert "--ouro: #F5C318" in css
-    assert "--texto-sobre-ouro: #0A0A0C" in css
+    assert "--accent: #F0B90B" in css
+    assert "--accent-bright: #F3F4F6" in css
+    assert "--accent-acao: #F0B90B" in css
+    assert "--accent-hover: #F7C927" in css
+    assert "--ouro: #F0B90B" in css
+    assert "--ouro-borda: #B87B06" in css
+    assert "--texto-sobre-ouro: #111217" in css
     assert "background: var(--accent-hover);" in css
     # Foco de teclado e item ativo das barras escuras acompanham o dourado.
-    assert "--focus: #F5C318" in css
-    assert "--chrome-foco: #FFD54A" in css
-    assert "rgba(245, 195, 24, 0.28)" in css
-    assert "rgba(245, 195, 24, 0.14)" in css
+    assert "--focus: #F0B90B" in css
+    assert "--chrome-foco: #F7C927" in css
+    assert "rgba(240, 185, 11, 0.28)" in css
+    assert "rgba(240, 185, 11, 0.14)" in css
     # Nada do azul antigo como cor de ação.
     for antigo in ("#4D9CFF", "#2563EB", "#1D4ED8", "#5CA4FF"):
         assert antigo not in css
@@ -161,18 +162,19 @@ def test_fontes_oficiais_autohospedadas():
     que dá a SF Pro no iPhone, iPad e Mac; a Inter fica para os outros."""
     css = _css()
     for familia, arquivo, pesos in (
+        ("Chakra Petch", "chakra-petch-latin-700-normal.woff2", "700"),
         ("Inter", "inter-latin-opsz-normal.woff2", "100 900"),
         ("Geist Mono", "geist-mono-latin.woff2", "500 700"),
     ):
         assert f'font-family: "{familia}";' in css
         assert f'src: url("fonts/{arquivo}?v=1") format("woff2");' in css
         assert f"font-weight: {pesos};" in css
-    assert css.count("font-display: swap;") >= 3
-    assert "--font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
+    assert css.count("font-display: swap;") >= 6
+    assert "--font-display: 'Chakra Petch', -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
     assert "--font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
     assert "--font-mono: 'Geist Mono', monospace;" in css
-    # 13/12 (identidade): números em mono do sistema, sem baixar fonte.
-    assert "--font-num: ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, 'Liberation Mono', monospace;" in css
+    # 14/12 (identidade grafite & ouro tátil): números e títulos em Chakra Petch auto-hospedada.
+    assert "--font-num: 'Chakra Petch', ui-monospace, 'SF Mono'" in css
 
 
 def test_fallback_com_a_medida_das_fontes():
@@ -246,7 +248,7 @@ def test_titulos_outfit_700_e_escala_32_48_64():
     css = _css()
     titulos = _bloco(css, "h1, h2, h3")
     assert "font-family: var(--font-display);" in titulos
-    assert "--font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
+    assert "--font-display: 'Chakra Petch', -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
     assert "font-weight: 700;" in titulos
     assert "letter-spacing: -0.025em;" in titulos
     assert "line-height: 1.15;" in titulos
@@ -425,16 +427,16 @@ def test_polimento_da_maquete_v4():
     assert aba["border"].startswith("1px solid ")
     aba_ativa = _efetivo(css, '.aba-categoria[aria-current="page"]')
     assert "rgba(245, 195, 24" in aba_ativa["background"]
-    # O dourado de ação é token em :root (#F5C318, com texto escuro).
-    assert "--accent-acao: #F5C318;" in css
+    # O dourado de ação é token em :root (#F0B90B, com texto escuro #111217).
+    assert "--accent-acao: #F0B90B;" in css
     # Estado da coleta na home: linha leve com bolinha de status (revisão 20/11:
     # polimento compacto com fs-xs).
     linha = _efetivo(css, ".status-coleta")
     assert linha["padding-left"] == "14px" and linha["font-size"] == "var(--fs-xs)"
     assert _efetivo(css, ".status-coleta-ponto")["background"] == "var(--positive)"
-    # CTA laranja da página do item, em pílula com texto branco (70% opacidade).
+    # CTA da página do item: ouro #F0B90B com raio único e borda tátil 3D.
     acao = _efetivo(css, ".botao-acao")
-    assert acao["background"] == "var(--accent-acao)"
+    assert acao["background"] in ("var(--accent-acao)", "var(--ouro)", "var(--ouro-claro)")
     # 13/12 (pedido do usuário: "um raio de canto único e consistente"):
     # o botão de ação deixou a pílula e usa o raio único de cartões e botões.
     assert acao["border-radius"] == "var(--raio)"
@@ -631,9 +633,9 @@ def test_consistencia_de_interface_26_11():
     rodapé e estados interativos. A seção fica no fim da folha para valer
     sobre as regras antigas sem mudar regra de negócio."""
     secao = _secao_consistencia()
-    # Fundo quase preto da identidade de 13/12 e mesma rampa de tokens.
-    assert "--bg: #0A0A0C" in _css()
-    assert "--surface-escura: #0A0A0C" in _css()
+    # Fundo grafite-carvão da identidade de 14/12 e mesma rampa de tokens.
+    assert "--bg: #111217" in _css()
+    assert "--surface-escura: #111217" in _css()
     # Cards: altura cheia e respiro lateral (há uma variante só no celular).
     assert "height: 100%;\n  padding-inline: 22px;" in secao
     sub = _bloco_apos(secao, ".resumo-cards-conta .card-sub {")

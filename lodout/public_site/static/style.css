@@ -25,6 +25,60 @@
    é manual: permite trocar o arquivo no futuro sem depender do cache
    de 1 ano do /static. */
 @font-face {
+  font-family: "Chakra Petch";
+  src: url("fonts/chakra-petch-latin-500-normal.woff2?v=1") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("fonts/chakra-petch-latin-ext-500-normal.woff2?v=1") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("fonts/chakra-petch-latin-600-normal.woff2?v=1") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("fonts/chakra-petch-latin-ext-600-normal.woff2?v=1") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("fonts/chakra-petch-latin-700-normal.woff2?v=1") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("fonts/chakra-petch-latin-ext-700-normal.woff2?v=1") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
   font-family: "Inter";
   src: url("fonts/inter-latin-opsz-normal.woff2?v=1") format("woff2");
   font-weight: 100 900;
@@ -93,79 +147,65 @@
 :root {
   color-scheme: dark;
 
-  /* Identidade (13/12): dourado só na marca e na ação principal; texto
-     escuro sobre ele (branco no dourado dava ~1,7:1). */
-  --ouro: #F5C318;
-  --ouro-claro: #FFD54A;
-  --ouro-suave: rgba(245, 195, 24, 0.12);
-  /* Polimento (13/12): um só raio de canto para cartões, painéis e
-     botões; o chanfro fica só na etiqueta da marca. Fundo limpo sem grade. */
-  --raio: 8px;
-  --texto-sobre-ouro: #0A0A0C;
-  --link-linha: rgba(232, 230, 225, 0.38);
-  --rotulo-espaco: 0.12em;
-  --grafico-preco: #E8E6E1;
+  /* Identidade (14/12): grafite-carvão limpo + ouro quente #F0B90B com
+     botão tátil 3D (#B87B06) e tipografia geométrica técnica (Chakra Petch). */
+  --ouro: #F0B90B;
+  --ouro-claro: #F7C927;
+  --ouro-borda: #B87B06;
+  --ouro-suave: rgba(240, 185, 11, 0.14);
+  --raio: 6px;
+  --texto-sobre-ouro: #111217;
+  --link-linha: rgba(229, 231, 235, 0.36);
+  --rotulo-espaco: 0.10em;
+  --grafico-preco: #E5E7EB;
 
-  /* Superfícies -- identidade "terminal de trader" (pedido do usuário,
-     12/12): quase preto neutro #0A0A0C, topo #060607, cartões #141417,
-     hover #1C1C21, rebaixo #0F0F12 e divisórias #2A2A31. */
-  --bg: #0A0A0C;
-  --bg-elevated: #141417;
-  --surface: #141417;
-  --surface-hover: #1C1C21;
-  --surface-strong: #060607;
-  --surface-sunken: #0F0F12;
-  --surface-2: #1C1C21;
-  --surface-escura: #0A0A0C;
+  /* Superfícies grafite-carvão em camadas: fundo #111217, topo #14151B,
+     cartões #191B22, hover #222530, controle elevado #262833, rebaixo #13141A. */
+  --bg: #111217;
+  --bg-elevated: #191B22;
+  --surface: #191B22;
+  --surface-hover: #222530;
+  --surface-strong: #14151B;
+  --surface-sunken: #13141A;
+  --surface-2: #262833;
+  --surface-escura: #111217;
 
-  /* Traços -- fio grafite-aço #2A2A31 e destaque #3D3D46. */
-  --border: #2A2A31;
-  --border-strong: #3D3D46;
+  /* Traços -- grafite sutil #262936 e destaque #343848. */
+  --border: #262936;
+  --border-strong: #343848;
 
-  /* Texto -- branco-gelo #E8E6E1 no grafite-aço, secundário #A8A59E
-     (6,78:1 contra --surface-hover #1C1C21). */
-  --text: #E8E6E1;
+  /* Texto -- branco limpo #E5E7EB, títulos #FFFFFF, secundário #9CA1B2
+     (>= 5,9:1 contra --surface-hover #222530). */
+  --text: #E5E7EB;
   --text-bright: #ffffff;
-  --text-muted: #A8A59E;
-  --text-fraco: rgba(232, 230, 225, 0.74);
+  --text-muted: #9CA1B2;
+  --text-fraco: rgba(229, 231, 235, 0.74);
 
-  /* Marca e ação -- dourado #F5C318 (12/12): só na marca, na ação
-     principal de cada tela e em destaques pontuais, sempre com texto
-     escuro por cima (#0A0A0C). Link de leitura fica no tom do texto
-     (--accent-bright neutro). O #66c0f4 segue reservado à Steam. */
-  --accent: #F5C318;
-  --accent-bright: #F3EFE6;
-  --accent-hover: #FFD54A;
-  --accent-soft: rgba(245, 195, 24, 0.14);
-  /* Dourado de ação (fundo do botão principal) e halo de foco. */
-  --accent-acao: #F5C318;
-  --accent-halo: rgba(245, 195, 24, 0.28);
-  /* Paleta de estados: UMA cor por estado (verde alta, amarelo atenção,
-     vermelho queda). Todas >= 4,5:1 contra --bg, --surface, --surface-hover
-     e o próprio fundo tingido a 14% (testado em test_design_contract.py). */
-  --positive: #3DDC84;
+  /* Marca e ação -- ouro quente #F0B90B, sempre com texto escuro #111217. */
+  --accent: #F0B90B;
+  --accent-bright: #F3F4F6;
+  --accent-hover: #F7C927;
+  --accent-soft: rgba(240, 185, 11, 0.14);
+  --accent-acao: #F0B90B;
+  --accent-halo: rgba(240, 185, 11, 0.28);
+  /* Estados: verde vivo #16C75E, âmbar #F0A030, vermelho coral #FF6B68 (>= 4,5:1 sobre hover tingido). */
+  --positive: #16C75E;
   --warn: #f0a030;
-  /* Risco médio = o mesmo amarelo de atenção (era um segundo amarelo). */
   --risco-medio: #f0a030;
-  --danger: #FF5A5F;
-  /* Selos sobre fundo tingido: hoje o MESMO tom (a paleta nova já passa
-     de 4,5:1 sobre o tingido); os nomes ficam pros seletores existentes. */
-  --positive-selo: #3DDC84;
-  --danger-selo: #FF5A5F;
-  /* Fundos com texto branco (botão de perigo, contador): os tons acima
-     são pra TEXTO sobre o escuro e dariam ~3,3:1 com branco por cima. */
+  --danger: #FF6B68;
+  --positive-selo: #16C75E;
+  --danger-selo: #FF6B68;
   --danger-fundo: #d03739;
   --danger-bright: #b62324;
-  --focus: #F5C318;
+  --focus: #F0B90B;
 
-  /* Barra de navegação -- grafite profundo #060607, opaco, bem
-     separado do #0A0A0C do conteúdo. */
-  --chrome-fundo: #060607;
-  --chrome-fundo-forte: #060607;
-  --chrome-texto: rgba(232, 230, 225, 0.84);
+  /* Barra de navegação -- #14151B opaco, limpo. */
+  --chrome-fundo: #14151B;
+  --chrome-fundo-forte: #14151B;
+  --chrome-texto: rgba(229, 231, 235, 0.86);
   --chrome-texto-forte: #ffffff;
-  --chrome-linha: rgba(170, 168, 160, 0.16);
-  --chrome-foco: #FFD54A;
+  --chrome-linha: rgba(156, 161, 178, 0.16);
+  --chrome-foco: #F7C927;
   /* Botões de ação da linha da conta (05/12). */
   --acao-altura: 28px;
   --acao-fundo: rgba(255, 255, 255, 0.06);
@@ -216,12 +256,12 @@
      Pro não pode ser hospedada num site (a licença da Apple não permite),
      então no Windows e no Android entra a Inter auto-hospedada, a mais
      parecida com ela. Geist Mono só em código. */
-  --font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
+  --font-display: 'Chakra Petch', -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
   --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
   --font-mono: 'Geist Mono', monospace;
-  /* Números em mono do sistema (preço, variação, nota, contadores): cara
-     de terminal, sem baixar fonte. */
-  --font-num: ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  /* Números em Chakra Petch tabular (14/12): geometria técnica nítida em
+     preços, variações, notas e contadores, auto-hospedada. */
+  --font-num: 'Chakra Petch', ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
 
   /* Escala tipográfica -- os tamanhos da Apple: 12, 13, 14, 17, 18, 21,
      24, 32, 48 e 64px. */
@@ -30305,4 +30345,129 @@ main.avaliar-painel .resumo-cards-exemplo .resumo-card {
   html body .tabela-top20 thead th:nth-child(3) { width: 13%; }
   html body .tabela-top20 thead th:nth-child(4) { width: 10%; }
   html body .tabela-top20 thead th:nth-child(5) { width: 10%; }
+}
+
+/* =====================================================================
+   Identidade Grafite & Ouro Tátil (14/12, pedido do usuário):
+   - Wave B: botões primários ouro #F0B90B com borda inferior 3D (#B87B06),
+     botões secundários grafite #262833, pílulas de variação (#16C75E / #F46461)
+     e controles/radios com accent-color ouro.
+   - Wave C: cartões da vitrine com quadro interno escuro (#13141A), títulos e
+     navegação em Chakra Petch, filtros e rodapé clean em #14151B.
+   ===================================================================== */
+
+/* Wave B — Botões primários táteis (ouro #F0B90B + borda inferior 3D) */
+html body :is(.botao-primario, .botao-acao, .avaliar-botao, .comparar-btn-adicionar) {
+  background: var(--ouro);
+  color: var(--texto-sobre-ouro);
+  font-family: var(--font-display);
+  font-weight: 700;
+  border: 0;
+  border-radius: var(--raio);
+  box-shadow: inset 0 -3px 0 var(--ouro-borda);
+  transition: background-color 140ms ease, transform 80ms ease, box-shadow 80ms ease;
+}
+html body :is(.botao-primario, .botao-acao, .avaliar-botao, .comparar-btn-adicionar):hover {
+  background: var(--ouro-claro);
+  color: var(--texto-sobre-ouro);
+}
+html body :is(.botao-primario, .botao-acao, .avaliar-botao, .comparar-btn-adicionar):active {
+  transform: translateY(1px);
+  box-shadow: inset 0 -1px 0 var(--ouro-borda);
+}
+
+/* Wave B — Botões secundários grafite elevado (#262833) */
+html body :is(.botao-contorno, .botao-secundario, header.topo .conta-pill, header.topo .exibicao-pill) {
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--raio);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+}
+html body :is(.botao-contorno, .botao-secundario, header.topo .conta-pill, header.topo .exibicao-pill):hover {
+  background: #2E313F;
+  border-color: #3E4256;
+  color: var(--text-bright);
+}
+html body header.topo .nav-principal a {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+/* Wave B — Pílulas de variação (+5,46% / -16%) e controles ouro */
+html body .icone-tendencia.tendencia-alta,
+html body .destaque-painel-var-alta {
+  background: rgba(22, 199, 94, 0.14);
+  color: var(--positive);
+  font-family: var(--font-num);
+  font-weight: 600;
+  border-radius: 5px;
+  padding: 2px 7px;
+}
+html body .icone-tendencia.tendencia-baixa,
+html body .destaque-painel-var-baixa {
+  background: rgba(244, 100, 97, 0.16);
+  color: var(--danger);
+  font-family: var(--font-num);
+  font-weight: 600;
+  border-radius: 5px;
+  padding: 2px 7px;
+}
+html body input[type="checkbox"],
+html body input[type="radio"] {
+  accent-color: var(--ouro);
+}
+
+/* Wave C — Cartões da vitrine (quadro interno rebaixado + tipografia técnica) */
+html body .grade-cards > .cartao-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+html body .grade-cards > .cartao-item:hover {
+  border-color: var(--border-strong);
+  background: #1D2029;
+}
+html body .grade-cards > .cartao-item .cartao-item-imagem {
+  background-color: var(--surface-sunken);
+  border-radius: var(--raio);
+}
+html body .grade-cards > .cartao-item .cartao-item-nome {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text-bright);
+}
+html body .grade-cards > .cartao-item .cartao-item-preco-valor {
+  font-family: var(--font-num);
+  font-weight: 700;
+  color: var(--text-bright);
+}
+html body .grade-cards > .cartao-item .cartao-item-rodape {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+/* Wave C — Painel de filtros, popovers e rodapé clean em grafite-carvão */
+html body .filtros-mais[open],
+html body .popover-legenda .popover-legenda-conteudo,
+html body .menu-conta .menu-conta-lista,
+html body .toast-notificacao {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+html body footer.rodape {
+  background: var(--chrome-fundo);
+}
+html body footer.rodape .rodape-nav-grupo h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text-bright);
+}
+html body footer.rodape .rodape-nav-grupo a {
+  color: var(--text-muted);
+}
+html body footer.rodape .rodape-nav-grupo a:hover {
+  color: var(--text-bright);
 }
