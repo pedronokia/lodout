@@ -397,3 +397,14 @@ def test_polimento_ondas_12_a_14_hero_topo_rodape_rss_preco_item_e_comparar_mobi
     assert "main.pagina-item .resumo-cards-item .card-valor .num-sep" in css
     item_html = (TEMPLATES / "item.html").read_text(encoding="utf-8")
     assert "{{ item.price_fmt|preco_mono }}" in item_html
+
+
+def test_polimento_ondas_15_a_17_preco_sem_gap_flex_tokens_neutros_e_ranking():
+    css = css_text(STATIC / "style.css")
+    assert "#f1f5f9" not in css.lower()
+    assert ".tabela-top20 thead th:nth-child(2) { width: 40%; }" in css
+    assert "main.pagina-item .resumo-cards-item .card-valor .preco-valor-unico" in css
+    assert '<span class="preco-valor-unico">{{ item.price_fmt|preco_mono }}</span>' in (
+        TEMPLATES / "item.html").read_text(encoding="utf-8")
+    assert '<span class="preco-valor-unico">{{ item.price_fmt|preco_mono }}</span>' in (
+        TEMPLATES / "item_catalogo.html").read_text(encoding="utf-8")

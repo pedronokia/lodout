@@ -8175,7 +8175,7 @@ h3,
 .frequencia strong {
   font-size: var(--fs-sm);
   font-weight: 650;
-  color: #f1f5f9;
+  color: var(--text-bright);
   min-width: 3.5ch;
   text-align: right;
 }
@@ -8307,7 +8307,7 @@ h3,
 .movimento-linha-texto .link-item {
   font-size: var(--fs-xs);
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--text-bright);
   display: block;
   overflow-wrap: anywhere;
   line-height: 1.35;
@@ -8701,7 +8701,7 @@ h3,
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.025) 100%);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 9999px;
-  color: #f1f5f9;
+  color: var(--text-bright);
   font-size: var(--fs-xs);
   font-weight: 500;
   letter-spacing: -0.015em;
@@ -8749,7 +8749,7 @@ h3,
 
 .conta-nome {
   font-weight: 500;
-  color: #f1f5f9;
+  color: var(--text-bright);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
@@ -9060,14 +9060,14 @@ h3,
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 6px;
-  color: #f1f5f9;
+  color: var(--text-bright);
   font-size: var(--fs-xs);
   transition: all 0.15s ease;
 }
 
 .filtros-mais-corpo select option {
   background: var(--surface);
-  color: #f1f5f9;
+  color: var(--text-bright);
 }
 
 .filtros-mais-corpo input[type="number"]:focus,
@@ -9575,7 +9575,7 @@ h3,
   background-size: 14px 14px;
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 9999px;
-  color: #f1f5f9;
+  color: var(--text-bright);
   font-size: var(--fs-xs);
   transition: all 0.18s ease;
 }
@@ -9694,7 +9694,7 @@ h3,
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 9999px;
-  color: #f1f5f9;
+  color: var(--text-bright);
   font-size: var(--fs-2xs);
   cursor: pointer;
   outline: none;
@@ -9713,7 +9713,7 @@ h3,
 
 .conta-ordem select option {
   background: var(--surface);
-  color: #f1f5f9;
+  color: var(--text-bright);
 }
 
 .conta-ferramentas > .como-ler {
@@ -9902,7 +9902,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   padding: 1px 6px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.08);
-  color: #f1f5f9;
+  color: var(--text-bright);
   font-size: var(--fs-2xs);
   font-weight: 600;
   font-family: var(--font-sans);
@@ -30275,8 +30275,12 @@ main.pagina-item section.onde-comprar > p {
      vertical nos cartões do exemplo em /avaliar.
    - Wave 14: motivo dos cartões da vitrine da Home limitado a 2 linhas para
      alinhar os cartões vizinhos; atalhos mobile do Ranking mais compactos. */
+main.pagina-item .resumo-cards-item .card-valor .preco-valor-unico {
+  display: inline;
+  white-space: nowrap;
+}
 main.pagina-item .resumo-cards-item .card-valor .num-sep {
-  margin-inline: -0.22em;
+  margin-inline: -0.15em;
 }
 main.avaliar-painel .resumo-cards-exemplo .resumo-card {
   justify-content: flex-start;
@@ -30293,4 +30297,12 @@ main.avaliar-painel .resumo-cards-exemplo .resumo-card {
   .ranking-atalhos {
     gap: 4px 12px;
   }
+}
+
+/* Wave 17: no Ranking desktop, amplia coluna do nome (40%) sem quebrar o bloco histórico */
+@media screen and (min-width: 641px) {
+  html body .tabela-top20 thead th:nth-child(2) { width: 40%; }
+  html body .tabela-top20 thead th:nth-child(3) { width: 13%; }
+  html body .tabela-top20 thead th:nth-child(4) { width: 10%; }
+  html body .tabela-top20 thead th:nth-child(5) { width: 10%; }
 }
