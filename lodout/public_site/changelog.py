@@ -12,12 +12,14 @@ ENTRADAS = [
         "titulo": "Logo nova e topo mais limpo",
         "itens": [
             "Logo nova: “lodout” em branco, com o “d” e o “o” ligados num traço só; o ícone da aba virou “odo”. O topo ficou mais limpo: sem o “Início” (a logo leva à página inicial) e sem a faixa de preços que rolava embaixo dele.",
+            "Caixas: o número de cada caixa agora diz quantas das skins que ela pode dar (pelos arquivos do jogo, com facas e luvas) o Lodout acompanha, como “12 de 41 skins acompanhadas”. Antes a conta seguia um mapa de nomes que juntava luvas de outras caixas na Caixa de Luvas.",
         ],
         # Desde 14/12 uma entrada pode trazer a versão em inglês (pedido do
         # usuário); sem ela, a entrada aparece em português, com lang="pt-BR".
         "titulo_en": "New logo and a cleaner header",
         "itens_en": [
             "New logo: “lodout” in white, with the “d” and the “o” joined in one stroke; the tab icon is now “odo”. The header is cleaner: no “Home” link (the logo takes you to the home page) and no price ticker scrolling under it.",
+            "Cases: each case’s number now says how many of the skins it can drop (from the game files, knives and gloves included) Lodout tracks, like “12 of 41 skins tracked”. Before, the count followed a name map that put gloves from other cases in the Glove Case.",
         ],
     },
     {

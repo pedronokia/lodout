@@ -1136,9 +1136,19 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   seletores, pílulas, rodapé e botões do item; os controles do topo seguem
   com 32 px visíveis (pedido de 06/12) e ganham área de toque por
   `::before`. Faixa de cotações no celular: 13 px, "Pausar" à direita,
-  esmaecimento de 40 px. /caixas: "skins acompanhadas" conta skins
-  DISTINTAS (`server._skin_distinta`, que tira também "★ StatTrak™ ",
-  unida ao mapa `cases.skins_mapeadas`); antes cada anúncio contava.
+  esmaecimento de 40 px. /caixas: desde 14/12 mostra "N de M skins
+  acompanhadas": M = conteúdo REAL da caixa pelos arquivos do jogo
+  (`server._skins_da_caixa`: skins de arma da coleção em
+  `tradeup_base.json` + facas/luvas da lista rara em `tradeup_raros.json`,
+  normalizadas por `server._skin_distinta`, que tira desgaste, StatTrak™,
+  Souvenir e ★), N = quantas delas estão na coleta. Caixa fora da base
+  não mostra número. Antes contava cada anúncio (até 12/12) e depois o
+  campo `case` do item (13/12), que vem de busca por TRECHO em
+  `cases.case_status` ("Sport Gloves" -> Glove Case juntava luvas da
+  Hydra etc.: Caixa de Luvas 75). Esse trecho segue no rótulo "Caixa" da
+  página de algumas luvas de outras caixas (roda no worker; não mexido).
+  Teste `test_skins_acompanhadas_conta_o_conteudo_real_da_caixa` impede o
+  rótulo sem o "de M".
 - **Conta (13/12, pedido do usuário; `tests/test_account_routes.py`).**
   `/entrar` (`account.entrar`, `templates/entrar.html`, no padrão do
   /avaliar): o que a conta libera, a frase de segurança e o botão dourado

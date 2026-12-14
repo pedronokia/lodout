@@ -810,8 +810,7 @@ TEXTOS = {
     'Maior nota': 'Highest score',
     'Menor preço': 'Lowest price',
     'Mais antigas': 'Oldest first',
-    '{n} skin acompanhada': '{n} tracked skin',
-    '{n} skins acompanhadas': '{n} tracked skins',
+    '{n} de {m} skins acompanhadas': '{n} of {m} skins tracked',
     'Nenhuma caixa corresponde a este filtro.': 'No cases match this filter.',
     'Nenhuma caixa disponível na coleta atual.': 'No cases available in the current scan.',
     'O status do drop reflete a classificação conhecida do jogo e o histórico público de mudanças da Valve. Preços e notas vêm de dados públicos do Mercado da Steam e não são recomendação de compra nem promessa de lucro.': 'Drop status reflects known in-game pools and public Valve update history. Prices and scores come from public Steam Market data and are neither buying advice nor a promise of profit.',
@@ -1063,5 +1062,5 @@ TEXTOS = {
     'Nenhuma venda registrada': 'No sales recorded',
     'Abrir o inventário': 'Open the inventory',
     'Adicionar um item à mão': 'Add an item by hand',
-    "Skins diferentes desta caixa que o Lodout acompanha: cada desgaste e versão (StatTrak™, Souvenir) conta uma vez só. Não é o total do jogo.": "Different skins from this case that Lodout tracks: each wear and version (StatTrak™, Souvenir) counts once. Not the game's total.",
+    "Das {m} skins diferentes que esta caixa pode dar (pelos arquivos do jogo, com facas e luvas), {n} estão na coleta do Lodout. Cada desgaste e versão (StatTrak™, Souvenir) conta uma vez só.": "Of the {m} different skins this case can drop (from the game files, knives and gloves included), {n} are in Lodout's collection. Each wear and version (StatTrak™, Souvenir) counts once.",
 }

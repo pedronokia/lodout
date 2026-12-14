@@ -2213,19 +2213,20 @@ def create_app() -> Flask:
         ) if scan else []
         caixas = [dict(c) for c in candidatos if c.get("category") == "Caixas"]
         descontos = _melhor_desconto_por_item(caixas, minimo_pct=5.0)
-        # Skins DISTINTAS por caixa (13/12): antes cada anúncio contava --
-        # desgaste, StatTrak™ e Souvenir --, e a Caixa de Luvas aparecia com
-        # 131 "skins acompanhadas". Agora "AK-47 | Redline" conta uma vez,
-        # junto com as skins do mapa manual da caixa (`cases`).
-        skins_por_caixa: dict[str, set] = {}
+        # "N de M skins acompanhadas" (14/12): M = skins DIFERENTES que a
+        # caixa pode dar, pelos arquivos do jogo (armas da coleção + facas
+        # e luvas do sorteio raro, `_skins_da_caixa`); N = quantas delas a
+        # coleta acompanha. Antes contava (a) cada anúncio (desgaste,
+        # StatTrak™, Souvenir: 131 na Caixa de Luvas) e depois (b) o campo
+        # `case` do item, que casa nome por trecho ("Sport Gloves" ->
+        # Glove Case) e jogava luvas de outras caixas na de Luvas (75).
+        skins_na_coleta: set[str] = set()
         for item_scan in ((scan or {}).get("results") or []):
             if not isinstance(item_scan, dict):
                 continue
             if item_scan.get("is_container") or item_scan.get("category") == "Caixas":
                 continue
-            cx = item_scan.get("case")
-            if cx:
-                skins_por_caixa.setdefault(cx, set()).add(_skin_distinta(item_scan.get("name") or ""))
+            skins_na_coleta.add(_skin_distinta(item_scan.get("name") or ""))
 
         # Contagem (13/12): só conta como "Drop ativo" o que o registro das
         # caixas diz que está no drop (status "active"). Pacotes de lembrança,
@@ -2248,10 +2249,9 @@ def create_app() -> Flask:
                 cx["caixa_status"] = "outra"
                 total_outras += 1
             cx["caixa_ano"] = st.get("year") or 0
-            cx["caixa_skins_n"] = len(
-                skins_por_caixa.get(nome, set())
-                | {_skin_distinta(k) for k in cases.skins_mapeadas(nome)}
-            )
+            conteudo = _skins_da_caixa(nome)
+            cx["caixa_skins_total"] = len(conteudo) if conteudo else 0
+            cx["caixa_skins_n"] = len(conteudo & skins_na_coleta) if conteudo else 0
             info = descontos.get(nome)
             if info:
                 cx["melhor_loja"] = {
@@ -5648,6 +5648,39 @@ def _skin_base(nome: str) -> str:
             n = n[len(prefixo):]
             break
     return _SUFIXO_DESGASTE_RE.sub("", n).strip().lower()
+
+
+_CONTEUDO_CAIXAS: "dict[str, frozenset] | None" = None
+_CONTEUDO_CAIXAS_LOCK = threading.Lock()
+
+
+def _skins_da_caixa(nome_caixa: str) -> "frozenset | None":
+    """Skins diferentes que a caixa pode dar, pelos arquivos do jogo: as
+    armas da coleção dela (`tradeup_base.json`) e as facas e luvas do
+    sorteio raro (`tradeup_raros.json`; cada fase conta uma vez, pelo
+    nome). Chaves de `_skin_distinta`. None se a caixa não estiver na base
+    (pacotes de lembrança, caixas fora do jogo): melhor não mostrar número
+    do que mostrar um errado. Montado 1x por processo, sob demanda."""
+    global _CONTEUDO_CAIXAS
+    with _CONTEUDO_CAIXAS_LOCK:
+        if _CONTEUDO_CAIXAS is None:
+            from lodout import tradeup_base, tradeup_raros
+            base, raros = tradeup_base.carregar(), tradeup_raros.carregar()
+            por_colecao: dict[str, set] = {}
+            for nome_skin, dados in (base.get("skins") or {}).items():
+                for sid in (dados.get("col") or {}):
+                    por_colecao.setdefault(sid, set()).add(_skin_distinta(nome_skin))
+            listas = raros.get("listas") or {}
+            for sid, info in (raros.get("colecoes") or {}).items():
+                for entrada in listas.get(info.get("lista"), []):
+                    por_colecao.setdefault(sid, set()).add(_skin_distinta(entrada[0]))
+            mapa: dict[str, set] = {}
+            for sid, col in (base.get("colecoes") or {}).items():
+                for cont in col.get("containers") or []:
+                    if cont.get("tipo") == "caixa":
+                        mapa.setdefault(cont.get("nome"), set()).update(por_colecao.get(sid, ()))
+            _CONTEUDO_CAIXAS = {k: frozenset(v) for k, v in mapa.items() if v}
+        return _CONTEUDO_CAIXAS.get(nome_caixa)
 
 
 def _skin_distinta(nome: str) -> str:

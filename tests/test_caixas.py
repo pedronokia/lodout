@@ -175,22 +175,37 @@ def test_drop_ativo_conta_so_o_que_o_registro_diz_estar_no_drop(cliente, monkeyp
     assert html.count('data-caixa-status="outra"') == 2
 
 
-def test_skins_acompanhadas_conta_skins_distintas_nao_anuncios(cliente, monkeypatch):
-    """13/12: o número contava cada anúncio (desgaste, StatTrak™, Souvenir):
-    a Caixa de Luvas aparecia com 131 "skins acompanhadas"."""
-    from lodout import cases
-    itens = [{"name": "Kilowatt Case", "category": "Caixas", "price": 3.0, "score": 60}]
+def test_skins_acompanhadas_conta_o_conteudo_real_da_caixa(cliente, monkeypatch):
+    """14/12: "N de M skins acompanhadas". M vem dos arquivos do jogo (armas
+    da coleção + facas e luvas do sorteio raro) e N é quantas delas estão
+    na coleta, cada desgaste e versão uma vez só. Antes o número contava
+    cada anúncio (131 na Caixa de Luvas) e depois o campo `case` do item,
+    que casava "Sport Gloves" por trecho e jogava luvas de OUTRAS caixas na
+    de Luvas (75)."""
+    total = len(server._skins_da_caixa("Glove Case"))
+    assert total == 41                         # 17 armas + 24 luvas
+    assert len(server._skins_da_caixa("Shadow Case")) == 29
+    assert server._skins_da_caixa("Caixa que não existe") is None
+    itens = [{"name": "Glove Case", "category": "Caixas", "price": 3.0, "score": 60}]
     variantes = [
-        "AK-47 | Inheritance (Factory New)", "AK-47 | Inheritance (Field-Tested)",
-        "StatTrak™ AK-47 | Inheritance (Minimal Wear)",
-        "★ Kukri Knife | Fade (Factory New)", "★ StatTrak™ Kukri Knife | Fade (Minimal Wear)",
-        "M4A1-S | Black Lotus (Field-Tested)",
+        # Glove Case: 2 skins de arma e 1 luva, em várias versões.
+        "M4A4 | Buzz Kill (Factory New)", "StatTrak™ M4A4 | Buzz Kill (Minimal Wear)",
+        "USP-S | Cyrex (Field-Tested)",
+        "★ Sport Gloves | Pandora's Box (Field-Tested)",
+        "★ Sport Gloves | Pandora's Box (Minimal Wear)",
+        # Luva de OUTRA caixa (Hydra), com "case" errado: não conta.
+        "★ Sport Gloves | Vice (Field-Tested)",
+        # Skin de outra caixa: não conta.
+        "AK-47 | Redline (Field-Tested)",
     ]
-    resultados = [{"name": n, "case": "Kilowatt Case", "category": "Rifles"} for n in variantes]
+    resultados = [{"name": n, "case": "Glove Case", "category": "Rifles"} for n in variantes]
     monkeypatch.setattr(server.scan_store, "load_last_scan", lambda: {"ts": 0, "results": resultados})
     monkeypatch.setattr(server, "_candidatos_filtrados", lambda *a, **k: [dict(i) for i in itens])
-    monkeypatch.setattr(cases, "skins_mapeadas", lambda nome: ["AK-47 | Inheritance", "Glock-18 | Block-18"])
     html = cliente.get("/caixas").get_data(as_text=True)
-    # Inheritance, Kukri Fade, Black Lotus e Block-18 (do mapa): 4 skins.
-    assert "4 skins acompanhadas" in html
-    assert "6 skins acompanhadas" not in html
+    assert f"3 de {total} skins acompanhadas" in html
+    assert "pelos arquivos do jogo" in html
+    # O rótulo nunca mais aparece sem o total da caixa ao lado.
+    import re
+    assert not re.search(r"\d+ skins? acompanhadas?<", html.replace(f"3 de {total} skins acompanhadas<", ""))
+
+
