@@ -30855,13 +30855,14 @@ html body .grade-cards > .cartao-item {
   gap: 8px;
   background: #191B20;
   border-color: #22242C;
+  border-top: 2px solid var(--rar-cor, #22242C);
   border-radius: 8px;
-  border-top-width: 2px;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 html body .grade-cards > .cartao-item:hover {
   transform: translateY(-2px);
   border-color: #323644;
+  border-top-color: var(--rar-cor, #323644);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
 }
 html body .grade-cards > .cartao-item .cartao-item-imagem {
@@ -30869,7 +30870,7 @@ html body .grade-cards > .cartao-item .cartao-item-imagem {
   height: 146px;
   min-height: 146px;
   padding: 26px 10px 10px;
-  background: #131419;
+  background: radial-gradient(62% 58% at 50% 52%, color-mix(in srgb, var(--rar-cor, transparent) 24%, transparent), transparent 72%), #131419;
   border: 0;
   border-radius: 6px;
   display: flex;
