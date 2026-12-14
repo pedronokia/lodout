@@ -25,6 +25,70 @@
    é manual: permite trocar o arquivo no futuro sem depender do cache
    de 1 ano do /static. */
 @font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/barlow-semi-condensed-latin-400-normal.woff2?v=1") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/barlow-semi-condensed-latin-ext-400-normal.woff2?v=1") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/barlow-semi-condensed-latin-500-normal.woff2?v=1") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/barlow-semi-condensed-latin-ext-500-normal.woff2?v=1") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/barlow-semi-condensed-latin-600-normal.woff2?v=1") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/barlow-semi-condensed-latin-ext-600-normal.woff2?v=1") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/barlow-semi-condensed-latin-700-normal.woff2?v=1") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("fonts/barlow-semi-condensed-latin-ext-700-normal.woff2?v=1") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
   font-family: "Chakra Petch";
   src: url("fonts/chakra-petch-latin-500-normal.woff2?v=1") format("woff2");
   font-weight: 500;
@@ -256,12 +320,12 @@
      Pro não pode ser hospedada num site (a licença da Apple não permite),
      então no Windows e no Android entra a Inter auto-hospedada, a mais
      parecida com ela. Geist Mono só em código. */
-  --font-display: 'Chakra Petch', -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
+  --font-display: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
+  --font-sans: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
   --font-mono: 'Geist Mono', monospace;
-  /* Números em Chakra Petch tabular (14/12): geometria técnica nítida em
-     preços, variações, notas e contadores, auto-hospedada. */
-  --font-num: 'Chakra Petch', ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+  /* Números em Barlow Semi Condensed tabular (14/12): grotesca semi-condensada
+     limpa e compacta em preços, variações, notas e contadores, auto-hospedada. */
+  --font-num: 'Barlow Semi Condensed', ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
 
   /* Escala tipográfica -- os tamanhos da Apple: 12, 13, 14, 17, 18, 21,
      24, 32, 48 e 64px. */
@@ -30787,23 +30851,27 @@ html body .pagina-inicial p.status-coleta {
   }
 }
 html body .grade-cards > .cartao-item {
-  padding: 10px;
+  padding: 8px;
   gap: 8px;
-  border-radius: 10px;
+  background: #191B20;
+  border-color: #22242C;
+  border-radius: 8px;
   border-top-width: 2px;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 html body .grade-cards > .cartao-item:hover {
   transform: translateY(-2px);
-  border-color: #353B4E;
+  border-color: #323644;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
 }
 html body .grade-cards > .cartao-item .cartao-item-imagem {
   position: relative;
   height: 146px;
   min-height: 146px;
-  padding: 26px 10px 12px;
-  border-radius: 7px;
+  padding: 26px 10px 10px;
+  background: #131419;
+  border: 0;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -30831,13 +30899,13 @@ html body .grade-cards > .cartao-item .cartao-item-topo-meta {
   position: absolute;
   top: 8px;
   left: 10px;
-  right: 48px;
+  right: 44px;
   font-family: var(--font-display);
   font-size: var(--fs-2xs);
-  font-weight: 600;
-  letter-spacing: 0.045em;
+  font-weight: 700;
+  letter-spacing: 0.015em;
   text-transform: uppercase;
-  color: #9DA5B4;
+  color: #9FA6B5;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -30868,15 +30936,15 @@ html body .grade-cards > .cartao-item .cartao-item-comparar-alvo:has(:checked) {
   border-color: rgba(255, 255, 255, 0.18);
 }
 html body .grade-cards > .cartao-item .cartao-item-corpo {
-  padding: 2px 3px 0;
+  padding: 4px 4px 0;
   gap: 2px;
 }
 html body .grade-cards > .cartao-item .cartao-item-arma {
   display: block;
   font-family: var(--font-display);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 500;
-  color: #8E96A8;
+  color: #8B92A5;
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
@@ -30887,8 +30955,9 @@ html body .grade-cards > .cartao-item .cartao-item-nome {
   font-family: var(--font-display);
   font-size: var(--fs-md);
   font-weight: 700;
-  color: var(--text-bright);
-  line-height: 1.22;
+  color: #FFFFFF;
+  line-height: 1.2;
+  min-height: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -30898,17 +30967,19 @@ html body .grade-cards > .cartao-item .cartao-item-preco {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 7px 0 4px;
+  gap: 8px;
+  margin: 6px 0 6px;
 }
 html body .grade-cards > .cartao-item .cartao-item-preco-valor {
   font-size: var(--fs-md);
   font-weight: 700;
+  color: #FFFFFF;
   line-height: 1.15;
 }
 html body .grade-cards > .cartao-item .icone-tendencia {
-  font-size: var(--fs-2xs);
-  padding: 2px 6px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 1px 6px;
   line-height: 1.25;
   border-radius: 5px;
 }
@@ -30918,8 +30989,8 @@ html body .grade-cards > .cartao-item .cartao-item-rodape {
   justify-content: space-between;
   gap: 8px;
   margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px solid #242836;
+  padding-top: 7px;
+  border-top: 1px solid #22242C;
 }
 html body .grade-cards > .cartao-item .cartao-item-rodape .botao-favorito {
   width: 28px;
@@ -30937,13 +31008,13 @@ html body .grade-cards > .cartao-item .cartao-item-rodape .botao-favorito:hover 
 }
 html body .grade-cards > .cartao-item .cartao-item-mais-info {
   font-family: var(--font-display);
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  color: #9CA3B2;
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: #8E95A5;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   margin-left: auto;
   white-space: nowrap;
   transition: color 0.14s ease;
