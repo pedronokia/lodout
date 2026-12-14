@@ -355,5 +355,6 @@ def test_polimento_ondas_13_12_paleta_neutra_mono_conta_e_mobile():
     assert "html body .simulador-unico .simulador-metrica-card.card-destaque-lucro" in css
     # Wave 3: rodapé livre da barra inferior mobile + 3 KPIs em /capsulas + /avaliar mono
     assert "padding-bottom: calc(80px + env(safe-area-inset-bottom));" in css
-    assert "section.caixas-resumo:has(> .caixas-kpi:nth-child(3):last-child)" in css
+    assert "section.caixas-resumo:not(#_):has(> .caixas-kpi:nth-child(3):last-child)" in css
+    assert "html body .pagina-status .hero-acoes a.home-hero-link-acao" in css
     assert "main.avaliar-painel :is(.avaliar-resumo, .avaliar-exemplo) .card-valor" in css

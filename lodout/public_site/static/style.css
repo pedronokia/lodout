@@ -30275,15 +30275,15 @@ main.avaliar-painel :is(.avaliar-resumo, .avaliar-exemplo) .card-valor {
   html body footer.rodape {
     padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
-  html body main > section.caixas-resumo:has(> .caixas-kpi:nth-child(3):last-child) {
+  html body main > section.caixas-resumo:not(#_):has(> .caixas-kpi:nth-child(3):last-child) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
-  html body main.pagina-status .hero-acoes {
+  html body .pagina-status .hero-acoes {
     flex-wrap: wrap;
     gap: 8px;
   }
-  html body main.pagina-status .hero-acoes a.home-hero-link-acao {
+  html body .pagina-status .hero-acoes a.home-hero-link-acao {
     white-space: nowrap;
   }
   html body .comparar-btn-adicionar {
