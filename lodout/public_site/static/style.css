@@ -31247,7 +31247,7 @@ html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-card
   background: transparent;
   padding: 16px 18px;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: center;
   justify-content: center;
   text-align: center;
@@ -31615,7 +31615,7 @@ html body main.pagina-status .status-selo-ponto {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--good);
+  background: var(--positive);
 }
 html body main.pagina-status .status-selo-geral.atrasada .status-selo-ponto {
   background: var(--warn);
@@ -31623,7 +31623,7 @@ html body main.pagina-status .status-selo-geral.atrasada .status-selo-ponto {
 html body main.pagina-status section.status-hero-card {
   background: #191B20;
   border: 1px solid #22242C;
-  border-top: 2px solid var(--good);
+  border-top: 2px solid var(--positive);
   border-radius: 8px;
   overflow: hidden;
   margin: 0 0 18px;
@@ -31650,8 +31650,8 @@ html body main.pagina-status .status-hero-indicador {
   height: 14px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: var(--good);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--good) 16%, transparent);
+  background: var(--positive);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--positive) 16%, transparent);
 }
 html body main.pagina-status .status-hero-indicador.atrasada {
   background: var(--warn);
@@ -31693,7 +31693,7 @@ html body main.pagina-status .resumo-cards.resumo-cards-status > .card {
   background: transparent;
   padding: 16px 18px;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: center;
   justify-content: center;
   text-align: center;
@@ -31738,8 +31738,8 @@ html body main.pagina-status .status-coletas-pill {
   font-weight: 600;
   padding: 3px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--good) 14%, transparent);
-  color: var(--good);
+  background: color-mix(in srgb, var(--positive) 14%, transparent);
+  color: var(--positive);
 }
 html body main.pagina-status .status-ciclos-trilho {
   background: #131419;

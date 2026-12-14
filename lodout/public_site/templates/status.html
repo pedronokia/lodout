@@ -44,7 +44,7 @@
 
     <div class="status-cabecalho-topo">
       <h1 class="status-pagina-titulo">Status</h1>
-      <span class="status-selo-geral {{ 'atrasada' if frescor_atrasada else 'ok' }}"><span class="status-selo-ponto" aria-hidden="true"></span>{{ t('Preços atrasados') if frescor_atrasada else t('Operando normalmente') }}</span>
+      <span class="status-selo-geral {{ 'atrasada cabecalho-status-badge-atrasada' if frescor_atrasada else 'ok' }}"><span class="status-selo-ponto" aria-hidden="true"></span>{{ t('Preços atrasados') if frescor_atrasada else t('Operando normalmente') }}</span>
     </div>
 
     {# ── 1. BANNER DE SAÚDE + BARRA DE 4 KPIS UNIFICADOS ── #}
@@ -68,14 +68,14 @@
       {% endif %}
 
       <section class="resumo-cards resumo-cards-status" aria-label="{{ t('Indicadores do sistema') }}">
-        <div class="card"><span class="card-valor">{% set _no_ar = no_ar_desde_txt|trad %}{{ ("for " ~ _no_ar[:-4]) if idioma == "en" and _no_ar and _no_ar.endswith(" ago") else _no_ar }}</span><span class="card-label">{{ t('No ar') }}</span></div>
+        <div class="card"><span class="card-label">{{ t('No ar') }}</span><span class="card-valor">{% set _no_ar = no_ar_desde_txt|trad %}{{ ("for " ~ _no_ar[:-4]) if idioma == "en" and _no_ar and _no_ar.endswith(" ago") else _no_ar }}</span></div>
         {% if rodada_top and fonte_precos() != "skinstrack" %}
-        <div class="card"><span class="card-valor">{{ (top20_quando or rodada_top.quando)|trad }}</span><span class="card-label">{{ t('Última atualização do Top 20') }}</span></div>
+        <div class="card"><span class="card-label">{{ t('Última atualização do Top 20') }}</span><span class="card-valor">{{ (top20_quando or rodada_top.quando)|trad }}</span></div>
         {% endif %}
         {% if numeros %}
-        <div class="card"><span class="card-valor">{{ numeros.na_lista|milhar }}</span><span class="card-label">{{ t('Itens com nota') }}</span></div>
+        <div class="card"><span class="card-label">{{ t('Itens com nota') }}</span><span class="card-valor">{{ numeros.na_lista|milhar }}</span></div>
         {% if numeros.acompanhados %}
-        <div class="card"><span class="card-valor">{{ numeros.acompanhados|milhar }}</span><span class="card-label">{{ t('Skins no catálogo') }}</span></div>
+        <div class="card"><span class="card-label">{{ t('Skins no catálogo') }}</span><span class="card-valor">{{ numeros.acompanhados|milhar }}</span></div>
         {% endif %}
         {% endif %}
       </section>
