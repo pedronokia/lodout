@@ -31581,6 +31581,251 @@ html body main.pagina-item .item-veja-info {
   }
 }
 
+/* =====================================================================
+   Página /status enxuta (14/12, mockup aprovado pelo usuário):
+   1. Banner operacional + barra de 4 KPIs unificados
+   2. Card de saúde das últimas coletas (barra visual limpa)
+   3. Detalhes recolhidos em 2 gavetas (<details>)
+   ===================================================================== */
+html body main.pagina-status .status-cabecalho-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 16px;
+}
+html body main.pagina-status .status-pagina-titulo {
+  margin: 0;
+  font-size: clamp(1.7rem, 2.8vw, 2.25rem);
+  line-height: 1.1;
+}
+html body main.pagina-status .status-selo-geral {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  background: #191B20;
+  border: 1px solid #22242C;
+  color: var(--text);
+}
+html body main.pagina-status .status-selo-ponto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+}
+html body main.pagina-status .status-selo-geral.atrasada .status-selo-ponto {
+  background: var(--warn);
+}
+html body main.pagina-status section.status-hero-card {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-top: 2px solid var(--good);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 0 0 18px;
+}
+html body main.pagina-status section.status-hero-card.status-hero-atrasada {
+  border-top-color: var(--warn);
+}
+html body main.pagina-status .status-hero-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+}
+html body main.pagina-status .status-hero-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+html body main.pagina-status .status-hero-indicador {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--good);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--good) 16%, transparent);
+}
+html body main.pagina-status .status-hero-indicador.atrasada {
+  background: var(--warn);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--warn) 16%, transparent);
+}
+html body main.pagina-status .status-hero-estado {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+html body main.pagina-status .status-hero-sub {
+  margin: 3px 0 0;
+  font-size: var(--fs-xs);
+  color: #8E95A5;
+}
+html body main.pagina-status .status-hero-card > .status-resumo {
+  margin: 0;
+  padding: 10px 24px;
+  border-top: 1px solid #22242C;
+  background: color-mix(in srgb, var(--warn) 8%, #14151B);
+  font-size: var(--fs-xs);
+  color: var(--text);
+}
+html body main.pagina-status .resumo-cards.resumo-cards-status {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #22242C;
+  background: #14151B;
+}
+html body main.pagina-status .resumo-cards.resumo-cards-status > .card {
+  border: 0;
+  border-right: 1px solid #22242C;
+  border-radius: 0;
+  background: transparent;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 3px;
+  box-shadow: none;
+}
+html body main.pagina-status .resumo-cards.resumo-cards-status > .card:last-child {
+  border-right: 0;
+}
+html body main.pagina-status .resumo-cards.resumo-cards-status .card-valor {
+  font-family: var(--font-num);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: #FFFFFF;
+}
+html body main.pagina-status .resumo-cards.resumo-cards-status .card-label {
+  font-size: var(--fs-2xs);
+  color: #8E95A5;
+  text-transform: none;
+}
+html body main.pagina-status section.status-coletas-card {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin: 0 0 18px;
+}
+html body main.pagina-status .status-coletas-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+html body main.pagina-status .status-coletas-titulo {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+html body main.pagina-status .status-coletas-pill {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--good);
+}
+html body main.pagina-status .status-ciclos-trilho {
+  background: #131419;
+  border: 1px solid #22242C;
+  border-radius: 7px;
+  padding: 14px 16px;
+}
+html body main.pagina-status .status-ciclos-trilho .saude-ciclos {
+  margin: 0;
+  height: 46px;
+  gap: 6px;
+}
+html body main.pagina-status .status-ciclos-trilho .saude-ciclo {
+  border-radius: 4px;
+}
+html body main.pagina-status .saude-ciclos-eixo {
+  margin-top: 8px;
+  font-size: var(--fs-2xs);
+  color: #7D8496;
+}
+html body main.pagina-status .saude-ciclos-legenda {
+  margin: 10px 0 0;
+  justify-content: center;
+  font-size: var(--fs-2xs);
+  color: #8E95A5;
+}
+html body main.pagina-status .status-gavetas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+html body main.pagina-status details.item-gaveta {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 8px;
+  overflow: hidden;
+}
+html body main.pagina-status details.item-gaveta > summary.item-gaveta-titulo {
+  cursor: pointer;
+  list-style: none;
+  padding: 13px 18px;
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-bright);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background-color 0.14s ease;
+}
+html body main.pagina-status details.item-gaveta > summary.item-gaveta-titulo::-webkit-details-marker {
+  display: none;
+}
+html body main.pagina-status details.item-gaveta > summary.item-gaveta-titulo::before {
+  content: "▸";
+  color: #8E95A5;
+  font-size: var(--fs-sm);
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+html body main.pagina-status details.item-gaveta[open] > summary.item-gaveta-titulo::before {
+  transform: rotate(90deg);
+  color: var(--ouro);
+}
+html body main.pagina-status details.item-gaveta > summary.item-gaveta-titulo:hover {
+  background: #1E2028;
+}
+html body main.pagina-status details.item-gaveta .item-gaveta-corpo {
+  padding: 14px 18px 18px;
+  border-top: 1px solid #22242C;
+}
+@media screen and (max-width: 640px) {
+  html body main.pagina-status .status-hero-topo {
+    padding: 16px;
+  }
+  html body main.pagina-status .resumo-cards.resumo-cards-status {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html body main.pagina-status .resumo-cards.resumo-cards-status > .card {
+    border-bottom: 1px solid #22242C;
+  }
+  html body main.pagina-status section.status-coletas-card {
+    padding: 16px;
+  }
+}
+
 /* Barra Buscar | Filtros no topo: retirar fundo cinza do botão Filtros */
 html body header.topo .topo-busca-grupo .botao-filtro-topo {
   background: transparent;

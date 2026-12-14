@@ -35,101 +35,131 @@
     </div>
   </header>
 
-  <main id="conteudo">
+  <main id="conteudo" class="pagina-status">
     {% include "partials/_aviso_idioma.html" %}
-    {% from "partials/_hero_base.html" import hero_centered %}
     {% from "partials/_numeros_coleta.html" import rotulo_frescor, explica_numeros %}
-    {#- Um rótulo só para a idade dos preços, igual ao da home (11/12,
-        auditoria de confiança: o selo dizia que os preços estavam em dia com a coleta de
-        15 h atrás). -#}
     {% set frescor_atrasada = frescor.atrasada if frescor else coleta_atrasada %}
     {% set frescor_quando = frescor.quando if frescor else coleta_quando %}
     {% set frescor_rotulo = (rotulo_frescor(frescor)|string|trim) if frescor else (t('Coleta completa de preços {quando}', quando=coleta_quando|trad) if coleta_quando else t('Ainda não há coleta completa de preços')) %}
-    {{ hero_centered(
-    title="Status",
-    subtitle=t("A coleta de preços, inclusive quando falha."),
-    eyebrow=t("Transparência"),
-    image=none,
-    badge=none,
-    actions=[
-        {'label': t('Ver itens com nota'), 'href': url_for('index'), 'icon': 'seta-direita', 'class': 'home-hero-link-acao'},
-        {'label': t('Como funciona'), 'href': url_for('metodo'), 'class': 'home-hero-link-acao'}
-    ],
-    status_badge={'atrasada': frescor_atrasada, 'label': frescor_rotulo},
-    variant="status",
-    classes_extra="pagina-status",
-) }}
-    {# Uma frase com a história, antes dos números (crítica 29/11). #}
-    {% if frescor_atrasada and frescor_quando %}
-    {% set tentativa = ciclos[0] if ciclos else None %}
-    <p class="status-resumo">{{ t('Os preços do site foram atualizados pela última vez {quando}.', quando=frescor_quando|trad) }}{% if tentativa and not tentativa.itens %} {{ t('A última tentativa ({quando}) não trouxe preços novos.', quando=tentativa.quando|trad) }}{% endif %} {{ t('Enquanto isso, o site mostra os valores guardados e avisa o atraso nas páginas.') }}</p>
-    {% endif %}
-    <section class="resumo-cards resumo-cards-status">
-      <div class="card"><span class="card-label">{{ t('No ar') }}</span><span class="card-valor">{% set _no_ar = no_ar_desde_txt|trad %}{{ ("for " ~ _no_ar[:-4]) if idioma == "en" and _no_ar and _no_ar.endswith(" ago") else _no_ar }}</span></div>
-      {% if rodada_top and fonte_precos() != "skinstrack" %}<div class="card"><span class="card-label">{{ t('Última atualização do Top 20') }}</span><span class="card-valor">{{ (top20_quando or rodada_top.quando)|trad }}</span></div>{% endif %}
+
+    <div class="status-cabecalho-topo">
+      <h1 class="status-pagina-titulo">Status</h1>
+      <span class="status-selo-geral {{ 'atrasada' if frescor_atrasada else 'ok' }}"><span class="status-selo-ponto" aria-hidden="true"></span>{{ t('Preços atrasados') if frescor_atrasada else t('Operando normalmente') }}</span>
+    </div>
+
+    {# ── 1. BANNER DE SAÚDE + BARRA DE 4 KPIS UNIFICADOS ── #}
+    <section class="status-hero-card{{ ' status-hero-atrasada' if frescor_atrasada else '' }}" aria-label="{{ t('Resumo do status') }}">
+      <div class="status-hero-topo">
+        <div class="status-hero-info">
+          <span class="status-hero-indicador {{ 'atrasada' if frescor_atrasada else 'ok' }}" aria-hidden="true"></span>
+          <div class="status-hero-texto">
+            <h2 class="status-hero-estado">{{ t('Preços atrasados') if frescor_atrasada else t('Sistema operacional') }}</h2>
+            <p class="status-hero-sub">{{ frescor_rotulo }} · {{ t('A coleta de preços, inclusive quando falha.') }}</p>
+          </div>
+        </div>
+        <div class="status-hero-acoes">
+          <a class="botao-contorno" href="{{ url_for('index') }}">{{ t('Ver itens com nota') }} <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      {% if frescor_atrasada and frescor_quando %}
+      {% set tentativa = ciclos[0] if ciclos else None %}
+      <p class="status-resumo">{{ t('Os preços do site foram atualizados pela última vez {quando}.', quando=frescor_quando|trad) }}{% if tentativa and not tentativa.itens %} {{ t('A última tentativa ({quando}) não trouxe preços novos.', quando=tentativa.quando|trad) }}{% endif %} {{ t('Enquanto isso, o site mostra os valores guardados e avisa o atraso nas páginas.') }}</p>
+      {% endif %}
+
+      <section class="resumo-cards resumo-cards-status" aria-label="{{ t('Indicadores do sistema') }}">
+        <div class="card"><span class="card-valor">{% set _no_ar = no_ar_desde_txt|trad %}{{ ("for " ~ _no_ar[:-4]) if idioma == "en" and _no_ar and _no_ar.endswith(" ago") else _no_ar }}</span><span class="card-label">{{ t('No ar') }}</span></div>
+        {% if rodada_top and fonte_precos() != "skinstrack" %}
+        <div class="card"><span class="card-valor">{{ (top20_quando or rodada_top.quando)|trad }}</span><span class="card-label">{{ t('Última atualização do Top 20') }}</span></div>
+        {% endif %}
+        {% if numeros %}
+        <div class="card"><span class="card-valor">{{ numeros.na_lista|milhar }}</span><span class="card-label">{{ t('Itens com nota') }}</span></div>
+        {% if numeros.acompanhados %}
+        <div class="card"><span class="card-valor">{{ numeros.acompanhados|milhar }}</span><span class="card-label">{{ t('Skins no catálogo') }}</span></div>
+        {% endif %}
+        {% endif %}
+      </section>
     </section>
 
-    {% if numeros %}
-    <h2 class="secao-titulo" id="titulo-numeros">{{ t('O que cada número conta') }}</h2>
-    <div class="status-numeros">
-      <p class="status-numeros-frescor{{ ' status-numeros-atrasada' if frescor_atrasada else '' }}">{{ frescor_rotulo }}.</p>
-      {{ explica_numeros(numeros) }}
-    </div>
-    {% endif %}
+    {# ── 2. SAÚDE DAS ÚLTIMAS COLETAS ── #}
+    <section class="card status-coletas-card" aria-labelledby="titulo-ultimas-coletas">
+      <div class="status-coletas-topo">
+        <h2 class="secao-titulo status-coletas-titulo" id="titulo-ultimas-coletas">{{ t('Últimas coletas de preços') }}</h2>
+        {% if ciclos and ciclos_sucesso_txt %}
+        <span class="status-coletas-pill">{{ ciclos_sucesso_txt|trad }}</span>
+        {% endif %}
+      </div>
 
-    <h2 class="secao-titulo">{{ t('Últimas coletas de preços') }}</h2>
-    {% if estado_scan.rodando %}
-    <div class="card estado-scan">
-      <p class="estado-scan-titulo"><span class="estado-scan-ponto" aria-hidden="true"></span><span>{{ th('Coleta em andamento: item <strong>{i} de {n}</strong>', i=estado_scan.indice, n=estado_scan.total) }}{% if estado_scan.faltam_txt %}{{ t(', termina em {quando}', quando=estado_scan.faltam_txt) }}{% endif %}.</span></p>
-      <progress class="estado-scan-barra" value="{{ estado_scan.indice }}" max="{{ estado_scan.total }}" aria-label="{{ t('Progresso da coleta: {i} de {n} itens', i=estado_scan.indice, n=estado_scan.total) }}"></progress>
-      <p class="status-muted">{{ th('Agora: {v1}. Os preços mudam no site ao fim da coleta.', v1=estado_scan.item_fmt) }}</p>
-    </div>
-    {% endif %}
-    {#- Só a barra visual das últimas coletas (05/12, pedido do usuário:
-        "Deixar só a barra sem esses textos ai"), mantendo o resumo no
-        aria-label da barra e o detalhe por coleta na tabela abaixo. #}
+      {% if estado_scan.rodando %}
+      <div class="estado-scan status-scan-ativo">
+        <p class="estado-scan-titulo"><span class="estado-scan-ponto" aria-hidden="true"></span><span>{{ th('Coleta em andamento: item <strong>{i} de {n}</strong>', i=estado_scan.indice, n=estado_scan.total) }}{% if estado_scan.faltam_txt %}{{ t(', termina em {quando}', quando=estado_scan.faltam_txt) }}{% endif %}.</span></p>
+        <progress class="estado-scan-barra" value="{{ estado_scan.indice }}" max="{{ estado_scan.total }}" aria-label="{{ t('Progresso da coleta: {i} de {n} itens', i=estado_scan.indice, n=estado_scan.total) }}"></progress>
+        <p class="status-muted">{{ th('Agora: {v1}. Os preços mudam no site ao fim da coleta.', v1=estado_scan.item_fmt) }}</p>
+      </div>
+      {% endif %}
 
-    {% if ciclos %}
-    <div class="saude-ciclos" role="img" aria-label="{{ ciclos_sucesso_txt|trad }}">
-      {% for c in ciclos|reverse %}
-      <span class="saude-ciclo saude-ciclo-{{ 'ok' if c.sucesso else 'falha' }}" title="{{ c.quando_exato }} · {{ t('Sucesso') if c.sucesso else t('Sem preços novos') }}"></span>
-      {% endfor %}
-    </div>
-    {#- Legenda da barra (11/12): eixo do tempo e o que cada cor quer dizer.
-        "Sem preços novos" em âmbar, não vermelho: o site segue no ar com os
-        preços guardados. -#}
-    <div class="saude-ciclos-eixo" aria-hidden="true"><span>{{ t('Mais antiga') }}</span><span>{{ t('Mais recente') }}</span></div>
-    <ul class="saude-ciclos-legenda">
-      <li><span class="saude-legenda-cor saude-ciclo-ok" aria-hidden="true"></span>{{ t('Sucesso: preços novos no site') }}</li>
-      <li><span class="saude-legenda-cor saude-ciclo-falha" aria-hidden="true"></span>{{ t('Sem preços novos: a coleta rodou, mas o site seguiu com os preços guardados') }}</li>
-    </ul>
-
-    <p class="dica-rolagem-tabela dica-rolagem-tabela-status">{{ t('Deslize a tabela para ver mais colunas.') }}</p>
-    <div class="tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Tabela das últimas coletas de preços, com rolagem lateral') }}">
-    <table role="grid" class="tabela-candidatos tabela-status">
-      <thead>
-        <tr role="row">
-          <th role="columnheader" scope="col">{{ t('Quando') }}</th>
-          <th role="columnheader" scope="col">{{ t('Itens da coleta completa') }}</th>
-          <th role="columnheader" scope="col">{{ t('Resultado') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for c in ciclos %}
-        <tr role="row">
-          <td role="cell" class="status-col-quando" data-label="{{ t('Quando') }}"><time datetime="{{ c.quando_iso }}" title="{{ c.quando|trad }}">{{ c.quando_exato }}</time></td>
-          <td role="cell" class="status-col-itens" data-label="{{ t('Itens da coleta completa') }}">{{ c.itens }}{% if c.alvos %} {{ t('de') }} {{ c.alvos }}{% endif %}{% if c.mantidos %} <span class="status-muted" title="{{ t('Itens que não vieram nesta coleta e ficaram com o preço anterior') }}">{{ t('(+{n} mantidos)', n=c.mantidos) }}</span>{% endif %}</td>
-          <td role="cell" class="status-col-resultado" data-label="{{ t('Resultado') }}"><span class="selo-resultado {{ 'ok' if c.sucesso else 'falha' }}">{% if c.sucesso %}{{ t('Sucesso') }}{% else %}{{ t('Sem preços novos') }}{% endif %}</span></td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    </div>
-    {% if ciclos|selectattr('mantidos')|list %}<p class="status-nota-tabela">{{ t('“Mantidos” são itens que não vieram numa coleta: eles ficam com o preço anterior, com a data dele, até a próxima coleta trazer um novo.') }}</p>{% endif %}
-    {% else %}
+      {% if ciclos %}
+      <div class="status-ciclos-trilho">
+        <div class="saude-ciclos" role="img" aria-label="{{ ciclos_sucesso_txt|trad }}">
+          {% for c in ciclos|reverse %}
+          <span class="saude-ciclo saude-ciclo-{{ 'ok' if c.sucesso else 'falha' }}" title="{{ c.quando_exato }} · {{ t('Sucesso') if c.sucesso else t('Sem preços novos') }}"></span>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="saude-ciclos-eixo" aria-hidden="true"><span>{{ t('Mais antiga') }}</span><span>{{ t('Mais recente') }}</span></div>
+      <ul class="saude-ciclos-legenda">
+        <li><span class="saude-legenda-cor saude-ciclo-ok" aria-hidden="true"></span>{{ t('Sucesso: preços novos no site') }}</li>
+        <li><span class="saude-legenda-cor saude-ciclo-falha" aria-hidden="true"></span>{{ t('Sem preços novos: a coleta rodou, mas o site seguiu com os preços guardados') }}</li>
+      </ul>
+      {% else %}
       <p class="status status-vazio">{{ t('Ainda não há histórico de coletas registrado.') }}</p>
-    {% endif %}
+      {% endif %}
+    </section>
 
+    {# ── 3. DETALHES EM GAVETAS RECOLHIDAS (1 CLIQUE) ── #}
+    <div class="status-gavetas">
+      {% if ciclos %}
+      <details class="item-gaveta" id="gaveta-historico-coletas">
+        <summary class="item-gaveta-titulo">{{ t('Histórico completo de coletas ({n})', n=ciclos|length) }}</summary>
+        <div class="item-gaveta-corpo">
+          <p class="dica-rolagem-tabela dica-rolagem-tabela-status">{{ t('Deslize a tabela para ver mais colunas.') }}</p>
+          <div class="tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Tabela das últimas coletas de preços, com rolagem lateral') }}">
+            <table role="grid" class="tabela-candidatos tabela-status">
+              <thead>
+                <tr role="row">
+                  <th role="columnheader" scope="col">{{ t('Quando') }}</th>
+                  <th role="columnheader" scope="col">{{ t('Itens da coleta completa') }}</th>
+                  <th role="columnheader" scope="col">{{ t('Resultado') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for c in ciclos %}
+                <tr role="row">
+                  <td role="cell" class="status-col-quando" data-label="{{ t('Quando') }}"><time datetime="{{ c.quando_iso }}" title="{{ c.quando|trad }}">{{ c.quando_exato }}</time></td>
+                  <td role="cell" class="status-col-itens" data-label="{{ t('Itens da coleta completa') }}">{{ c.itens }}{% if c.alvos %} {{ t('de') }} {{ c.alvos }}{% endif %}{% if c.mantidos %} <span class="status-muted" title="{{ t('Itens que não vieram nesta coleta e ficaram com o preço anterior') }}">{{ t('(+{n} mantidos)', n=c.mantidos) }}</span>{% endif %}</td>
+                  <td role="cell" class="status-col-resultado" data-label="{{ t('Resultado') }}"><span class="selo-resultado {{ 'ok' if c.sucesso else 'falha' }}">{% if c.sucesso %}{{ t('Sucesso') }}{% else %}{{ t('Sem preços novos') }}{% endif %}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if ciclos|selectattr('mantidos')|list %}<p class="status-nota-tabela">{{ t('“Mantidos” são itens que não vieram numa coleta: eles ficam com o preço anterior, com a data dele, até a próxima coleta trazer um novo.') }}</p>{% endif %}
+        </div>
+      </details>
+      {% endif %}
+
+      {% if numeros %}
+      <details class="item-gaveta" id="gaveta-numeros">
+        <summary class="item-gaveta-titulo" id="titulo-numeros">{{ t('O que cada número conta') }}</summary>
+        <div class="item-gaveta-corpo">
+          <div class="status-numeros">
+            <p class="status-numeros-frescor{{ ' status-numeros-atrasada' if frescor_atrasada else '' }}">{{ frescor_rotulo }}.</p>
+            {{ explica_numeros(numeros) }}
+          </div>
+        </div>
+      </details>
+      {% endif %}
+    </div>
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>

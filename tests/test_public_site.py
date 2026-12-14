@@ -7843,7 +7843,7 @@ def test_status_conta_a_historia_antes_dos_numeros(client, monkeypatch):
     # em volta da barra ("Deixar só a barra sem esses textos ai").
     assert "não trouxe preços novos" in body and "Steam recusou" not in body
     assert "Itens que ficaram sem preço novo" not in body
-    coletas = body.index('<h2 class="secao-titulo">Últimas coletas de preços')
+    coletas = body.index('id="titulo-ultimas-coletas"')
     assert body.index('class="status-resumo"') < coletas
     # 05/12 (pedido do usuário): visitas fora do /status.
     assert "Visitas por dia" not in body and "Visitas ao site" not in body

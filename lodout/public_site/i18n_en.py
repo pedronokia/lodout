@@ -1049,6 +1049,14 @@ TEXTOS: "dict[str, str]" = {
     'Veja também': 'See also',
     'Comparar na mesma faixa': 'Compare in same price range',
     'Mesma faixa': 'Same price range',
+    'Operando normalmente': 'Operating normally',
+    'Preços atrasados': 'Prices delayed',
+    'Resumo do status': 'Status summary',
+    'Sistema operacional': 'All systems operational',
+    'Indicadores do sistema': 'System metrics',
+    'Itens com nota': 'Scored items',
+    'Skins no catálogo': 'Skins in catalog',
+    'Histórico completo de coletas ({n})': 'Full collection history ({n})',
 }
 
 # Páginas de texto (Método, FAQ, Glossário...): parágrafos inteiros,
