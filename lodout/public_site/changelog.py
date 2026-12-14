@@ -11,6 +11,7 @@ ENTRADAS = [
         "data": "2026-12-14",
         "titulo": "Logo nova e topo mais limpo",
         "itens": [
+            "Abertura da página inicial mais limpa: retirada a caixa de aviso redundante logo abaixo dos botões (o aviso segue no rodapé).",
             "Blocos “Como funciona” e “Como ler a nota” na página inicial mais minimalistas: títulos contidos, cartões enxutos e menor espaçamento vertical.",
             "Cartões da vitrine mais limpos: retirado o rótulo “forte / neutra / fraca” de cima da imagem do item, deixando apenas o anel com a nota (a explicação das faixas segue em “Como ler a nota”).",
             "Proporção da logo ajustada no topo (21 px no computador, 18 px no celular) e no rodapé (26 px) para conversar com o tamanho dos links e botões; no celular, os seletores Vitrine e Ordenar agora envolvem inteiramente as opções ativas dentro do trilho.",
@@ -26,6 +27,7 @@ ENTRADAS = [
         # usuário); sem ela, a entrada aparece em português, com lang="pt-BR".
         "titulo_en": "New logo and a cleaner header",
         "itens_en": [
+            "Cleaner home page opening: removed the redundant disclaimer box right below the action buttons (the disclaimer remains in the footer).",
             "More minimalist “How it works” and “How to read the score” blocks on the home page: restrained headings, compact cards, and tighter vertical spacing.",
             "Cleaner showcase cards: removed the “strong / neutral / weak” label overlaid on item images, leaving only the score ring (the tier explanation remains in “How to read the score”).",
             "Adjusted logo proportions in the header (21 px desktop, 18 px mobile) and footer (26 px) to match the navigation links and buttons; on mobile, the View and Sort segmented tracks now cleanly contain their active pills.",

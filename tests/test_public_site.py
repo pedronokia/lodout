@@ -657,7 +657,8 @@ def test_index_explicita_escala_da_nota_e_rotulo_textual_de_risco(
 
     # A escala não aparece no texto desde 20/11 (pedido do usuário).
     assert "0 a 100" not in body and "0\u2013100" not in body and "/100" not in body
-    assert "não é previsão nem promessa de lucro" in body
+    assert "home-tese-aviso" not in body
+    assert "Não é afiliado à Valve nem recomendação de investimento." in body
     # Risco baixo é o caso comum: sem coluna nem selo (era uma coluna
     # inteira repetindo "Baixo" em toda linha) -- e sem a frase que
     # explica um selo que não aparece (2026-11-14).
@@ -673,7 +674,7 @@ def test_index_explica_selo_de_risco_quando_ele_aparece(
     ])
     body = client.get("/").data.decode("utf-8")
     assert 'class="selo-risco' in body
-    assert "O selo de risco indica possível alta artificial" in body
+    assert "possibilidade de uma alta rápida e artificial do preço" in body
 
 
 def test_index_nota_no_teto_mostra_margem_alem_de_100(client, monkeypatch, tmp_path):
@@ -7805,8 +7806,8 @@ def test_home_sem_sobretitulo_e_abertura_curta(client, monkeypatch, tmp_path):
     ])
     body = client.get("/").data.decode("utf-8")
     assert "home-tese-selo" not in body and "Dados públicos da Steam</strong>" not in body
-    assert "não vende, compra nem intermedia skins" in body
-    assert "a nota não é previsão nem promessa de lucro" in body
+    assert "home-tese-aviso" not in body
+    assert "Não é afiliado à Valve nem recomendação de investimento." in body
     hero = body.split('hero-destaque', 1)[1].split("</section>", 1)[0]
     # h2 desde 04/12 (bloco 79): o único h1 da home é a tese.
     titulo = hero.index('<h2 class="hero-title"')

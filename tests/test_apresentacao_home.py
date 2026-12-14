@@ -86,9 +86,10 @@ def test_home_tem_promessa_tres_numeros_e_como_funciona(client, monkeypatch, tmp
     assert "Ache a skin na" in passos and "data-abrir-busca" in passos
     assert "porquê de cada ponto" in passos
     assert "simule a venda</a> com a taxa da Steam antes de decidir." in passos
-    # O que a tese de 22/11 já pedia continua.
-    assert "não vende, compra nem intermedia skins" in body
-    assert "a nota não é previsão nem promessa de lucro" in body
+    # 14/12 (pedido do usuário): a caixa de aviso redundante saiu da abertura
+    # da Home; o aviso de honestidade continua no rodapé.
+    assert "home-tese-aviso" not in body
+    assert "Não é afiliado à Valve nem recomendação de investimento." in body
     visivel = _texto(body)
     assert "CS2" not in visivel and "/100" not in visivel
 

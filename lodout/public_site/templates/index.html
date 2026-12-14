@@ -332,17 +332,11 @@
          cabe antes do destaque do dia. Mantém o que a tese de 22/11 pediu
          (não vende/compra/intermedia; nota sem promessa de lucro). #}
       {% from "partials/_numeros_coleta.html" import rotulo_frescor, explica_numeros %}
-      {% set ns_risco = namespace(tem=false) %}
-      {% for c in candidatos if c.pump_risk|risco_nivel != "low" %}{% set ns_risco.tem = true %}{% endfor %}
       <p class="home-tese-texto">{{ th('Nota explicada pra cada skin de <span class="sem-quebra">Counter-Strike 2</span>: preço, histórico e o porquê da nota, pra decidir compra e venda com dado, não no escuro.') }}</p>
-      {#- Reforma visual (12/12): uma ação principal (botão cheio) e uma
-          secundária (contorno); o aviso de honestidade vira caixa âmbar,
-          com o mesmo texto. -#}
       <div class="acoes-principais home-acoes">
         <a class="botao-primario" href="{{ url_for('avaliar') }}">{{ t('Avaliar inventário') }}</a>
         <a class="botao-contorno" href="{{ url_for('ranking_page') }}">{{ t('Ver o Ranking') }}</a>
       </div>
-      <p class="home-tese-aviso aviso-caixa aviso-atencao"><span class="aviso-caixa-icone" aria-hidden="true">{{ icone("aviso") }}</span><span>{{ t('O Lodout') }} <strong>{{ t('não vende, compra nem intermedia skins') }}</strong>{{ t(', e a nota não é previsão nem promessa de lucro.') }}{% if ns_risco.tem %} {{ t('O selo de risco indica possível alta artificial.') }}{% endif %}</span></p>
       </div>
     {% if destaque_hero %}
       {% from "partials/_hero_base.html" import hero_base %}
