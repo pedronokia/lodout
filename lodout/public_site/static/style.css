@@ -31247,7 +31247,7 @@ html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-card
   background: transparent;
   padding: 16px 18px;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
