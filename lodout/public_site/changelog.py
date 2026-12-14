@@ -11,6 +11,7 @@ ENTRADAS = [
         "data": "2026-12-14",
         "titulo": "Logo nova e topo mais limpo",
         "itens": [
+            "Blocos “Como funciona” e “Como ler a nota” na página inicial mais minimalistas: títulos contidos, cartões enxutos e menor espaçamento vertical.",
             "Cartões da vitrine mais limpos: retirado o rótulo “forte / neutra / fraca” de cima da imagem do item, deixando apenas o anel com a nota (a explicação das faixas segue em “Como ler a nota”).",
             "Proporção da logo ajustada no topo (21 px no computador, 18 px no celular) e no rodapé (26 px) para conversar com o tamanho dos links e botões; no celular, os seletores Vitrine e Ordenar agora envolvem inteiramente as opções ativas dentro do trilho.",
             "Aprofundamento do visual grafite-carvão e ouro tátil: números e separadores em Chakra Petch agora com espaçamento natural (sem aperto em milhares e preços grandes), topo e grupo Buscar/Filtros em cantos de 6 px com grafite elevado, seletores de período/abas táteis, cabeçalhos de tabela em #14151B, cartões da vitrine com quadro interno escuro e brilho contido da raridade, painel de filtros com campos fundos e rodapé limpo em #111217.",
@@ -25,6 +26,7 @@ ENTRADAS = [
         # usuário); sem ela, a entrada aparece em português, com lang="pt-BR".
         "titulo_en": "New logo and a cleaner header",
         "itens_en": [
+            "More minimalist “How it works” and “How to read the score” blocks on the home page: restrained headings, compact cards, and tighter vertical spacing.",
             "Cleaner showcase cards: removed the “strong / neutral / weak” label overlaid on item images, leaving only the score ring (the tier explanation remains in “How to read the score”).",
             "Adjusted logo proportions in the header (21 px desktop, 18 px mobile) and footer (26 px) to match the navigation links and buttons; on mobile, the View and Sort segmented tracks now cleanly contain their active pills.",
             "Deeper charcoal-graphite & tactile gold pass: natural spacing for Chakra Petch numbers and separators, 6 px geometry on the header Search/Filters group with elevated graphite, tactile period/tab selectors, #14151B table headers, showcase cards with recessed dark image frames and subtle rarity glow, recessed filter inputs, and a clean #111217 footer.",

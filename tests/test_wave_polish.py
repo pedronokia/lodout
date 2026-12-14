@@ -433,3 +433,10 @@ def test_vitrine_mostra_apenas_nota_sem_rotulo_forte_fraco_na_imagem():
     for trecho in html.split('<div class="cartao-item-nota-area">')[1:]:
         bloco = trecho.split("</div>", 1)[0]
         assert "nota_rotulo_html" not in bloco
+
+
+def test_home_como_funciona_e_ler_nota_minimalistas():
+    css = css_text(STATIC / "style.css")
+    assert "html body .pagina-inicial .home-tese .home-passos-titulo {\n  font-size: var(--fs-base);" in css
+    assert "html body .pagina-inicial .home-tese ol.home-passos > li {\n  padding: 9px 12px 9px 38px;" in css
+    assert "html body .pagina-inicial .home-tese ul.ler-nota > li.mini-cartao {\n  padding: 9px 12px;" in css

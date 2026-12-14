@@ -30656,3 +30656,57 @@ html body footer.rodape .rodape-marca-logo svg {
     align-items: stretch;
   }
 }
+
+/* Blocos "Como funciona" e "Como ler a nota" minimalistas na Home (14/12, pedido do usuário):
+   títulos contidos (fs-base), cartões enxutos com padding curto (9px 12px) e
+   menos espaço vertical entre os dois blocos. */
+html body .pagina-inicial .home-tese .secao-rotulo {
+  margin: 16px 0 4px;
+}
+html body .pagina-inicial .home-tese .home-passos-titulo {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 12px 0 6px;
+}
+html body .pagina-inicial .home-tese .secao-rotulo + .home-passos-titulo {
+  margin-top: 2px;
+}
+html body .pagina-inicial .home-tese ol.home-passos {
+  gap: 8px;
+  margin: 0;
+}
+html body .pagina-inicial .home-tese ol.home-passos > li {
+  padding: 9px 12px 9px 38px;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+html body .pagina-inicial .home-tese ol.home-passos > li::before {
+  width: 20px;
+  height: 20px;
+  top: 9px;
+  left: 10px;
+  font-size: var(--fs-2xs);
+}
+html body .pagina-inicial .home-tese ul.ler-nota {
+  gap: 8px;
+  margin: 0;
+}
+html body .pagina-inicial .home-tese ul.ler-nota > li.mini-cartao {
+  padding: 9px 12px;
+  gap: 10px;
+  align-items: flex-start;
+}
+html body .pagina-inicial .home-tese ul.ler-nota .mini-cartao-titulo {
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+}
+html body .pagina-inicial .home-tese ul.ler-nota .mini-cartao-texto {
+  font-size: var(--fs-2xs);
+  line-height: 1.35;
+  margin-top: 2px;
+}
+html body .pagina-inicial .home-tese .home-tese-guia {
+  margin: 10px 0 0;
+  font-size: var(--fs-xs);
+}
