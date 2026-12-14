@@ -44,23 +44,27 @@
     {# As 6 mais recentes à vista; as outras recolhidas (a página passava
        de 30 mil pixels no celular -- revisão 20/11). #}
     {% macro entrada_changelog(entrada) %}
-      <section class="changelog-entrada" id="{{ entrada.ancora }}"{% if idioma == "en" %} lang="pt-BR"{% endif %}>
-        <h2 class="secao-titulo">{{ entrada.titulo }}</h2>
+      {# Entrada com versão em inglês (desde 14/12) aparece em inglês;
+         as antigas seguem em português, marcadas com lang="pt-BR". #}
+      {% set _en = idioma == "en" and entrada.titulo_en %}
+      {% set _itens = entrada.itens_en if _en else entrada.itens %}
+      <section class="changelog-entrada" id="{{ entrada.ancora }}"{% if idioma == "en" and not _en %} lang="pt-BR"{% endif %}>
+        <h2 class="secao-titulo">{{ entrada.titulo_en if _en else entrada.titulo }}</h2>
         <p class="changelog-data"{% if idioma == "en" %} lang="en"{% endif %}><time datetime="{{ entrada.data }}">{{ entrada.data|data_extenso }}</time></p>
         {# 06/12: dias com 20-30 itens deixavam a página com mais de 20 mil
            pixels no celular. Os 5 primeiros ficam à vista; o resto, num
            "Mais N mudanças neste dia" (o texto continua no HTML). #}
         <ul>
-          {% for item in entrada.itens[:5] %}
+          {% for item in _itens[:5] %}
           <li>{{ item }}</li>
           {% endfor %}
         </ul>
-        {% if entrada.itens|length > 5 %}
-        {% set resto = entrada.itens|length - 5 %}
+        {% if _itens|length > 5 %}
+        {% set resto = _itens|length - 5 %}
         <details class="changelog-mais">
           <summary{% if idioma == "en" %} lang="en"{% endif %}>{{ tn('Mais {n} mudança neste dia', 'Mais {n} mudanças neste dia', resto) }}</summary>
           <ul>
-            {% for item in entrada.itens[5:] %}
+            {% for item in _itens[5:] %}
             <li>{{ item }}</li>
             {% endfor %}
           </ul>

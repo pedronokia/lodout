@@ -8,6 +8,19 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-14",
+        "titulo": "Logo nova e topo mais limpo",
+        "itens": [
+            "Logo nova: “lodout” em branco, com o “d” e o “o” ligados num traço só; o ícone da aba virou “odo”. O topo ficou mais limpo: sem o “Início” (a logo leva à página inicial) e sem a faixa de preços que rolava embaixo dele.",
+        ],
+        # Desde 14/12 uma entrada pode trazer a versão em inglês (pedido do
+        # usuário); sem ela, a entrada aparece em português, com lang="pt-BR".
+        "titulo_en": "New logo and a cleaner header",
+        "itens_en": [
+            "New logo: “lodout” in white, with the “d” and the “o” joined in one stroke; the tab icon is now “odo”. The header is cleaner: no “Home” link (the logo takes you to the home page) and no price ticker scrolling under it.",
+        ],
+    },
+    {
         "data": "2026-12-13",
         "titulo": "Visual novo: preto e dourado, números alinhados e a raridade de cada item",
         "itens": [

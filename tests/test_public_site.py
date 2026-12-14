@@ -1445,6 +1445,22 @@ def test_api_docs_page(client):
     assert "o valor é <code>null</code> quando" in body
 
 
+def test_changelog_mostra_a_versao_em_ingles_quando_existe(client):
+    """14/12: a entrada da logo nova tem versão em inglês; as antigas
+    seguem em português, marcadas com lang="pt-BR"."""
+    client.set_cookie("pref_idioma", "en")
+    body = client.get("/changelog").data.decode("utf-8")
+    nova = body.split('class="changelog-entrada"')[1].split("</section>")[0]
+    assert "New logo and a cleaner header" in nova
+    assert 'lang="pt-BR"' not in nova.split(">")[0]
+    antiga = body.split('class="changelog-entrada"')[2].split(">")[0]
+    assert 'lang="pt-BR"' in antiga
+    client.set_cookie("pref_idioma", "pt")
+    body = client.get("/changelog").data.decode("utf-8")
+    assert "Logo nova e topo mais limpo" in body
+    assert "New logo and a cleaner header" not in body
+
+
 def test_rodape_tem_link_changelog_api(client):
     body = client.get("/").data.decode("utf-8")
     # 05/12 (repositório privado, pedido do usuário): o site não aponta

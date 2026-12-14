@@ -1093,6 +1093,26 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `active`; pacotes de lembrança, música, grafite, patches e sem registro
   vão para `outra` ("Outros pacotes", aba e contagem; eram 133 de 170).
 
+- **Logo nova e topo limpo (14/12, aprovada pelo usuário; substitui a
+  etiqueta dourada e a faixa de cotações descritas acima).** A marca é a
+  palavra "lodout" em minúsculas, TODA BRANCA, geométrica e bem grossa, com
+  o bojo do "d" e o "o" seguinte ligados por um traço contínuo (a diagonal
+  passa por cima; o anel do "o" passa por baixo, com um vão): sem pingo,
+  sem dourado, sem etiqueta. O favicon e os ícones do app são só "odo"
+  ligados do mesmo jeito, brancos sobre `#0A0A0C` (aba: quadrado de canto
+  arredondado; app: quadrado inteiro). É geometria pura em
+  `scripts/gerar_marca_svg.py` (anéis, hastes e a tangente interna entre
+  dois anéis), sem fonte; não use as imagens de referência como arquivo.
+  Topo: a logo (32 px; 24 no celular) leva à página inicial, então o
+  `.nav-principal` não tem mais "Início" (a barra de baixo do celular
+  mantém o seu, porque o topo some ao rolar); `_logo.html` (403/429/500,
+  admin) também mostra a logo. A faixa de cotações saiu de todas as
+  páginas, com o partial, o CSS, o JS e os testes; a cor da variação do
+  destaque do dia é `.destaque-painel-var-alta/-baixa`. Entre 641 e 800 px
+  o topo passava da tela (já antes): ali o "Entrar" fica só com o símbolo
+  da Steam e o botão de idioma e moeda só com a bandeira. Manifest com
+  `?v=5`. Changelog: uma entrada pode trazer `titulo_en`/`itens_en` e
+  então aparece em inglês (as antigas seguem em português, `lang="pt-BR"`).
 - **Item e celular (13/12, pedido do usuário).** Gráfico do item
   (`charts.dual_history_chart_svg`): rótulos dos eixos Y nas calhas, fora
   da área do desenho (largura da calha pelo maior rótulo, `fonte_eixo`),
@@ -1390,10 +1410,10 @@ desatualizadas. Regras para toda sessão:
    da marca saem de `scripts/gerar_assets_marca.py`: o cartão usa
    a marca oficial de `templates/partials/_logo_svg.html` (via
    `logo-escura-og.png`) e `static/logo-L.svg` como reserva; os ícones oficiais usam
-   `static/favicon.svg` e `static/logo-escura-app.svg` (ícone "lod/out").
-   Não recompile raster à mão. Desde 05/12 (marca "Etiqueta", desenho do
-   usuário) esses quatro SVGs também são gerados, por
-   `scripts/gerar_marca_svg.py` (letras em contorno pelo fontTools); um
+   `static/favicon.svg` e `static/logo-escura-app.svg` (ícone "odo").
+   Não recompile raster à mão. Desde 05/12 esses quatro SVGs também são
+   gerados, por `scripts/gerar_marca_svg.py` (desde 14/12, a logo nova em
+   geometria pura); um
    teste confere que estão em dia. Ordem: `gerar_marca_svg.py`,
    `gerar_assets_marca.py`, `gerar_og_image.py`.
 4. **Teste falhou?** Não apague nem afrouxe o teste para passar. Se ele
