@@ -481,14 +481,20 @@ def test_home_categoria_e_catalogo_completo_trazem_itens_e_buff163(tmp_path, mon
     assert "Escopetas" in html_home
     assert "Karambit | Doppler" not in html_home
 
-    # Clicar em Facas já traz o catálogo completo da categoria + Buff163
+    # Clicar em Facas já traz o catálogo completo da categoria; Buff163 aparece no modo lista
     r_facas = c.get("/?categoria=Facas")
     assert r_facas.status_code == 200
     html_facas = r_facas.get_data(as_text=True)
     assert "Karambit | Doppler" in html_facas
-    assert "Buff163" in html_facas
-    assert "Steam +11%" in html_facas
     assert 'style="' not in html_facas
+
+    r_facas_lista = c.get("/?categoria=Facas&ver=lista")
+    assert r_facas_lista.status_code == 200
+    html_facas_lista = r_facas_lista.get_data(as_text=True)
+    assert "Karambit | Doppler" in html_facas_lista
+    assert "Buff163" in html_facas_lista
+    assert "Steam +11%" in html_facas_lista
+    assert 'style="' not in html_facas_lista
 
     # ?catalogo=1 lista tudo (itens com nota + catálogo completo)
     r_all = c.get("/?catalogo=1")

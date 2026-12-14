@@ -30710,3 +30710,207 @@ html body .pagina-inicial .home-tese .home-tese-guia {
   margin: 10px 0 0;
   font-size: var(--fs-xs);
 }
+
+/* =====================================================================
+   Home enxuta + Card compacto (14/12, pedido do usuário):
+   - Abertura horizontal compacta (título + 1 frase + 2 botões) para a
+     vitrine de skins aparecer já na primeira dobra.
+   - Card compacto (5-6 por fileira no desktop, 2 no celular): quadro
+     escuro com desgaste + anel da nota, nome em 2 níveis (arma/skin),
+     preço + variação curta, e rodapé fino com estrela + "Mais informações ›".
+   ===================================================================== */
+html body .pagina-inicial header.home-tese.home-tese-enxuta {
+  margin: 0 0 18px;
+  padding: 18px 0 14px;
+  border-bottom: 1px solid #232633;
+}
+html body .pagina-inicial .home-abertura.home-abertura-enxuta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+html body .pagina-inicial .home-abertura-enxuta .home-abertura-texto {
+  flex: 1 1 460px;
+  min-width: 0;
+}
+html body .pagina-inicial .home-abertura-enxuta .home-tese-titulo {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  line-height: 1.18;
+  max-width: 34ch;
+}
+html body .pagina-inicial .home-abertura-enxuta .home-tese-texto {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  max-width: 62ch;
+}
+html body .pagina-inicial .home-abertura-enxuta .home-acoes {
+  flex: 0 0 auto;
+  margin: 0;
+  gap: 10px;
+}
+
+/* Grade de cards mais compacta (5-6 por fileira no desktop, 2 no celular) */
+@media screen and (min-width: 641px) {
+  html body ul.grade-cards {
+    grid-template-columns: repeat(auto-fill, minmax(192px, 1fr));
+    gap: 12px;
+  }
+}
+html body .grade-cards > .cartao-item {
+  padding: 8px;
+  gap: 8px;
+}
+html body .grade-cards > .cartao-item .cartao-item-imagem {
+  position: relative;
+  height: 132px;
+  min-height: 132px;
+  padding: 24px 10px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+html body .grade-cards > .cartao-item .cartao-item-imagem-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+html body .grade-cards > .cartao-item .cartao-item-icon {
+  max-height: 98px;
+  max-width: 88%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+html body .grade-cards > .cartao-item .cartao-item-topo-meta {
+  position: absolute;
+  top: 7px;
+  left: 9px;
+  right: 48px;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+html body .grade-cards > .cartao-item .cartao-item-corpo {
+  padding: 2px 4px 0;
+  gap: 3px;
+}
+html body .grade-cards > .cartao-item .cartao-item-arma {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html body .grade-cards > .cartao-item .cartao-item-nome {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-bright);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+html body .grade-cards > .cartao-item .cartao-item-preco {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 2px;
+}
+html body .grade-cards > .cartao-item .cartao-item-preco-valor {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 1.2;
+}
+html body .grade-cards > .cartao-item .icone-tendencia {
+  font-size: var(--fs-2xs);
+  padding: 1px 6px;
+  line-height: 1.3;
+}
+html body .grade-cards > .cartao-item .cartao-item-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 7px;
+  border-top: 1px solid #232633;
+}
+html body .grade-cards > .cartao-item .cartao-item-rodape .botao-favorito {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+html body .grade-cards > .cartao-item .cartao-item-mais-info {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+html body .grade-cards > .cartao-item .cartao-item-mais-info:hover {
+  color: var(--text-bright);
+}
+@media screen and (max-width: 640px) {
+  html body .pagina-inicial header.home-tese.home-tese-enxuta {
+    padding: 12px 0 12px;
+    margin-bottom: 12px;
+  }
+  html body .pagina-inicial .home-abertura-enxuta .home-acoes {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  html body .pagina-inicial .home-abertura-enxuta .home-acoes > a {
+    justify-content: center;
+    text-align: center;
+  }
+  html body .grade-cards > .cartao-item .cartao-item-imagem {
+    height: 108px;
+    min-height: 108px;
+  }
+  html body .grade-cards > .cartao-item .cartao-item-icon {
+    max-height: 78px;
+  }
+  html body .grade-cards > .cartao-item .cartao-item-rodape .botao-favorito {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+  html body .grade-cards > .cartao-item .cartao-item-mais-info {
+    min-height: 36px;
+  }
+}

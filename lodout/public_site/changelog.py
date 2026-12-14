@@ -11,6 +11,7 @@ ENTRADAS = [
         "data": "2026-12-14",
         "titulo": "Logo nova e topo mais limpo",
         "itens": [
+            "Página inicial reorganizada com foco na vitrine: saíram da abertura o Destaque do dia, os cartões de contagem e os blocos Como funciona / Como ler a nota (que seguem em Método, Como usar e Status) para as skins já aparecerem na primeira dobra. Os cartões da vitrine ficaram mais compactos e limpos: desgaste/raridade no topo esquerdo, apenas o anel da nota no topo direito, nome em 2 níveis (arma/skin), preço e variação curta, e rodapé fino com favoritar e “Mais informações ›” (o porquê da nota e os descontos das lojas ficam dentro da página do item).",
             "Abertura da página inicial mais limpa: retirada a caixa de aviso redundante logo abaixo dos botões (o aviso segue no rodapé).",
             "Blocos “Como funciona” e “Como ler a nota” na página inicial mais minimalistas: títulos contidos, cartões enxutos e menor espaçamento vertical.",
             "Cartões da vitrine mais limpos: retirado o rótulo “forte / neutra / fraca” de cima da imagem do item, deixando apenas o anel com a nota (a explicação das faixas segue em “Como ler a nota”).",
@@ -27,6 +28,7 @@ ENTRADAS = [
         # usuário); sem ela, a entrada aparece em português, com lang="pt-BR".
         "titulo_en": "New logo and a cleaner header",
         "itens_en": [
+            "Home page reorganized around the showcase: removed the Spotlight, counter cards, and How it works / How to read the score blocks from the opening (they remain on Method, How to use, and Status) so skins appear above the fold. Showcase cards are now more compact and cleaner: wear/rarity top-left, score ring only top-right, 2-level weapon/skin title, price with compact variation pill, and a slim footer with favorite and “More info ›” (score breakdown and store discounts live inside the item page).",
             "Cleaner home page opening: removed the redundant disclaimer box right below the action buttons (the disclaimer remains in the footer).",
             "More minimalist “How it works” and “How to read the score” blocks on the home page: restrained headings, compact cards, and tighter vertical spacing.",
             "Cleaner showcase cards: removed the “strong / neutral / weak” label overlaid on item images, leaving only the score ring (the tier explanation remains in “How to read the score”).",

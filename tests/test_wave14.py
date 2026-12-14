@@ -36,7 +36,7 @@ def test_home_tem_um_so_h1_com_ou_sem_destaque(client, monkeypatch):
     _scan(monkeypatch, [{"name": "Item Alto", "score": 95, "price": 2.0}])
     html = client.get("/").data.decode("utf-8")
     assert len(re.findall(r"<h1[\s>]", html)) == 1
-    assert '<h2 class="hero-title"' in html
+    assert "hero-destaque" not in html
     monkeypatch.setattr(scan_store, "load_last_scan", lambda *a, **k: None)
     assert len(re.findall(r"<h1[\s>]", client.get("/").data.decode("utf-8"))) == 1
 

@@ -62,32 +62,21 @@ def _texto(html):
 
 
 def test_home_tem_promessa_tres_numeros_e_como_funciona(client, monkeypatch, tmp_path):
+    """14/12 (pedido do usuário): abertura enxuta da Home (sem Destaque do dia,
+    sem cartões 1.116/288 e sem Como funciona / Como ler a nota), entrando
+    direto na vitrine compacta com Fav + Mais informações."""
     _cenario(tmp_path, monkeypatch)
     body = client.get("/").data.decode("utf-8")
     assert ('Nota explicada pra cada skin de <span class="sem-quebra">Counter-Strike 2</span>: '
             "preço, histórico e o porquê da nota, pra decidir compra e venda com dado, "
             "não no escuro.") in body
-    ini = body.index('class="home-numeros"')
-    numeros = body[ini:body.index("</dl>", ini)]
-    # Rodada de escala (13/12, pedido do usuário): "número de verdade ou
-    # nada" -- saíram as estatísticas de texto "Todo dia" e "Cada ponto".
-    assert numeros.count('<div class="home-numero') == 2
-    assert "itens com nota na lista" in numeros
-    assert "itens na coleta completa" in numeros
-    assert "Coleta completa de preços há 15 h" in numeros
-    assert "Todo dia" not in numeros and "Cada ponto" not in numeros
-    valores = re.findall(r'class="home-numero-valor">([^<]*)<', numeros)
-    assert valores and all(re.fullmatch(r"[\d.]+", v.strip()) for v in valores)
-    # Nenhum percentual solto no bloco.
-    assert "%" not in _texto(numeros)
-    passos = body[body.index('class="home-passos"'):]
-    passos = passos[:passos.index("</ol>")]
-    assert passos.count("<li>") == 3
-    assert "Ache a skin na" in passos and "data-abrir-busca" in passos
-    assert "porquê de cada ponto" in passos
-    assert "simule a venda</a> com a taxa da Steam antes de decidir." in passos
-    # 14/12 (pedido do usuário): a caixa de aviso redundante saiu da abertura
-    # da Home; o aviso de honestidade continua no rodapé.
+    assert 'class="home-abertura home-abertura-enxuta"' in body
+    assert "hero-destaque" not in body
+    assert 'class="home-numeros"' not in body
+    assert 'class="home-passos"' not in body
+    assert "detalhe-motivo-cartao" not in body
+    assert "cartao-item-desconto-loja" not in body
+    assert "cartao-item-mais-info" in body
     assert "home-tese-aviso" not in body
     assert "Não é afiliado à Valve nem recomendação de investimento." in body
     visivel = _texto(body)
@@ -96,15 +85,12 @@ def test_home_tem_promessa_tres_numeros_e_como_funciona(client, monkeypatch, tmp
 
 def test_numeros_tem_a_mesma_redacao_na_home_e_no_status(client, monkeypatch, tmp_path):
     _cenario(tmp_path, monkeypatch, alvos=288)
-    home = client.get("/").data.decode("utf-8")
     status = client.get("/status").data.decode("utf-8")
     for frase in ("<strong>2</strong> itens com nota na lista: uma versão de cada skin.",
                   "<strong>288</strong> itens na coleta completa: preço, encomendas e "
                   "vendas do dia, todo dia."):
-        assert frase in home, frase
         assert frase in status, frase
-    assert "O que cada número conta" in home and "O que cada número conta" in status
-    # A coluna da tabela diz o que conta.
+    assert "O que cada número conta" in status
     assert "Itens da coleta completa" in status
     assert "Itens avaliados" not in status
 
@@ -113,7 +99,6 @@ def test_frescor_um_rotulo_so_e_sem_precos_em_dia_com_coleta_velha(client, monke
     _cenario(tmp_path, monkeypatch, idade_h=15.0, intervalo_h="24")
     home = client.get("/").data.decode("utf-8")
     status = client.get("/status").data.decode("utf-8")
-    assert "Coleta completa de preços há 15 h" in home
     assert "Coleta completa de preços há 15 h" in status
     assert "Preços em dia" not in status and "Preços em dia" not in home
 
@@ -122,14 +107,9 @@ def test_frescor_atrasada_igual_nas_duas_paginas(client, monkeypatch, tmp_path):
     _cenario(tmp_path, monkeypatch, idade_h=15.0, intervalo_h="6")
     home = client.get("/").data.decode("utf-8")
     status = client.get("/status").data.decode("utf-8")
-    # Mesmo rótulo, só com a idade; o atraso aparece na cor e é dito uma
-    # vez (faixa da home, frase do /status), pela regra de 28/11.
-    assert "Coleta completa de preços há 15 h" in home
     assert "Coleta completa de preços há 15 h" in status
-    assert "atrasada" not in home.split('class="home-numeros"')[1].split("</dl>")[0]
     assert "Preços atrasados." in home
     assert "Os preços do site foram atualizados pela última vez há 15 h" in status
-    assert "home-numero-atrasado" in home
     assert "cabecalho-status-badge-atrasada" in status
 
 
@@ -142,7 +122,7 @@ def test_ema_nao_aparece_para_quem_visita(client, monkeypatch, tmp_path):
              breakdown=[{"factor": "momentum", "delta": 5,
                          "label": "Abaixo da EMA dos últimos 15 dias (+5)"}]),
         _item("AWP | B (Field-Tested)", 70)])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/?ver=lista").data.decode("utf-8")
     assert "Abaixo da média dos últimos 15 dias" in body
     assert "EMA" not in _texto(body)
 
@@ -187,9 +167,7 @@ def test_apresentacao_em_ingles(client, monkeypatch, tmp_path):
     client.set_cookie("pref_idioma", "en")
     body = client.get("/").data.decode("utf-8")
     assert "An explained score for every" in body
-    assert "Full price collection 15 h ago" in body
-    assert "items in the full collection" in body
-    assert "Every point" not in body and "Every day" not in body
+    assert "More info" in body
     status = client.get("/status").data.decode("utf-8")
     assert "Full price collection 15 h ago" in status
 

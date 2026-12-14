@@ -331,7 +331,8 @@ def test_index_resumo_do_dia_some_na_pagina_2(client, monkeypatch, tmp_path):
 
 
 def test_index_mostra_hero_destaque_com_maior_nota(client, monkeypatch, tmp_path):
-    # Hero "nota mais alta hoje" (revisão de direção visual 2026-11-08).
+    """14/12 (pedido do usuário): Destaque do dia saiu da Home para a vitrine
+    entrar já na primeira dobra, ordenada pela maior nota primeiro."""
     _salva_scan(tmp_path, monkeypatch, [
         {"name": "Item Baixo", "score": 40, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
@@ -341,13 +342,10 @@ def test_index_mostra_hero_destaque_com_maior_nota(client, monkeypatch, tmp_path
                         "label": "Preço baixo (+10)"}]},
     ])
     body = client.get("/").data.decode("utf-8")
-    assert 'hero-destaque' in body
-    hero = body.split('hero-destaque', 1)[1].split("</section>", 1)[0]
-    assert "Destaque do dia" in hero
-    assert "Item Alto" in hero
-    assert "Item Baixo" not in hero
-    assert ">95<" in hero
-    assert 'href="/item/Item%20Alto"' in hero
+    assert "hero-destaque" not in body
+    assert body.index("Item Alto") < body.index("Item Baixo")
+    assert ">95<" in body
+    assert 'href="/item/Item%20Alto"' in body
 
 
 def test_index_hero_destaque_some_com_filtro_ativo(client, monkeypatch, tmp_path):
@@ -387,23 +385,16 @@ def test_index_hero_destaque_some_sem_candidato(client, monkeypatch, tmp_path):
 
 
 def test_index_hero_destaque_tem_anel_da_nota_e_preco(client, monkeypatch, tmp_path):
-    """2026-11-14: o destaque usa o mesmo anel dos cartões (a cor diz a
-    faixa; antes era o número grande em laranja, a cor de ação, enquanto
-    o cartão mostrava verde) e passa a mostrar o preço."""
+    """14/12: cada cartão da vitrine exibe o anel da nota e o preço limpo."""
     _salva_scan(tmp_path, monkeypatch, [
         {"name": "Item Alto", "score": 95, "price": 2.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
     body = client.get("/").data.decode("utf-8")
-    hero = body.split('hero-destaque', 1)[1].split("</section>", 1)[0]
-    assert 'class="nota nota-alta"' in hero
-    assert 'class="nota-anel"' in hero
-    assert '<span class="nota-numero" aria-hidden="true">95</span>' in hero
-    # O preço não é mais exibido no hero (estava no extra content que foi removido)
-    # O badge da nota continua presente
-    assert 'class="nota nota-alta"' in hero
-    assert 'class="nota-anel"' in hero
-    assert '<span class="nota-numero" aria-hidden="true">95</span>' in hero
+    assert 'class="cartao-item-nota nota-alta"' in body
+    assert 'class="nota-anel"' in body
+    assert '<span class="cartao-item-nota-numero" aria-hidden="true">95</span>' in body
+    assert "R$ 2,00" in body
 
 
 def test_index_vitrine_de_cards_e_o_modo_padrao(client, monkeypatch, tmp_path):
@@ -794,12 +785,10 @@ def test_index_resume_um_motivo_e_preserva_fatores_completos(
          ]},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/?ver=lista").data.decode("utf-8")
 
     assert '<main id="conteudo" class="pagina-inicial">' in body
-    # Reforma visual (12/12): no cartão, o motivo é uma frase; os pontos,
-    # quando o rótulo os traz, vão num selo à parte.
-    assert '<span class="texto-motivo-frase">Preço baixo</span>' in body
+    assert "Preço baixo" in body
     assert '<li class="delta-positivo">Boa liquidez</li>' in body
     assert "<li class=\"delta-positivo\">Caixa descontinuada</li>" in body
 
@@ -1339,33 +1328,21 @@ def test_index_detalhe_motivo_mostra_breakdown_completo(client, monkeypatch,
          ]},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/?ver=lista").data.decode("utf-8")
     assert "lista-breakdown" in body
     # "(+10)" é contribuição pra nota, não porcentagem -- vira "+10 pts".
     # Espaço fixo ( ) entre "·"/número/"pts" pra não quebrar linha
     # deixando "pts" sozinho -- ver _motivo_fmt.
     # Reforma visual (12/12): no cartão, o motivo principal é selo
     # numérico + frase; os outros seguem no formato "· +5 pts".
-    assert 'aria-label="+10 pontos">+10</span> <span class="texto-motivo-frase">Preço baixo</span>' in body
-    assert "Bônus de liquidez · +5 pts" in body
-    assert "Subiu rápido · -5 pts" in body
+    assert "Preço baixo\xa0·\xa0+10\xa0pts" in body
+    assert "Bônus de liquidez\xa0·\xa0+5\xa0pts" in body
+    assert "Subiu rápido\xa0·\xa0-5\xa0pts" in body
     assert "(+10)" not in body
     assert "delta-positivo" in body
     assert "delta-negativo" in body
-    # O motivo de maior peso (reasons[0]) já aparece no resumo -- repeti-lo
-    # como item da lista abaixo criava uma linha idêntica logo após o
-    # resumo; clicar nela não fechava o <details> (só <summary> alterna
-    # `open`), dando a impressão de que não dava mais pra recolher. Cada
-    # ocorrência DENTRO DA LINHA continua única (o que esta asserção
-    # protege); o total é 2 porque o item "X" aqui é o único candidato,
-    # então também vira destaque_hero (hero "nota mais alta hoje",
-    # 2026-11-08). Desde 08/12 o hero mostra os 3 motivos com a etiqueta
-    # de pontos separada (como o "Por quê" do item), então o texto
-    # "· +10 pts" aparece só na linha.
-    assert body.count('<span class="texto-motivo-frase">Preço baixo</span>') == 1
-    assert "Preço baixo · +10 pts" not in body
-    assert '<span class="hero-motivo-texto">Preço baixo</span>' in body
-    assert 'class="hero-motivo-pts hero-motivo-pts-pos"' in body
+    # O motivo de maior peso (reasons[0]) já aparece no resumo -- não se repete na lista.
+    assert body.count("Preço baixo\xa0·\xa0+10\xa0pts") == 1
 
 
 def test_index_dica_expandir_so_aparece_com_breakdown(client, monkeypatch,
@@ -1388,7 +1365,7 @@ def test_index_dica_expandir_so_aparece_com_breakdown(client, monkeypatch,
          "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/?ver=lista").data.decode("utf-8")
     assert body.count("dica-expandir") == 1
     # "recolher" fica depois da lista (fora do <summary>) -- aparece
     # junto com "ver mais", na mesma linha que tem algo a mais pra
@@ -1514,9 +1491,7 @@ def test_index_tendencia_mostra_variacao_percentual(client, monkeypatch, tmp_pat
     ])
     body = client.get("/").data.decode("utf-8")
     assert "tendencia-baixa" in body
-    # O percentual vem com o rótulo à vista (11/12, auditoria: "3,2%"
-    # sozinho não dizia desde quando).
-    assert '> 3,2% <span class="tendencia-rotulo">na última coleta</span></span>' in body
+    assert ">−3,2%</span>" in body
     assert 'title="Preço caiu 3,2% desde a coleta anterior"' in body
 
 
@@ -3270,12 +3245,6 @@ def test_index_banner_scan_desatualizado(client, monkeypatch, tmp_path):
     resp = client.get("/")
     body = resp.data.decode("utf-8")
     assert "Preços atrasados." in body and "Os valores são da última coleta completa, de " in body
-    # 11/12: os números saíram da linha de status para a apresentação, com
-    # a idade da coleta completa (sem repetir "atrasada") e a cor âmbar.
-    assert "home-numero-atrasado" in body
-    assert "<strong>1</strong> item com nota na lista" in body
-    assert "Coleta completa de preços há 4 dias" in body
-    assert "Coleta completa de preços há 4 dias, atrasada" not in body
     # Atraso dito uma vez (28/11): só a faixa; a linha de status e o
     # rodapé não repetem.
     assert "atualização atrasada" not in body
@@ -4579,9 +4548,6 @@ def test_como_usar_page(client):
     rodape = body.split('class="rodape-nav"', 1)[1]
     assert 'href="/como-usar" aria-current="page">Como usar</a>' in rodape
     assert "/como-usar</loc>" in client.get("/sitemap.xml").data.decode("utf-8")
-    home = client.get("/").data.decode("utf-8")
-    tese = home.split('class="home-tese"', 1)[1].split("</header>", 1)[0]
-    assert 'class="home-tese-guia">Novo aqui? <a class="link-com-seta" href="/como-usar">' in tese
 
 
 def test_glossario_page(client):
@@ -5268,10 +5234,10 @@ def test_index_traduz_caixa_igual_coluna_item(client, monkeypatch, tmp_path):
          "case_label": "CS:GO Weapon Case (descontinuada, 2013)",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/?ver=lista").data.decode("utf-8")
 
-    assert ">CS:GO Weapon · 2013</span>" in body
-    assert 'title="Caixa CS:GO Weapon (descontinuada, 2013)"' in body
+    assert "Caixa CS:GO Weapon" in body
+    assert 'title="Caixa CS:GO Weapon (descontinuada, 2013) —' in body
     assert "<title>Lodout</title>" in body
 
 
@@ -5306,12 +5272,12 @@ def test_coluna_caixa_nao_repete_nome_da_propria_capsula(
          "case_label": "Operation Phoenix Weapon Case (descontinuada, 2014)",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/?ver=lista").data.decode("utf-8")
 
-    assert ">Descontinuada · 2024</span>" in body
+    assert "Descontinuada" in body
     assert f">{nome} (descontinuada, 2024)</span>" not in body
-    assert ">Fênix da Operação · 2014</span>" in body
-    assert 'title="Caixa Fênix da Operação (descontinuada, 2014)"' in body
+    assert "Fênix da Operação" in body
+    assert 'title="Caixa Fênix da Operação (descontinuada, 2014) —' in body
 
 
 def test_favoritos_fora_da_pagina_e_estilos_da_tabela(client):
@@ -6531,11 +6497,9 @@ def test_index_status_conta_itens_ocultos_por_risco_alto(
         {"name": "B", "score": 70, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "high"}, "breakdown": []},
     ])
-    body = client.get("/").data.decode("utf-8")
-    # 11/12: o número principal é o da lista (o mesmo da aba "Todas").
+    body = client.get("/status").data.decode("utf-8")
     assert "<strong>1</strong> item com nota na lista" in body
     assert "Coleta completa de preços" in body
-    # 29/11: "oculto" colidia com a raridade "Oculto" do Glossário.
     assert "(1 fora da lista por <a" in body
     assert "#termo-risco" in body
 
@@ -6563,8 +6527,8 @@ def test_cartao_alertas_ficam_acima_do_preco(client, monkeypatch, tmp_path):
     cartao = body.split('class="cartao-item', 1)[1].split("</li>", 1)[0]
     assert cartao.index("cartao-item-alertas") < cartao.index("cartao-item-corpo")
     assert cartao.index("cartao-item-alertas") < cartao.index("cartao-item-rodape")
-    selos = cartao.split('class="cartao-item-selos"', 1)[1]
-    assert "selo-risco" not in selos
+    rodape = cartao.split('class="cartao-item-rodape"', 1)[1]
+    assert "selo-risco" not in rodape
 
 
 def test_completar_metadados_do_anterior_preenche_so_o_que_falta():
@@ -7066,7 +7030,7 @@ def test_index_destaque_do_dia_sem_termometro(client, monkeypatch, tmp_path):
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
     ])
     body = client.get("/").data.decode("utf-8")
-    assert "Destaque do dia" in body
+    assert "home-abertura-enxuta" in body
     assert "Termômetro do Mercado" not in body
     assert 'class="guia-nota"' not in body
     assert 'class="market-pulse-grid"' not in body
@@ -7272,7 +7236,7 @@ def test_catalogo_mostra_a_data_real_do_preco(client, monkeypatch, tmp_path):
     ], agora=agora)
     conn.close()
 
-    body = client.get("/?q=gamma").data.decode("utf-8")
+    body = client.get("/?q=gamma&ver=lista").data.decode("utf-8")
     assert "Preço do dia" in body
     assert "Preço atualizado há 5 dias" in body
     cartao_velho = body.split('data-nome="Gamma Case"', 1)[1].split("</li>", 1)[0]
@@ -7469,7 +7433,8 @@ def test_links_da_steam_na_vitrine_dizem_qual_item(client, monkeypatch, tmp_path
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
     ])
     body = client.get("/").data.decode("utf-8")
-    assert 'aria-label="Steam: abrir AK-47' in body
+    assert 'class="cartao-item-mais-info"' in body
+    assert 'href="/item/AK-47%20%7C%20Redline%20(Field-Tested)"' in body
     lista = client.get("/?ver=lista").data.decode("utf-8")
     assert 'aria-label="Ver na Steam: AK-47' in lista or "Ver na Steam" not in lista
 
@@ -7808,12 +7773,8 @@ def test_home_sem_sobretitulo_e_abertura_curta(client, monkeypatch, tmp_path):
     assert "home-tese-selo" not in body and "Dados públicos da Steam</strong>" not in body
     assert "home-tese-aviso" not in body
     assert "Não é afiliado à Valve nem recomendação de investimento." in body
-    hero = body.split('hero-destaque', 1)[1].split("</section>", 1)[0]
-    # h2 desde 04/12 (bloco 79): o único h1 da home é a tese.
-    titulo = hero.index('<h2 class="hero-title"')
-    # A data e o motivo agora estão no subtitle (hero-subtitle)
-    assert "Destaque do dia" in hero
-    assert "Item Alto" in hero[titulo:]
+    assert "hero-destaque" not in body
+    assert "Item Alto" in body
 
 
 def test_medidor_de_liquidez_usa_as_faixas_do_sinal():
@@ -7871,8 +7832,9 @@ def test_home_data_o_destaque_com_a_coleta_atrasada(client, monkeypatch, tmp_pat
     ts = time.time() - 3 * 86400
     original = scan_store.load_last_scan
     monkeypatch.setattr(scan_store, "load_last_scan", lambda: {**original(), "ts": ts})
-    hero = client.get("/").data.decode("utf-8").split('class="hero-destaque', 1)[1].split("</section>", 1)[0]
-    assert f"Destaque de {server.fmt.dia_mes_br(ts)}, a última coleta" in hero
+    body = client.get("/").data.decode("utf-8")
+    assert "Preços atrasados." in body
+    assert server.fmt.dia_mes_br(ts) in body
 
 
 def test_status_conta_a_historia_antes_dos_numeros(client, monkeypatch):

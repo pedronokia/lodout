@@ -86,17 +86,17 @@ def test_cartao_e_destaque_mostram_a_raridade_do_dado(
         client, tmp_path, monkeypatch):
     _salva(tmp_path, monkeypatch, _itens(6))
     body = client.get("/").data.decode("utf-8")
-    assert 'class="cartao-item-raridade"' in body
-    assert ">Oculto<" in body and ">Secreto<" in body
-    # Destaque grande: a seção leva a classe de raridade do 1º item.
-    assert re.search(r'<section[^>]*hero-destaque[^>]*raridade-covert', body)
-    # Item sem raridade no dado: nada de etiqueta inventada.
+    assert "raridade-covert" in body and "raridade-classified" in body
+    assert 'class="cartao-item-topo-meta"' in body
+    # Item sem raridade no dado: nada de classe de raridade inventada.
     itens = _itens(6)
     for it in itens:
         it.pop("name_color")
     _salva(tmp_path, monkeypatch, itens)
     body = client.get("/").data.decode("utf-8")
-    assert 'class="cartao-item-raridade"' not in body
+    grade = body[body.index('class="grade-cards"'):]
+    grade = grade[:grade.index("</ul>")]
+    assert "raridade-covert" not in grade and "raridade-classified" not in grade
 
 
 def test_home_em_ingles_traduz_a_raridade(
@@ -106,7 +106,8 @@ def test_home_em_ingles_traduz_a_raridade(
         "lodout.public_site.server.signals.load_item_history", _historico)
     client.set_cookie("pref_idioma", "en")
     body = client.get("/").data.decode("utf-8")
-    assert ">Covert<" in body and ">Classified<" in body
+    assert "Covert" in body and "Classified" in body
+    assert "More info" in body
 
 
 def test_dourado_sempre_com_texto_escuro():
@@ -132,19 +133,14 @@ def _root_topo():
 
 
 def test_vitrine_leva_a_raridade_do_destaque(client, tmp_path, monkeypatch):
+    """14/12 (pedido do usuário): abertura enxuta sem Destaque do dia; a
+    raridade real segue pintando cada cartão na vitrine."""
     _salva(tmp_path, monkeypatch, _itens(6))
     body = client.get("/").data.decode("utf-8")
-    # A faixa da vitrine pinta o brilho com a raridade do próprio item.
-    assert re.search(r'class="home-abertura home-abertura-com-destaque '
-                     r'home-vitrine raridade-covert"', body)
-    # A ação principal continua antes do destaque no HTML (celular empilha).
-    assert body.index("home-acoes") < body.index("hero-destaque")
-    itens = _itens(6)
-    for it in itens:
-        it.pop("name_color")
-    _salva(tmp_path, monkeypatch, itens)
-    body = client.get("/").data.decode("utf-8")
-    assert 'home-vitrine "' in body  # sem raridade no dado, sem classe
+    assert 'class="home-abertura home-abertura-enxuta"' in body
+    assert "hero-destaque" not in body
+    assert "raridade-covert" in body
+    assert body.index("home-acoes") < body.index('class="grade-cards"')
 
 
 def test_raio_unico_e_chanfro_so_na_marca():

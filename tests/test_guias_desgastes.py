@@ -158,5 +158,7 @@ def test_guia_mais_baratos_fora_da_steam_e_selo_vitrine(client_w45, monkeypatch)
     r_home = client_w45.get("/")
     assert r_home.status_code == 200
     html_h = r_home.get_data(as_text=True)
-    assert "cartao-item-desconto-loja" in html_h
-    assert "−33% DMarket" in html_h
+    # Descontos de lojas afiliadas ficam nos guias e em "Mais informações",
+    # não mais nos cards enxutos da vitrine.
+    assert "cartao-item-desconto-loja" not in html_h
+    assert "−33% DMarket" not in html_h
