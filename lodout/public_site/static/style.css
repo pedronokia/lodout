@@ -1202,7 +1202,7 @@ footer.rodape .rodape-base a:hover {
 .resumo-do-dia {
   margin: 0 0 var(--sp-4);
   padding: var(--sp-1) 0 var(--sp-1) var(--sp-3);
-  border-left: 1px solid var(--accent);
+  border-left: 1px solid var(--border-strong);
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
@@ -18392,7 +18392,7 @@ table.tabela-comparar tbody td:first-child,
 .na-sua-conta {
   padding: var(--sp-4) var(--sp-5);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--border-strong);
   border-radius: 8px;
   background: var(--surface);
   box-shadow: none;
@@ -18550,6 +18550,10 @@ table.tabela-comparar tbody td:first-child,
   padding-left: var(--sp-5);
   border-left: 1px solid var(--border);
   margin: var(--sp-4) 0;
+}
+
+.changelog-timeline::before {
+  content: none;
 }
 
 .changelog-entrada {
@@ -18874,7 +18878,7 @@ main > header.cabecalho-pagina .descricao-pagina {
 .bloco-codigo {
   padding: var(--sp-4);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--border-strong);
   border-radius: 6px;
   background: var(--surface-sunken);
   color: var(--text-bright);
@@ -19608,7 +19612,7 @@ table.tabela-comparar .rotulo-destaque-linha {
 .ajuda-nota {
   border-radius: 6px;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--border-strong);
   background: var(--surface);
   padding: 10px 14px;
   font-size: var(--fs-sm);
@@ -21382,6 +21386,7 @@ button.copiar-preco.botao-copiar-api {
 /* === LOTE 7: API COPIAR URL 0PX E REMOVER/LIMPAR NO /COMPARAR === */
 button.copiar-preco.api-copiar-btn {
   margin: 0;
+  font-family: var(--font-sans);
 }
 
 .comparar-acoes-direita {
@@ -25177,7 +25182,7 @@ footer.rodape a.rodape-donate:hover .rodape-donate-coracao,
   margin: 0 0 10px;
   padding-bottom: 9px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  color: rgba(203, 213, 225, 0.72);
+  color: var(--text-muted);
   font-size: var(--fs-2xs);
   font-weight: 600;
   text-transform: uppercase;
@@ -26771,7 +26776,7 @@ html body main.pagina-texto.pagina-guia-detalhe .guia-item-metricas {
 
 .guias-hub-topo {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
 }
@@ -27905,7 +27910,13 @@ footer.rodape .rodape-marca .rodape-versao {
 .pagina-tradeup .tradeup-acoes .botao-secundario { min-height: 40px; padding: 8px 14px; font-size: var(--fs-sm); }
 .pagina-tradeup .tradeup-remover { color: var(--text-muted); }
 .pagina-tradeup .tradeup-busca { display: flex; gap: 8px; }
-.pagina-tradeup .tradeup-busca .calc-input { flex: 1; min-width: 0; height: 44px; }
+.pagina-tradeup .tradeup-busca .calc-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
 .pagina-tradeup .tradeup-busca .botao-acao { flex: 0 0 auto; width: auto; min-width: 96px; }
 .pagina-tradeup .tradeup-padrao {
   position: absolute;
@@ -27954,7 +27965,10 @@ footer.rodape .rodape-marca .rodape-versao {
   align-items: center;
   font-size: var(--fs-sm);
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-bright);
+  text-decoration: underline;
+  text-decoration-color: var(--link-linha);
+  text-underline-offset: 3px;
 }
 .pagina-tradeup .tradeup-mais > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm, 6px); }
 .pagina-tradeup .tradeup-mais[open] > summary { margin-bottom: 10px; }
@@ -28385,8 +28399,7 @@ a.botao-contorno:hover { background: var(--surface-hover); border-color: var(--t
 .pagina-tradeup .tradeup-busca .botao-primario { flex: 0 0 auto; gap: 6px; }
 .pagina-tradeup .tradeup-busca .botao-primario .icone-ui { width: 16px; height: 16px; }
 
-.pagina-tradeup .tradeup-numeros,
-.pagina-tradeup .tradeup-resumo.tradeup-resumo-cards {
+.pagina-tradeup .tradeup-numeros {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 12px;
@@ -28394,6 +28407,20 @@ a.botao-contorno:hover { background: var(--surface-hover); border-color: var(--t
   padding: 0;
   border: 0;
   background: none;
+}
+.pagina-tradeup .tradeup-resumo.tradeup-resumo-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+@media screen and (max-width: 900px) {
+  .pagina-tradeup .tradeup-resumo.tradeup-resumo-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .pagina-tradeup .tradeup-numero,
 .pagina-tradeup .tradeup-resumo-cards .calc-res-linha {
@@ -28419,16 +28446,20 @@ a.botao-contorno:hover { background: var(--surface-hover); border-color: var(--t
 .pagina-tradeup .tradeup-resumo-cards .calc-res-linha dd {
   margin: 0;
   color: var(--text-bright);
+  font-family: var(--font-num);
   font-size: var(--fs-xl);
   font-weight: 700;
   line-height: 1.15;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-/* Melhor e pior saída trazem nome de skin: número menor. */
+/* Melhor e pior saída trazem nome de skin: texto em sans e número menor. */
 .pagina-tradeup .tradeup-resumo-cards .calc-res-saida dd {
+  font-family: var(--font-sans);
   font-size: var(--fs-sm);
   font-weight: 600;
   line-height: 1.4;
+  white-space: normal;
 }
 .pagina-tradeup .tradeup-resumo-cards .calc-res-destaque { border-color: var(--border-strong); }
 .pagina-tradeup .tradeup-exemplo { margin-top: 8px; }
@@ -28458,6 +28489,10 @@ a.botao-contorno:hover { background: var(--surface-hover); border-color: var(--t
   .pagina-tradeup .tradeup-resumo-cards .calc-res-linha { padding: 12px 14px; }
   .pagina-tradeup .tradeup-numero dd,
   .pagina-tradeup .tradeup-resumo-cards .calc-res-linha dd { font-size: var(--fs-lg); }
+  .pagina-tradeup .tradeup-itens { gap: 8px; }
+  .pagina-tradeup .tradeup-item { padding: 10px 12px; gap: 8px; }
+  .pagina-tradeup .tradeup-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pagina-tradeup .tradeup-saida .tradeup-item-topo { align-items: flex-start; }
 }
 
 /* Reforma visual (12/12), bloco 5: ajustes finos. */
@@ -30269,7 +30304,11 @@ main.avaliar-painel :is(.avaliar-resumo, .avaliar-exemplo) .card-valor {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-start;
   gap: 8px 16px;
+}
+.guia-meta-barra > .guias-atualizacao {
+  margin-right: auto;
 }
 @media screen and (max-width: 640px) {
   html body footer.rodape {
