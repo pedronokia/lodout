@@ -130,6 +130,7 @@
               {% endif %}
               {% if c.capsula_ano %}<span class="caixas-meta-sep">{{ c.capsula_ano }}</span>{% endif %}
               {% if c.reasons %}<span class="caixas-meta-sep">· {{ c.reasons[0]|motivo_fmt }}</span>{% endif %}
+              {% if c.empate_fmt %}<span class="caixas-meta-sep caixas-meta-empate" title="{{ t('Preço mínimo na revenda para empatar com a taxa de 15% da Steam.') }}">· {{ t('Empate {preco}', preco=c.empate_fmt) }}</span>{% endif %}
               {% if c.ref_buff163 %}<span class="caixas-meta-sep" title="{{ t('Referência global de liquidez') }}">· {{ t('Ref. global') }} {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}
             </span>
           </span>

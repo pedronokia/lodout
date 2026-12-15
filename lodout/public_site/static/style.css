@@ -34608,11 +34608,35 @@ html body .calc-metas-grid {
 html body .calc-meta-item {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
   gap: 2px;
   padding: 8px 10px;
   border-radius: 7px;
   background: #131419;
   border: 1px solid #22242C;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+html body .calc-meta-item:hover {
+  border-color: var(--ouro);
+  background: #171921;
+}
+html body .calc-meta-item.calc-meta-copiado {
+  border-color: var(--positive);
+}
+html body .calc-meta-item.calc-meta-copiado .calc-meta-pct {
+  color: var(--positive);
+}
+html body .caixas-meta-empate {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+html body .tradeup-vazio-acoes {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
 }
 html body .calc-meta-pct {
   font-size: var(--fs-2xs);

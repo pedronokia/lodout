@@ -114,6 +114,9 @@
             {% else %}
             <ol class="tradeup-espacos" aria-hidden="true">{% for _ in range(max_itens) %}<li class="tradeup-espaco{{ ' tradeup-espaco-proximo' if loop.first else '' }}"><span>{{ loop.index }}</span></li>{% endfor %}</ol>
             <p class="tradeup-vazio">{{ t('Busque abaixo a primeira skin: ela define a raridade e a versão do contrato.') }}</p>
+            <div class="tradeup-vazio-acoes">
+              <button type="submit" class="botao-contorno tradeup-btn-exemplo" name="acao" value="exemplo">{{ t('Testar exemplo pronto') }}</button>
+            </div>
             {% endif %}
 
             {% if aceitos %}

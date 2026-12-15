@@ -2341,6 +2341,11 @@ def create_app() -> Flask:
 
         _enriquecer_formatacao(caixas)
         _enriquecer_com_icone(caixas)
+        for cx in caixas:
+            cx["empate_fmt"] = (
+                fmt.reais(portfolio.break_even_price(cx["price"]))
+                if cx.get("price") else None
+            )
         tem_buff_caixas = _enriquecer_buff163_lista(caixas)
         caixas.sort(key=lambda x: (-(x.get("score") or 0), float(x.get("price") or 0)))
         url_comparar_top3 = (
@@ -2404,6 +2409,11 @@ def create_app() -> Flask:
 
         _enriquecer_formatacao(capsulas)
         _enriquecer_com_icone(capsulas)
+        for cap in capsulas:
+            cap["empate_fmt"] = (
+                fmt.reais(portfolio.break_even_price(cap["price"]))
+                if cap.get("price") else None
+            )
         tem_buff_caps = _enriquecer_buff163_lista(capsulas)
         capsulas.sort(key=lambda x: (-(x.get("score") or 0), float(x.get("price") or 0)))
         url_comparar_top3 = (
@@ -2518,6 +2528,13 @@ def create_app() -> Flask:
 
         acao = (request.args.get("acao") or "").strip()[:20]
         adicionar = (request.args.get("add") or "").strip()[:160]
+        if acao == "exemplo":
+            ex_nome = "AK-47 | Slate (Field-Tested)"
+            if not tradeup_base.skin(ex_nome):
+                ach = tradeup.buscar("AK-47", limite=1)
+                ex_nome = ach[0]["nome"] if ach else ""
+            nova = ([{"nome": ex_nome, "f_txt": "", "p_txt": ""}] * 10) if ex_nome else []
+            return redirect(_endereco(nova), code=303)
         if acao or adicionar:
             nova = tradeup.aplicar_acao(entradas, acao or "add",
                                         adicionar or None,

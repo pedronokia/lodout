@@ -223,6 +223,29 @@
     });
   });
 
+  raiz.querySelectorAll("[data-copiar-meta]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var valEl = btn.querySelector("[data-meta-pct]");
+      var pctEl = btn.querySelector(".calc-meta-pct");
+      if (!valEl) return;
+      var valorLimpo = (valEl.textContent || "").replace(/[^0-9,.]/g, "");
+      if (!valorLimpo) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(valorLimpo).then(function () {
+          if (!pctEl) return;
+          var orig = pctEl.getAttribute("data-orig") || pctEl.textContent;
+          pctEl.setAttribute("data-orig", orig);
+          pctEl.textContent = txtCopiado;
+          btn.classList.add("calc-meta-copiado");
+          setTimeout(function () {
+            pctEl.textContent = orig;
+            btn.classList.remove("calc-meta-copiado");
+          }, 1300);
+        }).catch(function () {});
+      }
+    });
+  });
+
   recalcularSteam();
   recalcularLoja();
 })();
