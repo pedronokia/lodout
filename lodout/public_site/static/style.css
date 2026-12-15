@@ -34220,3 +34220,19 @@ html body .grade-cards > .cartao-item .cartao-item-nota-area .selo-mudou-nota.te
 html body .grade-cards > .cartao-item .cartao-item-nota-area .selo-mudou-nota.tendencia-baixa {
   background: color-mix(in srgb, var(--danger) 12%, rgba(18, 19, 24, 0.84));
 }
+
+/* Rodapé: alinha largura e justifica o texto institucional abaixo da marca */
+html body footer.rodape .rodape-marca-texto > span {
+  display: inline;
+}
+html body footer.rodape .rodape-marca-texto,
+html body footer.rodape .rodape-marca-detalhe {
+  max-width: 46ch;
+  text-align: justify;
+  text-align-last: left;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+html body footer.rodape .rodape-marca-detalhe {
+  margin-top: 8px;
+}
