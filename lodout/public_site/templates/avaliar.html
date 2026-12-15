@@ -229,7 +229,7 @@
               </td>
               <td role="cell" data-label="{{ t('Nota') }}" class="col-num">
                 {% if row.has_score %}
-                <span class="nota-valor">{{ row.score }}</span>
+                <span class="nota-hoje-num nota-hoje-num-{{ row.score|nota_classe }}">{{ row.score }}</span>
                 {% else %}
                 <span class="sem-nota">—</span>
                 {% endif %}

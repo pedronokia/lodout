@@ -197,6 +197,9 @@
           <h2 class="secao-titulo ranking-tabela-titulo" id="titulo-top20">{% if modo == 'media' %}{{ t('Ranking por nota média') }}{% else %}{{ t('Ranking por frequência no Top 20') }}{% endif %}{% if _rotulo_periodo %} <span class="ranking-tabela-periodo">— {{ _rotulo_periodo }}</span>{% endif %}</h2>
         </div>
         <div class="ranking-tabela-cabeca-dir">
+          {% if n_encomendas or so_enc_sel %}
+          <a class="barra-acao-pill barra-acao-desconto{{ ' ativo' if so_enc_sel else '' }}" href="{{ url_for('ranking_page', periodo=periodo_sel, tipo=(tipo_sel if tipo_sel != 'todos' else None), so_enc=(None if so_enc_sel else '1')) }}" aria-pressed="{{ 'true' if so_enc_sel else 'false' }}" title="{{ t('Mostrar apenas itens com encomenda sugerida abaixo do preço de hoje') }}"><span>{{ t('Só com encomenda') }}</span>{% if n_encomendas %}<span class="barra-acao-badge">{{ n_encomendas }}</span>{% endif %}</a>
+          {% endif %}
           {% include "partials/_legenda_raridade.html" %}
           <a class="link-com-seta ranking-ver-hoje" href="{{ url_for('index', ordenar='nota') }}">{{ t('Ver Top 20 de hoje') }} {{ icone("seta-direita") }}</a>
         </div>

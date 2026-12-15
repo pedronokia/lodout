@@ -104,6 +104,32 @@
       </thead>
       <tbody>
         <tr role="row"><td role="cell">{{ t('Preço') }}</td>{% for it in itens %}<td role="cell"{% if it.preco_destaque %} class="valor-destaque-linha"{% endif %}>{{ it.price_fmt }}{% if it.preco_destaque %}<span class="rotulo-destaque-linha">{{ t('menor preço nesta linha') }}</span>{% endif %}</td>{% endfor %}</tr>
+        <tr role="row" class="linha-comparar-empate">
+          <td role="cell">{{ t('Empate (15%)') }}</td>
+          {% for it in itens %}
+          <td role="cell">
+            {% if it.preco_empate_fmt %}
+            <span class="comparar-empate-val">{{ it.preco_empate_fmt }}</span>
+            {% if it.encomenda_empate_fmt %}<span class="comparar-empate-sub">{{ t('Encomenda:') }} {{ it.encomenda_empate_fmt }}</span>{% endif %}
+            {% else %}<span class="status-muted">—</span>{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% if itens|selectattr('encomenda_sug')|list %}
+        <tr role="row" class="linha-comparar-encomenda">
+          <td role="cell">{{ t('Encomenda sugerida') }}</td>
+          {% for it in itens %}
+          <td role="cell">
+            {% if it.encomenda_sug %}
+            <div class="comparar-enc-cell">
+              <button type="button" class="copiar-preco" data-copiar-preco="{{ it.encomenda_sug.copiar }}" title="{{ t('Copiar {valor} para colar na encomenda da Steam.', valor=it.encomenda_sug.copiar) }}">{{ it.encomenda_sug.valor_fmt }}<span class="copiar-preco-rotulo" aria-hidden="true">{{ icone("copiar") }}{{ t('Copiar') }}</span></button>
+              <span class="encomenda-preco-hoje">{{ t('{n}% abaixo de hoje', n=it.encomenda_sug.abaixo_pct|trad) }}</span>
+            </div>
+            {% else %}<span class="status-muted">{{ t('fila no preço de hoje') }}</span>{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endif %}
         {% if tem_buff163 %}
         <tr role="row" class="linha-comparar-buff">
           <td role="cell">{{ t('Ref. global') }}</td>

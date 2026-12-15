@@ -1714,8 +1714,20 @@ def create_app() -> Flask:
             itens = [por_nome[n] for n in nomes if n in por_nome]
         _enriquecer_com_historico(itens)
         _enriquecer_com_icone(itens)
+        por_nome_raw = {r.get("name"): r for r in resultados if r.get("name")}
         melhores_lojas = _melhor_desconto_por_item(itens, minimo_pct=1.0)
         for it in itens:
+            raw_r = por_nome_raw.get(it["name"]) or {}
+            it["preco_empate_fmt"] = (
+                fmt.reais(portfolio.break_even_price(it["price"]))
+                if it.get("price") else None
+            )
+            sug_enc = encomenda.sugestao(it.get("price"), raw_r.get("encomenda"))
+            it["encomenda_sug"] = sug_enc
+            it["encomenda_empate_fmt"] = (
+                fmt.reais(portfolio.break_even_price(sug_enc["valor"]))
+                if isinstance(sug_enc, dict) and sug_enc.get("valor") else None
+            )
             ref_buff = _referencia_buff163(it["name"], it.get("price"))
             it["ref_buff163"] = ref_buff
             it["_buff_premio"] = (
@@ -2874,6 +2886,7 @@ def create_app() -> Flask:
         tipo_sel = (request.args.get("tipo") or "todos").strip().lower()
         if tipo_sel not in ("todos", "skins", "caixas"):
             tipo_sel = "todos"
+        so_enc_sel = request.args.get("so_enc") == "1"
         dias = _PERIODOS_CONSISTENCIA[periodo][0]
         consistente = (
             notas_historico.ranking_consistente(dias, top=120)
@@ -3056,9 +3069,12 @@ def create_app() -> Flask:
             round(sum(it["encomenda"]["abaixo_pct"] for it in _com_enc) / n_encomendas, 1)
             if n_encomendas else None
         )
+        if so_enc_sel:
+            lista = [it for it in lista if it.get("encomenda")]
         return render_template(
             "ranking.html",
             lista=lista,
+            so_enc_sel=so_enc_sel,
             n_encomendas=n_encomendas,
             media_desconto_enc=media_desconto_enc,
             modo=consistente["modo"],

@@ -75,12 +75,13 @@
           <span class="metodo-secao-rotulo">{{ t('Exemplo de cálculo') }}</span>
           <ul class="lista-breakdown lista-motivos metodo-exemplo-extrato">
             <li class="delta-neutro extrato-partida">{{ th('<span class="breakdown-pontos">50</span><span class="breakdown-texto">Ponto de partida</span>') }}</li>
-            <li class="delta-positivo">{{ th('<span class="breakdown-pontos">+20</span><span class="breakdown-texto">Mais gente querendo comprar</span>') }}</li>
-            <li class="delta-positivo">{{ th('<span class="breakdown-pontos">+25</span><span class="breakdown-texto">Fácil de comprar e vender</span>') }}</li>
+            <li class="delta-positivo">{{ th('<span class="breakdown-pontos">+14</span><span class="breakdown-texto">Fácil de comprar e vender</span>') }}</li>
+            <li class="delta-positivo">{{ th('<span class="breakdown-pontos">+10</span><span class="breakdown-texto">Mais gente querendo comprar</span>') }}</li>
+            <li class="delta-positivo">{{ th('<span class="breakdown-pontos">+8</span><span class="breakdown-texto">Preço subindo nos últimos 7 dias</span>') }}</li>
           </ul>
           <div class="metodo-recibo-total">
             <span class="metodo-recibo-total-label">{{ t('Nota do item') }}</span>
-            <span class="nota nota-alta" role="img" aria-label="{{ t('Nota 95 de 100') }}">{{ 95|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">95</span></span>
+            <span class="nota nota-alta" role="img" aria-label="{{ t('Nota 82 de 100') }}">{{ 82|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">82</span></span>
           </div>
         </div>
       </div>
@@ -91,11 +92,11 @@
       <ul class="metodo-sinais-grid">
         <li class="metodo-sinal-card">
           <div class="metodo-sinal-topo"><span class="metodo-sinal-num">1</span><strong>{{ t('Liquidez') }}</strong></div>
-          <p>{{ t('Distância entre a maior oferta de compra e o menor anúncio, e se há mais compradores que vendedores.') }}</p>
+          <p>{{ t('Distância entre a maior oferta de compra e o menor anúncio, equilíbrio entre compradores e vendedores e quantos dias de estoque existem à venda (itens parados perdem pontos).') }}</p>
         </li>
         <li class="metodo-sinal-card">
-          <div class="metodo-sinal-topo"><span class="metodo-sinal-num">2</span><strong>{{ t('Tendência') }}</strong></div>
-          <p>{{ t('Direção do preço nos últimos dias. Em caixas e cápsulas, conta também subir ou cair em todos os períodos, de um dia a um mês.') }}</p>
+          <div class="metodo-sinal-topo"><span class="metodo-sinal-num">2</span><strong>{{ t('Tendência e desconto curto') }}</strong></div>
+          <p>{{ t('Direção do preço nos últimos dias e bônus moderado para skins líquidas com preço bem abaixo da média recente. Em caixas e cápsulas, conta também subir ou cair em todos os períodos.') }}</p>
         </li>
         <li class="metodo-sinal-card">
           <div class="metodo-sinal-topo"><span class="metodo-sinal-num">3</span><strong>{{ t('Vendas e topo histórico') }}</strong></div>

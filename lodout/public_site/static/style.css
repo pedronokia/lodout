@@ -34510,3 +34510,24 @@ html body .ranking-base .ranking-base-enc {
   color: var(--text);
   font-weight: 500;
 }
+html body .linha-comparar-empate .comparar-empate-val {
+  display: block;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+html body .linha-comparar-empate .comparar-empate-sub {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+}
+html body .linha-comparar-encomenda .comparar-enc-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
