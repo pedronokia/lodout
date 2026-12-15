@@ -21,11 +21,6 @@
     {% include "partials/_aviso_idioma.html" %}
     {% include "partials/_mensagens.html" %}
 
-    <header class="cabecalho-pagina avaliar-hero">
-      <h1 class="titulo-pagina" id="avaliar-titulo">{{ t('Avaliar inventário') }}</h1>
-      <p class="descricao-pagina avaliar-subtitulo">{{ t('Cole o link do seu inventário público da Steam e veja o valor total, preços e notas. Sem login, sem salvar seus dados.') }}</p>
-    </header>
-
     {# Bloqueio da leitura (11/12): a Steam recusa as leituras de inventário
        que saem do servidor. Avisa antes de a pessoa colar o link; o estado é
        o mesmo do worker (leituras_inventario.py) e some na primeira leitura
@@ -34,65 +29,72 @@
     <div class="aviso-reserva avaliar-bloqueio" role="note">{{ icone("aviso") }}<div><p><strong>{{ t('A Steam não está deixando o Lodout ler inventários agora.') }}</strong> {{ t('Desde {quando}, as leituras pedidas pelo site voltam recusadas. Você pode tentar, mas o mais provável é não dar certo; o Lodout tenta de novo sozinho de tempos em tempos.', quando=bloqueio.desde_txt) }}</p><p>{{ t('Enquanto isso, o exemplo abaixo mostra como o resultado aparece.') }}</p></div></div>
     {% endif %}
 
-    <section class="avaliar-formulario" aria-labelledby="form-titulo">
-      <h2 id="form-titulo" class="visualmente-oculto">{{ t('Formulário de avaliação') }}</h2>
-      <form method="post"
-            action="{{ url_for('avaliar') }}"
-            class="avaliar-form"
-            data-avaliar-aguarde="{{ t('Consultando inventário na Steam...') }}">
-        <label class="avaliar-label" id="steam_input_rotulo" for="steam_input">{{ t('Link do inventário Steam ou SteamID64') }}</label>
-        <div class="avaliar-linha">
-          <div class="avaliar-input-wrapper">
-            <span class="avaliar-input-icone" aria-hidden="true">{{ icone("steam") }}</span>
-            <input type="text"
-                   id="steam_input" aria-labelledby="steam_input_rotulo"
-                   name="steam_input"
-                   class="avaliar-input"
-                   placeholder="{{ t('steamcommunity.com/profiles/7656119…') }}"
-                   value="{{ entrada_usuario }}"
-                   autocomplete="off"
-                   spellcheck="false"
-                   inputmode="url"
-                   required
-                   aria-describedby="steam-ajuda">
+    <section class="avaliar-hero-card" aria-labelledby="avaliar-titulo">
+      <div class="avaliar-hero-corpo">
+        <div class="avaliar-hero-topo">
+          <div class="avaliar-hero-titulos">
+            <h1 class="titulo-pagina" id="avaliar-titulo">{{ t('Avaliar inventário') }}</h1>
+            <p class="descricao-pagina avaliar-subtitulo">{{ t('Cole o link do seu perfil público da Steam para ver o valor total, líquido após taxa e a nota de cada item.') }}</p>
           </div>
-          <button type="submit" class="avaliar-botao">{{ icone("lupa") }}<span>{{ t('Avaliar') }}</span></button>
+          <span class="avaliar-pill-seguranca">
+            <span class="avaliar-pill-ponto" aria-hidden="true"></span>
+            {{ t('Sem login · Sem salvar dados') }}
+          </span>
         </div>
-        <p id="steam-ajuda" class="avaliar-ajuda">{{ t('Exemplos: steamcommunity.com/id/seu-nome, steamcommunity.com/profiles/76561198… ou 76561198…') }}</p>
-        <p class="avaliar-progresso" data-avaliar-progresso role="status" aria-live="polite"></p>
-      </form>
+
+        <div class="avaliar-formulario">
+          <form method="post"
+                action="{{ url_for('avaliar') }}"
+                class="avaliar-form"
+                data-avaliar-aguarde="{{ t('Consultando inventário na Steam...') }}">
+            <label class="visualmente-oculto" id="steam_input_rotulo" for="steam_input">{{ t('Link do inventário Steam ou SteamID64') }}</label>
+            <div class="avaliar-linha">
+              <div class="avaliar-input-wrapper">
+                <span class="avaliar-input-icone" aria-hidden="true">{{ icone("steam") }}</span>
+                <input type="text"
+                       id="steam_input" aria-labelledby="steam_input_rotulo"
+                       name="steam_input"
+                       class="avaliar-input"
+                       placeholder="{{ t('steamcommunity.com/id/seuperfil ou SteamID64') }}"
+                       value="{{ entrada_usuario }}"
+                       autocomplete="off"
+                       spellcheck="false"
+                       inputmode="url"
+                       required
+                       aria-describedby="steam-ajuda">
+              </div>
+              <button type="submit" class="avaliar-botao">{{ icone("lupa") }}<span>{{ t('Avaliar') }}</span></button>
+            </div>
+            <p id="steam-ajuda" class="avaliar-ajuda">{{ t('Exemplos: steamcommunity.com/id/seu-nome, steamcommunity.com/profiles/76561198… ou 76561198…') }}</p>
+            <p class="avaliar-progresso" data-avaliar-progresso role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+
+      <ol class="avaliar-passos" aria-label="{{ t('Como funciona') }}">
+        <li class="avaliar-passo">
+          <span class="avaliar-passo-num" aria-hidden="true">1</span>
+          <div>
+            <strong>{{ t('Inventário público') }}</strong>
+            <p>{{ t('Na privacidade da Steam.') }}</p>
+          </div>
+        </li>
+        <li class="avaliar-passo">
+          <span class="avaliar-passo-num" aria-hidden="true">2</span>
+          <div>
+            <strong>{{ t('Cole o link acima') }}</strong>
+            <p>{{ t('Link com nome (/id/seu-nome), número (/profiles/7656119) ou SteamID64.') }}</p>
+          </div>
+        </li>
+        <li class="avaliar-passo">
+          <span class="avaliar-passo-num" aria-hidden="true">3</span>
+          <div>
+            <strong>{{ t('Veja valor e notas') }}</strong>
+            <p>{{ t('Bruto, líquido (−15% Steam) e nota Lodout.') }}</p>
+          </div>
+        </li>
+      </ol>
     </section>
-
-    {# Três passos (pedido 11/12): quem chegava aqui não sabia que o
-       inventário precisa estar público, e o erro só aparecia depois.
-       Desde 13/12 vêm logo depois do campo: no celular, o campo e o
-       botão "Avaliar" aparecem sem rolar. #}
-    <ol class="avaliar-passos" aria-label="{{ t('Como funciona') }}">
-      <li class="avaliar-passo">
-        <span class="avaliar-passo-num" aria-hidden="true">1</span>
-        <div>
-          <strong>{{ t('Deixe o inventário público') }}</strong>
-          <p>{{ th('Na Steam, em <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener">Editar perfil → Privacidade</a>, marque o inventário como Público.') }}</p>
-        </div>
-      </li>
-      <li class="avaliar-passo">
-        <span class="avaliar-passo-num" aria-hidden="true">2</span>
-        <div>
-          <strong>{{ t('Cole o link') }}</strong>
-          {#- Alinhado com a ajuda do campo (11/12, auditoria): o passo pedia
-              só o link com número, mas o campo também aceita /id/seu-nome. -#}
-          <p>{{ t('O endereço do seu perfil ou do inventário na Steam, com nome (/id/seu-nome) ou com número (/profiles/7656119…), ou só o SteamID64.') }}</p>
-        </div>
-      </li>
-      <li class="avaliar-passo">
-        <span class="avaliar-passo-num" aria-hidden="true">3</span>
-        <div>
-          <strong>{{ t('Veja o valor total') }}</strong>
-          <p>{{ t('Preço de cada item, o total antes e depois da taxa da Steam e a nota de cada um.') }}</p>
-        </div>
-      </li>
-    </ol>
-
 
     {% if erro %}
     <section class="avaliar-erro" role="alert" aria-live="polite">
@@ -105,24 +107,29 @@
     {# Exemplo do resultado: valores fixos, marcados como exemplo. Com a
        leitura bloqueada, fica à vista mesmo depois de um erro. #}
     <section class="avaliar-exemplo" aria-labelledby="exemplo-titulo">
-      <h2 id="exemplo-titulo" class="avaliar-exemplo-titulo"><span class="avaliar-exemplo-selo">{{ t('Exemplo') }}</span> {{ t('O resultado vem assim') }}</h2>
+      <div class="avaliar-exemplo-topo">
+        <h2 id="exemplo-titulo" class="avaliar-exemplo-titulo">
+          <span class="avaliar-exemplo-rotulo">{{ t('Exemplo de resultado') }}</span>
+          <span class="avaliar-exemplo-selo">{{ t('Exemplo') }}</span>
+        </h2>
+        <span class="avaliar-exemplo-aviso">{{ t('Os números reais aparecem após avaliar seu perfil') }}</span>
+      </div>
       <div class="resumo-cards resumo-cards-exemplo" aria-hidden="true">
         <div class="card resumo-card">
-          <span class="card-label">{{ t('Itens no inventário') }}</span>
+          <span class="card-label">{{ t('Itens') }}</span>
           <strong class="card-valor">{{ exemplo.itens }}</strong>
         </div>
         <div class="card resumo-card">
-          <span class="card-label">{{ t('Valor bruto total') }}</span>
+          <span class="card-label">{{ t('Valor bruto') }}</span>
           <strong class="card-valor">{{ exemplo.bruto_fmt }}</strong>
         </div>
         <div class="card resumo-card">
-          <span class="card-label">{{ t('Líquido após taxa') }}</span>
-          <strong class="card-valor">{{ exemplo.liquido_fmt }}</strong>
+          <span class="card-label">{{ t('Líquido (−15% Steam)') }}</span>
+          <strong class="card-valor card-valor-ouro">{{ exemplo.liquido_fmt }}</strong>
         </div>
         <div class="card resumo-card">
           <span class="card-label">{{ t('Com nota Lodout') }}</span>
-          <strong class="card-valor">{{ exemplo.com_nota }}</strong>
-          <span class="card-sub">{{ t('de {n} itens', n=exemplo.itens) }}</span>
+          <strong class="card-valor card-valor-verde">{{ exemplo.com_nota }}</strong>
         </div>
       </div>
       <p class="visualmente-oculto">{{ t('Exemplo: 37 itens, valor bruto de {bruto}, líquido de {liquido} depois da taxa da Steam e 21 itens com nota.', bruto=exemplo.bruto_fmt, liquido=exemplo.liquido_fmt) }}</p>
@@ -130,11 +137,20 @@
     </section>
     {% endif %}
 
-
     {% if resultado and resultado.ok %}
     <section class="avaliar-resumo" aria-labelledby="resumo-titulo">
-      <h2 id="resumo-titulo" class="secao-titulo">{{ t('Resumo do inventário') }}</h2>
-      <div class="resumo-cards">
+      <div class="avaliar-exemplo-topo">
+        <h2 id="resumo-titulo" class="avaliar-exemplo-titulo">
+          <span class="avaliar-exemplo-rotulo">{{ t('Resumo do inventário') }}</span>
+        </h2>
+        {% if resultado.idade_precos or resultado.cached %}
+        <span class="avaliar-exemplo-aviso">
+          {% if resultado.idade_precos %}{{ t('Preços coletados {quando}.', quando=resultado.idade_precos|trad) }}{% endif %}
+          {% if resultado.cached %} {{ t('Resultado do cache (atualizado há menos de 5 min).') }}{% endif %}
+        </span>
+        {% endif %}
+      </div>
+      <div class="resumo-cards resumo-cards-resultado">
         <article class="card resumo-card">
           <span class="card-label">{{ t('Itens no inventário') }}</span>
           <strong class="card-valor">{{ resultado.totais.itens }}</strong>
@@ -146,7 +162,7 @@
         </article>
         <article class="card resumo-card">
           <span class="card-label">{{ t('Líquido após taxa') }}</span>
-          <strong class="card-valor">{{ resultado.totais.liquido_fmt }}</strong>
+          <strong class="card-valor card-valor-ouro">{{ resultado.totais.liquido_fmt }}</strong>
           <span class="card-sub">{{ t('Menos {pct}% da Steam', pct=taxa_steam_pct) }}</span>
         </article>
         <article class="card resumo-card">
@@ -156,16 +172,10 @@
         </article>
         <article class="card resumo-card">
           <span class="card-label">{{ t('Com nota Lodout') }}</span>
-          <strong class="card-valor">{{ resultado.totais.com_nota }}</strong>
+          <strong class="card-valor card-valor-verde">{{ resultado.totais.com_nota }}</strong>
           <span class="card-sub">{{ t('de {n} itens', n=resultado.totais.itens) }}</span>
         </article>
       </div>
-      {% if resultado.idade_precos %}
-      <p class="avaliar-idade-precos">{{ t('Preços coletados {quando}.', quando=resultado.idade_precos|trad) }}</p>
-      {% endif %}
-      {% if resultado.cached %}
-      <p class="avaliar-cache-aviso">{{ t('Resultado do cache (atualizado há menos de 5 min).') }}</p>
-      {% endif %}
     </section>
 
     <section class="avaliar-lista" aria-labelledby="lista-titulo">
@@ -245,6 +255,14 @@
       <p class="avaliar-taxa-aviso">{{ t('A taxa da Steam (~15%) já está descontada no "Líquido após taxa". O valor bruto é o que o comprador paga; você recebe o líquido.') }}</p>
     </section>
     {% endif %}
+
+    <details class="item-gaveta avaliar-ajuda-drawer">
+      <summary class="item-gaveta-titulo">{{ t('Como deixar o inventário público na Steam') }}</summary>
+      <div class="item-gaveta-corpo avaliar-ajuda-corpo">
+        <p>{{ th('Na Steam, abra <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener">Editar perfil → Privacidade</a> e marque <strong>Inventário</strong> como <strong>Público</strong>.') }}</p>
+        <p>{{ t('A consulta é somente leitura, sem login nem senha. O resultado fica em memória por 5 minutos e não é salvo em disco.') }}</p>
+      </div>
+    </details>
   </main>
 
   <footer class="rodape">
