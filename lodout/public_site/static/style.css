@@ -34006,71 +34006,74 @@ html body main.pagina-guias section.guias-grade {
 }
 
 /* =====================================================================
-   Polimento da etiqueta de risco (.selo-risco): troca o contorno forte
-   arredondado por badge fosco com ponto de cor, alinhado ao estilo da
-   variação de preço e do alvo Comparar (15/12).
+   Polimento da etiqueta de risco (.selo-risco), nota parcial e variação
+   de nota (.selo-mudou-nota): micro-badges compactos e foscos (15/12).
    ===================================================================== */
 html body .selo-risco {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
-  border-radius: 5px;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
   font-size: var(--fs-2xs);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.01em;
-  line-height: 1.2;
+  line-height: 1.15;
   white-space: nowrap;
   box-shadow: none;
 }
 html body .selo-risco::before {
   content: "";
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background: currentColor;
   flex: 0 0 auto;
 }
 html body .selo-risco.risco-medium {
   color: var(--risco-medio);
-  background: color-mix(in srgb, var(--risco-medio) 13%, #121318);
-  border: 1px solid color-mix(in srgb, var(--risco-medio) 28%, transparent);
+  background: color-mix(in srgb, var(--risco-medio) 11%, #121318);
+  border: 1px solid color-mix(in srgb, var(--risco-medio) 24%, transparent);
 }
 html body .selo-risco.risco-high {
   color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 14%, #121318);
-  border: 1px solid color-mix(in srgb, var(--danger) 32%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, #121318);
+  border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas {
+  right: 7px;
+  bottom: 7px;
 }
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco {
-  padding: 4px 8px;
-  min-height: 24px;
+  padding: 2px 6px;
+  min-height: 19px;
   box-sizing: border-box;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow: none;
 }
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco.risco-medium {
-  background: color-mix(in srgb, var(--risco-medio) 14%, rgba(18, 19, 24, 0.88));
+  background: color-mix(in srgb, var(--risco-medio) 11%, rgba(18, 19, 24, 0.84));
 }
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco.risco-high {
-  background: color-mix(in srgb, var(--danger) 15%, rgba(18, 19, 24, 0.88));
+  background: color-mix(in srgb, var(--danger) 12%, rgba(18, 19, 24, 0.84));
 }
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa,
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  min-height: 24px;
-  border-radius: 5px;
+  gap: 4px;
+  padding: 2px 6px;
+  min-height: 19px;
+  border-radius: 4px;
   box-sizing: border-box;
-  background: rgba(30, 52, 86, 0.62);
-  border: 1px dashed rgba(147, 197, 253, 0.36);
-  color: #93C5FD;
+  background: rgba(18, 26, 40, 0.72);
+  border: 1px dashed rgba(147, 197, 253, 0.28);
+  color: rgba(147, 197, 253, 0.88);
   font-size: var(--fs-2xs);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.01em;
-  line-height: 1.2;
+  line-height: 1.15;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow: none;
@@ -34078,10 +34081,10 @@ html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa.selo-nota-parcial::before,
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior::before {
   content: "";
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  border: 1.5px solid currentColor;
+  border: 1.25px solid currentColor;
   background: transparent;
   box-sizing: border-box;
   flex: 0 0 auto;
@@ -34090,39 +34093,39 @@ html body .selo-mudou-nota {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 3px 7px;
-  border-radius: 5px;
+  padding: 2px 6px;
+  border-radius: 4px;
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-2xs);
   font-weight: 600;
   letter-spacing: 0.01em;
-  line-height: 1.2;
+  line-height: 1.15;
   white-space: nowrap;
   box-shadow: none;
 }
 html body .selo-mudou-nota.tendencia-alta {
   color: var(--positive);
-  background: color-mix(in srgb, var(--positive) 13%, #121318);
-  border: 1px solid color-mix(in srgb, var(--positive) 26%, transparent);
+  background: color-mix(in srgb, var(--positive) 11%, #121318);
+  border: 1px solid color-mix(in srgb, var(--positive) 24%, transparent);
 }
 html body .selo-mudou-nota.tendencia-baixa {
   color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 14%, #121318);
-  border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, #121318);
+  border: 1px solid color-mix(in srgb, var(--danger) 26%, transparent);
 }
 html body .grade-cards > .cartao-item .cartao-item-nota-area .selo-mudou-nota {
   margin-left: 0;
-  padding: 3px 7px;
-  min-height: 22px;
+  padding: 2px 6px;
+  min-height: 19px;
   box-sizing: border-box;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow: none;
 }
 html body .grade-cards > .cartao-item .cartao-item-nota-area .selo-mudou-nota.tendencia-alta {
-  background: color-mix(in srgb, var(--positive) 14%, rgba(18, 19, 24, 0.88));
+  background: color-mix(in srgb, var(--positive) 11%, rgba(18, 19, 24, 0.84));
 }
 html body .grade-cards > .cartao-item .cartao-item-nota-area .selo-mudou-nota.tendencia-baixa {
-  background: color-mix(in srgb, var(--danger) 15%, rgba(18, 19, 24, 0.88));
+  background: color-mix(in srgb, var(--danger) 12%, rgba(18, 19, 24, 0.84));
 }
