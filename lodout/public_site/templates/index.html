@@ -189,7 +189,7 @@
       {% endif %}
     </div>
     <div class="cartao-item-corpo">
-      {% if _arma or _rar %}<span class="cartao-item-arma" translate="no">{{ _arma or _rar }}</span>{% endif %}
+      {% if _arma %}<span class="cartao-item-arma" translate="no">{{ _arma }}</span>{% elif c.case_label %}<span class="cartao-item-arma">{{ c.case_label|trad }}</span>{% elif _desgaste and _rar %}<span class="cartao-item-arma">{{ _rar }}</span>{% endif %}
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no" title="{{ c.name_fmt }}">{{ _skin }}</a>
       <div class="cartao-item-preco">
         <span class="cartao-item-preco-valor">{{ c.price_fmt }}</span>
@@ -244,7 +244,7 @@
       </div>
     </div>
     <div class="cartao-item-corpo">
-      {% if _arma or _rar %}<span class="cartao-item-arma" translate="no">{{ _arma or _rar }}</span>{% endif %}
+      {% if _arma %}<span class="cartao-item-arma" translate="no">{{ _arma }}</span>{% elif c.case_label %}<span class="cartao-item-arma">{{ c.case_label|trad }}</span>{% elif _desgaste and _rar %}<span class="cartao-item-arma">{{ _rar }}</span>{% endif %}
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no" title="{{ c.name_fmt }}">{{ _skin }}</a>
       <div class="cartao-item-preco">
         <span class="cartao-item-preco-valor">{{ c.price_fmt }}</span>

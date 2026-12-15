@@ -30851,28 +30851,28 @@ html body .pagina-inicial p.status-coleta {
   }
 }
 html body .grade-cards > .cartao-item {
-  padding: 8px;
+  padding: 7px;
   gap: 8px;
-  background: #191B20;
-  border-color: #22242C;
-  border-top: 2px solid var(--rar-cor, #22242C);
-  border-radius: 8px;
+  background: #181A20;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-top: 2px solid color-mix(in srgb, var(--rar-cor, transparent) 78%, #181A20);
+  border-radius: 9px;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 html body .grade-cards > .cartao-item:hover {
   transform: translateY(-2px);
-  border-color: #323644;
-  border-top-color: var(--rar-cor, #323644);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+  border-color: rgba(255, 255, 255, 0.12);
+  border-top-color: var(--rar-cor, rgba(255, 255, 255, 0.18));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.44);
 }
 html body .grade-cards > .cartao-item .cartao-item-imagem {
   position: relative;
-  height: 146px;
-  min-height: 146px;
-  padding: 26px 10px 10px;
-  background: radial-gradient(62% 58% at 50% 52%, color-mix(in srgb, var(--rar-cor, transparent) 24%, transparent), transparent 72%), #131419;
+  height: 158px;
+  min-height: 158px;
+  padding: 24px 10px 14px;
+  background: radial-gradient(64% 60% at 50% 52%, color-mix(in srgb, var(--rar-cor, transparent) 22%, transparent), transparent 72%), #121318;
   border: 0;
-  border-radius: 6px;
+  border-radius: 7px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -30885,28 +30885,28 @@ html body .grade-cards > .cartao-item .cartao-item-imagem-link {
   height: 100%;
 }
 html body .grade-cards > .cartao-item .cartao-item-icon {
-  max-height: 112px;
-  max-width: 90%;
+  max-height: 122px;
+  max-width: 92%;
   width: auto;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.52));
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.58));
   transition: transform 0.18s ease;
 }
 html body .grade-cards > .cartao-item:hover .cartao-item-icon {
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 html body .grade-cards > .cartao-item .cartao-item-topo-meta {
   position: absolute;
-  top: 8px;
-  left: 10px;
+  top: 9px;
+  left: 11px;
   right: 44px;
   font-family: var(--font-display);
   font-size: var(--fs-2xs);
   font-weight: 700;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.025em;
   text-transform: uppercase;
-  color: #9FA6B5;
+  color: #9DA3B4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -30914,30 +30914,32 @@ html body .grade-cards > .cartao-item .cartao-item-topo-meta {
   z-index: 2;
 }
 html body .grade-cards > .cartao-item .cartao-item-nota-area {
-  top: 6px;
-  right: 6px;
+  top: 7px;
+  right: 7px;
   bottom: auto;
 }
 html body .grade-cards > .cartao-item .cartao-item-comparar-alvo {
   top: auto;
   bottom: 7px;
   left: 7px;
-  padding: 3px 7px;
+  padding: 2px 6px;
   gap: 5px;
-  background: rgba(17, 18, 23, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(18, 19, 24, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 5px;
   font-size: var(--fs-2xs);
-  opacity: 0.78;
+  opacity: 0.48;
+  transition: opacity 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
 }
 html body .grade-cards > .cartao-item:hover .cartao-item-comparar-alvo,
+html body .grade-cards > .cartao-item .cartao-item-comparar-alvo:focus-within,
 html body .grade-cards > .cartao-item .cartao-item-comparar-alvo:has(:checked) {
   opacity: 1;
-  background: rgba(25, 27, 34, 0.92);
+  background: rgba(24, 26, 32, 0.94);
   border-color: rgba(255, 255, 255, 0.18);
 }
 html body .grade-cards > .cartao-item .cartao-item-corpo {
-  padding: 4px 4px 0;
+  padding: 4px 5px 0;
   gap: 2px;
 }
 html body .grade-cards > .cartao-item .cartao-item-arma {
@@ -30945,7 +30947,7 @@ html body .grade-cards > .cartao-item .cartao-item-arma {
   font-family: var(--font-display);
   font-size: var(--fs-xs);
   font-weight: 500;
-  color: #8B92A5;
+  color: #9096A6;
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
@@ -30956,6 +30958,7 @@ html body .grade-cards > .cartao-item .cartao-item-nome {
   font-family: var(--font-display);
   font-size: var(--fs-md);
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: #FFFFFF;
   line-height: 1.2;
   min-height: 0;
@@ -30969,29 +30972,30 @@ html body .grade-cards > .cartao-item .cartao-item-preco {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 6px 0 6px;
+  margin: 7px 0 8px;
 }
 html body .grade-cards > .cartao-item .cartao-item-preco-valor {
-  font-size: var(--fs-md);
+  font-size: var(--fs-lg);
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: #FFFFFF;
   line-height: 1.15;
 }
 html body .grade-cards > .cartao-item .icone-tendencia {
   font-size: var(--fs-xs);
   font-weight: 600;
-  padding: 1px 6px;
+  padding: 2px 7px;
   line-height: 1.25;
-  border-radius: 5px;
+  border-radius: 4px;
 }
 html body .grade-cards > .cartao-item .cartao-item-rodape {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: auto;
-  padding-top: 7px;
-  border-top: 1px solid #22242C;
+  margin: auto -12px -7px;
+  padding: 7px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 html body .grade-cards > .cartao-item .cartao-item-rodape .botao-favorito {
   width: 28px;
