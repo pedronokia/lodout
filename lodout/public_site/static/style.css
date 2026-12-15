@@ -34389,13 +34389,80 @@ html body .barra-acao-pill.barra-acao-desconto.ativo {
   border-color: var(--ouro);
   color: var(--ouro-claro);
 }
-html body .ranking-controles .seletor-tipo-ranking {
-  padding: 3px;
+html body .ranking-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
-html body .ranking-controles .seletor-tipo-ranking a {
+html body .ranking-controles .barra-tipo-ranking,
+html body .ranking-controles .barra-periodo-ranking {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+}
+html body .ranking-controles .seletor-tipo-ranking,
+html body .ranking-controles .barra-periodo-ranking .seletor-periodo {
+  margin: 0;
+  padding: 3px;
+  min-height: 38px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+}
+html body .ranking-controles .seletor-tipo-ranking a,
+html body .ranking-controles .barra-periodo-ranking .seletor-periodo a {
   min-height: 30px;
-  padding: 5px 12px;
+  padding: 0 11px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  line-height: 1;
+}
+html body .ranking-controles .ranking-btn-comparar {
+  min-height: 38px;
+  height: 38px;
+  margin: 0;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+}
+html body .podio-card .podio-preco-linha {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+html body .podio-card .podio-preco-linha .icone-tendencia {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  line-height: 1.15;
+}
+html body .podio-card .podio-preco-linha .icone-tendencia.tendencia-alta {
+  color: var(--positive);
+  background: color-mix(in srgb, var(--positive) 14%, transparent);
+}
+html body .podio-card .podio-preco-linha .icone-tendencia.tendencia-baixa {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+html body .ranking-selo-desconto {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(240, 185, 11, 0.12);
+  border: 1px solid rgba(240, 185, 11, 0.28);
+  color: var(--ouro-claro);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  line-height: 1.25;
+}
+html body .celula-encomenda .encomenda-empate {
+  color: var(--text-muted);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
 }

@@ -2862,8 +2862,11 @@ def create_app() -> Flask:
         if tipo_sel not in ("todos", "skins", "caixas"):
             tipo_sel = "todos"
         dias = _PERIODOS_CONSISTENCIA[periodo][0]
-        consistente = notas_historico.ranking_consistente(
-            dias, top=120 if tipo_sel != "todos" else 20)
+        consistente = (
+            notas_historico.ranking_consistente(dias, top=120)
+            if tipo_sel != "todos"
+            else notas_historico.ranking_consistente(dias)
+        )
         def _eh_caixa_ou_pacote(nome: str) -> bool:
             low = (nome or "").lower()
             return (
@@ -2943,12 +2946,35 @@ def create_app() -> Flask:
                     "preco_txt": fmt.usd(buff_usd) if usa_usd_rk else fmt.brl(buff_brl),
                     "steam_premio_pct": premio_rk,
                 }
+            empate_enc_fmt = (
+                fmt.reais(portfolio.break_even_price(sugestao_enc["valor"]))
+                if isinstance(sugestao_enc, dict) and sugestao_enc.get("valor")
+                else None
+            )
+            _zs_rk = (atual_scan or {}).get("zscore")
+            _desc_rk = bool(
+                atual_scan
+                and not _eh_caixa_ou_pacote(it["name"])
+                and (
+                    any(b.get("factor") == "desconto_curto" for b in (atual_scan.get("breakdown") or []))
+                    or (
+                        isinstance(_zs_rk, dict)
+                        and isinstance(_zs_rk.get("z"), (int, float))
+                        and _zs_rk["z"] <= -1.5
+                        and (atual_scan.get("volume") or 0) >= 20
+                    )
+                )
+            )
             lista.append({
                 "encomenda": sugestao_enc,
+                "encomenda_empate_fmt": empate_enc_fmt,
                 "buff163": buff_rk,
                 "tem_preco_hoje": preco_hoje_num is not None and float(preco_hoje_num) > 0,
                 "encomenda_motivo": motivo_enc,
                 "preco_hoje_fmt": fmt.brl((atual_scan or {}).get("price")),
+                "tendencia": (atual_scan or {}).get("tendencia"),
+                "variacao_pct": (atual_scan or {}).get("variacao_pct"),
+                "desconto_curto": _desc_rk,
                 "market_url": _MARKET_LISTING_URL.format(
                     name=urllib.parse.quote(it["name"], safe="")),
                 **it,
