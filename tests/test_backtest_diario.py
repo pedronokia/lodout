@@ -186,7 +186,7 @@ def test_teste_para_frente_usa_a_nota_que_o_site_mostrou():
     assert r["itens"] == 2 and r["pares"] >= 30
     assert r["spearman"] > 0.8  # só duas notas distintas: o máximo é ~0,87
     assert r["faixas"]["85-100"]["mediana_pct"] > 0 > r["faixas"]["0-49"]["mediana_pct"]
-    assert r["pesos_mudaram_em"] == "2026-11-22"
+    assert r["pesos_mudaram_em"] == "2026-12-15"
 
 
 def test_teste_para_frente_sem_30_dias_so_diz_quando():

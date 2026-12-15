@@ -1305,30 +1305,27 @@ def enhanced_score(verdict: dict, volume: int | None = None,
                     if _REGUA_LIQUIDEZ is not None else None)
     sv = verdict.get("spread_verdict", "")
     if sv == "tight":
-        _add("spread", _regua_liquidez("spread", 25, volume, media_volume),
-             "Fácil de comprar e vender (+25)")
+        _add("spread", _regua_liquidez("spread", 14, volume, media_volume),
+             "Fácil de comprar e vender (+14)")
     elif sv == "wide":
-        _add("spread", _regua_liquidez("spread", -15, volume, media_volume),
-             "Difícil de vender sem perder (-15)")
+        _add("spread", _regua_liquidez("spread", -12, volume, media_volume),
+             "Difícil de vender sem perder (-12)")
 
     bv = verdict.get("book_verdict", "")
     if bv == "buyer_dominant":
-        _add("book", _regua_liquidez("book", 20, volume, media_volume),
-             "Mais gente querendo comprar (+20)")
+        _add("book", _regua_liquidez("book", 10, volume, media_volume),
+             "Mais gente querendo comprar (+10)")
     elif bv == "seller_dominant":
-        _add("book", _regua_liquidez("book", -15, volume, media_volume),
-             "Mais gente querendo vender (-15)")
+        _add("book", _regua_liquidez("book", -10, volume, media_volume),
+             "Mais gente querendo vender (-10)")
 
     tv = verdict.get("trend_verdict", "")
     if tv == "rising":
-        _add("trend", 15, "Preço subindo nos últimos 7 dias (+15)")
+        pts_up = 15 if is_container else 8
+        _add("trend", pts_up, f"Preço subindo nos últimos 7 dias (+{pts_up})")
     elif tv == "falling":
-        # EXPERIMENT 2026-06-07: fair_penalty_halving — REVERTIDO
-        # Hipótese: trend falling quando preco esta "fair" (±5%) e' ruido.
-        # Resultado: +0.0016 agg corr (56 itens, n=22014), abaixo do criterio
-        # de +0.002. Keep: 85-100 intacto, 112 falsos negativos removidos.
-        # Negative finding: efeito real mas marginal; nao justifica mudanca.
-        _add("trend", -10, "Preço caindo nos últimos 7 dias (-10)")
+        pts_dn = -10 if is_container else -8
+        _add("trend", pts_dn, f"Preço caindo nos últimos 7 dias ({pts_dn})")
 
     # Oferta / Demanda
     if volume is not None and supply is not None and supply > 0:
@@ -1361,7 +1358,7 @@ def enhanced_score(verdict: dict, volume: int | None = None,
             band = dd["band"]
             dd_pct = dd["drawdown_pct"]
             trend_dir = verdict.get("trend_verdict", "")
-            if (_DRAWDOWN_AT_HIGH_ENABLED and band == "at_high"
+            if (_DRAWDOWN_AT_HIGH_ENABLED and is_container and band == "at_high"
                     and trend_dir in ("rising", "stable")):
                 _add("drawdown", 5,
                      "Perto do maior preço recente e subindo (+5)")

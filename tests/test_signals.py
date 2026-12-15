@@ -190,16 +190,15 @@ def test_enhanced_score_diff_pct_pequeno_nao_rotula_pontos_como_zero(monkeypatch
 
 
 def test_raw_score_nao_tem_teto(monkeypatch):
-    """achado 2026-10-31: o mesmo combo de below_median_breakdown soma
-    128 bruto (50 base + 18+25+20+15), mas enhanced_score() corta em
-    100 -- raw_score() devolve o valor sem corte, usado só como
-    desempate de ordenação (ver recommendations.buy_candidates)."""
+    """achado 2026-10-31: combo forte em container soma 107 bruto
+    (50 base + 18+14+10+15), mas enhanced_score() corta em 100 --
+    raw_score() devolve o valor sem corte, usado só como desempate."""
     monkeypatch.setattr(signals, "_MEDIANA_PESO", 1.0)  # fórmula antiga, desligada em 22/11
     v = {"verdict": "below_median", "diff_pct": -15, "spread_verdict": "tight",
          "book_verdict": "buyer_dominant", "trend_verdict": "rising"}
-    score, breakdown = signals.enhanced_score(v)
+    score, breakdown = signals.enhanced_score(v, is_container=True)
     assert score == 100
-    assert signals.raw_score(breakdown) == 128
+    assert signals.raw_score(breakdown) == 107
 
 
 def test_raw_score_sem_breakdown_eh_a_base():
@@ -211,9 +210,9 @@ def test_enhanced_score_breakdown_sorted_by_abs_delta():
     v = {"verdict": "below_median", "diff_pct": -10, "spread_verdict": "tight",
          "trend_verdict": "rising"}
     _, breakdown = signals.enhanced_score(v)
-    # Spread tight (+25) deve vir antes de mediana (-10 * 1.2 = +12)
+    # Spread tight (+14) deve vir antes de trend (+8 em skin)
     assert breakdown[0]["factor"] == "spread"
-    assert breakdown[0]["delta"] == 25
+    assert breakdown[0]["delta"] == 14
 
 
 def test_enhanced_score_case_status_discontinued():
@@ -663,16 +662,18 @@ def test_drawdown_days_since_max():
 
 
 def test_enhanced_score_drawdown_at_high_rising():
-    """At high + trend rising => bonus +5."""
+    """At high + trend rising => bonus +5 apenas em containers (em skins não soma)."""
     # cria historico com preco subindo terminando no maximo
     prices = [80.0] * 25 + [85.0, 90.0, 95.0, 98.0, 100.0]
     ph = _mk_ph(prices)
     v = {"verdict": "fair", "diff_pct": 2.0, "trend_verdict": "rising"}
-    _, breakdown = signals.enhanced_score(v, price_history=ph)
+    _, breakdown = signals.enhanced_score(v, price_history=ph, is_container=True)
     factors = [b["factor"] for b in breakdown]
     assert "drawdown" in factors
     dd_f = next(b for b in breakdown if b["factor"] == "drawdown")
     assert dd_f["delta"] == 5
+    _, breakdown_skin = signals.enhanced_score(v, price_history=ph, is_container=False)
+    assert "drawdown" not in [b["factor"] for b in breakdown_skin]
 
 
 def test_enhanced_score_drawdown_deep_falling():

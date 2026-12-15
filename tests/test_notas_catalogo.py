@@ -153,12 +153,12 @@ def test_ph_usa_chave_time_e_spread_respeita_unidade():
     assert nota_wide < 50
     assert any(b.get("factor") == "spread" and b.get("delta", 0) < 0 for b in json.loads(bd_json))
 
-    # Spread de 1% (100 vs 99) deve ser reconhecido como "tight" (+25).
+    # Spread de 1% (100 vs 99) deve ser reconhecido como "tight" (+14).
     pts_tight = [(agora - (10 - i) * 86400.0, 100.0, 99.0, 40) for i in range(11)]
     nota_tight, _r2, _m2, bd2, _e2 = notas_catalogo._avaliar_item_catalogo(
         "AK-47 | Slate (Field-Tested)", "Rifles", 100.0, 40, pts_tight, None, 5.5, agora,
     )
-    assert nota_tight > 60
+    assert nota_tight > 55
     assert any(b.get("factor") == "spread" and b.get("delta", 0) > 0 for b in json.loads(bd2))
 
 
@@ -170,15 +170,15 @@ def test_csgotrader_adesivo_usa_tendencia_real_7d():
     nota_up, _r1, motivo_up, bd_up, _e1 = notas_catalogo._avaliar_item_catalogo(
         "Sticker | Rising | Test", "Adesivos", 6.60, 500, None, [1.20, 1.00, 0.95, 0.90], 5.5, agora,
     )
-    assert nota_up == 65
+    assert nota_up == 58
     assert "7 dias" in motivo_up
-    assert any(b.get("factor") == "trend" and b.get("delta") == 15 for b in json.loads(bd_up))
+    assert any(b.get("factor") == "trend" and b.get("delta") == 8 for b in json.loads(bd_up))
 
     nota_down, _r2, _m2, bd_down, _e2 = notas_catalogo._avaliar_item_catalogo(
         "Sticker | Falling | Test", "Adesivos", 4.40, 500, None, [0.80, 1.00, 1.05, 1.10], 5.5, agora,
     )
-    assert nota_down == 40
-    assert any(b.get("factor") == "trend" and b.get("delta") == -10 for b in json.loads(bd_down))
+    assert nota_down == 42
+    assert any(b.get("factor") == "trend" and b.get("delta") == -8 for b in json.loads(bd_down))
 
 
 def test_indices_sqlite_usados_em_catalogo_e_precos_lojas(tmp_path, monkeypatch):

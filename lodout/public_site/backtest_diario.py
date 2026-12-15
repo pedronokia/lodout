@@ -134,9 +134,9 @@ def experimento_caixas(itens: "list[dict]") -> dict:
 # (fatores "mediana" e "multi_period" de skins saíram): notas antes e
 # depois disso não são a mesma régua. Pares do mesmo item em dias
 # seguidos não são independentes: ler o Spearman com cuidado.
-_PARA_FRENTE_HORIZONTES = (30,)
+_PARA_FRENTE_HORIZONTES = (7, 30)
 _PARA_FRENTE_MIN_PARES = 30
-PESOS_MUDARAM_EM = "2026-11-22"
+PESOS_MUDARAM_EM = "2026-12-15"
 
 
 # Wave 17 (05/12): as cópias da Steam pararam em ~27/11 (a coleta passou
@@ -151,7 +151,8 @@ _REGUAS = (
     ("steam_pesos_antigos", "0000-00-00", "2026-11-21"),
     ("steam_pesos_novos", "2026-11-22", "2026-11-29"),
     ("skinstrack_sem_livro", "2026-11-30", "2026-11-30"),
-    ("csmarket_livro_completo", "2026-12-01", "9999-99-99"),
+    ("csmarket_livro_completo", "2026-12-01", "2026-12-14"),
+    ("livro_recalibrado_15dez", "2026-12-15", "9999-99-99"),
 )
 _MOEDA = ("Retorno pela mediana diária de vendas em dólar (CSMarketAPI), base e "
           "alvo da mesma série, sem o efeito do câmbio; itens sem essa série "
