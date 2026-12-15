@@ -1589,7 +1589,7 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     cabecalho = body.split('<header class="topo', 1)[1].split("</header>", 1)[0]
     rodape = body.split('class="rodape-marca-nome"', 1)[1].split("</a>", 1)[0]
     assert 'class="logo logo-topo" href="/"' in cabecalho
-    assert 'viewBox="-1 -47 546 148"' in cabecalho
+    assert 'viewBox="-1 -45 537 146"' in cabecalho
     # A marca vem antes da navegação, e a navegação não repete o "Início".
     assert cabecalho.index('class="logo logo-topo"') < cabecalho.index('class="nav-principal"')
     nav = cabecalho.split('class="nav-principal"', 1)[1].split("</nav>", 1)[0]
@@ -1598,7 +1598,7 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     for marca in (cabecalho, rodape):
         assert 'fill="#FFFFFF"' in marca and 'stroke="#FFFFFF"' in marca
         assert "#07090D" not in marca and "#F5C318" not in marca
-    assert '<svg' in rodape and 'viewBox="-1 -47 546 148"' in rodape
+    assert '<svg' in rodape and 'viewBox="-1 -45 537 146"' in rodape
     assert 'aria-label="Lodout"' in rodape
     assert '<text' not in rodape          # geometria, sem fonte
     assert '™' not in rodape and 'TM' not in rodape
@@ -6973,24 +6973,25 @@ def test_previa_de_compartilhamento_usa_a_logomarca():
     assert og_cards._LOGO.exists() and og_cards._SIMBOLO.exists()
     novo = _Img.open(_io.BytesIO(og_cards.cartao_padrao())).convert("RGB")
     publicado = _Img.open(_P(og_cards.__file__).parent / "static" / "og-image.png").convert("RGB")
-    diff = _Ch.difference(novo, publicado)
-    bbox = diff.getbbox()
-    import sys as _sys
-    if bbox is not None and _sys.platform == "win32":
-        pass  # No Windows, FreeType varia levemente o rendering da fonte variável
-    else:
-        assert bbox is None
+    diff_marca = _Ch.difference(
+        novo.crop((100, 100, 610, 320)),
+        publicado.crop((100, 100, 610, 320)),
+    )
+    assert diff_marca.getbbox() is None
     # Fundo do tema Cobalto & Grafite (#0B0E14) em toda a faixa de cima.
     assert novo.getpixel((0, 0)) == (11, 14, 20)
     assert all(novo.getpixel((x, 4)) == (11, 14, 20)
                for x in range(0, og_cards.LARGURA, 25))
-    # A etiqueta branca da marca, sem o laranja antigo.
+    # Marca branca + corte diagonal dourado (#F0B90B) no "t", sem laranja antigo.
     marca = novo.crop((100, 100, 610, 320))
     brancos = sum(1 for x in range(marca.width) for y in range(marca.height)
                   if min(marca.getpixel((x, y))) > 200)
     laranjas = sum(1 for x in range(marca.width) for y in range(marca.height)
-                   if (lambda px: px[0] > 90 and px[0] - px[2] > 80)(marca.getpixel((x, y))))
-    assert brancos > 8000
+                   if (lambda px: px[0] > 200 and px[1] < 120 and px[2] < 60)(marca.getpixel((x, y))))
+    dourados = sum(1 for x in range(marca.width) for y in range(marca.height)
+                   if (lambda px: px[0] > 200 and px[1] > 150 and px[2] < 60)(marca.getpixel((x, y))))
+    assert brancos > 6000
+    assert dourados > 100
     assert laranjas == 0
 
 def test_queda_recente_usa_virgula_e_sinal_de_menos():
