@@ -33504,14 +33504,14 @@ html body.pagina-conta details.adicionar-manual {
 
 /* =====================================================================
    Unificação visual de todas as demais páginas públicas (15/12):
-   Subpáginas /conta/*, /entrar, /comparar, /calculadora, /caixas,
+   Subpáginas de /conta, /entrar, /comparar, /calculadora, /caixas,
    /capsulas, /guias, /faq, /como-usar, /glossario, /sobre, /novidades,
    /changelog, legais (/privacidade, /termos, /transparencia, /api) e
    páginas de erro — todas no padrão grafite (#111217/#191B20/#14151B)
    + borda superior dourada (#F0B90B).
    ===================================================================== */
 
-/* 1. Subpáginas /conta/* (Favoritos, Histórico, Recompensas, Excluir) */
+/* 1. Subpáginas de /conta (Favoritos, Histórico, Recompensas, Excluir) */
 html body.pagina-conta main#conteudo {
   max-width: 1120px;
   padding-top: var(--sp-5);
