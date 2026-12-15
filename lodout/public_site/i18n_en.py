@@ -945,6 +945,13 @@ TEXTOS: "dict[str, str]" = {
     'Encomenda {valor}': 'Order {valor}',
     'Copiar {valor} para colar na encomenda da Steam.': 'Copy {valor} to paste into the Steam buy order.',
     'Ver item': 'View item',
+    'Monte um contrato de 10 skins da mesma raridade e veja as saídas possíveis, chance e valor esperado.': 'Build a 10-skin contract of the same rarity and see possible outputs, odds, and expected value.',
+    '5 Ocultas → Faca ou Luva': '5 Coverts → Knife or Gloves',
+    'Busque abaixo a primeira skin: ela define a raridade e a versão do contrato.': 'Search below for the first skin: it sets the contract’s rarity and version.',
+    'Exemplo ilustrativo': 'Illustrative example',
+    'Números ilustrativos até completar o contrato': 'Illustrative numbers until the contract is complete',
+    'Valor esperado (líquido)': 'Expected value (net)',
+    'Como funciona o cálculo de float e chances do trade-up': 'How trade-up float and odds are calculated',
     # 11/12: leitura de inventário bloqueada pela Steam (/avaliar)
     'A Steam não está deixando o Lodout ler inventários agora.': 'Steam is not letting Lodout read inventories right now.',
     'Desde {quando}, as leituras pedidas pelo site voltam recusadas. Você pode tentar, mas o mais provável é não dar certo; o Lodout tenta de novo sozinho de tempos em tempos.': 'Since {quando}, every read the site asks for comes back refused. You can still try, but it will most likely fail; Lodout tries again on its own from time to time.',

@@ -32663,3 +32663,301 @@ html body.pagina-ranking .movimento-lista > li {
     transform: none;
   }
 }
+
+/* =====================================================================
+   Página /trade-up enxuta (14/12, mockup aprovado pelo usuário):
+   1. Card único Contrato 5x2 + Busca integrada (borda dourada no topo)
+   2. Card de Exemplo / Resultado com barra horizontal de KPIs integrada
+   3. Gaveta recolhida de regras e cálculo de float
+   ===================================================================== */
+html body.pagina-tradeup-body main.pagina-tradeup {
+  max-width: 1000px;
+  padding-top: var(--sp-5);
+}
+html body.pagina-tradeup-body section.tradeup-hero-card {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-top: 2px solid var(--ouro);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 0 0 18px;
+}
+html body.pagina-tradeup-body .tradeup-hero-corpo {
+  padding: 24px 26px 20px;
+}
+html body.pagina-tradeup-body .tradeup-hero-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+html body.pagina-tradeup-body .tradeup-hero-titulos {
+  min-width: 0;
+}
+html body.pagina-tradeup-body .tradeup-hero-card .titulo-pagina {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  line-height: 1.12;
+  color: var(--text-bright);
+}
+html body.pagina-tradeup-body .tradeup-subtitulo {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+html body.pagina-tradeup-body .tradeup-pill-ocultas {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #131419;
+  border: 1px solid #22242C;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+html body.pagina-tradeup-body .tradeup-secao-rotulo {
+  margin: 0 0 12px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+html body.pagina-tradeup-body ol.tradeup-espacos {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html body.pagina-tradeup-body ol.tradeup-espacos > li.tradeup-espaco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 66px;
+  border-radius: 8px;
+  background: #131419;
+  border: 1px dashed #2A2D37;
+  font-family: var(--font-num);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: #5A6070;
+}
+html body.pagina-tradeup-body ol.tradeup-espacos > li.tradeup-espaco.tradeup-espaco-proximo {
+  background: color-mix(in srgb, var(--ouro) 9%, #131419);
+  border-color: var(--ouro);
+  color: var(--ouro);
+}
+html body.pagina-tradeup-body .tradeup-vazio {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+html body.pagina-tradeup-body .tradeup-busca-faixa {
+  padding: 16px 26px 18px;
+  background: #14151B;
+  border-top: 1px solid #22242C;
+}
+html body.pagina-tradeup-body .tradeup-busca-faixa .tradeup-busca {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+}
+html body.pagina-tradeup-body .tradeup-busca-input-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+}
+html body.pagina-tradeup-body .tradeup-busca-icone {
+  position: absolute;
+  left: 14px;
+  color: var(--text-muted);
+  display: inline-flex;
+  pointer-events: none;
+}
+html body.pagina-tradeup-body .tradeup-busca-icone .icone-ui {
+  width: 16px;
+  height: 16px;
+}
+html body.pagina-tradeup-body .tradeup-busca-input-wrap .calc-input {
+  width: 100%;
+  height: 46px;
+  padding-left: 40px;
+  background: #131419;
+  border: 1px solid #2A2D37;
+  border-radius: 8px;
+  font-size: var(--fs-md);
+}
+html body.pagina-tradeup-body .tradeup-busca-faixa .botao-primario {
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 8px;
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+html body.pagina-tradeup-body section.tradeup-exemplo,
+html body.pagina-tradeup-body section.tradeup-resultado,
+html body.pagina-tradeup-body section.tradeup-link-card {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 0 0 18px;
+}
+html body.pagina-tradeup-body .tradeup-card-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+html body.pagina-tradeup-body .tradeup-card-topo-esq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+html body.pagina-tradeup-body .tradeup-card-topo .tradeup-secao-rotulo {
+  margin: 0;
+}
+html body.pagina-tradeup-body .tradeup-exemplo-pill {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #131419;
+  border: 1px solid #2A2D37;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+html body.pagina-tradeup-body .tradeup-exemplo-sub {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+html body.pagina-tradeup-body dl.tradeup-numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  background: #14151B;
+  border: 1px solid #22242C;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 0;
+}
+html body.pagina-tradeup-body dl.tradeup-numeros > div.tradeup-numero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  padding: 16px 12px;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid #22242C;
+  border-radius: 0;
+}
+html body.pagina-tradeup-body dl.tradeup-numeros > div.tradeup-numero:last-child {
+  border-right: 0;
+}
+html body.pagina-tradeup-body dl.tradeup-numeros dt {
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+html body.pagina-tradeup-body dl.tradeup-numeros dd {
+  margin: 0;
+  font-family: var(--font-num);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: var(--text-bright);
+  line-height: 1.15;
+}
+html body.pagina-tradeup-body .tradeup-val-ouro {
+  color: var(--ouro);
+}
+html body.pagina-tradeup-body .tradeup-val-verde {
+  color: var(--positive);
+}
+html body.pagina-tradeup-body .tradeup-exemplo-nota {
+  margin: 12px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+html body.pagina-tradeup-body details.tradeup-ajuda-drawer {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 0 0 18px;
+}
+html body.pagina-tradeup-body details.tradeup-ajuda-drawer > summary.item-gaveta-titulo {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 18px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-bright);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background-color 0.14s ease;
+}
+html body.pagina-tradeup-body details.tradeup-ajuda-drawer > summary.item-gaveta-titulo::-webkit-details-marker {
+  display: none;
+}
+html body.pagina-tradeup-body details.tradeup-ajuda-drawer > summary.item-gaveta-titulo::before {
+  content: "▸";
+  color: #8E95A5;
+  font-size: var(--fs-sm);
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+html body.pagina-tradeup-body details.tradeup-ajuda-drawer[open] > summary.item-gaveta-titulo::before {
+  transform: rotate(90deg);
+  color: var(--ouro);
+}
+html body.pagina-tradeup-body details.tradeup-ajuda-drawer > summary.item-gaveta-titulo:hover {
+  background: #1E2028;
+}
+html body.pagina-tradeup-body details.tradeup-ajuda-drawer .tradeup-entenda-corpo {
+  padding: 16px 18px 18px;
+  border-top: 1px solid #22242C;
+}
+@media screen and (max-width: 720px) {
+  html body.pagina-tradeup-body .tradeup-hero-corpo {
+    padding: 18px 16px 16px;
+  }
+  html body.pagina-tradeup-body .tradeup-hero-topo {
+    flex-direction: column;
+    gap: 10px;
+  }
+  html body.pagina-tradeup-body ol.tradeup-espacos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html body.pagina-tradeup-body .tradeup-busca-faixa {
+    padding: 14px 16px 16px;
+  }
+  html body.pagina-tradeup-body .tradeup-busca-faixa .tradeup-busca {
+    flex-direction: column;
+  }
+  html body.pagina-tradeup-body .tradeup-busca-faixa .botao-primario {
+    width: 100%;
+  }
+  html body.pagina-tradeup-body dl.tradeup-numeros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html body.pagina-tradeup-body dl.tradeup-numeros > div.tradeup-numero {
+    border-right: 0;
+    border-bottom: 1px solid #22242C;
+  }
+  html body.pagina-tradeup-body dl.tradeup-numeros > div.tradeup-numero:last-child {
+    border-bottom: 0;
+  }
+}
