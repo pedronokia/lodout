@@ -1260,7 +1260,9 @@ def create_app() -> Flask:
             aviso_atraso_na_pagina=bool(scan and scan_desatualizado),
             ocultos_risco=ocultos_risco,
             total_catalogo_notas_txt=(
-                f"{(sum(_contagem_catalogo_total(nomes_com_nota).values()) + len(scan['results'])):,}".replace(",", ".")
+                f"{(sum(_contagem_catalogo_total(nomes_com_nota).values()) + len(scan['results'])):,}".replace(
+                    ",", "," if i18n.idioma_atual() == "en" else "."
+                )
                 if scan and catalogo.tem_dados() and sum(_contagem_catalogo_total(nomes_com_nota).values()) > 0
                 else None
             ),

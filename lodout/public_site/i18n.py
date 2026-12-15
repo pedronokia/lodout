@@ -23,7 +23,7 @@ IDIOMAS = {"pt": "Português", "en": "English"}
 # Endpoints cujo corpo já está em inglês. Os demais mostram o aviso
 # "This page is only in Portuguese for now" (topo e rodapé traduzidos).
 PAGINAS_TRADUZIDAS = frozenset({
-    "index", "item_detail", "ranking_page",
+    "index", "item_detail", "ranking_page", "avaliar",
     "metodo", "faq", "glossario", "sobre", "como_usar", "guias_index", "guia_detalhe", "caixas_page", "capsulas_page", "calculadora_page", "trade_up", "privacidade", "termos", "transparencia",
     "status", "changelog_page", "novidades", "comparar", "api_docs", "offline",
     "account.entrar", "account.conta", "account.excluir_confirmar", "watchlist.listar",

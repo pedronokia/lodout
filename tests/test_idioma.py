@@ -339,3 +339,21 @@ def test_wave39_correcoes_ingles_rotulo_caixa_conta_favoritos_status(client):
     assert "{{ t(conta_patente) }}" in conta_tpl
     sim_tpl = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates" / "partials" / "_simulador.html").read_text(encoding="utf-8")
     assert "help.steampowered.com/{{ 'en' if idioma == 'en' else 'pt-br' }}" in sim_tpl
+
+
+def test_placeholders_de_traducao_batem_com_a_chave():
+    """15/12: traduzir o nome de um placeholder ({dia} -> {day}) derrubava
+    /ranking com HTTP 500 em inglês (KeyError no .format())."""
+    from lodout.public_site import i18n_en
+    rx = re.compile(r"\{(\w+)\}")
+    desalinhados = [
+        (k, v) for k, v in i18n_en.TEXTOS.items()
+        if set(rx.findall(k)) != set(rx.findall(v))
+    ]
+    assert desalinhados == []
+    token = i18n.usar_idioma("en")
+    try:
+        assert i18n.traduzir("No ar há 51 dias") == "Online for 51 days"
+        assert i18n.traduzir("há 51 dias") == "51 days ago"
+    finally:
+        i18n.voltar_idioma(token)
