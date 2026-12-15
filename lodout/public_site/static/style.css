@@ -34466,6 +34466,18 @@ html body .celula-encomenda .encomenda-empate {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
 }
+html body .tabela-top20 .ranking-item-sub {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+html body .ranking-selo-liq,
+html body .ranking-selo-desconto {
+  width: fit-content;
+  align-self: flex-start;
+}
 html body .ranking-selo-liq {
   display: inline-flex;
   align-items: center;
