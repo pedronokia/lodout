@@ -33880,3 +33880,66 @@ html body main.pagina-item section.item-hero-unificado .hero-acoes > * {
     grid-column: 1 / -1;
   }
 }
+
+/* =====================================================================
+   Wave 2 — Densidade da tabela /conta, polimento de /conta/favoritos
+   (card Discord compacto + nota de parceiros em largura cheia) e grade
+   simétrica dos botões de ação de /item no celular (15/12).
+   ===================================================================== */
+html body.pagina-conta .conta-tabela-wrap tbody td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+html body.pagina-conta .conta-tabela-wrap .input-custo {
+  background: #131419;
+  border: 1px solid #2A2D37;
+  border-radius: 6px;
+}
+html body.pagina-conta .conta-tabela-wrap .input-custo:focus-visible {
+  border-color: var(--ouro);
+}
+html body.pagina-conta .conta-tabela-wrap .item-fora {
+  margin-top: 4px;
+  gap: 6px 10px;
+}
+html body.pagina-conta .card-adicionar-watchlist {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 0 0 18px;
+}
+html body.pagina-conta .card-adicionar-watchlist .alerta-discord {
+  background: #14151B;
+  border: 1px solid #2A2D37;
+  border-radius: 8px;
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+html body.pagina-conta .card-adicionar-watchlist .alerta-discord:not([open]) {
+  width: fit-content;
+  max-width: 100%;
+}
+html body.pagina-conta .card-adicionar-watchlist .alerta-discord[open] {
+  width: 100%;
+}
+html body.pagina-conta .card-adicionar-watchlist .alerta-discord > summary {
+  padding: 9px 14px;
+  font-size: var(--fs-xs);
+}
+html body.pagina-conta p.nota-parceiros-inline {
+  max-width: none;
+  width: 100%;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+@media screen and (max-width: 640px) {
+  html body main.pagina-item section.item-hero-unificado .hero-acoes > :not(.botao-primario) {
+    grid-column: auto;
+    background: #14151B;
+    border-color: #2A2D37;
+  }
+  html body.pagina-conta .card-adicionar-watchlist {
+    padding: 16px;
+  }
+}
