@@ -1580,10 +1580,12 @@
 
     var celLucro = tr.querySelectorAll("td")[3];
     if (elLucro && celLucro) {
-      var valL = celLucro.querySelector(".valor-lucro, .lucro-valor");
       var pctL = celLucro.querySelector(".lucro-pct");
-      var txtL = valL ? valL.textContent.trim() : celLucro.textContent.trim();
       var txtP = pctL ? pctL.textContent.trim() : "";
+      var cloneL = celLucro.cloneNode(true);
+      var clonePct = cloneL.querySelector(".lucro-pct");
+      if (clonePct) clonePct.remove();
+      var txtL = cloneL.textContent.trim();
       elLucro.textContent = txtL || "—";
       if (elLucroSub) elLucroSub.textContent = txtP;
       elLucro.classList.remove("valor-positivo", "valor-negativo");
