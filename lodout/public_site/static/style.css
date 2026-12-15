@@ -21388,8 +21388,8 @@ main.pagina-glossario {
 
 main.pagina-texto:not(.pagina-item) > p,
 main.pagina-texto:not(.pagina-item) > ul,
-main.pagina-texto:not(.pagina-item) > ol,
-main.pagina-texto:not(.pagina-item) > section:not(.resumo-cards):not(.tabela-wrap):not(.metodo-secao):not(.como-usar-limites):not(.metodo-hero-card) {
+main.pagina-texto:not(.pagina-item) > ol:not(.passos-uso),
+main.pagina-texto:not(.pagina-item) > section:not(.resumo-cards):not(.tabela-wrap):not(.metodo-secao):not(.como-usar-limites):not(.metodo-hero-card):not(.guias-hubs-grade):not(.guias-grade) {
   max-width: var(--largura-texto);
 }
 
@@ -33913,6 +33913,7 @@ html body.pagina-conta .card-adicionar-watchlist .alerta-discord {
   background: #14151B;
   border: 1px solid #2A2D37;
   border-radius: 8px;
+  padding: 0;
   margin-top: 12px;
   margin-bottom: 0;
 }
@@ -33924,8 +33925,13 @@ html body.pagina-conta .card-adicionar-watchlist .alerta-discord[open] {
   width: 100%;
 }
 html body.pagina-conta .card-adicionar-watchlist .alerta-discord > summary {
-  padding: 9px 14px;
+  border: 0;
+  background: transparent;
+  padding: 10px 14px;
   font-size: var(--fs-xs);
+}
+html body.pagina-conta .card-adicionar-watchlist .alerta-discord .alerta-discord-corpo {
+  padding: 0 14px 14px;
 }
 html body.pagina-conta p.nota-parceiros-inline {
   max-width: none;
@@ -33942,4 +33948,55 @@ html body.pagina-conta p.nota-parceiros-inline {
   html body.pagina-conta .card-adicionar-watchlist {
     padding: 16px;
   }
+}
+
+/* =====================================================================
+   Wave 3 — Botões do hero e largura de .passos-uso em /como-usar +
+   largura cheia de .guias-hubs-grade / .guias-grade em /guias (15/12).
+   ===================================================================== */
+html body main.pagina-como-usar .pagina-como-usar-hero .home-tese-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+html body main.pagina-como-usar .pagina-como-usar-hero a.home-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+html body main.pagina-como-usar .pagina-como-usar-hero a.home-cta.home-cta-primaria {
+  background: var(--ouro);
+  color: #111217;
+  border: 1px solid var(--ouro);
+}
+html body main.pagina-como-usar .pagina-como-usar-hero a.home-cta.home-cta-primaria:hover {
+  background: var(--ouro-claro);
+  border-color: var(--ouro-claro);
+}
+html body main.pagina-como-usar .pagina-como-usar-hero a.home-cta.home-cta-secundaria {
+  background: #14151B;
+  color: var(--text-bright);
+  border: 1px solid #2A2D37;
+}
+html body main.pagina-como-usar .pagina-como-usar-hero a.home-cta.home-cta-secundaria:hover {
+  border-color: var(--ouro);
+  color: var(--ouro);
+}
+html body main.pagina-como-usar ol.passos-uso {
+  max-width: none;
+  width: 100%;
+}
+html body main.pagina-guias section.guias-hubs-grade,
+html body main.pagina-guias section.guias-grade {
+  max-width: none;
+  width: 100%;
 }
