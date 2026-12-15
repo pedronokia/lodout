@@ -50,7 +50,7 @@
   }
   </script>
 </head>
-<body>
+<body class="pagina-metodo-body">
   <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
   <header class="topo"{{ lang_cromo|default("")|safe }}>
     <div class="topo-linha">
@@ -58,47 +58,63 @@
     </div>
   </header>
 
-  <main id="conteudo" class="pagina-texto">
+  <main id="conteudo" class="pagina-texto pagina-metodo">
     {% include "partials/_aviso_idioma.html" %}
-    <header class="cabecalho-pagina">
-      <h1 class="titulo-pagina">{{ t('Como funciona a nota') }}</h1>
-      <p class="descricao-pagina">{{ t('O que ela mede e o que ela não é.') }}</p>
-    </header>
-    {#- Lista conferida contra signals.py em 11/12 (auditoria): "vendas
-        perto do preço anunciado" e "preço em relação ao habitual" eram o
-        fator da mediana, que saiu da nota em 22/11. -#}
-    <section class="metodo-secao metodo-sinais">
-      <h2 class="secao-titulo">{{ t('O que a nota mede') }}</h2>
-      <p class="metodo-intro">{{ t('Um resumo dos dados de mercado do item, recalculado a cada coleta. Quanto maior, mais fatores positivos. Os principais:') }}</p>
-      <ul class="metodo-sinais-lista">
-        <li>{{ th('<strong>Facilidade de comprar e vender</strong>: distância entre a maior oferta de compra e o menor anúncio, e se há mais compradores que vendedores.') }}</li>
-        <li>{{ th('<strong>Tendência</strong> dos últimos dias. Em caixas e cápsulas, conta também subir ou cair em todos os períodos, de um dia a um mês.') }}</li>
-        <li>{{ th('<strong>Vendas do dia</strong>: item muito negociado soma pontos. E a <strong>distância do maior preço</strong>, dos últimos 90 dias e do histórico.') }}</li>
-        <li>{{ th('<strong>Caixas e cápsulas</strong>: se ainda saem no jogo, há quanto tempo saíram e o nível do preço.') }}</li>
-        <li>{{ th('<strong>Alta rápida demais</strong>: conta como risco, não bônus. O alerta olha três sinais: preço perto do maior já registrado, alta de 20% ou mais em 30 dias e vendas da semana pelo menos o dobro do normal. O sinal do maior preço só conta quando o item tem 30 dias ou mais de histórico: com menos, o “maior preço” é só o de poucos dias, e o alerta disparava em itens que nem tinham subido.') }}</li>
-      </ul>
-      <div class="metodo-exemplo">
-        <p class="metodo-exemplo-intro">{{ t('Todo item começa em 50, e cada fator soma ou tira pontos. A conta completa de cada item fica em “Por quê”, na página dele:') }}</p>
-        <ul class="lista-breakdown lista-motivos metodo-exemplo-extrato" aria-label="{{ t('Exemplo de cálculo de nota') }}">
-          <li class="delta-neutro extrato-partida">{{ th('<span class="breakdown-pontos">50</span><span class="breakdown-texto">Ponto de partida</span>') }}</li>
-          <li class="delta-positivo">{{ th('<span class="breakdown-pontos">+20</span><span class="breakdown-texto">Mais gente querendo comprar</span>') }}</li>
-          <li class="delta-positivo">{{ th('<span class="breakdown-pontos">+25</span><span class="breakdown-texto">Fácil de comprar e vender</span>') }}</li>
-          <li class="extrato-total">{{ th('<span class="breakdown-pontos">= 95</span><span class="breakdown-texto">Nota do item</span>') }}</li>
-        </ul>
+
+    <section class="metodo-hero-card" aria-labelledby="metodo-titulo">
+      <div class="metodo-hero-grid">
+        <div class="metodo-hero-esq">
+          <h1 class="titulo-pagina" id="metodo-titulo">{{ t('Como funciona a nota') }}</h1>
+          <p class="metodo-hero-sub">{{ t('Um resumo dos dados de mercado de cada skin, recalculado a cada coleta. Todo item começa em 50 e cada fator soma ou tira pontos.') }}</p>
+          <aside class="metodo-pill-honestidade" aria-label="{{ t('O que ela não é') }}">
+            <span class="metodo-pill-ponto" aria-hidden="true"></span>
+            <span>{{ t('Não é previsão · Descreve o que já aconteceu') }}</span>
+          </aside>
+        </div>
+        <div class="metodo-recibo" aria-label="{{ t('Exemplo de cálculo de nota') }}">
+          <span class="metodo-secao-rotulo">{{ t('Exemplo de cálculo') }}</span>
+          <ul class="lista-breakdown lista-motivos metodo-exemplo-extrato">
+            <li class="delta-neutro extrato-partida">{{ th('<span class="breakdown-pontos">50</span><span class="breakdown-texto">Ponto de partida</span>') }}</li>
+            <li class="delta-positivo">{{ th('<span class="breakdown-pontos">+20</span><span class="breakdown-texto">Mais gente querendo comprar</span>') }}</li>
+            <li class="delta-positivo">{{ th('<span class="breakdown-pontos">+25</span><span class="breakdown-texto">Fácil de comprar e vender</span>') }}</li>
+          </ul>
+          <div class="metodo-recibo-total">
+            <span class="metodo-recibo-total-label">{{ t('Nota do item') }}</span>
+            <span class="nota nota-alta" role="img" aria-label="{{ t('Nota 95 de 100') }}">{{ 95|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">95</span></span>
+          </div>
+        </div>
       </div>
     </section>
 
-    {# "De onde vêm os preços agora" saiu em 05/12 (pedido do usuário:
-       não expor as fontes da coleta a concorrentes). #}
-
-    <aside class="metodo-secao metodo-disclaimer-card" aria-label="{{ t('O que ela não é') }}">
-      <h2 class="secao-titulo">{{ t('O que ela não é') }}</h2>
-      <p>{{ t('Previsão. A nota descreve o passado e não promete retorno.') }}</p>
-    </aside>
+    <section class="metodo-secao metodo-sinais" aria-labelledby="metodo-sinais-titulo">
+      <h2 class="metodo-secao-rotulo" id="metodo-sinais-titulo">{{ t('O que a nota mede') }}</h2>
+      <ul class="metodo-sinais-grid">
+        <li class="metodo-sinal-card">
+          <div class="metodo-sinal-topo"><span class="metodo-sinal-num">1</span><strong>{{ t('Liquidez') }}</strong></div>
+          <p>{{ t('Distância entre a maior oferta de compra e o menor anúncio, e se há mais compradores que vendedores.') }}</p>
+        </li>
+        <li class="metodo-sinal-card">
+          <div class="metodo-sinal-topo"><span class="metodo-sinal-num">2</span><strong>{{ t('Tendência') }}</strong></div>
+          <p>{{ t('Direção do preço nos últimos dias. Em caixas e cápsulas, conta também subir ou cair em todos os períodos, de um dia a um mês.') }}</p>
+        </li>
+        <li class="metodo-sinal-card">
+          <div class="metodo-sinal-topo"><span class="metodo-sinal-num">3</span><strong>{{ t('Vendas e topo histórico') }}</strong></div>
+          <p>{{ t('Item muito negociado no dia soma pontos. Conta também a distância do maior preço dos últimos 90 dias e do histórico.') }}</p>
+        </li>
+        <li class="metodo-sinal-card">
+          <div class="metodo-sinal-topo"><span class="metodo-sinal-num">4</span><strong>{{ t('Caixas e cápsulas') }}</strong></div>
+          <p>{{ t('Se ainda saem no jogo, há quanto tempo saíram e o nível do preço.') }}</p>
+        </li>
+        <li class="metodo-sinal-card metodo-sinal-risco">
+          <div class="metodo-sinal-topo"><span class="metodo-sinal-badge-risco">{{ t('Risco') }}</span><strong>{{ t('Alta rápida demais') }}</strong></div>
+          <p>{{ t('Conta como risco, não bônus. O alerta olha três sinais: preço perto do maior já registrado (só com 30 dias ou mais de histórico), alta de 20% ou mais em 30 dias e vendas da semana pelo menos o dobro do normal.') }}</p>
+        </li>
+      </ul>
+    </section>
 
     {% if resultado %}
     <section class="metodo-secao metodo-resultado" id="como-se-saiu" aria-labelledby="titulo-como-se-saiu">
-      <h2 class="secao-titulo" id="titulo-como-se-saiu">{{ t('Como a nota se saiu') }}</h2>
+      <h2 class="metodo-secao-rotulo" id="titulo-como-se-saiu">{{ t('Como a nota se saiu') }}</h2>
       <p class="metodo-intro">{{ th('Desde {v1}, o Lodout guarda a nota que mostrou em cada dia. Trinta dias depois, ela é comparada com o preço do item. É a nota de verdade, a que estava no site, e não uma simulação.', v1=resultado.notas_desde or "17/11") }}</p>
       {% if not resultado.tem_resultado %}
       <p class="resultado-espera">{{ th('O primeiro resultado sai em {v1}. Até lá, ainda não dá para dizer se a nota alta acompanhou a alta do preço.', v1=resultado.primeiro_resultado or "17/12") }}</p>
@@ -130,7 +146,7 @@
       </table>
       </div>
       {% if resultado.top20 %}
-      <p>{{ th('Itens do Top 20 do dia: variação típica de {v1} em 30 dias. Todos os itens: {v2}.', v1=resultado.top20.mediana, v2=resultado.top20.todos) }}</p>
+      <p class="metodo-top20-nota">{{ th('Itens do Top 20 do dia: variação típica de {v1} em 30 dias. Todos os itens: {v2}.', v1=resultado.top20.mediana, v2=resultado.top20.todos) }}</p>
       {% endif %}
       <ul class="resultado-notas">
         <li>{{ th('{v1} medições de {v2} itens em {v3} dias. A mesma skin aparece em vários dias seguidos, então as medições não são independentes.', v1=resultado.pares, v2=resultado.itens, v3=resultado.dias) }}</li>
@@ -145,8 +161,8 @@
     </section>
     {% endif %}
 
-    <section class="metodo-secao metodo-achados">
-      <h2 class="secao-titulo">{{ t('Dois achados do histórico') }}</h2>
+    <section class="metodo-secao metodo-achados" aria-labelledby="metodo-achados-titulo">
+      <h2 class="metodo-secao-rotulo" id="metodo-achados-titulo">{{ t('Dois achados do histórico') }}</h2>
       <div class="metodo-achados-grid">
         <article class="metodo-achado-card">
           <h3 class="achado-titulo">{{ t('Caixas que saíram do jogo valorizaram mais') }}</h3>
@@ -159,17 +175,20 @@
       </div>
     </section>
 
-    <h2 class="secao-titulo">{{ t('Limites') }}</h2>
-    <ul>
-      <li>{{ t('Vale só para os itens que o Lodout acompanha.') }}</li>
-      <li>{{ t('“Risco” mede apenas alta rápida e possivelmente artificial.') }}</li>
-      <li>{{ t('Os pesos podem mudar conforme os dados crescem. O preço abaixo ou acima do típico foi removido da nota após testes no histórico: itens “baratos” continuavam caindo em vez de se recuperar.') }}</li>
-      <li>{{ t('Quando a soma passa do limite, a nota para no máximo e um número ao lado (ex.: “+23”) mostra o excedente.') }}</li>
-      <li>{{ t('Com menos de 10 dias de histórico de preço, a nota usa menos fatores e mostra “Dado limitado”. Quando falta outro dado (a fila de encomendas, as vendas do dia ou 30 dias de histórico), mostra “Nota parcial”; o selo diz o que falta. Só itens com todos os fatores entram no Top 20 da página inicial. Tendências usam o preço médio diário, então uma venda isolada não muda a nota.') }}</li>
-      <li>{{ th('Itens menos negociados ainda não têm nota e aparecem como <a href="{v1}#termo-sem-nota">“sem nota ainda”</a>.', v1=url_for('glossario')) }}</li>
-    </ul>
-
-    <p>{{ t('A decisão é sempre sua.') }}</p>
+    <details class="item-gaveta metodo-limites-drawer">
+      <summary class="item-gaveta-titulo">{{ t('Limites da nota e transparência') }}</summary>
+      <div class="item-gaveta-corpo metodo-limites-corpo">
+        <ul>
+          <li>{{ t('Vale só para os itens que o Lodout acompanha.') }}</li>
+          <li>{{ t('“Risco” mede apenas alta rápida e possivelmente artificial.') }}</li>
+          <li>{{ t('Os pesos podem mudar conforme os dados crescem. O preço abaixo ou acima do típico foi removido da nota após testes no histórico: itens “baratos” continuavam caindo em vez de se recuperar.') }}</li>
+          <li>{{ t('Quando a soma passa do limite, a nota para no máximo e um número ao lado (ex.: “+23”) mostra o excedente.') }}</li>
+          <li>{{ t('Com menos de 10 dias de histórico de preço, a nota usa menos fatores e mostra “Dado limitado”. Quando falta outro dado (a fila de encomendas, as vendas do dia ou 30 dias de histórico), mostra “Nota parcial”; o selo diz o que falta. Só itens com todos os fatores entram no Top 20 da página inicial. Tendências usam o preço médio diário, então uma venda isolada não muda a nota.') }}</li>
+          <li>{{ th('Itens menos negociados ainda não têm nota e aparecem como <a href="{v1}#termo-sem-nota">“sem nota ainda”</a>.', v1=url_for('glossario')) }}</li>
+        </ul>
+        <p class="metodo-decisao">{{ t('A decisão é sempre sua.') }}</p>
+      </div>
+    </details>
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>

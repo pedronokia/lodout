@@ -32738,6 +32738,9 @@ html body.pagina-tradeup-body ol.tradeup-espacos > li.tradeup-espaco {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  max-width: none;
+  aspect-ratio: auto;
   height: 66px;
   border-radius: 8px;
   background: #131419;
@@ -32754,6 +32757,8 @@ html body.pagina-tradeup-body ol.tradeup-espacos > li.tradeup-espaco.tradeup-esp
 }
 html body.pagina-tradeup-body .tradeup-vazio {
   margin: 12px 0 0;
+  max-width: none;
+  width: 100%;
   text-align: center;
   font-size: var(--fs-xs);
   color: var(--text-muted);
@@ -32880,9 +32885,11 @@ html body.pagina-tradeup-body dl.tradeup-numeros dd {
   color: var(--text-bright);
   line-height: 1.15;
 }
+html body.pagina-tradeup-body dl.tradeup-numeros dd.tradeup-val-ouro,
 html body.pagina-tradeup-body .tradeup-val-ouro {
   color: var(--ouro);
 }
+html body.pagina-tradeup-body dl.tradeup-numeros dd.tradeup-val-verde,
 html body.pagina-tradeup-body .tradeup-val-verde {
   color: var(--positive);
 }
@@ -32959,5 +32966,262 @@ html body.pagina-tradeup-body details.tradeup-ajuda-drawer .tradeup-entenda-corp
   }
   html body.pagina-tradeup-body dl.tradeup-numeros > div.tradeup-numero:last-child {
     border-bottom: 0;
+  }
+}
+
+/* =====================================================================
+   Página /metodo enxuta (14/12, mockup aprovado pelo usuário):
+   1. Hero + recibo visual da nota 95 num card único (borda dourada)
+   2. Grade 2 colunas dos 5 sinais + card largo de Risco (âmbar)
+   3. Histórico real + 2 achados + gaveta recolhida de Limites
+   ===================================================================== */
+html body.pagina-metodo-body main.pagina-metodo {
+  max-width: 1000px;
+  padding-top: var(--sp-5);
+}
+html body.pagina-metodo-body .metodo-secao-rotulo {
+  display: block;
+  margin: 0 0 12px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+html body.pagina-metodo-body section.metodo-hero-card {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-top: 2px solid var(--ouro);
+  border-radius: 12px;
+  padding: 24px 26px;
+  margin: 0 0 18px;
+}
+html body.pagina-metodo-body .metodo-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.9fr);
+  gap: 24px;
+  align-items: center;
+}
+html body.pagina-metodo-body .metodo-hero-card .titulo-pagina {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  line-height: 1.12;
+  color: var(--text-bright);
+}
+html body.pagina-metodo-body .metodo-hero-sub {
+  margin: 10px 0 16px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-muted);
+  max-width: 48ch;
+}
+html body.pagina-metodo-body .metodo-pill-honestidade {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #131419;
+  border: 1px solid #2A2D37;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+html body.pagina-metodo-body .metodo-pill-ponto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warn);
+  flex-shrink: 0;
+}
+html body.pagina-metodo-body .metodo-recibo {
+  background: #131419;
+  border: 1px solid #22242C;
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+html body.pagina-metodo-body .metodo-recibo .metodo-exemplo-extrato {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html body.pagina-metodo-body .metodo-recibo .metodo-exemplo-extrato li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-bright);
+}
+html body.pagina-metodo-body .metodo-recibo-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #22242C;
+}
+html body.pagina-metodo-body .metodo-recibo-total-label {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-bright);
+}
+html body.pagina-metodo-body section.metodo-secao {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 0 0 18px;
+}
+html body.pagina-metodo-body ul.metodo-sinais-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html body.pagina-metodo-body li.metodo-sinal-card {
+  background: #14151B;
+  border: 1px solid #22242C;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+html body.pagina-metodo-body li.metodo-sinal-card.metodo-sinal-risco {
+  grid-column: 1 / -1;
+  border-left: 3px solid var(--warn);
+}
+html body.pagina-metodo-body .metodo-sinal-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+html body.pagina-metodo-body .metodo-sinal-topo strong {
+  font-size: var(--fs-sm);
+  color: var(--text-bright);
+}
+html body.pagina-metodo-body .metodo-sinal-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ouro) 16%, transparent);
+  color: var(--ouro);
+  font-family: var(--font-num);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+html body.pagina-metodo-body .metodo-sinal-badge-risco {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+html body.pagina-metodo-body li.metodo-sinal-card p {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-muted);
+  max-width: none;
+}
+html body.pagina-metodo-body .metodo-achados-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+html body.pagina-metodo-body .metodo-achado-card {
+  background: #14151B;
+  border: 1px solid #22242C;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+html body.pagina-metodo-body .metodo-achado-card .achado-titulo {
+  margin: 0 0 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-bright);
+}
+html body.pagina-metodo-body .metodo-achado-card p {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-muted);
+  max-width: none;
+}
+html body.pagina-metodo-body details.metodo-limites-drawer {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 0 0 18px;
+}
+html body.pagina-metodo-body details.metodo-limites-drawer > summary.item-gaveta-titulo {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 18px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-bright);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background-color 0.14s ease;
+}
+html body.pagina-metodo-body details.metodo-limites-drawer > summary.item-gaveta-titulo::-webkit-details-marker {
+  display: none;
+}
+html body.pagina-metodo-body details.metodo-limites-drawer > summary.item-gaveta-titulo::before {
+  content: "▸";
+  color: #8E95A5;
+  font-size: var(--fs-sm);
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+html body.pagina-metodo-body details.metodo-limites-drawer[open] > summary.item-gaveta-titulo::before {
+  transform: rotate(90deg);
+  color: var(--ouro);
+}
+html body.pagina-metodo-body details.metodo-limites-drawer > summary.item-gaveta-titulo:hover {
+  background: #1E2028;
+}
+html body.pagina-metodo-body details.metodo-limites-drawer .metodo-limites-corpo {
+  padding: 14px 18px 18px;
+  border-top: 1px solid #22242C;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+html body.pagina-metodo-body details.metodo-limites-drawer .metodo-limites-corpo ul {
+  margin: 0 0 12px;
+  padding-left: 18px;
+}
+html body.pagina-metodo-body details.metodo-limites-drawer .metodo-limites-corpo li {
+  margin-bottom: 6px;
+}
+html body.pagina-metodo-body .metodo-decisao {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+@media screen and (max-width: 760px) {
+  html body.pagina-metodo-body section.metodo-hero-card,
+  html body.pagina-metodo-body section.metodo-secao {
+    padding: 18px 16px;
+  }
+  html body.pagina-metodo-body .metodo-hero-grid,
+  html body.pagina-metodo-body ul.metodo-sinais-grid,
+  html body.pagina-metodo-body .metodo-achados-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
