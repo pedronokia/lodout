@@ -34531,3 +34531,102 @@ html body .linha-comparar-encomenda .comparar-enc-cell {
   align-items: flex-start;
   gap: 4px;
 }
+/* Polimento de /comparar, /conta e /calculadora (15/12) */
+html body .linha-comparar-buff .comparar-buff-cell {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+html body .linha-comparar-buff .comparar-buff-diff {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #131419;
+  border: 1px solid #262934;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+html body .linha-comparar-buff .comparar-buff-diff.card-ref-buff-ok {
+  color: var(--positive);
+  background: color-mix(in srgb, var(--positive) 12%, #131419);
+  border-color: color-mix(in srgb, var(--positive) 28%, transparent);
+}
+html body .linha-comparar-loja .comparar-loja-topo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+html body .linha-comparar-loja .comparar-loja-desc {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--positive) 14%, #131419);
+  color: var(--positive);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+html body .tabela-comparar .selo-confianca-baixa.selo-nota-parcial {
+  background: rgba(18, 26, 40, 0.72);
+  border: 1px dashed rgba(147, 197, 253, 0.34);
+  color: #93C5FD;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: var(--fs-2xs);
+}
+html body .conta-row-empate {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+}
+html body .calc-metas-rapidas {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+html body .calc-metas-titulo {
+  display: block;
+  margin-bottom: 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+html body .calc-metas-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+html body .calc-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #131419;
+  border: 1px solid #22242C;
+}
+html body .calc-meta-pct {
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+}
+html body .calc-meta-val {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-bright);
+}
+@media screen and (max-width: 640px) {
+  html body .calc-metas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

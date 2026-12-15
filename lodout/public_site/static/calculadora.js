@@ -105,6 +105,15 @@
       outTaxa.textContent = "—";
     }
 
+    var baseMeta = (isFinite(custo) && custo > 0) ? custo : ((isFinite(venda) && venda > 0) ? venda : NaN);
+    var metasEls = raiz.querySelectorAll("[data-meta-pct]");
+    for (var m = 0; m < metasEls.length; m++) {
+      var pctMeta = parseFloat(metasEls[m].getAttribute("data-meta-pct")) || 0;
+      metasEls[m].textContent = isFinite(baseMeta)
+        ? fmtBRL(baseMeta * (1 + pctMeta / 100) * (1 + taxaSteam))
+        : "—";
+    }
+
     if (isFinite(custo) && custo > 0) {
       var empate = custo * (1 + taxaSteam);
       var alvo = custo * (1 + meta / 100) * (1 + taxaSteam);

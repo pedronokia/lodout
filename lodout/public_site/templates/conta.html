@@ -330,6 +330,7 @@
               <button type="submit" class="botao-link">{{ t('salvar') }}</button>
               <span class="custo-salvo" role="status" aria-live="polite" aria-atomic="true"></span>
             </form>
+            {% if row.empate_fmt %}<span class="conta-row-empate" title="{{ t('Preço mínimo na revenda para empatar com a taxa de 15% da Steam.') }}">{{ t('Empate {preco}', preco=row.empate_fmt) }}</span>{% endif %}
             {# Toque mostra o porquê (no celular não há "passar o mouse"). #}
             <button type="button" class="confira" data-campo="confira" aria-expanded="false" aria-controls="confira-explica-{{ loop.index }}">{{ (row.confira or "")|trad }}</button>
             <span class="confira-explica" id="confira-explica-{{ loop.index }}" hidden>{{ t('Muito longe do preço de hoje. Confira se digitou certo.') }}</span>
