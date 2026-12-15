@@ -32979,6 +32979,9 @@ html body.pagina-metodo-body main.pagina-metodo {
   max-width: 1000px;
   padding-top: var(--sp-5);
 }
+html body.pagina-metodo-body main.pagina-metodo > * {
+  max-width: none;
+}
 html body.pagina-metodo-body .metodo-secao-rotulo {
   display: block;
   margin: 0 0 12px;
@@ -33223,5 +33226,275 @@ html body.pagina-metodo-body .metodo-decisao {
   html body.pagina-metodo-body ul.metodo-sinais-grid,
   html body.pagina-metodo-body .metodo-achados-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* =====================================================================
+   Página /conta enxuta (14/12, mockup aprovado pelo usuário):
+   1. Card único Cabeçalho da conta + subnav em abas (borda dourada)
+   2. Barra horizontal unificada de 4 KPIs (#191B20)
+   3. Card "Seus itens" com toolbar integrada e tabela limpa (sem "Forte")
+   4. Gaveta recolhida "+ Adicionar um item à mão" + ações de rodapé
+   ===================================================================== */
+html body.pagina-conta main.conta-painel {
+  max-width: 1120px;
+  padding-top: var(--sp-5);
+}
+html body.pagina-conta section.conta-hero {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-top: 2px solid var(--ouro);
+  border-radius: 12px;
+  padding: 20px 24px 0;
+  margin: 0 0 16px;
+  overflow: hidden;
+}
+html body.pagina-conta .conta-hero-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+}
+html body.pagina-conta .conta-hero .conta-titulo {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: 1.15;
+  color: var(--text-bright);
+}
+html body.pagina-conta .conta-hero .conta-identidade {
+  margin: 4px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+html body.pagina-conta .conta-hero .conta-identidade-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+html body.pagina-conta .conta-hero .conta-patente-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ouro) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ouro) 35%, transparent);
+  color: var(--ouro);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  text-decoration: none;
+}
+html body.pagina-conta .conta-hero .conta-acao-topo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #131419;
+  border: 1px solid #2A2D37;
+  color: var(--text-bright);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+html body.pagina-conta .conta-hero .conta-acao-topo:hover {
+  border-color: var(--ouro);
+  color: var(--ouro);
+}
+html body.pagina-conta .conta-hero nav.subnav-conta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 -24px;
+  padding: 0 24px;
+  border-top: 1px solid #22242C;
+  background: #14151B;
+  overflow-x: auto;
+}
+html body.pagina-conta .conta-hero .subnav-conta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+html body.pagina-conta .conta-hero .subnav-conta-link:hover {
+  color: var(--text-bright);
+}
+html body.pagina-conta .conta-hero .subnav-conta-link.subnav-conta-ativo,
+html body.pagina-conta .conta-hero .subnav-conta-link[aria-current="page"] {
+  color: var(--text-bright);
+  border-bottom-color: var(--ouro);
+  background: transparent;
+}
+
+/* Barra horizontal unificada de 4 KPIs */
+html body.pagina-conta section.resumo-cards-conta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0;
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 0 0 18px;
+}
+html body.pagina-conta section.resumo-cards-conta > article.conta-kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px 20px;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid #22242C;
+  border-radius: 0;
+  box-shadow: none;
+}
+html body.pagina-conta section.resumo-cards-conta > article.conta-kpi:last-child {
+  border-right: 0;
+}
+html body.pagina-conta section.resumo-cards-conta .card-label {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+html body.pagina-conta section.resumo-cards-conta .card-valor {
+  font-family: var(--font-num);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: var(--text-bright);
+  line-height: 1.15;
+}
+html body.pagina-conta section.resumo-cards-conta .card-valor.valor-positivo {
+  color: var(--positive);
+}
+html body.pagina-conta section.resumo-cards-conta .card-valor.valor-negativo {
+  color: var(--danger);
+}
+html body.pagina-conta section.resumo-cards-conta .card-falta .card-valor {
+  color: var(--ouro);
+}
+html body.pagina-conta section.resumo-cards-conta .card-progresso {
+  width: 100%;
+  height: 5px;
+  margin-top: 4px;
+  border-radius: 999px;
+  accent-color: var(--ouro);
+}
+html body.pagina-conta section.resumo-cards-conta .botao-preencher {
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #131419;
+  border: 1px solid #2A2D37;
+  color: var(--text-bright);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+html body.pagina-conta section.resumo-cards-conta .botao-preencher:hover {
+  border-color: var(--ouro);
+  color: var(--ouro);
+}
+
+/* Card "Seus itens" */
+html body.pagina-conta section.conta-inventario-bloco {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 0 0 18px;
+}
+html body.pagina-conta .conta-lista-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+html body.pagina-conta .conta-lista-cabecalho .secao-titulo {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+html body.pagina-conta .conta-ferramentas {
+  background: #14151B;
+  border: 1px solid #22242C;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+html body.pagina-conta .conta-ferramentas .conta-filtro {
+  background: #191B20;
+  border: 1px solid #2A2D37;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+html body.pagina-conta .conta-ferramentas .conta-filtro[aria-pressed="true"] {
+  border-color: var(--ouro);
+  color: var(--text-bright);
+  background: color-mix(in srgb, var(--ouro) 12%, #191B20);
+}
+html body.pagina-conta .celula-item-conta-cabeca .nota-rotulo {
+  display: none;
+}
+html body.pagina-conta .conta-tabela-wrap {
+  border: 1px solid #22242C;
+  border-radius: 8px;
+  background: #131419;
+}
+
+/* Ações finais compactas */
+html body.pagina-conta section.conta-rodape-acoes {
+  margin: 0 0 18px;
+}
+html body.pagina-conta details.adicionar-manual {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 10px;
+  margin: 0 0 14px;
+}
+@media screen and (max-width: 720px) {
+  html body.pagina-conta section.conta-hero {
+    padding: 16px 16px 0;
+  }
+  html body.pagina-conta .conta-hero nav.subnav-conta {
+    margin: 0 -16px;
+    padding: 0 12px;
+  }
+  html body.pagina-conta section.resumo-cards-conta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html body.pagina-conta section.resumo-cards-conta > article.conta-kpi {
+    padding: 14px 14px;
+    border-bottom: 1px solid #22242C;
+  }
+  html body.pagina-conta section.resumo-cards-conta > article.conta-kpi:nth-child(2n) {
+    border-right: 0;
+  }
+  html body.pagina-conta section.conta-inventario-bloco {
+    padding: 14px;
   }
 }
