@@ -328,7 +328,8 @@ def test_svgs_dos_icones_sao_a_marca_oficial():
     assert 'viewBox="0 0 512 512"' in app
     assert '<rect width="512" height="512" fill="#0A0A0C"/>' in app
     assert "<rect" not in simbolo               # símbolo sem fundo
-    assert 'viewBox="-1 -47 546 148"' in partial
+    assert 'viewBox="-1 -45 537 146"' in partial
+    assert 'fill="#F0B90B"' in partial          # corte diagonal dourado no "t" (Opção 2)
 
     scripts = Path(__file__).resolve().parents[1] / "scripts"
     gerador = (scripts / "gerar_assets_marca.py").read_text(encoding="utf-8")

@@ -1,23 +1,21 @@
-"""Gera os SVGs da marca "lodout" com ligadura (14/12, aprovada pelo usuário).
+"""Gera os SVGs da marca "lodout" — Opção 2 (15/12, aprovada pelo usuário).
 
 Uso: python scripts/gerar_marca_svg.py   (depois: gerar_assets_marca.py
 e gerar_og_image.py, que rasterizam estes SVGs).
 
-A marca é a palavra "lodout" em minúsculas, geométrica e bem grossa, TODA
-BRANCA sobre o fundo quase-preto, com o bojo do "d" e o "o" seguinte
-ligados por um traço contínuo (estilo infinito): o bojo do "d" desce,
-vira uma diagonal e entra pelo alto do "o", que passa por baixo dela.
-Sem pingo dentro do "o" e sem dourado. O desenho é geometria pura (anéis,
-hastes e a tangente interna entre dois anéis), sem fonte: não depende de
-nada carregado no navegador nem no rasterizador.
+A marca é a palavra "lodout" em minúsculas, geométrica e limpa, branca
+sobre o fundo grafite, com o bojo do "d" e o "o" seguinte ligados por um
+traço contínuo (ligadura geométrica estilo infinito) e corte diagonal
+dourado (#F0B90B) na travessa direita do "t". O desenho é geometria pura
+(anéis, hastes e tangente interna), sem fonte externa.
 
 Saídas:
 - `templates/partials/_logo_svg.html`: a palavra, no topo e no rodapé.
-- `static/favicon.svg`: "odo" ligados do mesmo jeito, branco sobre o
-  quadrado quase-preto de canto arredondado (aba e favoritos).
-- `static/logo-escura-app.svg`: o mesmo "odo" no quadrado inteiro escuro,
+- `static/favicon.svg`: monograma "do" ligado, branco sobre o quadrado
+  quase-preto de canto arredondado (aba e favoritos).
+- `static/logo-escura-app.svg`: o mesmo "do" no quadrado inteiro escuro,
   com margem para a máscara do iOS/Android.
-- `static/logo-L.svg`: "odo" branco sem fundo, símbolo de reserva do
+- `static/logo-L.svg`: "do" branco sem fundo, símbolo de reserva do
   cartão de compartilhamento.
 
 Nenhum destes arquivos deve ser editado à mão: mude aqui e gere de novo.
@@ -30,17 +28,18 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 SITE = RAIZ / "lodout" / "public_site"
 BRANCO = "#FFFFFF"
+OURO = "#F0B90B"       # --ouro (destaque pontual na travessa do "t")
 FUNDO = "#0A0A0C"      # --bg (quase-preto)
 
 # Unidades do desenho: altura-x de 100 (do alto do "o" à linha de base).
-S = 28.0               # espessura do traço (peso bem grosso)
-R = (100 - S) / 2      # raio da linha central de cada anel
+S = 22.0               # espessura do traço (geométrica, limpa e equilibrada)
+R = (100 - S) / 2      # raio da linha central de cada anel (39.0)
 CY = 50.0              # centro dos anéis
-ASC = -46.0            # topo das hastes do "l" e do "d"
-TOPO_T = -24.0         # topo do "t"
-ESPACO = 12.0          # espaço entre letras
-D = 100.0              # distância entre os centros dos anéis ligados
-FOLGA = 5.0            # vão onde o anel passa por baixo da diagonal
+ASC = -44.0            # topo das hastes do "l" e do "d"
+TOPO_T = -32.0         # topo do "t"
+ESPACO = 16.0          # espaço entre letras
+D = 98.0               # distância entre os centros dos anéis ligados
+FOLGA = 6.0            # vão onde o anel passa por baixo da diagonal
 # Ângulo (a partir da linha dos centros) dos pontos da tangente interna.
 PHI = math.degrees(math.acos(R / (D / 2)))
 
@@ -116,13 +115,18 @@ def _ret(x: float, y: float, w: float, h: float) -> str:
     return f"M{_n(x)} {_n(y)}h{_n(w)}v{_n(h)}h{_n(-w)}Z"
 
 
-def _desenho(cheios: str, tracos: str, cor: str = BRANCO) -> str:
-    return (f'<path fill="{cor}" d="{cheios}"/>'
-            f'<path fill="none" stroke="{cor}" stroke-width="{_n(S)}" '
-            f'd="{tracos}"/>')
+def _desenho(cheios: str, tracos: str, cor: str = BRANCO,
+             ouro: str = "") -> str:
+    partes = [
+        f'<path fill="{cor}" d="{cheios}"/>',
+        f'<path fill="none" stroke="{cor}" stroke-width="{_n(S)}" d="{tracos}"/>',
+    ]
+    if ouro:
+        partes.append(f'<path fill="{OURO}" d="{ouro}"/>')
+    return "".join(partes)
 
 
-def _palavra() -> tuple[str, str, float]:
+def _palavra() -> tuple[str, str, str, float]:
     cheios, tracos, x = [], [], 0.0
     cheios.append(_ret(x, ASC, S, 100 - ASC))                  # l
     x += S + ESPACO
@@ -137,60 +141,75 @@ def _palavra() -> tuple[str, str, float]:
                   f"A{_n(R)} {_n(R)} 0 0 0 {_n(cu + R)} {_n(CY)}")
     cheios.append(_ret(cu + 50 - S, 0, S, 100))
     x += 100 + ESPACO
-    cheios.append(_ret(x + 8, TOPO_T, S, 100 - TOPO_T))         # t
-    cheios.append(_ret(x - 4, 0, S + 44, S * 0.86))
-    return "".join(cheios), "".join(tracos), x - 4 + S + 44
+    # t geométrico com pé curvado à direita e corte diagonal dourado na travessa
+    tx_c = x + S / 2                                            # centro da haste do t
+    rt = 28.0                                                   # raio da curva da base do t
+    tracos.append(
+        f"M{_n(tx_c)} {_n(TOPO_T)}V{_n(100 - S / 2 - rt)}"
+        f"A{_n(rt)} {_n(rt)} 0 0 0 {_n(tx_c + rt)} {_n(100 - S / 2)}"
+        f"H{_n(tx_c + rt + 12)}"
+    )
+    # Corte diagonal dourado (#F0B90B) na travessa direita do "t" (Opção 2)
+    # Começa imediatamente à direita da haste, com chanfro diagonal de 45°
+    gx0 = x + S + 4.0
+    gx1 = tx_c + rt + 12.0
+    gy0 = 0.0
+    gy1 = S * 0.92
+    chanfro = 12.0
+    ouro = (f"M{_n(gx0 + chanfro)} {_n(gy0)}"
+            f"H{_n(gx1)}V{_n(gy1)}H{_n(gx0)}Z")
+    return "".join(cheios), "".join(tracos), ouro, gx1
 
 
 def marca() -> str:
-    """A palavra "lodout", branca, com 1 unidade de respiro em volta."""
-    cheios, tracos, largura = _palavra()
+    """A palavra "lodout" (Opção 2), branca com destaque dourado no "t"."""
+    cheios, tracos, ouro, largura = _palavra()
     caixa = f"-1 {_n(ASC - 1)} {_n(largura + 2)} {_n(100 - ASC + 2)}"
     return (f'<svg viewBox="{caixa}" width="100%" height="100%" '
             f'xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lodout">'
-            f'{_desenho(cheios, tracos)}</svg>')
+            f'{_desenho(cheios, tracos, BRANCO, ouro)}</svg>')
 
 
-def _odo(lado: float, largura: float) -> str:
-    """"odo" ligados, centrados num quadrado de `lado`, com `largura`."""
-    c = [50.0, 50 + D, 50 + 2 * D]
-    w, h = 100 + 2 * D, 100 - ASC
+def _do_monograma(lado: float, largura: float) -> str:
+    """Monograma "do" ligado, centrado num quadrado de `lado`, com `largura`."""
+    c = [50.0, 50.0 + D]
+    w, h = 100.0 + D, 100.0 - ASC
     esc = largura / w
     ox = (lado - w * esc) / 2
     oy = (lado - h * esc) / 2 - ASC * esc
     return (f'<g transform="translate({_n(ox)} {_n(oy)}) scale({esc:.5f})">'
-            f'{_desenho(_ret(c[1] + 50 - S, ASC, S, CY - ASC), _corrente(c))}</g>')
+            f'{_desenho(_ret(c[0] + 50 - S, ASC, S, CY - ASC), _corrente(c))}</g>')
 
 
 def favicon() -> str:
-    """Aba e favoritos: "odo" branco no quadrado quase-preto arredondado,
-    grande o bastante para ler em 16 px."""
+    """Aba e favoritos: monograma "do" branco no quadrado quase-preto
+    arredondado, nítido até em 16 px."""
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" '
             'role="img" aria-label="Lodout">'
             f'<rect width="100" height="100" rx="22" fill="{FUNDO}"/>'
-            f'{_odo(100, 90)}</svg>')
+            f'{_do_monograma(100, 82)}</svg>')
 
 
 def aplicativo() -> str:
     # Quadrado inteiro escuro (iOS/Android aplicam a própria máscara);
-    # o "odo" ocupa 64% no centro, dentro da zona segura de 80%.
+    # o monograma "do" ocupa 64% no centro, dentro da zona segura de 80%.
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" '
             'role="img" aria-label="Lodout">'
             f'<rect width="512" height="512" fill="{FUNDO}"/>'
-            f'{_odo(512, 328)}</svg>')
+            f'{_do_monograma(512, 328)}</svg>')
 
 
 def simbolo() -> str:
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" '
-            f'role="img" aria-label="Lodout">{_odo(100, 92)}</svg>')
+            f'role="img" aria-label="Lodout">{_do_monograma(100, 84)}</svg>')
 
 
-_CABECALHO_PARTIAL = """{# Marca "lodout" com ligadura (14/12, aprovada pelo usuário): a
+_CABECALHO_PARTIAL = """{# Marca "lodout" — Opção 2 (15/12, aprovada pelo usuário): a
    palavra em minúsculas, branca, com o "d" e o "o" ligados por um traço
-   contínuo. GERADO por scripts/gerar_marca_svg.py:
-   não edite à mão. Incluído no topo (_conta_link.html) e no rodapé
-   (_rodape_links.html); o tamanho quem decide é o CSS
-   (.logo-marca svg / .rodape-marca-logo svg). #}
+   contínuo e corte diagonal dourado (#F0B90B) na travessa do "t".
+   GERADO por scripts/gerar_marca_svg.py: não edite à mão. Incluído no
+   topo (_conta_link.html) e no rodapé (_rodape_links.html); o tamanho
+   quem decide é o CSS (.logo-marca svg / .rodape-marca-logo svg). #}
 """
 
 
