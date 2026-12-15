@@ -34043,51 +34043,145 @@ html body .selo-risco.risco-high {
 html body .grade-cards > .cartao-item .cartao-item-alertas {
   right: 7px;
   bottom: 7px;
+  gap: 5px;
 }
-html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco {
-  padding: 2px 6px;
-  min-height: 19px;
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+  gap: 0;
+  border-radius: 5px;
   box-sizing: border-box;
+  font-size: 0em;
+  line-height: 0;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow: none;
+  cursor: help;
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.14s ease;
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco:hover,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa:hover,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior:hover,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa:focus-visible {
+  transform: translateY(-1px);
+  z-index: 6;
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco::before {
+  content: "!";
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  color: currentColor;
+  font-family: var(--font-num);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  line-height: 1;
 }
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco.risco-medium {
-  background: color-mix(in srgb, var(--risco-medio) 11%, rgba(18, 19, 24, 0.84));
+  background: color-mix(in srgb, var(--risco-medio) 12%, rgba(18, 19, 24, 0.86));
+  border: 1px solid color-mix(in srgb, var(--risco-medio) 32%, transparent);
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco.risco-medium:hover {
+  border-color: color-mix(in srgb, var(--risco-medio) 62%, transparent);
 }
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco.risco-high {
-  background: color-mix(in srgb, var(--danger) 12%, rgba(18, 19, 24, 0.84));
+  background: color-mix(in srgb, var(--danger) 14%, rgba(18, 19, 24, 0.86));
+  border: 1px solid color-mix(in srgb, var(--danger) 36%, transparent);
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco.risco-high:hover {
+  border-color: color-mix(in srgb, var(--danger) 68%, transparent);
 }
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa,
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 6px;
-  min-height: 19px;
-  border-radius: 4px;
-  box-sizing: border-box;
-  background: rgba(18, 26, 40, 0.72);
-  border: 1px dashed rgba(147, 197, 253, 0.28);
-  color: rgba(147, 197, 253, 0.88);
-  font-size: var(--fs-2xs);
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  line-height: 1.15;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  box-shadow: none;
+  background: rgba(18, 26, 40, 0.78);
+  border: 1px dashed rgba(147, 197, 253, 0.34);
+  color: rgba(147, 197, 253, 0.92);
+  cursor: pointer;
 }
-html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa.selo-nota-parcial::before,
-html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior::before {
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa:hover,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior:hover,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa:focus-visible {
+  border-color: rgba(147, 197, 253, 0.68);
+  background: rgba(24, 38, 60, 0.88);
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa .selo-dado-rotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa .icone-ui {
+  width: 12px;
+  height: 12px;
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa.selo-nota-parcial::before {
   content: "";
-  width: 4px;
-  height: 4px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  border: 1.25px solid currentColor;
+  border: 1.5px solid currentColor;
   background: transparent;
   box-sizing: border-box;
-  flex: 0 0 auto;
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior::before {
+  content: "↺";
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  line-height: 1;
+  color: currentColor;
+}
+/* Tooltip instantâneo no hover/foco dos micro-chips da vitrine */
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco::after,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa::after,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior::after {
+  content: attr(title);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 7px);
+  width: max-content;
+  max-width: 184px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #111217;
+  border: 1px solid #2A2D37;
+  color: var(--text-bright);
+  font-family: var(--font-sans);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(3px);
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa[data-dica]::after {
+  content: attr(data-dica);
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco:hover::after,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa:hover::after,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior:hover::after,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
 }
 html body .selo-mudou-nota {
   display: inline-flex;
