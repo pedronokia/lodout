@@ -142,7 +142,7 @@
           <a class="guia-loja-link" href="{{ c.melhor_loja.url_ir }}" target="_blank" rel="nofollow sponsored noopener">{{ t('Ver na {loja}', loja=c.melhor_loja.loja_nome) }} {{ icone("seta-direita") }}</a>
           {% elif c.buff163_cmp %}
           <div class="guia-item-desconto-bloco">
-            <span class="guia-item-steam-ref">{{ t('Buff163: {preco}', preco=c.buff163_cmp.preco_txt) }}</span>
+            <span class="guia-item-steam-ref">{{ t('Ref. global: {preco}', preco=c.buff163_cmp.preco_txt) }}</span>
             <span class="guia-item-loja-preco">
               <strong>{{ c.price_fmt }}</strong>
               <span class="guia-desconto-selo">Steam {{ ('+' ~ c.buff163_cmp.premio_int) if c.buff163_cmp.premio_int > 0 else c.buff163_cmp.premio_int }}%</span>

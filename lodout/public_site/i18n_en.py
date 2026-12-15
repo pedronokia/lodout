@@ -552,6 +552,7 @@ TEXTOS: "dict[str, str]" = {
     'No último ano, em quantos % dos dias comprar e revender exatamente N dias depois teria pago a taxa de 15% da Steam. Só passado; não é previsão.': 'Over the past year, on what % of days buying and reselling exactly N days later would have covered the 15% Steam fee. Past data only; not a forecast.',
     'Ref. global': 'Global ref.',
     'Ref. global:': 'Global ref.:',
+    'Ref. global: {preco}': 'Global ref.: {preco}',
     'Referência global de liquidez': 'Global liquidity reference',
     'Referência global de liquidez, vista {quando}. Não altera a nota.': 'Global liquidity reference, seen {quando}. Does not affect the score.',
     'Referência global em {n} de {total} itens com preço.': 'Global reference across {n} of {total} priced items.',
