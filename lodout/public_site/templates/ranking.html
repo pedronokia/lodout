@@ -92,11 +92,18 @@
         </p>
       </div>
       <div class="ranking-controles">
+        <nav class="barra-tipo-ranking" aria-label="{{ t('Filtrar por tipo') }}">
+          <div class="seletor-periodo seletor-tipo-ranking" role="group" aria-label="{{ t('Filtrar por tipo') }}">
+            <a href="{{ url_for('ranking_page', periodo=periodo_sel) }}"{% if tipo_sel == 'todos' %} aria-current="true"{% endif %}>{{ t('Todos') }}</a>
+            <a href="{{ url_for('ranking_page', periodo=periodo_sel, tipo='skins') }}"{% if tipo_sel == 'skins' %} aria-current="true"{% endif %}>{{ t('Skins') }}</a>
+            <a href="{{ url_for('ranking_page', periodo=periodo_sel, tipo='caixas') }}"{% if tipo_sel == 'caixas' %} aria-current="true"{% endif %}>{{ t('Caixas') }}</a>
+          </div>
+        </nav>
         <nav class="barra-periodo-ranking" aria-label="{{ t('Período da nota média') }}">
           <span class="visualmente-oculto" id="rotulo-periodo-ranking">{{ t('Período:') }}</span>
           <div class="seletor-periodo" role="group" aria-labelledby="rotulo-periodo-ranking">
             {% for chave, (_dias, rotulo_p) in periodos.items() %}
-            <a href="{{ url_for('ranking_page', periodo=chave) }}"{% if periodo_sel == chave %} aria-current="true"{% endif %}>{{ rotulo_p|trad }}</a>
+            <a href="{{ url_for('ranking_page', periodo=chave, tipo=(tipo_sel if tipo_sel != 'todos' else None)) }}"{% if periodo_sel == chave %} aria-current="true"{% endif %}>{{ rotulo_p|trad }}</a>
             {% endfor %}
           </div>
         </nav>

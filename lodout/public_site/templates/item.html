@@ -207,6 +207,19 @@
         {% else %}
         <p class="status-muted item-historico-vazio">{{ t('Ainda estamos reunindo dias suficientes para o gráfico de {dias} dias deste item.', dias=periodo_hist) }}</p>
         {% endif %}
+        {% set _rev = item.revenda_historica or {} %}
+        {% set _rev_hor = [] %}
+        {% for _h in ('7', '30', '90') %}{% if _h in _rev %}{% set _ = _rev_hor.append((_h, _rev[_h])) %}{% endif %}{% endfor %}
+        {% if _rev_hor %}
+        <div class="item-revenda-faixa" title="{{ t('No último ano, em quantos % dos dias comprar e revender exatamente N dias depois teria pago a taxa de 15% da Steam. Só passado; não é previsão.') }}">
+          <span class="item-revenda-rotulo">{{ t('Venceu a taxa (15%) no passado:') }}</span>
+          <span class="item-revenda-itens">
+            {% for _h, _d in _rev_hor %}
+            <span class="item-revenda-chip"><span class="item-revenda-d">{{ _h }}d</span> <strong class="item-revenda-pct{{ ' delta-positivo' if _d.pct >= 50 else '' }}">{{ _d.pct }}%</strong></span>
+            {% endfor %}
+          </span>
+        </div>
+        {% endif %}
       </section>
 
       <section class="card item-porque-card" aria-labelledby="por-que">

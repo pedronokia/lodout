@@ -1094,8 +1094,25 @@ def create_app() -> Flask:
         if arma:
             armas_set.add(arma)
         armas_opcoes = sorted(armas_set)
+        def _eh_desconto_curto(c: dict) -> bool:
+            if c.get("is_container"):
+                return False
+            if any(b.get("factor") == "desconto_curto" for b in (c.get("breakdown") or [])):
+                return True
+            zs = c.get("zscore")
+            return (
+                isinstance(zs, dict)
+                and isinstance(zs.get("z"), (int, float))
+                and zs["z"] <= -1.5
+                and (c.get("volume") or 0) >= 20
+            )
+
+        desconto_sel = request.args.get("desconto") == "1"
+        desconto_curto_n = sum(1 for c in sem_categoria if _eh_desconto_curto(c))
         todos = ([c for c in sem_categoria if c.get("category") == categoria]
                  if categoria else sem_categoria)
+        if desconto_sel:
+            todos = [c for c in todos if _eh_desconto_curto(c)]
         total_geral = len(sem_categoria)
         # Número principal da linha de status (11/12): os itens com nota da
         # lista padrão (o mesmo da aba "Todas" sem filtro), e não o scan
@@ -1124,7 +1141,7 @@ def create_app() -> Flask:
         )
         usa_catalogo = bool(
             categoria or catalogo_completo or filtros_extras_cat
-        ) and nota_min is None and not liquidez_min
+        ) and nota_min is None and not liquidez_min and not desconto_sel
         filtros_cat = {"busca": busca, "categoria": categoria,
                        "exterior": exterior, "raridade": raridade_sel,
                        "versao": versao, "preco_min": preco_min,
@@ -1220,7 +1237,7 @@ def create_app() -> Flask:
                                 or preco_min is not None
                                 or preco_max is not None or busca
                                 or liquidez_min or exterior or raridade_sel
-                                or versao or arma)
+                                or versao or arma or desconto_sel)
         resumo_do_dia = None
         if pagina == 1 and sem_filtro_ativo:
             snaps = ranking.load_snapshots()
@@ -1285,7 +1302,9 @@ def create_app() -> Flask:
                 nota_min is not None or preco_min is not None
                 or preco_max is not None or busca
                 or liquidez_min or exterior or raridade_sel or versao
-                or arma),
+                or arma or desconto_sel),
+            desconto_sel=desconto_sel,
+            desconto_curto_n=desconto_curto_n,
             exterior_sel=exterior,
             raridade_filtro_sel=raridade_sel,
             versao_sel=versao,
@@ -2839,8 +2858,24 @@ def create_app() -> Flask:
         periodo = request.args.get("periodo") or _PERIODO_CONSISTENCIA_PADRAO
         if periodo not in _PERIODOS_CONSISTENCIA:
             periodo = _PERIODO_CONSISTENCIA_PADRAO
+        tipo_sel = (request.args.get("tipo") or "todos").strip().lower()
+        if tipo_sel not in ("todos", "skins", "caixas"):
+            tipo_sel = "todos"
         dias = _PERIODOS_CONSISTENCIA[periodo][0]
-        consistente = notas_historico.ranking_consistente(dias)
+        consistente = notas_historico.ranking_consistente(
+            dias, top=120 if tipo_sel != "todos" else 20)
+        if tipo_sel == "skins":
+            consistente = {
+                **consistente,
+                "itens": [it for it in consistente["itens"]
+                          if not cases.is_container(it.get("name") or "")][:20],
+            }
+        elif tipo_sel == "caixas":
+            consistente = {
+                **consistente,
+                "itens": [it for it in consistente["itens"]
+                          if cases.is_container(it.get("name") or "")][:20],
+            }
         scan = scan_store.load_last_scan()
         por_nome_scan = {r["name"]: r for r in (scan or {}).get("results") or []}
         com_pagina = _nomes_com_pagina(scan)
@@ -2971,6 +3006,7 @@ def create_app() -> Flask:
             quando=scan_store.idade_txt(atual["ts"]) if atual else None,
             periodo_sel=periodo,
             periodos=_PERIODOS_CONSISTENCIA,
+            tipo_sel=tipo_sel,
             movimento=movimento,
             reserva_na_comparacao=reserva_na_comparacao,
             **quando_comp,

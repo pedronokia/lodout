@@ -34325,3 +34325,67 @@ html body .menu-conta .menu-conta-lista .menu-conta-sair:hover {
 html body .menu-conta .menu-conta-lista .menu-conta-sair:hover .icone-ui {
   color: var(--danger);
 }
+
+/* Polimentos de utilidade e leitura (15/12): Empate 15% em mono, aviso de
+   negociação em 1 linha no desktop, faixa de revenda histórica em /item e
+   pill ativo de Desconto curto na Home. */
+html body main.pagina-item .card-preco-steam .card-empate-steam {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  font-weight: 500;
+}
+html body main.pagina-item .item-avisos-compactos .card-negociacao-aviso {
+  padding: 10px 14px;
+}
+html body main.pagina-item .item-avisos-compactos .card-negociacao {
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  max-width: none;
+}
+html body main.pagina-item .item-revenda-faixa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #131419;
+  border: 1px solid #22242C;
+  font-size: var(--fs-xs);
+}
+html body main.pagina-item .item-revenda-rotulo {
+  color: var(--text-muted);
+}
+html body main.pagina-item .item-revenda-itens {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+html body main.pagina-item .item-revenda-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #191B20;
+  border: 1px solid #262934;
+}
+html body main.pagina-item .item-revenda-d {
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+}
+html body main.pagina-item .item-revenda-pct {
+  color: var(--text-bright);
+  font-weight: 700;
+}
+html body .barra-acao-pill.barra-acao-desconto.ativo {
+  background: rgba(240, 185, 11, 0.14);
+  border-color: var(--ouro);
+  color: var(--ouro-claro);
+}

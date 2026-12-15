@@ -189,7 +189,7 @@
       {% endif %}
     </div>
     <div class="cartao-item-corpo">
-      {% if _arma %}<span class="cartao-item-arma" translate="no">{{ _arma }}</span>{% elif c.case_label %}<span class="cartao-item-arma">{{ c.case_label|trad }}</span>{% elif _desgaste and _rar %}<span class="cartao-item-arma">{{ _rar }}</span>{% endif %}
+      {% if _arma %}<span class="cartao-item-arma" translate="no">{{ _arma }}</span>{% elif c.case_label %}<span class="cartao-item-arma">{{ c.case_label|rotulo_caixa(c.name) }}</span>{% elif _desgaste and _rar %}<span class="cartao-item-arma">{{ _rar }}</span>{% endif %}
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no" title="{{ c.name_fmt }}">{{ _skin }}</a>
       <div class="cartao-item-preco">
         <span class="cartao-item-preco-valor">{{ c.price_fmt }}</span>
@@ -244,7 +244,7 @@
       </div>
     </div>
     <div class="cartao-item-corpo">
-      {% if _arma %}<span class="cartao-item-arma" translate="no">{{ _arma }}</span>{% elif c.case_label %}<span class="cartao-item-arma">{{ c.case_label|trad }}</span>{% elif _desgaste and _rar %}<span class="cartao-item-arma">{{ _rar }}</span>{% endif %}
+      {% if _arma %}<span class="cartao-item-arma" translate="no">{{ _arma }}</span>{% elif c.case_label %}<span class="cartao-item-arma">{{ c.case_label|rotulo_caixa(c.name) }}</span>{% elif _desgaste and _rar %}<span class="cartao-item-arma">{{ _rar }}</span>{% endif %}
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no" title="{{ c.name_fmt }}">{{ _skin }}</a>
       <div class="cartao-item-preco">
         <span class="cartao-item-preco-valor">{{ c.price_fmt }}</span>
@@ -584,6 +584,11 @@
         </div>
       </div>
       <div class="barra-atalhos-lista">
+        {% if desconto_curto_n or desconto_sel %}
+        <a href="{{ url_for('index', categoria=categoria_sel, ordenar=ordenar_sel, ver=ver_sel, desconto=(None if desconto_sel else '1')) }}" class="barra-acao-pill barra-acao-desconto{{ ' ativo' if desconto_sel else '' }}" aria-pressed="{{ 'true' if desconto_sel else 'false' }}" title="{{ t('Skins líquidas com preço bem abaixo da média recente (possível repique curto)') }}">
+          <span>{{ t('Desconto curto') }}</span>{% if desconto_curto_n %}<span class="barra-acao-badge">{{ desconto_curto_n }}</span>{% endif %}
+        </a>
+        {% endif %}
         <button type="button" id="botao-filtros-barra" class="barra-acao-pill" aria-expanded="{{ 'true' if n_filtros > 0 else 'false' }}" title="{{ t('Abrir filtros do catálogo') }}">
           {{ icone("filtro") }}<span>{{ t('Filtros') }}</span>{% if n_filtros > 0 %}<span class="barra-acao-badge">{{ n_filtros }}</span>{% endif %}
         </button>
