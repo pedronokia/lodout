@@ -32209,3 +32209,457 @@ html body.pagina-avaliar details.avaliar-ajuda-drawer .avaliar-ajuda-corpo a {
     border-right: 0;
   }
 }
+
+/* =====================================================================
+   Página /ranking Flagship (14/12, mockup aprovado pelo usuário):
+   1. Cabeçalho compacto + seletor de período + Comparar Top 3
+   2. Pódio Top 3 com medalha ouro/prata/bronze, raridade e encomenda
+   3. Tabela principal em card único #191B20 com barra lateral de raridade
+   4. Bloco compacto de 4 colunas "O que mudou no Top 20 desde ontem"
+   ===================================================================== */
+html body.pagina-ranking main.ranking-main {
+  padding-top: var(--sp-5);
+}
+html body.pagina-ranking header.ranking-hero-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+}
+html body.pagina-ranking .ranking-hero-titulos {
+  min-width: 0;
+}
+html body.pagina-ranking .ranking-hero-bar .titulo-pagina {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  line-height: 1.1;
+  color: var(--text-bright);
+}
+html body.pagina-ranking .ranking-hero-sub {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+html body.pagina-ranking .ranking-hero-meta {
+  color: var(--text-muted);
+}
+html body.pagina-ranking .ranking-hero-bar .ranking-controles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  flex-wrap: wrap;
+}
+html body.pagina-ranking .ranking-hero-bar .barra-periodo-ranking {
+  margin: 0;
+}
+html body.pagina-ranking .ranking-hero-bar .seletor-periodo {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: #14151B;
+  border: 1px solid #22242C;
+  border-radius: 8px;
+}
+html body.pagina-ranking .ranking-hero-bar .seletor-periodo a {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  border: 0;
+  background: transparent;
+  transition: color 0.14s ease, background-color 0.14s ease;
+}
+html body.pagina-ranking .ranking-hero-bar .seletor-periodo a:hover {
+  color: var(--text-bright);
+  background: rgba(255, 255, 255, 0.04);
+}
+html body.pagina-ranking .ranking-hero-bar .seletor-periodo a[aria-current="true"] {
+  background: var(--ouro);
+  color: #111217;
+  font-weight: 700;
+}
+html body.pagina-ranking .ranking-btn-comparar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #191B20;
+  border: 1px solid #2A2D37;
+  color: var(--text-bright);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+html body.pagina-ranking .ranking-btn-comparar:hover {
+  border-color: var(--ouro);
+  color: var(--ouro);
+}
+html body.pagina-ranking > main > p.ranking-base,
+html body.pagina-ranking > main > p.aviso-periodo-ranking {
+  margin: -8px 0 16px;
+  font-size: var(--fs-xs);
+}
+
+/* Top 3 Podium */
+html body.pagina-ranking section.ranking-podio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 20px;
+}
+html body.pagina-ranking article.podio-card {
+  display: flex;
+  flex-direction: column;
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-top: 2px solid #2A2D37;
+  border-radius: 12px;
+  padding: 14px 16px;
+  overflow: hidden;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+html body.pagina-ranking article.podio-card:hover {
+  border-color: #343846;
+  transform: translateY(-2px);
+}
+html body.pagina-ranking article.podio-card.podio-pos-1 {
+  border-top-color: var(--ouro);
+}
+html body.pagina-ranking article.podio-card.podio-pos-2 {
+  border-top-color: #B8C0CC;
+}
+html body.pagina-ranking article.podio-card.podio-pos-3 {
+  border-top-color: #CD7F32;
+}
+html body.pagina-ranking .podio-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+html body.pagina-ranking .podio-medalha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-family: var(--font-num);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  background: #232630;
+  color: var(--text-bright);
+}
+html body.pagina-ranking .podio-pos-1 .podio-medalha {
+  background: var(--ouro);
+  color: #111217;
+}
+html body.pagina-ranking .podio-pos-2 .podio-medalha {
+  background: #B8C0CC;
+  color: #111217;
+}
+html body.pagina-ranking .podio-pos-3 .podio-medalha {
+  background: #CD7F32;
+  color: #111217;
+}
+html body.pagina-ranking .podio-freq {
+  font-family: var(--font-num);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--positive);
+}
+html body.pagina-ranking .podio-palco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 112px;
+  margin: 2px 0 10px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--rar-cor, #3B4050) 24%, transparent) 0%, transparent 72%), #131419;
+}
+html body.pagina-ranking .podio-imagem {
+  max-width: 82%;
+  max-height: 94px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+}
+html body.pagina-ranking .podio-info {
+  min-width: 0;
+  margin-bottom: 10px;
+}
+html body.pagina-ranking .podio-arma {
+  display: block;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+html body.pagina-ranking .podio-nome {
+  display: block;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text-bright);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html body.pagina-ranking a.podio-nome:hover {
+  color: var(--ouro);
+}
+html body.pagina-ranking .podio-rodape {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #22242C;
+}
+html body.pagina-ranking .podio-preco-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+html body.pagina-ranking .podio-preco {
+  font-family: var(--font-num);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text-bright);
+  line-height: 1.15;
+}
+html body.pagina-ranking .podio-dias {
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+}
+html body.pagina-ranking .podio-encomenda-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: #14151B;
+  border: 1px solid #2A2D37;
+  color: var(--text-bright);
+  font-family: var(--font-num);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+html body.pagina-ranking .podio-encomenda-btn:hover {
+  border-color: var(--ouro);
+  color: var(--ouro);
+}
+
+/* Main Ranked Table Card */
+html body.pagina-ranking section.ranking-top20 {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 0 0 24px;
+}
+html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  background: #191B20;
+  border-bottom: 1px solid #22242C;
+  margin: 0;
+}
+html body.pagina-ranking section.ranking-top20 .ranking-tabela-titulo {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+html body.pagina-ranking section.ranking-top20 .ranking-tabela-periodo {
+  color: var(--text-bright);
+}
+html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca-dir {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+html body.pagina-ranking section.ranking-top20 .ranking-ver-hoje {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+html body.pagina-ranking section.ranking-top20 .tabela-wrap {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+html body.pagina-ranking table.tabela-top20 thead th {
+  background: #14151B;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #22242C;
+}
+html body.pagina-ranking table.tabela-top20 tbody tr {
+  background: #191B20;
+  border-bottom: 1px solid #22242C;
+}
+html body.pagina-ranking table.tabela-top20 tbody tr:hover {
+  background: #1E2028;
+}
+html body.pagina-ranking table.tabela-top20 tbody tr > td:first-child {
+  box-shadow: inset 3px 0 0 var(--rar-cor, transparent);
+}
+html body.pagina-ranking table.tabela-top20 .celula-valor-ranking .nota-rotulo {
+  display: none;
+}
+html body.pagina-ranking table.tabela-top20 .celula-hoje .nota-hoje-legenda:not(.nota-hoje-sem-fatores) {
+  display: none;
+}
+html body.pagina-ranking .ranking-tabela-rodape {
+  padding: 14px 20px;
+  background: #14151B;
+  border-top: 1px solid #22242C;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html body.pagina-ranking .ranking-tabela-rodape .ranking-atalhos {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+html body.pagina-ranking .ranking-tabela-rodape .ranking-nota-encomenda {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* O que mudou no Top 20 desde ontem (4 colunas compactas) */
+html body.pagina-ranking section.ranking-mudou-secao {
+  margin: 0 0 12px;
+}
+html body.pagina-ranking .ranking-mudou-cabeca {
+  margin-bottom: 12px;
+}
+html body.pagina-ranking .ranking-mudou-titulo {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+html body.pagina-ranking .ranking-mudou-cabeca .ranking-base {
+  margin: 4px 0 0;
+  font-size: var(--fs-xs);
+}
+html body.pagina-ranking .ranking-movimento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+html body.pagina-ranking .ranking-bloco {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 10px;
+  padding: 14px;
+}
+html body.pagina-ranking .ranking-bloco-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-bright);
+}
+html body.pagina-ranking .ranking-bloco-ind {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+html body.pagina-ranking .ranking-bloco-ind-entraram,
+html body.pagina-ranking .ranking-bloco-ind-subiram {
+  background: var(--positive);
+}
+html body.pagina-ranking .ranking-bloco-ind-saidas,
+html body.pagina-ranking .ranking-bloco-ind-cairam {
+  background: var(--danger);
+}
+html body.pagina-ranking .ranking-bloco-n {
+  margin-left: auto;
+  font-family: var(--font-num);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+html body.pagina-ranking .movimento-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+html body.pagina-ranking .movimento-linha {
+  background: #131419;
+  border: 1px solid #22242C;
+  border-radius: 7px;
+  padding: 6px 8px;
+}
+@media screen and (max-width: 1024px) {
+  html body.pagina-ranking .ranking-movimento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media screen and (max-width: 720px) {
+  html body.pagina-ranking header.ranking-hero-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  html body.pagina-ranking section.ranking-podio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html body.pagina-ranking .ranking-movimento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca {
+    padding: 12px 14px;
+  }
+  html body.pagina-ranking .ranking-tabela-rodape {
+    padding: 12px 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body.pagina-ranking article.podio-card {
+    transition: none;
+  }
+  html body.pagina-ranking article.podio-card:hover {
+    transform: none;
+  }
+}
