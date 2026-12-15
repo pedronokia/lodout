@@ -12,7 +12,7 @@
 {%- set texto = c.dado_frases|map('trad')|join(' ') -%}
 {%- set rotulo = t('Dado limitado') if c.confianca_baixa else t('Nota parcial') -%}
 {%- set pid = 'selo-dado-' ~ onde ~ '-' ~ (c.name|id_html) -%}
-<button type="button" class="selo-confianca-baixa selo-dado-botao{{ '' if c.confianca_baixa else ' selo-nota-parcial' }}" popovertarget="{{ pid }}" title="{{ texto }}" data-dica="{{ rotulo }}: {{ texto }}" aria-label="{{ rotulo }}">{% if c.confianca_baixa %}{{ icone("dado-limitado") }}{% endif %}<span class="selo-dado-rotulo">{{ rotulo }}</span></button>
+<button type="button" class="selo-confianca-baixa selo-dado-botao{{ '' if c.confianca_baixa else ' selo-nota-parcial' }}" popovertarget="{{ pid }}" title="{{ texto }}" aria-label="{{ rotulo }}">{% if c.confianca_baixa %}{{ icone("dado-limitado") }}{% endif %}<span class="selo-dado-rotulo">{{ rotulo }}</span></button>
 <div class="selo-dado-painel" id="{{ pid }}" popover role="note" aria-label="{{ rotulo }}">
   <p class="selo-dado-titulo">{{ rotulo }}</p>
   {% for frase in c.dado_frases %}<p class="selo-dado-frase">{{ frase|trad }}</p>{% endfor %}

@@ -34146,34 +34146,31 @@ html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco::after,
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa::after,
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior::after {
-  content: attr(title);
+  content: attr(aria-label);
   position: absolute;
   right: 0;
-  bottom: calc(100% + 7px);
+  bottom: calc(100% + 6px);
   width: max-content;
-  max-width: 184px;
-  padding: 6px 8px;
-  border-radius: 6px;
+  max-width: 170px;
+  padding: 4px 8px;
+  border-radius: 5px;
   background: #111217;
   border: 1px solid #2A2D37;
   color: var(--text-bright);
   font-family: var(--font-sans);
   font-size: var(--fs-2xs);
-  font-weight: 500;
-  letter-spacing: 0;
-  line-height: 1.35;
-  text-align: left;
-  white-space: normal;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
   opacity: 0;
   visibility: hidden;
   transform: translateY(3px);
   pointer-events: none;
   z-index: 20;
   transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
-}
-html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa[data-dica]::after {
-  content: attr(data-dica);
 }
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco:hover::after,
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa:hover::after,
