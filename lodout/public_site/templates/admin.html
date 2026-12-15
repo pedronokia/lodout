@@ -28,7 +28,9 @@
     </header>
 
     <section class="resumo-cards">
-      <div class="card"><span class="card-label">Visitas totais</span><span class="card-valor">{{ visitas }}</span></div>
+      <div class="card"><span class="card-label">Online agora</span><span class="card-valor" data-online title="Pessoas com o Lodout aberto nos últimos 3 minutos"><strong data-online-n>{{ "{:,}".format(online_agora or 0)|replace(",", ".") }}</strong></span></div>
+      <div class="card"><span class="card-label">Visitas hoje</span><span class="card-valor">{{ "{:,}".format(visitas_hoje or 0)|replace(",", ".") }}</span></div>
+      <div class="card"><span class="card-label">Visitas totais</span><span class="card-valor">{{ "{:,}".format(visitas_total or visitas or 0)|replace(",", ".") }}</span></div>
       <div class="card"><span class="card-label">Pessoas neste mês</span><span class="card-valor">{{ "{:,}".format(pessoas.mes_atual.pessoas)|replace(",", ".") if pessoas else 0 }}</span></div>
       <div class="card"><span class="card-label">Retornos em 7 dias</span><span class="card-valor">{{ retornos_7d|default(0) }}</span></div>
       <div class="card"><span class="card-label">Backups guardados</span><span class="card-valor">{{ backups|length }}</span></div>

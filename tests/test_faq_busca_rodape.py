@@ -162,18 +162,17 @@ def test_busca_com_resultado_nao_mostra_o_bloco(client, monkeypatch, tmp_path):
     assert 'class="busca-vazia"' not in html
 
 
-def test_online_e_visitas_na_coluna_da_marca(client):
+def test_online_e_visitas_ficam_apenas_no_admin(client):
     html = client.get("/metodo").data.decode("utf-8")
     rodape = html.split('<footer class="rodape"', 1)[1]
-    marca = rodape.split('<div class="rodape-marca">', 1)[1].split('<nav class="rodape-nav"', 1)[0]
-    base = rodape.split('<div class="rodape-base">', 1)[1]
-    assert 'class="versao rodape-versao"' in marca
-    assert 'rodape-versao' not in base
+    assert 'visitas hoje' not in rodape
+    assert 'data-online-n' not in rodape
+    assert 'class="rodape-marca-detalhe"' in rodape
 
 
-def test_contador_de_visitas_mantem_separador_de_milhar():
-    # 12/12: ao subir para a coluna da marca, o contador passou a vir
-    # antes do `set _sep` e saiu "2394" em vez de "2.394".
+def test_contador_de_visitas_no_admin_mantem_separador_de_milhar():
     tpl = (Path(__file__).resolve().parents[1]
-           / "lodout/public_site/templates/partials/_rodape_links.html").read_text(encoding="utf-8")
-    assert tpl.index("set _sep") < tpl.index('replace(",", _sep)')
+           / "lodout/public_site/templates/admin.html").read_text(encoding="utf-8")
+    assert 'Visitas hoje' in tpl
+    assert 'Online agora' in tpl
+    assert 'replace(",", ".")' in tpl

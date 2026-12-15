@@ -2,8 +2,9 @@
 {% from "partials/_icons.html" import icone %}
 <div class="rodape-marca">
   <a class="rodape-marca-nome" href="{{ url_for('index') }}" aria-label="{{ t('Lodout — página inicial') }}"><span class="rodape-marca-logo">{% include "partials/_logo_svg.html" %}</span></a>
-  {#- Duas linhas (11/12, rodapé compacto): o que é e o que não é. -#}
+  {#- O que é, o que não é e o resumo das ferramentas gratuitas. -#}
   <p class="rodape-marca-texto"><span>{{ th('Mercado de skins de <span class="sem-quebra">Counter-Strike 2</span> com dados públicos da Steam.') }}</span> <span>{{ t('Não é afiliado à Valve nem recomendação de investimento.') }}</span></p>
+  <p class="rodape-marca-detalhe">{{ t('Notas de 0 a 100 explicadas com histórico de preços, liquidez e oferta. Ferramentas gratuitas para avaliar inventário, comparar skins e simular trade-ups — sem anúncios e sem cadastro obrigatório.') }}</p>
   {% if coleta_quando %}
   {# Frescor dos dados em toda página (era só na home). Cor + texto: o
      atraso também muda a frase, não só a bolinha. #}
@@ -17,12 +18,8 @@
     · <a href="{{ url_for('status') }}">Status</a>
   </p>
   {% endif %}
-  {# "N pessoas no site agora" (pedido 17/11): abas que deram sinal nos
-     últimos 3 min (online.py). online.js atualiza o número a cada minuto.    Fica na coluna da marca desde 12/12: na barra de baixo, com a largura
-     do conteúdo, ela quebrava em duas linhas. #}
-  <p class="versao rodape-versao" title="Lodout {{ versao }}"><span class="rodape-online" data-online title="{{ t('Pessoas com o Lodout aberto nos últimos 3 minutos') }}"{{ '' if online_agora else ' hidden' }}><span class="rodape-online-ponto" aria-hidden="true"></span><strong data-online-n>{{ "{:,}".format(online_agora or 0)|replace(",", _sep) }}</strong>&nbsp;<span class="rodape-online-rotulo">online</span></span>{{ tn('{n} visita hoje', '{n} visitas hoje', visitas_hoje or 0, n="{:,}".format(visitas_hoje or 0)|replace(",", _sep)) }} · {{ t('{n} no total', n="{:,}".format(visitas_total or 0)|replace(",", _sep)) }}</p>
-  {#- Idioma e moeda ficam só no topo (pedido do usuário, 07/12); aqui
-      fica só a nota da cotação. -#}
+  {#- Idioma e moeda ficam só no topo (pedido do usuário, 07/12); visitas
+      e "online agora" ficam apenas no /admin (14/12). -#}
   {% if moeda_atual != 'BRL' and moeda_cotacao %}
   <p class="rodape-moeda-nota">{{ t('Preços convertidos de reais pela cotação do Banco Central de {data}.', data=(moeda_cotacao.data[8:10] ~ '/' ~ moeda_cotacao.data[5:7]) if moeda_cotacao.data else '—') }} {{ t('Encomenda, simulador e sua conta seguem em reais, como no Mercado da Steam no Brasil.') }}</p>
   {% elif moeda_escolhida != 'BRL' and moeda_opcoes|length > 1 %}
@@ -63,7 +60,7 @@
    build ficam no title, pra conferir deploy passando o mouse. #}
 <div class="rodape-base">
   <div class="rodape-autor-apoio">
-    <p class="versao">Lodout — {{ t('feito por') }} <a class="rodape-autor-nome" href="https://steamcommunity.com/profiles/76561199685192075" target="_blank" rel="noopener">nokia</a> · <a class="rodape-autor-email" href="mailto:contato@lodout.com">contato@lodout.com</a></p>
+    <p class="versao" title="Lodout {{ versao }}">Lodout — {{ t('feito por') }} <a class="rodape-autor-nome" href="https://steamcommunity.com/profiles/76561199685192075" target="_blank" rel="noopener">nokia</a> · <a class="rodape-autor-email" href="mailto:contato@lodout.com">contato@lodout.com</a></p>
     <a class="rodape-donate" href="https://steamcommunity.com/tradeoffer/new/?partner=1724926347&amp;token=BF-doIBi" target="_blank" rel="noopener noreferrer" title="{{ t('Presentear o criador com uma skin via troca na Steam') }}">
       <span class="rodape-donate-coracao" aria-hidden="true">{{ icone("coracao") }}</span>
       <span>{{ t('Doação') }}</span>

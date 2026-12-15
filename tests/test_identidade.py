@@ -110,10 +110,10 @@ def test_rodape_compacto(client):
     legal = base.split('class="rodape-legal"', 1)[1].split("</nav>", 1)[0]
     assert hrefs(legal) == ["/privacidade", "/termos", "/transparencia", "/api", "/feed.xml"]
     assert "rodape-donate" in base and "contato@lodout.com" in base
-    # 12/12: "online · visitas" subiu para a coluna da marca (na barra de
-    # baixo, com a largura do conteúdo, quebrava em duas linhas).
+    # 14/12: contador de visitas saiu do rodapé público e fica só no /admin.
     coluna_marca = rodape.split('class="rodape-marca"', 1)[1].split('class="rodape-nav"', 1)[0]
-    assert "visita" in coluna_marca and "visita" not in base
+    assert "visita" not in coluna_marca and "visita" not in base
+    assert "rodape-marca-detalhe" in coluna_marca
     marca = rodape.split('class="rodape-marca-texto"', 1)[1].split("</p>", 1)[0]
     assert marca.count("<span>") == 2 and "Não é afiliado à Valve" in marca
     assert "CS2" not in _visivel(rodape)

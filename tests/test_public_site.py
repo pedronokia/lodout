@@ -162,7 +162,7 @@ def test_index_tabela_wrap_focavel_por_teclado(client, monkeypatch, tmp_path):
     assert 'class="tabela-wrap" role="region" tabindex="0" aria-label="Tabela de itens recomendados, com rolagem lateral"' in body
 
 
-def test_index_exibe_total_de_visitas_no_rodape(client, monkeypatch, tmp_path):
+def test_index_nao_exibe_visitas_no_rodape_publico_mas_registra_para_o_admin(client, monkeypatch, tmp_path):
     p = tmp_path / "visitas.json"
     monkeypatch.setattr(visits, "_DEFAULT_PATH", p)
     visits.registrar(p, now=time.time())
@@ -171,10 +171,9 @@ def test_index_exibe_total_de_visitas_no_rodape(client, monkeypatch, tmp_path):
     resp = client.get("/")
     assert resp.status_code == 200
     body = resp.data.decode("utf-8")
-    # Frase de gente no rodapé (2026-11-14), sem "Hoje:/Total:" nem o
-    # código de build à vista (fica no title).
-    # 2 registradas acima + a própria visita à home.
-    assert "3 visitas hoje · 3 no total" in body
+    # 14/12: contador de visitas saiu do rodapé público e fica só no /admin.
+    assert "visitas hoje" not in body
+    assert visits.total(p) == 3
     assert 'title="Lodout ' in body
 
 
@@ -6772,14 +6771,16 @@ def test_pessoas_no_site_agora(client):
     from lodout.public_site import online, rate_limit
     rate_limit._hits.clear()
     body = client.get("/").data.decode("utf-8")
-    assert 'nos últimos 3 minutos" hidden>' in body and "online.js" in body
+    assert "online.js" in body
+    assert "data-online-n" not in body
     a, b = "a" * 32, "b" * 32
     r = client.post("/api/online", json={"id": a})
     assert r.status_code == 200 and r.get_json() == {"agora": 1}
     assert client.post("/api/online", json={"id": a}).get_json() == {"agora": 1}
     assert client.post("/api/online", json={"id": b}).get_json() == {"agora": 2}
+    # Número fica visível apenas no /admin, não no rodapé público.
     rodape = client.get("/").data.decode("utf-8")
-    assert "<strong data-online-n>2</strong>" in rodape and ">online</span>" in rodape
+    assert "data-online-n" not in rodape
     # Código inválido não grava; sinal velho deixa de contar e some.
     assert client.post("/api/online", json={"id": "<script>"}).status_code == 400
     assert client.post("/api/online", data="x").status_code == 400
