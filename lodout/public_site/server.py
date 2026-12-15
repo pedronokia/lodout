@@ -1108,9 +1108,21 @@ def create_app() -> Flask:
             )
 
         desconto_sel = request.args.get("desconto") == "1"
+        so_skins_sel = request.args.get("so_skins") == "1"
         desconto_curto_n = sum(1 for c in sem_categoria if _eh_desconto_curto(c))
         todos = ([c for c in sem_categoria if c.get("category") == categoria]
                  if categoria else sem_categoria)
+        if so_skins_sel:
+            def _eh_container_home(c: dict) -> bool:
+                low = (c.get("name") or "").lower()
+                return (
+                    bool(c.get("is_container"))
+                    or cases.is_container(c.get("name") or "")
+                    or low.startswith("sealed ")
+                    or "terminal" in low
+                    or "package" in low
+                )
+            todos = [c for c in todos if not _eh_container_home(c)]
         if desconto_sel:
             todos = [c for c in todos if _eh_desconto_curto(c)]
         total_geral = len(sem_categoria)
@@ -1141,7 +1153,7 @@ def create_app() -> Flask:
         )
         usa_catalogo = bool(
             categoria or catalogo_completo or filtros_extras_cat
-        ) and nota_min is None and not liquidez_min and not desconto_sel
+        ) and nota_min is None and not liquidez_min and not desconto_sel and not so_skins_sel
         filtros_cat = {"busca": busca, "categoria": categoria,
                        "exterior": exterior, "raridade": raridade_sel,
                        "versao": versao, "preco_min": preco_min,
@@ -1237,7 +1249,7 @@ def create_app() -> Flask:
                                 or preco_min is not None
                                 or preco_max is not None or busca
                                 or liquidez_min or exterior or raridade_sel
-                                or versao or arma or desconto_sel)
+                                or versao or arma or desconto_sel or so_skins_sel)
         resumo_do_dia = None
         if pagina == 1 and sem_filtro_ativo:
             snaps = ranking.load_snapshots()
@@ -1302,8 +1314,9 @@ def create_app() -> Flask:
                 nota_min is not None or preco_min is not None
                 or preco_max is not None or busca
                 or liquidez_min or exterior or raridade_sel or versao
-                or arma or desconto_sel),
+                or arma or desconto_sel or so_skins_sel),
             desconto_sel=desconto_sel,
+            so_skins_sel=so_skins_sel,
             desconto_curto_n=desconto_curto_n,
             exterior_sel=exterior,
             raridade_filtro_sel=raridade_sel,
@@ -2975,6 +2988,7 @@ def create_app() -> Flask:
                 "tendencia": (atual_scan or {}).get("tendencia"),
                 "variacao_pct": (atual_scan or {}).get("variacao_pct"),
                 "desconto_curto": _desc_rk,
+                "liquidity_depth": (atual_scan or {}).get("liquidity_depth"),
                 "market_url": _MARKET_LISTING_URL.format(
                     name=urllib.parse.quote(it["name"], safe="")),
                 **it,
@@ -3031,9 +3045,22 @@ def create_app() -> Flask:
                 "cairam": sorted([it for it in itens if it.get("delta", 0) < 0],
                                  key=lambda it: (it["delta"], it["position"])),
             }
+        _com_enc = [
+            it for it in lista
+            if isinstance(it.get("encomenda"), dict)
+            and isinstance(it["encomenda"].get("abaixo_pct"), (int, float))
+            and it["encomenda"]["abaixo_pct"] > 0
+        ]
+        n_encomendas = len(_com_enc)
+        media_desconto_enc = (
+            round(sum(it["encomenda"]["abaixo_pct"] for it in _com_enc) / n_encomendas, 1)
+            if n_encomendas else None
+        )
         return render_template(
             "ranking.html",
             lista=lista,
+            n_encomendas=n_encomendas,
+            media_desconto_enc=media_desconto_enc,
             modo=consistente["modo"],
             coletas=consistente["coletas"],
             desde=fmt.dia_mes_br(consistente["desde"]) if consistente.get("desde") else None,

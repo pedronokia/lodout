@@ -34466,3 +34466,35 @@ html body .celula-encomenda .encomenda-empate {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
 }
+html body .ranking-selo-liq {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #131419;
+  border: 1px solid #262934;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  line-height: 1.25;
+}
+html body .ranking-selo-liq.liquidez-muito-liquido,
+html body .ranking-selo-liq.liquidez-liquido {
+  color: var(--positive);
+  background: color-mix(in srgb, var(--positive) 10%, #131419);
+  border-color: color-mix(in srgb, var(--positive) 26%, transparent);
+}
+html body .ranking-selo-liq.liquidez-fino {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, #131419);
+  border-color: color-mix(in srgb, var(--warn) 26%, transparent);
+}
+html body .ranking-selo-liq.liquidez-iliquido {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, #131419);
+  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+}
+html body .ranking-base .ranking-base-enc {
+  color: var(--text);
+  font-weight: 500;
+}

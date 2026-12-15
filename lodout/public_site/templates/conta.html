@@ -60,7 +60,7 @@
         <strong class="card-valor" data-total="valor">{{ tx.valor }}</strong>
         <span class="card-sub" data-total="valor_sub">{{ tx.valor_sub }}</span>
         {% if buff163_resumo %}
-        <span class="card-sub card-ref-buff163" title="{{ t('Referência global da Buff163 em {n} de {total} itens com preço.', n=buff163_resumo.cobertos, total=buff163_resumo.total_itens) }}">{{ t('Ref. Buff163:') }} <span class="sem-quebra">{{ buff163_resumo.total_fmt }}</span>{% if buff163_resumo.steam_premio_pct is not none %} · <span class="sem-quebra">Steam {{ '%+d'|format(buff163_resumo.steam_premio_pct) }}%</span>{% endif %}</span>
+        <span class="card-sub card-ref-buff163" title="{{ t('Referência global em {n} de {total} itens com preço.', n=buff163_resumo.cobertos, total=buff163_resumo.total_itens) }}">{{ t('Ref. global:') }} <span class="sem-quebra">{{ buff163_resumo.total_fmt }}</span>{% if buff163_resumo.steam_premio_pct is not none %} · <span class="sem-quebra">Steam {{ '%+d'|format(buff163_resumo.steam_premio_pct) }}%</span>{% endif %}</span>
         {% endif %}
       </article>
       <article class="card conta-kpi">
@@ -337,9 +337,9 @@
           {% if row.price is not none %}
           {% if row.quantity and row.quantity > 1 %}
           {# Mais de uma unidade: o preço é de cada uma; o lucro, do total. #}
-          <td role="cell" data-label="{{ t('Vale hoje') }}" class="celula-numero"{% if row.preco_idade %} title="{{ t('Preço coletado {quando}', quando=row.preco_idade|trad) }}"{% endif %}>{{ th('<span class="valor-unidade">{v1} <span class="valor-cada">cada</span></span><span class="valor-total"><span class="sem-quebra">{v2}</span> <span class="sem-quebra">no total</span></span>', v1=row.price_fmt, v2=row.valor_total_fmt) }}{% if row.buff163_total_fmt %}<span class="conta-row-buff" title="{{ t('Referência global na Buff163') }}">Buff163: {{ row.buff163_total_fmt }}</span>{% endif %}</td>
+          <td role="cell" data-label="{{ t('Vale hoje') }}" class="celula-numero"{% if row.preco_idade %} title="{{ t('Preço coletado {quando}', quando=row.preco_idade|trad) }}"{% endif %}>{{ th('<span class="valor-unidade">{v1} <span class="valor-cada">cada</span></span><span class="valor-total"><span class="sem-quebra">{v2}</span> <span class="sem-quebra">no total</span></span>', v1=row.price_fmt, v2=row.valor_total_fmt) }}{% if row.buff163_total_fmt %}<span class="conta-row-buff" title="{{ t('Referência global de liquidez') }}">{{ t('Ref. global:') }} {{ row.buff163_total_fmt }}</span>{% endif %}</td>
           {% else %}
-          <td role="cell" data-label="{{ t('Vale hoje') }}" class="celula-numero"{% if row.preco_idade %} title="{{ t('Preço coletado {quando}', quando=row.preco_idade|trad) }}"{% endif %}>{{ row.price_fmt }}{% if row.buff163_fmt %}<span class="conta-row-buff" title="{{ t('Referência global na Buff163') }}">Buff163: {{ row.buff163_fmt }}</span>{% endif %}</td>
+          <td role="cell" data-label="{{ t('Vale hoje') }}" class="celula-numero"{% if row.preco_idade %} title="{{ t('Preço coletado {quando}', quando=row.preco_idade|trad) }}"{% endif %}>{{ row.price_fmt }}{% if row.buff163_fmt %}<span class="conta-row-buff" title="{{ t('Referência global de liquidez') }}">{{ t('Ref. global:') }} {{ row.buff163_fmt }}</span>{% endif %}</td>
           {% endif %}
           {% else %}
           <td role="cell" data-label="{{ t('Vale hoje') }}" class="celula-numero celula-sem-valor" title="{{ t('O Lodout ainda não tem o preço deste item') }}">{{ t('sem preço') }}</td>

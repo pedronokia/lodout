@@ -270,7 +270,7 @@
         <a class="link-item" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt }}</a>
       </div>
     </td>
-    <td class="celula-preco" data-label="{{ t('Preço') }}">{{ c.price_fmt }}<span class="preco-catalogo-idade">{{ c.preco_rotulo|trad }}</span>{% if c.ref_buff163 %}<span class="card-ref-buff163" title="{{ t('Referência global na Buff163') }}">Buff163 {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}</td>
+    <td class="celula-preco" data-label="{{ t('Preço') }}">{{ c.price_fmt }}<span class="preco-catalogo-idade">{{ c.preco_rotulo|trad }}</span>{% if c.ref_buff163 %}<span class="card-ref-buff163" title="{{ t('Referência global de liquidez') }}">{{ t('Ref. global') }} {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}</td>
     <td class="celula-sparkline" data-label="{{ t('Histórico') }}">—</td>
     <td class="celula-nota" data-label="{{ t('Nota') }}">{% if c.score is not none %}<span class="nota nota-mini{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota') }}: {{ c.score }}" aria-label="{{ t('Nota {n} de 100', n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>{{ nota_rotulo_html(c.score) }}{% else %}<span class="selo-sem-nota">{{ t('sem nota ainda') }}</span>{% endif %}</td>
     <td data-label="{{ t('Caixa/Cápsula') }}">—</td>
@@ -584,8 +584,11 @@
         </div>
       </div>
       <div class="barra-atalhos-lista">
+        <a href="{{ url_for('index', categoria=categoria_sel, ordenar=ordenar_sel, ver=ver_sel, desconto=('1' if desconto_sel else None), so_skins=(None if so_skins_sel else '1')) }}" class="barra-acao-pill barra-acao-desconto{{ ' ativo' if so_skins_sel else '' }}" aria-pressed="{{ 'true' if so_skins_sel else 'false' }}" title="{{ t('Mostrar apenas skins (sem caixas, cápsulas ou pacotes)') }}">
+          <span>{{ t('Só skins') }}</span>
+        </a>
         {% if desconto_curto_n or desconto_sel %}
-        <a href="{{ url_for('index', categoria=categoria_sel, ordenar=ordenar_sel, ver=ver_sel, desconto=(None if desconto_sel else '1')) }}" class="barra-acao-pill barra-acao-desconto{{ ' ativo' if desconto_sel else '' }}" aria-pressed="{{ 'true' if desconto_sel else 'false' }}" title="{{ t('Skins líquidas com preço bem abaixo da média recente (possível repique curto)') }}">
+        <a href="{{ url_for('index', categoria=categoria_sel, ordenar=ordenar_sel, ver=ver_sel, so_skins=('1' if so_skins_sel else None), desconto=(None if desconto_sel else '1')) }}" class="barra-acao-pill barra-acao-desconto{{ ' ativo' if desconto_sel else '' }}" aria-pressed="{{ 'true' if desconto_sel else 'false' }}" title="{{ t('Skins líquidas com preço bem abaixo da média recente (possível repique curto)') }}">
           <span>{{ t('Desconto curto') }}</span>{% if desconto_curto_n %}<span class="barra-acao-badge">{{ desconto_curto_n }}</span>{% endif %}
         </a>
         {% endif %}
@@ -626,7 +629,7 @@
       <tbody>
         {% for c in candidatos %}{{ linha_candidato(c, pagina == 1 and loop.first) }}{% endfor %}
         {% if itens_catalogo %}
-        <tr class="linha-divisor-catalogo"><td colspan="6">{% if busca_sel %}{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}{% elif itens_catalogo and itens_catalogo[0].score is not none %}{{ t('Catálogo completo: mais itens desta categoria com nota baseada no histórico recente e referência Buff163.') }}{% else %}{{ t('Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência Buff163.') }}{% endif %}</td></tr>
+        <tr class="linha-divisor-catalogo"><td colspan="6">{% if busca_sel %}{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}{% elif itens_catalogo and itens_catalogo[0].score is not none %}{{ t('Catálogo completo: mais itens desta categoria com nota baseada no histórico recente e referência global.') }}{% else %}{{ t('Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência global.') }}{% endif %}</td></tr>
         {% for c in itens_catalogo %}{{ linha_catalogo(c) }}{% endfor %}
         {% endif %}
       </tbody>
@@ -639,7 +642,7 @@
     <ul class="grade-cards" aria-label="{{ t('Vitrine de itens') }}">
       {% for c in candidatos %}{{ cartao_candidato(c, loop.index0) }}{% endfor %}
       {% if itens_catalogo %}
-      <li class="divisor-catalogo">{% if busca_sel %}{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}{% elif itens_catalogo and itens_catalogo[0].score is not none %}{{ t('Catálogo completo: mais itens desta categoria com nota baseada no histórico recente e referência Buff163.') }}{% else %}{{ t('Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência Buff163.') }}{% endif %}</li>
+      <li class="divisor-catalogo">{% if busca_sel %}{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}{% elif itens_catalogo and itens_catalogo[0].score is not none %}{{ t('Catálogo completo: mais itens desta categoria com nota baseada no histórico recente e referência global.') }}{% else %}{{ t('Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência global.') }}{% endif %}</li>
       {% for c in itens_catalogo %}{{ cartao_catalogo(c) }}{% endfor %}
       {% endif %}
     </ul>

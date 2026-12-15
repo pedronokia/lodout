@@ -88,14 +88,14 @@ def test_pagina_do_item_exibe_ref_buff163_em_pt_e_en(monkeypatch, tmp_path):
     r_pt = c.get("/item/Glove%20Case")
     assert r_pt.status_code == 200
     html_pt = r_pt.get_data(as_text=True)
-    assert "Ref. Buff163:" in html_pt
+    assert "Ref. global:" in html_pt
     assert "US$ 8,69" in html_pt or "8,69" in html_pt
 
     c.set_cookie("pref_idioma", "en")
     r_en = c.get("/item/Glove%20Case")
     assert r_en.status_code == 200
     html_en = r_en.get_data(as_text=True)
-    assert "Buff163 ref.:" in html_en
+    assert "Global ref.:" in html_en
 
 
 def test_guia_perto_da_buff163_filtra_teto_steam_e_ordena(monkeypatch, tmp_path):
@@ -204,7 +204,7 @@ def test_comparar_exibe_buff163_e_menor_preco_externo_pt_e_en(tmp_path, monkeypa
     r_pt = client.get(url)
     assert r_pt.status_code == 200
     html_pt = r_pt.get_data(as_text=True)
-    assert "Ref. Buff163" in html_pt
+    assert "Ref. global" in html_pt
     assert "Steam +20%" in html_pt
     assert "Steam +67%" in html_pt
     assert "menor diferença nesta linha" in html_pt
@@ -218,7 +218,7 @@ def test_comparar_exibe_buff163_e_menor_preco_externo_pt_e_en(tmp_path, monkeypa
     r_en = client.get(url)
     assert r_en.status_code == 200
     html_en = r_en.get_data(as_text=True)
-    assert "Buff163 ref." in html_en
+    assert "Global ref." in html_en
     assert "smallest gap in this row" in html_en
     assert "Lowest external price" in html_en
     assert "biggest discount in this row" in html_en
@@ -273,10 +273,10 @@ def test_conta_exibe_buff163_no_resumo_e_nas_linhas(tmp_path, monkeypatch):
     assert r.status_code == 200
     html = r.get_data(as_text=True)
     # 2 * 50 + 1 * 15 = R$ 115,00 vs Steam 2 * 60 + 1 * 20 = R$ 140,00 -> Steam +22%
-    assert "Ref. Buff163:" in html
+    assert "Ref. global:" in html
     assert "115,00" in html
     assert "Steam +22%" in html
-    assert "Buff163: R$&nbsp;100,00" in html or "Buff163: R$ 100,00" in html
+    assert "Ref. global: R$&nbsp;100,00" in html or "Ref. global: R$ 100,00" in html
     assert 'style="' not in html
 
 
@@ -414,7 +414,7 @@ def test_caixas_e_capsulas_exibem_buff163_ordenacao_e_comparar_top3(tmp_path, mo
         r = c.get(rota)
         assert r.status_code == 200
         html = r.get_data(as_text=True)
-        assert "Perto da Buff163" in html
+        assert "Perto da ref. global" in html
         assert 'data-ordenar="premio"' in html
         assert expected_gap in html
         assert "Comparar Top 3" in html
@@ -491,7 +491,7 @@ def test_home_categoria_e_catalogo_completo_trazem_itens_e_buff163(tmp_path, mon
     assert r_facas_lista.status_code == 200
     html_facas_lista = r_facas_lista.get_data(as_text=True)
     assert "Karambit | Doppler" in html_facas_lista
-    assert "Buff163" in html_facas_lista
+    assert "Ref. global" in html_facas_lista
     assert "Steam +11%" in html_facas_lista
     assert 'style="' not in html_facas_lista
 

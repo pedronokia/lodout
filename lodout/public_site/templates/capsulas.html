@@ -88,7 +88,7 @@
           <button type="button" class="caixas-ord-btn caixas-ord-ativa" data-ordenar="nota" aria-pressed="true">{{ t('Maior nota') }}</button>
           <button type="button" class="caixas-ord-btn" data-ordenar="preco" aria-pressed="false">{{ t('Menor preço') }}</button>
           <button type="button" class="caixas-ord-btn" data-ordenar="ano" aria-pressed="false">{{ t('Mais antigas') }}</button>
-          {% if tem_buff163 %}<button type="button" class="caixas-ord-btn" data-ordenar="premio" aria-pressed="false">{{ t('Perto da Buff163') }}</button>{% endif %}
+          {% if tem_buff163 %}<button type="button" class="caixas-ord-btn" data-ordenar="premio" aria-pressed="false">{{ t('Perto da ref. global') }}</button>{% endif %}
         </div>
       </div>
     </section>
@@ -130,7 +130,7 @@
               {% endif %}
               {% if c.capsula_ano %}<span class="caixas-meta-sep">{{ c.capsula_ano }}</span>{% endif %}
               {% if c.reasons %}<span class="caixas-meta-sep">· {{ c.reasons[0]|motivo_fmt }}</span>{% endif %}
-              {% if c.ref_buff163 %}<span class="caixas-meta-sep" title="{{ t('Referência global na Buff163') }}">· Buff163 {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}
+              {% if c.ref_buff163 %}<span class="caixas-meta-sep" title="{{ t('Referência global de liquidez') }}">· {{ t('Ref. global') }} {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}
             </span>
           </span>
         </a>
