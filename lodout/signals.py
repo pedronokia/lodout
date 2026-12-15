@@ -733,7 +733,7 @@ def veredito_multiperiodo(mt: "dict | None") -> "str | None":
 # médio daquele dia com o de H dias depois e conta em quantas vezes a venda
 # teria coberto a compra mais a taxa da Steam. Venda num dia FIXO (não no
 # melhor dia dentro do prazo -- isso seria escolher o topo depois de vê-lo).
-_REVENDA_HORIZONTES = (30, 90, 365)
+_REVENDA_HORIZONTES = (7, 30, 90, 365)
 _REVENDA_JANELA_DIAS = 365
 _REVENDA_MIN_AMOSTRAS = 60
 _REVENDA_TOLERANCIA_DIAS = 2
@@ -1420,6 +1420,27 @@ def enhanced_score(verdict: dict, volume: int | None = None,
     if volume is not None and volume > 2000:
         _add("liquidity", 5,
              f"Muito negociado: {int(volume):,} vendas em 24h (+5)".replace(",", "."))
+
+    # Profundidade de liquidez (dias de anúncios pela frente no ritmo atual):
+    # evita que itens quase sem venda ("fino"/"iliquido") fiquem com nota alta
+    # para quem busca revenda curta, e valoriza giro menor que 1 dia.
+    if supply is not None and volume_history:
+        ld = liquidity_depth(supply, volume_history)
+        ld_band = ld.get("band") if ld else None
+        if ld_band == "muito_liquido":
+            _add("liquidity_depth", 4, "Estoque gira em menos de 1 dia (+4)")
+        elif ld_band == "fino":
+            _add("liquidity_depth", -6, "Estoque parado: 30 a 90 dias de anúncios (-6)")
+        elif ld_band == "iliquido":
+            _add("liquidity_depth", -10, "Muito difícil de revender: mais de 90 dias de anúncios (-10)")
+
+    # Desconto curto em skin líquida (repique): spread apertado + volume real
+    # + preço bem abaixo da média dos últimos 30 dias (z <= -1.5).
+    if (not is_container and sv == "tight"
+            and (volume or 0) >= 20 and price_history):
+        zs = price_zscore(price_history, window=30)
+        if zs and zs.get("z", 0) <= -1.5:
+            _add("desconto_curto", 5, "Desconto curto em skin líquida (+5)")
 
     # Distancia ao ATH historico — UNIVERSAL (skins + containers).
     # Inicialmente testado so' para containers apos investigacao do Clutch Case.

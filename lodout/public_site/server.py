@@ -1486,6 +1486,15 @@ def create_app() -> Flask:
             # da carteira (portfolio.break_even_price).
             preco_empate=(fmt.reais(portfolio.break_even_price(item["price"]))
                           if item.get("price") else None),
+            preco_empate_encomenda=(
+                fmt.reais(portfolio.break_even_price(fila_encomenda["maior"]))
+                if (isinstance(fila_encomenda, dict)
+                    and isinstance(fila_encomenda.get("maior"), (int, float))
+                    and fila_encomenda["maior"] > 0
+                    and item.get("price")
+                    and fila_encomenda["maior"] < item["price"])
+                else None
+            ),
             # A mesma sugestão do Ranking (frente da fila), copiável (17/11).
             encomenda_sugestao=encomenda.sugestao(item.get("price"), fila_encomenda),
             # O simulador compara a oferta com a maior encomenda real (sem

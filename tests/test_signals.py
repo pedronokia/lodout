@@ -1298,3 +1298,35 @@ def test_drawdown_ignora_hora_isolada_com_poucas_compras():
         assert signals.drawdown(hist)["max_price"] == 77.63
     finally:
         signals._DRAWDOWN_DIARIO = True
+
+
+def test_enhanced_score_penaliza_baixa_liquidez_e_premia_giro_rapido():
+    vol_rapido = [{"ts": i, "value": 100} for i in range(7)]
+    vol_lento = [{"ts": i, "value": 2} for i in range(7)]
+    _, br_fast = signals.enhanced_score({}, supply=50, volume_history=vol_rapido)
+    _, br_fino = signals.enhanced_score({}, supply=100, volume_history=vol_lento)
+    _, br_iliq = signals.enhanced_score({}, supply=300, volume_history=vol_lento)
+    assert any(b["factor"] == "liquidity_depth" and b["delta"] == 4 for b in br_fast)
+    assert any(b["factor"] == "liquidity_depth" and b["delta"] == -6 for b in br_fino)
+    assert any(b["factor"] == "liquidity_depth" and b["delta"] == -10 for b in br_iliq)
+
+
+def test_enhanced_score_desconto_curto_em_skin_liquida():
+    # 29 dias a 100 + último dia a 80 -> z <= -1.5
+    ph = _mk_ph([100.0] * 29 + [80.0], step=86400)
+    v = {"spread_verdict": "tight"}
+    _, br_skin = signals.enhanced_score(v, volume=50, price_history=ph, is_container=False)
+    _, br_case = signals.enhanced_score(v, volume=50, price_history=ph, is_container=True)
+    _, br_lowvol = signals.enhanced_score(v, volume=5, price_history=ph, is_container=False)
+    assert any(b["factor"] == "desconto_curto" and b["delta"] == 5 for b in br_skin)
+    assert not any(b["factor"] == "desconto_curto" for b in br_case)
+    assert not any(b["factor"] == "desconto_curto" for b in br_lowvol)
+
+
+def test_revenda_historica_inclui_horizonte_7_dias():
+    dia = 86400
+    # Subida forte: +3% ao dia garante lucro acima de 15% em 7 dias
+    subindo = [{"time": d * dia, "price_median": 10.0 * (1.03 ** d)} for d in range(120)]
+    r = signals.revenda_historica(subindo)
+    assert "7" in r
+    assert r["7"]["pct"] >= 95
