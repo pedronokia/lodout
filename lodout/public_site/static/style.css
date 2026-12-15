@@ -32992,6 +32992,8 @@ html body.pagina-metodo-body .metodo-secao-rotulo {
   color: var(--text-muted);
 }
 html body.pagina-metodo-body section.metodo-hero-card {
+  max-width: none;
+  width: 100%;
   background: #191B20;
   border: 1px solid #22242C;
   border-top: 2px solid var(--ouro);
@@ -33314,6 +33316,7 @@ html body.pagina-conta .conta-hero nav.subnav-conta {
   border-top: 1px solid #22242C;
   background: #14151B;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 html body.pagina-conta .conta-hero .subnav-conta-link {
   display: inline-flex;
@@ -33496,5 +33499,306 @@ html body.pagina-conta details.adicionar-manual {
   }
   html body.pagina-conta section.conta-inventario-bloco {
     padding: 14px;
+  }
+}
+
+/* =====================================================================
+   Unificação visual de todas as demais páginas públicas (15/12):
+   Subpáginas /conta/*, /entrar, /comparar, /calculadora, /caixas,
+   /capsulas, /guias, /faq, /como-usar, /glossario, /sobre, /novidades,
+   /changelog, legais (/privacidade, /termos, /transparencia, /api) e
+   páginas de erro — todas no padrão grafite (#111217/#191B20/#14151B)
+   + borda superior dourada (#F0B90B).
+   ===================================================================== */
+
+/* 1. Subpáginas /conta/* (Favoritos, Histórico, Recompensas, Excluir) */
+html body.pagina-conta main#conteudo {
+  max-width: 1120px;
+  padding-top: var(--sp-5);
+}
+html body.pagina-conta main#conteudo > header.cabecalho-pagina {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-top: 2px solid var(--ouro);
+  border-radius: 12px;
+  padding: 20px 24px 0;
+  margin: 0 0 18px;
+  overflow: hidden;
+}
+html body.pagina-conta main#conteudo > header.cabecalho-pagina .titulo-pagina {
+  margin: 0;
+  font-size: var(--fs-xl);
+  color: var(--text-bright);
+}
+html body.pagina-conta main#conteudo > header.cabecalho-pagina .descricao-pagina {
+  margin: 6px 0 16px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+html body.pagina-conta main#conteudo > header.cabecalho-pagina nav.subnav-conta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 -24px;
+  padding: 0 24px;
+  border-top: 1px solid #22242C;
+  background: #14151B;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+html body.pagina-conta main#conteudo > header.cabecalho-pagina .subnav-conta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+html body.pagina-conta main#conteudo > header.cabecalho-pagina .subnav-conta-link.subnav-conta-ativo,
+html body.pagina-conta main#conteudo > header.cabecalho-pagina .subnav-conta-link[aria-current="page"] {
+  color: var(--text-bright);
+  border-bottom-color: var(--ouro);
+}
+
+/* 2. Página /entrar (Login com Steam) */
+html body.pagina-entrar main.entrar-painel {
+  max-width: 820px;
+  padding-top: var(--sp-5);
+}
+html body.pagina-entrar header.avaliar-hero {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-top: 2px solid var(--ouro);
+  border-radius: 12px;
+  padding: 24px 26px;
+  margin: 0 0 16px;
+}
+html body.pagina-entrar header.avaliar-hero .titulo-pagina {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  color: var(--text-bright);
+}
+html body.pagina-entrar header.avaliar-hero .avaliar-subtitulo {
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+html body.pagina-entrar section.entrar-seguranca {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-left: 3px solid var(--positive);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 0 0 18px;
+}
+html body.pagina-entrar .entrar-acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 24px;
+}
+html body.pagina-entrar ul.entrar-libera {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+}
+html body.pagina-entrar ul.entrar-libera > li.avaliar-passo {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+/* 3. Página /comparar */
+html body:not([class]) main#conteudo:has(.comparar-acoes) {
+  max-width: 1120px;
+  padding-top: var(--sp-5);
+}
+html body main#conteudo:has(.comparar-acoes) > header.cabecalho-pagina {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-top: 2px solid var(--ouro);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 0 0 16px;
+}
+html body main#conteudo:has(.comparar-acoes) > header.cabecalho-pagina .titulo-pagina {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  color: var(--text-bright);
+}
+html body main#conteudo:has(.comparar-acoes) > header.cabecalho-pagina .descricao-pagina {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+html body main#conteudo:has(.comparar-acoes) .comparar-form-adicionar {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 0 0 18px;
+}
+html body main#conteudo:has(.comparar-acoes) .comparar-form-adicionar input {
+  background: #131419;
+  border: 1px solid #2A2D37;
+  border-radius: 8px;
+}
+
+/* 4. Páginas pagina-texto (Caixas, Cápsulas, Calculadora, Guias, FAQ,
+      Como usar, Glossário, Sobre, Novidades, Changelog, Legais, Erros) */
+html body main.pagina-texto:not(.pagina-tradeup):not(.pagina-metodo):not(.pagina-item) {
+  max-width: 1000px;
+  padding-top: var(--sp-5);
+}
+html body main.pagina-texto:not(.pagina-tradeup):not(.pagina-metodo):not(.pagina-item) > header.cabecalho-pagina {
+  max-width: none;
+  width: 100%;
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-top: 2px solid var(--ouro);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 0 0 20px;
+}
+html body main.pagina-texto:not(.pagina-tradeup):not(.pagina-metodo):not(.pagina-item) > header.cabecalho-pagina .titulo-pagina {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  line-height: 1.15;
+  color: var(--text-bright);
+}
+html body main.pagina-texto:not(.pagina-tradeup):not(.pagina-metodo):not(.pagina-item) > header.cabecalho-pagina .descricao-pagina {
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-muted);
+  max-width: 68ch;
+}
+
+/* 4a. /caixas e /capsulas — barra unificada de KPIs + tabela em card */
+html body main.pagina-caixas section.caixas-resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0;
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 0 0 18px;
+}
+html body main.pagina-caixas section.caixas-resumo > .caixas-kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  padding: 16px 12px;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid #22242C;
+  border-radius: 0;
+}
+html body main.pagina-caixas section.caixas-resumo > .caixas-kpi:last-child {
+  border-right: 0;
+}
+html body main.pagina-caixas .caixas-kpi-rotulo {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+html body main.pagina-caixas .caixas-kpi-val {
+  font-family: var(--font-num);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: var(--text-bright);
+}
+html body main.pagina-caixas .caixas-kpi-val.caixas-kpi-ativa {
+  color: var(--positive);
+}
+
+/* 4b. /calculadora — cards escuros #191B20 + inputs #131419 */
+html body main.pagina-calculadora .calc-card {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 12px;
+  padding: 20px 22px;
+}
+html body main.pagina-calculadora .calc-input {
+  background: #131419;
+  border: 1px solid #2A2D37;
+  border-radius: 8px;
+}
+html body main.pagina-calculadora .calc-resultados {
+  background: #14151B;
+  border: 1px solid #22242C;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+/* 4c. /faq — gavetas recolhíveis no padrão #191B20 + dourado */
+html body main.pagina-faq details {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 10px;
+  margin: 0 0 10px;
+  overflow: hidden;
+}
+html body main.pagina-faq details > summary {
+  padding: 14px 18px;
+  font-weight: 600;
+  color: var(--text-bright);
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+html body main.pagina-faq details > summary:hover {
+  background: #1E2028;
+}
+html body main.pagina-faq details[open] > summary {
+  color: var(--ouro);
+  border-bottom: 1px solid #22242C;
+}
+
+/* 4d. /guias, /glossario e /como-usar — cartões consistentes #191B20 */
+html body main.pagina-guias .guia-card,
+html body main.pagina-glossario .glossario-item,
+html body main.pagina-como-usar .como-usar-passo {
+  background: #191B20;
+  border: 1px solid #22242C;
+  border-radius: 10px;
+}
+html body main.pagina-guias .guia-card:hover {
+  border-color: var(--ouro);
+}
+
+@media screen and (max-width: 720px) {
+  html body.pagina-entrar ul.entrar-libera {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html body main.pagina-texto:not(.pagina-tradeup):not(.pagina-metodo):not(.pagina-item) > header.cabecalho-pagina {
+    padding: 18px 16px;
+  }
+  html body main.pagina-caixas section.caixas-resumo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html body main.pagina-caixas section.caixas-resumo > .caixas-kpi {
+    border-bottom: 1px solid #22242C;
+  }
+  html body main.pagina-caixas section.caixas-resumo > .caixas-kpi:nth-child(2n) {
+    border-right: 0;
   }
 }
