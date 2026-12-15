@@ -356,6 +356,8 @@
           exterior=(None if remover == 'exterior' else exterior_sel),
           raridade=(None if remover == 'raridade' else raridade_filtro_sel),
           versao=(None if remover == 'versao' else versao_sel),
+          so_skins=(None if remover == 'so_skins' else ('1' if so_skins_sel else None)),
+          desconto=(None if remover == 'desconto' else ('1' if desconto_sel else None)),
           q=(None if remover == 'q' else busca_sel),
           ordenar=ordenar_sel, ver=ver_sel) }}
     {%- endmacro %}
@@ -378,6 +380,16 @@
             <button type="button" id="botao-favoritos" data-toggle-favoritos class="botao-link botao-filtro-favorito-item" aria-pressed="false" title="{{ t('Mostrar só seus favoritos (atalho: f)') }}">
               {{ icone("favorito") }}<span id="texto-botao-favoritos">{{ t('Só favoritos') }}</span> <span id="contagem-favoritos" data-contagem-favoritos class="contagem-favoritos" hidden>0</span>
             </button>
+          </div>
+          <div class="filtros-atalhos-checks">
+            <label class="filtro-check-opcao" title="{{ t('Mostrar apenas skins (sem caixas, cápsulas ou pacotes)') }}">
+              <input type="checkbox" name="so_skins" value="1" data-enviar-ao-mudar{% if so_skins_sel %} checked{% endif %}>
+              <span>{{ t('Só skins') }}</span>
+            </label>
+            <label class="filtro-check-opcao" title="{{ t('Skins líquidas com preço bem abaixo da média recente (possível repique curto)') }}">
+              <input type="checkbox" name="desconto" value="1" data-enviar-ao-mudar{% if desconto_sel %} checked{% endif %}>
+              <span>{{ t('Desconto curto') }}{% if desconto_curto_n %} <span class="filtro-check-n">({{ desconto_curto_n }})</span>{% endif %}</span>
+            </label>
           </div>
 
           {% if armas_opcoes %}
@@ -572,26 +584,14 @@
        rodada 2). Os dois modos mostram os mesmos itens e filtros; a
        escolha fica num cookie (pref_ver) e o link abaixo a redefine. #}
     <nav class="barra-visao" aria-label="{{ t('Como mostrar os itens') }}">
-      <div class="seletor-visao" role="group" aria-label="{{ t('Modo de exibição') }}">
-        <a href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver='vitrine') }}"{% if ver_sel == 'vitrine' %} aria-current="page"{% endif %}>{{ t('Vitrine') }}</a>
-        <a href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar=ordenar_sel, ver='lista') }}"{% if ver_sel == 'lista' %} aria-current="page"{% endif %}>{{ t('Lista') }}</a>
-      </div>
       <div class="ordenar-vitrine{{ ' ordenar-lista-mobile' if ver_sel == 'lista' else '' }}" role="group" aria-label="{{ t('Ordenar itens') }}">
         <span class="ordenar-vitrine-rotulo">{{ t('Ordenar por:') }}</span>
         <div class="seletor-ordenar">
-          <a href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver=ver_sel) }}"{% if ordenar_sel == 'nota' %} aria-current="page"{% endif %}>{{ t('Nota') }}</a>
-          <a href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver=ver_sel) }}"{% if ordenar_sel == 'preco' %} aria-current="page"{% endif %}>{{ t('Preço') }}</a>
+          <a href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, so_skins=('1' if so_skins_sel else None), desconto=('1' if desconto_sel else None), q=busca_sel, ordenar='nota', ver=ver_sel) }}"{% if ordenar_sel == 'nota' %} aria-current="page"{% endif %}>{{ t('Nota') }}</a>
+          <a href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, so_skins=('1' if so_skins_sel else None), desconto=('1' if desconto_sel else None), q=busca_sel, ordenar='preco', ver=ver_sel) }}"{% if ordenar_sel == 'preco' %} aria-current="page"{% endif %}>{{ t('Preço') }}</a>
         </div>
       </div>
       <div class="barra-atalhos-lista">
-        <a href="{{ url_for('index', categoria=categoria_sel, ordenar=ordenar_sel, ver=ver_sel, desconto=('1' if desconto_sel else None), so_skins=(None if so_skins_sel else '1')) }}" class="barra-acao-pill barra-acao-desconto{{ ' ativo' if so_skins_sel else '' }}" aria-pressed="{{ 'true' if so_skins_sel else 'false' }}" title="{{ t('Mostrar apenas skins (sem caixas, cápsulas ou pacotes)') }}">
-          <span>{{ t('Só skins') }}</span>
-        </a>
-        {% if desconto_curto_n or desconto_sel %}
-        <a href="{{ url_for('index', categoria=categoria_sel, ordenar=ordenar_sel, ver=ver_sel, so_skins=('1' if so_skins_sel else None), desconto=(None if desconto_sel else '1')) }}" class="barra-acao-pill barra-acao-desconto{{ ' ativo' if desconto_sel else '' }}" aria-pressed="{{ 'true' if desconto_sel else 'false' }}" title="{{ t('Skins líquidas com preço bem abaixo da média recente (possível repique curto)') }}">
-          <span>{{ t('Desconto curto') }}</span>{% if desconto_curto_n %}<span class="barra-acao-badge">{{ desconto_curto_n }}</span>{% endif %}
-        </a>
-        {% endif %}
         <button type="button" id="botao-filtros-barra" class="barra-acao-pill" aria-expanded="{{ 'true' if n_filtros > 0 else 'false' }}" title="{{ t('Abrir filtros do catálogo') }}">
           {{ icone("filtro") }}<span>{{ t('Filtros') }}</span>{% if n_filtros > 0 %}<span class="barra-acao-badge">{{ n_filtros }}</span>{% endif %}
         </button>

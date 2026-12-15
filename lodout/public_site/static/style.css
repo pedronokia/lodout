@@ -34647,6 +34647,38 @@ html body .tradeup-vazio-acoes {
   justify-content: center;
   margin-top: 10px;
 }
+html body .filtros-atalhos-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+html body .filtros-atalhos-checks .filtro-check-opcao {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: #131419;
+  border: 1px solid #262934;
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+html body .filtros-atalhos-checks .filtro-check-opcao:hover {
+  border-color: var(--ouro);
+}
+html body .filtros-atalhos-checks .filtro-check-opcao input[type="checkbox"] {
+  accent-color: var(--ouro);
+  margin: 0;
+}
+html body .filtros-atalhos-checks .filtro-check-n {
+  color: var(--text-muted);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
 html body .calc-meta-pct {
   font-size: var(--fs-2xs);
   color: var(--text-muted);
