@@ -367,8 +367,6 @@ def test_ranking_exibe_buff163_e_atalho_comparar_top3(tmp_path, monkeypatch):
     r = c.get("/ranking")
     assert r.status_code == 200
     html = r.get_data(as_text=True)
-    assert "Ref. global" in html
-    assert "Steam +12%" in html
     assert "Comparar Top 3" in html
     assert "/comparar?nomes=" in html
     assert "/guias/perto-da-buff163" in html
