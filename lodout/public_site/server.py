@@ -2864,17 +2864,26 @@ def create_app() -> Flask:
         dias = _PERIODOS_CONSISTENCIA[periodo][0]
         consistente = notas_historico.ranking_consistente(
             dias, top=120 if tipo_sel != "todos" else 20)
+        def _eh_caixa_ou_pacote(nome: str) -> bool:
+            low = (nome or "").lower()
+            return (
+                cases.is_container(nome)
+                or low.startswith("sealed ")
+                or "terminal" in low
+                or "package" in low
+            )
+
         if tipo_sel == "skins":
             consistente = {
                 **consistente,
                 "itens": [it for it in consistente["itens"]
-                          if not cases.is_container(it.get("name") or "")][:20],
+                          if not _eh_caixa_ou_pacote(it.get("name") or "")][:20],
             }
         elif tipo_sel == "caixas":
             consistente = {
                 **consistente,
                 "itens": [it for it in consistente["itens"]
-                          if cases.is_container(it.get("name") or "")][:20],
+                          if _eh_caixa_ou_pacote(it.get("name") or "")][:20],
             }
         scan = scan_store.load_last_scan()
         por_nome_scan = {r["name"]: r for r in (scan or {}).get("results") or []}

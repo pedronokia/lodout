@@ -34389,3 +34389,13 @@ html body .barra-acao-pill.barra-acao-desconto.ativo {
   border-color: var(--ouro);
   color: var(--ouro-claro);
 }
+html body .ranking-controles .seletor-tipo-ranking {
+  padding: 3px;
+}
+html body .ranking-controles .seletor-tipo-ranking a {
+  min-height: 30px;
+  padding: 5px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
