@@ -34057,16 +34057,34 @@ html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-risco.risco-h
 }
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa,
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 4px 8px;
   min-height: 24px;
   border-radius: 5px;
   box-sizing: border-box;
-  background: rgba(18, 19, 24, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--text-muted);
+  background: rgba(30, 52, 86, 0.62);
+  border: 1px dashed rgba(147, 197, 253, 0.36);
+  color: #93C5FD;
   font-size: var(--fs-2xs);
   font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   box-shadow: none;
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa.selo-nota-parcial::before,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-dado-anterior::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  box-sizing: border-box;
+  flex: 0 0 auto;
 }
 html body .selo-mudou-nota {
   display: inline-flex;
