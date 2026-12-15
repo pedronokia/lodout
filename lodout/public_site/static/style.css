@@ -21389,7 +21389,7 @@ main.pagina-glossario {
 main.pagina-texto:not(.pagina-item) > p,
 main.pagina-texto:not(.pagina-item) > ul,
 main.pagina-texto:not(.pagina-item) > ol,
-main.pagina-texto:not(.pagina-item) > section:not(.resumo-cards):not(.tabela-wrap):not(.metodo-secao):not(.como-usar-limites) {
+main.pagina-texto:not(.pagina-item) > section:not(.resumo-cards):not(.tabela-wrap):not(.metodo-secao):not(.como-usar-limites):not(.metodo-hero-card) {
   max-width: var(--largura-texto);
 }
 
@@ -33800,5 +33800,83 @@ html body main.pagina-guias .guia-card:hover {
   }
   html body main.pagina-caixas section.caixas-resumo > .caixas-kpi:nth-child(2n) {
     border-right: 0;
+  }
+}
+
+/* =====================================================================
+   Wave 1 — Polimentos cirúrgicos de diagnóstico ao vivo (15/12):
+   1. Home: remove overflow de 8px em .faixa-vitrine (100vw) e separa
+      selo de risco (bottom-right) de Comparar (bottom-left) nos cards.
+   2. /conta: .subnav-conta de ponta a ponta no desktop e 4 abas inteiras
+      sem corte nem rolagem no celular (390px).
+   3. /item: centraliza o anel da nota sobre o rótulo "Nota", encaixa
+      os 6 botões de ação em 1 linha no desktop e grade 2 col no celular.
+   ===================================================================== */
+html body .faixa.faixa-vitrine {
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas {
+  left: auto;
+  right: 8px;
+  bottom: 8px;
+  justify-content: flex-end;
+}
+html body.pagina-conta .conta-hero nav.subnav-conta,
+html body.pagina-conta main#conteudo > header.cabecalho-pagina nav.subnav-conta {
+  width: calc(100% + 48px);
+  max-width: none;
+  box-sizing: border-box;
+}
+html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item > .card.card-nota-destaque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+html body main.pagina-item section.item-hero-unificado .resumo-cards.resumo-cards-item > .card.card-nota-destaque .card-valor.nota {
+  margin-left: auto;
+  margin-right: auto;
+}
+html body main.pagina-item section.item-hero-unificado .hero-acoes {
+  gap: 6px;
+}
+html body main.pagina-item section.item-hero-unificado .hero-acoes > * {
+  padding: 0 10px;
+}
+@media screen and (max-width: 640px) {
+  html body.pagina-conta .conta-hero nav.subnav-conta,
+  html body.pagina-conta main#conteudo > header.cabecalho-pagina nav.subnav-conta {
+    width: calc(100% + 32px);
+    padding: 0 6px;
+    gap: 2px;
+    overflow-x: hidden;
+  }
+  html body.pagina-conta .conta-hero .subnav-conta-link,
+  html body.pagina-conta main#conteudo > header.cabecalho-pagina .subnav-conta-link {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 3px;
+    padding: 10px 4px;
+    font-size: var(--fs-2xs);
+  }
+  html body main.pagina-item section.item-hero-unificado .hero-acoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  html body main.pagina-item section.item-hero-unificado .hero-acoes > * {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+  html body main.pagina-item section.item-hero-unificado .hero-acoes > .botao-primario {
+    grid-column: 1 / -1;
   }
 }

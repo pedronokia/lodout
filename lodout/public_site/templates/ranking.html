@@ -150,7 +150,7 @@
           <span class="podio-nome" translate="no" title="{{ it.name_fmt }}"> {{ _partes[1]|titulo_com_desgaste }} </span>
           {% endif %}
           {% else %}
-          <span class="podio-arma">{{ it.raridade_titulo|trad if it.raridade_titulo else t('Item') }}</span>
+          <span class="podio-arma">{{ (it.raridade_titulo|trad).split(': ', 1)[-1].split(' (', 1)[0] if it.raridade_titulo else t('Item') }}</span>
           {% if it.tem_pagina %}
           <a class="podio-nome" href="{{ url_for('item_detail', name=it.name) }}" translate="no" title="{{ it.name_fmt }}"> {{ it.name_fmt|titulo_com_desgaste }} </a>
           {% else %}
