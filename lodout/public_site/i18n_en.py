@@ -929,6 +929,7 @@ TEXTOS: "dict[str, str]" = {
     'Bruto, líquido (−15% Steam) e nota Lodout.': 'Gross, net (−15% Steam), and Lodout score.',
     'Exemplo de resultado': 'Sample result',
     'Os números reais aparecem após avaliar seu perfil': 'Real numbers appear once you evaluate your profile',
+    'Itens': 'Items',
     'Valor bruto': 'Gross value',
     'Líquido (−15% Steam)': 'Net (−15% Steam)',
     'Como deixar o inventário público na Steam': 'How to make your Steam inventory public',
