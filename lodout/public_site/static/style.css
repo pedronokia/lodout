@@ -34221,20 +34221,29 @@ html body .grade-cards > .cartao-item .cartao-item-nota-area .selo-mudou-nota.te
   background: color-mix(in srgb, var(--danger) 12%, rgba(18, 19, 24, 0.84));
 }
 
-/* Rodapé: alinha largura e justifica o texto institucional abaixo da marca */
+/* Rodapé: alinhamento limpo à esquerda com text-wrap: pretty (sem rios de espaço) */
 html body footer.rodape .rodape-marca-texto > span {
   display: inline;
 }
 html body footer.rodape .rodape-marca-texto,
 html body footer.rodape .rodape-marca-detalhe {
-  max-width: 46ch;
-  text-align: justify;
-  text-align-last: left;
-  hyphens: auto;
-  -webkit-hyphens: auto;
+  max-width: 48ch;
+  text-align: left;
+  text-wrap: pretty;
+  hyphens: none;
+  -webkit-hyphens: none;
+  line-height: 1.55;
 }
 html body footer.rodape .rodape-marca-detalhe {
-  margin-top: 8px;
+  margin-top: 6px;
+}
+html body footer.rodape .rodape-frescor a {
+  text-decoration: none;
+  color: var(--text);
+}
+html body footer.rodape .rodape-frescor a:hover {
+  text-decoration: underline;
+  color: var(--ouro);
 }
 
 /* Menu dropdown da conta (.menu-conta-lista): compacto, faixa superior
