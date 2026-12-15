@@ -34679,6 +34679,33 @@ html body .filtros-atalhos-checks .filtro-check-n {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
 }
+
+/* Remove moldura dupla em /faq (article.faq-item + details) e em /conta
+   (.conta-lista-card + .conta-tabela-wrap / table) (15/12). */
+html body main.pagina-faq article.faq-item {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0 0 10px;
+  border-radius: 0;
+  box-shadow: none;
+}
+html body main.pagina-faq article.faq-item > details.faq-acordeao {
+  margin: 0;
+}
+html body.pagina-conta .conta-tabela-wrap {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html body.pagina-conta .conta-tabela-wrap .tabela-conta {
+  border: 0;
+  margin-bottom: 0;
+}
+html body.pagina-conta .conta-tabela-wrap .tabela-conta tbody tr:last-child td {
+  border-bottom: 0;
+}
 html body .calc-meta-pct {
   font-size: var(--fs-2xs);
   color: var(--text-muted);
