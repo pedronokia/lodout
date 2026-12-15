@@ -157,6 +157,10 @@
           <option value="nome">{{ t('Nome (A–Z)') }}</option>
         </select>
       </label>
+      <div class="conta-modo-toggle" role="group" aria-label="{{ t('Modo de exibição') }}">
+        <button type="button" class="conta-modo-btn" data-conta-modo="grade" aria-pressed="true">{{ t('Grade') }}</button>
+        <button type="button" class="conta-modo-btn" data-conta-modo="tabela" aria-pressed="false">{{ t('Tabela') }}</button>
+      </div>
       <p class="conta-mostrando" data-conta-mostrando role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
     {# Celular com lista longa: depois de rolar, volta à busca (conta.js). #}
@@ -177,6 +181,88 @@
       </dl>
     </details>
     <p class="visualmente-oculto" data-copiado role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="conta-vitrine-layout" data-conta-vitrine hidden>
+      <div class="conta-grade-inv" data-conta-grade role="listbox" aria-label="{{ t('Seu inventário') }}">
+        {% for row in avaliacao.rows %}
+        <button type="button" class="conta-tile{{ ' ' ~ row.raridade_classe if row.raridade_classe else '' }}{{ ' conta-tile-selecionado' if loop.first else '' }}{{ ' conta-tile-fora' if row.fora_desde else '' }}" data-conta-tile="{{ loop.index0 }}" role="option" aria-selected="{{ 'true' if loop.first else 'false' }}">
+          <span class="conta-tile-palco">
+            {% if row.anunciado %}
+            <span class="conta-tile-tag conta-tile-tag-anunciado">{{ t('Anunciado') }}</span>
+            {% elif row.fora_desde %}
+            <span class="conta-tile-tag conta-tile-tag-fora">{{ t('Fora') }}</span>
+            {% elif row.quantity and row.quantity > 1 %}
+            <span class="conta-tile-tag conta-tile-tag-qtd">×{{ row.quantity }}</span>
+            {% endif %}
+            {% if row.score is not none %}
+            <span class="conta-tile-nota nota nota-mini nota-{{ row.score|nota_classe }}" aria-hidden="true">{{ row.score|nota_anel|safe }}<span class="nota-numero">{{ row.score }}</span></span>
+            {% endif %}
+            {% if row.icon_url %}
+            <img class="conta-tile-img" src="{{ row.icon_url|icone_3x }}" srcset="{{ row.icon_url|icone_mini }} 1x, {{ row.icon_url|icone_3x }} 2x" alt="" loading="lazy" width="120" height="90" decoding="async">
+            {% else %}
+            <span class="icone-item-placeholder conta-tile-placeholder" aria-hidden="true"></span>
+            {% endif %}
+          </span>
+          <span class="conta-tile-rodape">
+            <span class="conta-tile-nome" translate="no" title="{{ row.name_fmt }}">{{ row.nome_curto }}</span>
+            <span class="conta-tile-numeros">
+              <strong class="conta-tile-preco">{{ row.price_fmt or '—' }}</strong>
+              <span class="conta-tile-pnl{{ ' valor-positivo' if row.has_cost and row.pnl is not none and row.pnl > 0 else (' valor-negativo' if row.has_cost and row.pnl is not none and row.pnl < 0 else '') }}" data-tile-pnl>{{ row.pnl_pct_fmt or '' }}</span>
+            </span>
+          </span>
+        </button>
+        {% endfor %}
+      </div>
+      <aside class="conta-inspector" data-conta-inspector aria-label="{{ t('Detalhes do item selecionado') }}">
+        <div class="conta-insp-topo">
+          <div class="conta-insp-titulos">
+            <h3 class="conta-insp-nome" data-insp-nome translate="no"></h3>
+            <span class="conta-insp-desgaste" data-insp-desgaste></span>
+          </div>
+          <a class="conta-insp-link" data-insp-link href="#">{{ t('Ver página do item') }} →</a>
+        </div>
+        <div class="conta-insp-palco" data-insp-palco>
+          <span class="conta-insp-nota" data-insp-nota></span>
+          <img class="conta-insp-img" data-insp-img src="" alt="" width="192" height="144">
+        </div>
+        <form class="conta-insp-custo-form" data-insp-custo-form>
+          <label class="conta-insp-custo-label" for="conta-insp-custo-input">{{ t('Você pagou (R$)') }}</label>
+          <div class="conta-insp-custo-linha">
+            <input type="text" id="conta-insp-custo-input" class="conta-insp-custo-input" data-insp-custo-input inputmode="decimal" placeholder="{{ t('quanto?') }}" autocomplete="off">
+            <button type="submit" class="botao-primario conta-insp-salvar">{{ t('Salvar') }}</button>
+          </div>
+          <span class="conta-insp-status" data-insp-status role="status" aria-live="polite"></span>
+        </form>
+        <div class="conta-insp-metricas">
+          <div class="conta-insp-metrica">
+            <span class="conta-insp-metrica-rotulo">{{ t('Vale hoje') }}</span>
+            <strong class="conta-insp-metrica-val" data-insp-vale>—</strong>
+            <span class="conta-insp-metrica-sub" data-insp-vale-sub></span>
+          </div>
+          <div class="conta-insp-metrica">
+            <span class="conta-insp-metrica-rotulo">{{ t('Lucro hoje') }}</span>
+            <strong class="conta-insp-metrica-val" data-insp-lucro>—</strong>
+            <span class="conta-insp-metrica-sub" data-insp-lucro-sub></span>
+          </div>
+        </div>
+        <div class="conta-insp-metas">
+          <div class="conta-insp-meta-linha">
+            <span class="conta-insp-meta-rotulo">{{ t('Empate (0%)') }}</span>
+            <strong class="conta-insp-meta-val" data-insp-empate>—</strong>
+            <button type="button" class="conta-insp-copiar" data-insp-copiar="empate">{{ t('Copiar') }}</button>
+          </div>
+          <div class="conta-insp-meta-linha">
+            <span class="conta-insp-meta-rotulo" data-insp-meta-rotulo>{{ t('Lucrar {pct}%', pct=meta_lucro) }}</span>
+            <strong class="conta-insp-meta-val" data-insp-alvo>—</strong>
+            <button type="button" class="conta-insp-copiar" data-insp-copiar="alvo">{{ t('Copiar') }}</button>
+          </div>
+        </div>
+        <div class="conta-insp-acoes" data-insp-acoes>
+          <button type="button" class="conta-insp-acao-btn" data-insp-acao="anunciado" hidden>{{ t('Anunciado') }}</button>
+          <button type="button" class="conta-insp-acao-btn" data-insp-acao="vendi" hidden>{{ t('Vendi') }}</button>
+          <button type="button" class="conta-insp-acao-btn" data-insp-acao="tabela">{{ t('Mais opções') }}</button>
+        </div>
+      </aside>
+    </div>
     <div class="tabela-wrap tabela-wrap-cards conta-tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Tabela do inventário') }}">
     {# Papéis explícitos (revisão 2026-11-16): no celular as linhas viram
        cartões (display: grid) e o Safari pode deixar de anunciar a tabela
@@ -195,7 +281,7 @@
       </thead>
       <tbody role="rowgroup">
         {% for row in avaliacao.rows %}
-        <tr role="row" class="linha-posicao{{ ' linha-sem-custo' if not row.has_cost else '' }}{{ ' linha-lote' if row.lotes_total and row.lotes_total > 1 else '' }}{{ ' linha-fora' if row.fora_desde else '' }}" data-busca="{{ (row.name_fmt ~ ' ' ~ row.name ~ ' ' ~ row.busca_extra)|lower }}" data-item="{{ row.name }}" data-qtd="{{ row.quantity or 1 }}" data-valor="{{ '%.4f'|format((row.price or 0) * (row.quantity or 1)) }}" data-lucro="{{ '%.4f'|format(row.pnl) if row.has_cost and row.pnl is not none else '' }}" data-empate="{{ '%.4f'|format(row.empate) if row.empate else '' }}" data-meta-atingida="{{ '1' if row.atingiu_meta else '0' }}">
+        <tr role="row" data-conta-idx="{{ loop.index0 }}" class="linha-posicao{{ ' linha-sem-custo' if not row.has_cost else '' }}{{ ' linha-lote' if row.lotes_total and row.lotes_total > 1 else '' }}{{ ' linha-fora' if row.fora_desde else '' }}" data-busca="{{ (row.name_fmt ~ ' ' ~ row.name ~ ' ' ~ row.busca_extra)|lower }}" data-item="{{ row.name }}" data-qtd="{{ row.quantity or 1 }}" data-valor="{{ '%.4f'|format((row.price or 0) * (row.quantity or 1)) }}" data-lucro="{{ '%.4f'|format(row.pnl) if row.has_cost and row.pnl is not none else '' }}" data-empate="{{ '%.4f'|format(row.empate) if row.empate else '' }}" data-meta-atingida="{{ '1' if row.atingiu_meta else '0' }}">
           <td role="cell" data-label="{{ t('Item') }}">
             <div class="celula-item-conta">
             <span class="icone-item-quadro icone-item-quadro-compacto{{ ' icone-item-quadro-com-imagem' if row.icon_url else '' }}{{ ' ' ~ row.raridade_classe if row.raridade_classe else '' }}" aria-hidden="true"{% if row.raridade_titulo %} title="{{ row.raridade_titulo|trad }}"{% endif %}>

@@ -373,6 +373,7 @@
       if (nenhumBotao) nenhumBotao.textContent = termo ? "Limpar a busca" : "Mostrar todos";
     }
     // A última linha visível fecha a tabela: sem borda de baixo nem canto
+    document.dispatchEvent(new CustomEvent("conta:atualizou"));
     // reto (com filtro, a última do corpo pode estar escondida).
     var ultima = null;
     ordenadas.forEach(function (tr) {
@@ -1452,4 +1453,266 @@
     });
   }
   Array.prototype.forEach.call(campos, ligar);
+})();
+
+// Grade visual estilo Steam + Painel lateral de detalhes (Inspector) em /conta (15/12)
+(function () {
+  var vitrine = document.querySelector("[data-conta-vitrine]");
+  var grade = document.querySelector("[data-conta-grade]");
+  var insp = document.querySelector("[data-conta-inspector]");
+  var tabelaWrap = document.querySelector(".conta-tabela-wrap");
+  var corpoTabela = document.querySelector(".tabela-conta tbody");
+  if (!vitrine || !grade || !insp || !tabelaWrap || !corpoTabela) return;
+
+  var modoBtns = document.querySelectorAll("[data-conta-modo]");
+  var chaveModo = "lodout_conta_modo_v1";
+  var modo = "grade";
+  try {
+    var salvo = localStorage.getItem(chaveModo);
+    if (salvo === "tabela" || salvo === "grade") modo = salvo;
+  } catch (e) {}
+
+  var elNome = insp.querySelector("[data-insp-nome]");
+  var elDesgaste = insp.querySelector("[data-insp-desgaste]");
+  var elLink = insp.querySelector("[data-insp-link]");
+  var elPalco = insp.querySelector("[data-insp-palco]");
+  var elNota = insp.querySelector("[data-insp-nota]");
+  var elImg = insp.querySelector("[data-insp-img]");
+  var elCustoForm = insp.querySelector("[data-insp-custo-form]");
+  var elCustoInput = insp.querySelector("[data-insp-custo-input]");
+  var elStatus = insp.querySelector("[data-insp-status]");
+  var elVale = insp.querySelector("[data-insp-vale]");
+  var elValeSub = insp.querySelector("[data-insp-vale-sub]");
+  var elLucro = insp.querySelector("[data-insp-lucro]");
+  var elLucroSub = insp.querySelector("[data-insp-lucro-sub]");
+  var elEmpate = insp.querySelector("[data-insp-empate]");
+  var elAlvo = insp.querySelector("[data-insp-alvo]");
+  var btnAnunciado = insp.querySelector('[data-insp-acao="anunciado"]');
+  var btnVendi = insp.querySelector('[data-insp-acao="vendi"]');
+  var btnTabela = insp.querySelector('[data-insp-acao="tabela"]');
+
+  var tilePorIdx = {};
+  Array.prototype.forEach.call(grade.querySelectorAll("[data-conta-tile]"), function (t) {
+    tilePorIdx[t.getAttribute("data-conta-tile")] = t;
+  });
+
+  var idxAtual = null;
+
+  function trDoIdx(idx) {
+    return corpoTabela.querySelector('tr[data-conta-idx="' + idx + '"]');
+  }
+
+  function aplicarModo(novo) {
+    modo = novo === "tabela" ? "tabela" : "grade";
+    vitrine.hidden = modo !== "grade";
+    tabelaWrap.hidden = modo === "grade";
+    var comoLer = document.querySelector("details.como-ler");
+    if (comoLer) comoLer.hidden = modo === "grade";
+    Array.prototype.forEach.call(modoBtns, function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-conta-modo") === modo ? "true" : "false");
+    });
+    try { localStorage.setItem(chaveModo, modo); } catch (e) {}
+  }
+
+  function atualizarInspector(idx) {
+    var tr = trDoIdx(idx);
+    var tile = tilePorIdx[idx];
+    if (!tr || !tile) return;
+    idxAtual = idx;
+    Array.prototype.forEach.call(grade.querySelectorAll(".conta-tile-selecionado"), function (t) {
+      t.classList.remove("conta-tile-selecionado");
+      t.setAttribute("aria-selected", "false");
+    });
+    tile.classList.add("conta-tile-selecionado");
+    tile.setAttribute("aria-selected", "true");
+
+    var linkItem = tr.querySelector(".link-item");
+    if (elNome) elNome.textContent = linkItem ? linkItem.textContent.trim() : "";
+    if (elLink && linkItem) elLink.href = linkItem.getAttribute("href") || "#";
+    var ext = tr.querySelector(".item-exterior");
+    var qtd = Number(tr.getAttribute("data-qtd") || 1);
+    if (elDesgaste) {
+      var partes = [];
+      if (ext && ext.textContent.trim()) partes.push(ext.textContent.trim());
+      if (qtd > 1) partes.push("×" + qtd);
+      elDesgaste.textContent = partes.join(" · ");
+    }
+
+    var tileImg = tile.querySelector(".conta-tile-img");
+    if (elImg) {
+      if (tileImg && tileImg.getAttribute("src")) {
+        elImg.src = tileImg.getAttribute("src");
+        elImg.hidden = false;
+      } else {
+        elImg.hidden = true;
+      }
+    }
+    if (elPalco) {
+      elPalco.className = "conta-insp-palco";
+      Array.prototype.forEach.call(tile.classList, function (c) {
+        if (c.indexOf("raridade-") === 0) elPalco.classList.add(c);
+      });
+    }
+    if (elNota) {
+      var tileNota = tile.querySelector(".conta-tile-nota");
+      elNota.innerHTML = tileNota ? tileNota.outerHTML : "";
+    }
+
+    var inputReal = tr.querySelector(".input-custo");
+    if (elCustoInput) elCustoInput.value = inputReal ? inputReal.value : "";
+    if (elStatus) elStatus.textContent = "";
+
+    var celVale = tr.querySelectorAll("td")[2];
+    if (elVale && celVale) {
+      var unid = celVale.querySelector(".valor-unidade");
+      var tot = celVale.querySelector(".valor-total");
+      if (unid) {
+        elVale.textContent = unid.textContent.trim();
+        if (elValeSub) elValeSub.textContent = tot ? tot.textContent.trim() : "";
+      } else {
+        var cloneV = celVale.cloneNode(true);
+        var buf = cloneV.querySelector(".conta-row-buff");
+        if (buf) buf.remove();
+        elVale.textContent = cloneV.textContent.trim() || "—";
+        if (elValeSub) elValeSub.textContent = "";
+      }
+    }
+
+    var celLucro = tr.querySelectorAll("td")[3];
+    if (elLucro && celLucro) {
+      var valL = celLucro.querySelector(".valor-lucro, .lucro-valor");
+      var pctL = celLucro.querySelector(".lucro-pct");
+      var txtL = valL ? valL.textContent.trim() : celLucro.textContent.trim();
+      var txtP = pctL ? pctL.textContent.trim() : "";
+      elLucro.textContent = txtL || "—";
+      if (elLucroSub) elLucroSub.textContent = txtP;
+      elLucro.classList.remove("valor-positivo", "valor-negativo");
+      var numL = tr.getAttribute("data-lucro");
+      if (numL !== "" && numL !== null) {
+        if (Number(numL) > 0) elLucro.classList.add("valor-positivo");
+        else if (Number(numL) < 0) elLucro.classList.add("valor-negativo");
+      }
+      var tilePnl = tile.querySelector("[data-tile-pnl]");
+      if (tilePnl) {
+        tilePnl.textContent = txtP;
+        tilePnl.classList.remove("valor-positivo", "valor-negativo");
+        if (numL !== "" && numL !== null) {
+          if (Number(numL) > 0) tilePnl.classList.add("valor-positivo");
+          else if (Number(numL) < 0) tilePnl.classList.add("valor-negativo");
+        }
+      }
+    }
+
+    var celVenda = tr.querySelectorAll("td")[4];
+    var botoesCopiar = celVenda ? celVenda.querySelectorAll(".copiar-preco") : [];
+    var txtEmp = botoesCopiar[0] ? (botoesCopiar[0].getAttribute("data-copiar-preco") || botoesCopiar[0].textContent.trim()) : "";
+    var txtAlv = botoesCopiar[1] ? (botoesCopiar[1].getAttribute("data-copiar-preco") || botoesCopiar[1].textContent.trim()) : "";
+    if (elEmpate) elEmpate.textContent = txtEmp ? (txtEmp.indexOf("R$") === 0 ? txtEmp : "R$ " + txtEmp) : "—";
+    if (elAlvo) elAlvo.textContent = txtAlv ? (txtAlv.indexOf("R$") === 0 ? txtAlv : "R$ " + txtAlv) : "—";
+
+    var formAnunc = tr.querySelector("form.form-anunciado");
+    if (btnAnunciado) btnAnunciado.hidden = !formAnunc;
+    var detVendi = tr.querySelector("details.vendi");
+    if (btnVendi) btnVendi.hidden = !detVendi;
+  }
+
+  function sincronizarGrade() {
+    var trs = corpoTabela.querySelectorAll("tr.linha-posicao");
+    var primeiroVisivel = null;
+    var atualVisivel = false;
+    Array.prototype.forEach.call(trs, function (tr) {
+      var idx = tr.getAttribute("data-conta-idx");
+      var tile = tilePorIdx[idx];
+      if (!tile) return;
+      tile.hidden = tr.hidden;
+      grade.appendChild(tile);
+      if (!tr.hidden) {
+        if (primeiroVisivel === null) primeiroVisivel = idx;
+        if (idx === idxAtual) atualVisivel = true;
+      }
+    });
+    if (!atualVisivel && primeiroVisivel !== null) {
+      atualizarInspector(primeiroVisivel);
+    } else if (idxAtual !== null) {
+      atualizarInspector(idxAtual);
+    }
+  }
+
+  grade.addEventListener("click", function (e) {
+    var tile = e.target.closest("[data-conta-tile]");
+    if (!tile) return;
+    atualizarInspector(tile.getAttribute("data-conta-tile"));
+    if (window.innerWidth <= 900) {
+      insp.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  });
+
+  if (elCustoForm) {
+    elCustoForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (idxAtual === null) return;
+      var tr = trDoIdx(idxAtual);
+      if (!tr) return;
+      var formReal = tr.querySelector(".form-custo");
+      var inputReal = formReal ? formReal.querySelector(".input-custo") : null;
+      if (!formReal || !inputReal) return;
+      inputReal.value = elCustoInput ? elCustoInput.value.trim() : "";
+      if (elStatus) elStatus.textContent = "salvando…";
+      formReal.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      setTimeout(function () {
+        if (idxAtual !== null) {
+          atualizarInspector(idxAtual);
+          var avisoReal = formReal.querySelector(".custo-salvo");
+          if (elStatus && avisoReal) elStatus.textContent = avisoReal.textContent.trim();
+        }
+      }, 650);
+    });
+  }
+
+  Array.prototype.forEach.call(insp.querySelectorAll("[data-insp-copiar]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var qual = btn.getAttribute("data-insp-copiar");
+      var alvo = qual === "empate" ? elEmpate : elAlvo;
+      var limpo = alvo ? (alvo.textContent || "").replace(/[^0-9,.]/g, "") : "";
+      if (!limpo || !(navigator.clipboard && navigator.clipboard.writeText)) return;
+      navigator.clipboard.writeText(limpo).then(function () {
+        var orig = btn.textContent;
+        btn.textContent = "Copiado";
+        setTimeout(function () { btn.textContent = orig; }, 1300);
+      }).catch(function () {});
+    });
+  });
+
+  if (btnAnunciado) {
+    btnAnunciado.addEventListener("click", function () {
+      var tr = idxAtual !== null ? trDoIdx(idxAtual) : null;
+      var cb = tr ? tr.querySelector('form.form-anunciado input[type="checkbox"]') : null;
+      if (cb) cb.click();
+    });
+  }
+  if (btnVendi) {
+    btnVendi.addEventListener("click", function () {
+      aplicarModo("tabela");
+      var tr = idxAtual !== null ? trDoIdx(idxAtual) : null;
+      var det = tr ? tr.querySelector("details.vendi") : null;
+      if (det) { det.open = true; det.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    });
+  }
+  if (btnTabela) {
+    btnTabela.addEventListener("click", function () {
+      aplicarModo("tabela");
+      var tr = idxAtual !== null ? trDoIdx(idxAtual) : null;
+      if (tr) tr.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
+  Array.prototype.forEach.call(modoBtns, function (b) {
+    b.addEventListener("click", function () {
+      aplicarModo(b.getAttribute("data-conta-modo"));
+    });
+  });
+
+  document.addEventListener("conta:atualizou", sincronizarGrade);
+  aplicarModo(modo);
+  sincronizarGrade();
 })();
