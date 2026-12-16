@@ -1464,21 +1464,20 @@
   var corpoTabela = document.querySelector(".tabela-conta tbody");
   if (!vitrine || !grade || !insp || !tabelaWrap || !corpoTabela) return;
 
-  var modoBtns = document.querySelectorAll("[data-conta-modo]");
-  var chaveModo = "lodout_conta_modo_v1";
-  var modo = "grade";
-  try {
-    var salvo = localStorage.getItem(chaveModo);
-    if (salvo === "tabela" || salvo === "grade") modo = salvo;
-  } catch (e) {}
+  vitrine.hidden = false;
+  tabelaWrap.hidden = true;
+  var comoLer = document.querySelector("details.como-ler");
+  if (comoLer) comoLer.hidden = true;
 
   var elNome = insp.querySelector("[data-insp-nome]");
   var elDesgaste = insp.querySelector("[data-insp-desgaste]");
+  var elBadge = insp.querySelector("[data-insp-badge]");
   var elLink = insp.querySelector("[data-insp-link]");
   var elPalco = insp.querySelector("[data-insp-palco]");
   var elNota = insp.querySelector("[data-insp-nota]");
   var elImg = insp.querySelector("[data-insp-img]");
   var elCustoForm = insp.querySelector("[data-insp-custo-form]");
+  var elCustoLabel = insp.querySelector("[data-insp-custo-label]");
   var elCustoInput = insp.querySelector("[data-insp-custo-input]");
   var elStatus = insp.querySelector("[data-insp-status]");
   var elVale = insp.querySelector("[data-insp-vale]");
@@ -1487,9 +1486,10 @@
   var elLucroSub = insp.querySelector("[data-insp-lucro-sub]");
   var elEmpate = insp.querySelector("[data-insp-empate]");
   var elAlvo = insp.querySelector("[data-insp-alvo]");
+  var elAcoes = insp.querySelector("[data-insp-acoes]");
   var btnAnunciado = insp.querySelector('[data-insp-acao="anunciado"]');
   var btnVendi = insp.querySelector('[data-insp-acao="vendi"]');
-  var btnTabela = insp.querySelector('[data-insp-acao="tabela"]');
+  var btnRemover = insp.querySelector('[data-insp-acao="remover"]');
 
   var tilePorIdx = {};
   Array.prototype.forEach.call(grade.querySelectorAll("[data-conta-tile]"), function (t) {
@@ -1500,18 +1500,6 @@
 
   function trDoIdx(idx) {
     return corpoTabela.querySelector('tr[data-conta-idx="' + idx + '"]');
-  }
-
-  function aplicarModo(novo) {
-    modo = novo === "tabela" ? "tabela" : "grade";
-    vitrine.hidden = modo !== "grade";
-    tabelaWrap.hidden = modo === "grade";
-    var comoLer = document.querySelector("details.como-ler");
-    if (comoLer) comoLer.hidden = modo === "grade";
-    Array.prototype.forEach.call(modoBtns, function (b) {
-      b.setAttribute("aria-pressed", b.getAttribute("data-conta-modo") === modo ? "true" : "false");
-    });
-    try { localStorage.setItem(chaveModo, modo); } catch (e) {}
   }
 
   function atualizarInspector(idx) {
@@ -1536,6 +1524,28 @@
       if (ext && ext.textContent.trim()) partes.push(ext.textContent.trim());
       if (qtd > 1) partes.push("×" + qtd);
       elDesgaste.textContent = partes.join(" · ");
+    }
+    if (elBadge) {
+      var etiqAnunc = tr.querySelector(".item-etiqueta-anunciado");
+      var etiqFora = tr.querySelector(".item-etiqueta-fora");
+      elBadge.className = "conta-insp-badge";
+      if (etiqAnunc && etiqAnunc.textContent.trim()) {
+        elBadge.textContent = etiqAnunc.textContent.trim();
+        elBadge.classList.add("is-anunciado");
+        elBadge.hidden = false;
+      } else if (etiqFora && etiqFora.textContent.trim()) {
+        elBadge.textContent = etiqFora.textContent.trim();
+        elBadge.classList.add("is-fora");
+        elBadge.hidden = false;
+      } else {
+        elBadge.textContent = "";
+        elBadge.hidden = true;
+      }
+    }
+    if (elCustoLabel) {
+      elCustoLabel.textContent = qtd > 1
+        ? (elCustoLabel.getAttribute("data-label-lote") || elCustoLabel.textContent)
+        : (elCustoLabel.getAttribute("data-label-unico") || elCustoLabel.textContent);
     }
 
     var tileImg = tile.querySelector(".conta-tile-img");
@@ -1587,12 +1597,20 @@
       if (clonePct) clonePct.remove();
       var txtL = cloneL.textContent.trim();
       elLucro.textContent = txtL || "—";
-      if (elLucroSub) elLucroSub.textContent = txtP;
+      if (elLucroSub) {
+        elLucroSub.textContent = txtP;
+        elLucroSub.classList.remove("valor-positivo", "valor-negativo");
+      }
       elLucro.classList.remove("valor-positivo", "valor-negativo");
       var numL = tr.getAttribute("data-lucro");
       if (numL !== "" && numL !== null) {
-        if (Number(numL) > 0) elLucro.classList.add("valor-positivo");
-        else if (Number(numL) < 0) elLucro.classList.add("valor-negativo");
+        if (Number(numL) > 0) {
+          elLucro.classList.add("valor-positivo");
+          if (elLucroSub) elLucroSub.classList.add("valor-positivo");
+        } else if (Number(numL) < 0) {
+          elLucro.classList.add("valor-negativo");
+          if (elLucroSub) elLucroSub.classList.add("valor-negativo");
+        }
       }
       var tilePnl = tile.querySelector("[data-tile-pnl]");
       if (tilePnl) {
@@ -1613,9 +1631,21 @@
     if (elAlvo) elAlvo.textContent = txtAlv ? (txtAlv.indexOf("R$") === 0 ? txtAlv : "R$ " + txtAlv) : "—";
 
     var formAnunc = tr.querySelector("form.form-anunciado");
-    if (btnAnunciado) btnAnunciado.hidden = !formAnunc;
+    var cbAnunc = formAnunc ? formAnunc.querySelector('input[type="checkbox"]') : null;
+    if (btnAnunciado) {
+      btnAnunciado.hidden = !formAnunc;
+      if (cbAnunc) {
+        btnAnunciado.classList.toggle("is-ativo", !!cbAnunc.checked);
+        btnAnunciado.setAttribute("aria-pressed", cbAnunc.checked ? "true" : "false");
+      }
+    }
     var detVendi = tr.querySelector("details.vendi");
     if (btnVendi) btnVendi.hidden = !detVendi;
+    var formRemover = tr.querySelector("form.form-remover");
+    if (btnRemover) btnRemover.hidden = !formRemover;
+    if (elAcoes) {
+      elAcoes.hidden = !formAnunc && !detVendi && !formRemover;
+    }
   }
 
   function sincronizarGrade() {
@@ -1644,8 +1674,23 @@
     var tile = e.target.closest("[data-conta-tile]");
     if (!tile) return;
     atualizarInspector(tile.getAttribute("data-conta-tile"));
-    if (window.innerWidth <= 900) {
+    if (window.innerWidth <= 960) {
       insp.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  });
+
+  grade.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    var visiveis = Array.prototype.filter.call(grade.querySelectorAll("[data-conta-tile]"), function (t) { return !t.hidden; });
+    if (!visiveis.length) return;
+    var pos = visiveis.findIndex(function (t) { return t.getAttribute("data-conta-tile") === idxAtual; });
+    if (pos === -1) pos = 0;
+    var prox = e.key === "ArrowRight" ? Math.min(visiveis.length - 1, pos + 1) : Math.max(0, pos - 1);
+    if (prox !== pos) {
+      e.preventDefault();
+      var alvo = visiveis[prox];
+      atualizarInspector(alvo.getAttribute("data-conta-tile"));
+      alvo.focus();
     }
   });
 
@@ -1679,8 +1724,12 @@
       if (!limpo || !(navigator.clipboard && navigator.clipboard.writeText)) return;
       navigator.clipboard.writeText(limpo).then(function () {
         var orig = btn.textContent;
-        btn.textContent = "Copiado";
-        setTimeout(function () { btn.textContent = orig; }, 1300);
+        btn.textContent = "Copiado ✓";
+        btn.classList.add("is-copiado");
+        setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("is-copiado");
+        }, 1300);
       }).catch(function () {});
     });
   });
@@ -1694,27 +1743,19 @@
   }
   if (btnVendi) {
     btnVendi.addEventListener("click", function () {
-      aplicarModo("tabela");
       var tr = idxAtual !== null ? trDoIdx(idxAtual) : null;
-      var det = tr ? tr.querySelector("details.vendi") : null;
-      if (det) { det.open = true; det.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      var sum = tr ? tr.querySelector("details.vendi > summary") : null;
+      if (sum) sum.click();
     });
   }
-  if (btnTabela) {
-    btnTabela.addEventListener("click", function () {
-      aplicarModo("tabela");
+  if (btnRemover) {
+    btnRemover.addEventListener("click", function () {
       var tr = idxAtual !== null ? trDoIdx(idxAtual) : null;
-      if (tr) tr.scrollIntoView({ behavior: "smooth", block: "center" });
+      var btnReal = tr ? tr.querySelector("form.form-remover button[type='submit']") : null;
+      if (btnReal) btnReal.click();
     });
   }
-
-  Array.prototype.forEach.call(modoBtns, function (b) {
-    b.addEventListener("click", function () {
-      aplicarModo(b.getAttribute("data-conta-modo"));
-    });
-  });
 
   document.addEventListener("conta:atualizou", sincronizarGrade);
-  aplicarModo(modo);
   sincronizarGrade();
 })();

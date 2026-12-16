@@ -157,17 +157,13 @@
           <option value="nome">{{ t('Nome (A–Z)') }}</option>
         </select>
       </label>
-      <div class="conta-modo-toggle" role="group" aria-label="{{ t('Modo de exibição') }}">
-        <button type="button" class="conta-modo-btn" data-conta-modo="grade" aria-pressed="true">{{ t('Grade') }}</button>
-        <button type="button" class="conta-modo-btn" data-conta-modo="tabela" aria-pressed="false">{{ t('Tabela') }}</button>
-      </div>
       <p class="conta-mostrando" data-conta-mostrando role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
     {# Celular com lista longa: depois de rolar, volta à busca (conta.js). #}
     <button type="button" class="botao-topo botao-ir-busca" data-ir-busca hidden>{{ icone("lupa") }}<span>{{ t('Buscar') }}</span></button>
     {% endif %}
     {# Para iniciantes: o que cada coluna quer dizer (2026-11-15). #}
-    <details class="como-ler" aria-expanded="false">
+    <details class="como-ler" aria-expanded="false" hidden>
       <summary>{{ th('<span class="como-ler-icone" aria-hidden="true">{v1}</span>Como ler esta tabela', v1=icone("ajuda")) }}</summary>
       <dl class="como-ler-lista">
         <div><dt>{{ t('Venda por') }}</dt><dd>{{ th('Preço por unidade, com a taxa de {v1}%. Na Steam, cole em “O <strong>comprador paga</strong>”.', v1=taxa_steam_pct) }}</dd></div>
@@ -181,7 +177,7 @@
       </dl>
     </details>
     <p class="visualmente-oculto" data-copiado role="status" aria-live="polite" aria-atomic="true"></p>
-    <div class="conta-vitrine-layout" data-conta-vitrine hidden>
+    <div class="conta-vitrine-layout" data-conta-vitrine>
       <div class="conta-grade-inv" data-conta-grade role="listbox" aria-label="{{ t('Seu inventário') }}">
         {% for row in avaliacao.rows %}
         <button type="button" class="conta-tile{{ ' ' ~ row.raridade_classe if row.raridade_classe else '' }}{{ ' conta-tile-selecionado' if loop.first else '' }}{{ ' conta-tile-fora' if row.fora_desde else '' }}" data-conta-tile="{{ loop.index0 }}" role="option" aria-selected="{{ 'true' if loop.first else 'false' }}">
@@ -216,16 +212,19 @@
         <div class="conta-insp-topo">
           <div class="conta-insp-titulos">
             <h3 class="conta-insp-nome" data-insp-nome translate="no"></h3>
-            <span class="conta-insp-desgaste" data-insp-desgaste></span>
+            <div class="conta-insp-sublinha">
+              <span class="conta-insp-desgaste" data-insp-desgaste></span>
+              <span class="conta-insp-badge" data-insp-badge hidden></span>
+            </div>
           </div>
-          <a class="conta-insp-link" data-insp-link href="#">{{ t('Ver página do item') }} →</a>
+          <a class="conta-insp-link" data-insp-link href="#">{{ t('Ver página') }} →</a>
         </div>
         <div class="conta-insp-palco" data-insp-palco>
           <span class="conta-insp-nota" data-insp-nota></span>
           <img class="conta-insp-img" data-insp-img src="" alt="" width="192" height="144">
         </div>
         <form class="conta-insp-custo-form" data-insp-custo-form>
-          <label class="conta-insp-custo-label" for="conta-insp-custo-input">{{ t('Você pagou (R$)') }}</label>
+          <label class="conta-insp-custo-label" for="conta-insp-custo-input" data-insp-custo-label data-label-unico="{{ t('Você pagou (R$)') }}" data-label-lote="{{ t('Você pagou por unidade (R$)') }}">{{ t('Você pagou (R$)') }}</label>
           <div class="conta-insp-custo-linha">
             <input type="text" id="conta-insp-custo-input" class="conta-insp-custo-input" data-insp-custo-input inputmode="decimal" placeholder="{{ t('quanto?') }}" autocomplete="off">
             <button type="submit" class="botao-primario conta-insp-salvar">{{ t('Salvar') }}</button>
@@ -256,14 +255,14 @@
             <button type="button" class="conta-insp-copiar" data-insp-copiar="alvo">{{ t('Copiar') }}</button>
           </div>
         </div>
-        <div class="conta-insp-acoes" data-insp-acoes>
+        <div class="conta-insp-acoes" data-insp-acoes hidden>
           <button type="button" class="conta-insp-acao-btn" data-insp-acao="anunciado" hidden>{{ t('Anunciado') }}</button>
           <button type="button" class="conta-insp-acao-btn" data-insp-acao="vendi" hidden>{{ t('Vendi') }}</button>
-          <button type="button" class="conta-insp-acao-btn" data-insp-acao="tabela">{{ t('Mais opções') }}</button>
+          <button type="button" class="conta-insp-acao-btn conta-insp-acao-perigo" data-insp-acao="remover" hidden>{{ t('Remover') }}</button>
         </div>
       </aside>
     </div>
-    <div class="tabela-wrap tabela-wrap-cards conta-tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Tabela do inventário') }}">
+    <div class="tabela-wrap tabela-wrap-cards conta-tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Tabela do inventário') }}" hidden>
     {# Papéis explícitos (revisão 2026-11-16): no celular as linhas viram
        cartões (display: grid) e o Safari pode deixar de anunciar a tabela
        ao VoiceOver; com os papéis, continua sendo tabela. #}
