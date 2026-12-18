@@ -1416,11 +1416,13 @@ def test_changelog_mostra_a_versao_em_ingles_quando_existe(client):
     seguem em português, marcadas com lang="pt-BR"."""
     client.set_cookie("pref_idioma", "en")
     body = client.get("/changelog").data.decode("utf-8")
-    nova = body.split('class="changelog-entrada"')[1].split("</section>")[0]
-    assert "New logo and a cleaner header" in nova
+    # Procura pela entrada, não pela posição: entradas novas entram no topo.
+    secoes = body.split('class="changelog-entrada"')[1:]
+    nova = next(s for s in secoes if "New logo and a cleaner header" in s)
     assert 'lang="pt-BR"' not in nova.split(">")[0]
-    antiga = body.split('class="changelog-entrada"')[2].split(">")[0]
-    assert 'lang="pt-BR"' in antiga
+    from lodout.public_site import changelog as _cl
+    pos_antiga = next(i for i, e in enumerate(_cl.ENTRADAS) if not e.get("titulo_en"))
+    assert 'lang="pt-BR"' in secoes[pos_antiga].split(">")[0]
     client.set_cookie("pref_idioma", "pt")
     body = client.get("/changelog").data.decode("utf-8")
     assert "Logo nova e topo mais limpo" in body
