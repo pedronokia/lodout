@@ -453,10 +453,11 @@ def test_index_seletor_de_visao_preserva_os_filtros(
         "/?categoria=Rifles&nota_min=70").data.decode("utf-8")
     barra = body.split('class="barra-visao"', 1)[1].split("</nav>", 1)[0]
     hrefs = [html.unescape(h) for h in re.findall(r'href="([^"]+)"', barra)]
-    # Os dois primeiros são o seletor de modo (ordem fixa no template).
-    assert [
-        parse_qs(urlsplit(h).query)["ver"][0] for h in hrefs[:2]
-    ] == ["vitrine", "lista"]
+    # O seletor Vitrine/Lista saiu da barra em 15/12 (702eaaa3; aceito pelo
+    # usuário em 18/12): nenhum link da barra troca para a Lista.
+    assert hrefs
+    assert all(
+        parse_qs(urlsplit(h).query).get("ver") != ["lista"] for h in hrefs)
 
     for href in hrefs:
         query = parse_qs(urlsplit(href).query)
