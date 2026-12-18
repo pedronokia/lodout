@@ -36,16 +36,18 @@ ENTRADAS = [
     },
     {
         "data": "2026-12-15",
-        "titulo": "Páginas mais enxutas",
+        "titulo": "Nota com novo equilíbrio e páginas mais enxutas",
         "itens": [
+            "A nota passou a pesar menos três coisas: a liquidez (a diferença entre o menor anúncio e a maior encomenda), o tamanho da fila de encomendas e, só nas skins, a tendência recente do preço. Caixas e cápsulas seguem com o mesmo peso de tendência. Por isso, cerca de 7 em cada 10 notas mudaram de valor a partir de 15/12; notas de antes e de depois dessa data não se comparam diretamente.",
             "Ranking com pódio dos 3 primeiros, tabela mais limpa e o que mudou no Top 20 em 4 colunas.",
             "Página do item reorganizada em 5 blocos, e o Status em 3 blocos mais curtos.",
             "Avaliar inventário, Trade-up, Método e Conta com layout enxuto: menos caixas, números principais no topo e as regras completas numa gaveta.",
             "Rodapé em 3 colunas (Explorar, Ferramentas e Entenda); o contador de visitas saiu do rodapé público.",
             "Logo com o “d” e o “o” ligados e um corte diagonal dourado no “t”; nova tipografia Barlow Semi Condensed nos cartões.",
         ],
-        "titulo_en": "Leaner pages",
+        "titulo_en": "A rebalanced score and leaner pages",
         "itens_en": [
+            "The score now gives less weight to three things: liquidity (the gap between the lowest listing and the highest buy order), the size of the buy order queue and, for skins only, the recent price trend. Cases and capsules keep the same trend weight. Because of this, about 7 in 10 scores changed value from December 15; scores from before and after that date are not directly comparable.",
             "Ranking with a podium for the top 3, a cleaner table and the Top 20 changes in 4 columns.",
             "Item page reorganized into 5 blocks, and Status into 3 shorter blocks.",
             "Inventory value, Trade-up, Method and Account with a leaner layout: fewer boxes, key numbers at the top and the full rules in a drawer.",
