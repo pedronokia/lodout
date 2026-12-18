@@ -35187,3 +35187,11 @@ html body .calc-meta-val {
 .item-veja-motivo {
   overflow-wrap: anywhere;
 }
+
+/* /novidades (18/12): marca de idioma do anúncio da Valve, em português. */
+.novidade-idioma {
+  margin-left: 6px;
+  font-size: var(--fs-2xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}

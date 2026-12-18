@@ -7531,7 +7531,11 @@ def test_anuncios_da_valve_marcados_em_ingles():
     from pathlib import Path
     html = (Path(__file__).resolve().parents[1] / "lodout" / "public_site"
             / "templates" / "novidades.html").read_text(encoding="utf-8")
-    assert '<span lang="en">{{ n.titulo }}</span>' in html
+    # Título da Valve marcado como inglês (o "Counter-Strike 2 Update"
+    # genérico vai traduzido, sem a marca); o resumo, que só existe em
+    # inglês, aparece só na página em inglês (18/12) e continua marcado.
+    assert "{% set _lang_titulo = '' if n.titulo_traduzido else ' lang=\"en\"' %}" in html
+    assert '<span{{ _lang_titulo|safe }}>{{ n.titulo }}</span>' in html
     assert '<p class="novidade-texto" lang="en">{{ n.resumo }}</p>' in html
 
 
@@ -7857,12 +7861,15 @@ def test_status_conta_a_historia_antes_dos_numeros(client, monkeypatch):
 def test_novidades_nao_mostra_codigo_interno_do_jogo(monkeypatch):
     """Crítica 29/11 (3ª rodada): "crate_souvenirs_singapore2026_all" aparecia
     como nome em Novidades."""
+    agora = time.time()
     monkeypatch.setattr(server.gamedata, "load_events_log", lambda: [
-        {"type": "new_container", "name": "crate_souvenirs_singapore2026_all", "ts": 1.0},
-        {"type": "new_container", "name": "Fracture Case", "ts": 2.0}])
+        {"type": "new_container", "name": "crate_souvenirs_singapore2026_all", "ts": agora - 3600},
+        {"type": "new_container", "name": "Fracture Case", "ts": agora - 7200}])
     ev = {e["nome"]: e for e in server._eventos_do_jogo(set())}
-    assert ev["crate_souvenirs_singapore2026_all"]["nome_fmt"] == "Item ainda sem nome público"
-    assert ev["Fracture Case"]["nome_fmt"] != "Item ainda sem nome público"
+    # 18/12: o texto diz o tipo pelo código ("souvenirs" -> pacote).
+    assert ev["crate_souvenirs_singapore2026_all"]["nome_fmt"] == \
+        "Pacote de lembrança ainda sem nome público"
+    assert "ainda sem nome público" not in ev["Fracture Case"]["nome_fmt"]
     assert "no Mercado da Steam" in ev["Fracture Case"]["explicacao"]
 
 

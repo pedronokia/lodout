@@ -44,7 +44,7 @@
 
     <section aria-labelledby="titulo-arquivos">
       <h2 class="secao-titulo" id="titulo-arquivos">{{ t('Mudanças nos arquivos do jogo') }}</h2>
-      <p class="status-muted secao-intro">{{ th('A cada coleta, o Lodout compara os arquivos do <span class="sem-quebra">Counter-Strike 2</span> com a versão anterior e registra coleções que entram ou saem do drop semanal, mudanças no Armory e caixas novas.') }}{% if arquivos_conferidos_txt %} {{ t('Arquivos conferidos {quando}.', quando=arquivos_conferidos_txt|trad) }}{% endif %}</p>
+      <p class="status-muted secao-intro">{{ th('A cada coleta, o Lodout compara os arquivos do <span class="sem-quebra">Counter-Strike 2</span> com a versão anterior e registra coleções que entram ou saem do drop semanal, mudanças no Armory e caixas novas.') }}{% if arquivos_conferidos_txt %} {{ t('Arquivos conferidos {quando}.', quando=arquivos_conferidos_txt|trad) }}{% endif %}{% if ultima_mudanca %} {{ t('Última mudança encontrada: {dia}. Desde então, nada novo nos arquivos.', dia=ultima_mudanca|trad) }}{% endif %}</p>
       {% if eventos %}
       <ol class="lista-novidades">
         {% for ev in eventos %}
@@ -65,7 +65,7 @@
 
     <section aria-labelledby="titulo-anuncios">
       <h2 class="secao-titulo" id="titulo-anuncios">{{ t('Anúncios oficiais') }}</h2>
-      <p class="status-muted secao-intro">{{ th('Os últimos anúncios do <span class="sem-quebra">Counter-Strike 2</span> publicados pela Valve. Servem de contexto e não entram na nota.') }}</p>
+      <p class="status-muted secao-intro">{{ th('Os últimos anúncios do <span class="sem-quebra">Counter-Strike 2</span> publicados pela Valve. Servem de contexto e não entram na nota.') }}{% if not resumo_dos_anuncios %} {{ t('A Valve publica em inglês: o link abre o texto completo na Steam.') }}{% endif %}</p>
       {% if noticias %}
       <ol class="lista-novidades">
         {% for n in noticias %}
@@ -74,9 +74,11 @@
           <p class="novidade-titulo">
             {#- Os anúncios da Valve vêm em inglês: lang="en" para o leitor de tela
     pronunciar certo (auditoria 28/11); o aviso da nova aba segue em pt. -#}
-            {% if n.url %}<a href="{{ n.url }}" target="_blank" rel="noopener"><span lang="en">{{ n.titulo }}</span><span class="visualmente-oculto"> {{ t('(abre na Steam, em nova aba)') }}</span></a>{% else %}<strong lang="en">{{ n.titulo }}</strong>{% endif %}
+            {% set _lang_titulo = '' if n.titulo_traduzido else ' lang="en"' %}
+            {% if n.url %}<a href="{{ n.url }}" target="_blank" rel="noopener"><span{{ _lang_titulo|safe }}>{{ n.titulo }}</span><span class="visualmente-oculto"> {{ t('(abre na Steam, em nova aba)') }}</span></a>{% else %}<strong{{ _lang_titulo|safe }}>{{ n.titulo }}</strong>{% endif %}
+            {% if not resumo_dos_anuncios %}<span class="novidade-idioma">{{ t('em inglês') }}</span>{% endif %}
           </p>
-          {% if n.resumo %}<p class="novidade-texto" lang="en">{{ n.resumo }}</p>{% endif %}
+          {% if n.resumo and resumo_dos_anuncios %}<p class="novidade-texto" lang="en">{{ n.resumo }}</p>{% endif %}
         </li>
         {% endfor %}
       </ol>

@@ -2884,9 +2884,15 @@ def create_app() -> Flask:
         except Exception:
             estado = {}
         conferido_ts = estado.get("checked_at") or estado.get("fetched_at")
+        eventos = _eventos_do_jogo(nomes)
+        ultima_mudanca = next((e["data"] for e in eventos if e.get("data")), None)
         return render_template(
             "novidades.html",
-            eventos=_eventos_do_jogo(nomes),
+            eventos=eventos,
+            ultima_mudanca=ultima_mudanca,
+            # Os resumos dos anúncios vêm só em inglês: em português a
+            # página mostra o título e o link, sem o parágrafo em inglês.
+            resumo_dos_anuncios=i18n.ingles(),
             noticias=_noticias_oficiais(),
             arquivos_conferidos_txt=(
                 scan_store.idade_txt(conferido_ts)
@@ -4992,6 +4998,37 @@ _EVENTOS_JOGO = {
         "no Mercado da Steam."),
 }
 _EVENTOS_JOGO_MAX = 30
+_INTERNO_VALIDADE_S = 14 * 86400
+
+# Tipo do item novo pelo nome (ou pelo código interno dos arquivos), para
+# não chamar cápsula de "caixa" (18/12, verdade de rótulo).
+_NOVO_CONTAINER_TEXTO = {
+    "capsula": ("Cápsula nova nos arquivos do jogo. Pode ainda não estar à "
+                "venda no Mercado da Steam."),
+    "pacote": ("Pacote de lembrança novo nos arquivos do jogo. Pode ainda não "
+               "estar à venda no Mercado da Steam."),
+    "caixa": ("Caixa nova nos arquivos do jogo. Pode ainda não estar à venda "
+              "no Mercado da Steam."),
+    "outro": ("Item novo nos arquivos do jogo. Pode ainda não estar à venda "
+              "no Mercado da Steam."),
+}
+_SEM_NOME_PUBLICO = {
+    "capsula": "Cápsula ainda sem nome público",
+    "pacote": "Pacote de lembrança ainda sem nome público",
+    "caixa": "Caixa ainda sem nome público",
+    "outro": "Item ainda sem nome público",
+}
+
+
+def _tipo_do_container(nome: str) -> str:
+    n = (nome or "").lower()
+    if "capsule" in n or "sticker_pack" in n or "autograph" in n:
+        return "capsula"
+    if "souvenir" in n or "package" in n:
+        return "pacote"
+    if n.endswith(" case") or " case " in n or n.startswith("crate_") or "terminal" in n:
+        return "caixa"
+    return "outro"
 
 
 def _data_do_evento(ev: dict) -> "float | None":
@@ -5028,9 +5065,17 @@ def _eventos_do_jogo(nomes_no_site: "set[str]",
         # Código interno dos arquivos ("crate_souvenirs_singapore2026_all")
         # quando a Valve ainda não deu nome público (crítica 29/11).
         interno = bool(re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)+", nome))
+        # 18/12: código interno com mais de 14 dias sai da lista. A essa
+        # altura o item já ganhou nome e aparece com ele em outra linha;
+        # "ainda sem nome" de um mês atrás deixou de ser verdade.
+        if interno and ts and time.time() - ts > _INTERNO_VALIDADE_S:
+            continue
+        tipo = _tipo_do_container(nome)
+        if ev["type"] == "new_container":
+            explicacao = _NOVO_CONTAINER_TEXTO[tipo]
         out.append({
             "nome": nome,
-            "nome_fmt": "Item ainda sem nome público" if interno else localize_name(nome),
+            "nome_fmt": _SEM_NOME_PUBLICO[tipo] if interno else localize_name(nome),
             "verbo": verbo,
             "explicacao": explicacao,
             "ts": ts or 0.0,
@@ -5053,9 +5098,15 @@ def _noticias_oficiais() -> "list[dict]":
         if not isinstance(n, dict) or not n.get("titulo"):
             continue
         ts = n.get("ts")
+        titulo = str(n["titulo"])
         out.append({
-            "titulo": n["titulo"],
-            "resumo": n.get("resumo") or "",
+            # "Counter-Strike 2 Update" é o título de toda nota de
+            # atualização: vai traduzido. Os outros títulos são da Valve e
+            # ficam como vieram, marcados como inglês.
+            "titulo": i18n.t("Atualização do Counter-Strike 2")
+            if titulo.strip() == "Counter-Strike 2 Update" else titulo,
+            "titulo_traduzido": titulo.strip() == "Counter-Strike 2 Update",
+            "resumo": steam_news.limpar_resumo(n.get("resumo") or ""),
             "url": n.get("url"),
             "data": (datetime.fromtimestamp(ts, tz=fmt.FUSO_BR).strftime("%d/%m/%Y")
                      if isinstance(ts, (int, float)) else None),

@@ -73,9 +73,20 @@ def _separar_itens(t: str) -> str:
     return re.sub(r"(?: · )+", " · ", t)
 
 
+def limpar_resumo(texto: str) -> str:
+    """Tira o que nunca é texto para ler (18/12, /novidades): os marcadores
+    de imagem da Steam ("{STEAM_CLAN_LOC_IMAGE}/.../x.png", também o
+    "{STEAM_CLAN_IMAGE}") e endereços soltos (a imagem do anúncio vinha
+    como URL crua no começo do resumo). Idempotente: vale também para os
+    resumos já gravados."""
+    t = re.sub(r"\{STEAM_CLAN_[A-Z_]*IMAGE\}\S*", " ", texto or "")
+    t = re.sub(r"https?://\S+", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def _texto_limpo(bruto: str) -> str:
     """BBCode/HTML/placeholders da Steam -> texto simples, encurtado."""
-    t = re.sub(r"\{STEAM_CLAN_IMAGE\}\S*", " ", bruto or "")
+    t = limpar_resumo(bruto or "")
     t = re.sub(r"\[/?[a-zA-Z0-9*]+(=[^\]]*)?\]", " ", t)
     t = re.sub(r"<[^>]+>", " ", t)
     t = html.unescape(t)
@@ -117,7 +128,7 @@ def carregar_noticias() -> "list[dict]":
         return []
     # Resumos gravados antes de 28/11 vieram colados: separa na leitura
     # também (idempotente), sem esperar o worker buscar de novo.
-    return [dict(n, resumo=_separar_itens(n["resumo"]))
+    return [dict(n, resumo=_separar_itens(limpar_resumo(n["resumo"])))
             if isinstance(n, dict) and isinstance(n.get("resumo"), str) else n
             for n in itens]
 
