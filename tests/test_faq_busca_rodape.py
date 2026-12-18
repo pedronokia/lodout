@@ -90,7 +90,7 @@ def test_faq_cobre_os_temas_e_tem_data(client):
     html = client.get("/faq").data.decode("utf-8")
     for pergunta in _PERGUNTAS:
         assert pergunta in html
-    assert '<time datetime="2026-12-12">Atualizada em 12 de dezembro de 2026.</time>' in html
+    assert '<time datetime="2026-12-18">Atualizada em 18 de dezembro de 2026.</time>' in html
     assert 'href="mailto:contato@lodout.com"' in html
     texto = _visivel(html)
     assert "CS2" not in texto and not _FORNECEDORES.search(texto)
@@ -101,7 +101,7 @@ def test_faq_jsonld_bate_com_as_perguntas_visiveis(client):
     html = client.get("/faq").data.decode("utf-8")
     bloco = re.search(r'<script type="application/ld\+json">\s*(\{[^<]*"FAQPage".*?)</script>', html, re.S)
     dados = json.loads(bloco.group(1))
-    assert dados["dateModified"] == "2026-12-12"
+    assert dados["dateModified"] == "2026-12-18"
     nomes = [q["name"] for q in dados["mainEntity"]]
     visiveis = re.findall(r'<h2 class="secao-titulo">(.*?)</h2>', html)
     assert nomes == visiveis
@@ -111,7 +111,7 @@ def test_faq_jsonld_bate_com_as_perguntas_visiveis(client):
 def test_faq_toda_em_ingles(client):
     client.set_cookie("pref_idioma", "en")
     html = client.get("/faq").data.decode("utf-8")
-    assert "Updated on December 12, 2026." in html
+    assert "Updated on December 18, 2026." in html
     assert "Does Lodout sell skins?" in html and "Do affiliate links change the score?" in html
     texto = _visivel(html)
     for pergunta in _PERGUNTAS:

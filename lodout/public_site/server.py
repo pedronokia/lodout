@@ -4338,7 +4338,7 @@ def _numeros_do_site(scan: "dict | None") -> dict:
       (catálogo + itens com nota), com ou sem nota."""
     if not scan:
         return {"na_lista": 0, "coleta_completa": None, "acompanhados": None,
-                "repetidos": 0, "ocultos_risco": 0}
+                "repetidos": 0, "ocultos_risco": 0, "com_nota": 0}
     resultados = scan.get("results") or []
     base = _base_candidatos_scan(scan)
     na_lista = len(_sem_categoria_padrao(scan, base))
@@ -4359,6 +4359,9 @@ def _numeros_do_site(scan: "dict | None") -> dict:
         "coleta_completa": alvos,
         "acompanhados": acompanhados,
         "repetidos": max(0, len(resultados) - ocultos_risco - na_lista),
+        # Todos os itens com nota, cada desgaste e versão (18/12): a coleta
+        # completa cobre só uma parte deles, e o texto diz quanto.
+        "com_nota": len(resultados),
         "ocultos_risco": ocultos_risco,
     }
 

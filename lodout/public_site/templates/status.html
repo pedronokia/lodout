@@ -120,7 +120,7 @@
     <div class="status-gavetas">
       {% if ciclos %}
       <details class="item-gaveta" id="gaveta-historico-coletas">
-        <summary class="item-gaveta-titulo">{{ t('Histórico completo de coletas ({n})', n=ciclos|length) }}</summary>
+        <summary class="item-gaveta-titulo">{{ tn('Última coleta', 'Últimas {n} coletas', ciclos|length) }}</summary>
         <div class="item-gaveta-corpo">
           <p class="dica-rolagem-tabela dica-rolagem-tabela-status">{{ t('Deslize a tabela para ver mais colunas.') }}</p>
           <div class="tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Tabela das últimas coletas de preços, com rolagem lateral') }}">
@@ -136,14 +136,14 @@
                 {% for c in ciclos %}
                 <tr role="row">
                   <td role="cell" class="status-col-quando" data-label="{{ t('Quando') }}"><time datetime="{{ c.quando_iso }}" title="{{ c.quando|trad }}">{{ c.quando_exato }}</time></td>
-                  <td role="cell" class="status-col-itens" data-label="{{ t('Itens da coleta completa') }}">{{ c.itens }}{% if c.alvos %} {{ t('de') }} {{ c.alvos }}{% endif %}{% if c.mantidos %} <span class="status-muted" title="{{ t('Itens que não vieram nesta coleta e ficaram com o preço anterior') }}">{{ t('(+{n} mantidos)', n=c.mantidos) }}</span>{% endif %}</td>
+                  <td role="cell" class="status-col-itens" data-label="{{ t('Itens da coleta completa') }}">{{ c.itens }}{% if c.alvos %} {{ t('de') }} {{ c.alvos }}{% endif %}{% if c.mantidos %} <span class="status-muted" title="{{ t('Itens que não vieram nesta coleta e ficaram com o preço anterior') }}">{{ t('(+{n} mantidos)', n=c.mantidos) }}</span>{% endif %}{% set _sem = (c.alvos or 0) - (c.itens or 0) - (c.mantidos or 0) %}{% if c.alvos and c.itens and _sem > 0 %} <span class="status-muted" title="{{ t('Itens que não vieram nesta coleta e não tinham preço anterior para manter') }}">{{ tn('(+{n} sem preço)', '(+{n} sem preço)', _sem) }}</span>{% endif %}</td>
                   <td role="cell" class="status-col-resultado" data-label="{{ t('Resultado') }}"><span class="selo-resultado {{ 'ok' if c.sucesso else 'falha' }}">{% if c.sucesso %}{{ t('Sucesso') }}{% else %}{{ t('Sem preços novos') }}{% endif %}</span></td>
                 </tr>
                 {% endfor %}
               </tbody>
             </table>
           </div>
-          {% if ciclos|selectattr('mantidos')|list %}<p class="status-nota-tabela">{{ t('“Mantidos” são itens que não vieram numa coleta: eles ficam com o preço anterior, com a data dele, até a próxima coleta trazer um novo.') }}</p>{% endif %}
+          {% if ciclos|selectattr('mantidos')|list %}<p class="status-nota-tabela">{{ t('“Mantidos” são itens que não vieram numa coleta: eles ficam com o preço anterior, com a data dele, até a próxima coleta trazer um novo.') }} {{ t('“Sem preço” são os que não vieram e não tinham preço anterior; eles ficam fora da lista até uma coleta trazer o preço. Novos, mantidos e sem preço somam o total da coleta.') }}</p>{% endif %}
         </div>
       </details>
       {% endif %}

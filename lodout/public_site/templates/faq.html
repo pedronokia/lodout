@@ -31,7 +31,7 @@
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "dateModified": "2026-12-12",
+  "dateModified": "2026-12-18",
   "mainEntity": [
     {
       "@type": "Question",
@@ -62,7 +62,7 @@
       "name": "Com que frequência os preços atualizam?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A coleta completa (preço, encomendas e vendas do dia) roda todo dia. A hora da última atualização aparece no rodapé de toda página e na página Status. Itens sem nota mostram a data do próprio preço."
+        "text": "Todo dia, a coleta completa traz preço, encomendas e vendas do dia dos itens mais negociados, algumas centenas (o número exato está na página Status). Os outros itens com nota recebem só o preço, e a nota deles é parcial; a página de cada item mostra a hora do próprio preço. Entre uma coleta e outra, só as 20 melhores notas são atualizadas. A hora da última atualização aparece no rodapé de toda página."
       }
     },
     {
@@ -162,7 +162,7 @@
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Perguntas frequentes') }}</h1>
       <p class="descricao-pagina">{{ t('Respostas curtas sobre a nota, os preços, a conta e a privacidade.') }}</p>
-      <p class="faq-data"><time datetime="2026-12-12">{{ t('Atualizada em 12 de dezembro de 2026.') }}</time></p>
+      <p class="faq-data"><time datetime="2026-12-18">{{ t('Atualizada em 18 de dezembro de 2026.') }}</time></p>
     </header>
 
     <div class="faq-lista">
@@ -194,7 +194,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Com que frequência os preços atualizam?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('A coleta completa (preço, encomendas e vendas do dia) roda todo dia. A hora da última atualização aparece no rodapé de toda página e na página <a href="{v1}">Status</a>. Itens sem nota mostram a data do próprio preço.', v1=url_for('status')) }}</p>
+          <p>{{ th('Todo dia, a coleta completa traz preço, encomendas e vendas do dia dos itens mais negociados, algumas centenas (o número exato está na página <a href="{v1}">Status</a>). Os outros itens com nota recebem só o preço, e a nota deles é parcial; a página de cada item mostra a hora do próprio preço. Entre uma coleta e outra, só as 20 melhores notas são atualizadas. A hora da última atualização aparece no rodapé de toda página.', v1=url_for('status')) }}</p>
         </div>
         </details>
       </article>
