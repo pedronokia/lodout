@@ -5844,6 +5844,91 @@ def _skins_da_caixa(nome_caixa: str) -> "frozenset | None":
         return _CONTEUDO_CAIXAS.get(nome_caixa)
 
 
+_ORIGEM_IDX: "dict | None" = None
+_ORIGEM_LOCK = threading.Lock()
+
+
+def _indice_origem() -> dict:
+    """Índice da origem de cada skin pelos arquivos do jogo (16/12, pedido
+    do usuário: "nunca atribua caixa por trecho do nome"). Mesma fonte do
+    /caixas: `tradeup_base.json` (arma -> coleção) e `tradeup_raros.json`
+    (faca/luva -> coleções cujo sorteio raro a traz). Chaves de
+    `_skin_distinta`. Montado 1x por processo, sob demanda."""
+    global _ORIGEM_IDX
+    with _ORIGEM_LOCK:
+        if _ORIGEM_IDX is None:
+            from lodout import tradeup_base, tradeup_raros
+            base, raros = tradeup_base.carregar(), tradeup_raros.carregar()
+            armas: dict[str, set] = {}
+            for nome_skin, dados in (base.get("skins") or {}).items():
+                armas.setdefault(_skin_distinta(nome_skin), set()).update(
+                    (dados.get("col") or {}).keys())
+            raro: dict[str, set] = {}
+            listas = raros.get("listas") or {}
+            for sid, info in (raros.get("colecoes") or {}).items():
+                for entrada in listas.get(info.get("lista"), []):
+                    raro.setdefault(_skin_distinta(entrada[0]), set()).add(sid)
+            colecoes = {}
+            for sid, col in (base.get("colecoes") or {}).items():
+                colecoes[sid] = {
+                    "nome": col.get("nome") or "",
+                    # Caixas e os terminais lacrados (Sealed ... Terminal,
+                    # marcados "outro" na base, mas abrem como caixa).
+                    "caixas": [c.get("nome") for c in col.get("containers") or []
+                               if c.get("nome") and (c.get("tipo") == "caixa" or (
+                                   c.get("tipo") == "outro"
+                                   and c["nome"].endswith(" Terminal")))],
+                }
+            _ORIGEM_IDX = {"armas": armas, "raro": raro, "colecoes": colecoes}
+        return _ORIGEM_IDX
+
+
+def _nome_colecao(nome_en: str) -> str:
+    """"The Anubis Collection" -> "Coleção Anubis" (em inglês fica o nome
+    oficial). Só o formato do nome: nada de tradução chutada."""
+    if i18n.ingles():
+        return nome_en
+    meio = re.sub(r"^The\s+", "", nome_en or "")
+    meio = re.sub(r"\s+Collection$", "", meio).strip()
+    return f"Coleção {meio}" if meio else nome_en
+
+
+def _ano_da_caixa(nome_caixa: str) -> int:
+    try:
+        return int(cases.case_status(nome_caixa).get("year") or 9999)
+    except Exception:  # noqa: BLE001 -- só ordena; caixa sem registro vai pro fim
+        return 9999
+
+
+def _origem_do_item(nome: "str | None") -> "dict | None":
+    """Caixa(s) e coleção de um item pelos arquivos do jogo, ou None.
+
+    Arma: a(s) coleção(ões) dela e as caixas dessas coleções. Faca/luva: as
+    caixas cujo sorteio raro a traz (sem coleção: ela não é de coleção
+    nenhuma). Item que está em várias caixas aparece em TODAS, da mais
+    antiga para a mais nova -- o mesmo critério do /caixas, onde a skin
+    conta em cada caixa que pode dá-la. Caixa, cápsula, adesivo e o que não
+    está na base: None (a página mostra "—", nunca um nome chutado)."""
+    if not nome or cases.is_container(nome):
+        return None
+    idx = _indice_origem()
+    chave = _skin_distinta(nome)
+    sids_arma = idx["armas"].get(chave) or set()
+    sids_raro = set() if sids_arma else (idx["raro"].get(chave) or set())
+    if not sids_arma and not sids_raro:
+        return None
+    cols = idx["colecoes"]
+    colecoes = [] if sids_raro else sorted(
+        ({"sid": sid, "nome_en": cols[sid]["nome"], "nome": _nome_colecao(cols[sid]["nome"])}
+         for sid in sids_arma if sid in cols and cols[sid]["nome"]),
+        key=lambda c: c["nome_en"])
+    nomes_caixas = {cx for sid in (sids_arma or sids_raro) for cx in cols.get(sid, {}).get("caixas", [])}
+    caixas = [{"nome_en": cx, "nome": localize_name(cx)}
+              for cx in sorted(nomes_caixas, key=lambda c: (_ano_da_caixa(c), c))]
+    return {"colecoes": colecoes, "caixas": caixas, "raro": bool(sids_raro),
+            "sids": frozenset(sids_arma or sids_raro)}
+
+
 def _skin_distinta(nome: str) -> str:
     """Chave de UMA skin para contar skins distintas: tira todos os
     prefixos de versão (inclusive "★ StatTrak™ ", que `_skin_base` só
