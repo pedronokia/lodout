@@ -16,12 +16,15 @@ def _pontos(breakdown, fator):
 
 
 def test_regua_padrao_nao_muda_spread_book():
-    """Com _REGUA_LIQUIDEZ = None (padrão de produção), nada muda."""
+    """Com _REGUA_LIQUIDEZ = None (padrão de produção), nada muda.
+
+    Valores = pesos de 15/12 (spread +14, book +10), mantidos e congelados
+    por decisão do usuário em 18/12 até as leituras de ~31/12 e ~14/01."""
     signals._REGUA_LIQUIDEZ = None
     _score, breakdown = signals.enhanced_score(
         _verdict_base(), volume=10, supply=50)
-    assert _pontos(breakdown, "spread") == 25
-    assert _pontos(breakdown, "book") == 20
+    assert _pontos(breakdown, "spread") == 14
+    assert _pontos(breakdown, "book") == 10
 
 
 def test_regua_v1_so_da_pontos_com_5_vendas_ou_mais():
@@ -31,8 +34,8 @@ def test_regua_v1_so_da_pontos_com_5_vendas_ou_mais():
         assert _pontos(pouco, "spread") == 0
         assert _pontos(pouco, "book") == 0
         _s, muito = signals.enhanced_score(_verdict_base(), volume=10, supply=50)
-        assert _pontos(muito, "spread") == 25
-        assert _pontos(muito, "book") == 20
+        assert _pontos(muito, "spread") == 14
+        assert _pontos(muito, "book") == 10
     finally:
         signals._REGUA_LIQUIDEZ = None
 
@@ -41,8 +44,8 @@ def test_regua_v3_pondera_por_volume():
     signals._REGUA_LIQUIDEZ = rp.REGUAS["V3"]
     try:
         _s, b = signals.enhanced_score(_verdict_base(), volume=5, supply=50)
-        assert _pontos(b, "spread") == 12.5
-        assert _pontos(b, "book") == 10.0
+        assert _pontos(b, "spread") == 7.0
+        assert _pontos(b, "book") == 5.0
     finally:
         signals._REGUA_LIQUIDEZ = None
 
@@ -57,7 +60,7 @@ def test_regua_v4_usa_media_diaria():
         hist = [{"purchases": 10}, {"purchases": 20}]
         _s, b2 = signals.enhanced_score(_verdict_base(), volume=100,
                                         supply=50, price_history=hist)
-        assert _pontos(b2, "spread") == 25
+        assert _pontos(b2, "spread") == 14
     finally:
         signals._REGUA_LIQUIDEZ = None
 

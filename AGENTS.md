@@ -447,6 +447,26 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   mostrou (notas_historico) com o preço 30 dias depois; primeiro
   resultado por volta de 17/12. Notas antes e depois de 22/11 usam
   réguas diferentes.
+- **Pesos de 15/12 MANTIDOS E CONGELADOS (decisão do usuário, 18/12).**
+  A sessão de 15/12 recalibrou `signals.enhanced_score` (commits 9a4effd4
+  e 637392fc): spread tight +25 -> +14 e wide -15 -> -12; book
+  buyer_dominant +20 -> +10 e seller_dominant -15 -> -10; tendência em
+  skins +15 -> +8 e -10 -> -8 (caixas seguem +15/-10); "Perto do maior
+  preço recente e subindo (+5)" só em caixas; fatores novos
+  `liquidity_depth` (+4/-6/-10) e `desconto_curto` (+5). Isso entrou NO AR
+  sem aprovação, por atualização manual da pasta da VM fora do Actions
+  (mudou ~1.512 de 2.070 notas, medido pelo "Por quê" público em 18/12).
+  O usuário decidiu mantê-los como estão: **sem reverter e sem recalibrar
+  nada até as leituras do para-frente da régua da fila completa (~31/12)
+  e da régua de 15/12 (~14/01)**. Os testes que esperavam os pesos antigos
+  (`test_replay_liquidez`, `test_pacote_d`) foram atualizados para esses
+  valores em 18/12. **Nunca atualize a pasta da VM à mão**: publique só
+  pelo caminho normal (testes -> deploy).
+  1ª leitura do para-frente a 30 dias (18/12, notas de 17-18/11, régua da
+  Steam): 488 pares / 245 itens, Spearman -0,066 (confirmação -0,034),
+  skins -0,060, caixas -0,097; mediana -10,8% (mercado inteiro caiu); a
+  faixa 85-100 caiu 13,5% contra 9,9% da 0-49. Dentro do ruído: não
+  sustenta nem derruba peso nenhum.
 - **Alerta de alta: "perto do maior preço" só com 30+ dias (ajuste B,
   12/12, ok do usuário):** `signals.pump_risk` só conta o sinal de
   `relative_to_ath` (at_ath = 2 sinais, near_ath = 1) quando a série tem

@@ -221,12 +221,12 @@
         </div>
         <div class="conta-insp-palco" data-insp-palco>
           <span class="conta-insp-nota" data-insp-nota></span>
-          <img class="conta-insp-img" data-insp-img src="" alt="" width="192" height="144">
+          <img class="conta-insp-img" data-insp-img src="" alt="" width="192" height="144" decoding="async">
         </div>
         <form class="conta-insp-custo-form" data-insp-custo-form>
           <label class="conta-insp-custo-label" for="conta-insp-custo-input" data-insp-custo-label data-label-unico="{{ t('Você pagou (R$)') }}" data-label-lote="{{ t('Você pagou por unidade (R$)') }}">{{ t('Você pagou (R$)') }}</label>
           <div class="conta-insp-custo-linha">
-            <input type="text" id="conta-insp-custo-input" class="conta-insp-custo-input" data-insp-custo-input inputmode="decimal" placeholder="{{ t('quanto?') }}" autocomplete="off">
+            <input type="text" id="conta-insp-custo-input" class="conta-insp-custo-input" data-insp-custo-input aria-label="{{ t('Você pagou (R$)') }}" inputmode="decimal" placeholder="{{ t('quanto?') }}" autocomplete="off">
             <button type="submit" class="botao-primario conta-insp-salvar">{{ t('Salvar') }}</button>
           </div>
           <span class="conta-insp-status" data-insp-status role="status" aria-live="polite"></span>

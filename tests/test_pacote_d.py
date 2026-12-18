@@ -282,7 +282,10 @@ def test_catalogo_varrer_reseta_motivo_apos_recuperar_de_404(monkeypatch):
 
 def test_score_backtest_repassa_price_history_para_trend_e_drawdown():
     dia = 86400.0
-    # 35 dias estáveis em 100 e última semana subindo para 130 -> trend rising (+15)
+    # 35 dias estáveis em 100 e última semana subindo para 130 -> trend rising.
+    # Pesos de 15/12 (mantidos e congelados pelo usuário em 18/12): skin
+    # sobe +8 (caixa +15) e "perto do maior preço e subindo" (+5) é só de
+    # caixas.
     serie = [{"time": i * dia, "price_median": 100.0} for i in range(30)] + [
         {"time": (30 + i) * dia, "price_median": 100.0 + (i + 1) * 5.0}
         for i in range(7)
@@ -292,5 +295,12 @@ def test_score_backtest_repassa_price_history_para_trend_e_drawdown():
     assert res is not None
     _score, breakdown = res
     fatores = {b["factor"]: b["delta"] for b in breakdown}
+    assert fatores.get("trend") == 8
+    assert fatores.get("drawdown") is None
+
+    res = score_backtest.score_at(
+        "Fracture Case", serie, serie[-1]["time"], is_container=True)
+    assert res is not None
+    fatores = {b["factor"]: b["delta"] for b in res[1]}
     assert fatores.get("trend") == 15
     assert fatores.get("drawdown") == 5

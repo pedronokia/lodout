@@ -1546,6 +1546,7 @@
       elCustoLabel.textContent = qtd > 1
         ? (elCustoLabel.getAttribute("data-label-lote") || elCustoLabel.textContent)
         : (elCustoLabel.getAttribute("data-label-unico") || elCustoLabel.textContent);
+      if (elCustoInput) elCustoInput.setAttribute("aria-label", elCustoLabel.textContent);
     }
 
     var tileImg = tile.querySelector(".conta-tile-img");

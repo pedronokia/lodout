@@ -5230,7 +5230,8 @@ table.tabela-conta th { white-space: normal; }
 .barra-acao-badge[hidden],
 .botao-remover[hidden],
 .item-historico-legenda[hidden],
-.rodape-donate-coracao[hidden] { display: none; }
+.rodape-donate-coracao[hidden],
+.nota-mini[hidden] { display: none; }
 
 /* /ranking: "Comparar com" + seletor de período (mesma base pras setas,
    a variação de nota e a frase-resumo). */
