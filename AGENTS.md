@@ -979,6 +979,25 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   o mesmo `_busca_vazia.html` de um `<template id="spotlight-ensina">`
   (id do título `titulo-busca-vazia-spotlight`, para não repetir o da
   página).
+- **Caixa e coleção pelos arquivos do jogo (18/12, verdade de rótulo,
+  Etapa 1; `tests/test_origem_item.py`).** A coleta deduz a caixa por
+  TRECHO do nome (`cases.case_status`: "Sport Gloves" -> Glove Case) e a
+  página mostrava a Caixa de Luvas em luvas de outras caixas. Agora
+  `server._formatar_candidato` chama `_corrigir_caixa_pela_origem`, que
+  troca `case_label`/`case`/`case_retired_at` (só exibição; a nota e o
+  worker não mudam) pela origem de `_origem_bruta` (`tradeup_base.json`
+  para armas -> coleção -> caixas; `tradeup_raros.json` para faca/luva ->
+  caixas cujo sorteio raro a traz; os "Sealed ... Terminal" contam como
+  caixa). Uma caixa: rótulo dela; várias, ou coleção sem caixa: rótulo
+  vazio ("—"), e a página do item (`#origem-do-item`) lista coleção e TODAS
+  as caixas, da mais antiga para a mais nova (mesmo critério do /caixas),
+  com link quando a caixa tem página. Arma/faca/luva fora da base: "—",
+  nunca palpite. "Veja também" usa a coleção do jogo e diz o nome ("Mesma
+  coleção · Coleção Falchion"); faca e luva não têm coleção. Auditoria de
+  18/12 nos 2.071 itens com nota do sitemap: 1.348 armas, 295 facas e 157
+  luvas, TODAS com origem; 464 armas de coleção sem caixa (mapas e
+  Souvenir) mostram só a coleção. Caixas, cápsulas, pacotes e adesivos
+  ficam com o rótulo da coleta.
 - **Página do item, item 17 do checklist (11/12, `tests/test_item_checklist17.py`).**
   (1) "Outros desgastes desta skin" virou tabela desgaste x versão
   (`server._tabela_desgastes`): Normal, StatTrak™ e Souvenir lado a lado;

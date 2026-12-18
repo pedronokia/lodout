@@ -85,6 +85,22 @@
           {% if _rar_txt %}
           <p class="hero-subtitle">{{ _rar_txt }}</p>
           {% endif %}
+          {% if origem and (origem.caixas or origem.colecoes) %}
+          {% macro _link_caixa(cx) %}{% if cx.url %}<a href="{{ cx.url }}">{{ cx.nome }}</a>{% else %}{{ cx.nome }}{% endif %}{% endmacro %}
+          <div class="item-origem" id="origem-do-item">
+            {% if origem.colecoes %}<p class="item-origem-linha"><span class="item-origem-rotulo">{{ t('Coleção') }}:</span> {% for col in origem.colecoes %}{{ col.nome }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+            {% if origem.caixas %}
+            <p class="item-origem-linha"><span class="item-origem-rotulo">{{ t('Caixa') if origem.caixas|length == 1 else t('Caixas') }}:</span> {% for cx in origem.caixas[:3] %}{{ _link_caixa(cx) }}{{ ', ' if not loop.last }}{% endfor %}</p>
+            {% if origem.caixas|length > 3 %}
+            <details class="item-origem-mais">
+              <summary>{{ tn('e mais {n} caixa', 'e mais {n} caixas', origem.caixas|length - 3) }}</summary>
+              <p class="item-origem-linha">{% for cx in origem.caixas[3:] %}{{ _link_caixa(cx) }}{{ ', ' if not loop.last }}{% endfor %}</p>
+            </details>
+            {% endif %}
+            {% if origem.caixas|length > 1 %}<p class="item-origem-nota">{{ t('Pode sair de qualquer uma destas caixas (pelos arquivos do jogo), listadas da mais antiga para a mais nova.') }}</p>{% endif %}
+            {% endif %}
+          </div>
+          {% endif %}
           {% if outros_desgastes %}
           <ul class="item-desgastes-hero" aria-label="{{ t('Outros desgastes desta skin') }}">
             {% for dg in outros_desgastes %}
@@ -139,7 +155,7 @@
         </div>
         {% else %}
         <div class="card card-caixa">
-          <span class="card-valor card-valor-texto">{{ item.case_label|rotulo_caixa(item.name) or "—" }}</span>
+          <span class="card-valor card-valor-texto">{% if origem and origem.caixas|length > 1 %}<a href="#origem-do-item">{{ tn('{n} caixa', '{n} caixas', origem.caixas|length) }}</a>{% else %}{{ item.case_label|rotulo_caixa(item.name) or "—" }}{% endif %}</span>
           <span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-caixa-descontinuada">{{ t('Caixa/Cápsula') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a></span>
           {% if tempo_aposentadoria %}<span class="card-sub">{{ t('Aposentada há') }} {{ tempo_aposentadoria|trad }}</span>{% elif itens_da_caixa %}<span class="card-sub">{{ tn('{n} item desta caixa no Lodout', '{n} itens desta caixa no Lodout', itens_da_caixa) }}</span>{% endif %}
         </div>
@@ -386,7 +402,7 @@
         <li class="item-veja-card">
           <a class="item-veja-link" href="{{ url_for('item_detail', name=p.name) }}">
             <div class="item-veja-topo">
-              <span class="item-veja-motivo">{{ t(p.motivo) }}</span>
+              <span class="item-veja-motivo">{{ p.motivo_txt or t(p.motivo) }}</span>
               <span class="item-desgaste-nota nota-{{ p.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ p.score }}</span>
             </div>
             <span class="item-veja-nome" translate="no">{{ p.name_fmt }}</span>

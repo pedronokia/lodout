@@ -8,6 +8,7 @@ conta; a página pública chama `recommendations.buy_candidates` com
 """
 from __future__ import annotations
 
+import functools
 import json
 import logging
 import logging.handlers
@@ -1504,6 +1505,7 @@ def create_app() -> Flask:
             outros_desgastes=outros_desgastes,
             tabela_desgastes=tabela_desgastes,
             itens_parecidos=_itens_parecidos(scan, item),
+            origem=_origem_com_links(scan, name),
             vendas_por_dia=_vendas_por_dia(name),
             url_comparar_desgastes=url_comparar_desgastes,
             similares_comparar=similares_comparar,
@@ -5420,6 +5422,7 @@ def _formatar_candidato(c: dict, *, com_icone: bool = False,
     c["name_fmt"] = name_fmt if name_fmt is not None else localize_name(nome)
     c["raridade_classe"] = _raridade_classe(c)
     c["raridade_titulo"] = _raridade_titulo(c)
+    _corrigir_caixa_pela_origem(c)
     # Nota crua (signals.raw_score) sem o corte em [0, 100] -- achado
     # 2026-11-04: a soma dos fatores passa de 100 (ou de 0) com
     # frequência pra item muito bom (ou muito ruim), e o corte faz
@@ -5618,13 +5621,6 @@ def _arma_do_item(nome: str) -> str:
     return arma.strip() if sep else ""
 
 
-def _colecao_do_item(item: dict) -> str:
-    """Caixa/cápsula de origem ("Glove Case" de "Glove Case (ativa)"),
-    nunca a própria caixa: a caixa não é "da mesma coleção" de si mesma."""
-    rotulo = (item.get("case_label") or "").partition(" (")[0].strip()
-    return "" if not rotulo or rotulo == item.get("name") else rotulo
-
-
 def _itens_parecidos(scan: "dict | None", item: dict, limite: int = 4) -> "list[dict]":
     """Até 4 itens com nota da mesma coleção (caixa de origem) ou da mesma
     arma (11/12, item 17). Uma versão por skin (a de maior nota), fora a
@@ -5633,9 +5629,13 @@ def _itens_parecidos(scan: "dict | None", item: dict, limite: int = 4) -> "list[
     a lista pública mostra (o mesmo filtro da página do item)."""
     if not scan or not item.get("name"):
         return []
-    colecao = _colecao_do_item(item)
+    # Coleção pelos arquivos do jogo (16/12): só armas têm coleção; faca e
+    # luva vêm do sorteio raro de várias caixas e não são "da mesma
+    # coleção" de nada. Nunca por trecho do nome.
+    bruta = _origem_bruta(item["name"])
+    sids = bruta[0] if bruta else frozenset()
     arma = _arma_do_item(item["name"])
-    if not colecao and not arma:
+    if not sids and not arma:
         return []
     proprio = _skin_base(item["name"])
     brutos = []
@@ -5644,7 +5644,8 @@ def _itens_parecidos(scan: "dict | None", item: dict, limite: int = 4) -> "list[
             continue
         if r.get("price") is None or _skin_base(r["name"]) == proprio:
             continue
-        mesma_colecao = bool(colecao) and _colecao_do_item(r) == colecao
+        b_r = _origem_bruta(r["name"]) if sids else None
+        mesma_colecao = bool(b_r) and bool(sids & b_r[0])
         mesma_arma = bool(arma) and _arma_do_item(r["name"]) == arma
         if mesma_colecao or mesma_arma:
             brutos.append((r, mesma_colecao))
@@ -5661,12 +5662,23 @@ def _itens_parecidos(scan: "dict | None", item: dict, limite: int = 4) -> "list[
         if atual is None or int(r["score"]) > int(atual[0]["score"]):
             melhores[chave] = (r, mesma_colecao)
     ordem = sorted(melhores.values(), key=lambda x: (not x[1], -int(x[0]["score"]), x[0]["name"]))
+    cols = _indice_origem()["colecoes"]
+
+    def _motivo_txt(r: dict, mesma_colecao: bool) -> str:
+        if not mesma_colecao:
+            return i18n.t("Mesma arma")
+        comum = sorted(sids & _origem_bruta(r["name"])[0])
+        nome_col = cols.get(comum[0], {}).get("nome") if comum else ""
+        rotulo = i18n.t("Mesma coleção")
+        return f"{rotulo} · {_nome_colecao(nome_col)}" if nome_col else rotulo
+
     return [{
         "name": r["name"],
         "name_fmt": localize_name(r["name"]),
         "price_fmt": fmt.brl(float(r["price"])),
         "score": int(r["score"]),
         "motivo": "Mesma coleção" if mesma_colecao else "Mesma arma",
+        "motivo_txt": _motivo_txt(r, mesma_colecao),
     } for r, mesma_colecao in ordem[:limite]]
 
 
@@ -5900,6 +5912,26 @@ def _ano_da_caixa(nome_caixa: str) -> int:
         return 9999
 
 
+@functools.lru_cache(maxsize=8192)
+def _origem_bruta(nome: str) -> "tuple | None":
+    """Parte da origem que não depende do idioma: (sids das coleções da
+    arma, sids das coleções cujo sorteio raro traz a faca/luva, caixas em
+    inglês da mais antiga para a mais nova). None fora da base."""
+    if not nome or cases.is_container(nome):
+        return None
+    idx = _indice_origem()
+    chave = _skin_distinta(nome)
+    sids_arma = frozenset(idx["armas"].get(chave) or ())
+    sids_raro = frozenset() if sids_arma else frozenset(idx["raro"].get(chave) or ())
+    if not sids_arma and not sids_raro:
+        return None
+    cols = idx["colecoes"]
+    nomes_caixas = {cx for sid in (sids_arma or sids_raro)
+                    for cx in cols.get(sid, {}).get("caixas", [])}
+    caixas = tuple(sorted(nomes_caixas, key=lambda c: (_ano_da_caixa(c), c)))
+    return sids_arma, sids_raro, caixas
+
+
 def _origem_do_item(nome: "str | None") -> "dict | None":
     """Caixa(s) e coleção de um item pelos arquivos do jogo, ou None.
 
@@ -5909,24 +5941,69 @@ def _origem_do_item(nome: "str | None") -> "dict | None":
     antiga para a mais nova -- o mesmo critério do /caixas, onde a skin
     conta em cada caixa que pode dá-la. Caixa, cápsula, adesivo e o que não
     está na base: None (a página mostra "—", nunca um nome chutado)."""
-    if not nome or cases.is_container(nome):
+    bruta = _origem_bruta(nome or "")
+    if bruta is None:
         return None
-    idx = _indice_origem()
-    chave = _skin_distinta(nome)
-    sids_arma = idx["armas"].get(chave) or set()
-    sids_raro = set() if sids_arma else (idx["raro"].get(chave) or set())
-    if not sids_arma and not sids_raro:
-        return None
-    cols = idx["colecoes"]
-    colecoes = [] if sids_raro else sorted(
+    sids_arma, sids_raro, caixas_en = bruta
+    cols = _indice_origem()["colecoes"]
+    colecoes = sorted(
         ({"sid": sid, "nome_en": cols[sid]["nome"], "nome": _nome_colecao(cols[sid]["nome"])}
          for sid in sids_arma if sid in cols and cols[sid]["nome"]),
         key=lambda c: c["nome_en"])
-    nomes_caixas = {cx for sid in (sids_arma or sids_raro) for cx in cols.get(sid, {}).get("caixas", [])}
-    caixas = [{"nome_en": cx, "nome": localize_name(cx)}
-              for cx in sorted(nomes_caixas, key=lambda c: (_ano_da_caixa(c), c))]
+    caixas = [{"nome_en": cx, "nome": localize_name(cx)} for cx in caixas_en]
     return {"colecoes": colecoes, "caixas": caixas, "raro": bool(sids_raro),
-            "sids": frozenset(sids_arma or sids_raro)}
+            "sids": sids_arma or sids_raro}
+
+
+def _origem_com_links(scan: "dict | None", nome: str) -> "dict | None":
+    """`_origem_do_item` com o link de cada caixa que tem página no site
+    (na coleta ou no catálogo); sem página, o nome vai sem link."""
+    origem = _origem_do_item(nome)
+    if not origem:
+        return None
+    na_coleta = {r.get("name") for r in (scan or {}).get("results") or []
+                 if isinstance(r, dict)}
+    for cx in origem["caixas"]:
+        tem_pagina = cx["nome_en"] in na_coleta
+        if not tem_pagina:
+            try:
+                tem_pagina = catalogo.item(cx["nome_en"]) is not None
+            except Exception:  # noqa: BLE001 -- sem banco: só sem link
+                tem_pagina = False
+        cx["url"] = url_for("item_detail", name=cx["nome_en"]) if tem_pagina else None
+    return origem
+
+
+def _corrigir_caixa_pela_origem(c: dict) -> None:
+    """Troca a caixa que a coleta deduziu por TRECHO do nome
+    (`cases.case_status`: "Sport Gloves" -> Glove Case) pela dos arquivos
+    do jogo (16/12, verdade de rótulo). Só exibição: a nota não muda.
+    Uma caixa só: rótulo e status dela. Várias caixas ou coleção sem
+    caixa: sem rótulo curto (a página do item lista todas). Arma, faca ou
+    luva fora da base: sem rótulo, nunca um palpite. Caixas, cápsulas e
+    adesivos ficam como vieram."""
+    nome = c.get("name") or ""
+    if not nome or cases.is_container(nome):
+        return
+    bruta = _origem_bruta(nome)
+    if bruta is None:
+        if " | " in nome or nome.startswith("★"):
+            if not nome.startswith(("Sticker", "Patch", "Charm", "Graffiti",
+                                    "Sealed Graffiti", "Music Kit")):
+                c["case_label"] = ""
+                c["case"] = None
+                c["case_retired_at"] = None
+        return
+    caixas = bruta[2]
+    if len(caixas) == 1:
+        st = cases.case_status(caixas[0])
+        c["case"] = caixas[0]
+        c["case_label"] = st.get("label") or caixas[0]
+        c["case_retired_at"] = st.get("retired_at")
+    else:
+        c["case"] = None
+        c["case_label"] = ""
+        c["case_retired_at"] = None
 
 
 def _skin_distinta(nome: str) -> str:

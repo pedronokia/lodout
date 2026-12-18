@@ -1169,6 +1169,12 @@ TEXTOS: "dict[str, str]" = {
     'Itens com nota': 'Scored items',
     'Skins no catálogo': 'Skins in catalog',
     'Histórico completo de coletas ({n})': 'Full collection history ({n})',
+    'Coleção': 'Collection',
+    'e mais {n} caixa': 'and {n} more case',
+    'e mais {n} caixas': 'and {n} more cases',
+    '{n} caixa': '{n} case',
+    '{n} caixas': '{n} cases',
+    'Pode sair de qualquer uma destas caixas (pelos arquivos do jogo), listadas da mais antiga para a mais nova.': 'Can drop from any of these cases (per the game files), listed from oldest to newest.',
 }
 
 # Páginas de texto (Método, FAQ, Glossário...): parágrafos inteiros,

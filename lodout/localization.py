@@ -75,6 +75,10 @@ _CASE_NAMES = {
     "Operation Broken Fang Case": "Caixa Operação Presa Quebrada",
     "Operation Riptide Case": "Caixa Operação Maré Vermelha",
     "Sealed Dead Hand Terminal": "Pacote Lacrado Terminal da Mão Morta",
+    "Sealed Genesis Terminal": "Pacote Lacrado Terminal Gênesis",
+    "Operation Breakout Weapon Case": "Caixa da Operação Breakout",
+    "Huntsman Weapon Case": "Caixa de Armas Caçador",
+    "Winter Offensive Weapon Case": "Caixa de Armas Ofensiva de Inverno",
     "Yellow Is": "Sim Amarelo",  # graffiti
 }
 
