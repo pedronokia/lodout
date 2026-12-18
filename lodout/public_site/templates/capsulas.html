@@ -95,11 +95,14 @@
 
     <div class="caixas-anos-barra" role="group" aria-label="{{ t('Filtrar por ano do Major') }}">
       <button type="button" class="caixas-ano-chip caixas-ano-ativo" data-filtro-ano="todos" aria-pressed="true">{{ t('Todos os anos') }}</button>
-      <button type="button" class="caixas-ano-chip" data-filtro-ano="2025" aria-pressed="false">2025</button>
-      <button type="button" class="caixas-ano-chip" data-filtro-ano="2024" aria-pressed="false">2024</button>
-      <button type="button" class="caixas-ano-chip" data-filtro-ano="2022" aria-pressed="false">2022</button>
-      <button type="button" class="caixas-ano-chip" data-filtro-ano="2021" aria-pressed="false">2021</button>
-      <button type="button" class="caixas-ano-chip" data-filtro-ano="legacy" aria-pressed="false">{{ t('Legacy (≤ 2019)') }}</button>
+      {#- Os anos saem das cápsulas da página (18/12): a lista fixa pulava
+          2023 e 2020. -#}
+      {% set _anos = (capsulas or [])|map(attribute='capsula_ano')|select|unique|sort(reverse=true)|list %}
+      {% for ano in _anos if ano >= 2020 %}
+      <button type="button" class="caixas-ano-chip" data-filtro-ano="{{ ano }}" aria-pressed="false">{{ ano }}</button>
+      {% endfor %}
+      {% if _anos|select('le', 2019)|list %}<button type="button" class="caixas-ano-chip" data-filtro-ano="legacy" aria-pressed="false">{{ t('Legacy (≤ 2019)') }}</button>{% endif %}
+      {% if (capsulas or [])|rejectattr('capsula_ano')|list %}<button type="button" class="caixas-ano-chip" data-filtro-ano="sem" aria-pressed="false">{{ t('Sem ano registrado') }}</button>{% endif %}
       <span class="caixas-contagem-viva" id="caixas-contagem-viva" aria-live="polite" hidden></span>
     </div>
 
@@ -128,8 +131,8 @@
               {% else %}
               <span class="caixas-selo caixas-selo-desc">{{ t('Adesivos') }}</span>
               {% endif %}
-              {% if c.capsula_ano %}<span class="caixas-meta-sep">{{ c.capsula_ano }}</span>{% endif %}
-              {% if c.reasons %}<span class="caixas-meta-sep">· {{ c.reasons[0]|motivo_fmt }}</span>{% endif %}
+              {% if c.capsula_ano %}<span class="caixas-meta-sep">{{ c.capsula_ano }}</span>{% else %}<span class="caixas-meta-sep">{{ t('sem ano registrado') }}</span>{% endif %}
+              {% set _motivo = motivo_da_nota(c) %}{% if _motivo %}<span class="caixas-meta-sep">· {{ _motivo|motivo_fmt }}</span>{% endif %}
               {% if c.empate_fmt %}<span class="caixas-meta-sep caixas-meta-empate" title="{{ t('Preço mínimo na revenda para empatar com a taxa de 15% da Steam.') }}">· {{ t('Empate {preco}', preco=c.empate_fmt) }}</span>{% endif %}
               {% if c.ref_buff163 %}<span class="caixas-meta-sep" title="{{ t('Referência global de liquidez') }}">· {{ t('Ref. global') }} {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}
             </span>

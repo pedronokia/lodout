@@ -995,7 +995,7 @@ TEXTOS = {
     'Calcular': 'Calculate',
     'Custo dos 10': 'Cost of the 10',
     'falta preço de algum item': 'some item has no price',
-    'Valor esperado da saída, já sem a taxa de {pct}%': 'Expected value of the outcome, after the {pct}% fee',
+    'Valor esperado da saída, já sem a taxa da Steam ({pct}% sobre o líquido)': 'Expected value of the outcome, after the Steam fee ({pct}% on the net amount)',
     'parcial': 'partial',
     'sem preço das saídas': 'no outcome prices',
     'Valor esperado menos o custo': 'Expected value minus cost',

@@ -88,7 +88,16 @@ def test_capsulas_esta_no_sitemap_rodape_e_guias(cliente):
     assert 'href="/capsulas"' in r_guias.get_data(as_text=True)
 
 
-def test_capsulas_tem_chips_de_major_e_js_com_desconto(cliente):
+def test_capsulas_tem_chips_de_major_e_js_com_desconto(cliente, monkeypatch):
+    # Os anos dos chips saem das cápsulas da página (18/12): sem cápsula de
+    # um ano, sem o chip dele.
+    from lodout import scan_store
+    caps = [{"name": nome, "category": "Cápsulas", "price": 5.0, "score": 50,
+             "pump_risk": {"level": "low"}, "case_label": "", "breakdown": []}
+            for nome in ("Austin 2025 Legends Sticker Capsule",
+                         "Boston 2018 Legends (Holo/Foil)")]
+    monkeypatch.setattr(scan_store, "load_last_scan",
+                        lambda *a, **k: {"ts": 1796750000.0, "results": caps})
     r = cliente.get("/capsulas")
     assert r.status_code == 200
     html = r.get_data(as_text=True)

@@ -552,7 +552,7 @@
        primeiro item. À vista ficam "Todas", as 3 maiores e a escolhida; o
        resto em "Mais categorias" (abre aberto se a escolhida estiver lá). #}
     {% macro aba(cat) -%}
-      <a class="aba-categoria" href="{{ url_categoria(cat) }}"{% if cat == categoria_sel %} aria-current="page"{% endif %}>{{ t("Autógrafos") if cat == "Cápsulas de autógrafo" else cat|trad }} <span class="aba-contagem">{{ contagem_abas.get(cat, 0)|milhar }}</span></a>
+      <a class="aba-categoria" href="{{ url_categoria(cat) }}"{% if cat == categoria_sel %} aria-current="page"{% endif %}>{{ t("Autógrafos") if cat == "Cápsulas de autógrafo" else (t("Caixas e pacotes") if cat == "Caixas" else cat|trad) }} <span class="aba-contagem">{{ contagem_abas.get(cat, 0)|milhar }}</span></a>
     {%- endmacro %}
     <nav class="abas-categoria-grupo" aria-label="{{ t('Categorias') }}">
       <div class="abas-categoria">

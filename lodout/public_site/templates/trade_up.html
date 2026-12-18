@@ -171,7 +171,7 @@
           <dd>{{ resultado.custo|reais if resultado.custo is not none else t('falta preço de algum item') }}</dd>
         </div>
         <div class="calc-res-linha calc-res-destaque">
-          <dt>{{ t('Valor esperado da saída, já sem a taxa de {pct}%', pct=taxa_pct) }}</dt>
+          <dt>{{ t('Valor esperado da saída, já sem a taxa da Steam ({pct}% sobre o líquido)', pct=taxa_pct) }}</dt>
           <dd>{% if resultado.valor_esperado is not none %}{{ resultado.valor_esperado|reais }}{% if resultado.parcial %} <span class="tradeup-parcial">{{ t('parcial') }}</span>{% endif %}{% else %}{{ t('sem preço das saídas') }}{% endif %}</dd>
         </div>
         {% if resultado.resultado_esperado is not none %}

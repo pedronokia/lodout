@@ -49,6 +49,11 @@
       <li>{{ t('Quando há preço, as lojas aparecem da mais barata para a mais cara, não pela comissão.') }}</li>
       <li>{{ t('O Lodout conta só o total de cliques nesses links (por loja, por dia e por item), sem saber quem clicou.') }}</li>
     </ul>
+    {% if lojas_parceiras %}
+    <p>{{ t('Lojas parceiras hoje:') }} <strong>{{ lojas_parceiras|join(', ') }}</strong>.</p>
+    {% else %}
+    <p>{{ t('Hoje nenhuma loja parceira está ativa.') }}</p>
+    {% endif %}
 
     <h2 class="secao-titulo">{{ t('Como uma loja entra como parceira') }}</h2>
     <p>{{ t('Uma loja só aparece no Lodout se:') }}</p>

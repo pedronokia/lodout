@@ -26,6 +26,7 @@
   function casaAno(anoNum) {
     if (anoAtual === "todos") return true;
     if (anoAtual === "legacy") return anoNum > 0 && anoNum <= 2019;
+    if (anoAtual === "sem") return !(anoNum > 0 && anoNum < 9999);
     var alvo = parseInt(anoAtual, 10);
     return isFinite(alvo) && anoNum === alvo;
   }

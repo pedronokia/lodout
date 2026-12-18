@@ -61,7 +61,7 @@
 
     <section class="caixas-resumo" aria-label="{{ t('Resumo das caixas') }}">
       <div class="caixas-kpi">
-        <span class="caixas-kpi-rotulo">{{ t('Total hoje') }}</span>
+        <span class="caixas-kpi-rotulo">{{ t('Caixas e pacotes hoje') if total_outras else t('Total hoje') }}</span>
         <strong class="caixas-kpi-val">{{ total_caixas }}</strong>
       </div>
       <div class="caixas-kpi">
@@ -79,7 +79,7 @@
       </div>
       {% endif %}
     </section>
-    {% if total_outras %}<p class="caixas-nota-outros texto-suave">{{ t('Outros pacotes: lembranças de campeonato, caixas de música e de grafite, patches e itens sem registro no drop semanal.') }}</p>{% endif %}
+    {% if total_outras %}<p class="caixas-nota-outros texto-suave">{{ t('Das {total}, {armas} são caixas de armas ({ativas} com drop ativo e {desc} descontinuadas) e {outras} são outros pacotes: lembranças de campeonato, caixas de música e de grafite, patches e itens sem registro no drop semanal.', total=total_caixas, armas=total_ativas + total_descontinuadas, ativas=total_ativas, desc=total_descontinuadas, outras=total_outras) }}</p>{% endif %}
 
     <section class="caixas-controles" aria-label="{{ t('Filtrar e ordenar caixas') }}">
       <div class="caixas-abas" role="group" aria-label="{{ t('Filtrar por status do drop') }}">

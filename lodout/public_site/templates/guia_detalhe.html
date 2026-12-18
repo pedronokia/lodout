@@ -1,4 +1,5 @@
 {% from "partials/_icons.html" import icone %}
+{% from "partials/_ui.html" import aviso %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
@@ -59,6 +60,12 @@
         {% endif %}
       </div>
     </header>
+
+    {% if guia.slug == 'mais-baratos-fora-da-steam' %}
+    {#- Aviso de afiliado no topo (18/12): a lista inteira é de lojas
+        parceiras, então o aviso vem antes dos preços, não no rodapé. -#}
+    {% call aviso("atencao", "guia-aviso-afiliado") %}<p>{{ th('As lojas deste guia são parceiras do Lodout: se você comprar pelos links, a loja paga uma comissão ao Lodout. O preço para você não muda, e a comissão não entra na nota nem na ordem da lista. Veja como funciona em <a href="{v1}">Transparência</a>.', v1=url_for('transparencia')) }}</p>{% endcall %}
+    {% endif %}
 
     {% if itens %}
     <section class="caixas-controles guia-ofertas-controles" aria-label="{{ t('Filtrar e ordenar lista') }}">
@@ -126,7 +133,7 @@
           </span>
           <span class="guia-item-info">
             <strong class="guia-item-nome" translate="no">{{ c.name_fmt|titulo_com_desgaste }}</strong>
-            <span class="guia-item-detalhe">{% if c.reasons %}{{ c.reasons[0]|motivo_fmt }}{% elif c.case_label %}{{ c.case_label|rotulo_caixa_curto(c.name) }}{% else %}{{ t('Sem fator em destaque') }}{% endif %}</span>
+            <span class="guia-item-detalhe">{% set _motivo = motivo_da_nota(c) %}{% if _motivo %}{{ _motivo|motivo_fmt }}{% elif c.case_label %}{{ c.case_label|rotulo_caixa_curto(c.name) }}{% else %}{{ t('Sem fator em destaque') }}{% endif %}</span>
           </span>
         </a>
         <div class="guia-item-metricas">

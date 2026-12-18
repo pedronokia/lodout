@@ -462,7 +462,7 @@ def _avaliar_inventario(steamid: str) -> dict:
     if status == steam_api.INV_PRIVATE:
         return {"erro": "private", "mensagem": "Este inventário está privado. Na Steam: Perfil → Editar perfil → Privacidade → Inventário: Público."}
     if status == steam_api.INV_EMPTY:
-        return {"erro": "empty", "mensagem": "O inventário não tem itens vendíveis no Mercado da Steam (CS2)."}
+        return {"erro": "empty", "mensagem": "O inventário não tem itens vendíveis no Mercado da Steam (Counter-Strike 2)."}
     if status == steam_api.INV_RATE_LIMITED:
         return {"erro": "steam_rate_limited", "mensagem": "A Steam não deixou ler o inventário agora. O Lodout tenta de novo sozinho de tempos em tempos; volte mais tarde."}
     if status == steam_api.INV_TIMEOUT:
@@ -772,6 +772,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["milhar"] = _milhar
     app.jinja_env.filters["preco_mono"] = _preco_mono
     app.jinja_env.filters["motivo_fmt"] = _motivo_fmt
+    app.jinja_env.globals["motivo_da_nota"] = _motivo_da_nota
     # Globais (não só contexto): macros importadas sem `with context`,
     # como as de _hero_base.html, também traduzem.
     app.jinja_env.globals.update(t=i18n.t, tn=i18n.tn, th=i18n.th)
@@ -2869,7 +2870,11 @@ def create_app() -> Flask:
 
     @app.route("/transparencia")
     def transparencia():
-        return render_template("transparencia.html")
+        # As lojas parceiras pelo nome (18/12, verdade de rótulo): as que
+        # têm código ativo neste servidor, na ordem em que aparecem no site.
+        return render_template(
+            "transparencia.html",
+            lojas_parceiras=[p["nome"] for p in afiliados.ativos()])
 
     @app.route("/novidades")
     def novidades():
@@ -3577,6 +3582,24 @@ def _variacao_pct_do_historico(hist: list) -> "float | None":
 
 
 _PONTOS_NO_FIM_RE = re.compile(r"\s*\(([+-]\d+(?:\.\d+)?)\)\s*$")
+
+
+def _motivo_da_nota(c: dict) -> "str | None":
+    """O motivo que combina com a nota, para a linha de uma lista (18/12,
+    verdade de rótulo): `reasons` só traz os fatores que SOMARAM pontos,
+    e uma cápsula com nota 0 mostrava "+10 pts". Nota fraca (< 45) mostra
+    o fator que mais tirou pontos (do extrato); as outras, o 1º motivo de
+    sempre. Nota fraca sem fator negativo: nenhum motivo."""
+    motivos = [m for m in (c.get("reasons") or []) if isinstance(m, str) and m]
+    nota = c.get("score")
+    if not isinstance(nota, (int, float)) or nota >= 45:
+        return motivos[0] if motivos else None
+    negativos = [b for b in (c.get("breakdown") or [])
+                 if isinstance(b, dict) and b.get("label")
+                 and isinstance(b.get("delta"), (int, float)) and b["delta"] < 0]
+    if not negativos:
+        return None
+    return min(negativos, key=lambda b: b["delta"])["label"]
 
 
 def _motivo_fmt(texto: "str | None") -> str:
