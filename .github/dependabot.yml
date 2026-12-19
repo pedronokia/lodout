@@ -1,3 +1,9 @@
+# Atualizações de versão 1x por mês desde jan/2027 (corte D de
+# plans/pending/actions-janeiro-2027.md; eram semanais): cada PR roda o
+# `tests` completo e gasta minutos do Actions com o repositório privado.
+# Os alertas e as correções de SEGURANÇA do Dependabot não dependem deste
+# agendamento: chegam assim que a falha é publicada (Settings -> Code
+# security).
 # Atualizações automáticas semanais de dependências e segurança.
 # Agrupadas por ecossistema pra evitar enxurrada de PRs pequenos.
 version: 2
@@ -5,8 +11,7 @@ updates:
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     open-pull-requests-limit: 3
     groups:
       python-runtime:
@@ -16,15 +21,13 @@ updates:
   - package-ecosystem: "pip"
     directory: "/tests/visual"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     open-pull-requests-limit: 2
 
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     open-pull-requests-limit: 2
     # A imagem roda a mesma versão do Python que a CI testa (tests.yml).
     # Trocar de versão (3.12 -> 3.13...) é decisão manual, feita junto com
@@ -36,8 +39,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     open-pull-requests-limit: 2
     groups:
       actions:
