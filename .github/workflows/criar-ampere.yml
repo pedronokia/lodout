@@ -1,4 +1,4 @@
-# Tenta criar a VM Ampere A1 (Always Free) quando rodado à mão
+# Tenta criar a VM Ampere A1 (Always Free) 2x por semana até conseguir
 # (23/11: a Oracle estava sem capacidade A1 em São Paulo; a tentativa manual
 # pelo painel dava "Capacidade insuficiente").
 #
@@ -12,9 +12,13 @@
 name: criar-ampere
 
 on:
-  # Só manual desde jan/2027 (corte A de plans/pending/actions-janeiro-2027.md,
-  # aprovado pelo usuário): era 1x por dia (~4,4 min por rodada, ~136 min/mês
-  # da franquia do Actions com o repositório privado). Para tentar, rode à mão.
+  schedule:
+    # 2x por semana (segunda e quinta) desde jan/2027, corte A ajustado pelo
+    # usuário em plans/pending/actions-janeiro-2027.md: era 1x por dia (~4,4
+    # min por rodada, ~136 min/mês da franquia do Actions com o repositório
+    # privado); assim fica ~40 min/mês e mantém a chance de pegar capacidade
+    # da Ampere em São Paulo. Para tentar já, rode à mão.
+    - cron: "41 3 * * 1,4"
   workflow_dispatch:
 
 permissions:
