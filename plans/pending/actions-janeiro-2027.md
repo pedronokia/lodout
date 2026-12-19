@@ -1,7 +1,10 @@
 # Franquia do GitHub Actions em janeiro de 2027
 
-Status: **proposta, aguardando aprovação do usuário**. Nenhum corte foi
-aplicado. Repositório segue privado, sem cartão.
+Status: **aprovado pelo usuário em 19/12** (cortes A–E, com A ajustado para
+2x por semana; teto de 25 publicações; F como regra do mês). Os cortes
+estão prontos no branch `claude/magical-bardeen-yppq5x` e vão ao ar no
+mesmo push da publicação 1 de janeiro. Repositório segue privado, sem
+cartão.
 
 ## Como os números foram medidos (19/12)
 
@@ -68,18 +71,19 @@ deploy ~2 = **~16 min**; planejado com **20 min** (falha ocasional, push só
 de imagens). Cabem **~49 publicações**; o teto proposto é bem menor:
 
 - **25 publicações no mês (~500 min), no máximo 6 por semana e 2 por dia.**
-- Com isso o mês fecha em ~1.120 min (56%) sem cortes, ou ~800 (40%) com
-  os cortes A–E abaixo.
+- Com isso o mês fecha em ~1.120 min (56%) sem cortes. **Com os cortes
+  aprovados (A em 2x por semana + B, C, D, E), fecha em ~840 min, ~42% da
+  franquia.**
 
-## 4. Cortes sem perda real (nenhum aplicado)
+## 4. Cortes sem perda real (aprovados em 19/12, prontos no branch)
 
 | # | Corte | Economia/mês | O que se perde |
 |---|---|---:|---|
-| A | criar-ampere: parar (ou 2x/semana) | 136 (ou ~96) | Menos tentativas de pegar a VM Ampere (as rodadas de dez. levam ~4,4 min, sinal de que ainda tentam criar). Dá para disparar à mão quando quiser. |
+| A | criar-ampere: 2x/semana (aprovado; parar economizaria 136) | ~96 | Menos tentativas de pegar a VM Ampere (as rodadas de dez. levam ~4,4 min, sinal de que ainda tentam criar). Dá para disparar à mão quando quiser. |
 | B | health-check: 6 h → 12 h | 62 | Queda do site percebida em até 12 h (em vez de 6). O `/status` e o Discord do worker seguem. |
 | C | tls-check: diário → semanal | 27 | Aviso de certificado até 7 dias depois; o Caddy renova sozinho 30 dias antes. |
 | D | Dependabot: semanal → mensal (atualizações de segurança continuam imediatas, são separadas) | ~100 | Atualizações de versão chegam 1x por mês. |
-| E | Cobertura mais rápida: `COVERAGE_CORE=sysmon` (Python 3.12) no passo do pytest | ~3–5 min por publicação, ~100 em 25 | Nada no resultado (mesma cobertura); precisa medir 1 rodada antes de confiar no número. |
+| E | Cobertura mais rápida: `COVERAGE_CORE=sysmon` (Python 3.12) no passo do pytest | ~3–5 min por publicação, ~100 em 25 | Nada no resultado. **Medido em 19/12** (suíte inteira, `-n 2`, local): 219 s → 143 s (−35%), relatório de cobertura idêntico arquivo por arquivo (16.705 linhas, 92%). Na CI o pytest leva 8–11,5 min; −35% dá ~3–4 min por publicação. |
 | F | Disciplina, sem mudar workflow: suíte local e imagens-base ANTES do push (regras 1 e 2) | até ~400 (em dez. foram 451 em falhas) | Nada. |
 | G | backup-offsite | 0 — **manter diário** | — |
 
@@ -90,8 +94,18 @@ tests e no imagens-base (5 rodadas substituídas, 26 min); deploy "pulado"
 não cobra. Não achei economia quebrada. O que custou caro foi o volume de
 pushes e as falhas, não um mecanismo desligado.
 
-Com A (parar) + B + C + D + E: automático cai para **~142 min/mês** e cada
-publicação para ~12 min.
+Com A (parar) + B + C + D + E o automático cairia para ~142 min/mês.
+**Decisão do usuário (19/12): A fica em 2x por semana (segunda e quinta,
+~40 min/mês, economia de ~96 em vez de 136) para manter a chance de pegar
+capacidade da Ampere em São Paulo.** Com isso o automático fica em
+**~182 min/mês** e cada publicação em ~12 min (com E). Previsão do mês:
+~42% da franquia.
+
+No tls-check semanal o aviso passou de 14 para 21 dias antes do
+vencimento, para chegar com pelo menos 14 dias de folga.
+
+**F é regra do mês, sem exceção:** suíte local e imagens-base antes de
+cada push no `main`.
 
 ## 5. Ordem das publicações de janeiro
 
@@ -112,8 +126,9 @@ publicação para ~12 min.
 
 ## 6. Regra prática para o mês
 
-- **Teto:** 6 publicações por semana, 2 por dia; meta de 25 no mês.
-- **Marcos de consumo** (contando de 01/01): 25% até 08/01, 50% até 15/01,
+- **Teto (aprovado em 19/12):** 25 publicações no mês, no máximo 6 por
+  semana e 2 por dia.
+- **Marcos de consumo (aprovados)**, contando de 01/01: 25% até 08/01, 50% até 15/01,
   75% até 23/01.
 - **Passou de 50% antes do dia 15:** congelar publicações que não são
   correção, aplicar os cortes ainda não aplicados (A, B, C), juntar tudo
