@@ -1,13 +1,17 @@
 name: tls-check
 
-# Roda 1x por dia e falha (vermelho na aba Actions, GitHub pode avisar
-# por e-mail) se o certificado TLS do site estiver a menos de 14 dias
-# de expirar -- o Caddy renova sozinho (ver README), mas "renova
+# Roda 1x por semana e falha (vermelho na aba Actions, GitHub pode avisar
+# por e-mail) se o certificado TLS do site estiver a menos de 21 dias
+# de expirar (eram 14 com a rodada diária; com a semanal, 21 garante que
+# o aviso chegue com pelo menos 14 dias de folga) -- o Caddy renova sozinho (ver README), mas "renova
 # sozinho" não é "nunca falha". Reaproveita o secret SITE_DOMAIN que o
 # deploy.yml já usa; não precisa de SSH nem de nenhum secret novo.
 on:
   schedule:
-    - cron: "0 12 * * *"
+    # Semanal (segunda) desde jan/2027, corte C de
+    # plans/pending/actions-janeiro-2027.md (era diário): o Caddy renova o
+    # certificado sozinho ~30 dias antes de vencer.
+    - cron: "0 12 * * 1"
   workflow_dispatch: {}
 
 permissions:
@@ -25,4 +29,4 @@ jobs:
         run: |
           set -euo pipefail
           dominio="${SITE_DOMAIN:-lodout.com}"
-          python3 scripts/check_tls_expiry.py "${dominio}" 14
+          python3 scripts/check_tls_expiry.py "${dominio}" 21
