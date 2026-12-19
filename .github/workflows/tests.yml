@@ -110,9 +110,16 @@ jobs:
       # o pytest-cov soma a cobertura dos dois processos. Mesmos testes e
       # mesmo mínimo; medido 796 s em série no Actions. O nome do passo é
       # lido pelo atalho "Só imagens-base" acima: não mude.
+      # COVERAGE_CORE=sysmon (jan/2027, corte E de
+      # plans/pending/actions-janeiro-2027.md): a cobertura usa o
+      # sys.monitoring do Python 3.12. Medido em 19/12 com a suíte inteira e
+      # `-n 2`: 219 s -> 143 s (-35%), relatório idêntico arquivo por arquivo
+      # (16.705 linhas, 92%). Mesmo mínimo de 90%.
       - name: python -m pytest -q
         if: steps.mudou.outputs.pytest == 'true'
         shell: bash
+        env:
+          COVERAGE_CORE: sysmon
         run: |
           set +e
           python -m pytest -q -n 2 -rfE --cov=lodout --cov-report=term:skip-covered --cov-fail-under=90 2>&1 | tee pytest.log
