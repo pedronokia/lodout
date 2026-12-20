@@ -599,6 +599,9 @@ def historico_combinado(name: str, dias: int = 30,
             "ts": s["ts"],
             "price": s["price"],
             "score": s["score"],
+            # Hora da coleta que deu a nota do dia (20/12): a página do item
+            # usa para marcar os dias tirados pela reserva.
+            "score_ts": s["_s_ts"] if s["_s_ts"] >= 0 else None,
             "motivos": s["motivos"],
         })
     return saida

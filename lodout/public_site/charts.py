@@ -183,6 +183,7 @@ def dual_history_chart_svg(
     rotulo_preco: str = "Preço",
     rotulo_nota: str = "Nota",
     rotulo_sem_coleta: str = "Sem coleta",
+    rotulo_reserva: str = "Nota sem a fila de encomendas",
     rotulos_x: int = 5,
     fonte_eixo: float = 10.0,
     id_grad: str = "grad-duplo-preco",
@@ -361,6 +362,7 @@ def dual_history_chart_svg(
     # Faixas interativas de tooltip (nativo <title>, 100% sem inline style)
     largura_faixa = max(8.0, plot_w / max(1, n - 1))
     alvos_partes = []
+    reserva_partes = []
     for i, pt in enumerate(pontos):
         cx = _x(i)
         partes_tip = [str(pt.get("label") or pt.get("day") or "")]
@@ -368,6 +370,8 @@ def dual_history_chart_svg(
             partes_tip.append(f"{rotulo_preco}: {price_formatter(float(pt['price']))}")
         if pt.get("score") is not None:
             partes_tip.append(f"{rotulo_nota}: {int(pt['score'])}")
+            if pt.get("reserva"):
+                partes_tip.append(rotulo_reserva)
         tip = _xml_escape(" · ".join(partes_tip))
         rx = max(pad_l, cx - largura_faixa / 2.0)
         rw = min(width - pad_r, cx + largura_faixa / 2.0) - rx
@@ -381,6 +385,13 @@ def dual_history_chart_svg(
             pontos_g.append(
                 f'<circle cx="{cx:.1f}" cy="{_y_nota(float(pt["score"])):.1f}" r="3" '
                 f'class="grafico-duplo-marcador grafico-duplo-ponto-nota"/>'
+            )
+        if pt.get("score") is not None and pt.get("reserva"):
+            # Dia tirado pela reserva (20/12): anel vazado em volta do ponto
+            # da nota, sempre visível; a legenda do gráfico explica.
+            reserva_partes.append(
+                f'<circle cx="{cx:.1f}" cy="{_y_nota(float(pt["score"])):.1f}" r="5.5" '
+                f'class="grafico-duplo-reserva"/>'
             )
         alvos_partes.append(
             f'<g class="grafico-duplo-alvo"><title>{tip}</title>'
@@ -410,5 +421,6 @@ def dual_history_chart_svg(
         f'<svg viewBox="0 0 {width} {height}" class="{css_class}" role="img" '
         f'aria-label="{label_esc}" focusable="false" xmlns="http://www.w3.org/2000/svg">'
         f'{defs_svg}{"".join(grade_partes)}{"".join(series_partes)}'
-        f'{"".join(eixos_partes)}{"".join(alvos_partes)}{"".join(lacunas_partes)}</svg>'
+        f'{"".join(eixos_partes)}{"".join(reserva_partes)}{"".join(alvos_partes)}'
+        f'{"".join(lacunas_partes)}</svg>'
     )

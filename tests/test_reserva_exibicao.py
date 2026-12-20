@@ -106,3 +106,44 @@ def test_ranking_diz_quantos_dias_ficaram_fora(client, monkeypatch, tmp_path):
     client.set_cookie("pref_idioma", "en")
     body = client.get("/ranking").data.decode("utf-8")
     assert "2 collection days without the buy order queue were left out of the average." in body
+
+
+def test_grafico_marca_o_dia_da_reserva_sem_mudar_a_nota():
+    from lodout.public_site import charts
+    pontos = [
+        {"day": "2026-12-17", "label": "17/12", "price": 2.0, "score": 70},
+        {"day": "2026-12-18", "label": "18/12", "price": 2.1, "score": 55, "reserva": True},
+        {"day": "2026-12-19", "label": "19/12", "price": 2.2, "score": 60},
+    ]
+    svg = charts.dual_history_chart_svg(pontos)
+    assert svg.count('class="grafico-duplo-reserva"') == 1
+    assert "18/12 · Preço: R$ 2,10 · Nota: 55 · Nota sem a fila de encomendas" in svg
+    assert "Nota: 70</title>" in svg and "Nota: 60</title>" in svg
+    sem = charts.dual_history_chart_svg([{k: v for k, v in p.items() if k != "reserva"}
+                                         for p in pontos])
+    assert "grafico-duplo-reserva" not in sem
+    assert "style=" not in svg
+
+
+def test_pagina_do_item_legenda_so_com_dia_de_reserva(client, monkeypatch, tmp_path):
+    nome = "AK-47 | Teste (Field-Tested)"
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": nome, "score": 60, "price": 10.0, "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": []}])
+    agora = notas_historico.time.time()
+    tss = [agora - d * DIA for d in range(4, -1, -1)]
+    for i, ts in enumerate(tss):
+        notas_historico.gravar_snapshot(
+            {"ts": ts, "items": [{"name": nome, "score": 50 + i, "position": 1}]},
+            agora=agora)
+    from urllib.parse import quote
+    url = "/item/" + quote(nome)
+    _reserva_em(monkeypatch, [])
+    body = client.get(url).data.decode("utf-8")
+    assert "Dia sem a fila de encomendas" not in body
+    assert "grafico-duplo-reserva" not in body
+    _reserva_em(monkeypatch, [tss[-2]])
+    body = client.get(url).data.decode("utf-8")
+    assert "Dia sem a fila de encomendas: nota incompleta" in body
+    assert "grafico-duplo-reserva" in body
+    assert "1 dia do gráfico teve nota sem a fila de encomendas" in body

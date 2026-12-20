@@ -209,6 +209,7 @@
           <div class="item-historico-legenda" aria-hidden="true">
             <span class="legenda-dupla legenda-dupla-preco"><span class="legenda-traco legenda-traco-preco"></span>{{ t('Preço (Steam)') }}</span>
             <span class="legenda-dupla legenda-dupla-nota"><span class="legenda-traco legenda-traco-nota"></span>{{ t('Nota') }}</span>
+            {% if n_dias_reserva %}<span class="legenda-dupla legenda-dupla-reserva"><span class="legenda-anel-reserva"></span>{{ t('Dia sem a fila de encomendas: nota incompleta') }}</span>{% endif %}
           </div>
           <div class="item-historico-resumo">
             {% if hist_resumo and hist_resumo.preco_min_fmt %}
@@ -219,6 +220,7 @@
             {% endif %}
           </div>
         </div>
+        {% if n_dias_reserva %}<p class="visualmente-oculto">{{ tn('{n} dia do gráfico teve nota sem a fila de encomendas, marcado com um anel.', '{n} dias do gráfico tiveram nota sem a fila de encomendas, marcados com um anel.', n_dias_reserva) }}</p>{% endif %}
         <div class="grafico-duplo-wrap">{{ grafico_duplo_svg|replace('class="grafico-duplo"', 'class="grafico-duplo grafico-duplo-largo"')|safe }}{{ grafico_duplo_compacto|default('')|safe }}</div>
         {% else %}
         <p class="status-muted item-historico-vazio">{{ t('Ainda estamos reunindo dias suficientes para o gráfico de {dias} dias deste item.', dias=periodo_hist) }}</p>

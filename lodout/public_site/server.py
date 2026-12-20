@@ -1447,6 +1447,13 @@ def create_app() -> Flask:
         periodo_hist = int(periodo_arg) if periodo_arg in ("7", "30", "90") else 30
         hist_pontos = notas_historico.historico_combinado(
             name, dias=periodo_hist, price_hist=hist)
+        # Dias cuja nota veio de coleta pela reserva (20/12): marcados no
+        # gráfico; o valor da nota não muda. Mesma marca do Ranking.
+        _reserva_ts = reserva.tempos()
+        for _p in hist_pontos:
+            _p["reserva"] = bool(_p.get("score") is not None
+                                 and reserva.foi_reserva(_p.get("score_ts"), _reserva_ts))
+        n_dias_reserva = sum(1 for _p in hist_pontos if _p["reserva"])
         precos_h = [p["price"] for p in hist_pontos if p.get("price") is not None]
         notas_h = [p["score"] for p in hist_pontos if p.get("score") is not None]
         preco_var_pct = None
@@ -1470,6 +1477,7 @@ def create_app() -> Flask:
             rotulo_preco=i18n.t("Preço"),
             rotulo_nota=i18n.t("Nota"),
             rotulo_sem_coleta=i18n.t("Sem coleta"),
+            rotulo_reserva=i18n.t("Nota sem a fila de encomendas"),
             aria_label=i18n.t(
                 "Histórico de preço e nota de {nome} nos últimos {dias} dias",
                 nome=item["name_fmt"], dias=periodo_hist,
@@ -1501,6 +1509,7 @@ def create_app() -> Flask:
             periodo_hist=periodo_hist,
             grafico_duplo_svg=grafico_duplo_svg,
             grafico_duplo_compacto=grafico_duplo_compacto,
+            n_dias_reserva=n_dias_reserva,
             hist_resumo=hist_resumo,
             preco_max_hist_fmt=preco_max_hist_fmt,
             outros_desgastes=outros_desgastes,

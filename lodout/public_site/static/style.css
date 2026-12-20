@@ -35195,3 +35195,22 @@ html body .calc-meta-val {
   color: var(--text-muted);
   white-space: nowrap;
 }
+
+/* ===== 20/12: dias da nota tirados pela reserva (sem a fila de
+   encomendas). Anel vazado em volta do ponto da nota, na cor neutra do
+   texto secundário: marca discreta, explicada pela legenda. ===== */
+.grafico-duplo-reserva {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.legenda-anel-reserva {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
