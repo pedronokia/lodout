@@ -199,6 +199,47 @@ executor próprio na Ampere.
 Remedição: semana de 13/12 ~16:00 UTC a 20/12, mesmo método, agendada
 (o paralelo vale a partir desta publicação, ~20:00 UTC de 13/12).
 
+#### Remedição (20/12, semana de 13/12 16:00 a 20/12 16:00 UTC)
+Mesmo método (rodadas por `created`, `runs/{id}/jobs`, cada job arredondado
+para o minuto de cima, jobs sem tempo pulados): 250 rodadas, **842 min**.
+
+| Workflow | Rodadas | Minutos |
+| --- | --- | --- |
+| tests | 83 | 640 |
+| imagens-base | 39 | 79 |
+| deploy | 81 | 66 |
+| health-check | 17 | 17 |
+| criar-ampere | 8 | 15 |
+| backup-offsite, tls-check, Dependabot | 23 | 25 |
+| **Total** | **250** | **842** |
+
+Por evento: push 592, workflow_dispatch 102, workflow_run 65, schedule 48,
+pull_request 25, dynamic 10. Por dia: 13/12 (desde 16:00) 107, **14/12 460,
+15/12 242**, 16/12 8, 17/12 6, 18/12 6, 19/12 9, 20/12 4.
+
+**Leitura: a semana não é comparável aos 1.260 da anterior.** A franquia
+de dezembro acabou em 15/12: de 16 a 20/12 as rodadas falham sem rodar
+(70 falhas na semana, 37 do `tests`, e todos os crons). Os 842 min são
+quase todos de 2,3 dias (13/12 16:00 a 15/12): **~350 min/dia, ~10.500 em
+30 dias, ~5x os 2.000** -- pior que a semana anterior (~158/dia), porque o
+volume subiu (14/12: 460 min).
+
+- `tests` por push no `main`: 77 rodadas. 72 de código: 534 min, mediana
+  9 min (o `-n 2` baixou de ~11,5 para ~9).
+- Pushes só de PNG: 5 (58 min). **Só 1 usou o atalho "Só imagens-base"
+  (2 min)**; os outros 4 rodaram tudo (13-15 min), porque o pytest do
+  commit anterior não tinha passado (cancelado ou com falha), e o atalho só
+  vale com o anterior verde.
+- `imagens-base`: 39 rodadas, 79 min (~2 min cada): barato.
+
+Próxima maior fatia: o pytest de cada push de código no `main` (~63% do
+total). O `-n 2` já está ligado. Cortes seguintes, todos no plano de janeiro
+(`plans/pending/actions-janeiro-2027.md`, aprovado em 19/12): (1) volume --
+teto de 25 publicações no mês, no máximo 6 por semana e 2 por dia;
+(2) `COVERAGE_CORE=sysmon` no passo do pytest (corte E, medido 219 s -> 143
+s local, mesma cobertura); (3) crons mais espaçados (cortes A-D). Projeção
+com o plano: ~42% da franquia. Nada pago, nenhum cartão.
+
 
 | Decisão | Escolha | Por quê |
 | --- | --- | --- |
