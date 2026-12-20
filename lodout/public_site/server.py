@@ -3053,6 +3053,9 @@ def create_app() -> Flask:
                 "nota_hoje_sem_fatores": bool(atual_scan) and atual_scan.get("breakdown") == [],
                 "tem_pagina": it["name"] in com_pagina,
                 **_icone_raridade(atual_scan),
+                # Selo "Dado limitado" / "Nota parcial" da nota de hoje (20/12),
+                # o mesmo da home: só diz o que falta, não muda nota nem ordem.
+                **_selo_da_nota_de_hoje(atual_scan),
             })
         itens_antigos = {it["name"]: it for it in (anterior or {}).get("items") or []}
         # Uma das duas fotos saiu pela reserva, sem a fila (11/12, pedido do
@@ -5450,6 +5453,18 @@ def _passa_filtros_steam(c: dict, exterior: "str | None",
     if versao and _versao_do_item(nome) != versao:
         return False
     return True
+
+
+def _selo_da_nota_de_hoje(r: "dict | None") -> dict:
+    """Campos do selo de dado (`partials/_selo_dado.html`) para um resultado
+    cru da coleta, sem passar pelo `_formatar_candidato` inteiro."""
+    selo = recommendations.selo_do_dado(r) if r else None
+    return {
+        "confianca_baixa": selo == "limitado",
+        "nota_parcial": selo == "parcial",
+        "dado_frases": (_frases_do_dado(r, recommendations.faltas_da_nota(r))
+                        if selo else []),
+    }
 
 
 def _frases_do_dado(c: dict, faltas: "list[str]") -> "list[str]":

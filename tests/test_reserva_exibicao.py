@@ -147,3 +147,25 @@ def test_pagina_do_item_legenda_so_com_dia_de_reserva(client, monkeypatch, tmp_p
     assert "Dia sem a fila de encomendas: nota incompleta" in body
     assert "grafico-duplo-reserva" in body
     assert "1 dia do gráfico teve nota sem a fila de encomendas" in body
+
+
+def test_ranking_mostra_nome_da_nota_e_selo_do_dado(client, monkeypatch, tmp_path):
+    """Polimento de 20/12: nota de hoje e média com o nome (forte/neutra/
+    fraca) e o selo de dado na linha, sem mudar ordem nem número."""
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "Completo", "score": 82, "price": 10.0, "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": []},
+        {"name": "Curto", "score": 40, "price": 5.0, "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": [],
+         "data_quality": {"n": 4}}])
+    agora = notas_historico.time.time()
+    for d in range(10, -1, -1):
+        notas_historico.gravar_snapshot(
+            {"ts": agora - d * DIA, "items": [
+                {"name": "Completo", "score": 82, "position": 1},
+                {"name": "Curto", "score": 40, "position": 2}]}, agora=agora)
+    body = client.get("/ranking?periodo=30").data.decode("utf-8")
+    assert "nota-rotulo-forte" in body or ">forte<" in body
+    assert "fraca" in body
+    assert "ranking-selo-dado" in body
+    assert "Dado limitado" in body
