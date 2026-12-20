@@ -257,6 +257,24 @@ def _copiar_ranking(res: dict) -> dict:
     return {**res, "itens": [dict(i) for i in res["itens"]]}
 
 
+def _fotos_da_reserva(conn, desde: float) -> "list[float]":
+    """Horas das fotos completas do período tiradas pela reserva (coleta
+    sem a fila de encomendas nem as vendas do dia). Mesma marca de régua do
+    teste para a frente (`reserva.foi_reserva`, folga de 15 min). Ler a
+    marca não pode derrubar o ranking: sem ela, nada é excluído."""
+    try:
+        from lodout.public_site import reserva
+        lista = reserva.tempos()
+    except Exception:  # pragma: no cover - leitura defensiva
+        _logger.warning("histórico da nota: marcas da reserva ilegíveis", exc_info=True)
+        return []
+    if not lista:
+        return []
+    tss = [r[0] for r in conn.execute(
+        "SELECT DISTINCT ts FROM pontos WHERE ts >= ?", (desde,)).fetchall()]
+    return [t for t in tss if reserva.foi_reserva(t, lista)]
+
+
 def ranking_consistente(dias: float, agora: "float | None" = None, top: int = 20) -> dict:
     """{"modo": "media"|"presenca"|None, "itens": [...], "coletas": n,
     "desde": ts}. Cada item: name, valor (nota média, ou % das coletas no
@@ -268,7 +286,16 @@ def ranking_consistente(dias: float, agora: "float | None" = None, top: int = 20
     1 foto/dia nos dias compactados), só para quem aparece em pelo menos
     `MIN_PRESENCA` dos dias com coleta. "presenca": antes disso, % das
     coletas do período em que o item esteve no Top 20 (dado que existe
-    desde o lançamento), desempate pela média da nota nessas vezes."""
+    desde o lançamento), desempate pela média da nota nessas vezes.
+
+    20/12 (pedido do usuário): no modo "media", as fotos tiradas pela
+    reserva ficam FORA da média, da contagem de coletas e dos dias com
+    coleta -- a nota delas sai sem a fila de encomendas e as vendas do
+    dia e não se compara com a das outras. `dias_reserva` diz quantos
+    dias do período tiveram foto da reserva e `fotos_reserva` quantas
+    fotos saíram; quem fica com presença de menos (abaixo de
+    `MIN_PRESENCA` dos dias que sobraram) sai da lista, sem número
+    inventado. Nada é apagado do banco."""
     usar_cache = agora is None
     agora_ts = time.time() if agora is None else agora
     _garantir_importado()
@@ -298,24 +325,35 @@ def ranking_consistente(dias: float, agora: "float | None" = None, top: int = 20
             dias_completos = (agora_ts - inicio_completo) / 86400 if inicio_completo else 0
             if dias_completos >= MIN_DIAS_COMPLETOS:
                 desde_media = max(desde, inicio_completo)
+                # Fotos da reserva fora da conta (20/12). Tabela temporária
+                # em vez de "NOT IN (?, ?, ...)": o período de 1 ano pode
+                # juntar centenas de fotos.
+                reserva_ts = _fotos_da_reserva(conn, desde_media)
+                conn.execute("CREATE TEMP TABLE IF NOT EXISTS fora_da_media (ts REAL PRIMARY KEY)")
+                conn.execute("DELETE FROM fora_da_media")
+                conn.executemany("INSERT OR IGNORE INTO fora_da_media (ts) VALUES (?)",
+                                 [(t,) for t in reserva_ts])
+                sem_reserva = "ts NOT IN (SELECT ts FROM fora_da_media)"
+                dias_reserva = len({int((t + fuso) // 86400) for t in reserva_ts})
                 dias_top = {n: d for n, d in conn.execute(
                     "SELECT name, COUNT(DISTINCT CAST((ts + ?) / 86400 AS INTEGER)) FROM pontos "
-                    "WHERE ts >= ? AND position <= 20 GROUP BY name",
+                    f"WHERE ts >= ? AND position <= 20 AND {sem_reserva} GROUP BY name",
                     (fuso, desde_media)).fetchall()}
                 coletas = (conn.execute(
-                    "SELECT COUNT(DISTINCT ts) FROM pontos WHERE completo = 1 AND ts >= ?",
+                    "SELECT COUNT(DISTINCT ts) FROM pontos WHERE completo = 1 AND ts >= ? "
+                    f"AND {sem_reserva}",
                     (desde_media,)).fetchone() or (0,))[0]
                 dias_com_coleta = (conn.execute(
                     "SELECT COUNT(DISTINCT CAST((ts + ?) / 86400 AS INTEGER)) FROM pontos "
-                    "WHERE completo = 1 AND ts >= ?",
+                    f"WHERE completo = 1 AND ts >= ? AND {sem_reserva}",
                     (fuso, desde_media)).fetchone() or (0,))[0]
-                linhas = conn.execute("""
+                linhas = conn.execute(f"""
                     SELECT name, AVG(media_dia), COUNT(*) FROM (
                         SELECT name,
                                CAST((ts + ?) / 86400 AS INTEGER) AS dia,
                                AVG(score) AS media_dia
                         FROM pontos
-                        WHERE completo = 1 AND ts >= ?
+                        WHERE completo = 1 AND ts >= ? AND {sem_reserva}
                         GROUP BY name, dia
                     )
                     GROUP BY name""", (fuso, desde_media)).fetchall()
@@ -326,7 +364,9 @@ def ranking_consistente(dias: float, agora: "float | None" = None, top: int = 20
                          if dias_com_coleta and d >= MIN_PRESENCA * dias_com_coleta]
                 itens.sort(key=lambda i: (-i["media"], -i["dias_no_top"], i["name"]))
                 resultado = {"modo": "media", "itens": itens[:top],
-                             "coletas": coletas, "desde": desde_media}
+                             "coletas": coletas, "desde": desde_media,
+                             "dias_reserva": dias_reserva,
+                             "fotos_reserva": len(reserva_ts)}
             else:
                 dias_top = {n: d for n, d in conn.execute(
                     "SELECT name, COUNT(DISTINCT CAST((ts + ?) / 86400 AS INTEGER)) FROM pontos "

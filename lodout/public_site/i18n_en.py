@@ -865,6 +865,8 @@ TEXTOS: "dict[str, str]" = {
     "{n} coletas": "{n} collections",
     "Média de {n} coleta desde {dia}.": "Average of {n} collection since {dia}.",
     "Média de {n} coletas desde {dia}.": "Average of {n} collections since {dia}.",
+    "{n} dia de coleta sem a fila de encomendas ficou fora da média.": "{n} collection day without the buy order queue was left out of the average.",
+    "{n} dias de coleta sem a fila de encomendas ficaram fora da média.": "{n} collection days without the buy order queue were left out of the average.",
     "{n} dia": "{n} day",
     "{n} dias": "{n} days",
     "{n} pedido": "{n} order",

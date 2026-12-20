@@ -3109,6 +3109,7 @@ def create_app() -> Flask:
             media_desconto_enc=media_desconto_enc,
             modo=consistente["modo"],
             coletas=consistente["coletas"],
+            dias_reserva=consistente.get("dias_reserva") or 0,
             desde=fmt.dia_mes_br(consistente["desde"]) if consistente.get("desde") else None,
             dias_minimos=notas_historico.MIN_DIAS_COMPLETOS,
             quando=scan_store.idade_txt(atual["ts"]) if atual else None,
