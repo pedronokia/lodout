@@ -8099,7 +8099,7 @@ def test_aviso_da_reserva_na_home_e_no_ranking(client, monkeypatch, tmp_path):
     _salva_scan(tmp_path, monkeypatch, [
         {"name": "A", "score": 40, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []}])
-    frase = "A última coleta não trouxe a fila de encomendas, que ficou indisponível."
+    frase = "A última coleta não trouxe a fila de encomendas nem as vendas do dia"
     scan_store.registrar_ciclo(1, 1.0, alvos=1, extras={"reserva": False})
     reserva.limpar_cache()
     assert frase not in client.get("/").data.decode("utf-8")
@@ -8108,9 +8108,15 @@ def test_aviso_da_reserva_na_home_e_no_ranking(client, monkeypatch, tmp_path):
     for url in ("/", "/ranking"):
         body = client.get(url).data.decode("utf-8")
         assert frase in body and 'class="aviso-reserva"' in body, url
+        # 20/12: a nota sai incompleta, não necessariamente mais baixa.
+        assert "notas estão incompletas" in body, url
+        assert "mais baixas que o normal" not in body, url
     # Em inglês, traduzido.
     client.set_cookie("pref_idioma", "en")
-    assert "did not include the buy order queue" in client.get("/").data.decode("utf-8")
+    corpo_en = client.get("/").data.decode("utf-8")
+    assert "did not include the buy order queue or the day" in corpo_en
+    assert "So scores are incomplete" in corpo_en
+    assert "lower than usual" not in corpo_en
     client.delete_cookie("pref_idioma")
     # A primeira coleta normal tira o aviso.
     scan_store.registrar_ciclo(1, 1.0, alvos=1, extras={"reserva": False})

@@ -971,7 +971,7 @@ TEXTOS: "dict[str, str]" = {
     "Comparar (até 3 itens)": "Compare (up to 3 items)",
 
     # Coleta pela reserva, sem a fila de encomendas (11/12)
-    "A última coleta não trouxe a fila de encomendas, que ficou indisponível. Por isso as notas estão mais baixas que o normal: a queda vem da falta desse dado, não do mercado. O aviso some quando a fila voltar.": "The latest collection did not include the buy order queue, which was unavailable. That is why scores are lower than usual: the drop comes from the missing data, not from the market. This notice goes away when the queue is back.",
+    "A última coleta não trouxe a fila de encomendas nem as vendas do dia, que ficaram indisponíveis. Por isso as notas estão incompletas: os fatores que dependem desses dados ficaram de fora, e a nota de hoje não se compara direto com a de dias com esses dados. O aviso some quando eles voltarem.": "The latest collection did not include the buy order queue or the day's sales, which were unavailable. So scores are incomplete: the factors that depend on that data were left out, and today's score does not compare directly with days that had it. This notice goes away when the data is back.",
     "A coleta de {quando} saiu sem a fila de encomendas, que estava indisponível. Por isso a nota dos dois dias não se compara: a mudança de nota não aparece aqui, e parte das entradas e saídas vem da falta desse dado, não do mercado.": "The {quando} collection came without the buy order queue, which was unavailable. So the scores of the two days don't compare: score changes are not shown here, and some of the entries and exits come from the missing data, not from the market.",
 
     # /avaliar - additional
