@@ -35264,3 +35264,8 @@ html body.pagina-ranking .ranking-selo-dado { flex-basis: 100%; }
 html body.pagina-ranking .tabela-top20 tbody tr:nth-child(-n+3) .ranking-pos-celular {
   color: var(--text, #E5E7EB);
 }
+/* A regra de 14/12 escondia a palavra na coluna da média; a nota com nome
+   vale também aqui (20/12). */
+html body.pagina-ranking table.tabela-top20 .celula-valor-ranking .nota-com-rotulo .nota-rotulo {
+  display: inline;
+}
