@@ -509,8 +509,16 @@ CAPTURAS = [
 _FORA_SEM_ANUNCIO = 'tr.linha-fora:has(input[name="anunciado"]:not(:checked))'
 
 
+def _selecionar_fora_sem_anuncio(pagina):
+    """A /conta mostra só a grade desde 15/12 (9d79e6bc): a tabela fica
+    escondida e as ações saem do painel do item escolhido na grade."""
+    idx = pagina.locator(_FORA_SEM_ANUNCIO).first.get_attribute("data-conta-idx")
+    pagina.locator(f'[data-conta-tile="{idx}"]').click()
+
+
 def _abrir_vendi(pagina):
-    pagina.locator(f"{_FORA_SEM_ANUNCIO} details[data-vendi] > summary").click()
+    _selecionar_fora_sem_anuncio(pagina)
+    pagina.locator('[data-insp-acao="vendi"]').click()
 
 
 def _confirmar_vendi(pagina):
@@ -520,7 +528,8 @@ def _confirmar_vendi(pagina):
 
 
 def _abrir_anuncio(pagina):
-    pagina.locator(f'{_FORA_SEM_ANUNCIO} input[name="anunciado"]').click()
+    _selecionar_fora_sem_anuncio(pagina)
+    pagina.locator('[data-insp-acao="anunciado"]').click()
 
 
 # nome -> (ação antes da foto, seletor do elemento ou None, página inteira)
