@@ -8,6 +8,25 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-21",
+        "titulo": "Coleta incompleta dita com clareza",
+        "itens": [
+            "O aviso de coleta incompleta agora diz a verdade: quando a coleta não traz a fila de encomendas nem as vendas do dia, as notas estão incompletas e não se comparam direto com as de dias completos.",
+            "Dias de coleta incompleta ficaram fora da média do Ranking de consistência, e a página diz quantos dias foram excluídos. Nenhum número é inventado.",
+            "No gráfico do item, dias de coleta incompleta ganham uma marca discreta, com legenda.",
+            "No Ranking, a nota de hoje e a média mostram forte, neutra ou fraca, e cada linha traz o selo de dado (Dado limitado ou Nota parcial), igual ao da página inicial.",
+            "Nenhum peso, nota, preço ou histórico gravado mudou nesta publicação.",
+        ],
+        "titulo_en": "Incomplete collections, said plainly",
+        "itens_en": [
+            "The incomplete-collection notice now says it plainly: when a collection brings neither the buy order queue nor the day's sales, scores are incomplete and are not directly comparable with complete days.",
+            "Incomplete-collection days are now left out of the consistency Ranking average, and the page says how many days were excluded. No number is made up.",
+            "On the item chart, incomplete-collection days get a discreet mark, with a legend.",
+            "On the Ranking, today's score and the average now show strong, neutral or weak, and each row carries the data seal (Limited data or Partial score), the same as on the home page.",
+            "No weight, score, price or recorded history changed in this release.",
+        ],
+    },
+    {
         "data": "2026-12-18",
         "titulo": "Rótulos que dizem a verdade",
         "itens": [
