@@ -36964,3 +36964,122 @@ html body .comparar-rotulo:not(#_),
 html body a.link-comparar:not(#_),
 html body main.pagina-item .item-veja-info:not(#_) { font-size: var(--fs-sm); }
 html body .comparar-rotulo:not(#_) { color: #C2C6D2; }
+
+/* Q1/Q2 (23/12). Ranking: nome, raridade e preço juntos, ao lado da
+   imagem (o preço ficava embaixo da imagem, longe do nome). */
+html body .tabela-top20 .ranking-item-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+html body .tabela-top20 .ranking-item-texto .ranking-item-sub:not(#_) { margin: 0; padding: 0; }
+/* Raridade escrita: o mesmo desenho (ponto + nome na cor da raridade) no
+   Top da home, no Ranking, no catálogo e no "Veja também". */
+html body .ranking-item-rar,
+html body .cartao-item-rar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--rar-cor, #9CA1B2) 55%, #FFFFFF);
+}
+html body .ranking-item-rar::before,
+html body .cartao-item-rar::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rar-cor, #9CA1B2);
+}
+/* Básico: o cinza da raridade é escuro demais para texto; o nome fica
+   num cinza claro de leitura (o ponto mantém a cor). */
+html body .raridade-basico .ranking-item-rar,
+html body .raridade-basico .cartao-item-rar,
+html body .raridade-basico .cartao-top-rar,
+html body .raridade-basico .item-veja-rar,
+html body .raridade-basico.item-veja-card .item-veja-rar { color: #D0D4DE; }
+
+/* Q1 (23/12). Catálogo da home: a skin ocupa a área do cartão (a imagem
+   de 122 px ficava solta num quadro de ~180 px), e o nome inteiro aparece
+   em até duas linhas, sem cortar. */
+@media screen and (min-width: 641px) {
+  html body .grade-cards > .cartao-item .cartao-item-imagem:not(#_) { min-height: 176px; padding: 26px 4px 10px; }
+  html body .grade-cards > .cartao-item .cartao-item-imagem-link:not(#_) { width: 100%; display: flex; align-items: center; justify-content: center; }
+  html body .grade-cards > .cartao-item .cartao-item-icon:not(#_) {
+    width: 100%;
+    height: 150px;
+    max-width: 100%;
+    max-height: 150px;
+    object-fit: contain;
+  }
+  html body .grade-cards > .cartao-item .cartao-item-nome:not(#_) {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    min-height: 2.4em;
+  }
+}
+@media screen and (max-width: 640px) {
+  html body ul.grade-cards > li.cartao-item:not(#_) { grid-template-columns: 76px minmax(0, 1fr) 40px 40px; }
+  html body ul.grade-cards > li.cartao-item .cartao-item-imagem-link:not(#_) {
+    width: 76px;
+    height: 76px;
+    background:
+      radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--rar-cor, #4B5268) 30%, transparent), transparent 72%),
+      #16171D;
+  }
+  html body ul.grade-cards > li.cartao-item .cartao-item-icon:not(#_) { width: 72px; height: 72px; max-width: 72px; max-height: 72px; }
+  html body ul.grade-cards > li.cartao-item .cartao-item-nome:not(#_) { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+}
+/* Q2. Selo de cima do cartão: com a raridade, o nome dela na cor dela. */
+html body .grade-cards .cartao-item-topo-meta[data-raridade]:not(#_) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: color-mix(in srgb, var(--rar-cor, #9CA1B2) 55%, #FFFFFF);
+  font-weight: 700;
+}
+html body .grade-cards .cartao-item-topo-meta[data-raridade]:not(#_)::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rar-cor, #9CA1B2);
+}
+html body .grade-cards .raridade-basico .cartao-item-topo-meta[data-raridade]:not(#_) { color: #D0D4DE; }
+/* Q3. Arma e desgaste (linha de cima do nome) também sem corte. */
+html body .grade-cards > .cartao-item .cartao-item-arma:not(#_),
+html body ul.grade-cards > li.cartao-item .cartao-item-arma:not(#_),
+html body ul.grade-cards > li.cartao-item .cartao-item-topo-meta:not(#_) { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* Q1 (23/12). Item: a skin ocupa o quadro (a imagem tem margem própria em
+   volta da arma; o quadro cresce e a coluna da imagem também). */
+@media screen and (min-width: 900px) {
+  html body main.pagina-item section.item-hero-unificado .item-hero-topo:not(#_) { grid-template-columns: minmax(0, 1fr) minmax(340px, 48%); }
+  html body main.pagina-item section.item-hero-unificado .item-hero-imagem:not(#_) { min-height: 360px; padding: 0; overflow: hidden; }
+  html body main.pagina-item section.item-hero-unificado .item-hero-imagem .hero-imagem-img:not(#_) {
+    width: 100%;
+    height: 400px;
+    max-width: 560px;
+    max-height: 400px;
+    margin: -20px 0;
+    object-fit: contain;
+  }
+}
+/* Veja também: a imagem usa a largura do cartão. */
+html body main.pagina-item .item-veja-imagem:not(#_) { height: 168px; }
+html body main.pagina-item .item-veja-imagem:not(#_) img { width: 100%; height: 168px; max-width: 100%; object-fit: contain; }
+@media screen and (max-width: 640px) {
+  html body main.pagina-item .item-veja-imagem:not(#_) { height: 120px; }
+  html body main.pagina-item .item-veja-imagem:not(#_) img { height: 120px; }
+  html body main.pagina-item section.item-hero-unificado .item-hero-imagem .hero-imagem-img:not(#_) { max-height: 200px; width: min(100%, 260px); }
+}
+/* "Mais informações" do Veja também: link de leitura, sem dourado. */
+html body main.pagina-item .item-veja-info:not(#_) { color: #D0D4DE; }
+html body main.pagina-item .item-veja-link:hover .item-veja-info:not(#_) { color: #FFFFFF; }
