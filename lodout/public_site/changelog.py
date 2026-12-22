@@ -8,6 +8,25 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-23",
+        "titulo": "Mais imagem, menos vão",
+        "itens": [
+            "Na página de cada item, a imagem ficou maior e chega antes, com o brilho da raridade junto dela, e a raridade aparece escrita em tamanho de leitura. Em \"Veja também\", cada cartão tem imagem maior e a raridade escrita.",
+            "No Top 20 da página inicial, no Ranking e em Caixas e Cápsulas, as miniaturas cresceram e ganharam um fundo com o tom da raridade, para a arma escura não sumir no preto. No computador, a raridade e os avisos ocupam o meio do cartão do Top 20, entre o nome e a nota.",
+            "Avaliar inventário, Entrar, Sobre e Novidades mostram as skins com as maiores notas da última coleta, com imagem, nome e nota, cada uma levando à página dela.",
+            "Cartões com a altura do próprio conteúdo no pódio do Ranking pelo celular, no exemplo de Avaliar inventário e nos benefícios de Entrar. O rodapé ficou mais curto no celular e com letra um pouco maior.",
+            "Metadados, \"Nota parcial\", legenda do gráfico e \"Comparar\" ficaram um pouco maiores e mais claros. Nenhuma nota, ordem, peso ou preço mudou.",
+        ],
+        "titulo_en": "More image, less empty space",
+        "itens_en": [
+            "On each item page the image is larger and loads earlier, with the rarity glow attached to it, and the rarity is written at reading size. In \"See also\", each card has a larger image and the rarity written out.",
+            "In the home Top 20, the Ranking and Cases and Capsules, thumbnails grew and got a background tinted by rarity, so dark weapons don't vanish into the black. On desktop, rarity and notices fill the middle of each Top 20 card, between the name and the score.",
+            "Evaluate inventory, Sign in, About and News show the skins with the highest scores from the latest collection, with image, name and score, each linking to its page.",
+            "Cards fit their content on the Ranking podium on phones, the Evaluate inventory example and the Sign in benefits. The footer is shorter on phones, with slightly larger text.",
+            "Metadata, \"Partial score\", the chart legend and \"Compare\" are a bit larger and lighter. No score, order, weight or price changed.",
+        ],
+    },
+    {
         "data": "2026-12-22",
         "titulo": "As skins em primeiro plano",
         "itens": [
