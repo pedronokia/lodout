@@ -36303,3 +36303,16 @@ html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-bai
 html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa.selo-nota-parcial::after {
   content: none;
 }
+/* D7. Altura reservada (content-visibility) igual à altura real, para a
+   página não mudar de tamanho enquanto se rola. O valor de
+   contain-intrinsic-size é a caixa de conteúdo: o recheio e a borda vêm
+   por fora. Medido em 22/12: cartão da home com 127 px no celular
+   (10+10 de recheio, 3 de borda) e 300 px no computador (7+7, 3); linha
+   do Ranking no celular com 215-254 px (12+12, 2); linha da lista da
+   home no celular com ~540 px (8+8, 2). */
+html body .grade-cards > .cartao-item { contain-intrinsic-size: auto 283px; }
+@media screen and (max-width: 640px) {
+  html body .grade-cards > .cartao-item { contain-intrinsic-size: auto 104px; }
+  html body table.tabela-top20.tabela-cards-mobile tbody tr { contain-intrinsic-size: auto 197px; }
+  html body table.tabela-candidatos.tabela-itens tbody tr { contain-intrinsic-size: auto 514px; }
+}
