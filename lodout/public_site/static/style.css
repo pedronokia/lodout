@@ -36193,3 +36193,35 @@ html body .ranking-composicao {
   margin: 0 0 14px;
   font-size: var(--fs-sm);
 }
+
+/* /novidades: estado da conferência dos arquivos (22/12). */
+html body dl.novidades-estado {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 12px 0 8px;
+  background: var(--border, #262936);
+  border: 1px solid var(--border, #262936);
+  border-radius: var(--raio, 8px);
+  overflow: hidden;
+}
+html body dl.novidades-estado > div { padding: 10px 14px; background: var(--surface, #191B22); }
+html body dl.novidades-estado dt {
+  margin: 0 0 2px;
+  font-size: var(--fs-2xs);
+  color: var(--text-muted, #9CA1B2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+html body dl.novidades-estado dd { margin: 0; font-size: var(--fs-sm); }
+html body .novidades-estado-valor {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-bright, #fff);
+  font-weight: 600;
+}
+html body .novidades-estado-atrasada { border-color: var(--warn, #E3A008); }
+html body .novidades-estado-regra { margin: 0 0 16px; font-size: var(--fs-xs); color: var(--text-muted, #9CA1B2); }
+@media screen and (max-width: 640px) {
+  html body dl.novidades-estado { grid-template-columns: minmax(0, 1fr); }
+}

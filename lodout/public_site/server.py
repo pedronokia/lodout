@@ -2963,6 +2963,14 @@ def create_app() -> Flask:
             arquivos_conferidos_txt=(
                 scan_store.idade_txt(conferido_ts)
                 if isinstance(conferido_ts, (int, float)) else None),
+            # Data e hora exatas da última conferência (22/12), horário de
+            # Brasília, e se ela passou de 2 dias (a página diz, sem esconder).
+            arquivos_conferidos_data=(
+                _data_hora_do_preco(conferido_ts)
+                if isinstance(conferido_ts, (int, float)) else None),
+            conferencia_atrasada=(
+                isinstance(conferido_ts, (int, float))
+                and time.time() - float(conferido_ts) > 48 * 3600),
         )
 
     @app.route("/ranking")

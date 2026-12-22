@@ -265,3 +265,17 @@ def test_ranking_diz_a_composicao_e_leva_as_skins(client, monkeypatch):
     body = client.get("/ranking").data.decode("utf-8")
     assert "Nesta lista: 15 caixas e cápsulas e 5 skins." in body
     assert "tipo=skins" in body.split('class="ranking-composicao', 1)[1].split("</p>", 1)[0]
+
+
+def test_novidades_diz_a_ultima_conferencia_e_o_que_o_silencio_significa(client, monkeypatch):
+    from lodout import gamedata
+    monkeypatch.setattr(gamedata, "load_state", lambda: {"checked_at": time.time() - 4 * 3600})
+    body = client.get("/novidades").data.decode("utf-8")
+    bloco = body.split('class="novidades-estado', 1)[1].split("</dl>", 1)[0]
+    assert "Última conferência dos arquivos" in bloco and "horário de Brasília" in bloco
+    assert re.search(r"\d{2}/\d{2}, \d{2}h\d{2}", bloco)
+    assert "não achou nada novo nos arquivos" in body
+    assert "novidades-estado-atrasada" not in body
+    monkeypatch.setattr(gamedata, "load_state", lambda: {"checked_at": time.time() - 72 * 3600})
+    body = client.get("/novidades").data.decode("utf-8")
+    assert "novidades-estado-atrasada" in body and "passou de 2 dias" in body
