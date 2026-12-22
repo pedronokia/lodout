@@ -36477,3 +36477,81 @@ html body.pagina-ranking article.podio-card .podio-palco .podio-imagem {
    reservados) e a página mudava de tamanho ao rolar. Com tão poucos
    cartões, o ganho do content-visibility não paga o pulo. */
 html body .grade-cards > .cartao-item { content-visibility: visible; contain-intrinsic-size: none; }
+
+/* V2. Cartões de ferramenta da home: título e texto à esquerda, botão à
+   direita, centralizado na altura; o cartão fica com a altura do texto e
+   os dois botões na mesma linha e com a mesma largura. */
+@media screen and (min-width: 641px) {
+  html body .home-ferramentas { align-items: stretch; }
+  html body .home-ferramentas > .home-ferramenta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "titulo botao" "texto botao";
+    align-items: center;
+    column-gap: 20px;
+    row-gap: 4px;
+    padding: 16px 20px;
+  }
+  html body .home-ferramentas > .home-ferramenta .home-ferramenta-titulo { grid-area: titulo; }
+  html body .home-ferramentas > .home-ferramenta .home-ferramenta-texto { grid-area: texto; margin: 0; max-width: none; }
+  html body .home-ferramentas > .home-ferramenta .botao-primario,
+  html body .home-ferramentas > .home-ferramenta .botao-contorno { grid-area: botao; min-width: 164px; }
+}
+@media screen and (max-width: 640px) {
+  html body .home-ferramentas > .home-ferramenta .botao-primario,
+  html body .home-ferramentas > .home-ferramenta .botao-contorno { min-width: 152px; }
+}
+
+/* V2. Cabeçalhos sem metade vazia.
+   /caixas: no computador, título e texto à esquerda e os atalhos numa
+   coluna à direita. /entrar: o texto usa a largura do quadro. /sobre:
+   título e descrição curta na mesma linha. */
+@media screen and (min-width: 900px) {
+  html body main.pagina-caixas > header.cabecalho-pagina {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "titulo meta" "texto meta";
+    grid-template-rows: auto 1fr;
+    column-gap: 32px;
+    align-items: start;
+  }
+  html body main.pagina-caixas > header.cabecalho-pagina > .titulo-pagina { grid-area: titulo; }
+  html body main.pagina-caixas > header.cabecalho-pagina > .descricao-pagina:not(#_) { grid-area: texto; max-width: 72ch; }
+  html body main.pagina-caixas > header.cabecalho-pagina > .guia-meta-barra {
+    grid-area: meta;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: center;
+    gap: 2px;
+    margin: 0;
+    padding: 0 0 0 24px;
+    border-left: 1px solid var(--border);
+  }
+  html body main.pagina-caixas > header.cabecalho-pagina > .guia-meta-barra > a { min-height: 34px; margin: 0; display: inline-flex; align-items: center; }
+  html body main.pagina-caixas > header.cabecalho-pagina > .guia-meta-barra .guias-atualizacao { order: 9; margin: 4px 0 0; }
+}
+html body main.entrar-painel > header.cabecalho-pagina > .descricao-pagina:not(#_) { max-width: none; }
+@media screen and (min-width: 641px) {
+  html body main.pagina-sobre > header.cabecalho-pagina {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 20px;
+    row-gap: 4px;
+  }
+  html body main.pagina-sobre > header.cabecalho-pagina > .titulo-pagina { width: auto; margin: 0; }
+  html body main.pagina-sobre > header.cabecalho-pagina > .descricao-pagina { margin: 0; }
+}
+
+/* V2. Gavetas do item em duas colunas no computador: fechadas, não sobra
+   mais a metade direita vazia; a que abre ocupa a linha inteira. */
+@media screen and (min-width: 900px) {
+  html body main.pagina-item .item-gavetas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    align-items: start;
+  }
+  html body main.pagina-item .item-gavetas > .item-gaveta { margin: 0; }
+  html body main.pagina-item .item-gavetas > .item-gaveta[open] { grid-column: 1 / -1; }
+}
