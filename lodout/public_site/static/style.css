@@ -35269,3 +35269,150 @@ html body.pagina-ranking .tabela-top20 tbody tr:nth-child(-n+3) .ranking-pos-cel
 html body.pagina-ranking table.tabela-top20 .celula-valor-ranking .nota-com-rotulo .nota-rotulo {
   display: inline;
 }
+
+/* ===== Home no celular: cartão compacto e horizontal (22/12) =====
+   Vídeo de tela do dono: cartão alto e vazio, muita rolagem para 12 itens.
+   No celular o cartão vira uma linha densa: imagem à esquerda, nome, preço e
+   selos no meio, nota à direita, estrela e comparar junto do nome. Só CSS:
+   mesmo HTML, mesmos dados, mesma ordem. "Mais informações" some no celular
+   porque a imagem e o nome já levam à mesma página. */
+@media screen and (max-width: 640px) {
+  html body ul.grade-cards,
+  html body .faixa-vitrine ul.grade-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-inline: 0;
+  }
+  html body ul.grade-cards > li.cartao-item {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) 40px 40px;
+    grid-template-areas:
+      "img meta  nota nota"
+      "img arma  nota nota"
+      "img nome  fav  comp"
+      "img preco fav  comp"
+      ".   alert alert alert";
+    column-gap: 10px;
+    row-gap: 0;
+    align-items: center;
+    min-height: 0;
+    height: auto;
+    padding: 10px 10px 10px 12px;
+  }
+  html body ul.grade-cards > li.cartao-item > .cartao-item-brilho { display: none; }
+  html body ul.grade-cards > li.cartao-item > .cartao-item-imagem,
+  html body ul.grade-cards > li.cartao-item > .cartao-item-corpo,
+  html body ul.grade-cards > li.cartao-item .cartao-item-rodape {
+    display: contents;
+  }
+  html body ul.grade-cards > li.cartao-item .cartao-item-imagem-link {
+    grid-area: img;
+    position: static;
+    width: 64px;
+    height: 64px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--raio, 8px);
+    background: rgba(255, 255, 255, 0.03);
+    align-self: center;
+  }
+  html body ul.grade-cards > li.cartao-item .cartao-item-icon,
+  html body ul.grade-cards > li.cartao-item .cartao-item-imagem-link .icone-item-placeholder {
+    position: static;
+    width: 60px;
+    height: 60px;
+    max-width: 60px;
+    max-height: 60px;
+    margin: 0;
+    transform: none;
+    object-fit: contain;
+  }
+  html body ul.grade-cards > li.cartao-item .cartao-item-topo-meta {
+    grid-area: meta;
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+    font-size: var(--fs-2xs);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html body ul.grade-cards > li.cartao-item .cartao-item-arma {
+    grid-area: arma;
+    margin: 0;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html body ul.grade-cards > li.cartao-item .cartao-item-nome {
+    grid-area: nome;
+    margin: 0;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html body ul.grade-cards > li.cartao-item .cartao-item-preco {
+    grid-area: preco;
+    margin: 2px 0 0;
+    min-height: 0;
+    height: auto;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  html body ul.grade-cards > li.cartao-item .cartao-item-nota-area {
+    grid-area: nota;
+    position: static;
+    justify-self: end;
+    align-self: start;
+    margin: 0;
+  }
+  html body ul.grade-cards > li.cartao-item .botao-favorito {
+    grid-area: fav;
+    position: static;
+    justify-self: center;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+  }
+  html body ul.grade-cards > li.cartao-item .cartao-item-comparar-alvo {
+    grid-area: comp;
+    position: static;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    inset: auto;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  html body ul.grade-cards > li.cartao-item .cartao-item-mais-info { display: none; }
+  html body ul.grade-cards > li.cartao-item .cartao-item-alertas {
+    grid-area: alert;
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+    margin: 6px 0 0;
+    inset: auto;
+  }
+  html body ul.grade-cards > li.cartao-item.cartao-item-catalogo {
+    grid-template-areas:
+      "img meta  nota nota"
+      "img arma  nota nota"
+      "img nome  nome nome"
+      "img preco preco preco"
+      ".   alert alert alert";
+  }
+}
