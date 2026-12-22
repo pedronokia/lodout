@@ -8,7 +8,7 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
-        "data": "2026-12-22",
+        "data": "2026-12-21",
         "titulo": "Página inicial de entrada e Ranking no celular",
         "itens": [
             "A página inicial abre com a promessa do Lodout e duas ferramentas à vista, sem abrir menu: Avaliar inventário (sem login, valor bruto e líquido) e a Calculadora de trade-up (contrato de 10 itens ou de 5 Ocultos para faca ou luva).",
