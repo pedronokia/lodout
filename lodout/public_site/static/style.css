@@ -36471,3 +36471,9 @@ html body.pagina-ranking article.podio-card .podio-palco .podio-imagem {
   html body.pagina-ranking article.podio-card .podio-palco { width: 76px; height: 76px; background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--rar-cor, #3B4050) 28%, transparent), transparent 74%), #131419; }
   html body.pagina-ranking article.podio-card .podio-palco .podio-imagem { width: 72px; height: 72px; max-width: none; max-height: none; }
 }
+
+/* D13. Os 12 cartões da home não adiam mais a renderização: a altura
+   real deles muda com o conteúdo (127 px em 22/12 contra os 104 px
+   reservados) e a página mudava de tamanho ao rolar. Com tão poucos
+   cartões, o ganho do content-visibility não paga o pulo. */
+html body .grade-cards > .cartao-item { content-visibility: visible; contain-intrinsic-size: none; }
