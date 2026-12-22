@@ -35918,3 +35918,13 @@ html body.pagina-ranking .podio-selo { display: flex; flex-wrap: wrap; gap: 6px;
 /* Barra de frequência do /ranking em tom claro neutro (22/12): dourado só
    na marca e no botão principal. */
 html body .frequencia-barra .frequencia-cheio { fill: var(--text, #E5E7EB); filter: none; }
+
+/* Bolinha do aviso "Próxima atualização" (22/12): no celular, a regra
+   antiga a punha a 17 px do topo, conta feita para 10 px de respiro; na
+   home o respiro é 6 px e ela ficava 6 px abaixo do texto. Na home o aviso
+   tem uma linha só: a bolinha fica no centro vertical, em toda largura,
+   como já era no computador. */
+html body .pagina-inicial p.status-coleta .status-coleta-ponto {
+  top: 50%;
+  transform: translateY(-50%);
+}
