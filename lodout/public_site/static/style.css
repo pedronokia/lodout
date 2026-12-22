@@ -35411,8 +35411,8 @@ html body.pagina-ranking table.tabela-top20 .celula-valor-ranking .nota-com-rotu
     grid-template-areas:
       "img meta  nota nota"
       "img arma  nota nota"
-      "img nome  nome nome"
-      "img preco preco preco"
+      "img nome  nome fav"
+      "img preco preco fav"
       ".   alert alert alert";
   }
 }
@@ -35478,4 +35478,16 @@ html body.pagina-ranking table.tabela-top20 .celula-valor-ranking .nota-com-rotu
     height: auto;
     max-width: none;
   }
+}
+
+/* Home (22/12): dourado só na marca e no botão principal ("Avaliar
+   inventário"). O "Ordenar por" ativo passa a neutro: fundo discreto e
+   linha clara, em toda largura. A aba de categoria ativa segue com o toque
+   dourado (decisão de 29/11, protegida por test_design_contract). */
+html body .seletor-ordenar a[aria-current="page"] {
+  background: var(--surface-2, #262833);
+  background-image: none;
+  color: var(--text, #E5E7EB);
+  box-shadow: inset 0 -2px 0 0 var(--text, #E5E7EB);
+  border-color: var(--border-strong, #343848);
 }
