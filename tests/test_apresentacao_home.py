@@ -227,3 +227,41 @@ def test_aba_com_nota_so_quando_conta_so_itens_com_nota(client, monkeypatch, tmp
     outra = client.get("/?q=item").data.decode("utf-8")
     abas = outra.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
     assert ">Todas <span" in abas
+
+
+def test_top_em_dois_grupos_mantem_itens_ordem_e_posicao(client, monkeypatch, tmp_path):
+    """22/12: o Top 20 aparece em "Skins" e "Caixas e cápsulas", com os
+    MESMOS 20 itens, na mesma ordem dentro de cada grupo e com a posição
+    real; abaixo das skins, as próximas skins da lista (21 em diante)."""
+    itens = []
+    for i in range(30):
+        nota = 99 - i
+        if i in (4, 9):
+            itens.append(_item(f"AK-47 | Skin {i} (Field-Tested)", nota))
+        elif i >= 20 and i % 2 == 0:
+            itens.append(_item(f"AWP | Depois {i} (Field-Tested)", nota))
+        else:
+            itens.append({**_item(f"Caixa Teste {i} Case", nota), "category": "Caixas",
+                          "is_container": True})
+    _cenario(tmp_path, monkeypatch, resultados=itens)
+    body = client.get("/").data.decode("utf-8")
+    sec = body.split('class="home-top-grupos"', 1)[1].split('id="todos-os-itens"', 1)[0]
+    skins, caixas = sec.split('id="titulo-top-caixas"', 1)
+    pos = lambda bloco: [int(p) for p in re.findall(r'class="cartao-top-pos"[^>]*>(\d+)<', bloco)]
+    assert "2 no Top 20" in skins and "18 no Top 20" in caixas
+    assert pos(skins) == [5, 10, 21, 23, 25, 27]
+    assert pos(caixas) == [p for p in range(1, 21) if p not in (5, 10)]
+    assert "Próximas skins da lista, fora do Top 20" in skins
+
+
+def test_ranking_diz_a_composicao_e_leva_as_skins(client, monkeypatch):
+    from lodout.public_site import notas_historico
+    itens = ([{"name": f"Caixa {i} Case", "valor": 90 - i, "media": 90 - i, "coletas": 10} for i in range(15)]
+             + [{"name": f"AK-47 | S{i} (Field-Tested)", "valor": 70 - i, "media": 70 - i, "coletas": 10}
+                for i in range(5)])
+    monkeypatch.setattr(notas_historico, "ranking_consistente",
+                        lambda dias, top=20: {"itens": [dict(i) for i in itens], "modo": "media",
+                                              "coletas": 10, "desde": time.time() - 9 * 86400})
+    body = client.get("/ranking").data.decode("utf-8")
+    assert "Nesta lista: 15 caixas e cápsulas e 5 skins." in body
+    assert "tipo=skins" in body.split('class="ranking-composicao', 1)[1].split("</p>", 1)[0]

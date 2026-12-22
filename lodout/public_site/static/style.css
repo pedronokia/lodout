@@ -36148,3 +36148,48 @@ html body main.pagina-caixas .caixas-selo-auto {
   html body main.pagina-guia-detalhe li.linha-container .cartao-item-desconto-loja { padding-block: 1px; line-height: 1.4; }
   html body .linha-container-nota { align-self: center; min-width: 44px; }
 }
+
+/* Top da home em dois grupos (22/12): skins e caixas/cápsulas lado a lado no
+   computador, cada grupo numa coluna com a posição real; no celular, um
+   grupo depois do outro. */
+html body .home-top-grupos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  align-items: start;
+}
+html body .home-top-grupo { min-width: 0; }
+html body .home-top-grupo-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-bright, #fff);
+}
+html body .home-top-grupo-n {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--text-muted, #9CA1B2);
+}
+html body .home-top-grupo-sub {
+  margin: 12px 0 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted, #9CA1B2);
+}
+html body ol.lista-top-hoje.lista-top-grupo { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 900px) {
+  html body .home-top-grupos { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+
+html body .ranking-composicao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 14px;
+  font-size: var(--fs-sm);
+}

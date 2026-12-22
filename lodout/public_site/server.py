@@ -102,6 +102,22 @@ _STATIC_DIR = Path(__file__).parent / "static"
 _TEMPLATES_DIR = Path(__file__).parent / "templates"
 
 _LIMIT_CANDIDATOS = 20
+
+# Mínimo de skins no grupo "Skins" do Top da home (22/12): se o Top 20 tiver
+# menos, entram as próximas skins da lista, com a posição real.
+_TOP_SKINS_MIN = 6
+
+
+def _eh_container_home(c: dict) -> bool:
+    """Caixa, cápsula, pacote ou terminal (filtro "Só skins" e grupos do Top)."""
+    low = (c.get("name") or "").lower()
+    return (
+        bool(c.get("is_container"))
+        or cases.is_container(c.get("name") or "")
+        or low.startswith("sealed ")
+        or "terminal" in low
+        or "package" in low
+    )
 # 12: fecha a grade da vitrine em 4, 3 e 2 colunas (com 10, a última
 # fileira de 4 colunas ficava com 2 cartões e 2 buracos).
 _PAGINA_TAMANHO = 12
@@ -1115,15 +1131,6 @@ def create_app() -> Flask:
         todos = ([c for c in sem_categoria if c.get("category") == categoria]
                  if categoria else sem_categoria)
         if so_skins_sel:
-            def _eh_container_home(c: dict) -> bool:
-                low = (c.get("name") or "").lower()
-                return (
-                    bool(c.get("is_container"))
-                    or cases.is_container(c.get("name") or "")
-                    or low.startswith("sealed ")
-                    or "terminal" in low
-                    or "package" in low
-                )
             todos = [c for c in todos if not _eh_container_home(c)]
         if desconto_sel:
             todos = [c for c in todos if _eh_desconto_curto(c)]
@@ -1276,10 +1283,27 @@ def create_app() -> Flask:
         # da 1ª página ganham formatação e ícone, sem ler histórico.
         home_entrada = pagina == 1 and sem_filtro_ativo
         top_hoje: list = []
+        top_skins: list = []
+        top_caixas: list = []
+        mais_skins: list = []
         if (home_entrada and ordenar == "nota" and dedup_ativo
                 and ver != "lista" and todos):
             top_hoje = todos[:_LIMIT_CANDIDATOS]
-            extras = top_hoje[len(candidatos_pagina):]
+            # Top em dois grupos (22/12, pedido do dono: "não passar impressão
+            # de site só de caixa"): os MESMOS 20, na mesma ordem e com a
+            # posição real, separados em skins e caixas/cápsulas. Abaixo das
+            # skins do Top, as próximas skins da lista (posição 21 em diante),
+            # até somar `_TOP_SKINS_MIN`. Nota, ordem e critério não mudam.
+            for pos, c in enumerate(top_hoje, start=1):
+                (top_caixas if _eh_container_home(c) else top_skins).append((pos, c))
+            falta = _TOP_SKINS_MIN - len(top_skins)
+            if falta > 0:
+                mais_skins = [(pos, c) for pos, c in
+                              enumerate(todos[_LIMIT_CANDIDATOS:], start=_LIMIT_CANDIDATOS + 1)
+                              if not _eh_container_home(c)][:falta]
+            na_pagina = {id(c) for c in candidatos_pagina}
+            extras = [c for c in top_hoje + [c for _p, c in mais_skins]
+                      if id(c) not in na_pagina]
             if extras:
                 _enriquecer_formatacao(extras)
                 _enriquecer_com_icone(extras)
@@ -1288,6 +1312,9 @@ def create_app() -> Flask:
             candidatos=candidatos_pagina,
             destaque_hero=destaque_hero,
             top_hoje=top_hoje,
+            top_skins=top_skins,
+            top_caixas=top_caixas,
+            mais_skins=mais_skins,
             home_entrada=home_entrada,
             scan=scan,
             resumo_do_dia=resumo_do_dia,
@@ -2978,6 +3005,15 @@ def create_app() -> Flask:
                 "itens": [it for it in consistente["itens"]
                           if _eh_caixa_ou_pacote(it.get("name") or "")][:20],
             }
+        # Composição do Top (22/12): com "Todos", uma linha diz quantas são
+        # caixas/cápsulas e quantas são skins, com o atalho para a aba Skins.
+        # Só conta; a ordem e a lista não mudam.
+        composicao_top = None
+        if tipo_sel == "todos" and consistente.get("itens"):
+            n_cx = sum(1 for it in consistente["itens"]
+                       if _eh_caixa_ou_pacote(it.get("name") or ""))
+            composicao_top = {"caixas": n_cx,
+                              "skins": len(consistente["itens"]) - n_cx}
         scan = scan_store.load_last_scan()
         por_nome_scan = {r["name"]: r for r in (scan or {}).get("results") or []}
         com_pagina = _nomes_com_pagina(scan)
@@ -3153,6 +3189,7 @@ def create_app() -> Flask:
             periodo_sel=periodo,
             periodos=_PERIODOS_CONSISTENCIA,
             tipo_sel=tipo_sel,
+            composicao_top=composicao_top,
             movimento=movimento,
             reserva_na_comparacao=reserva_na_comparacao,
             **quando_comp,

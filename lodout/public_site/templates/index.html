@@ -619,9 +619,32 @@
         <a class="home-secao-link" href="{{ url_for('ranking_page') }}">{{ t('Ver ranking') }} <span aria-hidden="true">→</span></a>
       </div>
       {% if frescor %}<p class="home-top-frescor{{ ' home-top-frescor-atrasada' if frescor.atrasada else '' }}"><span class="status-coleta-ponto" aria-hidden="true"></span><span>{{ rotulo_frescor(frescor) }}. {{ t('As maiores notas da lista, uma versão de cada skin.') }}</span></p>{% endif %}
-      <ol class="lista-top-hoje">
-        {% for c in top_hoje %}{{ cartao_top(c, loop.index) }}{% endfor %}
-      </ol>
+      {#- Dois grupos (22/12): os mesmos itens do Top, na ordem e com a posição
+          real; abaixo das skins do Top, as próximas skins da lista. -#}
+      <div class="home-top-grupos">
+        {% if top_skins or mais_skins %}
+        <section class="home-top-grupo" aria-labelledby="titulo-top-skins">
+          <h3 id="titulo-top-skins" class="home-top-grupo-titulo">{{ t('Skins') }} <span class="home-top-grupo-n">{{ tn('{n} no Top 20', '{n} no Top 20', top_skins|length, n=top_skins|length) }}</span></h3>
+          {% if top_skins %}<ol class="lista-top-hoje lista-top-grupo">
+            {% for pos, c in top_skins %}{{ cartao_top(c, pos) }}{% endfor %}
+          </ol>{% endif %}
+          {% if mais_skins %}
+          <p class="home-top-grupo-sub">{{ t('Próximas skins da lista, fora do Top 20') }}</p>
+          <ol class="lista-top-hoje lista-top-grupo">
+            {% for pos, c in mais_skins %}{{ cartao_top(c, pos) }}{% endfor %}
+          </ol>
+          {% endif %}
+        </section>
+        {% endif %}
+        {% if top_caixas %}
+        <section class="home-top-grupo" aria-labelledby="titulo-top-caixas">
+          <h3 id="titulo-top-caixas" class="home-top-grupo-titulo">{{ t('Caixas e cápsulas') }} <span class="home-top-grupo-n">{{ tn('{n} no Top 20', '{n} no Top 20', top_caixas|length, n=top_caixas|length) }}</span></h3>
+          <ol class="lista-top-hoje lista-top-grupo">
+            {% for pos, c in top_caixas %}{{ cartao_top(c, pos) }}{% endfor %}
+          </ol>
+        </section>
+        {% endif %}
+      </div>
     </section>
     <h2 id="todos-os-itens" class="home-secao-titulo home-todos-titulo">{{ t('Itens com nota') }}</h2>
     {% endif %}
