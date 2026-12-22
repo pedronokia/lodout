@@ -444,7 +444,12 @@
   var btnFecharPopover = document.getElementById("fechar-filtros-popover");
   var btnFiltroSpotlight = document.getElementById("spotlight-filtro-btn");
 
-  function alternarFiltros(forcar) {
+  // Botão que abriu o painel: no celular o do topo fica escondido e o foco
+  // precisa voltar ao "Filtros" da barra (diagnóstico de 22/12).
+  var gatilhoFiltros = null;
+
+  function alternarFiltros(forcar, gatilho) {
+    if (gatilho) gatilhoFiltros = gatilho;
     if (!detFiltros) {
       window.location.href = "/?abrir_filtros=1";
       return;
@@ -474,20 +479,26 @@
   }
 
   // Fechou com o foco lá dentro: ele volta para o botão que abriu.
+  function visivel(el) {
+    return !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  }
   function devolverFoco() {
-    if (btnFiltroTopo && detFiltros.contains(document.activeElement)) btnFiltroTopo.focus();
+    var ativo = document.activeElement;
+    if (ativo && ativo !== document.body && !detFiltros.contains(ativo)) return;
+    var alvo = [gatilhoFiltros, btnFiltroTopo, btnFiltroBarra].filter(visivel)[0];
+    if (alvo) alvo.focus();
   }
 
   if (btnFiltroTopo) {
     btnFiltroTopo.addEventListener("click", function (e) {
       e.preventDefault();
-      alternarFiltros();
+      alternarFiltros(undefined, btnFiltroTopo);
     });
   }
   if (btnFiltroBarra) {
     btnFiltroBarra.addEventListener("click", function (e) {
       e.preventDefault();
-      alternarFiltros();
+      alternarFiltros(undefined, btnFiltroBarra);
     });
   }
 
@@ -527,6 +538,7 @@
       if (e.key === "Escape" && detFiltros.open) {
         detFiltros.open = false;
         if (btnFiltroTopo) btnFiltroTopo.setAttribute("aria-expanded", "false");
+        if (btnFiltroBarra) btnFiltroBarra.setAttribute("aria-expanded", "false");
         devolverFoco();
       }
     });
