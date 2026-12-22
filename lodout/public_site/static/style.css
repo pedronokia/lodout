@@ -36112,3 +36112,39 @@ html body main.pagina-caixas .caixas-selo-auto {
   html body .linha-container-nota-num { font-size: var(--fs-lg); }
   html body .lista-containers-mais .botao-contorno { width: 100%; }
 }
+
+/* Cartão de /caixas e /capsulas mais baixo no celular (22/12): com dado
+   real ele tinha 165 px (selo, "N de M skins", Empate e Ref. global, preço e
+   desconto, cada um na sua linha). Nome e meta ao lado da imagem; Empate e
+   Ref. global numa linha só, em letra menor, na largura inteira; preço e
+   desconto na última linha. Nenhum número ou texto sai. */
+@media screen and (max-width: 640px) {
+  html body main.pagina-guia-detalhe ol.guia-lista-itens.lista-containers > li.card.guia-item-linha.linha-container {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "img nome nota"
+      "img meta nota"
+      "det det det"
+      "preco preco preco";
+    align-items: center;
+    row-gap: 3px;
+    column-gap: 10px;
+    min-height: 0;
+    padding: 8px 10px 8px 8px;
+  }
+  html body main.pagina-guia-detalhe li.linha-container .linha-container-texto { display: contents; }
+  html body main.pagina-guia-detalhe li.linha-container .linha-container-nome { grid-area: nome; align-self: end; line-height: 1.2; }
+  html body main.pagina-guia-detalhe li.linha-container .caixas-item-meta { grid-area: meta; align-self: start; gap: 1px 8px; line-height: 1.3; }
+  html body main.pagina-guia-detalhe li.linha-container .caixas-selo { padding: 0 6px; line-height: 1.45; }
+  html body main.pagina-guia-detalhe li.linha-container .linha-container-detalhes {
+    grid-area: det;
+    gap: 0 10px;
+    font-size: var(--fs-3xs, 0.6875rem);
+    line-height: 1.3;
+  }
+  html body .linha-container-imagem { grid-area: img; align-self: center; width: 40px; height: 40px; }
+  html body .linha-container-imagem img { width: 36px; height: 36px; }
+  html body main.pagina-guia-detalhe li.card.guia-item-linha.linha-container .guia-item-metricas.linha-container-preco { gap: 4px 10px; }
+  html body main.pagina-guia-detalhe li.linha-container .cartao-item-desconto-loja { padding-block: 1px; line-height: 1.4; }
+  html body .linha-container-nota { align-self: center; min-width: 44px; }
+}
