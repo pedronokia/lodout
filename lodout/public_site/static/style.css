@@ -36944,3 +36944,23 @@ html body footer.rodape a.rodape-autor-nome:not(#_):hover { color: #FFFFFF; }
   html body footer.rodape nav.rodape-nav .rodape-nav-grupo:not(#_) h2 { grid-column: 1 / -1; }
   html body footer.rodape nav.rodape-nav .rodape-nav-grupo:not(#_) a { border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 }
+
+/* P5 (23/12). Texto secundário um degrau maior e com mais contraste,
+   mantendo a hierarquia (continua menor e mais suave que nome e preço). */
+html body .selo-dado-botao .selo-dado-rotulo:not(#_),
+html body .selo-nota-parcial:not(#_) { font-size: var(--fs-xs); color: #C9CDD8; }
+html body .selo-nota-parcial.selo-dado-botao:not(#_) { border-color: rgba(201, 205, 216, 0.45); }
+html body .cartao-top-meta:not(#_),
+html body .cartao-item-arma:not(#_),
+html body.pagina-ranking .podio-arma:not(#_),
+html body .caixas-item-meta:not(#_) { font-size: var(--fs-sm); color: #C2C6D2; }
+html body.pagina-ranking .podio-dias:not(#_),
+html body .linha-container-detalhes:not(#_) { font-size: var(--fs-xs); color: #B4B9C6; }
+html body main.pagina-item .item-historico-legenda:not(#_) { font-size: var(--fs-sm); color: #C2C6D2; }
+html body main.pagina-item .item-historico-legenda-rodape:not(#_) { font-size: var(--fs-xs); color: #B4B9C6; }
+html body main.pagina-item .card-label:not(#_) { font-size: var(--fs-xs); color: #B4B9C6; }
+html body main.pagina-item .item-origem-linha:not(#_) { color: #C2C6D2; }
+html body .comparar-rotulo:not(#_),
+html body a.link-comparar:not(#_),
+html body main.pagina-item .item-veja-info:not(#_) { font-size: var(--fs-sm); }
+html body .comparar-rotulo:not(#_) { color: #C2C6D2; }
