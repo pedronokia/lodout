@@ -1530,7 +1530,9 @@ def create_app() -> Flask:
                 nome=item["name_fmt"], dias=periodo_hist,
             ),
         )
-        grafico_duplo_svg = charts.dual_history_chart_svg(hist_pontos, **_args_grafico)
+        # A calha do eixo é medida para o maior texto que o CSS dá ao
+        # gráfico largo (12 unidades, de 901 a 1099 px de tela; D4, 22/12).
+        grafico_duplo_svg = charts.dual_history_chart_svg(hist_pontos, fonte_eixo=12.0, **_args_grafico)
         # Celular (13/12): o desenho de 640 encolhia para ~110 px de altura a
         # 390 px, com o texto do eixo do tamanho de um título. A versão
         # compacta tem a proporção da tela do celular, 3 datas e texto na

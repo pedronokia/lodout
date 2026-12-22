@@ -29790,15 +29790,20 @@ html body .grafico-duplo .grafico-duplo-eixo-nota {
   fill: color-mix(in srgb, var(--positive) 55%, var(--text-muted));
 }
 html body .grafico-duplo .grafico-duplo-grade { stroke: var(--border); opacity: 0.55; }
+/* Tamanho em unidades do desenho para dar ~11 px na tela. Medido em 22/12
+   (diagnóstico, D4): o gráfico largo tem 559-818 px até 900 px de tela,
+   507-558 px de 901 a 1099 (o "Por quê" vai para o lado), 636-701 px de
+   1100 a 1439 e 778 px a partir de 1440. Antes a conta supunha que o
+   desenho crescia até ~1.100 px e o eixo saía com 6-7 px no computador. */
 html body .grafico-duplo-largo .grafico-duplo-eixo { font-size: 0.65625em; }
-@media (min-width: 900px) {
-  html body .grafico-duplo-largo .grafico-duplo-eixo { font-size: 0.46875em; }
+@media (min-width: 901px) {
+  html body .grafico-duplo-largo .grafico-duplo-eixo { font-size: 0.75em; }
 }
 @media (min-width: 1100px) {
-  html body .grafico-duplo-largo .grafico-duplo-eixo { font-size: 0.3875em; }
+  html body .grafico-duplo-largo .grafico-duplo-eixo { font-size: 0.65625em; }
 }
 @media (min-width: 1440px) {
-  html body .grafico-duplo-largo .grafico-duplo-eixo { font-size: 0.35em; }
+  html body .grafico-duplo-largo .grafico-duplo-eixo { font-size: 0.5625em; }
 }
 @media screen and (max-width: 640px) {
   html body .grafico-duplo-largo { display: none; }
