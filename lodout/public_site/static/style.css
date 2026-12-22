@@ -36253,3 +36253,18 @@ html body .home-top-grupos { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 @media (min-width: 901px) {
   html body ol.lista-top-hoje.lista-top-grupo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* D5. Ranking no celular: "Só com encomenda", "Cores da borda" e "Ver Top
+   20 de hoje" dividiam uma linha de 330 px e a legenda quebrava em 3
+   linhas. Os botões ficam inteiros e a fileira quebra entre eles. */
+@media screen and (max-width: 640px) {
+  html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca-dir {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca-dir > *,
+  html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca-dir .popover-legenda-toggle {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+}
