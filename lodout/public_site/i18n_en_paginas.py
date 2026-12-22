@@ -808,6 +808,8 @@ TEXTOS = {
     'Filtrar caixa...': 'Filter case...',
     'Ordenar caixas': 'Sort cases',
     'Maior nota': 'Highest score',
+    'nota': 'score',
+    'Maior nota da lista hoje': "Highest score on today's list",
     'Menor preço': 'Lowest price',
     'Mais antigas': 'Oldest first',
     '{n} de {m} skins acompanhadas': '{n} of {m} skins tracked',

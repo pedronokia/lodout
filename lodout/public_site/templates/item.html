@@ -124,7 +124,7 @@
         </div>
         {% if item.icon_url %}
         <div class="hero-imagem item-hero-imagem{{ ' ' ~ item.raridade_classe if item.raridade_classe else '' }}">
-          <img class="hero-imagem-img" src="{{ item.icon_url_2x or item.icon_url }}" srcset="{{ item.icon_url }} 240w, {{ item.icon_url_2x or item.icon_url }} 480w" sizes="(max-width: 640px) 180px, 260px" alt="" width="240" height="240" fetchpriority="high" decoding="sync">
+          <img class="hero-imagem-img" src="{{ item.icon_url_2x or item.icon_url }}" srcset="{{ item.icon_url }} 240w, {{ item.icon_url_2x or item.icon_url }} 480w" sizes="(max-width: 640px) 180px, 400px" alt="" width="240" height="240" fetchpriority="high" decoding="sync">
         </div>
         {% endif %}
       </div>
@@ -401,8 +401,9 @@
       </div>
       <ul class="item-veja-grid">
         {% for p in (itens_parecidos or [])[:4] %}
-        <li class="item-veja-card">
+        <li class="item-veja-card{{ ' ' ~ p.raridade_classe if p.raridade_classe else '' }}">
           <a class="item-veja-link" href="{{ url_for('item_detail', name=p.name) }}">
+            {% if p.icon_url %}<span class="item-veja-imagem" aria-hidden="true"><img src="{{ p.icon_url }}" srcset="{{ p.icon_url }} 1x, {{ p.icon_url_2x }} 2x" alt="" width="96" height="72" loading="lazy" decoding="async"></span>{% endif %}
             <div class="item-veja-topo">
               <span class="item-veja-motivo">{{ p.motivo_txt or t(p.motivo) }}</span>
               <span class="item-desgaste-nota nota-{{ p.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ p.score }}</span>

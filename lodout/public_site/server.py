@@ -5853,6 +5853,12 @@ def _itens_parecidos(scan: "dict | None", item: dict, limite: int = 4) -> "list[
         "score": int(r["score"]),
         "motivo": "Mesma coleção" if mesma_colecao else "Mesma arma",
         "motivo_txt": _motivo_txt(r, mesma_colecao),
+        # 22/12: imagem da skin no cartão (ícone já guardado pelo worker).
+        "icon_url": (url_for("icone_cache", hash_icone=r["icon"], v=3, tam=96)
+                     if r.get("icon") else None),
+        "icon_url_2x": (url_for("icone_cache", hash_icone=r["icon"], v=3)
+                        if r.get("icon") else None),
+        "raridade_classe": _raridade_classe(r),
     } for r, mesma_colecao in ordem[:limite]]
 
 

@@ -357,6 +357,21 @@
           <h1 class="home-tese-titulo">{{ th('Antes de comprar uma skin de <span class="sem-quebra">Counter-Strike 2</span>, entenda <span class="titulo-destaque">o preço dela</span>') }}</h1>
           <p class="home-tese-texto">{{ th('Nota explicada pra cada skin de <span class="sem-quebra">Counter-Strike 2</span>: preço, histórico e o porquê da nota, pra decidir compra e venda com dado, não no escuro.') }}</p>
         </div>
+        {% if home_entrada and destaque_hero and destaque_hero.icon_url %}
+        {#- 22/12 (pedido do dono): a skin protagonista ocupa a metade que
+            ficava vazia. Só a imagem e uma legenda factual (a maior nota da
+            lista de hoje), sem o antigo bloco "Destaque do dia". -#}
+        {% set _dh = destaque_hero %}
+        <a class="home-abertura-skin{{ ' ' ~ _dh.raridade_classe if _dh.raridade_classe else '' }}{{ _dh.raridade_classe|raridade_basico(_dh.name) }}" href="{{ url_for('item_detail', name=_dh.name) }}">
+          <span class="home-abertura-skin-brilho" aria-hidden="true"></span>
+          <img class="home-abertura-skin-img" src="{{ _dh.icon_url_2x or _dh.icon_url }}" alt="" width="360" height="270" fetchpriority="high" decoding="async">
+          <span class="home-abertura-skin-legenda">
+            <span class="home-abertura-skin-rotulo">{{ t('Maior nota da lista hoje') }}</span>
+            <span class="home-abertura-skin-nome" translate="no">{{ _dh.name_fmt|titulo_com_desgaste if _dh.name_fmt else _dh.name }}</span>
+            <span class="home-abertura-skin-dados"><span class="num">{{ _dh.price_fmt }}</span> · {{ t('nota') }} <span class="num">{{ _dh.score }}</span> {{ nota_rotulo_html(_dh.score) }}</span>
+          </span>
+        </a>
+        {% endif %}
         {% if not home_entrada %}
         <div class="acoes-principais home-acoes">
           <a class="botao-primario" href="{{ url_for('avaliar') }}">{{ t('Avaliar inventário') }}</a>
