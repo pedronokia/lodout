@@ -8133,3 +8133,21 @@ def test_aviso_da_reserva_na_home_e_no_ranking(client, monkeypatch, tmp_path):
     scan_store.registrar_ciclo(1, 1.0, alvos=1, extras={"reserva": False})
     reserva.limpar_cache()
     assert frase not in client.get("/ranking").data.decode("utf-8")
+
+
+def test_changelog_da_mais_nova_para_a_mais_antiga(client):
+    """22/12: o /changelog abre nas mudanças mais recentes, da mais nova para
+    a mais antiga (datas iguais ficam na ordem em que foram escritas), na
+    página em PT e EN e no RSS."""
+    from lodout.public_site import changelog
+    datas = [str(e["data"]) for e in changelog.ENTRADAS]
+    assert datas == sorted(datas, reverse=True)
+    for cookie in ("pt", "en"):
+        client.set_cookie("pref_idioma", cookie)
+        body = client.get("/changelog").data.decode("utf-8")
+        achadas = re.findall(r'<time datetime="(\d{4}-\d{2}-\d{2})"', body)
+        assert achadas[0] == datas[0]
+        assert achadas == sorted(achadas, reverse=True)
+    feed = client.get("/changelog.xml").data.decode("utf-8")
+    guids = re.findall(r'<guid isPermaLink="false">(\d{4}-\d{2}-\d{2})', feed)
+    assert guids == sorted(guids, reverse=True)
