@@ -36234,3 +36234,11 @@ html body .novidades-estado-regra { margin: 0 0 16px; font-size: var(--fs-xs); c
 @media screen and (max-width: 640px) {
   html body .grade-cards > .cartao-item { contain-intrinsic-size: auto 128px; }
 }
+/* D2. Página atual da paginação: o fundo era dourado translúcido e o
+   número escuro (do "fundo dourado leva texto escuro") sumia. Fundo
+   dourado cheio, como item ativo. */
+html body .paginacao-numero[aria-current="page"] {
+  background: var(--ouro);
+  border-color: var(--ouro);
+  color: var(--texto-sobre-ouro);
+}
