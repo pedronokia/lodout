@@ -4038,7 +4038,7 @@ def _rotulo_caixa(case_label: "str | None",
     if item_name and nome == item_name and resto:
         status, _, ano = resto.rstrip(")").partition(", ")
         status_limpo = status.strip().lower()
-        texto = i18n.t(_STATUS_PT.get(status_limpo, status[:1].upper() + status[1:]))
+        texto = i18n.traduzir(_STATUS_PT.get(status_limpo, status[:1].upper() + status[1:]))
         return f"{texto} · {ano}" if ano else texto
     if resto and i18n.ingles():
         interno = resto.rstrip(")")
@@ -4066,7 +4066,7 @@ def _rotulo_caixa_partes(case_label: "str | None",
     nome, _sep, resto = case_label.partition(" (")
     status, _, ano = resto.rstrip(")").partition(", ")
     status_limpo = status.strip().lower()
-    texto = i18n.t(_STATUS_PT.get(status_limpo, status[:1].upper() + status[1:])) if status else ""
+    texto = i18n.traduzir(_STATUS_PT.get(status_limpo, status[:1].upper() + status[1:])) if status else ""
     status_txt = f"{texto} · {ano}" if (texto and ano) else texto
     return ("" if (item_name and nome == item_name) else localize_name(nome)), status_txt
 

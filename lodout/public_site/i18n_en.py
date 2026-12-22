@@ -1405,11 +1405,22 @@ PADROES: "list[tuple[str, object]]" = [
     (r"(\d+)% abaixo do maior preço recente, se recuperando", "{0}% below the recent high, recovering"),
     (r"Muito negociado: ([\d.]+) vendas em 24h", "Heavily traded: {0} sales in 24h"),
     (r"Já em (\d+)% do maior preço já registrado", "Already at {0}% of the all-time high"),
+    # Motivos do alerta de alta (signals.pump_risk, motivo "Sinal de alerta:
+    # ..." / "Alerta de subida rápida: ..."; diagnóstico de 22/12).
+    (r"Em (\d+)% do maior preço já registrado", "At {0}% of the all-time high"),
+    (r"Subiu (-?\d+)% em 30 dias", "Up {0}% in 30 days"),
+    (r"Vendas da última semana ([\d.,]+)x acima do normal", lambda m: f"Last week's sales {m.group(1).replace(',', '.')}x above normal"),
+    (r"Sinal de alerta: (.+)", lambda m: "Warning sign: " + ", ".join(_traduzir(x) for x in m.group(1).split(", "))),
+    (r"Alerta de subida rápida: (.+)", lambda m: "Fast-rise alert: " + ", ".join(_traduzir(x) for x in m.group(1).split(", "))),
     (r"Está em (\d+)% do maior preço já registrado", "At {0}% of the all-time high"),
     (r"Preço abaixo de R\$ (\d+)", "Price below R$ {0}"),
     (r"Preço entre R\$ (\d+) e (\d+)", "Price between R$ {0} and {1}"),
     (r"Preço acima de R\$ (\d+)", "Price above R$ {0}"),
     (r"Descontinuada há (\d+) anosó", "Discontinued for {0} years"),
+    # Caixa com data de saída registrada (cases.py: "aposentada em D/M/A"),
+    # no selo da lista e no rótulo da caixa (diagnóstico de 22/12).
+    (r"Aposentada em (\d{2})/(\d{2})/(\d{4})", lambda m: "Retired " + _data_en(m.group(1), m.group(2), m.group(3))),
+    (r"aposentada em (\d{2})/(\d{2})/(\d{4})", lambda m: "retired " + _data_en(m.group(1), m.group(2), m.group(3))),
     # Selo "Dado limitado" / "Nota parcial" (server._frases_do_dado, 11/12).
     (r"Histórico de preço curto: (\d+) dias?, desde (\d{2})/(\d{2})/(\d{4})\.",
      lambda m: (f"Short price history: {m.group(1)} day{'' if m.group(1) == '1' else 's'}, since "
