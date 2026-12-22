@@ -938,7 +938,10 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   Rodapé de toda página: "Lodout — feito por nokia" (link do perfil da
   Steam), o e-mail, os links Sobre/Método/FAQ (grupo "Entenda") e
   Privacidade/Termos de uso/Transparência ("Mais") e a frase de
-  não-afiliação à Valve (`rodape-marca`). `/sobre` apresenta em prosa ("Sou
+  não-afiliação à Valve (`rodape-marca`). **O link de "nokia" para o perfil
+  da Steam fica (decisão do usuário, 22/12):** é escolha dele, gera
+  confiança e não expõe o nome real. Não é pendência; não tire nem
+  questione de novo. `/sobre` apresenta em prosa ("Sou
   o nokia, jogo Counter-Strike 2 e fiz o Lodout pensando na comunidade
   trader — pra decidir compra e venda de skin com dado, não no escuro.",
   frase exata do usuário), o que o
