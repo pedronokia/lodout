@@ -25,6 +25,8 @@
 #             as notas ao lado das da Steam de 27/11 e das do Skinstrack. Não
 #             grava scan nem ranking. Chave: segredo CSMARKETAPI_KEY.
 #   csmarket-estado -> cotação e gasto do último ciclo do CSMarketAPI.
+#   notas-diario -> (22/12) só leitura: falhas de gravação da foto diária
+#     das notas e quais dias têm foto.
 #   csmarket-disponivel -> (22/12) só leitura, sem chave e sem consulta:
 #             das listagens guardadas, quantas têm preço (`disponivel` e
 #             ask), a idade do dado da fonte e os ciclos de reserva.
@@ -83,7 +85,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, notas-diario]
         required: true
 
 permissions:
@@ -265,6 +267,38 @@ jobs:
               W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-worker-[0-9]+$' | head -1)
               echo "--- /admin/saude -> inventarios"
               sudo docker exec -u lodout "$W" python -c "import json; from lodout.public_site import leituras_inventario as l; print(json.dumps(l.resumo(14), ensure_ascii=False, indent=1, default=str))" | sed -E 's/[0-9]{17}/[id]/g'
+              exit 0
+            fi
+            if [ "$ACAO" = "notas-diario" ]; then
+              # (22/12) Só leitura: quem segurou o banco das notas quando a
+              # foto diária falhou e quais dias têm foto. Sem dado pessoal.
+              set +e +o pipefail
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-web-[0-9]+$' | head -1)
+              echo "--- errors.log: 'database is locked' e vizinhos"
+              sudo docker exec -u lodout "$W" sh -c 'cat /data/errors.log.1 /data/errors.log 2>/dev/null' | grep -n -E 'locked|histórico diário|histórico da nota' | tail -30
+              sudo docker exec -u lodout "$W" python -c "
+            import sqlite3, time, json
+            from lodout import _paths, scan_store
+            from lodout.public_site import notas_historico as nh
+            fmt = lambda t: time.strftime('%d/%m %H:%M:%S', time.gmtime(t)) + ' UTC'
+            s = scan_store.load_last_scan() or {}
+            print('scanner_last ts:', fmt(float(s.get('ts') or 0)), 'itens:', len(s.get('results') or []))
+            c = sqlite3.connect('file:' + str(nh._caminho()) + '?mode=ro', uri=True, timeout=30)
+            print('--- fotos completas (pontos) dos últimos 6 dias: hora e itens')
+            for ts, n in c.execute('SELECT ts, COUNT(*) FROM pontos WHERE completo=1 AND ts > ? GROUP BY ts ORDER BY ts', (time.time() - 6 * 86400,)):
+                print(' ', fmt(ts), n)
+            print('--- diario: dia (Brasília), itens, hora da coleta usada')
+            for d, n, ts in c.execute('SELECT day, COUNT(*), MAX(ts) FROM diario WHERE day >= ? GROUP BY day ORDER BY day', (time.strftime('%Y-%m-%d', time.gmtime(time.time() - 30 * 86400)),)):
+                print(' ', d, n, fmt(ts))
+            try:
+                h = json.load(open(str(_paths.DATA_DIR / 'scan_historico.json')))
+                cic = h if isinstance(h, list) else h.get('ciclos') or []
+                print('--- ciclos registrados (últimos 8):')
+                for x in cic[-8:]:
+                    print(' ', fmt(float(x.get('ts') or 0)), {k: x.get(k) for k in ('itens', 'alvos', 'duracao_s', 'reserva') if k in x})
+            except Exception as e:
+                print('scan_historico:', type(e).__name__)
+            "
               exit 0
             fi
             if [ "$ACAO" = "itens-ocultos" ]; then
