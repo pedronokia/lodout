@@ -170,3 +170,43 @@ def test_raio_unico_e_chanfro_so_na_marca():
     cores = ["#b0c3d9", "#4b69ff", "#8847ff", "#d32ce6", "#eb4b4b", "#e4ae39"]
     pos = [esp.index(c) for c in cores]
     assert pos == sorted(pos)
+
+
+def _bloco_destaque(body):
+    if 'class="home-abertura-skin' not in body:
+        return ""
+    return body.split('class="home-abertura-skin', 1)[1].split("</a>", 1)[0]
+
+
+def test_destaque_da_home_e_a_skin_de_maior_nota(client, tmp_path, monkeypatch):
+    """22/12: a caixa de nota 99 lidera a lista, mas o destaque é a 1ª SKIN
+    (na mesma ordem), com legenda, preço e nota dela. A ordem não muda."""
+    itens = _itens(3)
+    for it in itens:
+        it["icon"] = "abc123"
+    caixa = {"name": "Danger Zone Case", "score": 99, "price": 6.63,
+             "case_label": "", "pump_risk": {"level": "low"}, "breakdown": [],
+             "icon": "abc123", "is_container": True}
+    adesivo = {"name": "Sticker | Teste | Paris 2023", "score": 98, "price": 1.0,
+               "case_label": "", "pump_risk": {"level": "low"}, "breakdown": [],
+               "icon": "abc123"}
+    _salva(tmp_path, monkeypatch, [caixa, adesivo] + itens)
+    body = client.get("/").data.decode("utf-8")
+    bloco = _bloco_destaque(body)
+    assert "Skin de maior nota hoje" in bloco
+    assert "AK-47%20%7C%20Teste%200%20" in bloco and ">90<" in bloco
+    assert "R$ 10,00" in bloco
+    assert "Danger Zone" not in bloco and "Sticker" not in bloco
+    assert "Maior nota da lista hoje" not in body
+    # A lista continua com a caixa em 1º.
+    assert re.search(r'data-nome="([^"]+)"', body).group(1) == "Danger Zone Case"
+
+
+def test_sem_skin_com_nota_nao_ha_destaque(client, tmp_path, monkeypatch):
+    caixa = {"name": "Danger Zone Case", "score": 99, "price": 6.63,
+             "case_label": "", "pump_risk": {"level": "low"}, "breakdown": [],
+             "icon": "abc123", "is_container": True}
+    _salva(tmp_path, monkeypatch, [caixa])
+    body = client.get("/").data.decode("utf-8")
+    assert _bloco_destaque(body) == ""
+    assert "Skin de maior nota hoje" not in body

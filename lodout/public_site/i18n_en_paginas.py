@@ -809,7 +809,7 @@ TEXTOS = {
     'Ordenar caixas': 'Sort cases',
     'Maior nota': 'Highest score',
     'nota': 'score',
-    'Maior nota da lista hoje': "Highest score on today's list",
+    'Skin de maior nota hoje': "Today's highest-scored skin",
     'Sobre esta lista': 'About this list',
     'Menor preço': 'Lowest price',
     'Mais antigas': 'Oldest first',

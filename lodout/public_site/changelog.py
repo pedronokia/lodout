@@ -11,7 +11,7 @@ ENTRADAS = [
         "data": "2026-12-22",
         "titulo": "As skins em primeiro plano",
         "itens": [
-            "A página inicial mostra a skin de maior nota da lista ao lado da promessa, com o brilho da cor de raridade dela, o preço e a nota.",
+            "A página inicial mostra, ao lado da promessa, a skin de maior nota do dia (arma, faca ou luva; caixas e cápsulas ficam de fora), com o brilho da cor de raridade dela, o preço e a nota. Sem skin com nota, não há destaque.",
             "Na página do item, a imagem ficou maior e carrega primeiro; os números do resumo ficam alinhados na mesma linha; “Veja também” mostra a imagem de cada skin; e as gavetas de baixo ficam em duas colunas no computador.",
             "A cor de raridade aparece como uma faixa mais larga nos cartões e nas linhas do Ranking. Caixas e cápsulas ficam num cinza próprio (“Básico”), para não parecer erro.",
             "No Ranking, os avisos antes da tabela viraram um bloco só, com os mesmos textos, e o pódio tem a mesma ação nos três cartões. Avisos, metadados e cabeçalhos ficaram um pouco maiores e mais claros.",
@@ -22,7 +22,7 @@ ENTRADAS = [
         ],
         "titulo_en": "Skins up front",
         "itens_en": [
-            "The home page shows the list's highest-scored skin next to the headline, with the glow of its rarity color, its price and its score.",
+            "Next to the headline, the home page shows the day's highest-scored skin (a weapon, knife or gloves; cases and capsules are left out), with the glow of its rarity color, its price and its score. With no scored skin, there is no highlight.",
             "On the item page, the image is larger and loads first; the summary numbers line up on the same baseline; “See also” shows each skin's image; and the drawers at the bottom sit in two columns on computers.",
             "The rarity color shows as a wider band on cards and on Ranking rows. Cases and capsules get their own gray (“Base Grade”), so it doesn't look like a mistake.",
             "On the Ranking, the notices above the table became a single block, with the same text, and the podium has the same action on all three cards. Notices, metadata and headers got a little larger and lighter.",

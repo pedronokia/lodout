@@ -118,6 +118,26 @@ def _eh_container_home(c: dict) -> bool:
         or "terminal" in low
         or "package" in low
     )
+_CATEGORIAS_SKIN = frozenset({"Rifles", "Pistolas", "Facas", "Luvas", "SMGs"})
+_PREFIXOS_NAO_SKIN = ("sticker |", "patch |", "sealed graffiti |", "charm |",
+                      "music kit |", "stattrak™ music kit |")
+
+
+def _eh_skin_home(c: dict) -> bool:
+    """Skin de arma, faca ou luva (destaque da home, 22/12). Caixa, cápsula,
+    adesivo, patch, grafite, chaveiro e kit de música ficam de fora; agente
+    também, quando a categoria da coleta existe e não é de arma."""
+    if _eh_container_home(c):
+        return False
+    cat = c.get("category")
+    if cat:
+        return cat in _CATEGORIAS_SKIN
+    low = (c.get("name") or "").lower()
+    if low.startswith(_PREFIXOS_NAO_SKIN):
+        return False
+    return low.startswith("★") or " | " in low
+
+
 # 12: fecha a grade da vitrine em 4, 3 e 2 colunas (com 10, a última
 # fileira de 4 colunas ficava com 2 cartões e 2 buracos).
 _PAGINA_TAMANHO = 12
@@ -1273,9 +1293,17 @@ def create_app() -> Flask:
         # Tom deliberadamente factual ("nota mais alta", não "melhor" ou
         # "destaque") -- é uma leitura do dado, não uma recomendação (ver
         # AGENTS.md, "não promete retorno").
+        # 22/12 (pedido do dono): o destaque é sempre a SKIN de maior nota
+        # da lista (a 1ª skin na mesma ordem), não o item geral, que pode ser
+        # uma caixa. Sem skin com nota, sem destaque. Nada muda de ordem.
         destaque_hero = None
         if pagina == 1 and sem_filtro_ativo and ordenar == "nota" and candidatos_pagina:
-            destaque_hero = candidatos_pagina[0]
+            destaque_hero = next((c for c in todos if _eh_skin_home(c)
+                                  and c.get("score") is not None), None)
+            if destaque_hero is not None and all(
+                    c is not destaque_hero for c in candidatos_pagina):
+                _enriquecer_formatacao([destaque_hero])
+                _enriquecer_com_icone([destaque_hero])
         # Página de entrada (22/12, pedido do dono): na visão principal a
         # home abre com as duas ferramentas e o Top 20 de hoje, antes do
         # catálogo. O Top 20 são os 20 primeiros da MESMA lista (mesma
