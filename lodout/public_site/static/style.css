@@ -35738,3 +35738,183 @@ html body .cartao-top-selos {
   html body .cartao-top-imagem img { width: 44px; height: 44px; }
   html body .cartao-top-nome { font-size: var(--fs-sm); }
 }
+
+/* /ranking no celular (22/12, pedido do dono): pódio compacto e horizontal
+   como o cartão novo da home, resumo do topo em pilha (todos os números e
+   textos de antes, inclusive os dias fora da média) e as 20 linhas em
+   cartão legível. Ordem e números não mudam. Dourado só na marca. */
+html body.pagina-ranking .podio-selo { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+@media screen and (max-width: 640px) {
+  html body.pagina-ranking > main > p.ranking-base {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 14px;
+    line-height: 1.45;
+  }
+  html body.pagina-ranking > main > p.ranking-base > span { display: block; }
+
+  html body.pagina-ranking section.ranking-podio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  html body.pagina-ranking article.podio-card {
+    display: grid;
+    grid-template-columns: 30px 64px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "pos img meta nota"
+      "pos img nome nota"
+      "pos img preco nota"
+      ". . selo selo"
+      ". . btn btn";
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 2px;
+    padding: 10px 12px 10px 10px;
+    border-top-width: 1px;
+    border-left: 3px solid var(--rar-cor, #2A2D37);
+    border-radius: var(--raio, 8px);
+    min-height: 0;
+  }
+  html body.pagina-ranking article.podio-card .podio-topo,
+  html body.pagina-ranking article.podio-card .podio-info,
+  html body.pagina-ranking article.podio-card .podio-rodape { display: contents; }
+  html body.pagina-ranking .podio-medalha {
+    grid-area: pos;
+    align-self: center;
+    justify-self: center;
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-sm);
+    padding: 2px 4px;
+    min-width: 0;
+  }
+  html body.pagina-ranking .podio-nota {
+    grid-area: nota;
+    align-self: center;
+    justify-self: end;
+  }
+  html body.pagina-ranking .podio-nota .nota-com-rotulo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  html body.pagina-ranking .podio-palco {
+    grid-area: img;
+    width: 64px;
+    height: 64px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  html body.pagina-ranking .podio-palco .podio-imagem {
+    width: 60px;
+    height: 60px;
+    max-height: none;
+    object-fit: contain;
+    filter: none;
+  }
+  html body.pagina-ranking .podio-arma {
+    grid-area: meta;
+    font-size: var(--fs-2xs);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html body.pagina-ranking .podio-nome {
+    grid-area: nome;
+    font-size: var(--fs-md);
+    line-height: 1.25;
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  html body.pagina-ranking .podio-preco-bloco {
+    grid-area: preco;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
+    row-gap: 0;
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+  html body.pagina-ranking .podio-preco {
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-md);
+  }
+  html body.pagina-ranking .podio-dias { font-size: var(--fs-2xs); }
+  html body.pagina-ranking .podio-selo { grid-area: selo; margin: 6px 0 0; }
+  html body.pagina-ranking .podio-encomenda-btn {
+    grid-area: btn;
+    justify-self: start;
+    margin-top: 6px;
+    min-height: 36px;
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* As 20 linhas: item e nota de hoje em cima, nota média e dias no Top
+     20 lado a lado, encomenda na largura toda. */
+  html body.pagina-ranking table.tabela-top20 tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "item item hoje"
+      "media notop notop"
+      "enc enc enc";
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 10px;
+    padding: 12px;
+  }
+  html body.pagina-ranking table.tabela-top20 tbody tr > td { min-width: 0; padding: 0; margin: 0; }
+  html body.pagina-ranking table.tabela-top20 td.celula-item-top { grid-area: item; }
+  html body.pagina-ranking table.tabela-top20 td.celula-hoje {
+    grid-area: hoje;
+    position: static;
+    justify-self: end;
+    align-items: flex-end;
+  }
+  html body.pagina-ranking table.tabela-top20 td.celula-valor-ranking { grid-area: media; }
+  html body.pagina-ranking table.tabela-top20 td.celula-no-top {
+    grid-area: notop;
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+  }
+  html body.pagina-ranking table.tabela-top20 td.celula-encomenda { grid-area: enc; }
+  html body.pagina-ranking table.tabela-top20 td.celula-valor-ranking .nota-com-rotulo {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  html body.pagina-ranking table.tabela-top20 .ranking-item-preco,
+  html body.pagina-ranking table.tabela-top20 .nota-hoje-num {
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+  }
+  html body.pagina-ranking table.tabela-top20 .copiar-preco {
+    background: var(--surface-2, #262833);
+    border-color: var(--border-strong, #343848);
+    color: var(--text-bright, #fff);
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+    min-height: 40px;
+  }
+}
+/* Barra de frequência do /ranking em tom claro neutro (22/12): dourado só
+   na marca e no botão principal. */
+html body .frequencia-barra .frequencia-cheio { fill: var(--text, #E5E7EB); filter: none; }

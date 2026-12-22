@@ -166,6 +166,8 @@
           {% endif %}
           {% endif %}
         </div>
+        {% set _selo_podio = selo_dado(it, 'podio') %}
+        {% if _selo_podio|trim %}<span class="podio-selo">{{ _selo_podio }}</span>{% endif %}
         <div class="podio-rodape">
           <div class="podio-preco-bloco">
             {% if it.tem_preco_hoje %}
