@@ -13,6 +13,7 @@ import sys
 import threading
 import time
 
+from lodout.public_site import aquecimento
 from lodout.public_site.server import create_app
 
 
@@ -91,6 +92,11 @@ def vigiar_coleta(aplicacao, intervalo: float = 10.0, parar=None,
                     log.info("aquecimento: coleta nova")
                 aquecer(aplicacao, rotas)
                 ultima = chave
+            # O /readyz espera este 1º aquecimento (22/12): o teste
+            # pós-deploy abre a home já montada. Marcado também quando a
+            # coleta ainda não existe ou o aquecimento falhou, para nunca
+            # segurar o "pronto" além disso.
+            aquecimento.terminou()
         except Exception:  # pragma: no cover - o vigia nunca derruba o site
             log.warning("vigia da coleta falhou", exc_info=True)
         parar.wait(intervalo)
@@ -100,5 +106,6 @@ if "gunicorn" in sys.modules:
     configurar_log()
 app = create_app()
 if "gunicorn" in sys.modules:
+    aquecimento.comecou()
     threading.Thread(target=vigiar_coleta, args=(app,), name="aquecer",
                      daemon=True).start()

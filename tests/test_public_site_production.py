@@ -669,3 +669,62 @@ def test_vigiar_coleta_nao_cai_sem_arquivo(tmp_path, monkeypatch):
     monkeypatch.setattr(wsgi, "aquecer", _aquecer)
     wsgi.vigiar_coleta(object(), intervalo=0, parar=parar)
     assert len(chamadas) == 1  # aquece uma vez ao subir, mesmo sem coleta
+
+
+def test_readyz_espera_o_aquecimento_com_teto(monkeypatch, tmp_path):
+    """22/12: dois deploys de e7fe526f caíram porque o /readyz dizia pronto
+    antes do 1º aquecimento da home, e o teste pós-deploy abria a home junto
+    com ele (passava dos 15 s). Agora o /readyz espera o aquecimento, com
+    teto para nunca travar o deploy."""
+    from lodout.public_site import aquecimento, server
+
+    monkeypatch.setattr(server.db_backup, "_DB_PATH", tmp_path / "nao-existe.db")
+    monkeypatch.setattr(server.notas_historico, "_caminho", lambda: tmp_path / "nao-existe2.db")
+    app = server.create_app()
+    app.config["TESTING"] = True
+    c = app.test_client()
+    try:
+        # Sem aquecimento em andamento (testes, preview local): pronto.
+        aquecimento._reiniciar()
+        assert c.get("/readyz").status_code == 200
+
+        # Aquecendo: 503 com o motivo, até terminar.
+        aquecimento.comecou()
+        r = c.get("/readyz")
+        assert r.status_code == 503
+        assert r.get_json()["ready"] is False
+        assert "aquecendo a página inicial e o Ranking" in r.get_json()["motivos"]
+        aquecimento.terminou()
+        assert c.get("/readyz").get_json()["ready"] is True
+
+        # Teto: passado TETO_S sem terminar, responde pronto mesmo assim.
+        aquecimento.comecou(agora=100.0)
+        assert aquecimento.pronto(agora=100.0 + aquecimento.TETO_S - 1) is False
+        assert aquecimento.pronto(agora=100.0 + aquecimento.TETO_S) is True
+    finally:
+        aquecimento._reiniciar()
+
+
+def test_vigiar_coleta_marca_o_fim_do_primeiro_aquecimento(tmp_path, monkeypatch):
+    """O /readyz só libera depois que o vigia termina o 1º aquecimento --
+    também quando a coleta ainda não existe."""
+    import threading
+    from lodout import scan_store
+    from lodout.public_site import aquecimento, wsgi
+
+    monkeypatch.setattr(scan_store, "_DEFAULT_PATH", tmp_path / "nao-existe.json")
+    parar = threading.Event()
+    vistos = []
+
+    def _aquecer(app, rotas):
+        vistos.append(aquecimento.pronto(agora=0.0))  # ainda aquecendo
+        parar.set()
+
+    monkeypatch.setattr(wsgi, "aquecer", _aquecer)
+    try:
+        aquecimento.comecou(agora=0.0)
+        wsgi.vigiar_coleta(object(), intervalo=0, parar=parar)
+        assert vistos == [False]
+        assert aquecimento.pronto(agora=0.0) is True
+    finally:
+        aquecimento._reiniciar()

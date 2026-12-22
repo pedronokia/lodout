@@ -57,7 +57,7 @@ def localize_name(nome: str) -> str:
     caixa) ou, com a visita em inglês, o nome original do Mercado."""
     return (nome or "") if i18n.ingles() else _localize_name_pt(nome)
 from lodout.public_site import (
-    afiliados, backtest_diario, buscas, catalogo, changelog, charts, db_backup,
+    afiliados, aquecimento, backtest_diario, buscas, catalogo, changelog, charts, db_backup,
     discord_notify, encomenda,
     erro_stats, estaticos_minificados, fmt, guias, i18n, icon_cache, latencia,
     leituras_inventario,
@@ -1883,6 +1883,11 @@ def create_app() -> Flask:
                 finally:
                     if conn is not None:
                         conn.close()
+        # 22/12: logo depois de subir, espera o 1º aquecimento da home e do
+        # Ranking (com teto, ver `aquecimento.TETO_S`), para o teste
+        # pós-deploy não abrir a home junto com o aquecimento.
+        if not aquecimento.pronto():
+            motivos.append("aquecendo a página inicial e o Ranking")
         if motivos:
             return jsonify({"ready": False, "motivos": motivos}), 503
         return jsonify({"ready": True})
