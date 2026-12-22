@@ -25,6 +25,9 @@
 #             as notas ao lado das da Steam de 27/11 e das do Skinstrack. Não
 #             grava scan nem ranking. Chave: segredo CSMARKETAPI_KEY.
 #   csmarket-estado -> cotação e gasto do último ciclo do CSMarketAPI.
+#   csmarket-disponivel -> (22/12) só leitura, sem chave e sem consulta:
+#             das listagens guardadas, quantas têm preço (`disponivel` e
+#             ask), a idade do dado da fonte e os ciclos de reserva.
 #   memoria -> (12/12) só leitura: memória e swap por processo (dentro e
 #             fora dos containers), pressão de memória/CPU, tamanho dos
 #             arquivos em /data e o tempo da home e de um item medidos de
@@ -80,7 +83,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel]
         required: true
 
 permissions:
@@ -150,6 +153,28 @@ jobs:
             case "$ACAO" in csmarket-*)
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
+              if [ "$ACAO" = "csmarket-disponivel" ]; then
+                sudo docker exec -u lodout "$W" python -c "
+            import json, time, collections
+            from lodout import fonte_csmarket as f
+            lst = f._carregar_listagens(); agora = time.time()
+            print('listagens guardadas:', len(lst))
+            c = collections.Counter(); idade = collections.Counter(); busca = collections.Counter()
+            for n, l in lst.items():
+                if not isinstance(l, dict): c['invalida'] += 1; continue
+                ok = bool(l.get('disponivel') and l.get('ask'))
+                c['com_preco' if ok else ('sem_anuncio' if not l.get('disponivel') else 'sem_ask')] += 1
+                ts = l.get('ts'); bt = l.get('busca_ts')
+                h = (agora - float(ts)) / 3600 if isinstance(ts, (int, float)) else None
+                idade['sem ts' if h is None else ('<12h' if h < 12 else '<24h' if h < 24 else '<72h' if h < 72 else '72h+')] += 1
+                if isinstance(bt, (int, float)): busca[time.strftime('%d/%m %H', time.gmtime(bt))] += 1
+            print('situação:', dict(c)); print('idade do dado da fonte:', dict(idade))
+            print('buscadas por hora (UTC):', sorted(busca.items())[-8:])
+            e = f._ler_estado(); print('fonte_parada:', e.get('fonte_parada')); print('ultimo_ciclo:', e.get('ultimo_ciclo')); print('ultima_rodada_top:', e.get('ultima_rodada_top'))
+            r = f.tempos_de_reserva(); print('ciclos de reserva (últimos 12, UTC):', [time.strftime('%d/%m %H:%M', time.gmtime(t)) for t in r[-12:]])
+            "
+                exit 0
+              fi
               if [ "$ACAO" = "csmarket-comparar" ]; then
                 export LODOUT_CSMARKET_KEY="${CSMARKETAPI_KEY:-}"
                 sudo --preserve-env=LODOUT_CSMARKET_KEY docker exec -u lodout -e LODOUT_CSMARKET_KEY "$W" \
