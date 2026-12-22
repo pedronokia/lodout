@@ -1292,6 +1292,12 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   (day, name) impede linha repetida. Conferência só de leitura:
   `manutencao-vm` -> `notas-diario`. Dia sem coleta terminada no horário
   de Brasília (11/12) não tem foto, e não é falha.
+  **Pendente (publicado em 22/12, 6a91f078):** conferir com
+  `manutencao-vm` -> `notas-diario` a 1ª foto diária gravada com o código
+  novo, a da coleta de 23/12: o dia 2026-12-23 precisa aparecer com o
+  mesmo número de itens da coleta (~2.080, uma linha por item, sem
+  duplicar) e sem "database is locked" nem "falha ao gravar snapshot" no
+  log do web.
 
 - **VM de 1 GB no limite (12/12, `manutencao-vm` -> `memoria`, só leitura).**
   O web em produção roda com 1 processo e 8 linhas (`command:` em
