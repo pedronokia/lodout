@@ -1311,6 +1311,20 @@ if ("serviceWorker" in navigator) {
     }
   }
 
+  // Botão "Alerta" do topo do item: abre a gaveta e foca o campo. Fica
+  // antes do banner, que sai cedo quando não há alerta salvo (diagnóstico
+  // de 22/12: para quem nunca salvou um alerta, o botão só rolava até a
+  // gaveta fechada).
+  var btnAlerta = document.querySelector(".item-btn-alerta");
+  var gavetaAlerta = document.getElementById("gaveta-alerta");
+  if (btnAlerta && gavetaAlerta) {
+    btnAlerta.addEventListener("click", function () {
+      gavetaAlerta.open = true;
+      var campo = gavetaAlerta.querySelector("input");
+      if (campo) setTimeout(function () { campo.focus(); }, 150);
+    });
+  }
+
   // 2) Banner no topo quando algum alerta salvo dispara
   var banner = document.getElementById("banner-alertas-locais");
   if (!banner || !window.fetch) return;
@@ -1403,13 +1417,4 @@ if ("serviceWorker" in navigator) {
     })
     .catch(function () {});
 
-  var btnAlerta = document.querySelector(".item-btn-alerta");
-  var gavetaAlerta = document.getElementById("gaveta-alerta");
-  if (btnAlerta && gavetaAlerta) {
-    btnAlerta.addEventListener("click", function () {
-      gavetaAlerta.open = true;
-      var campo = gavetaAlerta.querySelector("input");
-      if (campo) setTimeout(function () { campo.focus(); }, 150);
-    });
-  }
 })();
