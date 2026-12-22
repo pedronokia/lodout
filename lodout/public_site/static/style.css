@@ -36880,3 +36880,67 @@ html body .skins-coleta-nota .num { font-family: var(--font-num); font-weight: 7
   html body main.pagina-novidades > .skins-coleta-coluna .skins-coleta-nome { align-self: end; }
   html body main.pagina-novidades > .skins-coleta-coluna .skins-coleta-nota { align-self: start; }
 }
+
+/* P4 (23/12). Alturas justas. */
+/* Pódio no celular: "Nota parcial" e o botão vão para a linha da imagem,
+   lado a lado (antes ficavam empilhados no centro, com o fundo vazio). */
+@media screen and (max-width: 640px) {
+  html body.pagina-ranking article.podio-card:not(#_) {
+    grid-template-areas:
+      "pos img meta nota"
+      "pos img nome nota"
+      "pos img preco nota"
+      "pos img pe pe";
+    row-gap: 3px;
+  }
+  /* Selo e botão dividem a mesma faixa: um à esquerda, outro à direita. */
+  html body.pagina-ranking article.podio-card:not(#_) .podio-selo { grid-area: pe; justify-self: start; align-self: center; margin: 2px 0 0; }
+  html body.pagina-ranking article.podio-card:not(#_) .podio-encomenda-btn { grid-area: pe; justify-self: end; align-self: center; margin-top: 2px; }
+  /* O botão de encomenda (com preço) é largo: fica na linha de baixo, do
+     lado da imagem, para não espremer o nome. */
+  html body.pagina-ranking article.podio-card:not(#_):has(button.podio-encomenda-btn, .copiar-preco.podio-encomenda-btn) {
+    grid-template-areas:
+      "pos img meta nota"
+      "pos img nome nota"
+      "pos img preco nota"
+      "pos img selo selo"
+      "pos img btn btn";
+  }
+  html body.pagina-ranking article.podio-card:not(#_):has(button.podio-encomenda-btn, .copiar-preco.podio-encomenda-btn) .podio-selo { grid-area: selo; }
+  html body.pagina-ranking article.podio-card:not(#_):has(button.podio-encomenda-btn, .copiar-preco.podio-encomenda-btn) .podio-encomenda-btn { grid-area: btn; justify-self: start; }
+}
+/* Exemplo do /avaliar: sem a altura mínima de 140 px que deixava ar em
+   cima e embaixo de cada número. */
+html body .resumo-cards.resumo-cards-exemplo > *:not(#_) { min-height: 0; padding: 14px 12px; justify-content: flex-start; gap: 6px; }
+/* Benefícios do /entrar: cada cartão com a altura do próprio texto. */
+html body ul.entrar-libera:not(#_) { align-items: start; }
+/* Rodapé: texto um degrau maior (13 -> 14 px; legal 12 -> 13 px), títulos
+   dos grupos e a assinatura sem dourado (dourado só na marca e no botão
+   principal; o item da página atual segue aceso). No celular, os links de
+   cada grupo em duas colunas, com a mesma área de toque, sem o vão de uma
+   lista longa. */
+html body footer.rodape .rodape-marca-texto:not(#_),
+html body footer.rodape .rodape-marca-detalhe:not(#_),
+html body footer.rodape .rodape-frescor:not(#_),
+html body footer.rodape .rodape-base:not(#_),
+html body footer.rodape nav.rodape-nav .rodape-nav-grupo a:not(#_) { font-size: var(--fs-sm); }
+html body footer.rodape .rodape-marca-texto:not(#_),
+html body footer.rodape .rodape-base:not(#_) { color: #B4B9C6; }
+html body footer.rodape nav.rodape-legal a:not(#_) { font-size: var(--fs-xs); }
+html body footer.rodape .rodape-nav-grupo h2:not(#_) {
+  color: #B4B9C6;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+html body footer.rodape a.rodape-autor-nome:not(#_) { color: var(--text, #F2F3F5); text-decoration: underline; text-underline-offset: 3px; }
+html body footer.rodape a.rodape-autor-nome:not(#_):hover { color: #FFFFFF; }
+@media screen and (max-width: 640px) {
+  html body footer.rodape nav.rodape-nav .rodape-nav-grupo:not(#_) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+  html body footer.rodape nav.rodape-nav .rodape-nav-grupo:not(#_) h2 { grid-column: 1 / -1; }
+  html body footer.rodape nav.rodape-nav .rodape-nav-grupo:not(#_) a { border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+}
