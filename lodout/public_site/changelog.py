@@ -8,7 +8,7 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
-        "data": "2026-12-23",
+        "data": "2026-12-22",
         "titulo": "Mais imagem, menos vão",
         "itens": [
             "Na página de cada item, a imagem ficou maior e chega antes, com o brilho da raridade junto dela, e a raridade aparece escrita em tamanho de leitura. Em \"Veja também\", cada cartão tem imagem maior e a raridade escrita.",
