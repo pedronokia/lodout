@@ -35632,6 +35632,7 @@ html body .cartao-top-pos {
 }
 html body .cartao-top-imagem {
   grid-area: img;
+  position: relative;
   width: 56px;
   height: 56px;
   display: grid;

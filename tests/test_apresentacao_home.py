@@ -279,3 +279,6 @@ def test_novidades_diz_a_ultima_conferencia_e_o_que_o_silencio_significa(client,
     monkeypatch.setattr(gamedata, "load_state", lambda: {"checked_at": time.time() - 72 * 3600})
     body = client.get("/novidades").data.decode("utf-8")
     assert "novidades-estado-atrasada" in body and "passou de 2 dias" in body
+    monkeypatch.setattr(gamedata, "load_state", lambda: {})
+    body = client.get("/novidades").data.decode("utf-8")
+    assert "Ainda sem conferência registrada" in body and "a conferência rodou" not in body
