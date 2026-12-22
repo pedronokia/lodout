@@ -108,6 +108,7 @@
     </div>
 
     {% if capsulas %}
+    <p class="lista-containers-legenda texto-suave">{{ th('<strong>Empate</strong>: o menor preço de revenda na Steam que cobre a taxa de 15%.') }}{% if tem_buff163 %} {{ th('<strong>Ref. global</strong>: preço de referência num mercado de skins fora da Steam com muito volume; o percentual diz quanto a Steam está acima ou abaixo dele.') }}{% endif %}</p>
     <ol class="guia-lista-itens caixas-lista lista-containers" id="caixas-lista" data-paginar="30">
       {% for c in capsulas %}
       {% call linha_container(c, c.capsula_tipo, c.name_fmt ~ ' ' ~ c.name ~ ' ' ~ (c.capsula_ano or ''), c.capsula_ano, loop.index <= 6) %}

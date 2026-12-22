@@ -1224,6 +1224,8 @@ TEXTOS.update({
     "Com nota": "With a score",
     "Mostrar mais": "Show more",
     "Mostrando {a} de {b}": "Showing {a} of {b}",
+    "<strong>Empate</strong>: o menor preço de revenda na Steam que cobre a taxa de 15%.": "<strong>Break-even</strong>: the lowest Steam resale price that covers the 15% fee.",
+    "<strong>Ref. global</strong>: preço de referência num mercado de skins fora da Steam com muito volume; o percentual diz quanto a Steam está acima ou abaixo dele.": "<strong>Global ref.</strong>: a reference price from a high-volume skin market outside Steam; the percentage shows how far above or below it Steam is.",
     "Top 20 de hoje": "Today's Top 20",
     "As maiores notas da lista, uma versão de cada skin.": "The highest scores on the list, one version of each skin.",
     "A maior nota de hoje": "Today's highest score",

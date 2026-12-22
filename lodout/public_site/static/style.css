@@ -36059,6 +36059,12 @@ html body .linha-container-nota-num {
 }
 html body .linha-container-nota .nota-rotulo { font-size: var(--fs-2xs); }
 html body .linha-container-nota .selo-sem-nota { font-size: var(--fs-2xs); text-align: center; }
+html body .lista-containers-legenda {
+  margin: 0 0 12px;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+html body .lista-containers-legenda strong { color: var(--text, #E5E7EB); font-weight: 600; }
 html body .lista-containers-mais {
   display: flex;
   flex-wrap: wrap;

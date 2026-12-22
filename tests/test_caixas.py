@@ -248,6 +248,20 @@ def test_linha_mostra_numero_e_faixa_da_nota_juntos(cliente, monkeypatch, rota, 
     assert 'data-paginar="30"' in html and 'id="caixas-ver-mais"' in html
 
 
+def test_legenda_explica_empate_e_ref_global_sem_nomear_fonte(cliente, monkeypatch):
+    itens = [{"name": "Kilowatt Case", "category": "Caixas", "price": 3.0, "score": 60}]
+    monkeypatch.setattr(server.scan_store, "load_last_scan", lambda: {"ts": 0, "results": []})
+    monkeypatch.setattr(server, "_candidatos_filtrados", lambda *a, **k: [dict(i) for i in itens])
+    monkeypatch.setattr(server, "_enriquecer_buff163_lista", lambda lista: True)
+    for cookie, empate, ref in (("pt", "<strong>Empate</strong>:", "<strong>Ref. global</strong>:"),
+                                ("en", "<strong>Break-even</strong>:", "<strong>Global ref.</strong>:")):
+        cliente.set_cookie("pref_idioma", cookie)
+        html = cliente.get("/caixas").get_data(as_text=True)
+        legenda = html.split('class="lista-containers-legenda', 1)[1].split("</p>", 1)[0]
+        assert empate in legenda and ref in legenda
+        assert "buff" not in legenda.lower()
+
+
 def test_mostrar_mais_so_nas_listas_paginadas():
     """O "Mostrar mais" do caixas.js só age com data-paginar: as listas dos
     guias, que usam o mesmo script, continuam inteiras."""
