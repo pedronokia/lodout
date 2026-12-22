@@ -140,6 +140,9 @@
 
     {# Pódio Top 3: só aparece quando há 3+ itens no ranking, dando destaque visual às líderes do período #}
     {% if lista|length >= 3 %}
+    {#- 22/12: a mesma ação nos três cartões. Copiar a encomenda só quando os
+        três têm a fila; senão, "Ver item" nos três. -#}
+    {% set _podio_enc = (not sem_coluna_encomenda) and (lista[:3]|selectattr('encomenda')|list|length == 3) %}
     <section class="ranking-podio" aria-label="{{ t('Top 3 do período') }}">
       {% for it in lista[:3] %}
       <article class="podio-card podio-pos-{{ it.position }}{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}{{ it.raridade_classe|raridade_basico(it.name) if it.raridade_classe else '' }}">
@@ -195,7 +198,7 @@
               {% if it.dias_no_top %}{{ tn('{n} dia', '{n} dias', it.dias_no_top) }} {{ t('no Top 20') }}{% else %}{{ t('Nota média do período') }}{% endif %}
             </span>
           </div>
-          {% if not sem_coluna_encomenda and it.encomenda %}
+          {% if _podio_enc %}
           <button type="button" class="podio-encomenda-btn" data-copiar-preco="{{ it.encomenda.copiar }}" title="{{ t('Copiar {valor} para colar na encomenda da Steam.', valor=it.encomenda.copiar) }}">{{ t('Encomenda {valor}', valor=it.encomenda.valor_fmt) }}</button>
           {% elif it.tem_pagina %}
           <a class="podio-encomenda-btn" href="{{ url_for('item_detail', name=it.name) }}">{{ t('Ver item') }}</a>

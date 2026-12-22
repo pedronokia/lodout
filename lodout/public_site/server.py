@@ -2590,7 +2590,12 @@ def create_app() -> Flask:
                 valores = [e.get(campo) or "" for e in lista]
                 if any(valores):  # posição a posição; vazio inteiro sai
                     params[chave] = valores
-            return url_for("trade_up", **params)
+            endereco = url_for("trade_up", **params)
+            # 22/12: em português, float e preço do link com vírgula, como
+            # nos campos (o leitor aceita os dois; vírgula é válida na URL).
+            if not i18n.ingles():
+                endereco = endereco.replace("%2C", ",")
+            return endereco
 
         acao = (request.args.get("acao") or "").strip()[:20]
         adicionar = (request.args.get("add") or "").strip()[:160]
@@ -2670,6 +2675,8 @@ def create_app() -> Flask:
             f_txt = "" if padrao is not None and abs((a["float"] or 0) - padrao) < 5e-5 \
                 else f"{a['float']:.6f}".rstrip("0").rstrip(".")
             p_txt = f"{a['preco']:.2f}" if a["preco_editado"] else ""
+            if not i18n.ingles():
+                f_txt, p_txt = f_txt.replace(".", ","), p_txt.replace(".", ",")
             limpos.append({"nome": a["nome"], "f_txt": f_txt, "p_txt": p_txt})
         link = request.url_root.rstrip("/") + _endereco(limpos)
 

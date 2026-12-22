@@ -352,3 +352,16 @@ def test_pagina_explica_souvenir_misturado(client):
     client.set_cookie("pref_idioma", "en")
     html = client.get("/trade-up").get_data(as_text=True)
     assert "Souvenir items count" in html
+
+
+def test_link_de_compartilhar_usa_virgula_em_portugues(client):
+    """V5 (22/12): os campos mostram "0,2500" e "150,00"; o link mostrava
+    "f=0.25&p=150.00". Em português, o link usa vírgula também, e o
+    endereço com vírgula volta ao mesmo contrato."""
+    _semear({REDLINE: 10.0})
+    html = client.get(_url([REDLINE], f="0.25", p="150.00")).get_data(as_text=True)
+    link = html.split('id="tradeup-link"', 1)[1].split('value="', 1)[1].split('"', 1)[0]
+    assert "f=0,25" in link and "p=150,00" in link, link
+    assert "0.25" not in link and "150.00" not in link
+    volta = client.get(_url([REDLINE], f="0.25", p="150.00")).get_data(as_text=True)
+    assert 'value="0,2500"' in volta and 'value="150,00"' in volta

@@ -162,7 +162,7 @@
     {% endif %}
     <div class="cartao-item-imagem">
       {% if _desgaste or _rar %}
-      <span class="cartao-item-topo-meta" title="{{ c.raridade_classe|raridade_titulo_exibido(c.raridade_titulo, c.name)|trad if _rar else _desgaste }}">{{ _desgaste or _rar }}</span>
+      <span class="cartao-item-topo-meta" title="{{ c.raridade_classe|raridade_titulo_exibido(c.raridade_titulo, c.name)|trad if _rar else _desgaste }}">{{ _rar or _desgaste }}</span>
       {% endif %}
       <a class="cartao-item-imagem-link" href="{{ url_for('item_detail', name=c.name) }}" aria-label="{{ t('Abrir detalhes e histórico de {nome}', nome=c.name_fmt) }}">
         {% if c.icon_url %}
@@ -189,7 +189,9 @@
       {% endif %}
     </div>
     <div class="cartao-item-corpo">
-      {% if _arma %}<span class="cartao-item-arma" translate="no">{{ _arma }}</span>{% elif c.case_label %}<span class="cartao-item-arma">{{ c.case_label|rotulo_caixa(c.name) }}</span>{% elif _desgaste and _rar %}<span class="cartao-item-arma">{{ _rar }}</span>{% endif %}
+      {#- 22/12: o selo de cima é sempre a raridade (categoria); o desgaste
+          fica aqui, ao lado da arma, nunca no lugar da categoria. -#}
+      {% if _arma %}<span class="cartao-item-arma"><span translate="no">{{ _arma }}</span>{% if _desgaste and _rar %} · {{ _desgaste }}{% endif %}</span>{% elif c.case_label %}<span class="cartao-item-arma">{{ c.case_label|rotulo_caixa(c.name) }}</span>{% elif _desgaste and _rar %}<span class="cartao-item-arma">{{ _desgaste }}</span>{% endif %}
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no" title="{{ c.name_fmt }}">{{ _skin }}</a>
       <div class="cartao-item-preco">
         <span class="cartao-item-preco-valor">{{ c.price_fmt }}</span>
@@ -264,7 +266,7 @@
     {% endif %}
     <div class="cartao-item-imagem">
       {% if _desgaste or _rar %}
-      <span class="cartao-item-topo-meta">{{ _desgaste or _rar }}</span>
+      <span class="cartao-item-topo-meta">{{ _rar or _desgaste }}</span>
       {% endif %}
       <a class="cartao-item-imagem-link" href="{{ url_for('item_detail', name=c.name) }}" aria-label="{{ t('Abrir {nome}', nome=c.name_fmt) }}">
         {% if c.icon_url %}
@@ -282,7 +284,9 @@
       </div>
     </div>
     <div class="cartao-item-corpo">
-      {% if _arma %}<span class="cartao-item-arma" translate="no">{{ _arma }}</span>{% elif c.case_label %}<span class="cartao-item-arma">{{ c.case_label|rotulo_caixa(c.name) }}</span>{% elif _desgaste and _rar %}<span class="cartao-item-arma">{{ _rar }}</span>{% endif %}
+      {#- 22/12: o selo de cima é sempre a raridade (categoria); o desgaste
+          fica aqui, ao lado da arma, nunca no lugar da categoria. -#}
+      {% if _arma %}<span class="cartao-item-arma"><span translate="no">{{ _arma }}</span>{% if _desgaste and _rar %} · {{ _desgaste }}{% endif %}</span>{% elif c.case_label %}<span class="cartao-item-arma">{{ c.case_label|rotulo_caixa(c.name) }}</span>{% elif _desgaste and _rar %}<span class="cartao-item-arma">{{ _desgaste }}</span>{% endif %}
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no" title="{{ c.name_fmt }}">{{ _skin }}</a>
       <div class="cartao-item-preco">
         <span class="cartao-item-preco-valor">{{ c.price_fmt }}</span>

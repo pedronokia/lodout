@@ -45,3 +45,27 @@ def test_caixa_cinza_e_basico_no_podio():
     assert raridade.raridade_curta("raridade-consumer", "Gamma Case") == "Básico"
     with _en():
         assert raridade.raridade_curta("raridade-consumer", "Gamma Case") == "Base Grade"
+
+
+def test_podio_tem_a_mesma_acao_nos_tres_cartoes():
+    """V5 (22/12): 'Encomenda R$ x' num cartão e 'Ver item' nos outros
+    confundia. Copiar só quando os três têm a fila; senão Ver item nos três."""
+    from pathlib import Path
+    src = (Path(__file__).resolve().parent.parent / "lodout" / "public_site"
+           / "templates" / "ranking.html").read_text(encoding="utf-8")
+    bloco = src.split('class="ranking-podio"', 1)[1].split("</section>", 1)[0]
+    assert "{% if _podio_enc %}" in bloco
+    assert "selectattr('encomenda')|list|length == 3" in src
+
+
+def test_queda_de_preco_nao_fica_verde_e_selo_do_cartao_e_a_raridade():
+    """V5 (22/12): 'X% abaixo de hoje' e o desconto de loja ficavam verdes;
+    o selo de cima do cartão alternava entre desgaste e categoria."""
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parent.parent / "lodout" / "public_site"
+    css = (raiz / "static" / "style.css").read_text(encoding="utf-8")
+    fim = css[css.index("/* V5. Queda de preço não aparece em verde"):]
+    assert ".encomenda-preco-hoje" in fim and ".cartao-item-desconto-loja" in fim
+    idx = (raiz / "templates" / "index.html").read_text(encoding="utf-8")
+    assert "{{ _desgaste or _rar }}" not in idx
+    assert idx.count("{{ _rar or _desgaste }}") == 2

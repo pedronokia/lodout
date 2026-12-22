@@ -36633,3 +36633,10 @@ html body.pagina-ranking .ranking-avisos > p.aviso-reserva {
   color: var(--text);
 }
 html body.pagina-ranking .ranking-avisos > p.ranking-base { color: #B4B9C6; }
+
+/* V5. Queda de preço não aparece em verde: o "X% abaixo de hoje" da
+   encomenda e o desconto de loja (−34%) ficam neutros. Verde é alta. */
+html body .encomenda-preco-hoje,
+html body .encomenda-preco-hoje:not(#_),
+html body .cartao-item-desconto-loja,
+html body .cartao-item-desconto-loja:not(#_) { color: #C9CDD8; }
