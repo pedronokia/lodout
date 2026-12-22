@@ -210,3 +210,29 @@ def test_sem_skin_com_nota_nao_ha_destaque(client, tmp_path, monkeypatch):
     body = client.get("/").data.decode("utf-8")
     assert _bloco_destaque(body) == ""
     assert "Skin de maior nota hoje" not in body
+
+
+@pytest.mark.parametrize("rota", ["/avaliar", "/entrar", "/sobre", "/novidades"])
+def test_paginas_de_texto_mostram_skins_reais_da_coleta(client, tmp_path, monkeypatch, rota):
+    """23/12: as páginas só de texto mostram skins da última coleta (as de
+    maior nota, uma por skin, com imagem), cada uma levando à página do item.
+    Caixa e adesivo ficam de fora; sem imagem, não entra."""
+    itens = _itens(3)
+    for it in itens:
+        it["icon"] = "abc123"
+    caixa = {"name": "Danger Zone Case", "score": 99, "price": 6.63,
+             "case_label": "", "pump_risk": {"level": "low"}, "breakdown": [],
+             "icon": "abc123", "is_container": True}
+    _salva(tmp_path, monkeypatch, [caixa] + itens)
+    body = client.get(rota).data.decode("utf-8")
+    assert 'class="skins-coleta' in body
+    assert "Skins com as maiores notas hoje" in body
+    bloco = body.split('class="skins-coleta', 1)[1].split("</aside>", 1)[0]
+    assert "AK-47%20%7C%20Teste%200%20" in bloco
+    assert "Danger Zone" not in bloco
+
+
+def test_sem_coleta_nao_ha_faixa_de_skins(client, tmp_path, monkeypatch):
+    _salva(tmp_path, monkeypatch, [])
+    body = client.get("/sobre").data.decode("utf-8")
+    assert 'class="skins-coleta' not in body

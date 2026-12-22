@@ -1,0 +1,23 @@
+{#- Faixa de skins reais da última coleta (23/12): imagens do próprio
+    catálogo, com nome e nota, cada uma levando à página do item. Não é
+    arte nem promessa: o título diz que são as de maior nota hoje. Sem
+    coleta, não aparece. `variante` muda só o desenho. -#}
+{% macro faixa_skins(titulo, variante="faixa", n=4) -%}
+{% set _skins = skins_da_coleta(n) %}
+{% if _skins %}
+<aside class="skins-coleta skins-coleta-{{ variante }}" aria-label="{{ titulo }}">
+  <p class="skins-coleta-titulo">{{ titulo }}</p>
+  <ul class="skins-coleta-lista">
+    {% for s in _skins %}
+    <li class="skins-coleta-item{{ ' ' ~ s.raridade_classe if s.raridade_classe else '' }}">
+      <a href="{{ url_for('item_detail', name=s.name) }}">
+        <span class="skins-coleta-img" aria-hidden="true"><img src="{{ s.icon_url }}" alt="" width="192" height="144" loading="lazy" decoding="async"></span>
+        <span class="skins-coleta-nome" translate="no">{{ s.name_fmt }}</span>
+        <span class="skins-coleta-nota">{{ t('nota') }} <span class="num">{{ s.score }}</span></span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</aside>
+{% endif %}
+{%- endmacro %}

@@ -811,6 +811,7 @@ TEXTOS = {
     'nota': 'score',
     'Skin de maior nota hoje': "Today's highest-scored skin",
     'Sobre esta lista': 'About this list',
+    'Skins com as maiores notas hoje': 'Skins with the highest scores today',
     'Menor preço': 'Lowest price',
     'Mais antigas': 'Oldest first',
     '{n} de {m} skins acompanhadas': '{n} of {m} skins tracked',

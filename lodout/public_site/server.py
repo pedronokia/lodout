@@ -792,6 +792,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["nota_classe"] = _nota_classe
     app.jinja_env.filters["nota_rotulo"] = _nota_rotulo
     app.jinja_env.globals["nota_rotulo_html"] = _nota_rotulo_html
+    app.jinja_env.globals["skins_da_coleta"] = _skins_da_coleta
     app.jinja_env.filters["raridade_curta"] = raridade.raridade_curta
     app.jinja_env.filters["raridade_titulo_exibido"] = raridade.raridade_titulo_exibido
     app.jinja_env.filters["raridade_basico"] = raridade.raridade_cinza_basico
@@ -6021,6 +6022,40 @@ def _candidato_por_nome(scan: "dict | None", name: str) -> "dict | None":
 _SUFIXO_DESGASTE_RE = re.compile(
     r"\s*\((?:Factory New|Minimal Wear|Field-Tested|Well-Worn|"
     r"Battle-Scarred)\)\s*$")
+
+
+def _skins_da_coleta(n: int = 4) -> list:
+    """Skins reais da última coleta, para dar rosto às páginas de texto
+    (/avaliar, /entrar, /sobre, /novidades; 23/12). As de maior nota, uma
+    por skin, só arma, faca ou luva com imagem e sem alerta de alta. Só lê
+    o arquivo já guardado (sem rede); sem coleta, lista vazia e a página
+    segue sem imagens. Não é recomendação: a página diz o que são."""
+    try:
+        scan = scan_store.load_last_scan() or {}
+    except Exception:
+        return []
+    itens = sorted((r for r in scan.get("results") or []
+                    if r.get("icon") and r.get("score") is not None
+                    and _eh_skin_home(r)
+                    and _risco_nivel(r.get("pump_risk")) in ("low", "medium")),
+                   key=lambda r: -(r.get("score") or 0))
+    vistos: set = set()
+    saida: list = []
+    for r in itens:
+        base = _skin_base(r.get("name") or "")
+        if base in vistos:
+            continue
+        vistos.add(base)
+        saida.append({
+            "name": r["name"],
+            "name_fmt": localize_name(r["name"]),
+            "score": r.get("score"),
+            "icon_url": url_for("icone_cache", hash_icone=r["icon"], v=3),
+            "raridade_classe": _raridade_classe(r),
+        })
+        if len(saida) >= n:
+            break
+    return saida
 
 
 def _skin_base(nome: str) -> str:

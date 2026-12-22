@@ -1,3 +1,4 @@
+{% from "partials/_skins_da_coleta.html" import faixa_skins with context %}
 {% from "partials/_icons.html" import icone %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
@@ -46,6 +47,8 @@
       <a class="botao-primario entrar-botao" href="{{ url_for('account.login') }}">{{ icone("steam") }}<span>{{ t('Entrar com Steam') }}</span></a>
       <p class="entrar-sem-conta texto-suave">{{ th('Prefere não entrar? <a href="{v1}">Continue pelo site</a>, sem conta.', v1=url_for('index')) }}</p>
     </div>
+
+    {{ faixa_skins(t('Skins com as maiores notas hoje')) }}
 
     <h2 class="secao-rotulo entrar-rotulo">{{ t('O que a conta libera') }}</h2>
     <ul class="avaliar-passos entrar-libera" aria-label="{{ t('O que a conta libera') }}">

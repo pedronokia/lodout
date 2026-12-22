@@ -1,3 +1,4 @@
+{% from "partials/_skins_da_coleta.html" import faixa_skins with context %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
@@ -35,12 +36,13 @@
     </div>
   </header>
 
-  <main id="conteudo" class="pagina-texto">
+  <main id="conteudo" class="pagina-texto pagina-novidades">
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Novidades do Counter-Strike 2') }}</h1>
       <p class="descricao-pagina">{{ t('O que mudou no jogo e o que a Valve anunciou. Mudanças na oferta afetam o mercado.') }} {{ th('O que mudou no site fica em <a href="{url}">Mudanças</a>.', url=url_for('changelog_page')) }}</p>
     </header>
+    {{ faixa_skins(t('Skins com as maiores notas hoje'), variante="coluna", n=5) }}
 
     <section aria-labelledby="titulo-arquivos">
       <h2 class="secao-titulo" id="titulo-arquivos">{{ t('Mudanças nos arquivos do jogo') }}</h2>

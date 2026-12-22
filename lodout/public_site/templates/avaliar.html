@@ -1,3 +1,4 @@
+{% from "partials/_skins_da_coleta.html" import faixa_skins with context %}
 {% from "partials/_icons.html" import icone %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
@@ -95,6 +96,8 @@
         </li>
       </ol>
     </section>
+
+    {{ faixa_skins(t('Skins com as maiores notas hoje')) }}
 
     {% if erro %}
     <section class="avaliar-erro" role="alert" aria-live="polite">
