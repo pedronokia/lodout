@@ -36,6 +36,15 @@ _logger = logging.getLogger(__name__)
 _INIT_LOCK = threading.Lock()
 _INICIALIZADOS: set[tuple[str, int, int]] = set()
 _ULTIMO_DIARIO: "tuple[str, float] | None" = None
+# Foto diária (22/12): em 22/12 às 07:52 UTC duas gravações falharam com
+# "database is locked". O site roda 1 processo com 8 linhas e o gunicorn o
+# recicla a cada ~3000 requisições; no processo novo a marca acima volta
+# vazia e cada abertura da home ou de um item regravava as ~2.080 linhas
+# ao mesmo tempo, e as que esperavam mais de 5 s falhavam. Agora: uma
+# linha grava por vez (as outras seguem sem esperar), a foto que já está
+# no banco não é regravada, e "banco ocupado" é repetido com espera curta.
+_DIARIO_LOCK = threading.Lock()
+_DIARIO_ESPERAS_S = (1.0, 3.0)
 _FUSO_BR = datetime.timezone(datetime.timedelta(hours=-3))
 
 DIAS_COMPLETOS = 35
@@ -474,23 +483,54 @@ def registrar_snapshot_diario(scan: "dict | None") -> int:
     if not linhas:
         return 0
 
-    try:
-        conn = _conectar()
-        try:
-            conn.executemany(
-                "INSERT OR REPLACE INTO diario (day, name, price, score, motivos_json, ts) "
-                "VALUES (?, ?, ?, ?, ?, ?)",
-                linhas,
-            )
-            conn.execute("DELETE FROM diario WHERE day < ?", (corte_dia,))
-            conn.commit()
-        finally:
-            conn.close()
-        _ULTIMO_DIARIO = chave_mem
-        return len(linhas)
-    except sqlite3.Error:
-        _logger.warning("histórico diário: falha ao gravar snapshot", exc_info=True)
+    # Só uma linha grava por vez; a outra segue sem esperar (a que grava
+    # marca a foto como feita, e se falhar a próxima visita tenta de novo).
+    if not _DIARIO_LOCK.acquire(blocking=False):
         return 0
+    try:
+        if _ULTIMO_DIARIO == chave_mem:
+            return 0
+        tentativas = len(_DIARIO_ESPERAS_S) + 1
+        for tentativa in range(tentativas):
+            try:
+                conn = _conectar()
+                try:
+                    # Processo novo depois de reciclar: a foto desta coleta já
+                    # está no banco, então só marca (sem regravar 2 mil linhas).
+                    ja = conn.execute(
+                        "SELECT COUNT(*) FROM diario WHERE day = ? AND ts = ?",
+                        (dia, ts)).fetchone()[0]
+                    if ja >= len(linhas):
+                        _ULTIMO_DIARIO = chave_mem
+                        return 0
+                    with conn:
+                        conn.executemany(
+                            "INSERT OR REPLACE INTO diario "
+                            "(day, name, price, score, motivos_json, ts) "
+                            "VALUES (?, ?, ?, ?, ?, ?)",
+                            linhas,
+                        )
+                        conn.execute("DELETE FROM diario WHERE day < ?", (corte_dia,))
+                finally:
+                    conn.close()
+                _ULTIMO_DIARIO = chave_mem
+                return len(linhas)
+            except sqlite3.OperationalError as e:
+                ocupado = "locked" in str(e) or "busy" in str(e)
+                if not ocupado or tentativa == tentativas - 1:
+                    _logger.warning("histórico diário: falha ao gravar snapshot "
+                                    "(tentativa %d de %d)", tentativa + 1, tentativas,
+                                    exc_info=True)
+                    return 0
+                _logger.info("histórico diário: banco ocupado, nova tentativa em %.0f s",
+                             _DIARIO_ESPERAS_S[tentativa])
+                time.sleep(_DIARIO_ESPERAS_S[tentativa])
+            except sqlite3.Error:
+                _logger.warning("histórico diário: falha ao gravar snapshot", exc_info=True)
+                return 0
+        return 0
+    finally:
+        _DIARIO_LOCK.release()
 
 
 def historico_combinado(name: str, dias: int = 30,
