@@ -631,3 +631,49 @@ def test_uma_sonda_fresca_basta_para_seguir(dados, monkeypatch):
     fc.preparar(nomes, AGORA)
     assert len([u for u in chamadas if u.endswith("/v2/listings/latest/aggregate")]) == 30
     assert fc.fonte_parada() is None
+
+
+def test_fonte_parada_em_parte_para_depois_de_30(dados, monkeypatch, caplog):
+    """22/12: 1 das 5 sondas fresca e o resto sem anúncio. Depois de 30
+    listagens com menos da metade fresca, o ciclo para de pagar e marca a
+    fonte como parada (parcial); o worker cai na reserva como já caía."""
+    nomes = _calibravel(monkeypatch)
+    chamadas = []
+    respostas = iter([_listagem()] + [_listagem_parada()] * 200)
+
+    def falso(url, params=None, **kw):
+        chamadas.append(url)
+        if url.endswith("/v2/account"):
+            return _Resp(200, {"usage": {"remaining": 5000}})
+        if url.endswith("/v2/listings/latest/aggregate"):
+            return _Resp(200, next(respostas))
+        return _Resp(200, _dias())
+    monkeypatch.setattr(fc, "_http_get", falso)
+    with caplog.at_level(logging.WARNING):
+        ctx = fc.preparar(nomes, AGORA)
+    pagas = [u for u in chamadas if u.endswith("/v2/listings/latest/aggregate")]
+    assert len(pagas) == fc._CORTE_N
+    assert fc.disponiveis(ctx, nomes) < fc.RESERVA_FRACAO_MIN * len(nomes)
+    parada = fc.fonte_parada()
+    assert parada and parada["parcial"] == {"frescas": 1, "consultadas": fc._CORTE_N}
+    assert fc._ler_estado()["ultimo_ciclo"]["fonte_parada"] is True
+    assert "só 1 de 30 listagens com dado fresco" in caplog.text
+
+
+def test_metade_fresca_segue_o_ciclo(dados, monkeypatch):
+    """Com metade ou mais das 30 primeiras frescas, nada muda."""
+    nomes = _calibravel(monkeypatch)
+    chamadas = []
+    respostas = iter(([_listagem()] + [_listagem_parada()]) * 200)
+
+    def falso(url, params=None, **kw):
+        chamadas.append(url)
+        if url.endswith("/v2/account"):
+            return _Resp(200, {"usage": {"remaining": 5000}})
+        if url.endswith("/v2/listings/latest/aggregate"):
+            return _Resp(200, next(respostas))
+        return _Resp(200, _dias())
+    monkeypatch.setattr(fc, "_http_get", falso)
+    fc.preparar(nomes, AGORA)
+    assert len([u for u in chamadas if u.endswith("/v2/listings/latest/aggregate")]) == len(nomes)
+    assert fc.fonte_parada() is None

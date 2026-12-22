@@ -66,6 +66,14 @@ _TIMEOUT_S = 60.0
 # dado da fonte com menos de `_SONDA_FRESCO_H`, o resto não é consultado.
 _SONDA_N = 5
 _SONDA_FRESCO_H = 12.0
+# 2º freio (22/12): a fonte pode parar só em parte. Em 22/12, das 287
+# listagens guardadas, 35 tinham preço e 252 vinham `available: false`
+# (dado de 1 a 3 dias atrás); como 1 das 5 sondas veio fresca, o ciclo pagou
+# 518 créditos e caiu na reserva do mesmo jeito (17-20/12 e 22/12). Depois
+# das `_CORTE_N` primeiras listagens pagas, se menos de `RESERVA_FRACAO_MIN`
+# vier fresca, o resto não é consultado: o ciclo vai para a reserva como já
+# ia, mas gasta ~30 créditos em vez de ~500.
+_CORTE_N = 30
 
 _CONTEXTO: dict = {}
 
@@ -459,7 +467,9 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
     renova = _RENOVA_H if renovar_h is None else float(renovar_h)
     gastos = {"listagens": 0, "historicos": 0, "erros": 0}
     sonda = {"feitas": 0, "frescas": 0, "mais_novo": None}
+    corte = {"feitas": 0, "frescas": 0}
     parada = False
+    parcial = False
     if gastar:
         resta = creditos_restantes()
         if resta is None:
@@ -492,6 +502,17 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
                                 "CSMarketAPI: %d listagens de teste sem dado fresco "
                                 "(mais novo: %s); parando as consultas deste ciclo",
                                 _SONDA_N, sonda["mais_novo"])
+                            break
+                    if corte["feitas"] < _CORTE_N:
+                        corte["feitas"] += 1
+                        corte["frescas"] += listagem_fresca(lst, agora)
+                        if (corte["feitas"] == _CORTE_N
+                                and corte["frescas"] < RESERVA_FRACAO_MIN * _CORTE_N):
+                            parada = parcial = True
+                            _logger.warning(
+                                "CSMarketAPI: só %d de %d listagens com dado fresco; "
+                                "parando as consultas deste ciclo",
+                                corte["frescas"], _CORTE_N)
                             break
                     # Grava aos poucos: uma parada no meio (30/11: a
                     # comparação passou dos 10 min da manutenção) não joga
@@ -537,7 +558,11 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
         estado["fonte_parada"] = {
             "desde": anterior.get("desde") or sonda["mais_novo"],
             "detectado_em": anterior.get("detectado_em") or agora,
-            "ultima_sonda": agora, "sondas": _SONDA_N}
+            "ultima_sonda": agora,
+            "sondas": _CORTE_N if parcial else _SONDA_N}
+        if parcial:
+            estado["fonte_parada"]["parcial"] = {
+                "frescas": corte["frescas"], "consultadas": _CORTE_N}
     elif sonda["frescas"]:
         if estado.pop("fonte_parada", None):
             _logger.info("CSMarketAPI: fonte voltou com dado fresco")
