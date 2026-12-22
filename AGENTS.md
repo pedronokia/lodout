@@ -1281,6 +1281,17 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   35 dias inteiros, depois 1 foto por dia, até 400 dias. As fotos do
   `rankings.json` (só Top 20) entram como `completo=0`: servem para a
   comparação do Ranking, nunca para o gráfico de um item.
+  **Foto diária (`diario`, 22/12):** quem grava é o SITE, na 1ª abertura da
+  home ou de um item depois de cada coleta (`registrar_snapshot_diario`).
+  Em 22/12 às 07:52 UTC duas gravações deram "database is locked": o
+  gunicorn recicla o processo a cada ~3000 requisições, a marca em memória
+  some e várias linhas regravavam as ~2.080 linhas ao mesmo tempo. Agora
+  uma linha grava por vez (`_DIARIO_LOCK`, as outras seguem sem esperar),
+  a foto que já está no banco (mesmo dia e mesma hora de coleta) não é
+  regravada, e banco ocupado repete 2x (`_DIARIO_ESPERAS_S`). A chave
+  (day, name) impede linha repetida. Conferência só de leitura:
+  `manutencao-vm` -> `notas-diario`. Dia sem coleta terminada no horário
+  de Brasília (11/12) não tem foto, e não é falha.
 
 - **VM de 1 GB no limite (12/12, `manutencao-vm` -> `memoria`, só leitura).**
   O web em produção roda com 1 processo e 8 linhas (`command:` em
