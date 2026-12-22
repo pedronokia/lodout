@@ -35491,3 +35491,34 @@ html body .seletor-ordenar a[aria-current="page"] {
   box-shadow: inset 0 -2px 0 0 var(--text, #E5E7EB);
   border-color: var(--border-strong, #343848);
 }
+
+/* Painel de filtros no celular (22/12): "Só skins" e "Desconto curto"
+   ocupavam meia coluna cada e quebravam em duas linhas. Até 640 px a dupla
+   ocupa a linha inteira, lado a lado, sem quebrar o texto. */
+@media screen and (max-width: 640px) {
+  html body .filtros-atalhos-checks {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  html body .filtros-atalhos-checks .filtro-check-opcao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  html body .filtros-atalhos-checks .filtro-check-opcao input[type="checkbox"] {
+    flex: none;
+    /* !important: vence ".form-filtros input { width: 100% !important }"
+       do bloco antigo de 640 px, que esticava o checkbox. */
+    width: 18px !important;
+    height: 18px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+  }
+}
