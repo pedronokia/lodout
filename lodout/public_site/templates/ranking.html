@@ -133,7 +133,7 @@
     {% if lista|length >= 3 %}
     <section class="ranking-podio" aria-label="{{ t('Top 3 do período') }}">
       {% for it in lista[:3] %}
-      <article class="podio-card podio-pos-{{ it.position }}{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}">
+      <article class="podio-card podio-pos-{{ it.position }}{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}{{ it.raridade_classe|raridade_basico(it.name) if it.raridade_classe else '' }}">
         <div class="podio-topo">
           <span class="podio-medalha">#{{ it.position }}</span>
           <div class="podio-nota">
@@ -229,7 +229,7 @@
         </thead>
         <tbody>
           {% for it in lista %}
-          <tr role="row"{% if it.raridade_classe %} class="{{ it.raridade_classe }}"{% endif %}>
+          <tr role="row"{% if it.raridade_classe %} class="{{ it.raridade_classe }}{{ it.raridade_classe|raridade_basico(it.name) }}"{% endif %}>
             <td role="cell" class="ranking-pos" data-label="#"><span class="ranking-pos-num">{{ it.position }}</span></td>
             <td role="cell" class="celula-item-top" data-label="{{ t('Item') }}"><div class="celula-item-ranking">
               <span class="ranking-pos-celular" aria-hidden="true">#{{ it.position }}</span>
