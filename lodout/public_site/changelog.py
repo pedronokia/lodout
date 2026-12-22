@@ -8,6 +8,25 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-22",
+        "titulo": "Caixas e cápsulas em cartões compactos",
+        "itens": [
+            "As páginas de Caixas e de Cápsulas ganharam o cartão compacto da página inicial: imagem, nome, selo e ano, preço e a nota com o número e o nome dela (forte, neutra ou fraca) juntos.",
+            "As listas aparecem em blocos de 30, com “Mostrar mais”. Abas, busca, ordem e contagens no topo continuam iguais.",
+            "Uma linha acima da lista explica “Empate” (o menor preço de revenda na Steam que cobre a taxa) e “Ref. global” (preço de referência fora da Steam).",
+            "Na página inicial, a primeira aba da lista se chama “Com nota” e a seção, “Itens com nota”: a contagem é só dos itens com nota. O catálogo inteiro continua no link “Explorar todo o catálogo”.",
+            "Nenhuma nota, ordem, peso ou preço mudou nesta publicação.",
+        ],
+        "titulo_en": "Cases and capsules in compact cards",
+        "itens_en": [
+            "The Cases and Capsules pages got the home page's compact card: image, name, seal and year, price, and the score with its number and name (strong, neutral or weak) together.",
+            "The lists come in blocks of 30, with “Show more”. Tabs, search, sorting and the counts at the top stay the same.",
+            "A line above the list explains “Break-even” (the lowest Steam resale price that covers the fee) and “Global ref.” (a reference price outside Steam).",
+            "On the home page, the list's first tab is now “With a score” and the section is “Scored items”: the count only covers items with a score. The full catalog is still behind “Explore the whole catalog”.",
+            "No score, order, weight or price changed in this release.",
+        ],
+    },
+    {
         "data": "2026-12-21",
         "titulo": "Página inicial de entrada e Ranking no celular",
         "itens": [
