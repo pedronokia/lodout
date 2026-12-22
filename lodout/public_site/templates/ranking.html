@@ -114,15 +114,24 @@
       </div>
     </header>
 
-    {% include "partials/_aviso_reserva.html" %}
-    {% if composicao_top and composicao_top.caixas and composicao_top.skins is not none %}
-    <p class="ranking-composicao texto-suave">{{ t('Nesta lista: {c} caixas e cápsulas e {s} skins.', c=composicao_top.caixas, s=composicao_top.skins) }} <a class="link-com-seta" href="{{ url_for('ranking_page', periodo=periodo_sel, tipo='skins') }}">{{ t('Ver só as skins') }} <span aria-hidden="true">→</span></a></p>
-    {% endif %}
+    {#- 22/12 (pedido do dono): os três avisos antes da tabela (coleta pela
+        reserva, composição da lista e base da média) num bloco só, com os
+        mesmos textos. -#}
+    {% set _tem_base = (modo == "presenca") or (modo == "media" and desde) %}
+    {% set _tem_comp = composicao_top and composicao_top.caixas and composicao_top.skins is not none %}
+    {% if coleta_na_reserva or _tem_comp or _tem_base %}
+    <section class="ranking-avisos{{ ' ranking-avisos-reserva' if coleta_na_reserva else '' }}" aria-label="{{ t('Sobre esta lista') }}">
+      {% include "partials/_aviso_reserva.html" %}
+      {% if composicao_top and composicao_top.caixas and composicao_top.skins is not none %}
+      <p class="ranking-composicao texto-suave">{{ t('Nesta lista: {c} caixas e cápsulas e {s} skins.', c=composicao_top.caixas, s=composicao_top.skins) }} <a class="link-com-seta" href="{{ url_for('ranking_page', periodo=periodo_sel, tipo='skins') }}">{{ t('Ver só as skins') }} <span aria-hidden="true">→</span></a></p>
+      {% endif %}
 
-    {% if modo == "presenca" %}
-    <p class="aviso-periodo-ranking status-muted">{{ t('Até completar {n} dias de histórico, a ordem é pela frequência no Top 20', n=dias_minimos) }}{% if desde %} {{ t('desde {dia}', dia=desde|trad) }}{% endif %} ({{ tn('{n} coleta', '{n} coletas', coletas) }}).</p>
-    {% elif modo == "media" and desde %}
-    <p class="status-muted ranking-base">{{ tn('Média de {n} coleta desde {dia}.', 'Média de {n} coletas desde {dia}.', coletas, dia=desde|trad) }} {{ t('Só itens presentes em metade delas ou mais.') }}{% if modo == 'media' and dias_reserva %} <span class="ranking-base-reserva">{{ tn('{n} dia de coleta sem a fila de encomendas ficou fora da média.', '{n} dias de coleta sem a fila de encomendas ficaram fora da média.', dias_reserva) }}</span>{% endif %}{% if n_encomendas %} <span class="ranking-base-enc">· {{ tn('{n} com encomenda abaixo de hoje', '{n} com encomenda abaixo de hoje', n_encomendas) }}{% if media_desconto_enc %} ({{ t('média de {pct}% abaixo', pct=('%.1f'|format(media_desconto_enc))|replace('.', '.' if idioma == 'en' else ',')) }}){% endif %}.</span>{% endif %}</p>
+      {% if modo == "presenca" %}
+      <p class="aviso-periodo-ranking status-muted">{{ t('Até completar {n} dias de histórico, a ordem é pela frequência no Top 20', n=dias_minimos) }}{% if desde %} {{ t('desde {dia}', dia=desde|trad) }}{% endif %} ({{ tn('{n} coleta', '{n} coletas', coletas) }}).</p>
+      {% elif modo == "media" and desde %}
+      <p class="status-muted ranking-base">{{ tn('Média de {n} coleta desde {dia}.', 'Média de {n} coletas desde {dia}.', coletas, dia=desde|trad) }} {{ t('Só itens presentes em metade delas ou mais.') }}{% if modo == 'media' and dias_reserva %} <span class="ranking-base-reserva">{{ tn('{n} dia de coleta sem a fila de encomendas ficou fora da média.', '{n} dias de coleta sem a fila de encomendas ficaram fora da média.', dias_reserva) }}</span>{% endif %}{% if n_encomendas %} <span class="ranking-base-enc">· {{ tn('{n} com encomenda abaixo de hoje', '{n} com encomenda abaixo de hoje', n_encomendas) }}{% if media_desconto_enc %} ({{ t('média de {pct}% abaixo', pct=('%.1f'|format(media_desconto_enc))|replace('.', '.' if idioma == 'en' else ',')) }}){% endif %}.</span>{% endif %}</p>
+      {% endif %}
+    </section>
     {% endif %}
 
     {% if lista %}

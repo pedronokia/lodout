@@ -810,6 +810,7 @@ TEXTOS = {
     'Maior nota': 'Highest score',
     'nota': 'score',
     'Maior nota da lista hoje': "Highest score on today's list",
+    'Sobre esta lista': 'About this list',
     'Menor preço': 'Lowest price',
     'Mais antigas': 'Oldest first',
     '{n} de {m} skins acompanhadas': '{n} of {m} skins tracked',

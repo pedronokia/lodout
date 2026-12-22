@@ -36584,3 +36584,52 @@ html body.pagina-ranking table.tabela-top20 tbody tr[class*="raridade-"] td:firs
   html body.pagina-ranking table.tabela-top20.tabela-cards-mobile tbody tr[class*="raridade-"] { border-left: 5px solid var(--rar-cor); }
   html body.pagina-ranking table.tabela-top20.tabela-cards-mobile tbody tr[class*="raridade-"] td:first-child { box-shadow: none; }
 }
+
+/* V4. Texto de apoio legível: avisos, metadados dos cartões e cabeçalhos
+   do Ranking um degrau acima (12 -> 13 px, 13 -> 14 px) e num cinza mais
+   claro (#B4B9C6, 9:1 sobre os cartões), sem virar parede de texto. */
+html body .aviso-reserva,
+html body .aviso-alerta-alta { font-size: var(--fs-sm); line-height: 1.55; }
+html body .cartao-top .cartao-top-meta,
+html body .grade-cards > .cartao-item .cartao-item-arma,
+html body.pagina-ranking .podio-arma,
+html body.pagina-ranking .podio-rodape small,
+html body main.pagina-item .item-veja-motivo { font-size: var(--fs-xs); color: #B4B9C6; }
+html body.pagina-ranking table.tabela-top20 thead th { font-size: var(--fs-xs); color: #B4B9C6; }
+html body.pagina-ranking table.tabela-top20 thead th small,
+html body.pagina-ranking table.tabela-top20 thead th span { font-size: var(--fs-2xs); color: #A3A8B6; }
+html body .pagina-inicial .home-top-hoje .home-secao-cabecalho + p,
+html body .pagina-inicial p.status-coleta { font-size: var(--fs-sm); }
+
+/* V4. Os três avisos antes da tabela do Ranking num bloco só. */
+html body.pagina-ranking .ranking-avisos {
+  display: grid;
+  gap: 0;
+  max-width: none;
+  margin: 0 0 18px;
+  padding: 4px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--raio, 8px);
+  background: var(--surface);
+}
+html body.pagina-ranking .ranking-avisos > p {
+  margin: 0;
+  padding: 10px 0;
+  max-width: none;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: #C9CDD8;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+html body.pagina-ranking .ranking-avisos > p + p { border-top: 1px solid var(--border); }
+html body.pagina-ranking .ranking-avisos > p:not(.aviso-reserva) { display: block; min-height: 0; }
+html body.pagina-ranking .ranking-avisos > p .link-com-seta:not(#_) { display: inline; min-height: 0; margin: 0 0 0 6px; padding: 10px 0; white-space: nowrap; }
+html body.pagina-ranking .ranking-avisos > p.aviso-reserva {
+  display: flex;
+  gap: 10px;
+  padding: 12px 0;
+  color: var(--text);
+}
+html body.pagina-ranking .ranking-avisos > p.ranking-base { color: #B4B9C6; }
