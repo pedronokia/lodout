@@ -36718,3 +36718,71 @@ html body main.pagina-guia-detalhe ol.guia-lista-itens.lista-containers > li.car
     min-height: 0;
   }
 }
+
+/* P2 (23/12). Item protagonista: imagem maior; o brilho da raridade sai do
+   fundo da caixa (aparecia antes da imagem, sozinho) e vira sombra
+   colorida da própria imagem, que só pinta junto com ela. Raridade
+   escrita com tamanho de leitura (texto com ponto, sem pílula: decisão
+   de 13/12), não só um ponto. */
+html body main.pagina-item section.item-hero-unificado .item-hero-imagem:not(#_) {
+  background: none;
+}
+html body main.pagina-item section.item-hero-unificado .item-hero-imagem .hero-imagem-img:not(#_) {
+  filter:
+    drop-shadow(0 0 34px color-mix(in srgb, var(--rar-cor, #9CA1B2) 46%, transparent))
+    drop-shadow(0 14px 22px rgba(0, 0, 0, 0.6));
+}
+@media screen and (min-width: 900px) {
+  html body main.pagina-item section.item-hero-unificado .item-hero-topo:not(#_) { grid-template-columns: minmax(0, 1fr) minmax(320px, 42%); }
+  html body main.pagina-item section.item-hero-unificado .item-hero-imagem:not(#_) { min-height: 320px; }
+  html body main.pagina-item section.item-hero-unificado .item-hero-imagem .hero-imagem-img:not(#_) {
+    width: min(100%, 440px);
+    max-height: 340px;
+  }
+}
+@media screen and (min-width: 1600px) {
+  html body main.pagina-item section.item-hero-unificado .item-hero-imagem .hero-imagem-img:not(#_) {
+    width: min(100%, 500px);
+    max-height: 380px;
+  }
+}
+@media screen and (max-width: 640px) {
+  html body main.pagina-item section.item-hero-unificado .item-hero-imagem .hero-imagem-img:not(#_) { max-height: 170px; width: min(100%, 220px); }
+}
+html body main.pagina-item p.hero-subtitle.item-raridade-escrita:not(#_) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 4px;
+  padding: 0;
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  color: color-mix(in srgb, var(--rar-cor, #9CA1B2) 50%, #FFFFFF);
+}
+html body main.pagina-item p.hero-subtitle.item-raridade-escrita:not(#_)::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rar-cor, #9CA1B2);
+  box-shadow: 0 0 8px var(--rar-cor, #9CA1B2);
+}
+html body main.pagina-item .item-raridade-rotulo { font-weight: 500; font-size: var(--fs-xs); color: #B4B9C6; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Veja também: imagem maior e raridade escrita em cada cartão. */
+html body main.pagina-item .item-veja-imagem:not(#_) { height: 132px; }
+html body main.pagina-item .item-veja-imagem:not(#_) img { width: auto; height: 120px; max-width: 100%; object-fit: contain; }
+html body main.pagina-item .item-veja-rar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 2px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--rar-cor, #9CA1B2) 55%, #FFFFFF);
+}
+html body main.pagina-item .item-veja-rar::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rar-cor, #9CA1B2); }
+@media screen and (max-width: 640px) {
+  html body main.pagina-item .item-veja-imagem:not(#_) { height: 96px; }
+  html body main.pagina-item .item-veja-imagem:not(#_) img { height: 86px; }
+}
