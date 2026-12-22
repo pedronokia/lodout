@@ -37083,3 +37083,24 @@ html body main.pagina-item .item-veja-imagem:not(#_) img { width: 100%; height: 
 /* "Mais informações" do Veja também: link de leitura, sem dourado. */
 html body main.pagina-item .item-veja-info:not(#_) { color: #D0D4DE; }
 html body main.pagina-item .item-veja-link:hover .item-veja-info:not(#_) { color: #FFFFFF; }
+
+/* Q3 (23/12). Contraste: links do topo, metadados, descrições e rodapé um
+   degrau mais legíveis, mantendo a hierarquia (o item ativo segue aceso). */
+html body .nav-principal a:not(#_):not([aria-current]) { color: #C2C6D2; }
+html body .nav-principal a:not(#_) { font-size: var(--fs-sm); }
+html body .nav-principal a:not(#_):not([aria-current]):hover { color: #FFFFFF; }
+html body .cartao-item-arma:not(#_),
+html body .cartao-top-meta:not(#_),
+html body .caixas-item-meta:not(#_),
+html body.pagina-ranking .podio-arma:not(#_) { color: #CDD1DB; }
+html body .descricao-pagina:not(#_),
+html body .home-tese p:not(#_) { color: #B4B9C6; }
+html body footer.rodape .rodape-marca-texto:not(#_),
+html body footer.rodape .rodape-marca-detalhe:not(#_),
+html body footer.rodape .rodape-base:not(#_) { color: #C9CDD8; }
+html body footer.rodape nav.rodape-nav .rodape-nav-grupo a:not(#_) { font-size: var(--fs-md); }
+html body footer.rodape nav.rodape-legal a:not(#_) { font-size: var(--fs-sm); }
+html body footer.rodape .rodape-nav-grupo h2:not(#_) { color: #C2C6D2; font-size: var(--fs-xs); }
+/* Top da home: nome inteiro, em até duas linhas, sem reticências. */
+html body .cartao-top-nome:not(#_) { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+html body .cartao-top-meta:not(#_) { white-space: normal; overflow: visible; text-overflow: clip; }
