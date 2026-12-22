@@ -1221,6 +1221,7 @@ TEXTOS.update({
     "Calculadora de trade-up": "Trade-up calculator",
     "Monte um contrato de 10 itens, ou de 5 Ocultos para faca ou luva, e veja as chances e o valor esperado de cada saída.": "Build a 10-item contract, or a 5-Covert one for a knife or gloves, and see the odds and the expected value of each outcome.",
     "Abrir calculadora": "Open calculator",
+    "Com nota": "With a score",
     "Top 20 de hoje": "Today's Top 20",
     "As maiores notas da lista, uma versão de cada skin.": "The highest scores on the list, one version of each skin.",
     "A maior nota de hoje": "Today's highest score",

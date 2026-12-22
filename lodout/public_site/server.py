@@ -1351,6 +1351,10 @@ def create_app() -> Flask:
             ) or catalogo.tem_dados(),
             total_acompanhados=len(scan["results"]) if scan else 0,
             total_geral=total_geral,
+            # 22/12: sem catálogo na conta, a 1ª aba só conta itens com nota
+            # e se chama "Com nota"; com categoria, busca ou filtro da Steam
+            # ela soma o catálogo (itens só com preço) e segue "Todas".
+            aba_so_com_nota=not usa_catalogo,
             categoria_sel=categoria,
             nota_min_sel=nota_min,
             preco_min_sel=preco_min,

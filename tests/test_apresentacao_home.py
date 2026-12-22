@@ -212,3 +212,18 @@ def test_home_entrada_ferramentas_e_top_antes_do_catalogo(client, monkeypatch, t
     for url in ("/?q=ak", "/?categoria=Rifles", "/?ordenar=preco", "/?ver=lista"):
         outra = client.get(url).data.decode("utf-8")
         assert 'class="home-top-hoje"' not in outra, url
+
+
+def test_aba_com_nota_so_quando_conta_so_itens_com_nota(client, monkeypatch, tmp_path):
+    """22/12 (verdade de rótulo): "Todas 1.111" sob "Todos os itens" fazia
+    parecer o catálogo inteiro. Sem catálogo na conta, a aba é "Com nota" e
+    a seção é "Itens com nota"; com categoria ou busca (que somam os itens
+    só com preço) a aba segue "Todas". O link do catálogo não muda."""
+    _cenario(tmp_path, monkeypatch)
+    body = client.get("/").data.decode("utf-8")
+    abas = body.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
+    assert ">Com nota <span" in abas and ">Todas <span" not in abas
+    assert ">Itens com nota</h2>" in body and "Todos os itens" not in body
+    outra = client.get("/?q=item").data.decode("utf-8")
+    abas = outra.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
+    assert ">Todas <span" in abas

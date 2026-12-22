@@ -587,7 +587,7 @@
     {% endif %}
 
     {% if candidatos or itens_catalogo %}
-    <h2 class="visualmente-oculto">{{ t('Todos os itens') }}</h2>
+    {% if not top_hoje %}<h2 class="visualmente-oculto">{{ t('Itens com nota') if aba_so_com_nota else t('Todos os itens') }}</h2>{% endif %}
     {#- A legenda forte/neutra/fraca fica só em "Como ler a nota", acima
         (polimento de 13/12: aparecia duas vezes na home). -#}
     {% endif %}
@@ -623,11 +623,11 @@
         {% for c in top_hoje %}{{ cartao_top(c, loop.index) }}{% endfor %}
       </ol>
     </section>
-    <h2 id="todos-os-itens" class="home-secao-titulo home-todos-titulo">{{ t('Todos os itens') }}</h2>
+    <h2 id="todos-os-itens" class="home-secao-titulo home-todos-titulo">{{ t('Itens com nota') }}</h2>
     {% endif %}
     <nav class="abas-categoria-grupo" aria-label="{{ t('Categorias') }}">
       <div class="abas-categoria">
-        <a class="aba-categoria" href="{{ url_categoria(None) }}"{% if not categoria_sel %} aria-current="page"{% endif %}>{{ t('Todas') }} <span class="aba-contagem">{{ total_geral|milhar }}</span></a>
+        <a class="aba-categoria" href="{{ url_categoria(None) }}"{% if not categoria_sel %} aria-current="page"{% endif %}>{{ t('Com nota') if aba_so_com_nota else t('Todas') }} <span class="aba-contagem">{{ total_geral|milhar }}</span></a>
         {% for cat in abas_visiveis %}{{ aba(cat) }}{% endfor %}
       </div>
       {% if abas_extras %}

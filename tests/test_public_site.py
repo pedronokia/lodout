@@ -1579,7 +1579,9 @@ def test_index_aba_todas_bate_com_total_mostrado(client, monkeypatch, tmp_path):
     ])
     body = client.get("/").data.decode("utf-8")
     abas = body.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
-    assert ">Todas <span class=\"aba-contagem\">1</span>" in abas
+    # 22/12 (verdade de rótulo): sem catálogo na conta, a aba se chama
+    # "Com nota"; a contagem é a mesma.
+    assert ">Com nota <span class=\"aba-contagem\">1</span>" in abas
     assert "Mostrando 1–1 de 1 item<" in body
 
 
