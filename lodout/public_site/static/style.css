@@ -36268,3 +36268,38 @@ html body .home-top-grupos { grid-template-columns: minmax(0, 1fr); gap: 20px; }
     flex: 0 0 auto;
   }
 }
+/* D6. "Nota parcial" nos cartões: o texto curto à vista, como no Top
+   (cinza, borda tracejada, sem azul e sem o círculo de ícone). Segue
+   sendo o botão que abre a explicação (popover) ao tocar ou clicar;
+   o balão do hover sai porque repetiria o texto já visível. */
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa.selo-nota-parcial {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 2px 7px;
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa.selo-nota-parcial:hover,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa.selo-nota-parcial:focus-visible {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa.selo-nota-parcial .selo-dado-rotulo {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa.selo-nota-parcial::before,
+html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-baixa.selo-nota-parcial::after {
+  content: none;
+}
