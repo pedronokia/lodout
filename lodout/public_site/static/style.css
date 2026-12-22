@@ -36316,3 +36316,7 @@ html body .grade-cards > .cartao-item { contain-intrinsic-size: auto 283px; }
   html body table.tabela-top20.tabela-cards-mobile tbody tr { contain-intrinsic-size: auto 197px; }
   html body table.tabela-candidatos.tabela-itens tbody tr { contain-intrinsic-size: auto 514px; }
 }
+/* D8. Número das vagas vazias da calculadora de trade-up com contraste
+   legível (#5A6070 dava 2,9:1 sobre #131419; #7A8092 dá 4,7:1), ainda
+   mais apagado que a vaga ativa em dourado. */
+html body.pagina-tradeup-body ol.tradeup-espacos > li.tradeup-espaco:not(.tradeup-espaco-proximo) { color: #7A8092; }
