@@ -8,6 +8,25 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-22",
+        "titulo": "Página inicial de entrada e Ranking no celular",
+        "itens": [
+            "A página inicial abre com a promessa do Lodout e duas ferramentas à vista, sem abrir menu: Avaliar inventário (sem login, valor bruto e líquido) e a Calculadora de trade-up (contrato de 10 itens ou de 5 Ocultos para faca ou luva).",
+            "Logo abaixo vem o Top 20 de hoje em cartões compactos, com a nota, o nome dela (forte, neutra ou fraca), os selos de dado e a hora da última coleta completa. Depois vem “Todos os itens”, com busca, categorias, ordem e filtros como antes.",
+            "No celular, o pódio do Ranking virou um cartão horizontal (imagem, nome, preço e nota), o resumo do topo ficou em lista, sem colunas espremidas, e as 20 linhas ficaram mais fáceis de ler.",
+            "No celular, a página inicial ficou com cartões compactos, o rodapé em uma coluna só, e “Só skins” e “Desconto curto” lado a lado no painel de filtros.",
+            "Nenhuma nota, ordem, peso, preço ou histórico gravado mudou nesta publicação.",
+        ],
+        "titulo_en": "Home page as an entry point, and the Ranking on phones",
+        "itens_en": [
+            "The home page opens with what Lodout promises and two tools in plain view, no menu needed: Inventory value (no login, gross and net value) and the Trade-up calculator (10-item contract, or 5 Coverts for a knife or gloves).",
+            "Right below comes today's Top 20 in compact cards, with the score, its name (strong, neutral or weak), the data seals and the time of the last complete collection. Then comes “All items”, with search, categories, sorting and filters as before.",
+            "On phones, the Ranking podium became a horizontal card (image, name, price and score), the summary at the top became a list instead of squeezed columns, and the 20 rows are easier to read.",
+            "On phones, the home page got compact cards, a single-column footer, and “Skins only” and “Short-term dip” side by side in the filters panel.",
+            "No score, order, weight, price or recorded history changed in this release.",
+        ],
+    },
+    {
         "data": "2026-12-21",
         "titulo": "Coleta incompleta dita com clareza",
         "itens": [
