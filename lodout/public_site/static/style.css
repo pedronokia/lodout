@@ -35513,8 +35513,9 @@ html body .seletor-ordenar a[aria-current="page"] {
   }
   html body .filtros-atalhos-checks .filtro-check-opcao input[type="checkbox"] {
     flex: none;
-    /* !important: vence ".form-filtros input { width: 100% !important }"
-       do bloco antigo de 640 px, que esticava o checkbox. */
+    /* !important: vence a largura de 100% com !important que o bloco
+       antigo de 640 px dá a todo campo de .form-filtros (esticava o
+       checkbox). */
     width: 18px !important;
     height: 18px;
     min-width: 0;
