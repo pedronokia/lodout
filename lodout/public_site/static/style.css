@@ -36226,3 +36226,11 @@ html body .novidades-estado-regra { margin: 0 0 16px; font-size: var(--fs-xs); c
 @media screen and (max-width: 640px) {
   html body dl.novidades-estado { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ===== Diagnóstico de 22/12: consertos de exibição =====
+   D1. Lista da home no celular: o cartão compacto tem ~125 px, mas o
+   espaço reservado antes de desenhar era de 320 px; a página encolhia
+   ~2.600 px enquanto se rolava e a rolagem pulava. */
+@media screen and (max-width: 640px) {
+  html body .grade-cards > .cartao-item { contain-intrinsic-size: auto 128px; }
+}
