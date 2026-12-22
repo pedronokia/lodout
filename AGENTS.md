@@ -364,7 +364,13 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `_SONDA_FRESCO_H` (12 h, `listagem_fresca`), o resto não é consultado, o
   estado ganha `fonte_parada` {desde, detectado_em, ultima_sonda} e o
   `ultimo_ciclo` leva `fonte_parada: true`; uma sonda fresca limpa a marca.
-  Custo de um ciclo com a fonte parada: 5 créditos. A rodada rápida do Top
+  Custo de um ciclo com a fonte parada: 5 créditos. **2º freio (22/12):** a
+  fonte pode parar só em parte (22/12: 35 de 287 listagens com preço, 252
+  `available: false`; 1 das 5 sondas fresca e o ciclo pagava ~518 créditos
+  para cair na reserva, em 17-20/12 e 22/12). Depois de `_CORTE_N` (30)
+  listagens pagas, se menos de `RESERVA_FRACAO_MIN` vier fresca, o resto não
+  é consultado e `fonte_parada` ganha `parcial` {frescas, consultadas}.
+  Diagnóstico só de leitura: `manutencao-vm` -> `csmarket-disponivel`. A rodada rápida do Top
   20 (sem reserva) não consulta nada enquanto houver `fonte_parada`. Aparece no `/admin`
   ("Fonte principal parada") e em `cobertura.fonte_parada`. Os preços da
   DMarket (mesma API, `precos_lojas`) também param: nada de consulta com
