@@ -228,7 +228,7 @@
   {% set _meta = [_arma or (c.case_label|rotulo_caixa(c.name) if c.case_label else ""), _desgaste]|select|join(" · ") %}
   <li class="cartao-top{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}{{ c.raridade_classe|raridade_basico(c.name) }}">
     <span class="cartao-top-pos" aria-label="{{ t('Posição {n}', n=posicao) }}">{{ posicao }}</span>
-    <span class="cartao-top-imagem" aria-hidden="true">{% if c.icon_url %}<img src="{{ c.icon_url }}" alt="" loading="{{ 'eager' if posicao <= 6 else 'lazy' }}" width="56" height="56" decoding="async">{% else %}<span class="icone-item-placeholder"></span>{% endif %}</span>
+    <span class="cartao-top-imagem" aria-hidden="true">{% if c.icon_url %}<img src="{{ c.icon_url|icone_mini }}" srcset="{{ c.icon_url|icone_mini }} 1x, {{ c.icon_url }} 2x" alt="" loading="{{ 'eager' if posicao <= 6 else 'lazy' }}" width="84" height="84" decoding="async">{% else %}<span class="icone-item-placeholder"></span>{% endif %}</span>
     <span class="cartao-top-texto">
       {% if _meta %}<span class="cartao-top-meta" translate="no">{{ _meta }}</span>{% endif %}
       <a class="cartao-top-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no" title="{{ c.name_fmt }}">{{ _skin }}</a>
@@ -237,8 +237,12 @@
     <span class="cartao-top-nota">
       <span class="cartao-top-nota-num nota-{{ c.score|nota_classe }}" role="img" aria-label="{{ t('Nota {n} de 100', n=c.score) }}">{{ c.score }}</span>{{ nota_rotulo_html(c.score) }}
     </span>
-    {% if c.pump_risk|risco_nivel != "low" or c.confianca_baixa or c.nota_parcial or c.mantido_do_ciclo_anterior %}
+    {#- 23/12: no computador esta coluna fica no meio do cartão, entre o nome
+        e a nota, com a raridade escrita e os selos (antes: vão vazio). -#}
+    {% set _rar_top = c.raridade_classe|raridade_curta(c.name) if c.raridade_classe else "" %}
+    {% if _rar_top or c.pump_risk|risco_nivel != "low" or c.confianca_baixa or c.nota_parcial or c.mantido_do_ciclo_anterior %}
     <span class="cartao-top-selos">
+      {% if _rar_top %}<span class="cartao-top-rar">{{ _rar_top }}</span>{% endif %}
       {% if c.pump_risk|risco_nivel != "low" %}<span class="selo-risco risco-{{ c.pump_risk|risco_nivel }}">{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}</span>{% endif %}
       {{ selo_dado(c, 'top') }}
       {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" title="{% set _q = (' (' ~ (c.coletado_txt|trad) ~ ')') if c.coletado_txt else '' %}{% if c.fora_da_fonte %}{{ t('A fonte de preços atual não traz este item. Este é o último preço da Steam{quando}.', quando=_q) }}{% else %}{{ t('A Steam não enviou preço novo na última coleta. Este é o anterior{quando}; a próxima coleta tenta de novo.', quando=_q) }}{% endif %}">{{ t('Preço anterior') }}</span>{% endif %}

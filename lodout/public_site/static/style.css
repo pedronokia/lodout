@@ -36640,3 +36640,81 @@ html body .encomenda-preco-hoje,
 html body .encomenda-preco-hoje:not(#_),
 html body .cartao-item-desconto-loja,
 html body .cartao-item-desconto-loja:not(#_) { color: #C9CDD8; }
+
+/* P1 (23/12). Miniaturas maiores, com um leve tom da cor de raridade no
+   fundo, para a arma escura não sumir no preto. No computador, a raridade
+   escrita e os selos ocupam o meio do cartão do Top 20, entre o nome e a
+   nota (antes, vão vazio). Nenhum número nem texto some. */
+html body .cartao-top-imagem,
+html body .linha-container-imagem,
+html body.pagina-ranking .tabela-top20 .icone-item-quadro {
+  background:
+    radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--rar-cor, #4B5268) 34%, transparent), transparent 72%),
+    #16171D;
+  border: 1px solid color-mix(in srgb, var(--rar-cor, #4B5268) 30%, #22242C);
+}
+html body .cartao-top {
+  grid-template-columns: 28px 84px minmax(0, 1fr) auto;
+  min-height: 104px;
+}
+html body .cartao-top-imagem { width: 84px; height: 84px; border-radius: 8px; }
+html body .cartao-top-imagem img { width: 78px; height: 78px; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55)); }
+html body .cartao-top-rar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--rar-cor, #9CA1B2) 55%, #FFFFFF);
+}
+html body .cartao-top-rar::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rar-cor, #9CA1B2);
+}
+@media screen and (min-width: 901px) {
+  html body .cartao-top {
+    grid-template-columns: 28px 84px minmax(0, 1fr) minmax(0, max-content) auto;
+    grid-template-areas: "pos img texto selos nota";
+    column-gap: 16px;
+  }
+  html body .cartao-top-selos {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-self: end;
+    gap: 6px;
+  }
+}
+@media screen and (max-width: 640px) {
+  html body .cartao-top { grid-template-columns: 22px 64px minmax(0, 1fr) auto; min-height: 84px; }
+  html body .cartao-top-imagem { width: 64px; height: 64px; }
+  html body .cartao-top-imagem img { width: 60px; height: 60px; }
+}
+
+/* /caixas e /capsulas */
+html body .linha-container-imagem:not(#_) { width: 72px; height: 72px; border-radius: 8px; }
+html body .linha-container-imagem:not(#_) img { width: 66px; height: 66px; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55)); }
+@media screen and (max-width: 640px) {
+  html body .linha-container-imagem:not(#_) { width: 56px; height: 56px; }
+  html body .linha-container-imagem:not(#_) img { width: 52px; height: 52px; }
+}
+
+/* Ranking: linhas da tabela */
+html body.pagina-ranking .tabela-top20 .icone-item-quadro.icone-item-quadro-compacto:not(#_) {
+  width: 60px; height: 60px; flex: none; border-radius: 8px;
+}
+html body.pagina-ranking .tabela-top20 .icone-item-quadro.icone-item-quadro-compacto:not(#_) .icone-item {
+  width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+html body main.pagina-guia-detalhe ol.guia-lista-itens.lista-containers > li.card.guia-item-linha.linha-container:not(#_) {
+  grid-template-columns: 72px minmax(0, 1fr) auto 64px;
+  min-height: 92px;
+}
+@media screen and (max-width: 640px) {
+  html body main.pagina-guia-detalhe ol.guia-lista-itens.lista-containers > li.card.guia-item-linha.linha-container:not(#_) {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    min-height: 0;
+  }
+}
