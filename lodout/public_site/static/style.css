@@ -36150,9 +36150,9 @@ html body main.pagina-caixas .caixas-selo-auto {
   html body .linha-container-nota { align-self: center; min-width: 44px; }
 }
 
-/* Top da home em dois grupos (22/12): skins e caixas/cápsulas lado a lado no
-   computador, cada grupo numa coluna com a posição real; no celular, um
-   grupo depois do outro. */
+/* Top da home em dois grupos (22/12): cada grupo com a posição real, um
+   depois do outro (desde o diagnóstico de 22/12, D3, também no computador,
+   onde cada grupo tem duas colunas). */
 html body .home-top-grupos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -36181,7 +36181,6 @@ html body .home-top-grupo-sub {
   font-size: var(--fs-xs);
   color: var(--text-muted, #9CA1B2);
 }
-html body ol.lista-top-hoje.lista-top-grupo { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 900px) {
   html body .home-top-grupos { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
@@ -36241,4 +36240,11 @@ html body .paginacao-numero[aria-current="page"] {
   background: var(--ouro);
   border-color: var(--ouro);
   color: var(--texto-sobre-ouro);
+}
+/* D3. Top da home no computador: os grupos lado a lado deixavam um vão
+   enorme na coluna de skins (4 a 6 cartões contra 16 de caixas). Agora um
+   grupo embaixo do outro, cada um em duas colunas. */
+html body .home-top-grupos { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 901px) {
+  html body ol.lista-top-hoje.lista-top-grupo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
