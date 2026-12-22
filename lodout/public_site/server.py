@@ -1269,10 +1269,26 @@ def create_app() -> Flask:
         destaque_hero = None
         if pagina == 1 and sem_filtro_ativo and ordenar == "nota" and candidatos_pagina:
             destaque_hero = candidatos_pagina[0]
+        # Página de entrada (22/12, pedido do dono): na visão principal a
+        # home abre com as duas ferramentas e o Top 20 de hoje, antes do
+        # catálogo. O Top 20 são os 20 primeiros da MESMA lista (mesma
+        # ordem, nota e critério de /api/recommendations); só os que passam
+        # da 1ª página ganham formatação e ícone, sem ler histórico.
+        home_entrada = pagina == 1 and sem_filtro_ativo
+        top_hoje: list = []
+        if (home_entrada and ordenar == "nota" and dedup_ativo
+                and ver != "lista" and todos):
+            top_hoje = todos[:_LIMIT_CANDIDATOS]
+            extras = top_hoje[len(candidatos_pagina):]
+            if extras:
+                _enriquecer_formatacao(extras)
+                _enriquecer_com_icone(extras)
         resp = make_response(render_template(
             "index.html",
             candidatos=candidatos_pagina,
             destaque_hero=destaque_hero,
+            top_hoje=top_hoje,
+            home_entrada=home_entrada,
             scan=scan,
             resumo_do_dia=resumo_do_dia,
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,

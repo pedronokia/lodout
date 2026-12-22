@@ -1215,6 +1215,19 @@ from lodout.public_site.i18n_en_paginas import TEXTOS as _TEXTOS_PAGINAS  # noqa
 
 TEXTOS.update(_TEXTOS_PAGINAS)
 
+# Home de entrada (22/12): ferramentas e Top 20 de hoje antes do catálogo.
+TEXTOS.update({
+    "Cole o link do seu perfil da Steam e veja quanto vale o inventário, sem login: o valor bruto e o líquido, depois da taxa da Steam.": "Paste your Steam profile link and see what your inventory is worth, no login: the gross value and the net value after the Steam fee.",
+    "Calculadora de trade-up": "Trade-up calculator",
+    "Monte um contrato de 10 itens, ou de 5 Ocultos para faca ou luva, e veja as chances e o valor esperado de cada saída.": "Build a 10-item contract, or a 5-Covert one for a knife or gloves, and see the odds and the expected value of each outcome.",
+    "Abrir calculadora": "Open calculator",
+    "Top 20 de hoje": "Today's Top 20",
+    "As maiores notas da lista, uma versão de cada skin.": "The highest scores on the list, one version of each skin.",
+    "A maior nota de hoje": "Today's highest score",
+    "As {n} maiores notas de hoje": "Today's {n} highest scores",
+    "Posição {n}": "Position {n}",
+})
+
 # Textos prontos (motivos da nota, frases do servidor) sem números.
 MOTIVOS: "dict[str, str]" = {
     "agora há pouco": "just now",

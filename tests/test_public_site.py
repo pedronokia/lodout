@@ -1135,7 +1135,9 @@ def test_index_pagina_2(client, monkeypatch, tmp_path):
     assert "Item 0" in pagina1
     assert "Item 0" not in pagina2
     assert "Item 12" in pagina2
-    assert "Item 12" not in pagina1
+    # 22/12: a página 1 abre com o Top 20 de hoje (os 20 primeiros da mesma
+    # lista); a paginação é a da vitrine, que vem depois.
+    assert "Item 12" not in pagina1.split('aria-label="Vitrine de itens"', 1)[1]
     assert "Mostrando 1–12 de 25 itens" in pagina1
     assert "Mostrando 13–24 de 25 itens" in pagina2
     assert "Mostrando 25–25 de 25 itens" in pagina3
@@ -5128,8 +5130,9 @@ def test_index_so_builda_icone_da_pagina_atual(client, monkeypatch, tmp_path):
     monkeypatch.setattr(server_mod, "url_for", _contado)
     resp = client.get("/")
     assert resp.status_code == 200
-    # 10 da página x 2 (icon_url + icon_url_2x) + folga, nunca os 152
-    assert len(chamadas) <= 25
+    # 12 da página x 2 (icon_url + icon_url_2x) + os 8 que só aparecem no
+    # Top 20 de hoje (22/12) x 2 + folga -- nunca os 152.
+    assert len(chamadas) <= 45
 
 
 def test_item_detail_nao_calcula_historico_dos_outros_candidatos(client, monkeypatch, tmp_path):
@@ -5783,6 +5786,12 @@ def test_home_marca_item_com_preco_do_ciclo_anterior(client, monkeypatch, tmp_pa
     for ver in ("vitrine", "lista"):
         body = client.get(f"/?ver={ver}").data.decode("utf-8")
         rotulo = ">Preço anterior<"
+        # 22/12: na vitrine, o Top de hoje (antes da lista) marca o mesmo
+        # item; o selo vale nos dois lugares, uma vez em cada.
+        if ver == "vitrine":
+            topo, lista = body.split('aria-label="Vitrine de itens"', 1)
+            assert topo.count(rotulo) == 1
+            body = lista
         assert body.count(rotulo) == 1
         assert "(há 7 h)" in body
 

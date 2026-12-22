@@ -186,3 +186,29 @@ def test_nenhum_nome_de_fornecedor_no_texto_do_site():
     from lodout.public_site import i18n_en
     achados += [f"i18n: {v}" for v in i18n_en.TEXTOS.values() if nomes.search(v)]
     assert achados == []
+
+
+def test_home_entrada_ferramentas_e_top_antes_do_catalogo(client, monkeypatch, tmp_path):
+    """22/12 (pedido do dono): a home é página de entrada. Depois da
+    promessa vêm os dois cartões de ferramenta (Avaliar inventário e
+    Calculadora de trade-up, com botão direto), o Top de hoje e só então
+    "Todos os itens" com abas, ordenar e filtros."""
+    _cenario(tmp_path, monkeypatch)
+    body = client.get("/").data.decode("utf-8")
+    i_promessa = body.index("pra decidir compra e venda com dado")
+    i_ferr = body.index('class="acoes-principais home-acoes home-ferramentas"')
+    i_top = body.index('class="home-top-hoje"')
+    i_todos = body.index('id="todos-os-itens"')
+    i_abas = body.index('class="abas-categoria-grupo"')
+    i_vitrine = body.index('aria-label="Vitrine de itens"')
+    assert i_promessa < i_ferr < i_top < i_todos < i_abas < i_vitrine
+    ferr = body[i_ferr:i_top]
+    assert 'href="/avaliar"' in ferr and 'href="/trade-up"' in ferr
+    assert ferr.count('class="botao-primario"') == 1
+    top = body[i_top:i_todos]
+    assert "Coleta completa de preços" in top
+    assert "nota-rotulo" in top
+    # Com filtro, busca, outra ordem ou a lista, a home volta a ser o catálogo.
+    for url in ("/?q=ak", "/?categoria=Rifles", "/?ordenar=preco", "/?ver=lista"):
+        outra = client.get(url).data.decode("utf-8")
+        assert 'class="home-top-hoje"' not in outra, url

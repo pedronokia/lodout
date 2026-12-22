@@ -207,6 +207,44 @@
   </li>
   {% endmacro %}
 
+  {# Top 20 de hoje (22/12): cartão compacto e horizontal, só leitura --
+     posição, imagem, nome, preço, nota com o nome e os selos de honestidade.
+     Favoritar e comparar ficam na lista completa logo abaixo. #}
+  {% macro cartao_top(c, posicao) %}
+  {% set _nome_limpo = c.name_fmt %}
+  {% set _desgaste = "" %}
+  {% if _nome_limpo.endswith(")") and " (" in _nome_limpo %}
+    {% set _desgaste = _nome_limpo.rsplit(" (", 1)[1][:-1] %}
+    {% set _nome_limpo = _nome_limpo.rsplit(" (", 1)[0] %}
+  {% endif %}
+  {% set _arma = "" %}
+  {% set _skin = _nome_limpo %}
+  {% if " | " in _nome_limpo %}
+    {% set _arma = _nome_limpo.split(" | ", 1)[0] %}
+    {% set _skin = _nome_limpo.split(" | ", 1)[1] %}
+  {% endif %}
+  {% set _meta = [_arma or (c.case_label|rotulo_caixa(c.name) if c.case_label else ""), _desgaste]|select|join(" · ") %}
+  <li class="cartao-top{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}{{ c.raridade_classe|raridade_basico(c.name) }}">
+    <span class="cartao-top-pos" aria-label="{{ t('Posição {n}', n=posicao) }}">{{ posicao }}</span>
+    <span class="cartao-top-imagem" aria-hidden="true">{% if c.icon_url %}<img src="{{ c.icon_url }}" alt="" loading="{{ 'eager' if posicao <= 6 else 'lazy' }}" width="56" height="56" decoding="async">{% else %}<span class="icone-item-placeholder"></span>{% endif %}</span>
+    <span class="cartao-top-texto">
+      {% if _meta %}<span class="cartao-top-meta" translate="no">{{ _meta }}</span>{% endif %}
+      <a class="cartao-top-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no" title="{{ c.name_fmt }}">{{ _skin }}</a>
+      <span class="cartao-top-preco">{{ c.price_fmt }}</span>
+    </span>
+    <span class="cartao-top-nota">
+      <span class="cartao-top-nota-num nota-{{ c.score|nota_classe }}" role="img" aria-label="{{ t('Nota {n} de 100', n=c.score) }}">{{ c.score }}</span>{{ nota_rotulo_html(c.score) }}
+    </span>
+    {% if c.pump_risk|risco_nivel != "low" or c.confianca_baixa or c.nota_parcial or c.mantido_do_ciclo_anterior %}
+    <span class="cartao-top-selos">
+      {% if c.pump_risk|risco_nivel != "low" %}<span class="selo-risco risco-{{ c.pump_risk|risco_nivel }}">{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}</span>{% endif %}
+      {{ selo_dado(c, 'top') }}
+      {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" title="{% set _q = (' (' ~ (c.coletado_txt|trad) ~ ')') if c.coletado_txt else '' %}{% if c.fora_da_fonte %}{{ t('A fonte de preços atual não traz este item. Este é o último preço da Steam{quando}.', quando=_q) }}{% else %}{{ t('A Steam não enviou preço novo na última coleta. Este é o anterior{quando}; a próxima coleta tenta de novo.', quando=_q) }}{% endif %}">{{ t('Preço anterior') }}</span>{% endif %}
+    </span>
+    {% endif %}
+  </li>
+  {% endmacro %}
+
   {# Itens do catálogo amplo (plans/archive/catalogo-grande.md, fase 2):
      sem nota ainda -- só o preço do dia e link para mais informações. #}
   {% macro cartao_catalogo(c) %}
@@ -319,11 +357,30 @@
           <h1 class="home-tese-titulo">{{ th('Antes de comprar uma skin de <span class="sem-quebra">Counter-Strike 2</span>, entenda <span class="titulo-destaque">o preço dela</span>') }}</h1>
           <p class="home-tese-texto">{{ th('Nota explicada pra cada skin de <span class="sem-quebra">Counter-Strike 2</span>: preço, histórico e o porquê da nota, pra decidir compra e venda com dado, não no escuro.') }}</p>
         </div>
+        {% if not home_entrada %}
         <div class="acoes-principais home-acoes">
           <a class="botao-primario" href="{{ url_for('avaliar') }}">{{ t('Avaliar inventário') }}</a>
         </div>
+        {% endif %}
       </div>
     </header>
+    {% if home_entrada %}
+    {# Página de entrada (22/12, pedido do dono): as duas ferramentas à
+       vista, sem abrir menu, antes do Top 20 e do catálogo. Dourado só no
+       botão principal (Avaliar inventário). #}
+    <section class="acoes-principais home-acoes home-ferramentas" aria-label="{{ t('Ferramentas') }}">
+      <article class="home-ferramenta">
+        <h2 class="home-ferramenta-titulo">{{ t('Avaliar inventário') }}</h2>
+        <p class="home-ferramenta-texto">{{ t('Cole o link do seu perfil da Steam e veja quanto vale o inventário, sem login: o valor bruto e o líquido, depois da taxa da Steam.') }}</p>
+        <a class="botao-primario" href="{{ url_for('avaliar') }}">{{ t('Avaliar inventário') }}</a>
+      </article>
+      <article class="home-ferramenta">
+        <h2 class="home-ferramenta-titulo">{{ t('Calculadora de trade-up') }}</h2>
+        <p class="home-ferramenta-texto">{{ t('Monte um contrato de 10 itens, ou de 5 Ocultos para faca ou luva, e veja as chances e o valor esperado de cada saída.') }}</p>
+        <a class="botao-contorno" href="{{ url_for('trade_up') }}">{{ t('Abrir calculadora') }}</a>
+      </article>
+    </section>
+    {% endif %}
     {% include "partials/_aviso_reserva.html" %}
 
 
@@ -554,6 +611,20 @@
     {% macro aba(cat) -%}
       <a class="aba-categoria" href="{{ url_categoria(cat) }}"{% if cat == categoria_sel %} aria-current="page"{% endif %}>{{ t("Autógrafos") if cat == "Cápsulas de autógrafo" else (t("Caixas e pacotes") if cat == "Caixas" else cat|trad) }} <span class="aba-contagem">{{ contagem_abas.get(cat, 0)|milhar }}</span></a>
     {%- endmacro %}
+    {% if top_hoje %}
+    {% from "partials/_numeros_coleta.html" import rotulo_frescor %}
+    <section class="home-top-hoje" aria-labelledby="titulo-top-hoje">
+      <div class="home-secao-cabecalho">
+        <h2 id="titulo-top-hoje" class="home-secao-titulo">{% if top_hoje|length >= 20 %}{{ t('Top 20 de hoje') }}{% else %}{{ tn('A maior nota de hoje', 'As {n} maiores notas de hoje', top_hoje|length, n=top_hoje|length) }}{% endif %}</h2>
+        <a class="home-secao-link" href="{{ url_for('ranking_page') }}">{{ t('Ver ranking') }} <span aria-hidden="true">→</span></a>
+      </div>
+      {% if frescor %}<p class="home-top-frescor{{ ' home-top-frescor-atrasada' if frescor.atrasada else '' }}"><span class="status-coleta-ponto" aria-hidden="true"></span><span>{{ rotulo_frescor(frescor) }}. {{ t('As maiores notas da lista, uma versão de cada skin.') }}</span></p>{% endif %}
+      <ol class="lista-top-hoje">
+        {% for c in top_hoje %}{{ cartao_top(c, loop.index) }}{% endfor %}
+      </ol>
+    </section>
+    <h2 id="todos-os-itens" class="home-secao-titulo home-todos-titulo">{{ t('Todos os itens') }}</h2>
+    {% endif %}
     <nav class="abas-categoria-grupo" aria-label="{{ t('Categorias') }}">
       <div class="abas-categoria">
         <a class="aba-categoria" href="{{ url_categoria(None) }}"{% if not categoria_sel %} aria-current="page"{% endif %}>{{ t('Todas') }} <span class="aba-contagem">{{ total_geral|milhar }}</span></a>
