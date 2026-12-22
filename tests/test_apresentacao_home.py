@@ -282,3 +282,14 @@ def test_novidades_diz_a_ultima_conferencia_e_o_que_o_silencio_significa(client,
     monkeypatch.setattr(gamedata, "load_state", lambda: {})
     body = client.get("/novidades").data.decode("utf-8")
     assert "Ainda sem conferência registrada" in body and "a conferência rodou" not in body
+
+
+def test_grupos_com_menos_de_20_nao_dizem_top_20(client, monkeypatch, tmp_path):
+    itens = [_item("AK-47 | A (Field-Tested)", 90),
+             {**_item("Caixa Um Case", 80), "category": "Caixas", "is_container": True},
+             _item("AWP | B (Field-Tested)", 70)]
+    _cenario(tmp_path, monkeypatch, resultados=itens)
+    body = client.get("/").data.decode("utf-8")
+    sec = body.split('class="home-top-grupos"', 1)[1].split('id="todos-os-itens"', 1)[0]
+    assert "no Top 20" not in sec
+    assert "2 de 3" in sec and "1 de 3" in sec

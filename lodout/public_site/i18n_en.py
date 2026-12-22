@@ -1224,6 +1224,7 @@ TEXTOS.update({
     "Com nota": "With a score",
     "Mostrar mais": "Show more",
     "{n} no Top 20": "{n} in the Top 20",
+    "{n} de {total}": "{n} of {total}",
     "Nesta lista: {c} caixas e cápsulas e {s} skins.": "On this list: {c} cases and capsules and {s} skins.",
     "Ver só as skins": "Show skins only",
     "Última conferência dos arquivos": "Last check of the game files",
