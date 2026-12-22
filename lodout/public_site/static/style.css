@@ -35928,3 +35928,181 @@ html body .pagina-inicial p.status-coleta .status-coleta-ponto {
   top: 50%;
   transform: translateY(-50%);
 }
+
+/* /caixas e /capsulas no padrão novo (22/12, pedido do dono): o cartão
+   compacto e horizontal do Top da home (imagem, nome, meta, preço e a nota
+   com número e nome da faixa juntos), em blocos de 30 com "Mostrar mais".
+   Ordem, contagens e números iguais aos de antes. Dourado fica só na marca,
+   no botão principal e no seletor ativo, como no resto do site. */
+html body main.pagina-guia-detalhe ol.guia-lista-itens.lista-containers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html body main.pagina-guia-detalhe ol.guia-lista-itens.lista-containers > li.card.guia-item-linha.linha-container {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto 64px;
+  grid-template-areas: "img texto preco nota";
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 4px;
+  margin: 0;
+  padding: 10px 14px 10px 10px;
+  min-height: 72px;
+  background: var(--surface, #191B22);
+  border: 1px solid var(--border, #262936);
+  border-left: 3px solid var(--rar-cor, var(--border-strong, #343848));
+  border-radius: var(--raio, 8px);
+  box-shadow: none;
+}
+html body main.pagina-guia-detalhe ol.guia-lista-itens.lista-containers > li.card.guia-item-linha.linha-container[hidden] { display: none; }
+html body main.pagina-guia-detalhe ol.guia-lista-itens.lista-containers > li.card.guia-item-linha.linha-container:hover { background: var(--surface-hover, #222530); }
+html body .linha-container-imagem {
+  grid-area: img;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--surface-sunken, #13141A);
+  overflow: hidden;
+}
+html body .linha-container-imagem img { width: 44px; height: 44px; object-fit: contain; }
+html body .linha-container-texto {
+  grid-area: texto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+}
+/* Nome na 1ª linha; selo, ano, Empate e Ref. global dividem a 2ª quando
+   cabem (o cartão no computador fica da altura de antes). */
+html body .linha-container-texto > .linha-container-nome { flex: 1 0 100%; }
+html body .linha-container-nome {
+  font-weight: 600;
+  font-size: var(--fs-md);
+  line-height: 1.25;
+  color: var(--text-bright, #fff);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+/* O cartão inteiro abre o item; o desconto da loja fica por cima. */
+html body .linha-container-nome::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+html body .linha-container-nome:focus-visible { outline: none; }
+html body main.pagina-guia-detalhe li.card.guia-item-linha.linha-container:has(.linha-container-nome:focus-visible) { outline: 2px solid var(--ouro, #F5C318); outline-offset: 2px; }
+html body main.pagina-guia-detalhe li.card.guia-item-linha.linha-container .caixas-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin: 0;
+  font-size: var(--fs-2xs);
+  color: var(--text-muted, #9CA1B2);
+}
+html body main.pagina-guia-detalhe li.card.guia-item-linha.linha-container .caixas-selo {
+  padding: 1px 8px;
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
+}
+html body .linha-container-detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: var(--fs-2xs);
+  color: var(--text-muted, #9CA1B2);
+  font-variant-numeric: tabular-nums;
+}
+html body main.pagina-guia-detalhe li.card.guia-item-linha.linha-container .guia-item-metricas.linha-container-preco {
+  grid-area: preco;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+html body main.pagina-guia-detalhe li.card.guia-item-linha.linha-container .guia-item-preco {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-bright, #fff);
+  white-space: nowrap;
+}
+html body main.pagina-guia-detalhe li.card.guia-item-linha.linha-container .cartao-item-desconto-loja {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}
+html body .linha-container-nota {
+  grid-area: nota;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+}
+html body .linha-container-nota-num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xl, 1.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+}
+html body .linha-container-nota .nota-rotulo { font-size: var(--fs-2xs); }
+html body .linha-container-nota .selo-sem-nota { font-size: var(--fs-2xs); text-align: center; }
+html body .lista-containers-mais {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 14px 0 0;
+}
+html body .lista-containers-mais[hidden] { display: none; }
+html body .lista-containers-mais .botao-contorno { min-height: 44px; }
+html body .lista-containers-mostrando { font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+/* Filtro de ano ativo e selo "Autógrafos" em tom neutro: o dourado é da
+   marca e da ação principal. */
+html body main.pagina-caixas .caixas-ano-chip.caixas-ano-ativo {
+  background: var(--surface-2, #262936);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--text-bright, #fff);
+}
+html body main.pagina-caixas .caixas-selo-auto {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-bright, #fff);
+}
+
+@media screen and (max-width: 640px) {
+  html body main.pagina-guia-detalhe ol.guia-lista-itens.lista-containers > li.card.guia-item-linha.linha-container {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas: "img texto nota" "img preco nota";
+    align-items: start;
+    column-gap: 10px;
+    row-gap: 6px;
+    padding: 10px 10px 10px 8px;
+  }
+  html body .linha-container-imagem { width: 44px; height: 44px; }
+  html body .linha-container-imagem img { width: 40px; height: 40px; }
+  html body .linha-container-nome { font-size: var(--fs-sm); }
+  html body main.pagina-guia-detalhe li.card.guia-item-linha.linha-container .guia-item-metricas.linha-container-preco {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px 10px;
+  }
+  html body main.pagina-guia-detalhe li.card.guia-item-linha.linha-container .guia-item-preco { font-size: var(--fs-sm); }
+  html body .linha-container-nota { align-self: center; min-width: 48px; }
+  html body .linha-container-nota-num { font-size: var(--fs-lg); }
+  html body .lista-containers-mais .botao-contorno { width: 100%; }
+}

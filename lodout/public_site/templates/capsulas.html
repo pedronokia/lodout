@@ -1,4 +1,5 @@
 {% from "partials/_icons.html" import icone %}
+{% from "partials/_linha_container.html" import linha_container with context %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
@@ -107,47 +108,23 @@
     </div>
 
     {% if capsulas %}
-    <ol class="guia-lista-itens caixas-lista" id="caixas-lista">
+    <ol class="guia-lista-itens caixas-lista lista-containers" id="caixas-lista" data-paginar="30">
       {% for c in capsulas %}
-      <li class="card guia-item-linha"
-          data-caixa-status="{{ c.capsula_tipo }}"
-          data-caixa-nome="{{ (c.name_fmt ~ ' ' ~ c.name ~ ' ' ~ (c.capsula_ano or ''))|lower }}"
-          data-caixa-nota="{{ c.score or 0 }}"
-          data-caixa-preco="{{ '%.4f'|format(c.price or 0) }}"
-          data-caixa-ano="{{ c.capsula_ano or 9999 }}"
-          data-caixa-premio="{{ c.ref_buff163.steam_premio_pct if c.ref_buff163 and c.ref_buff163.steam_premio_pct is not none else 999 }}">
-        <a class="guia-item-principal" href="{{ url_for('item_detail', name=c.name) }}">
-          <span class="icone-item-quadro{{ ' icone-item-quadro-com-imagem' if c.icon_url else '' }}{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}" aria-hidden="true">
-            <span class="icone-item-placeholder"></span>
-            {% if c.icon_url %}
-            <img class="icone-item" src="{{ c.icon_url|icone_1x }}" srcset="{{ c.icon_url|icone_1x }} 1x, {{ c.icon_url|icone_mini }} 2x" alt="" width="40" height="40" loading="lazy" decoding="async">
-            {% endif %}
-          </span>
-          <span class="guia-item-info">
-            <strong class="guia-item-nome" translate="no">{{ c.name_fmt }}</strong>
-            <span class="caixas-item-meta">
-              {% if c.capsula_tipo == 'autografo' %}
-              <span class="caixas-selo caixas-selo-auto">{{ t('Autógrafos') }}</span>
-              {% else %}
-              <span class="caixas-selo caixas-selo-desc">{{ t('Adesivos') }}</span>
-              {% endif %}
-              {% if c.capsula_ano %}<span class="caixas-meta-sep">{{ c.capsula_ano }}</span>{% else %}<span class="caixas-meta-sep">{{ t('sem ano registrado') }}</span>{% endif %}
-              {% set _motivo = motivo_da_nota(c) %}{% if _motivo %}<span class="caixas-meta-sep">· {{ _motivo|motivo_fmt }}</span>{% endif %}
-              {% if c.empate_fmt %}<span class="caixas-meta-sep caixas-meta-empate" title="{{ t('Preço mínimo na revenda para empatar com a taxa de 15% da Steam.') }}">· {{ t('Empate {preco}', preco=c.empate_fmt) }}</span>{% endif %}
-              {% if c.ref_buff163 %}<span class="caixas-meta-sep" title="{{ t('Referência global de liquidez') }}">· {{ t('Ref. global') }} {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}
-            </span>
-          </span>
-        </a>
-        <div class="guia-item-metricas">
-          {% if c.melhor_loja %}
-          <a class="cartao-item-desconto-loja" href="{{ c.melhor_loja.url_calc }}" title="{{ t('Simular taxas e margem na calculadora') }}">−{{ c.melhor_loja.desconto_int }}% {{ c.melhor_loja.loja_nome }}</a>
+      {% call linha_container(c, c.capsula_tipo, c.name_fmt ~ ' ' ~ c.name ~ ' ' ~ (c.capsula_ano or ''), c.capsula_ano, loop.index <= 6) %}
+          {% if c.capsula_tipo == 'autografo' %}
+          <span class="caixas-selo caixas-selo-auto">{{ t('Autógrafos') }}</span>
+          {% else %}
+          <span class="caixas-selo caixas-selo-desc">{{ t('Adesivos') }}</span>
           {% endif %}
-          <span class="guia-item-preco">{{ c.price_fmt }}</span>
-          <span class="nota nota-mini{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota de hoje') }}: {{ c.score }}" aria-label="{{ t('{rotulo} {n} de 100', rotulo=t('Nota de hoje'), n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>{{ nota_rotulo_html(c.score) }}
-        </div>
-      </li>
+          {% if c.capsula_ano %}<span class="caixas-meta-sep">{{ c.capsula_ano }}</span>{% else %}<span class="caixas-meta-sep">{{ t('sem ano registrado') }}</span>{% endif %}
+          {% set _motivo = motivo_da_nota(c) %}{% if _motivo %}<span class="caixas-meta-sep">· {{ _motivo|motivo_fmt }}</span>{% endif %}
+      {% endcall %}
       {% endfor %}
     </ol>
+    <p class="lista-containers-mais" id="caixas-ver-mais-wrap" hidden>
+      <button type="button" class="botao-contorno" id="caixas-ver-mais" data-passo="30" data-modelo="{{ t('Mostrando {a} de {b}') }}">{{ t('Mostrar mais') }}</button>
+      <span class="lista-containers-mostrando texto-suave" id="caixas-mostrando" aria-live="polite"></span>
+    </p>
     <p class="status status-vazio" id="caixas-vazio" hidden>{{ t('Nenhuma cápsula corresponde a este filtro.') }}</p>
     {% else %}
     <p class="status status-vazio">{{ t('Nenhuma cápsula disponível na coleta atual.') }}</p>

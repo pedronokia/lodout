@@ -11,6 +11,15 @@
   var botoesAno = document.querySelectorAll("[data-filtro-ano]");
   var botoesOrdem = document.querySelectorAll("[data-ordenar]");
 
+  // "Mostrar mais" (22/12): só nas listas com data-paginar (/caixas e
+  // /capsulas). Sem JS tudo aparece; com JS, blocos de N, contando só o que
+  // passa no filtro. Mudar filtro, busca ou ordem volta ao 1º bloco.
+  var passo = parseInt(lista.getAttribute("data-paginar"), 10) || 0;
+  var limite = passo;
+  var maisWrap = document.getElementById("caixas-ver-mais-wrap");
+  var maisBtn = document.getElementById("caixas-ver-mais");
+  var mostrando = document.getElementById("caixas-mostrando");
+
   var statusAtual = "todas";
   var anoAtual = "todos";
   var ordemAtual = lista.getAttribute("data-ordem-padrao") || "nota";
@@ -83,10 +92,20 @@
       var okAno = casaAno(ano);
       var okBusca = !termo || nome.indexOf(termo) !== -1;
       var mostrar = okStatus && okAno && okBusca;
-      li.hidden = !mostrar;
       if (mostrar) visiveis += 1;
+      li.hidden = !mostrar || (passo > 0 && visiveis > limite);
       lista.appendChild(li);
     });
+
+    if (passo > 0 && maisWrap) {
+      var exibidos = Math.min(visiveis, limite);
+      maisWrap.hidden = visiveis === 0;
+      if (maisBtn) maisBtn.hidden = exibidos >= visiveis;
+      if (mostrando) {
+        var modelo = (maisBtn && maisBtn.getAttribute("data-modelo")) || "{a} / {b}";
+        mostrando.textContent = modelo.replace("{a}", exibidos).replace("{b}", visiveis);
+      }
+    }
 
     if (avisoVazio) avisoVazio.hidden = visiveis > 0;
     if (contagemViva) {
@@ -101,6 +120,7 @@
   botoesStatus.forEach(function (btn) {
     btn.addEventListener("click", function () {
       statusAtual = btn.getAttribute("data-filtro-status") || "todas";
+      limite = passo;
       botoesStatus.forEach(function (b) {
         var ativo = b === btn;
         b.classList.toggle("caixas-aba-ativa", ativo);
@@ -113,6 +133,7 @@
   botoesAno.forEach(function (btn) {
     btn.addEventListener("click", function () {
       anoAtual = btn.getAttribute("data-filtro-ano") || "todos";
+      limite = passo;
       botoesAno.forEach(function (b) {
         var ativo = b === btn;
         b.classList.toggle("caixas-ano-ativo", ativo);
@@ -125,6 +146,7 @@
   botoesOrdem.forEach(function (btn) {
     btn.addEventListener("click", function () {
       ordemAtual = btn.getAttribute("data-ordenar") || "nota";
+      limite = passo;
       botoesOrdem.forEach(function (b) {
         var ativo = b === btn;
         b.classList.toggle("caixas-ord-ativa", ativo);
@@ -135,6 +157,23 @@
   });
 
   if (busca) {
-    busca.addEventListener("input", aplicar);
+    busca.addEventListener("input", function () {
+      limite = passo;
+      aplicar();
+    });
   }
+
+  if (maisBtn) {
+    maisBtn.addEventListener("click", function () {
+      var antes = limite;
+      limite += parseInt(maisBtn.getAttribute("data-passo"), 10) || passo || 30;
+      aplicar();
+      // Foco no 1º item novo, para quem navega pelo teclado seguir lendo.
+      var novos = Array.prototype.filter.call(lista.children, function (li) { return !li.hidden; });
+      var alvo = novos[antes] && novos[antes].querySelector("a");
+      if (alvo) alvo.focus();
+    });
+  }
+
+  if (passo > 0) aplicar();
 })();

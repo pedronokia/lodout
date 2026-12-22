@@ -218,3 +218,40 @@ def test_skins_acompanhadas_conta_o_conteudo_real_da_caixa(cliente, monkeypatch)
     assert not re.search(r"\d+ skins? acompanhadas?<", html.replace(f"3 de {total} skins acompanhadas<", ""))
 
 
+
+
+def _linhas_lista(html):
+    import re
+    lista = html.split('id="caixas-lista"', 1)[1].split("</ol>", 1)[0]
+    return re.findall(r'<li class="card guia-item-linha linha-container.*?</li>', lista, re.S)
+
+
+@pytest.mark.parametrize("rota,categoria", [("/caixas", "Caixas"), ("/capsulas", "Cápsulas")])
+def test_linha_mostra_numero_e_faixa_da_nota_juntos(cliente, monkeypatch, rota, categoria):
+    """22/12: cada linha com nota mostra o número e o nome da faixa no mesmo
+    bloco (antes o anel ficava no meio e "forte" solto na ponta); item sem
+    nota mostra o selo, sem número inventado."""
+    itens = [
+        {"name": "Kilowatt Case", "category": categoria, "price": 3.0, "score": 81},
+        {"name": "Chroma 2 Case", "category": categoria, "price": 9.0, "score": 40},
+        {"name": "Item Sem Nota Case", "category": categoria, "price": 1.0, "score": None},
+    ]
+    monkeypatch.setattr(server.scan_store, "load_last_scan", lambda: {"ts": 0, "results": []})
+    monkeypatch.setattr(server, "_candidatos_filtrados", lambda *a, **k: [dict(i) for i in itens])
+    html = cliente.get(rota).get_data(as_text=True)
+    linhas = _linhas_lista(html)
+    assert len(linhas) == 3
+    blocos = [li.split('class="linha-container-nota"', 1)[1] for li in linhas]
+    assert ">81</span><span class=\"nota-rotulo nota-rotulo-alta\">forte</span>" in blocos[0]
+    assert ">40</span><span class=\"nota-rotulo nota-rotulo-baixa\">fraca</span>" in blocos[1]
+    assert "sem nota ainda" in blocos[2] and "nota-rotulo" not in blocos[2]
+    assert 'data-paginar="30"' in html and 'id="caixas-ver-mais"' in html
+
+
+def test_mostrar_mais_so_nas_listas_paginadas():
+    """O "Mostrar mais" do caixas.js só age com data-paginar: as listas dos
+    guias, que usam o mesmo script, continuam inteiras."""
+    from pathlib import Path
+    js = Path("lodout/public_site/static/caixas.js").read_text(encoding="utf-8")
+    assert 'getAttribute("data-paginar")' in js
+    assert "if (passo > 0) aplicar();" in js
