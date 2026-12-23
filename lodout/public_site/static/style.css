@@ -37537,9 +37537,10 @@ html body main.pagina-item section.item-hero-unificado .item-hero-imagem:not(#_)
 @media (min-width: 1800px) {
   :root { --largura-conteudo: 1440px; }
 }
-/* Top 20: o motivo principal da nota ocupa o meio do cartão. */
+/* Top 20: o motivo principal da nota ocupa o meio do cartão (a partir de
+   1700 px; abaixo disso a coluna apertava o nome em 2-4 linhas). */
 html body .cartao-top-motivo:not(#_) { display: none; }
-@media screen and (min-width: 1100px) {
+@media screen and (min-width: 1700px) {
   html body .cartao-top:not(#_):not(#_) {
     grid-template-columns: 28px 112px minmax(0, 1fr) minmax(0, 1fr) minmax(0, max-content) auto;
     grid-template-areas: "pos img texto motivo selos nota";
