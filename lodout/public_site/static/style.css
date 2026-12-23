@@ -38029,3 +38029,26 @@ html body .onde-comprar > .conta-revenda-nota:not(#_):not(#_) { max-width: none;
 /* 11. Ranking: o aviso da coleta sem fila ocupa a mesma largura do quadro
    de comparação logo acima. */
 html body.pagina-ranking .ranking-aviso-sem-fatores:not(#_):not(#_) { max-width: none; }
+/* 12. Simulador: o link "Testar com R$ ..." fica na linha do texto (com a
+   altura mínima de botão, ele abria um vão entre as duas linhas da frase). */
+html body p.simulador-sugestao > .simulador-usar-exemplo:not(#_):not(#_) {
+  display: inline;
+  min-height: 0;
+  vertical-align: baseline;
+}
+/* 13. Selo "Dado limitado" no resumo do item: ícone e texto com espaço. */
+html body .card-sub.selo-confianca-baixa:not(#_):not(#_) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* 14. Calculadora: a dica abaixo dos espaços fica centrada na largura da
+   grade inteira (uma regra de texto corrido a limitava a ~490 px, e ela
+   parecia deslocada para a esquerda). */
+html body .tradeup-contrato-bloco > p.tradeup-vazio:not(#_):not(#_) { max-width: none; width: 100%; }
+/* 15. Método: as descrições dos fatores usam a largura do cartão (o
+   equilíbrio de linhas as deixava curtas, com um vão à direita). */
+html body .metodo-sinal-card > p:not(#_):not(#_) { text-wrap: pretty; }
+/* 16. Links do topo dos guias e das Caixas: o texto fica no meio da área
+   de toque, sem sobra embaixo de cada linha. */
+html body .guia-meta-barra > a:not(#_):not(#_) { display: inline-flex; align-items: center; margin-bottom: 0; }
