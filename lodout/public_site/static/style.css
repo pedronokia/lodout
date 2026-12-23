@@ -38075,3 +38075,23 @@ html body .simulador-campo-grupo > .simulador-copiar-dica:not(#_):not(#_) {
    usa a largura da coluna e só evita uma palavra sozinha na última linha. */
 html body .pagina-texto li:not(#_):not(#_),
 html body .pagina-texto li > p:not(#_):not(#_) { text-wrap: pretty; }
+
+/* 20. Conta (23/12): no celular, as abas dentro do painel do topo vão
+   de borda a borda do painel. Uma regra antiga põe width: 100%, que
+   anulava as margens negativas e deixava a faixa curta à direita. */
+@media screen and (max-width: 640px) {
+  html body.pagina-conta section.conta-hero nav.subnav-conta:not(#_):not(#_) {
+    width: auto;
+    align-self: stretch;
+  }
+  /* Favoritos e Histórico não têm main.conta-painel: o topo seguia
+     centralizado. Mesmo alinhamento à esquerda do Inventário. */
+  html body.pagina-conta section.conta-hero .conta-hero-topo:not(#_):not(#_) {
+    align-items: flex-start;
+    text-align: left;
+  }
+  html body.pagina-conta section.conta-hero .conta-hero-titulos:not(#_):not(#_) {
+    width: 100%;
+    text-align: left;
+  }
+}

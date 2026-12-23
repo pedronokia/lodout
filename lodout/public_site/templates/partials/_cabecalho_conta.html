@@ -1,0 +1,19 @@
+{# Topo das páginas da conta (23/12): o mesmo painel do Inventário
+   (/conta) em Favoritos, Histórico e Recompensas -- título, frase,
+   "Abrir na Steam" e as abas dentro do painel. Importe "with context"
+   (usa t() e o request das abas). `classe` mantém a classe antiga da
+   página, usada por regras de espaçamento das seções seguintes. #}
+{% macro cabecalho_conta(titulo, subtitulo, classe="") %}
+<section class="conta-hero cabecalho-pagina{{ ' ' ~ classe if classe else '' }}" aria-labelledby="conta-titulo">
+  <div class="conta-hero-topo">
+    <div class="conta-hero-titulos">
+      <h1 class="titulo-pagina conta-titulo" id="conta-titulo">{{ titulo }}</h1>
+      <p class="conta-identidade"><span class="conta-identidade-texto"><span class="conta-identidade-frase">{{ subtitulo }}</span></span></p>
+    </div>
+    <div class="conta-hero-acoes">
+      <a class="acao-texto conta-acao-topo" href="https://steamcommunity.com/my/inventory/#730" target="_blank" rel="noopener">{{ t('Abrir na Steam') }}<span class="visualmente-oculto"> {{ t('(seu inventário, em nova aba)') }}</span></a>
+    </div>
+  </div>
+  {% include "partials/_subnav_conta.html" %}
+</section>
+{% endmacro %}
