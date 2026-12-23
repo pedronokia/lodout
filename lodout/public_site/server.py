@@ -809,6 +809,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["milhar"] = _milhar
     app.jinja_env.filters["preco_mono"] = _preco_mono
     app.jinja_env.filters["motivo_fmt"] = _motivo_fmt
+    app.jinja_env.filters["silhueta_img"] = _silhueta_img
     app.jinja_env.filters["formato_img"] = _formato_img
     app.jinja_env.globals["motivo_da_nota"] = _motivo_da_nota
     app.jinja_env.globals["selo_dado_visivel"] = _selo_dado_visivel
@@ -2135,7 +2136,7 @@ def create_app() -> Flask:
                     "score": score,
                     "icon_url": url_for("icone_cache", hash_icone=h, v=3) if h else None,
                     "raridade_classe": rar_cls,
-                    "formato_img": _formato_img(nome),
+                    "formato_img": _formato_img(nome), "silhueta_img": _silhueta_img(nome),
                     "url": url_for("item_detail", name=nome),
                 })
             return out
@@ -4988,6 +4989,16 @@ def _formato_img(nome: "str | None") -> str:
         if arma in _ARMAS_DA_BASE:
             return "larga"
     return "alta"
+
+
+def _silhueta_img(nome: str) -> str:
+    """Silhueta da espera da imagem (24/12): "faca", "luva" ou "" (a do
+    formato, pelo `data-img`). Faca e luva são os ★: luva pelo nome do tipo
+    de luva, o resto é faca. Só exibição."""
+    nome = str(nome or "")
+    if not nome.startswith("★"):
+        return ""
+    return "luva" if any(p in nome for p in ("Gloves", "Hand Wraps")) else "faca"
 
 
 def _raridade_classe(item: dict) -> str:

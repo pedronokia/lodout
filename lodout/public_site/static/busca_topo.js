@@ -355,7 +355,7 @@
         var item = lista[i];
         var imgHtml = item.icon_url
           ? '<img class="spotlight-item-img" src="' + escapeHtml(item.icon_url) + '" alt="" width="36" height="36" loading="eager" decoding="async">'
-          : '<span class="icone-item-placeholder"></span>';
+          : "";
         // Crítica 29/11: a nota é sempre o anel (DESIGN.md), também
         // aqui -- era uma pílula "Nota 82". Sem nota, "Sem nota" (era
         // "Catálogo", palavra interna).
@@ -365,7 +365,7 @@
         var precoHtml = item.preco_fmt ? '<span class="spotlight-item-preco">' + escapeHtml(item.preco_fmt) + "</span>" : "";
         var rarClasse = item.raridade_classe ? " " + escapeHtml(item.raridade_classe) : "";
         html += '<a id="spotlight-opt-' + i + '" class="spotlight-item' + rarClasse + '" href="' + escapeHtml(item.url || ("/item/" + encodeURIComponent(item.nome))) + '" role="option" aria-selected="false">' +
-          '<span class="spotlight-item-img-wrap' + rarClasse + '"' + (/^(larga|media|alta)$/.test(item.formato_img || "") ? ' data-img="' + item.formato_img + '"' : "") + '>' + imgHtml + "</span>" +
+          '<span class="spotlight-item-img-wrap' + rarClasse + (item.icon_url ? "" : " img-falhou") + '"' + (/^(larga|media|alta)$/.test(item.formato_img || "") ? ' data-img="' + item.formato_img + '"' : "") + (/^(faca|luva)$/.test(item.silhueta_img || "") ? ' data-sil="' + item.silhueta_img + '"' : "") + '>' + imgHtml + "</span>" +
           '<div class="spotlight-item-info">' +
             '<strong class="spotlight-item-nome" translate="no">' + escapeHtml(item.nome_pt || item.nome) + "</strong>" +
             (item.nome_pt && item.nome_pt !== item.nome ? '<span class="spotlight-item-sub">' + escapeHtml(item.nome) + "</span>" : "") +
@@ -582,7 +582,7 @@
 /* 24/12: tira o desenho de espera da caixa da imagem quando ela carrega
    (ver "R3" no style.css). Só troca uma classe; nenhuma consulta. */
 (function () {
-  var CAIXAS = ".icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img";
+  var CAIXAS = ".icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap, .home-abertura-skin";
   function marcar(img, classe) {
     if (!img || !img.closest) return;
     var caixa = img.closest(CAIXAS);

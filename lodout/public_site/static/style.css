@@ -37663,9 +37663,10 @@ html body main.pagina-caixas .linha-container-detalhes > *:not(#_):not(#_)::befo
    opacidade (3,4:1); segue mais discreto que o marcado. */
 html body .cartao-item-comparar-alvo:not(:has(:checked)):not(#_):not(#_) { opacity: 0.8; }
 html body :is(.paginacao-resumo, .aba-contagem, :not(.caixas-aba-ativa) > .caixas-aba-n, .ranking-bloco-n,
-  .conta-revenda-nota, .badge-cooldown, .cartao-item-mais-info, .status-hero-sub,
+  .conta-revenda-nota, .cartao-item-mais-info, .status-hero-sub,
   .card-label, .item-desgaste-chip-nome, .exibicao-codigo, .copiar-preco-rotulo,
   .spotlight-gatilho-kbd):not(#_):not(#_) { color: #B4B9C6; }
+html body .badge-cooldown:not(#_):not(#_) { color: #B4B9C6; font-family: inherit; font-variant-numeric: tabular-nums; }
 html body .saude-ciclos-eixo span:not(#_):not(#_),
 html body .saude-ciclos-legenda li:not(#_):not(#_) { color: #B4B9C6; }
 
@@ -37707,3 +37708,87 @@ html body.pagina-ranking .ranking-avisos > p + p:not(#_):not(#_) { border-top: 0
     border-left: 1px solid var(--border);
   }
 }
+
+/* S6 (24/12). Espera da imagem: no lugar da faixa genérica, a silhueta do
+   tipo do item (arma, caixa/pacote ou adesivo/cápsula, pelo data-img do
+   nome) no tom da raridade, pulsando devagar. Vale também no topo do item
+   e na busca rápida. Com JavaScript a silhueta fica até a imagem chegar
+   (.img-pronta) e fica parada se ela falhar; sem JavaScript, some sozinha
+   depois de alguns segundos (a imagem tem margens transparentes). */
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap):not(#_) {
+  position: relative;
+  background-color: color-mix(in srgb, var(--rar-cor, #5A6072) 14%, #15171D);
+}
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap):not(#_)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 72%;
+  height: 64%;
+  min-height: 0;
+  translate: -50% -50%;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--rar-cor, #6A7082) 42%, #2A2D36);
+  background-size: auto;
+  -webkit-mask: url("/static/silhuetas/arma.svg") center / contain no-repeat;
+  mask: url("/static/silhuetas/arma.svg") center / contain no-repeat;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.8;
+  animation: lodout-espera-some 0.3s ease 9s forwards;
+}
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap)[data-img="media"]:not(#_)::after {
+  width: 58%;
+  -webkit-mask-image: url("/static/silhuetas/caixa.svg");
+  mask-image: url("/static/silhuetas/caixa.svg");
+}
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap)[data-img="alta"]:not(#_)::after {
+  width: 54%;
+  -webkit-mask-image: url("/static/silhuetas/adesivo.svg");
+  mask-image: url("/static/silhuetas/adesivo.svg");
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap):not(#_)::after {
+    animation: lodout-espera-pulso 1.6s ease-in-out infinite alternate, lodout-espera-some 0.3s ease 9s forwards;
+  }
+  html.js-ativo body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap):not(#_)::after { animation: lodout-espera-pulso 1.6s ease-in-out infinite alternate; }
+}
+html.js-ativo body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap):not(#_)::after { animation-name: lodout-espera-pulso; }
+@media (prefers-reduced-motion: reduce) {
+  html.js-ativo body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap):not(#_)::after { animation: none; }
+}
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap).img-pronta:not(#_):not(#_)::after { content: none; }
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap).img-falhou:not(#_):not(#_)::after { animation: none; opacity: 0.8; }
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap):not(#_) img { position: relative; z-index: 1; }
+@keyframes lodout-espera-pulso { from { opacity: 0.45; } to { opacity: 0.9; } }
+/* Destaque da home: a mesma silhueta na área da imagem (o link envolve a
+   imagem e a legenda, por isso a silhueta é o ::before do link). */
+html body .pagina-inicial .home-abertura-skin:not(#_)::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: min(calc(100% - 24px), 340px);
+  aspect-ratio: 4 / 3;
+  translate: -50% 0;
+  background: color-mix(in srgb, var(--rar-cor, #6A7082) 42%, #2A2D36);
+  -webkit-mask: url("/static/silhuetas/arma.svg") center / 72% auto no-repeat;
+  mask: url("/static/silhuetas/arma.svg") center / 72% auto no-repeat;
+  opacity: 0.8;
+  pointer-events: none;
+  animation: lodout-espera-some 0.3s ease 9s forwards;
+}
+html body .pagina-inicial .home-abertura-skin[data-img="media"]:not(#_)::before { -webkit-mask-size: 58% auto; mask-size: 58% auto; -webkit-mask-image: url("/static/silhuetas/caixa.svg"); mask-image: url("/static/silhuetas/caixa.svg"); }
+html body .pagina-inicial .home-abertura-skin[data-img="alta"]:not(#_)::before { -webkit-mask-size: 48% auto; mask-size: 48% auto; -webkit-mask-image: url("/static/silhuetas/adesivo.svg"); mask-image: url("/static/silhuetas/adesivo.svg"); }
+html.js-ativo body .pagina-inicial .home-abertura-skin:not(#_)::before { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html.js-ativo body .pagina-inicial .home-abertura-skin:not(#_)::before { animation: lodout-espera-pulso 1.6s ease-in-out infinite alternate; }
+}
+html body .pagina-inicial .home-abertura-skin.img-pronta:not(#_)::before { content: none; }
+html body .pagina-inicial .home-abertura-skin .home-abertura-skin-img:not(#_) { position: relative; z-index: 1; }
+/* Faca e luva (★) com a silhueta própria (data-sil). */
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap)[data-sil="faca"]:not(#_):not(#_)::after { width: 74%; -webkit-mask-image: url("/static/silhuetas/faca.svg"); mask-image: url("/static/silhuetas/faca.svg"); }
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap)[data-sil="luva"]:not(#_):not(#_)::after { width: 50%; -webkit-mask-image: url("/static/silhuetas/luva.svg"); mask-image: url("/static/silhuetas/luva.svg"); }
+html body .pagina-inicial .home-abertura-skin[data-sil="faca"]:not(#_):not(#_)::before { -webkit-mask-image: url("/static/silhuetas/faca.svg"); mask-image: url("/static/silhuetas/faca.svg"); }
+html body .pagina-inicial .home-abertura-skin[data-sil="luva"]:not(#_):not(#_)::before { -webkit-mask-size: 40% auto; mask-size: 40% auto; -webkit-mask-image: url("/static/silhuetas/luva.svg"); mask-image: url("/static/silhuetas/luva.svg"); }

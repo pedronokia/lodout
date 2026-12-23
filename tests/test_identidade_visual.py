@@ -344,3 +344,23 @@ def test_top20_traz_o_motivo_no_meio_do_cartao(client, tmp_path, monkeypatch):
     motivos = [re.sub(r"\s+", " ", m) for m in
                re.findall(r'<span class="cartao-top-motivo">([^<]*)</span>', body)]
     assert motivos == ["Preço subindo nos últimos 7 dias · +15 pts"]
+
+
+def test_espera_da_imagem_usa_silhueta_do_tipo_do_item():
+    """24/12: enquanto a imagem não chega, a caixa mostra a silhueta do
+    tipo do item (arma, caixa, adesivo, faca, luva) no tom da raridade, em
+    vez da faixa genérica; a busca rápida e o topo do item também."""
+    from pathlib import Path
+    from lodout.public_site.server import _silhueta_img
+    assert _silhueta_img("★ Karambit | Fade (Factory New)") == "faca"
+    assert _silhueta_img("★ Sport Gloves | Vice (Field-Tested)") == "luva"
+    assert _silhueta_img("★ Hand Wraps | Cobalt Skulls (Field-Tested)") == "luva"
+    assert _silhueta_img("AK-47 | Redline (Field-Tested)") == ""
+    static = Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "static"
+    css = (static / "style.css").read_text(encoding="utf-8")
+    for nome in ("arma", "caixa", "adesivo", "faca", "luva"):
+        assert (static / "silhuetas" / f"{nome}.svg").is_file()
+        assert f'url("/static/silhuetas/{nome}.svg")' in css
+    js = (static / "busca_topo.js").read_text(encoding="utf-8")
+    assert ".spotlight-item-img-wrap" in js.split("var CAIXAS =", 1)[1].split(";", 1)[0]
+    assert "data-sil=" in js

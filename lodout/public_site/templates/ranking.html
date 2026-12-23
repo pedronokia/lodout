@@ -64,7 +64,7 @@
 
   {% macro linha_movimento(it, saiu=False) %}
   <li class="movimento-linha">
-    <span class="icone-item-quadro icone-item-quadro-compacto{{ ' icone-item-quadro-com-imagem' if it.icon_url else '' }}{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}" data-img="{{ it.name|formato_img }}" aria-hidden="true"{% if it.raridade_titulo %} title="{{ it.raridade_titulo|trad }}"{% endif %}><span class="icone-item-placeholder"></span>{% if it.icon_url %}<img class="icone-item" src="{{ it.icon_url|icone_1x }}" srcset="{{ it.icon_url|icone_1x }} 1x, {{ it.icon_url|icone_mini }} 2x, {{ it.icon_url|icone_3x }} 3x" alt="" aria-hidden="true" decoding="async" width="40" height="40">{% endif %}</span>
+    <span class="icone-item-quadro icone-item-quadro-compacto{{ ' icone-item-quadro-com-imagem' if it.icon_url else '' }}{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}" data-img="{{ it.name|formato_img }}" data-sil="{{ it.name|silhueta_img }}" aria-hidden="true"{% if it.raridade_titulo %} title="{{ it.raridade_titulo|trad }}"{% endif %}><span class="icone-item-placeholder"></span>{% if it.icon_url %}<img class="icone-item" src="{{ it.icon_url|icone_1x }}" srcset="{{ it.icon_url|icone_1x }} 1x, {{ it.icon_url|icone_mini }} 2x, {{ it.icon_url|icone_3x }} 3x" alt="" aria-hidden="true" decoding="async" width="40" height="40">{% endif %}</span>
     <span class="movimento-linha-texto">
       {% if it.tem_pagina %}<a class="link-item" href="{{ url_for('item_detail', name=it.name) }}" translate="no" title="{{ it.name_fmt }}">{{ it.name_fmt|titulo_com_desgaste }}</a>{% else %}<span class="link-item" translate="no" title="{{ it.name_fmt }}">{{ it.name_fmt|titulo_com_desgaste }}</span>{% endif %}
       <span class="movimento-linha-numeros">
@@ -156,7 +156,7 @@
             {% endif %}
           </div>
         </div>
-        <div class="podio-palco" data-img="{{ it.name|formato_img }}">
+        <div class="podio-palco" data-img="{{ it.name|formato_img }}" data-sil="{{ it.name|silhueta_img }}">
           {% if it.icon_url %}
           <img class="podio-imagem" src="{{ it.icon_url|icone_3x }}" srcset="{{ it.icon_url|icone_mini }} 1x, {{ it.icon_url|icone_3x }} 2x" alt="" aria-hidden="true" loading="eager" fetchpriority="high" decoding="async" width="144" height="108">
           {% else %}
@@ -245,7 +245,7 @@
             <td role="cell" class="ranking-pos" data-label="#"><span class="ranking-pos-num">{{ it.position }}</span></td>
             <td role="cell" class="celula-item-top" data-label="{{ t('Item') }}"><div class="celula-item-ranking">
               <span class="ranking-pos-celular" aria-hidden="true">#{{ it.position }}</span>
-              <span class="icone-item-quadro icone-item-quadro-compacto{{ ' icone-item-quadro-com-imagem' if it.icon_url else '' }}{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}" data-img="{{ it.name|formato_img }}" aria-hidden="true"{% if it.raridade_titulo %} title="{{ it.raridade_titulo|trad }}"{% endif %}>
+              <span class="icone-item-quadro icone-item-quadro-compacto{{ ' icone-item-quadro-com-imagem' if it.icon_url else '' }}{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}" data-img="{{ it.name|formato_img }}" data-sil="{{ it.name|silhueta_img }}" aria-hidden="true"{% if it.raridade_titulo %} title="{{ it.raridade_titulo|trad }}"{% endif %}>
                 <span class="icone-item-placeholder"></span>
               {% if it.icon_url %}
                 <img class="icone-item" src="{{ it.icon_url|icone_1x }}" srcset="{{ it.icon_url|icone_1x }} 1x, {{ it.icon_url|icone_mini }} 2x, {{ it.icon_url|icone_3x }} 3x" alt="" aria-hidden="true" loading="{{ 'eager' if loop.index0 < 10 else 'lazy' }}"{% if loop.index0 < 3 %} fetchpriority="high"{% endif %} decoding="async" width="40" height="40">
