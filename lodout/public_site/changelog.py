@@ -8,7 +8,7 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
-        "data": "2026-12-23",
+        "data": "2026-12-22",
         "titulo": "Cartões alinhados e imagens que carregam com calma",
         "itens": [
             "A raridade aparece escrita, com o ponto na cor dela, no mesmo lugar em todo cartão: na página inicial, em \"Veja também\" e nas skins de Avaliar inventário, Entrar, Novidades e Sobre.",
