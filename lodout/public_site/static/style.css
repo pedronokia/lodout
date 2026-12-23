@@ -37936,3 +37936,9 @@ html body .caixas-resumo > .caixas-kpi:not(#_):not(#_) {
   flex-direction: column;
   justify-content: space-between;
 }
+/* 7. Item do catálogo: o resumo divide a largura entre os 3 ou 4 cartões
+   que existem (eram 7 colunas fixas, e sobrava um bloco vazio à direita). */
+@media screen and (min-width: 641px) {
+  html body main .resumo-cards.resumo-cards-catalogo:not(#_):not(#_) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html body main .resumo-cards.resumo-cards-catalogo:not(:has(> div.card:nth-of-type(4))):not(#_):not(#_) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
