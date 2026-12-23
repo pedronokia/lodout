@@ -37530,3 +37530,129 @@ html body main.pagina-item section.item-hero-unificado .item-hero-imagem:not(#_)
 @media screen and (max-width: 640px) {
   html body main.pagina-item section.item-hero-unificado .item-hero-imagem:not(#_):not(#_) { height: 200px; }
 }
+
+/* S2 (24/12). Vazios de tela larga. */
+/* Margens em 1920: o conteúdo cresce um degrau (o texto de leitura segue
+   na medida de 75ch, que não depende desta largura). */
+@media (min-width: 1800px) {
+  :root { --largura-conteudo: 1440px; }
+}
+/* Top 20: o motivo principal da nota ocupa o meio do cartão. */
+html body .cartao-top-motivo:not(#_) { display: none; }
+@media screen and (min-width: 1100px) {
+  html body .cartao-top:not(#_):not(#_) {
+    grid-template-columns: 28px 112px minmax(0, 1fr) minmax(0, 1fr) minmax(0, max-content) auto;
+    grid-template-areas: "pos img texto motivo selos nota";
+  }
+  html body .cartao-top-motivo:not(#_) {
+    grid-area: motivo;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    align-self: center;
+    padding-left: 16px;
+    border-left: 1px solid #262932;
+    font-size: var(--fs-xs);
+    line-height: 1.45;
+    color: #C9CDD8;
+  }
+}
+/* Caixas e cápsulas: Empate e Ref. global numa coluna própria no meio da
+   linha (antes, na ponta da linha de meta, com o centro vazio). */
+@media screen and (min-width: 1100px) {
+  html body main.pagina-guia-detalhe ol.guia-lista-itens.lista-containers > li.card.guia-item-linha.linha-container:not(#_):not(#_) {
+    grid-template-columns: 96px minmax(0, 1.4fr) minmax(0, 1fr) 132px 64px;
+    grid-template-rows: auto auto;
+    grid-template-areas: none;
+    row-gap: 4px;
+  }
+  html body main.pagina-guia-detalhe li.linha-container > .linha-container-texto:not(#_) { display: contents; }
+  html body main.pagina-guia-detalhe li.linha-container > .linha-container-imagem:not(#_):not(#_) { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+  html body main.pagina-guia-detalhe li.linha-container .linha-container-nome:not(#_) { grid-column: 2; grid-row: 1; align-self: end; }
+  html body main.pagina-guia-detalhe li.linha-container .caixas-item-meta:not(#_):not(#_) { grid-column: 2; grid-row: 2; align-self: start; }
+  html body main.pagina-guia-detalhe li.linha-container .linha-container-detalhes:not(#_):not(#_) {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding-left: 16px;
+    border-left: 1px solid #262932;
+  }
+  html body main.pagina-guia-detalhe li.linha-container .linha-container-detalhes > * + *:not(#_)::before { content: none; }
+  html body main.pagina-guia-detalhe li.linha-container > .linha-container-preco:not(#_) { grid-column: 4; grid-row: 1 / span 2; align-self: center; }
+  html body main.pagina-guia-detalhe li.linha-container > .linha-container-nota:not(#_) { grid-column: 5; grid-row: 1 / span 2; align-self: center; }
+}
+/* Ranking: a coluna do item não estica além do que o nome usa. */
+@media screen and (min-width: 1100px) {
+  html body.pagina-ranking table.tabela-top20 thead th:nth-child(2):not(#_) { width: 30%; }
+}
+/* Fim da página: menos vão entre o último bloco (ou a paginação) e o
+   rodapé. */
+html body main:not(#_) { padding-bottom: 24px; }
+html body footer.rodape:not(#_) { margin-top: 24px; }
+html body main .paginacao:not(#_) { margin-bottom: 8px; }
+/* Rodapé largo: as colunas começam logo depois do texto da marca. */
+@media (min-width: 901px) {
+  html body footer.rodape:not(#_) {
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    column-gap: 56px;
+  }
+}
+/* Preço das caixas e cápsulas: coluna de largura fixa e alinhada à
+   direita, com ou sem o selo de desconto embaixo. */
+html body main.pagina-guia-detalhe li.linha-container > .linha-container-preco:not(#_):not(#_) {
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+}
+@media screen and (min-width: 641px) and (max-width: 1099px) {
+  html body main.pagina-guia-detalhe ol.guia-lista-itens.lista-containers > li.card.guia-item-linha.linha-container:not(#_):not(#_) {
+    grid-template-columns: 96px minmax(0, 1fr) 132px 64px;
+  }
+}
+html body main.pagina-guia-detalhe li.linha-container > .linha-container-preco:not(#_):not(#_) {
+  justify-content: flex-start;
+  min-height: 54px;
+}
+/* Separador "·" que some quando o item abre uma linha nova: o ponto fica
+   no vão à esquerda do item; no 1º item da linha ele cai fora da caixa e
+   é cortado. */
+html body main.pagina-caixas .caixas-item-meta:not(#_):not(#_),
+html body main.pagina-caixas .linha-container-detalhes:not(#_):not(#_) {
+  overflow: hidden;
+  column-gap: 20px;
+  margin-left: 0;
+  padding-left: 0;
+}
+html body main.pagina-caixas .caixas-item-meta > *:not(#_):not(#_),
+html body main.pagina-caixas .linha-container-detalhes > *:not(#_):not(#_) {
+  position: relative;
+  margin-left: 0;
+}
+html body main.pagina-caixas .caixas-item-meta > * + *:not(#_):not(#_)::before,
+html body main.pagina-caixas .linha-container-detalhes > * + *:not(#_):not(#_)::before,
+html body main.pagina-caixas .caixas-item-meta > *:not(#_):not(#_)::before,
+html body main.pagina-caixas .linha-container-detalhes > *:not(#_):not(#_)::before {
+  content: "·";
+  position: absolute;
+  left: -13px;
+  margin: 0;
+  color: #6E7484;
+}
+@media screen and (min-width: 1100px) {
+  html body main.pagina-guia-detalhe li.linha-container .linha-container-detalhes:not(#_):not(#_) { margin-left: 0; overflow: visible; }
+  html body main.pagina-guia-detalhe li.linha-container .linha-container-detalhes > *:not(#_):not(#_) { margin-left: 0; }
+  html body main.pagina-guia-detalhe li.linha-container .linha-container-detalhes > *:not(#_):not(#_)::before { content: none; }
+}
+/* Item: o "Por quê" ao lado do gráfico tem a altura do próprio conteúdo
+   (antes, esticava até a altura do gráfico com o fundo vazio embaixo). */
+@media screen and (min-width: 1100px) {
+  html body main.pagina-item .item-porque-card:not(#_) { align-self: start; }
+}

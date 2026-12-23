@@ -234,6 +234,9 @@
       <a class="cartao-top-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no" title="{{ c.name_fmt }}">{{ _skin }}</a>
       <span class="cartao-top-preco">{{ c.price_fmt }}</span>
     </span>
+    {#- 24/12: em tela larga, o motivo principal da nota ocupa o meio do
+        cartão (antes, vão vazio entre o nome e a nota). -#}
+    {% set _mot_top = motivo_da_nota(c) %}{% if _mot_top %}<span class="cartao-top-motivo">{{ _mot_top|motivo_fmt }}</span>{% endif %}
     <span class="cartao-top-nota">
       <span class="cartao-top-nota-num nota-{{ c.score|nota_classe }}" role="img" aria-label="{{ t('Nota {n} de 100', n=c.score) }}">{{ c.score }}</span>{{ nota_rotulo_html(c.score) }}
     </span>

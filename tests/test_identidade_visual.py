@@ -329,3 +329,16 @@ def test_formato_da_imagem_pelo_nome_e_atributo_nas_caixas(client, tmp_path, mon
     assert 'class="cartao-top-imagem" data-img="larga"' in body
     css = (Path(client.application.root_path) / "static" / "style.css").read_text(encoding="utf-8")
     assert '[data-img="larga"]' in css and "scale: var(--img-zoom)" in css
+
+
+def test_top20_traz_o_motivo_no_meio_do_cartao(client, tmp_path, monkeypatch):
+    """24/12: em tela larga o meio do cartão do Top 20 mostra o motivo
+    principal da nota (mesmo texto das outras listas), em vez de vão."""
+    _salva(tmp_path, monkeypatch, [
+        {"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 50.0,
+         "case_label": "", "pump_risk": {"level": "low"},
+         "breakdown": [{"label": "Preço subindo nos últimos 7 dias", "delta": 15}],
+         "reasons": ["Preço subindo nos últimos 7 dias (+15)"], "icon": "abc"},
+    ])
+    body = client.get("/").data.decode("utf-8")
+    assert '<span class="cartao-top-motivo">Preço subindo nos últimos 7 dias · +15 pts</span>' in body
