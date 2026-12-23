@@ -37436,3 +37436,4 @@ html body main.pagina-caixas > .caixas-anos-barra:not(#_) { max-width: none; }
   html body main.pagina-sobre > .cabecalho-pagina > .titulo-pagina:not(#_) { align-self: end; }
   html body main.pagina-sobre > .cabecalho-pagina > .descricao-pagina:not(#_) { align-self: start; margin-top: 6px; }
 }
+html body main .skins-coleta .skins-coleta-item > a:not(#_):not(#_) { text-decoration: none; }
