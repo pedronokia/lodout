@@ -37945,19 +37945,19 @@ html body .caixas-resumo > .caixas-kpi:not(#_):not(#_) {
 /* 8. Destaque da home em telas largas (23/12): texto e skin em duas colunas
    proporcionais, sem o vão no meio. O título e o texto crescem com a tela e
    a skin fica no centro da coluna dela, maior; a caixa deixa de ser empurrada
-   para a borda direita. Celular e tablet seguem como estavam. */
+   para a borda direita. Celular e tablet seguem como estavam, e a busca (sem a skin) também. */
 @media screen and (min-width: 1100px) {
-  html body .pagina-inicial .home-abertura.home-abertura-enxuta:not(#_):not(#_) {
+  html body .pagina-inicial .home-abertura.home-abertura-enxuta:has(> .home-abertura-skin):not(#_):not(#_) {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     align-items: center;
     column-gap: clamp(24px, 3vw, 56px);
   }
-  html body .pagina-inicial .home-abertura-enxuta .home-tese-titulo:not(#_):not(#_) {
+  html body .pagina-inicial .home-abertura-enxuta:has(> .home-abertura-skin) .home-tese-titulo:not(#_):not(#_) {
     font-size: clamp(2.55rem, 3.4vw, 3.5rem);
     max-width: 22ch;
   }
-  html body .pagina-inicial .home-abertura-enxuta .home-tese-texto:not(#_):not(#_) {
+  html body .pagina-inicial .home-abertura-enxuta:has(> .home-abertura-skin) .home-tese-texto:not(#_):not(#_) {
     margin-top: 14px;
     font-size: var(--fs-md);
     max-width: 52ch;
@@ -37969,7 +37969,6 @@ html body .caixas-resumo > .caixas-kpi:not(#_):not(#_) {
     margin: 0;
   }
   html body .pagina-inicial .home-abertura-enxuta .home-abertura-skin-img:not(#_):not(#_) { width: min(100%, 420px); }
-  html body .pagina-inicial .home-abertura-enxuta .home-acoes:not(#_):not(#_) { grid-column: 1 / -1; }
 }
 @media screen and (min-width: 1440px) {
   html body .pagina-inicial .home-abertura-enxuta .home-abertura-skin-img:not(#_):not(#_) { width: min(100%, 480px); }
