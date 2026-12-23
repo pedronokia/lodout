@@ -337,8 +337,10 @@ def test_top20_traz_o_motivo_no_meio_do_cartao(client, tmp_path, monkeypatch):
     _salva(tmp_path, monkeypatch, [
         {"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 50.0,
          "case_label": "", "pump_risk": {"level": "low"},
-         "breakdown": [{"label": "Preço subindo nos últimos 7 dias", "delta": 15}],
+         "breakdown": [{"label": "Preço subindo nos últimos 7 dias (+15)", "delta": 15}],
          "reasons": ["Preço subindo nos últimos 7 dias (+15)"], "icon": "abc"},
     ])
     body = client.get("/").data.decode("utf-8")
-    assert '<span class="cartao-top-motivo">Preço subindo nos últimos 7 dias · +15 pts</span>' in body
+    motivos = [re.sub(r"\s+", " ", m) for m in
+               re.findall(r'<span class="cartao-top-motivo">([^<]*)</span>', body)]
+    assert motivos == ["Preço subindo nos últimos 7 dias · +15 pts"]
