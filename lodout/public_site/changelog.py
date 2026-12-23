@@ -19,7 +19,7 @@ ENTRADAS = [
             "Página inicial e rodapé: em telas largas, o destaque divide o espaço entre o texto e a skin, sem o vão no meio; a vitrine e o rodapé seguem a margem do topo, e a vitrine fecha fileiras cheias.",
             "Página do item: o botão Alerta tem o contorno dos vizinhos, o \"Por quê\" termina junto do gráfico, o resumo do item do catálogo não deixa bloco vazio e, no simulador de compra, o campo da oferta fica junto do rótulo, sem vão no meio da frase. No celular, a raridade começa na margem do título.",
             "Outras páginas: o aviso do Ranking tem a largura do quadro de cima, a dica da calculadora fica centrada na grade, as descrições do Método usam a largura do cartão e, no celular, os links do topo de Caixas e Guias ficam mais juntos e os números de Status, Caixas e Cápsulas ficam nivelados.",
-            "Conta: Favoritos, Histórico e Recompensas abrem com o mesmo quadro do Inventário, com o título no mesmo tamanho e as abas dentro do quadro. No celular, as abas vão de ponta a ponta e o topo fica alinhado à esquerda em todas. Em Recompensas, \"Equipar borda\" deixou de ser dourado: o dourado fica só na ação principal da tela.",
+            "Conta: Favoritos, Histórico e Recompensas abrem com o mesmo quadro do Inventário, com o título no mesmo tamanho e as abas dentro do quadro. No celular, as abas vão de ponta a ponta e o topo fica alinhado à esquerda em todas. Em Recompensas, \"Equipar borda\" deixou de ser dourado: o dourado fica só na ação principal da tela. No fim do Inventário, \"Adicionar um item à mão\" e os links de baixar ficam num quadro só, sem molduras repetidas, e em Excluir minha conta \"Cancelar e voltar\" fica alinhado com o botão.",
         ],
         "titulo_en": "Bigger skins, wide screens put to use and silhouettes while loading",
         "itens_en": [
@@ -31,7 +31,7 @@ ENTRADAS = [
             "Home page and footer: on wide screens, the highlight splits the space between the text and the skin, without the gap in the middle; the showcase and the footer follow the header margin, and the showcase fills whole rows.",
             "Item page: the Alert button matches its neighbours, \"Why\" ends level with the chart, the catalogue item summary leaves no empty block and, in the purchase simulator, the offer field sits next to its label with no gap mid-sentence. On phones, the rarity starts at the title margin.",
             "Other pages: the Ranking notice matches the box above, the calculator hint is centred on the grid, Method descriptions use the card width and, on phones, the top links of Cases and Guides sit closer and the Status, Cases and Capsules figures line up.",
-            "Account: Favorites, History and Rewards open with the same panel as Inventory, with the title at the same size and the tabs inside the panel. On phones the tabs run edge to edge and every header is left-aligned. In Rewards, \"Equip border\" is no longer gold: gold stays on the screen's main action.",
+            "Account: Favorites, History and Rewards open with the same panel as Inventory, with the title at the same size and the tabs inside the panel. On phones the tabs run edge to edge and every header is left-aligned. In Rewards, \"Equip border\" is no longer gold: gold stays on the screen's main action. At the bottom of Inventory, \"Add an item by hand\" and the download links sit in one panel without repeated frames, and in Delete my account \"Cancel and go back\" lines up with the button.",
         ],
     },
     {

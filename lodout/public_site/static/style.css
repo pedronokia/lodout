@@ -38095,3 +38095,32 @@ html body .pagina-texto li > p:not(#_):not(#_) { text-wrap: pretty; }
     text-align: left;
   }
 }
+
+/* 21. Conta (23/12): rodapé do Inventário com uma moldura só. Fechado,
+   "Adicionar um item à mão" é só o botão (sem a 2ª moldura de largura
+   total), e a linha "Baixar" vira um trecho do mesmo painel, separado
+   por um fio, sem a 3ª moldura nem o vão de 38 px entre as duas. */
+html body.pagina-conta section.conta-rodape-acoes > details.adicionar-manual:not([open]):not(#_):not(#_) {
+  border-color: transparent;
+  background: transparent;
+  margin-bottom: 0;
+}
+html body.pagina-conta section.conta-rodape-acoes > .link-excluir-conta:not(#_):not(#_) {
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* 22. Excluir conta (23/12): "Cancelar e voltar" na mesma linha do
+   botão vermelho (o link era um bloco de 40 px com o texto no alto e o
+   formulário tinha margens próprias). */
+html body.pagina-conta .conta-excluir-acoes > form:not(#_):not(#_) {
+  margin: 0;
+}
+html body.pagina-conta .conta-excluir-acoes > a.acao-texto:not(#_):not(#_) {
+  display: inline-flex;
+  align-items: center;
+}
