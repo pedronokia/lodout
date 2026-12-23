@@ -37171,3 +37171,68 @@ html body .lista-containers-legenda-det > .lista-containers-legenda:not(#_) { ma
   html body main.pagina-sobre > .skins-coleta-coluna .skins-coleta-img:not(#_) { grid-row: 1 / span 2; height: 72px; }
   html body main.pagina-sobre > .skins-coleta-coluna .skins-coleta-img img:not(#_) { height: 64px; }
 }
+
+/* R1 (24/12). Selo de raridade único: ponto + nome em caixa alta pequena,
+   no canto de cima à esquerda da caixa da imagem -- o mesmo lugar da
+   vitrine da home, em "Veja também" e nas faixas de skins (/avaliar,
+   /entrar, /novidades, /sobre). */
+html body .item-veja-imagem:not(#_),
+html body .skins-coleta-img:not(#_) { position: relative; }
+html body .selo-raridade:not(#_) {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--rar-cor, #9CA1B2) 55%, #FFFFFF);
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html body .selo-raridade:not(#_)::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rar-cor, #9CA1B2);
+}
+html body .selo-raridade.selo-raridade-solto:not(#_) { position: static; }
+html body .raridade-basico .selo-raridade:not(#_) { color: #D0D4DE; }
+/* Com o selo em cima, a imagem desce um pouco para não ficar por baixo. */
+html body main.pagina-item .item-veja-imagem:not(#_) { padding-top: 22px; box-sizing: content-box; }
+html body .skins-coleta-img:not(#_) { padding-top: 22px; box-sizing: content-box; }
+/* Coluna de skins de /sobre e /novidades: cartões em pé, como os outros,
+   para o selo ficar no mesmo lugar. */
+@media screen and (min-width: 1100px) {
+  html body main.pagina-novidades > .skins-coleta-coluna:not(#_),
+  html body main.pagina-sobre > .skins-coleta-coluna:not(#_) { position: static; }
+  html body main.pagina-novidades > .skins-coleta-coluna .skins-coleta-item > a:not(#_),
+  html body main.pagina-sobre > .skins-coleta-coluna .skins-coleta-item > a:not(#_) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: start;
+  }
+  html body main.pagina-novidades > .skins-coleta-coluna .skins-coleta-img:not(#_),
+  html body main.pagina-sobre > .skins-coleta-coluna .skins-coleta-img:not(#_) { grid-row: auto; height: 84px; }
+  html body main.pagina-novidades > .skins-coleta-coluna .skins-coleta-img img:not(#_),
+  html body main.pagina-sobre > .skins-coleta-coluna .skins-coleta-img img:not(#_) { height: 80px; }
+  html body main.pagina-novidades > .skins-coleta-coluna .skins-coleta-nome:not(#_),
+  html body main.pagina-sobre > .skins-coleta-coluna .skins-coleta-nome:not(#_) { align-self: start; }
+}
+/* Nota na mesma altura nos cartões vizinhos, com nome de 1 ou 2 linhas;
+   nome sem sublinhado também nas páginas de leitura. */
+html body .skins-coleta-item > a:not(#_) { grid-template-rows: auto 1fr auto; text-decoration: none; }
+html body .skins-coleta-item > a:not(#_) .skins-coleta-nome { align-self: start; text-decoration: none; }
+html body .skins-coleta-item > a:not(#_) .skins-coleta-nota { align-self: end; }

@@ -11,7 +11,8 @@
     {% for s in _skins %}
     <li class="skins-coleta-item{{ ' ' ~ s.raridade_classe if s.raridade_classe else '' }}">
       <a href="{{ url_for('item_detail', name=s.name) }}">
-        <span class="skins-coleta-img" aria-hidden="true"><img src="{{ s.icon_url }}" alt="" width="192" height="144" loading="lazy" decoding="async"></span>
+        {% set _rar_s = s.raridade_classe|raridade_curta(s.name) if s.raridade_classe else "" %}
+        <span class="skins-coleta-img"><img src="{{ s.icon_url }}" alt="" width="192" height="144" loading="lazy" decoding="async">{% if _rar_s %}<span class="skins-coleta-rar selo-raridade">{{ _rar_s }}</span>{% endif %}</span>
         <span class="skins-coleta-nome" translate="no">{{ s.name_fmt }}</span>
         <span class="skins-coleta-nota">{{ t('nota') }} <span class="num">{{ s.score }}</span></span>
       </a>

@@ -236,3 +236,20 @@ def test_sem_coleta_nao_ha_faixa_de_skins(client, tmp_path, monkeypatch):
     _salva(tmp_path, monkeypatch, [])
     body = client.get("/sobre").data.decode("utf-8")
     assert 'class="skins-coleta' not in body
+
+
+@pytest.mark.parametrize("rota", ["/avaliar", "/entrar", "/sobre", "/novidades"])
+def test_faixa_de_skins_escreve_a_raridade_no_selo_da_imagem(client, tmp_path, monkeypatch, rota):
+    """24/12: cada cartão da faixa de skins traz a raridade escrita (ponto +
+    nome) no canto de cima da imagem, o mesmo lugar da vitrine e do "Veja
+    também"."""
+    itens = _itens(2)
+    for it in itens:
+        it["icon"] = "abc123"
+    itens[0]["name_color"] = "EB4B4B"
+    _salva(tmp_path, monkeypatch, itens)
+    body = client.get(rota).data.decode("utf-8")
+    bloco = body.split('class="skins-coleta', 1)[1].split("</aside>", 1)[0]
+    img = bloco.split('class="skins-coleta-img"', 1)[1].split('class="skins-coleta-nome"', 1)[0]
+    assert 'class="skins-coleta-rar selo-raridade"' in img
+    assert "Oculto" in img
