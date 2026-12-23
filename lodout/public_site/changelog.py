@@ -8,6 +8,25 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-23",
+        "titulo": "Skins maiores, telas largas aproveitadas e espera com silhueta",
+        "itens": [
+            "As imagens das skins ocupam a caixa inteira nas listas, na busca rápida, nos cartões, no topo do item e em \"Veja também\", sem a margem vazia em volta.",
+            "Enquanto a imagem carrega, aparece a silhueta do tipo do item (arma, faca, luva, caixa ou adesivo) no tom da raridade, também na busca rápida.",
+            "Em telas largas, o Top 20 mostra o motivo principal da nota no meio do cartão, Caixas e Cápsulas ganharam uma coluna para Empate e Ref. global, e o fim da página e o rodapé ficaram mais justos.",
+            "Na página do item, a loja mais barata vira o botão principal; no Entrar, o botão fica dentro do painel; no trade-up, o exemplo pronto fica ao lado da busca.",
+            "Com a coleta incompleta, o selo \"Nota parcial\" só aparece onde a nota difere do aviso do topo, os avisos do Ranking ficaram compactos e o texto de apoio ficou mais legível. Nenhuma nota, ordem, peso ou preço mudou.",
+        ],
+        "titulo_en": "Bigger skins, wide screens put to use and silhouettes while loading",
+        "itens_en": [
+            "Skin images fill their box in lists, quick search, cards, the item header and \"See also\", without the empty margin around them.",
+            "While an image loads, a silhouette of the item type (gun, knife, glove, case or sticker) shows in the rarity tint, quick search included.",
+            "On wide screens, the Top 20 shows the main reason for the score in the middle of the card, Cases and Capsules get a column for Break-even and Global ref., and the end of the page and the footer are tighter.",
+            "On the item page, the cheapest store becomes the main button; on Sign in, the button sits inside the panel; in the trade-up, the ready example sits next to the search.",
+            "When the collection is incomplete, the \"Partial score\" badge only shows where the score differs from the notice at the top, the Ranking notices are compact and supporting text is easier to read. No score, order, weight or price changed.",
+        ],
+    },
+    {
         "data": "2026-12-22",
         "titulo": "Cartões alinhados e imagens que carregam com calma",
         "itens": [

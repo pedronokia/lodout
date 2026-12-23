@@ -308,7 +308,7 @@ def test_lista_padrao_da_vaga_21_em_diante_volta_a_ordem_da_nota(
 
 
 def test_nota_parcial_que_so_repete_o_aviso_da_reserva_sai_da_linha(monkeypatch):
-    """24/12: com a coleta na reserva, o aviso do topo já diz que faltam a
+    """23/12: com a coleta na reserva, o aviso do topo já diz que faltam a
     fila e as vendas do dia; o selo "Nota parcial" só fica no item a que
     falta mais alguma coisa. "Dado limitado" aparece sempre, e fora da
     reserva nada muda."""

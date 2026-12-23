@@ -167,7 +167,7 @@ def test_pagina_mostra_preco_da_loja_parceira_mais_barata_primeiro(client, monke
 
 
 def test_loja_mais_barata_e_a_acao_principal(client, monkeypatch):
-    """24/12: a loja mais barata com preço é a única com o botão principal
+    """23/12: a loja mais barata com preço é a única com o botão principal
     ("Ver oferta" claro); as outras seguem com preço e sem destaque."""
     monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout")
     monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")

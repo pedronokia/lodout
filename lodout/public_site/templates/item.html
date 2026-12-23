@@ -407,7 +407,7 @@
         <li class="item-veja-card{{ ' ' ~ p.raridade_classe if p.raridade_classe else '' }}">
           <a class="item-veja-link" href="{{ url_for('item_detail', name=p.name) }}">
             {% set _rar_p = p.raridade_classe|raridade_curta(p.name) if p.raridade_classe else "" %}
-            {#- 24/12: a raridade no canto de cima da imagem, o mesmo lugar da vitrine. -#}
+            {#- 23/12: a raridade no canto de cima da imagem, o mesmo lugar da vitrine. -#}
             {% if p.icon_url %}<span class="item-veja-imagem" data-img="{{ p.name|formato_img }}" data-sil="{{ p.name|silhueta_img }}"><img src="{{ p.icon_url_2x or p.icon_url }}" alt="" width="192" height="144" loading="lazy" decoding="async">{% if _rar_p %}<span class="item-veja-rar selo-raridade">{{ _rar_p }}</span>{% endif %}</span>{% elif _rar_p %}<span class="item-veja-rar selo-raridade selo-raridade-solto">{{ _rar_p }}</span>{% endif %}
             <div class="item-veja-topo">
               <span class="item-veja-motivo">{{ p.motivo_txt or t(p.motivo) }}</span>

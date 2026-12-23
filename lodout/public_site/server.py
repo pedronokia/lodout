@@ -4961,7 +4961,7 @@ _ARMAS_DA_BASE: "frozenset | None" = None
 
 
 def _formato_img(nome: "str | None") -> str:
-    """Formato do desenho na imagem quadrada da Steam (24/12, só exibição),
+    """Formato do desenho na imagem quadrada da Steam (23/12, só exibição),
     para a caixa ampliar a imagem sem cortar: armas, facas e luvas ocupam
     no máximo ~72% da altura ("larga"), caixas e cápsulas ~70%
     ("media") e o resto (adesivos, agentes, grafites) pode ir até
@@ -4992,7 +4992,7 @@ def _formato_img(nome: "str | None") -> str:
 
 
 def _silhueta_img(nome: str) -> str:
-    """Silhueta da espera da imagem (24/12): "faca", "luva" ou "" (a do
+    """Silhueta da espera da imagem (23/12): "faca", "luva" ou "" (a do
     formato, pelo `data-img`). Faca e luva são os ★: luva pelo nome do tipo
     de luva, o resto é faca. Só exibição."""
     nome = str(nome or "")
@@ -5652,14 +5652,14 @@ def _selo_da_nota_de_hoje(r: "dict | None") -> dict:
 
 
 # Faltas que o aviso do topo (`partials/_aviso_reserva.html`) já diz para
-# a coleta inteira quando ela sai pela reserva (24/12).
+# a coleta inteira quando ela sai pela reserva (23/12).
 _FALTAS_DO_AVISO_DA_RESERVA = frozenset({"fila", "vendas"})
 
 
 def _selo_dado_visivel(c: dict) -> bool:
     """Mostra o selo "Dado limitado" / "Nota parcial" nas listas?
 
-    24/12 (pedido do usuário): com a coleta na reserva, o aviso do topo já
+    23/12 (pedido do usuário): com a coleta na reserva, o aviso do topo já
     diz que faltam a fila de encomendas e as vendas do dia em TODO item, e
     o selo "Nota parcial" repetido em cada linha era ruído. Nesse caso ele
     só aparece no item a que falta mais alguma coisa (histórico curto,

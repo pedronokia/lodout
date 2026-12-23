@@ -135,7 +135,7 @@
               <input id="tradeup-q" aria-label="{{ t('Nome da skin') }}" class="calc-input" type="search" name="q" value="{{ q }}" placeholder="{{ t('Ex.: Redline, AK-47, Asiimov') }}" autocomplete="off">
             </div>
             <button type="submit" class="botao-primario">{{ t('Buscar') }}</button>
-            {#- 24/12: com o contrato vazio, o exemplo pronto fica na mesma
+            {#- 23/12: com o contrato vazio, o exemplo pronto fica na mesma
                 linha da busca, logo abaixo da grade, como ação secundária. -#}
             {% if not aceitos %}<button type="submit" class="botao-contorno tradeup-btn-exemplo" name="acao" value="exemplo">{{ t('Testar exemplo pronto') }}</button>{% endif %}
           </div>

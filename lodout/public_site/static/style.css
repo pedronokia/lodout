@@ -209,7 +209,7 @@
 }
 
 :root {
-  /* S1 (24/12): ampliação da imagem dentro da caixa (ver bloco S1). */
+  /* S1 (23/12): ampliação da imagem dentro da caixa (ver bloco S1). */
   --img-zoom: 1.1;
   color-scheme: dark;
 
@@ -37174,7 +37174,7 @@ html body .lista-containers-legenda-det > .lista-containers-legenda:not(#_) { ma
   html body main.pagina-sobre > .skins-coleta-coluna .skins-coleta-img img:not(#_) { height: 64px; }
 }
 
-/* R1 (24/12). Selo de raridade único: ponto + nome em caixa alta pequena,
+/* R1 (23/12). Selo de raridade único: ponto + nome em caixa alta pequena,
    no canto de cima à esquerda da caixa da imagem -- o mesmo lugar da
    vitrine da home, em "Veja também" e nas faixas de skins (/avaliar,
    /entrar, /novidades, /sobre). */
@@ -37239,7 +37239,7 @@ html body .skins-coleta-item > a:not(#_) { grid-template-rows: auto 1fr auto; te
 html body .skins-coleta-item > a:not(#_) .skins-coleta-nome { align-self: start; text-decoration: none; }
 html body .skins-coleta-item > a:not(#_) .skins-coleta-nota { align-self: end; }
 
-/* R2 (24/12). Alinhamentos. */
+/* R2 (23/12). Alinhamentos. */
 /* Vitrine: o preço na mesma altura entre cartões vizinhos, com nome de 1,
    2 ou 3 linhas (o corpo ocupa o resto do cartão e o preço desce). */
 @media screen and (min-width: 641px) {
@@ -37295,7 +37295,7 @@ html body main.pagina-item .resumo-cards.resumo-cards-item > .card:not(#_) { gri
   html body main.pagina-item .resumo-cards.resumo-cards-item > .card:last-child:nth-child(odd):not(#_) { grid-column: 1 / -1; }
 }
 
-/* R3 (24/12). Enquanto a imagem não chega, a caixa mostra o tom da
+/* R3 (23/12). Enquanto a imagem não chega, a caixa mostra o tom da
    raridade e um desenho de espera (uma faixa que brilha devagar), nunca
    um quadrado escuro vazio. busca_topo.js marca a caixa com .img-pronta
    quando a imagem carrega; sem JavaScript, o desenho some sozinho depois
@@ -37334,7 +37334,7 @@ html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .
 @keyframes lodout-espera-brilho { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
 @keyframes lodout-espera-some { to { opacity: 0; } }
 
-/* R4 (24/12). Vazios e metadados. */
+/* R4 (23/12). Vazios e metadados. */
 /* /sobre: o topo ocupa a largura da página e o índice das seções fica à
    direita (antes, metade direita do cartão vazia). */
 html body main.pagina-sobre .sobre-indice:not(#_) { display: none; }
@@ -37440,7 +37440,7 @@ html body main.pagina-caixas > .caixas-anos-barra:not(#_) { max-width: none; }
 }
 html body main .skins-coleta .skins-coleta-item > a:not(#_):not(#_) { text-decoration: none; }
 
-/* S1 (24/12). Imagem maior. A imagem da Steam é quadrada, com ~6% de
+/* S1 (23/12). Imagem maior. A imagem da Steam é quadrada, com ~6% de
    margem transparente dos lados, e a arma ocupa no máximo 62% da altura
    (caixa/cápsula ~70%, adesivo até ~90%; medido em 23/12). A caixa usa a
    imagem inteira (sem respiro) e amplia pela classe de formato que o
@@ -37531,7 +37531,7 @@ html body main.pagina-item section.item-hero-unificado .item-hero-imagem:not(#_)
   html body main.pagina-item section.item-hero-unificado .item-hero-imagem:not(#_):not(#_) { height: 200px; }
 }
 
-/* S2 (24/12). Vazios de tela larga. */
+/* S2 (23/12). Vazios de tela larga. */
 /* Margens em 1920: o conteúdo cresce um degrau (o texto de leitura segue
    na medida de 75ch, que não depende desta largura). */
 @media (min-width: 1800px) {
@@ -37657,7 +37657,7 @@ html body main.pagina-caixas .linha-container-detalhes > *:not(#_):not(#_)::befo
   html body main.pagina-item .item-porque-card:not(#_) { align-self: start; }
 }
 
-/* S4 (24/12). Contraste de leitura: o texto pequeno de apoio que ficava
+/* S4 (23/12). Contraste de leitura: o texto pequeno de apoio que ficava
    raspando 4,5:1 sobe para o cinza claro de apoio (cerca de 8:1 sobre a
    folha). O "Comparar" do cartão não marcado deixa de ficar a 48% de
    opacidade (3,4:1); segue mais discreto que o marcado. */
@@ -37670,7 +37670,7 @@ html body .badge-cooldown:not(#_):not(#_) { color: #B4B9C6; font-family: inherit
 html body .saude-ciclos-eixo span:not(#_):not(#_),
 html body .saude-ciclos-legenda li:not(#_):not(#_) { color: #B4B9C6; }
 
-/* S5 (24/12). Painel de avisos do Ranking compacto: o aviso da reserva
+/* S5 (23/12). Painel de avisos do Ranking compacto: o aviso da reserva
    (um div desde 23/12, por isso as regras de p.aviso-reserva acima não
    pegavam mais) perde a caixa própria dentro do painel; o painel tem
    menos respiro e os três textos seguem iguais. Fora do Ranking, a barra
@@ -37709,7 +37709,7 @@ html body.pagina-ranking .ranking-avisos > p + p:not(#_):not(#_) { border-top: 0
   }
 }
 
-/* S6 (24/12). Espera da imagem: no lugar da faixa genérica, a silhueta do
+/* S6 (23/12). Espera da imagem: no lugar da faixa genérica, a silhueta do
    tipo do item (arma, caixa/pacote ou adesivo/cápsula, pelo data-img do
    nome) no tom da raridade, pulsando devagar. Vale também no topo do item
    e na busca rápida. Com JavaScript a silhueta fica até a imagem chegar
@@ -37793,7 +37793,7 @@ html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .
 html body .pagina-inicial .home-abertura-skin[data-sil="faca"]:not(#_):not(#_)::before { -webkit-mask-image: url("/static/silhuetas/faca.svg"); mask-image: url("/static/silhuetas/faca.svg"); }
 html body .pagina-inicial .home-abertura-skin[data-sil="luva"]:not(#_):not(#_)::before { -webkit-mask-size: 40% auto; mask-size: 40% auto; -webkit-mask-image: url("/static/silhuetas/luva.svg"); mask-image: url("/static/silhuetas/luva.svg"); }
 
-/* S7 (24/12). /entrar: "Entrar com Steam" dentro do painel da segurança,
+/* S7 (23/12). /entrar: "Entrar com Steam" dentro do painel da segurança,
    na coluna do texto, separado por um fio; o botão ocupa a largura do
    texto no celular. As skins ao lado acompanham as duas linhas. */
 html body.pagina-entrar section.entrar-seguranca > .entrar-acoes:not(#_):not(#_) {
@@ -37816,7 +37816,7 @@ html body.pagina-entrar section.entrar-seguranca:not(#_):not(#_) {
 }
 html body.pagina-entrar section.entrar-seguranca a.entrar-botao:not(#_):not(#_) { text-decoration: none; color: var(--texto-sobre-ouro); }
 
-/* S7 (24/12). Trade-up: a busca encosta na grade (menos respiro) e o
+/* S7 (23/12). Trade-up: a busca encosta na grade (menos respiro) e o
    exemplo pronto fica ao lado do "Buscar", discreto. */
 html body.pagina-tradeup-body .tradeup-busca-faixa:not(#_):not(#_) { padding-top: 14px; }
 html body.pagina-tradeup-body .tradeup-busca-faixa .tradeup-btn-exemplo:not(#_):not(#_) {
@@ -37845,7 +37845,7 @@ html body.pagina-tradeup-body .tradeup-busca-faixa .tradeup-btn-exemplo:not(#_):
   }
 }
 
-/* S7 (24/12). Lojas do item: a mais barata com preço é a ação principal
+/* S7 (23/12). Lojas do item: a mais barata com preço é a ação principal
    (borda clara e botão claro, sem dourado, que é do "Ver no Mercado da
    Steam" no topo); as outras ficam discretas, sem perder o preço. */
 html body section.onde-comprar .parceiro-compra-principal > .parceiro-compra-link:not(#_):not(#_) {

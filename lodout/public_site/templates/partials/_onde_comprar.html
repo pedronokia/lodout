@@ -17,7 +17,7 @@
   </div>
   <ul class="lista-parceiros-compra">
     {% for p in parceiros_compra %}
-    {#- 24/12: a loja mais barata com preço é a ação principal (botão
+    {#- 23/12: a loja mais barata com preço é a ação principal (botão
         claro); as outras ficam discretas, com o mesmo preço e aviso. -#}
     {% set _principal = com_preco and p.preco_txt and p is sameas com_preco[0] %}
     <li class="parceiro-compra-item{{ ' parceiro-compra-principal' if _principal else '' }}">

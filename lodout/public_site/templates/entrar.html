@@ -41,7 +41,7 @@
         <p>{{ t('O Lodout recebe só o seu SteamID64, o número público do seu perfil. Não pedimos senha, código do Steam Guard nem chave de API.') }}</p>
         <p class="entrar-seguranca-mais"><a href="{{ url_for('privacidade') }}">{{ t('O que guardamos e como apagar') }}</a></p>
       </div>
-      {#- 24/12: a ação mora no painel da segurança, alinhada ao texto
+      {#- 23/12: a ação mora no painel da segurança, alinhada ao texto
           (antes, solta embaixo dele). -#}
       <div class="entrar-acoes">
         <a class="botao-primario entrar-botao" href="{{ url_for('account.login') }}">{{ icone("steam") }}<span>{{ t('Entrar com Steam') }}</span></a>

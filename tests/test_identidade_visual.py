@@ -240,7 +240,7 @@ def test_sem_coleta_nao_ha_faixa_de_skins(client, tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("rota", ["/avaliar", "/entrar", "/sobre", "/novidades"])
 def test_faixa_de_skins_escreve_a_raridade_no_selo_da_imagem(client, tmp_path, monkeypatch, rota):
-    """24/12: cada cartão da faixa de skins traz a raridade escrita (ponto +
+    """23/12: cada cartão da faixa de skins traz a raridade escrita (ponto +
     nome) no canto de cima da imagem, o mesmo lugar da vitrine e do "Veja
     também"."""
     itens = _itens(2)
@@ -256,7 +256,7 @@ def test_faixa_de_skins_escreve_a_raridade_no_selo_da_imagem(client, tmp_path, m
 
 
 def test_caixa_de_imagem_tem_espera_com_tom_da_raridade():
-    """24/12: enquanto a imagem não chega, a caixa mostra o tom da raridade e
+    """23/12: enquanto a imagem não chega, a caixa mostra o tom da raridade e
     um desenho de espera (pódio, avaliar, novidades, listas, vitrine);
     busca_topo.js marca .img-pronta ao carregar e o desenho some."""
     from pathlib import Path
@@ -271,7 +271,7 @@ def test_caixa_de_imagem_tem_espera_com_tom_da_raridade():
 
 
 def test_sobre_tem_indice_das_secoes_no_topo(client, tmp_path, monkeypatch):
-    """24/12: o topo do /sobre traz o índice das seções (ocupa o lado direito
+    """23/12: o topo do /sobre traz o índice das seções (ocupa o lado direito
     em tela larga); cada link aponta para um título que existe."""
     import re
     _salva(tmp_path, monkeypatch, [])
@@ -284,7 +284,7 @@ def test_sobre_tem_indice_das_secoes_no_topo(client, tmp_path, monkeypatch):
 
 
 def test_meta_das_capsulas_sem_ponto_repetido(client, tmp_path, monkeypatch):
-    """24/12: na linha de metadados das cápsulas, o "·" entre os itens vem só
+    """23/12: na linha de metadados das cápsulas, o "·" entre os itens vem só
     do CSS. O motivo da nota trazia um "· " escrito no começo e a linha saía
     "2025 · · Preço subindo...". Nenhum item da linha começa com o ponto."""
     import re
@@ -307,7 +307,7 @@ def test_meta_das_capsulas_sem_ponto_repetido(client, tmp_path, monkeypatch):
 
 
 def test_formato_da_imagem_pelo_nome_e_atributo_nas_caixas(client, tmp_path, monkeypatch):
-    """24/12: a caixa da imagem amplia o desenho conforme o formato dele na
+    """23/12: a caixa da imagem amplia o desenho conforme o formato dele na
     imagem quadrada da Steam (arma/faca/luva larga, caixa/cápsula média,
     resto alto), dito pelo servidor no atributo `data-img`."""
     from lodout.public_site.server import _formato_img
@@ -332,7 +332,7 @@ def test_formato_da_imagem_pelo_nome_e_atributo_nas_caixas(client, tmp_path, mon
 
 
 def test_top20_traz_o_motivo_no_meio_do_cartao(client, tmp_path, monkeypatch):
-    """24/12: em tela larga o meio do cartão do Top 20 mostra o motivo
+    """23/12: em tela larga o meio do cartão do Top 20 mostra o motivo
     principal da nota (mesmo texto das outras listas), em vez de vão."""
     _salva(tmp_path, monkeypatch, [
         {"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 50.0,
@@ -347,7 +347,7 @@ def test_top20_traz_o_motivo_no_meio_do_cartao(client, tmp_path, monkeypatch):
 
 
 def test_espera_da_imagem_usa_silhueta_do_tipo_do_item():
-    """24/12: enquanto a imagem não chega, a caixa mostra a silhueta do
+    """23/12: enquanto a imagem não chega, a caixa mostra a silhueta do
     tipo do item (arma, caixa, adesivo, faca, luva) no tom da raridade, em
     vez da faixa genérica; a busca rápida e o topo do item também."""
     from pathlib import Path

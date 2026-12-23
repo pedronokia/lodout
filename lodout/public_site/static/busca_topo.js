@@ -579,7 +579,7 @@
   });
 })();
 
-/* 24/12: tira o desenho de espera da caixa da imagem quando ela carrega
+/* 23/12: tira o desenho de espera da caixa da imagem quando ela carrega
    (ver "R3" no style.css). Só troca uma classe; nenhuma consulta. */
 (function () {
   var CAIXAS = ".icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap, .home-abertura-skin";
