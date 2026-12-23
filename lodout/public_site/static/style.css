@@ -37886,3 +37886,53 @@ html body section.onde-comprar .parceiro-compra-item:not(.parceiro-compra-princi
   html body section.onde-comprar ul.lista-parceiros-compra > .parceiro-compra-principal:not(#_):not(#_) { flex: 2 1 380px; }
   html body section.onde-comprar ul.lista-parceiros-compra > .parceiro-compra-item > .parceiro-compra-link:not(#_):not(#_) { height: 100%; }
 }
+
+/* Rodada geral (23/12). Polimento de alinhamento, sem mudar dado nem ordem. */
+/* 1. Vitrine da home: a grade começa e termina na mesma margem do resto da
+   página (tinha 20 px de recuo dos dois lados), e de 1100 a 1439 px usa 4
+   colunas, para a página de 12 itens fechar 3 fileiras cheias (com 5
+   colunas sobravam 2 cartões na última). */
+@media screen and (min-width: 641px) {
+  html body .faixa-vitrine .grade-cards:not(#_):not(#_) { padding-inline: 0; }
+}
+@media screen and (min-width: 1100px) and (max-width: 1439px) {
+  html body .faixa-vitrine .grade-cards:not(#_):not(#_) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* 2. Ranking: o fio de divisão fica só ENTRE os dois textos do resumo; o
+   primeiro ganhava um fio solto à esquerda. */
+@media screen and (min-width: 1100px) {
+  html body.pagina-ranking .ranking-avisos > p:first-child:not(#_):not(#_),
+  html body.pagina-ranking .ranking-avisos > .aviso-reserva + p:not(#_):not(#_) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+/* 3. Item: "Alerta" com o mesmo contorno dos botões vizinhos (Copiar nome,
+   Compartilhar); só a ação principal tem fundo próprio. */
+html body .hero-acoes > .item-btn-alerta:not(#_):not(#_) {
+  background: var(--surface-sunken);
+  border-color: var(--border);
+}
+html body .hero-acoes > .item-btn-alerta:not(#_):not(#_):hover { border-color: var(--border-strong); }
+/* 4. Rodapé na mesma margem do topo e do conteúdo em toda largura (estava
+   20 px para fora no computador e 6 px para dentro no celular). */
+html body footer.rodape:not(#_):not(#_) {
+  padding-inline: calc(max(0px, (100% - var(--largura-conteudo)) / 2) + 20px);
+}
+@media screen and (max-width: 640px) {
+  html body footer.rodape:not(#_):not(#_) { padding-inline: 16px; }
+}
+/* 5. Status no celular: o número que sobra sozinho ocupa a linha inteira, e
+   a legenda das coletas alinha os dois itens à esquerda. */
+@media screen and (max-width: 640px) {
+  html body .resumo-cards-status > .card:last-child:nth-child(odd):not(#_):not(#_) { grid-column: 1 / -1; }
+  html body .saude-ciclos-legenda:not(#_):not(#_) { justify-content: flex-start; align-items: flex-start; text-align: left; }
+  html body .saude-ciclos-legenda li:not(#_):not(#_) { align-items: flex-start; }
+}
+/* 6. Cápsulas e caixas: número de cada indicador na mesma linha, mesmo
+   quando o rótulo quebra em duas ("Times e adesivos"). */
+html body .caixas-resumo > .caixas-kpi:not(#_):not(#_) {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
