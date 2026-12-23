@@ -304,3 +304,28 @@ def test_meta_das_capsulas_sem_ponto_repetido(client, tmp_path, monkeypatch):
     for trecho in re.findall(r'<span class="caixas-meta-sep">(.*?)</span>', meta, re.DOTALL):
         assert not trecho.strip().startswith("·"), trecho
     assert "· ·" not in re.sub(r"<[^>]+>", " ", meta).replace("  ", " ")
+
+
+def test_formato_da_imagem_pelo_nome_e_atributo_nas_caixas(client, tmp_path, monkeypatch):
+    """24/12: a caixa da imagem amplia o desenho conforme o formato dele na
+    imagem quadrada da Steam (arma/faca/luva larga, caixa/cápsula média,
+    resto alto), dito pelo servidor no atributo `data-img`."""
+    from lodout.public_site.server import _formato_img
+    assert _formato_img("AK-47 | Redline (Field-Tested)") == "larga"
+    assert _formato_img("StatTrak™ AWP | Asiimov (Battle-Scarred)") == "larga"
+    assert _formato_img("★ Karambit") == "larga"
+    assert _formato_img("★ Sport Gloves | Vice (Field-Tested)") == "larga"
+    assert _formato_img("Prisma Case") == "media"
+    assert _formato_img("Austin 2025 Contenders Sticker Capsule") == "media"
+    assert _formato_img("Sticker | BLAST.tv | Paris 2023") == "alta"
+    assert _formato_img("Sir Bloody Miami Darryl | The Professionals") == "alta"
+    assert _formato_img("") == "alta"
+    _salva(tmp_path, monkeypatch, [
+        {"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 50.0,
+         "case_label": "", "pump_risk": {"level": "low"}, "breakdown": [],
+         "icon": "abc"},
+    ])
+    body = client.get("/").data.decode("utf-8")
+    assert 'class="cartao-top-imagem" data-img="larga"' in body
+    css = (Path(client.application.root_path) / "static" / "style.css").read_text(encoding="utf-8")
+    assert '[data-img="larga"]' in css and "scale: var(--img-zoom)" in css

@@ -209,6 +209,8 @@
 }
 
 :root {
+  /* S1 (24/12): ampliação da imagem dentro da caixa (ver bloco S1). */
+  --img-zoom: 1.1;
   color-scheme: dark;
 
   /* Identidade (14/12): grafite-carvão limpo + ouro quente #F0B90B com
@@ -37437,3 +37439,94 @@ html body main.pagina-caixas > .caixas-anos-barra:not(#_) { max-width: none; }
   html body main.pagina-sobre > .cabecalho-pagina > .descricao-pagina:not(#_) { align-self: start; margin-top: 6px; }
 }
 html body main .skins-coleta .skins-coleta-item > a:not(#_):not(#_) { text-decoration: none; }
+
+/* S1 (24/12). Imagem maior. A imagem da Steam é quadrada, com ~6% de
+   margem transparente dos lados, e a arma ocupa no máximo 62% da altura
+   (caixa/cápsula ~70%, adesivo até ~90%; medido em 23/12). A caixa usa a
+   imagem inteira (sem respiro) e amplia pela classe de formato que o
+   servidor dá pelo nome (`formato_img`, atributo `data-img`), sem cortar o desenho:
+   - caixa quadrada: 1,1 (a largura do desenho chega a ~97%);
+   - caixa larga (4:3 ou mais larga): a ampliação conta da ALTURA da
+     caixa: arma 1,32 (pistolas chegam a 72% da altura), caixa/cápsula 1,36, resto 1,07.
+   `scale` (propriedade própria) soma com o transform do hover. */
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap):not(#_) {
+  overflow: hidden;
+  --img-zoom: 1.1;
+  /* Linha e coluna definidas: sem isso, num contêiner grid o height:100%
+     da imagem não resolve e ela fica com a altura da própria largura. */
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+html body :is(.cartao-top-imagem, .linha-container-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .podio-palco, .spotlight-item-img-wrap, .cartao-item-imagem)[data-img="larga"]:not(#_) { --img-zoom: 1.32; }
+html body :is(.cartao-top-imagem, .linha-container-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .podio-palco, .spotlight-item-img-wrap, .cartao-item-imagem)[data-img="media"]:not(#_) { --img-zoom: 1.36; }
+html body :is(.cartao-top-imagem, .linha-container-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .podio-palco, .spotlight-item-img-wrap, .cartao-item-imagem)[data-img="alta"]:not(#_) { --img-zoom: 1.07; }
+html body .icone-item-quadro-com-imagem:not(#_):not(#_) > img,
+html body :is(.cartao-top-imagem, .linha-container-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .podio-palco, .spotlight-item-img-wrap):not(#_):not(#_) > img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  scale: var(--img-zoom);
+}
+html body .cartao-item-imagem:not(#_):not(#_) .cartao-item-imagem-link { overflow: hidden; }
+html body .cartao-item-imagem:not(#_):not(#_) .cartao-item-imagem-link img { scale: var(--img-zoom, 1.1); }
+
+/* Caixas que passam a 4:3 (só arma, caixa e cápsula entram nelas). */
+html body .cartao-top:not(#_) { grid-template-columns: 28px 112px minmax(0, 1fr) auto; }
+html body .cartao-top-imagem:not(#_) { width: 112px; height: 84px; }
+@media screen and (min-width: 901px) {
+  html body .cartao-top:not(#_) { grid-template-columns: 28px 112px minmax(0, 1fr) minmax(0, max-content) auto; }
+}
+@media screen and (max-width: 640px) {
+  html body .cartao-top:not(#_) { grid-template-columns: 22px 80px minmax(0, 1fr) auto; }
+  html body .cartao-top-imagem:not(#_) { width: 80px; height: 60px; }
+}
+html body main.pagina-guia-detalhe ol.guia-lista-itens.lista-containers > li.card.guia-item-linha.linha-container:not(#_):not(#_) {
+  grid-template-columns: 96px minmax(0, 1fr) auto 64px;
+}
+html body .linha-container-imagem:not(#_):not(#_) { width: 96px; height: 72px; }
+@media screen and (max-width: 640px) {
+  html body main.pagina-guia-detalhe ol.guia-lista-itens.lista-containers > li.card.guia-item-linha.linha-container:not(#_):not(#_) {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+  }
+  html body .linha-container-imagem:not(#_):not(#_) { width: 72px; height: 54px; }
+}
+html body.pagina-ranking .tabela-top20 .icone-item-quadro.icone-item-quadro-compacto:not(#_):not(#_) { width: 80px; height: 60px; --img-zoom: 1.07; }
+html body.pagina-ranking .tabela-top20 .icone-item-quadro.icone-item-quadro-compacto[data-img="larga"]:not(#_):not(#_) { --img-zoom: 1.32; }
+html body.pagina-ranking .tabela-top20 .icone-item-quadro.icone-item-quadro-compacto[data-img="media"]:not(#_):not(#_) { --img-zoom: 1.36; }
+@media screen and (max-width: 640px) {
+  html body.pagina-ranking .tabela-top20 .icone-item-quadro.icone-item-quadro-compacto:not(#_):not(#_) { width: 64px; height: 48px; }
+}
+/* Busca rápida: miniatura 4:3 maior. */
+html body .spotlight-item-img-wrap:not(#_):not(#_) { width: 64px; height: 48px; flex: none; padding: 0; }
+/* Barra lateral de skins (Sobre, Novidades, Avaliar, Entrar): a imagem
+   ocupa a largura do cartão. */
+html body .skins-coleta-img:not(#_):not(#_) > img { height: 100%; }
+@media screen and (min-width: 1100px) {
+  html body .skins-coleta.skins-coleta-coluna .skins-coleta-img:not(#_):not(#_) { height: auto; aspect-ratio: 16 / 10; }
+}
+/* Item: a skin protagonista ocupa o painel. A imagem cobre o quadro
+   inteiro (posição absoluta, contain) e amplia pela classe de formato,
+   como as outras caixas largas (o quadro é mais largo que alto). */
+html body main.pagina-item section.item-hero-unificado .item-hero-imagem:not(#_):not(#_) {
+  position: relative;
+  padding: 0;
+}
+html body main.pagina-item section.item-hero-unificado .item-hero-imagem:not(#_):not(#_) > .hero-imagem-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  object-fit: contain;
+  scale: var(--img-zoom);
+}
+@media screen and (max-width: 899px) {
+  html body main.pagina-item section.item-hero-unificado .item-hero-imagem:not(#_):not(#_) { height: 240px; min-height: 0; }
+}
+@media screen and (max-width: 640px) {
+  html body main.pagina-item section.item-hero-unificado .item-hero-imagem:not(#_):not(#_) { height: 200px; }
+}

@@ -809,6 +809,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["milhar"] = _milhar
     app.jinja_env.filters["preco_mono"] = _preco_mono
     app.jinja_env.filters["motivo_fmt"] = _motivo_fmt
+    app.jinja_env.filters["formato_img"] = _formato_img
     app.jinja_env.globals["motivo_da_nota"] = _motivo_da_nota
     # Globais (não só contexto): macros importadas sem `with context`,
     # como as de _hero_base.html, também traduzem.
@@ -2133,6 +2134,7 @@ def create_app() -> Flask:
                     "score": score,
                     "icon_url": url_for("icone_cache", hash_icone=h, v=3) if h else None,
                     "raridade_classe": rar_cls,
+                    "formato_img": _formato_img(nome),
                     "url": url_for("item_detail", name=nome),
                 })
             return out
@@ -4951,6 +4953,40 @@ def _nota_rotulo_html(score: "int | float | None", classe_extra: str = "") -> Ma
 # atual do mesmo jeito que ranking_page() já fazia.
 _RARIDADE_PELA_BASE = ("consumer", "industrial", "milspec", "restricted",
                        "classified", "covert", "dourado")
+
+
+_ARMAS_DA_BASE: "frozenset | None" = None
+
+
+def _formato_img(nome: "str | None") -> str:
+    """Formato do desenho na imagem quadrada da Steam (24/12, só exibição),
+    para a caixa ampliar a imagem sem cortar: armas, facas e luvas ocupam
+    no máximo ~72% da altura ("larga"), caixas e cápsulas ~70%
+    ("media") e o resto (adesivos, agentes, grafites) pode ir até
+    ~90% ("alta"). Vai no atributo `data-img` da caixa da imagem. Medido em 23/12 nas imagens servidas pelo site."""
+    global _ARMAS_DA_BASE
+    nome = (nome or "").strip()
+    if not nome:
+        return "alta"
+    if nome.startswith("★"):
+        return "larga"
+    if cases.is_container(nome):
+        return "media"
+    if " | " in nome:
+        if _ARMAS_DA_BASE is None:
+            try:
+                from lodout import tradeup_base
+                _ARMAS_DA_BASE = frozenset(
+                    k.split(" | ", 1)[0] for k in (tradeup_base.carregar().get("skins") or {}))
+            except Exception:
+                _ARMAS_DA_BASE = frozenset()
+        arma = nome.split(" | ", 1)[0]
+        for prefixo in ("StatTrak™ ", "Souvenir "):
+            if arma.startswith(prefixo):
+                arma = arma[len(prefixo):]
+        if arma in _ARMAS_DA_BASE:
+            return "larga"
+    return "alta"
 
 
 def _raridade_classe(item: dict) -> str:

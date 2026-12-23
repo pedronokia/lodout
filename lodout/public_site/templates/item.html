@@ -126,7 +126,7 @@
           </div>
         </div>
         {% if item.icon_url %}
-        <div class="hero-imagem item-hero-imagem{{ ' ' ~ item.raridade_classe if item.raridade_classe else '' }}">
+        <div class="hero-imagem item-hero-imagem{{ ' ' ~ item.raridade_classe if item.raridade_classe else '' }}" data-img="{{ item.name|formato_img }}">
           <img class="hero-imagem-img" src="{{ item.icon_url_2x or item.icon_url }}" srcset="{{ item.icon_url }} 240w, {{ item.icon_url_2x or item.icon_url }} 480w" sizes="(max-width: 640px) 200px, 440px" alt="" width="240" height="240" fetchpriority="high" decoding="sync">
         </div>
         {% endif %}
@@ -408,7 +408,7 @@
           <a class="item-veja-link" href="{{ url_for('item_detail', name=p.name) }}">
             {% set _rar_p = p.raridade_classe|raridade_curta(p.name) if p.raridade_classe else "" %}
             {#- 24/12: a raridade no canto de cima da imagem, o mesmo lugar da vitrine. -#}
-            {% if p.icon_url %}<span class="item-veja-imagem"><img src="{{ p.icon_url_2x or p.icon_url }}" alt="" width="192" height="144" loading="lazy" decoding="async">{% if _rar_p %}<span class="item-veja-rar selo-raridade">{{ _rar_p }}</span>{% endif %}</span>{% elif _rar_p %}<span class="item-veja-rar selo-raridade selo-raridade-solto">{{ _rar_p }}</span>{% endif %}
+            {% if p.icon_url %}<span class="item-veja-imagem" data-img="{{ p.name|formato_img }}"><img src="{{ p.icon_url_2x or p.icon_url }}" alt="" width="192" height="144" loading="lazy" decoding="async">{% if _rar_p %}<span class="item-veja-rar selo-raridade">{{ _rar_p }}</span>{% endif %}</span>{% elif _rar_p %}<span class="item-veja-rar selo-raridade selo-raridade-solto">{{ _rar_p }}</span>{% endif %}
             <div class="item-veja-topo">
               <span class="item-veja-motivo">{{ p.motivo_txt or t(p.motivo) }}</span>
               <span class="item-desgaste-nota nota-{{ p.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ p.score }}</span>

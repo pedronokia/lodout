@@ -365,7 +365,7 @@
         var precoHtml = item.preco_fmt ? '<span class="spotlight-item-preco">' + escapeHtml(item.preco_fmt) + "</span>" : "";
         var rarClasse = item.raridade_classe ? " " + escapeHtml(item.raridade_classe) : "";
         html += '<a id="spotlight-opt-' + i + '" class="spotlight-item' + rarClasse + '" href="' + escapeHtml(item.url || ("/item/" + encodeURIComponent(item.nome))) + '" role="option" aria-selected="false">' +
-          '<span class="spotlight-item-img-wrap' + rarClasse + '">' + imgHtml + "</span>" +
+          '<span class="spotlight-item-img-wrap' + rarClasse + '"' + (/^(larga|media|alta)$/.test(item.formato_img || "") ? ' data-img="' + item.formato_img + '"' : "") + '>' + imgHtml + "</span>" +
           '<div class="spotlight-item-info">' +
             '<strong class="spotlight-item-nome" translate="no">' + escapeHtml(item.nome_pt || item.nome) + "</strong>" +
             (item.nome_pt && item.nome_pt !== item.nome ? '<span class="spotlight-item-sub">' + escapeHtml(item.nome) + "</span>" : "") +
