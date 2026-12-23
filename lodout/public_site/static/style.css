@@ -37236,3 +37236,59 @@ html body .skins-coleta-img:not(#_) { padding-top: 22px; box-sizing: content-box
 html body .skins-coleta-item > a:not(#_) { grid-template-rows: auto 1fr auto; text-decoration: none; }
 html body .skins-coleta-item > a:not(#_) .skins-coleta-nome { align-self: start; text-decoration: none; }
 html body .skins-coleta-item > a:not(#_) .skins-coleta-nota { align-self: end; }
+
+/* R2 (24/12). Alinhamentos. */
+/* Vitrine: o preço na mesma altura entre cartões vizinhos, com nome de 1,
+   2 ou 3 linhas (o corpo ocupa o resto do cartão e o preço desce). */
+@media screen and (min-width: 641px) {
+  html body ul.grade-cards > li.cartao-item .cartao-item-corpo:not(#_) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  html body ul.grade-cards > li.cartao-item .cartao-item-preco:not(#_) { margin-top: auto; }
+}
+/* Item: botões em grade intencional, sem botão sozinho na última linha.
+   6 botões = 3 colunas x 2 linhas no computador; no celular o principal
+   ocupa a linha toda e os outros 5 vão em 2 colunas, com o último na
+   linha inteira. */
+html body main.pagina-item .hero-item .hero-acoes:not(#_) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+html body main.pagina-item .hero-item .hero-acoes > *:not(#_) {
+  width: auto;
+  min-width: 0;
+  justify-content: center;
+  margin: 0;
+}
+@media screen and (max-width: 640px) {
+  html body main.pagina-item .hero-item .hero-acoes:not(#_) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body main.pagina-item .hero-item .hero-acoes > .botao-primario:not(#_) { grid-column: 1 / -1; }
+  html body main.pagina-item .hero-item .hero-acoes > :last-child:nth-child(even):not(#_) { grid-column: 1 / -1; }
+}
+/* Faixa-resumo (item e exemplo do /avaliar): rótulo em cima, valor
+   embaixo, na mesma linha entre os cartões mesmo quando um rótulo quebra. */
+html body .resumo-cards > .resumo-card:not(#_) {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+/* Dourado só na marca e no botão principal: o líquido do /avaliar fica
+   no claro de leitura (o destaque vem do tamanho). */
+html body.pagina-avaliar .resumo-card .card-valor.card-valor-ouro:not(#_) { color: var(--text, #F2F3F5); }
+/* Faixa-resumo do item: grade comum que se ajusta ao número de cartões
+   (3, 4 ou 5, conforme o item tem caixa ou preço de loja). No computador,
+   colunas iguais numa linha; no celular, 2 colunas e, com número ímpar,
+   o último cartão ocupa a linha inteira (antes "Caixa" ocupava a linha e
+   "Risco" ficava sozinho com um vão ao lado). */
+html body main.pagina-item .resumo-cards.resumo-cards-item:not(#_) {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+html body main.pagina-item .resumo-cards.resumo-cards-item > .card:not(#_) { grid-column: auto; }
+@media screen and (max-width: 640px) {
+  html body main.pagina-item .resumo-cards.resumo-cards-item:not(#_) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body main.pagina-item .resumo-cards.resumo-cards-item > .card:last-child:nth-child(odd):not(#_) { grid-column: 1 / -1; }
+}
