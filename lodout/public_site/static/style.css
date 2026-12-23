@@ -37792,3 +37792,96 @@ html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .
 html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img, .item-hero-imagem, .spotlight-item-img-wrap)[data-sil="luva"]:not(#_):not(#_)::after { width: 50%; -webkit-mask-image: url("/static/silhuetas/luva.svg"); mask-image: url("/static/silhuetas/luva.svg"); }
 html body .pagina-inicial .home-abertura-skin[data-sil="faca"]:not(#_):not(#_)::before { -webkit-mask-image: url("/static/silhuetas/faca.svg"); mask-image: url("/static/silhuetas/faca.svg"); }
 html body .pagina-inicial .home-abertura-skin[data-sil="luva"]:not(#_):not(#_)::before { -webkit-mask-size: 40% auto; mask-size: 40% auto; -webkit-mask-image: url("/static/silhuetas/luva.svg"); mask-image: url("/static/silhuetas/luva.svg"); }
+
+/* S7 (24/12). /entrar: "Entrar com Steam" dentro do painel da segurança,
+   na coluna do texto, separado por um fio; o botão ocupa a largura do
+   texto no celular. As skins ao lado acompanham as duas linhas. */
+html body.pagina-entrar section.entrar-seguranca > .entrar-acoes:not(#_):not(#_) {
+  grid-column: 2;
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #2A2D36;
+}
+@media screen and (max-width: 640px) {
+  html body.pagina-entrar section.entrar-seguranca > .entrar-acoes:not(#_):not(#_) { grid-column: 1 / -1; }
+  html body.pagina-entrar section.entrar-seguranca > .entrar-acoes .entrar-botao:not(#_) { width: 100%; justify-content: center; }
+}
+@media screen and (min-width: 1100px) {
+  html body main.entrar-painel > .skins-coleta:not(#_):not(#_) { grid-row: 1 / span 2; }
+}
+html body.pagina-entrar section.entrar-seguranca:not(#_):not(#_) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+html body.pagina-entrar section.entrar-seguranca a.entrar-botao:not(#_):not(#_) { text-decoration: none; color: var(--texto-sobre-ouro); }
+
+/* S7 (24/12). Trade-up: a busca encosta na grade (menos respiro) e o
+   exemplo pronto fica ao lado do "Buscar", discreto. */
+html body.pagina-tradeup-body .tradeup-busca-faixa:not(#_):not(#_) { padding-top: 14px; }
+html body.pagina-tradeup-body .tradeup-busca-faixa .tradeup-btn-exemplo:not(#_):not(#_) {
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+@media screen and (max-width: 640px) {
+  html body.pagina-tradeup-body .tradeup-busca-faixa .tradeup-busca:not(#_):not(#_) { flex-wrap: wrap; }
+  html body.pagina-tradeup-body .tradeup-busca-faixa .tradeup-busca-input-wrap:not(#_):not(#_) { flex: 1 1 100%; }
+  html body.pagina-tradeup-body .tradeup-busca-faixa .tradeup-busca > button:not(#_):not(#_) { flex: 1 1 0; }
+}
+@media screen and (max-width: 640px) {
+  html body.pagina-tradeup-body ol.tradeup-espacos:not(#_):not(#_) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    max-width: none;
+  }
+  html body.pagina-tradeup-body ol.tradeup-espacos > .tradeup-espaco:not(#_):not(#_) {
+    min-height: 48px;
+    height: 48px;
+    width: auto;
+  }
+}
+
+/* S7 (24/12). Lojas do item: a mais barata com preço é a ação principal
+   (borda clara e botão claro, sem dourado, que é do "Ver no Mercado da
+   Steam" no topo); as outras ficam discretas, sem perder o preço. */
+html body section.onde-comprar .parceiro-compra-principal > .parceiro-compra-link:not(#_):not(#_) {
+  border-color: #5A6072;
+  background: #1D2027;
+}
+html body section.onde-comprar .parceiro-compra-cta:not(#_):not(#_) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-height: 36px;
+  margin-left: 12px;
+  padding: 0 14px;
+  border-radius: var(--raio, 8px);
+  background: #E5E7EB;
+  color: #0A0A0C;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+html body section.onde-comprar .parceiro-compra-link:hover .parceiro-compra-cta:not(#_):not(#_) { background: #FFFFFF; }
+html body section.onde-comprar .parceiro-compra-item:not(.parceiro-compra-principal) > .parceiro-compra-link:not(#_):not(#_) {
+  background: transparent;
+}
+html body section.onde-comprar .parceiro-compra-item:not(.parceiro-compra-principal) .parceiro-compra-acao:not(#_):not(#_) {
+  color: #B4B9C6;
+  font-weight: 500;
+}
+@media screen and (min-width: 641px) {
+  html body section.onde-comprar ul.lista-parceiros-compra:not(#_):not(#_) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  html body section.onde-comprar ul.lista-parceiros-compra > .parceiro-compra-item:not(#_):not(#_) { flex: 1 1 200px; min-width: 0; }
+  html body section.onde-comprar ul.lista-parceiros-compra > .parceiro-compra-principal:not(#_):not(#_) { flex: 2 1 380px; }
+  html body section.onde-comprar ul.lista-parceiros-compra > .parceiro-compra-item > .parceiro-compra-link:not(#_):not(#_) { height: 100%; }
+}

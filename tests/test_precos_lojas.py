@@ -166,6 +166,23 @@ def test_pagina_mostra_preco_da_loja_parceira_mais_barata_primeiro(client, monke
         assert nome not in body
 
 
+def test_loja_mais_barata_e_a_acao_principal(client, monkeypatch):
+    """24/12: a loja mais barata com preço é a única com o botão principal
+    ("Ver oferta" claro); as outras seguem com preço e sem destaque."""
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout")
+    monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
+    monkeypatch.setenv("LODOUT_AFILIADO_SKINPORT", "lodout")
+    agora = time.time()
+    precos_lojas.gravar("dmarket", {NOME: (20.0, 1089)}, agora - 3 * 3600)
+    precos_lojas.gravar("skinport", {NOME: (19.0, None)}, agora - 3600)
+    body = client.get(_URL).data.decode("utf-8")
+    assert body.count("parceiro-compra-principal") == 1
+    assert body.count('class="parceiro-compra-cta"') == 1
+    principal = body.split("parceiro-compra-principal", 1)[1].split("</li>", 1)[0]
+    assert "/ir/skinport" in principal and "R$ 104,50" in principal
+    assert "R$ 110,00" in body and "convertidos do dólar" in body
+
+
 def test_pagina_sem_preco_fica_como_antes(client, monkeypatch):
     monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
     precos_lojas.gravar("dmarket", {NOME: (20.0, 1)}, time.time() - 40 * 3600)

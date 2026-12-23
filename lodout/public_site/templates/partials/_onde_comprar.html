@@ -17,7 +17,10 @@
   </div>
   <ul class="lista-parceiros-compra">
     {% for p in parceiros_compra %}
-    <li class="parceiro-compra-item">
+    {#- 24/12: a loja mais barata com preço é a ação principal (botão
+        claro); as outras ficam discretas, com o mesmo preço e aviso. -#}
+    {% set _principal = com_preco and p.preco_txt and p is sameas com_preco[0] %}
+    <li class="parceiro-compra-item{{ ' parceiro-compra-principal' if _principal else '' }}">
       <a class="parceiro-compra-link"
          href="{{ url_for('ir_parceiro', slug=p.slug, item=item.name) }}"
          target="_blank"
@@ -34,6 +37,7 @@
           <span class="parceiro-compra-vs-steam {{ 'delta-positivo' if _vs <= -0.5 else ('delta-negativo' if _vs >= 0.5 else 'delta-neutro') }}">{% if _vs <= -0.5 %}−{{ _vs_txt }}%{% elif _vs >= 0.5 %}+{{ _vs_txt }}%{% else %}0%{% endif %}</span>
           {% endif %}
         </span>
+        {% if _principal %}<span class="parceiro-compra-cta">{{ t('Ver oferta') }} <span aria-hidden="true">›</span></span>{% endif %}
         {% else %}
         <span class="parceiro-compra-acao">{{ t('Ver oferta') }} <span aria-hidden="true">›</span></span>
         {% endif %}

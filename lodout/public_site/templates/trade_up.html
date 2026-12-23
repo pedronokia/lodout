@@ -114,9 +114,6 @@
             {% else %}
             <ol class="tradeup-espacos" aria-hidden="true">{% for _ in range(max_itens) %}<li class="tradeup-espaco{{ ' tradeup-espaco-proximo' if loop.first else '' }}"><span>{{ loop.index }}</span></li>{% endfor %}</ol>
             <p class="tradeup-vazio">{{ t('Busque abaixo a primeira skin: ela define a raridade e a versão do contrato.') }}</p>
-            <div class="tradeup-vazio-acoes">
-              <button type="submit" class="botao-contorno tradeup-btn-exemplo" name="acao" value="exemplo">{{ t('Testar exemplo pronto') }}</button>
-            </div>
             {% endif %}
 
             {% if aceitos %}
@@ -138,6 +135,9 @@
               <input id="tradeup-q" aria-label="{{ t('Nome da skin') }}" class="calc-input" type="search" name="q" value="{{ q }}" placeholder="{{ t('Ex.: Redline, AK-47, Asiimov') }}" autocomplete="off">
             </div>
             <button type="submit" class="botao-primario">{{ t('Buscar') }}</button>
+            {#- 24/12: com o contrato vazio, o exemplo pronto fica na mesma
+                linha da busca, logo abaixo da grade, como ação secundária. -#}
+            {% if not aceitos %}<button type="submit" class="botao-contorno tradeup-btn-exemplo" name="acao" value="exemplo">{{ t('Testar exemplo pronto') }}</button>{% endif %}
           </div>
           {% if ref %}<p class="tradeup-ajuda">{{ t('A busca mostra só skins de {raridade}, versão {versao}, que podem entrar no contrato.', raridade=ref.raridade_nome|raridade_tu, versao=('StatTrak™' if ref.stattrak else t('normal'))) }}{% if not ref.stattrak %} {{ t('Souvenir da mesma raridade também entra.') }}{% endif %}</p>{% endif %}
           {% if q %}
