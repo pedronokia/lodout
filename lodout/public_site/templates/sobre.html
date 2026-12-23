@@ -42,10 +42,10 @@
       <h1 class="titulo-pagina">{{ t('Sobre') }}</h1>
       <p class="descricao-pagina">{{ t('O que é, para quem é e quem mantém.') }}</p>
     </header>
-    {{ faixa_skins(t('Skins com as maiores notas hoje')) }}
     <h2 class="secao-titulo">{{ t('Quem faz') }}</h2>
     <p>{{ th('Sou o nokia, jogo <span class="sem-quebra">Counter-Strike 2</span> e fiz o Lodout pensando na comunidade trader — pra decidir compra e venda de skin com dado, não no escuro. É um projeto pessoal, sem empresa por trás. Meu perfil na Steam: <a href="{v1}" target="_blank" rel="noopener">nokia</a>.', v1="https://steamcommunity.com/profiles/76561199685192075") }}</p>
 
+    {{ faixa_skins(t('Skins com as maiores notas hoje'), variante="coluna") }}
     <h2 class="secao-titulo">{{ t('O que é') }}</h2>
     <p>{{ th('Análise do mercado de skins de <span class="sem-quebra">Counter-Strike 2</span> com dados públicos da Steam: notas com o motivo, preços de todo o Mercado e, com login, seus itens com lucro e preço de venda.') }}</p>
     <p>{{ t('O Lodout informa e indica lojas parceiras onde você pode pesquisar o mesmo item.') }}</p>

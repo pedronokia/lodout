@@ -37104,3 +37104,70 @@ html body footer.rodape .rodape-nav-grupo h2:not(#_) { color: #C2C6D2; font-size
 /* Top da home: nome inteiro, em até duas linhas, sem reticências. */
 html body .cartao-top-nome:not(#_) { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 html body .cartao-top-meta:not(#_) { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* Q4 (23/12). Aviso da reserva: a primeira frase à vista, a explicação
+   abre ao toque. Legenda de Empate/Ref. global das Caixas e Cápsulas
+   recolhida no mesmo padrão. */
+html body .aviso-reserva-corpo { display: grid; gap: 4px; min-width: 0; }
+html body .aviso-reserva-corpo > p { margin: 0; }
+html body .aviso-reserva-mais > summary,
+html body .lista-containers-legenda-det > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: #D0D4DE;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html body .aviso-reserva-mais > p { margin: 4px 0 0; }
+html body .lista-containers-legenda-det { margin: 4px 0 12px; }
+html body .lista-containers-legenda-det > .lista-containers-legenda:not(#_) { margin: 6px 0 0; }
+
+/* Tela larga: as colunas usam a largura, o texto corrido continua na
+   medida de leitura. */
+@media screen and (min-width: 1200px) {
+  /* /trade-up: ferramenta na largura do conteúdo. */
+  html body main.pagina-texto.pagina-tradeup:not(#_) { max-width: var(--largura-conteudo); }
+  html body main.pagina-tradeup > :is(form, section, details):not(#_) { max-width: none; }
+  html body main.pagina-tradeup p:not(#_) { max-width: 75ch; }
+
+  /* /entrar: apresentação, segurança e botão à esquerda; skins à direita;
+     o que a conta libera embaixo, nas duas colunas. */
+  html body main.avaliar-painel.entrar-painel:not(#_) {
+    max-width: 1180px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 32px;
+    align-items: start;
+  }
+  html body main.entrar-painel > *:not(#_) { grid-column: 1 / -1; }
+  html body main.entrar-painel > .cabecalho-pagina:not(#_),
+  html body main.entrar-painel > .entrar-seguranca:not(#_),
+  html body main.entrar-painel > .entrar-acoes:not(#_) { grid-column: 1; }
+  html body main.entrar-painel > .skins-coleta:not(#_) { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+  html body main.entrar-painel > .skins-coleta .skins-coleta-lista:not(#_) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* /sobre: o texto fica na coluna de leitura e as skins numa coluna ao
+     lado, começando em "Quem faz". */
+  html body main.pagina-leitura.pagina-sobre:not(#_) {
+    max-width: calc(46rem + 320px);
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) 280px;
+    column-gap: 40px;
+    align-items: start;
+  }
+  html body main.pagina-sobre > *:not(#_) { grid-column: 1; }
+  html body main.pagina-sobre > .skins-coleta-coluna:not(#_) { grid-column: 2; grid-row: 2 / span 40; position: sticky; top: 88px; margin: 0; }
+  html body main.pagina-sobre > .skins-coleta-coluna .skins-coleta-lista:not(#_) { grid-template-columns: 1fr; }
+  html body main.pagina-sobre > .skins-coleta-coluna .skins-coleta-item > a:not(#_) {
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    align-items: center;
+  }
+  html body main.pagina-sobre > .skins-coleta-coluna .skins-coleta-img:not(#_) { grid-row: 1 / span 2; height: 72px; }
+  html body main.pagina-sobre > .skins-coleta-coluna .skins-coleta-img img:not(#_) { height: 64px; }
+}

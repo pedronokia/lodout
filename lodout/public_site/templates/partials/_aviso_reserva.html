@@ -7,5 +7,6 @@
     processor (`reserva.ativa()`). -#}
 {% if coleta_na_reserva %}
 {% from "partials/_icons.html" import icone %}
-<p class="aviso-reserva" role="note">{{ icone("aviso") }}<span>{{ t('A última coleta não trouxe a fila de encomendas nem as vendas do dia, que ficaram indisponíveis. Por isso as notas estão incompletas: os fatores que dependem desses dados ficaram de fora, e a nota de hoje não se compara direto com a de dias com esses dados. O aviso some quando eles voltarem.') }}</span></p>
+{#- 23/12: a primeira frase fica à vista; a explicação abre ao toque. -#}
+<div class="aviso-reserva" role="note">{{ icone("aviso") }}<div class="aviso-reserva-corpo"><p>{{ t('A última coleta não trouxe a fila de encomendas nem as vendas do dia. Por isso as notas estão incompletas.') }}</p><details class="aviso-reserva-mais"><summary>{{ t('Saiba mais') }}</summary><p>{{ t('Esses dados ficaram indisponíveis: os fatores que dependem deles ficaram de fora, e a nota de hoje não se compara direto com a de dias com esses dados. O aviso some quando eles voltarem.') }}</p></details></div></div>
 {% endif %}
