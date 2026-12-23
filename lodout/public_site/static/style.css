@@ -37973,3 +37973,59 @@ html body .caixas-resumo > .caixas-kpi:not(#_):not(#_) {
 @media screen and (min-width: 1440px) {
   html body .pagina-inicial .home-abertura-enxuta .home-abertura-skin-img:not(#_):not(#_) { width: min(100%, 480px); }
 }
+/* 9. Cartão compacto da vitrine no celular: ali a caixa .cartao-item-imagem
+   vira display: contents e a silhueta de espera era desenhada sobre o
+   cartão inteiro (por cima do nome e do preço). Ela passa para o quadro
+   visível da imagem, o link de 64 px, com as mesmas regras de tipo e de
+   imagem carregada. */
+@media screen and (max-width: 640px) {
+  html body ul.grade-cards > li.cartao-item > .cartao-item-imagem:not(#_):not(#_)::after { content: none; }
+  html body ul.grade-cards > li.cartao-item > .cartao-item-imagem > .cartao-item-imagem-link:not(#_):not(#_) {
+    position: relative;
+    background-color: color-mix(in srgb, var(--rar-cor, #5A6072) 14%, #15171D);
+  }
+  html body ul.grade-cards > li.cartao-item > .cartao-item-imagem > .cartao-item-imagem-link:not(#_):not(#_)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 72%;
+    height: 64%;
+    translate: -50% -50%;
+    background: color-mix(in srgb, var(--rar-cor, #6A7082) 42%, #2A2D36);
+    -webkit-mask: url("/static/silhuetas/arma.svg") center / contain no-repeat;
+    mask: url("/static/silhuetas/arma.svg") center / contain no-repeat;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.8;
+    animation: lodout-espera-some 0.3s ease 9s forwards;
+  }
+  html body ul.grade-cards > li.cartao-item > .cartao-item-imagem[data-img="media"] > .cartao-item-imagem-link:not(#_):not(#_)::after {
+    width: 58%;
+    -webkit-mask-image: url("/static/silhuetas/caixa.svg");
+    mask-image: url("/static/silhuetas/caixa.svg");
+  }
+  html body ul.grade-cards > li.cartao-item > .cartao-item-imagem[data-img="alta"] > .cartao-item-imagem-link:not(#_):not(#_)::after {
+    width: 54%;
+    -webkit-mask-image: url("/static/silhuetas/adesivo.svg");
+    mask-image: url("/static/silhuetas/adesivo.svg");
+  }
+  html body ul.grade-cards > li.cartao-item > .cartao-item-imagem[data-sil="faca"] > .cartao-item-imagem-link:not(#_):not(#_)::after { width: 74%; -webkit-mask-image: url("/static/silhuetas/faca.svg"); mask-image: url("/static/silhuetas/faca.svg"); }
+  html body ul.grade-cards > li.cartao-item > .cartao-item-imagem[data-sil="luva"] > .cartao-item-imagem-link:not(#_):not(#_)::after { width: 50%; -webkit-mask-image: url("/static/silhuetas/luva.svg"); mask-image: url("/static/silhuetas/luva.svg"); }
+  html.js-ativo body ul.grade-cards > li.cartao-item > .cartao-item-imagem > .cartao-item-imagem-link:not(#_):not(#_)::after { animation: none; }
+  html body ul.grade-cards > li.cartao-item > .cartao-item-imagem.img-pronta > .cartao-item-imagem-link:not(#_):not(#_)::after { content: none; }
+  html body ul.grade-cards > li.cartao-item > .cartao-item-imagem > .cartao-item-imagem-link > img:not(#_):not(#_) { position: relative; z-index: 1; }
+}
+@media screen and (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  html.js-ativo body ul.grade-cards > li.cartao-item > .cartao-item-imagem:not(.img-falhou) > .cartao-item-imagem-link:not(#_):not(#_)::after { animation: lodout-espera-pulso 1.6s ease-in-out infinite alternate; }
+}
+/* 10. Item: o cartão "Por quê" termina na mesma linha do gráfico ao lado
+   (sobrava meio cartão de vão abaixo dele), e a nota dos links de parceiros
+   usa a largura do bloco, com o fio de cima de ponta a ponta. */
+@media screen and (min-width: 1100px) {
+  html body main.pagina-item .item-porque-card:not(#_):not(#_) { align-self: stretch; }
+}
+html body .onde-comprar > .conta-revenda-nota:not(#_):not(#_) { max-width: none; }
+/* 11. Ranking: o aviso da coleta sem fila ocupa a mesma largura do quadro
+   de comparação logo acima. */
+html body.pagina-ranking .ranking-aviso-sem-fatores:not(#_):not(#_) { max-width: none; }
