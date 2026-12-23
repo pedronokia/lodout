@@ -121,7 +121,7 @@
           <span class="caixas-selo caixas-selo-desc">{{ t('Adesivos') }}</span>
           {% endif %}
           {% if c.capsula_ano %}<span class="caixas-meta-sep">{{ c.capsula_ano }}</span>{% else %}<span class="caixas-meta-sep">{{ t('sem ano registrado') }}</span>{% endif %}
-          {% set _motivo = motivo_da_nota(c) %}{% if _motivo %}<span class="caixas-meta-sep">· {{ _motivo|motivo_fmt }}</span>{% endif %}
+          {% set _motivo = motivo_da_nota(c) %}{% if _motivo %}<span class="caixas-meta-sep">{{ _motivo|motivo_fmt }}</span>{% endif %}
       {% endcall %}
       {% endfor %}
     </ol>

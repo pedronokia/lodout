@@ -281,3 +281,26 @@ def test_sobre_tem_indice_das_secoes_no_topo(client, tmp_path, monkeypatch):
     assert len(alvos) == 6
     for alvo in alvos:
         assert f'id="{alvo}"' in body
+
+
+def test_meta_das_capsulas_sem_ponto_repetido(client, tmp_path, monkeypatch):
+    """24/12: na linha de metadados das cápsulas, o "·" entre os itens vem só
+    do CSS. O motivo da nota trazia um "· " escrito no começo e a linha saía
+    "2025 · · Preço subindo...". Nenhum item da linha começa com o ponto."""
+    import re
+    capsula = {"name": "Austin 2025 Contenders Sticker Capsule", "score": 76,
+               "price": 1.2, "case_label": "", "pump_risk": {"level": "low"},
+               "category": "Cápsulas",
+               "breakdown": [{"label": "Preço subindo nos últimos 7 dias",
+                              "delta": 15}],
+               "reasons": ["Preço subindo nos últimos 7 dias (+15)"]}
+    _salva(tmp_path, monkeypatch, [capsula])
+    body = client.get("/capsulas").data.decode("utf-8")
+    metas = re.findall(r'<span class="caixas-item-meta">(.*?)</span>\s*<span class="linha-container-detalhes"',
+                       body, re.DOTALL)
+    assert metas, "a cápsula de teste precisa aparecer na lista"
+    meta = metas[0]
+    assert "Preço subindo" in meta
+    for trecho in re.findall(r'<span class="caixas-meta-sep">(.*?)</span>', meta, re.DOTALL):
+        assert not trecho.strip().startswith("·"), trecho
+    assert "· ·" not in re.sub(r"<[^>]+>", " ", meta).replace("  ", " ")
