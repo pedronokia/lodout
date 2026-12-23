@@ -38069,3 +38069,9 @@ html body .simulador-campo-grupo > .simulador-copiar-dica:not(#_):not(#_) {
 @media screen and (max-width: 640px) {
   html body main.pagina-item p.hero-subtitle.item-raridade-escrita:not(#_):not(#_) { align-self: flex-start; }
 }
+/* 19. Itens de lista das páginas de texto (Changelog, Sobre, Privacidade,
+   Termos, Transparência, Como usar): "balance" iguala o tamanho das linhas
+   e, em itens longos, deixava todas curtas, com um vão à direita. "pretty"
+   usa a largura da coluna e só evita uma palavra sozinha na última linha. */
+html body .pagina-texto li:not(#_):not(#_),
+html body .pagina-texto li > p:not(#_):not(#_) { text-wrap: pretty; }
