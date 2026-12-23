@@ -988,6 +988,17 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   o mesmo `_busca_vazia.html` de um `<template id="spotlight-ensina">`
   (id do título `titulo-busca-vazia-spotlight`, para não repetir o da
   página).
+- **Raridade completada pelos arquivos do jogo (23/12, decisão do
+  usuário; `tests/test_public_site.py::test_raridade_sem_cor_da_coleta_vem_dos_arquivos_do_jogo`).**
+  A classe `raridade-*` vem primeiro da cor que a coleta traz
+  (`raridade.raridade_classe`); sem ela, `server._raridade_classe` usa a
+  raridade da skin em `tradeup_base.json` (mesma base da calculadora) e
+  faca/luva (★) vira "dourado". Vale para a lista e os cartões da home, o
+  Ranking, o "Veja também", a busca rápida e o item do catálogo. Só
+  exibição: dado, nota, ordem e o que o worker grava não mudam. Item fora
+  da base (caixa, cápsula, adesivo, nome desconhecido) e sem cor segue sem
+  etiqueta -- nunca palpite. Antes a regra era "sem cor da coleta, sem
+  etiqueta", e a expansão e parte do "Veja também" ficavam sem raridade.
 - **Caixa e coleção pelos arquivos do jogo (18/12, verdade de rótulo,
   Etapa 1; `tests/test_origem_item.py`).** A coleta deduz a caixa por
   TRECHO do nome (`cases.case_status`: "Sport Gloves" -> Glove Case) e a

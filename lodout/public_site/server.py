@@ -2119,7 +2119,7 @@ def create_app() -> Flask:
                     preco_num = dado.get("price") if isinstance(dado.get("price"), (int, float)) else None
                     h = dado.get("icon")
                     score = dado.get("score")
-                    rar_cls = raridade.raridade_classe(dado)
+                    rar_cls = _raridade_classe(dado)
                 else:
                     preco_num = dado.get("preco")
                     h = dado.get("icon")
@@ -4949,7 +4949,33 @@ def _nota_rotulo_html(score: "int | float | None", classe_extra: str = "") -> Ma
 # pra watchlist/trades reusarem sem importar o módulo inteiro de rotas
 # -- watchlist_routes.py e trades_routes.py cruzam pelo nome com o scan
 # atual do mesmo jeito que ranking_page() já fazia.
-_raridade_classe = raridade.raridade_classe
+_RARIDADE_PELA_BASE = ("consumer", "industrial", "milspec", "restricted",
+                       "classified", "covert", "dourado")
+
+
+def _raridade_classe(item: dict) -> str:
+    """Classe de raridade para a tela. Vem da cor que a coleta trouxe; sem
+    ela, da raridade da skin nos arquivos do jogo (`tradeup_base`, a mesma
+    base da calculadora) e, para faca ou luva (★), "dourado". Sem nenhuma
+    das duas, vazio: nunca palpite. Decisão do usuário de 23/12: só
+    exibição; dado, nota e ordem não mudam."""
+    classe = raridade.raridade_classe(item)
+    if classe:
+        return classe
+    nome = (item.get("name") or "").strip()
+    if not nome:
+        return ""
+    if nome.startswith("★") or nome.startswith("StatTrak™ ★"):
+        return "raridade-dourado"
+    try:
+        from lodout import tradeup_base
+        reg = tradeup_base.skin(nome)
+    except Exception:
+        reg = None
+    idx = (reg or {}).get("raridade")
+    if isinstance(idx, int) and 0 <= idx < len(_RARIDADE_PELA_BASE):
+        return "raridade-" + _RARIDADE_PELA_BASE[idx]
+    return ""
 _raridade_titulo = raridade.raridade_titulo
 _icone_raridade = raridade.icone_raridade
 
@@ -5530,7 +5556,8 @@ def _cartao_do_catalogo(r: dict) -> dict:
         "icon_url": url_for("icone_cache", hash_icone=icon, v=3) if icon else None,
         "icon_url_2x": (url_for("icone_cache", hash_icone=icon, v=3, tam=384)
                         if icon else None),
-        "raridade_classe": "raridade-" + suf if suf else "",
+        "raridade_classe": ("raridade-" + suf if suf
+                            else _raridade_classe({"name": r["nome"]})),
         "raridade_titulo": ("Raridade: " + raridade._RARIDADE_LABELS[suf]
                             if suf in raridade._RARIDADE_LABELS else ""),
         "market_url": _MARKET_LISTING_URL.format(

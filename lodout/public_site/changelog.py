@@ -8,7 +8,7 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
-        "data": "2026-12-23",
+        "data": "2026-12-22",
         "titulo": "Skins maiores e raridade à vista",
         "itens": [
             "Nos cartões da página inicial, na página de cada item e em \"Veja também\", a skin ocupa mais o quadro, com menos espaço vazio em volta. O nome do item aparece inteiro, em até duas linhas, com o desgaste.",

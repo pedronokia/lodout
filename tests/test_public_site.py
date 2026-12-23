@@ -531,7 +531,9 @@ def test_index_exibe_miniatura_e_separa_acoes_do_nome(
         r'<div class="celula-item-acoes">(.*?)</div>',
         celula, re.DOTALL).group(1)
 
-    assert 'class="icone-item-quadro icone-item-quadro-com-imagem"' in principal
+    # 23/12 (decisão do usuário): sem a cor da coleta, a raridade vem dos
+    # arquivos do jogo -- a Redline é Classified (Secreto).
+    assert 'class="icone-item-quadro icone-item-quadro-com-imagem raridade-classified"' in principal
     assert 'src="/icone/skin-icon-hash.webp?v=3&amp;tam=96"' in principal  # 96 px desde 06/12 (quadro de 50 px)
     assert 'class="icone-item"' in principal
     assert "link-item" in principal
@@ -568,8 +570,10 @@ def test_index_borda_de_raridade_tem_explicacao_no_title(
 
 def test_index_sem_raridade_nao_tem_classe_nem_title(
         client, monkeypatch, tmp_path):
+    """Sem a cor da coleta e fora dos arquivos do jogo (nome que a base de
+    skins não conhece), nenhuma raridade: nunca palpite."""
     _salva_scan(tmp_path, monkeypatch, [
-        {"name": "AK-47 | Redline (Field-Tested)", "score": 85,
+        {"name": "Item Inventado | Sem Base (Field-Tested)", "score": 85,
          "price": 50.0, "icon": "skin-icon-hash", "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
@@ -581,6 +585,41 @@ def test_index_sem_raridade_nao_tem_classe_nem_title(
 
     assert "raridade-" not in principal
     assert "Raridade:" not in principal
+
+
+def test_raridade_sem_cor_da_coleta_vem_dos_arquivos_do_jogo(
+        client, monkeypatch, tmp_path):
+    """23/12 (decisão do usuário): quando a coleta não traz a cor, a
+    exibição completa a raridade pelos arquivos do jogo (`tradeup_base`) e
+    faca/luva (★) fica dourada. Só exibição: a cor da coleta, quando
+    existe, continua mandando, e nota e ordem não mudam."""
+    _salva_scan(tmp_path, monkeypatch, [
+        {"name": "AK-47 | Redline (Field-Tested)", "score": 85,
+         "price": 50.0, "icon": "a", "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": []},
+        {"name": "★ Karambit | Fade (Factory New)", "score": 80,
+         "price": 5000.0, "icon": "b", "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": []},
+        {"name": "AWP | Asiimov (Field-Tested)", "score": 75,
+         "price": 400.0, "icon": "c", "case_label": "",
+         "pump_risk": {"level": "low"}, "breakdown": [],
+         "name_color": "4B69FF"},
+    ])
+    body = client.get("/?ver=lista").data.decode("utf-8")
+    celulas = re.findall(
+        r'<div class="celula-item-principal">(.*?)</div>', body, re.DOTALL)
+    por_nome = {}
+    for c in celulas:
+        for nome in ("Redline", "Karambit", "Asiimov"):
+            if nome in c:
+                por_nome[nome] = c
+    assert "raridade-classified" in por_nome["Redline"]
+    assert "raridade-dourado" in por_nome["Karambit"]
+    # A cor da coleta vence a base (Asiimov é Covert no jogo).
+    assert "raridade-milspec" in por_nome["Asiimov"]
+    assert "raridade-covert" not in por_nome["Asiimov"]
+    # A ordem segue a nota.
+    assert body.index("Redline") < body.index("Karambit") < body.index("Asiimov")
 
 
 def test_raridade_faca_luva_usa_quality_id_nao_cor_covert(
