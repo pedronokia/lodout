@@ -37656,3 +37656,15 @@ html body main.pagina-caixas .linha-container-detalhes > *:not(#_):not(#_)::befo
 @media screen and (min-width: 1100px) {
   html body main.pagina-item .item-porque-card:not(#_) { align-self: start; }
 }
+
+/* S4 (24/12). Contraste de leitura: o texto pequeno de apoio que ficava
+   raspando 4,5:1 sobe para o cinza claro de apoio (cerca de 8:1 sobre a
+   folha). O "Comparar" do cartão não marcado deixa de ficar a 48% de
+   opacidade (3,4:1); segue mais discreto que o marcado. */
+html body .cartao-item-comparar-alvo:not(:has(:checked)):not(#_):not(#_) { opacity: 0.8; }
+html body :is(.paginacao-resumo, .aba-contagem, :not(.caixas-aba-ativa) > .caixas-aba-n, .ranking-bloco-n,
+  .conta-revenda-nota, .badge-cooldown, .cartao-item-mais-info, .status-hero-sub,
+  .card-label, .item-desgaste-chip-nome, .exibicao-codigo, .copiar-preco-rotulo,
+  .spotlight-gatilho-kbd):not(#_):not(#_) { color: #B4B9C6; }
+html body .saude-ciclos-eixo span:not(#_):not(#_),
+html body .saude-ciclos-legenda li:not(#_):not(#_) { color: #B4B9C6; }
