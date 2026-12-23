@@ -8,6 +8,23 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-23",
+        "titulo": "Cartões alinhados e imagens que carregam com calma",
+        "itens": [
+            "A raridade aparece escrita, com o ponto na cor dela, no mesmo lugar em todo cartão: na página inicial, em \"Veja também\" e nas skins de Avaliar inventário, Entrar, Novidades e Sobre.",
+            "Enquanto a imagem de uma skin carrega, a caixa mostra o tom da raridade e um desenho de espera, em vez de um quadrado escuro vazio.",
+            "Preços na mesma altura entre cartões vizinhos, botões da página do item em grade, sem botão sozinho na última linha, e o resumo do item com cartões do mesmo tamanho.",
+            "Em telas largas, Caixas, Cápsulas, Sobre e o aviso do Ranking usam melhor o espaço, e os detalhes de cada caixa e cápsula ficaram mais fáceis de ler. Nenhuma nota, ordem, peso ou preço mudou.",
+        ],
+        "titulo_en": "Aligned cards and images that load gracefully",
+        "itens_en": [
+            "Rarity is written, with a dot in its color, in the same spot on every card: on the home page, in \"See also\" and in the skins on Inventory value, Sign in, News and About.",
+            "While a skin image loads, its box shows the rarity tint and a placeholder instead of an empty dark square.",
+            "Prices line up across neighbouring cards, the item page buttons sit in a grid with no lone button on the last row, and the item summary cards share the same size.",
+            "On wide screens, Cases, Capsules, About and the Ranking notice make better use of the space, and the details of each case and capsule are easier to read. No score, order, weight or price changed.",
+        ],
+    },
+    {
         "data": "2026-12-22",
         "titulo": "Skins maiores e raridade à vista",
         "itens": [
