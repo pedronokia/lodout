@@ -8,6 +8,23 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-23",
+        "titulo": "Skins maiores e raridade à vista",
+        "itens": [
+            "Nos cartões da página inicial, na página de cada item e em \"Veja também\", a skin ocupa mais o quadro, com menos espaço vazio em volta. O nome do item aparece inteiro, em até duas linhas, com o desgaste.",
+            "No Ranking, o preço e a raridade ficam logo abaixo do nome, ao lado da imagem. A raridade aparece escrita na cor dela nos cartões e nas linhas, e \"Básico\" ficou mais legível.",
+            "Os links do topo, os detalhes dos cartões e o rodapé ficaram um pouco maiores e mais claros.",
+            "O aviso de coleta incompleta e a explicação de Empate e Ref. global mostram o essencial e abrem o resto ao toque. Em telas largas, Sobre, Entrar e a calculadora de trade-up usam melhor o espaço. Nenhuma nota, ordem, peso ou preço mudou.",
+        ],
+        "titulo_en": "Bigger skins and rarity in sight",
+        "itens_en": [
+            "On home page cards, each item page and \"See also\", the skin fills more of the frame, with less empty space around it. The item name shows in full, on up to two lines, with the wear.",
+            "On the Ranking, price and rarity sit right under the name, next to the image. Rarity is written in its own color on cards and rows, and \"Base Grade\" is easier to read.",
+            "Header links, card details and the footer are a bit larger and lighter.",
+            "The incomplete-collection notice and the Break-even and Global ref. explanation show the essentials and open the rest on tap. On wide screens, About, Sign in and the trade-up calculator make better use of the space. No score, order, weight or price changed.",
+        ],
+    },
+    {
         "data": "2026-12-22",
         "titulo": "Mais imagem, menos vão",
         "itens": [
