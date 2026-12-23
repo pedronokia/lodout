@@ -41,16 +41,28 @@
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Sobre') }}</h1>
       <p class="descricao-pagina">{{ t('O que é, para quem é e quem mantém.') }}</p>
+      {#- 24/12: o índice das seções ocupa o lado direito do topo em tela larga. -#}
+      <nav class="sobre-indice" aria-label="{{ t('Nesta página') }}">
+        <p class="sobre-indice-titulo">{{ t('Nesta página') }}</p>
+        <ul>
+        <li><a href="#quem-faz">{{ t('Quem faz') }}</a></li>
+        <li><a href="#o-que-e">{{ t('O que é') }}</a></li>
+        <li><a href="#o-que-nao-e">{{ t('O que não é') }}</a></li>
+        <li><a href="#para-quem-e">{{ t('Para quem é') }}</a></li>
+        <li><a href="#como-se-mantem">{{ t('Como o site se mantém') }}</a></li>
+        <li><a href="#contato">{{ t('Contato') }}</a></li>
+        </ul>
+      </nav>
     </header>
-    <h2 class="secao-titulo">{{ t('Quem faz') }}</h2>
+    <h2 class="secao-titulo" id="quem-faz">{{ t('Quem faz') }}</h2>
     <p>{{ th('Sou o nokia, jogo <span class="sem-quebra">Counter-Strike 2</span> e fiz o Lodout pensando na comunidade trader — pra decidir compra e venda de skin com dado, não no escuro. É um projeto pessoal, sem empresa por trás. Meu perfil na Steam: <a href="{v1}" target="_blank" rel="noopener">nokia</a>.', v1="https://steamcommunity.com/profiles/76561199685192075") }}</p>
 
     {{ faixa_skins(t('Skins com as maiores notas hoje'), variante="coluna") }}
-    <h2 class="secao-titulo">{{ t('O que é') }}</h2>
+    <h2 class="secao-titulo" id="o-que-e">{{ t('O que é') }}</h2>
     <p>{{ th('Análise do mercado de skins de <span class="sem-quebra">Counter-Strike 2</span> com dados públicos da Steam: notas com o motivo, preços de todo o Mercado e, com login, seus itens com lucro e preço de venda.') }}</p>
     <p>{{ t('O Lodout informa e indica lojas parceiras onde você pode pesquisar o mesmo item.') }}</p>
 
-    <h2 class="secao-titulo">{{ t('O que não é') }}</h2>
+    <h2 class="secao-titulo" id="o-que-nao-e">{{ t('O que não é') }}</h2>
     <ul>
       <li>{{ t('Não vende skins: a compra acontece no Mercado da Steam ou na loja que você escolher, nas regras dela.') }}</li>
       <li>{{ t('Não guarda seus itens: o Lodout não tem acesso à sua conta da Steam e nunca fica com nenhum item seu.') }}</li>
@@ -58,14 +70,14 @@
       <li>{{ t('Não é recomendação de investimento: a nota descreve dados passados e não promete lucro.') }}</li>
     </ul>
 
-    <h2 class="secao-titulo">{{ t('Para quem é') }}</h2>
+    <h2 class="secao-titulo" id="para-quem-e">{{ t('Para quem é') }}</h2>
     <p>{{ th('Para quem quer dados antes de comprar ou vender skins. Termos no <a href="{v1}">Glossário</a>; limites em <a href="{v2}">como a nota funciona</a>.', v1=url_for('glossario'), v2=url_for('metodo')) }}</p>
 
-    <h2 class="secao-titulo">{{ t('Como o site se mantém') }}</h2>
+    <h2 class="secao-titulo" id="como-se-mantem">{{ t('Como o site se mantém') }}</h2>
     <p>{{ th('O Lodout é grátis. Na página de alguns itens ele indica lojas parceiras com links de afiliado: se você comprar por um desses links, a loja paga uma comissão ao Lodout, sem custo extra para você. A comissão não altera a nota nem a ordem dos itens. Detalhes na <a href="{v1}">Transparência</a>.', v1=url_for('transparencia')) }}</p>
     <p>{{ t('Também dá para apoiar com uma skin de presente, pela troca da Steam (link “Doação” no rodapé).') }}</p>
 
-    <h2 class="secao-titulo">{{ t('Contato') }}</h2>
+    <h2 class="secao-titulo" id="contato">{{ t('Contato') }}</h2>
     <p>{{ th('Dúvida, erro ou sugestão: <a href="mailto:{v1}">{v1}</a>.', v1="contato@lodout.com") }}</p>
   </main>
 

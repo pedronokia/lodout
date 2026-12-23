@@ -268,3 +268,16 @@ def test_caixa_de_imagem_tem_espera_com_tom_da_raridade():
         assert caixa in js
     assert "lodout-espera-brilho" in css and ".img-pronta" in css
     assert "img-pronta" in js and "img-falhou" in js
+
+
+def test_sobre_tem_indice_das_secoes_no_topo(client, tmp_path, monkeypatch):
+    """24/12: o topo do /sobre traz o índice das seções (ocupa o lado direito
+    em tela larga); cada link aponta para um título que existe."""
+    import re
+    _salva(tmp_path, monkeypatch, [])
+    body = client.get("/sobre").data.decode("utf-8")
+    indice = body.split('class="sobre-indice"', 1)[1].split("</nav>", 1)[0]
+    alvos = re.findall(r'href="#([a-z-]+)"', indice)
+    assert len(alvos) == 6
+    for alvo in alvos:
+        assert f'id="{alvo}"' in body

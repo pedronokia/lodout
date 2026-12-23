@@ -37331,3 +37331,108 @@ html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .
 html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img):not(#_) img { position: relative; z-index: 1; }
 @keyframes lodout-espera-brilho { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
 @keyframes lodout-espera-some { to { opacity: 0; } }
+
+/* R4 (24/12). Vazios e metadados. */
+/* /sobre: o topo ocupa a largura da página e o índice das seções fica à
+   direita (antes, metade direita do cartão vazia). */
+html body main.pagina-sobre .sobre-indice:not(#_) { display: none; }
+@media screen and (min-width: 1100px) {
+  html body main.pagina-leitura.pagina-sobre > .cabecalho-pagina:not(#_) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 40px;
+    align-items: end;
+    max-width: none;
+  }
+  html body main.pagina-sobre > .cabecalho-pagina > .titulo-pagina:not(#_) { grid-column: 1; grid-row: 1; }
+  html body main.pagina-sobre > .cabecalho-pagina > .descricao-pagina:not(#_) { grid-column: 1; grid-row: 2; margin: 0; }
+  html body main.pagina-sobre .sobre-indice:not(#_) {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    padding-left: 32px;
+    border-left: 1px solid var(--border, #262932);
+  }
+  html body main.pagina-sobre .sobre-indice-titulo:not(#_) {
+    margin: 0 0 8px;
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #B4B9C6;
+  }
+  html body main.pagina-sobre .sobre-indice ul:not(#_) {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 6px 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  html body main.pagina-sobre .sobre-indice a:not(#_) { font-size: var(--fs-sm); color: #D0D4DE; text-decoration: none; }
+  html body main.pagina-sobre .sobre-indice a:not(#_):hover { color: #FFFFFF; text-decoration: underline; }
+}
+html body main.pagina-sobre .secao-titulo[id]:not(#_) { scroll-margin-top: 88px; }
+
+/* /caixas e /capsulas: a descrição usa a coluna dela inteira (até a
+   medida de leitura) e a página cresce em tela larga. */
+html body main.pagina-caixas > .cabecalho-pagina > .descricao-pagina:not(#_) { max-width: min(100%, 82ch); }
+@media screen and (min-width: 1440px) {
+  html body main.pagina-texto.pagina-caixas:not(#_) { max-width: 1200px; }
+}
+/* Filtros de Caixas e Cápsulas numa linha: tipo à esquerda, busca e
+   ordem à direita. */
+@media screen and (min-width: 1100px) {
+  html body main.pagina-caixas .caixas-controles:not(#_) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+  html body main.pagina-caixas .caixas-controles > *:not(#_) { margin: 0; }
+}
+/* Linha de metadados das caixas e cápsulas: grupos com respiro e um
+   ponto entre os itens, no claro de leitura. */
+html body main.pagina-caixas .caixas-item-meta:not(#_),
+html body main.pagina-caixas .linha-container-detalhes:not(#_) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0;
+  row-gap: 4px;
+  color: #CDD1DB;
+}
+html body main.pagina-caixas .caixas-item-meta > *:not(#_),
+html body main.pagina-caixas .linha-container-detalhes > *:not(#_) { margin: 0; }
+html body main.pagina-caixas .caixas-item-meta > * + *:not(#_)::before,
+html body main.pagina-caixas .linha-container-detalhes > * + *:not(#_)::before {
+  content: "·";
+  margin: 0 8px;
+  color: #6E7484;
+}
+html body main.pagina-caixas .linha-container-detalhes:not(#_) { color: #B9BECB; }
+
+/* Ranking: o bloco de avisos usa a largura em duas colunas (aviso à
+   esquerda, composição e base da média à direita). */
+@media screen and (min-width: 1100px) {
+  html body main .ranking-avisos:not(#_) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+    row-gap: 8px;
+    align-items: start;
+  }
+  html body main .ranking-avisos > *:not(#_) { margin: 0; }
+  html body main .ranking-avisos > .aviso-reserva:not(#_) { grid-row: span 2; }
+}
+html body main.pagina-caixas > .caixas-controles:not(#_),
+html body main.pagina-caixas > .caixas-anos-barra:not(#_) { max-width: none; }
+@media screen and (min-width: 1100px) {
+  html body main.pagina-sobre .sobre-indice ul:not(#_) { grid-template-columns: repeat(3, auto); }
+  html body main.pagina-sobre > .cabecalho-pagina > .titulo-pagina:not(#_) { align-self: end; }
+  html body main.pagina-sobre > .cabecalho-pagina > .descricao-pagina:not(#_) { align-self: start; margin-top: 6px; }
+}
