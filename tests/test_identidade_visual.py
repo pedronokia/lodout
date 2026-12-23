@@ -253,3 +253,18 @@ def test_faixa_de_skins_escreve_a_raridade_no_selo_da_imagem(client, tmp_path, m
     img = bloco.split('class="skins-coleta-img"', 1)[1].split('class="skins-coleta-nome"', 1)[0]
     assert 'class="skins-coleta-rar selo-raridade"' in img
     assert "Oculto" in img
+
+
+def test_caixa_de_imagem_tem_espera_com_tom_da_raridade():
+    """24/12: enquanto a imagem não chega, a caixa mostra o tom da raridade e
+    um desenho de espera (pódio, avaliar, novidades, listas, vitrine);
+    busca_topo.js marca .img-pronta ao carregar e o desenho some."""
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parent.parent / "lodout" / "public_site" / "static"
+    css = (raiz / "style.css").read_text(encoding="utf-8")
+    js = (raiz / "busca_topo.js").read_text(encoding="utf-8")
+    for caixa in (".podio-palco", ".icone-item-quadro-com-imagem", ".skins-coleta-img",
+                  ".cartao-top-imagem", ".linha-container-imagem", ".cartao-item-imagem"):
+        assert caixa in js
+    assert "lodout-espera-brilho" in css and ".img-pronta" in css
+    assert "img-pronta" in js and "img-falhou" in js

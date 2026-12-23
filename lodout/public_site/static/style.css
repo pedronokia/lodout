@@ -37292,3 +37292,42 @@ html body main.pagina-item .resumo-cards.resumo-cards-item > .card:not(#_) { gri
   html body main.pagina-item .resumo-cards.resumo-cards-item:not(#_) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html body main.pagina-item .resumo-cards.resumo-cards-item > .card:last-child:nth-child(odd):not(#_) { grid-column: 1 / -1; }
 }
+
+/* R3 (24/12). Enquanto a imagem não chega, a caixa mostra o tom da
+   raridade e um desenho de espera (uma faixa que brilha devagar), nunca
+   um quadrado escuro vazio. busca_topo.js marca a caixa com .img-pronta
+   quando a imagem carrega; sem JavaScript, o desenho some sozinho depois
+   de alguns segundos. Se a imagem falhar (.img-falhou), o desenho fica. */
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img):not(#_) {
+  position: relative;
+  background-color: color-mix(in srgb, var(--rar-cor, #5A6072) 14%, #15171D);
+}
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img):not(#_)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56%;
+  height: 20%;
+  min-height: 6px;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--rar-cor, #5A6072) 16%, transparent) 0%,
+    color-mix(in srgb, var(--rar-cor, #5A6072) 36%, transparent) 50%,
+    color-mix(in srgb, var(--rar-cor, #5A6072) 16%, transparent) 100%);
+  background-size: 200% 100%;
+  z-index: 0;
+  pointer-events: none;
+  animation: lodout-espera-some 0.3s ease 9s forwards;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img):not(#_)::after {
+    animation: lodout-espera-brilho 1.4s ease-in-out infinite, lodout-espera-some 0.3s ease 9s forwards;
+  }
+}
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img).img-pronta:not(#_)::after { content: none; }
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img).img-falhou:not(#_)::after { animation: none; opacity: 1; }
+html body :is(.icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img):not(#_) img { position: relative; z-index: 1; }
+@keyframes lodout-espera-brilho { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+@keyframes lodout-espera-some { to { opacity: 0; } }

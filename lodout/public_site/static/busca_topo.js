@@ -578,3 +578,24 @@
     if (!(e.target.closest && e.target.closest(".nav-inferior"))) mostrar();
   });
 })();
+
+/* 24/12: tira o desenho de espera da caixa da imagem quando ela carrega
+   (ver "R3" no style.css). Só troca uma classe; nenhuma consulta. */
+(function () {
+  var CAIXAS = ".icone-item-quadro-com-imagem, .podio-palco, .cartao-top-imagem, .linha-container-imagem, .cartao-item-imagem, .item-veja-imagem, .skins-coleta-img";
+  function marcar(img, classe) {
+    if (!img || !img.closest) return;
+    var caixa = img.closest(CAIXAS);
+    if (caixa) caixa.classList.add(classe);
+  }
+  document.addEventListener("load", function (e) {
+    if (e.target && e.target.tagName === "IMG") marcar(e.target, "img-pronta");
+  }, true);
+  document.addEventListener("error", function (e) {
+    if (e.target && e.target.tagName === "IMG") marcar(e.target, "img-falhou");
+  }, true);
+  var imgs = document.querySelectorAll("img");
+  for (var i = 0; i < imgs.length; i++) {
+    if (imgs[i].complete) marcar(imgs[i], imgs[i].naturalWidth > 0 ? "img-pronta" : "img-falhou");
+  }
+})();
