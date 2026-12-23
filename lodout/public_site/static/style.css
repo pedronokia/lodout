@@ -38052,3 +38052,20 @@ html body .metodo-sinal-card > p:not(#_):not(#_) { text-wrap: pretty; }
 /* 16. Links do topo dos guias e das Caixas: o texto fica no meio da área
    de toque, sem sobra embaixo de cada linha. */
 html body .guia-meta-barra > a:not(#_):not(#_) { display: inline-flex; align-items: center; margin-bottom: 0; }
+/* 17. Simulador: rótulo, campo e a observação do "Copiar oferta" ficam em
+   sequência, da esquerda para a direita, alinhados pelo meio (antes o
+   campo ficava solto no meio da linha e a observação no canto direito). */
+html body .simulador-campo-grupo:not(#_):not(#_) {
+  justify-content: flex-start;
+  column-gap: 16px;
+}
+html body .simulador-campo-grupo > .simulador-copiar-dica:not(#_):not(#_) {
+  flex: 1 1 240px;
+  margin: 0;
+  align-self: center;
+}
+/* 18. Item no celular: a raridade escrita começa na mesma margem do título,
+   da coleção e da caixa. */
+@media screen and (max-width: 640px) {
+  html body main.pagina-item p.hero-subtitle.item-raridade-escrita:not(#_):not(#_) { align-self: flex-start; }
+}
