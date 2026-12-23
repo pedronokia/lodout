@@ -811,6 +811,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["motivo_fmt"] = _motivo_fmt
     app.jinja_env.filters["formato_img"] = _formato_img
     app.jinja_env.globals["motivo_da_nota"] = _motivo_da_nota
+    app.jinja_env.globals["selo_dado_visivel"] = _selo_dado_visivel
     # Globais (não só contexto): macros importadas sem `with context`,
     # como as de _hero_base.html, também traduzem.
     app.jinja_env.globals.update(t=i18n.t, tn=i18n.tn, th=i18n.th)
@@ -4720,7 +4721,7 @@ def _sem_nome_de_fonte(valor):
 
 # Campos do item que contam os bastidores da coleta (06/12: a API pública
 # devolvia `"fonte": "csmarket"` em cada item).
-_CAMPOS_FORA_DA_API = ("fonte",)
+_CAMPOS_FORA_DA_API = ("fonte", "faltas_nota")
 
 
 def _item_para_api(item: dict) -> dict:
@@ -5631,11 +5632,37 @@ def _selo_da_nota_de_hoje(r: "dict | None") -> dict:
     cru da coleta, sem passar pelo `_formatar_candidato` inteiro."""
     selo = recommendations.selo_do_dado(r) if r else None
     return {
+        "faltas_nota": recommendations.faltas_da_nota(r) if selo else [],
         "confianca_baixa": selo == "limitado",
         "nota_parcial": selo == "parcial",
         "dado_frases": (_frases_do_dado(r, recommendations.faltas_da_nota(r))
                         if selo else []),
     }
+
+
+# Faltas que o aviso do topo (`partials/_aviso_reserva.html`) já diz para
+# a coleta inteira quando ela sai pela reserva (24/12).
+_FALTAS_DO_AVISO_DA_RESERVA = frozenset({"fila", "vendas"})
+
+
+def _selo_dado_visivel(c: dict) -> bool:
+    """Mostra o selo "Dado limitado" / "Nota parcial" nas listas?
+
+    24/12 (pedido do usuário): com a coleta na reserva, o aviso do topo já
+    diz que faltam a fila de encomendas e as vendas do dia em TODO item, e
+    o selo "Nota parcial" repetido em cada linha era ruído. Nesse caso ele
+    só aparece no item a que falta mais alguma coisa (histórico curto,
+    oferta...), isto é, onde a nota difere do resto. "Dado limitado"
+    aparece sempre, e fora da reserva nada muda. Só exibição: o dado, a
+    nota e a ordem são os mesmos."""
+    if c.get("confianca_baixa"):
+        return True
+    if not c.get("nota_parcial"):
+        return False
+    if not reserva.ativa():
+        return True
+    faltas = set(c.get("faltas_nota") or ())
+    return not faltas or not faltas <= _FALTAS_DO_AVISO_DA_RESERVA
 
 
 def _frases_do_dado(c: dict, faltas: "list[str]") -> "list[str]":
@@ -5733,7 +5760,8 @@ def _formatar_candidato(c: dict, *, com_icone: bool = False,
     selo = recommendations.selo_do_dado(c)
     c["confianca_baixa"] = selo == "limitado"
     c["nota_parcial"] = selo == "parcial"
-    c["dado_frases"] = (_frases_do_dado(c, recommendations.faltas_da_nota(c))
+    c["faltas_nota"] = recommendations.faltas_da_nota(c) if selo else []
+    c["dado_frases"] = (_frases_do_dado(c, c["faltas_nota"])
                         if selo else [])
     c["confianca_baixa_titulo"] = " ".join(c["dado_frases"]) or None
     # icon_url_2x pede 384px (2x de 192) -- até 2026-11-08 era cópia

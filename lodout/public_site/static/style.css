@@ -37668,3 +37668,42 @@ html body :is(.paginacao-resumo, .aba-contagem, :not(.caixas-aba-ativa) > .caixa
   .spotlight-gatilho-kbd):not(#_):not(#_) { color: #B4B9C6; }
 html body .saude-ciclos-eixo span:not(#_):not(#_),
 html body .saude-ciclos-legenda li:not(#_):not(#_) { color: #B4B9C6; }
+
+/* S5 (24/12). Painel de avisos do Ranking compacto: o aviso da reserva
+   (um div desde 23/12, por isso as regras de p.aviso-reserva acima não
+   pegavam mais) perde a caixa própria dentro do painel; o painel tem
+   menos respiro e os três textos seguem iguais. Fora do Ranking, a barra
+   lateral do aviso deixa o âmbar (lido como o dourado da marca) e fica
+   neutra; o ícone segue âmbar. */
+html body .aviso-reserva:not(#_):not(#_) { border-left: 3px solid #4A4F5C; }
+html body.pagina-ranking .ranking-avisos:not(#_):not(#_) {
+  padding: 10px 16px;
+  row-gap: 6px;
+  margin-bottom: 16px;
+}
+html body.pagina-ranking .ranking-avisos > .aviso-reserva:not(#_):not(#_) {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: var(--fs-sm);
+}
+html body.pagina-ranking .ranking-avisos > .aviso-reserva p:not(#_):not(#_) { margin: 0; }
+html body.pagina-ranking .ranking-avisos > .aviso-reserva .aviso-reserva-mais summary:not(#_):not(#_) { min-height: 0; padding: 4px 0 0; }
+html body.pagina-ranking .ranking-avisos > p:not(#_):not(#_) { padding: 0; font-size: var(--fs-xs); line-height: 1.5; }
+html body.pagina-ranking .ranking-avisos > p + p:not(#_):not(#_) { border-top: 0; }
+@media screen and (max-width: 1099px) {
+  html body.pagina-ranking .ranking-avisos > .aviso-reserva:not(#_):not(#_) {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+}
+@media screen and (min-width: 1100px) {
+  html body.pagina-ranking .ranking-avisos:not(#_):not(#_) { column-gap: 24px; }
+  html body.pagina-ranking .ranking-avisos > p:not(#_):not(#_) {
+    padding-left: 24px;
+    border-left: 1px solid var(--border);
+  }
+}

@@ -305,3 +305,24 @@ def test_lista_padrao_da_vaga_21_em_diante_volta_a_ordem_da_nota(
     notas = [c["score"] for c in lista[20:]]
     assert notas == sorted(notas, reverse=True)
     assert nomes[-1] == "M4A1-S | Nightmare (Field-Tested)"
+
+
+def test_nota_parcial_que_so_repete_o_aviso_da_reserva_sai_da_linha(monkeypatch):
+    """24/12: com a coleta na reserva, o aviso do topo já diz que faltam a
+    fila e as vendas do dia; o selo "Nota parcial" só fica no item a que
+    falta mais alguma coisa. "Dado limitado" aparece sempre, e fora da
+    reserva nada muda."""
+    from lodout.public_site import server, reserva
+    so_fila = {"nota_parcial": True, "faltas_nota": ["fila", "vendas"]}
+    com_mais = {"nota_parcial": True, "faltas_nota": ["fila", "historico_curto"]}
+    limitado = {"confianca_baixa": True, "faltas_nota": ["fila", "vendas"]}
+    completo = {"nota_parcial": False, "faltas_nota": []}
+    monkeypatch.setattr(reserva, "ativa", lambda: True)
+    assert server._selo_dado_visivel(so_fila) is False
+    assert server._selo_dado_visivel(com_mais) is True
+    assert server._selo_dado_visivel(limitado) is True
+    assert server._selo_dado_visivel(completo) is False
+    monkeypatch.setattr(reserva, "ativa", lambda: False)
+    assert server._selo_dado_visivel(so_fila) is True
+    assert server._selo_dado_visivel(com_mais) is True
+    assert server._CAMPOS_FORA_DA_API.count("faltas_nota") == 1

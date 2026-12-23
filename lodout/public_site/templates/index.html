@@ -178,7 +178,7 @@
         <input type="checkbox" id="comparar-vitrine-{{ c.name|urlencode }}" class="checkbox-comparar" data-comparar="{{ c.name }}" aria-label="{{ t('Comparar {nome}', nome=c.name_fmt) }}">
         <span class="comparar-rotulo" aria-hidden="true">{{ t('Comparar') }}</span>
       </label>
-      {% if c.pump_risk|risco_nivel != "low" or c.confianca_baixa or c.nota_parcial or c.mantido_do_ciclo_anterior %}
+      {% if c.pump_risk|risco_nivel != "low" or selo_dado_visivel(c) or c.mantido_do_ciclo_anterior %}
       <div class="cartao-item-alertas">
         {% if c.pump_risk|risco_nivel != "low" %}
         <span class="selo-risco risco-{{ c.pump_risk|risco_nivel }}" aria-label="{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}" title="{{ t('Risco {nivel}: possibilidade de uma alta rápida e artificial do preço.', nivel=c.pump_risk|risco_label|lower) }}">{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}</span>
@@ -243,7 +243,7 @@
     {#- 23/12: no computador esta coluna fica no meio do cartão, entre o nome
         e a nota, com a raridade escrita e os selos (antes: vão vazio). -#}
     {% set _rar_top = c.raridade_classe|raridade_curta(c.name) if c.raridade_classe else "" %}
-    {% if _rar_top or c.pump_risk|risco_nivel != "low" or c.confianca_baixa or c.nota_parcial or c.mantido_do_ciclo_anterior %}
+    {% if _rar_top or c.pump_risk|risco_nivel != "low" or selo_dado_visivel(c) or c.mantido_do_ciclo_anterior %}
     <span class="cartao-top-selos">
       {% if _rar_top %}<span class="cartao-top-rar">{{ _rar_top }}</span>{% endif %}
       {% if c.pump_risk|risco_nivel != "low" %}<span class="selo-risco risco-{{ c.pump_risk|risco_nivel }}">{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}</span>{% endif %}
