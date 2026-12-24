@@ -87,7 +87,7 @@ def test_numeros_tem_a_mesma_redacao_na_home_e_no_status(client, monkeypatch, tm
     _cenario(tmp_path, monkeypatch, alvos=288)
     status = client.get("/status").data.decode("utf-8")
     for frase in ("<strong>2</strong> itens com nota na lista: uma versão de cada skin.",
-                  "<strong>288</strong> itens na coleta completa: preço, encomendas e "
+                  "<strong>288</strong> itens na coleta completa: preço, encomendas em aberto e "
                   "vendas do dia, todo dia."):
         assert frase in status, frase
     assert "O que cada número conta" in status

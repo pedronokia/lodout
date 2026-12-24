@@ -117,7 +117,7 @@ def test_montar_embed_respeita_base_url_escapa_barra_e_segue_regras_de_texto():
     assert "https://preview.lodout.com/item/AK-47%20%7C%20Red%2FLine%20%28Field-Tested%29" in embed["fields"][0]["value"]
     # 29/11: vírgula e "mil" (era "2.5k").
     assert "2,5 mil / 24h" in embed["fields"][1]["value"]
-    assert "Caixa Revolução" in embed["fields"][2]["value"]
+    assert "Caixa da Revolução" in embed["fields"][2]["value"]
 
 
 def test_verificar_e_enviar_resolve_dedup_dinamicamente_pelo_data_dir(tmp_path, monkeypatch):

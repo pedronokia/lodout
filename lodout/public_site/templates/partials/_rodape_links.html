@@ -12,7 +12,7 @@
      roda entre as coletas completas -- por isso pode ser mais recente
      que a "coleta completa" da página inicial (auditoria 28/11). Onde a
      página já avisa o atraso (faixa da home), o rodapé não repete. #}
-  <p class="rodape-frescor{{ ' rodape-frescor-atrasada' if coleta_atrasada else '' }}" title="{{ t('A coleta diária traz preço, encomendas e vendas do dia; entre uma e outra, só as 20 melhores notas são atualizadas. O Status mostra a hora de cada coleta.') }}">
+  <p class="rodape-frescor{{ ' rodape-frescor-atrasada' if coleta_atrasada else '' }}" title="{{ t('A coleta diária traz preço, encomendas em aberto e vendas do dia; entre uma e outra, só as 20 melhores notas são atualizadas. O Status mostra a hora de cada coleta.') }}">
     <span class="rodape-frescor-ponto" aria-hidden="true"></span>
     {% if coleta_atrasada and not aviso_atraso_na_pagina %}{{ t('Dados atrasados: última atualização {quando}', quando=coleta_quando|trad) }}{% elif coleta_atrasada %}{{ t('Última atualização {quando}', quando=coleta_quando|trad) }}{% else %}{{ t('Última atualização {quando}, da coleta diária ou do Top 20', quando=coleta_quando|trad) }}{% endif %}
     · <a href="{{ url_for('status') }}">Status</a>

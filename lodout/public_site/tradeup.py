@@ -43,7 +43,7 @@ RARIDADE_OCULTO = 5
 TAXA = portfolio.STEAM_FEE
 # Nomes das raridades como o site já usa (raridade.py), por índice.
 RARIDADES_PT = ("Nível Consumidor", "Nível Industrial", "Nível Militar",
-                "Restrito", "Secreto", "Oculto", "Contrabando")
+                "Restrito", "Secreto", "Oculto", "Contrabandeado")
 # Em inglês, os nomes oficiais (o dicionário geral traduz "Secreto" pelo
 # contexto das recompensas, que é outro).
 RARIDADES_EN = ("Consumer Grade", "Industrial Grade", "Mil-Spec Grade",

@@ -59,6 +59,9 @@
       </div>
     </div>
   </div>
+  {#- 24/12 (aviso do usuário): a encomenda não é diária, então a conta de
+      hoje pode deixar de valer com ela ainda aberta. -#}
+  <p class="conta-revenda-nota simulador-prazo">{{ t('A encomenda não vence no fim do dia: fica aberta até ser atendida ou cancelada, por você ou pela Steam. Se o item cair abaixo da venda mínima, cancele ou refaça a sua, porque a revenda passaria a dar prejuízo.') }}</p>
   <p class="visualmente-oculto" aria-live="polite" data-copiado></p>
   <p class="conta-revenda-nota"><a href="{{ url_for('glossario') }}#termo-taxa">{{ t('Taxa da Steam') }}</a> {{ t('de {n}% incluída nas contas, que não são previsão. Revenda não é imediata: a Steam só libera o item na data do inventário', n=taxa_steam_pct|string|trad) }} (<a href="https://help.steampowered.com/{{ 'en' if idioma == 'en' else 'pt-br' }}/faqs/view/451E-96B3-D194-50FC" target="_blank" rel="noopener">{{ t('regras da Steam') }}</a>).{% if item.price %} · <a href="{{ url_for('calculadora_page', steam='%.2f'|format(item.price), item=item.name) }}">{{ t('Abrir na calculadora completa') }}</a>{% endif %}</p>
 </section>

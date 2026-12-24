@@ -866,7 +866,7 @@ def test_consultar_ordenar_relevancia_prioriza_exato_e_prefixo():
         _linha("Gamma Case", a_venda=5),
         _linha("Gamma Case Especial", a_venda=12),
         _linha("Revolution Case", a_venda=8),
-        _linha("Caixa Revolução Extra", a_venda=4000),
+        _linha("Caixa da Revolução Extra", a_venda=4000),
         _linha("★ Karambit | Fade (Factory New)", a_venda=3),
         _linha("★ Karambit | Fade (Minimal Wear)", a_venda=900),
     ]
@@ -878,13 +878,18 @@ def test_consultar_ordenar_relevancia_prioriza_exato_e_prefixo():
     assert res[0]["nome"] == "Gamma Case"
     assert res[1]["nome"] == "Gamma Case Especial"
 
-    # Match exato em português sem acento ("caixa revolucao" -> "Caixa Revolução")
+    # Match exato em português sem acento ("caixa da revolucao" -> "Caixa da Revolução")
     # vem antes de um item com prefixo igual e muito mais anúncios.
     _t, res_pt = catalogo.consultar(
-        {"busca": "caixa revolucao"}, ordenar="relevancia", limite=5, contar=False,
+        {"busca": "caixa da revolucao"}, ordenar="relevancia", limite=5, contar=False,
     )
     assert res_pt[0]["nome"] == "Revolution Case"
-    assert res_pt[1]["nome"] == "Caixa Revolução Extra"
+    assert res_pt[1]["nome"] == "Caixa da Revolução Extra"
+    # O nome que o site usava antes de 24/12 continua achando.
+    _t, antigo = catalogo.consultar(
+        {"busca": "caixa revolucao"}, ordenar="relevancia", limite=5, contar=False,
+    )
+    assert "Revolution Case" in {r["nome"] for r in antigo}
 
     # Match exato sem a estrela ★ inicial
     _t, res_faca = catalogo.consultar(

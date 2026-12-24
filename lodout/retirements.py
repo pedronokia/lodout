@@ -13,7 +13,8 @@ De onde vem a data (verificado em 2026-10-17):
 - DROP SEMANAL (Care Package): o pool de caixas fica no servidor da Valve,
   nao esta' nos arquivos, e as notas de patch de 2023-05 a 2026-10 nao
   anunciam entrada/saida de caixa (anunciam so' colecoes de skin). Sem
-  fonte publica confiavel -- fica de fora ate' existir uma.
+  fonte publica confiavel -- fica de fora ate' existir uma. Excecao
+  (24/12): Recoil, com varias listas datadas que concordam entre si.
 
 So' fato com fonte entra aqui. Nada de estimativa de data.
 """
@@ -31,6 +32,7 @@ from lodout._paths import DATA_DIR, atomic_write_text, load_json_record
 _PATH = DATA_DIR / "case_retirements.json"
 
 CHANNEL_ARMORY = "armory"
+CHANNEL_DROP = "weekly_drop"
 
 #: Aposentadorias confirmadas por nota de patch oficial. O arquivo em disco
 #: soma a isto o que o watcher detectar dali pra frente.
@@ -40,6 +42,16 @@ SEED: dict = {
         "channel": CHANNEL_ARMORY,
         "source": "Notas de patch da Valve (01/10/2025): 'Removed Gallery "
                   "Case ... from The Armory'",
+    },
+    # A Valve anunciou a entrada do Terminal da Mão Morta no drop semanal em
+    # 11/03/2026, mas não a saída da Recoil. A data vem de listas
+    # independentes e datadas, que concordam (11 ou 12/03).
+    "Recoil Case": {
+        "date": "2026-03-11",
+        "channel": CHANNEL_DROP,
+        "source": "Post da Valve de 11/03/2026 (Dead Hand Terminal no drop "
+                  "semanal) + guia da comunidade Steam 2951006155, SkinSniper "
+                  "e CSDROP Wiki (saida em 11-12/03/2026), lidos em 24/12/2026",
     },
 }
 

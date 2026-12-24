@@ -269,3 +269,18 @@ def test_mostrar_mais_so_nas_listas_paginadas():
     js = Path("lodout/public_site/static/caixas.js").read_text(encoding="utf-8")
     assert 'getAttribute("data-paginar")' in js
     assert "if (passo > 0) aplicar();" in js
+
+
+def test_caixas_diz_por_onde_cada_uma_entra_no_jogo(cliente, monkeypatch):
+    """24/12: a Fever vem do Arsenal, os terminais caem no drop semanal e a
+    Recoil saiu do drop em março de 2026."""
+    import re as _re
+    itens = [{"name": n, "category": "Caixas", "price": 5.0, "score": 60} for n in (
+        "Fever Case", "Kilowatt Case", "Sealed Genesis Terminal", "Recoil Case")]
+    monkeypatch.setattr(server.scan_store, "load_last_scan", lambda: {"ts": 0, "results": []})
+    monkeypatch.setattr(server, "_candidatos_filtrados", lambda *a, **k: [dict(i) for i in itens])
+    html = cliente.get("/caixas").get_data(as_text=True)
+    assert html.count('data-caixa-status="ativa"') == 3
+    assert html.count('data-caixa-status="descontinuada"') == 1
+    selos = _re.findall(r'caixas-selo caixas-selo-ativa">([^<]+)<', html)
+    assert sorted(selos) == ["Arsenal", "Drop semanal", "Drop semanal"]

@@ -46,7 +46,7 @@ def test_sticker_prefix():
 
 def test_music_kit_prefix():
     assert localize_name("Music Kit | Daniel Sadowski, Crimson Assault") == \
-        "Pacote de Música | Daniel Sadowski, Crimson Assault"
+        "Trilha Sonora | Daniel Sadowski, Crimson Assault"
 
 
 def test_graffiti_prefix():
@@ -57,11 +57,11 @@ def test_graffiti_prefix():
 def test_sealed_graffiti_prefix():
     """Sealed Graffiti vem antes de Graffiti no matching."""
     assert localize_name("Sealed Graffiti | XAXAXA (Frog Green)") == \
-        "Grafite Selado | XAXAXA (Frog Green)"
+        "Grafite Lacrado | XAXAXA (Frog Green)"
 
 
 def test_patch_prefix():
-    assert localize_name("Patch | Liquid (Foil)") == "Remendo | Liquid (Foil)"
+    assert localize_name("Patch | Liquid (Foil)") == "Emblema | Liquid (Foil)"
 
 
 # ── Caixas ────────────────────────────────────────────────────
@@ -69,15 +69,15 @@ def test_patch_prefix():
 
 def test_known_case_name():
     assert localize_name("Dreams & Nightmares Case") == \
-        "Caixa Sonhos e Pesadelos"
+        "Caixa dos Sonhos e Pesadelos"
 
 
 def test_known_case_kilowatt():
-    assert localize_name("Kilowatt Case") == "Caixa Kilowatt"
+    assert localize_name("Kilowatt Case") == "Caixa Quilowatt"
 
 
 def test_known_case_revolution():
-    assert localize_name("Revolution Case") == "Caixa Revolução"
+    assert localize_name("Revolution Case") == "Caixa da Revolução"
 
 
 def test_unknown_case_generic_rule():

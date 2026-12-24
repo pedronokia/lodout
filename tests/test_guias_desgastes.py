@@ -87,7 +87,7 @@ def test_guias_index_e_detalhes_e_sitemap(client_w45):
     r_cx = client_w45.get("/guias/caixas-descontinuadas")
     assert r_cx.status_code == 200
     html_cx = r_cx.get_data(as_text=True)
-    assert "Glove Case" in html_cx or "Caixa de Luvas" in html_cx
+    assert "Glove Case" in html_cx or "Caixa das Luvas" in html_cx
     assert "Kilowatt" not in html_cx
     assert '"@type": "ItemList"' in html_cx
     assert 'style="' not in html_cx

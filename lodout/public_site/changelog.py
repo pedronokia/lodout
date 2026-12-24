@@ -12,6 +12,9 @@ ENTRADAS = [
         "titulo": "Encomenda só quando compensa, já com a taxa da Steam",
         "itens": [
             "Encomenda sugerida: agora ela só aparece quando revender pelo preço de hoje deixa sobra depois da taxa da Steam, e mostra quanto sobra. Quando a fila já passou desse ponto, o site diz \"não compensa hoje\" e até quanto compensaria pagar. Vale para o Ranking, a página do item, Comparar e Favoritos.",
+            "Encomenda explicada como a Steam funciona: ela não vence no fim do dia, fica aberta até ser atendida ou cancelada. O site agora avisa a partir de que preço vale rever a sua. Corrigimos também o Glossário: quando mais de uma encomenda serve para o mesmo anúncio, a Steam atende a mais antiga, não a maior.",
+            "Caixas: a Recoil saiu do drop semanal em março de 2026 e agora aparece como descontinuada; a Fever vem do Arsenal, não do drop; e os dois terminais lacrados aparecem como drop semanal, que é por onde eles saem.",
+            "Os nomes das caixas e coleções em português agora são os do próprio jogo (por exemplo, \"Caixa do Coice\" e \"Caixa Falchion\"). A busca continua achando pelos nomes antigos e em inglês. No Glossário, Souvenir e Trade-up foram atualizados com as regras de hoje.",
             "Coleta: quando a fila de encomendas fica indisponível, o site tenta de novo a cada 6 horas e atualiza tudo assim que ela volta, em vez de esperar o dia seguinte. Itens que não vieram são buscados de novo ao longo do dia.",
             "Coleta: um atraso de algumas horas nos dados não tira mais a fila de encomendas e as vendas do dia das notas. O site usa o último dado de até 24 horas, e a página de cada item mostra a hora dele.",
             "Status: coletas sem a fila de encomendas ou só com parte dos itens deixaram de aparecer como \"Sucesso\", e a página inicial e o Ranking avisam quando a coleta foi parcial.",
@@ -21,6 +24,9 @@ ENTRADAS = [
         "titulo_en": "Buy orders only when they pay off, Steam fee included",
         "itens_en": [
             "Suggested buy order: it now only shows up when reselling at today's price leaves money after the Steam fee, and it shows how much. When the queue is already past that point, the site says \"does not pay off today\" and how much would still be worth paying. This covers the Ranking, the item page, Compare and Favorites.",
+            "Buy orders explained the way Steam works: they do not expire at the end of the day, they stay open until filled or cancelled. The site now tells you below which price to review yours. We also fixed the Glossary: when more than one buy order fits the same listing, Steam fills the oldest, not the highest.",
+            "Cases: Recoil left the weekly drop in March 2026 and now shows as discontinued; Fever comes from the Armory, not the drop; and the two sealed terminals show as weekly drop, which is how they come out.",
+            "Portuguese names of cases and collections now match the game's own. Search still finds the old and English names. In the Glossary, Souvenir and Trade-up were updated to today's rules.",
             "Collection: when the buy order queue is unavailable, the site tries again every 6 hours and updates everything as soon as it is back, instead of waiting for the next day. Items that did not come are fetched again during the day.",
             "Collection: a delay of a few hours in the data no longer removes the buy order queue and the day's sales from the scores. The site uses the latest data up to 24 hours old, and each item page shows its time.",
             "Status: collections without the buy order queue, or with only some of the items, no longer show as \"Success\", and the home page and the Ranking say when a collection was partial.",

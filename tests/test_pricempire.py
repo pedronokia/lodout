@@ -133,7 +133,7 @@ def test_guia_perto_da_buff163_filtra_teto_steam_e_ordena(monkeypatch, tmp_path)
     assert r.status_code == 200
     html = r.get_data(as_text=True)
     assert "AK-47 | Slate" in html
-    assert "Caixa de Luvas" in html or "Glove Case" in html
+    assert "Caixa das Luvas" in html or "Glove Case" in html
     assert "Howl" not in html
     assert "Steam +5%" in html
     assert 'data-ordenar="premio"' in html

@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ t('Caixas de Counter-Strike 2: ativas e descontinuadas — Lodout') }}</title>
-  <meta name="description" content="{{ t('Compare todas as caixas de Counter-Strike 2 acompanhadas hoje no Lodout: drop ativo ou descontinuada, ano de lançamento, preço no Mercado da Steam e nota explicada.') }}">
+  <meta name="description" content="{{ t('Compare todas as caixas de Counter-Strike 2 acompanhadas hoje no Lodout: se ainda saem no jogo ou não, ano de lançamento, preço no Mercado da Steam e nota explicada.') }}">
   <link rel="canonical" href="{{ request.base_url }}">
   <script type="application/ld+json">
   {
@@ -50,7 +50,7 @@
 
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Caixas de Counter-Strike 2') }}</h1>
-      <p class="descricao-pagina">{{ t('Panorama das caixas acompanhadas pelo Lodout hoje, separando o que ainda cai no drop semanal do que já foi descontinuado — com preço no Mercado da Steam, ano de lançamento e nota explicada.') }}</p>
+      <p class="descricao-pagina">{{ t('Panorama das caixas acompanhadas pelo Lodout hoje, separando as que ainda entram no jogo (pelo drop semanal ou pelo Arsenal) das descontinuadas — com preço no Mercado da Steam, ano de lançamento e nota explicada.') }}</p>
       <div class="guia-meta-barra">
         {% if idade %}<span class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</span>{% endif %}
         <a class="link-com-seta" href="{{ url_for('index', categoria='Caixas') }}">{{ t('Abrir caixas no catálogo') }} {{ icone("seta-direita") }}</a>
@@ -66,7 +66,7 @@
         <strong class="caixas-kpi-val">{{ total_caixas }}</strong>
       </div>
       <div class="caixas-kpi">
-        <span class="caixas-kpi-rotulo">{{ t('Drop ativo') }}</span>
+        <span class="caixas-kpi-rotulo">{{ t('Ainda saem') }}</span>
         <strong class="caixas-kpi-val caixas-kpi-ativa">{{ total_ativas }}</strong>
       </div>
       <div class="caixas-kpi">
@@ -80,12 +80,12 @@
       </div>
       {% endif %}
     </section>
-    {% if total_outras %}<p class="caixas-nota-outros texto-suave">{{ t('Das {total}, {armas} são caixas de armas ({ativas} com drop ativo e {desc} descontinuadas) e {outras} são outros pacotes: lembranças de campeonato, caixas de música e de grafite, patches e itens sem registro no drop semanal.', total=total_caixas, armas=total_ativas + total_descontinuadas, ativas=total_ativas, desc=total_descontinuadas, outras=total_outras) }}</p>{% endif %}
+    {% if total_outras %}<p class="caixas-nota-outros texto-suave">{{ t('Das {total}, {armas} são caixas de armas e terminais ({ativas} ainda saem no jogo e {desc} descontinuadas) e {outras} são outros pacotes: lembranças de campeonato, caixas de música e de grafite, patches e itens sem registro de drop.', total=total_caixas, armas=total_ativas + total_descontinuadas, ativas=total_ativas, desc=total_descontinuadas, outras=total_outras) }}</p>{% endif %}
 
     <section class="caixas-controles" aria-label="{{ t('Filtrar e ordenar caixas') }}">
       <div class="caixas-abas" role="group" aria-label="{{ t('Filtrar por status do drop') }}">
         <button type="button" class="caixas-aba caixas-aba-ativa" data-filtro-status="todas" aria-pressed="true">{{ t('Todas') }} <span class="caixas-aba-n">{{ total_caixas }}</span></button>
-        <button type="button" class="caixas-aba" data-filtro-status="ativa" aria-pressed="false">{{ t('Drop ativo') }} <span class="caixas-aba-n">{{ total_ativas }}</span></button>
+        <button type="button" class="caixas-aba" data-filtro-status="ativa" aria-pressed="false">{{ t('Ainda saem') }} <span class="caixas-aba-n">{{ total_ativas }}</span></button>
         <button type="button" class="caixas-aba" data-filtro-status="descontinuada" aria-pressed="false">{{ t('Descontinuadas') }} <span class="caixas-aba-n">{{ total_descontinuadas }}</span></button>
         {% if total_outras %}<button type="button" class="caixas-aba" data-filtro-status="outra" aria-pressed="false">{{ t('Outros pacotes') }} <span class="caixas-aba-n">{{ total_outras }}</span></button>{% endif %}
       </div>
@@ -112,7 +112,7 @@
       {% for c in caixas %}
       {% call linha_container(c, c.caixa_status, c.name_fmt ~ ' ' ~ c.name, c.caixa_ano, loop.index <= 6) %}
           {% if c.caixa_status == 'ativa' %}
-          <span class="caixas-selo caixas-selo-ativa">{{ t('Drop ativo') }}</span>
+          <span class="caixas-selo caixas-selo-ativa">{{ t('Arsenal') if c.caixa_entrada == 'arsenal' else t('Drop semanal') }}</span>
           {% elif c.caixa_status == 'outra' %}
           <span class="caixas-selo caixas-selo-desc">{{ t('Fora do registro do drop') }}</span>
           {% else %}

@@ -35,7 +35,7 @@
       {"@type": "DefinedTerm", "name": "Steam Community Market", "description": "O mercado oficial da Steam. O Lodout só lê os preços públicos de lá: não vende, não cobra taxa e não é afiliado à Valve."},
       {"@type": "DefinedTerm", "name": "Desgaste", "description": "O estado visual da skin, do menos ao mais gasto: Nova de Fábrica, Pouco Usada, Testada em Campo, Bem Desgastada e Veterana de Guerra."},
       {"@type": "DefinedTerm", "name": "StatTrak™", "description": "Versão que conta os abates feitos com a arma. Costuma custar mais."},
-      {"@type": "DefinedTerm", "name": "Souvenir", "description": "Versão que só sai de pacotes de torneio. Em geral, mais rara e mais cara."},
+      {"@type": "DefinedTerm", "name": "Souvenir", "description": "Versão com adesivos dourados de um campeonato: sai de pacotes de lembrança e, desde maio de 2026, também pode ser criada na loja do Major. Em geral, é mais cara."},
       {"@type": "DefinedTerm", "name": "Float", "description": "O desgaste exato de um item, de 0 a 1. O Lodout mostra o preço por faixa de desgaste, não por float."},
       {"@type": "DefinedTerm", "name": "Nota", "description": "Resumo dos dados de mercado do item; quanto maior, mais fatores positivos. Não é previsão."},
       {"@type": "DefinedTerm", "name": "Sem nota ainda", "description": "Item com preço do Mercado, mas ainda sem histórico suficiente para a nota. Outros itens entram aos poucos."},
@@ -43,13 +43,13 @@
       {"@type": "DefinedTerm", "name": "Caixa descontinuada", "description": "Caixa que parou de ser sorteada no jogo (saiu do drop pool). No histórico medido, caixas assim valorizaram mais que as ainda ativas, o que não garante o que vai acontecer."},
       {"@type": "DefinedTerm", "name": "Risco", "description": "A chance de uma alta recente ter sido rápida demais e possivelmente artificial. Não mede outros riscos."},
       {"@type": "DefinedTerm", "name": "Liquidez", "description": "Quantos dias o estoque à venda levaria para acabar no ritmo atual. Menos dias, venda mais rápida."},
-      {"@type": "DefinedTerm", "name": "Trade-up", "description": "Troca de 10 skins da mesma raridade por uma de raridade acima, sorteada."},
+      {"@type": "DefinedTerm", "name": "Trade-up", "description": "No jogo, Contrato de Troca: 10 skins da mesma raridade viram uma da raridade acima, sorteada. Desde outubro de 2025, 5 Ocultos viram uma faca ou luva."},
       {"@type": "DefinedTerm", "name": "Oculto", "description": "A raridade mais alta das skins comuns (“Covert”), abaixo de facas e luvas. Borda vermelha."},
       {"@type": "DefinedTerm", "name": "Raridade", "description": "Categoria fixa da skin, mostrada pela cor da borda: cinza (Consumidor), azul claro (Industrial), azul (Militar), roxo (Restrito), rosa (Secreto), vermelho (Oculto) e dourado (facas, luvas e contrabandeados)."},
       {"@type": "DefinedTerm", "name": "Procura × Oferta", "description": "Vendas por dia em relação aos itens à venda. Abaixo de 1, há mais vendedores que compradores."},
       {"@type": "DefinedTerm", "name": "Taxa da Steam", "description": "15% sobre o que você recebe em cada venda (5% da Steam e 10% do jogo). Todo lucro no Lodout já desconta a taxa."},
-      {"@type": "DefinedTerm", "name": "Encomenda", "description": "Pedido de compra no Mercado: você define o preço e espera alguém vender. As maiores encomendas são atendidas primeiro."},
-      {"@type": "DefinedTerm", "name": "Fila grande e pouca venda", "description": "Aviso na página do item: há muitas encomendas esperando, mas poucas vendas nas últimas 24 h. Uma fila longa não quer dizer que o item vende rápido: as encomendas costumam pedir um preço abaixo dos anúncios e só viram venda quando alguém aceita. Para ver o ritmo de verdade, olhe as vendas do dia. É uma descrição do que aconteceu, não uma previsão."}
+      {"@type": "DefinedTerm", "name": "Encomenda", "description": "Pedido de compra no Mercado: você define o preço máximo e espera alguém vender. Ela não vence no fim do dia: fica aberta até ser atendida ou cancelada, por você ou pela Steam (por exemplo, por falta de saldo na carteira). Se aparecer um anúncio mais barato, você paga o menor preço. Um valor maior alcança anúncios que as outras não pagam; quando mais de uma encomenda serve, a Steam atende a mais antiga."},
+      {"@type": "DefinedTerm", "name": "Fila grande e pouca venda", "description": "Aviso na página do item: há muitas encomendas esperando, mas poucas vendas nas últimas 24 h. Uma fila longa não quer dizer que o item vende rápido: as encomendas não vencem no fim do dia, então a fila junta pedidos antigos e novos. Elas costumam pedir um preço abaixo dos anúncios e só viram venda quando alguém aceita. Para ver o ritmo de verdade, olhe as vendas do dia. É uma descrição do que aconteceu, não uma previsão."}
     ]
   }
   </script>
@@ -113,7 +113,7 @@
 
       <div class="termo-glossario">
       <dt id="termo-souvenir">{{ th('<strong>Souvenir</strong>') }}</dt>
-      <dd>{{ t('Versão que só sai de pacotes de torneio. Em geral, mais rara e mais cara.') }}</dd>
+      <dd>{{ t('Versão com adesivos dourados de um campeonato: sai de pacotes de lembrança e, desde maio de 2026, também pode ser criada na loja do Major. Em geral, é mais cara.') }}</dd>
       </div>
 
       <div class="termo-glossario">
@@ -153,7 +153,7 @@
 
       <div class="termo-glossario">
       <dt id="termo-trade-up">{{ th('<strong>Trade-up</strong>') }}</dt>
-      <dd>{{ t('Troca de 10 skins da mesma raridade por uma de raridade acima, sorteada.') }}</dd>
+      <dd>{{ t('No jogo, Contrato de Troca: 10 skins da mesma raridade viram uma da raridade acima, sorteada. Desde outubro de 2025, 5 Ocultos viram uma faca ou luva.') }}</dd>
       </div>
 
       {# id antigo "termo-covert" mantido no grupo, pra links de fora
@@ -181,12 +181,12 @@
 
       <div class="termo-glossario">
       <dt id="termo-encomenda">{{ th('<strong>Encomenda</strong>') }}</dt>
-      <dd>{{ t('Pedido de compra no Mercado: você define o preço e espera alguém vender. As maiores encomendas são atendidas primeiro.') }}</dd>
+      <dd>{{ t('Pedido de compra no Mercado: você define o preço máximo e espera alguém vender. Ela não vence no fim do dia: fica aberta até ser atendida ou cancelada, por você ou pela Steam (por exemplo, por falta de saldo na carteira). Se aparecer um anúncio mais barato, você paga o menor preço. Um valor maior alcança anúncios que as outras não pagam; quando mais de uma encomenda serve, a Steam atende a mais antiga.') }}</dd>
       </div>
 
       <div class="termo-glossario">
       <dt id="termo-fila-grande">{{ th('<strong>Fila grande e pouca venda</strong>') }}</dt>
-      <dd>{{ t('Aviso na página do item: há muitas encomendas esperando, mas poucas vendas nas últimas 24 h. Uma fila longa não quer dizer que o item vende rápido: as encomendas costumam pedir um preço abaixo dos anúncios e só viram venda quando alguém aceita. Para ver o ritmo de verdade, olhe as vendas do dia. É uma descrição do que aconteceu, não uma previsão.') }}</dd>
+      <dd>{{ t('Aviso na página do item: há muitas encomendas esperando, mas poucas vendas nas últimas 24 h. Uma fila longa não quer dizer que o item vende rápido: as encomendas não vencem no fim do dia, então a fila junta pedidos antigos e novos. Elas costumam pedir um preço abaixo dos anúncios e só viram venda quando alguém aceita. Para ver o ritmo de verdade, olhe as vendas do dia. É uma descrição do que aconteceu, não uma previsão.') }}</dd>
       </div>
     </dl>
   </main>

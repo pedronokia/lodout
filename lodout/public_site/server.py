@@ -50,6 +50,7 @@ from lodout import (
 )
 from lodout._paths import DATA_DIR, atomic_write_bytes
 from lodout.localization import localize_name as _localize_name_pt
+from lodout.localization import nome_colecao as _nome_colecao_pt
 
 
 def localize_name(nome: str) -> str:
@@ -2424,8 +2425,11 @@ def create_app() -> Flask:
             if eh_desc:
                 cx["caixa_status"] = "descontinuada"
                 total_descontinuadas += 1
-            elif st.get("status") == "active":
+            elif st.get("status") == "active" or cases.entrada_no_jogo(nome):
+                # Fever vem do Arsenal e os terminais caem no drop semanal
+                # (24/12): `caixa_entrada` diz por onde.
                 cx["caixa_status"] = "ativa"
+                cx["caixa_entrada"] = cases.entrada_no_jogo(nome) or "drop"
                 total_ativas += 1
             else:
                 cx["caixa_status"] = "outra"
@@ -5203,12 +5207,12 @@ _EVENTOS_JOGO = {
         "A coleção deixou de cair nos drops semanais: novas unidades "
         "param de entrar no jogo por esse caminho."),
     "xpshop_added": (
-        "entrou no Armory",
-        "Passou a poder ser resgatado no Armory, a loja de recompensas "
+        "entrou no Arsenal",
+        "Passou a poder ser resgatado no Arsenal, a loja de recompensas "
         "do passe."),
     "xpshop_removed": (
-        "saiu do Armory",
-        "Deixou de poder ser resgatado no Armory. Quando é uma caixa, "
+        "saiu do Arsenal",
+        "Deixou de poder ser resgatado no Arsenal. Quando é uma caixa, "
         "o Lodout passa a tratá-la como aposentada nesta data."),
     "new_container": (
         "apareceu nos arquivos do jogo",
@@ -6249,12 +6253,10 @@ def _indice_origem() -> dict:
 
 def _nome_colecao(nome_en: str) -> str:
     """"The Anubis Collection" -> "Coleção Anubis" (em inglês fica o nome
-    oficial). Só o formato do nome: nada de tradução chutada."""
+    oficial). Em português, o nome dos arquivos do jogo (24/12)."""
     if i18n.ingles():
         return nome_en
-    meio = re.sub(r"^The\s+", "", nome_en or "")
-    meio = re.sub(r"\s+Collection$", "", meio).strip()
-    return f"Coleção {meio}" if meio else nome_en
+    return _nome_colecao_pt(nome_en)
 
 
 def _ano_da_caixa(nome_caixa: str) -> int:

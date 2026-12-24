@@ -21,6 +21,33 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `docker-compose.oracle.yml` e `.github/workflows/`.
 - `tests/`: testes do site e dos módulos compartilhados que ele usa.
 
+## Pesquisar antes de decidir (regra do usuário, 24/12)
+
+"Antes de decidir alguma coisa, pesquisa antes." Vale para todo fato do jogo,
+da Steam ou do mercado que vire texto, nome, cálculo, filtro ou peso:
+
+1. Procure ANTES a fonte oficial: ajuda da Steam, posts da Valve e arquivos do
+   jogo. Memória e "parece óbvio" não são fonte.
+2. Só achou fonte da comunidade? Confira em mais de uma, com data, e diga isso
+   no código. Não achou? O site não afirma.
+3. Registre no código ou aqui a fonte e o dia em que foi lida.
+4. Nome em português só vem de `lodout/nomes_ptbr.json`
+   (`scripts/gerar_nomes_ptbr.py`, arquivos do jogo). Nada de tradução à mão.
+5. A pesquisa não libera mudança de nota, peso, ordem ou publicação: isso
+   continua precisando do ok do usuário.
+
+**Auditoria de 24/12 (o que estava errado):** encomenda tratada como diária;
+~40 nomes de caixas inventados sob o título "tradução oficial" ("Caixa Recuo"
+em vez de "Caixa do Coice"), além de "Remendo", "Pacote de Música" e "Grafite
+Selado"; Recoil como drop ativo (saiu em 11-12/03/2026: só listas da
+comunidade, a Valve não anunciou a saída); Fever como drop semanal (é do
+Arsenal, `cases.entrada_no_jogo`); terminais lacrados fora do drop semanal;
+Glossário sem os 5 Ocultos e sem o Souvenir criado na loja do Major.
+**Conferido e certo:** taxa de 5% + 10% com mínimo de R$ 0,01 cada, trava de 7
+dias, 5 Ocultos viram faca/luva, Souvenir no contrato normal, fim das cápsulas
+de Major, desgastes e raridades em português. A chance por coleção e o float
+do trade-up são fórmula da comunidade (a Valve não publica).
+
 ## Produto e segurança
 
 - A fonte de dados do mercado é a Steam Community Market pública. Nunca peça,
@@ -273,6 +300,15 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `liquido` = 15% com o mínimo da Steam de R$ 0,01 por taxa. Medido em
   24/12: a sugestão antiga dava prejuízo nos 20 itens do Top 20. Nota e
   ordem não usam nada disso; é conta com o preço de hoje, não previsão.
+  **A encomenda NÃO é diária (24/12, aviso do usuário, conferido na ajuda
+  oficial da Steam, 61F0-72B7-9A18-C70B):** fica aberta até ser atendida ou
+  cancelada (pela pessoa ou pela Steam, ex.: falta de saldo); a Steam não
+  informa prazo; o valor é o máximo pago; total aberto até 10x o saldo; entre
+  as que servem para um anúncio vale a MAIS ANTIGA, não a maior. Não escreva
+  "encomendas do dia", "na frente da fila" nem "as maiores primeiro".
+  `pedidos` é estoque acumulado, e as vendas são fluxo do dia: comparar os dois
+  só como descrição. `sugestao["rever_abaixo"]` (`venda_minima`) é o preço de
+  venda abaixo do qual a encomenda aberta deixa de compensar.
 - Itens a mais com nota (`public_site/itens_extras.py`, 2026-11-16; degrau 2 em
   2026-11-19; volta a 100 em 2026-11-25): os mais anunciados do catálogo (sem
   adesivos, a partir de R$ 1) somam-se aos alvos da coleta;
@@ -1469,8 +1505,8 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   Float = mesma conta da base; faca "vanilla" (`★ Karambit`) não tem float
   nem desgaste no nome. StatTrak: só facas (`st` da lista; não existe luva
   StatTrak); coleção só de luvas recusa o StatTrak com motivo. Souvenir
-  Oculto entra como normal, mas na prática é sempre recusado: nenhuma
-  coleção com sorteio raro tem pacote Souvenir. Coleção sem sorteio raro
+  Oculto entra como normal e vale a coleção dele (desde maio de 2026 a loja
+  do Major cria Souvenir de qualquer arma, então pode ter sorteio raro). Coleção sem sorteio raro
   (ex.: Cobblestone, a do Dragon Lore) é recusada com motivo, sem inventar
   saída. **Fase sem preço próprio: "sem preço por fase"** (escolha mais
   honesta): a saída fica fora do valor esperado, que vira parcial, e o

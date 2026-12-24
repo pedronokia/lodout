@@ -114,3 +114,36 @@ def test_simulador_abre_no_limite_quando_a_fila_nao_compensa():
     html = _simulador(fila_encomenda=None, encomenda_sem_vantagem=None,
                       encomenda_sugestao=None)
     assert "não trouxe a fila" in html and "disabled" in html
+
+
+def test_encomenda_fica_aberta_e_diz_quando_rever():
+    """24/12 (usuário: "a encomenda ela não é diária"): ela segue aberta
+    enquanto o preço muda, então a sugestão diz o preço em que deixa de valer."""
+    s = encomenda.sugestao(100.0, {"maior": 75.50})
+    assert s["rever_abaixo_fmt"] == "R$ 86,84"
+    for centavos in list(range(1, 400)) + [7551, 120001]:
+        valor = centavos / 100
+        minimo = encomenda.venda_minima(valor)
+        assert encomenda.liquido(minimo) >= valor
+        assert encomenda.liquido(round(minimo - 0.01, 2)) < valor
+    # O preço de rever nunca passa do preço de hoje quando há sugestão.
+    for maior in (10.0, 75.5, 86.93):
+        assert encomenda.sugestao(100.0, {"maior": maior})["rever_abaixo"] <= 100.0
+
+    for fila in ({"maior": 70.0}, {"maior": 95.0}, None):
+        html = _simulador(fila_encomenda=fila,
+                          encomenda_sugestao=encomenda.sugestao(100.0, fila),
+                          encomenda_sem_vantagem=encomenda.sem_vantagem(100.0, fila))
+        assert "não vence no fim do dia" in html
+
+
+def test_site_nao_diz_que_a_maior_encomenda_e_atendida_primeiro():
+    """Regra oficial da Steam: entre as que servem, vale a mais antiga."""
+    from pathlib import Path
+    raiz = Path(encomenda.__file__).parent
+    for arq in [*raiz.glob("templates/**/*.html"), raiz / "static/app.js",
+                *raiz.glob("i18n_en*.py")]:
+        texto = arq.read_text(encoding="utf-8")
+        assert "maiores encomendas são atendidas primeiro" not in texto, arq
+        assert "Na frente da fila" not in texto, arq
+    assert "atende a mais antiga" in (raiz / "templates/glossario.html").read_text(encoding="utf-8")

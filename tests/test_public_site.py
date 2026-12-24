@@ -1875,7 +1875,10 @@ def test_ranking_sugere_encomenda_da_frente_da_fila(client, monkeypatch, tmp_pat
     # 24/12: 1.500 / 1,15 = 1.304,34 líquidos; sobram 104,33 sobre 1.200,01.
     assert "sobram R$ 104,33 (8,7%) depois da taxa" in faca
     assert "Preço de hoje: R$ 1.500,00" in faca
-    assert "Maior encomenda hoje: R$ 1.200,00 (3 pedidos)" in faca
+    # A encomenda fica aberta: abaixo deste preço ela deixa de compensar.
+    assert "reveja se o item cair abaixo de R$ 1.380,02" in faca
+    assert "A encomenda não vence no fim do dia" in body
+    assert "Maior encomenda aberta: R$ 1.200,00 (3 pedidos)" in faca
     # Abrir o item na Steam ao lado do valor: copiar e já ir colar.
     assert 'class="encomenda-steam" href="https://steamcommunity.com/market/listings/730/Faca%20Cara"' in faca
     assert 'target="_blank" rel="noopener"' in faca
@@ -5272,8 +5275,8 @@ def test_index_traduz_caixa_igual_coluna_item(client, monkeypatch, tmp_path):
     ])
     body = client.get("/?ver=lista").data.decode("utf-8")
 
-    assert "Caixa CS:GO Weapon" in body
-    assert 'title="Caixa CS:GO Weapon (descontinuada, 2013) —' in body
+    assert "Caixa de Armas do CS:GO" in body
+    assert 'title="Caixa de Armas do CS:GO (descontinuada, 2013) —' in body
     assert "<title>Lodout</title>" in body
 
 
@@ -5312,8 +5315,8 @@ def test_coluna_caixa_nao_repete_nome_da_propria_capsula(
 
     assert "Descontinuada" in body
     assert f">{nome} (descontinuada, 2024)</span>" not in body
-    assert "Fênix da Operação" in body
-    assert 'title="Caixa Fênix da Operação (descontinuada, 2014) —' in body
+    assert "Operação Fênix" in body
+    assert 'title="Caixa de Armas da Operação Fênix (descontinuada, 2014) —' in body
 
 
 def test_favoritos_fora_da_pagina_e_estilos_da_tabela(client):
@@ -5488,7 +5491,7 @@ def test_novidades_mostra_evento_e_noticia(client, monkeypatch, tmp_path):
                   "url": "https://steamcommunity.com/games/CSGO/1",
                   "ts": 1794500000.0}])
     body = client.get("/novidades").data.decode("utf-8")
-    assert "saiu do Armory" in body
+    assert "saiu do Arsenal" in body
     assert "10/11/2026" in body
     assert 'href="/item/Kilowatt%20Case"' in body
     assert "&lt;script&gt;x&lt;/script&gt; Notas" in body
@@ -5567,7 +5570,7 @@ def test_item_mostra_historico_no_ranking_e_eventos(
     # 21/11: histórico no ranking saiu da página (pedido: mais enxuta).
     assert "no Top 20" not in body and 'class="faixa-dia' not in body
     assert "Mudanças no jogo" in body
-    assert "saiu do Armory" in body
+    assert "saiu do Arsenal" in body
     assert "Outra Caixa" not in body
 
 
@@ -5784,7 +5787,7 @@ def test_estado_do_scan_em_andamento_com_previsao():
          "ts": agora - 10}, ciclos, 6, now=agora)
     # 30 min / 180 itens = 10 s/item; faltam 120 -> 20 min.
     assert e == {"rodando": True, "indice": 60, "total": 180,
-                 "item_fmt": "Caixa Kilowatt", "faltam_txt": "~20 min"}
+                 "item_fmt": "Caixa Quilowatt", "faltam_txt": "~20 min"}
 
 
 def test_estado_do_scan_parado_mostra_proximo():
@@ -6610,7 +6613,7 @@ def test_busca_como_no_mercado_da_steam(client, monkeypatch, tmp_path):
 
     def acha(q):
         body = client.get("/", query_string={"q": q}).data.decode("utf-8")
-        return ("Redline (Testada em Campo)" in body, "Picada de Cobra" in body)
+        return ("Redline (Testada em Campo)" in body, "Ataque Ofídico" in body)
 
     assert acha("Field-Tested") == (True, False)      # nome em inglês
     assert acha("testada em campo") == (True, False)  # nome em português
@@ -6654,7 +6657,7 @@ def test_filtros_como_os_do_mercado_da_steam(client, monkeypatch, tmp_path):
     def nomes(**params):
         body = client.get("/", query_string=params).data.decode("utf-8")
         return {n for n in ("Redline (Testada em Campo)", "Redline (Pouco Usada)",
-                            "Dragon Lore", "Picada de Cobra") if n in body}
+                            "Dragon Lore", "Ataque Ofídico") if n in body}
 
     assert nomes(exterior="ft") == {"Redline (Testada em Campo)"}
     assert nomes(versao="stattrak") == {"Redline (Pouco Usada)"}

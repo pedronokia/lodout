@@ -31,14 +31,14 @@
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "dateModified": "2026-12-18",
+  "dateModified": "2026-12-24",
   "mainEntity": [
     {
       "@type": "Question",
       "name": "O que é a nota?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Um número que resume os dados passados de cada item: preço, histórico, encomendas e vendas do dia. Cada ponto que entra ou sai tem o motivo escrito na página do item."
+        "text": "Um número que resume os dados passados de cada item: preço, histórico, encomendas em aberto e vendas do dia. Cada ponto que entra ou sai tem o motivo escrito na página do item."
       }
     },
     {
@@ -62,7 +62,15 @@
       "name": "Com que frequência os preços atualizam?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Todo dia, a coleta completa traz preço, encomendas e vendas do dia dos itens mais negociados, algumas centenas (o número exato está na página Status). Os outros itens com nota recebem só o preço, e a nota deles é parcial; a página de cada item mostra a hora do próprio preço. Entre uma coleta e outra, só as 20 melhores notas são atualizadas. A hora da última atualização aparece no rodapé de toda página."
+        "text": "Todo dia, a coleta completa traz preço, encomendas em aberto e vendas do dia dos itens mais negociados, algumas centenas (o número exato está na página Status). Os outros itens com nota recebem só o preço, e a nota deles é parcial; a página de cada item mostra a hora do próprio preço. Entre uma coleta e outra, só as 20 melhores notas são atualizadas. A hora da última atualização aparece no rodapé de toda página."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Quanto tempo vale uma encomenda?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A Steam não informa um prazo fixo, e ela não vence no fim do dia. A encomenda fica aberta até alguém vender por um preço que ela aceite, até você cancelar ou até a Steam cancelar, por exemplo por falta de saldo na carteira. O valor é o máximo que você paga: se aparecer um anúncio mais barato, você paga o menor. Como ela continua aberta enquanto o preço muda, reveja as suas de vez em quando: se o item cair até ela, a compra acontece e a revenda pode dar prejuízo."
       }
     },
     {
@@ -162,7 +170,7 @@
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Perguntas frequentes') }}</h1>
       <p class="descricao-pagina">{{ t('Respostas curtas sobre a nota, os preços, a conta e a privacidade.') }}</p>
-      <p class="faq-data"><time datetime="2026-12-18">{{ t('Atualizada em 18 de dezembro de 2026.') }}</time></p>
+      <p class="faq-data"><time datetime="2026-12-24">{{ t('Atualizada em 24 de dezembro de 2026.') }}</time></p>
     </header>
 
     <div class="faq-lista">
@@ -170,7 +178,7 @@
         <details class="faq-acordeao" open aria-expanded="true">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O que é a nota?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('Um número que resume os dados passados de cada item: preço, histórico, encomendas e vendas do dia. Cada ponto que entra ou sai tem o motivo escrito na página do item. A conta completa está em <a href="{v1}">como a nota funciona</a>.', v1=url_for('metodo')) }}</p>
+          <p>{{ th('Um número que resume os dados passados de cada item: preço, histórico, encomendas em aberto e vendas do dia. Cada ponto que entra ou sai tem o motivo escrito na página do item. A conta completa está em <a href="{v1}">como a nota funciona</a>.', v1=url_for('metodo')) }}</p>
         </div>
         </details>
       </article>
@@ -194,7 +202,15 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Com que frequência os preços atualizam?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('Todo dia, a coleta completa traz preço, encomendas e vendas do dia dos itens mais negociados, algumas centenas (o número exato está na página <a href="{v1}">Status</a>). Os outros itens com nota recebem só o preço, e a nota deles é parcial; a página de cada item mostra a hora do próprio preço. Entre uma coleta e outra, só as 20 melhores notas são atualizadas. A hora da última atualização aparece no rodapé de toda página.', v1=url_for('status')) }}</p>
+          <p>{{ th('Todo dia, a coleta completa traz preço, encomendas em aberto e vendas do dia dos itens mais negociados, algumas centenas (o número exato está na página <a href="{v1}">Status</a>). Os outros itens com nota recebem só o preço, e a nota deles é parcial; a página de cada item mostra a hora do próprio preço. Entre uma coleta e outra, só as 20 melhores notas são atualizadas. A hora da última atualização aparece no rodapé de toda página.', v1=url_for('status')) }}</p>
+        </div>
+        </details>
+      </article>
+      <article class="faq-item">
+        <details class="faq-acordeao" aria-expanded="false">
+          <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Quanto tempo vale uma encomenda?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
+          <div class="faq-resposta">
+          <p>{{ th('A Steam não informa um prazo fixo, e ela não vence no fim do dia. A encomenda fica aberta até alguém vender por um preço que ela aceite, até você cancelar ou até a Steam cancelar, por exemplo por falta de saldo na carteira. O valor é o máximo que você paga: se aparecer um anúncio mais barato, você paga o menor. Como ela continua aberta enquanto o preço muda, reveja as suas de vez em quando: se o item cair até ela, a compra acontece e a revenda pode dar prejuízo. As regras estão na <a href="{v1}" target="_blank" rel="noopener">ajuda da Steam</a>.', v1='https://help.steampowered.com/' ~ ('en' if idioma == 'en' else 'pt-br') ~ '/faqs/view/61F0-72B7-9A18-C70B') }}</p>
         </div>
         </details>
       </article>

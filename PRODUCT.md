@@ -47,7 +47,8 @@ carteira) serve a essa decisão explicada.
   mudou no Top 20 desde ontem.
 - Busca no mercado inteiro (~33 mil itens, varredura diária) com preço
   recente dos itens ainda sem nota.
-- Encomenda sugerida: R$ 0,01 acima da maior encomenda que já existe na
+- Encomenda (fica aberta até ser atendida ou cancelada): sugestão R$ 0,01
+  acima da maior que já existe na
   Steam, copiável; a conta "para lucrar X%" é referência, não promessa.
 - Regras fixas: português simples sem jargão; nunca prometer lucro; nunca
   pedir senha, cookie de sessão ou chave de API; o preço pago é sempre

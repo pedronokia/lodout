@@ -69,9 +69,12 @@ _CASES: dict[str, dict] = {
     # retirements.SEED.
     "Gallery Case": {"status": "discontinued", "year": 2024},
 
-    # === ACTIVE (ainda dropam) ===
+    # Saiu do drop semanal quando entrou o Terminal da Mão Morta; a data e as
+    # fontes estão em retirements.SEED (constava "active" até 24/12).
+    "Recoil Case": {"status": "discontinued", "year": 2022},
+
+    # === ACTIVE (ainda entram no jogo; por onde: `entrada_no_jogo`) ===
     "Dreams & Nightmares Case": {"status": "active", "year": 2022},
-    "Recoil Case": {"status": "active", "year": 2022},
     "Revolution Case": {"status": "active", "year": 2023},
     "Kilowatt Case": {"status": "active", "year": 2024},
     "Fever Case": {"status": "active", "year": 2025},
@@ -1183,6 +1186,28 @@ def case_status(name: str, collection: str | None = None,
 
     meta = _CASES.get(case_name, {})
     return _container_status_dict(case_name, meta, as_of)
+
+
+# Por onde o item ainda entra no jogo (24/12). A Fever nunca caiu no drop
+# semanal: vem do Arsenal (`crate_community_35` no xpshop dos arquivos do
+# jogo em 24/12). Drop semanal: 3 caixas e 2 terminais, conferido em 24/12 nos
+# posts da Valve (terminais) e em listas independentes e datadas.
+_ENTRADA = {
+    "Dreams & Nightmares Case": "drop",
+    "Revolution Case": "drop",
+    "Kilowatt Case": "drop",
+    "Sealed Genesis Terminal": "drop",
+    "Sealed Dead Hand Terminal": "drop",
+    "Fever Case": "arsenal",
+}
+
+
+def entrada_no_jogo(nome: str) -> "str | None":
+    """"drop" (drop semanal), "arsenal" ou None (não entra mais, ou sem
+    registro). Só exibição: a nota usa `case_status`."""
+    if case_status(nome).get("is_discontinued"):
+        return None
+    return _ENTRADA.get(nome)
 
 
 def _container_status_dict(container_name: str, meta: dict,

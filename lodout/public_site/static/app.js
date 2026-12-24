@@ -38,11 +38,11 @@ var LODOUT_TEXTOS_EN = {
   "Nota subiu {n} pontos desde sua última visita": "Score rose {n} points since your last visit",
   "Nota caiu {n} pontos desde sua última visita": "Score fell {n} points since your last visit",
   "% depois da taxa": "% after the fee",
-  "Na frente da fila": "Front of the queue",
+  "A maior oferta": "Highest offer",
   "Acima da maior encomenda ({valor})": "Above the highest buy order ({valor})",
-  "Empatado no topo": "Tied at the top",
-  "Igual à maior encomenda": "Same as the highest buy order",
-  "Atrás da fila": "Behind in the queue",
+  "Igual à maior": "Same as the highest",
+  "A encomenda mais antiga é atendida antes": "The oldest buy order is filled first",
+  "Abaixo da maior": "Below the highest",
   "Maior encomenda: {valor}": "Highest buy order: {valor}",
   "Oferta aberta": "Open offer",
   "Fila desconhecida": "Unknown queue",
@@ -989,15 +989,27 @@ if ("serviceWorker" in navigator) {
   function escreverValor(val) {
     return val.toFixed(2).replace(".", ",");
   }
+  // Mesma conta de encomenda.liquido/venda_minima: centavos inteiros e o
+  // mínimo de R$ 0,01 em cada uma das duas taxas da Steam.
+  function liquido(preco) {
+    return Math.max(0, Math.floor(Math.min(preco * 100 / 1.15, preco * 100 - 2) + 1e-6)) / 100;
+  }
+  function vendaMinima(valor) {
+    var c = Math.floor(valor * 115);
+    while (liquido(c / 100) < valor - 1e-9) c++;
+    return c / 100;
+  }
   function calcular(valorPago) {
     if (isNaN(valorPago) || valorPago <= 0) return;
     if (btnCopiarSimOferta) {
       btnCopiarSimOferta.setAttribute("data-copiar-preco", escreverValor(valorPago));
     }
-    var pontoEmpate = valorPago * 1.15;
+    valorPago = Math.round(valorPago * 100) / 100;
+    if (valorPago <= 0) return;
+    var pontoEmpate = vendaMinima(valorPago);
     if (elEmpate) elEmpate.textContent = formatarBrl(pontoEmpate);
     if (precoAtual > 0) {
-      var liquidoVenda = precoAtual / 1.15;
+      var liquidoVenda = liquido(precoAtual);
       var lucroLiquido = liquidoVenda - valorPago;
       var retornoPct = (lucroLiquido / valorPago) * 100;
       if (elLucro) {
@@ -1012,15 +1024,15 @@ if ("serviceWorker" in navigator) {
     if (elFila && elFilaDesc) {
       if (maiorEncomenda > 0) {
         if (valorPago > maiorEncomenda) {
-          elFila.textContent = lodoutT("Na frente da fila");
+          elFila.textContent = lodoutT("A maior oferta");
           elFila.className = "simulador-fila-status texto-positivo";
           elFilaDesc.textContent = lodoutT("Acima da maior encomenda ({valor})", {valor: formatarBrl(maiorEncomenda)});
         } else if (Math.abs(valorPago - maiorEncomenda) < 0.01) {
-          elFila.textContent = lodoutT("Empatado no topo");
+          elFila.textContent = lodoutT("Igual à maior");
           elFila.className = "simulador-fila-status texto-alerta";
-          elFilaDesc.textContent = lodoutT("Igual à maior encomenda");
+          elFilaDesc.textContent = lodoutT("A encomenda mais antiga é atendida antes");
         } else {
-          elFila.textContent = lodoutT("Atrás da fila");
+          elFila.textContent = lodoutT("Abaixo da maior");
           elFila.className = "simulador-fila-status texto-muted";
           elFilaDesc.textContent = lodoutT("Maior encomenda: {valor}", {valor: formatarBrl(maiorEncomenda)});
         }
@@ -1033,7 +1045,7 @@ if ("serviceWorker" in navigator) {
 
   // Valor que não dá para calcular (vazio, zero, letras): diz o que fazer
   // em vez de deixar na tela o resultado do valor anterior (auditoria
-  // 28/11: "abc" e "0" mantinham "Na frente da fila" e o lucro antigo, e
+  // 28/11: "abc" e "0" mantinham o status da fila e o lucro antigo, e
   // "Copiar oferta" copiava o valor velho).
   var dicaCopiar = document.getElementById("sim-copiar-dica");
   function invalido(sim) {

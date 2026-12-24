@@ -69,22 +69,22 @@ def test_item_da_caixa_mostra_a_caixa_com_link_e_a_colecao(client):
     html = _pagina(client, "AWP | Hyper Beast (Field-Tested)")
     origem = _origem(html)
     assert "Coleção Falchion" in origem
-    assert re.search(r'<a href="/item/Falchion%20Case">Caixa Cimitarra</a>', origem)
+    assert re.search(r'<a href="/item/Falchion%20Case">Caixa Falchion</a>', origem)
     # O cartão "Caixa/Cápsula" segue a mesma origem, nunca a da coleta.
-    assert "Cimitarra" in _card_caixa(html)
+    assert "Caixa Falchion" in _card_caixa(html)
     principal = html.split('<main id="conteudo"', 1)[1].split("</main>", 1)[0]
     principal = re.sub(r'<template id="spotlight-ensina">.*?</template>', "", principal, flags=re.S)
-    assert "Caixa de Luvas" not in principal
+    assert "Caixa das Luvas" not in principal
 
 
 def test_luva_fora_da_caixa_de_luvas_nunca_aparece_como_dela(client):
     html = _pagina(client, "★ Sport Gloves | Vice (Field-Tested)")
     origem = _origem(html)
-    assert "Caixa Decisiva" in origem and "Caixa Revolução" in origem
-    assert "Caixa de Luvas" not in origem
+    assert "Caixa do Aperto" in origem and "Caixa da Revolução" in origem
+    assert "Caixa das Luvas" not in origem
     # Duas caixas: o cartão aponta para a lista, sem escolher uma.
     card = _card_caixa(html)
-    assert "2 caixas" in card and "Caixa de Luvas" not in card
+    assert "2 caixas" in card and "Caixa das Luvas" not in card
     assert "da mais antiga para a mais nova" in origem
     # Luva não é de coleção nenhuma.
     assert "Coleção" not in origem.split("Caixas", 1)[0].replace("item-origem", "")
@@ -93,7 +93,7 @@ def test_luva_fora_da_caixa_de_luvas_nunca_aparece_como_dela(client):
 def test_luva_do_terminal_lacrado(client):
     origem = _origem(_pagina(client, "★ Sport Gloves | Violet Beadwork (Field-Tested)"))
     assert "Terminal da Mão Morta" in origem
-    assert "Caixa de Luvas" not in origem
+    assert "Caixa das Luvas" not in origem
 
 
 def test_item_fora_dos_arquivos_do_jogo_mostra_traco_sem_palpite(client):

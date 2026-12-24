@@ -35,7 +35,7 @@
     "step": [
       {"@type": "HowToStep", "position": 1, "name": "Encontre um item", "text": "No Início estão as notas de hoje. Use Buscar para achar pelo nome e Filtros para refinar por nota, preço, desgaste, raridade e versão."},
       {"@type": "HowToStep", "position": 2, "name": "Leia a nota e o porquê", "text": "Na página do item, a seção Por quê mostra o que somou e o que tirou pontos da nota. A nota descreve o mercado de hoje; não é previsão."},
-      {"@type": "HowToStep", "position": 3, "name": "Veja preço e encomenda", "text": "Em Simular compra, a sugestão é R$ 0,01 acima da maior encomenda. Copie o valor e crie a encomenda no Mercado da Steam."},
+      {"@type": "HowToStep", "position": 3, "name": "Veja preço e encomenda", "text": "Em Simular compra, a sugestão é R$ 0,01 acima da maior encomenda. Copie o valor e crie a encomenda no Mercado da Steam. Ela fica aberta até ser atendida ou cancelada."},
       {"@type": "HowToStep", "position": 4, "name": "Acompanhe o que é seu", "text": "Entre com Steam para ver seu inventário, digitar quanto pagou e saber por quanto vender sem prejuízo, já com a taxa da Steam."}
     ]
   }
@@ -86,7 +86,8 @@
         <h2 class="passo-uso-titulo">{{ t('Veja o preço e a encomenda') }}</h2>
         <p>{{ th('O preço é o menor anúncio no Mercado da Steam na última coleta. Comprar por ele é imediato. Outra opção é fazer uma <strong>encomenda</strong>: você diz quanto quer pagar e espera alguém vender.') }}</p>
         <ul>
-          <li>{{ th('Em <strong>Simular compra</strong>, a sugestão é <span class="sem-quebra">R$ 0,01</span> acima da maior encomenda que já existe, para a sua ficar na frente da fila. Ela só aparece quando, revendendo pelo preço de hoje, sobra dinheiro depois da taxa da Steam; senão, o site diz até quanto compensaria pagar. O botão <strong>Copiar</strong> leva o valor para você colar no Mercado da Steam.') }}</li>
+          <li>{{ th('Em <strong>Simular compra</strong>, a sugestão é <span class="sem-quebra">R$ 0,01</span> acima da maior encomenda aberta, para a sua alcançar anúncios que as outras não pagam. Ela só aparece quando, revendendo pelo preço de hoje, sobra dinheiro depois da taxa da Steam; senão, o site diz até quanto compensaria pagar. O botão <strong>Copiar</strong> leva o valor para você colar no Mercado da Steam.') }}</li>
+          <li>{{ th('A encomenda <strong>não vence no fim do dia</strong>: fica aberta até ser atendida ou cancelada, por você ou pela Steam. Reveja as suas na página inicial do Mercado quando o preço mudar. O total aberto pode chegar a 10 vezes o saldo da sua carteira, mas a Steam cancela a encomenda se faltar saldo na hora da compra.') }}</li>
           <li>{{ th('<strong>Venda mínima</strong> é o preço para vender depois sem prejuízo, já descontando a taxa da Steam (15% sobre o que você recebe).') }}</li>
         </ul>
         <p>{{ t('O Lodout não compra nem vende: a encomenda é feita por você, direto na Steam.') }}</p>

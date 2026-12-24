@@ -5,13 +5,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ t('Novidades do Counter-Strike 2') }} — Lodout</title>
-  <meta name="description" content="Mudanças nos arquivos do Counter-Strike 2 (drops, Armory, caixas novas) e anúncios oficiais da Valve.">
+  <meta name="description" content="Mudanças nos arquivos do Counter-Strike 2 (drops, Arsenal, caixas novas) e anúncios oficiais da Valve.">
   <meta property="og:title" content="Novidades do Counter-Strike 2 — Lodout">
-  <meta property="og:description" content="Mudanças nos arquivos do Counter-Strike 2 (drops, Armory, caixas novas) e anúncios oficiais da Valve.">
+  <meta property="og:description" content="Mudanças nos arquivos do Counter-Strike 2 (drops, Arsenal, caixas novas) e anúncios oficiais da Valve.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ request.base_url }}">
   <meta name="twitter:title" content="Novidades do Counter-Strike 2 — Lodout">
-  <meta name="twitter:description" content="Mudanças nos arquivos do Counter-Strike 2 (drops, Armory, caixas novas) e anúncios oficiais da Valve.">
+  <meta name="twitter:description" content="Mudanças nos arquivos do Counter-Strike 2 (drops, Arsenal, caixas novas) e anúncios oficiais da Valve.">
   <meta property="og:locale" content="pt_BR">
   <link rel="canonical" href="{{ request.base_url }}">
   {% include "partials/_head_pwa.html" %}
@@ -46,7 +46,7 @@
 
     <section aria-labelledby="titulo-arquivos">
       <h2 class="secao-titulo" id="titulo-arquivos">{{ t('Mudanças nos arquivos do jogo') }}</h2>
-      <p class="status-muted secao-intro">{{ th('A cada coleta, o Lodout compara os arquivos do <span class="sem-quebra">Counter-Strike 2</span> com a versão anterior e registra coleções que entram ou saem do drop semanal, mudanças no Armory e caixas novas.') }}</p>
+      <p class="status-muted secao-intro">{{ th('A cada coleta, o Lodout compara os arquivos do <span class="sem-quebra">Counter-Strike 2</span> com a versão anterior e registra coleções que entram ou saem do drop semanal, mudanças no Arsenal e caixas novas.') }}</p>
       {#- Estado da conferência (22/12): quando foi a última e o que o silêncio
           quer dizer. Nada aqui é notícia: só a hora e a regra. -#}
       <dl class="novidades-estado{{ ' novidades-estado-atrasada' if conferencia_atrasada else '' }}">
@@ -74,7 +74,7 @@
         {% endfor %}
       </ol>
       {% else %}
-      <p class="texto-sem-dado">{{ t('Nenhuma mudança detectada até agora. Atualizações em drops, Armory ou caixas aparecem aqui.') }}</p>
+      <p class="texto-sem-dado">{{ t('Nenhuma mudança detectada até agora. Atualizações em drops, Arsenal ou caixas aparecem aqui.') }}</p>
       {% endif %}
     </section>
 

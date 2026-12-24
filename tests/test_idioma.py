@@ -327,7 +327,7 @@ def test_wave39_correcoes_ingles_rotulo_caixa_conta_favoritos_status(client):
         assert i18n.traduzir("Nenhum alerta ainda") == "No alerts yet"
     finally:
         i18n.voltar_idioma(token)
-    assert server._rotulo_caixa("Revolution Case (ativa)", "M4A1-S | Emphorosaur-S") == "Caixa Revolução (ativa)"
+    assert server._rotulo_caixa("Revolution Case (ativa)", "M4A1-S | Emphorosaur-S") == "Caixa da Revolução (ativa)"
 
     client.set_cookie("pref_idioma", "en")
     status_html = client.get("/status").data.decode("utf-8")

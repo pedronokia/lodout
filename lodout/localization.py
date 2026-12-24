@@ -16,7 +16,9 @@ eventos: Berlin 2019; jogadores: chelo) nao sao traduzidos.
 """
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 
 
 # ── Wear conditions (vem no final do nome) ────────────────────
@@ -32,55 +34,32 @@ _WEARS = [
 # ── Prefixos de tipo ──────────────────────────────────────────
 # Ordem importa: prefixos mais especificos primeiro.
 _PREFIXES = [
-    ("Sealed Graffiti | ", "Grafite Selado | "),
+    ("Sealed Graffiti | ", "Grafite Lacrado | "),
     ("Sticker | ", "Adesivo | "),
-    ("Music Kit | ", "Pacote de Música | "),
+    ("Music Kit | ", "Trilha Sonora | "),
     ("Graffiti | ", "Grafite | "),
-    ("Patch | ", "Remendo | "),
+    ("Patch | ", "Emblema | "),
 ]
 
 
-# ── Caixas com traducao oficial Steam BR ──────────────────────
-_CASE_NAMES = {
-    "Dreams & Nightmares Case": "Caixa Sonhos e Pesadelos",
-    "Fracture Case": "Caixa Fratura",
-    "Kilowatt Case": "Caixa Kilowatt",
-    "Revolution Case": "Caixa Revolução",
-    "Snakebite Case": "Caixa Picada de Cobra",
-    "Recoil Case": "Caixa Recuo",
-    "Prisma Case": "Caixa Prisma",
-    "Prisma 2 Case": "Caixa Prisma 2",
-    "Danger Zone Case": "Caixa Zona de Perigo",
-    "Horizon Case": "Caixa Horizonte",
-    "Spectrum Case": "Caixa Espectro",
-    "Spectrum 2 Case": "Caixa Espectro 2",
-    "Glove Case": "Caixa de Luvas",
-    "Gamma Case": "Caixa Gama",
-    "Gamma 2 Case": "Caixa Gama 2",
-    "Chroma Case": "Caixa Croma",
-    "Chroma 2 Case": "Caixa Croma 2",
-    "Chroma 3 Case": "Caixa Croma 3",
-    "Shadow Case": "Caixa Sombra",
-    "Falchion Case": "Caixa Cimitarra",
-    "Shattered Web Case": "Caixa Teia Despedaçada",
-    "CS20 Case": "Caixa CS20",
-    "Clutch Case": "Caixa Decisiva",
-    "Hydra Case": "Caixa Hidra",
-    "Phoenix Weapon Case": "Caixa Fênix",
-    "Operation Bravo Case": "Caixa da Operação Bravo",
-    "Operation Phoenix Weapon Case": "Caixa Fênix da Operação",
-    "Operation Vanguard Weapon Case": "Caixa Vanguarda da Operação",
-    "Operation Wildfire Case": "Caixa Operação Fogo Selvagem",
-    "Operation Hydra Case": "Caixa Operação Hidra",
-    "Operation Broken Fang Case": "Caixa Operação Presa Quebrada",
-    "Operation Riptide Case": "Caixa Operação Maré Vermelha",
-    "Sealed Dead Hand Terminal": "Pacote Lacrado Terminal da Mão Morta",
-    "Sealed Genesis Terminal": "Pacote Lacrado Terminal Gênesis",
-    "Operation Breakout Weapon Case": "Caixa da Operação Breakout",
-    "Huntsman Weapon Case": "Caixa de Armas Caçador",
-    "Winter Offensive Weapon Case": "Caixa de Armas Ofensiva de Inverno",
-    "Yellow Is": "Sim Amarelo",  # graffiti
-}
+# ── Caixas, terminais e coleções: nomes oficiais do jogo ──────
+# Vêm de `nomes_ptbr.json` (scripts/gerar_nomes_ptbr.py), tirados dos
+# arquivos do jogo. Até 24/12 eram escritos à mão e quase todos estavam
+# errados. Nunca escreva tradução aqui: sem nome oficial, fica o inglês.
+_NOMES = json.loads(
+    (Path(__file__).with_name("nomes_ptbr.json")).read_text(encoding="utf-8"))
+_CASE_NAMES: "dict[str, str]" = _NOMES["caixas"]
+_COLECOES: "dict[str, str]" = _NOMES["colecoes"]
+
+
+def nome_colecao(nome_en: str) -> str:
+    """"The Recoil Collection" -> "Coleção do Coice"; sem nome oficial, só o
+    formato muda ("Coleção X")."""
+    if nome_en in _COLECOES:
+        return _COLECOES[nome_en]
+    meio = re.sub(r"^The\s+", "", nome_en or "")
+    meio = re.sub(r"\s+Collection$", "", meio).strip()
+    return f"Coleção {meio}" if meio else nome_en
 
 
 _CASE_SUFFIX_RE = re.compile(r" Case$")
