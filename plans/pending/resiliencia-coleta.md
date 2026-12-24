@@ -476,5 +476,6 @@ foi medido.
 
 ### 3.5 O que fica com o Pedro
 
-1. Publicar (precisa de `[restart-worker]`).
-2. Ligar a reserva por item, depois da leitura de ~31/12.
+Publicado em 24/12, com o ok do Pedro e `[restart-worker]`.
+
+1. Ligar a reserva por item, depois da leitura de ~31/12.
