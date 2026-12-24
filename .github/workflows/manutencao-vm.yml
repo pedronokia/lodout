@@ -262,7 +262,6 @@ jobs:
                 livro[d] = {n: x for n, x in ((f.contexto_do_dia(d) or {}).get('listagens') or {}).items() if x.get('ask') and x.get('disponivel')}
             nomes = [n for n in livro['2026-12-14'] if len(V.get(n, ())) > 40]
             print('itens', len(nomes))
-            ph = lambda n, fim: [{'time': t, 'price_median': m, 'purchases': v} for t, m, v in V[n] if t <= fim]
             ts = f._dia_ts; dia = lambda t: time.strftime('%Y-%m-%d', time.gmtime(t))
             def mista(n, r, corte):
                 a = ph(n, corte); t = corte + D
@@ -276,42 +275,23 @@ jobs:
                 if len(s) < 7: return None
                 u, p = st.mean(x['price_median'] for x in s[-3:]), st.mean(x['price_median'] for x in s[:3]); q = (u / p - 1) * 100
                 return {'verdict': 'rising' if q > 3 else 'falling' if q < -3 else 'stable'}
-            print('== A. tendencia: so historico atrasado x historico + listagem diaria (contra o historico em dia)')
-            for ref in ('2026-12-06', '2026-12-14', '2026-12-15'):
-                r = ts(ref)
-                for kk in (3, 4):
-                    c1 = r - kk * D; T = A1 = B1 = A2 = B2 = 0
-                    for n in nomes:
-                        v, a, b = (signals.tendencia_7d(z) for z in (ph(n, r), ph(n, c1), mista(n, r, c1)))
-                        if not (v and a and b): continue
-                        v, a, b = v['verdict'], a['verdict'], b['verdict']; T += 1; A1 += a != v; B1 += b != v
-                        A2 += {a, v} == {'rising', 'falling'}; B2 += {b, v} == {'rising', 'falling'}
-                    print('  ', ref, 'atraso', kk, 'itens', T, '| so atrasado: errada', A1, 'oposta', A2, '| completado: errada', B1, 'oposta', B2)
-            print('== B. a tendencia muda de um dia para o outro? conta de hoje x media de 3 dias nas pontas')
-            for rot, fn in (('conta de hoje', signals.tendencia_7d), ('media de 3 dias', suave)):
-                m = o = T = 0; cont = collections.Counter()
-                for ref in ['2026-12-%02d' % q for q in range(6, 18)]:
-                    for n in nomes:
-                        a, b = fn(ph(n, ts(ref))), fn(ph(n, ts(ref) + D))
-                        if a and b: T += 1; m += a['verdict'] != b['verdict']; o += {a['verdict'], b['verdict']} == {'rising', 'falling'}; cont[a['verdict']] += 1
-                print('  ', rot, 'pares', T, 'muda %.0f%%' % (100 * m / T), 'vira ao contrario %.1f%%' % (100 * o / T), dict(cont))
-            print('== C. que fator faz a nota pular (dias com fila, foto do site)')
-            c = nh._conectar(); F = collections.defaultdict(dict)
-            for d, n, q, m in c.execute('select day, name, score, motivos_json from diario where day >= ?', ('2026-12-12',)): F[d][n] = (q, {b['factor']: b['delta'] for b in json.loads(m or '[]')})
-            for a, b in (('2026-12-12', '2026-12-13'), ('2026-12-13', '2026-12-14')):
-                k = collections.Counter(); g = 0
-                for n in nomes:
-                    if n in F[a] and n in F[b] and abs(F[a][n][0] - F[b][n][0]) > 10:
-                        g += 1; x, y = F[a][n][1], F[b][n][1]
-                        for z in set(x) | set(y):
-                            if x.get(z, 0) != y.get(z, 0): k[z] += 1
-                print('  ', a, b, 'pularam mais de 10:', g, k.most_common())
-            print('== D. spread 2%/10%: cruzou o limite de um dia para o outro')
-            sp = lambda x: (x['ask'] - x['bid']) / x['ask'] * 100 if x.get('bid') else None
+            ts = f._dia_ts; dia = lambda t: time.strftime('%Y-%m-%d', time.gmtime(t))
+            sp = lambda x: (x['ask'] - x['bid']) / x['ask'] * 100 if x and x.get('bid') else None
             fx = lambda q: 0 if q <= 2 else 1 if q <= 10 else 2
-            for a, b in (('2026-12-04', '2026-12-05'), ('2026-12-12', '2026-12-13'), ('2026-12-13', '2026-12-14')):
-                q = [(sp(livro[a][n]), sp(livro[b][n])) for n in livro[a] if n in livro[b] and sp(livro[a][n]) is not None and sp(livro[b][n]) is not None]
-                print('  ', a, b, 'itens', len(q), 'mudou de faixa', sum(fx(x) != fx(y) for x, y in q), 'com folga de 1 ponto no limite', sum(fx(x) != fx(y) and min(abs(y - 2), abs(y - 10)) > 1 for x, y in q))
+            P = lambda q: (14, 0, -12)[fx(q)]
+            def med(n, d, k):
+                q = [sp(livro.get(dia(ts(d) - i * D), {}).get(n)) for i in range(k)]
+                return st.median(q) if all(z is not None for z in q) else None
+            for k in (1, 3):
+                for a, b in (('2026-12-04', '2026-12-05'), ('2026-12-05', '2026-12-06'), ('2026-12-13', '2026-12-14'), ('2026-12-14', '2026-12-15')):
+                    q = [(med(n, a, k), med(n, b, k)) for n in livro[a]]; q = [(x, y) for x, y in q if x is not None and y is not None]
+                    print('spread de', k, 'dia(s)', a, b, 'itens', len(q), 'mudou de faixa', sum(fx(x) != fx(y) for x, y in q), 'pulou 26 pontos', sum(abs(P(x) - P(y)) > 20 for x, y in q))
+            q = [(med(n, d, 1), med(n, d, 3), n) for d in ('2026-12-05', '2026-12-14') for n in livro[d]]; q = [z for z in q if z[0] is not None and z[1] is not None]
+            print('no mesmo dia, a mediana de 3 dias daria outra faixa em', sum(fx(x) != fx(y) for x, y, n in q), 'de', len(q))
+            for d in ('2026-12-15',):
+                alt = sorted(((max(sp(livro[e][n]) for e in ds) - min(sp(livro[e][n]) for e in ds)), n) for ds in [['2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15']] for n in livro[d] if all(sp(livro[e].get(n)) is not None for e in ds))
+                print('variacao do spread em 4 dias, mediana %.1f pontos percentuais' % st.median(x for x, n in alt))
+                for x, n in alt[len(alt) // 2: len(alt) // 2 + 4]: print('  exemplo', n, ['%.1f%%' % sp(livro[e][n]) for e in ('2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15')])
             print('tempo %.0fs' % (time.time() - T0))
             "
                 exit 0
