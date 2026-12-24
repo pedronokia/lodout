@@ -155,3 +155,172 @@ Lacunas de honestidade encontradas:
 2. A parada parcial (C) não avisa ninguém, mesmo com 27% dos itens
    parados.
 3. Uma listagem antiga da fonte (72 h ou mais) entra na nota como do dia.
+
+---
+
+## Etapa 2 — Alternativas para a fila de encomendas e as vendas do dia
+
+Critérios usados para cada alternativa:
+
+- **Custo**: dinheiro e créditos.
+- **Limite de uso**.
+- **Risco de bloqueio**: de a fonte cortar ou de a Steam marcar o IP.
+- **Esforço**: o que muda no código.
+- **Efeito na nota**: só que fatores entram ou saem. Nenhum peso muda.
+
+### 2.1 Reaproveitar dado já guardado, com a idade declarada
+
+**R1. Fila guardada (livro diário).** Para o item sem listagem fresca,
+usar o último registro bom de `livro_diario.sqlite3` (encomendas, maior
+encomenda, anúncios) com até N dias. Sugestão: 3 dias para a fila.
+
+- Custo: 0. Sem rede. Sem risco de bloqueio.
+- Limite: só serve para item que já teve um dia bom desde 01/12. Hoje,
+  quase todos os 288 alvos têm.
+- Esforço: baixo a médio.
+  - `pagina_e_overview` passa a ler o livro quando a listagem do dia não
+    serve.
+  - O resultado leva `idade_fila_h` e `origem_fila = "guardada"`.
+  - Testes do recorte de idade.
+- Na nota: `book` volta, com a fila de N dias atrás comparada aos anúncios.
+  Os anúncios podem ser os de hoje, que vêm da reserva 1. Mistura idades,
+  e por isso precisa de régua própria no para-frente: `fila_guardada`, fora
+  de `csmarket_livro_completo`.
+
+**R2. Vendas do dia pela média recente.** No lugar das "vendas 24 h", usar
+a média de vendas por dia dos últimos 7 dias. Vem da tabela `vendas`, que
+já existe e é renovada 1x por semana, ou do próprio livro diário (`vendas
+24 h` de cada dia).
+
+- Custo: 0. Sem rede.
+- Limite: chega a 7 dias de atraso pela tabela semanal; pelo livro diário,
+  só do último dia bom.
+- Esforço: baixo. É uma função de leitura e o campo `origem_vendas =
+  "media_7d"`.
+- Na nota: `supply_demand`, `liquidity` e `desconto_curto` voltam com um
+  dia típico, não com o dia de hoje. Fica mais estável e menos sensível a
+  pico, então também precisa de régua própria.
+
+**R3. Reserva por item, em vez de tudo ou nada.** Hoje, com menos de 50%
+de itens úteis, o ciclo inteiro vira reserva. A troca: cada item usa o
+melhor dado que tem.
+
+- Item com listagem fresca: fica com a fila de hoje.
+- Item sem listagem fresca: preço da reserva 1, mais R1 e R2.
+
+Ficha:
+
+- Custo: 0.
+- Esforço: médio. Mexe no `run_once`, que passa a montar o contexto por
+  item, no `scan_engine` com `fonte` por item, e em testes.
+- Na nota: os itens que vieram frescos não perdem fila e vendas. Em 22/12
+  seriam 35 itens com a nota completa, em vez de nenhum.
+
+**R4. Sair cedo da reserva.** Com `fonte_parada`, refazer a sonda de 5
+créditos a cada 6 h, no lugar da rodada do Top 20. Se ela voltar fresca,
+roda um ciclo normal na hora, sem esperar as 24 h.
+
+- Custo: até 20 créditos/dia (cerca de 600/mês), dentro da folga: o mês
+  está em ~7,7 mil de 20 mil.
+- Esforço: baixo, no `_dormir_com_rodadas_top`.
+- Na nota: nada muda. O dia em reserva fica mais curto.
+
+**R5. Listagem velha não conta como do dia.** Em `disponiveis` e
+`pagina_e_overview`, só aceitar como "de hoje" a listagem com dado da fonte
+de menos de 36 h. A mais velha cai em R1 e R2, com a idade dita.
+
+- Custo: 0. Esforço: baixo.
+- Na nota: os ~31 itens com dado de 72 h ou mais deixam de passar por dado
+  do dia.
+
+### 2.2 Outras fontes
+
+**F1. Pricempire, plano "Trader" grátis, que já está ligado.**
+
+- A chave já está no segredo `PRICEMPIRE_API_KEY`, e o código
+  (`precos_lojas.atualizar_pricempire`) baixa 1 arquivo por dia com a
+  referência Buff163.
+- O cliente oficial mostra `provider_key: 'steam'` com `price` e `count`
+  (anúncios) no mesmo endpoint. A doc paga cita a fonte `steam_buy`, a
+  maior encomenda.
+- **Não está confirmado** se o plano grátis entrega `steam_buy` e se traz o
+  NÚMERO de encomendas. Vendas 24 h ficam em `getItemMetas`, que é pago.
+
+Ficha:
+
+- Custo: 0. São 1.000 requisições por mês; hoje usa ~30.
+- Limite: 1 chamada por dia já traz o mercado inteiro.
+- Risco: o plano grátis pode mudar (já mudou: "Trader plan is now free").
+- Esforço: baixo. O leitor já existe; é só outro `provider_key`.
+- Na nota:
+  - Se trouxer o preço e os anúncios da Steam: vira uma segunda fonte ao
+    vivo para preço e anúncios, independente da primeira.
+  - Se trouxer `steam_buy` com contagem: `book` volta ao vivo.
+  - Vendas 24 h não voltam.
+- Para saber: 1 chamada de teste pelo workflow `teste-csmarketapi`, gasto
+  grátis, mostrando só os nomes de campos e as contagens.
+
+**F2. Mercado da Steam direto, dentro dos limites dela.**
+
+Endpoints que entram aqui:
+
+- `priceoverview`: menor anúncio, mediana e **vendas 24 h**, 1 por item.
+- A página do item (modo `pagina`, que já existe em
+  `worker._fonte_do_ciclo`): preço, fila aproximada e histórico, também 1
+  por item.
+- Com `RATE_LIMIT_DELAY_S` = 4 s, 288 itens levam ~20 min.
+
+Ficha:
+
+- Custo: 0. Esforço: baixo, porque o código e o disjuntor já existem.
+- Risco: **alto e desconhecido**. Desde 28/11 a Steam respondia 429 a toda
+  consulta do Mercado vinda de servidor. O inventário voltar sem 429 desde
+  11/12 é o único sinal a favor.
+- As regras do projeto proíbem requisição extra de diagnóstico, e
+  contornar por proxy ou pela internet do Pedro é vetado.
+- O caminho seria uma **sonda controlada, aprovada por ele**: 1 chamada
+  `priceoverview` por dia pelo worker, dentro do disjuntor, parando no
+  primeiro 429. Só depois de 7 dias limpos subir para o Top 20, e depois
+  para todos.
+- Na nota:
+  - As vendas 24 h voltam da própria Steam, então `supply_demand`,
+    `liquidity` e `desconto_curto` voltam.
+  - A fila exata (`itemordershistogram`) precisa do `item_nameid`, tirado
+    da página do item: é mais uma requisição por item.
+  - A fila aproximada da página já serviu antes (`order_book_approx`).
+
+**F3. Skinport, API pública grátis.**
+
+- `/v1/sales/history` dá as vendas de 24 h, 7 dias e 30 dias, mas da
+  **Skinport**, não da Steam. Limite: 8 requisições a cada 5 min, com
+  resposta guardada por 5 min.
+- Sem fila de encomendas.
+- Custo: 0. Risco: baixo.
+- Na nota: muda o significado ("vendas" de outra loja) e daria outra régua.
+  **Não recomendado para a nota**. No máximo, como informação à parte.
+
+**F4. CSGOTrader e Skinstrack.** Já usados. Nenhum traz o número de
+encomendas nem as vendas 24 h, o que já foi medido em 30/11 e 05/12.
+
+### 2.3 Fora por custo ou regra
+
+| Opção | Por que fica fora |
+|---|---|
+| cs2.sh | traz `bid_volume` da Steam a cada ~5 min, mas só nos planos pagos: Developer a US$ 75/mês, Scale a US$ 200/mês |
+| steamwebapi.com | traz `buyordervolume`, mas o plano grátis "não inclui itens"; o pago começa em 25 €/mês |
+| Pricempire pago (`getItemMetas`, histórico) | assinatura paga |
+| Plano pago de uma das fontes atuais | vetado (sem serviço pago) |
+| Ler a Steam pelos runners do GitHub Actions | é contornar o bloqueio de IP, o que equivale a proxy e é vetado; também gasta os 2.000 min/mês |
+
+### 2.4 Comparação
+
+| # | Alternativa | Custo | Limite | Risco de bloqueio | Esforço | O que volta na nota |
+|---|---|---|---|---|---|---|
+| R4 | Sair cedo da reserva | ~600 créditos/mês | — | nenhum | baixo | nada (dia em reserva mais curto) |
+| R5 | Listagem velha não é "de hoje" | 0 | — | nenhum | baixo | nada novo; corrige idade |
+| R3 | Reserva por item | 0 | — | nenhum | médio | fila e vendas dos itens frescos |
+| R1 | Fila guardada ≤ 3 dias | 0 | só item com dia bom | nenhum | baixo-médio | `book` (com idade) |
+| R2 | Vendas pela média de 7 dias | 0 | atraso ≤ 7 dias | nenhum | baixo | `supply_demand`, `liquidity`, `desconto_curto` (dia típico) |
+| F1 | Pricempire grátis (já ligado) | 0 | 1.000 req/mês | baixo | baixo | preço e anúncios ao vivo; `book` só se vier a contagem |
+| F2 | Steam direto, sonda controlada | 0 | 4 s/req | **alto** | baixo | vendas 24 h oficiais; fila aproximada |
+| F3 | Skinport (vendas da loja) | 0 | 8 req/5 min | baixo | baixo | nada (outra régua) |
