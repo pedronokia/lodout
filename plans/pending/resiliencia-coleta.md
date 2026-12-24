@@ -551,3 +551,31 @@ Proposta: 1 e 2 + 3 no branch, atrás de chave desligada, com simulação de
 notas e Top 20. Mudam a nota sem mudar peso, então ligar só com o ok do Pedro
 e em régua própria no para-frente (pesos congelados até ~31/12 e ~14/01).
 Renovar o histórico a cada 2 dias em vez de 7 custa ~3.100 créditos/mês.
+
+### 5.1 — Correções prontas e DESLIGADAS (`LODOUT_NOTA_ESTAVEL`), simuladas em 24/12
+
+`lodout/nota_estavel.py`, testes em `tests/test_nota_estavel.py`; nenhum peso
+muda; régua própria `nota_estavel` no para-frente. Simulação com o código do
+branch (`manutencao-vm` -> `simular-nota-estavel`), 274 itens, 13 a 15/12,
+histórico parado em 09/12 como ao vivo. Referência = regras de hoje com o
+histórico até a véspera.
+
+| 15/12 | Distância média da referência | Top 20 em comum | Pulam >10 de 14 para 15/12 |
+|---|---|---|---|
+| atual | 13,5 | 7 | 66 |
+| só spread | 14,8 | 5 | 40 |
+| só histórico | 7,4 | 14 | 101 |
+| as três | 7,9 | 13 | 79 |
+| histórico em dia (referência) | 0 | 20 | 92 |
+| histórico em dia + spread + tendência | 5,3 | 13 | 61 |
+
+- O maior erro é o histórico velho, não o salto. A nota de hoje parece mais
+  calma porque a tendência fica congelada entre as renovações semanais.
+- Só o spread acalma, mas não aproxima a nota da referência.
+- Melhor alvo: as três + histórico renovado a cada 2 dias (ainda não feito).
+- Limites: três dias de dezembro; a referência é "histórico em dia", não
+  "acertou o preço".
+
+Cuidado antes de usar `replay_liquidez.notas_do_dia` em 31/12: ele lê o
+histórico inteiro (inclusive dias depois da nota) e grava preço/volume por
+item (`persistir_historico` padrão). Corrigir os dois antes do experimento.
