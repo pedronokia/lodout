@@ -230,36 +230,21 @@ jobs:
                 # atrasado (até 24 h), contra a mesma nota sem fila nem vendas.
                 sudo docker exec -u lodout "$W" nice -n 19 python -c "
             import statistics as st, time
-            from lodout import fonte_csmarket as f, scan_engine, signals
-            for g in ('record_item_price', 'record_item_volume', 'record_item_supply'):
-                setattr(signals, g, lambda *a, **k: None)
-            def vale(x):
-                if not x.get('ask'): return False
-                if x.get('disponivel'): return True
-                h = (x['busca_ts'] - x['ts']) / 3600 if x.get('ts') else 1e9
-                return 5.75 <= h < 24 and x.get('anuncios') != 0
-            def notas(c, lst):
-                f._CONTEXTO.clear(); f._CONTEXTO.update({**c, 'listagens': lst}); o = {}
-                for n in lst:
-                    try: r = scan_engine.scan_item(n, fonte='csmarket')
-                    except Exception: r = None
-                    if r: o[n] = r['score']
-                return o
-            def dia(d):
-                c = f.contexto_do_dia(d); l = c['listagens']
-                antes = {n: x for n, x in l.items() if x.get('disponivel') and x.get('ask')}
-                agora = {n: {**x, 'disponivel': True} for n, x in l.items() if vale(x)}
-                print(d, 'listagens', len(l), '| aproveitadas antes', len(antes), '| agora', len(agora)); return c, agora
-            def top(x): return sorted(x, key=lambda n: (-x[n], n))[:20]
-            def rel(rot, a, b):
-                com = [n for n in a if n in b]; e = [abs(a[n] - b[n]) for n in com]; A = {n: a[n] for n in com}; B = {n: b[n] for n in com}
-                print(rot, '| itens', len(com), '| diferenca media %.1f' % st.mean(e), '| iguais', sum(v == 0 for v in e), '| ate 5', sum(v <= 5 for v in e), '| mais de 10', sum(v > 10 for v in e), '| top20 em comum', len(set(top(A)) & set(top(B))), flush=True)
-            sem = lambda l: {n: {**x, 'encomendas': None, 'vendas_24h': None} for n, x in l.items()}
-            for d, ref in (('2026-12-07', '2026-12-06'), ('2026-12-22', '2026-12-21')):
-                c, l = dia(d); cr, lr = dia(ref); n = notas(c, l); s = notas(c, sem(l)); r = notas(cr, lr)
-                rel('  dado atrasado x dia normal anterior', n, r); rel('  sem a fila (reserva) x dia normal anterior', s, r); rel('  dado atrasado x sem a fila', n, s)
-                print('  media: atrasado %.1f, sem fila %.1f, dia normal %.1f' % (st.mean(n.values()), st.mean(s.values()), st.mean(r.values())))
-                print('  top20 com o dado atrasado:', [(k, n[k], s.get(k)) for k in top(n)])
+            from lodout import fonte_csmarket as f
+            dias = {d: (f.contexto_do_dia(d) or {}).get('listagens') or {} for d in ('2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-13', '2026-12-14', '2026-12-21', '2026-12-22')}
+            sp = lambda x: (x['ask'] - x['bid']) / x['ask'] * 100 if x.get('ask') and x.get('bid') else None
+            H = lambda t: time.strftime('%d/%m %H:%M', time.gmtime(t))
+            for d, l in dias.items():
+                v = [x for x in l.values() if x.get('ask') and x.get('ts')]; s = [sp(x) for x in v if sp(x) is not None]
+                print(d, 'itens', len(v), '| dado', H(st.median(x['ts'] for x in v)), '| medianas: spread %.1f%%' % st.median(s), 'spread ate 5%%: %d' % sum(q <= 5 for q in s), 'vendas', st.median(x.get('vendas_24h') or 0 for x in v), 'zero', sum(not x.get('vendas_24h') for x in v), 'encomendas', st.median(x.get('encomendas') or 0 for x in v), 'anuncios', st.median(x.get('anuncios') or 0 for x in v))
+            def cmp(a, b):
+                A, B = dias[a], dias[b]; print(a, '->', b)
+                for k in ('ask', 'bid', 'encomendas', 'anuncios', 'vendas_24h'):
+                    q = [B[n][k] / A[n][k] for n in A if n in B and A[n].get(k) and B[n].get(k)]; e = sorted(abs(r - 1) * 100 for r in q)
+                    print('  ', k, 'pares', len(q), 'razao mediana %.2f' % st.median(q), '| variacao mediana %.1f%% p90 %.1f%%' % (e[len(e) // 2], e[int(len(e) * .9)]))
+                m = [(n, A[n], B[n]) for n in A if n in B and sp(A[n]) is not None and sp(B[n]) is not None and (sp(A[n]) <= 5) != (sp(B[n]) <= 5)]
+                print('   spread cruzou 5%:', len(m))
+            for p in (('2026-12-04', '2026-12-05'), ('2026-12-05', '2026-12-06'), ('2026-12-06', '2026-12-07'), ('2026-12-13', '2026-12-14'), ('2026-12-21', '2026-12-22')): cmp(*p)
             "
                 exit 0
               fi
