@@ -318,34 +318,39 @@ jobs:
                     c = ler(n); META[n] = (0, {'meta': c[1].get('meta')}) if c else None
                 return META[n]
             scan_engine._ler_pagina_guardada = meta
-            # Como ao vivo: historico renovado 1x por semana, parado em 09/12.
+            # atrasado = historico parado em 09/12 (renovado 1x por semana, como ao
+            # vivo); em dia = historico ate a vespera, a referencia do que e certo.
+            LIM = ['']
             def cortada(n):
-                if n not in VD: VD[n] = [v for v in vendas(n) if v[0] <= '2026-12-09']
-                return VD[n]
+                if n not in VD: VD[n] = [v for v in vendas(n) if v[0] <= '2026-12-14']
+                return [v for v in VD[n] if v[0] <= LIM[0]]
             f.vendas = cortada
-            dias = ['2026-12-13', '2026-12-14', '2026-12-15']; N = {}
+            dias = ['2026-12-13', '2026-12-14', '2026-12-15']; vesp = dict(zip(dias, ['2026-12-12'] + dias)); N = {}
+            V = {'atual': ('0', 0), 'so spread': ('spread', 0), 'so historico': ('historico', 0), 'as tres': ('1', 0), 'REF em dia': ('0', 1), 'REF em dia+spread+tendencia': ('spread,tendencia', 1)}
             for d in dias:
                 c = f.contexto_do_dia(d); f._CONTEXTO.clear(); f._CONTEXTO.update(c)
-                for liga in ('0', '1'):
-                    os.environ['LODOUT_NOTA_ESTAVEL'] = liga; o = {}; erros = 0
+                for rot, (liga, emdia) in V.items():
+                    if d == dias[0] and rot not in ('atual', 'so spread'): continue
+                    os.environ['LODOUT_NOTA_ESTAVEL'] = liga; LIM[0] = vesp[d] if emdia else '2026-12-09'; o = {}
                     for n in c['listagens']:
-                        try: r = scan_engine.scan_item(n, fonte='csmarket', persistir_historico=False)
-                        except Exception as e: r = None; erros += 1; print('erro', n, repr(e)[:120]) if erros < 3 else None
-                        if r: o[n] = (r['score'], {b['factor']: b['delta'] for b in r['breakdown']}, signals.raw_score(r['breakdown']))
-                    N[d, liga] = o; q = [x[0] for x in o.values()]
-                    print(d, 'ligada' if liga == '1' else 'atual ', 'itens', len(o), 'erros', erros, 'nota media %.1f' % st.mean(q), '70+:', sum(x >= 70 for x in q), 'abaixo de 45:', sum(x < 45 for x in q), '%.0fs' % (time.time() - T0), flush=True)
-            top = lambda o: sorted(o, key=lambda n: (-o[n][0], -o[n][2], n))[:20]
-            for rot, liga in (('atual', '0'), ('ligada', '1')):
+                        r = scan_engine.scan_item(n, fonte='csmarket', persistir_historico=False)
+                        if r: o[n] = (r['score'], signals.raw_score(r['breakdown']))
+                    N[d, rot] = o
+                print(d, '%.0fs' % (time.time() - T0), flush=True)
+            top = lambda o: set(sorted(o, key=lambda n: (-o[n][0], -o[n][1], n))[:20])
+            def cmp(x, y):
+                e = [abs(x[n][0] - y[n][0]) for n in x if n in y]
+                return 'itens %d media %.1f mais de 10: %d mais de 20: %d Top 20 em comum %d' % (len(e), st.mean(e), sum(q > 10 for q in e), sum(q > 20 for q in e), len(top(x) & top(y)))
+            print('== salto de um dia para o outro')
+            for rot in V:
                 for a, b in zip(dias, dias[1:]):
-                    x, y = N[a, liga], N[b, liga]; e = [abs(x[n][0] - y[n][0]) for n in x if n in y]
-                    print(rot, a, '->', b, 'itens', len(e), 'mudanca media %.1f' % st.mean(e), 'iguais', sum(q == 0 for q in e), 'mais de 10:', sum(q > 10 for q in e), 'mais de 20:', sum(q > 20 for q in e), 'Top 20 que ficou:', len(set(top(x)) & set(top(y))))
-            for d in dias:
-                x, y = N[d, '0'], N[d, '1']; e = [y[n][0] - x[n][0] for n in x if n in y]
-                k = collections.Counter(z for n in x if n in y for z in set(x[n][1]) | set(y[n][1]) if x[n][1].get(z, 0) != y[n][1].get(z, 0))
-                print('no mesmo dia', d, 'atual x ligada: media %+.1f' % st.mean(e), 'iguais', sum(q == 0 for q in e), 'ate 5:', sum(abs(q) <= 5 for q in e), 'mais de 10:', sum(abs(q) > 10 for q in e), 'mais de 20:', sum(abs(q) > 20 for q in e), 'Top 20 em comum', len(set(top(x)) & set(top(y))), dict(k))
-            d = dias[-1]; x, y = N[d, '0'], N[d, '1']; tx, ty = top(x), top(y)
-            print('Top 20 de', d, 'com a chave ligada:'); [print('  ', i + 1, n, y[n][0], '(atual', x[n][0], ')', 'novo' if n not in tx else '') for i, n in enumerate(ty)]
-            print('sairiam:', [(n, x[n][0], y[n][0]) for n in tx if n not in ty])
+                    if (a, rot) in N: print(rot, a[8:], '->', b[8:], cmp(N[a, rot], N[b, rot]))
+            print('== distancia da referencia (historico em dia)')
+            for ref in ('REF em dia', 'REF em dia+spread+tendencia'):
+                for d in dias[1:]:
+                    for rot in V:
+                        if rot != ref: print(ref, '|', d[8:], rot, cmp(N[d, rot], N[d, ref]))
+            print('== so spread x atual no mesmo dia'); [print(d[8:], cmp(N[d, 'so spread'], N[d, 'atual'])) for d in dias]
             "
                 sudo docker exec -u lodout "$W" rm -rf /tmp/sim_nota
                 exit 0
