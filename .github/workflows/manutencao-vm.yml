@@ -88,7 +88,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, simular-reserva-item, notas-diario]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-reserva-item, notas-diario]
         required: true
 
 permissions:
@@ -155,7 +155,7 @@ jobs:
                 echo "Swap de 4 GB criado e ligado."
               fi
             fi
-            case "$ACAO" in csmarket-*|simular-reserva-item|simular-atraso)
+            case "$ACAO" in csmarket-*|simular-reserva-item|simular-atraso|medir-nota)
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
               if [ "$ACAO" = "csmarket-disponivel" ]; then
@@ -245,6 +245,60 @@ jobs:
                 m = [(n, A[n], B[n]) for n in A if n in B and sp(A[n]) is not None and sp(B[n]) is not None and (sp(A[n]) <= 5) != (sp(B[n]) <= 5)]
                 print('   spread cruzou 5%:', len(m))
             for p in (('2026-12-04', '2026-12-05'), ('2026-12-05', '2026-12-06'), ('2026-12-06', '2026-12-07'), ('2026-12-13', '2026-12-14'), ('2026-12-21', '2026-12-22')): cmp(*p)
+            "
+                exit 0
+              fi
+              if [ "$ACAO" = "medir-nota" ]; then
+                # Só leitura, sem rede (24/12): idade do histórico e oscilação da nota.
+                sudo docker exec -u lodout "$W" nice -n 19 python -c "
+            import json, time, statistics as st, collections
+            from lodout import fonte_csmarket as f, signals
+            from lodout.public_site import notas_historico as nh
+            T0 = time.time(); D = 86400
+            h = f._conectar(); V = collections.defaultdict(list)
+            for n, d, m, v in h.execute('select nome, dia, mediana, volume from vendas where dia >= ? order by dia', ('2026-09-01',)): V[n].append((f._dia_ts(d), m, v))
+            livro = {}
+            for d in ['2026-12-%02d' % k for k in list(range(2, 7)) + list(range(11, 16)) + [21, 23]]:
+                livro[d] = {n: x for n, x in ((f.contexto_do_dia(d) or {}).get('listagens') or {}).items() if x.get('ask') and x.get('disponivel')}
+            nomes = [n for n in livro['2026-12-14'] if len(V.get(n, ())) > 40]
+            print('itens', len(nomes))
+            print('== 1. tendencia de 7 dias: historico em dia x atrasado k dias (referencias 05 a 18/12)')
+            ph = lambda n, fim: [{'time': t, 'price_median': m, 'purchases': v} for t, m, v in V[n] if t <= fim]
+            for k in (1, 2, 3, 5, 7):
+                dif = tot = opo = 0
+                for ref in ('2026-12-08', '2026-12-13', '2026-12-18'):
+                    r = f._dia_ts(ref)
+                    for n in nomes:
+                        a, b = signals.tendencia_7d(ph(n, r)), signals.tendencia_7d(ph(n, r - k * D))
+                        if a and b: tot += 1; dif += a['verdict'] != b['verdict']; opo += {a['verdict'], b['verdict']} == {'rising', 'falling'}
+                print('  atraso', k, 'dias: tendencia diferente em %d de %d (%.0f%%), oposta em %d (%.0f%%)' % (dif, tot, 100 * dif / tot, opo, 100 * opo / tot))
+            print('== 2. a mediana da listagem diaria serve para completar os dias que faltam?')
+            for d in ('2026-12-04', '2026-12-12', '2026-12-14'):
+                for rot, alvo in (('mesmo dia', f._dia_ts(d)), ('dia anterior', f._dia_ts(d) - D)):
+                    q = [x['mediana'] / dict((t, m) for t, m, v in V[n])[alvo] for n, x in livro[d].items() if n in V and x.get('mediana') and alvo in dict((t, m) for t, m, v in V[n])]
+                    e = sorted(abs(r - 1) * 100 for r in q); print(' ', d, rot, 'pares', len(q), 'razao %.3f' % st.median(q), 'erro mediano %.1f%% p90 %.1f%%' % (e[len(e) // 2], e[int(len(e) * .9)]))
+            print('== 3. oscilacao da nota de um dia para o outro (foto diaria do site)')
+            c = nh._conectar(); F = collections.defaultdict(dict)
+            for d, n, s, m in c.execute('select day, name, score, motivos_json from diario where day >= ?', ('2026-12-01',)): F[d][n] = (s, m)
+            alvo = set(nomes); print('dias', sorted((d, len(x)) for d, x in F.items())); print('exemplo de motivos:', str(next((x[n][1] for x in F.values() for n in x if n in alvo), None))[:400])
+            c = f._conectar_livro(); P = collections.defaultdict(dict)
+            z = nh._conectar(); snaps = collections.defaultdict(dict)
+            for n, ts, s in z.execute('select name, ts, score from pontos where completo = 1 and ts >= ?', (f._dia_ts('2026-12-01'),)):
+                if n in alvo: snaps[ts][n] = s
+            cs = sorted(t for t in snaps if len(snaps[t]) > 150)
+            for a, b in zip(cs, cs[1:]):
+                e = [abs(snaps[a][n] - snaps[b][n]) for n in snaps[a] if n in snaps[b]]
+                print('  ', time.strftime('%d/%m %H:%M', time.gmtime(a)), '->', time.strftime('%d/%m %H:%M', time.gmtime(b)), 'itens', len(e), 'media %.1f' % st.mean(e), 'iguais', sum(q == 0 for q in e), 'mais de 10:', sum(q > 10 for q in e), 'mais de 20:', sum(q > 20 for q in e))
+            print('== 4. spread: perto dos limites')
+            sp = lambda x: (x['ask'] - x['bid']) / x['ask'] * 100 if x.get('bid') else None
+            ds = sorted(livro)
+            for d in ds[-4:]:
+                s = [sp(x) for x in livro[d].values() if sp(x) is not None]; print('  ', d, 'itens', len(s), 'ate 3:', sum(q <= 3 for q in s), '3-5:', sum(3 < q <= 5 for q in s), '5-8:', sum(5 < q <= 8 for q in s), '8-12:', sum(8 < q <= 12 for q in s), '12-15:', sum(12 < q <= 15 for q in s), '15-20:', sum(15 < q <= 20 for q in s), '20+:', sum(q > 20 for q in s))
+            print('== 5. vendas 24h da listagem x vendas do dia no historico')
+            for d in ('2026-12-04', '2026-12-13'):
+                q = [x['vendas_24h'] / dict((t, v) for t, m, v in V[n])[f._dia_ts(d) - D] for n, x in livro[d].items() if n in V and dict((t, v) for t, m, v in V[n]).get(f._dia_ts(d) - D)]
+                print('  ', d, 'pares', len(q), 'razao mediana %.2f' % st.median(q), 'entre 0,5 e 2:', sum(.5 <= r <= 2 for r in q))
+            print('tempo %.0fs' % (time.time() - T0))
             "
                 exit 0
               fi
