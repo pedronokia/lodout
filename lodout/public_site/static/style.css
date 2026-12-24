@@ -38230,3 +38230,23 @@ html body .encomenda-nao .encomenda-nao-sub:not(#_) {
 html body .saude-ciclo.saude-ciclo-parcial:not(#_),
 html body .saude-legenda-cor.saude-ciclo-parcial:not(#_) { background: #8A93A6; }
 html body .tabela-status .selo-resultado.parcial:not(#_) { color: #C9CEDA; }
+
+/* 28. Comparar no celular: preço da encomenda inteiro numa linha e "Copiar"
+   embaixo (24/12: saía "Co-piar" por cima da coluna do lado). */
+@media screen and (max-width: 640px) {
+  html body .comparar-enc-cell .copiar-preco:not(#_):not(#_) {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    max-width: 100%;
+    white-space: nowrap;
+    hyphens: none;
+    font-size: var(--fs-sm);
+  }
+  html body .comparar-enc-cell .copiar-preco-rotulo:not(#_):not(#_) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
