@@ -324,3 +324,134 @@ encomendas nem as vendas 24 h, o que já foi medido em 30/11 e 05/12.
 | F1 | Pricempire grátis (já ligado) | 0 | 1.000 req/mês | baixo | baixo | preço e anúncios ao vivo; `book` só se vier a contagem |
 | F2 | Steam direto, sonda controlada | 0 | 4 s/req | **alto** | baixo | vendas 24 h oficiais; fila aproximada |
 | F3 | Skinport (vendas da loja) | 0 | 8 req/5 min | baixo | baixo | nada (outra régua) |
+
+---
+
+## Etapa 3 — Plano B recomendado (para o Pedro decidir; nada implementado)
+
+### 3.1 Ordem por custo-benefício
+
+1. **Honestidade sem mudar a nota**, a 1ª publicação, só no site.
+   - O `/status` passa a mostrar "Sem fila (reserva)" e "Parcial (N de M
+     com dado de hoje)" no lugar de "Sucesso".
+   - Com a parada parcial C abaixo de 90% de cobertura, a home e o Ranking
+     ganham um aviso curto ("X de Y itens com preço de hoje").
+   - Custo 0, esforço baixo. Não toca o worker, a nota nem o para-frente.
+2. **R4 + R5**, no worker, com `[restart-worker]`.
+   - R4: nova sonda a cada 6 h com a fonte parada, e ciclo normal na hora
+     se ela voltar.
+   - R5: listagem com mais de 36 h deixa de contar como do dia.
+   - R4 não muda nota nenhuma. R5 só tira dado velho que hoje passa por
+     novo.
+3. **F1, teste grátis**: 1 chamada do Pricempire Trader, para ver se vem
+   `steam` e `steam_buy` com contagem.
+   - Se vier o preço e os anúncios da Steam, vira a 2ª fonte ao vivo de
+     preço e anúncios, antes do Skinstrack na cascata.
+   - Se vier a contagem da fila, `book` volta ao vivo na reserva.
+4. **R3 + R1 + R2**: reserva por item, com fila guardada e vendas pela
+   média.
+   - É o maior ganho: um dia como 22/12 teria nota completa para os itens
+     frescos e `book`/`supply_demand` com idade declarada para o resto.
+   - **Muda a nota dos dias de reserva**: os fatores que hoje saem voltam
+     com dado de dias atrás. Os pesos não mudam.
+   - Proposta: só ligar **depois da leitura do para-frente de ~31/12**, a
+     régua da fila completa, para não contaminar a régua que está sendo
+     medida. E com a régua nova `fila_guardada` separada desde o primeiro
+     dia.
+5. **F2, sonda da Steam**, só com ok explícito: 1 `priceoverview` por dia,
+   dentro do disjuntor.
+   - Com 7 dias sem 429, vale propor o Top 20 (vendas 24 h oficiais).
+   - Com 429, desliga e fica registrado.
+
+### 3.2 Desenho da troca automática (itens 2 a 4 juntos)
+
+Cada **campo de cada item** escolhe a melhor origem disponível, na ordem
+abaixo, e guarda a origem e a idade:
+
+```
+preço / anúncios / maior encomenda
+  1. fonte principal com dado da fonte < 12 h            -> "ao_vivo"
+  2. fonte principal 12-36 h                             -> "ao_vivo" com idade
+  3. 2ª fonte ao vivo (F1, se o teste confirmar)         -> "ao_vivo"
+  4. arquivo diário do mercado (Skinstrack)              -> "do_dia"
+  5. arquivo público (CSGOTrader; só preço)              -> "do_dia"
+  6. ciclo anterior (48 h)                               -> "anterior"
+
+nº de encomendas (fila)
+  1. fonte principal < 36 h                              -> "ao_vivo"
+  2. (F1 steam_buy com contagem, se existir)             -> "ao_vivo"
+  3. livro diário, último dia bom <= 3 dias              -> "guardada" + idade
+  4. nada (fator book sai)                               -> "sem_dado"
+
+vendas do dia
+  1. fonte principal < 36 h (24 h)                       -> "24h"
+  2. média dos últimos 7 dias (livro diário / vendas)    -> "media_7d" + até quando
+  3. nada (supply_demand, liquidity, desconto_curto saem)
+```
+
+Classificação do ciclo, que substitui o atual "50% ou tudo vira reserva":
+
+| Ciclo | Critério | O que acontece |
+|---|---|---|
+| completo | ≥ 90% dos itens com fila "ao_vivo" | normal |
+| parcial | entre 50% e 90% | cada item usa sua cascata; aviso curto |
+| reserva | < 50% | cada item usa sua cascata; aviso da reserva |
+
+Regras que seguem valendo, e as que mudam:
+
+- **Sondas**: a de 5 listagens e o corte em 30 continuam valendo para
+  **parar de gastar crédito**. Não decidem mais o destino do ciclo inteiro.
+  Item já consultado e fresco fica com a fila de hoje.
+- **Top 20**:
+  - Fila "guardada" com 1 dia ou menos e vendas "media_7d" contam como
+    nota completa em `completos_primeiro`.
+  - Com mais de 1 dia, vira "Nota parcial", como hoje.
+  - Esses limites são propostas; o Pedro escolhe.
+- **Para-frente**:
+  - Toda nota calculada com algum campo "guardada" ou "media_7d" vai para
+    a régua `fila_guardada`.
+  - A régua `csmarket_livro_completo` só recebe nota 100% "ao_vivo".
+  - O `reserva.json` passa a guardar a fração de itens ao vivo do ciclo.
+- **Volta da fonte**: R4 faz a nova sonda a cada 6 h. Ao voltar, roda um
+  ciclo normal e o aviso some.
+
+### 3.3 Como o site declara idade e origem, sem nomear fornecedor
+
+As palavras usadas são sempre sobre a **coleta**, nunca sobre a empresa:
+"coleta de hoje", "última coleta com esse dado", "média dos últimos 7
+dias".
+
+- **Página do item** (bloco `#dado-da-nota`, uma frase por campo que não é
+  de hoje):
+  - "Fila de encomendas da coleta de 22/12 (há 2 dias): a de hoje não
+    trouxe esse dado."
+  - "Vendas: média de 312 por dia nos 7 dias até 20/12."
+  - A linha "Nas últimas 24 h: N vendas…" vira "Em média, N vendas por dia
+    (7 dias até 20/12). Fila de 22/12: X encomendas."
+- **Home e Ranking** (aviso, só em parcial ou reserva):
+  - "A coleta de hoje trouxe a fila de encomendas de 35 de 288 itens. Os
+    outros usam a última fila guardada (até 3 dias) e a média de vendas da
+    semana."
+  - O "Saiba mais" diz que a nota desses itens não se compara direto com a
+    de dias completos.
+- **Selo da lista**: o "Nota parcial" de hoje, com a frase da idade no
+  popover (`partials/_selo_dado.html`).
+- **/status**: "Completa", "Parcial — 205 de 288 com dado de hoje" ou "Sem
+  fila (reserva)".
+- **API pública**: os campos novos `origem_*` e `idade_*_h` entram em
+  `_CAMPOS_FORA_DA_API`, para não expor a estratégia. Só sai a data
+  (`coletado_em`), como hoje.
+
+Todo texto novo passa pelo inglês (`i18n_en.py`) e pelos testes de
+tradução.
+
+### 3.4 Decisões que ficam com o Pedro
+
+1. Publicar o item 1 (honestidade no `/status` e aviso da parada parcial)
+   já, sem mexer na nota?
+2. Ligar R4 + R5 no worker (precisa de `[restart-worker]`)?
+3. Gastar 1 chamada grátis do Pricempire para o teste F1?
+4. Os limites de idade: fila guardada até 3 dias, vendas pela média de 7
+   dias, e "guardada com 1 dia ou menos conta como completa no Top 20"?
+5. Ligar R3 + R1 + R2 só depois da leitura do para-frente de ~31/12?
+6. Autorizar ou não a sonda F2 na Steam (1 chamada por dia)?
