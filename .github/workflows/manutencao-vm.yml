@@ -88,7 +88,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-reserva-item, notas-diario]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, simular-reserva-item, notas-diario]
         required: true
 
 permissions:
@@ -155,7 +155,7 @@ jobs:
                 echo "Swap de 4 GB criado e ligado."
               fi
             fi
-            case "$ACAO" in csmarket-*|simular-reserva-item)
+            case "$ACAO" in csmarket-*|simular-reserva-item|simular-atraso)
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
               if [ "$ACAO" = "csmarket-disponivel" ]; then
@@ -222,6 +222,44 @@ jobs:
                 print(d, 'contra', ant[-1], 'n', len(r), 'mesmo ts', ig, 'variacao mediana', round(st.median(r), 1) if r else '-')
             e = [ (n, H(x['ts']), H(x['busca_ts']), x['ask'], x['bid'], x['encomendas'], x['anuncios'], x['vendas_24h']) for n, x in lst.items() if isinstance(x, dict) and not x.get('disponivel') and x.get('ts')]
             for z in sorted(e, key=lambda z: z[2])[-14:]: print(z)
+            "
+                exit 0
+              fi
+              if [ "$ACAO" = "simular-atraso" ]; then
+                # Só leitura (24/12): a nota com o dado que a fonte marca como
+                # atrasado (até 24 h), contra a mesma nota sem fila nem vendas.
+                sudo docker exec -u lodout "$W" nice -n 19 python -c "
+            import statistics as st, time
+            from lodout import fonte_csmarket as f, scan_engine, signals
+            for g in ('record_item_price', 'record_item_volume', 'record_item_supply'):
+                setattr(signals, g, lambda *a, **k: None)
+            def vale(x):
+                if not x.get('ask'): return False
+                if x.get('disponivel'): return True
+                h = (x['busca_ts'] - x['ts']) / 3600 if x.get('ts') else 1e9
+                return 5.75 <= h < 24 and x.get('anuncios') != 0
+            def notas(c, lst):
+                f._CONTEXTO.clear(); f._CONTEXTO.update({**c, 'listagens': lst}); o = {}
+                for n in lst:
+                    try: r = scan_engine.scan_item(n, fonte='csmarket')
+                    except Exception: r = None
+                    if r: o[n] = r['score']
+                return o
+            def dia(d):
+                c = f.contexto_do_dia(d); l = c['listagens']
+                antes = {n: x for n, x in l.items() if x.get('disponivel') and x.get('ask')}
+                agora = {n: {**x, 'disponivel': True} for n, x in l.items() if vale(x)}
+                print(d, 'listagens', len(l), '| aproveitadas antes', len(antes), '| agora', len(agora)); return c, agora
+            def top(x): return sorted(x, key=lambda n: (-x[n], n))[:20]
+            def rel(rot, a, b):
+                com = [n for n in a if n in b]; e = [abs(a[n] - b[n]) for n in com]; A = {n: a[n] for n in com}; B = {n: b[n] for n in com}
+                print(rot, '| itens', len(com), '| diferenca media %.1f' % st.mean(e), '| iguais', sum(v == 0 for v in e), '| ate 5', sum(v <= 5 for v in e), '| mais de 10', sum(v > 10 for v in e), '| top20 em comum', len(set(top(A)) & set(top(B))), flush=True)
+            sem = lambda l: {n: {**x, 'encomendas': None, 'vendas_24h': None} for n, x in l.items()}
+            for d, ref in (('2026-12-07', '2026-12-06'), ('2026-12-22', '2026-12-21')):
+                c, l = dia(d); cr, lr = dia(ref); n = notas(c, l); s = notas(c, sem(l)); r = notas(cr, lr)
+                rel('  dado atrasado x dia normal anterior', n, r); rel('  sem a fila (reserva) x dia normal anterior', s, r); rel('  dado atrasado x sem a fila', n, s)
+                print('  media: atrasado %.1f, sem fila %.1f, dia normal %.1f' % (st.mean(n.values()), st.mean(s.values()), st.mean(r.values())))
+                print('  top20 com o dado atrasado:', [(k, n[k], s.get(k)) for k in top(n)])
             "
                 exit 0
               fi
