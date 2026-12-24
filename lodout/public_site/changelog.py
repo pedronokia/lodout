@@ -13,6 +13,7 @@ ENTRADAS = [
         "itens": [
             "Encomenda sugerida: agora ela só aparece quando revender pelo preço de hoje deixa sobra depois da taxa da Steam, e mostra quanto sobra. Quando a fila já passou desse ponto, o site diz \"não compensa hoje\" e até quanto compensaria pagar. Vale para o Ranking, a página do item, Comparar e Favoritos.",
             "Coleta: quando a fila de encomendas fica indisponível, o site tenta de novo a cada 6 horas e atualiza tudo assim que ela volta, em vez de esperar o dia seguinte. Itens que não vieram são buscados de novo ao longo do dia.",
+            "Coleta: um atraso de algumas horas nos dados não tira mais a fila de encomendas e as vendas do dia das notas. O site usa o último dado de até 24 horas, e a página de cada item mostra a hora dele.",
             "Status: coletas sem a fila de encomendas ou só com parte dos itens deixaram de aparecer como \"Sucesso\", e a página inicial e o Ranking avisam quando a coleta foi parcial.",
             "Conta no celular, em Favoritos: o status \"Agora\" fica embaixo de \"Alertas\", ao lado do preço, e cada cartão ficou mais curto.",
             "Inventário: os botões de baixar a tabela e os dados ficam na mesma linha de \"Baixar:\", sem sublinhado, e \"Excluir minha conta\" deixou de ser o maior botão da página.",
@@ -21,6 +22,7 @@ ENTRADAS = [
         "itens_en": [
             "Suggested buy order: it now only shows up when reselling at today's price leaves money after the Steam fee, and it shows how much. When the queue is already past that point, the site says \"does not pay off today\" and how much would still be worth paying. This covers the Ranking, the item page, Compare and Favorites.",
             "Collection: when the buy order queue is unavailable, the site tries again every 6 hours and updates everything as soon as it is back, instead of waiting for the next day. Items that did not come are fetched again during the day.",
+            "Collection: a delay of a few hours in the data no longer removes the buy order queue and the day's sales from the scores. The site uses the latest data up to 24 hours old, and each item page shows its time.",
             "Status: collections without the buy order queue, or with only some of the items, no longer show as \"Success\", and the home page and the Ranking say when a collection was partial.",
             "Favorites on phones: the \"Now\" status sits under \"Alerts\", next to the price, and each card is shorter.",
             "Inventory: the buttons to download the table and your data sit on the same line as \"Download:\", without underline, and \"Delete my account\" is no longer the biggest button on the page.",

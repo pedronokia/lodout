@@ -373,3 +373,64 @@ def test_faltantes_no_comeco_da_fila_nao_encerram_a_coleta(monkeypatch, fonte, m
     rel = {}
     res = scan_engine.run_full_scan({"Rifles": nomes}, relatorio=rel, falhas=[], fonte=fonte)
     assert [r["name"] for r in res] == ["Tem"] and rel["abortado"] is False
+
+
+# ── `available: false` é idade, não falta de anúncio (24/12) ─────────
+
+H = 3600
+
+
+@pytest.mark.parametrize("horas,disponivel,anuncios,vale", [
+    (1, True, 50, True),      # normal
+    (1, False, 50, False),    # marcado com dado novo: sem anúncio de verdade
+    (7, False, 50, True),     # só atrasado
+    (23, False, 50, True),
+    (25, False, 50, False),   # velho demais para o ciclo
+    (7, False, 0, False),     # atrasado e sem anúncio nenhum
+])
+def test_vale_a_hora_do_dado_e_nao_a_marca_da_fonte(dados, horas, disponivel, anuncios, vale):
+    agora = time.time()
+    lst = _lst(agora, ts=agora - horas * H, disponivel=disponivel, anuncios=anuncios)
+    fc._CONTEXTO.update(ts=agora, cambio=5.0, listagens={"A": lst})
+    page, overview = fc.pagina_e_overview("A")
+    assert (page is not None) is vale
+    assert fc.uteis_no_ciclo(fc._CONTEXTO, ["A"], agora) == int(vale)
+    if vale:
+        # A página do item diz a hora do dado, não a da busca.
+        assert page["coletado_em"] == agora - horas * H
+        assert page["order_book"]["buy_count"] == 600 and overview["volume"] == 30
+
+
+def test_ciclo_com_fonte_atrasada_consulta_todos(dados, monkeypatch):
+    agora = time.time()
+    nomes = [f"I{i}" for i in range(40)]
+    monkeypatch.setattr(fc, "creditos_restantes", lambda: 5000)
+    monkeypatch.setattr(fc, "buscar_vendas", lambda nome, inicio: (200, []))
+    monkeypatch.setattr(fc, "buscar_listagem", lambda nome: (200, {
+        k: v for k, v in _lst(agora, ts=agora - 15 * H, disponivel=False).items()
+        if k != "busca_ts"}))
+    ctx = fc.preparar(nomes, agora)
+    assert fc.fonte_parada() is None
+    assert fc.uteis_no_ciclo(ctx, nomes, agora) == 40
+
+
+def test_itens_que_a_fonte_nao_traz_nao_fazem_ela_parecer_parada(dados, monkeypatch):
+    # A fila do ciclo começa pelos que faltaram ontem.
+    agora = time.time()
+    raros = [f"Raro {i}" for i in range(8)]
+    comuns = [f"I{i}" for i in range(52)]
+    fc.gravar_livro_do_dia({n: _lst(agora - DIA, anuncios=100 + i)
+                            for i, n in enumerate(comuns)}, agora - DIA)
+    pedidos = []
+
+    def busca(nome):
+        pedidos.append(nome)
+        velho = nome.startswith("Raro")
+        return 200, _lst(agora, ts=agora - (9 * DIA if velho else H), disponivel=not velho)
+    monkeypatch.setattr(fc, "buscar_listagem", busca)
+    monkeypatch.setattr(fc, "buscar_vendas", lambda nome, inicio: (200, []))
+    monkeypatch.setattr(fc, "creditos_restantes", lambda: 5000)
+    ctx = fc.preparar(raros + comuns, agora)
+    assert fc.fonte_parada() is None
+    assert sorted(pedidos) == sorted(raros + comuns)
+    assert fc.uteis_no_ciclo(ctx, raros + comuns, agora) == 52

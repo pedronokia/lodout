@@ -244,6 +244,16 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   `fonte_csmarket.uteis_no_ciclo` (dado da fonte de menos de 24 h), e fonte
   externa só encerra cedo se o resto da lista também não tem dado
   (`scan_engine._fonte_tem_dado`).
+  **`available: false` é atraso, não falta de anúncio (24/12, ok do
+  usuário).** A API marca assim todo item que o mercado não atualiza há 6 h
+  e manda o corpo completo; o código jogava isso fora (07, 22 e 24/12
+  perderam a fila com dado de 7 a 24 h). Agora vale a hora do dado:
+  `fonte_csmarket.tem_preco` (marcado com dado de menos de 6 h = sem anúncio
+  de verdade) e `_UTIL_H` (24 h), a mesma régua dos dois freios, da reserva
+  e de `pagina_e_overview`; `sondar_volta` segue pedindo 12 h. Nunca filtre
+  por `disponivel` direto. Os freios testam primeiro a amostra de itens que
+  a fonte costuma trazer (`_ordem_com_teste`), e não os que faltaram ontem.
+  Parada longa (17-20/12, dado de mais de 36 h) segue indo para a reserva.
   Pricempire (plano grátis) testado em 24/12: só Buff163 e Skins, sem
   Mercado da Steam nem número de encomendas; não serve de reserva.
 - **Encomenda sempre com a taxa (24/12, pedido do usuário: "precisa ser

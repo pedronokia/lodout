@@ -63,9 +63,13 @@ _TIMEOUT_S = 60.0
 # Sondagem (08/12): em 07/12 a fonte congelou e o ciclo pagou ~280
 # listagens antes de cair para a reserva. Agora as `_SONDA_N` primeiras
 # listagens pagas do ciclo servem de teste: se nenhuma vier com preço e
-# dado da fonte com menos de `_SONDA_FRESCO_H`, o resto não é consultado.
+# dado da fonte com menos de `_UTIL_H`, o resto não é consultado.
 _SONDA_N = 5
 _SONDA_FRESCO_H = 12.0
+# Hora do dado, na FONTE, até a qual a listagem ainda serve ao ciclo de 24 h
+# (24/12, ok do usuário). É a mesma régua dos dois freios e da reserva; a
+# volta antecipada (`sondar_volta`) segue pedindo dado de `_SONDA_FRESCO_H`.
+_UTIL_H = 24.0
 # 2º freio (22/12): a fonte pode parar só em parte. Em 22/12, das 287
 # listagens guardadas, 35 tinham preço e 252 vinham `available: false`
 # (dado de 1 a 3 dias atrás); como 1 das 5 sondas veio fresca, o ciclo pagou
@@ -420,11 +424,35 @@ def calibrar(nomes: "list[str]") -> dict:
 
 # ── Preparar o ciclo ─────────────────────────────────────────────────
 
+# `available: false` não é "sem anúncio": a API marca assim todo item que o
+# mercado não atualiza há 6 horas, e manda o corpo completo (preço,
+# encomendas e vendas do dia). Até 24/12 isso era jogado fora: em 07, 22 e
+# 24/12 a coleta perdeu a fila com o dado da fonte ali, de 7 a 24 h. Agora
+# vale a hora do dado. Marcado com dado de MENOS de 6 h é outra coisa: o
+# item está sem anúncio de verdade. (0,25 h de folga: a hora da fonte anda de
+# 15 em 15 min.)
+_MARCA_ATRASO_H = 5.75
+
+
+def tem_preco(lst: "dict | None", agora: "float | None" = None) -> bool:
+    """A listagem traz preço de verdade, mesmo que a fonte a marque como
+    atrasada? Não diz se o dado é novo: para isso, `listagem_fresca`.
+    `agora` só vale para a listagem que ainda não tem `busca_ts`."""
+    if not lst or not lst.get("ask"):
+        return False
+    if lst.get("disponivel"):
+        return True
+    ts, busca = lst.get("ts"), lst.get("busca_ts") or agora
+    return (isinstance(ts, (int, float)) and isinstance(busca, (int, float))
+            and lst.get("anuncios") != 0
+            and float(busca) - float(ts) >= _MARCA_ATRASO_H * 3600)
+
+
 def listagem_fresca(lst: "dict | None", agora: float,
                     horas: float = _SONDA_FRESCO_H) -> bool:
     """Listagem com preço e com dado da fonte de menos de `horas`. Sem a
     hora da fonte, vale o `disponivel` (a API sempre a mandou até aqui)."""
-    if not lst or not lst.get("disponivel") or not lst.get("ask"):
+    if not tem_preco(lst, agora):
         return False
     ts = lst.get("ts")
     return not isinstance(ts, (int, float)) or agora - float(ts) < horas * 3600
@@ -462,13 +490,29 @@ def _amostra_da_sonda(agora: float) -> "list[str]":
                 lst = json.loads(dados) or {}
             except ValueError:
                 continue
-            if lst.get("disponivel") and lst.get("ask"):
+            if tem_preco(lst):
                 anuncios[nome] = max(anuncios.get(nome, 0.0), _num(lst.get("anuncios")) or 0.0)
     finally:
         conn.close()
     maiores = sorted(anuncios, key=lambda n: (-anuncios[n], n))[:_SONDA_N * 5]
     passo = max(1, len(maiores) // _SONDA_N)
     return maiores[::passo][:_SONDA_N]
+
+
+def _ordem_com_teste(nomes: "list[str]", agora: float) -> "list[str]":
+    """Os mesmos `nomes`, com os que decidem os freios na frente: a amostra
+    de itens que a fonte costuma trazer e depois um de cada trecho da lista.
+    A fila do ciclo começa pelos que faltaram ontem, e entre eles estão os que
+    a fonte quase nunca traz: eles sozinhos faziam a fonte parecer parada."""
+    if len(nomes) <= _CORTE_N:
+        return nomes
+    na_lista = set(nomes)
+    frente = [n for n in _amostra_da_sonda(agora) if n in na_lista]
+    if not frente:
+        return nomes
+    frente += [n for n in nomes[::max(1, len(nomes) // _CORTE_N)] if n not in frente]
+    ja = set(frente)
+    return frente + [n for n in nomes if n not in ja]
 
 
 def sondar_volta(agora: "float | None" = None) -> bool:
@@ -551,6 +595,8 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
             orcamento = 0
         else:
             orcamento = max(0, resta - _RESERVA)
+        if com_freio and com_historico:
+            nomes = _ordem_com_teste(nomes, agora)
         for nome in nomes:
             if orcamento <= 0:
                 break
@@ -566,7 +612,7 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
                     gastos["listagens"] += 1
                     if com_freio and sonda["feitas"] < _SONDA_N:
                         sonda["feitas"] += 1
-                        sonda["frescas"] += listagem_fresca(lst, agora)
+                        sonda["frescas"] += listagem_fresca(lst, agora, _UTIL_H)
                         ts = lst.get("ts")
                         if isinstance(ts, (int, float)):
                             sonda["mais_novo"] = max(sonda["mais_novo"] or 0.0, float(ts))
@@ -579,7 +625,7 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
                             break
                     if com_freio and corte["feitas"] < _CORTE_N:
                         corte["feitas"] += 1
-                        corte["frescas"] += listagem_fresca(lst, agora)
+                        corte["frescas"] += listagem_fresca(lst, agora, _UTIL_H)
                         if (corte["feitas"] == _CORTE_N
                                 and corte["frescas"] < RESERVA_FRACAO_MIN * _CORTE_N):
                             parada = parcial = True
@@ -674,15 +720,20 @@ def _arq_reserva() -> Path:
     return _pasta() / "reserva.json"
 
 
+def _serve_ao_ciclo(lst: "dict | None", ctx: "dict | None") -> bool:
+    """A listagem marcada como atrasada pela fonte só entra com dado de até
+    `_UTIL_H` horas; a disponível entra como sempre entrou."""
+    if not tem_preco(lst):
+        return False
+    return bool(lst.get("disponivel")) or listagem_fresca(
+        lst, float((ctx or {}).get("ts") or time.time()), _UTIL_H)
+
+
 def disponiveis(ctx: "dict | None", nomes) -> int:
     """Quantos dos `nomes` têm preço utilizável no contexto do ciclo."""
     lst = (ctx or {}).get("listagens") or {}
     return sum(1 for n in nomes
-               if (lst.get(n) or {}).get("disponivel") and (lst.get(n) or {}).get("ask"))
-
-
-# Hora do dado, na FONTE, até a qual a listagem ainda serve ao ciclo de 24 h.
-_UTIL_H = 24.0
+               if _serve_ao_ciclo(lst.get(n), ctx))
 
 
 def uteis_no_ciclo(ctx: "dict | None", nomes, agora: "float | None" = None) -> int:
@@ -767,7 +818,7 @@ def filas_guardadas(agora: float) -> "dict[str, tuple[float, int]]":
         except ValueError:
             continue
         n, ts = _num(lst.get("encomendas")), _num(lst.get("ts")) or _num(busca)
-        if (not lst.get("disponivel") or n is None or n <= 0 or not ts
+        if (not tem_preco(lst) or n is None or n <= 0 or not ts
                 or ts < limite or ts > agora + 3600):
             continue
         if nome not in out or ts > out[nome][0]:
@@ -833,7 +884,7 @@ def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":
     ctx = _CONTEXTO
     lst = (ctx.get("listagens") or {}).get(name)
     c = ctx.get("cambio")
-    if not lst or not c or not lst.get("disponivel") or not lst.get("ask"):
+    if not c or not _serve_ao_ciclo(lst, ctx):
         return None, None
     menor = round(lst["ask"] * c, 2)
     lance = round(lst["bid"] * c, 2) if lst.get("bid") else None
