@@ -93,7 +93,8 @@ def scan_item(name: str, category: str | None = None,
              fonte: str = "ambas",
              fator_preco: "float | None" = None,
              ritmo: float = 1.0,
-             persistir_historico: bool = True) -> dict | None:
+             persistir_historico: bool = True,
+             volume_history: "list[dict] | None" = None) -> dict | None:
     """Avalia um item: preço, veredito, score + breakdown, riscos.
 
     `category` alimenta a exclusão de `pump_risk` por evento da Valve
@@ -221,7 +222,9 @@ def scan_item(name: str, category: str | None = None,
     # manual _SKIN_TO_CASE nao cobre, sem sobrescrever o que ja' cobre.
     cs = cases.case_status(name, collection=meta.get("collection"))
     is_cont = cases.is_container(name)
-    vol_hist = signals.load_item_volume(name) if persistir_historico else []
+    # `volume_history` vem do replay: a série guardada, só até o dia da nota.
+    vol_hist = (volume_history if volume_history is not None
+                else signals.load_item_volume(name) if persistir_historico else [])
 
     # CSMarketAPI (30/11): a fonte dá a quantidade à venda de toda skin, e
     # "Muito mais à venda do que se vende (-10)" caía em 270 de 273 itens.

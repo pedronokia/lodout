@@ -156,6 +156,21 @@ def gravar_livro_do_dia(listagens: dict, agora: "float | None" = None) -> int:
         conn.close()
 
 
+def historico_dias() -> float:
+    """De quantos em quantos dias o histórico de vendas renova. Padrão 7;
+    `LODOUT_CSMARKET_HIST_DIAS=2` (24/12, DESLIGADO) renova mais cedo, só com a
+    sobra do mês. Muda a nota: só liga com o ok do usuário."""
+    try:
+        dias = float(ambiente("CSMARKET_HIST_DIAS", "") or _HIST_RENOVA_DIAS)
+    except ValueError:
+        return _HIST_RENOVA_DIAS
+    return min(_HIST_RENOVA_DIAS, max(1.0, dias)) if dias == dias else _HIST_RENOVA_DIAS
+
+
+def historico_frequente() -> bool:
+    return historico_dias() < _HIST_RENOVA_DIAS
+
+
 def contexto_do_dia(dia: str) -> "dict | None":
     """Contexto no formato de `preparar`, mas de um dia passado, para o
     replay: {ts, cambio, listagens} com a listagem mais recente daquele dia.
@@ -181,7 +196,9 @@ def contexto_do_dia(dia: str) -> "dict | None":
     cambio = estado.get("cambio_ultimo")
     if not isinstance(cambio, (int, float)) or cambio <= 0:
         return None
-    return {"ts": ts, "cambio": cambio, "listagens": listagens}
+    # `replay_dia`: `pagina_e_overview` só usa vendas de antes deste dia (24/12:
+    # o replay lia também as vendas de depois da nota).
+    return {"ts": ts, "cambio": cambio, "listagens": listagens, "replay_dia": dia}
 
 
 def _ler_estado() -> dict:
@@ -557,6 +574,42 @@ def _carregar_listagens() -> dict:
     return dados if isinstance(dados, dict) else {}
 
 
+def _renovar_historico(nome: str, agora: float) -> "tuple[int, bool]":
+    """(status, gravou). Busca as vendas desde 3 dias antes do último dia
+    guardado (tudo, no item novo). 1 crédito."""
+    ultimo = _ultimo_dia(nome)
+    inicio = (time.strftime("%Y-%m-%d", time.gmtime(_dia_ts(ultimo) - 3 * 86400))
+              if ultimo else _HIST_INICIO)
+    status, dias = buscar_vendas(nome, inicio)
+    time.sleep(_PAUSA_S)
+    if status == 429 or dias is None:
+        return status, False
+    gravar_vendas(nome, dias, agora)
+    return status, True
+
+
+def _renovar_historicos_cedo(nomes: "list[str]", agora: float) -> int:
+    """Renova antes dos 7 dias os históricos de `historico_dias()` ou mais, do
+    mais velho para o mais novo. Roda depois da coleta e só com a sobra do
+    mês: nunca tira crédito das listagens nem da renovação semanal."""
+    from lodout import precos_lojas
+    # 1 h de folga: o ciclo de 24 h não pode empurrar "2 dias" para 3.
+    corte = agora - historico_dias() * 86400 + 3600
+    buscas = _buscas()
+    vencidos = sorted((n for n in nomes if n in buscas and float(buscas[n]) <= corte),
+                      key=lambda n: float(buscas[n]))
+    verba = precos_lojas.sobra_do_mes() if vencidos else 0
+    feitos = 0
+    for nome in vencidos:
+        if feitos >= verba:
+            break
+        status, gravou = _renovar_historico(nome, agora)
+        if status == 429:
+            break
+        feitos += gravou
+    return feitos
+
+
 def preparar(nomes: "list[str]", agora: "float | None" = None,
              gastar: bool = True, renovar_h: "float | None" = None,
              com_historico: bool = True,
@@ -644,17 +697,16 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
             if (com_historico and orcamento > 0
                     and agora - float(buscas.get(nome) or 0)
                     >= _HIST_RENOVA_DIAS * 86400):
-                ultimo = _ultimo_dia(nome)
-                inicio = (time.strftime("%Y-%m-%d", time.gmtime(_dia_ts(ultimo) - 3 * 86400))
-                          if ultimo else _HIST_INICIO)
-                status, dias = buscar_vendas(nome, inicio)
-                time.sleep(_PAUSA_S)
+                status, gravou = _renovar_historico(nome, agora)
                 if status == 429:
                     break
-                if dias is not None:
-                    gravar_vendas(nome, dias, agora)
+                if gravou:
                     orcamento -= 1
                     gastos["historicos"] += 1
+        else:
+            # Só com a lista toda percorrida (sem 429, sem fonte parada).
+            if com_historico and historico_frequente():
+                gastos["historicos"] += _renovar_historicos_cedo(nomes, agora)
         _gravar_json(_arq_listagens(), listagens)
         _logger.info("CSMarketAPI: %s", gastos)
     estado = _ler_estado()
@@ -968,7 +1020,8 @@ def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":
         livro["best_bid"] = lance
         livro["spread"] = round(menor - lance, 2)
     hist = [{"time": _dia_ts(d), "price_median": round(m * c, 4), "purchases": v}
-            for d, m, v in vendas(name)]
+            for d, m, v in vendas(name)
+            if not ctx.get("replay_dia") or d < ctx["replay_dia"]]
     from lodout import scan_engine
     copia = scan_engine._ler_pagina_guardada(name)
     meta = dict((copia[1].get("meta") if copia else None) or {})

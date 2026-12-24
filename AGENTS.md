@@ -256,6 +256,14 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   Parada longa (17-20/12, dado de mais de 36 h) segue indo para a reserva.
   Pricempire (plano grátis) testado em 24/12: só Buff163 e Skins, sem
   Mercado da Steam nem número de encomendas; não serve de reserva.
+- **Nota mais estável, DESLIGADA (24/12; `lodout/nota_estavel.py`, plano
+  em `plans/pending/resiliencia-coleta.md`, Etapa 5).** Medido: a nota usa um
+  histórico de vendas de até 7+ dias de atraso (erro médio de ~13 pontos em
+  15/12) e o spread de um instante só. `LODOUT_NOTA_ESTAVEL=1` (spread mediano
+  de 3 dias, histórico completado pela listagem diária, tendência por médias)
+  e `LODOUT_CSMARKET_HIST_DIAS=2` (histórico a cada 2 dias, só com a sobra do
+  mês). Nenhum peso muda, mas as notas e o Top 20 mudam muito: só com o ok do
+  usuário, depois da leitura de ~31/12. Fotos na régua `nota_estavel`.
 - **Encomenda sempre com a taxa (24/12, pedido do usuário: "precisa ser
   vantajoso essa revenda, levando em consideração as taxas da Steam
   sempre"; substitui a escolha de 17/11).** `encomenda.sugestao` só devolve

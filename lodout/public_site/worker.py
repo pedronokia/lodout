@@ -758,7 +758,8 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                     fonte_csmarket.registrar_reserva(ts_foto, por_item=True)
                 except OSError:
                     _logger.warning("hora da reserva por item não gravada", exc_info=True)
-            elif fonte == "csmarket" and nota_estavel.ligada():
+            elif fonte == "csmarket" and (
+                    nota_estavel.ligada() or fonte_csmarket.historico_frequente()):
                 try:
                     fonte_csmarket.registrar_nota_estavel(ts_foto)
                 except OSError:

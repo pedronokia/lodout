@@ -576,6 +576,16 @@ histórico até a véspera.
 - Limites: três dias de dezembro; a referência é "histórico em dia", não
   "acertou o preço".
 
-Cuidado antes de usar `replay_liquidez.notas_do_dia` em 31/12: ele lê o
-histórico inteiro (inclusive dias depois da nota) e grava preço/volume por
-item (`persistir_historico` padrão). Corrigir os dois antes do experimento.
+### 5.2 — Histórico a cada 2 dias (DESLIGADO) e replay corrigido (24/12)
+
+- `LODOUT_CSMARKET_HIST_DIAS=2` renova o histórico a cada 2 dias, do mais
+  velho para o mais novo, depois da coleta e só com `sobra_do_mes`: não tira
+  crédito das listagens. Fonte parada ou 429: nada. Custo ~3.100 créditos/mês
+  a mais, que saem da verba dos preços das lojas. Fotos na régua
+  `nota_estavel`.
+- `replay_liquidez.notas_do_dia` só lê vendas até a véspera e volume até o
+  dia, e não grava nada. O histórico entra em dia (sem o atraso semanal).
+- Para ligar, com o ok do usuário e depois da leitura de ~31/12:
+  `LODOUT_NOTA_ESTAVEL=1` e `LODOUT_CSMARKET_HIST_DIAS=2` no worker
+  (`docker-compose.oracle.yml`) + `[restart-worker]`. Ligar na virada do mês
+  de créditos e conferir `sobra` no `/admin/saude`.

@@ -40,10 +40,17 @@ def notas_do_dia(dia: str, nomes: "list[str]",
     `categoria_por_nome` alimenta `pump_risk` por evento da Valve (mesma
     `category` que o worker passa). `regua` é uma das `REGUAS` (ou None para
     o comportamento atual, V0). Itens sem dado naquele dia ficam de fora,
-    como acontece ao vivo."""
+    como acontece ao vivo.
+
+    Só usa o que já existia no dia (24/12): vendas até a véspera e a série de
+    volume até o fim do dia. Não grava nada. O histórico entra em dia, sem o
+    atraso de até 7 dias da renovação semanal; por isso a nota pode diferir da
+    que o site mostrou."""
     ctx = fonte_csmarket.contexto_do_dia(dia)
     if not ctx:
         return {}
+    contexto_antes = dict(fonte_csmarket._CONTEXTO)
+    fim_do_dia = _dia_ts(dia) + 86400
     fonte_csmarket._CONTEXTO.clear()
     fonte_csmarket._CONTEXTO.update(ctx)
     anterior = signals._REGUA_LIQUIDEZ
@@ -55,13 +62,17 @@ def notas_do_dia(dia: str, nomes: "list[str]",
             try:
                 r = scan_engine.scan_item(
                     nome, category=(categoria_por_nome or {}).get(nome),
-                    fonte="csmarket")
+                    fonte="csmarket", persistir_historico=False,
+                    volume_history=[v for v in signals.load_item_volume(nome)
+                                    if float(v.get("ts") or 0) < fim_do_dia])
             except Exception:
                 continue
             if r:
                 out[nome] = r
     finally:
         signals._REGUA_LIQUIDEZ = anterior
+        fonte_csmarket._CONTEXTO.clear()
+        fonte_csmarket._CONTEXTO.update(contexto_antes)
     return out
 
 
