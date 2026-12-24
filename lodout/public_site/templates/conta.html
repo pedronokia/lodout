@@ -160,7 +160,7 @@
       <p class="conta-mostrando" data-conta-mostrando role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
     {# Celular com lista longa: depois de rolar, volta à busca (conta.js). #}
-    <button type="button" class="botao-topo botao-ir-busca" data-ir-busca hidden>{{ icone("lupa") }}<span>{{ t('Buscar') }}</span></button>
+    <button type="button" class="botao-topo botao-ir-busca" data-ir-busca hidden>{{ icone("lupa") }}<span>{{ t('Buscar no inventário') }}</span></button>
     {% endif %}
     {# Para iniciantes: o que cada coluna quer dizer (2026-11-15). #}
     <details class="como-ler" aria-expanded="false" hidden>
@@ -246,12 +246,12 @@
         <div class="conta-insp-metas">
           <div class="conta-insp-meta-linha">
             <span class="conta-insp-meta-rotulo">{{ t('Empate (0%)') }}</span>
-            <strong class="conta-insp-meta-val" data-insp-empate>—</strong>
+            <strong class="conta-insp-meta-val" data-insp-empate data-sem-valor="{{ t('informe quanto pagou') }}">—</strong>
             <button type="button" class="conta-insp-copiar" data-insp-copiar="empate">{{ t('Copiar') }}</button>
           </div>
           <div class="conta-insp-meta-linha">
             <span class="conta-insp-meta-rotulo" data-insp-meta-rotulo>{{ t('Lucrar {pct}%', pct=meta_lucro) }}</span>
-            <strong class="conta-insp-meta-val" data-insp-alvo>—</strong>
+            <strong class="conta-insp-meta-val" data-insp-alvo data-sem-valor="{{ t('informe quanto pagou') }}">—</strong>
             <button type="button" class="conta-insp-copiar" data-insp-copiar="alvo">{{ t('Copiar') }}</button>
           </div>
         </div>

@@ -434,7 +434,10 @@
       var ultimoY = window.scrollY;
       var mostrarIrBusca = function () {
         var y = window.scrollY;
-        if (ferramentas.getBoundingClientRect().bottom > 0) irBusca.hidden = true;
+        // Depois do último item (painel, rodapé) ele só cobriria o texto.
+        var grade = document.querySelector("[data-conta-grade]");
+        var fimDaLista = grade && grade.offsetParent ? grade.getBoundingClientRect().bottom : window.innerHeight;
+        if (ferramentas.getBoundingClientRect().bottom > 0 || fimDaLista < window.innerHeight - 120) irBusca.hidden = true;
         else if (y < ultimoY - 4) irBusca.hidden = false;
         else if (y > ultimoY + 4) irBusca.hidden = true;
         if (Math.abs(y - ultimoY) > 4) ultimoY = y;
@@ -1628,8 +1631,16 @@
     var botoesCopiar = celVenda ? celVenda.querySelectorAll(".copiar-preco") : [];
     var txtEmp = botoesCopiar[0] ? (botoesCopiar[0].getAttribute("data-copiar-preco") || botoesCopiar[0].textContent.trim()) : "";
     var txtAlv = botoesCopiar[1] ? (botoesCopiar[1].getAttribute("data-copiar-preco") || botoesCopiar[1].textContent.trim()) : "";
-    if (elEmpate) elEmpate.textContent = txtEmp ? (txtEmp.indexOf("R$") === 0 ? txtEmp : "R$ " + txtEmp) : "—";
-    if (elAlvo) elAlvo.textContent = txtAlv ? (txtAlv.indexOf("R$") === 0 ? txtAlv : "R$ " + txtAlv) : "—";
+    // Sem valor pago não há conta a copiar (24/12: aparecia "R$ —" com o
+    // botão "Copiar" ao lado): diz o que falta e esconde o botão.
+    [[elEmpate, txtEmp, "empate"], [elAlvo, txtAlv, "alvo"]].forEach(function (p) {
+      if (!p[0]) return;
+      var tem = /\d/.test(p[1]);
+      p[0].textContent = tem ? (p[1].indexOf("R$") === 0 ? p[1] : "R$ " + p[1]) : (p[0].getAttribute("data-sem-valor") || "—");
+      p[0].classList.toggle("sem-valor", !tem);
+      var botao = insp.querySelector('[data-insp-copiar="' + p[2] + '"]');
+      if (botao) botao.hidden = !tem;
+    });
 
     var formAnunc = tr.querySelector("form.form-anunciado");
     var cbAnunc = formAnunc ? formAnunc.querySelector('input[type="checkbox"]') : null;

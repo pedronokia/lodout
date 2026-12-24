@@ -28,3 +28,18 @@ def test_altura_reservada_nao_vale_para_a_largura():
     from lodout import public_site
     css = (Path(public_site.__file__).parent / "static" / "style.css").read_text(encoding="utf-8")
     assert re.findall(r"contain-intrinsic-size:\s*(?:auto\s+)?\d+px\s*;", css) == []
+
+
+def test_conta_botao_da_busca_e_painel_sem_valor():
+    """24/12 (vídeo do usuário): a pílula da busca virava uma faixa por cima
+    dos itens, e o painel oferecia copiar "R$ —"."""
+    from pathlib import Path
+
+    from lodout import public_site
+    raiz = Path(public_site.__file__).parent
+    css = (raiz / "static" / "style.css").read_text(encoding="utf-8")
+    assert ".botao-ir-busca { width: 100%" not in css
+    js = (raiz / "static" / "conta.js").read_text(encoding="utf-8")
+    assert "botao.hidden = !tem" in js
+    html = (raiz / "templates" / "conta.html").read_text(encoding="utf-8")
+    assert html.count("data-sem-valor=") == 2

@@ -14267,7 +14267,6 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   .conta-filtro { flex: 0 0 auto; }
   .conta-ordem { width: 100%; }
   .conta-ordem select { width: 100%; }
-  .botao-ir-busca { width: 100%; justify-content: center; }
   .como-ler > summary { width: 100%; justify-content: center; }
   .conta-tabela-wrap { border: none; border-radius: 0; background: transparent; }
   .tabela-conta th,
@@ -38252,4 +38251,34 @@ html body .tabela-status .selo-resultado.parcial:not(#_) { color: #C9CEDA; }
     padding: 0;
     border: 0;
   }
+}
+
+/* 29. Conta no celular (24/12, vídeo do usuário). O botão que volta à busca
+   é uma pílula no canto: com `width: 100%` virava uma faixa torta por cima
+   dos itens. */
+@media screen and (max-width: 640px) {
+  html body .botao-topo.botao-ir-busca:not([hidden]):not(#_) {
+    display: inline-flex;
+    left: auto;
+    right: 16px;
+    width: auto;
+    height: 44px;
+    padding: 0 16px 0 13px;
+    border-radius: var(--raio);
+  }
+  /* O Safari sobe a barra dele aos poucos e, nesse meio-tempo, a página
+     aparecia embaixo do menu: a sombra sólida prolonga o fundo do menu. */
+  html body .nav-inferior:not(#_) {
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.45), 0 90px 0 0 var(--surface-escura);
+  }
+}
+html body.pagina-conta .conta-insp-meta-val.sem-valor:not(#_) {
+  color: var(--text-muted);
+  font-family: inherit;
+  font-weight: 500;
+}
+html body.pagina-conta .conta-insp-copiar[hidden]:not(#_) { display: none; }
+/* No computador a busca do inventário tem o atalho "/": sem a pílula. */
+@media (min-width: 641px) {
+  html body .botao-topo.botao-ir-busca:not(#_) { display: none; }
 }
