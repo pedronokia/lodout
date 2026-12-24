@@ -445,13 +445,23 @@ dias".
 Todo texto novo passa pelo inglês (`i18n_en.py`) e pelos testes de
 tradução.
 
-### 3.4 Decisões que ficam com o Pedro
+### 3.4 O que foi feito em 24/12
 
-1. Publicar o item 1 (honestidade no `/status` e aviso da parada parcial)
-   já, sem mexer na nota?
-2. Ligar R4 + R5 no worker (precisa de `[restart-worker]`)?
-3. Gastar 1 chamada grátis do Pricempire para o teste F1?
-4. Os limites de idade: fila guardada até 3 dias, vendas pela média de 7
-   dias, e "guardada com 1 dia ou menos conta como completa no Top 20"?
-5. Ligar R3 + R1 + R2 só depois da leitura do para-frente de ~31/12?
-6. Autorizar ou não a sonda F2 na Steam (1 chamada por dia)?
+O Pedro pediu para implementar. No branch, com testes:
+
+- **R4** (volta antecipada): `fonte_csmarket.sondar_volta`.
+- **Novo: rodada dos faltantes** para o dia parcial: `worker.rodada_faltantes`.
+- **/status honesto e aviso de coleta parcial.**
+- **R1 + R2 + R3 + R5 juntos, DESLIGADOS** (`LODOUT_RESERVA_POR_ITEM`).
+  Correção: R5 também muda nota (o item de dado velho passa a ser
+  completado), então ficou atrás da mesma chave, não junto do R4.
+- **F1 (Pricempire): descartado.** Uma chamada de teste: 49.709 itens, só
+  os fornecedores `buff163` e `skins`. Sem Mercado da Steam.
+- **F2 (sonda na Steam): não feita**, não autorizada.
+
+@@SIM@@
+
+### 3.5 O que fica com o Pedro
+
+1. Publicar (precisa de `[restart-worker]`).
+2. Ligar a reserva por item, depois da leitura de ~31/12.

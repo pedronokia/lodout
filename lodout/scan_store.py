@@ -160,6 +160,9 @@ def resultado_do_ciclo(ciclo: "dict | None") -> str:
     if c.get("reserva"):
         return "reserva"
     alvos, itens = c.get("alvos"), c.get("itens")
+    # Preço "novo" com dado da fonte de ontem não é coleta completa (16/12).
+    if isinstance(c.get("do_dia"), (int, float)) and isinstance(itens, (int, float)):
+        itens = min(itens, c["do_dia"])
     if alvos and isinstance(itens, (int, float)) and itens < PARCIAL_FRACAO * alvos:
         return "parcial"
     return "ok"

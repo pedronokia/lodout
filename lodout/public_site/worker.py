@@ -524,6 +524,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
     fonte, fator_preco = _fonte_do_ciclo(historico_ciclos)
     reserva = False
     por_item = 0
+    do_dia = None
     if fonte == "pagina":
         _logger.info("Modo 1 requisição por item (fator de preço %s)",
                      fator_preco)
@@ -569,6 +570,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         prioridade = _prioridade_do_scan_anterior()
         ordem.sort(key=lambda n: prioridade.get(n, 0.0))
         ctx_cm = fonte_csmarket.preparar(ordem)
+        do_dia = fonte_csmarket.do_dia(ctx_cm, ordem)
         # Reserva por item (24/12): desligada por padrão. Muda a nota dos
         # itens sem listagem fresca; só liga com o ok do usuário.
         if ctx_sk and fonte_csmarket.reserva_por_item_ligada():
@@ -791,6 +793,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                 "encerrou_por_429": bool(relatorio.get("encerrou_por_429")),
                 "fonte": fonte,
                 "reserva": reserva,
+                "do_dia": do_dia,
                 "completados_por_item": 0 if reserva else por_item,
                 "em_espera": em_espera,
                 "comparacao_fontes": relatorio.get("comparacao_fontes"),

@@ -583,7 +583,7 @@ TEXTOS: "dict[str, str]" = {
     'A página de cada item mostra a hora do preço. O site tenta buscar os que faltam ao longo do dia, e o aviso some quando eles voltarem.': "Each item's page shows the time of its price. The site tries to fetch the missing ones during the day, and this notice goes away once they are back.",
     'Sem a fila de encomendas': 'No buy order queue',
     'Parcial': 'Partial',
-    'Incompleta: preços novos, mas sem a fila de encomendas ou só para parte dos itens': 'Incomplete: new prices, but without the buy order queue or only for some of the items',
+    'Incompleta: sem a fila de encomendas ou com dado novo só para parte dos itens': 'Incomplete: without the buy order queue, or with new data for only some of the items',
     'Preço de hoje. A fila de encomendas é a última que o site contou ({quando}) e as vendas são a média dos últimos 7 dias.': "Today's price. The buy order queue is the last one the site counted ({quando}) and sales are the average of the last 7 days.",
     '{n} com encomenda que compensa depois da taxa': '{n} with a buy order that pays off after the fee',
     'Nenhuma encomenda compensa hoje depois da taxa da Steam': 'No buy order pays off today after the Steam fee',

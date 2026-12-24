@@ -111,7 +111,7 @@
       <div class="saude-ciclos-eixo" aria-hidden="true"><span>{{ t('Mais antiga') }}</span><span>{{ t('Mais recente') }}</span></div>
       <ul class="saude-ciclos-legenda">
         <li><span class="saude-legenda-cor saude-ciclo-ok" aria-hidden="true"></span>{{ t('Sucesso: preços novos no site') }}</li>
-        {% if ciclos|selectattr('resultado', 'in', ['reserva', 'parcial'])|list %}<li><span class="saude-legenda-cor saude-ciclo-parcial" aria-hidden="true"></span>{{ t('Incompleta: preços novos, mas sem a fila de encomendas ou só para parte dos itens') }}</li>{% endif %}
+        {% if ciclos|selectattr('resultado', 'in', ['reserva', 'parcial'])|list %}<li><span class="saude-legenda-cor saude-ciclo-parcial" aria-hidden="true"></span>{{ t('Incompleta: sem a fila de encomendas ou com dado novo só para parte dos itens') }}</li>{% endif %}
         <li><span class="saude-legenda-cor saude-ciclo-falha" aria-hidden="true"></span>{{ t('Sem preços novos: a coleta rodou, mas o site seguiu com os preços guardados') }}</li>
       </ul>
       {% else %}

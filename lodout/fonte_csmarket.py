@@ -681,6 +681,15 @@ def disponiveis(ctx: "dict | None", nomes) -> int:
                if (lst.get(n) or {}).get("disponivel") and (lst.get(n) or {}).get("ask"))
 
 
+def do_dia(ctx: "dict | None", nomes, agora: "float | None" = None) -> int:
+    """Quantos dos `nomes` têm dado da FONTE de menos de `_RENOVA_H` horas.
+    Em 16/12 a coleta fechou com 265 itens, todos com o dado de 15/12 05:15:
+    a fonte estava parada e a listagem guardada ainda servia."""
+    agora = time.time() if agora is None else agora
+    lst = (ctx or {}).get("listagens") or {}
+    return sum(1 for n in nomes if listagem_fresca(lst.get(n), agora, _RENOVA_H))
+
+
 def dado_mais_novo(ctx: "dict | None") -> "float | None":
     """Hora (da fonte) do dado mais recente entre as listagens do ciclo."""
     tss = [float(l["ts"]) for l in ((ctx or {}).get("listagens") or {}).values()

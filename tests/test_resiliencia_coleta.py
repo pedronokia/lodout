@@ -172,6 +172,18 @@ def test_resultado_do_ciclo():
     assert r({"sucesso": False, "itens": 0, "alvos": 288}) == "falha"
     assert r({"sucesso": True, "itens": 100}) == "ok"  # ciclo antigo, sem alvos
     assert r(None) == "falha"
+    # 16/12: 265 itens "novos", todos com o dado da fonte de ontem.
+    assert r({"sucesso": True, "itens": 280, "alvos": 288, "do_dia": 0}) == "parcial"
+    assert r({"sucesso": True, "itens": 280, "alvos": 288, "do_dia": 275}) == "ok"
+    assert r({"sucesso": True, "itens": 280, "alvos": 288, "do_dia": None}) == "ok"
+
+
+def test_do_dia_olha_a_hora_da_fonte(dados):
+    agora = time.time()
+    ctx = {"listagens": {"A": _lst(agora), "Ontem": _lst(agora, ts=agora - 22.4 * 3600),
+                         "Sem": _lst(agora, disponivel=False)}}
+    assert fc.do_dia(ctx, ["A", "Ontem", "Sem", "Fora"], agora) == 1
+    assert fc.do_dia(None, ["A"], agora) == 0
 
 
 def test_status_separa_reserva_e_parcial_de_sucesso(dados):
