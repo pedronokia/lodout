@@ -194,26 +194,37 @@ jobs:
                 l = (c or {}).get('listagens') or {}
                 ok = {n: x for n, x in l.items() if x.get('disponivel') and x.get('ask')}
                 livro[d] = (c, ok); print(d, 'listagens', len(l), 'com preço', len(ok))
+            fat = {}
             def notas(c, lst):
                 f._CONTEXTO.clear(); f._CONTEXTO.update({**c, 'listagens': lst}); o = {}
                 for n in lst:
                     try: r = scan_engine.scan_item(n, fonte='csmarket')
                     except Exception: r = None
-                    if r: o[n] = r['score']
+                    if r: o[n] = r['score']; fat[n] = {b.get('factor'): b.get('delta') for b in r.get('breakdown') or []}
                 return o
+            def cmp(a, b, campo):
+                x, y = livro[a][1], livro[b][1]; q = [(x[n].get(campo), y[n].get(campo)) for n in x if n in y]
+                q = [(p, r) for p, r in q if p and r]; d = sorted(abs(r / p - 1) * 100 for p, r in q)
+                print(campo, a[8:], '->', b[8:], '| pares', len(q), '| identicos', sum(p == r for p, r in q), '| variacao mediana %.1f%% p90 %.1f%%' % (d[len(d) // 2], d[int(len(d) * .9)]))
+            for x in ('2026-12-15', '2026-12-14', '2026-12-13'):
+                for campo in ('encomendas', 'vendas_24h', 'anuncios'): cmp(x, '2026-12-16', campo)
+            for d in dias[3:]:
+                t = [x['ts'] for x in livro[d][1].values() if x.get('ts')]
+                print(d, 'hora do dado, mediana:', time.strftime('%d/%m %H:%M', time.gmtime(sorted(t)[len(t) // 2])), 'distintos', len(set(t)))
             alvo = '2026-12-16'; c, hoje = livro[alvo]
             def media(n):
                 s = [v or 0 for d, _m, v in f.vendas(n) if '2026-12-09' <= d <= '2026-12-15']
                 return round(sum(s) / 7) if s else None
             med = {n: media(n) for n in hoje}
-            real = notas(c, hoje); top = set(sorted(real, key=lambda n: (-real[n], n))[:20])
+            real = notas(c, hoje); freal = dict(fat); top = set(sorted(real, key=lambda n: (-real[n], n))[:20])
             def rel(rot, lst):
                 x = notas(c, lst); com = [n for n in x if n in real]; e = [abs(x[n] - real[n]) for n in com]
                 t = set(sorted(com, key=lambda n: (-x[n], n))[:20])
                 print(rot, '| itens', len(com), '| erro medio %.1f' % st.mean(e), '| igual', sum(v == 0 for v in e),
                       '| ate 5', sum(v <= 5 for v in e), '| mais de 10', sum(v > 10 for v in e), '| top20 em comum', len(t & top), '| %.0fs' % (time.time() - t0), flush=True)
+                import collections; m = collections.Counter(k for n in com for k in set(freal[n]) | set(fat[n]) if freal[n].get(k) != fat[n].get(k)); print('   fatores que mudaram:', dict(m))
             rel('sem fila (reserva de hoje)', {n: {**x, 'encomendas': None, 'vendas_24h': None} for n, x in hoje.items()})
-            for k, d in ((1, '2026-12-15'), (2, '2026-12-14'), (3, '2026-12-13')):
+            for k, d in ((3, '2026-12-13'),):
                 ant = livro[d][1]
                 rel('fila de %d dia(s)' % k, {n: {**x, 'encomendas': ant[n]['encomendas'], 'vendas_24h': med[n]} for n, x in hoje.items() if n in ant and ant[n].get('encomendas')})
             "
