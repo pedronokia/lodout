@@ -38124,3 +38124,43 @@ html body.pagina-conta .conta-excluir-acoes > a.acao-texto:not(#_):not(#_) {
   display: inline-flex;
   align-items: center;
 }
+
+/* 23. Favoritos (23/12). "O que mudou desde a sua última visita" com
+   o texto no tamanho de apoio (estava em 17 px, maior que a tabela). */
+html body.pagina-conta .fav-mudou-card p.status:not(#_):not(#_),
+html body.pagina-conta .fav-mudou-card .fav-mudou-lista:not(#_):not(#_) {
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+/* "Editar alertas" é parte do item de cima, não uma linha a mais: sem o
+   fundo mais escuro e com pouca altura (eram 58 px contra 65 do item). */
+html body.pagina-conta tr.linha-regras > td:not(#_):not(#_) {
+  background: transparent;
+  padding-top: 0;
+  padding-bottom: 8px;
+}
+html body.pagina-conta tr.linha-regras summary:not(#_):not(#_) {
+  padding: 2px 0;
+  font-size: var(--fs-xs);
+}
+html body.pagina-conta tr.linha-regras:not(#_):not(#_) {
+  background: transparent;
+}
+/* No celular, cartão do item e "Editar alertas" viram um bloco só. */
+@media screen and (max-width: 640px) {
+  html body.pagina-conta tr.linha-watchlist:not(#_):not(#_) {
+    border-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  html body.pagina-conta tr.linha-regras:not(#_):not(#_) {
+    margin-top: -12px; /* a tabela tem 12 px entre linhas: cola no item */
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    background: var(--surface);
+  }
+  html body.pagina-conta tr.linha-regras > td:not(#_):not(#_) {
+    border-bottom: 0;
+  }
+}
