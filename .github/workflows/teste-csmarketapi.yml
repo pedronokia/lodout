@@ -17,13 +17,65 @@ on:
       modo:
         description: "csmarket = teste original; lojas = preços das lojas parceiras (07/12); logos = logotipos oficiais das lojas parceiras"
         type: choice
-        options: [csmarket, lojas, logos, cotacoes, steamwebapi]
+        options: [csmarket, lojas, logos, cotacoes, steamwebapi, pricempire]
         default: csmarket
 
 permissions:
   contents: read
 
 jobs:
+  pricempire:
+    # 24/12 (plano de resiliência): o plano grátis que o site já usa para a
+    # referência global traz o Mercado da Steam e o NÚMERO de encomendas?
+    # UMA chamada. A chave vai só no cabeçalho; saem só nomes de campos,
+    # de fornecedores e contagens.
+    if: inputs.modo == 'pricempire'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install httpx
+      - name: Uma leitura dos preços
+        env:
+          CHAVE: ${{ secrets.PRICEMPIRE_API_KEY }}
+        run: |
+          python - <<'PY'
+          import collections, json, os, time, datetime, httpx
+          k = os.environ.get("CHAVE", "").strip()
+          print("chave presente:", bool(k))
+          if not k:
+              raise SystemExit(0)
+          r = httpx.get("https://api.pricempire.com/v4/trader/items/prices",
+                        params={"app_id": 730},
+                        headers={"Authorization": f"Bearer {k}"}, timeout=120)
+          print("HTTP", r.status_code, len(r.content), "bytes")
+          if r.status_code != 200:
+              print(r.text[:300].replace(k, "[oculto]")); raise SystemExit(0)
+          d = r.json()
+          itens = d if isinstance(d, list) else d.get("data") or d.get("items") or []
+          print("itens:", len(itens), "| campos do item:", sorted(itens[0]) if itens else "-")
+          c, cnt, campos, idade = collections.Counter(), collections.Counter(), {}, collections.defaultdict(list)
+          for it in itens:
+              for p in it.get("prices") or []:
+                  f = p.get("provider_key"); c[f] += 1; campos[f] = sorted(p)
+                  if p.get("count"): cnt[f] += 1
+                  try:
+                      t = datetime.datetime.fromisoformat(str(p.get("updated_at")).replace("Z", "+00:00"))
+                      idade[f].append((time.time() - t.timestamp()) / 3600)
+                  except ValueError: pass
+          for f in c:
+              h = sorted(idade[f]); print(f, "itens:", c[f], "com count:", cnt[f], "idade mediana h:", round(h[len(h)//2], 1) if h else "?", campos[f])
+          for alvo in ("Glove Case", "AK-47 | Redline (Field-Tested)", "Fracture Case"):
+              for it in itens:
+                  if it.get("market_hash_name") == alvo:
+                      print(alvo, "liquidity:", it.get("liquidity"))
+                      for p in it.get("prices") or []:
+                          if str(p.get("provider_key")).startswith("steam"):
+                              print("   ", json.dumps(p)[:400])
+          PY
+
   steamwebapi:
     # 11/12 (pedido do usuário): a chave comum da Steam Web API (segredo
     # STEAM_WEB_API_KEY) lê inventário de Counter-Strike 2? Desde 28/11 o
