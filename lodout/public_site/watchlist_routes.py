@@ -108,6 +108,7 @@ def _avaliar(items: list[dict]) -> list[dict]:
             # Encomenda sugerida (17/11, a mesma do Ranking): a watchlist é
             # a lista do que a pessoa quer comprar; o valor é copiável.
             "encomenda": encomenda.sugestao(price, raw.get("encomenda") if raw else None),
+            "encomenda_nao": encomenda.sem_vantagem(price, raw.get("encomenda") if raw else None),
             "score": score,
             # O "alvo" de quando o item foi adicionado também é um alerta
             # de preço (alerts.evaluate_item); antes a tabela dizia "sem

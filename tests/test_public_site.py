@@ -1859,7 +1859,7 @@ def test_ranking_sugere_encomenda_da_frente_da_fila(client, monkeypatch, tmp_pat
     _salva_scan(tmp_path, monkeypatch, [
         {"name": "Faca Cara", "score": 90, "price": 1500.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": [],
-         "encomenda": {"maior": 1440.0, "pedidos": 3}},
+         "encomenda": {"maior": 1200.0, "pedidos": 3}},
         {"name": "Sem Fila", "score": 80, "price": 10.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
@@ -1869,11 +1869,13 @@ def test_ranking_sugere_encomenda_da_frente_da_fila(client, monkeypatch, tmp_pat
              for h in (12, 6, 0)]
     monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda *a, **k: snaps)
     body = client.get("/ranking").data.decode("utf-8")
-    assert "Encomenda sugerida" in body and "frente da fila" in body
+    assert "Encomenda sugerida" in body and "já com a taxa" in body
     faca = body.split(">Faca Cara<", 1)[1].split("</tr>", 1)[0]
-    assert 'data-copiar-preco="1440,01"' in faca and "R$ 1.440,01" in faca
-    assert "4% abaixo de hoje" in faca and "Preço de hoje: R$ 1.500,00" in faca
-    assert "Maior encomenda hoje: R$ 1.440,00 (3 pedidos)" in faca
+    assert 'data-copiar-preco="1200,01"' in faca and "R$ 1.200,01" in faca
+    # 24/12: 1.500 / 1,15 = 1.304,34 líquidos; sobram 104,33 sobre 1.200,01.
+    assert "sobram R$ 104,33 (8,7%) depois da taxa" in faca
+    assert "Preço de hoje: R$ 1.500,00" in faca
+    assert "Maior encomenda hoje: R$ 1.200,00 (3 pedidos)" in faca
     # Abrir o item na Steam ao lado do valor: copiar e já ir colar.
     assert 'class="encomenda-steam" href="https://steamcommunity.com/market/listings/730/Faca%20Cara"' in faca
     assert 'target="_blank" rel="noopener"' in faca
@@ -1898,8 +1900,10 @@ def test_sugestao_de_encomenda_regras():
     assert encomenda.sugestao(2.0, {"maior": 0}) is None
     # Frente da fila já no preço de hoje: comprar direto sai igual.
     assert encomenda.sugestao(2.0, {"maior": 1.99}) is None
-    s = encomenda.sugestao(2.46, {"maior": 2.36, "pedidos": 79})
-    assert s["copiar"] == "2,37" and s["abaixo_pct"] == 4 and s["pedidos"] == 79
+    # 24/12: 4% abaixo de hoje não paga a taxa da Steam; 20% abaixo paga.
+    assert encomenda.sugestao(2.46, {"maior": 2.36, "pedidos": 79}) is None
+    s = encomenda.sugestao(2.46, {"maior": 1.96, "pedidos": 79})
+    assert s["copiar"] == "1,97" and s["abaixo_pct"] == 20 and s["pedidos"] == 79
 
 
 def test_ranking_sem_historico_completo_usa_presenca_no_top20(client, monkeypatch):
@@ -7741,7 +7745,13 @@ def test_ranking_diz_por_que_nao_ha_encomenda_sugerida(client, monkeypatch, tmp_
     monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda *a, **k: snaps)
     body = client.get("/ranking").data.decode("utf-8")
     linha = body.split(">Fila Cheia<", 1)[1].split("</tr>", 1)[0]
-    assert "fila no preço de hoje" in linha and "conferir na Steam" not in linha
+    assert "não compensa hoje" in linha and "conferir na Steam" not in linha
+    assert "fila em R$ 10,00, compensa até R$ 8,69" in linha
+    assert "data-copiar-preco" not in linha
+    # O filtro vazio diz o motivo, não "ainda não há notas".
+    vazio = client.get("/ranking?so_enc=1").data.decode("utf-8")
+    assert "Nenhuma encomenda compensa hoje depois da taxa da Steam" in vazio
+    assert "Ver o ranking inteiro" in vazio and "Ainda não há notas" not in vazio
     assert "a última coleta não trouxe a fila" not in body
 
 

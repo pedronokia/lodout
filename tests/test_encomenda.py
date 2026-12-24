@@ -38,23 +38,79 @@ def test_info_situacao_igual_e_preco_invalido():
     assert encomenda.info(-5.0, {"maior": 10.0}, 20) is None
 
 
-def test_sugestao_calcula_frente_da_fila_e_filtra_casos_invalidos():
+def test_sugestao_so_quando_sobra_depois_da_taxa():
+    """24/12 (pedido do usuário: "precisa ser vantajoso essa revenda,
+    levando em consideração as taxas da Steam sempre"). Antes a sugestão era
+    a frente da fila, mesmo dando prejuízo na revenda pelo preço de hoje."""
+    # 100 / 1,15 = 86,95 líquidos; a frente da fila (75,51) deixa 11,44.
     s = encomenda.sugestao(100.0, {"maior": 75.50, "pedidos": 1234})
     assert s["valor"] == 75.51
-    assert s["valor_fmt"] == "R$ 75,51"
-    assert s["copiar"] == "75,51"
+    assert s["valor_fmt"] == "R$ 75,51" and s["copiar"] == "75,51"
     assert s["abaixo_pct"] == 24
-    assert s["maior_fmt"] == "R$ 75,50"
-    assert s["pedidos"] == 1234
+    assert s["maior_fmt"] == "R$ 75,50" and s["pedidos"] == 1234
+    assert s["sobra"] == 11.44 and s["sobra_fmt"] == "R$ 11,44"
+    assert s["sobra_pct"] == 15.2
 
-    # Pedidos ausente/inválido vira None; margem muito pequena mantém mínimo 1%.
-    s2 = encomenda.sugestao(100.0, {"maior": 99.80, "pedidos": None})
-    assert s2["valor"] == 99.81 and s2["abaixo_pct"] == 1 and s2["pedidos"] is None
+    # Sem número de pedidos continua valendo.
+    assert encomenda.sugestao(100.0, {"maior": 75.5, "pedidos": None})["pedidos"] is None
 
-    # Sem preço, sem fila, fila <= 0 ou frente da fila >= preço de hoje -> None.
+    # 13% abaixo do preço de hoje e ainda assim sem sobra: não é sugestão.
+    assert encomenda.sugestao(100.0, {"maior": 86.94}) is None  # empata
+    assert encomenda.sugestao(100.0, {"maior": 99.80}) is None
+    assert encomenda.sugestao(100.0, {"maior": 86.93})["sobra"] == 0.01
+
+    # Sem preço, sem fila ou fila inválida -> None.
     assert encomenda.sugestao(None, {"maior": 10.0}) is None
     assert encomenda.sugestao(0, {"maior": 10.0}) is None
     assert encomenda.sugestao(100.0, None) is None
     assert encomenda.sugestao(100.0, {"maior": 0}) is None
-    assert encomenda.sugestao(100.0, {"maior": 99.99}) is None
     assert encomenda.sugestao(100.0, {"maior": 120.0}) is None
+
+
+def test_sem_vantagem_diz_ate_quanto_compensaria():
+    n = encomenda.sem_vantagem(100.0, {"maior": 95.0})
+    assert n == {"limite": 86.95, "limite_fmt": "R$ 86,95", "maior_fmt": "R$ 95,00"}
+    # Exatamente um dos dois: ou há sugestão, ou há o limite.
+    for maior in (10.0, 86.93, 86.94, 99.99, 150.0):
+        d = {"maior": maior}
+        assert (encomenda.sugestao(100.0, d) is None) == (encomenda.sem_vantagem(100.0, d) is not None)
+    # Sem fila conhecida não se afirma nada.
+    assert encomenda.sem_vantagem(100.0, None) is None
+    assert encomenda.sem_vantagem(None, {"maior": 1.0}) is None
+
+
+def test_taxa_minima_de_dois_centavos_nos_itens_baratos():
+    """A Steam cobra no mínimo R$ 0,01 em cada uma das duas taxas: em R$ 0,05
+    quem vende recebe R$ 0,03, não os R$ 0,04 da conta de 15%."""
+    assert encomenda.liquido(0.05) == 0.03
+    assert encomenda.liquido(100.0) == 86.95
+    assert encomenda.liquido(1.15) == 1.0  # sem perder centavo no float
+    assert encomenda.liquido(0.02) == 0.0
+    assert encomenda.sem_vantagem(0.02, {"maior": 0.01}) is None
+
+
+def _simulador(**ctx):
+    from lodout.public_site.server import create_app
+    app = create_app()
+    with app.test_request_context("/"):
+        return app.jinja_env.get_template("partials/_simulador.html").render(
+            item={"price": 100.0, "name": "X"}, preco_empate="R$ 115,00",
+            taxa_steam_pct=15, idioma="pt", **ctx)
+
+
+def test_simulador_abre_no_limite_quando_a_fila_nao_compensa():
+    fila = {"maior": 95.0}
+    html = _simulador(fila_encomenda=fila, encomenda_sugestao=None,
+                      encomenda_sem_vantagem=encomenda.sem_vantagem(100.0, fila))
+    assert "Hoje a encomenda não compensa para revender" in html
+    assert 'value="86,95"' in html and 'data-maior-encomenda="95.0"' in html
+    assert "não trouxe a fila" not in html
+
+    fila = {"maior": 70.0}
+    html = _simulador(fila_encomenda=fila, encomenda_sem_vantagem=None,
+                      encomenda_sugestao=encomenda.sugestao(100.0, fila))
+    assert 'value="70,01"' in html and "não compensa" not in html
+
+    html = _simulador(fila_encomenda=None, encomenda_sem_vantagem=None,
+                      encomenda_sugestao=None)
+    assert "não trouxe a fila" in html and "disabled" in html

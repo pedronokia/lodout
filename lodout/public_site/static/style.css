@@ -38205,3 +38205,22 @@ html body.pagina-conta .link-excluir-conta .conta-excluir a:not(#_):not(#_) {
     padding-bottom: 8px;
   }
 }
+
+/* 26. Encomenda com a taxa (24/12): "não compensa hoje" em duas linhas, sem
+   itálico; a segunda diz a fila e até quanto compensaria. */
+html body .encomenda-nao:not(#_) {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  font-style: normal;
+  white-space: normal;
+}
+html body .encomenda-nao .encomenda-nao-titulo:not(#_) {
+  color: var(--text);
+  font-size: var(--fs-xs);
+}
+html body .encomenda-nao .encomenda-nao-sub:not(#_) {
+  color: #B4B9C6;
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}

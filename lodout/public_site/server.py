@@ -1509,6 +1509,10 @@ def create_app() -> Flask:
                     if item_cat.get("encomenda_brl") and item_cat.get("price")
                     else None
                 ),
+                encomenda_sem_vantagem=encomenda.sem_vantagem(
+                    item_cat.get("price"), {"maior": item_cat.get("encomenda_brl")}),
+                fila_encomenda=({"maior": item_cat["encomenda_brl"]}
+                                if item_cat.get("encomenda_brl") else None),
                 taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
                 na_conta=na_conta,
                 parceiros_compra=_parceiros_com_preco(name),
@@ -1620,8 +1624,10 @@ def create_app() -> Flask:
                     and fila_encomenda["maior"] < item["price"])
                 else None
             ),
-            # A mesma sugestão do Ranking (frente da fila), copiável (17/11).
+            # A mesma sugestão do Ranking (frente da fila), copiável (17/11),
+            # só quando sobra depois da taxa da Steam (24/12).
             encomenda_sugestao=encomenda.sugestao(item.get("price"), fila_encomenda),
+            encomenda_sem_vantagem=encomenda.sem_vantagem(item.get("price"), fila_encomenda),
             # O simulador compara a oferta com a maior encomenda real (sem
             # isto, a sugestão de +R$ 0,01 aparecia como "empatado no topo").
             fila_encomenda=fila_encomenda,
@@ -1817,6 +1823,7 @@ def create_app() -> Flask:
             )
             sug_enc = encomenda.sugestao(it.get("price"), raw_r.get("encomenda"))
             it["encomenda_sug"] = sug_enc
+            it["encomenda_nao"] = encomenda.sem_vantagem(it.get("price"), raw_r.get("encomenda"))
             it["encomenda_empate_fmt"] = (
                 fmt.reais(portfolio.break_even_price(sug_enc["valor"]))
                 if isinstance(sug_enc, dict) and sug_enc.get("valor") else None
@@ -3095,16 +3102,12 @@ def create_app() -> Flask:
             # frente da fila. Mudar o valor fica a critério da pessoa.
             sugestao_enc = encomenda.sugestao((atual_scan or {}).get("price"),
                                               (atual_scan or {}).get("encomenda"))
-            fila = (atual_scan or {}).get("encomenda")
+            nao_enc = encomenda.sem_vantagem((atual_scan or {}).get("price"),
+                                             (atual_scan or {}).get("encomenda"))
             # Sem sugestão, diz por quê (29/11, crítica: "sem dado" em 19 de
             # 20 linhas não dizia o motivo nem o que fazer).
-            if sugestao_enc:
-                motivo_enc = None
-            elif (isinstance(fila, dict) and isinstance(fila.get("maior"), (int, float))
-                  and fila["maior"] > 0):
-                motivo_enc = "frente_no_preco"
-            else:
-                motivo_enc = "sem_fila"
+            motivo_enc = (None if sugestao_enc else
+                          "nao_compensa" if nao_enc else "sem_fila")
             preco_hoje_num = (atual_scan or {}).get("price")
             buff_rk = None
             pr_buff = (lote_buff_rk.get(it["name"]) or {}).get("buff163")
@@ -3122,11 +3125,6 @@ def create_app() -> Flask:
                     "preco_txt": fmt.usd(buff_usd) if usa_usd_rk else fmt.brl(buff_brl),
                     "steam_premio_pct": premio_rk,
                 }
-            empate_enc_fmt = (
-                fmt.reais(portfolio.break_even_price(sugestao_enc["valor"]))
-                if isinstance(sugestao_enc, dict) and sugestao_enc.get("valor")
-                else None
-            )
             _zs_rk = (atual_scan or {}).get("zscore")
             _desc_rk = bool(
                 atual_scan
@@ -3143,7 +3141,7 @@ def create_app() -> Flask:
             )
             lista.append({
                 "encomenda": sugestao_enc,
-                "encomenda_empate_fmt": empate_enc_fmt,
+                "encomenda_nao": nao_enc,
                 "buff163": buff_rk,
                 "tem_preco_hoje": preco_hoje_num is not None and float(preco_hoje_num) > 0,
                 "encomenda_motivo": motivo_enc,
@@ -3211,17 +3209,8 @@ def create_app() -> Flask:
                 "cairam": sorted([it for it in itens if it.get("delta", 0) < 0],
                                  key=lambda it: (it["delta"], it["position"])),
             }
-        _com_enc = [
-            it for it in lista
-            if isinstance(it.get("encomenda"), dict)
-            and isinstance(it["encomenda"].get("abaixo_pct"), (int, float))
-            and it["encomenda"]["abaixo_pct"] > 0
-        ]
-        n_encomendas = len(_com_enc)
-        media_desconto_enc = (
-            round(sum(it["encomenda"]["abaixo_pct"] for it in _com_enc) / n_encomendas, 1)
-            if n_encomendas else None
-        )
+        n_encomendas = sum(1 for it in lista if it["encomenda"])
+        n_nao_compensa = sum(1 for it in lista if it["encomenda_nao"])
         if so_enc_sel:
             lista = [it for it in lista if it.get("encomenda")]
         return render_template(
@@ -3229,7 +3218,7 @@ def create_app() -> Flask:
             lista=lista,
             so_enc_sel=so_enc_sel,
             n_encomendas=n_encomendas,
-            media_desconto_enc=media_desconto_enc,
+            n_nao_compensa=n_nao_compensa,
             modo=consistente["modo"],
             coletas=consistente["coletas"],
             dias_reserva=consistente.get("dias_reserva") or 0,
