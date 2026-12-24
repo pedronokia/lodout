@@ -38269,7 +38269,7 @@ html body .tabela-status .selo-resultado.parcial:not(#_) { color: #C9CEDA; }
   /* O Safari sobe a barra dele aos poucos e, nesse meio-tempo, a página
      aparecia embaixo do menu: a sombra sólida prolonga o fundo do menu. */
   html body .nav-inferior:not(#_) {
-    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.45), 0 90px 0 0 var(--surface-escura);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.45), 0 48px 0 0 var(--surface-escura), 0 96px 0 0 var(--surface-escura);
   }
 }
 html body.pagina-conta .conta-insp-meta-val.sem-valor:not(#_) {
