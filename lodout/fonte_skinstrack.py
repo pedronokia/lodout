@@ -15,7 +15,7 @@ O que a resposta traz e o que não traz (medido em 30/11, 15.924 itens):
     encomenda não depende dela);
   - `volume` vem 0 e não há o NÚMERO de encomendas: os fatores de volume
     ("Vende muito perto do que tem à venda", "Muito negociado") e o do livro
-    de ofertas ("Mais gente querendo comprar") ficam sem dado. Nada é
+    de ofertas ("Bem mais encomendas do que itens à venda") ficam sem dado. Nada é
     inventado no lugar.
   - Nenhum histórico: o histórico de cada item é o da Steam guardado até o
     bloqueio (`scan_engine._ler_pagina_guardada`) mais 1 ponto por dia

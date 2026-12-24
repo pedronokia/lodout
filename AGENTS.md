@@ -291,6 +291,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   e `LODOUT_CSMARKET_HIST_DIAS=2` (histórico a cada 2 dias, só com a sobra do
   mês). Nenhum peso muda, mas as notas e o Top 20 mudam muito: só com o ok do
   usuário, depois da leitura de ~31/12. Fotos na régua `nota_estavel`.
+- **Imagens dos itens e o limite de acessos (24/12, print do usuário).** O
+  limite de 120/min por IP da rota `/icone/` contava toda imagem: 3 páginas
+  seguidas passavam dele e o 429 deixava a página sem imagem (reproduzido no
+  ar). Agora só conta a imagem que ainda não está em disco
+  (`icon_cache.guardado`); acima do limite o navegador vai direto à Steam, sem
+  gravar nada aqui.
 - **Encomenda sempre com a taxa (24/12, pedido do usuário: "precisa ser
   vantajoso essa revenda, levando em consideração as taxas da Steam
   sempre"; substitui a escolha de 17/11).** `encomenda.sugestao` só devolve

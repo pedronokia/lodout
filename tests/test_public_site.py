@@ -4273,18 +4273,38 @@ def test_icon_cache_obter_tamanho_fora_da_lista_cai_no_padrao(
 def test_rota_icone_tem_rate_limit(monkeypatch):
     """Sem login, cache miss grava arquivo novo em disco -- sem limite,
     um hash diferente por chamada enche o disco sem fim (achado
-    2026-10-27 junto da sanitização em icon_cache.obter()). Mesmo
-    gotcha de `rate_limited` avaliado na decoração: patcha ANTES de
-    `create_app()`."""
+    2026-10-27 junto da sanitização em icon_cache.obter()). Passou do
+    limite: nada é baixado nem gravado, e o navegador busca a imagem
+    direto na Steam (24/12: o 429 deixava a página inteira sem imagem)."""
+    buscados = []
     monkeypatch.setattr(
-        "lodout.public_site.server.icon_cache.obter", lambda h, t: b"x")
+        "lodout.public_site.server.icon_cache.obter",
+        lambda h, t: buscados.append(h) or b"x")
     monkeypatch.setattr(rate_limit, "ICON_MAX_HITS", 2)
     app = create_app()
     app.config["TESTING"] = True
     c = app.test_client()
-    for _ in range(2):
-        assert c.get("/icone/abc123.webp").status_code == 200
-    assert c.get("/icone/abc123.webp").status_code == 429
+    for i in range(2):
+        assert c.get(f"/icone/novo{i}.webp").status_code == 200
+    r = c.get("/icone/novo9.webp")
+    assert r.status_code == 302 and "steamstatic.com" in r.headers["Location"]
+    assert r.headers["Cache-Control"] == "no-store"
+    assert buscados == ["novo0", "novo1"]
+
+
+def test_icone_ja_guardado_nao_conta_no_limite(monkeypatch, tmp_path):
+    """24/12 (print do usuário): três páginas seguidas passavam de 120
+    ícones por minuto e TODAS as imagens da conta quebravam."""
+    from lodout.public_site import icon_cache
+    monkeypatch.setattr(icon_cache, "_CACHE_DIR", tmp_path)
+    monkeypatch.setattr(rate_limit, "ICON_MAX_HITS", 2)
+    icon_cache._caminho("abc123", 144).write_bytes(b"guardado")
+    app = create_app()
+    app.config["TESTING"] = True
+    c = app.test_client()
+    for _ in range(10):
+        r = c.get("/icone/abc123.webp?tam=144")
+        assert r.status_code == 200 and r.data == b"guardado"
 
 
 # ── rate limit nas rotas novas ───────────────────────────────
@@ -7748,8 +7768,8 @@ def test_ranking_diz_por_que_nao_ha_encomenda_sugerida(client, monkeypatch, tmp_
     monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda *a, **k: snaps)
     body = client.get("/ranking").data.decode("utf-8")
     linha = body.split(">Fila Cheia<", 1)[1].split("</tr>", 1)[0]
-    assert "não compensa hoje" in linha and "conferir na Steam" not in linha
-    assert "fila em R$ 10,00, compensa até R$ 8,69" in linha
+    assert "até R$ 8,69" in linha and "conferir na Steam" not in linha
+    assert "mais que isso dá prejuízo com a taxa; a maior já está em R$ 10,00" in linha
     assert "data-copiar-preco" not in linha
     # O filtro vazio diz o motivo, não "ainda não há notas".
     vazio = client.get("/ranking?so_enc=1").data.decode("utf-8")

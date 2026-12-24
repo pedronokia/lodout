@@ -102,6 +102,11 @@ def th(texto: str, **valores) -> Markup:
 # na tela vira "média". Só a exibição muda; a nota e o rótulo guardado não.
 _JARGAO = (
     ("da EMA dos últimos 15 dias", "da média dos últimos 15 dias"),
+    # 24/12: o fator compara encomendas EM ABERTO (acumuladas) com unidades
+    # à venda (5x ou mais), não gente do dia. `signals` já grava a frase
+    # nova; isto cobre as coletas guardadas antes.
+    ("Mais gente querendo comprar", "Bem mais encomendas do que itens à venda"),
+    ("Mais gente querendo vender", "Bem mais itens à venda do que encomendas"),
 )
 
 

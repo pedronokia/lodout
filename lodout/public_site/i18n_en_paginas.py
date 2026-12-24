@@ -35,7 +35,7 @@ TEXTOS = {
     'Todo item começa em 50, e cada fator soma ou tira pontos. A conta completa de cada item fica em “Por quê”, na página dele:': 'Every item starts at 50, and each factor adds or removes points. The full math for each item is under “Why”, on its page:',
     'Exemplo de cálculo de nota': 'Example of a score calculation',
     '<span class="breakdown-pontos">50</span><span class="breakdown-texto">Ponto de partida</span>': '<span class="breakdown-pontos">50</span><span class="breakdown-texto">Starting point</span>',
-    '<span class="breakdown-pontos">+20</span><span class="breakdown-texto">Mais gente querendo comprar</span>': '<span class="breakdown-pontos">+20</span><span class="breakdown-texto">More people wanting to buy</span>',
+    '<span class="breakdown-pontos">+20</span><span class="breakdown-texto">Bem mais encomendas do que itens à venda</span>': '<span class="breakdown-pontos">+20</span><span class="breakdown-texto">Far more buy orders than items for sale</span>',
     '<span class="breakdown-pontos">+25</span><span class="breakdown-texto">Fácil de comprar e vender</span>': '<span class="breakdown-pontos">+25</span><span class="breakdown-texto">Easy to buy and sell</span>',
     '<span class="breakdown-pontos">= 95</span><span class="breakdown-texto">Nota do item</span>': '<span class="breakdown-pontos">= 95</span><span class="breakdown-texto">Item score</span>',
     'O que ela não é': 'What it is not',

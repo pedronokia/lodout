@@ -1314,10 +1314,10 @@ def enhanced_score(verdict: dict, volume: int | None = None,
     bv = verdict.get("book_verdict", "")
     if bv == "buyer_dominant":
         _add("book", _regua_liquidez("book", 10, volume, media_volume),
-             "Mais gente querendo comprar (+10)")
+             "Bem mais encomendas do que itens à venda (+10)")
     elif bv == "seller_dominant":
         _add("book", _regua_liquidez("book", -10, volume, media_volume),
-             "Mais gente querendo vender (-10)")
+             "Bem mais itens à venda do que encomendas (-10)")
 
     tv = verdict.get("trend_verdict", "")
     if tv == "rising":

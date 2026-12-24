@@ -125,7 +125,7 @@
               <button type="button" class="copiar-preco" data-copiar-preco="{{ it.encomenda_sug.copiar }}" title="{{ t('Copiar {valor} para colar na encomenda da Steam.', valor=it.encomenda_sug.copiar) }}">{{ it.encomenda_sug.valor_fmt }}<span class="copiar-preco-rotulo" aria-hidden="true">{{ icone("copiar") }}{{ t('Copiar') }}</span></button>
               <span class="encomenda-preco-hoje">{{ t('sobram {valor} ({pct}%) depois da taxa', valor=it.encomenda_sug.sobra_fmt, pct=('%.1f'|format(it.encomenda_sug.sobra_pct))|replace('.', '.' if idioma == 'en' else ',')) }}</span>
             </div>
-            {% elif it.encomenda_nao %}<span class="status-muted">{{ t('não compensa hoje') }}: {{ t('fila em {maior}, compensa até {limite}', maior=it.encomenda_nao.maior_fmt, limite=it.encomenda_nao.limite_fmt) }}</span>{% else %}<span class="status-muted">{{ t('sem a fila de encomendas') }}</span>{% endif %}
+            {% elif it.encomenda_nao %}{{ t('até {limite}', limite=it.encomenda_nao.limite_fmt) }} <span class="status-muted">{{ t('mais que isso dá prejuízo com a taxa; a maior já está em {maior}', maior=it.encomenda_nao.maior_fmt) }}</span>{% else %}<span class="status-muted">{{ t('sem a fila de encomendas') }}</span>{% endif %}
           </td>
           {% endfor %}
         </tr>

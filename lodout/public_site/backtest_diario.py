@@ -126,7 +126,7 @@ def experimento_caixas(itens: "list[dict]") -> dict:
 
 # Teste "para a frente" (22/11, pedido do usuário): o replay acima não
 # consegue medir os fatores do livro de ofertas ("Fácil de comprar e
-# vender" +25, "Mais gente querendo comprar" +20), que não têm histórico
+# vender" +25, "Bem mais encomendas do que itens à venda" +20), que não têm histórico
 # na Steam -- e são eles que mais pesam no Top 20 de hoje. Aqui a nota é
 # a de VERDADE, a que o site mostrou naquele dia (notas_historico, desde
 # 17/11), comparada com o preço `horizonte` dias depois (a mesma conta de

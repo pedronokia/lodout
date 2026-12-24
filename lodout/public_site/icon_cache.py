@@ -282,6 +282,17 @@ def _gerar(hash_seguro: str, tamanho: int, com_rede: bool) -> "bytes | None":
     return pedido
 
 
+def guardado(hash_icone: str, tamanho: int) -> "bytes | None":
+    """Só a imagem pronta em disco: não gera, não grava e não usa rede."""
+    hash_seguro = _sanitizar(hash_icone)
+    if not hash_seguro:
+        return None
+    try:
+        return _caminho(hash_seguro, tamanho).read_bytes()
+    except OSError:
+        return None
+
+
 def ler_local(hash_icone: str, tamanho: int = 384) -> "bytes | None":
     """v4 do disco, ou gerado na hora a partir do v3 -- NUNCA usa rede
     (cartão de prévia, que não pode depender do CDN)."""

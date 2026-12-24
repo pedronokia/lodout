@@ -2002,7 +2002,6 @@ def create_app() -> Flask:
         return resp
 
     @app.route("/icone/<hash_icone>.webp")
-    @rate_limit.rate_limited(rate_limit.ICON_MAX_HITS, rate_limit.ICON_WINDOW_S)
     def icone_cache(hash_icone: str):
         """Ícone servido do próprio domínio (ver `icon_cache.py`) --
         cache em disco, só busca do CDN da Steam na primeira vez que
@@ -2018,17 +2017,26 @@ def create_app() -> Flask:
         Rate limit (2026-10-27): sem login, cache miss grava arquivo
         novo em disco pra QUALQUER hash -- sem isto, um script batendo
         com hash diferente a cada chamada enche o disco sem fim (ver
-        rate_limit.ICON_MAX_HITS)."""
+        rate_limit.ICON_MAX_HITS). Desde 24/12 só a imagem que ainda NÃO
+        está guardada conta: o limite valia para todas, três páginas
+        seguidas passavam de 120 por minuto e o 429 deixava a página sem
+        imagem nenhuma. Acima do limite, vai direto para a Steam."""
         tamanho = _parse_int_arg("tam", icon_cache.TAMANHO_PADRAO)
         if tamanho not in icon_cache.TAMANHOS_PERMITIDOS:
             tamanho = icon_cache.TAMANHO_PADRAO
         hash_limpo = icon_cache._sanitizar(hash_icone)
         if not hash_limpo:
             return "", 404
-        dados = icon_cache.obter(hash_limpo, tamanho)
+        dados = icon_cache.guardado(hash_limpo, tamanho)
+        if dados is None and rate_limit.allow(
+                f"icone_novo:{request.remote_addr or 'desconhecido'}",
+                rate_limit.ICON_MAX_HITS, rate_limit.ICON_WINDOW_S):
+            dados = icon_cache.obter(hash_limpo, tamanho)
         if dados is None:
-            return redirect(
+            resp = redirect(
                 _ICON_CDN_URL_2X.format(hash=hash_limpo, tamanho=tamanho))
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
         resp = Response(dados, mimetype="image/webp")
         resp.headers["Cache-Control"] = "public, max-age=2592000, immutable"
         return resp
