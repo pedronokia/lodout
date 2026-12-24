@@ -619,6 +619,16 @@ _SEM_HIST_SEGUIDOS = 3
 _ABORTA_SEM_NADA = 10
 
 
+def _fonte_tem_dado(fonte: "str | None", resto) -> bool:
+    """Fonte externa: o dado do ciclo já está na memória, então dá para saber
+    se algum item do `resto` responde. Os que faltaram ontem vão para o começo
+    da fila: em 24/12 os 10 primeiros eram todos deles, o ciclo desistia e os
+    itens com preço nunca eram lidos."""
+    modulo = {"skinstrack": fonte_skinstrack, "csmarket": fonte_csmarket}.get(fonte or "")
+    return modulo is not None and any(
+        modulo.pagina_e_overview(n) != (None, None) for n, _c in resto)
+
+
 # Famílias do disjuntor de `steam_api` que `scan_item` usa.
 _FAMILIAS_SCAN = ("priceoverview", "market_listings")
 # Teto de espera pelo disjuntor num ciclo. Passou disso, a Steam está
@@ -699,6 +709,7 @@ def run_full_scan(categories: "dict[str, list[str]] | None" = None,
     itens falham sem nenhum resultado e sem 429 (manutenção, rede da VM
     caída), o ciclo encerra ali -- antes ele seguia a lista inteira com
     2 requisições por item, todas perdidas. `relatorio["abortado"]`.
+    Fonte externa só encerra se o resto da lista também não tem dado.
     """
     ritmo = max(1.0, float(ritmo or 1.0))
     if categories is None:
@@ -837,7 +848,8 @@ def run_full_scan(categories: "dict[str, list[str]] | None" = None,
             sem_resultado.append(name)
             sem_preco.append(name)
             if (len(sem_preco) >= _ABORTA_SEM_NADA and not results
-                    and not suspeitos and not adiados):
+                    and not suspeitos and not adiados
+                    and not _fonte_tem_dado(fonte, items[i + 1:])):
                 motivo_vazio = ("fonte de preços sem dado disponível."
                           if fonte in ("skinstrack", "csmarket")
                           else "Steam fora do ar?")

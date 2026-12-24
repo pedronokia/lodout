@@ -333,3 +333,43 @@ def test_item_com_fila_guardada_nao_diz_nas_ultimas_24h():
     assert "Nas últimas 24 h" in server._negociacao_do_dia(item, fila)["texto"]
     assert server._negociacao_do_dia({**item, "fila_guardada_ts": 1.0}, fila) is None
     assert "fila_guardada_ts" not in server._item_para_api({"fila_guardada_ts": 1.0, "name": "A"})
+
+
+# ── Dia parcial seguido de fonte parada (24/12) ──────────────────────
+
+def test_listagem_de_ontem_nao_segura_a_reserva(dados, monkeypatch):
+    """24/12: 205 de 288 listagens de ontem contavam como utilizáveis e a
+    reserva não entrava, com a fonte parada."""
+    agora = time.time()
+    ontem = {n: _lst(agora - 27.8 * 3600) for n in ("A", "B", "C")}
+    ctx = {"ts": agora, "cambio": 5.0, "listagens": ontem}
+    assert fc.disponiveis(ctx, list(ontem)) == 3
+    assert fc.uteis_no_ciclo(ctx, list(ontem), agora) == 0
+    hoje = {"listagens": {n: _lst(agora - 21 * 3600) for n in ("A", "B")}}
+    assert fc.uteis_no_ciclo(hoje, ["A", "B", "C"], agora) == 2
+
+    monkeypatch.setenv("LODOUT_SKINSTRACK_KEY", "x")
+    monkeypatch.setattr(fs, "preparar", lambda: {"itens": {"A": {}}, "ts": agora})
+    monkeypatch.setattr(fs, "atualizar_catalogo", lambda i, t: None)
+    monkeypatch.setattr(fc, "preparar", lambda nomes: ctx)
+    for nome in ("_precos_lojas", "_catalogo_csgotrader", "_cotacoes"):
+        monkeypatch.setattr(worker, nome, lambda *a: None)
+    monkeypatch.setattr(worker.fonte_csgotrader, "precos_recentes", lambda: {})
+    fontes = []
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan",
+                        lambda c, **k: fontes.append(k["fonte"]) or [])
+    worker.run_once({"Rifles": ["A", "B", "C"]})
+    assert fontes == ["skinstrack"]
+
+
+@pytest.mark.parametrize("fonte,modulo", [("csmarket", fc), ("skinstrack", fs)])
+def test_faltantes_no_comeco_da_fila_nao_encerram_a_coleta(monkeypatch, fonte, modulo):
+    n = scan_engine._ABORTA_SEM_NADA + 3
+    nomes = [f"Falta {i}" for i in range(n)] + ["Tem"]
+    monkeypatch.setattr(modulo, "pagina_e_overview",
+                        lambda nome: ({"x": 1}, {}) if nome == "Tem" else (None, None))
+    monkeypatch.setattr(scan_engine, "scan_item",
+                        lambda name, **k: {"name": name, "score": 1} if name == "Tem" else None)
+    rel = {}
+    res = scan_engine.run_full_scan({"Rifles": nomes}, relatorio=rel, falhas=[], fonte=fonte)
+    assert [r["name"] for r in res] == ["Tem"] and rel["abortado"] is False

@@ -681,6 +681,20 @@ def disponiveis(ctx: "dict | None", nomes) -> int:
                if (lst.get(n) or {}).get("disponivel") and (lst.get(n) or {}).get("ask"))
 
 
+# Hora do dado, na FONTE, até a qual a listagem ainda serve ao ciclo de 24 h.
+_UTIL_H = 24.0
+
+
+def uteis_no_ciclo(ctx: "dict | None", nomes, agora: "float | None" = None) -> int:
+    """Quantos dos `nomes` têm preço da fonte de menos de `_UTIL_H` horas: é
+    a conta que decide a reserva. Em 24/12 a fonte estava parada e as 205
+    listagens de ontem passavam por utilizáveis: a reserva não entrava e
+    quatro coletas seguidas fecharam com 0 itens."""
+    agora = time.time() if agora is None else agora
+    lst = (ctx or {}).get("listagens") or {}
+    return sum(1 for n in nomes if listagem_fresca(lst.get(n), agora, _UTIL_H))
+
+
 def do_dia(ctx: "dict | None", nomes, agora: "float | None" = None) -> int:
     """Quantos dos `nomes` têm dado da FONTE de menos de `_RENOVA_H` horas.
     Em 16/12 a coleta fechou com 265 itens, todos com o dado de 15/12 05:15:

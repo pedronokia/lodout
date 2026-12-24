@@ -237,6 +237,13 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   (`manutencao-vm` -> `simular-reserva-item`, só leitura, 265 itens): com a
   fila de 2 dias antes, 263 notas iguais, nenhuma a mais de 5 pontos e o
   mesmo Top 20; sem a fila (reserva de hoje), erro médio de 8,9 pontos.
+  **Dia parcial seguido de fonte parada (corrigido em 24/12):** 4 coletas
+  fecharam com 0 itens porque as listagens de ontem contavam como
+  utilizáveis (a reserva não entrava) e os 10 primeiros da fila, os
+  faltantes de ontem, encerravam o ciclo. A reserva agora olha
+  `fonte_csmarket.uteis_no_ciclo` (dado da fonte de menos de 24 h), e fonte
+  externa só encerra cedo se o resto da lista também não tem dado
+  (`scan_engine._fonte_tem_dado`).
   Pricempire (plano grátis) testado em 24/12: só Buff163 e Skins, sem
   Mercado da Steam nem número de encomendas; não serve de reserva.
 - **Encomenda sempre com a taxa (24/12, pedido do usuário: "precisa ser

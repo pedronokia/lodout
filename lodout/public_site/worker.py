@@ -580,7 +580,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                     ctx_cm = dict(fonte_csmarket._CONTEXTO)
             except Exception:
                 _logger.warning("reserva por item falhou", exc_info=True)
-        uteis = fonte_csmarket.disponiveis(ctx_cm, ordem)
+        uteis = fonte_csmarket.uteis_no_ciclo(ctx_cm, ordem)
         if ordem and uteis < fonte_csmarket.RESERVA_FRACAO_MIN * len(ordem):
             mais_novo = fonte_csmarket.dado_mais_novo(ctx_cm)
             if ctx_sk:
