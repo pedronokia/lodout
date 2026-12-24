@@ -459,7 +459,20 @@ O Pedro pediu para implementar. No branch, com testes:
   os fornecedores `buff163` e `skins`. Sem Mercado da Steam.
 - **F2 (sonda na Steam): não feita**, não autorizada.
 
-@@SIM@@
+**Medição da reserva por item** (`manutencao-vm` -> `simular-reserva-item`,
+24/12, só leitura, 265 itens do livro de 16/12 com nota recalculada):
+
+| Cenário | Notas iguais | Erro médio | Top 20 em comum |
+|---|---|---|---|
+| Sem a fila (reserva de hoje) | 25 de 265 | 8,9 pontos | 18 de 20 |
+| Fila e vendas de 14/12 (1 dia antes) | 263 de 265 | 0,0 | 20 de 20 |
+| Fila e vendas de 13/12 (2 dias antes) | 263 de 265 | 0,0 | 20 de 20 |
+
+A contagem de encomendas muda pouco: mediana de 0,3% em 2 dias, 2,9% no
+percentil 90. Limites da medição: um dia só; preço e anúncios do próprio
+dia; o livro de "16/12" era o dado de 15/12 05:15 (a fonte já estava
+parada), por isso 13/12 está a 2 dias e não a 3. O limite de 3 dias não
+foi medido.
 
 ### 3.5 O que fica com o Pedro
 

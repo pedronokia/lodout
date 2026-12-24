@@ -225,14 +225,18 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   a falta deles não prova que a fonte parou), só com a sobra do mês
   (`precos_lojas.sobra_do_mes`), e troca só esses no scan; a
   conta da nota não muda. (3) `scan_store.resultado_do_ciclo`: "ok",
-  "parcial" (menos de 90% dos alvos), "reserva" ou "falha"; o /status só
+  "parcial" (menos de 90% dos alvos com dado da FONTE de menos de 20 h,
+  `do_dia`: em 16/12 a coleta fechou "Sucesso" só com dado de 15/12), "reserva" ou "falha"; o /status só
   conta "ok" como sucesso, e `reserva.parcial()` liga o aviso na home e no
   Ranking. (4) **Reserva por item DESLIGADA**
   (`LODOUT_RESERVA_POR_ITEM=1` liga no worker): completa só o item sem
   listagem fresca com o preço do dia do Skinstrack, a última contagem de
   encomendas do livro (até 72 h) e a média de vendas de 7 dias. Muda a nota
   desses itens: só com o ok do usuário, depois da leitura de ~31/12. Foto
-  com 10%+ de itens completados vai para a régua `reserva_por_item`.
+  com 10%+ de itens completados vai para a régua `reserva_por_item`. Medido em 24/12
+  (`manutencao-vm` -> `simular-reserva-item`, só leitura, 265 itens): com a
+  fila de 2 dias antes, 263 notas iguais, nenhuma a mais de 5 pontos e o
+  mesmo Top 20; sem a fila (reserva de hoje), erro médio de 8,9 pontos.
   Pricempire (plano grátis) testado em 24/12: só Buff163 e Skins, sem
   Mercado da Steam nem número de encomendas; não serve de reserva.
 - **Encomenda sempre com a taxa (24/12, pedido do usuário: "precisa ser
