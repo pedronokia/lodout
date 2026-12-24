@@ -8,6 +8,19 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-24",
+        "titulo": "Conta mais enxuta no celular",
+        "itens": [
+            "Favoritos no celular: o status \"Agora\" fica embaixo de \"Alertas\", ao lado do preço, e cada cartão ficou mais curto.",
+            "Inventário: os botões de baixar a tabela e os dados ficam na mesma linha de \"Baixar:\", sem sublinhado, e \"Excluir minha conta\" deixou de ser o maior botão da página.",
+        ],
+        "titulo_en": "A leaner account on phones",
+        "itens_en": [
+            "Favorites on phones: the \"Now\" status sits under \"Alerts\", next to the price, and each card is shorter.",
+            "Inventory: the buttons to download the table and your data sit on the same line as \"Download:\", without underline, and \"Delete my account\" is no longer the biggest button on the page.",
+        ],
+    },
+    {
         "data": "2026-12-23",
         "titulo": "Skins maiores, telas largas aproveitadas e espera com silhueta",
         "itens": [

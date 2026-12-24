@@ -38164,3 +38164,44 @@ html body.pagina-conta tr.linha-regras:not(#_):not(#_) {
     border-bottom: 0;
   }
 }
+
+/* 24. Conta: rodapé do Inventário sem sublinhado em link com moldura;
+   no celular, "Baixar:" na mesma linha dos dois botões e "Excluir minha
+   conta" do tamanho do texto, sem virar o maior botão da página. */
+html body.pagina-conta .link-excluir-conta .conta-baixar a:not(#_):not(#_),
+html body.pagina-conta .link-excluir-conta .conta-excluir a:not(#_):not(#_) {
+  text-decoration: none;
+}
+@media screen and (max-width: 640px) {
+  html body.pagina-conta .link-excluir-conta .conta-baixar:not(#_):not(#_) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  html body.pagina-conta .link-excluir-conta .conta-baixar > span:not(#_):not(#_) {
+    width: auto;
+  }
+  html body.pagina-conta .link-excluir-conta .conta-baixar a:not(#_):not(#_) {
+    flex: 0 1 auto;
+    margin: 0;
+  }
+  html body.pagina-conta .link-excluir-conta .conta-excluir a:not(#_):not(#_) {
+    width: auto;
+  }
+}
+
+/* 25. Favoritos no celular: "Agora" sobe para baixo de "Alertas", ao lado
+   do preço (que tem duas linhas), e a linha de "remover" fica justa. */
+@media screen and (max-width: 640px) {
+  html body.pagina-conta tr.linha-watchlist > td:nth-child(2):not(#_):not(#_) {
+    grid-row: span 2;
+  }
+  html body.pagina-conta tr.linha-watchlist > td:nth-child(4):not(#_):not(#_) {
+    grid-column: 2;
+  }
+  html body.pagina-conta tr.linha-watchlist > td:nth-child(5):not(#_):not(#_) {
+    padding-top: 0;
+    padding-bottom: 8px;
+  }
+}
