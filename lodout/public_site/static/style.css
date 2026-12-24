@@ -1926,7 +1926,7 @@ table.tabela-candidatos tbody tr:last-child td { border-bottom: 0; }
 table.tabela-candidatos tbody tr {
   transition: background-color var(--dur-base) var(--ease-standard);
   content-visibility: auto;
-  contain-intrinsic-size: auto 72px;
+  contain-intrinsic-size: none auto 72px;
 }
 
 /* Hover: destaque da linha inteira + elevação sutil. */
@@ -1962,7 +1962,7 @@ table.tabela-candidatos tbody tr:hover {
 table.tabela-itens tbody tr {
   animation: linha-entra var(--dur-emphasis) var(--ease-standard) backwards;
   content-visibility: auto;
-  contain-intrinsic-size: auto 72px;
+  contain-intrinsic-size: none auto 72px;
 }
 
 table.tabela-itens tbody tr:nth-child(1) { animation-delay: var(--delay-stagger-xs); }
@@ -2967,7 +2967,7 @@ a.paginacao-passo:hover {
   background: var(--surface);
   transition: box-shadow var(--dur-emphasis) var(--ease-standard), border-color var(--dur-emphasis) var(--ease-standard);
   content-visibility: auto;
-  contain-intrinsic-size: auto 320px;
+  contain-intrinsic-size: none auto 320px;
 }
 
 /* Brilho diagonal (Apple-style specular highlight): mantido para contrato, desativado visualmente para serenidade */
@@ -4474,7 +4474,7 @@ table.tabela-conta th { white-space: normal; }
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   transition: background-color 0.15s ease;
   content-visibility: auto;
-  contain-intrinsic-size: auto 60px;
+  contain-intrinsic-size: none auto 60px;
 }
 
 .tabela-status tbody tr:last-child {
@@ -4886,7 +4886,7 @@ table.tabela-conta th { white-space: normal; }
     background: var(--bg-elevated);
     box-shadow: var(--shadow-sm);
     content-visibility: auto;
-    contain-intrinsic-size: auto 120px;
+    contain-intrinsic-size: none auto 120px;
   }
 
   .pagina-inicial table.tabela-itens tbody td {
@@ -5591,7 +5591,7 @@ a.paginacao-passo:active {
     display: inline-grid;
     text-align: left;
   }
-  .tabela-conta tbody tr { transition: background-color var(--dur-base) var(--ease-standard); content-visibility: auto; contain-intrinsic-size: auto 72px; }
+  .tabela-conta tbody tr { transition: background-color var(--dur-base) var(--ease-standard); content-visibility: auto; contain-intrinsic-size: none auto 72px; }
   .tabela-conta tbody tr:hover { background: var(--surface-hover); }
   .tabela-conta tbody tr:last-child td { border-bottom: 0; }
   .tabela-conta td:first-child,
@@ -5715,7 +5715,7 @@ table.tabela-conta .celula-item-conta-extra .form-remover { width: auto; }
 @media (min-width: 641px) {
   .tabela-conta-lista .col-num,
   .tabela-conta-lista .celula-numero { text-align: right; }
-  .tabela-conta-lista tbody tr { transition: background-color var(--dur-base) var(--ease-standard); content-visibility: auto; contain-intrinsic-size: auto 68px; }
+  .tabela-conta-lista tbody tr { transition: background-color var(--dur-base) var(--ease-standard); content-visibility: auto; contain-intrinsic-size: none auto 68px; }
   .tabela-conta-lista tbody tr:not(.linha-regras):hover { background: var(--surface-hover); }
 }
 .grafico-card + .status-muted { margin: var(--sp-2) 0 var(--sp-6); }
@@ -6773,7 +6773,7 @@ table.tabela-conta tbody tr[hidden] { display: none; }
 @media (max-width: 640px) {
   table.tabela-conta tbody tr.linha-posicao {
     content-visibility: auto;
-    contain-intrinsic-size: auto 180px;
+    contain-intrinsic-size: none auto 180px;
   }
 }
 
@@ -7611,7 +7611,7 @@ circle.grafico-ponto-interativo:hover {
 .tabela-candidatos tbody tr {
   transition: background-color 0.15s ease;
   content-visibility: auto;
-  contain-intrinsic-size: auto 68px;
+  contain-intrinsic-size: none auto 68px;
 }
 
 .tabela-candidatos tbody tr:hover {
@@ -8206,7 +8206,7 @@ h3,
   transition: background-color 0.15s ease, transform 0.15s ease;
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   content-visibility: auto;
-  contain-intrinsic-size: auto 68px;
+  contain-intrinsic-size: none auto 68px;
 }
 
 .tabela-top20 tbody tr:hover {
@@ -9917,7 +9917,7 @@ table.tabela-conta-lista tbody tr,
 table.tabela-comparar tbody tr {
   transition: background-color 0.15s ease;
   content-visibility: auto;
-  contain-intrinsic-size: auto 60px;
+  contain-intrinsic-size: none auto 60px;
 }
 
 table.tabela-conta tbody tr:hover,
@@ -36238,7 +36238,7 @@ html body .novidades-estado-regra { margin: 0 0 16px; font-size: var(--fs-xs); c
    espaço reservado antes de desenhar era de 320 px; a página encolhia
    ~2.600 px enquanto se rolava e a rolagem pulava. */
 @media screen and (max-width: 640px) {
-  html body .grade-cards > .cartao-item { contain-intrinsic-size: auto 128px; }
+  html body .grade-cards > .cartao-item { contain-intrinsic-size: none auto 128px; }
 }
 /* D2. Página atual da paginação: o fundo era dourado translúcido e o
    número escuro (do "fundo dourado leva texto escuro") sumia. Fundo
@@ -36306,17 +36306,19 @@ html body .grade-cards > .cartao-item .cartao-item-alertas > .selo-confianca-bai
   content: none;
 }
 /* D7. Altura reservada (content-visibility) igual à altura real, para a
-   página não mudar de tamanho enquanto se rola. O valor de
+   página não mudar de tamanho enquanto se rola. Só a ALTURA (`none auto
+   Npx`): com um valor só, ele vale também para a largura, e a lista da
+   home passava da tela no celular (24/12). O valor de
    contain-intrinsic-size é a caixa de conteúdo: o recheio e a borda vêm
    por fora. Medido em 22/12: cartão da home com 127 px no celular
    (10+10 de recheio, 3 de borda) e 300 px no computador (7+7, 3); linha
    do Ranking no celular com 215-254 px (12+12, 2); linha da lista da
    home no celular com ~540 px (8+8, 2). */
-html body .grade-cards > .cartao-item { contain-intrinsic-size: auto 283px; }
+html body .grade-cards > .cartao-item { contain-intrinsic-size: none auto 283px; }
 @media screen and (max-width: 640px) {
-  html body .grade-cards > .cartao-item { contain-intrinsic-size: auto 104px; }
-  html body table.tabela-top20.tabela-cards-mobile tbody tr { contain-intrinsic-size: auto 197px; }
-  html body table.tabela-candidatos.tabela-itens tbody tr { contain-intrinsic-size: auto 514px; }
+  html body .grade-cards > .cartao-item { contain-intrinsic-size: none auto 104px; }
+  html body table.tabela-top20.tabela-cards-mobile tbody tr { contain-intrinsic-size: none auto 197px; }
+  html body table.tabela-candidatos.tabela-itens tbody tr { contain-intrinsic-size: none auto 514px; }
 }
 /* D8. Número das vagas vazias da calculadora de trade-up com contraste
    legível (#5A6070 dava 2,9:1 sobre #131419; #7A8092 dá 4,7:1), ainda

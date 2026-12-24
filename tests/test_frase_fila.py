@@ -17,3 +17,14 @@ def test_paginas_nao_dizem_mais_a_frase_antiga():
         html = c.get("/metodo").get_data(as_text=True)
         assert nova in html
         assert "Mais gente querendo comprar" not in html and "More people wanting" not in html
+
+
+def test_altura_reservada_nao_vale_para_a_largura():
+    """24/12: `contain-intrinsic-size: auto 514px` (um valor só) reservava
+    514 px também de largura, e a lista da home saía da tela no celular."""
+    import re
+    from pathlib import Path
+
+    from lodout import public_site
+    css = (Path(public_site.__file__).parent / "static" / "style.css").read_text(encoding="utf-8")
+    assert re.findall(r"contain-intrinsic-size:\s*(?:auto\s+)?\d+px\s*;", css) == []
