@@ -266,6 +266,9 @@ def scan_item(name: str, category: str | None = None,
         "coletado_em": ((page or {}).get("coletado_em") or time.time()
                         if externa else time.time()),
         **({"fonte": fonte} if externa else {}),
+        # Reserva por item (24/12): a fila e as vendas não são de hoje.
+        **({"fila_guardada_ts": page["fila_guardada_ts"]}
+           if (page or {}).get("fila_guardada_ts") else {}),
         "price": lowest,
         "median": median,
         "score": score,

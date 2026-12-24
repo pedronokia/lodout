@@ -437,6 +437,77 @@ def fonte_parada() -> "dict | None":
     return dados if isinstance(dados, dict) else None
 
 
+# Volta antecipada (24/12): com a fonte parada, o ciclo pela reserva valia
+# por 24 h mesmo que ela voltasse meia hora depois. O worker sonda a cada
+# passo da rodada rápida (6 h, `_SONDA_N` créditos) e coleta de novo assim
+# que a maioria vier fresca. Maioria, e não 1: em 22/12 uma das cinco veio
+# fresca com 252 de 287 itens sem preço.
+_VOLTA_MIN_FRESCAS = 3
+_AMOSTRA_DIAS = 21
+
+
+def _amostra_da_sonda(agora: float) -> "list[str]":
+    """Itens que a fonte costuma trazer (com preço no livro das últimas
+    semanas), espalhados entre os mais anunciados: item raro sem anúncio não
+    pode fazer a fonte parecer parada."""
+    if not _arq_livro_diario().exists():
+        return []
+    desde = time.strftime("%Y-%m-%d", time.gmtime(agora - _AMOSTRA_DIAS * 86400))
+    anuncios: "dict[str, float]" = {}
+    conn = _conectar_livro()
+    try:
+        for nome, dados in conn.execute(
+                "SELECT nome, dados FROM livro WHERE dia >= ?", (desde,)):
+            try:
+                lst = json.loads(dados) or {}
+            except ValueError:
+                continue
+            if lst.get("disponivel") and lst.get("ask"):
+                anuncios[nome] = max(anuncios.get(nome, 0.0), _num(lst.get("anuncios")) or 0.0)
+    finally:
+        conn.close()
+    maiores = sorted(anuncios, key=lambda n: (-anuncios[n], n))[:_SONDA_N * 5]
+    passo = max(1, len(maiores) // _SONDA_N)
+    return maiores[::passo][:_SONDA_N]
+
+
+def sondar_volta(agora: "float | None" = None) -> bool:
+    """Com `fonte_parada`, gasta até `_SONDA_N` créditos para saber se a
+    fonte voltou. True (e tira a marca) se a maioria veio fresca."""
+    agora = time.time() if agora is None else agora
+    if not _chave() or not fonte_parada():
+        return False
+    nomes = _amostra_da_sonda(agora)
+    if len(nomes) < _SONDA_N:
+        return False
+    resta = creditos_restantes()
+    if resta is None or resta - _RESERVA < _CORTE_N:
+        return False
+    listagens = _carregar_listagens()
+    frescas = 0
+    for nome in nomes:
+        status, lst = buscar_listagem(nome)
+        time.sleep(_PAUSA_S)
+        if status == 429:
+            break
+        if listagem_fresca(lst, agora):
+            frescas += 1
+            # Só a fresca é guardada: o ciclo a seguir a aproveita sem pagar
+            # de novo, e a parada continua a ser consultada.
+            listagens[nome] = {**lst, "busca_ts": agora}
+    voltou = frescas >= _VOLTA_MIN_FRESCAS
+    estado = _ler_estado()
+    if voltou:
+        estado.pop("fonte_parada", None)
+        _gravar_json(_arq_listagens(), listagens)
+    elif isinstance(estado.get("fonte_parada"), dict):
+        estado["fonte_parada"]["ultima_sonda"] = agora
+    _gravar_json(_arq_estado(), estado)
+    _logger.info("CSMarketAPI: sondagem da volta: %d de %d listagens frescas",
+                 frescas, len(nomes))
+    return voltou
+
+
 def _carregar_listagens() -> dict:
     dados = _paths.load_json_record(_arq_listagens(), {})
     return dados if isinstance(dados, dict) else {}
@@ -445,7 +516,8 @@ def _carregar_listagens() -> dict:
 def preparar(nomes: "list[str]", agora: "float | None" = None,
              gastar: bool = True, renovar_h: "float | None" = None,
              com_historico: bool = True,
-             registrar_em: str = "ultimo_ciclo") -> "dict | None":
+             registrar_em: str = "ultimo_ciclo",
+             com_freio: bool = True) -> "dict | None":
     """Busca a listagem do dia (e o histórico, 1x por semana) dos `nomes`,
     na ordem dada, dentro dos créditos que restam. None sem chave, sem
     cotação ou sem nenhuma listagem recente.
@@ -456,7 +528,9 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
     o histórico semanal (a rodada rápida custa só 1 crédito por item).
     `registrar_em` escolhe a chave do estado que recebe o gasto -- a rodada
     rápida grava em `ultima_rodada_top` para não apagar o `ultimo_ciclo`
-    que o painel de cobertura lê."""
+    que o painel de cobertura lê. `com_freio=False` desliga a sondagem e o
+    2º freio: a rodada dos faltantes consulta justamente os itens que não
+    vieram, e a falta deles não quer dizer que a fonte parou."""
     from lodout import fonte_skinstrack as _st  # cotacao_ptax, a mesma
     agora = time.time() if agora is None else agora
     if not _chave():
@@ -490,7 +564,7 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
                     listagens[nome] = {**lst, "busca_ts": agora}
                     orcamento -= 1
                     gastos["listagens"] += 1
-                    if sonda["feitas"] < _SONDA_N:
+                    if com_freio and sonda["feitas"] < _SONDA_N:
                         sonda["feitas"] += 1
                         sonda["frescas"] += listagem_fresca(lst, agora)
                         ts = lst.get("ts")
@@ -503,7 +577,7 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
                                 "(mais novo: %s); parando as consultas deste ciclo",
                                 _SONDA_N, sonda["mais_novo"])
                             break
-                    if corte["feitas"] < _CORTE_N:
+                    if com_freio and corte["feitas"] < _CORTE_N:
                         corte["feitas"] += 1
                         corte["frescas"] += listagem_fresca(lst, agora)
                         if (corte["feitas"] == _CORTE_N
@@ -614,15 +688,120 @@ def dado_mais_novo(ctx: "dict | None") -> "float | None":
     return max(tss) if tss else None
 
 
-def registrar_reserva(ts: float) -> None:
-    tempos = [t for t in tempos_de_reserva() if ts - t < _RESERVA_GUARDA_DIAS * 86400]
-    _gravar_json(_arq_reserva(), {"ts": sorted(tempos + [float(ts)])})
+def registrar_reserva(ts: float, por_item: bool = False) -> None:
+    """Hora de uma foto de nota tirada pela reserva. `por_item`: a fila foi
+    completada com a última contagem guardada (24/12), lista à parte."""
+    listas = {"ts": tempos_de_reserva(), "por_item": tempos_de_reserva(por_item=True)}
+    listas["por_item" if por_item else "ts"].append(float(ts))
+    _gravar_json(_arq_reserva(), {
+        k: sorted(t for t in v if ts - t < _RESERVA_GUARDA_DIAS * 86400)
+        for k, v in listas.items() if v})
 
 
-def tempos_de_reserva() -> "list[float]":
+def tempos_de_reserva(por_item: bool = False) -> "list[float]":
     dados = _paths.load_json_record(_arq_reserva(), {})
-    tss = dados.get("ts") if isinstance(dados, dict) else None
+    tss = dados.get("por_item" if por_item else "ts") if isinstance(dados, dict) else None
     return [float(t) for t in tss or [] if isinstance(t, (int, float))]
+
+
+# ── Reserva por item (24/12, DESLIGADA por padrão) ───────────────────
+# Em vez de trocar a coleta inteira de régua, só o item sem listagem fresca
+# é completado: preço, maior encomenda e anúncios do dia pela fonte do
+# catálogo; NÚMERO de encomendas da última contagem guardada (até
+# `_FILA_GUARDADA_H`) e vendas do dia pela média dos últimos 7 dias. Item sem
+# fila guardada não é completado: se faltar para a maioria, o ciclo cai na
+# reserva de sempre. Muda a nota desses itens: só liga com o ok do usuário.
+_FILA_GUARDADA_H = 72.0
+_LISTAGEM_VELHA_H = 36.0
+_VENDAS_MEDIA_DIAS = 7
+_VENDAS_VELHAS_DIAS = 10
+# Fração dos alvos completados a partir da qual a foto vai para régua própria
+# no teste "para a frente".
+POR_ITEM_REGUA_MIN = 0.1
+
+
+def reserva_por_item_ligada() -> bool:
+    return str(ambiente("RESERVA_POR_ITEM", "0")).strip() == "1"
+
+
+def filas_guardadas(agora: float) -> "dict[str, tuple[float, int]]":
+    """{nome: (hora do dado, encomendas)} da contagem mais nova do livro
+    diário com até `_FILA_GUARDADA_H` horas."""
+    if not _arq_livro_diario().exists():
+        return {}
+    limite = agora - _FILA_GUARDADA_H * 3600
+    out: "dict[str, tuple[float, int]]" = {}
+    conn = _conectar_livro()
+    try:
+        linhas = conn.execute(
+            "SELECT nome, dados, ts FROM livro WHERE dia >= ?",
+            (time.strftime("%Y-%m-%d", time.gmtime(limite)),)).fetchall()
+    finally:
+        conn.close()
+    for nome, dados, busca in linhas:
+        try:
+            lst = json.loads(dados) or {}
+        except ValueError:
+            continue
+        n, ts = _num(lst.get("encomendas")), _num(lst.get("ts")) or _num(busca)
+        if (not lst.get("disponivel") or n is None or n <= 0 or not ts
+                or ts < limite or ts > agora + 3600):
+            continue
+        if nome not in out or ts > out[nome][0]:
+            out[nome] = (ts, int(n))
+    return out
+
+
+def vendas_media(nome: str, agora: float) -> "float | None":
+    """Média de vendas por dia nos `_VENDAS_MEDIA_DIAS` dias até o último
+    guardado (dia sem linha = nenhuma venda). None se a série parou há mais
+    de `_VENDAS_VELHAS_DIAS` dias."""
+    serie = vendas(nome)
+    if not serie:
+        return None
+    fim = _dia_ts(serie[-1][0])
+    if agora - fim > (_VENDAS_VELHAS_DIAS + 1) * 86400:
+        return None
+    inicio = fim - (_VENDAS_MEDIA_DIAS - 1) * 86400
+    return sum(v or 0 for d, _m, v in serie if _dia_ts(d) >= inicio) / _VENDAS_MEDIA_DIAS
+
+
+def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
+                          agora: "float | None" = None) -> int:
+    """Completa, só no contexto do ciclo, os `nomes` sem listagem fresca.
+    Nada disso vai para as listagens nem para o livro guardados: a fila
+    reaproveitada não pode virar "nova" amanhã. Devolve quantos completou."""
+    agora = time.time() if agora is None else agora
+    itens, cambio_sk = ctx_sk.get("itens") or {}, ctx_sk.get("cambio")
+    if not itens or not cambio_sk:
+        return 0
+    cambio = _CONTEXTO.get("cambio") or cambio_sk
+    listagens = dict(_CONTEXTO.get("listagens") or {})
+    fator_bid = float(ctx_sk.get("fator_encomenda") or 1.0)
+    filas = filas_guardadas(agora)
+    n = 0
+    for nome in nomes:
+        it, fila = itens.get(nome), filas.get(nome)
+        if (not it or not it.get("usd") or not fila
+                or listagem_fresca(listagens.get(nome), agora, _LISTAGEM_VELHA_H)):
+            continue
+        escala = cambio_sk / cambio  # mesmo valor em reais da outra fonte
+        media = vendas_media(nome, agora)
+        listagens[nome] = {
+            "disponivel": True, "ask": it["usd"] * escala,
+            "bid": (it["encomenda_usd"] * escala * fator_bid
+                    if it.get("encomenda_usd") else None),
+            "anuncios": it.get("anuncios"), "encomendas": fila[1],
+            "vendas_24h": None if media is None else int(round(media)),
+            "mediana": None, "busca_ts": agora,
+            "ts": it.get("atualizado") or ctx_sk.get("ts") or agora,
+            "fila_guardada_ts": fila[0]}
+        n += 1
+    if n:
+        _CONTEXTO.setdefault("ts", agora)
+        _CONTEXTO.update(cambio=cambio, listagens=listagens)
+        _logger.info("Reserva por item: %d itens completados com a fila guardada", n)
+    return n
 
 
 def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":
@@ -647,6 +826,8 @@ def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":
     meta = dict((copia[1].get("meta") if copia else None) or {})
     page = {"price_history": hist, "order_book": livro, "order_book_approx": False,
             "meta": meta, "coletado_em": lst.get("ts") or lst.get("busca_ts")}
+    if lst.get("fila_guardada_ts"):
+        page["fila_guardada_ts"] = lst["fila_guardada_ts"]
     overview = {"lowest": menor,
                 "median": round(lst["mediana"] * c, 2) if lst.get("mediana") else None,
                 "volume": lst.get("vendas_24h")}

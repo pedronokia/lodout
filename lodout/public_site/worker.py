@@ -523,6 +523,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
     ritmo = _ritmo_do_ciclo(historico_ciclos)
     fonte, fator_preco = _fonte_do_ciclo(historico_ciclos)
     reserva = False
+    por_item = 0
     if fonte == "pagina":
         _logger.info("Modo 1 requisição por item (fator de preço %s)",
                      fator_preco)
@@ -568,6 +569,15 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         prioridade = _prioridade_do_scan_anterior()
         ordem.sort(key=lambda n: prioridade.get(n, 0.0))
         ctx_cm = fonte_csmarket.preparar(ordem)
+        # Reserva por item (24/12): desligada por padrão. Muda a nota dos
+        # itens sem listagem fresca; só liga com o ok do usuário.
+        if ctx_sk and fonte_csmarket.reserva_por_item_ligada():
+            try:
+                por_item = fonte_csmarket.completar_com_reserva(ctx_sk, ordem)
+                if por_item:
+                    ctx_cm = dict(fonte_csmarket._CONTEXTO)
+            except Exception:
+                _logger.warning("reserva por item falhou", exc_info=True)
         uteis = fonte_csmarket.disponiveis(ctx_cm, ordem)
         if ordem and uteis < fonte_csmarket.RESERVA_FRACAO_MIN * len(ordem):
             mais_novo = fonte_csmarket.dado_mais_novo(ctx_cm)
@@ -741,6 +751,11 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                     fonte_csmarket.registrar_reserva(ts_foto)
                 except OSError:
                     _logger.warning("hora da reserva não gravada", exc_info=True)
+            elif por_item >= fonte_csmarket.POR_ITEM_REGUA_MIN * max(1, len(alvos)):
+                try:
+                    fonte_csmarket.registrar_reserva(ts_foto, por_item=True)
+                except OSError:
+                    _logger.warning("hora da reserva por item não gravada", exc_info=True)
             notas_historico.gravar_snapshot({"ts": ts_foto, "items": [
                 {"name": r["name"], "score": int(r.get("score") or 0), "position": i + 1}
                 for i, r in enumerate(ordenados) if r.get("name")]})
@@ -776,6 +791,7 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                 "encerrou_por_429": bool(relatorio.get("encerrou_por_429")),
                 "fonte": fonte,
                 "reserva": reserva,
+                "completados_por_item": 0 if reserva else por_item,
                 "em_espera": em_espera,
                 "comparacao_fontes": relatorio.get("comparacao_fontes"),
             })
@@ -1197,6 +1213,82 @@ def rodada_top() -> "list[dict]":
     return novos
 
 
+def _fonte_voltou() -> bool:
+    """A última coleta caiu na reserva e a fonte principal já responde com
+    dado fresco (24/12)? Falha ao sondar nunca derruba o worker."""
+    if not fonte_csmarket.ligado() or not fonte_csmarket.fonte_parada():
+        return False
+    try:
+        return fonte_csmarket.sondar_volta()
+    except Exception:
+        _logger.warning("sondagem da volta da fonte falhou", exc_info=True)
+        return False
+
+
+# Teto de itens por rodada de recuperação: ~3 rodadas por dia, só em dia de
+# coleta parcial (21/12: 117 itens de fora; 23/12: 77).
+_FALTANTES_MAX = 60
+_FALTANTES_FRESCO_H = 36.0
+
+
+def _faltantes(scan: "dict | None") -> "list[dict]":
+    """Itens da última coleta que ficaram com o dado de um ciclo anterior,
+    as maiores notas primeiro. Fora: os que a fonte não traz
+    (`fora_da_fonte`), que faltariam de novo."""
+    faltam = [r for r in (scan or {}).get("results") or []
+              if r.get("name") and r.get("mantido_do_ciclo_anterior")
+              and not r.get("fora_da_fonte")]
+    return sorted(faltam, key=lambda r: -(r.get("score") or 0))[:_FALTANTES_MAX]
+
+
+def rodada_faltantes() -> "list[dict]":
+    """Busca de novo os itens que não vieram na coleta do dia (24/12) e
+    troca o dado velho pelo novo no scan, sem mexer nos outros itens, no Top
+    20 gravado nem no histórico de coletas. A conta da nota é a de sempre."""
+    global _escaneando
+    if not fonte_csmarket.ligado() or fonte_csmarket.fonte_parada():
+        return []
+    if (scan_store.load_historico_ciclos() or [{}])[-1].get("reserva"):
+        return []  # coleta sem a fila: misturaria duas réguas na mesma lista
+    scan = scan_store.load_last_scan()
+    faltam = _faltantes(scan)
+    if not faltam:
+        return []
+    nomes = [r["name"] for r in faltam]
+    ctx = fonte_csmarket.preparar(
+        nomes, renovar_h=_TOP_CSMARKET_RENOVA_H, com_historico=False,
+        registrar_em="ultima_rodada_faltantes", com_freio=False)
+    listagens = (ctx or {}).get("listagens") or {}
+    agora = time.time()
+    categorias: "dict[str, list[str]]" = {}
+    for r in faltam:
+        if fonte_csmarket.listagem_fresca(listagens.get(r["name"]), agora,
+                                          _FALTANTES_FRESCO_H):
+            categorias.setdefault(r.get("category") or "Top 20", []).append(r["name"])
+    if not categorias:
+        _logger.info("Itens que faltaram: nenhum dos %d voltou", len(nomes))
+        return []
+    _escaneando = True
+    try:
+        novos = scan_engine.run_full_scan(
+            categorias, on_progress=_logger.info, relatorio={},
+            cancelled=lambda: _parar, fonte="csmarket")
+    finally:
+        _escaneando = False
+    if _parar or not novos:
+        return []
+    with _secao_critica():
+        scan = scan_store.load_last_scan() or scan
+        _completar_metadados_do_anterior(novos, scan)
+        _completar_metadados_do_catalogo(novos)
+        frescos = {r["name"]: r for r in novos}
+        scan_store.save_last_scan(
+            scan["category"], [frescos.get(r["name"], r) for r in scan["results"]],
+            now=scan["ts"])
+    _logger.info("Itens que faltaram: %d de %d voltaram", len(novos), len(nomes))
+    return novos
+
+
 # O catálogo para esta folga antes da próxima coleta completa ou rodada do
 # Top 20, pra nunca disputar a Steam com elas.
 _CATALOGO_FOLGA_S = 10 * 60
@@ -1269,10 +1361,20 @@ def _dormir_com_rodadas_top(espera_s: float, permitido: bool = True) -> None:
         _esperar(passo)
         if _parar:
             return
+        if _fonte_voltou():
+            _logger.info("A fonte principal voltou: coleta completa agora, sem "
+                         "esperar o próximo horário")
+            return
         try:
             rodada_top()
         except Exception:
             _logger.error("rodada rápida do Top 20 falhou", exc_info=True)
+        if _parar:
+            return
+        try:
+            rodada_faltantes()
+        except Exception:
+            _logger.error("rodada dos itens que faltaram falhou", exc_info=True)
         if _parar:
             return
 
