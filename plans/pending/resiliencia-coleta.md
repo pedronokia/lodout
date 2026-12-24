@@ -589,3 +589,11 @@ histórico até a véspera.
   `LODOUT_NOTA_ESTAVEL=1` e `LODOUT_CSMARKET_HIST_DIAS=2` no worker
   (`docker-compose.oracle.yml`) + `[restart-worker]`. Ligar na virada do mês
   de créditos e conferir `sobra` no `/admin/saude`.
+
+### 5.3 — Publicado em 24/12, ainda desligado
+
+O código de 5.1 e 5.2 foi ao `main` junto com a correção dos fatos do jogo
+(nomes oficiais, caixas, encomenda). As duas chaves seguem fora do
+`docker-compose.oracle.yml`. A única mudança de nota dessa publicação é a
+Caixa do Coice (Recoil) e as 17 skins dela, que passam a ter o fator já
+existente "não sai mais no jogo" (+5).
