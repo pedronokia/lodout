@@ -187,35 +187,41 @@ jobs:
             from lodout import fonte_csmarket as f, fonte_skinstrack as fs, scan_store
             A = time.time(); H = lambda t: time.strftime('%d/%m %H:%M', time.gmtime(t))
             lst = f._carregar_listagens()
-            print('== listagens guardadas por situacao')
-            for ok in (True, False):
-                g = [l for l in lst.values() if isinstance(l, dict) and bool(l.get('disponivel')) == ok]
-                cheio = {k: sum(1 for l in g if l.get(k) not in (None, 0)) for k in ('ask', 'bid', 'encomendas', 'anuncios', 'vendas_24h', 'mediana', 'ts')}
-                lag = sorted((l['busca_ts'] - l['ts']) / 3600 for l in g if l.get('ts') and l.get('busca_ts'))
-                print('disponivel', ok, len(g), cheio, 'atraso h min/med/max', [round(x, 1) for x in (lag[0], lag[len(lag) // 2], lag[-1])] if lag else None)
-            print('ts mais comuns:', [(H(t), n) for t, n in collections.Counter(l.get('ts') for l in lst.values() if isinstance(l, dict) and l.get('ts')).most_common(12)])
-            print('== livro por dia: itens, com preco, hora do dado, encomendas mesmo sem preco')
             c = f._conectar_livro(); D = collections.defaultdict(dict)
             for dia, nome, dados, ts in c.execute('select dia, nome, dados, ts from livro'): D[dia][nome] = json.loads(dados)
+            faixas = (3, 5, 6, 7, 9, 12, 18, 24, 36, 72, 1e9)
+            def fx(h): return next(i for i, x in enumerate(faixas) if h <= x)
+            print('faixas de idade na hora da busca (h):', faixas[:-1])
+            T = {True: [0] * 11, False: [0] * 11}
             for dia in sorted(D):
-                v = D[dia].values(); ok = [x for x in v if x.get('disponivel') and x.get('ask')]; nao = [x for x in v if not x.get('disponivel')]
-                T = sorted(x['ts'] for x in ok if x.get('ts')); fr = sum(1 for t in T if time.strftime('%Y-%m-%d', time.gmtime(t)) == dia)
-                print(dia, len(v), 'com preco', len(ok), 'do proprio dia', fr, 'dado', (H(T[0]), H(T[-1])) if T else '-', '| sem preco', len(nao), 'com encomendas', sum(1 for x in nao if x.get('encomendas')))
-            print('== por item: em quantos dias com dado (dias em que a fonte trouxe algo)')
-            dias = [d for d in D if any(x.get('disponivel') and x.get('ask') for x in D[d].values())]
-            q = collections.Counter(n for d in dias for n, x in D[d].items() if x.get('disponivel') and x.get('ask'))
-            print('dias', len(dias), 'distribuicao', sorted(collections.Counter(q.values()).items()))
-            print('== vendas por dia: ultimo dia por item e atraso da busca')
-            h = f._conectar(); u = [r for r in h.execute('select nome, max(dia), count(*) from vendas group by nome')]
-            print(sorted(collections.Counter(r[1] for r in u).items())[-12:])
-            print('buscas do historico:', sorted(collections.Counter(time.strftime('%m-%d', time.gmtime(r[0])) for r in h.execute('select ts from buscas')).items()))
-            e = f._ler_estado(); print('estado:', {k: e.get(k) for k in ('fonte_parada', 'ultimo_ciclo', 'ultima_rodada_top')})
-            s = scan_store.load_last_scan(); ul = fs.carregar_ultimo(); it = (ul or {}).get('itens') or {}
-            pr = [r['name'] for r in s['results'] if r['name'] in lst]
-            print('== catalogo de reserva: itens', len(it), 'baixado', H(ul['ts']), 'cobre dos 288:', sum(1 for n in lst if n in it))
-            print('campos de um item:', it.get('Glove Case') or next(iter(it.values())))
-            print('creditos restantes:', f.creditos_restantes()); from lodout import precos_lojas as p; print('conta:', p._conta(), 'sobra', p.sobra_do_mes())
-            print('ciclos:', [(H(x.get('ts', 0)), x.get('itens'), x.get('reserva'), x.get('duracao_min')) for x in scan_store.load_historico_ciclos()[-14:]])
+                t = {True: [0] * 11, False: [0] * 11}
+                for x in D[dia].values():
+                    if x.get('ts') and x.get('busca_ts') and time.strftime('%Y-%m-%d', time.gmtime(x['busca_ts'])) == dia:
+                        k = bool(x.get('disponivel')); t[k][fx((x['busca_ts'] - x['ts']) / 3600)] += 1; T[k][fx((x['busca_ts'] - x['ts']) / 3600)] += 1
+                b = [x['busca_ts'] for x in D[dia].values() if x.get('busca_ts')]
+                print(dia, 'buscado', H(max(b)) if b else '-', 'disp', t[True], '| indisp', t[False])
+            print('TOTAL disp', T[True], '| indisp', T[False])
+            print('== o dado indisponivel e confiavel? contra o arquivo da reserva do mesmo dia')
+            hs = {}
+            def erro(campo_a, campo_b, ok, lim):
+                it = (fs.carregar_ultimo() or {}).get('itens') or {}; r = []
+                for n, x in lst.items():
+                    if isinstance(x, dict) and bool(x.get('disponivel')) == ok and x.get('ts') and A - x['ts'] < lim * 3600 and n in it and x.get(campo_a) and it[n].get(campo_b): r.append(abs(x[campo_a] / it[n][campo_b] - 1) * 100)
+                r.sort(); return (len(r), round(st.median(r), 1), round(r[int(len(r) * .9)], 1)) if r else 0
+            for a, b in (('ask', 'usd'), ('bid', 'encomenda_usd'), ('anuncios', 'anuncios')):
+                print(a, 'n, mediana %, p90 % | disponivel <48h', erro(a, b, True, 48), '| indisponivel <48h', erro(a, b, False, 48))
+            print('== indisponivel contra o dia bom anterior do mesmo item')
+            ds = sorted(D)
+            for d in ('2026-12-07', '2026-12-08', '2026-12-21', '2026-12-22', '2026-12-23'):
+                ant = [x for x in ds if x < d and any(v.get('disponivel') for v in D[x].values())]
+                if not ant: continue
+                a = D[ant[-1]]; r = []; ig = 0
+                for n, x in D[d].items():
+                    y = a.get(n)
+                    if not x.get('disponivel') and y and y.get('ask') and x.get('ask'): r.append(abs(x['ask'] / y['ask'] - 1) * 100); ig += x.get('ts') == y.get('ts')
+                print(d, 'contra', ant[-1], 'n', len(r), 'mesmo ts', ig, 'variacao mediana', round(st.median(r), 1) if r else '-')
+            e = [ (n, H(x['ts']), H(x['busca_ts']), x['ask'], x['bid'], x['encomendas'], x['anuncios'], x['vendas_24h']) for n, x in lst.items() if isinstance(x, dict) and not x.get('disponivel') and x.get('ts')]
+            for z in sorted(e, key=lambda z: z[2])[-14:]: print(z)
             "
                 exit 0
               fi
