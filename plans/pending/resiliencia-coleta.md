@@ -520,3 +520,34 @@ Regra nova: `tem_preco` + `_UTIL_H` (ver AGENTS.md). Simulação só de leitura
   não defeito do dado atrasado.
 - 22/12 parece melhor do que é: o dado daquele dia era, na mediana, de 21/12
   10:15, quase o mesmo da véspera.
+
+---
+
+## Etapa 5 — Investigação de 24/12: o que ainda melhora na coleta e na nota
+
+Só leitura (`manutencao-vm` -> `medir-nota`, pelo branch). Nada mudou.
+
+1. **Spread de um instante só.** Em dias com fila, 77 a 79 de 252 notas
+   pulam mais de 10 pontos de um dia para o outro; em 155 desses 156 saltos o
+   spread mudou de faixa (até 2% = +14, mais de 10% = -12). Ex.: CS20 Case
+   15,7% / 13,9% / 8,3% / 13,9% em 4 dias. Mudança de faixa por dia: 78, 89,
+   81 e 67 itens com a foto do dia; 41, 39, 35 e 45 com a mediana de 3 dias
+   (o livro diário já tem o dado, custo zero).
+2. **Tendência com histórico atrasado.** `pagina_e_overview` usa só `vendas`,
+   renovado 1x por semana (em 24/12 terminava em 20/12 ou antes). Contra o
+   histórico em dia, a tendência de 7 dias sai diferente em 47% (3 dias de
+   atraso), 55% (5) e 64% (7; 23% opostas). Completar com a mediana da
+   listagem diária ajuda, sem resolver (3 ou 4 dias de atraso): erradas
+   129-133 -> 66-67 de 242 em 06/12; 125-145 -> 94-96 em 14/12; 106-127 ->
+   100 em 15/12.
+3. **A própria conta da tendência é nervosa.** Mesmo com histórico em dia,
+   muda em 33% dos itens por dia (4,3% viram ao contrário); com a média de 3
+   dias em cada ponta, 19% e 0,3%.
+4. **A nota não antecipa preço.** Para-frente a 30 dias: Spearman -0,074
+   (1.784 pares, notas até ~24/11, régua da Steam). Os itens 1 a 3 deixam a
+   nota estável e verdadeira; não provam que ela passe a prever.
+
+Proposta: 1 e 2 + 3 no branch, atrás de chave desligada, com simulação de
+notas e Top 20. Mudam a nota sem mudar peso, então ligar só com o ok do Pedro
+e em régua própria no para-frente (pesos congelados até ~31/12 e ~14/01).
+Renovar o histórico a cada 2 dias em vez de 7 custa ~3.100 créditos/mês.
