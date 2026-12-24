@@ -225,6 +225,11 @@ def orcamento(resta: "int | None", dias: "int | None") -> int:
     return max(0, resta - guardar)
 
 
+def sobra_do_mes() -> int:
+    """Créditos livres agora, sem tirar da coleta diária até o fim do mês."""
+    return orcamento(*_conta())
+
+
 def _buscar_api(nome: str, codigo: str, agora: "float | None" = None
                 ) -> "tuple[int, tuple[float, int | None, float] | None]":
     """(status, (usd, anúncios, hora do dado na fonte) ou None). Preço com

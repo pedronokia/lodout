@@ -1254,6 +1254,12 @@ def rodada_faltantes() -> "list[dict]":
     faltam = _faltantes(scan)
     if not faltam:
         return []
+    # Só com a sobra do mês, a mesma guarda das lojas: a coleta diária da
+    # nota nunca fica sem crédito por causa da recuperação.
+    faltam = faltam[:max(0, precos_lojas.sobra_do_mes())]
+    if not faltam:
+        _logger.info("Itens que faltaram: sem sobra de créditos no mês")
+        return []
     nomes = [r["name"] for r in faltam]
     ctx = fonte_csmarket.preparar(
         nomes, renovar_h=_TOP_CSMARKET_RENOVA_H, com_historico=False,

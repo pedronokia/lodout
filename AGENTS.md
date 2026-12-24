@@ -214,6 +214,36 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   NÃO publica `Offer` com esse preço. Painel: `/api/health` -> `catalogo` ->
   `csgotrader` e `cobertura_precos` -> `por_fonte`. Nenhuma nota usa esse
   preço. O arquivo não tem termos publicados: o site cita a fonte.
+- **Coleta resistente (24/12, pedido do usuário; plano em
+  `plans/pending/resiliencia-coleta.md`, `tests/test_resiliencia_coleta.py`).**
+  (1) Volta antecipada: com `fonte_parada`, `worker._fonte_voltou` chama
+  `fonte_csmarket.sondar_volta` a cada passo da rodada rápida (6 h, 5
+  créditos); 3 de 5 frescas (itens líquidos do livro das últimas semanas)
+  limpam a marca e a coleta completa roda na hora. (2)
+  `worker.rodada_faltantes`: em coleta parcial, a cada 6 h busca de novo até
+  60 itens `mantido_do_ciclo_anterior` (`preparar(..., com_freio=False)`:
+  a falta deles não prova que a fonte parou), só com a sobra do mês
+  (`precos_lojas.sobra_do_mes`), e troca só esses no scan; a
+  conta da nota não muda. (3) `scan_store.resultado_do_ciclo`: "ok",
+  "parcial" (menos de 90% dos alvos), "reserva" ou "falha"; o /status só
+  conta "ok" como sucesso, e `reserva.parcial()` liga o aviso na home e no
+  Ranking. (4) **Reserva por item DESLIGADA**
+  (`LODOUT_RESERVA_POR_ITEM=1` liga no worker): completa só o item sem
+  listagem fresca com o preço do dia do Skinstrack, a última contagem de
+  encomendas do livro (até 72 h) e a média de vendas de 7 dias. Muda a nota
+  desses itens: só com o ok do usuário, depois da leitura de ~31/12. Foto
+  com 10%+ de itens completados vai para a régua `reserva_por_item`.
+  Pricempire (plano grátis) testado em 24/12: só Buff163 e Skins, sem
+  Mercado da Steam nem número de encomendas; não serve de reserva.
+- **Encomenda sempre com a taxa (24/12, pedido do usuário: "precisa ser
+  vantajoso essa revenda, levando em consideração as taxas da Steam
+  sempre"; substitui a escolha de 17/11).** `encomenda.sugestao` só devolve
+  valor quando `liquido(preço de hoje)` − (maior encomenda + R$ 0,01) > 0,
+  com `sobra`/`sobra_pct`; `encomenda.sem_vantagem` dá o limite sem
+  prejuízo quando a fila já passou dele (nunca os dois ao mesmo tempo).
+  `liquido` = 15% com o mínimo da Steam de R$ 0,01 por taxa. Medido em
+  24/12: a sugestão antiga dava prejuízo nos 20 itens do Top 20. Nota e
+  ordem não usam nada disso; é conta com o preço de hoje, não previsão.
 - Itens a mais com nota (`public_site/itens_extras.py`, 2026-11-16; degrau 2 em
   2026-11-19; volta a 100 em 2026-11-25): os mais anunciados do catálogo (sem
   adesivos, a partir de R$ 1) somam-se aos alvos da coleta;
@@ -1277,7 +1307,7 @@ site (`scripts/dev_public_site.py`) e o worker de coleta continuam necessários.
   CONSISTENTE (nota média em 7d/30d/90d/1 ano, `notas_historico.
   ranking_consistente`, desde 17/11; antes repetia a home na mesma ordem)
   e, embaixo, o que mudou no Top 20 desde ontem (4 blocos, 5 linhas
-  cada + "Ver mais"; `static/copiar_preco.js` (Ranking e item) só copia a "Encomenda sugerida" = maior encomenda + R$ 0,01, `encomenda.sugestao`; a barra de meta fica só na conta); Método = a explicação completa da nota (única fonte; as outras
+  cada + "Ver mais"; `static/copiar_preco.js` (Ranking e item) só copia a "Encomenda sugerida" = maior encomenda + R$ 0,01, e só quando sobra depois da taxa da Steam (24/12), `encomenda.sugestao`; a barra de meta fica só na conta); Método = a explicação completa da nota (única fonte; as outras
   páginas resumem e linkam); Glossário = termos pra iniciante; Status =
   transparência da coleta; Mudanças = o que mudou no site, na linguagem
   de quem usa (sem jargão técnico interno).

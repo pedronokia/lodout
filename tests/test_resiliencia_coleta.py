@@ -130,6 +130,9 @@ def test_rodada_faltantes_busca_so_quem_faltou(dados, monkeypatch):
         return 200, _lst(agora, disponivel=nome == "Volta")
     monkeypatch.setattr(fc, "buscar_listagem", busca)
     monkeypatch.setattr(fc, "creditos_restantes", lambda: 5000)
+    monkeypatch.setattr(worker.precos_lojas, "_conta", lambda: (1000, 5))
+    assert worker.rodada_faltantes() == [] and pedidos == []  # sem sobra no mês
+    monkeypatch.setattr(worker.precos_lojas, "_conta", lambda: (5000, 5))
     vistos = {}
 
     def varre(cats, **kw):
