@@ -479,3 +479,27 @@ foi medido.
 Publicado em 24/12, com o ok do Pedro e `[restart-worker]`.
 
 1. Ligar a reserva por item, depois da leitura de ~31/12.
+
+---
+
+## Etapa 4 — Investigação de 24/12 (tarde): dado bom jogado fora
+
+Só leitura (`manutencao-vm` -> `csmarket-investigar`, rodado pelo branch) e
+documentação da API. Nada mudou no site.
+
+- A documentação do CSMarketAPI diz: "A row the market has not reported for
+  6 hours is returned with `available: false`". Ou seja, é idade, não
+  "sem anúncio". O corpo vem completo: 77 de 77 listagens guardadas com
+  `available: false` têm preço, encomendas, anúncios e vendas 24 h.
+- `listagem_fresca`, `preparar`, `entradas` e a fila guardada exigem
+  `disponivel`. O limite real virou 6 h, e não as 12/24/36/72 h escritas.
+- Itens consultados no dia com dado de até 24 h, aceitos hoje x se valesse a
+  hora do dado: 07/12 0 x 275 de 276; 22/12 24 x 206 de 265; 23/12 205 x 228
+  de 277; 24/12 17 x 66 de 70 (só 70 consultados).
+- Não resolve parada longa: de 17 a 20/12 as 5 listagens de teste tinham
+  mais de 36 h (dado de 15/12); em 21/12, 111 itens com mais de 72 h.
+- Contra o arquivo da reserva, diferença mediana dos marcados indisponíveis
+  (menos de 48 h, 32 itens): preço 1,3%, encomenda 0,8%; dos disponíveis:
+  2,5% e 1,2%. Amostra pequena.
+- Proposta: valer a hora do dado (`ts`), até 24 h. Muda a nota nos dias que
+  iriam para a reserva (fila e vendas voltam), então precisa do ok do Pedro.
