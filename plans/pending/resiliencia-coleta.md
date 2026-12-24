@@ -494,7 +494,7 @@ documentação da API. Nada mudou no site.
 - `listagem_fresca`, `preparar`, `entradas` e a fila guardada exigem
   `disponivel`. O limite real virou 6 h, e não as 12/24/36/72 h escritas.
 - Itens consultados no dia com dado de até 24 h, aceitos hoje x se valesse a
-  hora do dado: 07/12 0 x 275 de 276; 22/12 24 x 206 de 265; 23/12 205 x 228
+  hora do dado: 07/12 0 x 275 de 276; 22/12 24 x 206 de 260; 23/12 205 x 228
   de 277; 24/12 17 x 66 de 70 (só 70 consultados).
 - Não resolve parada longa: de 17 a 20/12 as 5 listagens de teste tinham
   mais de 36 h (dado de 15/12); em 21/12, 111 itens com mais de 72 h.
