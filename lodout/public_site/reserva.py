@@ -6,6 +6,7 @@ ficam as perguntas que as telas fazem:
 
 - `ativa()`: a última coleta completa foi pela reserva? (aviso na home e
   no Ranking);
+- `parcial()`: a última coleta deixou parte dos itens para trás? (aviso);
 - `foi_reserva(ts)`: a foto de nota tirada nessa hora foi da reserva?
 - `mesma_regua(ts_a, ts_b)`: dá para comparar a nota dessas duas fotos?
   Se uma é da reserva e a outra não, a diferença de nota vem da falta da
@@ -64,6 +65,31 @@ def ativa() -> bool:
         _logger.warning("Histórico de coletas ilegível", exc_info=True)
         valor = False
     _cache["ativa"] = (agora, valor)
+    return valor
+
+
+def parcial() -> "dict | None":
+    """{"faltam", "alvos"} quando a última coleta (fora da reserva) deixou
+    mais de 10% dos itens com o dado de antes (24/12: 21 e 23/12 passaram
+    sem aviso). Conta no scan, não no ciclo: some quando a rodada dos
+    faltantes recupera os itens."""
+    agora = time.monotonic()
+    guardado = _cache.get("parcial")
+    if guardado and agora - guardado[0] < _CACHE_S:
+        return guardado[1]
+    valor = None
+    try:
+        ciclo = (scan_store.load_historico_ciclos() or [{}])[-1]
+        alvos = ciclo.get("alvos")
+        if alvos and not ciclo.get("reserva"):
+            scan = scan_store.load_last_scan() or {}
+            faltam = sum(1 for r in scan.get("results") or []
+                         if r.get("mantido_do_ciclo_anterior"))
+            if alvos - faltam < scan_store.PARCIAL_FRACAO * alvos:
+                valor = {"faltam": faltam, "alvos": int(alvos)}
+    except Exception:
+        _logger.warning("Cobertura da coleta ilegível", exc_info=True)
+    _cache["parcial"] = (agora, valor)
     return valor
 
 

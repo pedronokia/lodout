@@ -35,7 +35,9 @@
     </div>
   </header>
 
-  <main id="conteudo" class="pagina-status">
+  {% set _RES = {"ok": t('Sucesso'), "reserva": t('Sem a fila de encomendas'), "parcial": t('Parcial'), "falha": t('Sem preços novos')} %}
+{% set _CLS = {"ok": "ok", "reserva": "parcial", "parcial": "parcial", "falha": "falha"} %}
+<main id="conteudo" class="pagina-status">
     {% include "partials/_aviso_idioma.html" %}
     {% from "partials/_numeros_coleta.html" import rotulo_frescor, explica_numeros %}
     {% set frescor_atrasada = frescor.atrasada if frescor else coleta_atrasada %}
@@ -102,13 +104,14 @@
       <div class="status-ciclos-trilho">
         <div class="saude-ciclos" role="img" aria-label="{{ ciclos_sucesso_txt|trad }}">
           {% for c in ciclos|reverse %}
-          <span class="saude-ciclo saude-ciclo-{{ 'ok' if c.sucesso else 'falha' }}" title="{{ c.quando_exato }} · {{ t('Sucesso') if c.sucesso else t('Sem preços novos') }}"></span>
+          <span class="saude-ciclo saude-ciclo-{{ _CLS[c.resultado] }}" title="{{ c.quando_exato }} · {{ _RES[c.resultado] }}"></span>
           {% endfor %}
         </div>
       </div>
       <div class="saude-ciclos-eixo" aria-hidden="true"><span>{{ t('Mais antiga') }}</span><span>{{ t('Mais recente') }}</span></div>
       <ul class="saude-ciclos-legenda">
         <li><span class="saude-legenda-cor saude-ciclo-ok" aria-hidden="true"></span>{{ t('Sucesso: preços novos no site') }}</li>
+        {% if ciclos|selectattr('resultado', 'in', ['reserva', 'parcial'])|list %}<li><span class="saude-legenda-cor saude-ciclo-parcial" aria-hidden="true"></span>{{ t('Incompleta: preços novos, mas sem a fila de encomendas ou só para parte dos itens') }}</li>{% endif %}
         <li><span class="saude-legenda-cor saude-ciclo-falha" aria-hidden="true"></span>{{ t('Sem preços novos: a coleta rodou, mas o site seguiu com os preços guardados') }}</li>
       </ul>
       {% else %}
@@ -137,7 +140,7 @@
                 <tr role="row">
                   <td role="cell" class="status-col-quando" data-label="{{ t('Quando') }}"><time datetime="{{ c.quando_iso }}" title="{{ c.quando|trad }}">{{ c.quando_exato }}</time></td>
                   <td role="cell" class="status-col-itens" data-label="{{ t('Itens da coleta completa') }}">{{ c.itens }}{% if c.alvos %} {{ t('de') }} {{ c.alvos }}{% endif %}{% if c.mantidos %} <span class="status-muted" title="{{ t('Itens que não vieram nesta coleta e ficaram com o preço anterior') }}">{{ t('(+{n} mantidos)', n=c.mantidos) }}</span>{% endif %}{% set _sem = (c.alvos or 0) - (c.itens or 0) - (c.mantidos or 0) %}{% if c.alvos and c.itens and _sem > 0 %} <span class="status-muted" title="{{ t('Itens que não vieram nesta coleta e não tinham preço anterior para manter') }}">{{ tn('(+{n} sem preço)', '(+{n} sem preço)', _sem) }}</span>{% endif %}</td>
-                  <td role="cell" class="status-col-resultado" data-label="{{ t('Resultado') }}"><span class="selo-resultado {{ 'ok' if c.sucesso else 'falha' }}">{% if c.sucesso %}{{ t('Sucesso') }}{% else %}{{ t('Sem preços novos') }}{% endif %}</span></td>
+                  <td role="cell" class="status-col-resultado" data-label="{{ t('Resultado') }}"><span class="selo-resultado {{ _CLS[c.resultado] }}">{{ _RES[c.resultado] }}</span></td>
                 </tr>
                 {% endfor %}
               </tbody>

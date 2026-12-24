@@ -9,4 +9,8 @@
 {% from "partials/_icons.html" import icone %}
 {#- 23/12: a primeira frase fica à vista; a explicação abre ao toque. -#}
 <div class="aviso-reserva" role="note">{{ icone("aviso") }}<div class="aviso-reserva-corpo"><p>{{ t('A última coleta não trouxe a fila de encomendas nem as vendas do dia. Por isso as notas estão incompletas.') }}</p><details class="aviso-reserva-mais"><summary>{{ t('Saiba mais') }}</summary><p>{{ t('Esses dados ficaram indisponíveis: os fatores que dependem deles ficaram de fora, e a nota de hoje não se compara direto com a de dias com esses dados. O aviso some quando eles voltarem.') }}</p></details></div></div>
+{% elif coleta_parcial %}
+{% from "partials/_icons.html" import icone %}
+{#- 24/12: coleta parcial (fonte parada em parte) passava sem aviso. -#}
+<div class="aviso-reserva" role="note">{{ icone("aviso") }}<div class="aviso-reserva-corpo"><p>{{ t('{n} de {total} itens não vieram na última coleta e seguem com o preço e a nota de antes.', n=coleta_parcial.faltam, total=coleta_parcial.alvos) }}</p><details class="aviso-reserva-mais"><summary>{{ t('Saiba mais') }}</summary><p>{{ t('A página de cada item mostra a hora do preço. O site tenta buscar os que faltam ao longo do dia, e o aviso some quando eles voltarem.') }}</p></details></div></div>
 {% endif %}

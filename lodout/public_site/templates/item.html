@@ -187,6 +187,9 @@
         {% if negociacao %}
         {% if negociacao.contraste %}<div class="aviso-caixa aviso-atencao card-negociacao-aviso"><span class="aviso-caixa-icone" aria-hidden="true">{{ icone("aviso") }}</span>{% endif %}<p class="card-coleta card-negociacao">{% if negociacao.contraste %}<a class="negociacao-contraste" href="{{ url_for('glossario') }}#termo-fila-grande">{{ t('Fila grande e pouca venda.') }}</a> {% endif %}{% for trecho, termo in negociacao.partes %}{% if termo %}<a class="negociacao-termo" href="{{ url_for('glossario') }}#{{ termo }}">{{ trecho|trad }}</a>{% else %}{{ trecho|trad }}{% endif %}{% endfor %}</p>{% if negociacao.contraste %}</div>{% endif %}
         {% endif %}
+        {% if item.fila_guardada_ts %}
+        <p class="card-coleta">{{ t('Preço de hoje. A fila de encomendas é a última que o site contou ({quando}) e as vendas são a média dos últimos 7 dias.', quando=item.fila_guardada_ts|idade_ts|trad) }}</p>
+        {% endif %}
         {% if item.fora_da_fonte %}
         <p class="card-coleta">{{ t('A fonte de preços atual não traz este item; valores da última coleta na Steam.') }}</p>
         {% elif item.mantido_do_ciclo_anterior %}

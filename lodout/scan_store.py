@@ -146,6 +146,25 @@ def load_historico_ciclos(path: "Path | str | None" = None) -> list[dict]:
     return [c for c in data if isinstance(c, dict) and "ts" in c]
 
 
+# Abaixo desta fração dos alvos com preço novo, a coleta é parcial. Numa
+# coleta normal faltam ~3% (itens que a fonte não traz).
+PARCIAL_FRACAO = 0.9
+
+
+def resultado_do_ciclo(ciclo: "dict | None") -> str:
+    """Como a coleta saiu, para o /status: "falha" (nada novo), "reserva"
+    (preços novos, sem a fila de encomendas), "parcial" ou "ok"."""
+    c = ciclo or {}
+    if not c.get("sucesso"):
+        return "falha"
+    if c.get("reserva"):
+        return "reserva"
+    alvos, itens = c.get("alvos"), c.get("itens")
+    if alvos and isinstance(itens, (int, float)) and itens < PARCIAL_FRACAO * alvos:
+        return "parcial"
+    return "ok"
+
+
 def ciclo_completo(ciclo: "dict | None") -> bool:
     """Ciclo cobriu todos os alvos e não foi cortado por bloqueio.
 

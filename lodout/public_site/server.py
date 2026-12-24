@@ -770,7 +770,8 @@ def create_app() -> Flask:
         """Aviso da home e do Ranking quando a última coleta saiu pela
         reserva, sem a fila de encomendas (11/12). Cache de 60 s em
         `reserva.ativa()`: não lê o histórico a cada página."""
-        return {"coleta_na_reserva": reserva.ativa()}
+        return {"coleta_na_reserva": reserva.ativa(),
+                "coleta_parcial": reserva.parcial()}
 
     @app.context_processor
     def _inject_legenda_raridade():
@@ -824,6 +825,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["data_extenso"] = _data_extenso
     app.jinja_env.filters["reais"] = fmt.reais
     app.jinja_env.filters["pct1"] = fmt.pct
+    app.jinja_env.filters["idade_ts"] = scan_store.idade_txt
 
     def _raridade_tu(nome_pt):
         from lodout.public_site import tradeup
@@ -3465,7 +3467,11 @@ def create_app() -> Flask:
             c["quando_iso"] = dt.isoformat(timespec="minutes")
         desde = uptime.no_ar_desde()
         # Visitas fora do /status (05/12, pedido do usuário): ficam no /admin.
-        ciclos_ok = sum(1 for c in ciclos if c.get("sucesso"))
+        # 24/12: coleta pela reserva (sem a fila) e coleta parcial apareciam
+        # como "Sucesso" (08 a 23/12). Cada uma diz o que é.
+        for c in ciclos:
+            c["resultado"] = scan_store.resultado_do_ciclo(c)
+        ciclos_ok = sum(1 for c in ciclos if c["resultado"] == "ok")
         ciclos_completos = sum(
             1 for c in ciclos
             if scan_store.ciclo_completo(c)
@@ -4237,6 +4243,10 @@ def _negociacao_do_dia(item: dict, fila: "dict | None") -> "dict | None":
     """Bloco 93 (04/12): além de `texto` (frase inteira), devolve `partes`
     [(trecho, termo do Glossário ou None)] para o template ligar
     "encomendas" ao Glossário sem montar HTML aqui."""
+    if item.get("fila_guardada_ts"):
+        # Reserva por item (24/12): a fila é de até 3 dias atrás e as vendas
+        # são média; não dá para dizer "nas últimas 24 h" nem "agora".
+        return None
     vendas = item.get("volume")
     if not isinstance(vendas, (int, float)) or isinstance(vendas, bool) or vendas < 0:
         return None
@@ -4687,6 +4697,7 @@ _REGUA_PUBLICA = {
     "skinstrack_sem_livro": "em_30_11",
     "csmarket_livro_completo": "desde_01_12",
     "reserva_sem_livro": "dias_sem_fila",
+    "reserva_por_item": "dias_fila_guardada",
     # 06/12: a contagem por série do para-frente (`fontes`) também dizia o
     # nome do fornecedor.
     "csmarket": "vendas_diarias",
@@ -4711,7 +4722,7 @@ def _sem_nome_de_fonte(valor):
 
 # Campos do item que contam os bastidores da coleta (06/12: a API pública
 # devolvia `"fonte": "csmarket"` em cada item).
-_CAMPOS_FORA_DA_API = ("fonte", "faltas_nota")
+_CAMPOS_FORA_DA_API = ("fonte", "faltas_nota", "fila_guardada_ts")
 
 
 def _item_para_api(item: dict) -> dict:

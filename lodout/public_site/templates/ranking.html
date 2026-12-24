@@ -119,8 +119,8 @@
         mesmos textos. -#}
     {% set _tem_base = (modo == "presenca") or (modo == "media" and desde) %}
     {% set _tem_comp = composicao_top and composicao_top.caixas and composicao_top.skins is not none %}
-    {% if coleta_na_reserva or _tem_comp or _tem_base %}
-    <section class="ranking-avisos{{ ' ranking-avisos-reserva' if coleta_na_reserva else '' }}" aria-label="{{ t('Sobre esta lista') }}">
+    {% if coleta_na_reserva or coleta_parcial or _tem_comp or _tem_base %}
+    <section class="ranking-avisos{{ ' ranking-avisos-reserva' if coleta_na_reserva or coleta_parcial else '' }}" aria-label="{{ t('Sobre esta lista') }}">
       {% include "partials/_aviso_reserva.html" %}
       {% if composicao_top and composicao_top.caixas and composicao_top.skins is not none %}
       <p class="ranking-composicao texto-suave">{{ t('Nesta lista: {c} caixas e cápsulas e {s} skins.', c=composicao_top.caixas, s=composicao_top.skins) }} <a class="link-com-seta" href="{{ url_for('ranking_page', periodo=periodo_sel, tipo='skins') }}">{{ t('Ver só as skins') }} <span aria-hidden="true">→</span></a></p>

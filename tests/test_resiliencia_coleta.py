@@ -1,0 +1,320 @@
+"""Coleta mais resistente (24/12, pedido do usuário): volta antecipada da
+fonte principal, recuperação dos itens que faltaram, /status honesto, aviso
+de coleta parcial e a reserva por item (desligada por padrão)."""
+from __future__ import annotations
+
+import json
+import time
+
+import pytest
+
+from lodout import _paths, fonte_csmarket as fc, fonte_skinstrack as fs, scan_engine, scan_store
+from lodout.public_site import backtest_diario, reserva, server, worker
+
+DIA = 86400
+
+
+@pytest.fixture
+def dados(tmp_path, monkeypatch):
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(scan_store, "_DEFAULT_PATH", tmp_path / "scanner_last.json")
+    monkeypatch.setattr(scan_store, "_HISTORICO_PATH", tmp_path / "ciclos.json")
+    monkeypatch.setenv("LODOUT_CSMARKET_KEY", "x")
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "csmarket")
+    monkeypatch.setattr(fc.time, "sleep", lambda s: None)
+    monkeypatch.setattr(fs, "cotacao_ptax", lambda agora=None: 5.0)
+    fc._CONTEXTO.clear()
+    reserva.limpar_cache()
+    yield tmp_path
+    fc._CONTEXTO.clear()
+    reserva.limpar_cache()
+
+
+def _lst(agora, ts=None, disponivel=True, **kw):
+    return {"disponivel": disponivel, "ask": 2.0, "bid": 1.5, "anuncios": 50,
+            "encomendas": 600, "vendas_24h": 30, "mediana": 2.0,
+            "ts": agora if ts is None else ts, "busca_ts": agora, **kw}
+
+
+# ── Volta antecipada ─────────────────────────────────────────────────
+
+def _parada(agora, n=30):
+    fc.gravar_livro_do_dia({f"I{i}": _lst(agora - 5 * DIA, anuncios=100 + i)
+                            for i in range(n)}, agora - 5 * DIA)
+    fc._gravar_json(fc._arq_estado(), {"fonte_parada": {"desde": 1.0, "detectado_em": 2.0}})
+
+
+@pytest.mark.parametrize("frescas,voltou", [(5, True), (3, True), (2, False), (0, False)])
+def test_sondar_volta_pede_a_maioria_fresca(dados, monkeypatch, frescas, voltou):
+    agora = time.time()
+    _parada(agora)
+    pedidos = []
+
+    def busca(nome):
+        pedidos.append(nome)
+        return 200, _lst(agora, disponivel=len(pedidos) <= frescas)
+    monkeypatch.setattr(fc, "buscar_listagem", busca)
+    monkeypatch.setattr(fc, "creditos_restantes", lambda: 5000)
+    assert fc.sondar_volta(agora) is voltou
+    assert len(pedidos) == 5 == len(set(pedidos))
+    assert (fc.fonte_parada() is None) is voltou
+    # Aproveita só o que veio fresco, e só quando a fonte voltou.
+    assert len(fc._carregar_listagens()) == (frescas if voltou else 0)
+    if not voltou:
+        assert fc.fonte_parada()["ultima_sonda"] == agora
+
+
+def test_sondar_volta_nao_gasta_a_toa(dados, monkeypatch):
+    monkeypatch.setattr(fc, "buscar_listagem",
+                        lambda n: (_ for _ in ()).throw(AssertionError("consultou")))
+    agora = time.time()
+    assert fc.sondar_volta(agora) is False  # fonte não está parada
+    _parada(agora)
+    monkeypatch.setattr(fc, "creditos_restantes", lambda: fc._RESERVA + 10)
+    assert fc.sondar_volta(agora) is False  # sem crédito para o ciclo
+
+
+def _relogio(monkeypatch):
+    t = {"t": 0.0}
+    monkeypatch.setattr(worker.time, "time", lambda: t["t"])
+    monkeypatch.setattr(worker, "_esperar",
+                        lambda s, permitido=True: t.update(t=t["t"] + s))
+    monkeypatch.setattr(worker, "rodada_faltantes", lambda: [])
+    return t
+
+
+def test_worker_coleta_assim_que_a_fonte_volta(dados, monkeypatch):
+    """Antes a reserva valia 24 h mesmo com a fonte de volta em 6 h."""
+    t = _relogio(monkeypatch)
+    respostas = iter([False, True])
+    rodadas = []
+    monkeypatch.setattr(worker, "_fonte_voltou", lambda: next(respostas))
+    monkeypatch.setattr(worker, "rodada_top", lambda: rodadas.append(t["t"]))
+    worker._dormir_com_rodadas_top(24 * 3600)
+    assert t["t"] == 12 * 3600 and rodadas == [6 * 3600]
+
+
+def test_worker_segue_o_horario_normal_com_a_fonte_ok(dados, monkeypatch):
+    t = _relogio(monkeypatch)
+    monkeypatch.setattr(worker, "rodada_top", lambda: [])
+    monkeypatch.setattr(fc, "sondar_volta",
+                        lambda: (_ for _ in ()).throw(AssertionError("sondou")))
+    worker._dormir_com_rodadas_top(24 * 3600)
+    assert t["t"] == 24 * 3600
+
+
+def test_falha_na_sondagem_nao_derruba_o_worker(dados, monkeypatch):
+    fc._gravar_json(fc._arq_estado(), {"fonte_parada": {"desde": 1.0}})
+    monkeypatch.setattr(fc, "sondar_volta", lambda: 1 / 0)
+    assert worker._fonte_voltou() is False
+
+
+# ── Itens que faltaram ───────────────────────────────────────────────
+
+def _scan(agora, **por_item):
+    return [{"name": n, "score": s, "category": "Rifles", "price": 1.0,
+             "coletado_em": agora - DIA, "fonte": "csmarket", **extra}
+            for n, (s, extra) in por_item.items()]
+
+
+def test_rodada_faltantes_busca_so_quem_faltou(dados, monkeypatch):
+    agora = time.time()
+    velho = {"mantido_do_ciclo_anterior": True}
+    scan_store.save_last_scan("Todas", _scan(
+        agora, Novo=(90, {}), Volta=(50, velho), Segue=(60, velho),
+        Fora=(70, {**velho, "fora_da_fonte": True})), now=agora - 3600)
+    pedidos = []
+
+    def busca(nome):
+        pedidos.append(nome)
+        return 200, _lst(agora, disponivel=nome == "Volta")
+    monkeypatch.setattr(fc, "buscar_listagem", busca)
+    monkeypatch.setattr(fc, "creditos_restantes", lambda: 5000)
+    vistos = {}
+
+    def varre(cats, **kw):
+        vistos.update(cats=cats, fonte=kw["fonte"])
+        return [{"name": "Volta", "score": 55, "price": 2.0, "fonte": "csmarket"}]
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", varre)
+    assert [r["name"] for r in worker.rodada_faltantes()] == ["Volta"]
+    assert pedidos == ["Segue", "Volta"]  # maiores notas primeiro
+    assert vistos == {"cats": {"Rifles": ["Volta"]}, "fonte": "csmarket"}
+    scan = scan_store.load_last_scan()
+    por = {r["name"]: r for r in scan["results"]}
+    assert list(por) == ["Novo", "Volta", "Segue", "Fora"]  # ordem guardada
+    assert por["Volta"]["score"] == 55 and "mantido_do_ciclo_anterior" not in por["Volta"]
+    assert por["Segue"]["mantido_do_ciclo_anterior"] and por["Novo"]["score"] == 90
+    assert abs(scan["ts"] - (agora - 3600)) < 1  # hora da coleta não muda
+    # Itens que faltam não provam que a fonte parou.
+    assert fc.fonte_parada() is None
+
+
+def test_rodada_faltantes_nao_roda_na_reserva_nem_sem_faltantes(dados, monkeypatch):
+    agora = time.time()
+    monkeypatch.setattr(fc, "preparar", lambda *a, **k: 1 / 0)
+    scan_store.save_last_scan("Todas", _scan(agora, A=(90, {})))
+    assert worker.rodada_faltantes() == []
+    scan_store.save_last_scan("Todas", _scan(agora, A=(90, {"mantido_do_ciclo_anterior": True})))
+    scan_store.registrar_ciclo(1, 1.0, alvos=2, extras={"reserva": True})
+    assert worker.rodada_faltantes() == []
+
+
+# ── /status e aviso ──────────────────────────────────────────────────
+
+def test_resultado_do_ciclo():
+    r = scan_store.resultado_do_ciclo
+    assert r({"sucesso": True, "itens": 280, "alvos": 288}) == "ok"
+    assert r({"sucesso": True, "itens": 205, "alvos": 288}) == "parcial"
+    assert r({"sucesso": True, "itens": 288, "alvos": 288, "reserva": True}) == "reserva"
+    assert r({"sucesso": False, "itens": 0, "alvos": 288}) == "falha"
+    assert r({"sucesso": True, "itens": 100}) == "ok"  # ciclo antigo, sem alvos
+    assert r(None) == "falha"
+
+
+def test_status_separa_reserva_e_parcial_de_sucesso(dados):
+    for itens, extras in ((288, {}), (288, {"reserva": True}), (205, {}), (0, {})):
+        scan_store.registrar_ciclo(itens, 1.0, alvos=288, extras=extras)
+    cli = server.create_app().test_client()
+    body = cli.get("/status").data.decode()
+    faixa = body.split('class="saude-ciclos"', 1)[1].split("</div>", 1)[0]
+    assert faixa.count("saude-ciclo-ok") == 1
+    assert faixa.count("saude-ciclo-parcial") == 2
+    assert faixa.count("saude-ciclo-falha") == 1
+    assert "1 de 4 coletas com sucesso" in body
+    assert "Sem a fila de encomendas</span>" in body and "Parcial</span>" in body
+    cli.set_cookie("pref_idioma", "en")
+    en = cli.get("/status").data.decode()
+    assert "No buy order queue</span>" in en and "Partial</span>" in en
+
+
+def test_aviso_de_coleta_parcial_some_quando_os_itens_voltam(dados):
+    agora = time.time()
+    velho = {"mantido_do_ciclo_anterior": True}
+    itens = {f"I{i}": (50, velho if i < 5 else {}) for i in range(20)}
+    scan_store.save_last_scan("Todas", _scan(agora, **itens))
+    scan_store.registrar_ciclo(15, 1.0, alvos=20, extras={"reserva": False})
+    assert reserva.parcial() == {"faltam": 5, "alvos": 20}
+    cli = server.create_app().test_client()
+    assert "5 de 20 itens não vieram na última coleta" in cli.get("/").data.decode()
+
+    itens["I0"] = itens["I1"] = itens["I2"] = (50, {})  # 2 de 20 = normal
+    scan_store.save_last_scan("Todas", _scan(agora, **itens))
+    reserva.limpar_cache()
+    assert reserva.parcial() is None
+    assert "não vieram na última coleta" not in cli.get("/").data.decode()
+
+
+# ── Reserva por item (desligada) ─────────────────────────────────────
+
+def _sk(agora, *nomes, cambio=6.0):
+    return {"ts": agora, "cambio": cambio, "fator_encomenda": 1.1, "itens": {
+        n: {"usd": 3.0, "encomenda_usd": 2.0, "anuncios": 77, "atualizado": agora} for n in nomes}}
+
+
+def test_reserva_por_item_desligada_por_padrao(monkeypatch):
+    monkeypatch.delenv("LODOUT_RESERVA_POR_ITEM", raising=False)
+    assert fc.reserva_por_item_ligada() is False
+
+
+def test_fila_guardada_vale_ate_3_dias(dados):
+    agora = time.time()
+    fc.gravar_livro_do_dia({"A": _lst(agora - 5 * DIA, encomendas=1), "Velho": _lst(agora - 5 * DIA)},
+                           agora - 5 * DIA)
+    fc.gravar_livro_do_dia({"A": _lst(agora - 2 * DIA, encomendas=222),
+                            "Sem": _lst(agora - 2 * DIA, disponivel=False)}, agora - 2 * DIA)
+    # Buscado ontem, mas o dado da fonte tem 4 dias: não vale.
+    fc.gravar_livro_do_dia({"Parado": _lst(agora - DIA, ts=agora - 4 * DIA)}, agora - DIA)
+    filas = fc.filas_guardadas(agora)
+    assert set(filas) == {"A"} and filas["A"][1] == 222
+
+
+def test_vendas_media_conta_dia_sem_venda(dados):
+    agora = time.time()
+    dia = lambda n: time.strftime("%Y-%m-%d", time.gmtime(agora - n * DIA))
+    fc.gravar_vendas("A", [(dia(6), 2.0, 70), (dia(1), 2.0, 7), (dia(20), 2.0, 9999)], agora)
+    assert fc.vendas_media("A", agora) == 11.0
+    fc.gravar_vendas("Velho", [(dia(30), 2.0, 5)], agora)
+    assert fc.vendas_media("Velho", agora) is None and fc.vendas_media("Nada", agora) is None
+
+
+def test_completar_so_o_item_sem_listagem_fresca(dados):
+    agora = time.time()
+    fc.gravar_livro_do_dia({n: _lst(agora - DIA, encomendas=400) for n in ("Fresco", "Falta", "Antigo")},
+                           agora - DIA)
+    fresca = _lst(agora)
+    fc._CONTEXTO.update(ts=agora, cambio=5.0, listagens={
+        "Fresco": fresca, "Falta": _lst(agora, disponivel=False),
+        "Antigo": _lst(agora, ts=agora - 50 * 3600)})
+    n = fc.completar_com_reserva(_sk(agora, "Fresco", "Falta", "Antigo", "SemFila"),
+                                 ["Fresco", "Falta", "Antigo", "SemFila"], agora)
+    lst = fc._CONTEXTO["listagens"]
+    assert n == 2 and lst["Fresco"] == fresca and "SemFila" not in lst
+    falta = lst["Falta"]
+    assert falta["encomendas"] == 400 and falta["anuncios"] == 77
+    # Mesmo valor em reais da outra fonte: 3 x 6,0 = 18; encomenda 2 x 6 x 1,1.
+    page, over = fc.pagina_e_overview("Falta")
+    assert over["lowest"] == 18.0 and page["order_book"]["best_bid"] == 13.2
+    assert abs(page["fila_guardada_ts"] - (agora - DIA)) < 1
+    # Não suja os arquivos: amanhã a fila guardada continua com a data dela.
+    assert fc._carregar_listagens() == {}
+    assert set(fc.filas_guardadas(agora)) == {"Fresco", "Falta", "Antigo"}
+    assert "fila_guardada_ts" not in (fc.pagina_e_overview("Fresco")[0])
+
+
+def test_fonte_toda_parada_ainda_monta_o_contexto(dados):
+    agora = time.time()
+    fc.gravar_livro_do_dia({"A": _lst(agora - DIA)}, agora - DIA)
+    assert fc.completar_com_reserva(_sk(agora, "A"), ["A"], agora) == 1
+    assert fc._CONTEXTO["cambio"] == 6.0 and fc.disponiveis(fc._CONTEXTO, ["A"]) == 1
+    r = scan_engine.scan_item("A", category="Rifles", fonte="csmarket")
+    assert r and r["fila_guardada_ts"] and r["price"] == 18.0
+
+
+@pytest.mark.parametrize("ligada", [True, False])
+def test_worker_so_usa_a_reserva_por_item_ligada(dados, monkeypatch, ligada):
+    agora = time.time()
+    monkeypatch.setenv("LODOUT_SKINSTRACK_KEY", "x")
+    monkeypatch.setenv("LODOUT_RESERVA_POR_ITEM", "1" if ligada else "0")
+    fc.gravar_livro_do_dia({n: _lst(agora - DIA) for n in "AB"}, agora - DIA)
+    monkeypatch.setattr(worker.fonte_skinstrack, "preparar", lambda: _sk(agora, "A", "B"))
+    monkeypatch.setattr(worker.fonte_skinstrack, "atualizar_catalogo", lambda i, t: None)
+    monkeypatch.setattr(fc, "preparar", lambda nomes: fc._CONTEXTO.clear())
+    monkeypatch.setattr(worker, "_precos_lojas", lambda ordem: None)
+    monkeypatch.setattr(worker, "_verificar_arquivos_do_jogo", lambda: None)
+    monkeypatch.setattr(worker, "_com_containers_novos", lambda c: c)
+    monkeypatch.setattr(worker, "_caminho_sem_anuncio", lambda: dados / "s.json")
+    monkeypatch.setattr(worker.ranking, "save_snapshot", lambda res: None)
+    monkeypatch.setattr(worker.notas_historico, "gravar_snapshot", lambda snap: None)
+    monkeypatch.setattr(worker.expansao_skinstrack, "avaliar_expansao", lambda ja: [])
+    usada = {}
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", lambda cats, **kw: usada.update(
+        fonte=kw["fonte"]) or [{"name": "A", "score": 70, "fonte": kw["fonte"]},
+                               {"name": "B", "score": 60, "fonte": kw["fonte"]}])
+    worker.run_once({"Rifles": ["A", "B"]})
+    ciclo = scan_store.load_historico_ciclos()[-1]
+    assert usada["fonte"] == ("csmarket" if ligada else "skinstrack")
+    assert ciclo["reserva"] is (not ligada)
+    assert ciclo["completados_por_item"] == (2 if ligada else 0)
+    # Régua própria no teste "para a frente", sem se misturar com a normal.
+    assert len(fc.tempos_de_reserva(por_item=True)) == (1 if ligada else 0)
+    assert len(fc.tempos_de_reserva()) == (0 if ligada else 1)
+
+
+def test_regua_por_item_no_para_frente(dados):
+    fc.registrar_reserva(1000.0)
+    fc.registrar_reserva(90000.0, por_item=True)
+    assert fc.tempos_de_reserva() == [1000.0]
+    assert fc.tempos_de_reserva(por_item=True) == [90000.0]
+    regua = lambda ts: backtest_diario._regua_da_foto(ts, "2026-12-20", [1000.0], [90000.0])
+    assert regua(90010.0) == "reserva_por_item"
+    assert regua(1010.0) == "reserva_sem_livro"
+    assert regua(500000.0) == backtest_diario._regua("2026-12-20")
+    assert server._sem_nome_de_fonte({"reserva_por_item": 1}) == {"dias_fila_guardada": 1}
+
+
+def test_item_com_fila_guardada_nao_diz_nas_ultimas_24h():
+    item = {"volume": 30, "supply": 50}
+    fila = {"pedidos": 400}
+    assert "Nas últimas 24 h" in server._negociacao_do_dia(item, fila)["texto"]
+    assert server._negociacao_do_dia({**item, "fila_guardada_ts": 1.0}, fila) is None
+    assert "fila_guardada_ts" not in server._item_para_api({"fila_guardada_ts": 1.0, "name": "A"})

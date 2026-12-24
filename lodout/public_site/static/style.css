@@ -38224,3 +38224,9 @@ html body .encomenda-nao .encomenda-nao-sub:not(#_) {
   font-size: var(--fs-2xs);
   font-variant-numeric: tabular-nums;
 }
+
+/* 27. /status: coleta incompleta (sem a fila ou parcial) em cinza, entre o
+   verde do sucesso e o âmbar de "sem preços novos" (24/12). */
+html body .saude-ciclo.saude-ciclo-parcial:not(#_),
+html body .saude-legenda-cor.saude-ciclo-parcial:not(#_) { background: #8A93A6; }
+html body .tabela-status .selo-resultado.parcial:not(#_) { color: #C9CEDA; }
