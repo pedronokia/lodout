@@ -25,7 +25,7 @@ from lodout import (
     gamedata, ranking, recommendations, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
-from lodout import _paths, cotacoes, expansao_skinstrack, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, precos_lojas
+from lodout import _paths, cotacoes, expansao_skinstrack, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, nota_estavel, precos_lojas
 
 # Fontes de fora da Steam (que barra a VM desde 28/11): nenhuma consulta à
 # Steam, ciclo diário, sem rodada rápida do Top 20.
@@ -758,6 +758,11 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                     fonte_csmarket.registrar_reserva(ts_foto, por_item=True)
                 except OSError:
                     _logger.warning("hora da reserva por item não gravada", exc_info=True)
+            elif fonte == "csmarket" and nota_estavel.ligada():
+                try:
+                    fonte_csmarket.registrar_nota_estavel(ts_foto)
+                except OSError:
+                    _logger.warning("hora da nota estável não gravada", exc_info=True)
             notas_historico.gravar_snapshot({"ts": ts_foto, "items": [
                 {"name": r["name"], "score": int(r.get("score") or 0), "position": i + 1}
                 for i, r in enumerate(ordenados) if r.get("name")]})

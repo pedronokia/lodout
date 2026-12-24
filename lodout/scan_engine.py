@@ -10,7 +10,7 @@ import math
 import time
 from typing import Callable
 
-from lodout import (_paths, cases, discovery, fonte_csmarket, fonte_skinstrack,
+from lodout import (_paths, cases, discovery, fonte_csmarket, fonte_skinstrack, nota_estavel,
                     scan_targets, signals, steam_api)
 from lodout.prices import PriceCache
 from lodout import textos
@@ -199,6 +199,8 @@ def scan_item(name: str, category: str | None = None,
         tradable_restriction=meta.get("tradable_restriction"),
         best_ask=ob.get("best_ask") if ob else None,
     ) if page else steam_api.fair_value_verdict(lowest, median)
+    if fonte == "csmarket" and nota_estavel.ligada():
+        verdict = nota_estavel.aplicar(verdict, page)
     supply = ob.get("sell_count") if ob else None
     if persistir_historico:
         signals.record_item_price(name, lowest)

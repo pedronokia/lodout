@@ -172,6 +172,7 @@ def _regua(dia: str) -> str:
 # parou e o ciclo usou a do catálogo, sem fila de encomendas): régua à parte.
 _REGUA_RESERVA = "reserva_sem_livro"
 _REGUA_POR_ITEM = "reserva_por_item"
+_REGUA_ESTAVEL = "nota_estavel"  # 24/12, lodout/nota_estavel.py
 _RESERVA_TOLERANCIA_S = 15 * 60
 
 
@@ -184,12 +185,24 @@ def _tempos_de_reserva(por_item: bool = False) -> "list[float]":
         return []
 
 
+def _tempos_de_nota_estavel() -> "list[float]":
+    from lodout import fonte_csmarket
+    try:
+        return fonte_csmarket.tempos_de_nota_estavel()
+    except Exception:  # medir não pode derrubar o backtest do dia
+        _logger.exception("Horas da nota estável ilegíveis")
+        return []
+
+
 def _regua_da_foto(ts: float, dia: str, reserva: "list[float]",
-                   por_item: "list[float] | None" = None) -> str:
+                   por_item: "list[float] | None" = None,
+                   estavel: "list[float] | None" = None) -> str:
     if any(abs(ts - t) <= _RESERVA_TOLERANCIA_S for t in por_item or []):
         return _REGUA_POR_ITEM
     if any(abs(ts - t) <= _RESERVA_TOLERANCIA_S for t in reserva):
         return _REGUA_RESERVA
+    if any(abs(ts - t) <= _RESERVA_TOLERANCIA_S for t in estavel or []):
+        return _REGUA_ESTAVEL
     return _regua(dia)
 
 
@@ -250,6 +263,7 @@ def teste_para_frente(itens: "list[dict]", horizonte_dias: int = 30,
     if reserva is None:
         reserva = _tempos_de_reserva()
     por_item = _tempos_de_reserva(por_item=True)
+    estavel = _tempos_de_nota_estavel()
     copias = {i["name"]: i["price_history"] for i in itens if i.get("price_history")}
     fotos = notas_historico.fotos_diarias(agora - horizonte_dias * 86400)
     # Dias sem Top 20 gravado: as 20 maiores notas da foto do dia.
@@ -274,7 +288,7 @@ def teste_para_frente(itens: "list[dict]", horizonte_dias: int = 30,
         dia = _dia_br(ts)
         fontes[fonte] += 1
         linhas.append({"name": nome, "score": nota, "retorno_pct": ret, "dia": dia,
-                       "regua": _regua_da_foto(ts, dia, reserva, por_item),
+                       "regua": _regua_da_foto(ts, dia, reserva, por_item, estavel),
                        "is_container": cases.is_container(nome),
                        "top20": nome in top_do_dia.get(dia, ())})
     out = {"horizonte_dias": horizonte_dias, "pares": len(linhas),
@@ -307,7 +321,7 @@ def teste_para_frente(itens: "list[dict]", horizonte_dias: int = 30,
                 "de": de if de[0] != "0" else None, "ate": ate if ate[0] != "9" else None,
                 **_resumo(recorte),
                 "top20": _resumo([r for r in recorte if r["top20"]])}
-    for chave in (_REGUA_RESERVA, _REGUA_POR_ITEM):
+    for chave in (_REGUA_RESERVA, _REGUA_POR_ITEM, _REGUA_ESTAVEL):
         recorte = [r for r in linhas if r["regua"] == chave]
         if recorte:
             out["por_regua"][chave] = {

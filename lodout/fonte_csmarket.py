@@ -762,11 +762,27 @@ def dado_mais_novo(ctx: "dict | None") -> "float | None":
     return max(tss) if tss else None
 
 
+def registrar_nota_estavel(ts: float) -> None:
+    """Hora de uma foto de nota tirada com `nota_estavel` ligada."""
+    dados = _paths.load_json_record(_arq_reserva(), {})
+    dados = dados if isinstance(dados, dict) else {}
+    _gravar_json(_arq_reserva(), {**dados, "estavel": sorted(
+        [t for t in tempos_de_nota_estavel() if ts - t < _RESERVA_GUARDA_DIAS * 86400]
+        + [float(ts)])})
+
+
+def tempos_de_nota_estavel() -> "list[float]":
+    dados = _paths.load_json_record(_arq_reserva(), {})
+    tss = dados.get("estavel") if isinstance(dados, dict) else None
+    return [float(t) for t in tss or [] if isinstance(t, (int, float))]
+
+
 def registrar_reserva(ts: float, por_item: bool = False) -> None:
     """Hora de uma foto de nota tirada pela reserva. `por_item`: a fila foi
     completada com a última contagem guardada (24/12), lista à parte."""
     listas = {"ts": tempos_de_reserva(), "por_item": tempos_de_reserva(por_item=True)}
     listas["por_item" if por_item else "ts"].append(float(ts))
+    listas["estavel"] = tempos_de_nota_estavel()
     _gravar_json(_arq_reserva(), {
         k: sorted(t for t in v if ts - t < _RESERVA_GUARDA_DIAS * 86400)
         for k, v in listas.items() if v})
@@ -878,6 +894,64 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
     return n
 
 
+# ── Nota mais estável (24/12, DESLIGADA: lodout/nota_estavel.py) ──────
+
+_RECENTES: dict = {}
+
+
+def _spread_pct(lst: "dict | None") -> "float | None":
+    ask, bid = _num((lst or {}).get("ask")), _num((lst or {}).get("bid"))
+    return (ask - bid) / ask * 100 if ask and bid and ask >= bid else None
+
+
+def _listagens_recentes(ate: float) -> "dict[str, list[dict]]":
+    """{nome: listagens do livro diário dos últimos 10 dias, até `ate`}, uma
+    por hora de dado: a mesma foto repetida em dois dias conta uma vez só.
+    Lida 1x por ciclo; sem lookahead no replay de um dia passado."""
+    if _RECENTES.get("ate") == ate:
+        return _RECENTES["itens"]
+    out: "dict[str, dict[float, dict]]" = {}
+    if _arq_livro_diario().exists():
+        conn = _conectar_livro()
+        try:
+            linhas = conn.execute(
+                "SELECT nome, dados, ts FROM livro WHERE dia >= ? AND dia <= ?",
+                (time.strftime("%Y-%m-%d", time.gmtime(ate - 10 * 86400)),
+                 time.strftime("%Y-%m-%d", time.gmtime(ate)))).fetchall()
+        finally:
+            conn.close()
+        for nome, dados, busca in linhas:
+            try:
+                lst = json.loads(dados) or {}
+            except ValueError:
+                continue
+            ts = _num(lst.get("ts"))
+            if ts and ts <= ate and tem_preco(lst, _num(busca)):
+                out.setdefault(nome, {})[ts] = {
+                    k: lst.get(k) for k in ("ts", "ask", "bid", "mediana", "vendas_24h")}
+    itens = {n: [d[t] for t in sorted(d)] for n, d in out.items()}
+    _RECENTES.clear()
+    _RECENTES.update(ate=ate, itens=itens)
+    return itens
+
+
+def _completar_historico(hist: "list[dict]", recentes: "list[dict]", c: float) -> "list[dict]":
+    """O histórico semanal mais um ponto por dia que ele ainda não tem, pela
+    mediana da listagem guardada (erro típico de 2% a 3% contra as vendas do
+    dia). Mediana 5x fora do último preço conhecido é descartada."""
+    if not hist:
+        return hist
+    ultimo = hist[-1]
+    dias: "dict[int, dict]" = {}
+    for l in recentes:
+        m = _num(l.get("mediana"))
+        dia = int(l["ts"] // 86400) * 86400
+        if m and dia > ultimo["time"] and 0.2 <= m * c / ultimo["price_median"] <= 5:
+            dias[dia] = {"time": float(dia), "price_median": round(m * c, 4),
+                         "purchases": int(_num(l.get("vendas_24h")) or 0)}
+    return hist + [dias[d] for d in sorted(dias)]
+
+
 def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":
     """(page, overview) no formato do `steam_api`, com o dado do ciclo.
     (None, None) se o item não veio ou está sem anúncio agora."""
@@ -902,6 +976,20 @@ def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":
             "meta": meta, "coletado_em": lst.get("ts") or lst.get("busca_ts")}
     if lst.get("fila_guardada_ts"):
         page["fila_guardada_ts"] = lst["fila_guardada_ts"]
+    from lodout import nota_estavel
+    if nota_estavel.ligada():
+        agora = float(ctx.get("ts") or time.time())
+        recentes = [l for l in _listagens_recentes(agora).get(name, [])
+                    if l["ts"] != lst.get("ts")]
+        if _num(lst.get("ts")):
+            recentes.append(lst)
+        if nota_estavel.ligada("spread"):
+            pontos = {l["ts"]: _spread_pct(l) for l in recentes
+                      if agora - l["ts"] <= nota_estavel.SPREAD_MAX_H * 3600}
+            page["spread_pct_estavel"] = nota_estavel.spread_mediano(
+                {t: s for t, s in pontos.items() if s is not None})
+        if nota_estavel.ligada("historico"):
+            page["price_history"] = _completar_historico(hist, recentes, c)
     overview = {"lowest": menor,
                 "median": round(lst["mediana"] * c, 2) if lst.get("mediana") else None,
                 "volume": lst.get("vendas_24h")}

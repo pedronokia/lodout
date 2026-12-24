@@ -1218,6 +1218,14 @@ def fair_value_verdict(
     return result
 
 
+def veredito_do_spread(spread_pct: float) -> dict:
+    """{spread_pct, spread_verdict}: até 2% é fácil de vender; mais de 10%,
+    difícil. Fonte única dos dois limites."""
+    return {"spread_pct": round(spread_pct, 2),
+            "spread_verdict": ("tight" if spread_pct <= 2 else
+                               "normal" if spread_pct <= 10 else "wide")}
+
+
 def _extra_verdict(
     spread: int | None,
     buy_count: int | None,
@@ -1238,15 +1246,11 @@ def _extra_verdict(
     )
     if spread is not None and spread >= 0 and ref_ask > 0:
         spread_pct = spread / ref_ask * 100
-        extra["spread_pct"] = round(spread_pct, 2)
-        if spread_pct <= 2:
-            extra["spread_verdict"] = "tight"
+        extra.update(veredito_do_spread(spread_pct))
+        if extra["spread_verdict"] == "tight":
             details["spread"] = ("Diferença compra/venda pequena — fácil "
                                 "de vender.")
-        elif spread_pct <= 10:
-            extra["spread_verdict"] = "normal"
-        else:
-            extra["spread_verdict"] = "wide"
+        elif extra["spread_verdict"] == "wide":
             details["spread"] = (f"Diferença compra/venda grande "
                                 f"({spread_pct:.0f}%) — difícil vender "
                                 "sem perder.")

@@ -88,7 +88,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-reserva-item, notas-diario]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, notas-diario]
         required: true
 
 permissions:
@@ -103,6 +103,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
+      # Só na simulação: o código do branch vai para uma pasta temporária do
+      # container; a pasta da VM e o worker não mudam.
+      - uses: actions/checkout@v4
+        if: inputs.acao == 'simular-nota-estavel'
+      - if: inputs.acao == 'simular-nota-estavel'
+        run: echo "SIM_B64=$(tar cz lodout/{nota_estavel,fonte_csmarket,scan_engine,steam_api}.py | base64 -w0)" >> "$GITHUB_ENV"
       - name: ${{ inputs.acao }}
         uses: appleboy/ssh-action@v1.2.5
         env:
@@ -113,7 +119,7 @@ jobs:
           host: ${{ secrets.ORACLE_HOST }}
           username: opc
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          envs: ACAO,SKINSTRACK_API_KEY,CSMARKETAPI_KEY
+          envs: ACAO,SKINSTRACK_API_KEY,CSMARKETAPI_KEY,SIM_B64
           # 35 min: a comparação do CSMarketAPI busca ~560 dados (30/11: passou de 10).
           command_timeout: 35m
           script: |
@@ -155,7 +161,7 @@ jobs:
                 echo "Swap de 4 GB criado e ligado."
               fi
             fi
-            case "$ACAO" in csmarket-*|simular-reserva-item|simular-atraso|medir-nota)
+            case "$ACAO" in csmarket-*|simular-reserva-item|simular-atraso|medir-nota|simular-nota-estavel)
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
               if [ "$ACAO" = "csmarket-disponivel" ]; then
@@ -294,6 +300,54 @@ jobs:
                 for x, n in alt[len(alt) // 2: len(alt) // 2 + 4]: print('  exemplo', n, ['%.1f%%' % sp(livro[e][n]) for e in ('2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15')])
             print('tempo %.0fs' % (time.time() - T0))
             "
+                exit 0
+              fi
+              if [ "$ACAO" = "simular-nota-estavel" ]; then
+                # Só leitura (24/12): notas de 13 a 15/12 com a chave
+                # LODOUT_NOTA_ESTAVEL desligada e ligada, código do branch.
+                printf '%s' "$SIM_B64" | sudo docker exec -i -u lodout "$W" sh -c 'rm -rf /tmp/sim_nota && mkdir /tmp/sim_nota && base64 -d | tar xz -C /tmp/sim_nota'
+                sudo docker exec -u lodout "$W" nice -n 19 python -c "
+            import collections, os, statistics as st, time
+            import lodout; lodout.__path__.insert(0, '/tmp/sim_nota/lodout')
+            from lodout import fonte_csmarket as f, nota_estavel, scan_engine, signals
+            assert f.__file__.startswith('/tmp/sim_nota')
+            for g in ('record_item_price', 'record_item_volume', 'record_item_supply'): setattr(signals, g, lambda *a, **k: None)
+            T0 = time.time(); META = {}; VD = {}; ler = scan_engine._ler_pagina_guardada; vendas = f.vendas
+            def meta(n):
+                if n not in META:
+                    c = ler(n); META[n] = (0, {'meta': c[1].get('meta')}) if c else None
+                return META[n]
+            scan_engine._ler_pagina_guardada = meta
+            # Como ao vivo: historico renovado 1x por semana, parado em 09/12.
+            def cortada(n):
+                if n not in VD: VD[n] = [v for v in vendas(n) if v[0] <= '2026-12-09']
+                return VD[n]
+            f.vendas = cortada
+            dias = ['2026-12-13', '2026-12-14', '2026-12-15']; N = {}
+            for d in dias:
+                c = f.contexto_do_dia(d); f._CONTEXTO.clear(); f._CONTEXTO.update(c)
+                for liga in ('0', '1'):
+                    os.environ['LODOUT_NOTA_ESTAVEL'] = liga; o = {}; erros = 0
+                    for n in c['listagens']:
+                        try: r = scan_engine.scan_item(n, fonte='csmarket', persistir_historico=False)
+                        except Exception as e: r = None; erros += 1; print('erro', n, repr(e)[:120]) if erros < 3 else None
+                        if r: o[n] = (r['score'], {b['factor']: b['delta'] for b in r['breakdown']}, signals.raw_score(r['breakdown']))
+                    N[d, liga] = o; q = [x[0] for x in o.values()]
+                    print(d, 'ligada' if liga == '1' else 'atual ', 'itens', len(o), 'erros', erros, 'nota media %.1f' % st.mean(q), '70+:', sum(x >= 70 for x in q), 'abaixo de 45:', sum(x < 45 for x in q), '%.0fs' % (time.time() - T0), flush=True)
+            top = lambda o: sorted(o, key=lambda n: (-o[n][0], -o[n][2], n))[:20]
+            for rot, liga in (('atual', '0'), ('ligada', '1')):
+                for a, b in zip(dias, dias[1:]):
+                    x, y = N[a, liga], N[b, liga]; e = [abs(x[n][0] - y[n][0]) for n in x if n in y]
+                    print(rot, a, '->', b, 'itens', len(e), 'mudanca media %.1f' % st.mean(e), 'iguais', sum(q == 0 for q in e), 'mais de 10:', sum(q > 10 for q in e), 'mais de 20:', sum(q > 20 for q in e), 'Top 20 que ficou:', len(set(top(x)) & set(top(y))))
+            for d in dias:
+                x, y = N[d, '0'], N[d, '1']; e = [y[n][0] - x[n][0] for n in x if n in y]
+                k = collections.Counter(z for n in x if n in y for z in set(x[n][1]) | set(y[n][1]) if x[n][1].get(z, 0) != y[n][1].get(z, 0))
+                print('no mesmo dia', d, 'atual x ligada: media %+.1f' % st.mean(e), 'iguais', sum(q == 0 for q in e), 'ate 5:', sum(abs(q) <= 5 for q in e), 'mais de 10:', sum(abs(q) > 10 for q in e), 'mais de 20:', sum(abs(q) > 20 for q in e), 'Top 20 em comum', len(set(top(x)) & set(top(y))), dict(k))
+            d = dias[-1]; x, y = N[d, '0'], N[d, '1']; tx, ty = top(x), top(y)
+            print('Top 20 de', d, 'com a chave ligada:'); [print('  ', i + 1, n, y[n][0], '(atual', x[n][0], ')', 'novo' if n not in tx else '') for i, n in enumerate(ty)]
+            print('sairiam:', [(n, x[n][0], y[n][0]) for n in tx if n not in ty])
+            "
+                sudo docker exec -u lodout "$W" rm -rf /tmp/sim_nota
                 exit 0
               fi
               if [ "$ACAO" = "simular-reserva-item" ]; then
