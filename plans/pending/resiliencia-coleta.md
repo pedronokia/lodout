@@ -503,3 +503,20 @@ documentação da API. Nada mudou no site.
   2,5% e 1,2%. Amostra pequena.
 - Proposta: valer a hora do dado (`ts`), até 24 h. Muda a nota nos dias que
   iriam para a reserva (fila e vendas voltam), então precisa do ok do Pedro.
+
+### 4.1 Feito em 24/12 (ok do Pedro) e medido na VM
+
+Regra nova: `tem_preco` + `_UTIL_H` (ver AGENTS.md). Simulação só de leitura
+(`simular-atraso`), mesma conta da nota, contra o dia normal anterior:
+
+| Dia | Itens aproveitados antes -> agora | Diferença média com o dado atrasado | Sem a fila (reserva) | Top 20 em comum |
+|---|---|---|---|---|
+| 07/12 | 0 -> 275 | 4,1 pontos (192 de 275 iguais) | 10,4 pontos (16 iguais) | 16 e 16 |
+| 22/12 | 37 -> 223 | 0,4 ponto (158 de 162 iguais) | 8,8 pontos (18 iguais) | 19 e 19 |
+
+- Média da nota em 07/12: 48,4 (dia normal 48,5; sem a fila 39,4).
+- 82 notas de 07/12 mudaram mais de 10 pontos. O spread cruzou a faixa de 5%
+  em 56 itens; entre dias normais cruza em 47 a 63. É a oscilação de sempre,
+  não defeito do dado atrasado.
+- 22/12 parece melhor do que é: o dado daquele dia era, na mediana, de 21/12
+  10:15, quase o mesmo da véspera.
