@@ -88,7 +88,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, simular-reserva-item, notas-diario]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-reserva-item, notas-diario]
         required: true
 
 permissions:
@@ -177,6 +177,45 @@ jobs:
             print('buscadas por hora (UTC):', sorted(busca.items())[-8:])
             e = f._ler_estado(); print('fonte_parada:', e.get('fonte_parada')); print('ultimo_ciclo:', e.get('ultimo_ciclo')); print('ultima_rodada_top:', e.get('ultima_rodada_top'))
             r = f.tempos_de_reserva(); print('ciclos de reserva (últimos 12, UTC):', [time.strftime('%d/%m %H:%M', time.gmtime(t)) for t in r[-12:]])
+            "
+                exit 0
+              fi
+              if [ "$ACAO" = "csmarket-investigar" ]; then
+                # Só leitura, sem rede (24/12): quando e em que itens a fonte falha.
+                sudo docker exec -u lodout "$W" python -c "
+            import json, time, collections, statistics as st
+            from lodout import fonte_csmarket as f, fonte_skinstrack as fs, scan_store
+            A = time.time(); H = lambda t: time.strftime('%d/%m %H:%M', time.gmtime(t))
+            lst = f._carregar_listagens()
+            print('== listagens guardadas por situacao')
+            for ok in (True, False):
+                g = [l for l in lst.values() if isinstance(l, dict) and bool(l.get('disponivel')) == ok]
+                cheio = {k: sum(1 for l in g if l.get(k) not in (None, 0)) for k in ('ask', 'bid', 'encomendas', 'anuncios', 'vendas_24h', 'mediana', 'ts')}
+                lag = sorted((l['busca_ts'] - l['ts']) / 3600 for l in g if l.get('ts') and l.get('busca_ts'))
+                print('disponivel', ok, len(g), cheio, 'atraso h min/med/max', [round(x, 1) for x in (lag[0], lag[len(lag) // 2], lag[-1])] if lag else None)
+            print('ts mais comuns:', [(H(t), n) for t, n in collections.Counter(l.get('ts') for l in lst.values() if isinstance(l, dict) and l.get('ts')).most_common(12)])
+            print('== livro por dia: itens, com preco, hora do dado, encomendas mesmo sem preco')
+            c = f._conectar_livro(); D = collections.defaultdict(dict)
+            for dia, nome, dados, ts in c.execute('select dia, nome, dados, ts from livro'): D[dia][nome] = json.loads(dados)
+            for dia in sorted(D):
+                v = D[dia].values(); ok = [x for x in v if x.get('disponivel') and x.get('ask')]; nao = [x for x in v if not x.get('disponivel')]
+                T = sorted(x['ts'] for x in ok if x.get('ts')); fr = sum(1 for t in T if time.strftime('%Y-%m-%d', time.gmtime(t)) == dia)
+                print(dia, len(v), 'com preco', len(ok), 'do proprio dia', fr, 'dado', (H(T[0]), H(T[-1])) if T else '-', '| sem preco', len(nao), 'com encomendas', sum(1 for x in nao if x.get('encomendas')))
+            print('== por item: em quantos dias com dado (dias em que a fonte trouxe algo)')
+            dias = [d for d in D if any(x.get('disponivel') and x.get('ask') for x in D[d].values())]
+            q = collections.Counter(n for d in dias for n, x in D[d].items() if x.get('disponivel') and x.get('ask'))
+            print('dias', len(dias), 'distribuicao', sorted(collections.Counter(q.values()).items()))
+            print('== vendas por dia: ultimo dia por item e atraso da busca')
+            h = f._conectar(); u = [r for r in h.execute('select nome, max(dia), count(*) from vendas group by nome')]
+            print(sorted(collections.Counter(r[1] for r in u).items())[-12:])
+            print('buscas do historico:', sorted(collections.Counter(time.strftime('%m-%d', time.gmtime(r[0])) for r in h.execute('select ts from buscas')).items()))
+            e = f._ler_estado(); print('estado:', {k: e.get(k) for k in ('fonte_parada', 'ultimo_ciclo', 'ultima_rodada_top')})
+            s = scan_store.load_last_scan(); ul = fs.carregar_ultimo(); it = (ul or {}).get('itens') or {}
+            pr = [r['name'] for r in s['results'] if r['name'] in lst]
+            print('== catalogo de reserva: itens', len(it), 'baixado', H(ul['ts']), 'cobre dos 288:', sum(1 for n in lst if n in it))
+            print('campos de um item:', it.get('Glove Case') or next(iter(it.values())))
+            print('creditos restantes:', f.creditos_restantes()); from lodout import precos_lojas as p; print('conta:', p._conta(), 'sobra', p.sobra_do_mes())
+            print('ciclos:', [(H(x.get('ts', 0)), x.get('itens'), x.get('reserva'), x.get('duracao_min')) for x in scan_store.load_historico_ciclos()[-14:]])
             "
                 exit 0
               fi
