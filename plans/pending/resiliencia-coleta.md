@@ -1,0 +1,157 @@
+# Resiliência da coleta: mapa, alternativas e plano B
+
+Pedido do Pedro em 24/12/2026: "Frente de resiliência da coleta". Este
+documento é **só diagnóstico e proposta**: nada aqui mudou código,
+nota, peso ou preço. Nenhum cartão nem serviço pago foi cadastrado. O site
+não nomeia fornecedor no texto visível. Os nomes técnicos aparecem só aqui,
+num documento interno.
+
+Fontes do diagnóstico:
+
+- Código no commit `9a4ecb51`.
+- Workflow `manutencao-vm`, só leitura:
+  - modo `csmarket-disponivel`, run 51509128872;
+  - modo `saude`, run 51509138412.
+- Tabela pública do `/status` (horários de Brasília).
+
+---
+
+## Etapa 1 — Mapa: de onde vem cada dado e o que acontece quando a fonte para
+
+### 1.1 Quem traz o quê hoje
+
+| Dado | Fonte principal (diária, por item) | Reserva 1 (1 arquivo/dia, mercado inteiro) | Reserva 2 (arquivo público) | Último recurso |
+|---|---|---|---|---|
+| Menor anúncio (preço) | CSMarketAPI `listings/latest`: 1 crédito por item; renova a cada 20 h, e o Top 20 a cada 6 h | Skinstrack `/v2/free/items`: até 4 h de atraso; 50 chamadas/mês, usa 1/dia | CSGOTrader `steam.json`: `last_24h` é preço de VENDA, não de anúncio | Item do ciclo anterior: 48 h, ou 30 dias se veio de outra régua |
+| Maior encomenda (preço) | CSMarketAPI `bid` | Skinstrack `meta.buy_order` (sempre em dólar) | — | anterior |
+| **Número de encomendas (fila)** | CSMarketAPI `bid_volume` | **nenhuma** | **nenhuma** | anterior |
+| Anúncios à venda | CSMarketAPI `listings` | Skinstrack `count` | — | anterior |
+| **Vendas nas últimas 24 h** | CSMarketAPI `volume_24h` | **nenhuma** (o `volume` vem 0) | **nenhuma** | anterior |
+| Vendas por dia (histórico) | CSMarketAPI `/sales`, 1x/semana, SQLite `vendas` | cópia da Steam até 27/11 e 1 ponto/dia do menor anúncio | — | — |
+| Preço do catálogo amplo (~32 mil itens) | Skinstrack | CSGOTrader (só item com preço de mais de 36 h) | — | — |
+
+O que já fica guardado e pode ser reaproveitado, sem rede:
+
+- `data/csmarket/livro_diario.sqlite3`: um registro por item por dia, desde
+  01/12, com menor anúncio, maior encomenda, **encomendas**, anúncios,
+  **vendas 24 h**, mediana e a hora do dado na fonte.
+- `data/csmarket/historico.sqlite3` (tabela `vendas`): mediana e **número
+  de vendas por dia**. É renovado 1x por semana, então chega a 7 dias de
+  atraso.
+- `data/skinstrack/historico.sqlite3`: 1 ponto por dia, mercado inteiro
+  (menor anúncio, anúncios, maior encomenda).
+
+### 1.2 Fatores da nota que dependem da fila e das vendas do dia
+
+Os pesos são os de 15/12, congelados. Esta tabela só descreve o que entra
+e o que sai.
+
+| Fator | Pontos | Precisa de | Na reserva (Skinstrack) |
+|---|---|---|---|
+| `spread` | +14 / -12 | maior encomenda e menor anúncio | **fica** (a encomenda vem em dólar) |
+| `book` (quem domina a fila) | +10 / -10 | **nº de encomendas** e de anúncios | **sai** |
+| `supply_demand` | +15 / +10 / -10 | **vendas 24 h** e anúncios | **sai** |
+| `liquidity` ("Muito negociado") | +5 | **vendas 24 h** | **sai** |
+| `desconto_curto` | +5 | **vendas 24 h** (≥ 20) | **sai** |
+| `liquidity_depth` | +4 / -6 / -10 | anúncios e vendas por dia do histórico | sai na maior parte (sem vendas por dia novas) |
+| tendência, momentum, drawdown, maior preço, caixa | — | preço e histórico | ficam |
+
+Na reserva 2 (só CSGOTrader) sai também o `spread`, porque esse arquivo não
+traz a maior encomenda.
+
+### 1.3 O que acontece em cada tipo de parada
+
+Regras em `fonte_csmarket.preparar`, `worker.run_once` e
+`_manter_do_ciclo_anterior`.
+
+**A. A fonte principal para por inteiro.** Aconteceu em 07/12: a resposta
+vinha 200, com crédito cobrado, mas `available: false` em todo item.
+
+- As 5 primeiras listagens pagas são a sonda. Sem nenhuma fresca (menos de
+  12 h), o ciclo para de consultar e custa só 5 créditos.
+- Com menos de 50% dos alvos utilizáveis, o ciclo **inteiro** roda pela
+  reserva 1, registra `reserva: true` e grava a hora em `reserva.json`.
+- A rodada rápida do Top 20 (a cada 6 h) fica suspensa enquanto houver
+  `fonte_parada`.
+- **Duração mínima: 24 h.** O ciclo de reserva conta como sucesso, e o
+  próximo só vem no intervalo normal (24 h). Se a fonte voltar 1 h depois,
+  ninguém percebe até o dia seguinte. Não existe uma nova sonda mais cedo.
+
+**B. A fonte para em grande parte.** Em 22/12, só 35 de 287 listagens
+vieram com preço.
+
+- Depois das 30 primeiras listagens, se menos de 15 estão frescas, o ciclo
+  para de consultar e cai na reserva, como em A.
+- É **tudo ou nada**: os itens que vieram com fila de hoje também perdem a
+  fila no site, porque o ciclo inteiro passa a ser da reserva.
+
+**C. A fonte para em parte**, com 50% ou mais dos itens úteis: foi o que
+aconteceu em 21/12 e 23/12.
+
+- O ciclo é normal e **não aparece aviso nenhum** (`reserva.ativa()` é
+  falso).
+- Item sem listagem nesse ciclo fica com o resultado do ciclo anterior:
+  - por 48 h, se esse resultado veio da mesma fonte;
+  - por **30 dias**, se veio da reserva (outra régua). Nesse caso fica
+    marcado `fora_da_fonte` e sai da disputa do Top 20.
+- Uma listagem com `available` e preço conta como útil mesmo com a hora do
+  dado na fonte antiga. Na foto de hoje:
+  - 210 de 288 tinham preço;
+  - pela hora do dado na fonte: 183 com menos de 24 h, 55 com menos de
+    72 h e 31 com mais de 72 h;
+  - esses itens entram na nota como se fossem do dia, com a data da fonte
+    em `coletado_em`.
+- A rodada do Top 20 roda e termina com "faltaram itens" (13, 16 e 19 de
+  20 nas três últimas).
+
+**D. A fonte principal e a reserva 1 param juntas.** O ciclo roda só com o
+CSGOTrader, a reserva 2: só preço, sem encomenda, anúncios, fila nem
+vendas.
+
+**E. Tudo para.** O ciclo não grava nada e o site segue com a coleta
+anterior inteira. Tenta de novo em 1 h, 2 h e 4 h. O `/status` mostra "Sem
+preços novos".
+
+### 1.4 O que aconteceu de fato (medido em 24/12)
+
+As datas são de Brasília.
+
+| Dia | Coleta | Tipo |
+|---|---|---|
+| 14 a 16/12 | 274/275 de 288 (+7) | normal |
+| 17, 18, 19, 20/12 | 274/275 de 288 | **reserva** (sem fila nem vendas) |
+| 21/12 | 165 de 288 (+117 mantidos) | **parcial C**, sem aviso |
+| 22/12 03h39 | 0 de 288 | E: "Sem preços novos" |
+| 22/12 04h56 | 275 de 288 | **reserva** |
+| 23/12 05h34 | 205 de 288 (+77 mantidos) | **parcial C**, sem aviso (cobertura 71,2%) |
+
+- Ciclos de reserva registrados: 08, 09 e 10/12 e 17, 18, 19, 20 e 22/12.
+- **Desde 17/12 não houve nenhuma coleta completa normal.** O último dia
+  inteiro com fila ao vivo para quase todos os itens foi 16/12.
+- No dia 23, os 77 mantidos vieram do ciclo de reserva do dia 22. Ficam no
+  site com a régua da reserva e fora do Top 20 por até 30 dias.
+- Gasto: 257 créditos no último ciclo, com estimativa de 7.710 por mês
+  contra os 20 mil do plano.
+
+Achado lateral. A leitura de **inventário** na Steam, que vai a
+`steamcommunity.com`, não leva 429 desde 11/12. O placar de 18 a 24/12 deu
+100% "ok", e o último 429 foi em 11/12 às 14h12 UTC. O Mercado é mais
+vigiado que o inventário, então isso não prova que ele voltou. Mesmo assim,
+é o primeiro sinal de que o bloqueio de 28/11 pode ter afrouxado.
+
+### 1.5 O que o visitante vê em cada caso
+
+| Caso | Home e Ranking | Item | /status |
+|---|---|---|---|
+| Normal | sem aviso | nota completa; "Nas últimas 24 h: N vendas. Agora: X encomendas…" | "Sucesso" |
+| A/B (reserva) | caixa "A última coleta não trouxe a fila de encomendas nem as vendas do dia…" | selo "Nota parcial" e bloco `#dado-da-nota`; a linha de vendas/encomendas some; Ranking e favoritos não comparam nota entre réguas | **"Sucesso"**, igual ao dia normal |
+| C (parcial) | **sem aviso** | itens novos completos; os mantidos com preço e nota do ciclo anterior (data em `coletado_em`); os que vieram da reserva ficam "Nota parcial" e fora do Top 20 | "Sucesso — 205 de 288 (+77 mantidos)" |
+| D | aviso da reserva | sem spread também | "Sucesso" |
+| E | nada muda; o rodapé mostra a idade crescendo | igual ao anterior | "Sem preços novos" |
+
+Lacunas de honestidade encontradas:
+
+1. O `/status` chama de "Sucesso" um dia inteiro sem fila.
+2. A parada parcial (C) não avisa ninguém, mesmo com 27% dos itens
+   parados.
+3. Uma listagem antiga da fonte (72 h ou mais) entra na nota como do dia.
