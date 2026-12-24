@@ -155,7 +155,7 @@ jobs:
                 echo "Swap de 4 GB criado e ligado."
               fi
             fi
-            case "$ACAO" in csmarket-*)
+            case "$ACAO" in csmarket-*|simular-reserva-item)
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
               if [ "$ACAO" = "csmarket-disponivel" ]; then
