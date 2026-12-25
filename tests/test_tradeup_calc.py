@@ -351,7 +351,7 @@ def test_pagina_explica_souvenir_misturado(client):
     assert "Souvenir entra" in html and "StatTrak" in html
     client.set_cookie("pref_idioma", "en")
     html = client.get("/trade-up").get_data(as_text=True)
-    assert "Souvenir items count" in html
+    assert "Souvenir can go in with normal items" in html
 
 
 def test_link_de_compartilhar_usa_virgula_em_portugues(client):

@@ -28,7 +28,7 @@
        pessoa estava, sem reenviar formulário). #}
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Algo deu errado do nosso lado') }}</h1>
-      <p class="descricao-pagina">{{ t('Não foi nada que você fez, e o problema já ficou registrado. Tente de novo em alguns minutos.') }}</p>
+      <p class="descricao-pagina">{{ t('O problema já ficou registrado. Tente de novo em alguns minutos.') }}</p>
     </header>
     <div class="acoes-erro">
       <a class="botao-acao" href="{{ request.path if request.method == 'GET' else url_for('index') }}">{{ t('Tentar de novo') }}</a>

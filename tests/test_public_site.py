@@ -1845,8 +1845,8 @@ def test_ranking_sem_fila_em_nenhum_item_esconde_a_coluna(client, monkeypatch, t
     body = client.get("/ranking").data.decode("utf-8")
     assert "conferir na Steam" not in body
     assert 'class="th-encomenda"' not in body and "celula-encomenda" not in body
-    assert "a coluna &#34;Encomenda sugerida&#34; não aparece agora" in body or \
-        'a coluna "Encomenda sugerida" não aparece agora' in body
+    assert "a coluna &#34;Encomenda sugerida&#34; volta quando" in body or \
+        'a coluna "Encomenda sugerida" volta quando' in body
     assert body.count("ranking-aviso-sem-fila") == 1
     assert 'id="titulo-top20"' in body and "Ver Top 20 de hoje" in body
     assert "— 7 dias" in body
@@ -1874,9 +1874,9 @@ def test_ranking_sugere_encomenda_da_frente_da_fila(client, monkeypatch, tmp_pat
     assert 'data-copiar-preco="1200,01"' in faca and "R$ 1.200,01" in faca
     # 24/12: 1.500 / 1,15 = 1.304,34 líquidos; sobram 104,33 sobre 1.200,01.
     assert "sobram R$ 104,33 (8,7%) depois da taxa" in faca
-    assert "Preço de hoje: R$ 1.500,00" in faca
+    assert "preço de hoje (R$ 1.500,00), não é previsão" in faca
     # A encomenda fica aberta: abaixo deste preço ela deixa de compensar.
-    assert "reveja se o item cair abaixo de R$ 1.380,02" in faca
+    assert "Reveja se cair abaixo de R$ 1.380,02" in faca
     assert "A encomenda não vence no fim do dia" in body
     assert "Maior encomenda aberta: R$ 1.200,00 (3 pedidos)" in faca
     # Abrir o item na Steam ao lado do valor: copiar e já ir colar.
@@ -1919,7 +1919,7 @@ def test_ranking_sem_historico_completo_usa_presenca_no_top20(client, monkeypatc
         for h in range(48, -1, -6)]
     monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda *a, **k: snaps)
     body = client.get("/ranking").data.decode("utf-8")
-    assert "Até completar 7 dias" in body and "das coletas" in body
+    assert "até completar 7 dias" in body and "das coletas" in body
     linhas = body.split('<tbody>', 1)[1]
     assert linhas.index("Sempre") < linhas.index("As vezes")
     assert "<strong>100%</strong>" in linhas
@@ -3282,7 +3282,7 @@ def test_index_banner_scan_desatualizado(client, monkeypatch, tmp_path):
         scan_store, "load_last_scan", lambda: original_load(path=p))
     resp = client.get("/")
     body = resp.data.decode("utf-8")
-    assert "Preços atrasados." in body and "Os valores são da última coleta completa, de " in body
+    assert "Preços atrasados." in body and "Valores de " in body
     # Atraso dito uma vez (28/11): só a faixa; a linha de status e o
     # rodapé não repetem.
     assert "atualização atrasada" not in body
@@ -6045,7 +6045,7 @@ def test_textos_sem_jargao_e_sem_promessa(client, monkeypatch):
     raiz = _P(server.__file__).parent / "templates"
     metodo = (raiz / "metodo.html").read_text(encoding="utf-8")
     assert "tende a valorizar" not in metodo
-    assert "não garante lucro" in metodo
+    assert "sem garantia de lucro" in metodo
     glossario = (raiz / "glossario.html").read_text(encoding="utf-8")
     assert "tendem a\n      valorizar" not in glossario
     assert "Não é garantia" in glossario
@@ -6842,7 +6842,7 @@ def test_home_mostra_a_tese_do_site(client):
     # o texto do título não muda.
     # 11/12 (pedido do usuário): a promessa troca "e o motivo de cada nota"
     # por "o porquê da nota"; segue o link para o Método.
-    assert "o porquê da nota" in body and 'href="/metodo"' in body
+    assert "histórico e o porquê" in body and 'href="/metodo"' in body
 
 
 def test_pessoas_no_site_agora(client):
@@ -7113,7 +7113,7 @@ def test_item_detail_transparencia_sem_fila(client, monkeypatch, tmp_path):
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
     ])
     body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
-    assert "A última coleta não trouxe a fila de encomendas deste item" in body
+    assert "Sem encomendas deste item na última coleta" in body
     assert "Copiar oferta" in body
 
 
@@ -7314,7 +7314,7 @@ def test_catalogo_mostra_a_data_real_do_preco(client, monkeypatch, tmp_path):
     assert "Preço atualizado há 5 dias" in cartao_velho
     lista = client.get("/?q=gamma&ver=lista").data.decode("utf-8")
     assert "Preço atualizado há 5 dias" in lista
-    assert "cada um com a data do próprio preço" in lista
+    assert "Preço parado há mais de 30 dias fica de fora" in lista
 
 
 def test_cobertura_coleta_resume_itens_e_creditos(monkeypatch):
@@ -7714,7 +7714,7 @@ def test_sugestao_do_simulador_diz_a_idade_e_avisa_atraso(client, monkeypatch, t
     body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
     assert "Sugestão: R$ 0,01" in body
     assert "simulador-aviso-atraso" in body
-    assert "A coleta está atrasada e a fila na Steam pode ter mudado" in body
+    assert "A coleta está atrasada: confira a maior encomenda na Steam" in body
     comp = client.get("/comparar?nomes=AK-47 | Redline (Field-Tested)").data.decode("utf-8")
     assert "com os dados da última coleta (há 1 dia e 6 h)" in comp
 
@@ -7891,7 +7891,7 @@ def test_item_sem_fatores_mostra_o_extrato_e_o_motivo(client, monkeypatch, tmp_p
     ])
     porque = client.get("/item/Neutro").data.decode("utf-8").split(">Por quê<", 1)[1].split("Como a nota", 1)[0]
     assert "Ponto de partida" in porque and ">= 50<" in porque
-    assert "Nenhum fator somou ou tirou pontos: a última coleta não trouxe a fila" in porque
+    assert "Nenhum fator somou ou tirou pontos: faltam as encomendas" in porque
 
 
 def test_ranking_marca_nota_de_hoje_sem_fatores(client, monkeypatch, tmp_path):
@@ -7935,7 +7935,7 @@ def test_status_conta_a_historia_antes_dos_numeros(client, monkeypatch):
     # volta para a hora do arquivo (isolado de scans de outros testes).
     monkeypatch.setattr(scan_store, "load_last_scan", lambda *a, **k: None)
     body = client.get("/status").data.decode("utf-8")
-    assert "Os preços do site foram atualizados pela última vez há 3 dias" in body
+    assert "Última atualização: há 3 dias" in body
     # 05/12: sem dizer que a Steam recusou (bastidor) e sem textos extras
     # em volta da barra ("Deixar só a barra sem esses textos ai").
     assert "não trouxe preços novos" in body and "Steam recusou" not in body
@@ -7979,7 +7979,7 @@ def test_extrato_marca_fator_de_outro_desgaste(client, monkeypatch, tmp_path):
     ])
     body = client.get("/item/Aprox").data.decode("utf-8")
     assert "pela fila de outro desgaste do mesmo skin" in body
-    assert "a nota usou a de outro desgaste do mesmo skin" in body
+    assert "a nota usou as de outro" in body
 
 
 def test_ranking_explica_saidas_por_falta_de_dado(client, monkeypatch, tmp_path):
@@ -7998,8 +7998,7 @@ def test_ranking_explica_saidas_por_falta_de_dado(client, monkeypatch, tmp_path)
     monkeypatch.setattr("lodout.public_site.server.ranking.latest_before",
                         lambda ts: next((s for s in reversed(snaps) if s["ts"] < ts), None))
     body = client.get("/ranking").data.decode("utf-8")
-    assert "4 das 4 saídas são de itens que ficaram sem nenhum fator na última coleta" in body
-    assert "Nesses, a queda vem da falta de dado, não do mercado." in body
+    assert "4 das 4 saídas são por falta de dado, não pelo mercado." in body
 
 
 def test_ranking_sem_aviso_quando_as_saidas_tem_a_fila(client, monkeypatch, tmp_path):
@@ -8048,11 +8047,11 @@ def test_skinstrack_avisos_no_item_metodo_e_status(client, monkeypatch, tmp_path
     _scan_skinstrack(tmp_path, monkeypatch)
     item = client.get("/item/Nova Fonte").data.decode("utf-8")
     porque = item.split(">Por quê<", 1)[1].split("Como a nota é calculada", 1)[0]
-    assert "não trazem quantas encomendas existem" in porque
+    assert "os fatores de procura e de negociação ficaram fora da nota" in porque
     assert "valores da última coleta na Steam" not in item
     capsula = client.get("/item/Capsula Velha").data.decode("utf-8")
-    assert "A fonte de preços atual não traz este item" in capsula
-    assert "não trazem quantas encomendas" not in capsula
+    assert "Sem atualização por enquanto: valores da última coleta na Steam" in capsula
+    assert "os fatores de procura e de negociação" not in capsula
     metodo = client.get("/metodo").data.decode("utf-8")
     # 05/12: o Método não cita mais as fontes (pedido do usuário).
     assert 'id="fonte"' not in metodo and "Skinstrack" not in metodo
@@ -8064,7 +8063,7 @@ def test_skinstrack_avisos_no_item_metodo_e_status(client, monkeypatch, tmp_path
     assert "Skinstrack" not in status and "A cada 6 horas" not in status
     assert "Última atualização do Top 20" not in status
     home = client.get("/").data.decode("utf-8")
-    assert "A fonte de preços atual não traz este item. Este é o último preço da Steam" in home
+    assert "Último preço da Steam" in home and "Sem atualização por enquanto." in home
 
 
 def test_skinstrack_item_diz_a_hora_do_dado(client, monkeypatch, tmp_path):
@@ -8097,7 +8096,7 @@ def test_sem_skinstrack_textos_de_sempre(client, monkeypatch, tmp_path):
     # 05/12: texto único da coleta, sem a fonte nem o ritmo.
     assert "Última atualização do Top 20" in status
     item = client.get("/item/Nova Fonte").data.decode("utf-8")
-    assert "não trazem quantas encomendas" not in item
+    assert "os fatores de procura e de negociação" not in item
 
 
 def test_rodada_top_espera_com_a_fonte_parada(monkeypatch, tmp_path):
@@ -8164,7 +8163,7 @@ def client_get_ranking(client):
 def test_ranking_nao_compara_nota_com_a_coleta_pela_reserva(client, monkeypatch, tmp_path):
     _ranking_com_reserva(tmp_path, monkeypatch, reserva_em=1)
     body = client_get_ranking(client)
-    assert "saiu sem a fila de encomendas, que estava indisponível" in body
+    assert "veio sem encomendas, então as notas dos dois dias não se comparam" in body
     assert "ranking-aviso-reserva" in body
     assert "nota era 90" not in body       # A: 90 -> 40 pela falta da fila
     assert "nota era 85" not in body       # B saiu: nota de antes some
@@ -8185,7 +8184,7 @@ def test_aviso_da_reserva_na_home_e_no_ranking(client, monkeypatch, tmp_path):
     _salva_scan(tmp_path, monkeypatch, [
         {"name": "A", "score": 40, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []}])
-    frase = "A última coleta não trouxe a fila de encomendas nem as vendas do dia"
+    frase = "A última coleta veio sem encomendas e vendas do dia"
     scan_store.registrar_ciclo(1, 1.0, alvos=1, extras={"reserva": False})
     reserva.limpar_cache()
     assert frase not in client.get("/").data.decode("utf-8")
@@ -8195,12 +8194,12 @@ def test_aviso_da_reserva_na_home_e_no_ranking(client, monkeypatch, tmp_path):
         body = client.get(url).data.decode("utf-8")
         assert frase in body and 'class="aviso-reserva"' in body, url
         # 20/12: a nota sai incompleta, não necessariamente mais baixa.
-        assert "notas estão incompletas" in body, url
+        assert "notas de hoje estão incompletas" in body, url
         assert "mais baixas que o normal" not in body, url
     # Em inglês, traduzido.
     client.set_cookie("pref_idioma", "en")
     corpo_en = client.get("/").data.decode("utf-8")
-    assert "did not include the buy order queue or the day" in corpo_en
+    assert "The last update came without buy orders and daily sales" in corpo_en
     assert "So scores are incomplete" in corpo_en
     assert "lower than usual" not in corpo_en
     client.delete_cookie("pref_idioma")

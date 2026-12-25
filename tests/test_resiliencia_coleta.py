@@ -210,13 +210,13 @@ def test_aviso_de_coleta_parcial_some_quando_os_itens_voltam(dados):
     scan_store.registrar_ciclo(15, 1.0, alvos=20, extras={"reserva": False})
     assert reserva.parcial() == {"faltam": 5, "alvos": 20}
     cli = server.create_app().test_client()
-    assert "5 de 20 itens não vieram na última coleta" in cli.get("/").data.decode()
+    assert "5 de 20 itens seguem com o preço e a nota de antes" in cli.get("/").data.decode()
 
     itens["I0"] = itens["I1"] = itens["I2"] = (50, {})  # 2 de 20 = normal
     scan_store.save_last_scan("Todas", _scan(agora, **itens))
     reserva.limpar_cache()
     assert reserva.parcial() is None
-    assert "não vieram na última coleta" not in cli.get("/").data.decode()
+    assert "seguem com o preço e a nota de antes" not in cli.get("/").data.decode()
 
 
 # ── Reserva por item (desligada) ─────────────────────────────────────

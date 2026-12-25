@@ -50,7 +50,7 @@
 
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Cápsulas de Counter-Strike 2') }}</h1>
-      <p class="descricao-pagina">{{ t('Cápsulas de adesivos de times e cápsulas de autógrafos de Majors acompanhadas hoje pelo Lodout, com filtro por tipo, busca por campeonato ou ano, preço no Mercado da Steam e nota explicada.') }}</p>
+      <p class="descricao-pagina">{{ t('Adesivos e autógrafos de Majors, com preço e nota.') }}</p>
       <div class="guia-meta-barra">
         {% if idade %}<span class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</span>{% endif %}
         <a class="link-com-seta" href="{{ url_for('caixas_page') }}">{{ t('Explorar todas as caixas') }} {{ icone("seta-direita") }}</a>
@@ -110,7 +110,7 @@
     {% if capsulas %}
     <details class="lista-containers-legenda-det">
       <summary>{{ t('O que são Empate e Ref. global') if tem_buff163 else t('O que é Empate') }}</summary>
-      <p class="lista-containers-legenda texto-suave">{{ th('<strong>Empate</strong>: o menor preço de revenda na Steam que cobre a taxa de 15%.') }}{% if tem_buff163 %} {{ th('<strong>Ref. global</strong>: preço de referência num mercado de skins fora da Steam com muito volume; o percentual diz quanto a Steam está acima ou abaixo dele.') }}{% endif %}</p>
+      <p class="lista-containers-legenda texto-suave">{{ th('<strong>Empate</strong>: o menor preço de revenda na Steam que cobre a taxa de 15%.') }}{% if tem_buff163 %} {{ th('<strong>Ref. global</strong>: preço num mercado fora da Steam; o percentual diz quanto a Steam está acima ou abaixo.') }}{% endif %}</p>
     </details>
     <ol class="guia-lista-itens caixas-lista lista-containers" id="caixas-lista" data-paginar="30">
       {% for c in capsulas %}
@@ -134,7 +134,7 @@
     <p class="status status-vazio">{{ t('Nenhuma cápsula disponível na coleta atual.') }}</p>
     {% endif %}
 
-    <p class="guia-disclaimer">{{ t('Os valores vêm de dados públicos do Mercado da Steam e mudam ao longo do dia. A nota resume fatores objetivos de liquidez, tendência e oferta, sem recomendação de compra nem promessa de lucro.') }}</p>
+    <p class="guia-disclaimer">{{ t('Preços do Mercado da Steam. Não é recomendação de compra nem promessa de lucro.') }}</p>
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>

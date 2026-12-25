@@ -292,6 +292,13 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   e `LODOUT_CSMARKET_HIST_DIAS=2` (histórico a cada 2 dias, só com a sobra do
   mês). Nenhum peso muda, mas as notas e o Top 20 mudam muito: só com o ok do
   usuário, depois da leitura de ~31/12. Fotos na régua `nota_estavel`.
+- **Textos curtos (25/12, pedido do usuário: "os textos do site em geral
+  estão muito extensos").** ~280 textos resumidos (~7.000 -> ~4.000
+  palavras), PT e EN; onde este arquivo cita a redação antiga, vale a do
+  site. Texto novo: uma ideia por frase, no máximo ~2 frases por bloco,
+  detalhe no Método/Glossário. NÃO corte: "não é previsão", a comissão das
+  lojas, o que é guardado (Privacidade), "a encomenda não vence no fim do
+  dia" e o aviso de dado faltando. FAQ e Glossário: o JSON-LD repete o texto.
 - **502 em envios (25/12).** O gunicorn fechava a conexão ociosa em 2 s e o
   Caddy a guarda por 2 min: um POST que pegava a conexão fechando voltava 502
   (GET ele refaz). `--keep-alive 130` no `docker-compose.oracle.yml`; mantenha

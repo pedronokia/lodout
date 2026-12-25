@@ -50,7 +50,7 @@
 
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Caixas de Counter-Strike 2') }}</h1>
-      <p class="descricao-pagina">{{ t('Panorama das caixas acompanhadas pelo Lodout hoje, separando as que ainda entram no jogo (pelo drop semanal ou pelo Arsenal) das descontinuadas — com preço no Mercado da Steam, ano de lançamento e nota explicada.') }}</p>
+      <p class="descricao-pagina">{{ t('As que ainda saem no jogo e as descontinuadas, com preço, ano e nota.') }}</p>
       <div class="guia-meta-barra">
         {% if idade %}<span class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</span>{% endif %}
         <a class="link-com-seta" href="{{ url_for('index', categoria='Caixas') }}">{{ t('Abrir caixas no catálogo') }} {{ icone("seta-direita") }}</a>
@@ -80,7 +80,7 @@
       </div>
       {% endif %}
     </section>
-    {% if total_outras %}<p class="caixas-nota-outros texto-suave">{{ t('Das {total}, {armas} são caixas de armas e terminais ({ativas} ainda saem no jogo e {desc} descontinuadas) e {outras} são outros pacotes: lembranças de campeonato, caixas de música e de grafite, patches e itens sem registro de drop.', total=total_caixas, armas=total_ativas + total_descontinuadas, ativas=total_ativas, desc=total_descontinuadas, outras=total_outras) }}</p>{% endif %}
+    {% if total_outras %}<p class="caixas-nota-outros texto-suave">{{ t('São {total}: {armas} caixas de armas e terminais ({ativas} ainda saem no jogo, {desc} descontinuadas) e {outras} outros pacotes.', total=total_caixas, armas=total_ativas + total_descontinuadas, ativas=total_ativas, desc=total_descontinuadas, outras=total_outras) }}</p>{% endif %}
 
     <section class="caixas-controles" aria-label="{{ t('Filtrar e ordenar caixas') }}">
       <div class="caixas-abas" role="group" aria-label="{{ t('Filtrar por status do drop') }}">
@@ -106,7 +106,7 @@
     {% if caixas %}
     <details class="lista-containers-legenda-det">
       <summary>{{ t('O que são Empate e Ref. global') if tem_buff163 else t('O que é Empate') }}</summary>
-      <p class="lista-containers-legenda texto-suave">{{ th('<strong>Empate</strong>: o menor preço de revenda na Steam que cobre a taxa de 15%.') }}{% if tem_buff163 %} {{ th('<strong>Ref. global</strong>: preço de referência num mercado de skins fora da Steam com muito volume; o percentual diz quanto a Steam está acima ou abaixo dele.') }}{% endif %}</p>
+      <p class="lista-containers-legenda texto-suave">{{ th('<strong>Empate</strong>: o menor preço de revenda na Steam que cobre a taxa de 15%.') }}{% if tem_buff163 %} {{ th('<strong>Ref. global</strong>: preço num mercado fora da Steam; o percentual diz quanto a Steam está acima ou abaixo.') }}{% endif %}</p>
     </details>
     <ol class="guia-lista-itens caixas-lista lista-containers" id="caixas-lista" data-paginar="30">
       {% for c in caixas %}
@@ -119,7 +119,7 @@
           <span class="caixas-selo caixas-selo-desc">{{ t('Descontinuada') }}</span>
           {% endif %}
           {% if c.caixa_ano %}<span class="caixas-meta-sep">{{ c.caixa_ano }}</span>{% endif %}
-          {% if c.caixa_skins_total %}<span class="caixas-meta-sep" title="{{ t('Das {m} skins diferentes que esta caixa pode dar (pelos arquivos do jogo, com facas e luvas), {n} estão na coleta do Lodout. Cada desgaste e versão (StatTrak™, Souvenir) conta uma vez só.', n=c.caixa_skins_n, m=c.caixa_skins_total) }}">{{ t('{n} de {m} skins acompanhadas', n=c.caixa_skins_n, m=c.caixa_skins_total) }}</span>{% endif %}
+          {% if c.caixa_skins_total %}<span class="caixas-meta-sep" title="{{ t('{n} das {m} skins desta caixa (pelos arquivos do jogo) estão na coleta do Lodout.', n=c.caixa_skins_n, m=c.caixa_skins_total) }}">{{ t('{n} de {m} skins acompanhadas', n=c.caixa_skins_n, m=c.caixa_skins_total) }}</span>{% endif %}
       {% endcall %}
       {% endfor %}
     </ol>
@@ -132,7 +132,7 @@
     <p class="status status-vazio">{{ t('Nenhuma caixa disponível na coleta atual.') }}</p>
     {% endif %}
 
-    <p class="guia-disclaimer">{{ t('O status do drop reflete a classificação conhecida do jogo e o histórico público de mudanças da Valve. Preços e notas vêm de dados públicos do Mercado da Steam e não são recomendação de compra nem promessa de lucro.') }}</p>
+    <p class="guia-disclaimer">{{ t('Preços do Mercado da Steam. Não é recomendação de compra nem promessa de lucro.') }}</p>
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>

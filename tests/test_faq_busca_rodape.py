@@ -53,7 +53,7 @@ def test_spotlight_sem_resultado_ensina(client):
     tpl = html.split('<template id="spotlight-ensina">', 1)[1].split("</template>", 1)[0]
     assert tpl.count('class="busca-vazia-exemplo"') == 3
     assert 'id="titulo-busca-vazia-spotlight"' in tpl
-    assert "nome da arma" in tpl and 'href="/ranking"' in tpl
+    assert "Busque pela arma" in tpl and 'href="/ranking"' in tpl
     assert "coleção" not in tpl and "CS2" not in tpl
     js = (_CSS.parent / "busca_topo.js").read_text(encoding="utf-8")
     trecho = js.split("if (!lista.length) {", 1)[1].split("return;", 1)[0]
@@ -65,7 +65,7 @@ def test_spotlight_sem_resultado_em_ingles(client):
     html = client.get("/metodo").data.decode("utf-8")
     tpl = html.split('<template id="spotlight-ensina">', 1)[1].split("</template>", 1)[0]
     assert "What you can search for" in tpl and "See the Ranking" in tpl
-    assert "Tip: search by weapon name" in tpl
+    assert "Search by weapon, like" in tpl
 
 
 def test_spotlight_e_pagina_sem_id_repetido(client, monkeypatch, tmp_path):
@@ -90,7 +90,7 @@ def test_faq_cobre_os_temas_e_tem_data(client):
     html = client.get("/faq").data.decode("utf-8")
     for pergunta in _PERGUNTAS:
         assert pergunta in html
-    assert '<time datetime="2026-12-24">Atualizada em 24 de dezembro de 2026.</time>' in html
+    assert '<time datetime="2026-12-25">Atualizada em 25 de dezembro de 2026.</time>' in html
     assert 'href="mailto:contato@lodout.com"' in html
     texto = _visivel(html)
     assert "CS2" not in texto and not _FORNECEDORES.search(texto)
@@ -101,7 +101,7 @@ def test_faq_jsonld_bate_com_as_perguntas_visiveis(client):
     html = client.get("/faq").data.decode("utf-8")
     bloco = re.search(r'<script type="application/ld\+json">\s*(\{[^<]*"FAQPage".*?)</script>', html, re.S)
     dados = json.loads(bloco.group(1))
-    assert dados["dateModified"] == "2026-12-24"
+    assert dados["dateModified"] == "2026-12-25"
     nomes = [q["name"] for q in dados["mainEntity"]]
     visiveis = re.findall(r'<h2 class="secao-titulo">(.*?)</h2>', html)
     assert nomes == visiveis
@@ -111,7 +111,7 @@ def test_faq_jsonld_bate_com_as_perguntas_visiveis(client):
 def test_faq_toda_em_ingles(client):
     client.set_cookie("pref_idioma", "en")
     html = client.get("/faq").data.decode("utf-8")
-    assert "Updated on December 24, 2026." in html
+    assert "Updated on December 25, 2026." in html
     assert "Does Lodout sell skins?" in html and "Do affiliate links change the score?" in html
     texto = _visivel(html)
     for pergunta in _PERGUNTAS:
@@ -142,7 +142,7 @@ def test_busca_sem_resultado_ensina(client, monkeypatch, tmp_path):
     for termo in ("q=AK-47+Redline", "q=Glove+Case", "q=Copenhagen+2024+Legends"):
         assert termo in bloco
     assert "Skin" in bloco and "Caixa" in bloco and "Cápsula" in bloco
-    assert "nome da arma" in bloco and 'href="/ranking"' in bloco
+    assert "Busque pela arma" in bloco and 'href="/ranking"' in bloco
     # A busca não pesquisa nome de coleção: a dica não promete isso.
     assert "coleção" not in bloco
 

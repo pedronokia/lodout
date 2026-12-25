@@ -53,8 +53,8 @@ def test_paginas_novas_no_ar_com_jsonld_e_sitemap(client, rota):
 
 def test_termos_datado_e_sem_promessa(client):
     texto = _visivel(client.get("/termos").data.decode("utf-8"))
-    assert "11 de dezembro de 2026" in texto
-    assert "Nenhum dos dois é previsão de lucro nem recomendação de investimento" in texto
+    assert "25 de dezembro de 2026" in texto
+    assert "não são previsão de lucro nem recomendação de investimento" in texto
     assert "fontes públicas" in texto
     assert "CNPJ" not in texto
 

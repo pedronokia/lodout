@@ -928,7 +928,7 @@ def test_admin_tem_prazo_proprio(monkeypatch):
 def test_excluir_conta_confirma_e_explica_sem_jargao(client, monkeypatch):
     _login(client, monkeypatch)
     pagina = client.get("/conta/excluir").data.decode("utf-8")
-    assert "Sua conta da Steam e os seus itens lá <strong>não</strong> são afetados" in pagina
+    assert "Sua conta e seus itens na Steam <strong>não</strong> mudam" in pagina
     assert "portfólio" not in pagina and "dashboard" not in pagina
     token = _csrf_token(client)
     inicio = client.post("/conta/excluir", data={"csrf_token": token}, follow_redirects=True).data.decode("utf-8")

@@ -849,7 +849,7 @@ def test_status_nao_diz_operacional_com_coleta_atrasada():
             / "templates" / "status.html").read_text(encoding="utf-8")
     # 11/12: o atraso vem da idade da coleta completa (`frescor`), com o
     # mesmo critério da faixa da home.
-    assert "{% if frescor_atrasada and frescor_quando %}" in html and "atraso nas páginas" in html
+    assert "{% if frescor_atrasada and frescor_quando %}" in html and "valem os preços guardados" in html
     assert "Preços em dia" not in html
 
 

@@ -248,7 +248,7 @@ def _url(nomes, **extra):
 
 def test_pagina_explica_o_contrato_de_5(client):
     html = client.get("/trade-up").get_data(as_text=True)
-    assert "5 itens Ocultos (Covert) viram 1 faca ou luva" in html
+    assert "Faca ou luva: 5 Ocultos (Covert) viram 1" in html
     assert "ainda não está nesta calculadora" not in html
     assert "CS2" not in html
 

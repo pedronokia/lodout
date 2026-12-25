@@ -47,7 +47,7 @@
 
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Calculadora de taxa da Steam') }}</h1>
-      <p class="descricao-pagina">{{ t('Simule quanto sobra líquido após a taxa de {pct}% do Mercado da Steam, descubra o preço mínimo para empatar e compare o custo de comprar em loja externa.', pct=taxa_steam_pct) }}</p>
+      <p class="descricao-pagina">{{ t('Veja quanto sobra depois da taxa de {pct}% da Steam e o preço para empatar.', pct=taxa_steam_pct) }}</p>
     </header>
 
     {% if prefill_item %}
@@ -148,7 +148,7 @@
       <section class="card calc-card" aria-labelledby="calc-loja-titulo">
         <div class="calc-card-topo">
           <h2 class="calc-card-titulo" id="calc-loja-titulo">{{ t('Comprar em loja externa e revender na Steam') }}</h2>
-          <p class="calc-card-sub">{{ t('Compare o preço em sites externos com o valor líquido recebido na carteira Steam.') }}</p>
+          <p class="calc-card-sub">{{ t('Preço em outra loja contra o que você recebe na Steam.') }}</p>
         </div>
 
         <div class="calc-campos">
@@ -197,24 +197,24 @@
       </section>
     </div>
 
-    <p class="guia-disclaimer">{{ t('Simulação educativa baseada na taxa padrão do Mercado da Steam (~15%). Considere a trava de 7 dias na troca, oscilações de preço, câmbio e taxas extras da loja externa — os números não são recomendação nem promessa de lucro.') }}</p>
+    <p class="guia-disclaimer">{{ t('Simulação com a taxa padrão (~15%). Considere a trava de 7 dias na troca, o câmbio e as taxas da loja. Não é recomendação nem promessa de lucro.') }}</p>
 
     <section class="calc-explicacao" aria-labelledby="calc-como-funciona">
       <h2 class="secao-titulo" id="calc-como-funciona">{{ t('Como a taxa do Mercado da Steam funciona') }}</h2>
       <ul class="calc-lista-regras">
-        <li>{{ t('Em itens de Counter-Strike 2, a Steam soma 10% de taxa do jogo e 5% de taxa da plataforma sobre o valor líquido que o vendedor recebe.') }}</li>
-        <li>{{ t('Por isso, ao anunciar um item por R$ 115,00, você recebe cerca de R$ 100,00 líquidos (equivalente a ~13,04% descontados do preço final ao comprador).') }}</li>
-        <li>{{ t('Para não sair no prejuízo ao revender na Steam, o preço de anúncio precisa cobrir pelo menos o seu custo multiplicado por 1,15.') }}</li>
+        <li>{{ t('A Steam soma 15% ao que você recebe: 10% do jogo e 5% dela.') }}</li>
+        <li>{{ t('Anunciando por R$ 115,00, você recebe cerca de R$ 100,00.') }}</li>
+        <li>{{ t('Para empatar, anuncie por pelo menos 1,15 vez o que pagou.') }}</li>
       </ul>
 
       <div class="guias-grade guias-grade-compacta calc-atalhos-rodape">
         <a class="card guia-outro-link" href="{{ url_for('guia_detalhe', slug='mais-baratos-fora-da-steam') }}">
           <strong>{{ t('Mais baratos fora da Steam hoje') }}</strong>
-          <span>{{ t('Veja itens acompanhados hoje com preço menor em lojas parceiras em relação ao Mercado da Steam.') }}</span>
+          <span>{{ t('Itens mais baratos em lojas parceiras do que na Steam.') }}</span>
         </a>
         <a class="card guia-outro-link" href="{{ url_for('guias_index') }}">
           <strong>{{ t('Guias e listas atualizadas') }}</strong>
-          <span>{{ t('Explore caixas descontinuadas, skins baratas com boa liquidez e os rifles com maior nota hoje.') }}</span>
+          <span>{{ t('Caixas descontinuadas, skins baratas e os melhores rifles de hoje.') }}</span>
         </a>
       </div>
     </section>

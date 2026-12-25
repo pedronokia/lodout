@@ -74,7 +74,7 @@
     </td>
     <td class="celula-preco" data-label="{{ t('Preço') }}">
       {{ c.price_fmt }}
-      {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" title="{% set _q = (' (' ~ (c.coletado_txt|trad) ~ ')') if c.coletado_txt else '' %}{% if c.fora_da_fonte %}{{ t('A fonte de preços atual não traz este item. Este é o último preço da Steam{quando}.', quando=_q) }}{% else %}{{ t('A Steam não enviou preço novo na última coleta. Este é o anterior{quando}; a próxima coleta tenta de novo.', quando=_q) }}{% endif %}">{{ t('Preço anterior') }}</span>{% endif %}
+      {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" title="{% set _q = (' (' ~ (c.coletado_txt|trad) ~ ')') if c.coletado_txt else '' %}{% if c.fora_da_fonte %}{{ t('Último preço da Steam{quando}. Sem atualização por enquanto.', quando=_q) }}{% else %}{{ t('Sem preço novo na última coleta. Este é o anterior{quando}.', quando=_q) }}{% endif %}">{{ t('Preço anterior') }}</span>{% endif %}
       {% if c.tendencia in ("alta", "baixa") %}
       {% set _pct = "%.1f"|format(c.variacao_pct|abs) if c.variacao_pct is number else "" %}{% set pct_txt = ((_pct if idioma == "en" else _pct|replace(".", ",")) ~ "%") if _pct else "" %}
       {% set verbo = t("subiu") if c.tendencia == "alta" else t("caiu") %}{% set _tend = t("Preço subiu {pct} desde a coleta anterior", pct=pct_txt) if c.tendencia == "alta" else t("Preço caiu {pct} desde a coleta anterior", pct=pct_txt) %}
@@ -93,7 +93,7 @@
     </td>
     <td class="celula-nota" data-label="{{ t('Nota') }}">
       <span class="nota-com-rotulo"><span class="nota nota-{{ c.score|nota_classe }}">{{ c.score|nota_anel|safe }}<span class="nota-numero">{{ c.score }}</span></span>{{ nota_rotulo_html(c.score) }}</span>
-      {% if c.nota_margem %}<span class="nota-margem" title="{{ t('A soma dos fatores passou do limite da nota: sem o corte, a nota seria {n}. A ordem entre notas iguais já considera isso.', n=c.score + c.nota_margem) }}">{{ "%+d"|format(c.nota_margem) }}</span>{% endif %}
+      {% if c.nota_margem %}<span class="nota-margem" title="{{ t('A soma deu {n}, mas a nota para no limite. Entre notas iguais, vale a soma.', n=c.score + c.nota_margem) }}">{{ "%+d"|format(c.nota_margem) }}</span>{% endif %}
       {% if c.pump_risk|risco_nivel != "low" %}
       <span class="selo-risco risco-{{ c.pump_risk|risco_nivel }}" aria-label="{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}" title="{{ t('Risco {nivel}: possibilidade de uma alta rápida e artificial do preço.', nivel=c.pump_risk|risco_label|lower) }}">{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}</span>
       {% endif %}
@@ -103,7 +103,7 @@
       {% if c.descontinuada %}
         {% set partes_cx = c.case_label|rotulo_caixa_partes(c.name) %}
         {% if partes_cx[0] %}<span class="texto-caixa texto-caixa-lista">{{ partes_cx[0] }}</span>{% endif %}
-        <span class="selo-descontinuada" title="{{ t('{caixa} — caixa que não cai mais nos drops do jogo. No histórico medido, caixas assim valorizaram mais que as ainda ativas, mas isso não garante o que vai acontecer.', caixa=c.case_label|rotulo_caixa(c.name)) }}">{{ partes_cx[1] or c.case_label|rotulo_caixa(c.name) }}</span>
+        <span class="selo-descontinuada" title="{{ t('{caixa} — não cai mais no jogo. Caixas assim já valorizaram mais que as ativas, sem garantia de que se repita.', caixa=c.case_label|rotulo_caixa(c.name)) }}">{{ partes_cx[1] or c.case_label|rotulo_caixa(c.name) }}</span>
       {% else %}
         {% if c.case_label %}<span class="texto-caixa" title="{{ c.case_label|rotulo_caixa(c.name) }}">{{ c.case_label|rotulo_caixa(c.name) }}</span>{% else %}<span class="texto-sem-dado" aria-label="{{ t('Sem caixa ou cápsula registrada') }}">—</span>{% endif %}
       {% endif %}
@@ -184,7 +184,7 @@
         <span class="selo-risco risco-{{ c.pump_risk|risco_nivel }}" aria-label="{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}" title="{{ t('Risco {nivel}: possibilidade de uma alta rápida e artificial do preço.', nivel=c.pump_risk|risco_label|lower) }}">{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}</span>
         {% endif %}
         {{ selo_dado(c, 'cartao') }}
-        {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" aria-label="{{ t('Preço anterior') }}" title="{% set _q = (' (' ~ (c.coletado_txt|trad) ~ ')') if c.coletado_txt else '' %}{% if c.fora_da_fonte %}{{ t('A fonte de preços atual não traz este item. Este é o último preço da Steam{quando}.', quando=_q) }}{% else %}{{ t('A Steam não enviou preço novo na última coleta. Este é o anterior{quando}; a próxima coleta tenta de novo.', quando=_q) }}{% endif %}">{{ t('Preço anterior') }}</span>{% endif %}
+        {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" aria-label="{{ t('Preço anterior') }}" title="{% set _q = (' (' ~ (c.coletado_txt|trad) ~ ')') if c.coletado_txt else '' %}{% if c.fora_da_fonte %}{{ t('Último preço da Steam{quando}. Sem atualização por enquanto.', quando=_q) }}{% else %}{{ t('Sem preço novo na última coleta. Este é o anterior{quando}.', quando=_q) }}{% endif %}">{{ t('Preço anterior') }}</span>{% endif %}
       </div>
       {% endif %}
     </div>
@@ -248,7 +248,7 @@
       {% if _rar_top %}<span class="cartao-top-rar">{{ _rar_top }}</span>{% endif %}
       {% if c.pump_risk|risco_nivel != "low" %}<span class="selo-risco risco-{{ c.pump_risk|risco_nivel }}">{{ t('Risco {nivel}', nivel=c.pump_risk|risco_label|lower) }}</span>{% endif %}
       {{ selo_dado(c, 'top') }}
-      {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" title="{% set _q = (' (' ~ (c.coletado_txt|trad) ~ ')') if c.coletado_txt else '' %}{% if c.fora_da_fonte %}{{ t('A fonte de preços atual não traz este item. Este é o último preço da Steam{quando}.', quando=_q) }}{% else %}{{ t('A Steam não enviou preço novo na última coleta. Este é o anterior{quando}; a próxima coleta tenta de novo.', quando=_q) }}{% endif %}">{{ t('Preço anterior') }}</span>{% endif %}
+      {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" title="{% set _q = (' (' ~ (c.coletado_txt|trad) ~ ')') if c.coletado_txt else '' %}{% if c.fora_da_fonte %}{{ t('Último preço da Steam{quando}. Sem atualização por enquanto.', quando=_q) }}{% else %}{{ t('Sem preço novo na última coleta. Este é o anterior{quando}.', quando=_q) }}{% endif %}">{{ t('Preço anterior') }}</span>{% endif %}
     </span>
     {% endif %}
   </li>
@@ -340,8 +340,8 @@
     <th role="columnheader" scope="col" title="{{ t('Nome do item, com link para o Mercado da Steam') }}">{{ t('Item') }}</th>
     <th role="columnheader" scope="col" class="cabecalho-preco" title="{{ t('Menor preço à venda agora no Mercado da Steam') }}" aria-sort="{{ 'ascending' if ordenar_sel == 'preco' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='preco', ver='lista') }}">{{ t('Preço') }}{% if ordenar_sel == "preco" %} {{ icone("seta-cima") }}{% endif %}</a></th>
     <th role="columnheader" scope="col" class="celula-sparkline" title="{{ t('Preço nas últimas 20 coletas') }}">{{ t('Histórico') }} <span class="cabecalho-sub">(20)</span></th>
-    <th role="columnheader" scope="col" class="cabecalho-nota" title="{{ t('Quanto maior, mais fatores positivos o item tem hoje. O selo de risco aparece quando a alta recente pode ser artificial.') }}" aria-sort="{{ 'descending' if ordenar_sel == 'nota' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver='lista') }}">{{ t('Nota') }}{% if ordenar_sel == "nota" %} {{ icone("seta-baixo") }}{% endif %}</a></th>
-    <th role="columnheader" scope="col" title="{{ t('De qual caixa ou cápsula o item vem, e se ela ainda sai no jogo') }}">{{ t('Caixa/Cápsula') }}</th>
+    <th role="columnheader" scope="col" class="cabecalho-nota" title="{{ t('Quanto maior, mais fatores positivos hoje.') }}" aria-sort="{{ 'descending' if ordenar_sel == 'nota' else 'none' }}"><a class="link-ordenar" href="{{ url_for('index', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, q=busca_sel, ordenar='nota', ver='lista') }}">{{ t('Nota') }}{% if ordenar_sel == "nota" %} {{ icone("seta-baixo") }}{% endif %}</a></th>
+    <th role="columnheader" scope="col" title="{{ t('De onde o item vem e se ainda sai no jogo') }}">{{ t('Caixa/Cápsula') }}</th>
     <th role="columnheader" scope="col" title="{{ t('Os fatores que mais pesaram na nota') }}">{{ t('Por quê') }}</th>
   </tr>
   {% endmacro %}
@@ -366,7 +366,7 @@
       <div class="home-abertura home-abertura-enxuta">
         <div class="home-abertura-texto">
           <h1 class="home-tese-titulo">{{ th('Antes de comprar uma skin de <span class="sem-quebra">Counter-Strike 2</span>, entenda <span class="titulo-destaque">o preço dela</span>') }}</h1>
-          <p class="home-tese-texto">{{ th('Nota explicada pra cada skin de <span class="sem-quebra">Counter-Strike 2</span>: preço, histórico e o porquê da nota, pra decidir compra e venda com dado, não no escuro.') }}</p>
+          <p class="home-tese-texto">{{ th('Nota explicada para cada skin: preço, histórico e o porquê, sem promessa de lucro.') }}</p>
         </div>
         {% if home_entrada and destaque_hero and destaque_hero.icon_url %}
         {#- 22/12 (pedido do dono): a skin protagonista ocupa a metade que
@@ -397,12 +397,12 @@
     <section class="acoes-principais home-acoes home-ferramentas" aria-label="{{ t('Ferramentas') }}">
       <article class="home-ferramenta">
         <h2 class="home-ferramenta-titulo">{{ t('Avaliar inventário') }}</h2>
-        <p class="home-ferramenta-texto">{{ t('Cole o link do seu perfil da Steam e veja quanto vale o inventário, sem login: o valor bruto e o líquido, depois da taxa da Steam.') }}</p>
+        <p class="home-ferramenta-texto">{{ t('Cole o link do seu perfil e veja quanto vale, já sem a taxa da Steam. Sem login.') }}</p>
         <a class="botao-primario" href="{{ url_for('avaliar') }}">{{ t('Avaliar inventário') }}</a>
       </article>
       <article class="home-ferramenta">
         <h2 class="home-ferramenta-titulo">{{ t('Calculadora de trade-up') }}</h2>
-        <p class="home-ferramenta-texto">{{ t('Monte um contrato de 10 itens, ou de 5 Ocultos para faca ou luva, e veja as chances e o valor esperado de cada saída.') }}</p>
+        <p class="home-ferramenta-texto">{{ t('Veja as chances e o valor esperado de cada contrato.') }}</p>
         <a class="botao-contorno" href="{{ url_for('trade_up') }}">{{ t('Abrir calculadora') }}</a>
       </article>
     </section>
@@ -413,7 +413,7 @@
     {% if proximo_scan and not scan_desatualizado %}
     <p class="status-coleta status-scan-recente">
       <span class="status-coleta-ponto" aria-hidden="true"></span>
-      <span class="badge-cooldown" title="{{ t('A coleta é automática e não depende de visitas, para não sobrecarregar a Steam') }}">{{ t('Próxima atualização {quando}', quando=(proximo_scan_extenso or proximo_scan)|trad) }}</span>
+      <span class="badge-cooldown" title="{{ t('A coleta é automática e não depende de visitas') }}">{{ t('Próxima atualização {quando}', quando=(proximo_scan_extenso or proximo_scan)|trad) }}</span>
     </p>
     {% endif %}
     {# Atraso dito uma vez só (auditoria 28/11): antes, a linha acima
@@ -423,7 +423,7 @@
     {% if scan and scan_desatualizado %}
     <div class="banner-aviso" role="status">
       <span class="banner-aviso-icone" aria-hidden="true">{{ icone("aviso") }}</span>
-      <p class="banner-aviso-texto"><strong>{{ t('Preços atrasados.') }}</strong> {{ t('Os valores são da última coleta completa, de {dia}.', dia=destaque_dia|trad) if destaque_dia else t('Valores da última coleta completa.') }}</p>
+      <p class="banner-aviso-texto"><strong>{{ t('Preços atrasados.') }}</strong> {{ t('Valores de {dia}.', dia=destaque_dia|trad) if destaque_dia else t('Valores da última coleta completa.') }}</p>
       <a class="banner-aviso-link" href="{{ url_for('status') }}">{{ t('Ver status →') }}</a>
     </div>
     {% endif %}
@@ -469,7 +469,7 @@
               <input type="checkbox" name="so_skins" value="1" data-enviar-ao-mudar{% if so_skins_sel %} checked{% endif %}>
               <span>{{ t('Só skins') }}</span>
             </label>
-            <label class="filtro-check-opcao" title="{{ t('Skins líquidas com preço bem abaixo da média recente (possível repique curto)') }}">
+            <label class="filtro-check-opcao" title="{{ t('Skins fáceis de vender, com preço bem abaixo da média recente') }}">
               <input type="checkbox" name="desconto" value="1" data-enviar-ao-mudar{% if desconto_sel %} checked{% endif %}>
               <span>{{ t('Desconto curto') }}{% if desconto_curto_n %} <span class="filtro-check-n">({{ desconto_curto_n }})</span>{% endif %}</span>
             </label>
@@ -497,7 +497,7 @@
             <input type="number" name="nota_min" min="0" max="100" step="1" value="{{ nota_min_sel if nota_min_sel is not none else '' }}" placeholder="{{ t('Ex.: 70') }}">
           </label>
           <label><span class="filtro-campo-label">{{ t('Liquidez mínima') }}</span>
-            <select name="liquidez_min" data-enviar-ao-mudar title="{{ t('Rapidez de venda no ritmo atual. Itens sem esse dado ficam de fora.') }}">
+            <select name="liquidez_min" data-enviar-ao-mudar title="{{ t('Rapidez de venda. Itens sem esse dado ficam de fora.') }}">
               <option value="">{{ t('Qualquer liquidez') }}</option>
               {% for banda in liquidez_opcoes %}
               <option value="{{ banda }}" {{ "selected" if banda == liquidez_min_sel else "" }}>{{ t('{nivel} ou melhor', nivel=banda|liquidez_label) }}</option>
@@ -644,7 +644,7 @@
         <h2 id="titulo-top-hoje" class="home-secao-titulo">{% if top_hoje|length >= 20 %}{{ t('Top 20 de hoje') }}{% else %}{{ tn('A maior nota de hoje', 'As {n} maiores notas de hoje', top_hoje|length, n=top_hoje|length) }}{% endif %}</h2>
         <a class="home-secao-link" href="{{ url_for('ranking_page') }}">{{ t('Ver ranking') }} <span aria-hidden="true">→</span></a>
       </div>
-      {% if frescor %}<p class="home-top-frescor{{ ' home-top-frescor-atrasada' if frescor.atrasada else '' }}"><span class="status-coleta-ponto" aria-hidden="true"></span><span>{{ rotulo_frescor(frescor) }}. {{ t('As maiores notas da lista, uma versão de cada skin.') }}</span></p>{% endif %}
+      {% if frescor %}<p class="home-top-frescor{{ ' home-top-frescor-atrasada' if frescor.atrasada else '' }}"><span class="status-coleta-ponto" aria-hidden="true"></span><span>{{ rotulo_frescor(frescor) }}. {{ t('Uma versão de cada skin.') }}</span></p>{% endif %}
       {#- Dois grupos (22/12): os mesmos itens do Top, na ordem e com a posição
           real; abaixo das skins do Top, as próximas skins da lista. -#}
       <div class="home-top-grupos">
@@ -728,13 +728,13 @@
         navegador e NÃO passam sozinhos para a conta: o texto diz isso. -#}
     <div id="msg-sem-favoritos" class="status status-vazio favoritos-vazio" hidden>
       <p class="favoritos-vazio-titulo">{{ icone("favorito") }}<strong>{{ t('Seus favoritos') }}</strong></p>
-      <p id="texto-sem-favoritos">{{ t('Você ainda não favoritou nada — toque na estrela de um item.') }}</p>
+      <p id="texto-sem-favoritos">{{ t('Nada favoritado ainda. Toque na estrela de um item.') }}</p>
       <ul id="lista-favoritos-fora" class="lista-favoritos-fora" hidden></ul>
       {% if usuario %}
-      <p class="favoritos-vazio-nota">{{ t('Estes ficam neste navegador. Os favoritos e alertas da sua conta estão em Minha conta.') }}</p>
+      <p class="favoritos-vazio-nota">{{ t('Salvos só neste navegador. Os da conta estão em Minha conta.') }}</p>
       <p class="favoritos-vazio-acoes"><a class="botao-contorno" href="{{ url_for('watchlist.listar') }}">{{ t('Abrir favoritos da conta') }}</a></p>
       {% else %}
-      <p class="favoritos-vazio-nota">{{ t('Sem login, os favoritos ficam só neste navegador. Entrando com Steam, você guarda favoritos e alertas na conta e vê em qualquer aparelho; os que estão aqui não passam sozinhos.') }}</p>
+      <p class="favoritos-vazio-nota">{{ t('Sem login, ficam só neste navegador. Com login, você guarda favoritos e alertas na conta; os daqui não passam sozinhos.') }}</p>
       <p class="favoritos-vazio-acoes"><a class="botao-contorno" href="{{ url_for('account.entrar') }}">{{ icone("steam") }}<span>{{ t('Entrar com Steam') }}</span></a></p>
       {% endif %}
     </div>
@@ -749,7 +749,7 @@
       <tbody>
         {% for c in candidatos %}{{ linha_candidato(c, pagina == 1 and loop.first) }}{% endfor %}
         {% if itens_catalogo %}
-        <tr class="linha-divisor-catalogo"><td colspan="6">{% if busca_sel %}{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}{% elif itens_catalogo and itens_catalogo[0].score is not none %}{{ t('Catálogo completo: mais itens desta categoria com nota baseada no histórico recente e referência global.') }}{% else %}{{ t('Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência global.') }}{% endif %}</td></tr>
+        <tr class="linha-divisor-catalogo"><td colspan="6">{% if busca_sel %}{{ t('Sem nota ainda. Preço parado há mais de 30 dias fica de fora.') }}{% elif itens_catalogo and itens_catalogo[0].score is not none %}{{ t('Mais itens desta categoria.') }}{% else %}{{ t('Mais itens desta categoria, ainda sem nota.') }}{% endif %}</td></tr>
         {% for c in itens_catalogo %}{{ linha_catalogo(c) }}{% endfor %}
         {% endif %}
       </tbody>
@@ -762,7 +762,7 @@
     <ul class="grade-cards" aria-label="{{ t('Vitrine de itens') }}">
       {% for c in candidatos %}{{ cartao_candidato(c, loop.index0) }}{% endfor %}
       {% if itens_catalogo %}
-      <li class="divisor-catalogo">{% if busca_sel %}{{ t('Sem nota ainda: outros itens da busca, cada um com a data do próprio preço. Sem atualização há mais de 30 dias, o item fica de fora.') }}{% elif itens_catalogo and itens_catalogo[0].score is not none %}{{ t('Catálogo completo: mais itens desta categoria com nota baseada no histórico recente e referência global.') }}{% else %}{{ t('Sem nota ainda: outros itens do catálogo nesta categoria, cada um com preço atualizado e referência global.') }}{% endif %}</li>
+      <li class="divisor-catalogo">{% if busca_sel %}{{ t('Sem nota ainda. Preço parado há mais de 30 dias fica de fora.') }}{% elif itens_catalogo and itens_catalogo[0].score is not none %}{{ t('Mais itens desta categoria.') }}{% else %}{{ t('Mais itens desta categoria, ainda sem nota.') }}{% endif %}</li>
       {% for c in itens_catalogo %}{{ cartao_catalogo(c) }}{% endfor %}
       {% endif %}
     </ul>

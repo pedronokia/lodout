@@ -67,9 +67,8 @@ def test_home_tem_promessa_tres_numeros_e_como_funciona(client, monkeypatch, tmp
     direto na vitrine compacta com Fav + Mais informações."""
     _cenario(tmp_path, monkeypatch)
     body = client.get("/").data.decode("utf-8")
-    assert ('Nota explicada pra cada skin de <span class="sem-quebra">Counter-Strike 2</span>: '
-            "preço, histórico e o porquê da nota, pra decidir compra e venda com dado, "
-            "não no escuro.") in body
+    # 25/12 (pedido do usuário, "textos muito extensos"): versão curta.
+    assert "Nota explicada para cada skin: preço, histórico e o porquê, sem promessa de lucro." in body
     assert 'class="home-abertura home-abertura-enxuta"' in body
     assert "hero-destaque" not in body
     assert 'class="home-numeros"' not in body
@@ -109,7 +108,7 @@ def test_frescor_atrasada_igual_nas_duas_paginas(client, monkeypatch, tmp_path):
     status = client.get("/status").data.decode("utf-8")
     assert "Coleta completa de preços há 15 h" in status
     assert "Preços atrasados." in home
-    assert "Os preços do site foram atualizados pela última vez há 15 h" in status
+    assert "Última atualização: há 15 h" in status
     assert "cabecalho-status-badge-atrasada" in status
 
 
@@ -157,7 +156,7 @@ def test_privacidade_promete_so_o_que_faz(client):
     body = client.get("/privacidade").data.decode("utf-8")
     assert "Nada seu fica no servidor" not in body
     assert "sem seu endereço de internet gravado em disco" in body
-    assert "fica só na memória, não vai para o disco" in body
+    assert "contados por endereço, só na memória" in body
     assert "no topo ou no rodapé" not in body
     assert "Escolher “Português” apaga o cookie" not in body
 
@@ -195,7 +194,7 @@ def test_home_entrada_ferramentas_e_top_antes_do_catalogo(client, monkeypatch, t
     "Todos os itens" com abas, ordenar e filtros."""
     _cenario(tmp_path, monkeypatch)
     body = client.get("/").data.decode("utf-8")
-    i_promessa = body.index("pra decidir compra e venda com dado")
+    i_promessa = body.index("Nota explicada para cada skin")
     i_ferr = body.index('class="acoes-principais home-acoes home-ferramentas"')
     i_top = body.index('class="home-top-hoje"')
     i_todos = body.index('id="todos-os-itens"')
@@ -274,14 +273,14 @@ def test_novidades_diz_a_ultima_conferencia_e_o_que_o_silencio_significa(client,
     bloco = body.split('class="novidades-estado', 1)[1].split("</dl>", 1)[0]
     assert "Última conferência dos arquivos" in bloco and "horário de Brasília" in bloco
     assert re.search(r"\d{2}/\d{2}, \d{2}h\d{2}", bloco)
-    assert "não achou nada novo nos arquivos" in body
+    assert "nada mudou nos arquivos" in body
     assert "novidades-estado-atrasada" not in body
     monkeypatch.setattr(gamedata, "load_state", lambda: {"checked_at": time.time() - 72 * 3600})
     body = client.get("/novidades").data.decode("utf-8")
     assert "novidades-estado-atrasada" in body and "passou de 2 dias" in body
     monkeypatch.setattr(gamedata, "load_state", lambda: {})
     body = client.get("/novidades").data.decode("utf-8")
-    assert "Ainda sem conferência registrada" in body and "a conferência rodou" not in body
+    assert "Ainda sem conferência registrada" in body and "nada mudou nos arquivos" not in body
 
 
 def test_grupos_com_menos_de_20_nao_dizem_top_20(client, monkeypatch, tmp_path):

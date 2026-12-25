@@ -557,7 +557,7 @@ def test_pagina_de_item_so_do_catalogo(client):
     # 21/11: mesmo simulador da página com nota; sem fila no catálogo, avisa
     # e nunca mostra a sugestão vazia (revisão 20/11: aparecia "…, , e %").
     assert "Simular compra" in body
-    assert "A última coleta não trouxe a fila de encomendas deste item" in body
+    assert "Sem encomendas deste item na última coleta" in body
     assert 'data-copiar-preco=""' not in body
     assert "copiar_preco.js" in body
     assert ", , e" not in body
@@ -1097,5 +1097,5 @@ def test_item_oculto_usa_preco_do_catalogo_e_ingles(client):
     assert "Nota fora da lista" in corpo and "Sem nota ainda" not in corpo
     client.set_cookie("pref_idioma", "en")
     en = client.get("/item/Item Arriscado").data.decode("utf-8")
-    assert "Score off the list" in en and "off the scored list for now" in en
-    assert "fora da lista com nota" not in en
+    assert "Score off the list" in en and "No score for now" in en
+    assert "Sem nota por enquanto" not in en

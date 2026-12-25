@@ -49,40 +49,40 @@
         servidor" prometia mais do que a contagem mensal e o limite de
         acessos descritos abaixo. -#}
     <h2 class="secao-titulo">{{ t('Sem login') }}</h2>
-    <p>{{ t('Sem conta, sem cookie de rastreamento e sem seu endereço de internet gravado em disco. O servidor guarda só contagens e códigos embaralhados que não dizem quem você é (pessoas por mês, buscas sem resultado), explicadas em “Cookies e navegador”.') }}</p>
+    <p>{{ t('Sem cookie de rastreamento e sem seu endereço de internet gravado em disco. Guardamos só contagens que não dizem quem você é.') }}</p>
 
     <h2 class="secao-titulo">{{ t('Com login pela Steam') }}</h2>
-    <p>{{ th('O login usa o <strong>Steam OpenID</strong>: você entra no site da Steam, nunca digita senha aqui, e recebemos só seu <strong>SteamID64</strong> (um número público). Guardamos:') }}</p>
+    <p>{{ th('O login é pelo <strong>Steam OpenID</strong>, no site da Steam. Recebemos só seu <strong>SteamID64</strong> (um número público) e guardamos:') }}</p>
     <ul>
       <li>{{ t('SteamID64, nome e foto do perfil (públicos na Steam).') }}</li>
-      <li>{{ th('Os itens vendáveis do seu <strong>inventário público</strong> (nome e quantidade), lidos ao entrar, ao clicar em “Atualizar agora” e uma vez por dia se você usou o site nos últimos 30 dias. Inventário privado não é lido.') }}</li>
-      <li>{{ t('O que você digita: valores pagos e lotes, itens adicionados à mão, meta de lucro, anúncios e vendas, trocas, favoritos e alertas, e o webhook do Discord, se cadastrar.') }}</li>
+      <li>{{ th('Os itens vendáveis do seu <strong>inventário público</strong>, lidos ao entrar, ao clicar em “Atualizar agora” e uma vez por dia se você usou o site nos últimos 30 dias.') }}</li>
+      <li>{{ t('O que você digita: valores pagos e lotes, itens à mão, metas, vendas, trocas, favoritos, alertas e o webhook do Discord, se cadastrar.') }}</li>
       <li>{{ t('O valor da sua conta ao longo do tempo.') }}</li>
     </ul>
-    <p>{{ th('O Lodout <strong>não</strong> pede nem guarda senha, chave de API ou sessão da Steam, não vê suas compras e não age na sua conta. Abrir <a href="{vc}">Minha conta</a> não consulta a Steam.', vc=url_for('account.conta')) }}</p>
+    <p>{{ th('O Lodout <strong>não</strong> pede nem guarda senha, chave ou sessão da Steam, não vê suas compras e não age na sua conta. Abrir <a href="{vc}">Minha conta</a> não consulta a Steam.', vc=url_for('account.conta')) }}</p>
 
     <h2 class="secao-titulo">{{ t('Cookies e navegador') }}</h2>
     <ul>
-      <li>{{ th('<code>session</code>: só com login. Mantém você conectado por até 30 dias (ou até “Sair”) e protege os formulários.') }}</li>
-      <li>{{ th('<code>pref_ordenar</code> e <code>pref_ver</code>: lembram como você prefere ver a página inicial, por um ano.') }}</li>
-      <li>{{ th('<code>pref_moeda</code>: a moeda escolhida no topo (dólar ou euro), por um ano. Escolher “Real” apaga o cookie.') }}</li>
-      <li>{{ th('<code>pref_idioma</code>: o idioma escolhido no topo ou na sugestão de idioma, por um ano.') }}</li>
+      <li>{{ th('<code>session</code>: só com login, por até 30 dias. Mantém você conectado e protege os formulários.') }}</li>
+      <li>{{ th('<code>pref_ordenar</code> e <code>pref_ver</code>: como você prefere ver a lista, por um ano.') }}</li>
+      <li>{{ th('<code>pref_moeda</code>: a moeda escolhida, por um ano. Escolher “Real” apaga o cookie.') }}</li>
+      <li>{{ th('<code>pref_idioma</code>: o idioma escolhido, por um ano.') }}</li>
     </ul>
-    <p>{{ t('Favoritos, comparação, buscas salvas e outras preferências ficam só no seu navegador.') }}</p>
-    <p>{{ t('O contador “online” do rodapé usa um código aleatório por aba, enviado uma vez por minuto, sem cookie e sem IP, guardado por no máximo 10 minutos só para contar.') }}</p>
-    <p>{{ t('Para saber quantas pessoas diferentes usam o site por mês, cada página aberta vira um código embaralhado a partir do endereço de internet e do navegador, com uma chave aleatória que muda todo mês. O endereço não é guardado. Na virada do mês, a chave e os códigos são apagados e fica só o número de pessoas. Não dá para saber quem é ninguém.') }}</p>
+    <p>{{ t('Favoritos sem login, comparação e buscas salvas ficam só no seu navegador.') }}</p>
+    <p>{{ t('O contador “online” usa um código aleatório por aba, sem cookie e sem IP, guardado por até 10 minutos.') }}</p>
+    <p>{{ t('Para contar pessoas por mês, o endereço de internet e o navegador viram um código embaralhado, com uma chave que muda todo mês. O endereço não é guardado. Na virada do mês, a chave e os códigos são apagados e fica só o total.') }}</p>
 
-    <p>{{ t('Para limitar excesso de acessos, o servidor conta os pedidos de cada endereço de internet no último minuto. Essa conta fica só na memória, não vai para o disco e some quando o servidor reinicia.') }}</p>
-    <p>{{ t('Termos buscados que não acharam nada são contados, sem dizer quem buscou, para ensinar palavras novas à busca.') }}</p>
-    <p>{{ t('Em “Avaliar inventário”, o resultado fica na memória por 5 minutos e depois é apagado. O SteamID não vai para os registros do servidor.') }}</p>
+    <p>{{ t('Para evitar excesso de acessos, os pedidos do último minuto são contados por endereço, só na memória.') }}</p>
+    <p>{{ t('Buscas sem resultado são contadas, sem dizer quem buscou.') }}</p>
+    <p>{{ t('O resultado de “Avaliar inventário” fica 5 minutos na memória e é apagado. O SteamID não vai para os registros do servidor.') }}</p>
     <h2 class="secao-titulo">{{ t('Armazenamento') }}</h2>
-    <p>{{ t('Banco de dados no servidor do Lodout, com cópia de segurança diária mantida por 7 dias. Não vendemos nem compartilhamos seus dados.') }}</p>
+    <p>{{ t('No servidor do Lodout, com cópia de segurança diária por 7 dias. Não vendemos nem compartilhamos seus dados.') }}</p>
 
     <h2 class="secao-titulo">{{ t('Exportar') }}</h2>
-    <p>{{ th('Em <a href="{vc}">Minha conta</a> → “Baixar”: <em>uma cópia dos meus dados (.json)</em> com tudo o que guardamos, ou <em>a tabela (.csv)</em> para planilhas.', vc=url_for('account.conta')) }}</p>
+    <p>{{ th('Em <a href="{vc}">Minha conta</a> → “Baixar”: tudo o que guardamos (.json) ou a tabela para planilhas (.csv).', vc=url_for('account.conta')) }}</p>
 
     <h2 class="secao-titulo">{{ t('Excluir') }}</h2>
-    <p>{{ th('Em <a href="{vc}">Minha conta</a> → “Excluir minha conta no Lodout”: apaga tudo na hora. Sua conta e seus itens na Steam não são afetados. As cópias de segurança somem em até 7 dias.', vc=url_for('account.conta')) }}</p>
+    <p>{{ th('Em <a href="{vc}">Minha conta</a> → “Excluir minha conta no Lodout”: apaga na hora. As cópias de segurança somem em até 7 dias. Sua conta na Steam não muda.', vc=url_for('account.conta')) }}</p>
 
     <p>{{ t('Não é recomendação de investimento. O Lodout não é afiliado à Valve nem à Steam.') }}</p>
   </main>

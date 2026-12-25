@@ -183,7 +183,7 @@ def test_conta_bloqueada_diz_a_ultima_leitura(client):
     _logado(client)
     pagina = client.get("/conta").data.decode("utf-8")
     assert "A Steam não deixou ler o inventário agora; a última leitura foi há 3 dias." in pagina
-    assert "adicionado à mão" in pagina
+    assert "adicionar itens à mão" in pagina
 
 
 def test_conta_pede_preco_pago_dos_itens_novos(client):

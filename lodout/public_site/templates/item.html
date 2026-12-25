@@ -100,7 +100,7 @@
               <p class="item-origem-linha">{% for cx in origem.caixas[3:] %}{{ _link_caixa(cx) }}{{ ', ' if not loop.last }}{% endfor %}</p>
             </details>
             {% endif %}
-            {% if origem.caixas|length > 1 %}<p class="item-origem-nota">{{ t('Pode sair de qualquer uma destas caixas (pelos arquivos do jogo), listadas da mais antiga para a mais nova.') }}</p>{% endif %}
+            {% if origem.caixas|length > 1 %}<p class="item-origem-nota">{{ t('Pode sair de qualquer uma destas caixas, da mais antiga para a mais nova.') }}</p>{% endif %}
             {% endif %}
           </div>
           {% endif %}
@@ -135,7 +135,7 @@
       <section class="resumo-cards resumo-cards-item" aria-label="{{ t('Resumo do item') }}">
         <div class="card card-nota-destaque">
           <span class="card-valor nota nota-grande nota-{{ item.score|nota_classe }}">{{ item.score|nota_anel|safe }}<span class="nota-numero">{{ item.score }}</span></span>
-          <span class="card-label">{{ t('Nota') }}{% if item.nota_margem %} <span class="nota-margem" title="{{ t('A soma dos fatores passou do limite da nota: sem o corte, a nota seria {n}.', n=item.score + item.nota_margem) }}">{{ "%+d"|format(item.nota_margem) }}</span>{% endif %}</span>
+          <span class="card-label">{{ t('Nota') }}{% if item.nota_margem %} <span class="nota-margem" title="{{ t('A soma deu {n}, mas a nota para no limite.', n=item.score + item.nota_margem) }}">{{ "%+d"|format(item.nota_margem) }}</span>{% endif %}</span>
           {% if item.confianca_baixa %}<a class="selo-confianca-baixa selo-dado-link" href="#dado-da-nota">{{ icone("dado-limitado") }}{{ t('Dado limitado') }}</a>{% elif item.nota_parcial %}<a class="selo-confianca-baixa selo-nota-parcial selo-dado-link" href="#dado-da-nota">{{ t('Nota parcial') }}</a>{% endif %}
         </div>
 
@@ -144,7 +144,7 @@
           <span class="card-label">{% if sem_anuncio %}{{ t('Último preço na Steam') }}{% else %}{{ t('Preço na Steam') }}{% endif %}</span>
           {% if preco_coletado_txt %}<span class="card-sub">{{ t('coletado {quando}', quando=preco_coletado_txt|trad) }}</span>{% endif %}
           {% if preco_empate %}<span class="card-sub card-empate-steam" title="{{ t('Preço mínimo na revenda para empatar com a taxa de {n}% da Steam.', n=taxa_steam_pct|string|trad) }}"><span class="sem-quebra">{{ t('Empate ({n}%):', n=taxa_steam_pct|string|trad) }} {{ preco_empate }}</span>{% if preco_empate_encomenda %} · <span class="sem-quebra">{{ t('Encomenda:') }} {{ preco_empate_encomenda }}</span>{% endif %}</span>{% endif %}
-          {% if ref_buff163 %}<span class="card-sub card-ref-buff163" title="{{ t('Referência global de liquidez, vista {quando}. Não altera a nota.', quando=ref_buff163.idade|trad) }}"><span class="sem-quebra">{{ t('Ref. global:') }} {{ ref_buff163.preco_txt }}</span>{% if moeda_atual != 'USD' %} <span class="sem-quebra">({{ ref_buff163.preco_usd_txt }})</span>{% endif %}{% if ref_buff163.steam_premio_pct is not none %} · <span class="sem-quebra{{ ' card-ref-buff-ok' if ref_buff163.steam_premio_pct <= 12 else '' }}">Steam {{ ('+' ~ ref_buff163.steam_premio_pct) if ref_buff163.steam_premio_pct > 0 else ref_buff163.steam_premio_pct }}%</span>{% endif %}</span>{% endif %}
+          {% if ref_buff163 %}<span class="card-sub card-ref-buff163" title="{{ t('Referência global, vista {quando}. Não altera a nota.', quando=ref_buff163.idade|trad) }}"><span class="sem-quebra">{{ t('Ref. global:') }} {{ ref_buff163.preco_txt }}</span>{% if moeda_atual != 'USD' %} <span class="sem-quebra">({{ ref_buff163.preco_usd_txt }})</span>{% endif %}{% if ref_buff163.steam_premio_pct is not none %} · <span class="sem-quebra{{ ' card-ref-buff-ok' if ref_buff163.steam_premio_pct <= 12 else '' }}">Steam {{ ('+' ~ ref_buff163.steam_premio_pct) if ref_buff163.steam_premio_pct > 0 else ref_buff163.steam_premio_pct }}%</span>{% endif %}</span>{% endif %}
         </div>
 
         {% if not sem_anuncio and loja_barata and item.price and loja_barata.preco_reais < item.price %}
@@ -189,10 +189,10 @@
         {% if negociacao.contraste %}<div class="aviso-caixa aviso-atencao card-negociacao-aviso"><span class="aviso-caixa-icone" aria-hidden="true">{{ icone("aviso") }}</span>{% endif %}<p class="card-coleta card-negociacao">{% if negociacao.contraste %}<a class="negociacao-contraste" href="{{ url_for('glossario') }}#termo-fila-grande">{{ t('Fila grande e pouca venda.') }}</a> {% endif %}{% for trecho, termo in negociacao.partes %}{% if termo %}<a class="negociacao-termo" href="{{ url_for('glossario') }}#{{ termo }}">{{ trecho|trad }}</a>{% else %}{{ trecho|trad }}{% endif %}{% endfor %}</p>{% if negociacao.contraste %}</div>{% endif %}
         {% endif %}
         {% if item.fila_guardada_ts %}
-        <p class="card-coleta">{{ t('Preço de hoje. A fila de encomendas é a última que o site contou ({quando}) e as vendas são a média dos últimos 7 dias.', quando=item.fila_guardada_ts|idade_ts|trad) }}</p>
+        <p class="card-coleta">{{ t('Preço de hoje. Encomendas de {quando}; vendas pela média de 7 dias.', quando=item.fila_guardada_ts|idade_ts|trad) }}</p>
         {% endif %}
         {% if item.fora_da_fonte %}
-        <p class="card-coleta">{{ t('A fonte de preços atual não traz este item; valores da última coleta na Steam.') }}</p>
+        <p class="card-coleta">{{ t('Sem atualização por enquanto: valores da última coleta na Steam.') }}</p>
         {% elif item.mantido_do_ciclo_anterior %}
         <p class="card-coleta">{{ t('Sem preço novo na última coleta; valores anteriores.') }}</p>
         {% endif %}
@@ -231,13 +231,13 @@
         {% if n_dias_reserva %}<p class="visualmente-oculto">{{ tn('{n} dia do gráfico teve nota sem a fila de encomendas, marcado com um anel.', '{n} dias do gráfico tiveram nota sem a fila de encomendas, marcados com um anel.', n_dias_reserva) }}</p>{% endif %}
         <div class="grafico-duplo-wrap">{{ grafico_duplo_svg|replace('class="grafico-duplo"', 'class="grafico-duplo grafico-duplo-largo"')|safe }}{{ grafico_duplo_compacto|default('')|safe }}</div>
         {% else %}
-        <p class="status-muted item-historico-vazio">{{ t('Ainda estamos reunindo dias suficientes para o gráfico de {dias} dias deste item.', dias=periodo_hist) }}</p>
+        <p class="status-muted item-historico-vazio">{{ t('O gráfico de {dias} dias aparece quando houver histórico suficiente.', dias=periodo_hist) }}</p>
         {% endif %}
         {% set _rev = item.revenda_historica or {} %}
         {% set _rev_hor = [] %}
         {% for _h in ('7', '30', '90') %}{% if _h in _rev %}{% set _ = _rev_hor.append((_h, _rev[_h])) %}{% endif %}{% endfor %}
         {% if _rev_hor %}
-        <div class="item-revenda-faixa" title="{{ t('No último ano, em quantos % dos dias comprar e revender exatamente N dias depois teria pago a taxa de 15% da Steam. Só passado; não é previsão.') }}">
+        <div class="item-revenda-faixa" title="{{ t('Em quantos % dos dias do último ano comprar e revender N dias depois pagou a taxa de 15%. Só passado; não é previsão.') }}">
           <span class="item-revenda-rotulo">{{ t('Venceu a taxa (15%) no passado:') }}</span>
           <span class="item-revenda-itens">
             {% for _h, _d in _rev_hor %}
@@ -257,7 +257,7 @@
         {% set _resto = item.breakdown[3:] if item.breakdown and item.breakdown|length > 3 else [] %}
         <ul class="lista-breakdown lista-motivos lista-motivos-top">
           {% if not item.breakdown %}
-          <li class="delta-neutro extrato-vazio"><span class="breakdown-pontos" role="img" aria-label="{{ t('0 pontos') }}">0</span><span class="breakdown-texto">{{ t('Nenhum fator somou ou tirou pontos') }}{% if not fila_encomenda %}{{ t(': a última coleta não trouxe a fila de encomendas, que costuma dar os maiores pontos') }}{% endif %}</span></li>
+          <li class="delta-neutro extrato-vazio"><span class="breakdown-pontos" role="img" aria-label="{{ t('0 pontos') }}">0</span><span class="breakdown-texto">{{ t('Nenhum fator somou ou tirou pontos') }}{% if not fila_encomenda %}{{ t(': faltam as encomendas, que costumam dar mais pontos') }}{% endif %}</span></li>
           {% endif %}
           {% for b in _top3 %}
           {% set pts = b.delta|pontos_fmt %}
@@ -280,7 +280,7 @@
             {% endif %}
           </ul>
           {% if item.fonte == "skinstrack" %}
-          <p class="status-muted item-fonte-nota">{{ t('Os preços de hoje não trazem quantas encomendas existem nem quantas vendas houve. Por isso, “Bem mais encomendas do que itens à venda”, “Vende muito perto do que tem à venda” e “Muito negociado” estão fora da nota por enquanto.') }}</p>
+          <p class="status-muted item-fonte-nota">{{ t('Sem encomendas e vendas do dia, os fatores de procura e de negociação ficaram fora da nota.') }}</p>
           {% endif %}
           <p class="item-metodo-link"><a class="link-com-seta" href="{{ url_for('metodo') }}">{{ t('Como a nota é calculada') }} {{ icone("seta-direita") }}</a></p>
         </details>
@@ -312,7 +312,7 @@
         <div class="item-gaveta-corpo">
           <section class="alerta-local-card" id="alerta-local" aria-labelledby="titulo-alerta-local">
             <h2 class="visualmente-oculto" id="titulo-alerta-local">{{ t('Alerta neste navegador') }}</h2>
-            <p class="alerta-local-sub">{{ t('Aviso exibido ao abrir o Lodout — sem precisar de conta nem e-mail.') }}</p>
+            <p class="alerta-local-sub">{{ t('Aparece ao abrir o Lodout, sem conta nem e-mail.') }}</p>
             <form class="alerta-local-form" data-alerta-local-form data-item-nome="{{ item.name }}" data-item-nome-fmt="{{ item.name_fmt }}" data-item-preco="{{ item.price if item.price is not none else '' }}" data-item-nota="{{ item.score if item.score is not none else '' }}">
               <div class="alerta-local-campos">
                 <label class="alerta-local-campo">
@@ -362,7 +362,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="item-historico-legenda-rodape">{{ t('Mediana = o preço do meio entre as vendas do dia no Mercado da Steam, pelo horário UTC. O dado diário chega com alguns dias de atraso.') }}{% if vendas_por_dia.em_dolar %} {{ t('Valores em dólar: a cotação do dia não está disponível.') }}{% else %} {{ t('Convertido de dólar pela cotação do Banco Central.') }}{% endif %}</p>
+            <p class="item-historico-legenda-rodape">{{ t('Mediana: o preço do meio entre as vendas do dia na Steam. Chega com alguns dias de atraso.') }}{% if vendas_por_dia.em_dolar %} {{ t('Em dólar: sem cotação hoje.') }}{% else %} {{ t('Convertido de dólar pela cotação do Banco Central.') }}{% endif %}</p>
           </section>
         </div>
       </details>

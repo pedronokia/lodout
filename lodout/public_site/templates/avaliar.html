@@ -27,7 +27,7 @@
        o mesmo do worker (leituras_inventario.py) e some na primeira leitura
        que a Steam aceitar. #}
     {% if bloqueio %}
-    <div class="aviso-reserva avaliar-bloqueio" role="note">{{ icone("aviso") }}<div><p><strong>{{ t('A Steam não está deixando o Lodout ler inventários agora.') }}</strong> {{ t('Desde {quando}, as leituras pedidas pelo site voltam recusadas. Você pode tentar, mas o mais provável é não dar certo; o Lodout tenta de novo sozinho de tempos em tempos.', quando=bloqueio.desde_txt) }}</p><p>{{ t('Enquanto isso, o exemplo abaixo mostra como o resultado aparece.') }}</p></div></div>
+    <div class="aviso-reserva avaliar-bloqueio" role="note">{{ icone("aviso") }}<div><p><strong>{{ t('A Steam não está deixando o Lodout ler inventários agora.') }}</strong> {{ t('As leituras voltam recusadas desde {quando}. O Lodout tenta de novo sozinho.', quando=bloqueio.desde_txt) }}</p><p>{{ t('Abaixo, um exemplo do resultado.') }}</p></div></div>
     {% endif %}
 
     <section class="avaliar-hero-card" aria-labelledby="avaliar-titulo">
@@ -35,7 +35,7 @@
         <div class="avaliar-hero-topo">
           <div class="avaliar-hero-titulos">
             <h1 class="titulo-pagina" id="avaliar-titulo">{{ t('Avaliar inventário') }}</h1>
-            <p class="descricao-pagina avaliar-subtitulo">{{ t('Cole o link do seu perfil público da Steam para ver o valor total, líquido após taxa e a nota de cada item.') }}</p>
+            <p class="descricao-pagina avaliar-subtitulo">{{ t('Cole o link do seu perfil e veja o valor total e a nota de cada item.') }}</p>
           </div>
           <span class="avaliar-pill-seguranca">
             <span class="avaliar-pill-ponto" aria-hidden="true"></span>
@@ -136,7 +136,7 @@
         </div>
       </div>
       <p class="visualmente-oculto">{{ t('Exemplo: 37 itens, valor bruto de {bruto}, líquido de {liquido} depois da taxa da Steam e 21 itens com nota.', bruto=exemplo.bruto_fmt, liquido=exemplo.liquido_fmt) }}</p>
-      <p class="avaliar-exemplo-nota">{{ t('Depois vem a lista dos seus itens, do mais valioso ao mais barato, cada um com o link para a página dele.') }}</p>
+      <p class="avaliar-exemplo-nota">{{ t('Depois, seus itens, do mais caro ao mais barato.') }}</p>
     </section>
     {% endif %}
 
@@ -254,8 +254,8 @@
     </section>
 
     <section class="avaliar-rodape-info">
-      <p class="avaliar-afiliado-aviso">{{ t('Preços da Steam Community Market. Links de lojas parceiras são afiliados — a comissão não altera a nota.') }}</p>
-      <p class="avaliar-taxa-aviso">{{ t('A taxa da Steam (~15%) já está descontada no "Líquido após taxa". O valor bruto é o que o comprador paga; você recebe o líquido.') }}</p>
+      <p class="avaliar-afiliado-aviso">{{ t('Preços do Mercado da Steam. Links de lojas são de afiliado e não alteram a nota.') }}</p>
+      <p class="avaliar-taxa-aviso">{{ t('Bruto é o que o comprador paga. Líquido é o que você recebe, já sem a taxa (~15%).') }}</p>
     </section>
     {% endif %}
 
@@ -263,7 +263,7 @@
       <summary class="item-gaveta-titulo">{{ t('Como deixar o inventário público na Steam') }}</summary>
       <div class="item-gaveta-corpo avaliar-ajuda-corpo">
         <p>{{ th('Na Steam, abra <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener">Editar perfil → Privacidade</a> e marque <strong>Inventário</strong> como <strong>Público</strong>.') }}</p>
-        <p>{{ t('A consulta é somente leitura, sem login nem senha. O resultado fica em memória por 5 minutos e não é salvo em disco.') }}</p>
+        <p>{{ t('Só leitura, sem login nem senha. O resultado some em 5 minutos.') }}</p>
       </div>
     </details>
   </main>

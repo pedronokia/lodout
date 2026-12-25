@@ -159,7 +159,7 @@ def test_como_usar_menciona_recompensas_e_comparar_explica_fluxo_atual(cliente):
     assert r_cmp.status_code == 200
     html_cmp = r_cmp.get_data(as_text=True)
     assert "Nenhum item selecionado" in html_cmp
-    assert "abra um item" in html_cmp.lower()
+    assert "na página de um item" in html_cmp.lower()
 
 
 def test_trilha_patentes_marca_estados_corretos():

@@ -434,7 +434,7 @@ def test_site_textos_com_csmarket(monkeypatch, tmp_path):
     # 05/12: o /status não diz mais de onde vêm os preços (fica no Método).
     assert "CSMarketAPI" not in status
     item = c.get("/item/A").data.decode("utf-8")
-    assert "não trazem quantas encomendas" not in item
+    assert "os fatores de procura e de negociação" not in item
 
 
 def test_fonte_precos_sem_scan_ou_steam(monkeypatch):

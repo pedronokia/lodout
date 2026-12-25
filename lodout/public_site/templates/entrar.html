@@ -28,7 +28,7 @@
 
     <header class="cabecalho-pagina avaliar-hero">
       <h1 class="titulo-pagina" id="entrar-titulo">{{ t('Entrar no Lodout') }}</h1>
-      <p class="descricao-pagina avaliar-subtitulo">{{ t('A conta é opcional: notas, preços, Ranking e Avaliar inventário funcionam sem ela. Com ela, o Lodout acompanha o que é seu.') }}</p>
+      <p class="descricao-pagina avaliar-subtitulo">{{ t('Opcional: quase tudo funciona sem conta. Com ela, você acompanha o que é seu.') }}</p>
     </header>
 
     {#- 13/12: a frase de segurança e o botão vêm logo depois da
@@ -38,7 +38,7 @@
       <span class="entrar-seguranca-icone" aria-hidden="true">{{ icone("cadeado") }}</span>
       <div>
         <h2 id="entrar-seguranca-titulo" class="entrar-seguranca-titulo">{{ t('Você entra no site da Steam e nunca digita sua senha aqui.') }}</h2>
-        <p>{{ t('O Lodout recebe só o seu SteamID64, o número público do seu perfil. Não pedimos senha, código do Steam Guard nem chave de API.') }}</p>
+        <p>{{ t('Recebemos só o seu SteamID64, o número público do perfil. Não pedimos senha, código do Steam Guard nem chave de API.') }}</p>
         <p class="entrar-seguranca-mais"><a href="{{ url_for('privacidade') }}">{{ t('O que guardamos e como apagar') }}</a></p>
       </div>
       {#- 23/12: a ação mora no painel da segurança, alinhada ao texto
@@ -57,21 +57,21 @@
         <span class="entrar-libera-icone" aria-hidden="true">{{ icone("caixa") }}</span>
         <div>
           <strong>{{ t('Inventário acompanhado') }}</strong>
-          <p>{{ t('Seu inventário público é lido quando você entra e uma vez por dia. Você digita quanto pagou e vê o valor de hoje e o resultado de cada item.') }}</p>
+          <p>{{ t('Digite quanto pagou e veja o valor de hoje e o resultado de cada item.') }}</p>
         </div>
       </li>
       <li class="avaliar-passo">
         <span class="entrar-libera-icone" aria-hidden="true">{{ icone("favorito") }}</span>
         <div>
           <strong>{{ t('Favoritos e alertas') }}</strong>
-          <p>{{ t('Favoritos guardados na conta, em qualquer aparelho, com alerta de preço e de nota e aviso no Discord se você cadastrar.') }}</p>
+          <p>{{ t('Favoritos em qualquer aparelho, com alerta de preço e de nota.') }}</p>
         </div>
       </li>
       <li class="avaliar-passo">
         <span class="entrar-libera-icone" aria-hidden="true">{{ icone("grafico") }}</span>
         <div>
           <strong>{{ t('Histórico') }}</strong>
-          <p>{{ t('O valor da sua conta ao longo do tempo e as vendas e trocas que você registrar.') }}</p>
+          <p>{{ t('O valor da conta ao longo do tempo, vendas e trocas.') }}</p>
         </div>
       </li>
     </ul>

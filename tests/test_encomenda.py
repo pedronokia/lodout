@@ -102,18 +102,18 @@ def test_simulador_abre_no_limite_quando_a_fila_nao_compensa():
     fila = {"maior": 95.0}
     html = _simulador(fila_encomenda=fila, encomenda_sugestao=None,
                       encomenda_sem_vantagem=encomenda.sem_vantagem(100.0, fila))
-    assert "Hoje a encomenda não compensa para revender" in html
+    assert "Não compensa hoje" in html
     assert 'value="86,95"' in html and 'data-maior-encomenda="95.0"' in html
-    assert "não trouxe a fila" not in html
+    assert "Sem encomendas deste item" not in html
 
     fila = {"maior": 70.0}
     html = _simulador(fila_encomenda=fila, encomenda_sem_vantagem=None,
                       encomenda_sugestao=encomenda.sugestao(100.0, fila))
-    assert 'value="70,01"' in html and "não compensa" not in html
+    assert 'value="70,01"' in html and "Não compensa" not in html
 
     html = _simulador(fila_encomenda=None, encomenda_sem_vantagem=None,
                       encomenda_sugestao=None)
-    assert "não trouxe a fila" in html and "disabled" in html
+    assert "Sem encomendas deste item" in html and "disabled" in html
 
 
 def test_encomenda_fica_aberta_e_diz_quando_rever():

@@ -175,7 +175,7 @@ def test_fase1_grafico_duplo_svg_e_pagina_item(ambiente_isolado):
     r_curto = client.get(f"/item/{urllib.parse.quote('Kilowatt Case')}?periodo=7")
     assert r_curto.status_code == 200
     html_curto = r_curto.get_data(as_text=True)
-    assert "Ainda estamos reunindo dias suficientes" in html_curto
+    assert "aparece quando houver histórico suficiente" in html_curto
 
 
 def test_fase1_api_resumo_itens_e_filtros_arma_preco_min(ambiente_isolado):

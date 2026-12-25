@@ -65,7 +65,7 @@
       <div class="metodo-hero-grid">
         <div class="metodo-hero-esq">
           <h1 class="titulo-pagina" id="metodo-titulo">{{ t('Como funciona a nota') }}</h1>
-          <p class="metodo-hero-sub">{{ t('Um resumo dos dados de mercado de cada skin, recalculado a cada coleta. Todo item começa em 50 e cada fator soma ou tira pontos.') }}</p>
+          <p class="metodo-hero-sub">{{ t('Todo item começa em 50. Cada dado do mercado soma ou tira pontos.') }}</p>
           <div class="metodo-pill-honestidade" role="note" aria-label="{{ t('O que ela não é') }}">
             <span class="metodo-pill-ponto" aria-hidden="true"></span>
             <span>{{ t('Não é previsão · Descreve o que já aconteceu') }}</span>
@@ -92,15 +92,15 @@
       <ul class="metodo-sinais-grid">
         <li class="metodo-sinal-card">
           <div class="metodo-sinal-topo"><span class="metodo-sinal-num">1</span><strong>{{ t('Liquidez') }}</strong></div>
-          <p>{{ t('Distância entre a maior oferta de compra e o menor anúncio, equilíbrio entre compradores e vendedores e quantos dias de estoque existem à venda (itens parados perdem pontos).') }}</p>
+          <p>{{ t('Encomendas perto do preço, mais procura que oferta e pouco estoque parado.') }}</p>
         </li>
         <li class="metodo-sinal-card">
           <div class="metodo-sinal-topo"><span class="metodo-sinal-num">2</span><strong>{{ t('Tendência e desconto curto') }}</strong></div>
-          <p>{{ t('Direção do preço nos últimos dias e bônus moderado para skins líquidas com preço bem abaixo da média recente. Em caixas e cápsulas, conta também subir ou cair em todos os períodos.') }}</p>
+          <p>{{ t('Para onde o preço foi nos últimos dias, com bônus se estiver bem abaixo da média recente. Em caixas e cápsulas, conta também subir ou cair em todos os períodos.') }}</p>
         </li>
         <li class="metodo-sinal-card">
           <div class="metodo-sinal-topo"><span class="metodo-sinal-num">3</span><strong>{{ t('Vendas e topo histórico') }}</strong></div>
-          <p>{{ t('Item muito negociado no dia soma pontos. Conta também a distância do maior preço dos últimos 90 dias e do histórico.') }}</p>
+          <p>{{ t('Muita venda no dia soma. Conta também a distância do maior preço, dos últimos 90 dias e do histórico.') }}</p>
         </li>
         <li class="metodo-sinal-card">
           <div class="metodo-sinal-topo"><span class="metodo-sinal-num">4</span><strong>{{ t('Caixas e cápsulas') }}</strong></div>
@@ -108,7 +108,7 @@
         </li>
         <li class="metodo-sinal-card metodo-sinal-risco">
           <div class="metodo-sinal-topo"><span class="metodo-sinal-badge-risco">{{ t('Risco') }}</span><strong>{{ t('Alta rápida demais') }}</strong></div>
-          <p>{{ t('Conta como risco, não bônus. O alerta olha três sinais: preço perto do maior já registrado (só com 30 dias ou mais de histórico), alta de 20% ou mais em 30 dias e vendas da semana pelo menos o dobro do normal.') }}</p>
+          <p>{{ t('É risco, não bônus. O alerta olha preço perto do maior já registrado (só com 30 dias ou mais de histórico), alta de 20% ou mais em 30 dias e o dobro das vendas normais na semana.') }}</p>
         </li>
       </ul>
     </section>
@@ -116,9 +116,9 @@
     {% if resultado %}
     <section class="metodo-secao metodo-resultado" id="como-se-saiu" aria-labelledby="titulo-como-se-saiu">
       <h2 class="metodo-secao-rotulo" id="titulo-como-se-saiu">{{ t('Como a nota se saiu') }}</h2>
-      <p class="metodo-intro">{{ th('Desde {v1}, o Lodout guarda a nota que mostrou em cada dia. Trinta dias depois, ela é comparada com o preço do item. É a nota de verdade, a que estava no site, e não uma simulação.', v1=resultado.notas_desde or "17/11") }}</p>
+      <p class="metodo-intro">{{ th('O Lodout guarda a nota de cada dia desde {v1} e, 30 dias depois, compara com o preço.', v1=resultado.notas_desde or "17/11") }}</p>
       {% if not resultado.tem_resultado %}
-      <p class="resultado-espera">{{ th('O primeiro resultado sai em {v1}. Até lá, ainda não dá para dizer se a nota alta acompanhou a alta do preço.', v1=resultado.primeiro_resultado or "17/12") }}</p>
+      <p class="resultado-espera">{{ th('O primeiro resultado sai em {v1}.', v1=resultado.primeiro_resultado or "17/12") }}</p>
       {% else %}
       <p class="resultado-frase">{{ resultado.frase }}</p>
       <div class="tabela-wrap" role="region" tabindex="0" aria-labelledby="legenda-resultado">
@@ -167,11 +167,11 @@
       <div class="metodo-achados-grid">
         <article class="metodo-achado-card">
           <h3 class="achado-titulo">{{ t('Caixas que saíram do jogo valorizaram mais') }}</h3>
-          <p>{{ t('Mais forte logo após a saída, enfraquecendo com o tempo. Amostra pequena. Foi o único fator que superou com folga os 15% de taxa, o que não garante lucro.') }}</p>
+          <p>{{ t('Mais forte logo após a saída. Amostra pequena, sem garantia de lucro.') }}</p>
         </article>
         <article class="metodo-achado-card">
           <h3 class="achado-titulo">{{ t('Itens caros valorizaram menos, em proporção') }}</h3>
-          <p>{{ t('Por isso o nível do preço entra na nota de caixas e cápsulas. Nas skins, o efeito foi pequeno demais e não conta.') }}</p>
+          <p>{{ t('Por isso o nível do preço conta em caixas e cápsulas. Nas skins, o efeito foi pequeno demais.') }}</p>
         </article>
       </div>
     </section>
@@ -182,10 +182,10 @@
         <ul>
           <li>{{ t('Vale só para os itens que o Lodout acompanha.') }}</li>
           <li>{{ t('“Risco” mede apenas alta rápida e possivelmente artificial.') }}</li>
-          <li>{{ t('Os pesos podem mudar conforme os dados crescem. O preço abaixo ou acima do típico foi removido da nota após testes no histórico: itens “baratos” continuavam caindo em vez de se recuperar.') }}</li>
-          <li>{{ t('Quando a soma passa do limite, a nota para no máximo e um número ao lado (ex.: “+23”) mostra o excedente.') }}</li>
-          <li>{{ t('Com menos de 10 dias de histórico de preço, a nota usa menos fatores e mostra “Dado limitado”. Quando falta outro dado (a fila de encomendas, as vendas do dia ou 30 dias de histórico), mostra “Nota parcial”; o selo diz o que falta. Só itens com todos os fatores entram no Top 20 da página inicial. Tendências usam o preço médio diário, então uma venda isolada não muda a nota.') }}</li>
-          <li>{{ th('Itens menos negociados ainda não têm nota e aparecem como <a href="{v1}#termo-sem-nota">“sem nota ainda”</a>.', v1=url_for('glossario')) }}</li>
+          <li>{{ t('Os pesos podem mudar conforme os dados crescem.') }}</li>
+          <li>{{ t('Se a soma passa do limite, um número ao lado (ex.: “+23”) mostra o excedente.') }}</li>
+          <li>{{ t('“Dado limitado”: menos de 10 dias de histórico. “Nota parcial”: falta outro dado, e o selo diz qual. Só notas completas entram no Top 20 da página inicial.') }}</li>
+          <li>{{ th('Itens pouco negociados aparecem como <a href="{v1}#termo-sem-nota">“sem nota ainda”</a>.', v1=url_for('glossario')) }}</li>
         </ul>
         <p class="metodo-decisao">{{ t('A decisão é sempre sua.') }}</p>
       </div>

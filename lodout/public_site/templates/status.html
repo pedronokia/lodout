@@ -66,7 +66,7 @@
 
       {% if frescor_atrasada and frescor_quando %}
       {% set tentativa = ciclos[0] if ciclos else None %}
-      <p class="status-resumo">{{ t('Os preços do site foram atualizados pela última vez {quando}.', quando=frescor_quando|trad) }}{% if tentativa and not tentativa.itens %} {{ t('A última tentativa ({quando}) não trouxe preços novos.', quando=tentativa.quando|trad) }}{% endif %} {{ t('Enquanto isso, o site mostra os valores guardados e avisa o atraso nas páginas.') }}</p>
+      <p class="status-resumo">{{ t('Última atualização: {quando}.', quando=frescor_quando|trad) }}{% if tentativa and not tentativa.itens %} {{ t('A última tentativa ({quando}) não trouxe preços novos.', quando=tentativa.quando|trad) }}{% endif %} {{ t('Enquanto isso, valem os preços guardados.') }}</p>
       {% endif %}
 
       <section class="resumo-cards resumo-cards-status" aria-label="{{ t('Indicadores do sistema') }}">
@@ -146,7 +146,7 @@
               </tbody>
             </table>
           </div>
-          {% if ciclos|selectattr('mantidos')|list %}<p class="status-nota-tabela">{{ t('“Mantidos” são itens que não vieram numa coleta: eles ficam com o preço anterior, com a data dele, até a próxima coleta trazer um novo.') }} {{ t('“Sem preço” são os que não vieram e não tinham preço anterior; eles ficam fora da lista até uma coleta trazer o preço. Novos, mantidos e sem preço somam o total da coleta.') }}</p>{% endif %}
+          {% if ciclos|selectattr('mantidos')|list %}<p class="status-nota-tabela">{{ t('“Mantidos”: não vieram e ficam com o preço anterior.') }} {{ t('“Sem preço”: não vieram e não tinham preço anterior.') }}</p>{% endif %}
         </div>
       </details>
       {% endif %}

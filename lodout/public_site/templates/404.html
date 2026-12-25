@@ -31,7 +31,7 @@
       <p class="descricao-pagina">{{ t('Não há nenhum item chamado') }} <strong translate="no">“{{ item_procurado_fmt }}”</strong> {{ t('no Lodout. Pode ser erro de digitação ou link antigo.') }}{% if not parecidos %} {{ t('Tente parte do nome:') }}{% endif %}</p>
       {% else %}
       <h1 class="titulo-pagina"><span aria-hidden="true">{{ icone("lupa") }}</span> {{ t('Essa página não existe') }}</h1>
-      <p class="descricao-pagina">{{ t('O link pode estar errado ou a página foi removida. Procurando um item? Busque pelo nome:') }}</p>
+      <p class="descricao-pagina">{{ t('Link errado ou página removida. Busque o item pelo nome:') }}</p>
       {% endif %}
     </header>
 

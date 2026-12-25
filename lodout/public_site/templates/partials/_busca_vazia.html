@@ -15,6 +15,6 @@
     <li><a class="busca-vazia-exemplo" href="{{ url_for('index', q=termo) }}"><span class="busca-vazia-tipo">{{ tipo }}</span><span class="busca-vazia-nome">{{ rotulo }}</span></a></li>
     {% endfor %}
   </ul>
-  <p class="busca-vazia-dica">{{ th('Dica: busque pelo nome da arma, como <a href="{v1}">AK-47</a>, ou só pelo nome da skin, como <a href="{v2}">Redline</a>, em português ou em inglês.', v1=url_for('index', q='AK-47'), v2=url_for('index', q='Redline')) }}</p>
+  <p class="busca-vazia-dica">{{ th('Busque pela arma, como <a href="{v1}">AK-47</a>, ou pela skin, como <a href="{v2}">Redline</a>, em português ou inglês.', v1=url_for('index', q='AK-47'), v2=url_for('index', q='Redline')) }}</p>
   <p class="busca-vazia-ranking"><a href="{{ url_for('ranking_page') }}">{{ t('Ver o Ranking') }} {{ icone("seta-direita") }}</a> <span>{{ t('os itens com nota mais alta e mais estável.') }}</span></p>
 </section>

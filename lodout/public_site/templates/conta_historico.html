@@ -110,7 +110,7 @@
           <td role="cell" data-label="{{ t('Recebeu') }}" class="celula-numero">{{ v.recebeu_fmt }}</td>
           <td role="cell" data-label="{{ t('Lucro') }}" class="celula-numero {{ v.lucro_classe }}">{{ v.lucro_fmt }}</td>
           <td role="cell" data-label="">
-            {% if v.da_conta %}<form method="post" action="{{ url_for('history.desfazer_venda', index=v.index) }}" class="form-inline form-remover" data-nome="{{ t('a venda de {nome}', nome=v.nome) }}" data-confirmar="{{ t('Desfazer a venda de {nome}? Ela sai do histórico e o item volta para o seu inventário, com o valor pago.', nome=v.nome) }}">
+            {% if v.da_conta %}<form method="post" action="{{ url_for('history.desfazer_venda', index=v.index) }}" class="form-inline form-remover" data-nome="{{ t('a venda de {nome}', nome=v.nome) }}" data-confirmar="{{ t('Desfazer a venda de {nome}? O item volta para o inventário, com o valor pago.', nome=v.nome) }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               {% if v.venda_id %}<input type="hidden" name="venda_id" value="{{ v.venda_id }}">{% endif %}
               <input type="hidden" name="venda_name" value="{{ v.nome_steam }}">
@@ -144,7 +144,7 @@
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>
     {% include "partials/_rodape_links.html" %}
   </footer>
-  {% with dialogo_titulo=t("Desfazer"), dialogo_texto=t("A venda sai do histórico e o item volta para o seu inventário, com o valor pago, marcado como “fora do inventário”. Use se marcou “Vendi” por engano."), dialogo_botao=t("Desfazer venda"), dialogo_botao_classe="botao-acao" %}{% include "partials/_dialogo_remover.html" %}{% endwith %}
+  {% with dialogo_titulo=t("Desfazer"), dialogo_texto=t("Use se marcou “Vendi” por engano: o item volta para o inventário, com o valor pago."), dialogo_botao=t("Desfazer venda"), dialogo_botao_classe="botao-acao" %}{% include "partials/_dialogo_remover.html" %}{% endwith %}
   <script src="{{ static_v('conta.js') }}" defer></script>
 </body>
 </html>

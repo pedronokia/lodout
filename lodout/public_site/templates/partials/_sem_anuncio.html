@@ -7,7 +7,7 @@
   <span class="aviso-caixa-icone" aria-hidden="true">{{ icone("aviso") }}</span>
   <div>
     <p><strong>{{ t('Sem anúncio na Steam') }}</strong></p>
-    <p>{% if sem_anuncio.quando %}{{ t('Ninguém vendia este item no Mercado da Steam quando conferimos, {quando}. O preço mostrado é o último que vimos lá.', quando=sem_anuncio.quando|trad) }}{% else %}{{ t('Ninguém vendia este item no Mercado da Steam na última vez que conferimos. O preço mostrado é o último que vimos lá.') }}{% endif %} {{ t('Isso acontece com itens raros, e a Steam também limita o preço de cada anúncio.') }}{% if parceiros_compra %} <a href="#titulo-onde-comprar">{{ t('Procurar nas lojas parceiras') }}</a>.{% endif %}</p>
+    <p>{% if sem_anuncio.quando %}{{ t('Sem anúncio na Steam quando conferimos, {quando}. O preço é o último que vimos lá.', quando=sem_anuncio.quando|trad) }}{% else %}{{ t('Sem anúncio na Steam na última conferência. O preço é o último que vimos lá.') }}{% endif %} {{ t('É comum em itens raros: a Steam limita o preço dos anúncios.') }}{% if parceiros_compra %} <a href="#titulo-onde-comprar">{{ t('Procurar nas lojas parceiras') }}</a>.{% endif %}</p>
   </div>
 </div>
 {% endif %}

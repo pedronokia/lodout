@@ -39,15 +39,15 @@
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Transparência') }}</h1>
-      <p class="descricao-pagina">{{ t('Como o Lodout ganha dinheiro, quais lojas indica e como se proteger de golpes.') }}</p>
+      <p class="descricao-pagina">{{ t('Como o site se paga e como evitar golpes.') }}</p>
     </header>
 
     <h2 class="secao-titulo">{{ t('Como funcionam os links de afiliado') }}</h2>
-    <p>{{ t('Na página de alguns itens aparece “Preço em outras lojas” ou “Outras lojas para pesquisar este item”. Esses links levam a lojas parceiras com um código do Lodout. Se você comprar por eles, a loja paga uma comissão ao Lodout. O preço para você é o mesmo de entrar direto na loja.') }}</p>
+    <p>{{ t('Alguns itens mostram links de lojas parceiras. Se você comprar por eles, a loja paga uma comissão ao Lodout. O preço para você é o mesmo.') }}</p>
     <ul>
-      <li>{{ t('A comissão não muda a nota, que é calculada só com dados do mercado.') }}</li>
-      <li>{{ t('Quando há preço, as lojas aparecem da mais barata para a mais cara, não pela comissão.') }}</li>
-      <li>{{ t('O Lodout conta só o total de cliques nesses links (por loja, por dia e por item), sem saber quem clicou.') }}</li>
+      <li>{{ t('A comissão não muda a nota.') }}</li>
+      <li>{{ t('As lojas aparecem da mais barata para a mais cara.') }}</li>
+      <li>{{ t('Contamos só o total de cliques (por loja, dia e item), sem saber quem clicou.') }}</li>
     </ul>
     {% if lojas_parceiras %}
     <p>{{ t('Lojas parceiras hoje:') }} <strong>{{ lojas_parceiras|join(', ') }}</strong>.</p>
@@ -61,18 +61,18 @@
       <li>{{ th('vende skins de <span class="sem-quebra">Counter-Strike 2</span> e entrega pela troca da Steam;') }}</li>
       <li>{{ t('não pede sua senha da Steam nem o código do Steam Guard;') }}</li>
       <li>{{ t('tem um programa de afiliados com regras públicas;') }}</li>
-      <li>{{ t('funciona há tempo suficiente para ter avaliações públicas de outros jogadores.') }}</li>
+      <li>{{ t('tem avaliações públicas de outros jogadores.') }}</li>
     </ul>
-    <p>{{ t('Se uma loja deixar de cumprir isso, ou se o preço dela não fizer sentido para quem usa o Lodout, ela sai da lista ou fica só com o link, sem o preço.') }}</p>
+    <p>{{ t('Loja que deixar de cumprir isso sai da lista ou fica sem o preço.') }}</p>
 
     <h2 class="secao-titulo">{{ t('Proteja-se de golpes') }}</h2>
     <ul>
-      <li>{{ th('O Lodout <strong>nunca</strong> pede sua senha, o código do Steam Guard nem a sua chave de API (API key) da Steam.') }}</li>
-      <li>{{ th('O login, quando você quer usar a conta, acontece no site da própria Steam (<span translate="no">steamcommunity.com</span>). O Lodout recebe só o número público do seu perfil.') }}</li>
-      <li>{{ th('Confira se o endereço é <strong translate="no">lodout.com</strong> antes de entrar. Site com nome parecido não é o Lodout.') }}</li>
-      <li>{{ t('Ninguém em nome do Lodout vai pedir que você aceite uma troca, entre em outro site ou “verifique” a sua conta.') }}</li>
+      <li>{{ th('O Lodout <strong>nunca</strong> pede senha, código do Steam Guard nem chave de API.') }}</li>
+      <li>{{ th('O login acontece no site da Steam (<span translate="no">steamcommunity.com</span>). Recebemos só o número público do seu perfil.') }}</li>
+      <li>{{ th('Confira se o endereço é <strong translate="no">lodout.com</strong> antes de entrar.') }}</li>
+      <li>{{ t('O Lodout nunca pede para você aceitar uma troca ou “verificar” a conta.') }}</li>
     </ul>
-    <p>{{ th('Recebeu algo assim, ou achou um link estranho no site? Escreva para <a href="mailto:{v1}">{v1}</a>.', v1="contato@lodout.com") }}</p>
+    <p>{{ th('Viu algo estranho? Escreva para <a href="mailto:{v1}">{v1}</a>.', v1="contato@lodout.com") }}</p>
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>

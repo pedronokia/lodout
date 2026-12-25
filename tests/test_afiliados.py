@@ -200,7 +200,7 @@ def test_item_page_com_parceiros_renderiza_links_sponsored_e_aviso(
     assert "/ir/tradeit?item=" in body
     assert "/ir/dashskins?item=" in body
     assert 'Cupom <code translate="no">LODOUT</code>' in body
-    assert "não altera a nota do item" in body
+    assert "o Lodout recebe comissão, sem custo para você e sem mudar a nota" in body
     assert "CS2" not in body
 
 
@@ -328,7 +328,7 @@ def test_favoritos_e_recompensas_exibem_parceiros_so_quando_ativos(
     rec_com = client.get("/conta/recompensas").data.decode("utf-8")
     assert "recompensas-parceiros" in rec_com
     assert 'href="/ir/tradeit"' in rec_com
-    assert "clicar aqui não desbloqueia bordas" in rec_com
+    assert "não desbloqueiam bordas" in rec_com
     assert 'rel="sponsored noopener noreferrer"' in rec_com
 
 

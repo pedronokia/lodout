@@ -108,13 +108,13 @@
     {% elif inv.status == "ok" %}
     <p class="status-inventario"><span class="status-inventario-texto">{{ t('Inventário da Steam lido {quando}.', quando=inventario_idade|trad) }}{% if idade_precos %} {{ idade_precos|trad }}{% endif %}{% if inv.resumo and inv.resumo.novos %} {{ tn('{n} item novo: informe quanto pagou.', '{n} itens novos: informe quanto pagou.', inv.resumo.novos) }}{% endif %}{% if avaliacao.fora_n %} {{ tn('{n} item fora do inventário (anunciado ou vendido).', '{n} itens fora do inventário (anunciados ou vendidos).', avaliacao.fora_n) }}{% endif %}</span><span class="status-inventario-acoes">{% if avaliacao.fora_n == 1 %}<button type="button" class="acao-texto" data-ir-fora hidden>{{ t('Ver qual') }}</button>{% elif avaliacao.fora_n %}<button type="button" class="acao-texto" data-ir-fora hidden>{{ t('Ver quais') }}</button>{% endif %}{{ atualizar_agora() }}<a class="acao-texto" href="https://steamcommunity.com/my/inventory/#730" target="_blank" rel="noopener">{{ t('Abrir na Steam') }}<span class="visualmente-oculto"> {{ t('(seu inventário, em nova aba)') }}</span></a></span></p>
     {% elif inv.status == "private" %}
-    <p class="status-inventario status-inventario-alerta">{{ th('<span class="status-inventario-texto">Seu inventário está privado. Na Steam: Perfil → Editar perfil → Privacidade → Inventário: Público. <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener">Abrir as configurações de privacidade</a></span><span class="status-inventario-acoes">{v1}</span>', v1=atualizar_agora("Já deixei público: tentar de novo")) }}</p>
+    <p class="status-inventario status-inventario-alerta">{{ th('<span class="status-inventario-texto">Seu inventário está privado. <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener">Deixe público na Steam</a> (Privacidade → Inventário).</span><span class="status-inventario-acoes">{v1}</span>', v1=atualizar_agora("Já deixei público: tentar de novo")) }}</p>
     {% elif inv.status == "empty" %}
-    <p class="status-inventario">{{ th('<span class="status-inventario-texto">Seu inventário de <span class="sem-quebra">Counter-Strike 2</span> não tem itens que possam ser vendidos no Mercado da Steam.</span><span class="status-inventario-acoes">{v1}</span>', v1=atualizar_agora()) }}</p>
+    <p class="status-inventario">{{ th('<span class="status-inventario-texto">Nenhum item seu pode ser vendido no Mercado da Steam.</span><span class="status-inventario-acoes">{v1}</span>', v1=atualizar_agora()) }}</p>
     {% elif inv.status in ("rate_limited", "error") %}
     {# 06/12: a Steam tem recusado a leitura vinda do servidor; dizer de
        quando são os itens da lista e que dá para seguir à mão. #}
-    <p class="status-inventario"><span class="status-inventario-texto">{{ t('A Steam não deixou ler o inventário agora') }}{% if inventario_ultimo_ok %}{{ t('; a última leitura foi {quando}', quando=inventario_ultimo_ok|trad) }}{% endif %}. {{ t('O site tenta de novo sozinho uma vez por dia. Item novo pode ser adicionado à mão, no fim da página.') }}</span></p>
+    <p class="status-inventario"><span class="status-inventario-texto">{{ t('A Steam não deixou ler o inventário agora') }}{% if inventario_ultimo_ok %}{{ t('; a última leitura foi {quando}', quando=inventario_ultimo_ok|trad) }}{% endif %}. {{ t('O site tenta de novo todo dia. Você também pode adicionar itens à mão, no fim da página.') }}</span></p>
     {% else %}
     <p class="status-inventario">{{ th('<span class="status-inventario-texto">Seus itens da Steam aparecem aqui a partir do próximo login.</span><span class="status-inventario-acoes">{v1}</span>', v1=atualizar_agora(t("Buscar inventário agora"))) }}</p>
     {% endif %}
@@ -130,7 +130,7 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     </form>
     {% if avaliacao.rows %}
-    <p class="visualmente-oculto" id="explica-meta">{{ t('Ajusta o preço de venda à meta, já com a taxa de {pct}%.', pct=taxa_steam_pct) }}</p>
+    <p class="visualmente-oculto" id="explica-meta">{{ t('Preço de venda para a meta, já com a taxa de {pct}%.', pct=taxa_steam_pct) }}</p>
     {# Ferramentas da lista (2026-11-15): com o inventário inteiro, achar
        o que importa sem rolar a lista toda. Tudo no navegador (conta.js),
        sem consulta nova; sem JavaScript fica escondida e a lista aparece
@@ -172,8 +172,8 @@
         <div><dt>{{ t('Lucro hoje') }}</dt><dd>{{ t('Venda hoje, menos a taxa e o que você pagou.') }}</dd></div>
         <div><dt>{{ t('Sem prejuízo') }}</dt><dd>{{ t('Preço de anúncio para recuperar o que pagou.') }}</dd></div>
         <div><dt data-meta-rotulo>{{ th('Lucrar {v1}%', v1=meta_lucro) }}</dt><dd>{{ th('O preço para anunciar e ficar com <span data-meta-num>{v1}</span>% acima do que pagou. Ajuste em “Quero lucrar”.', v1=meta_lucro) }}</dd></div>
-        <div><dt>{{ t('Inventário') }}</dt><dd>{{ t('Lido a cada login e uma vez por dia. Item com valor pago que some fica como “fora do inventário”: marque se anunciou ou vendeu (trocou ou deu? “remover”).') }}</dd></div>
-        <div><dt>{{ t('Atalhos') }}</dt><dd>{{ t('Clique num preço para copiar. No valor pago: Enter salva, ↑ ↓ mudam de item.') }}</dd></div>
+        <div><dt>{{ t('Inventário') }}</dt><dd>{{ t('Lido a cada login e uma vez por dia. Item com valor pago que some fica como “fora do inventário”: marque se anunciou ou vendeu.') }}</dd></div>
+        <div><dt>{{ t('Atalhos') }}</dt><dd>{{ t('Clique num preço para copiar. Enter salva o valor pago.') }}</dd></div>
       </dl>
     </details>
     <p class="visualmente-oculto" data-copiado role="status" aria-live="polite" aria-atomic="true"></p>
@@ -391,7 +391,7 @@
                 </details>
                 {# "remover" em todo item fora (rodada 3): quem trocou ou deu
                    o item não tem "Vendi" para marcar. #}
-                <form method="post" action="{{ url_for('account.remover_posicao', name=row.name) }}" class="form-inline form-remover" data-nome="{{ row.name_fmt }}{{ t(' (lote {i})', i=row.lote_numero) if row.lotes_total and row.lotes_total > 1 else '' }}" data-dialogo-texto="{{ t('O item sai da lista com o valor informado. Use para item que você trocou ou deu; se vendeu, use “Vendi”, que guarda a venda no Histórico. Se voltar ao inventário, volta sem o valor pago.') }}" data-confirmar="{{ t('Remover {nome} da sua lista? Se você vendeu, use “Vendi”.', nome=row.name_fmt) }}">
+                <form method="post" action="{{ url_for('account.remover_posicao', name=row.name) }}" class="form-inline form-remover" data-nome="{{ row.name_fmt }}{{ t(' (lote {i})', i=row.lote_numero) if row.lotes_total and row.lotes_total > 1 else '' }}" data-dialogo-texto="{{ t('Use se trocou ou deu o item. Se vendeu, use “Vendi”. Se voltar ao inventário, volta sem o valor pago.') }}" data-confirmar="{{ t('Remover {nome} da sua lista? Se você vendeu, use “Vendi”.', nome=row.name_fmt) }}">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                   {% if row.lote %}<input type="hidden" name="lote" value="{{ row.lote }}">{% endif %}
                   <button type="submit" class="botao-link botao-remover botao-fora-remover" aria-label="{{ t('Remover {nome}', nome=row.name_fmt) }}">{{ t('remover') }}</button>
@@ -463,8 +463,8 @@
       {% if not inv.em_andamento %}
       <div class="conta-vazia">
         <p class="conta-vazia-titulo">{{ t('Nenhum item ainda. Seu inventário aparece aqui automaticamente.') }}</p>
-        <p>{{ t('Depois, informe quanto pagou para ver por quanto vender.') }}</p>
-        <p>{{ t('Não apareceu? Deixe o inventário público na Steam ou adicione à mão abaixo.') }}</p>
+        <p>{{ t('Depois, digite quanto pagou.') }}</p>
+        <p>{{ t('Não apareceu? Deixe o inventário público ou adicione à mão abaixo.') }}</p>
       </div>
       {% endif %}
     {% endif %}
@@ -502,7 +502,7 @@
   </footer>
   {% include "partials/_dialogo_vendi.html" %}
   {% include "partials/_dialogo_anuncio.html" %}
-  {% with dialogo_titulo=t("Remover"), dialogo_texto=t("O item sai da sua lista junto com o valor que você informou. Se ele ainda estiver no seu inventário da Steam, volta na próxima atualização, sem o valor pago.") %}{% include "partials/_dialogo_remover.html" %}{% endwith %}
+  {% with dialogo_titulo=t("Remover"), dialogo_texto=t("O item sai com o valor pago. Se ainda estiver na Steam, volta sem ele na próxima atualização.") %}{% include "partials/_dialogo_remover.html" %}{% endwith %}
   <script src="{{ static_v('conta.js') }}" defer></script>
 </body>
 </html>

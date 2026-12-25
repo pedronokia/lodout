@@ -119,5 +119,5 @@ def test_item_completado_pela_reserva_diz_que_a_fila_e_a_ultima_contada(client, 
     item = {"name": "Fila Guardada", "price": 10.0, "score": 80, "volume": 30, "supply": 50}
     _scan(monkeypatch, [{**item, "fila_guardada_ts": time.time() - 2 * 86400}])
     html = client.get("/item/Fila%20Guardada").data.decode("utf-8")
-    assert "A fila de encomendas é a última que o site contou" in html
+    assert "Preço de hoje. Encomendas de " in html
     assert "Nas últimas 24 h" not in html

@@ -77,7 +77,7 @@ def test_menu_conta_avisa_e_a_pagina_mostra(client, monkeypatch):
     _login(client, monkeypatch, SID)
     user_watchlist.add_item(SID, "AK-47")
     html = client.get("/conta/favoritos").get_data(as_text=True)
-    assert "A partir de agora, o Lodout guarda a nota e o preço" in html
+    assert "Na próxima visita, aparece aqui o que mudou" in html
     assert "badge-novidades" not in html
 
     client.precos["AK-47"] = 12.0

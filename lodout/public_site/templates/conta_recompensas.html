@@ -21,7 +21,7 @@
   <main id="conteudo" class="conta-painel">
     {% include "partials/_aviso_idioma.html" %}
     {% from "partials/_cabecalho_conta.html" import cabecalho_conta with context %}
-    {{ cabecalho_conta(t("Recompensas e bordas"), t("Conquistas de uso do Lodout que liberam molduras para o seu avatar."), "pagina-recompensas") }}
+    {{ cabecalho_conta(t("Recompensas e bordas"), t("Conquistas que liberam molduras para o seu avatar."), "pagina-recompensas") }}
 
     {% with mensagens = get_flashed_messages(with_categories=true) %}
     {% if mensagens %}
@@ -156,7 +156,7 @@
     {% if parceiros_compra %}
     <section class="conta-revenda onde-comprar recompensas-parceiros" aria-labelledby="titulo-parceiros-recompensas">
       <h2 class="conta-revenda-titulo" id="titulo-parceiros-recompensas">{{ t('Lojas parceiras') }}</h2>
-      <p class="recompensas-parceiros-intro">{{ t('Opções externas para pesquisar, comprar ou trocar skins fora do Mercado da Steam.') }}</p>
+      <p class="recompensas-parceiros-intro">{{ t('Outras lojas para pesquisar skins.') }}</p>
       <ul class="lista-parceiros-compra">
         {% for p in parceiros_compra %}
         <li class="parceiro-compra-item">
@@ -174,7 +174,7 @@
         </li>
         {% endfor %}
       </ul>
-      <p class="conta-revenda-nota">{{ t('Links de parceiros: clicar aqui não desbloqueia bordas nem altera sua patente. Se você comprar ou trocar por eles, o Lodout pode receber uma comissão sem custo extra para você.') }}</p>
+      <p class="conta-revenda-nota">{{ t('Links de parceiros: não desbloqueiam bordas nem mudam sua patente. O Lodout pode receber comissão, sem custo para você.') }}</p>
     </section>
     {% endif %}
   </main>

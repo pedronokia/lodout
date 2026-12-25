@@ -40,13 +40,13 @@
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Novidades do Counter-Strike 2') }}</h1>
-      <p class="descricao-pagina">{{ t('O que mudou no jogo e o que a Valve anunciou. Mudanças na oferta afetam o mercado.') }} {{ th('O que mudou no site fica em <a href="{url}">Mudanças</a>.', url=url_for('changelog_page')) }}</p>
+      <p class="descricao-pagina">{{ t('O que mudou no jogo e pode afetar o mercado.') }} {{ th('O que mudou no site fica em <a href="{url}">Mudanças</a>.', url=url_for('changelog_page')) }}</p>
     </header>
     {{ faixa_skins(t('Skins com as maiores notas hoje'), variante="coluna", n=5) }}
 
     <section aria-labelledby="titulo-arquivos">
       <h2 class="secao-titulo" id="titulo-arquivos">{{ t('Mudanças nos arquivos do jogo') }}</h2>
-      <p class="status-muted secao-intro">{{ th('A cada coleta, o Lodout compara os arquivos do <span class="sem-quebra">Counter-Strike 2</span> com a versão anterior e registra coleções que entram ou saem do drop semanal, mudanças no Arsenal e caixas novas.') }}</p>
+      <p class="status-muted secao-intro">{{ th('O Lodout compara os arquivos do jogo e registra mudanças em drops, Arsenal e caixas.') }}</p>
       {#- Estado da conferência (22/12): quando foi a última e o que o silêncio
           quer dizer. Nada aqui é notícia: só a hora e a regra. -#}
       <dl class="novidades-estado{{ ' novidades-estado-atrasada' if conferencia_atrasada else '' }}">
@@ -59,7 +59,7 @@
           <dd><span class="novidades-estado-valor">{{ ultima_mudanca|trad if ultima_mudanca else t('nenhuma até agora') }}</span></dd>
         </div>
       </dl>
-      {% if arquivos_conferidos_data %}<p class="novidades-estado-regra">{% if conferencia_atrasada %}{{ t('A última conferência passou de 2 dias: enquanto ela não rodar de novo, a lista abaixo pode estar atrasada.') }}{% else %}{{ t('Sem item novo abaixo quer dizer que a conferência rodou e não achou nada novo nos arquivos.') }}{% endif %}</p>{% endif %}
+      {% if arquivos_conferidos_data %}<p class="novidades-estado-regra">{% if conferencia_atrasada %}{{ t('A última conferência passou de 2 dias: a lista pode estar atrasada.') }}{% else %}{{ t('Sem item novo: nada mudou nos arquivos.') }}{% endif %}</p>{% endif %}
       {% if eventos %}
       <ol class="lista-novidades">
         {% for ev in eventos %}
@@ -74,13 +74,13 @@
         {% endfor %}
       </ol>
       {% else %}
-      <p class="texto-sem-dado">{{ t('Nenhuma mudança detectada até agora. Atualizações em drops, Arsenal ou caixas aparecem aqui.') }}</p>
+      <p class="texto-sem-dado">{{ t('Nenhuma mudança detectada até agora.') }}</p>
       {% endif %}
     </section>
 
     <section aria-labelledby="titulo-anuncios">
       <h2 class="secao-titulo" id="titulo-anuncios">{{ t('Anúncios oficiais') }}</h2>
-      <p class="status-muted secao-intro">{{ th('Os últimos anúncios do <span class="sem-quebra">Counter-Strike 2</span> publicados pela Valve. Servem de contexto e não entram na nota.') }}{% if not resumo_dos_anuncios %} {{ t('A Valve publica em inglês: o link abre o texto completo na Steam.') }}{% endif %}</p>
+      <p class="status-muted secao-intro">{{ th('Anúncios oficiais da Valve. Não entram na nota.') }}{% if not resumo_dos_anuncios %} {{ t('O texto completo, em inglês, abre na Steam.') }}{% endif %}</p>
       {% if noticias %}
       <ol class="lista-novidades">
         {% for n in noticias %}

@@ -31,14 +31,14 @@
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "dateModified": "2026-12-24",
+  "dateModified": "2026-12-25",
   "mainEntity": [
     {
       "@type": "Question",
       "name": "O que é a nota?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Um número que resume os dados passados de cada item: preço, histórico, encomendas em aberto e vendas do dia. Cada ponto que entra ou sai tem o motivo escrito na página do item."
+        "text": "Um resumo dos dados de mercado do item, com o motivo de cada ponto. Veja como a nota funciona."
       }
     },
     {
@@ -46,7 +46,7 @@
       "name": "O que a nota não é?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Não é previsão, nem promessa de lucro, nem recomendação de investimento. Ela descreve o que já aconteceu; a decisão de comprar ou vender, e o risco dela, é sua."
+        "text": "Não é previsão, promessa de lucro nem recomendação. Ela descreve o que já aconteceu; a decisão e o risco são seus."
       }
     },
     {
@@ -54,7 +54,7 @@
       "name": "De onde vêm os preços?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "De fontes públicas, como o Mercado da Steam e lojas de skins. Os preços mudam a todo momento, podem chegar com atraso e podem ter erro: confira na loja antes de comprar. O Lodout não é afiliado à Valve."
+        "text": "De fontes públicas, como o Mercado da Steam e lojas de skins. Podem ter atraso ou erro: confira antes de comprar."
       }
     },
     {
@@ -62,7 +62,7 @@
       "name": "Com que frequência os preços atualizam?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Todo dia, a coleta completa traz preço, encomendas em aberto e vendas do dia dos itens mais negociados, algumas centenas (o número exato está na página Status). Os outros itens com nota recebem só o preço, e a nota deles é parcial; a página de cada item mostra a hora do próprio preço. Entre uma coleta e outra, só as 20 melhores notas são atualizadas. A hora da última atualização aparece no rodapé de toda página."
+        "text": "Uma vez por dia, e as 20 melhores notas várias vezes ao dia. Encomendas e vendas vêm só para os itens mais negociados; nos outros, a nota é parcial. Veja o Status."
       }
     },
     {
@@ -70,7 +70,7 @@
       "name": "Quanto tempo vale uma encomenda?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A Steam não informa um prazo fixo, e ela não vence no fim do dia. A encomenda fica aberta até alguém vender por um preço que ela aceite, até você cancelar ou até a Steam cancelar, por exemplo por falta de saldo na carteira. O valor é o máximo que você paga: se aparecer um anúncio mais barato, você paga o menor. Como ela continua aberta enquanto o preço muda, reveja as suas de vez em quando: se o item cair até ela, a compra acontece e a revenda pode dar prejuízo."
+        "text": "Ela não vence no fim do dia: fica aberta até ser atendida ou cancelada, por você ou pela Steam (por exemplo, por falta de saldo). O valor é o máximo que você paga. Reveja quando o preço cair. Regras na ajuda da Steam."
       }
     },
     {
@@ -78,7 +78,7 @@
       "name": "O link de afiliado altera a nota?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Não. Se você comprar por um link de loja parceira, a loja paga uma comissão ao Lodout, sem custo extra para você. A nota é calculada só com dados do mercado, e as lojas aparecem da mais barata para a mais cara, não pela comissão."
+        "text": "Não. A loja paga uma comissão ao Lodout, sem custo extra para você. A nota e a ordem das lojas não mudam. Veja a Transparência."
       }
     },
     {
@@ -86,7 +86,7 @@
       "name": "O Lodout vende skins?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Não. O Lodout não vende, não compra e não intermedia skins, e nunca fica com nenhum item seu. A compra acontece no Mercado da Steam ou na loja que você escolher, nas regras dela."
+        "text": "Não. A compra acontece no Mercado da Steam ou na loja que você escolher. O Lodout nunca fica com um item seu."
       }
     },
     {
@@ -94,7 +94,7 @@
       "name": "Preciso de conta ou login?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Não. Notas, preços, Ranking e Avaliar inventário funcionam sem login. O login é opcional, pela Steam, e só serve para Minha conta (Inventário, Favoritos e Histórico). Você entra no site da Steam e nunca digita sua senha aqui."
+        "text": "Não. O login pelo Steam OpenID é opcional e só serve para Minha conta. Você nunca digita sua senha aqui."
       }
     },
     {
@@ -102,7 +102,7 @@
       "name": "O que fica guardado de quem visita?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Sem login: nenhum cookie de rastreamento e nenhum endereço de internet gravado em disco, só contagens e códigos embaralhados que não dizem quem você é. Idioma e moeda ficam num cookie só se você escolher. Com login: seu SteamID64 (um número público), os itens do inventário público e o que você digitar. Em Minha conta dá para baixar ou apagar tudo."
+        "text": "Sem login: só contagens que não dizem quem você é, e um cookie se você escolher idioma ou moeda. Com login: seu SteamID64 (um número público), os itens do inventário público e o que você digitar. Dá para baixar ou apagar tudo em Minha conta. Mais em privacidade."
       }
     },
     {
@@ -110,7 +110,7 @@
       "name": "Como avaliar o meu inventário?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Em Avaliar inventário: deixe o inventário público na Steam, cole o link do seu perfil e veja o valor total e o de cada item. Não precisa de login. Se a Steam estiver bloqueando a leitura naquele momento, a página avisa."
+        "text": "Deixe o inventário público na Steam e cole o link do seu perfil em Avaliar inventário. Não precisa de login."
       }
     },
     {
@@ -118,7 +118,7 @@
       "name": "O Lodout vê o meu inventário da Steam?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Só o inventário público: ao entrar, ao clicar em Atualizar agora e uma vez por dia. Nunca pede senha nem chave, não vê suas compras (por isso você digita o valor pago) e não age na sua conta."
+        "text": "Só o público: ao entrar, ao clicar em “Atualizar agora” e uma vez por dia. Não vê suas compras e não age na sua conta. Mais em privacidade."
       }
     },
     {
@@ -126,7 +126,7 @@
       "name": "Anunciei um item no Mercado. O que acontece na minha conta?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A Steam tira o item anunciado do inventário público. Se ele tem valor pago, fica na sua conta como 'fora do inventário'. Você escolhe 'Está anunciado' (fica na lista com essa etiqueta) ou 'Vendi' (informe o valor; a venda vai para o Histórico, com o lucro já sem a taxa). Se cancelar o anúncio, o item volta ao normal. O Lodout não vê vendas: o histórico da Steam não é público."
+        "text": "A Steam tira o item do inventário público. Se ele tem valor pago, fica na sua conta como “fora do inventário”, e você escolhe: Está anunciado: fica na lista. Vendi: vai para o Histórico, com o lucro já sem a taxa. Se cancelar o anúncio, o item volta ao normal. O Lodout não vê vendas: o histórico da Steam não é público."
       }
     },
     {
@@ -134,7 +134,7 @@
       "name": "Posso instalar o Lodout como app no celular?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Sim. No menu do navegador, use Adicionar à tela inicial."
+        "text": "Sim. No menu do navegador, use “Adicionar à tela inicial”."
       }
     },
     {
@@ -142,7 +142,7 @@
       "name": "O Lodout é gratuito?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Sim. Ele se mantém com os links de afiliado das lojas parceiras."
+        "text": "Sim. Ele se mantém com links de afiliado. Veja a Transparência."
       }
     },
     {
@@ -150,7 +150,7 @@
       "name": "Como falar com o Lodout?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Pelo e-mail contato@lodout.com. O Lodout é feito pelo nokia, que joga Counter-Strike 2; é um projeto pessoal, sem empresa por trás."
+        "text": "Pelo e-mail contato@lodout.com. Quem faz o site está em Sobre."
       }
     }
   ]
@@ -169,8 +169,8 @@
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Perguntas frequentes') }}</h1>
-      <p class="descricao-pagina">{{ t('Respostas curtas sobre a nota, os preços, a conta e a privacidade.') }}</p>
-      <p class="faq-data"><time datetime="2026-12-24">{{ t('Atualizada em 24 de dezembro de 2026.') }}</time></p>
+      <p class="descricao-pagina">{{ t('Nota, preços, conta e privacidade.') }}</p>
+      <p class="faq-data"><time datetime="2026-12-25">{{ t('Atualizada em 25 de dezembro de 2026.') }}</time></p>
     </header>
 
     <div class="faq-lista">
@@ -178,7 +178,7 @@
         <details class="faq-acordeao" open aria-expanded="true">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O que é a nota?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('Um número que resume os dados passados de cada item: preço, histórico, encomendas em aberto e vendas do dia. Cada ponto que entra ou sai tem o motivo escrito na página do item. A conta completa está em <a href="{v1}">como a nota funciona</a>.', v1=url_for('metodo')) }}</p>
+          <p>{{ th('Um resumo dos dados de mercado do item, com o motivo de cada ponto. Veja <a href="{v1}">como a nota funciona</a>.', v1=url_for('metodo')) }}</p>
         </div>
         </details>
       </article>
@@ -186,7 +186,7 @@
         <details class="faq-acordeao" open aria-expanded="true">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O que a nota não é?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ t('Não é previsão, nem promessa de lucro, nem recomendação de investimento. Ela descreve o que já aconteceu; a decisão de comprar ou vender, e o risco dela, é sua.') }}</p>
+          <p>{{ t('Não é previsão, promessa de lucro nem recomendação. Ela descreve o que já aconteceu; a decisão e o risco são seus.') }}</p>
         </div>
         </details>
       </article>
@@ -194,7 +194,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('De onde vêm os preços?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ t('De fontes públicas, como o Mercado da Steam e lojas de skins. Os preços mudam a todo momento, podem chegar com atraso e podem ter erro: confira na loja antes de comprar. O Lodout não é afiliado à Valve.') }}</p>
+          <p>{{ t('De fontes públicas, como o Mercado da Steam e lojas de skins. Podem ter atraso ou erro: confira antes de comprar.') }}</p>
         </div>
         </details>
       </article>
@@ -202,7 +202,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Com que frequência os preços atualizam?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('Todo dia, a coleta completa traz preço, encomendas em aberto e vendas do dia dos itens mais negociados, algumas centenas (o número exato está na página <a href="{v1}">Status</a>). Os outros itens com nota recebem só o preço, e a nota deles é parcial; a página de cada item mostra a hora do próprio preço. Entre uma coleta e outra, só as 20 melhores notas são atualizadas. A hora da última atualização aparece no rodapé de toda página.', v1=url_for('status')) }}</p>
+          <p>{{ th('Uma vez por dia, e as 20 melhores notas várias vezes ao dia. Encomendas e vendas vêm só para os itens mais negociados; nos outros, a nota é parcial. Veja o <a href="{v1}">Status</a>.', v1=url_for('status')) }}</p>
         </div>
         </details>
       </article>
@@ -210,7 +210,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Quanto tempo vale uma encomenda?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('A Steam não informa um prazo fixo, e ela não vence no fim do dia. A encomenda fica aberta até alguém vender por um preço que ela aceite, até você cancelar ou até a Steam cancelar, por exemplo por falta de saldo na carteira. O valor é o máximo que você paga: se aparecer um anúncio mais barato, você paga o menor. Como ela continua aberta enquanto o preço muda, reveja as suas de vez em quando: se o item cair até ela, a compra acontece e a revenda pode dar prejuízo. As regras estão na <a href="{v1}" target="_blank" rel="noopener">ajuda da Steam</a>.', v1='https://help.steampowered.com/' ~ ('en' if idioma == 'en' else 'pt-br') ~ '/faqs/view/61F0-72B7-9A18-C70B') }}</p>
+          <p>{{ th('Ela não vence no fim do dia: fica aberta até ser atendida ou cancelada, por você ou pela Steam (por exemplo, por falta de saldo). O valor é o máximo que você paga. Reveja quando o preço cair. Regras na <a href="{v1}" target="_blank" rel="noopener">ajuda da Steam</a>.', v1='https://help.steampowered.com/' ~ ('en' if idioma == 'en' else 'pt-br') ~ '/faqs/view/61F0-72B7-9A18-C70B') }}</p>
         </div>
         </details>
       </article>
@@ -218,7 +218,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O link de afiliado altera a nota?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('Não. Se você comprar por um link de loja parceira, a loja paga uma comissão ao Lodout, sem custo extra para você. A nota é calculada só com dados do mercado, e as lojas aparecem da mais barata para a mais cara, não pela comissão. Detalhes na <a href="{v1}">Transparência</a>.', v1=url_for('transparencia')) }}</p>
+          <p>{{ th('Não. A loja paga uma comissão ao Lodout, sem custo extra para você. A nota e a ordem das lojas não mudam. Veja a <a href="{v1}">Transparência</a>.', v1=url_for('transparencia')) }}</p>
         </div>
         </details>
       </article>
@@ -226,7 +226,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O Lodout vende skins?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ t('Não. O Lodout não vende, não compra e não intermedia skins, e nunca fica com nenhum item seu. A compra acontece no Mercado da Steam ou na loja que você escolher, nas regras dela.') }}</p>
+          <p>{{ t('Não. A compra acontece no Mercado da Steam ou na loja que você escolher. O Lodout nunca fica com um item seu.') }}</p>
         </div>
         </details>
       </article>
@@ -234,7 +234,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Preciso de conta ou login?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('Não. Notas, preços, Ranking e Avaliar inventário funcionam sem login. O login é opcional, pelo <strong>Steam OpenID</strong>, e só serve para <a href="{vc}">Minha conta</a> (Inventário, Favoritos e Histórico). Você entra no site da Steam e nunca digita sua senha aqui.', vc=url_for('account.conta')) }}</p>
+          <p>{{ th('Não. O login pelo <strong>Steam OpenID</strong> é opcional e só serve para <a href="{vc}">Minha conta</a>. Você nunca digita sua senha aqui.', vc=url_for('account.conta')) }}</p>
         </div>
         </details>
       </article>
@@ -242,8 +242,8 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O que fica guardado de quem visita?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('<strong>Sem login:</strong> nenhum cookie de rastreamento e nenhum endereço de internet gravado em disco, só contagens e códigos embaralhados que não dizem quem você é. Idioma e moeda ficam num cookie só se você escolher.') }}</p>
-          <p>{{ th('<strong>Com login:</strong> seu SteamID64 (um número público), os itens do inventário público e o que você digitar. Em <a href="{vc}">Minha conta</a> dá para baixar ou apagar tudo. Detalhes em <a href="{v1}">privacidade</a>.', v1=url_for('privacidade'), vc=url_for('account.conta')) }}</p>
+          <p>{{ th('<strong>Sem login:</strong> só contagens que não dizem quem você é, e um cookie se você escolher idioma ou moeda.') }}</p>
+          <p>{{ th('<strong>Com login:</strong> seu SteamID64 (um número público), os itens do inventário público e o que você digitar. Dá para baixar ou apagar tudo em <a href="{vc}">Minha conta</a>. Mais em <a href="{v1}">privacidade</a>.', v1=url_for('privacidade'), vc=url_for('account.conta')) }}</p>
         </div>
         </details>
       </article>
@@ -251,7 +251,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Como avaliar o meu inventário?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('Em <a href="{v1}">Avaliar inventário</a>: deixe o inventário público na Steam, cole o link do seu perfil e veja o valor total e o de cada item. Não precisa de login. Se a Steam estiver bloqueando a leitura naquele momento, a página avisa.', v1=url_for('avaliar')) }}</p>
+          <p>{{ th('Deixe o inventário público na Steam e cole o link do seu perfil em <a href="{v1}">Avaliar inventário</a>. Não precisa de login.', v1=url_for('avaliar')) }}</p>
         </div>
         </details>
       </article>
@@ -259,7 +259,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O Lodout vê o meu inventário da Steam?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('Só o inventário <strong>público</strong>: ao entrar, ao clicar em “Atualizar agora” e uma vez por dia. Nunca pede senha nem chave, não vê suas compras (por isso você digita o valor pago) e não age na sua conta. Detalhes em <a href="{v1}">privacidade</a>.', v1=url_for('privacidade')) }}</p>
+          <p>{{ th('Só o <strong>público</strong>: ao entrar, ao clicar em “Atualizar agora” e uma vez por dia. Não vê suas compras e não age na sua conta. Mais em <a href="{v1}">privacidade</a>.', v1=url_for('privacidade')) }}</p>
         </div>
         </details>
       </article>
@@ -267,10 +267,10 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Anunciei um item no Mercado. O que acontece na minha conta?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ t('A Steam tira o item anunciado do inventário público. Se ele tem valor pago, fica na sua conta como “fora do inventário”, e você escolhe:') }}</p>
+          <p>{{ t('A Steam tira o item do inventário público. Se ele tem valor pago, fica na sua conta como “fora do inventário”, e você escolhe:') }}</p>
           <ul>
-            <li>{{ th('<strong>Está anunciado:</strong> fica na lista com a etiqueta “anunciado”.') }}</li>
-            <li>{{ th('<strong>Vendi:</strong> informe o valor; a venda vai para o Histórico, com o lucro já sem a taxa.') }}</li>
+            <li>{{ th('<strong>Está anunciado:</strong> fica na lista.') }}</li>
+            <li>{{ th('<strong>Vendi:</strong> vai para o Histórico, com o lucro já sem a taxa.') }}</li>
           </ul>
           <p>{{ t('Se cancelar o anúncio, o item volta ao normal. O Lodout não vê vendas: o histórico da Steam não é público.') }}</p>
         </div>
@@ -288,7 +288,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O Lodout é gratuito?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('Sim. Ele se mantém com os links de afiliado das lojas parceiras; veja como funcionam na <a href="{v1}">Transparência</a>.', v1=url_for('transparencia')) }}</p>
+          <p>{{ th('Sim. Ele se mantém com links de afiliado. Veja a <a href="{v1}">Transparência</a>.', v1=url_for('transparencia')) }}</p>
         </div>
         </details>
       </article>
@@ -296,7 +296,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('Como falar com o Lodout?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('Pelo e-mail <a href="mailto:contato@lodout.com">contato@lodout.com</a>. O Lodout é feito pelo nokia, que joga <span class="sem-quebra">Counter-Strike 2</span>; é um projeto pessoal, sem empresa por trás. Mais na página <a href="{v1}">Sobre</a>.', v1=url_for('sobre')) }}</p>
+          <p>{{ th('Pelo e-mail <a href="mailto:contato@lodout.com">contato@lodout.com</a>. Quem faz o site está em <a href="{v1}">Sobre</a>.', v1=url_for('sobre')) }}</p>
         </div>
         </details>
       </article>

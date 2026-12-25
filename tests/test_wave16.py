@@ -106,6 +106,6 @@ def test_glossario_explica_fila_grande_sem_prometer():
     assert 'id="termo-fila-grande"' in g and 'href="#termo-fila-grande"' in g
     trecho = g[g.index('id="termo-fila-grande"'):]
     trecho = trecho[:trecho.index("</dd>")]
-    assert "não uma previsão" in trecho
+    assert "Não é previsão" in trecho
     for proibido in ("lucro", "vai subir", "garant"):
         assert proibido not in trecho.lower()

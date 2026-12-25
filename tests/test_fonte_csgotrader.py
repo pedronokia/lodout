@@ -142,7 +142,7 @@ def test_pagina_do_item_avisa_a_fonte(banco, monkeypatch):
         html = c.get("/item/Parado").get_data(as_text=True)
     # 05/12: o site não diz mais o nome das fontes (pedido do usuário).
     assert "nas últimas 24 h" in html and "CSGOTrader" not in html
-    assert "A quantidade à venda pode ser de antes." in html
+    assert "A quantidade à venda pode ser antiga." in html
     assert '"@type": "Offer"' not in html and '"Offer"' not in html
 
 

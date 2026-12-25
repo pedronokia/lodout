@@ -59,23 +59,23 @@
 
     {{ faixa_skins(t('Skins com as maiores notas hoje'), variante="coluna") }}
     <h2 class="secao-titulo" id="o-que-e">{{ t('O que é') }}</h2>
-    <p>{{ th('Análise do mercado de skins de <span class="sem-quebra">Counter-Strike 2</span> com dados públicos da Steam: notas com o motivo, preços de todo o Mercado e, com login, seus itens com lucro e preço de venda.') }}</p>
-    <p>{{ t('O Lodout informa e indica lojas parceiras onde você pode pesquisar o mesmo item.') }}</p>
+    <p>{{ th('Notas com o motivo, preços do Mercado da Steam e, com login, o lucro dos seus itens.') }}</p>
+    <p>{{ t('Também indica lojas parceiras para pesquisar o mesmo item.') }}</p>
 
     <h2 class="secao-titulo" id="o-que-nao-e">{{ t('O que não é') }}</h2>
     <ul>
-      <li>{{ t('Não vende skins: a compra acontece no Mercado da Steam ou na loja que você escolher, nas regras dela.') }}</li>
-      <li>{{ t('Não guarda seus itens: o Lodout não tem acesso à sua conta da Steam e nunca fica com nenhum item seu.') }}</li>
+      <li>{{ t('Não vende skins: a compra é na Steam ou na loja que você escolher.') }}</li>
+      <li>{{ t('Não guarda seus itens nem acessa sua conta da Steam.') }}</li>
       <li>{{ t('Não é afiliado à Valve nem à Steam.') }}</li>
-      <li>{{ t('Não é recomendação de investimento: a nota descreve dados passados e não promete lucro.') }}</li>
+      <li>{{ t('Não recomenda investimento nem promete lucro.') }}</li>
     </ul>
 
     <h2 class="secao-titulo" id="para-quem-e">{{ t('Para quem é') }}</h2>
-    <p>{{ th('Para quem quer dados antes de comprar ou vender skins. Termos no <a href="{v1}">Glossário</a>; limites em <a href="{v2}">como a nota funciona</a>.', v1=url_for('glossario'), v2=url_for('metodo')) }}</p>
+    <p>{{ th('Para quem quer dados antes de comprar ou vender. Veja o <a href="{v1}">Glossário</a> e <a href="{v2}">como a nota funciona</a>.', v1=url_for('glossario'), v2=url_for('metodo')) }}</p>
 
     <h2 class="secao-titulo" id="como-se-mantem">{{ t('Como o site se mantém') }}</h2>
-    <p>{{ th('O Lodout é grátis. Na página de alguns itens ele indica lojas parceiras com links de afiliado: se você comprar por um desses links, a loja paga uma comissão ao Lodout, sem custo extra para você. A comissão não altera a nota nem a ordem dos itens. Detalhes na <a href="{v1}">Transparência</a>.', v1=url_for('transparencia')) }}</p>
-    <p>{{ t('Também dá para apoiar com uma skin de presente, pela troca da Steam (link “Doação” no rodapé).') }}</p>
+    <p>{{ th('O Lodout é grátis e recebe comissão de lojas parceiras, sem custo extra para você e sem mudar a nota. Veja a <a href="{v1}">Transparência</a>.', v1=url_for('transparencia')) }}</p>
+    <p>{{ t('Também dá para apoiar com uma skin (link “Doação” no rodapé).') }}</p>
 
     <h2 class="secao-titulo" id="contato">{{ t('Contato') }}</h2>
     <p>{{ th('Dúvida, erro ou sugestão: <a href="mailto:{v1}">{v1}</a>.', v1="contato@lodout.com") }}</p>

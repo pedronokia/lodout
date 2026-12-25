@@ -64,7 +64,7 @@
     {% if guia.slug == 'mais-baratos-fora-da-steam' %}
     {#- Aviso de afiliado no topo (18/12): a lista inteira é de lojas
         parceiras, então o aviso vem antes dos preços, não no rodapé. -#}
-    {% call aviso("atencao", "guia-aviso-afiliado") %}<p>{{ th('As lojas deste guia são parceiras do Lodout: se você comprar pelos links, a loja paga uma comissão ao Lodout. O preço para você não muda, e a comissão não entra na nota nem na ordem da lista. Veja como funciona em <a href="{v1}">Transparência</a>.', v1=url_for('transparencia')) }}</p>{% endcall %}
+    {% call aviso("atencao", "guia-aviso-afiliado") %}<p>{{ th('As lojas deste guia são parceiras: pagam comissão ao Lodout, sem mudar seu preço, a nota ou a ordem. Veja a <a href="{v1}">Transparência</a>.', v1=url_for('transparencia')) }}</p>{% endcall %}
     {% endif %}
 
     {% if itens %}
@@ -170,7 +170,7 @@
     <p class="status status-vazio">{{ t('Nenhum item atende a este critério na coleta atual.') }}</p>
     {% endif %}
 
-    <p class="guia-disclaimer">{{ t('Os valores são lidos de dados públicos do Mercado da Steam e mudam ao longo do dia. A nota resume fatores objetivos, mas não é recomendação de compra nem promessa de lucro.') }}</p>
+    <p class="guia-disclaimer">{{ t('Dados públicos do Mercado da Steam. Não é recomendação de compra nem promessa de lucro.') }}</p>
 
     {% if outros_guias %}
     <section class="guia-outros" aria-labelledby="titulo-outros-guias">

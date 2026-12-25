@@ -10,7 +10,7 @@
     {# Duas confirmações (pedido do usuário, 16/11): o 1º "Confirmar venda"
        mostra o resumo; só o "Sim, vendi" grava. #}
     <div data-janela-vendi-passo1>
-    <p class="dialogo-texto" id="dialogo-vendi-texto">{{ t('Ele sai da sua lista e vai para “Itens vendidos”, no Histórico, com o lucro.') }}</p>
+    <p class="dialogo-texto" id="dialogo-vendi-texto">{{ t('Vai para “Itens vendidos”, no Histórico, com o lucro.') }}</p>
     <div class="dialogo-campos">
       <label class="dialogo-campo" data-janela-vendi-qtd-campo>
         <span class="dialogo-campo-rotulo">{{ t('Unidades vendidas') }}</span>
@@ -45,7 +45,7 @@
         <div data-resumo-pagou-linha><dt data-resumo-pagou-rotulo>{{ t('Você pagou') }}</dt><dd data-resumo-pagou></dd></div>
         <div class="resumo-venda-resultado" data-resumo-resultado-linha><dt data-resumo-resultado-rotulo>{{ t('Lucro') }}</dt><dd data-resumo-resultado></dd></div>
       </dl>
-      <p class="dialogo-texto resumo-venda-nota">{{ t('O que você recebe já desconta a taxa da Steam. A venda vai para “Itens vendidos”, no Histórico.') }}</p>
+      <p class="dialogo-texto resumo-venda-nota">{{ t('O que você recebe já desconta a taxa.') }}</p>
       <div class="dialogo-acoes">
         <button type="button" class="botao-secundario" data-janela-vendi-voltar>{{ t('Voltar') }}</button>
         <button type="submit" class="botao-acao" data-janela-vendi-sim>{{ t('Sim, vendi') }}</button>

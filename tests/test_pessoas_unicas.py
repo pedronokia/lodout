@@ -88,5 +88,5 @@ def test_pagina_html_conta_e_api_nao(client, monkeypatch):
 
 def test_privacidade_explica_a_contagem(client):
     html = client.get("/privacidade").get_data(as_text=True)
-    assert "pessoas diferentes usam o site por mês" in html
+    assert "Para contar pessoas por mês" in html
     assert "O endereço não é guardado" in html

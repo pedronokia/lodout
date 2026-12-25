@@ -33,8 +33,8 @@
         <li>{{ t('Seus favoritos e os alertas de preço') }}</li>
         <li>{{ t('O histórico do valor da sua conta') }}</li>
       </ul>
-      <p>{{ th('Sua conta da Steam e os seus itens lá <strong>não</strong> são afetados: o Lodout só lê o seu inventário público.') }}</p>
-      <p>{{ th('Quer guardar antes? Baixe <a href="{v1}">a tabela (planilha .csv)</a> ou <a href="{v2}">uma cópia dos seus dados (arquivo .json)</a>. Se entrar de novo com a Steam, a conta recomeça do zero.', v1=url_for('account.exportar_tabela'), v2=url_for('account.exportar_dados')) }}</p>
+      <p>{{ th('Sua conta e seus itens na Steam <strong>não</strong> mudam.') }}</p>
+      <p>{{ th('Quer guardar antes? Baixe <a href="{v1}">a planilha (.csv)</a> ou <a href="{v2}">a cópia dos dados (.json)</a>.', v1=url_for('account.exportar_tabela'), v2=url_for('account.exportar_dados')) }}</p>
       <div class="conta-excluir-acoes">
         <form method="post" action="{{ url_for('account.excluir') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
