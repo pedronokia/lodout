@@ -667,3 +667,19 @@ de histórico testada por esta mesma prova.
   (GitHub): sem licença visível, histórico da Redline parado em 07-08/07/2026.
 - **Consulta direta da Steam (`QueryPriceHistory`):** existe, mas a Steam não
   documenta, proíbe robôs no contrato e bloqueia o nosso servidor. Não usar.
+
+### SteamApis testada em 25/12 (run 51800653079, só leitura; nada ligado)
+
+- Conta grátis conferida pela API: saldo 0, cobrança extra desligada. A chave
+  só saiu depois de verificar um cartão. Arquivo de 41.078 itens (52,7 MB).
+- **Bom:** achou 1.800 de 1.800 parciais; fila com ~6 h; venda de menos de 48 h em
+  1.727. Contra os 247 itens completos: menor anúncio a até 10% em 229; vendas
+  do dia com razão mediana 0,99, mas a até 25% só em 154 de 231 (janelas de
+  tempo diferentes); mediana de venda a até 10% do nosso menor anúncio em 208.
+- **Ruim: não traz o NÚMERO certo da fila.** `buyDepth`/`sellDepth` somam
+  quantidades que já são acumuladas (conferido em 14.097 de 14.097 itens com
+  menos de 10 preços): "à venda" sai ~35x maior que o real. O arquivo só tem os
+  10 primeiros preços, então não dá para corrigir. Não usar esses campos.
+- Serve para: vendas e mediana do dia (guardar 1 ponto por dia) e reserva de preço.
+  Não serve para completar a nota parcial sozinha. Cuidado com a memória da VM:
+  ler o arquivo em processo filho ou aos pedaços.
