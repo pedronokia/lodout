@@ -33,6 +33,9 @@
 #   simular-reserva-item -> (24/12) só leitura, sem rede: recalcula a nota
 #             de um dia normal com a fila de 1, 2 e 3 dias antes (reserva por
 #             item) e sem a fila (reserva de hoje) e compara com a real.
+#   simular-fila-externa -> (25/12) só leitura: nota dos itens com nota
+#             parcial se a fila e as vendas viessem da OpenSkin
+#             (scripts/simular_fila_externa.py, código do branch).
 #   memoria -> (12/12) só leitura: memória e swap por processo (dentro e
 #             fora dos containers), pressão de memória/CPU, tamanho dos
 #             arquivos em /data e o tempo da home e de um item medidos de
@@ -88,7 +91,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, notas-diario]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, notas-diario]
         required: true
 
 permissions:
@@ -106,7 +109,9 @@ jobs:
       # Só na simulação: o código do branch vai para uma pasta temporária do
       # container; a pasta da VM e o worker não mudam.
       - uses: actions/checkout@v4
-        if: inputs.acao == 'simular-nota-estavel'
+        if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-fila-externa'
+      - if: inputs.acao == 'simular-fila-externa'
+        run: echo "SIM_B64=$(base64 -w0 scripts/simular_fila_externa.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-nota-estavel'
         run: echo "SIM_B64=$(tar cz lodout/{nota_estavel,fonte_csmarket,scan_engine,steam_api}.py | base64 -w0)" >> "$GITHUB_ENV"
       - name: ${{ inputs.acao }}
@@ -160,6 +165,11 @@ jobs:
                 sudo sysctl -q -p /etc/sysctl.d/90-lodout-swap.conf
                 echo "Swap de 4 GB criado e ligado."
               fi
+            fi
+            if [ "$ACAO" = "simular-fila-externa" ]; then
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
+              printf '%s' "$SIM_B64" | base64 -d | sudo docker exec -i -u lodout "$W" nice -n 19 python -
+              exit 0
             fi
             case "$ACAO" in csmarket-*|simular-reserva-item|simular-atraso|medir-nota|simular-nota-estavel)
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
