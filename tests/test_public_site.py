@@ -7768,8 +7768,11 @@ def test_ranking_diz_por_que_nao_ha_encomenda_sugerida(client, monkeypatch, tmp_
     monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda *a, **k: snaps)
     body = client.get("/ranking").data.decode("utf-8")
     linha = body.split(">Fila Cheia<", 1)[1].split("</tr>", 1)[0]
-    assert "até R$ 8,69" in linha and "conferir na Steam" not in linha
-    assert "mais que isso dá prejuízo com a taxa; a maior já está em R$ 10,00" in linha
+    # 25/12 (pedido do usuário): o "até R$ X" sozinho parecia recomendação.
+    assert "Não compensa hoje" in linha and "conferir na Steam" not in linha
+    assert "Para revender sem prejuízo, pague no máximo R$\u00a08,69. Já oferecem R$\u00a010,00." in linha
+    assert 'data-label="Encomenda"' in linha
+    assert 'class="encomenda-steam"' in linha
     assert "data-copiar-preco" not in linha
     # O filtro vazio diz o motivo, não "ainda não há notas".
     vazio = client.get("/ranking?so_enc=1").data.decode("utf-8")

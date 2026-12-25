@@ -311,6 +311,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   `liquido` = 15% com o mínimo da Steam de R$ 0,01 por taxa. Medido em
   24/12: a sugestão antiga dava prejuízo nos 20 itens do Top 20. Nota e
   ordem não usam nada disso; é conta com o preço de hoje, não previsão.
+  Desde 25/12 (pedido do usuário) o Ranking e o Comparar dizem "Não compensa
+  hoje" + "pague no máximo X. Já oferecem Y." (o "até X" sozinho parecia
+  recomendação); o botão da Steam fica nos dois casos, "Copiar" só com sobra.
   **A encomenda NÃO é diária (24/12, aviso do usuário, conferido na ajuda
   oficial da Steam, 61F0-72B7-9A18-C70B):** fica aberta até ser atendida ou
   cancelada (pela pessoa ou pela Steam, ex.: falta de saldo); a Steam não

@@ -38209,8 +38209,13 @@ html body.pagina-conta .link-excluir-conta .conta-excluir a:not(#_):not(#_) {
   }
 }
 
-/* 26. Encomenda com a taxa (24/12): "até R$ X" em destaque, sem itálico; a
-   segunda linha diz por que não mais que isso e a maior já aberta. */
+/* 26. Encomenda com a taxa (25/12): "Não compensa hoje" e o botão da Steam
+   em cima; embaixo, o máximo sem prejuízo e a maior já aberta. */
+html body .encomenda-nao-topo:not(#_) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 html body .encomenda-nao:not(#_) {
   display: inline-flex;
   flex-direction: column;
