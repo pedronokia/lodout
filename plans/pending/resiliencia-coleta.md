@@ -620,7 +620,8 @@ Critério: trazer o NÚMERO de encomendas da Steam e as vendas do dia.
 - **SteamWebAPI**: EUR 25 por 30 dias sem renovação. **cs2.sh**: US$ 75/mês,
   vendas só no de US$ 200. **csmarketcap**: US$ 49,99/mês. **CS2Cap**: US$ 19
   (encomendas), vendas só no de US$ 79. **SteamAnalyst**: a fila só no plano
-  "em breve". **SteamApis**: a consulta por item não aceita a Steam.
+  "em breve". **SteamApis**: ver "Histórico de vendas" no fim (a API v2 traz
+  a Steam; a anotação anterior, de que não aceitava, estava errada).
 
 ## Simulação: dado de fora nos 1.800 itens com nota parcial (25/12)
 
@@ -647,3 +648,22 @@ Aprovada pelo usuário como simulação; NADA ligado. `manutencao-vm` ->
 **Conclusão:** não ligar. O que falta nos parciais é histórico de vendas
 confiável, não a fila. Só reabrir depois da leitura de ~31/12, e com uma fonte
 de histórico testada por esta mesma prova.
+
+## Histórico de vendas: fontes procuradas em 25/12 (páginas oficiais)
+
+- **SteamApis v2 (candidata, plano grátis; nada criado nem ligado).**
+  `GET /v2/steam/items/730/list` = um arquivo com ~39 mil itens, refeito a
+  cada ~30 min: mediana e número de vendas das últimas 24 h (48 h se não vendeu),
+  `buyDepth`/`sellDepth`, maior encomenda, menor anúncio e a idade da fila.
+  Grátis: só o dado atual, 500 consultas por mês (1 por dia basta). Janelas
+  de 7/30 dias: EUR 4,99/mês; histórico inteiro: EUR 29,99/mês. Termos (29/05/2025):
+  7.1 permite sites e ferramentas de análise; 3.3/8.3 proíbem redistribuir o
+  dado bruto. v2 em beta público. Chave em `x-api-key`. Testar: idade, vendas
+  contra as nossas, independência na próxima parada, memória (50 MB de JSON).
+- **CSMarketAPI Pro:** US$ 9,99/mês, 20 milhões de créditos. Resolve a cota,
+  não as paradas.
+- **SteamWebAPI:** o grátis não inclui itens. **cs2.sh:** histórico só no plano
+  caro. **CSPriceAPI:** sem histórico da Steam. **17mafo/cs-price-tracker**
+  (GitHub): sem licença visível, histórico da Redline parado em 07-08/07/2026.
+- **Consulta direta da Steam (`QueryPriceHistory`):** existe, mas a Steam não
+  documenta, proíbe robôs no contrato e bloqueia o nosso servidor. Não usar.
