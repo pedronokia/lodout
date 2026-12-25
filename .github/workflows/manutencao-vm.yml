@@ -33,9 +33,9 @@
 #   simular-reserva-item -> (24/12) só leitura, sem rede: recalcula a nota
 #             de um dia normal com a fila de 1, 2 e 3 dias antes (reserva por
 #             item) e sem a fila (reserva de hoje) e compara com a real.
-#   simular-fila-externa -> (25/12) só leitura: nota dos itens com nota
-#             parcial se a fila e as vendas viessem da OpenSkin
-#             (scripts/simular_fila_externa.py, código do branch).
+#   simular-fila-externa -> (25/12) só leitura: imprime a última coleta
+#             (nota, fatores, preço) compactada, para a conta ser feita FORA
+#             da VM por scripts/simular_fila_externa.py.
 #   memoria -> (12/12) só leitura: memória e swap por processo (dentro e
 #             fora dos containers), pressão de memória/CPU, tamanho dos
 #             arquivos em /data e o tempo da home e de um item medidos de
@@ -109,9 +109,7 @@ jobs:
       # Só na simulação: o código do branch vai para uma pasta temporária do
       # container; a pasta da VM e o worker não mudam.
       - uses: actions/checkout@v4
-        if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-fila-externa'
-      - if: inputs.acao == 'simular-fila-externa'
-        run: echo "SIM_B64=$(base64 -w0 scripts/simular_fila_externa.py)" >> "$GITHUB_ENV"
+        if: inputs.acao == 'simular-nota-estavel'
       - if: inputs.acao == 'simular-nota-estavel'
         run: echo "SIM_B64=$(tar cz lodout/{nota_estavel,fonte_csmarket,scan_engine,steam_api}.py | base64 -w0)" >> "$GITHUB_ENV"
       - name: ${{ inputs.acao }}
@@ -168,7 +166,17 @@ jobs:
             fi
             if [ "$ACAO" = "simular-fila-externa" ]; then
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
-              printf '%s' "$SIM_B64" | base64 -d | sudo docker exec -i -u lodout "$W" nice -n 19 python -
+              sudo docker exec -u lodout "$W" nice -n 19 python -c "
+            import base64, gzip, json, time
+            from lodout import fonte_csmarket as f, scan_engine, scan_store
+            s = scan_store.load_last_scan() or {}; fora = []
+            for r in s.get('results') or []:
+                c = scan_engine._ler_pagina_guardada(r['name']); v = f.vendas(r['name'])
+                x = {k: r.get(k) for k in ('name', 'category', 'score', 'price', 'breakdown', 'data_quality', 'pump_risk', 'fonte', 'fila_guardada_ts', 'coletado_em', 'expansao_skinstrack', 'book', 'volume', 'supply', 'order_book_approx')}
+                fora.append({**x, 'colecao': ((c[1].get('meta') or {}).get('collection') if c else None), 'vendas_ate': v[-1][0] if v else None})
+            d = {'ts': s.get('ts'), 'cambio': (f.contexto_do_dia(time.strftime('%Y-%m-%d', time.gmtime())) or {}).get('cambio'), 'itens': fora}
+            print('EXPORTA ' + base64.b64encode(gzip.compress(json.dumps(d).encode(), 9)).decode())
+            "
               exit 0
             fi
             case "$ACAO" in csmarket-*|simular-reserva-item|simular-atraso|medir-nota|simular-nota-estavel)
