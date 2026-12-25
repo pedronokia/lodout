@@ -17,13 +17,64 @@ on:
       modo:
         description: "csmarket = teste original; lojas = preços das lojas parceiras (07/12); logos = logotipos oficiais das lojas parceiras"
         type: choice
-        options: [csmarket, lojas, logos, cotacoes, steamwebapi, pricempire]
+        options: [csmarket, lojas, logos, cotacoes, steamwebapi, pricempire, steamapis]
         default: csmarket
 
 permissions:
   contents: read
 
 jobs:
+  steamapis:
+    # 25/12: teste da SteamApis (plano grátis, segredo STEAMAPIS_KEY). Duas
+    # consultas: a conta (só plano e cobrança extra) e a lista do jogo. A
+    # chave vai só no cabeçalho da API, nunca para o endereço do arquivo.
+    if: inputs.modo == 'steamapis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install httpx
+      - name: Conta e lista de preços
+        env:
+          CHAVE: ${{ secrets.STEAMAPIS_KEY }}
+        run: |
+          python - <<'PY'
+          import gzip, os, sys, httpx
+          k = os.environ.get("CHAVE", "").strip()
+          print("chave presente:", bool(k))
+          if not k:
+              sys.exit(0)
+          api, cab = "https://api.steamapis.com/v2", {"x-api-key": k}
+          def limpa(t):
+              return t[:300].replace(k, "[oculto]")
+          r = httpx.get(f"{api}/account", headers=cab, timeout=30)
+          print("conta HTTP", r.status_code)
+          if r.status_code == 200:
+              c = r.json().get("result") or {}
+              print("saldo", c.get("balance"), "| cobranca extra ligada:", c.get("overageEnabled"),
+                    "| limite:", c.get("overageSpendingLimit"))
+              for n, s in (c.get("subscriptions") or {}).items():
+                  print(n, s.get("planId"), s.get("status"), "uso", s.get("usage"), "extra", s.get("billedOverage"))
+          else:
+              print(limpa(r.text))
+          r = httpx.get(f"{api}/steam/items/730/list", headers=cab, timeout=60)
+          print("lista HTTP", r.status_code)
+          if r.status_code not in (301, 302, 303, 307, 308):
+              print(limpa(r.text)); sys.exit(0)
+          a = httpx.get(r.headers["location"], timeout=120)
+          print("arquivo HTTP", a.status_code, len(a.content), "bytes")
+          if a.status_code == 200:
+              open("lista.json.gz", "wb").write(gzip.compress(a.content))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steamapis-lista
+          path: lista.json.gz
+          if-no-files-found: ignore
+          retention-days: 1
+
   pricempire:
     # 24/12 (plano de resiliência): o plano grátis que o site já usa para a
     # referência global traz o Mercado da Steam e o NÚMERO de encomendas?
