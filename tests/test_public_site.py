@@ -8200,7 +8200,7 @@ def test_aviso_da_reserva_na_home_e_no_ranking(client, monkeypatch, tmp_path):
     client.set_cookie("pref_idioma", "en")
     corpo_en = client.get("/").data.decode("utf-8")
     assert "The last update came without buy orders and daily sales" in corpo_en
-    assert "So scores are incomplete" in corpo_en
+    assert "Today's scores are incomplete" in corpo_en.replace("&#39;", "'")
     assert "lower than usual" not in corpo_en
     client.delete_cookie("pref_idioma")
     # A primeira coleta normal tira o aviso.
