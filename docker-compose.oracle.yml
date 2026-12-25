@@ -16,10 +16,16 @@ services:
     # ~80 MB de memória e um 2º cache frio. --max-requests sobe para 3000
     # porque, com 1 processo só, cada reciclagem faz a próxima página
     # esperar a subida (o wsgi.py aquece os caches logo ao subir).
+    # --keep-alive 130 (25/12): o padrão de 2 s é menor que os 2 min em que
+    # o Caddy guarda a conexão; ele reusava uma que o gunicorn acabava de
+    # fechar e o POST (salvar valor pago, favoritar) voltava 502. GET ele
+    # refaz sozinho, POST não. Fonte, lida em 25/12: documentação do Caddy,
+    # reverse_proxy > transport http > keepalive; e do gunicorn, keepalive.
     # Trocar aqui não reconstrói a imagem (o BUILD_HASH do deploy não lê
     # este arquivo). Para voltar: apague o `command:`.
     command: ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "1",
               "--threads", "8", "--timeout", "60", "--graceful-timeout", "30",
+              "--keep-alive", "130",
               "--max-requests", "3000", "--max-requests-jitter", "300",
               "--control-socket", "/tmp/gunicorn.ctl",
               "lodout.public_site.wsgi:app"]

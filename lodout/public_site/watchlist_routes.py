@@ -291,7 +291,20 @@ def adicionar():
         )
         return redirect(url_for("watchlist.listar"))
 
-    if len(user_watchlist.load_items(steamid)) >= user_watchlist.MAX_ITEMS:
+    atuais = user_watchlist.load_items(steamid)
+    # 25/12: favoritar de novo criava uma linha repetida, e "remover"
+    # apagava as duas. Agora só o preço do aviso muda, se veio um.
+    repetido = next((it for it in atuais if it.get("name") == name), None)
+    if repetido is not None:
+        if target > 0:
+            regras = dict(repetido.get("rules") or {}, price_below=target)
+            user_watchlist.update_rules(steamid, name, regras)
+            flash("Esse item já estava nos favoritos. O preço do aviso foi atualizado.", "success")
+        else:
+            flash("Esse item já está nos seus favoritos.", "success")
+        return redirect(url_for("watchlist.listar"))
+
+    if len(atuais) >= user_watchlist.MAX_ITEMS:
         flash(
             f"Limite de {user_watchlist.MAX_ITEMS} itens nos favoritos atingido. "
             "Remova algum antes de adicionar outro.",

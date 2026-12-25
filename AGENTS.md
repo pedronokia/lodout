@@ -291,6 +291,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   e `LODOUT_CSMARKET_HIST_DIAS=2` (histórico a cada 2 dias, só com a sobra do
   mês). Nenhum peso muda, mas as notas e o Top 20 mudam muito: só com o ok do
   usuário, depois da leitura de ~31/12. Fotos na régua `nota_estavel`.
+- **502 em envios (25/12).** O gunicorn fechava a conexão ociosa em 2 s e o
+  Caddy a guarda por 2 min: um POST que pegava a conexão fechando voltava 502
+  (GET ele refaz). `--keep-alive 130` no `docker-compose.oracle.yml`; mantenha
+  maior que o `keepalive` do Caddy.
 - **Imagens dos itens e o limite de acessos (24/12, print do usuário).** O
   limite de 120/min por IP da rota `/icone/` contava toda imagem: 3 páginas
   seguidas passavam dele e o 429 deixava a página sem imagem (reproduzido no

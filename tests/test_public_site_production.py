@@ -595,6 +595,10 @@ def test_compose_oracle_web_um_processo_com_linhas():
     assert '"--threads", "8"' in trecho
     assert '"--control-socket", "/tmp/gunicorn.ctl"' in trecho
     assert '"--timeout", "60"' in trecho
+    # 25/12: maior que os 2 min em que o Caddy guarda a conexão; com os 2 s
+    # do padrão, um POST podia voltar 502.
+    keep = int(trecho.split('"--keep-alive", "', 1)[1].split('"', 1)[0])
+    assert keep > 120
     assert "lodout.public_site.wsgi:app" in trecho
 
 

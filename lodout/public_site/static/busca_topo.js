@@ -15,6 +15,7 @@
     "Nenhum item encontrado para": "No item found for",
     "Sem nota hoje": "No score today",
     "Digite pelo menos 2 letras para buscar...": "Type at least 2 letters to search...",
+    "Buscando…": "Searching…",
     "Muitas buscas seguidas — aguarde alguns segundos.": "Too many searches in a row — wait a few seconds.",
     "Não foi possível buscar agora. Tente novamente.": "Could not search right now. Please try again.",
     "Nota": "Score"
@@ -399,6 +400,11 @@
         return;
       }
       var minhaSeq = seqBusca;
+      // Sem resultados na tela, diz que está buscando (25/12: a dica
+      // "Digite pelo menos 2 letras" ficava ali até a resposta chegar).
+      if (!resultados.querySelector(".spotlight-item")) {
+        mostrarMensagem("spotlight-dica-inicial", T("Buscando…"));
+      }
       resultados.setAttribute("aria-busy", "true");
       debounceTimer = setTimeout(function () {
         var opcoes = {};

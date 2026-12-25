@@ -528,3 +528,23 @@ def test_favorito_mostra_loja_parceira_mais_barata(client, monkeypatch):
     assert 'rel="sponsored noopener noreferrer"' in pagina
     # M4A4: R$ 150 > R$ 100 -> não aparece.
     assert "R$ 150,00" not in pagina
+
+
+def test_favoritar_de_novo_nao_repete_a_linha(client, monkeypatch):
+    """25/12: o 2º "Favoritar" criava outra linha do mesmo item."""
+    from lodout.public_site import user_watchlist
+    _login(client, monkeypatch)
+    sid = "76561198000000000"
+
+    def favoritar(alvo):
+        client.post("/conta/watchlist", data={
+            "name": "AK-47", "target": alvo, "csrf_token": _csrf_token(client)})
+        return user_watchlist.load_items(sid)
+
+    favoritar("15,00")
+    itens = favoritar("")
+    assert len(itens) == 1 and itens[0]["target"] == 15.0
+    itens = favoritar("12,00")
+    assert len(itens) == 1 and itens[0]["target"] == 12.0
+    assert itens[0]["rules"]["price_below"] == 12.0
+    assert "já estava nos favoritos" in client.get("/conta/watchlist").data.decode("utf-8")

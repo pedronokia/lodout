@@ -589,6 +589,8 @@ TEXTOS: "dict[str, str]" = {
     'Nenhuma encomenda compensa hoje depois da taxa da Steam': 'No buy order pays off today after the Steam fee',
     'Mostrar apenas itens em que a encomenda compensa depois da taxa da Steam': 'Show only items where the buy order pays off after the Steam fee',
     'R$ 0,01 acima da maior encomenda, só quando sobra dinheiro depois da taxa da Steam. Clique para copiar.': 'R$ 0.01 above the highest buy order, only when money is left after the Steam fee. Click to copy.',
+    'Esse item já está nos seus favoritos.': 'This item is already in your favorites.',
+    'Esse item já estava nos favoritos. O preço do aviso foi atualizado.': 'This item was already in your favorites. The alert price was updated.',
     'já com a taxa': 'fee included',
     'Preço de hoje: {preco}. Conta com o preço de hoje, não é previsão.': "Today's price: {preco}. Based on today's price, not a forecast.",
     'sobram {valor} ({pct}%) depois da taxa': '{valor} ({pct}%) left after the fee',

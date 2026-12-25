@@ -1599,6 +1599,10 @@
       var cloneL = celLucro.cloneNode(true);
       var clonePct = cloneL.querySelector(".lucro-pct");
       if (clonePct) clonePct.remove();
+      // O selo "na meta" tem lugar próprio na tabela; aqui ele colava no
+      // valor ("R$ 0,42 na meta").
+      var cloneSelo = cloneL.querySelector(".selo-meta-atingida");
+      if (cloneSelo) cloneSelo.remove();
       var txtL = cloneL.textContent.trim();
       elLucro.textContent = txtL || "—";
       if (elLucroSub) {

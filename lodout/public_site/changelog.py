@@ -8,6 +8,23 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-25",
+        "titulo": "Salvar na conta mais confiável e favoritos sem repetição",
+        "itens": [
+            "Conta: salvar um valor, favoritar ou registrar uma venda podia falhar de vez em quando, depois de alguns segundos parado na página. Corrigido.",
+            "Favoritos: favoritar de novo o mesmo item não cria mais uma linha repetida; se você informar um preço, o aviso é atualizado.",
+            "Busca rápida: mostra \"Buscando…\" enquanto procura, em vez de pedir mais letras.",
+            "Inventário: o painel do item mostra o lucro sem o texto \"na meta\" colado no valor.",
+        ],
+        "titulo_en": "More reliable saving in your account and no duplicate favorites",
+        "itens_en": [
+            "Account: saving a price, adding a favorite or recording a sale could occasionally fail after a few idle seconds on the page. Fixed.",
+            "Favorites: adding the same item again no longer creates a duplicate row; if you enter a price, the alert is updated.",
+            "Quick search: shows \"Searching…\" while it looks, instead of asking for more letters.",
+            "Inventory: the item panel shows the profit without the \"on target\" text stuck to the value.",
+        ],
+    },
+    {
         "data": "2026-12-24",
         "titulo": "Encomenda só quando compensa, já com a taxa da Steam",
         "itens": [
