@@ -175,7 +175,8 @@ jobs:
                 x = {k: r.get(k) for k in ('name', 'category', 'score', 'price', 'breakdown', 'data_quality', 'pump_risk', 'fonte', 'fila_guardada_ts', 'coletado_em', 'expansao_skinstrack', 'book', 'volume', 'supply', 'order_book_approx')}
                 fora.append({**x, 'colecao': ((c[1].get('meta') or {}).get('collection') if c else None), 'vendas_ate': v[-1][0] if v else None})
             d = {'ts': s.get('ts'), 'cambio': (f.contexto_do_dia(time.strftime('%Y-%m-%d', time.gmtime())) or {}).get('cambio'), 'itens': fora}
-            print('EXPORTA ' + base64.b64encode(gzip.compress(json.dumps(d).encode(), 9)).decode())
+            t = base64.b64encode(gzip.compress(json.dumps(d).encode(), 9)).decode()
+            for i in range(0, len(t), 4000): print('EXPORTA ' + t[i:i + 4000])
             "
               exit 0
             fi
