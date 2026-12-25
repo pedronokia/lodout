@@ -141,13 +141,13 @@
 
         <div class="card card-preco-steam">
           <span class="card-valor"><span class="preco-valor-unico">{{ item.price_fmt|preco_mono }}</span></span>
-          <span class="card-label">{{ t('Preço na Steam') }}</span>
+          <span class="card-label">{% if sem_anuncio %}{{ t('Último preço na Steam') }}{% else %}{{ t('Preço na Steam') }}{% endif %}</span>
           {% if preco_coletado_txt %}<span class="card-sub">{{ t('coletado {quando}', quando=preco_coletado_txt|trad) }}</span>{% endif %}
           {% if preco_empate %}<span class="card-sub card-empate-steam" title="{{ t('Preço mínimo na revenda para empatar com a taxa de {n}% da Steam.', n=taxa_steam_pct|string|trad) }}"><span class="sem-quebra">{{ t('Empate ({n}%):', n=taxa_steam_pct|string|trad) }} {{ preco_empate }}</span>{% if preco_empate_encomenda %} · <span class="sem-quebra">{{ t('Encomenda:') }} {{ preco_empate_encomenda }}</span>{% endif %}</span>{% endif %}
           {% if ref_buff163 %}<span class="card-sub card-ref-buff163" title="{{ t('Referência global de liquidez, vista {quando}. Não altera a nota.', quando=ref_buff163.idade|trad) }}"><span class="sem-quebra">{{ t('Ref. global:') }} {{ ref_buff163.preco_txt }}</span>{% if moeda_atual != 'USD' %} <span class="sem-quebra">({{ ref_buff163.preco_usd_txt }})</span>{% endif %}{% if ref_buff163.steam_premio_pct is not none %} · <span class="sem-quebra{{ ' card-ref-buff-ok' if ref_buff163.steam_premio_pct <= 12 else '' }}">Steam {{ ('+' ~ ref_buff163.steam_premio_pct) if ref_buff163.steam_premio_pct > 0 else ref_buff163.steam_premio_pct }}%</span>{% endif %}</span>{% endif %}
         </div>
 
-        {% if loja_barata and item.price and loja_barata.preco_reais < item.price %}
+        {% if not sem_anuncio and loja_barata and item.price and loja_barata.preco_reais < item.price %}
         {% set _desc_pct = '%.0f'|format(((1 - (loja_barata.preco_reais / item.price)) * 100)|abs) %}
         <div class="card card-loja-barata">
           <a class="card-preco-loja-destaque" href="#titulo-onde-comprar">
@@ -176,6 +176,7 @@
         </div>
       </section>
 
+      {% include "partials/_sem_anuncio.html" %}
       {% if item.dado_frases or negociacao or item.fila_guardada_ts or item.fora_da_fonte or item.mantido_do_ciclo_anterior %}
       <div class="item-avisos-compactos">
         {% if item.dado_frases %}
@@ -200,6 +201,7 @@
     </section>
 
     {# ── 2. GRÁFICO (65%) + POR QUÊ DA NOTA (35%) LADO A LADO ── #}
+    {% if sem_anuncio %}{% include "partials/_onde_comprar.html" %}{% endif %}
     <div class="item-grid-principal">
       <section class="card item-historico-card" id="historico-item" aria-labelledby="titulo-historico-item">
         <div class="item-historico-topo">
@@ -290,17 +292,19 @@
     {% include "partials/_na_sua_conta.html" %}
 
     {# ── 3. PREÇOS FORA DA STEAM (1 fileira enxuta) ── #}
-    {% include "partials/_onde_comprar.html" %}
+    {% if not sem_anuncio %}{% include "partials/_onde_comprar.html" %}{% endif %}
 
     {# ── 4. FERRAMENTAS EXTRAS EM GAVETAS RECOLHIDAS (abre em 1 clique) ── #}
     <div class="item-gavetas">
       {% if preco_empate %}
+      {% if not sem_anuncio %}
       <details class="item-gaveta" id="gaveta-simulador">
         <summary class="item-gaveta-titulo">{{ t('Simular compra na Steam (taxa de {n}%)', n=taxa_steam_pct|string|trad) }}</summary>
         <div class="item-gaveta-corpo">
           {% include "partials/_simulador.html" %}
         </div>
       </details>
+      {% endif %}
       {% endif %}
 
       <details class="item-gaveta" id="gaveta-alerta">

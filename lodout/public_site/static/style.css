@@ -28203,6 +28203,8 @@ a.botao-contorno:hover { background: var(--surface-hover); border-color: var(--t
 }
 .aviso-caixa-icone .icone-ui { width: 18px; height: 18px; }
 .aviso-caixa p { margin: 0; }
+/* Dentro do quadro do item, o aviso não encosta nas bordas (25/12). */
+.resumo-cards-item + .aviso-sem-anuncio { margin: var(--sp-3) var(--sp-4); }
 .aviso-caixa strong { color: var(--text-bright); }
 .aviso-atencao {
   border-color: rgba(240, 160, 48, 0.38);

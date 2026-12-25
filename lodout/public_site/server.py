@@ -1505,6 +1505,7 @@ def create_app() -> Flask:
             na_conta = _na_sua_conta(name)
             return _resposta_item(render_template(
                 "item_catalogo.html", item=item_cat,
+                sem_anuncio=item_cat["sem_anuncio"],
                 variacao_txt=_variacao_do_catalogo(name),
                 preco_empate=fmt.reais(portfolio.break_even_price(item_cat["price"])),
                 encomenda_sugestao=(
@@ -1646,6 +1647,8 @@ def create_app() -> Flask:
             preco_coletado_txt=_idade_do_preco(item, hist),
             # JSON-LD (bloco 80): oferta só com preço de até 36 h.
             preco_fresco=_preco_fresco(item, scan),
+            sem_anuncio=_sem_anuncio(
+                item.get("supply"), item.get("coletado_em") or (scan or {}).get("ts")),
             parceiros_compra=_parceiros_com_preco(name),
             ref_buff163=_referencia_buff163(name, item.get("price")),
         ), na_conta)
@@ -4255,6 +4258,9 @@ def _negociacao_do_dia(item: dict, fila: "dict | None") -> "dict | None":
     """Bloco 93 (04/12): além de `texto` (frase inteira), devolve `partes`
     [(trecho, termo do Glossário ou None)] para o template ligar
     "encomendas" ao Glossário sem montar HTML aqui."""
+    if item.get("fora_da_fonte"):
+        # Valores antigos da Steam: não são "das últimas 24 h" (25/12).
+        return None
     if item.get("fila_guardada_ts"):
         # Reserva por item (24/12): a fila é de até 3 dias atrás e as vendas
         # são média; não dá para dizer "nas últimas 24 h" nem "agora".
@@ -5532,6 +5538,15 @@ def _data_hora_do_preco(ts) -> "str | None":
     return dt.strftime("%b %d, %H:%M") if i18n.ingles() else dt.strftime("%d/%m, %Hh%M")
 
 
+def _sem_anuncio(a_venda, ts) -> "dict | None":
+    """{quando} se a última contagem deu ZERO anúncios na Steam (25/12).
+    Contagem ausente (None) não é zero: a página não afirma nada."""
+    if isinstance(a_venda, bool) or not isinstance(a_venda, (int, float)) or a_venda != 0:
+        return None
+    return {"quando": (scan_store.idade_txt(ts)
+                       if isinstance(ts, (int, float)) and ts > 0 else None)}
+
+
 def _linha_de_item_oculto(r_scan: dict, linha: "dict | None",
                           scan: "dict | None") -> dict:
     """Linha no formato do catálogo para um item da coleta que a lista com
@@ -5547,9 +5562,12 @@ def _linha_de_item_oculto(r_scan: dict, linha: "dict | None",
             return linha
         base = {"nome": r_scan.get("name"), "preco": float(preco),
                 "icon": r_scan.get("icon"), "raridade": None,
-                "a_venda": r_scan.get("supply") or 0,
+                "a_venda": r_scan.get("supply"),
                 "categoria": r_scan.get("category"),
-                "atualizado_em": (scan or {}).get("ts")}
+                # 25/12: a hora do preço DESTE item. Com a hora da coleta, um
+                # preço de novembro mantido aparecia com a data de hoje.
+                "atualizado_em": (r_scan.get("coletado_em")
+                                  or (scan or {}).get("ts"))}
     base.update({"nota": None, "breakdown_json": None, "motivo": None,
                  "risco": None})
     return base
@@ -5611,7 +5629,12 @@ def _cartao_do_catalogo(r: dict) -> dict:
         "name_fmt": localize_name(r["nome"]),
         "price": r.get("preco"),
         "price_fmt": fmt.brl(r.get("preco")),
-        "a_venda": f"{int(r.get('a_venda') or 0):,}".replace(",", "."),
+        "a_venda": ("—" if r.get("a_venda") is None else
+                    f"{int(r['a_venda']):,}".replace(",", ".")),
+        # Com preço de outra fonte, a contagem é mais velha que o preço:
+        # sem data para ela.
+        "sem_anuncio": _sem_anuncio(r.get("a_venda"),
+                                    None if venda_24h else atualizado),
         "category": r.get("categoria"),
         "icon_url": url_for("icone_cache", hash_icone=icon, v=3) if icon else None,
         "icon_url_2x": (url_for("icone_cache", hash_icone=icon, v=3, tam=384)

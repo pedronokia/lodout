@@ -9,9 +9,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ item.name_fmt }} — Lodout</title>
-  <meta name="description" content="{{ item.name_fmt }}: {{ item.price_fmt }} no Mercado da Steam, {{ item.a_venda }} à venda{% if item.atualizado_txt %} (atualizado {{ item.atualizado_txt }}){% endif %}.">
+  <meta name="description" content="{{ item.name_fmt }}: {{ item.price_fmt }} no Mercado da Steam{% if item.a_venda != '—' %}, {{ item.a_venda }} à venda{% endif %}{% if item.atualizado_txt %} (atualizado {{ item.atualizado_txt }}){% endif %}.">
   <meta property="og:title" content="{{ item.name_fmt }} — Lodout">
-  <meta property="og:description" content="{{ item.price_fmt }} · {{ item.a_venda }} à venda no Mercado da Steam">
+  <meta property="og:description" content="{{ item.price_fmt }} {% if item.a_venda != '—' %}· {{ item.a_venda }} à venda {% endif %}no Mercado da Steam">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ request.base_url }}">
   <meta property="og:locale" content="pt_BR">
@@ -35,7 +35,7 @@
       "priceCurrency": "BRL",
       "url": {{ item.market_url|tojson }},
       "seller": {"@type": "Organization", "name": "Mercado da Comunidade Steam"},
-      "availability": "https://schema.org/{{ 'InStock' if item.a_venda != '0' else 'OutOfStock' }}"
+      "availability": "https://schema.org/{{ 'InStock' if item.a_venda not in ('0', '—') else 'OutOfStock' }}"
     }
     {%- endif %}
   }
@@ -85,10 +85,11 @@
       </div>
     </div>
 
-    {% if item.alerta_alta %}
+    {% if item.alerta_alta and not sem_anuncio %}
     <p class="aviso-alerta-alta aviso-caixa aviso-alerta" id="alerta-alta"><span class="aviso-caixa-icone" aria-hidden="true">{{ icone("alerta") }}</span><span>{{ th('Este item está fora da lista com nota por enquanto: o preço dele subiu rápido demais nos últimos dias, e uma alta assim pode ser artificial. A nota volta quando o alerta passar. Veja <a href="{v1}">como a nota é calculada</a> e o que é <a href="{v2}">risco</a>.', v1=url_for('metodo'), v2=url_for('glossario') ~ '#termo-risco') }}</span></p>
     {% endif %}
 
+    {% include "partials/_sem_anuncio.html" %}
     <section class="resumo-cards resumo-cards-item resumo-cards-catalogo" aria-label="{{ t('Resumo do item') }}">
       <div class="card"><span class="card-label">{{ t('Nota') }}</span>{% if item.score is not none %}<span class="card-valor"><span class="nota{{ ' nota-tres-digitos' if item.score >= 100 else '' }} nota-{{ item.score|nota_classe }}" role="img" title="{{ t('Nota') }}: {{ item.score }}" aria-label="{{ t('Nota {n} de 100', n=item.score) }}">{{ item.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ item.score }}</span></span>{{ nota_rotulo_html(item.score) }}</span><span class="card-sub selo-confianca-baixa" title="{{ t('Nota calculada só com o histórico de preço guardado: sem a fila de encomendas e sem as vendas do dia, os fatores de procura e de negociação ficam de fora.') }}">{{ icone("dado-limitado") }}{{ t('Dado limitado') }}</span>{% elif item.alerta_alta %}<span class="card-valor card-valor-texto">{{ t('Nota fora da lista') }}</span>{% else %}<span class="card-valor card-valor-texto">{{ t('Sem nota ainda') }}</span>{% endif %}</div>
       <div class="card"><span class="card-label">{{ t('Preço') }}</span><span class="card-valor"><span class="preco-valor-unico">{{ item.price_fmt|preco_mono }}</span></span>{% if item.atualizado_data %}<span class="card-sub card-preco-data">{{ t('preço de {quando}', quando=item.atualizado_data) }}</span>{% endif %}{% if ref_buff163 %}<span class="card-sub card-ref-buff163" title="{{ t('Referência global de liquidez, vista {quando}. Não altera a nota.', quando=ref_buff163.idade|trad) }}"><span class="sem-quebra">{{ t('Ref. global:') }} {{ ref_buff163.preco_txt }}</span>{% if moeda_atual != 'USD' %} <span class="sem-quebra">({{ ref_buff163.preco_usd_txt }})</span>{% endif %}{% if ref_buff163.steam_premio_pct is not none %} · <span class="sem-quebra{{ ' card-ref-buff-ok' if ref_buff163.steam_premio_pct <= 12 else '' }}">Steam {{ ('+' ~ ref_buff163.steam_premio_pct) if ref_buff163.steam_premio_pct > 0 else ref_buff163.steam_premio_pct }}%</span>{% endif %}</span>{% endif %}</div>
@@ -96,13 +97,16 @@
       {% if item.score is not none %}
       <div class="card"><span class="card-label">{{ t('Risco') }}</span><span class="card-valor risco risco-{{ item.pump_risk|risco_nivel }}">{{ item.pump_risk|risco_label }}</span></div>
       {% endif %}
-      {% if item.atualizado_txt %}{% if item.preco_venda_24h %}<p class="card-coleta">{{ t('{origem} (convertido para reais), atualizado {quando}. A quantidade à venda pode ser de antes.', origem=item.preco_origem|trad, quando=item.atualizado_txt|trad) }}</p>{% else %}<p class="card-coleta">{{ t('Menor anúncio no Mercado da Steam, coletado {quando}.', quando=item.atualizado_txt|trad) }}</p>{% endif %}{% endif %}
+      {% if item.atualizado_txt %}{% if item.preco_venda_24h %}<p class="card-coleta">{{ t('{origem} (convertido para reais), atualizado {quando}. A quantidade à venda pode ser de antes.', origem=item.preco_origem|trad, quando=item.atualizado_txt|trad) }}</p>{% else %}<p class="card-coleta">{% if sem_anuncio %}{{ t('Último preço visto na Steam, {quando}.', quando=item.atualizado_txt|trad) }}{% else %}{{ t('Menor anúncio no Mercado da Steam, coletado {quando}.', quando=item.atualizado_txt|trad) }}{% endif %}</p>{% endif %}{% endif %}
       {% if variacao_txt %}<p class="card-coleta">{{ variacao_txt }}</p>{% endif %}
     </section>
 
+    {% if sem_anuncio %}{% include "partials/_onde_comprar.html" %}{% endif %}
     {% include "partials/_na_sua_conta.html" %}
+    {% if not sem_anuncio %}
     {% include "partials/_simulador.html" %}
     {% include "partials/_onde_comprar.html" %}
+    {% endif %}
 
     {% if item.score is not none %}
     <h2 class="secao-titulo">{{ t('Por quê') }}</h2>

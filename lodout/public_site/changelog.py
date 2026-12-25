@@ -12,6 +12,7 @@ ENTRADAS = [
         "titulo": "Salvar na conta mais confiável e favoritos sem repetição",
         "itens": [
             "Coleta: quando faltam a fila de encomendas e as vendas do dia de um item, a nota usa a última fila contada (de até 3 dias) e a média de vendas de 7 dias, em vez de ficar incompleta. A página do item avisa quando isso acontece.",
+            "Skins raras: quando ninguém está vendendo um item na Steam, a página dele diz isso, com a data em que conferimos, e mostra as lojas parceiras logo abaixo. Alguns desses itens apareciam com um preço antigo e a data de hoje. Corrigido.",
             "Conta: salvar um valor, favoritar ou registrar uma venda podia falhar de vez em quando, depois de alguns segundos parado na página. Corrigido.",
             "Favoritos: favoritar de novo o mesmo item não cria mais uma linha repetida; se você informar um preço, o aviso é atualizado.",
             "Busca rápida: mostra \"Buscando…\" enquanto procura, em vez de pedir mais letras.",
@@ -20,6 +21,7 @@ ENTRADAS = [
         "titulo_en": "More reliable saving in your account and no duplicate favorites",
         "itens_en": [
             "Collection: when an item's buy order queue and daily sales are missing, the score uses the last counted queue (up to 3 days old) and the 7-day average of sales, instead of being incomplete. The item page says when this happens.",
+            "Rare skins: when nobody is selling an item on Steam, its page says so, with the date we checked, and shows partner stores right below. Some of these items showed an old price with today's date. Fixed.",
             "Account: saving a price, adding a favorite or recording a sale could occasionally fail after a few idle seconds on the page. Fixed.",
             "Favorites: adding the same item again no longer creates a duplicate row; if you enter a price, the alert is updated.",
             "Quick search: shows \"Searching…\" while it looks, instead of asking for more letters.",

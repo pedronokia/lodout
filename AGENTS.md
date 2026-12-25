@@ -1333,6 +1333,15 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   leitura centrada (46rem), com o divisor do cabeçalho do mesmo tamanho.
   Ícone `cadeado` (Framework7 `lock`) entrou em `_icons.html`.
 
+- **Item sem anúncio na Steam (25/12, pedido do usuário; `tests/test_sem_anuncio.py`).**
+  Faca rara pode ficar sem nenhum anúncio (25/12: 462 de 3.842 facas e luvas),
+  e a Steam limita o preço do anúncio (ajuda oficial 61F0-72B7-9A18-C70B, lida
+  em 25/12). `server._sem_anuncio` só vale com contagem ZERO (None = não
+  sabemos): `partials/_sem_anuncio.html` dá a data da conferência, as lojas
+  sobem, e somem o simulador e o "% contra a Steam" (preço antigo).
+  `_linha_de_item_oculto` usa a hora do preço do item (`coletado_em`), não a
+  da coleta. Limite: a contagem do catálogo só é diária onde a fonte cobre.
+
 - **Reforma visual (12/12, pedido do usuário; modelo: a página /avaliar).**
   Peças novas no fim de `style.css` (blocos "Reforma visual"), em
   `partials/_ui.html` (`rotulo(texto)`, `aviso(tipo)`) e em `server.py`
