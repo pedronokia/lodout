@@ -597,3 +597,26 @@ O código de 5.1 e 5.2 foi ao `main` junto com a correção dos fatos do jogo
 `docker-compose.oracle.yml`. A única mudança de nota dessa publicação é a
 Caixa do Coice (Recoil) e as 17 skins dela, que passam a ter o fator já
 existente "não sai mais no jogo" (+5).
+
+## Outras APIs (pesquisa de 25/12, páginas oficiais; nada contratado nem ligado)
+
+Critério: trazer o NÚMERO de encomendas da Steam e as vendas do dia.
+
+- **OpenSkin** (openskin.dev, API v1): grátis, sem chave, "commercial use is
+  allowed", sem limite fixo; até 500 itens por pedido. Traz `buy_order_count`,
+  `sell_order_count` e `volume_24h`. Os termos publicados são um rascunho.
+  Medido em 25/12 06:50 UTC nos 185 alvos fixos (sem os extras): 174 com
+  preço, fila e vendas, 158 deles com menos de 12 h.
+  **Não é independente da fonte atual, pelos indícios:** AK-47 Redline FT
+  idêntica nos 6 números (47.948 encomendas), hora a 2 min; e poucos dados
+  nos mesmos dias de parada (histórico diário quase vazio de 15 a 19/12;
+  quase nada lido de 23/12 16h a 24/12 20h UTC). Voltou em 24/12 ~21h UTC;
+  a sonda da fonte atual ainda a via parada em 25/12 03h UTC.
+- **Steam Data API** (steamdataapi.com): `buyorderVolume` e `sold24h` na
+  consulta por item (a consulta em lote não documenta o número da fila). Grátis
+  só 20 itens/mês; US$ 10/mês ou US$ 12 por 30 dias sem renovação (60 mil
+  itens/mês). Independência e qualidade NÃO testadas.
+- **SteamWebAPI**: EUR 25 por 30 dias sem renovação. **cs2.sh**: US$ 75/mês,
+  vendas só no de US$ 200. **csmarketcap**: US$ 49,99/mês. **CS2Cap**: US$ 19
+  (encomendas), vendas só no de US$ 79. **SteamAnalyst**: a fila só no plano
+  "em breve". **SteamApis**: a consulta por item não aceita a Steam.
