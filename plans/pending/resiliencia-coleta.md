@@ -621,3 +621,29 @@ Critério: trazer o NÚMERO de encomendas da Steam e as vendas do dia.
   vendas só no de US$ 200. **csmarketcap**: US$ 49,99/mês. **CS2Cap**: US$ 19
   (encomendas), vendas só no de US$ 79. **SteamAnalyst**: a fila só no plano
   "em breve". **SteamApis**: a consulta por item não aceita a Steam.
+
+## Simulação: dado de fora nos 1.800 itens com nota parcial (25/12)
+
+Aprovada pelo usuário como simulação; NADA ligado. `manutencao-vm` ->
+`simular-fila-externa` exporta a coleta (só leitura) e
+`scripts/simular_fila_externa.py` faz a conta fora da VM. Coleta de 25/12.
+
+- **Cobertura da OpenSkin:** tem os 1.800; 1.619 com menos de 24 h, 1.791 com
+  menos de 72 h (e com fila).
+- **Só fila e vendas (run 51795725081):** 1.637 sobem ~10 pontos e 162 ficam
+  iguais (média 40,5 -> 49,6). É um degrau quase igual para todos, então quase
+  não separa um item do outro. Prova nos 154 itens de coleta completa: erro
+  médio de 11,7 sem a fila e 12,4 com ela. Não ajuda.
+- **Tudo de fora (preço, fila, vendas e histórico):** média 40,5 -> 54,8; 1.234
+  mudam mais de 10 pontos; 11 vagas do Top 20 trocam. Prova em 247 itens:
+  fila, spread e oferta dão os MESMOS pontos em todos; todo o erro (11,2) vem
+  do histórico de vendas.
+- **O histórico recente de fora não serve:** faltam dias (15-19/12) e há preços
+  soltos (AK-47 Redline FT, R$ 81 em 23/12; no nosso, R$ 157 a 164). Dias com salto
+  de mais de 15%: ~1% até outubro, 3,3% em 1-15/12, 6,9% depois.
+- A "nota certa" usada na prova tem histórico até 16-20/12, então o erro
+  medido também inclui esse atraso.
+
+**Conclusão:** não ligar. O que falta nos parciais é histórico de vendas
+confiável, não a fila. Só reabrir depois da leitura de ~31/12, e com uma fonte
+de histórico testada por esta mesma prova.
