@@ -111,3 +111,13 @@ def test_negociacao_sem_contraste_com_muitas_vendas_mesmo_com_fila_enorme():
     assert server._negociacao_do_dia({"volume": 49}, {"pedidos": 5000})["contraste"] is True
     assert server._negociacao_do_dia({"volume": 50}, {"pedidos": 5000})["contraste"] is False
 
+
+
+def test_item_completado_pela_reserva_diz_que_a_fila_e_a_ultima_contada(client, monkeypatch):
+    # 25/12: sem nenhum outro aviso, o bloco inteiro sumia e a fila antiga
+    # passava por fila de agora.
+    item = {"name": "Fila Guardada", "price": 10.0, "score": 80, "volume": 30, "supply": 50}
+    _scan(monkeypatch, [{**item, "fila_guardada_ts": time.time() - 2 * 86400}])
+    html = client.get("/item/Fila%20Guardada").data.decode("utf-8")
+    assert "A fila de encomendas é a última que o site contou" in html
+    assert "Nas últimas 24 h" not in html

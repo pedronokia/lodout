@@ -255,11 +255,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   "parcial" (menos de 90% dos alvos com dado da FONTE de menos de 20 h,
   `do_dia`: em 16/12 a coleta fechou "Sucesso" só com dado de 15/12), "reserva" ou "falha"; o /status só
   conta "ok" como sucesso, e `reserva.parcial()` liga o aviso na home e no
-  Ranking. (4) **Reserva por item DESLIGADA**
-  (`LODOUT_RESERVA_POR_ITEM=1` liga no worker): completa só o item sem
+  Ranking. (4) **Reserva por item LIGADA em
+  25/12 com o ok do usuário** (`LODOUT_RESERVA_POR_ITEM=1` no worker): completa só o item sem
   listagem fresca com o preço do dia do Skinstrack, a última contagem de
   encomendas do livro (até 72 h) e a média de vendas de 7 dias. Muda a nota
-  desses itens: só com o ok do usuário, depois da leitura de ~31/12. Foto
+  desses itens; não cobre parada de mais de 3 dias (volta a reserva
+  inteira). A página do item avisa (`fila_guardada_ts`). Foto
   com 10%+ de itens completados vai para a régua `reserva_por_item`. Medido em 24/12
   (`manutencao-vm` -> `simular-reserva-item`, só leitura, 265 itens): com a
   fila de 2 dias antes, 263 notas iguais, nenhuma a mais de 5 pontos e o

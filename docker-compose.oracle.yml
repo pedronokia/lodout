@@ -76,6 +76,12 @@ services:
       # pelos arquivos públicos (1 download a cada 20 h). Desligar: tire a
       # linha e faça deploy com [restart-worker].
       - LODOUT_PRECOS_LOJAS=1
+      # 25/12 (aprovado pelo usuário): item sem dado fresco da fonte principal
+      # é completado com o preço do dia da reserva, a última contagem de
+      # encomendas guardada (até 72 h) e a média de vendas de 7 dias, em vez
+      # de a coleta inteira sair sem a fila. Desligar: tire a linha e faça
+      # deploy com [restart-worker].
+      - LODOUT_RESERVA_POR_ITEM=1
 
   caddy:
     image: caddy:2-alpine

@@ -176,7 +176,7 @@
         </div>
       </section>
 
-      {% if item.dado_frases or negociacao or item.fora_da_fonte or item.mantido_do_ciclo_anterior %}
+      {% if item.dado_frases or negociacao or item.fila_guardada_ts or item.fora_da_fonte or item.mantido_do_ciclo_anterior %}
       <div class="item-avisos-compactos">
         {% if item.dado_frases %}
         <div class="card-coleta card-dado-nota{{ ' card-dado-nota-parcial' if item.nota_parcial and not item.confianca_baixa else '' }}" id="dado-da-nota">

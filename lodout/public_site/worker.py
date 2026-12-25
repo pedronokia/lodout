@@ -571,8 +571,8 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         ordem.sort(key=lambda n: prioridade.get(n, 0.0))
         ctx_cm = fonte_csmarket.preparar(ordem)
         do_dia = fonte_csmarket.do_dia(ctx_cm, ordem)
-        # Reserva por item (24/12): desligada por padrão. Muda a nota dos
-        # itens sem listagem fresca; só liga com o ok do usuário.
+        # Reserva por item (24/12): ligada em produção em 25/12, com o ok do
+        # usuário. Muda a nota dos itens sem listagem fresca.
         if ctx_sk and fonte_csmarket.reserva_por_item_ligada():
             try:
                 por_item = fonte_csmarket.completar_com_reserva(ctx_sk, ordem)

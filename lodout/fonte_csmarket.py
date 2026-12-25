@@ -846,13 +846,14 @@ def tempos_de_reserva(por_item: bool = False) -> "list[float]":
     return [float(t) for t in tss or [] if isinstance(t, (int, float))]
 
 
-# ── Reserva por item (24/12, DESLIGADA por padrão) ───────────────────
+# ── Reserva por item (24/12; ligada em produção em 25/12, com o ok do
+# usuário, em docker-compose.oracle.yml; o padrão do código é desligada) ──
 # Em vez de trocar a coleta inteira de régua, só o item sem listagem fresca
 # é completado: preço, maior encomenda e anúncios do dia pela fonte do
 # catálogo; NÚMERO de encomendas da última contagem guardada (até
 # `_FILA_GUARDADA_H`) e vendas do dia pela média dos últimos 7 dias. Item sem
 # fila guardada não é completado: se faltar para a maioria, o ciclo cai na
-# reserva de sempre. Muda a nota desses itens: só liga com o ok do usuário.
+# reserva de sempre. Muda a nota desses itens.
 _FILA_GUARDADA_H = 72.0
 _LISTAGEM_VELHA_H = 36.0
 _VENDAS_MEDIA_DIAS = 7

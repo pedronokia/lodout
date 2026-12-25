@@ -478,7 +478,8 @@ foi medido.
 
 Publicado em 24/12, com o ok do Pedro e `[restart-worker]`.
 
-1. Ligar a reserva por item, depois da leitura de ~31/12.
+1. ~~Ligar a reserva por item, depois da leitura de ~31/12.~~ Ligada em
+   25/12, com o ok do Pedro, antes da leitura; as fotos vão para régua própria.
 
 ---
 
