@@ -108,7 +108,7 @@ jobs:
     steps:
       # Só na simulação: o código do branch vai para uma pasta temporária do
       # container; a pasta da VM e o worker não mudam.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: inputs.acao == 'simular-nota-estavel'
       - if: inputs.acao == 'simular-nota-estavel'
         run: echo "SIM_B64=$(tar cz lodout/{nota_estavel,fonte_csmarket,scan_engine,steam_api}.py | base64 -w0)" >> "$GITHUB_ENV"
