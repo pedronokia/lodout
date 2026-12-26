@@ -1,5 +1,5 @@
 {#- Cartão compacto de /caixas e /capsulas (22/12): imagem, nome, a linha do
-    selo/ano, preço com o "?" (explica Empate e Ref. global; no celular eles só ficam na
+    selo/ano, preço (toque nele: explica Empate e Ref. global; no celular eles só ficam na
     linha na ordem "Perto da ref. global", desde 25/12) e a nota com número e nome da
     faixa JUNTOS. O cartão inteiro abre o item (alvo grande, sem JS); o
     desconto da loja continua clicável por cima. Item sem nota mostra o
@@ -28,10 +28,10 @@
     {% endif %}
   </span>
   <span class="guia-item-metricas linha-container-preco">
-    <span class="guia-item-preco">{% if c.empate_fmt or c.ref_buff163 %}{{ ajuda('preco-' ~ (c.name|id_html), c.name_fmt, [
+    <span class="guia-item-preco">{% if c.empate_fmt or c.ref_buff163 %}{{ ajuda('preco-' ~ (c.name|id_html), c.price_fmt, c.name_fmt, [
       t('Empate {preco}: o menor preço de revenda que cobre a taxa de 15% da Steam.', preco=c.empate_fmt) if c.empate_fmt else '',
       (t('Ref. global {preco}: preço num mercado fora da Steam.', preco=c.ref_buff163.preco_txt) ~ ((' ' ~ t('A Steam está {n}% acima.', n=c.ref_buff163.steam_premio_pct|round|int) if c.ref_buff163.steam_premio_pct > 0 else ' ' ~ t('A Steam está {n}% abaixo.', n=c.ref_buff163.steam_premio_pct|abs|round|int)) if c.ref_buff163.steam_premio_pct else '')) if c.ref_buff163 else '',
-      t('{n} das {m} skins desta caixa (pelos arquivos do jogo) estão na coleta do Lodout.', n=c.caixa_skins_n, m=c.caixa_skins_total) if c.caixa_skins_total else '']) }} {% endif %}{{ c.price_fmt }}</span>
+      t('{n} das {m} skins desta caixa (pelos arquivos do jogo) estão na coleta do Lodout.', n=c.caixa_skins_n, m=c.caixa_skins_total) if c.caixa_skins_total else '']) }}{% else %}{{ c.price_fmt }}{% endif %}</span>
     {% if c.melhor_loja %}<a class="cartao-item-desconto-loja" href="{{ c.melhor_loja.url_calc }}" title="{{ t('Simular taxas e margem na calculadora') }}">−{{ c.melhor_loja.desconto_int }}% {{ c.melhor_loja.loja_nome }}</a>{% endif %}
   </span>
   <span class="linha-container-nota">

@@ -1,6 +1,6 @@
-// "?" das explicações (partials/_ajuda.html). O abrir e fechar é do próprio
+// Explicação guardada na frase (partials/_ajuda.html). O abrir e fechar é do próprio
 // navegador (popover); aqui só o que ele não faz no computador: abrir com o
-// mouse em cima e pôr o painel ao lado do botão. No toque, nada muda.
+// mouse em cima e pôr o painel ao lado da frase. No toque, nada muda.
 (function () {
   "use strict";
   if (!HTMLElement.prototype.hasOwnProperty("popover")) return;

@@ -1,4 +1,4 @@
-"""O "?" que guarda as explicações (25/12, partials/_ajuda.html)."""
+"""A explicação guardada na própria frase (25/12, partials/_ajuda.html)."""
 import re
 import time
 from pathlib import Path
@@ -29,7 +29,7 @@ def cliente(monkeypatch):
 
 
 def _sem_paineis(html):
-    """O que se vê sem abrir nada: a página sem os painéis do "?"."""
+    """O que se vê sem abrir nada: a página sem os painéis."""
     return re.sub(r'<span class="selo-dado-painel ajuda-painel".*?</button></span>', "",
                   html, flags=re.DOTALL)
 
@@ -45,6 +45,8 @@ def test_todo_botao_tem_painel_unico_e_nome(cliente, rota):
     for alvo, nome in botoes:
         assert html.count(f'id="{alvo}" popover') == 1
         assert nome.endswith(": ver explicação")
+    # 25/12: o usuário achou feio o "?"; a frase é o botão.
+    assert not re.search(r'class="ajuda-botao[^>]*>\s*\?\s*<', html)
     assert "ajuda.js" in html
     # Botão dentro de link não funciona no toque.
     for link in re.findall(r"<a [^>]*>.*?</a>", html, re.DOTALL):

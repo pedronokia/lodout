@@ -126,7 +126,7 @@
               <button type="button" class="copiar-preco" data-copiar-preco="{{ it.encomenda_sug.copiar }}" title="{{ t('Copiar {valor} para colar na encomenda da Steam.', valor=it.encomenda_sug.copiar) }}">{{ it.encomenda_sug.valor_fmt }}<span class="copiar-preco-rotulo" aria-hidden="true">{{ icone("copiar") }}{{ t('Copiar') }}</span></button>
               <span class="encomenda-preco-hoje">{{ t('sobram {valor} ({pct}%) depois da taxa', valor=it.encomenda_sug.sobra_fmt, pct=('%.1f'|format(it.encomenda_sug.sobra_pct))|replace('.', '.' if idioma == 'en' else ',')) }}</span>
             </div>
-            {% elif it.encomenda_nao %}{{ t('Não compensa hoje') }} {{ ajuda('enc-' ~ (it.name|id_html), t('Não compensa hoje'), [t('Para revender sem prejuízo, pague no máximo {limite}. Já oferecem {maior}.', limite=it.encomenda_nao.limite_fmt|replace(' ', '\u00a0'), maior=it.encomenda_nao.maior_fmt|replace(' ', '\u00a0'))]) }}{% else %}<span class="status-muted">{{ t('sem a fila de encomendas') }}</span>{% endif %}
+            {% elif it.encomenda_nao %}{{ ajuda('enc-' ~ (it.name|id_html), t('Não compensa hoje'), t('Não compensa hoje'), [t('Para revender sem prejuízo, pague no máximo {limite}. Já oferecem {maior}.', limite=it.encomenda_nao.limite_fmt|replace(' ', '\u00a0'), maior=it.encomenda_nao.maior_fmt|replace(' ', '\u00a0'))]) }}{% else %}<span class="status-muted">{{ t('sem a fila de encomendas') }}</span>{% endif %}
           </td>
           {% endfor %}
         </tr>

@@ -568,7 +568,8 @@ TEXTOS: "dict[str, str]" = {
     'Paginação': 'Pagination',
     'Empate ({n}%):': 'Break-even ({n}%):',
     'Encomenda:': 'Buy order:',
-    # "?" das explicações (25/12, partials/_ajuda.html)
+    # Explicação na frase (25/12, partials/_ajuda.html)
+    'Empate e referência': 'Break-even and reference',
     '{termo}: ver explicação': '{termo}: see explanation',
     'No ritmo atual de vendas, os anúncios de hoje acabariam em menos de 1 dia.': "At the current sales pace, today's listings would run out in under 1 day.",
     'No ritmo atual de vendas, os anúncios de hoje acabariam em cerca de {n} dia.': "At the current sales pace, today's listings would run out in about {n} day.",

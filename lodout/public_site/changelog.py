@@ -13,7 +13,7 @@ ENTRADAS = [
         "itens": [
             "Coleta: quando faltam a fila de encomendas e as vendas do dia de um item, a nota usa a última fila contada (de até 3 dias) e a média de vendas de 7 dias, em vez de ficar incompleta. A página do item avisa quando isso acontece.",
             "Textos mais curtos no site inteiro: página inicial, item, Ranking, Método, Perguntas frequentes, Glossário e conta. Termos e Privacidade também foram resumidos; as regras são as mesmas.",
-            "Menos texto nos cartões: no Ranking, em Comparar, em Caixas, em Cápsulas e na página do item, as explicações agora ficam num \"?\", que abre ao passar o mouse ou tocar. No celular, várias delas nem apareciam.",
+            "Menos texto nos cartões: no Ranking, em Comparar, em Caixas, em Cápsulas e na página do item, as explicações agora abrem ao passar o mouse ou tocar na própria frase, marcada com um sublinhado pontilhado. No celular, várias delas nem apareciam.",
             "Encomenda no Ranking e em Comparar: quando não sobra dinheiro depois da taxa da Steam, o cartão diz \"Não compensa hoje\", até quanto pagar sem prejuízo e quanto já oferecem. No Ranking, o botão da Steam agora aparece nos dois casos.",
             "Skins raras: quando ninguém está vendendo um item na Steam, a página dele diz isso, com a data em que conferimos, e mostra as lojas parceiras logo abaixo. Alguns desses itens apareciam com um preço antigo e a data de hoje. Corrigido.",
             "Conta: salvar um valor, favoritar ou registrar uma venda podia falhar de vez em quando, depois de alguns segundos parado na página. Corrigido.",
@@ -25,7 +25,7 @@ ENTRADAS = [
         "itens_en": [
             "Collection: when an item's buy order queue and daily sales are missing, the score uses the last counted queue (up to 3 days old) and the 7-day average of sales, instead of being incomplete. The item page says when this happens.",
             "Shorter text across the whole site: home, item, Ranking, Method, FAQ, Glossary and account pages. Terms and Privacy were shortened too; the rules are the same.",
-            "Less text on cards: on Ranking, Compare, Cases, Capsules and the item page, explanations now sit behind a \"?\" that opens on hover or tap. On phones, several of them never showed up at all.",
+            "Less text on cards: on Ranking, Compare, Cases, Capsules and the item page, explanations now open when you hover or tap the phrase itself, marked with a dotted underline. On phones, several of them never showed up at all.",
             "Buy orders on Ranking and Compare: when nothing is left after the Steam fee, the card says \"Not worth it today\", the most you can pay without a loss, and what others already offer. On Ranking, the Steam button now appears in both cases.",
             "Rare skins: when nobody is selling an item on Steam, its page says so, with the date we checked, and shows partner stores right below. Some of these items showed an old price with today's date. Fixed.",
             "Account: saving a price, adding a favorite or recording a sale could occasionally fail after a few idle seconds on the page. Fixed.",

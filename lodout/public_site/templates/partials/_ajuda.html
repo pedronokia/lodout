@@ -1,21 +1,22 @@
-{#- "?" que guarda uma explicação (25/12, pedido do usuário: "a explicação
-    não pode ser feita quando se passa o mouse ou o dedo em cima?").
-    Mesmo painel `popover` do selo "Nota parcial" (_selo_dado.html): toque,
-    clique ou Enter abrem; Esc, "Fechar" ou tocar fora fecham, sem
-    JavaScript. O ajuda.js só acrescenta o mouse em cima e põe o painel ao
-    lado do botão no computador.
+{#- Explicação guardada na própria frase (25/12, pedido do usuário: "a
+    explicação não pode ser feita quando se passa o mouse ou o dedo em
+    cima?"; o "?" ao lado ele achou feio: a FRASE é o botão, com sublinhado
+    pontilhado). Mesmo painel `popover` do selo "Nota parcial"
+    (_selo_dado.html): toque, clique ou Enter abrem; Esc, "Fechar" ou tocar
+    fora fecham, sem JavaScript. O ajuda.js só acrescenta o mouse em cima e
+    põe o painel ao lado da frase no computador.
     Só <span>: cabe dentro de <p> e de célula. Não use dentro de link ou
     botão. O que é honestidade ("não é previsão", comissão, dado faltando,
-    alerta de alta) continua à vista, fora do "?".
-    `rotulo_html`: com ele, o próprio selo vira o botão, sem "?". -#}
-{% macro ajuda(id, titulo, frases, rotulo_html=None, classe="") -%}
-<button type="button" class="ajuda-botao{{ ' ajuda-selo' if rotulo_html else '' }}{{ ' ' ~ classe if classe else '' }}" popovertarget="ajuda-{{ id }}" aria-label="{{ t('{termo}: ver explicação', termo=titulo) }}">{% if rotulo_html %}{{ rotulo_html }}{% else %}<span aria-hidden="true">?</span>{% endif %}</button><span class="selo-dado-painel ajuda-painel" id="ajuda-{{ id }}" popover role="note" aria-label="{{ titulo }}"><span class="selo-dado-titulo">{{ titulo }}</span>{% for frase in frases if frase %}<span class="selo-dado-frase">{{ frase }}</span>{% endfor %}<button type="button" class="selo-dado-fechar" popovertarget="ajuda-{{ id }}" popovertargetaction="hide">{{ t('Fechar') }}</button></span>
+    alerta de alta) continua à vista, fora do painel.
+    `classe`: troca o sublinhado por outro desenho (o selo de liquidez). -#}
+{% macro ajuda(id, frase, titulo, frases, classe="") -%}
+<button type="button" class="ajuda-botao {{ classe or 'ajuda-frase' }}" popovertarget="ajuda-{{ id }}" aria-label="{{ t('{termo}: ver explicação', termo=frase) }}">{{ frase }}</button><span class="selo-dado-painel ajuda-painel" id="ajuda-{{ id }}" popover role="note" aria-label="{{ titulo }}"><span class="selo-dado-titulo">{{ titulo }}</span>{% for frase in frases if frase %}<span class="selo-dado-frase">{{ frase }}</span>{% endfor %}<button type="button" class="selo-dado-fechar" popovertarget="ajuda-{{ id }}" popovertargetaction="hide">{{ t('Fechar') }}</button></span>
 {%- endmacro %}
 {#- Selo de liquidez do Ranking: o selo é o botão. -#}
 {% macro ajuda_liquidez(id, prof) -%}
 {%- set _d = prof.days|default(0)|float -%}
-{{ ajuda(id, prof.band|liquidez_label, [
+{{ ajuda(id, prof.band|liquidez_label, prof.band|liquidez_label, [
   (t('No ritmo atual de vendas, os anúncios de hoje acabariam em menos de 1 dia.') if _d < 1 else tn('No ritmo atual de vendas, os anúncios de hoje acabariam em cerca de {n} dia.', 'No ritmo atual de vendas, os anúncios de hoje acabariam em cerca de {n} dias.', _d|round|int)),
   t('Quanto menos dias, mais fácil vender. Não é previsão.')],
-  rotulo_html=prof.band|liquidez_label, classe='ranking-selo-liq liquidez-' ~ prof.band|replace('_', '-')) }}
+  classe='ajuda-selo ranking-selo-liq liquidez-' ~ prof.band|replace('_', '-')) }}
 {%- endmacro %}

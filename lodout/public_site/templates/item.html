@@ -142,7 +142,7 @@
 
         <div class="card card-preco-steam">
           <span class="card-valor"><span class="preco-valor-unico">{{ item.price_fmt|preco_mono }}</span></span>
-          <span class="card-label">{% if sem_anuncio %}{{ t('Último preço na Steam') }}{% else %}{{ t('Preço na Steam') }}{% endif %}{% if preco_empate or ref_buff163 %} {{ ajuda('preco', t('Preço na Steam'), [
+          <span class="card-label">{% if sem_anuncio %}{{ t('Último preço na Steam') }}{% elif not (preco_empate or ref_buff163) %}{{ t('Preço na Steam') }}{% endif %}{% if preco_empate or ref_buff163 %}{% if sem_anuncio %}<br>{% endif %}{{ ajuda('preco', t('Empate e referência') if sem_anuncio else t('Preço na Steam'), t('Preço na Steam'), [
             t('Empate: o preço mínimo na revenda para cobrir a taxa de {n}% da Steam.', n=taxa_steam_pct|string|trad) if preco_empate else '',
             t('Encomenda: o empate de quem compra pelo valor da maior encomenda.') if preco_empate and preco_empate_encomenda else '',
             t('Ref. global: preço num mercado fora da Steam, visto {quando}. Não altera a nota.', quando=ref_buff163.idade|trad) if ref_buff163 else '']) }}{% endif %}</span>
@@ -242,7 +242,7 @@
         {% for _h in ('7', '30', '90') %}{% if _h in _rev %}{% set _ = _rev_hor.append((_h, _rev[_h])) %}{% endif %}{% endfor %}
         {% if _rev_hor %}
         <div class="item-revenda-faixa">
-          <span class="item-revenda-rotulo">{{ t('Venceu a taxa (15%) no passado:') }} {{ ajuda('revenda', t('Venceu a taxa no passado'), [t('Em quantos % dos dias do último ano comprar e revender N dias depois pagou a taxa de 15%. Só passado; não é previsão.')]) }}</span>
+          <span class="item-revenda-rotulo">{{ ajuda('revenda', t('Venceu a taxa (15%) no passado:'), t('Venceu a taxa no passado'), [t('Em quantos % dos dias do último ano comprar e revender N dias depois pagou a taxa de 15%. Só passado; não é previsão.')]) }}</span>
           <span class="item-revenda-itens">
             {% for _h, _d in _rev_hor %}
             <span class="item-revenda-chip"><span class="item-revenda-d">{{ _h }}d</span> <strong class="item-revenda-pct{{ ' delta-positivo' if _d.pct >= 50 else '' }}">{{ _d.pct }}%</strong></span>
