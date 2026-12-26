@@ -96,7 +96,7 @@
             {% if origem.caixas %}
             <p class="item-origem-linha"><span class="item-origem-rotulo">{{ t('Caixa') if origem.caixas|length == 1 else t('Caixas') }}:</span> {% for cx in origem.caixas[:3] %}{{ _link_caixa(cx) }}{{ ', ' if not loop.last }}{% endfor %}</p>
             {% if origem.caixas|length > 3 %}
-            <details class="item-origem-mais">
+            <details class="origem-mais-det item-origem-mais">
               <summary>{{ tn('e mais {n} caixa', 'e mais {n} caixas', origem.caixas|length - 3) }}</summary>
               <p class="item-origem-linha">{% for cx in origem.caixas[3:] %}{{ _link_caixa(cx) }}{{ ', ' if not loop.last }}{% endfor %}</p>
             </details>

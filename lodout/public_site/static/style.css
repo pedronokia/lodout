@@ -38455,7 +38455,7 @@ html body main.pagina-item .item-conta dd:not(#_) {
   font-variant-numeric: tabular-nums;
 }
 html body main.pagina-item .item-conta-sub:not(#_) { margin-left: 4px; color: var(--text-muted); font-weight: 400; }
-html body main.pagina-item .item-conta-sub.card-ref-buff-ok:not(#_) { color: #22C55E; }
+html body main.pagina-item .item-conta-sub.card-ref-buff-ok:not(#_) { color: var(--positive); }
 @media screen and (max-width: 900px) {
   html body main.pagina-item .item-contas:not(#_) { grid-template-columns: minmax(0, 1fr); }
   html body main.pagina-item .item-conta:not(#_) { padding: 13px 16px; }
@@ -38468,7 +38468,7 @@ html body main.pagina-item .item-conta-sub.card-ref-buff-ok:not(#_) { color: #22
   html body main.pagina-item .resumo-cards.resumo-cards-item > .card:nth-child(n + 3):not(#_):not(#_) {
     grid-column: 1 / -1;
     display: flex;
-    flex-direction: row-reverse;
+    flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -38478,7 +38478,7 @@ html body main.pagina-item .item-conta-sub.card-ref-buff-ok:not(#_) { color: #22
     border-width: 1px 0 0 !important;
     border-radius: 0;
   }
-  html body main.pagina-item .resumo-cards-item > .card:nth-child(n + 3) .card-label:not(#_):not(#_) { margin: 0; font-size: var(--fs-sm); text-align: left; }
+  html body main.pagina-item .resumo-cards-item > .card:nth-child(n + 3) .card-label:not(#_):not(#_) { order: -1; margin: 0; font-size: var(--fs-sm); text-align: left; }
   html body main.pagina-item .resumo-cards.resumo-cards-item > .card:nth-child(n + 3) .card-valor:not(#_):not(#_),
   html body main.pagina-item .resumo-cards.resumo-cards-item > .card:nth-child(n + 3) .item-rl-valores:not(#_):not(#_) { min-height: 0; margin: 0; font-size: var(--fs-sm) !important; }
   html body main.pagina-item .resumo-cards-item .card-preco-loja-destaque:not(#_):not(#_) {
@@ -38517,8 +38517,8 @@ html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca-dir:not(#_
 html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca-dir > *:not(#_) { margin: 0; }
 html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca-dir .barra-acao-pill:not(#_),
 html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca-dir .popover-legenda-toggle:not(#_) { box-sizing: border-box; height: 40px; min-height: 40px; }
-html body .lista-containers-legenda-det:not(#_) { margin: 4px 0 14px; padding: 0; border: 0; background: none; box-shadow: none; }
-html body .lista-containers-legenda-det > summary:not(#_) {
+:is(html body .lista-containers-legenda-det, html body main.pagina-item .origem-mais-det):not(#_) { margin: 4px 0 14px; padding: 0; border: 0; background: none; box-shadow: none; }
+:is(html body .lista-containers-legenda-det, html body main.pagina-item .origem-mais-det) > summary:not(#_) {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -38532,9 +38532,9 @@ html body .lista-containers-legenda-det > summary:not(#_) {
   list-style: none;
   cursor: pointer;
 }
-html body .lista-containers-legenda-det > summary:not(#_)::-webkit-details-marker { display: none; }
-html body .lista-containers-legenda-det > summary:not(#_)::before { content: none; }
-html body .lista-containers-legenda-det > summary:not(#_)::after {
+:is(html body .lista-containers-legenda-det, html body main.pagina-item .origem-mais-det) > summary:not(#_)::-webkit-details-marker { display: none; }
+:is(html body .lista-containers-legenda-det, html body main.pagina-item .origem-mais-det) > summary:not(#_)::before { content: none; }
+:is(html body .lista-containers-legenda-det, html body main.pagina-item .origem-mais-det) > summary:not(#_)::after {
   content: "";
   width: 0.4em;
   height: 0.4em;
@@ -38544,5 +38544,5 @@ html body .lista-containers-legenda-det > summary:not(#_)::after {
   transform: translateY(-0.12em) rotate(45deg);
   transition: transform 0.2s ease;
 }
-html body .lista-containers-legenda-det[open] > summary:not(#_)::after { transform: translateY(0.12em) rotate(225deg); }
-html body .lista-containers-legenda-det > summary:not(#_):hover { color: var(--text-bright); }
+:is(html body .lista-containers-legenda-det, html body main.pagina-item .origem-mais-det)[open] > summary:not(#_)::after { transform: translateY(0.12em) rotate(225deg); }
+:is(html body .lista-containers-legenda-det, html body main.pagina-item .origem-mais-det) > summary:not(#_):hover { color: var(--text-bright); }
