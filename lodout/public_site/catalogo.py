@@ -291,6 +291,33 @@ def conectar(caminho: "Path | None" = None) -> sqlite3.Connection:
     return conn
 
 
+# Índice enxuto da busca (26/12): tudo o que o filtro e a ordem da busca leem.
+# Sem ele, contar e listar buscavam as ~32 mil linhas inteiras no disco, com
+# imagem e motivos da nota junto; com ele, o SQLite lê só o índice.
+_INDICE_BUSCA = "idx_itens_busca"
+_SQL_INDICE_BUSCA = (
+    f"CREATE INDEX IF NOT EXISTS {_INDICE_BUSCA} ON itens"
+    " (categoria, busca, atualizado_em, preco, a_venda, nome, nome_pt,"
+    " raridade, exterior, versao)"
+)
+
+
+def preparar_busca() -> bool:
+    """Cria o índice da busca se o banco ainda não o tem. Chamado pelo site ao
+    subir, depois do "pronto": nenhuma visita espera por isto."""
+    conn = _conectar_leitura()
+    if conn is None:
+        return False
+    try:
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ?",
+                        (_INDICE_BUSCA,)).fetchone():
+            return False
+    finally:
+        conn.close()
+    conectar().close()  # `_migrar` cria
+    return True
+
+
 def _migrar(conn: sqlite3.Connection) -> None:
     """Migrações incrementais do catálogo (Wave 18 `fonte_preco`;
     Wave 63 colunas indexadas de nota para todos os ~32k itens)."""
@@ -318,6 +345,7 @@ def _migrar(conn: sqlite3.Connection) -> None:
             "CREATE INDEX IF NOT EXISTS idx_itens_nota"
             " ON itens (nota DESC, a_venda DESC)"
         )
+        conn.execute(_SQL_INDICE_BUSCA)
 
 
 def gravar_notas(
@@ -1421,20 +1449,27 @@ def _consultar(filtros: dict, excluir: "list[str]", ordenar: str, limite: int,
                              args).fetchone()[0] if contar else 0
         ordem_args: list = []
         if ordenar == "preco":
-            ordem = "preco ASC"
+            ordem = "preco ASC, nome"
         elif ordenar == "relevancia" and (filtros.get("busca") or "").strip():
             ordem, ordem_args = _ordem_relevancia(filtros["busca"])
         elif ordenar == "nota":
             ordem = "nota DESC, a_venda DESC, nome"
         else:
             ordem = "a_venda DESC, nome"
-        linhas = conn.execute(
-            f"SELECT * FROM itens WHERE {where} ORDER BY {ordem} "
+        # Primeiro só os nomes (saem do índice), depois a linha inteira dos
+        # poucos que aparecem.
+        nomes = [r[0] for r in conn.execute(
+            f"SELECT nome FROM itens WHERE {where} ORDER BY {ordem} "
             "LIMIT ? OFFSET ?",
             [*args, *ordem_args, max(0, int(limite)), max(0, int(offset))]
-        ).fetchall() if limite > 0 else []
+        )] if limite > 0 else []
+        linhas: dict = {}
+        for i in range(0, len(nomes), 500):
+            lote = nomes[i:i + 500]
+            linhas.update((r["nome"], r) for r in conn.execute(
+                f"SELECT * FROM itens WHERE nome IN ({','.join('?' * len(lote))})", lote))
         taxa = cambio()
-        return total, [_em_reais(dict(r), taxa) for r in linhas]
+        return total, [_em_reais(dict(linhas[n]), taxa) for n in nomes if n in linhas]
     except sqlite3.Error:
         _logger.warning("leitura do catálogo falhou", exc_info=True)
         return None

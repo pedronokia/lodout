@@ -2,6 +2,7 @@
 backtest sai do horário de visita. Nada do que a página mostra muda."""
 from __future__ import annotations
 
+import copy
 import re
 import time
 from datetime import datetime
@@ -142,3 +143,51 @@ def test_paginas_tem_prioridade_de_processador():
     compose = (Path(__file__).parent.parent / "docker-compose.oracle.yml").read_text(encoding="utf-8")
     web = compose.split("  web:\n", 1)[1].split("\n  worker:\n", 1)[0]
     assert "cpu_shares: 4096" in web
+
+
+def test_busca_nao_altera_os_itens_guardados(cliente):
+    """A busca lê os itens guardados sem copiar: formatar a página não pode
+    mexer neles."""
+    scan = scan_store.load_last_scan()
+    antes = copy.deepcopy(list(server._base_guardada(scan)))
+    for rota in ("/?q=ak-47", "/?ver=lista", "/?nota_min=70", "/?categoria=Rifles",
+                 "/guias", "/caixas", "/comparar", "/api/recommendations"):
+        assert cliente.get(rota).status_code == 200
+    assert list(server._base_guardada(scan)) == antes
+    assert server._base_candidatos_scan(scan)[0] is not server._base_guardada(scan)[0]
+
+
+def test_indice_da_busca_nao_muda_o_resultado(monkeypatch, tmp_path):
+    monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(catalogo, "CAMBIO_FIXO", 5.0)
+    catalogo._consultas.clear()
+    assert catalogo.preparar_busca() is False  # sem banco, não cria nada
+    assert not catalogo._caminho_banco().exists()
+    conn = catalogo.conectar()
+    with conn:
+        for i in range(60):
+            nome = f"{'AK-47' if i % 2 else 'AWP'} | Cor {i} ({'Field-Tested' if i % 3 else 'Factory New'})"
+            conn.execute("INSERT INTO itens (nome, nome_pt, busca, preco, a_venda, categoria, exterior,"
+                         " versao, atualizado_em, icon) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                         (nome, nome, catalogo.texto_busca(nome), i % 7, i % 5, "Rifles",
+                          "Field-Tested" if i % 3 else "Factory New", "normal", time.time(), f"i{i}"))
+    casos = [({"busca": "ak-47"}, "relevancia"), ({"busca": "cor 1"}, "preco"),
+             ({"exterior": "Factory New"}, "a_venda"), ({"preco_max": 12.0}, "nota")]
+
+    def tudo():
+        catalogo._consultas.clear()
+        return [(catalogo.contar_por_categoria(f), catalogo.consultar(f, ["AK-47 | Cor 1 (Field-Tested)"], o, 9, 4))
+                for f, o in casos]
+
+    com = tudo()
+    plano = " ".join(str(tuple(r)) for r in conn.execute(
+        "EXPLAIN QUERY PLAN SELECT categoria, COUNT(*) FROM itens WHERE busca LIKE '%x%'"
+        " AND atualizado_em >= 1 AND preco IS NOT NULL GROUP BY categoria"))
+    assert f"COVERING INDEX {catalogo._INDICE_BUSCA}" in plano
+    with conn:
+        conn.execute(f"DROP INDEX {catalogo._INDICE_BUSCA}")
+    conn.close()
+    assert tudo() == com
+    assert catalogo.preparar_busca() is True  # banco antigo ganha o índice
+    assert catalogo.preparar_busca() is False
+    catalogo._consultas.clear()

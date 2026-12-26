@@ -1578,6 +1578,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   (`backtest_diario.JANELA_BR`, intervalo de 20 h) e o web tem
   `cpu_shares: 4096`. Só velocidade: dado, nota e ordem não mudam.
   Mudou a janela do backtest? Roda no worker: publique com `[restart-worker]`.
+  **1ª busca de um termo (26/12, ok do usuário):** índice `idx_itens_busca`
+  com tudo o que o filtro e a ordem leem (~8 MB; o SQLite nem abre a tabela;
+  coluna nova no `_where` ou na ordem entra nele). O site o cria ao subir
+  (`server.aquecer_busca`), sem reiniciar o worker. `_base_guardada` devolve
+  os itens guardados SEM cópia: só leitura; `_candidatos_filtrados` copia só
+  quem passa no filtro.
 - **Pontos de preço impossíveis em quarentena (12/12,
   `lodout/quarentena_precos.py`, `tests/test_quarentena_precos.py`).** Facas
   e luvas ★ tinham dias com 1 venda a centavos num item de milhares (ex.: ★

@@ -14,7 +14,7 @@ import threading
 import time
 
 from lodout.public_site import aquecimento, mercado
-from lodout.public_site.server import create_app
+from lodout.public_site.server import aquecer_busca, create_app
 
 
 def configurar_log() -> None:
@@ -58,7 +58,12 @@ def aquecer(aplicacao, rotas=("/", "/ranking")) -> None:
 
 
 def aquecer_listas(aplicacao) -> None:
-    """Monta /guias e /caixas, que ficam guardadas (`server._lista_pronta`)."""
+    """Monta /guias e /caixas, que ficam guardadas (`server._lista_pronta`),
+    e o que a 1ª busca precisaria montar (`server.aquecer_busca`)."""
+    try:
+        aquecer_busca()
+    except Exception:
+        logging.getLogger(__name__).warning("aquecimento da busca falhou", exc_info=True)
     for rota in ("/guias", "/caixas"):
         try:
             aplicacao.test_client().head(rota)

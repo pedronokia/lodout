@@ -1107,7 +1107,7 @@ def create_app() -> Flask:
         if busca:
             buscas.registrar(busca)
 
-        base_candidatos = _base_candidatos_scan(scan)
+        base_candidatos = _base_guardada(scan)  # só leitura
         # Abas de categoria contam o que a pessoa VAI VER ao clicar: a
         # mesma lista filtrada (busca, nota, preço, liquidez), só sem a
         # categoria. Filtra uma vez só (sem formatar os ~270 itens fora da
@@ -3715,6 +3715,17 @@ def _texto_pesquisavel(nome: str, name_fmt: str) -> str:
     return _texto_busca(_nome_para_busca(nome, name_fmt))
 
 
+def aquecer_busca() -> None:
+    """Deixa pronto o que a 1ª busca montava na hora (26/12): o índice do
+    catálogo e o texto dos itens com nota, nos dois idiomas."""
+    catalogo.preparar_busca()
+    for r in (scan_store.load_last_scan() or {}).get("results") or []:
+        nome = r.get("name")
+        if nome:
+            _texto_pesquisavel(nome, _localize_name_pt(nome))
+            _texto_pesquisavel(nome, nome)
+
+
 # Listas prontas de /guias e /caixas (26/12). Cada visita refazia a conta com
 # os ~2.000 itens: 1,5 a 2,4 s na VM, com picos de 9 s. Vale para a MESMA
 # coleta (`scan_store.versao`), os mesmos preços de loja, a
@@ -4546,10 +4557,18 @@ _CACHE_SEM_CAT_PADRAO: dict = {"chave": None, "dados": ()}
 
 
 def _base_candidatos_scan(scan: "dict | None") -> "list[dict]":
-    """Cache em memória de `buy_candidates(scan["results"])` por identidade do
+    """Cópias dos itens de `_base_guardada`, para quem altera."""
+    return [dict(c) for c in _base_guardada(scan)]
+
+
+def _base_guardada(scan: "dict | None") -> "tuple":
+    """SÓ PARA LER (26/12): os próprios itens guardados, sem cópia. A busca
+    copiava os ~2.000 três vezes por visita para mostrar 12.
+
+    Cache em memória de `buy_candidates(scan["results"])` por identidade do
     scan carregado (~115 ms -> <1 ms na Home e abas de categoria)."""
     if not scan:
-        return []
+        return ()
     resultados = scan.get("results") or []
     chave = (
         id(recommendations.buy_candidates),
@@ -4563,9 +4582,10 @@ def _base_candidatos_scan(scan: "dict | None") -> "list[dict]":
         calculados = recommendations.buy_candidates(
             resultados, owned_names=set(), limit=len(resultados) or 1
         )
-        _CACHE_BASE_CANDIDATOS["chave"] = chave
+        # Dados antes da chave: outra linha nunca lê a chave nova com o dado velho.
         _CACHE_BASE_CANDIDATOS["dados"] = tuple(calculados)
-    return [dict(c) for c in _CACHE_BASE_CANDIDATOS["dados"]]
+        _CACHE_BASE_CANDIDATOS["chave"] = chave
+    return _CACHE_BASE_CANDIDATOS["dados"]
 
 
 def _sem_categoria_padrao(scan: "dict | None", base_candidatos: "list[dict]") -> "list[dict]":
@@ -4628,7 +4648,7 @@ def _numeros_do_site(scan: "dict | None") -> dict:
         return {"na_lista": 0, "coleta_completa": None, "acompanhados": None,
                 "repetidos": 0, "ocultos_risco": 0, "com_nota": 0}
     resultados = scan.get("results") or []
-    base = _base_candidatos_scan(scan)
+    base = _base_guardada(scan)
     na_lista = len(_sem_categoria_padrao(scan, base))
     ocultos_risco = len(resultados) - len(base)
     ciclos = scan_store.load_historico_ciclos()
@@ -6643,9 +6663,11 @@ def _candidatos_filtrados(
     """
     if not scan:
         return []
-    candidatos = ([dict(r) for r in base_candidatos]
+    # Não altere `candidatos`: podem ser os itens guardados. A cópia é feita
+    # no laço, só de quem passa nos filtros.
+    candidatos = (base_candidatos
                   if base_candidatos is not None
-                  else _base_candidatos_scan(scan)
+                  else _base_guardada(scan)
                   if scan_store.versao(scan) is not None
                   else recommendations.buy_candidates(
                       scan["results"], owned_names=set(),
@@ -6682,6 +6704,7 @@ def _candidatos_filtrados(
                     _texto_pesquisavel(nome, name_fmt),
                     grupos_busca):
                 continue
+        c = dict(c)
         if formatar:
             _formatar_candidato(c, com_icone=com_icone,
                                 com_historico=com_historico, name_fmt=name_fmt)
