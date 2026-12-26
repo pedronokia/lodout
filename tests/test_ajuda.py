@@ -76,3 +76,20 @@ def test_caixas_no_celular_mostram_o_valor_que_ordena():
     assert "#caixas-lista:not(.mostra-ref) .linha-container-detalhes" in css
     assert 'toggle("mostra-ref", ordemAtual === "premio")' in js
     assert "ajuda.js" in estaticos_minificados.ARQUIVOS
+
+
+def test_posicao_do_preco_na_faixa_do_periodo():
+    pos = server._posicao_na_faixa
+    assert pos(15.0, [10.0, 12.0, 20.0]) == 50.0
+    assert pos(10.0, [10.0, 12.0, 20.0]) == 0.0
+    assert pos(20.0, [10.0, 12.0, 20.0]) == 100.0
+    # Sem como desenhar com verdade: some em vez de chutar.
+    assert pos(None, [10.0, 12.0, 20.0]) is None
+    assert pos(15.0, [10.0, 20.0]) is None
+    assert pos(10.0, [10.0, 10.0, 10.0]) is None
+    assert pos(30.0, [10.0, 12.0, 20.0]) is None
+
+
+def test_sem_sublinhado_pontilhado_no_site():
+    css = (RAIZ / "static" / "style.css").read_text(encoding="utf-8")
+    assert "underline dotted" not in css

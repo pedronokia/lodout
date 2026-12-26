@@ -1554,6 +1554,7 @@ def create_app() -> Flask:
             "preco_min_fmt": fmt.brl(min(precos_h)) if precos_h else None,
             "preco_max_fmt": fmt.brl(max(precos_h)) if precos_h else None,
             "preco_var_pct": preco_var_pct,
+            "faixa_x": _posicao_na_faixa(item.get("price"), precos_h),
             "nota_min": min(notas_h) if notas_h else None,
             "nota_max": max(notas_h) if notas_h else None,
             "nota_delta": nota_delta,
@@ -4301,6 +4302,20 @@ def _negociacao_do_dia(item: dict, fila: "dict | None") -> "dict | None":
 _VARIACAO_DIAS = 7
 _VARIACAO_MIN_DIAS = 2
 _VARIACAO_ESTAVEL_PCT = 1.0
+
+
+def _posicao_na_faixa(preco: float | None, precos: list[float]) -> float | None:
+    """Posição (0 a 100) do preço de hoje entre o mínimo e o máximo do período.
+
+    None quando não dá para desenhar: sem preço, menos de 3 pontos, tudo
+    igual, ou preço de hoje fora da faixa guardada.
+    """
+    if not preco or len(precos) < 3:
+        return None
+    menor, maior = min(precos), max(precos)
+    if maior <= menor or not menor * 0.999 <= preco <= maior * 1.001:
+        return None
+    return round(min(100.0, max(0.0, (preco - menor) / (maior - menor) * 100)), 1)
 
 
 def _variacao_do_catalogo(nome: str, agora: "float | None" = None) -> "str | None":

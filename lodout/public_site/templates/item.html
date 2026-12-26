@@ -142,13 +142,14 @@
 
         <div class="card card-preco-steam">
           <span class="card-valor"><span class="preco-valor-unico">{{ item.price_fmt|preco_mono }}</span></span>
-          <span class="card-label">{% if sem_anuncio %}{{ t('Último preço na Steam') }}{% elif not (preco_empate or ref_buff163) %}{{ t('Preço na Steam') }}{% endif %}{% if preco_empate or ref_buff163 %}{% if sem_anuncio %}<br>{% endif %}{{ ajuda('preco', t('Empate e referência') if sem_anuncio else t('Preço na Steam'), t('Preço na Steam'), [
-            t('Empate: o preço mínimo na revenda para cobrir a taxa de {n}% da Steam.', n=taxa_steam_pct|string|trad) if preco_empate else '',
-            t('Encomenda: o empate de quem compra pelo valor da maior encomenda.') if preco_empate and preco_empate_encomenda else '',
-            t('Ref. global: preço num mercado fora da Steam, visto {quando}. Não altera a nota.', quando=ref_buff163.idade|trad) if ref_buff163 else '']) }}{% endif %}</span>
+          <span class="card-label">{{ t('Último preço na Steam') if sem_anuncio else t('Preço na Steam') }}</span>
           {% if preco_coletado_txt %}<span class="card-sub">{{ t('coletado {quando}', quando=preco_coletado_txt|trad) }}</span>{% endif %}
-          {% if preco_empate %}<span class="card-sub card-empate-steam"><span class="sem-quebra">{{ t('Empate ({n}%):', n=taxa_steam_pct|string|trad) }} {{ preco_empate }}</span>{% if preco_empate_encomenda %} · <span class="sem-quebra">{{ t('Encomenda:') }} {{ preco_empate_encomenda }}</span>{% endif %}</span>{% endif %}
-          {% if ref_buff163 %}<span class="card-sub card-ref-buff163"><span class="sem-quebra">{{ t('Ref. global:') }} {{ ref_buff163.preco_txt }}</span>{% if moeda_atual != 'USD' %} <span class="sem-quebra">({{ ref_buff163.preco_usd_txt }})</span>{% endif %}{% if ref_buff163.steam_premio_pct is not none %} · <span class="sem-quebra{{ ' card-ref-buff-ok' if ref_buff163.steam_premio_pct <= 12 else '' }}">Steam {{ ('+' ~ ref_buff163.steam_premio_pct) if ref_buff163.steam_premio_pct > 0 else ref_buff163.steam_premio_pct }}%</span>{% endif %}</span>{% endif %}
+          {% if hist_resumo and hist_resumo.faixa_x is not none and not sem_anuncio %}
+          <span class="item-faixa">
+            <svg class="item-faixa-barra" viewBox="0 0 104 8" width="104" height="8" role="img" aria-label="{{ t('Preço de hoje entre o menor ({a}) e o maior ({b}) de {n} dias', a=hist_resumo.preco_min_fmt, b=hist_resumo.preco_max_fmt, n=periodo_hist) }}"><rect class="item-faixa-fundo" x="0" y="2.5" width="104" height="3" rx="1.5"/><rect class="item-faixa-cheio" x="0" y="2.5" width="{{ hist_resumo.faixa_x + 2 }}" height="3" rx="1.5"/><circle class="item-faixa-ponto" cx="{{ [[hist_resumo.faixa_x + 2, 4]|max, 100]|min }}" cy="4" r="3.5"/></svg>
+            <span class="item-faixa-pontas" aria-hidden="true"><span>{{ hist_resumo.preco_min_fmt }}</span><span class="item-faixa-dias">{{ t('{n} dias', n=periodo_hist) }}</span><span>{{ hist_resumo.preco_max_fmt }}</span></span>
+          </span>
+          {% endif %}
         </div>
 
         {% if not sem_anuncio and loja_barata and item.price and loja_barata.preco_reais < item.price %}
@@ -180,6 +181,20 @@
         </div>
       </section>
 
+      {% if preco_empate or ref_buff163 %}
+      {# Contas do preço (26/12): cada número com o próprio nome, que explica. #}
+      <dl class="item-contas" aria-label="{{ t('Contas do preço') }}">
+        {% if preco_empate %}
+        <div class="item-conta card-empate-steam"><dt>{{ ajuda('empate', t('Empate com a taxa'), t('Empate com a taxa'), [t('O preço mínimo na revenda para cobrir a taxa de {n}% da Steam.', n=taxa_steam_pct|string|trad)]) }}</dt><dd>{{ preco_empate }}</dd></div>
+        {% if preco_empate_encomenda %}
+        <div class="item-conta"><dt>{{ ajuda('empate-enc', t('Empate na encomenda'), t('Empate na encomenda'), [t('O empate de quem compra pelo valor da maior encomenda.')]) }}</dt><dd>{{ preco_empate_encomenda }}</dd></div>
+        {% endif %}
+        {% endif %}
+        {% if ref_buff163 %}
+        <div class="item-conta card-ref-buff163"><dt>{{ ajuda('ref-global', t('Ref. global'), t('Ref. global'), [t('Preço num mercado fora da Steam, visto {quando}. Não altera a nota.', quando=ref_buff163.idade|trad)]) }}</dt><dd>{{ ref_buff163.preco_txt }}{% if moeda_atual != 'USD' %} <span class="item-conta-sub">{{ ref_buff163.preco_usd_txt }}</span>{% endif %}{% if ref_buff163.steam_premio_pct is not none %} <span class="item-conta-sub{{ ' card-ref-buff-ok' if ref_buff163.steam_premio_pct <= 12 else '' }}">Steam {{ ('+' ~ ref_buff163.steam_premio_pct) if ref_buff163.steam_premio_pct > 0 else ref_buff163.steam_premio_pct }}%</span>{% endif %}</dd></div>
+        {% endif %}
+      </dl>
+      {% endif %}
       {% include "partials/_sem_anuncio.html" %}
       {% if item.dado_frases or negociacao or item.fila_guardada_ts or item.fora_da_fonte or item.mantido_do_ciclo_anterior %}
       <div class="item-avisos-compactos">
@@ -242,7 +257,7 @@
         {% for _h in ('7', '30', '90') %}{% if _h in _rev %}{% set _ = _rev_hor.append((_h, _rev[_h])) %}{% endif %}{% endfor %}
         {% if _rev_hor %}
         <div class="item-revenda-faixa">
-          <span class="item-revenda-rotulo">{{ ajuda('revenda', t('Venceu a taxa (15%) no passado:'), t('Venceu a taxa no passado'), [t('Em quantos % dos dias do último ano comprar e revender N dias depois pagou a taxa de 15%. Só passado; não é previsão.')]) }}</span>
+          <span class="item-revenda-rotulo">{{ ajuda('revenda', t('Venceu a taxa (15%) no passado'), t('Venceu a taxa no passado'), [t('Em quantos % dos dias do último ano comprar e revender N dias depois pagou a taxa de 15%. Só passado; não é previsão.')]) }}</span>
           <span class="item-revenda-itens">
             {% for _h, _d in _rev_hor %}
             <span class="item-revenda-chip"><span class="item-revenda-d">{{ _h }}d</span> <strong class="item-revenda-pct{{ ' delta-positivo' if _d.pct >= 50 else '' }}">{{ _d.pct }}%</strong></span>

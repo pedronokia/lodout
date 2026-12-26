@@ -302,14 +302,18 @@ do trade-up são fórmula da comunidade (a Valve não publica).
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:
-  `ajuda(id, frase, titulo, frases)` faz da frase um botão com sublinhado
-  pontilhado que abre um `popover` nativo (o painel do selo "Nota parcial");
+  `ajuda(id, frase, titulo, frases)` faz da frase um botão com
+  setinha (26/12: o pontilhado ele achou genérico; pesquisa: CSFloat e
+  CoinGecko usam "ⓘ", o guia Carbon da IBM usa o pontilhado) que abre um `popover` nativo (o painel do selo "Nota parcial");
   o JS só acrescenta o mouse em cima e a posição no computador. Explicação
   nova vai aí, não em `title` (não aparece no celular). NÃO se esconde: "não
   é previsão", comissão das lojas, alerta de alta, dado faltando e o aviso do
   trade-up. O id é único na página e o botão nunca fica dentro de link. Em
   Caixas, a frase é o preço; no celular, Empate e Ref. global só ficam na
-  linha na ordem "Perto da ref. global".
+  linha na ordem "Perto da ref. global". No celular o painel é uma folha que
+  sobe de baixo (`@starting-style`); `ajuda-chip` dá fundo à frase. Item: a
+  barra do preço usa `server._posicao_na_faixa` (mesmos pontos do gráfico,
+  sem consulta nova) e as contas do preço ficam em `dl.item-contas`.
 - **502 em envios (25/12).** O gunicorn fechava a conexão ociosa em 2 s e o
   Caddy a guarda por 2 min: um POST que pegava a conexão fechando voltava 502
   (GET ele refaz). `--keep-alive 130` no `docker-compose.oracle.yml`; mantenha

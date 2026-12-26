@@ -6355,7 +6355,8 @@ button.confira {
   font-size: var(--fs-2xs);
   color: var(--warn);
   text-align: left;
-  text-decoration: underline dotted;
+  text-decoration: underline 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 3px;
   cursor: pointer;
 }
@@ -12817,14 +12818,12 @@ footer.rodape .rodape-marca-nome { gap: 0; }
 
 /* Rótulos da ficha do item que levam ao Glossário (auditoria 28/11): a
    página que explica a nota usava "Risco", "Liquidez" e "Caixa/Cápsula"
-   sem dizer o que são. Mesma cor do rótulo, sublinhado pontilhado. */
+   sem dizer o que são. Mesma cor do rótulo; sublinha ao passar o mouse. */
 .card-label .card-label-termo {
   color: inherit;
-  text-decoration: underline dotted;
-  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
-.card-label .card-label-termo:hover { color: var(--text); text-decoration-style: solid; }
+.card-label .card-label-termo:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Simulador com a coleta atrasada (29/11): aviso em amarelo, logo abaixo
    da sugestão que ele qualifica. */
@@ -21039,16 +21038,16 @@ table.tabela-conta .linha-posicao:not(.linha-sem-custo) .venda-por-bloco {
 
 /* === LINHA DE VENDAS LIGADA AO GLOSSÁRIO (bloco 93, 04/12) ===
    "encomendas" e o aviso de fila grande levam ao termo no Glossário; o
-   sublinhado pontilhado é o mesmo dos rótulos da ficha ("Liquidez"). */
+   sublinhado fino é o dos links no meio de um texto. */
 .card-negociacao .negociacao-termo,
 .card-negociacao a.negociacao-contraste {
-  text-decoration: underline dotted;
-  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-decoration: underline 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   text-underline-offset: 3px;
 }
 .card-negociacao .negociacao-termo { color: inherit; }
 .card-negociacao .negociacao-termo:hover,
-.card-negociacao a.negociacao-contraste:hover { text-decoration-style: solid; }
+.card-negociacao a.negociacao-contraste:hover { text-decoration-color: currentColor; }
 .card-negociacao .negociacao-termo:hover { color: var(--text); }
 
 /* === POLIMENTO DO CABEÇALHO DA CONTA E DA BARRA DA VITRINE (04/12) ===
@@ -38285,11 +38284,11 @@ html body.pagina-conta .conta-insp-copiar[hidden]:not(#_) { display: none; }
   html body .botao-topo.botao-ir-busca:not(#_) { display: none; }
 }
 
-/* 30. Explicação na própria frase (25/12; partials/_ajuda.html, ajuda.js):
-   sublinhado pontilhado, como os termos do Glossário, e área de toque maior
-   pelo ::before. O painel é o do selo "Nota parcial" e, no computador, abre
-   ao lado da frase. */
-html body .ajuda-botao:not(#_) { position: relative; min-width: 0; min-height: 0; margin: 0; cursor: help; }
+/* 30. Explicação na própria frase (partials/_ajuda.html, ajuda.js). Sem
+   "?" nem pontilhado (26/12, o usuário achou os dois feios): a frase leva
+   uma setinha que vira quando o painel abre. `ajuda-chip`: com fundo, para
+   o recado que merece destaque. O ::before só aumenta a área de toque. */
+html body .ajuda-botao:not(#_) { position: relative; min-width: 0; min-height: 0; margin: 0; cursor: pointer; }
 html body .ajuda-botao:not(#_)::before { content: ""; position: absolute; inset: -10px -4px; }
 html body .ajuda-botao.ajuda-frase:not(#_) {
   z-index: 1;
@@ -38302,11 +38301,36 @@ html body .ajuda-botao.ajuda-frase:not(#_) {
   letter-spacing: inherit;
   text-align: inherit;
   text-transform: inherit;
-  text-decoration: underline dotted 1px;
-  text-decoration-color: #8A93A6;
-  text-underline-offset: 4px;
+  text-decoration: none;
+  transition: color 0.15s, background-color 0.15s;
 }
-html body .ajuda-botao.ajuda-frase:not(#_):hover { text-decoration-color: currentColor; }
+html body .ajuda-botao.ajuda-frase:not(#_)::after {
+  content: "";
+  display: inline-block;
+  width: 0.36em;
+  height: 0.36em;
+  margin-inline: 0.5em 0.12em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  opacity: 0.6;
+  transform: translateY(-0.2em) rotate(45deg);
+  transition: transform 0.2s ease, opacity 0.15s;
+}
+html body .ajuda-botao.ajuda-frase:not(#_):hover { color: var(--text-bright); }
+html body .ajuda-botao.ajuda-frase:not(#_):hover::after { opacity: 1; }
+html body .ajuda-botao.ajuda-frase:not(#_):has(+ .ajuda-painel:popover-open)::after {
+  opacity: 1;
+  transform: translateY(0) rotate(225deg);
+}
+html body .ajuda-botao.ajuda-chip:not(#_) {
+  display: inline-block;
+  padding: 5px 10px 5px 12px;
+  border-radius: var(--raio);
+  background: rgba(255, 255, 255, 0.07);
+  line-height: 1.3;
+}
+html body .ajuda-botao.ajuda-chip:not(#_):hover,
+html body .ajuda-botao.ajuda-chip:not(#_):has(+ .ajuda-painel:popover-open) { background: rgba(255, 255, 255, 0.13); }
 html body .ajuda-botao.ajuda-selo:not(#_) { font-family: inherit; }
 html body .ajuda-botao:not(#_):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 html body .ajuda-painel:not(#_) { text-transform: none; letter-spacing: normal; font-weight: 400; }
@@ -38330,3 +38354,195 @@ html body .ajuda-painel .selo-dado-frase:not(#_) { color: #C9CEDA; font-size: va
   html body main.pagina-caixas #caixas-lista:not(.mostra-ref) .linha-container-detalhes:not(#_):not(#_):not(#_) { display: none; }
   html body main.pagina-guia-detalhe li.linha-container > .linha-container-preco:not(#_):not(#_):not(#_) { min-height: 0; }
 }
+
+/* 31. O painel das explicações entra com movimento (26/12): no celular sobe
+   da borda de baixo, com a alça de folha; no computador cresce da frase.
+   Quem pede menos movimento, ou usa navegador sem @starting-style, vê o
+   painel aparecer direto. */
+@media screen and (max-width: 640px) {
+  html body .selo-dado-painel:not(#_):popover-open {
+    inset: auto 0 0 0;
+    max-width: none;
+    padding: 26px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    border-width: 1px 0 0;
+    border-radius: 18px 18px 0 0;
+    background: #1B1C22;
+  }
+  html body .selo-dado-painel:not(#_):popover-open::before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  html body .selo-dado-painel .selo-dado-titulo:not(#_) { font-size: var(--fs-md, 1rem); }
+  html body .selo-dado-painel .selo-dado-fechar:not(#_) {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 14px;
+    border: 0;
+    border-radius: var(--raio);
+    background: rgba(255, 255, 255, 0.08);
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body .selo-dado-painel:not(#_):popover-open {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.16s ease-out, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @starting-style {
+    html body .selo-dado-painel:not(#_):popover-open { opacity: 0; transform: translateY(6px) scale(0.98); }
+  }
+  @media screen and (max-width: 640px) {
+    @starting-style {
+      html body .selo-dado-painel:not(#_):popover-open { opacity: 1; transform: translateY(100%); }
+    }
+  }
+}
+
+/* 32. Página do item (26/12): onde o preço de hoje cai entre o menor e o
+   maior do período, e as contas do preço em lista (nome à esquerda, valor à
+   direita), em vez de linhas soltas embaixo do preço. */
+html body main.pagina-item .item-faixa:not(#_) {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  margin: 8px auto 0;
+}
+html body main.pagina-item .item-faixa-barra:not(#_) { display: block; width: 100%; height: auto; overflow: visible; }
+.item-faixa-fundo { fill: rgba(255, 255, 255, 0.12); }
+.item-faixa-cheio { fill: rgba(255, 255, 255, 0.4); }
+.item-faixa-ponto { fill: #FFFFFF; }
+html body main.pagina-item .item-faixa-pontas:not(#_) {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html body main.pagina-item .item-contas:not(#_) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+html body main.pagina-item .item-conta:not(#_) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 13px 20px;
+}
+html body main.pagina-item .item-conta + .item-conta:not(#_) { border-left: 1px solid var(--border); }
+html body main.pagina-item .item-conta dt:not(#_) { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 400; }
+html body main.pagina-item .item-conta dd:not(#_) {
+  margin: 0;
+  color: var(--text-bright);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+html body main.pagina-item .item-conta-sub:not(#_) { margin-left: 4px; color: var(--text-muted); font-weight: 400; }
+html body main.pagina-item .item-conta-sub.card-ref-buff-ok:not(#_) { color: #22C55E; }
+@media screen and (max-width: 900px) {
+  html body main.pagina-item .item-contas:not(#_) { grid-template-columns: minmax(0, 1fr); }
+  html body main.pagina-item .item-conta:not(#_) { padding: 13px 16px; }
+  html body main.pagina-item .item-conta + .item-conta:not(#_) { border-top: 1px solid var(--border); border-left: 0; }
+}
+
+@media screen and (max-width: 640px) {
+  /* Nota e preço em cima; os outros dois viram linhas, como as contas. */
+  html body main.pagina-item .resumo-cards.resumo-cards-item:not(#_):not(#_) { grid-auto-rows: auto; grid-template-rows: none; row-gap: 0; }
+  html body main.pagina-item .resumo-cards.resumo-cards-item > .card:nth-child(n + 3):not(#_):not(#_) {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 0;
+    padding: 13px 16px;
+    border: solid var(--border) !important;
+    border-width: 1px 0 0 !important;
+    border-radius: 0;
+  }
+  html body main.pagina-item .resumo-cards-item > .card:nth-child(n + 3) .card-label:not(#_):not(#_) { margin: 0; font-size: var(--fs-sm); text-align: left; }
+  html body main.pagina-item .resumo-cards.resumo-cards-item > .card:nth-child(n + 3) .card-valor:not(#_):not(#_),
+  html body main.pagina-item .resumo-cards.resumo-cards-item > .card:nth-child(n + 3) .item-rl-valores:not(#_):not(#_) { min-height: 0; margin: 0; font-size: var(--fs-sm) !important; }
+  html body main.pagina-item .resumo-cards-item .card-preco-loja-destaque:not(#_):not(#_) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  html body main.pagina-item .resumo-cards-item .card-preco-loja-destaque .card-label:not(#_):not(#_) { order: -1; margin-right: auto; }
+  html body main.pagina-item .resumo-cards-item .item-rl-valores:not(#_):not(#_) { flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 0; }
+
+  /* 33. Ranking no celular (26/12): "Nota média" e "No Top 20" numa linha
+     só, com o nome ao lado do valor. */
+  html body.pagina-ranking table.tabela-top20 td.celula-valor-ranking:not(#_):not(#_),
+  html body.pagina-ranking table.tabela-top20 td.celula-no-top:not(#_):not(#_) {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-bright);
+    font-size: var(--fs-sm);
+  }
+  html body.pagina-ranking table.tabela-top20 td.celula-no-top:not(#_):not(#_) { justify-self: end; grid-column: 2 / -1; }
+  html body.pagina-ranking table.tabela-top20 td.celula-valor-ranking:not(#_):not(#_)::before,
+  html body.pagina-ranking table.tabela-top20 td.celula-no-top:not(#_):not(#_)::before { margin: 0; padding: 0; }
+}
+
+/* 34. Botões do Ranking na mesma altura e a legenda de Caixas e Cápsulas
+   sem caixa em volta: texto e setinha, como as outras explicações. */
+html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca-dir:not(#_) { align-items: center; }
+html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca-dir > *:not(#_) { margin: 0; }
+html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca-dir .barra-acao-pill:not(#_),
+html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca-dir .popover-legenda-toggle:not(#_) { box-sizing: border-box; height: 40px; min-height: 40px; }
+html body .lista-containers-legenda-det:not(#_) { margin: 4px 0 14px; padding: 0; border: 0; background: none; box-shadow: none; }
+html body .lista-containers-legenda-det > summary:not(#_) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+  list-style: none;
+  cursor: pointer;
+}
+html body .lista-containers-legenda-det > summary:not(#_)::-webkit-details-marker { display: none; }
+html body .lista-containers-legenda-det > summary:not(#_)::before { content: none; }
+html body .lista-containers-legenda-det > summary:not(#_)::after {
+  content: "";
+  width: 0.4em;
+  height: 0.4em;
+  margin-left: 0.6em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-0.12em) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+html body .lista-containers-legenda-det[open] > summary:not(#_)::after { transform: translateY(0.12em) rotate(225deg); }
+html body .lista-containers-legenda-det > summary:not(#_):hover { color: var(--text-bright); }

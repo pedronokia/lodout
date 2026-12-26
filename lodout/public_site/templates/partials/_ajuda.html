@@ -1,14 +1,14 @@
 {#- Explicação guardada na própria frase (25/12, pedido do usuário: "a
     explicação não pode ser feita quando se passa o mouse ou o dedo em
-    cima?"; o "?" ao lado ele achou feio: a FRASE é o botão, com sublinhado
-    pontilhado). Mesmo painel `popover` do selo "Nota parcial"
+    cima?"; o "?" ao lado ele achou feio e o pontilhado, genérico: a FRASE é
+    o botão, com uma setinha, 26/12). Mesmo painel `popover` do selo "Nota parcial"
     (_selo_dado.html): toque, clique ou Enter abrem; Esc, "Fechar" ou tocar
     fora fecham, sem JavaScript. O ajuda.js só acrescenta o mouse em cima e
     põe o painel ao lado da frase no computador.
     Só <span>: cabe dentro de <p> e de célula. Não use dentro de link ou
     botão. O que é honestidade ("não é previsão", comissão, dado faltando,
     alerta de alta) continua à vista, fora do painel.
-    `classe`: troca o sublinhado por outro desenho (o selo de liquidez). -#}
+    `classe`: outro desenho (o selo de liquidez; `ajuda-chip`, com fundo). -#}
 {% macro ajuda(id, frase, titulo, frases, classe="") -%}
 <button type="button" class="ajuda-botao {{ classe or 'ajuda-frase' }}" popovertarget="ajuda-{{ id }}" aria-label="{{ t('{termo}: ver explicação', termo=frase) }}">{{ frase }}</button><span class="selo-dado-painel ajuda-painel" id="ajuda-{{ id }}" popover role="note" aria-label="{{ titulo }}"><span class="selo-dado-titulo">{{ titulo }}</span>{% for frase in frases if frase %}<span class="selo-dado-frase">{{ frase }}</span>{% endfor %}<button type="button" class="selo-dado-fechar" popovertarget="ajuda-{{ id }}" popovertargetaction="hide">{{ t('Fechar') }}</button></span>
 {%- endmacro %}
