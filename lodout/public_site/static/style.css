@@ -38546,3 +38546,73 @@ html body.pagina-ranking section.ranking-top20 .ranking-tabela-cabeca-dir .popov
 }
 :is(html body .lista-containers-legenda-det, html body main.pagina-item .origem-mais-det)[open] > summary:not(#_)::after { transform: translateY(0.12em) rotate(225deg); }
 :is(html body .lista-containers-legenda-det, html body main.pagina-item .origem-mais-det) > summary:not(#_):hover { color: var(--text-bright); }
+
+/* 35. Variação do preço por período (26/12): junto do preço, dentro do botão
+   de cada período do gráfico e na linha do Ranking, com minigráfico. */
+.var-preco { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+.var-preco .var-seta { display: inline-block; margin-right: 4px; vertical-align: 0.08em; }
+.var-preco .var-rotulo { color: var(--text-muted); font-weight: 400; }
+.var-alta { color: var(--positive); }
+.var-baixa { color: var(--danger); }
+.var-igual { color: var(--text-muted); }
+html body main.pagina-item .item-var-7d:not(#_) { font-size: var(--fs-xs); }
+html body main.pagina-item .item-historico-periodos a:not(#_) {
+  flex-direction: column;
+  gap: 1px;
+  min-width: 68px;
+  min-height: 44px;
+  padding: 4px 10px;
+  line-height: 1.25;
+}
+html body main.pagina-item .item-historico-periodos .var-preco:not(#_) { font-size: var(--fs-2xs); }
+
+/* Faixa de desgaste em que a skin existe, com o do item em claro. */
+html body main.pagina-item .item-float:not(#_) { display: grid; gap: 4px; max-width: 420px; margin: 4px 0 6px; }
+html body main.pagina-item .item-float-rotulo:not(#_) { color: var(--text-muted); font-size: var(--fs-xs); }
+html body main.pagina-item .item-float-barra:not(#_) { display: block; width: 100%; height: 6px; }
+.item-float-fundo { fill: rgba(255, 255, 255, 0.06); }
+.item-float-trecho { fill: rgba(255, 255, 255, 0.24); }
+.item-float-trecho.atual { fill: #FFFFFF; }
+
+html body.pagina-ranking .linha-7d:not(#_) { display: inline-flex; align-items: center; gap: 10px; }
+html body.pagina-ranking .linha-7d .mini-sparkline:not(#_) { flex: none; width: 72px; height: 24px; color: inherit; }
+html body.pagina-ranking .linha-7d .var-preco:not(#_) { font-size: var(--fs-sm); }
+@media screen and (min-width: 1100px) {
+  html body.pagina-ranking table.tabela-top20:has(.th-7d) thead th:nth-child(2):not(#_):not(#_) { width: 31%; }
+  html body.pagina-ranking table.tabela-top20:has(.th-7d) thead th:nth-child(3):not(#_):not(#_) { width: 13%; }
+  html body.pagina-ranking table.tabela-top20:has(.th-7d) thead th:nth-child(4):not(#_):not(#_) { width: 10%; }
+  html body.pagina-ranking table.tabela-top20:has(.th-7d) thead th:nth-child(5):not(#_):not(#_) { width: 8%; }
+  html body.pagina-ranking table.tabela-top20:has(.th-7d) thead th:nth-child(6):not(#_):not(#_) { width: 13%; }
+  html body.pagina-ranking table.tabela-top20:has(.th-7d) thead th:nth-child(7):not(#_):not(#_) { width: 21%; }
+}
+@media screen and (min-width: 641px) and (max-width: 1099px) {
+  /* Pouca largura: a coluna apertava o nome e a encomenda. */
+  html body.pagina-ranking table.tabela-top20 :is(.th-7d, .celula-7d):not(#_) { display: none; }
+}
+@media screen and (max-width: 640px) {
+  /* Ao lado da encomenda, sem ganhar uma linha. */
+  html body.pagina-ranking table.tabela-top20 tbody tr:has(.celula-7d):not(#_):not(#_) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px auto;
+    grid-template-areas:
+      "item item item hoje"
+      "media notop notop notop"
+      "enc enc dias7 dias7";
+  }
+  html body.pagina-ranking table.tabela-top20 td.celula-7d:not(#_):not(#_) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    grid-area: dias7;
+    gap: 4px;
+    padding: 0;
+  }
+  html body.pagina-ranking table.tabela-top20 td.celula-7d:not(#_):not(#_)::before { margin: 0; padding: 0; }
+  html body.pagina-ranking .linha-7d:not(#_):not(#_) { flex-direction: row; align-items: center; gap: 8px; min-height: 36px; }
+  html body.pagina-ranking .linha-7d .mini-sparkline:not(#_) { width: 54px; }
+}
+@media screen and (max-width: 640px) {
+  /* Caixa com nome comprido: o complemento vai para a linha de baixo. */
+  html body main.pagina-item .resumo-cards.resumo-cards-item > .card-caixa:not(#_):not(#_):not(#_) { flex-wrap: wrap; row-gap: 2px; }
+  html body main.pagina-item .resumo-cards-item > .card-caixa .card-valor:not(#_):not(#_):not(#_) { flex: 1 1 0; text-align: right; }
+  html body main.pagina-item .resumo-cards-item > .card-caixa .card-sub:not(#_):not(#_) { flex: 1 0 100%; margin: 0; text-align: right; }
+}

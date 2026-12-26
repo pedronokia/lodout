@@ -1,0 +1,99 @@
+"""Variação do preço por período, minigráfico do Ranking e faixa de
+desgaste (26/12). Só apresentação: nada disto entra na nota."""
+import re
+import time
+
+import pytest
+
+from lodout.public_site import server, variacao
+
+AGORA = 1_800_000_000.0
+DIA = 86400
+
+
+def _serie(dias, preco=lambda i: 100.0 + i, agora=AGORA):
+    return [{"ts": agora - (dias - i) * DIA, "price": preco(i)} for i in range(dias + 1)]
+
+
+def test_variacao_vai_do_comeco_do_periodo_ao_ultimo_preco():
+    # 40 dias, de 100 a 140; há 7 dias valia 133.
+    assert variacao.variacao_pct(_serie(40), 7, AGORA) == round((140 / 133 - 1) * 100, 1)
+    assert variacao.variacao_pct(_serie(40), 30, AGORA) == round((140 / 110 - 1) * 100, 1)
+
+
+def test_sem_historico_que_cubra_o_periodo_nao_ha_porcentagem():
+    assert variacao.variacao_pct(_serie(40), 90, AGORA) is None
+    assert variacao.variacao_pct(_serie(4), 7, AGORA) is None
+    assert variacao.variacao_pct([], 7, AGORA) is None
+    # O último preço é de 5 dias atrás: não descreve "os últimos 7 dias".
+    assert variacao.variacao_pct(_serie(40, agora=AGORA - 5 * DIA), 7, AGORA) is None
+
+
+def test_faixa_de_desgaste_vem_dos_arquivos_do_jogo():
+    faixa = variacao.faixa_de_desgaste("AK-47 | Redline (Field-Tested)")
+    assert (faixa["min"], faixa["max"]) == (0.1, 0.7)
+    # A Redline não existe Nova de Fábrica: a faixa começa em 0,10.
+    assert [t["desgaste"] for t in faixa["trechos"]] == [
+        "Minimal Wear", "Field-Tested", "Well-Worn", "Battle-Scarred"]
+    assert [t["desgaste"] for t in faixa["trechos"] if t["atual"]] == ["Field-Tested"]
+    st = variacao.faixa_de_desgaste("StatTrak™ AK-47 | Redline (Field-Tested)")
+    assert st == faixa
+
+
+def test_faixa_de_desgaste_de_faca_e_sem_palpite():
+    faca = variacao.faixa_de_desgaste("★ Karambit | Fade (Factory New)")
+    assert (faca["min"], faca["max"]) == (0.0, 0.08)
+    assert variacao.faixa_de_desgaste("★ StatTrak™ Karambit | Fade (Factory New)") == faca
+    for nome in ("Fracture Case", "★ Karambit", "AK-47 | Nao Existe (Field-Tested)"):
+        assert variacao.faixa_de_desgaste(nome) is None
+
+
+@pytest.fixture
+def cliente(monkeypatch):
+    agora = time.time()
+    itens = [{"name": n, "category": "Rifles", "score": s, "price": p, "case_label": "",
+              "breakdown": [], "pump_risk": {"level": "low"}, "volume": 90, "supply": 900}
+             for n, s, p in (("AK-47 | Redline (Field-Tested)", 90, 140.0),
+                             ("AWP | Asiimov (Field-Tested)", 80, 500.0),
+                             ("Fracture Case", 70, 2.0))]
+    monkeypatch.setattr(server.scan_store, "load_last_scan",
+                        lambda *a, **k: {"ts": agora, "results": [dict(i) for i in itens]})
+    fotos = [{"ts": agora - h * 3600,
+              "items": [{"name": i["name"], "score": i["score"], "position": k + 1}
+                        for k, i in enumerate(itens)]} for h in (12, 6, 0)]
+    monkeypatch.setattr(server.ranking, "load_snapshots", lambda *a, **k: fotos)
+    series = {"AK-47 | Redline (Field-Tested)": _serie(40, agora=agora),
+              "AWP | Asiimov (Field-Tested)": _serie(40, lambda i: 600.0 - i, agora)}
+    monkeypatch.setattr(server, "_historico_do_item", lambda n: series.get(n, []))
+    return server.create_app().test_client()
+
+
+def _texto(html):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+
+
+def test_ranking_mostra_a_linha_e_a_porcentagem_de_7_dias(cliente):
+    html = cliente.get("/ranking").get_data(as_text=True)
+    celulas = re.findall(r'<td role="cell" class="celula-7d".*?</td>', html, re.DOTALL)
+    assert len(celulas) == 3
+    assert "mini-sparkline" in celulas[0] and "Subiu 5,3% em 7 dias" in _texto(celulas[0])
+    assert "Caiu 1,2% em 7 dias" in _texto(celulas[1])
+    # Sem preço guardado: traço, nunca 0%.
+    assert "—" in celulas[2] and "%" not in celulas[2]
+
+
+def test_item_mostra_a_mesma_variacao_no_preco_e_no_botao_do_periodo(cliente):
+    html = cliente.get("/item/AK-47%20%7C%20Redline%20(Field-Tested)").get_data(as_text=True)
+    assert "Subiu 5,3% em 7 dias" in _texto(html[html.index("item-var-7d"):][:900])
+    nav = html[html.index('<nav class="item-historico-periodos"'):]
+    nav = nav[:nav.index("</nav>")]
+    assert "Subiu 5,3% em 7 dias" in _texto(nav) and "em 30 dias" in _texto(nav)
+    # 40 dias de histórico não dizem nada sobre 90.
+    assert "em 90 dias" not in _texto(nav)
+    assert "Desgaste desta skin: de 0,10 a 0,70" in _texto(html)
+
+
+def test_variacao_em_ingles(cliente):
+    cliente.set_cookie("pref_idioma", "en")
+    html = cliente.get("/ranking").get_data(as_text=True)
+    assert "Up 5.3% in 7 days" in _texto(html)

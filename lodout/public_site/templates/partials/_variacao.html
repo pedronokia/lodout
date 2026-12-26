@@ -1,0 +1,10 @@
+{#- Variação do preço num período (26/12): seta, porcentagem e, para leitor de
+    tela, a frase inteira. Só descreve o que já aconteceu. -#}
+{% macro variacao(pct, dias, rotulo="", classe="") -%}
+{%- if pct is number -%}
+{%- set _abs = "%.1f"|format(pct|abs) -%}
+{%- set _n = (_abs if idioma == "en" else _abs|replace(".", ",")) ~ "%" -%}
+{%- set _dir = "alta" if pct >= 0.1 else ("baixa" if pct <= -0.1 else "igual") -%}
+<span class="var-preco var-{{ _dir }}{{ ' ' ~ classe if classe else '' }}"><span class="visualmente-oculto">{% if _dir == "alta" %}{{ t('Subiu {pct} em {n} dias', pct=_n, n=dias) }}{% elif _dir == "baixa" %}{{ t('Caiu {pct} em {n} dias', pct=_n, n=dias) }}{% else %}{{ t('Preço igual em {n} dias', n=dias) }}{% endif %}</span><span aria-hidden="true">{% if _dir != "igual" %}<svg class="var-seta" viewBox="0 0 8 6" width="8" height="6"><path d="{{ 'M4 0 8 6H0z' if _dir == 'alta' else 'M4 6 0 0h8z' }}" fill="currentColor"/></svg>{% endif %}{{ _n }}{% if rotulo %} <span class="var-rotulo">{{ rotulo }}</span>{% endif %}</span></span>
+{%- endif -%}
+{%- endmacro %}

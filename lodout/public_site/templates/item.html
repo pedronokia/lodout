@@ -1,4 +1,5 @@
 {% from "partials/_ajuda.html" import ajuda with context %}
+{% from "partials/_variacao.html" import variacao with context %}
 {% from "partials/_icons.html" import icone %}
 {% from "partials/_ui.html" import rotulo %}
 <!doctype html>
@@ -117,6 +118,13 @@
             {% endfor %}
           </ul>
           {% endif %}
+          {% if faixa_desgaste %}
+          {% set _fmin = ('%.2f'|format(faixa_desgaste.min))|replace('.', '.' if idioma == 'en' else ',') %}{% set _fmax = ('%.2f'|format(faixa_desgaste.max))|replace('.', '.' if idioma == 'en' else ',') %}
+          <div class="item-float">
+            <span class="item-float-rotulo">{{ ajuda('float', t('Desgaste desta skin: de {a} a {b}', a=_fmin, b=_fmax), t('O que é este número'), [t('É o float: quanto menor, mais nova a skin.'), t('Pelos arquivos do jogo, esta skin só existe nessa faixa. O trecho claro é o desgaste deste item.')]) }}</span>
+            <svg class="item-float-barra" viewBox="0 0 200 6" width="200" height="6" preserveAspectRatio="none" aria-hidden="true"><rect class="item-float-fundo" width="200" height="6" rx="2"/>{% for tr in faixa_desgaste.trechos %}<rect class="item-float-trecho{{ ' atual' if tr.atual else '' }}" x="{{ tr.x }}" width="{{ tr.w }}" height="6" rx="1"/>{% endfor %}</svg>
+          </div>
+          {% endif %}
           <div class="hero-acoes">
             <a class="botao-primario" href="{{ item.market_url }}" target="_blank" rel="noopener">{{ t('Ver no Mercado da Steam') }} <span aria-hidden="true">→</span></a>
             <button type="button" class="botao-favorito" data-favorito="{{ item.name }}" data-favorito-label="{{ item.name_fmt }}" aria-pressed="false" title="{{ t('Favoritar (fica só neste navegador)') }}" aria-label="{{ t('Favoritar {nome}', nome=item.name_fmt) }}">{{ icone("favorito") }}<span>{{ t('Favoritar') }}</span></button>
@@ -143,6 +151,7 @@
         <div class="card card-preco-steam">
           <span class="card-valor"><span class="preco-valor-unico">{{ item.price_fmt|preco_mono }}</span></span>
           <span class="card-label">{{ t('Último preço na Steam') if sem_anuncio else t('Preço na Steam') }}</span>
+          {% if variacoes[7] is not none and not sem_anuncio %}<span class="card-sub item-var-7d">{{ variacao(variacoes[7], 7, t('em 7 dias')) }}</span>{% endif %}
           {% if preco_coletado_txt %}<span class="card-sub">{{ t('coletado {quando}', quando=preco_coletado_txt|trad) }}</span>{% endif %}
           {% if hist_resumo and hist_resumo.faixa_x is not none and not sem_anuncio %}
           <span class="item-faixa">
@@ -227,7 +236,7 @@
           <h2 class="secao-titulo item-historico-titulo" id="titulo-historico-item">{{ t('Histórico de preço e nota') }}</h2>
           <nav class="item-historico-periodos" aria-label="{{ t('Período do histórico') }}">
             {% for d in (7, 30, 90) %}
-            <a href="{{ url_for('item_detail', name=item.name, periodo=d) }}#historico-item" rel="nofollow"{% if periodo_hist == d %} aria-current="page"{% endif %}>{{ t('{n} dias', n=d) }}</a>
+            <a href="{{ url_for('item_detail', name=item.name, periodo=d) }}#historico-item" rel="nofollow"{% if periodo_hist == d %} aria-current="page"{% endif %}><span>{{ t('{n} dias', n=d) }}</span>{{ variacao(variacoes[d], d) }}</a>
             {% endfor %}
           </nav>
         </div>
@@ -240,7 +249,7 @@
           </div>
           <div class="item-historico-resumo">
             {% if hist_resumo and hist_resumo.preco_min_fmt %}
-            <span class="hist-stat">{{ t('Preço:') }} <strong>{{ hist_resumo.preco_min_fmt }} – {{ hist_resumo.preco_max_fmt }}</strong>{% if hist_resumo.preco_var_pct is not none %} <span class="hist-delta {{ 'delta-positivo' if hist_resumo.preco_var_pct > 0 else ('delta-negativo' if hist_resumo.preco_var_pct < 0 else 'delta-neutro') }}">({{ '%+.1f'|format(hist_resumo.preco_var_pct)|replace('.', '.' if idioma == 'en' else ',') }}%)</span>{% endif %}</span>
+            <span class="hist-stat">{{ t('Preço:') }} <strong>{{ hist_resumo.preco_min_fmt }} – {{ hist_resumo.preco_max_fmt }}</strong>{% if hist_resumo.preco_var_pct is not none and variacoes[periodo_hist] is none %} <span class="hist-delta {{ 'delta-positivo' if hist_resumo.preco_var_pct > 0 else ('delta-negativo' if hist_resumo.preco_var_pct < 0 else 'delta-neutro') }}">({{ '%+.1f'|format(hist_resumo.preco_var_pct)|replace('.', '.' if idioma == 'en' else ',') }}%)</span>{% endif %}</span>
             {% endif %}
             {% if hist_resumo and hist_resumo.nota_min is not none %}
             <span class="hist-stat">{{ t('Nota:') }} <strong>{{ hist_resumo.nota_min }} – {{ hist_resumo.nota_max }}</strong>{% if hist_resumo.nota_delta is not none %} <span class="hist-delta {{ 'delta-positivo' if hist_resumo.nota_delta > 0 else ('delta-negativo' if hist_resumo.nota_delta < 0 else 'delta-neutro') }}">({{ '%+d'|format(hist_resumo.nota_delta) }} pts)</span>{% endif %}</span>

@@ -299,6 +299,17 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   detalhe no Método/Glossário. NÃO corte: "não é previsão", a comissão das
   lojas, o que é guardado (Privacidade), "a encomenda não vence no fim do
   dia" e o aviso de dado faltando. FAQ e Glossário: o JSON-LD repete o texto.
+- **Variação do preço e faixa de desgaste (26/12, pedido do usuário: ver outros
+  sites e aplicar; `public_site/variacao.py`, `partials/_variacao.html`,
+  `tests/test_variacao.py`).** Visto em 26/12: TradingView (porcentagem dentro
+  do botão de cada período), CoinMarketCap (minigráfico de 7 dias na linha),
+  Pricempire e CSFloat (faixa de float), StockX. Item: variação de 7 dias junto
+  do preço e em cada botão 7/30/90; Ranking: coluna "Preço em 7 dias" (some de
+  641 a 1099 px; no celular fica ao lado da encomenda). Tudo sai de
+  `_historico_do_item` (cache em memória, sem rede) e não entra na nota. Sem
+  histórico que cubra o período, não há porcentagem (nunca 0%). A faixa vem de
+  `tradeup_base.json` e, para faca e luva, de `tradeup_raros.json`; fases com
+  faixas diferentes ou item fora da base: não aparece.
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:

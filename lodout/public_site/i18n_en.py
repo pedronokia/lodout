@@ -9,6 +9,17 @@ em skins de Counter-Strike 2, sem prometer lucro. "Nota" é "score";
 from __future__ import annotations
 
 TEXTOS: "dict[str, str]" = {
+    'Subiu {pct} em {n} dias': 'Up {pct} in {n} days',
+    'Caiu {pct} em {n} dias': 'Down {pct} in {n} days',
+    'Preço igual em {n} dias': 'Same price as {n} days ago',
+    'em 7 dias': 'in 7 days',
+    'Desgaste desta skin: de {a} a {b}': 'Wear of this skin: {a} to {b}',
+    'O que é este número': 'What this number is',
+    'É o float: quanto menor, mais nova a skin.': 'It is the float: the lower it is, the newer the skin looks.',
+    'Pelos arquivos do jogo, esta skin só existe nessa faixa. O trecho claro é o desgaste deste item.': 'According to the game files, this skin only exists in this range. The light part is the wear of this item.',
+    'Preço na Steam nos últimos 7 dias': 'Steam price over the last 7 days',
+    'Preço em 7 dias': '7-day price',
+    'Sem preço guardado de 7 dias atrás.': 'No saved price from 7 days ago.',
     # ---- topo, menu da conta, busca rápida
     "Navegação principal": "Main navigation",
     "Navegação principal no celular": "Main navigation on mobile",

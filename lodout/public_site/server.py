@@ -67,6 +67,7 @@ from lodout.public_site import (
     profile_fetcher,
     raridade, rate_limit, reserva,
     scan_progress, user_store, uptime, visits,
+    variacao,
 )
 from lodout.public_site.auth import csrf_token, csrf_valid
 
@@ -1560,6 +1561,8 @@ def create_app() -> Flask:
             "nota_delta": nota_delta,
             "dias_sem_coleta": sum(len(f) for _, f in charts.lacunas_de_coleta(hist_pontos)),
         }
+        # 26/12: variação de cada período, no botão dele e junto do preço.
+        variacoes = {d: variacao.variacao_pct(hist, d) for d in (7, 30, 90)}
         _args_grafico = dict(
             price_formatter=fmt.brl,
             rotulo_preco=i18n.t("Preço"),
@@ -1601,6 +1604,8 @@ def create_app() -> Flask:
             grafico_duplo_compacto=grafico_duplo_compacto,
             n_dias_reserva=n_dias_reserva,
             hist_resumo=hist_resumo,
+            variacoes=variacoes,
+            faixa_desgaste=variacao.faixa_de_desgaste(name),
             preco_max_hist_fmt=preco_max_hist_fmt,
             outros_desgastes=outros_desgastes,
             tabela_desgastes=tabela_desgastes,
@@ -3157,7 +3162,14 @@ def create_app() -> Flask:
                     )
                 )
             )
+            hist_rk = _historico_do_item(it["name"])
+            serie_7d = variacao.serie_do_periodo(hist_rk, 7)
             lista.append({
+                "var_7d": variacao.variacao_pct(hist_rk, 7),
+                "linha_7d": charts.line_chart_svg(
+                    [{"total": p["price"]} for p in serie_7d],
+                    width=72, height=24, padding=2, css_class="mini-sparkline")
+                if len(serie_7d) >= 3 else "",
                 "encomenda": sugestao_enc,
                 "encomenda_nao": nao_enc,
                 "buff163": buff_rk,

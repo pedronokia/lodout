@@ -1,0 +1,86 @@
+"""Variação do preço por período e faixa de desgaste (26/12).
+
+Só apresentação, com dado já guardado: nenhuma consulta de rede e nada disto
+entra na nota. A porcentagem descreve o que já aconteceu; não é previsão.
+"""
+from __future__ import annotations
+
+import time
+
+from lodout import tradeup_base, tradeup_raros
+from lodout.public_site import tradeup
+
+_DIA = 86400.0
+# O último preço precisa ser recente e tem de haver um preço perto do começo
+# do período: com 12 dias de histórico, "90 dias" não teria sentido.
+_FIM_MAX_DIAS = 3.0
+
+
+def _folga(dias: int) -> float:
+    return max(1.5, dias * 0.1)
+
+
+def serie_do_periodo(hist: "list[dict]", dias: int,
+                     agora: "float | None" = None) -> "list[dict]":
+    """Pontos do período, começando no preço mais perto do primeiro dia.
+    [] quando o histórico guardado não cobre o período."""
+    agora = time.time() if agora is None else agora
+    corte = agora - dias * _DIA
+    pontos = sorted(
+        ({"ts": float(p["ts"]), "price": float(p["price"])}
+         for p in hist or [] if p.get("ts") and p.get("price")),
+        key=lambda p: p["ts"])
+    if len(pontos) < 2 or agora - pontos[-1]["ts"] > _FIM_MAX_DIAS * _DIA:
+        return []
+    inicio = min(range(len(pontos)), key=lambda i: abs(pontos[i]["ts"] - corte))
+    if abs(pontos[inicio]["ts"] - corte) > _folga(dias) * _DIA:
+        return []
+    serie = pontos[inicio:]
+    return serie if len(serie) >= 2 else []
+
+
+def variacao_pct(hist: "list[dict]", dias: int,
+                 agora: "float | None" = None) -> "float | None":
+    """Variação em % (escala 0 a 100) do começo do período até o último
+    preço; None sem histórico que cubra o período."""
+    serie = serie_do_periodo(hist, dias, agora)
+    if not serie:
+        return None
+    return round((serie[-1]["price"] / serie[0]["price"] - 1) * 100, 1)
+
+
+def _faixa_da_skin(nome: str) -> "tuple[float, float] | None":
+    base = tradeup_base.nome_base(nome)
+    if not base.startswith("★"):
+        reg = tradeup_base.skin(nome)
+        if reg and reg["float_min"] is not None and reg["float_max"] is not None:
+            return float(reg["float_min"]), float(reg["float_max"])
+        return None
+    # "★ StatTrak™ Karambit | Fade": a estrela vem antes da versão.
+    alvo = base.replace("★ StatTrak™ ", "★ ", 1)
+    faixas = {(float(e[2]), float(e[3]))
+              for lista in (tradeup_raros.carregar().get("listas") or {}).values()
+              for e in lista
+              if e[0] == alvo and e[2] is not None and e[3] is not None}
+    # Fases com faixas diferentes: não dá para dizer uma só.
+    return next(iter(faixas)) if len(faixas) == 1 else None
+
+
+def faixa_de_desgaste(nome: str) -> "dict | None":
+    """Faixa de float em que a skin existe, pelos arquivos do jogo, cortada
+    nos desgastes, com o do item marcado. None sem dado ou sem desgaste."""
+    atual = tradeup.desgaste_do_nome(nome)
+    faixa = _faixa_da_skin(nome) if atual else None
+    if not faixa or faixa[1] <= faixa[0]:
+        return None
+    menor, maior = faixa
+    trechos = []
+    for desgaste, ini, fim in tradeup.DESGASTES:
+        a, b = max(ini, menor), min(fim, maior)
+        if b - a > 1e-9:
+            trechos.append({
+                "desgaste": desgaste, "atual": desgaste == atual,
+                "x": round(a * 200, 1), "w": round(max((b - a) * 200 - 1.5, 1.5), 1)})
+    if not any(t["atual"] for t in trechos):
+        return None
+    return {"min": menor, "max": maior, "trechos": trechos}
