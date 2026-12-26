@@ -12,6 +12,20 @@ TEXTOS: "dict[str, str]" = {
     'Subiu {pct} em {n} dias': 'Up {pct} in {n} days',
     'Caiu {pct} em {n} dias': 'Down {pct} in {n} days',
     'Preço igual em {n} dias': 'Same price as {n} days ago',
+    'O que vem na caixa': "What's in this case",
+    'De cada 5 aberturas, cerca de 4 dão uma skin de Nível Militar. Hoje elas custam de {a} a {b}.': 'About 4 in every 5 openings give a Mil-Spec skin. Today they cost {a} to {b}.',
+    'De cada 5 aberturas, cerca de 4 dão uma skin de Nível Militar.': 'About 4 in every 5 openings give a Mil-Spec skin.',
+    '{n} skin': '{n} skin',
+    '{n} skins': '{n} skins',
+    'Faca': 'Knife',
+    'Luva': 'Gloves',
+    'Faca ou luva': 'Knife or gloves',
+    'Chances oficiais, divulgadas pela operadora do jogo na China. Skins da mesma raridade têm chance igual; quando a caixa dá StatTrak™, é 1 em 10. O preço vai do desgaste mais barato ao mais caro, sem StatTrak™.': "Official odds, published by the game's operator in China. Skins of the same rarity have equal odds; when the case can give StatTrak™, it is 1 in 10. The price goes from the cheapest wear to the most expensive, without StatTrak™.",
+    'Para abrir é preciso uma chave, vendida à parte.': 'Opening it takes a key, sold separately.',
+    'Comece por uma destas': 'Start with one of these',
+    'Comparar Top {n} de hoje': "Compare today's Top {n}",
+    'As {n} caixas mais vendidas do dia': 'The {n} best-selling cases of the day',
+    'A mesma skin em {n} desgastes': 'The same skin in {n} wears',
     'em 7 dias': 'in 7 days',
     'Desgaste desta skin: de {a} a {b}': 'Wear of this skin: {a} to {b}',
     'O que é este número': 'What this number is',
@@ -1397,6 +1411,7 @@ _PROGRESSO = {"itens": "items", "vendas": "sales", "bordas": "borders", "dias": 
 
 
 PADROES: "list[tuple[str, object]]" = [
+    (r"(\d+) em (\d+)", "{0} in {1}"),
     # /avaliar
     (r"de (\\d+) itens", "of {0} items"),
     (r"\u2014", "|"),

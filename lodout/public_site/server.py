@@ -58,7 +58,7 @@ def localize_name(nome: str) -> str:
     caixa) ou, com a visita em inglês, o nome original do Mercado."""
     return (nome or "") if i18n.ingles() else _localize_name_pt(nome)
 from lodout.public_site import (
-    afiliados, aquecimento, backtest_diario, buscas, catalogo, changelog, charts, db_backup,
+    afiliados, aquecimento, backtest_diario, buscas, caixa_conteudo, catalogo, changelog, charts, db_backup,
     discord_notify, encomenda,
     erro_stats, estaticos_minificados, fmt, guias, i18n, icon_cache, latencia,
     leituras_inventario,
@@ -826,6 +826,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["nome_pt"] = localize_name
     app.jinja_env.filters["data_extenso"] = _data_extenso
     app.jinja_env.filters["reais"] = fmt.reais
+    app.jinja_env.filters["brl"] = fmt.brl
     app.jinja_env.filters["pct1"] = fmt.pct
     app.jinja_env.filters["idade_ts"] = scan_store.idade_txt
 
@@ -1606,6 +1607,7 @@ def create_app() -> Flask:
             hist_resumo=hist_resumo,
             variacoes=variacoes,
             faixa_desgaste=variacao.faixa_de_desgaste(name),
+            caixa_conteudo=caixa_conteudo.conteudo(name),
             preco_max_hist_fmt=preco_max_hist_fmt,
             outros_desgastes=outros_desgastes,
             tabela_desgastes=tabela_desgastes,
@@ -1888,12 +1890,7 @@ def create_app() -> Flask:
                 })
             opcoes_comparar.sort(key=lambda x: x["name_fmt"].lower())
 
-        top3_nomes: list[str] = []
-        if not itens and resultados:
-            top3 = _candidatos_filtrados(
-                scan, com_historico=False, com_icone=False, formatar=False,
-                dedup_skin=True, completos_primeiro=True)[:3]
-            top3_nomes = [c["name"] for c in top3 if c.get("name")]
+        prontas = _comparacoes_prontas(scan) if not itens and resultados else []
 
         # Idade da coleta na frase do topo (auditoria 29/11: dizia só "da
         # última coleta", sem quando).
@@ -1904,7 +1901,7 @@ def create_app() -> Flask:
             tem_melhor_loja=tem_melhor_loja,
             nomes_atuais=nomes_escolhidos,
             opcoes_comparar=opcoes_comparar,
-            top3_nomes=top3_nomes,
+            prontas=prontas,
             erro_adicionar=erro_adicionar,
             idade_coleta=scan_store.idade_txt(scan["ts"]) if scan and scan.get("ts") else None,
             parceiros_compra=afiliados.ativos(),
@@ -2471,6 +2468,10 @@ def create_app() -> Flask:
         _enriquecer_formatacao(caixas)
         _enriquecer_com_icone(caixas)
         for cx in caixas:
+            # Só caixas de armas e terminais: ler o histórico dos ~130
+            # pacotes a cada visita pesaria na VM.
+            if cx["caixa_status"] != "outra":
+                cx["var_7d"] = variacao.variacao_pct(_historico_do_item(cx["name"]), 7)
             cx["empate_fmt"] = (
                 fmt.reais(portfolio.break_even_price(cx["price"]))
                 if cx.get("price") else None
@@ -6239,6 +6240,41 @@ def _skin_base(nome: str) -> str:
 
 _CONTEUDO_CAIXAS: "dict[str, frozenset] | None" = None
 _CONTEUDO_CAIXAS_LOCK = threading.Lock()
+
+
+def _comparacoes_prontas(scan: dict) -> "list[dict]":
+    """Até 3 comparações para quem abre /comparar sem item (26/12): o Top 3,
+    as caixas com mais vendas no dia e uma skin do Top em desgastes
+    diferentes. Só itens com nota, os mesmos da lista."""
+    cands = _candidatos_filtrados(
+        scan, com_historico=False, com_icone=False, formatar=False,
+        dedup_skin=True, completos_primeiro=True)
+    todos = _candidatos_filtrados(
+        scan, com_historico=False, com_icone=False, formatar=False)
+    grupos = [("Comparar Top {n} de hoje", cands[:3])]
+    caixas = [c for c in todos if c.get("volume") and cases.is_container(c["name"])
+              and _skins_da_caixa(c["name"])]
+    caixas.sort(key=lambda c: -c["volume"])
+    grupos.append(("As {n} caixas mais vendidas do dia", caixas[:3]))
+    for topo in cands:
+        if cases.is_container(topo["name"]) or " (" not in topo["name"]:
+            continue
+        base = topo["name"].rsplit(" (", 1)[0]
+        irmas = [c for c in todos if c["name"].rsplit(" (", 1)[0] == base]
+        if len(irmas) >= 2:
+            grupos.append(("A mesma skin em {n} desgastes",
+                           sorted(irmas, key=lambda c: -(c.get("price") or 0))[:3]))
+            break
+    prontas = []
+    for titulo, itens in grupos:
+        if len(itens) < 2:
+            continue
+        copia = [dict(c) for c in itens]
+        _enriquecer_formatacao(copia)
+        _enriquecer_com_icone(copia)
+        prontas.append({"titulo": titulo, "nomes": [c["name"] for c in copia],
+                        "itens": copia})
+    return prontas
 
 
 def _skins_da_caixa(nome_caixa: str) -> "frozenset | None":

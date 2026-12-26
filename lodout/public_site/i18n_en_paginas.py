@@ -256,7 +256,6 @@ TEXTOS = {
     'Ver {nome} em {loja}': 'See {nome} at {loja}',
     'Links de parceiros: o Lodout pode receber comissão, sem custo para você e sem mudar a nota.': 'Partner links: Lodout may earn a commission, at no cost to you and without changing the score.',
     'Nenhum item selecionado. Busque acima ou use “Comparar” na página de um item da <a href="{v1}">lista</a>.': 'No item selected. Search above or use “Compare” on the page of an item from the <a href="{v1}">list</a>.',
-    '<a class="botao-secundario comparar-btn-top3" href="{v1}">Comparar Top {v2} de hoje</a>': '<a class="botao-secundario comparar-btn-top3" href="{v1}">Compare today\'s Top {v2}</a>',
     'API': 'API',
     'A mesma lista da página inicial, em JSON.': 'The same list as the home page, in JSON.',
     'GET /api/recommendations': 'GET /api/recommendations',

@@ -6,6 +6,7 @@
     selo "sem nota ainda", nunca um número inventado. O `caller()` traz a
     linha de meta, que muda entre caixas e cápsulas. -#}
 {% from "partials/_ajuda.html" import ajuda with context %}
+{% from "partials/_variacao.html" import variacao with context %}
 {% macro linha_container(c, status, nome_busca, ano, eager=false) -%}
 <li class="card guia-item-linha linha-container{{ ' ' ~ c.raridade_classe if c.raridade_classe else '' }}{{ c.raridade_classe|raridade_basico(c.name) if c.raridade_classe else '' }}"
     data-caixa-status="{{ status }}"
@@ -32,6 +33,7 @@
       t('Empate {preco}: o menor preço de revenda que cobre a taxa de 15% da Steam.', preco=c.empate_fmt) if c.empate_fmt else '',
       (t('Ref. global {preco}: preço num mercado fora da Steam.', preco=c.ref_buff163.preco_txt) ~ ((' ' ~ t('A Steam está {n}% acima.', n=c.ref_buff163.steam_premio_pct|round|int) if c.ref_buff163.steam_premio_pct > 0 else ' ' ~ t('A Steam está {n}% abaixo.', n=c.ref_buff163.steam_premio_pct|abs|round|int)) if c.ref_buff163.steam_premio_pct else '')) if c.ref_buff163 else '',
       t('{n} das {m} skins desta caixa (pelos arquivos do jogo) estão na coleta do Lodout.', n=c.caixa_skins_n, m=c.caixa_skins_total) if c.caixa_skins_total else '']) }}{% else %}{{ c.price_fmt }}{% endif %}</span>
+    {% if c.var_7d is number %}{{ variacao(c.var_7d, 7, t('em 7 dias')) }}{% endif %}
     {% if c.melhor_loja %}<a class="cartao-item-desconto-loja" href="{{ c.melhor_loja.url_calc }}" title="{{ t('Simular taxas e margem na calculadora') }}">−{{ c.melhor_loja.desconto_int }}% {{ c.melhor_loja.loja_nome }}</a>{% endif %}
   </span>
   <span class="linha-container-nota">

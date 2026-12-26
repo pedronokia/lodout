@@ -60,28 +60,6 @@
       </div>
     </header>
 
-    <section class="caixas-resumo" aria-label="{{ t('Resumo das caixas') }}">
-      <div class="caixas-kpi">
-        <span class="caixas-kpi-rotulo">{{ t('Caixas e pacotes hoje') if total_outras else t('Total hoje') }}</span>
-        <strong class="caixas-kpi-val">{{ total_caixas }}</strong>
-      </div>
-      <div class="caixas-kpi">
-        <span class="caixas-kpi-rotulo">{{ t('Ainda saem') }}</span>
-        <strong class="caixas-kpi-val caixas-kpi-ativa">{{ total_ativas }}</strong>
-      </div>
-      <div class="caixas-kpi">
-        <span class="caixas-kpi-rotulo">{{ t('Descontinuadas') }}</span>
-        <strong class="caixas-kpi-val">{{ total_descontinuadas }}</strong>
-      </div>
-      {% if total_outras %}
-      <div class="caixas-kpi">
-        <span class="caixas-kpi-rotulo">{{ t('Outros pacotes') }}</span>
-        <strong class="caixas-kpi-val">{{ total_outras }}</strong>
-      </div>
-      {% endif %}
-    </section>
-    {% if total_outras %}<p class="caixas-nota-outros texto-suave">{{ t('São {total}: {armas} caixas de armas e terminais ({ativas} ainda saem no jogo, {desc} descontinuadas) e {outras} outros pacotes.', total=total_caixas, armas=total_ativas + total_descontinuadas, ativas=total_ativas, desc=total_descontinuadas, outras=total_outras) }}</p>{% endif %}
-
     <section class="caixas-controles" aria-label="{{ t('Filtrar e ordenar caixas') }}">
       <div class="caixas-abas" role="group" aria-label="{{ t('Filtrar por status do drop') }}">
         <button type="button" class="caixas-aba caixas-aba-ativa" data-filtro-status="todas" aria-pressed="true">{{ t('Todas') }} <span class="caixas-aba-n">{{ total_caixas }}</span></button>

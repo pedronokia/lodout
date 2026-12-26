@@ -325,6 +325,20 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   "Qualquer". Skinport está em português de Portugal: não serve de modelo. O
   motivo "Desconto curto em skin líquida" é reescrito só na exibição
   (`i18n._JARGAO`); `signals` e a nota não mudam.
+- **Conteúdo e chances das caixas (26/12, pedido do usuário: comparar com outros
+  sites; `public_site/caixa_conteudo.py`, `partials/_caixa_conteudo.html`,
+  `tests/test_caixa_conteudo.py`).** Vistos em 26/12: CSROI, CS2Hype, CaseCalculator,
+  SteamAnalyst, TradeUpSpy. Chances = comunicado oficial da operadora do jogo na
+  China (csgo.com.cn/news/gamebroad/20170911/206155.shtml, lido em 26/12): 79,923 /
+  15,985 / 3,197 / 0,639 / 0,256%, mesma raridade = chance igual, StatTrak™ 1 em
+  10. Só caixas de armas (42): terminais e pacotes têm outra tabela no mesmo
+  comunicado. NÃO publicamos "retorno médio de abrir" como os outros: a divisão
+  por desgaste e o preço da chave em reais não têm fonte oficial. Preços do
+  catálogo (até 30 dias), sem rede e fora da nota. `/caixas`
+  perdeu o quadro de números (repetia as abas; `/capsulas` mantém o dela, protegido
+  por teste); a variação de 7 dias só sai em
+  caixas de armas e terminais (custo na VM). `/comparar` sem item mostra
+  `_comparacoes_prontas`.
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:

@@ -1,0 +1,33 @@
+{#- O que vem na caixa (26/12): chance oficial de cada raridade, skins e o
+    preço de hoje de cada uma. Só exibição; nada disto entra na nota. -#}
+{% macro faixa_preco(a, b) %}{% if a is not none %}{{ a|brl }}{% if b and b != a %} – {{ b|brl }}{% endif %}{% else %}{{ t('sem preço') }}{% endif %}{% endmacro %}
+{% macro pct_chance(c) %}{% set _p = ('%.1f'|format(c)) if c >= 1 else ('%.2f'|format(c)) %}{{ _p if idioma == 'en' else _p|replace('.', ',') }}%{% endmacro %}
+<section class="card caixa-conteudo" id="o-que-vem" aria-labelledby="titulo-o-que-vem">
+  <h2 class="caixa-conteudo-titulo" id="titulo-o-que-vem">{{ t('O que vem na caixa') }}</h2>
+  {% set _comum = caixa_conteudo.grupos[0] %}
+  <p class="caixa-conteudo-resumo">{% if _comum.min is not none %}{{ t('De cada 5 aberturas, cerca de 4 dão uma skin de Nível Militar. Hoje elas custam de {a} a {b}.', a=_comum.min|brl, b=_comum.max|brl) }}{% else %}{{ t('De cada 5 aberturas, cerca de 4 dão uma skin de Nível Militar.') }}{% endif %}</p>
+  <div class="caixa-grupos">
+    {% for g in caixa_conteudo.grupos %}
+    {% set _nome_g = g.nome|raridade_tu if g.arma else t(g.nome) %}
+    <details class="caixa-grupo {{ g.classe }}" name="caixa-conteudo">
+      <summary>
+        <span class="caixa-grupo-nome">{{ _nome_g }} <span class="caixa-grupo-n">{{ tn('{n} skin', '{n} skins', g['itens']|length) }}</span></span>
+        <span class="caixa-grupo-chance"><strong>{{ pct_chance(g.chance) }}</strong> <span>{{ g.um_em|trad }}</span></span>
+        <span class="caixa-grupo-preco">{{ faixa_preco(g.min, g.max) }}</span>
+      </summary>
+      <ul class="caixa-skins">
+        {% for s in g['itens'] %}
+        <li class="caixa-skin">
+          <span class="caixa-skin-img" aria-hidden="true">{% if s.icon %}<img src="{{ url_for('icone_cache', hash_icone=s.icon, v=3)|icone_mini }}" alt="" width="56" height="42" loading="lazy" decoding="async">{% endif %}</span>
+          <span class="caixa-skin-texto">
+            {% if s.link %}<a href="{{ url_for('item_detail', name=s.link) }}" translate="no">{{ s.nome }}</a>{% else %}<span translate="no">{{ s.nome }}</span>{% endif %}
+            <span class="caixa-skin-preco">{{ faixa_preco(s.min, s.max) }}</span>
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+  </div>
+  <p class="caixa-conteudo-nota">{{ t('Chances oficiais, divulgadas pela operadora do jogo na China. Skins da mesma raridade têm chance igual; quando a caixa dá StatTrak™, é 1 em 10. O preço vai do desgaste mais barato ao mais caro, sem StatTrak™.') }} {{ t('Para abrir é preciso uma chave, vendida à parte.') }}</p>
+</section>

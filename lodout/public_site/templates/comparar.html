@@ -205,12 +205,21 @@
     {% else %}
       <div class="status status-vazio comparar-vazio-bloco">
         <p>{{ th('Nenhum item selecionado. Busque acima ou use “Comparar” na página de um item da <a href="{v1}">lista</a>.', v1=url_for('index')) }}</p>
-        {% if top3_nomes and top3_nomes|length >= 2 %}
-        <p class="comparar-vazio-acoes">
-          {{ th('<a class="botao-secundario comparar-btn-top3" href="{v1}">Comparar Top {v2} de hoje</a>', v1=url_for('comparar', nomes=top3_nomes|join(',')), v2=top3_nomes|length) }}
-        </p>
-        {% endif %}
       </div>
+      {% if prontas %}
+      <section class="comparar-prontas" aria-labelledby="titulo-comparar-prontas">
+        <h2 id="titulo-comparar-prontas">{{ t('Comece por uma destas') }}</h2>
+        <div class="comparar-prontas-grade">
+          {% for p in prontas %}
+          <a class="card comparar-pronta" href="{{ url_for('comparar', nomes=p.nomes|join(',')) }}">
+            <span class="comparar-pronta-imgs" aria-hidden="true">{% for it in p['itens'] %}<span class="comparar-pronta-img{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}">{% if it.icon_url %}<img src="{{ it.icon_url|icone_mini }}" srcset="{{ it.icon_url|icone_mini }} 1x, {{ it.icon_url }} 2x" alt="" width="72" height="54" decoding="async">{% endif %}</span>{% endfor %}</span>
+            <strong class="comparar-pronta-titulo">{{ t(p.titulo, n=p.nomes|length) }}</strong>
+            <span class="comparar-pronta-itens">{% for it in p['itens'] %}<span translate="no">{{ it.name_fmt }}</span>{% endfor %}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
     {% endif %}
   </main>
 

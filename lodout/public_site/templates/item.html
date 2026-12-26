@@ -80,7 +80,7 @@
     <p class="item-voltar-wrap"><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a></p>
 
     {% set loja_barata = (parceiros_compra or [])|selectattr("preco_reais", "defined")|first %}
-    {% set _rar_txt = (item.raridade_titulo|trad).split(': ', 1)[-1].split(' (')[0].split(' —')[0] if item.raridade_titulo else none %}
+    {% set _rar_txt = (item.raridade_classe|raridade_titulo_exibido(item.raridade_titulo, item.name)|trad).split(': ', 1)[-1].split(' (')[0].split(' —')[0] if item.raridade_titulo else none %}
 
     {# ── 1. HERO UNIFICADO + DESGASTES + BARRA DE DECISÃO (1ª dobra) ── #}
     <section class="hero-base hero-side hero-item item-hero-unificado pagina-texto pagina-item{{ ' ' ~ item.raridade_classe if item.raridade_classe else '' }}" aria-labelledby="titulo-principal-item">
@@ -316,6 +316,8 @@
         {% endif %}
       </section>
     </div>
+
+    {% if caixa_conteudo %}{% include "partials/_caixa_conteudo.html" %}{% endif %}
 
     {% include "partials/_na_sua_conta.html" %}
 
