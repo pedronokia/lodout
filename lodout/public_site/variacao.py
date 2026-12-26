@@ -6,6 +6,7 @@ entra na nota. A porcentagem descreve o que já aconteceu; não é previsão.
 from __future__ import annotations
 
 import time
+from datetime import datetime
 
 from lodout import tradeup_base, tradeup_raros
 from lodout.public_site import tradeup
@@ -20,6 +21,18 @@ def _folga(dias: int) -> float:
     return max(1.5, dias * 0.1)
 
 
+def _ts(valor) -> "float | None":
+    """Hora em segundos; registros antigos guardam a data por extenso."""
+    try:
+        return float(valor)
+    except (TypeError, ValueError):
+        pass
+    try:
+        return datetime.fromisoformat(str(valor).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
 def serie_do_periodo(hist: "list[dict]", dias: int,
                      agora: "float | None" = None) -> "list[dict]":
     """Pontos do período, começando no preço mais perto do primeiro dia.
@@ -27,8 +40,8 @@ def serie_do_periodo(hist: "list[dict]", dias: int,
     agora = time.time() if agora is None else agora
     corte = agora - dias * _DIA
     pontos = sorted(
-        ({"ts": float(p["ts"]), "price": float(p["price"])}
-         for p in hist or [] if p.get("ts") and p.get("price")),
+        ({"ts": _ts(p.get("ts")), "price": float(p["price"])}
+         for p in hist or [] if _ts(p.get("ts")) and p.get("price")),
         key=lambda p: p["ts"])
     if len(pontos) < 2 or agora - pontos[-1]["ts"] > _FIM_MAX_DIAS * _DIA:
         return []

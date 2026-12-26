@@ -12,6 +12,7 @@ ENTRADAS = [
         "titulo": "Explicações e números do item com cara nova",
         "itens": [
             "Visual novo no site inteiro: saíram as caixas e molduras, e as listas viraram linhas simples, como num site de cotações. Preço e nota ficaram em destaque. Nada mudou nos dados, na nota ou na ordem.",
+            "Página do item: o gráfico ficou mais alto e marca o preço mais recente no eixo. Ao lado dele ficam o porquê da nota, as contas do preço e o movimento do dia.",
             "Explicações: as frases que explicam alguma coisa agora têm uma setinha no lugar do sublinhado pontilhado. No celular, a explicação sobe da parte de baixo da tela.",
             "Página do item: uma barra mostra onde o preço de hoje está entre o menor e o maior do período do gráfico.",
             "Página do item: o empate com a taxa, o empate na encomenda e a referência global viraram uma lista, cada um com a própria explicação.",
@@ -29,6 +30,7 @@ ENTRADAS = [
         "titulo_en": "New look for explanations and item numbers",
         "itens_en": [
             "New look across the whole site: boxes and frames are gone, and lists became simple rows, like on a market quotes site. Price and score stand out. Nothing changed in the data, the score or the order.",
+            "Item page: the chart is taller and marks the latest price on the axis. Next to it are the reasons for the score, the price math and the day's activity.",
             "Explanations: phrases that explain something now have a small arrow instead of a dotted underline. On mobile, the explanation slides up from the bottom of the screen.",
             "Item page: a bar shows where today's price sits between the lowest and highest in the chart period.",
             "Item page: break-even with the fee, break-even on a buy order and the global reference are now a list, each with its own explanation.",

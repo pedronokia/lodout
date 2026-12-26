@@ -39139,7 +39139,7 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   }
 
   @media screen and (min-width: 1000px) and (max-width: 1199px) {
-    & .hero-acoes .botao-primario { margin-right: 60%; }
+    & .hero-acoes .botao-primario { flex: 0 0 auto; margin-right: calc(100% - 230px); white-space: nowrap; }
   }
 
   @media screen and (min-width: 1200px) and (max-width: 1399px) {
@@ -39203,5 +39203,25 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & .resumo-cards-item > .card { padding-inline: 0 !important; }
     & .item-contas > .item-conta { padding-inline: 0; }
     & .item-veja-grid { gap: 20px 14px; }
+  }
+
+  /* Leitura de cotação (26/12): o gráfico manda na página do item e a
+     coluna ao lado traz o porquê, as contas em linhas e o movimento do dia. */
+  & .item-grid-principal { align-items: start; margin-bottom: 40px; }
+  & .item-grid-principal > .item-lateral { display: grid; gap: 28px; min-width: 0; }
+  & .item-lateral > .card { margin: 0; }
+  & .item-lateral .item-contas { grid-template-columns: minmax(0, 1fr); margin: 0; border: 0; border-top: 1px solid var(--fio); }
+  & .item-lateral .item-contas > .item-conta { padding: 13px 0; border: 0; border-bottom: 1px solid var(--fio); }
+  & .item-lateral .item-avisos-compactos { margin: 0; padding: 0; border: 0; }
+  & .grafico-duplo-atual-linha { stroke: var(--text-muted); stroke-width: 1px; stroke-dasharray: 1 4; vector-effect: non-scaling-stroke; }
+  & .grafico-duplo-atual-ponto, & .grafico-duplo-atual-fundo { fill: var(--text-bright); }
+  & .grafico-duplo .grafico-duplo-atual-texto { fill: var(--bg); stroke: none; font-weight: 700; }
+
+  /* Destaque da home lido como cotação */
+  & .home-abertura-skin-cotacao { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 10px; margin-top: 6px; }
+  & .home-cotacao-preco { color: var(--text-bright); font-size: var(--fs-xl); font-weight: 700; line-height: 1.15; }
+  @media screen and (max-width: 899px) {
+    & .home-abertura-skin-cotacao { justify-content: flex-start; margin-top: 2px; }
+    & .home-cotacao-preco { font-size: var(--fs-titulo); }
   }
 }

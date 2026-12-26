@@ -1313,6 +1313,10 @@ def create_app() -> Flask:
                     c is not destaque_hero for c in candidatos_pagina):
                 _enriquecer_formatacao([destaque_hero])
                 _enriquecer_com_icone([destaque_hero])
+        # 26/12: o destaque é lido como cotação: preço, variação de 7 dias
+        # (histórico guardado, sem rede; sem período coberto, não aparece).
+        destaque_var_7d = (variacao.variacao_pct(_historico_do_item(destaque_hero["name"]), 7)
+                           if destaque_hero is not None else None)
         # Página de entrada (22/12, pedido do dono): na visão principal a
         # home abre com as duas ferramentas e o Top 20 de hoje, antes do
         # catálogo. O Top 20 são os 20 primeiros da MESMA lista (mesma
@@ -1348,6 +1352,7 @@ def create_app() -> Flask:
             "index.html",
             candidatos=candidatos_pagina,
             destaque_hero=destaque_hero,
+            destaque_var_7d=destaque_var_7d,
             top_hoje=top_hoje,
             top_skins=top_skins,
             top_caixas=top_caixas,
@@ -1577,7 +1582,7 @@ def create_app() -> Flask:
         )
         # A calha do eixo é medida para o maior texto que o CSS dá ao
         # gráfico largo (12 unidades, de 901 a 1099 px de tela; D4, 22/12).
-        grafico_duplo_svg = charts.dual_history_chart_svg(hist_pontos, fonte_eixo=12.0, **_args_grafico)
+        grafico_duplo_svg = charts.dual_history_chart_svg(hist_pontos, height=270, fonte_eixo=12.0, **_args_grafico)
         # Celular (13/12): o desenho de 640 encolhia para ~110 px de altura a
         # 390 px, com o texto do eixo do tamanho de um título. A versão
         # compacta tem a proporção da tela do celular, 3 datas e texto na

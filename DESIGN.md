@@ -341,6 +341,10 @@ texto com ponto. A raridade é uma linha de 2 px sob a imagem. Nas listas a nota
 preço é o maior número do resumo do item. Dourado só na marca e na ação
 principal.
 
+Leitura de cotação: no item, o gráfico ocupa a coluna larga e marca o preço
+mais recente numa etiqueta clara no eixo, com linha pontilhada; a coluna ao
+lado traz porquê, contas e movimento do dia em linhas com fio.
+
 ## Do's and Don'ts
 
 ### Do:

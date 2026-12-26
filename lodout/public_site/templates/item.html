@@ -190,31 +190,14 @@
         </div>
       </section>
 
-      {% if preco_empate or ref_buff163 %}
-      {# Contas do preço (26/12): cada número com o próprio nome, que explica. #}
-      <dl class="item-contas" aria-label="{{ t('Contas do preço') }}">
-        {% if preco_empate %}
-        <div class="item-conta card-empate-steam"><dt>{{ ajuda('empate', t('Empate com a taxa'), t('Empate com a taxa'), [t('O preço mínimo na revenda para cobrir a taxa de {n}% da Steam.', n=taxa_steam_pct|string|trad)]) }}</dt><dd>{{ preco_empate }}</dd></div>
-        {% if preco_empate_encomenda %}
-        <div class="item-conta"><dt>{{ ajuda('empate-enc', t('Empate na encomenda'), t('Empate na encomenda'), [t('O empate de quem compra pelo valor da maior encomenda.')]) }}</dt><dd>{{ preco_empate_encomenda }}</dd></div>
-        {% endif %}
-        {% endif %}
-        {% if ref_buff163 %}
-        <div class="item-conta card-ref-buff163"><dt>{{ ajuda('ref-global', t('Ref. global'), t('Ref. global'), [t('Preço num mercado fora da Steam, visto {quando}. Não altera a nota.', quando=ref_buff163.idade|trad)]) }}</dt><dd>{{ ref_buff163.preco_txt }}{% if moeda_atual != 'USD' %} <span class="item-conta-sub">{{ ref_buff163.preco_usd_txt }}</span>{% endif %}{% if ref_buff163.steam_premio_pct is not none %} <span class="item-conta-sub{{ ' card-ref-buff-ok' if ref_buff163.steam_premio_pct <= 12 else '' }}">Steam {{ ('+' ~ ref_buff163.steam_premio_pct) if ref_buff163.steam_premio_pct > 0 else ref_buff163.steam_premio_pct }}%</span>{% endif %}</dd></div>
-        {% endif %}
-      </dl>
-      {% endif %}
       {% include "partials/_sem_anuncio.html" %}
-      {% if item.dado_frases or negociacao or item.fila_guardada_ts or item.fora_da_fonte or item.mantido_do_ciclo_anterior %}
+      {% if item.dado_frases or item.fila_guardada_ts or item.fora_da_fonte or item.mantido_do_ciclo_anterior %}
       <div class="item-avisos-compactos">
         {% if item.dado_frases %}
         <div class="card-coleta card-dado-nota{{ ' card-dado-nota-parcial' if item.nota_parcial and not item.confianca_baixa else '' }}" id="dado-da-nota">
           <p class="card-dado-nota-titulo">{% if item.confianca_baixa %}{{ icone("dado-limitado") }}{{ t('Dado limitado') }}{% else %}{{ t('Nota parcial') }}{% endif %}</p>
           {% for frase in item.dado_frases %}<p class="card-dado-nota-frase">{{ frase|trad }}</p>{% endfor %}
         </div>
-        {% endif %}
-        {% if negociacao %}
-        {% if negociacao.contraste %}<div class="aviso-caixa aviso-atencao card-negociacao-aviso"><span class="aviso-caixa-icone" aria-hidden="true">{{ icone("aviso") }}</span>{% endif %}<p class="card-coleta card-negociacao">{% if negociacao.contraste %}<a class="negociacao-contraste" href="{{ url_for('glossario') }}#termo-fila-grande">{{ t('Fila grande e pouca venda.') }}</a> {% endif %}{% for trecho, termo in negociacao.partes %}{% if termo %}<a class="negociacao-termo" href="{{ url_for('glossario') }}#{{ termo }}">{{ trecho|trad }}</a>{% else %}{{ trecho|trad }}{% endif %}{% endfor %}</p>{% if negociacao.contraste %}</div>{% endif %}
         {% endif %}
         {% if item.fila_guardada_ts %}
         <p class="card-coleta">{{ t('Preço de hoje. Encomendas de {quando}; vendas pela média de 7 dias.', quando=item.fila_guardada_ts|idade_ts|trad) }}</p>
@@ -228,7 +211,9 @@
       {% endif %}
     </section>
 
-    {# ── 2. GRÁFICO (65%) + POR QUÊ DA NOTA (35%) LADO A LADO ── #}
+    {# ── 2. GRÁFICO + COLUNA DE LEITURA (26/12): por quê, contas do preço em
+       linhas e o movimento do dia. O aviso de dado faltando fica em cima, logo
+       abaixo da nota (decisão de 11/12). ── #}
     {% if sem_anuncio %}{% include "partials/_onde_comprar.html" %}{% endif %}
     <div class="item-grid-principal">
       <section class="card item-historico-card" id="historico-item" aria-labelledby="titulo-historico-item">
@@ -276,6 +261,7 @@
         {% endif %}
       </section>
 
+      <div class="item-lateral">
       <section class="card item-porque-card" aria-labelledby="por-que">
         <h2 class="secao-titulo item-porque-titulo" id="por-que">{{ t('Por quê') }}</h2>
         {% if not item.breakdown and item.nota_soma is none %}
@@ -315,6 +301,28 @@
         {% endif %}
         {% endif %}
       </section>
+      {% if preco_empate or ref_buff163 %}
+      {# Contas do preço (26/12): cada número com o próprio nome, que explica. #}
+      <dl class="item-contas" aria-label="{{ t('Contas do preço') }}">
+        {% if preco_empate %}
+        <div class="item-conta card-empate-steam"><dt>{{ ajuda('empate', t('Empate com a taxa'), t('Empate com a taxa'), [t('O preço mínimo na revenda para cobrir a taxa de {n}% da Steam.', n=taxa_steam_pct|string|trad)]) }}</dt><dd>{{ preco_empate }}</dd></div>
+        {% if preco_empate_encomenda %}
+        <div class="item-conta"><dt>{{ ajuda('empate-enc', t('Empate na encomenda'), t('Empate na encomenda'), [t('O empate de quem compra pelo valor da maior encomenda.')]) }}</dt><dd>{{ preco_empate_encomenda }}</dd></div>
+        {% endif %}
+        {% endif %}
+        {% if ref_buff163 %}
+        <div class="item-conta card-ref-buff163"><dt>{{ ajuda('ref-global', t('Ref. global'), t('Ref. global'), [t('Preço num mercado fora da Steam, visto {quando}. Não altera a nota.', quando=ref_buff163.idade|trad)]) }}</dt><dd>{{ ref_buff163.preco_txt }}{% if moeda_atual != 'USD' %} <span class="item-conta-sub">{{ ref_buff163.preco_usd_txt }}</span>{% endif %}{% if ref_buff163.steam_premio_pct is not none %} <span class="item-conta-sub{{ ' card-ref-buff-ok' if ref_buff163.steam_premio_pct <= 12 else '' }}">Steam {{ ('+' ~ ref_buff163.steam_premio_pct) if ref_buff163.steam_premio_pct > 0 else ref_buff163.steam_premio_pct }}%</span>{% endif %}</dd></div>
+        {% endif %}
+      </dl>
+      {% endif %}
+      {% if negociacao %}
+      <div class="item-avisos-compactos">
+        {% if negociacao %}
+        {% if negociacao.contraste %}<div class="aviso-caixa aviso-atencao card-negociacao-aviso"><span class="aviso-caixa-icone" aria-hidden="true">{{ icone("aviso") }}</span>{% endif %}<p class="card-coleta card-negociacao">{% if negociacao.contraste %}<a class="negociacao-contraste" href="{{ url_for('glossario') }}#termo-fila-grande">{{ t('Fila grande e pouca venda.') }}</a> {% endif %}{% for trecho, termo in negociacao.partes %}{% if termo %}<a class="negociacao-termo" href="{{ url_for('glossario') }}#{{ termo }}">{{ trecho|trad }}</a>{% else %}{{ trecho|trad }}{% endif %}{% endfor %}</p>{% if negociacao.contraste %}</div>{% endif %}
+        {% endif %}
+      </div>
+      {% endif %}
+      </div>
     </div>
 
     {% if caixa_conteudo %}{% include "partials/_caixa_conteudo.html" %}{% endif %}

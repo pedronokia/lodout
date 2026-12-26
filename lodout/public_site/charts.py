@@ -259,6 +259,14 @@ def dual_history_chart_svg(
     def _x(i: int) -> float:
         return pad_l + (i / (n - 1)) * plot_w
 
+    # Preço de hoje marcado no eixo (26/12, como nos sites de cotação): linha
+    # pontilhada até a calha do preço, com o valor numa etiqueta. O rótulo do
+    # eixo que ficaria embaixo dela sai.
+    ultimo = next(((i, float(pt["price"])) for i, pt in reversed(list(enumerate(pontos)))
+                   if pt.get("price") is not None), None) if precos else None
+    y_ultimo = _y_preco(ultimo[1]) if ultimo else None
+    alt_etiqueta = fonte_eixo * 1.6
+
     # Grade horizontal (3 linhas) + rótulos dos eixos Y
     grade_partes = []
     eixos_partes = []
@@ -269,7 +277,7 @@ def dual_history_chart_svg(
             f'class="grafico-duplo-grade"/>'
         )
         k = (0.0, 0.5, 1.0).index(frac)
-        if rot_preco:
+        if rot_preco and (y_ultimo is None or abs(y - y_ultimo) >= alt_etiqueta):
             eixos_partes.append(
                 f'<text x="{pad_l - 6}" y="{y:.1f}" dy="0.35em" text-anchor="end" '
                 f'class="grafico-duplo-eixo grafico-duplo-eixo-preco">'
@@ -343,6 +351,22 @@ def dual_history_chart_svg(
                 f'<circle cx="{seg[0][0]:.1f}" cy="{seg[0][1]:.1f}" r="3" '
                 f'class="grafico-duplo-ponto-preco"/>'
             )
+
+    atual_partes = []
+    if ultimo is not None:
+        x_u = _x(ultimo[0])
+        rot_u = str(price_formatter(ultimo[1]))
+        larg_u = min(pad_l - 2.0, _larg(rot_u) + 8.0)
+        x_e = pad_l - 2.0 - larg_u
+        atual_partes.append(
+            f'<line x1="{pad_l}" y1="{y_ultimo:.1f}" x2="{x_u:.1f}" y2="{y_ultimo:.1f}" '
+            f'class="grafico-duplo-atual-linha"/>'
+            f'<circle cx="{x_u:.1f}" cy="{y_ultimo:.1f}" r="3.2" class="grafico-duplo-atual-ponto"/>'
+            f'<rect x="{x_e:.1f}" y="{y_ultimo - alt_etiqueta / 2:.1f}" width="{larg_u:.1f}" '
+            f'height="{alt_etiqueta:.1f}" rx="3" class="grafico-duplo-atual-fundo"/>'
+            f'<text x="{x_e + larg_u / 2:.1f}" y="{y_ultimo:.1f}" dy="0.35em" text-anchor="middle" '
+            f'class="grafico-duplo-eixo grafico-duplo-atual-texto">{_xml_escape(rot_u)}</text>'
+        )
 
     # Série 2: Nota (linha tracejada limpa)
     for seg in _segmentos("score", _y_nota):
@@ -421,6 +445,6 @@ def dual_history_chart_svg(
         f'<svg viewBox="0 0 {width} {height}" class="{css_class}" role="img" '
         f'aria-label="{label_esc}" focusable="false" xmlns="http://www.w3.org/2000/svg">'
         f'{defs_svg}{"".join(grade_partes)}{"".join(series_partes)}'
-        f'{"".join(eixos_partes)}{"".join(reserva_partes)}{"".join(alvos_partes)}'
+        f'{"".join(eixos_partes)}{"".join(atual_partes)}{"".join(reserva_partes)}{"".join(alvos_partes)}'
         f'{"".join(lacunas_partes)}</svg>'
     )

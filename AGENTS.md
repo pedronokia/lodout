@@ -354,6 +354,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   resumo. Peça nova entra nessa camada. Até 999 px o pódio do Ranking some (os
   três já abrem a lista) e até 640 px também a coluna "No Top 20". Só visual:
   dado, nota, ordem e textos não mudam.
+- **Leitura de cotação (26/12, "mais melhorias visuais inspecionando outros
+  sites"; `tests/test_leitura_de_cotacao.py`).** Vistos em 26/12: CoinGecko e
+  TradingView (gráfico alto com o último preço marcado no eixo; dados em
+  linhas ao lado), Pricempire e CSGOSKINS.GG. Item: `.item-lateral` ao lado do
+  gráfico = porquê, contas do preço e movimento do dia; o aviso de dado
+  faltando segue logo abaixo da nota (11/12). Home: o destaque mostra preço
+  grande e variação de 7 dias (`destaque_var_7d`, histórico guardado, uma
+  leitura). Só visual.
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:

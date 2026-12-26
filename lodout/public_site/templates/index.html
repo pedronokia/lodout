@@ -1,6 +1,7 @@
 {% from "partials/_icons.html" import icone %}
 {% from "partials/_selo_dado.html" import selo_dado %}
 {% from "partials/_ui.html" import rotulo %}
+{% from "partials/_variacao.html" import variacao with context %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
@@ -379,7 +380,8 @@
           <span class="home-abertura-skin-legenda">
             <span class="home-abertura-skin-rotulo">{{ t('Skin de maior nota hoje') }}</span>
             <span class="home-abertura-skin-nome" translate="no">{{ _dh.name_fmt|titulo_com_desgaste if _dh.name_fmt else _dh.name }}</span>
-            <span class="home-abertura-skin-dados"><span class="num">{{ _dh.price_fmt }}</span> · {{ t('nota') }} <span class="num">{{ _dh.score }}</span> {{ nota_rotulo_html(_dh.score) }}</span>
+            <span class="home-abertura-skin-cotacao"><span class="home-cotacao-preco num">{{ _dh.price_fmt }}</span>{{ variacao(destaque_var_7d, 7, t('em 7 dias')) }}</span>
+            <span class="home-abertura-skin-dados">{{ t('nota') }} <span class="num">{{ _dh.score }}</span> {{ nota_rotulo_html(_dh.score) }}</span>
           </span>
         </a>
         {% endif %}
