@@ -392,6 +392,14 @@
         {% endif %}
       </div>
     </header>
+    {% if home_entrada and mercado_7d %}
+    <a class="home-mercado" href="{{ url_for('mercado_page') }}">
+      <span class="home-mercado-rotulo">{{ t('Mercado em 7 dias') }}</span>
+      {{ variacao(mercado_7d.pct, 7) }}
+      <span class="home-mercado-texto">{{ t('{pct}% dos itens subiram', pct=mercado_7d.subiram_pct) }}</span>
+      <span class="home-mercado-ver"><span>{{ t('Ver o mercado') }}</span> <span aria-hidden="true">→</span></span>
+    </a>
+    {% endif %}
     {% if home_entrada %}
     {# Página de entrada (22/12, pedido do dono): as duas ferramentas à
        vista, sem abrir menu, antes do Top 20 e do catálogo. Dourado só no

@@ -1,0 +1,128 @@
+{% from "partials/_icons.html" import icone %}
+{% from "partials/_variacao.html" import variacao with context %}
+{% set _titulo = t('Mercado de skins de Counter-Strike 2: altas e quedas — Lodout') %}
+{% set _desc = t('Quanto os preços do Mercado da Steam subiram ou caíram, por categoria, com as maiores altas e quedas do período.') %}
+{% macro _p(v) %}{% set _s = '%.1f'|format(v|abs) %}{{ '+' if v >= 0.05 else ('−' if v <= -0.05 else '') }}{{ _s if idioma == 'en' else _s|replace('.', ',') }}%{% endmacro %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _titulo }}</title>
+  <meta name="description" content="{{ _desc }}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body class="pagina-do-mercado">
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-mercado">
+    {% include "partials/_aviso_idioma.html" %}
+    <header class="cabecalho-pagina mercado-cabecalho">
+      <div>
+        <h1 class="titulo-pagina">{{ t('Mercado') }}</h1>
+        {% if dados %}
+        <p class="descricao-pagina">{{ t('Como andaram os preços de {n} itens no Mercado da Steam até {dia}.', n=dados.itens|milhar, dia=dia_txt(dados.dia)) }}</p>
+        {% endif %}
+      </div>
+      {% if dados and periodos|length > 1 %}
+      <nav class="seletor-periodo mercado-periodos" aria-label="{{ t('Período') }}">
+        {% for d in periodos %}<a href="{{ url_for('mercado_page', dias=d) }}"{% if d == dias %} aria-current="true"{% endif %}>{{ tn('{n} dia', '{n} dias', d) }}</a>{% endfor %}
+      </nav>
+      {% endif %}
+    </header>
+
+    {% if not dados %}
+    <p class="mercado-vazio">{{ t('Ainda não há dados suficientes para mostrar o mercado.') }} <a href="{{ url_for('ranking_page') }}">{{ t('Ver o Ranking') }}</a></p>
+    {% else %}
+    {% if atrasado %}<p class="mercado-atraso">{{ t('Sem preços novos desde {dia}.', dia=dia_txt(dados.dia)) }}</p>{% endif %}
+
+    <section class="mercado-resumo" aria-labelledby="mercado-variacao">
+      <div class="mercado-resumo-texto">
+        <h2 id="mercado-variacao" class="mercado-rotulo">{{ tn('Variação média em {n} dia', 'Variação média em {n} dias', dias) }}</h2>
+        <p class="mercado-numero num mercado-{{ tom(periodo.pct, dias).split('-')[0] }}">{{ _p(periodo.pct) }}</p>
+        {% set _s = (periodo.subiram * 100 / periodo.n)|round|int %}{% set _c = (periodo.cairam * 100 / periodo.n)|round|int %}
+        <svg class="mercado-barra" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <rect class="mercado-barra-igual" x="0" y="0" width="100" height="4"/>
+          <rect class="mercado-barra-alta" x="0" y="0" width="{{ _s }}" height="4"/>
+          <rect class="mercado-barra-baixa" x="{{ 100 - _c }}" y="0" width="{{ _c }}" height="4"/>
+        </svg>
+        <dl class="mercado-contagem">
+          <div><dt>{{ t('Subiram') }}</dt><dd class="num mercado-alta">{{ periodo.subiram|milhar }}</dd></div>
+          <div><dt>{{ t('Estáveis') }}</dt><dd class="num">{{ periodo.estaveis|milhar }}</dd></div>
+          <div><dt>{{ t('Caíram') }}</dt><dd class="num mercado-baixa">{{ periodo.cairam|milhar }}</dd></div>
+        </dl>
+      </div>
+      {% if grafico %}
+      <figure class="mercado-grafico mercado-{{ tom(periodo.pct, dias).split('-')[0] }}">
+        <div class="mercado-grafico-area">
+          <svg viewBox="0 0 {{ grafico.largura }} {{ grafico.altura }}" preserveAspectRatio="none" role="img" focusable="false" aria-label="{{ t('Preço médio do mercado desde {dia}: {pct}', dia=dia_txt(grafico.dias[0]), pct=_p(dados.indice[-1][1] / dados.indice[0][1] * 100 - 100)) }}">
+            {% for i in range(4) %}<line class="mercado-grade" x1="0" x2="{{ grafico.largura }}" y1="{{ grafico.altura * i / 3 }}" y2="{{ grafico.altura * i / 3 }}"/>{% endfor %}
+            <polygon class="mercado-area" points="{{ grafico.area }}"/>
+            <polyline class="mercado-linha-toda" points="{{ grafico.linha }}"/>
+            <polyline class="mercado-linha" points="{{ grafico.periodo }}"/>
+          </svg>
+          <div class="mercado-eixo-y" aria-hidden="true">{% for m in grafico.marcas %}<span>{{ _p(m) }}</span>{% endfor %}</div>
+        </div>
+        <div class="mercado-eixo-x" aria-hidden="true">{% for d in grafico.dias %}<span>{{ dia_txt(d) }}</span>{% endfor %}</div>
+        <figcaption>{{ t('Desde {dia}. O período escolhido está em destaque.', dia=dia_txt(grafico.dias[0])) }}</figcaption>
+      </figure>
+      {% endif %}
+    </section>
+
+    <section class="mercado-secao" aria-labelledby="mercado-categorias">
+      <h2 id="mercado-categorias">{{ t('Por categoria') }}</h2>
+      <ul class="mercado-mapa">
+        {% for c in periodo.categorias %}
+        <li><a class="mercado-quadro mercado-quadro-{{ tom(c.pct, dias) }}" href="{{ url_for('index', categoria=c.nome) }}">
+          <span class="mercado-quadro-nome">{{ c.nome|trad }}</span>
+          <strong class="mercado-quadro-pct num">{{ _p(c.pct) }}</strong>
+          <span class="mercado-quadro-itens">{{ t('{a} subiram, {b} caíram', a=c.subiram|milhar, b=c.cairam|milhar) }}</span>
+        </a></li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <div class="mercado-listas">
+      {% for chave, itens in listas %}
+      <section class="mercado-secao" aria-labelledby="mercado-{{ chave }}">
+        <h2 id="mercado-{{ chave }}">{{ t('Maiores altas') if chave == 'altas' else t('Maiores quedas') }}</h2>
+        {% if itens %}
+        <ol class="mercado-lista">
+          {% for it in itens %}
+          <li><a class="mercado-item" href="{{ url_for('item_detail', name=it.name) }}">
+            <span class="mercado-item-img{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}" data-img="{{ it.name|formato_img }}" aria-hidden="true">{% if it.icon_url %}<img src="{{ it.icon_url|icone_mini }}" srcset="{{ it.icon_url|icone_mini }} 1x, {{ it.icon_url }} 2x" alt="" width="64" height="48" loading="lazy" decoding="async">{% endif %}</span>
+            <span class="mercado-item-nome" translate="no">{{ it.name_fmt|titulo_com_desgaste }}</span>
+            <span class="mercado-item-preco num">{{ it.price_fmt }}</span>
+            <span class="mercado-item-var">{{ variacao(it.pct, dias) }}</span>
+          </a></li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="mercado-vazio">{{ t('Nenhum item neste período.') }}</p>
+        {% endif %}
+      </section>
+      {% endfor %}
+    </div>
+
+    <section class="mercado-como" aria-labelledby="mercado-como">
+      <h2 id="mercado-como">{{ t('Como ler') }}</h2>
+      <p>{{ t('Isto mostra o que já aconteceu. Não é previsão: quem subiu muito pode cair, e o contrário também.') }}</p>
+      <p>{{ t('Comparamos os mesmos itens no começo e no fim do período, todos com o mesmo peso. Até 0,5% conta como estável.') }}</p>
+      <p>{{ t('Ficam fora adesivos, itens de menos de R$ 10 e os que têm poucos anúncios. Nas listas, só entra a mudança confirmada por mais de um dia de preço.') }}</p>
+      <p>{{ t('Nada disto entra na nota.') }} <a href="{{ url_for('metodo') }}">{{ t('Como a nota é calculada') }}</a></p>
+    </section>
+    {% endif %}
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+</body>
+</html>

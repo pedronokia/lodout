@@ -60,7 +60,7 @@ def localize_name(nome: str) -> str:
 from lodout.public_site import (
     afiliados, aquecimento, backtest_diario, buscas, caixa_conteudo, catalogo, changelog, charts, db_backup,
     discord_notify, encomenda,
-    erro_stats, estaticos_minificados, fmt, guias, i18n, icon_cache, latencia,
+    erro_stats, estaticos_minificados, fmt, guias, i18n, icon_cache, latencia, mercado,
     leituras_inventario,
     perfil_steam,
     notas_historico, og_cards, online,
@@ -1353,6 +1353,7 @@ def create_app() -> Flask:
             candidatos=candidatos_pagina,
             destaque_hero=destaque_hero,
             destaque_var_7d=destaque_var_7d,
+            mercado_7d=_mercado_na_home(),
             top_hoje=top_hoje,
             top_skins=top_skins,
             top_caixas=top_caixas,
@@ -2290,6 +2291,36 @@ def create_app() -> Flask:
             pass
         return "", 204
 
+    @app.route("/mercado")
+    def mercado_page():
+        """Como os preços andaram: índice, categorias, altas e quedas. Só lê
+        o resumo já calculado (`mercado.atualizar`)."""
+        dados = mercado.resumo()
+        periodos = [p for p in mercado.PERIODOS
+                    if dados and str(p) in dados["periodos"]]
+        if not periodos:
+            return render_template("mercado.html", dados=None)
+        try:
+            dias = int(request.args.get("dias", ""))
+        except ValueError:
+            dias = 0
+        if dias not in periodos:
+            dias = 7 if 7 in periodos else periodos[0]
+        p = dados["periodos"][str(dias)]
+        metas = catalogo.metadados([i["name"] for i in p["altas"] + p["quedas"]])
+        listas = []
+        for chave in ("altas", "quedas"):
+            itens = [{**i, "icon": (metas.get(i["name"]) or {}).get("icon"),
+                      "price": i["preco"]} for i in p[chave]]
+            _enriquecer_formatacao(itens)
+            _enriquecer_com_icone(itens)
+            listas.append((chave, itens))
+        return render_template(
+            "mercado.html", dados=dados, periodo=p, dias=dias,
+            periodos=periodos, listas=listas, tom=mercado.tom,
+            grafico=mercado.grafico(dados["indice"], dias),
+            dia_txt=_dia_do_mercado, atrasado=not mercado.recente(dados))
+
     @app.route("/guias")
     def guias_index():
         """Hub de guias vivos em pt-BR (e EN) com contagens reais do último scan."""
@@ -2807,7 +2838,7 @@ def create_app() -> Flask:
         paginas = ["/", "/privacidade", "/status", "/changelog", "/api",
                   "/ranking", "/novidades", "/metodo", "/sobre", "/termos", "/transparencia", "/faq",
                   "/glossario", "/como-usar", "/guias", "/caixas", "/capsulas", "/calculadora",
-                  "/trade-up",
+                  "/trade-up", "/mercado",
                   *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
             f"  <url><loc>{_xml_escape(base + p)}</loc></url>" for p in paginas)
@@ -6250,6 +6281,20 @@ def _skin_base(nome: str) -> str:
 
 _CONTEUDO_CAIXAS: "dict[str, frozenset] | None" = None
 _CONTEUDO_CAIXAS_LOCK = threading.Lock()
+
+
+def _dia_do_mercado(dia: int) -> str:
+    """Dia do histórico (dias desde 1970, UTC) como "25/12"."""
+    return fmt.dia_mes_br(dia * 86400 + 43200)
+
+
+def _mercado_na_home() -> "dict | None":
+    """A linha "Mercado em 7 dias" da home; None sem dado recente."""
+    dados = mercado.resumo()
+    p = ((dados or {}).get("periodos") or {}).get("7")
+    if not p or not mercado.recente(dados):
+        return None
+    return {"pct": p["pct"], "subiram_pct": round(p["subiram"] * 100 / p["n"])}
 
 
 def _amostra_do_guia(itens: "list[dict]", ja_mostrados: "set[str]", n: int = 3) -> "list[dict]":

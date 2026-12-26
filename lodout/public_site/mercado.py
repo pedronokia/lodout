@@ -34,7 +34,7 @@ PERIODOS = (1, 7, 30)
 PRECO_MIN = 10.0
 ANUNCIOS_MIN = 10
 # Para a lista de altas e quedas: mercado com gente vendendo de verdade.
-ANUNCIOS_MIN_LISTA = 30
+ANUNCIOS_MIN_LISTA = 50
 ESTAVEL_PCT = 0.5
 # Acima disto, em geral é um anúncio solto ou erro de registro.
 TETO_PCT = {1: 30.0, 7: 75.0, 30: 150.0}
@@ -175,7 +175,11 @@ def calcular(banco: "Path | None" = None) -> "dict | None":
         for item, bruto, anuncios in _series(conn, fim):
             hoje = _preco_no_dia(bruto, ult)
             nome = nomes.get(item)
-            if not nome or hoje < PRECO_MIN or (anuncios or 0) < ANUNCIOS_MIN:
+            # Fora do catálogo não há página para abrir; adesivo a fonte
+            # quase não traz.
+            if (nomes_cat.get(nome) or "Adesivos") == "Adesivos":
+                continue
+            if hoje < PRECO_MIN or (anuncios or 0) < ANUNCIOS_MIN:
                 continue
             itens += 1
             for i in range(ult):
@@ -186,7 +190,7 @@ def calcular(banco: "Path | None" = None) -> "dict | None":
                 antes = _preco_no_dia(bruto, ult - p)
                 if not antes:
                     continue
-                grupos[p].setdefault(nomes_cat.get(nome) or "", array("d")).append(
+                grupos[p].setdefault(nomes_cat[nome], array("d")).append(
                     math.log(hoje / antes))
                 pct = (hoje / antes - 1) * 100
                 if (abs(pct) > ESTAVEL_PCT and abs(pct) <= TETO_PCT[p]
@@ -216,7 +220,7 @@ def calcular(banco: "Path | None" = None) -> "dict | None":
             **_contagem(todos),
             "categorias": sorted(
                 ({"nome": c, "pct": _pct(_media_aparada(g)), **_contagem(g)}
-                 for c, g in grupos[p].items() if c and len(g) >= ITENS_MIN_CATEGORIA),
+                 for c, g in grupos[p].items() if len(g) >= ITENS_MIN_CATEGORIA),
                 key=lambda c: -c["pct"]),
             "altas": _melhores(listas[p], alta=True),
             "quedas": _melhores(listas[p], alta=False),
@@ -250,6 +254,49 @@ def _melhores(linhas: "list[tuple]", alta: bool) -> "list[dict]":
     return out
 
 
+# Cor do mapa por categoria: até onde vai o tom fraco e o médio, em %.
+_TONS = {1: (0.4, 1.0), 7: (1.5, 4.0), 30: (4.0, 10.0)}
+
+
+def tom(pct: float, dias: int) -> str:
+    """Classe de cor da categoria: "igual" ou alta/baixa em 3 forças."""
+    if abs(pct) < 0.1:
+        return "igual"
+    fraco, medio = _TONS[dias]
+    forca = 1 if abs(pct) < fraco else 2 if abs(pct) < medio else 3
+    return f"{'alta' if pct > 0 else 'baixa'}-{forca}"
+
+
+def grafico(indice: "list[list]", dias: int, largura: int = 640,
+            altura: int = 200) -> "dict | None":
+    """Pontos do gráfico e as marcas do eixo. Os rótulos saem em HTML: o SVG
+    estica com a tela e o texto dentro dele esticaria junto."""
+    if len(indice) < 2:
+        return None
+    d0, d1 = indice[0][0], indice[-1][0]
+    pcts = [v / indice[0][1] * 100 - 100 for _d, v in indice]
+    topo, fundo = max(pcts), min(pcts)
+    folga = max((topo - fundo) * 0.08, 0.2)
+    topo, fundo = topo + folga, fundo - folga
+
+    def xy(d, v):
+        return (f"{(d - d0) / (d1 - d0) * largura:.1f},"
+                f"{(topo - v) / (topo - fundo) * altura:.1f}")
+    pontos = [(d, xy(d, v)) for (d, _v), v in zip(indice, pcts)]
+    periodo = [xy_ for d, xy_ in pontos if d >= d1 - dias]
+    return {"largura": largura, "altura": altura,
+            "linha": " ".join(t for _d, t in pontos),
+            "periodo": " ".join(periodo),
+            "area": (f"{periodo[0].split(',')[0]},{altura} " + " ".join(periodo)
+                     + f" {largura},{altura}"),
+            "marcas": [round(topo - (topo - fundo) * i / 3, 1) for i in range(4)],
+            "dias": [d0, d0 + (d1 - d0) // 2, d1]}
+
+
+def recente(dados: "dict | None", dias: int = 3) -> bool:
+    return bool(dados) and time.time() / _DIA_S - dados["dia"] <= dias + 1
+
+
 def resumo() -> "dict | None":
     """O último resumo gravado (cache pela data do arquivo)."""
     arq = _arquivo()
@@ -259,7 +306,7 @@ def resumo() -> "dict | None":
         return None
     chave = (str(arq), st.st_mtime_ns, st.st_size)
     if _CACHE["chave"] != chave:
-        dados = _paths.load_json_record(arq)
+        dados = _paths.load_json_record(arq, None)
         _CACHE["dados"] = (dados if isinstance(dados, dict)
                            and dados.get("versao") == VERSAO else None)
         _CACHE["chave"] = chave

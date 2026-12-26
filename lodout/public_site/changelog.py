@@ -11,6 +11,7 @@ ENTRADAS = [
         "data": "2026-12-26",
         "titulo": "Explicações e números do item com cara nova",
         "itens": [
+            "Página nova: Mercado. Mostra quanto os preços subiram ou caíram em 1 e 7 dias, por categoria, com as maiores altas e quedas. Mostra o que já aconteceu, não é previsão.",
             "Visual novo no site inteiro: saíram as caixas e molduras, e as listas viraram linhas simples, como num site de cotações. Preço e nota ficaram em destaque. Nada mudou nos dados, na nota ou na ordem.",
             "Vitrine: cada item virou um cartão inteiro, com a imagem livre, e a variação do preço ganhou uma etiqueta verde ou vermelha. Os botões principais têm relevo e afundam ao tocar.",
             "Guias, Comparar, Avaliar, Novidades e Sobre: as listas e skins agora vêm em cartões com imagem maior e inteira. Cada guia mostra três itens da própria lista.",
@@ -31,6 +32,7 @@ ENTRADAS = [
         ],
         "titulo_en": "New look for explanations and item numbers",
         "itens_en": [
+            "New page: Market. It shows how much prices rose or fell in 1 and 7 days, by category, with the top gainers and losers. It shows what already happened, it is not a forecast.",
             "New look across the whole site: boxes and frames are gone, and lists became simple rows, like on a market quotes site. Price and score stand out. Nothing changed in the data, the score or the order.",
             "Grid view: each item is now one full card with a clear image, and the price change has a green or red tag. Main buttons have depth and press down when tapped.",
             "Guides, Compare, Value my inventory, News and About: lists and skins now come in cards with larger, uncropped images. Each guide shows three items from its own list.",

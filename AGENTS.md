@@ -374,6 +374,26 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   própria lista, sem repetir entre guias quando dá; só imagem), nas
   comparações prontas e na faixa `skins-coleta`; imagem sempre inteira
   (`--ampliar` por formato). `/caixas`: atalhos numa linha.
+- **Página Mercado (26/12, pedido do usuário: "o que os outros sites usam e a
+  gente está de fora"; `public_site/mercado.py`, `/mercado`,
+  `tests/test_mercado.py`).** Vistos em 26/12: Pricempire, SteamAnalyst e
+  Skinpock (visão geral, mapa por categoria, altas e quedas). Variação em 1, 7
+  e 30 dias (30 só com 30 dias guardados), quantos subiram e caíram e o
+  caminho desde o 1º dia. Conta: média sem os 5% extremos de cada lado, os
+  MESMOS itens nas duas pontas, a partir de R$ 10 e 10 anúncios; listas com
+  50+ anúncios, teto por período e confirmação num 2º dia (regras publicadas
+  pela SteamAnalyst, lidas no dia). NÃO publicamos "valor total do mercado"
+  (ninguém sabe quantas unidades existem) nem "medo e ganância" (soa como
+  previsão). Medido na VM (`manutencao-vm` -> `simular-mercado`, só leitura):
+  6.941 itens, 7 s, 43 MB. Quem calcula é o site, 1x por dia de dado novo
+  (`wsgi.vigiar_coleta` -> `mercado.atualizar`, grava
+  `data/mercado/resumo.json`); a página só lê o resumo. Nada entra na nota. A
+  linha "Mercado em 7 dias" da home some com dado de mais de 3 dias; não é o
+  bloco de mudanças de nota que ele mandou tirar. No topo, o FAQ (e, de 881 a
+  1099 px, o Status) sai do menu onde ele quebraria em duas linhas. `/status`:
+  um aviso só ("Tudo funcionando"), sem "Sistema operacional". O rodapé não
+  ganhou o link (a lista enxuta de 11/12 é decisão dele, protegida por teste):
+  no celular entra-se pela home e por `/guias`.
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:

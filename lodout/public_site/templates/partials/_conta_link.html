@@ -4,6 +4,7 @@
    não tem mais "Início". #}
 <a class="logo logo-topo" href="{{ url_for('index') }}" aria-label="{{ t('Lodout — página inicial') }}"><span class="logo-marca">{% include "partials/_logo_svg.html" %}</span></a>
 <nav class="nav-principal" aria-label="{{ t('Navegação principal') }}">
+  <a href="{{ url_for('mercado_page') }}"{% if request.endpoint == 'mercado_page' %} aria-current="page"{% endif %}>{{ t('Mercado') }}</a>
   <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
   {# Avaliar inventário com destaque (pedido 11/12): a ferramenta que
      mais responde "quanto vale o que eu tenho" estava só num link do

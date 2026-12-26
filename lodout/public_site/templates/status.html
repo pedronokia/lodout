@@ -46,7 +46,7 @@
 
     <div class="status-cabecalho-topo">
       <h1 class="status-pagina-titulo">Status</h1>
-      <span class="status-selo-geral {{ 'atrasada cabecalho-status-badge-atrasada' if frescor_atrasada else 'ok' }}"><span class="status-selo-ponto" aria-hidden="true"></span>{{ t('Preços atrasados') if frescor_atrasada else t('Operando normalmente') }}</span>
+      {% if frescor_atrasada %}<span class="status-selo-geral atrasada cabecalho-status-badge-atrasada"><span class="status-selo-ponto" aria-hidden="true"></span>{{ t('Preços atrasados') }}</span>{% endif %}
     </div>
 
     {# ── 1. BANNER DE SAÚDE + BARRA DE 4 KPIS UNIFICADOS ── #}
@@ -55,7 +55,7 @@
         <div class="status-hero-info">
           <span class="status-hero-indicador {{ 'atrasada' if frescor_atrasada else 'ok' }}" aria-hidden="true"></span>
           <div class="status-hero-texto">
-            <h2 class="status-hero-estado">{{ t('Preços atrasados') if frescor_atrasada else t('Sistema operacional') }}</h2>
+            <h2 class="status-hero-estado">{{ t('Preços atrasados') if frescor_atrasada else t('Tudo funcionando') }}</h2>
             <p class="status-hero-sub">{{ frescor_rotulo }} · {{ t('A coleta de preços, inclusive quando falha.') }}</p>
           </div>
         </div>

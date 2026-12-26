@@ -31,6 +31,12 @@
     </header>
 
     <section class="guias-hubs-grade" aria-label="{{ t('Ferramentas e exploradores') }}">
+      <a class="card guias-hub-card" href="{{ url_for('mercado_page') }}">
+        <span class="guias-hub-topo">
+          <strong>{{ t('Mercado') }}</strong>
+        </span>
+        <span class="guias-hub-desc">{{ t('Altas e quedas por categoria') }}</span>
+      </a>
       <a class="card guias-hub-card" href="{{ url_for('caixas_page') }}">
         <span class="guias-hub-topo">
           <strong>{{ t('Caixas') }}</strong>

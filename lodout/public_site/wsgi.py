@@ -13,7 +13,7 @@ import sys
 import threading
 import time
 
-from lodout.public_site import aquecimento
+from lodout.public_site import aquecimento, mercado
 from lodout.public_site.server import create_app
 
 
@@ -92,6 +92,10 @@ def vigiar_coleta(aplicacao, intervalo: float = 10.0, parar=None,
                     log.info("aquecimento: coleta nova")
                 aquecer(aplicacao, rotas)
                 ultima = chave
+                aquecimento.terminou()
+                # A visão geral do mercado (26/12) usa o histórico que o
+                # worker grava antes da coleta: 1x por dia de dado novo.
+                mercado.atualizar()
             # O /readyz espera este 1º aquecimento (22/12): o teste
             # pós-deploy abre a home já montada. Marcado também quando a
             # coleta ainda não existe ou o aquecimento falhou, para nunca

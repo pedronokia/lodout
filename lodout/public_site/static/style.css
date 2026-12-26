@@ -39303,4 +39303,87 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & main.pagina-caixas .guia-meta-barra { flex-flow: row wrap; align-items: center; gap: 4px 24px; margin-top: 14px; padding: 0; border: 0; }
     & main.pagina-caixas .guia-meta-barra .guias-atualizacao { order: 0; margin: 0; }
   }
+
+  /* Mercado (26/12): visão geral, como nos sites de cotação (Pricempire,
+     SteamAnalyst). Verde e vermelho só para alta e queda. */
+  & .mercado-cabecalho { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
+  & .mercado-periodos { flex: none; }
+  & .mercado-periodos a { border-color: transparent; display: inline-flex; align-items: center; min-height: 40px; padding-inline: 16px; }
+  & :is(.mercado-alta, .mercado-alta .mercado-linha) { color: var(--positive); }
+  & :is(.mercado-baixa, .mercado-baixa .mercado-linha) { color: var(--danger); }
+  & .mercado-resumo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 24px; }
+  & .mercado-rotulo { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 500; }
+  & .mercado-numero { margin: 4px 0 20px; font-size: var(--fs-3xl); font-weight: 700; line-height: 1.1; }
+  & .mercado-barra { display: block; width: 100%; height: 8px; border-radius: 4px; }
+  & .mercado-barra-igual { fill: var(--toque-forte); }
+  & .mercado-barra-alta { fill: var(--positive); }
+  & .mercado-barra-baixa { fill: var(--danger); }
+  & .mercado-contagem { display: flex; justify-content: space-between; gap: 16px; margin: 12px 0 0; }
+  & .mercado-contagem div:nth-child(2) { text-align: center; }
+  & .mercado-contagem div:nth-child(3) { text-align: right; }
+  & .mercado-contagem dt { color: var(--text-muted); font-size: var(--fs-xs); }
+  & .mercado-contagem dd { margin: 2px 0 0; font-size: var(--fs-lg); font-weight: 600; }
+  & .mercado-grafico { min-width: 0; margin: 0; }
+  & .mercado-grafico-area { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; height: 240px; }
+  & .mercado-grafico-area svg { width: 100%; height: 100%; overflow: visible; }
+  & .mercado-grafico :is(line, polyline) { fill: none; vector-effect: non-scaling-stroke; }
+  & .mercado-grade { stroke: var(--fio); stroke-width: 1; }
+  & .mercado-linha-toda { stroke: var(--text-muted); stroke-width: 1.5; opacity: 0.6; }
+  & .mercado-linha { stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; }
+  & .mercado-area { fill: currentColor; opacity: 0.12; }
+  & .mercado-eixo-y { display: flex; flex-direction: column; justify-content: space-between; margin-block: -0.7em; color: var(--text-muted); font-size: var(--fs-2xs); text-align: right; }
+  & .mercado-eixo-x { display: flex; justify-content: space-between; margin: 8px 52px 0 0; color: var(--text-muted); font-size: var(--fs-2xs); }
+  & .mercado-grafico figcaption { margin-top: 8px; color: var(--text-muted); font-size: var(--fs-xs); }
+  & .mercado-secao { min-width: 0; margin-top: 48px; }
+  & :is(.mercado-secao, .mercado-como) h2 { margin: 0 0 16px; font-size: var(--fs-titulo); }
+  & .mercado-mapa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  & .mercado-quadro { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 14px 16px; border-radius: var(--raio); background: var(--mapa, var(--cartao)); color: var(--text-bright); text-decoration: none; transition: filter 120ms; }
+  & .mercado-quadro:hover { filter: brightness(1.2); }
+  & .mercado-quadro-nome { font-size: var(--fs-sm); font-weight: 600; }
+  & .mercado-quadro-pct { font-size: var(--fs-titulo); line-height: 1.25; }
+  & .mercado-quadro-itens { color: var(--text); font-size: var(--fs-xs); }
+  & .mercado-quadro-alta-1 { --mapa: color-mix(in srgb, var(--positive) 12%, var(--cartao)); }
+  & .mercado-quadro-alta-2 { --mapa: color-mix(in srgb, var(--positive) 24%, var(--cartao)); }
+  & .mercado-quadro-alta-3 { --mapa: color-mix(in srgb, var(--positive) 38%, var(--cartao)); }
+  & .mercado-quadro-baixa-1 { --mapa: color-mix(in srgb, var(--danger) 12%, var(--cartao)); }
+  & .mercado-quadro-baixa-2 { --mapa: color-mix(in srgb, var(--danger) 24%, var(--cartao)); }
+  & .mercado-quadro-baixa-3 { --mapa: color-mix(in srgb, var(--danger) 38%, var(--cartao)); }
+  & .mercado-listas { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 56px; }
+  & .mercado-lista { margin: 0; padding: 0; list-style: none; }
+  & .mercado-lista li + li { border-top: 1px solid var(--fio); }
+  & .mercado-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: "img nome preco" "img nome var"; align-items: center; column-gap: 14px; min-height: 64px; padding: 8px; border-radius: var(--raio); color: var(--text-bright); text-decoration: none; }
+  & .mercado-item:hover { background: var(--toque); }
+  & .mercado-item-img { grid-area: img; display: grid; place-items: center; width: 64px; height: 48px; }
+  & .mercado-item-img img { width: 100%; height: 100%; object-fit: contain; }
+  & .mercado-item-nome { grid-area: nome; font-size: var(--fs-sm); font-weight: 500; overflow-wrap: anywhere; }
+  & .mercado-item-preco { grid-area: preco; align-self: end; font-size: var(--fs-sm); font-weight: 600; text-align: right; }
+  & .mercado-item-var { grid-area: var; align-self: start; font-size: var(--fs-sm); text-align: right; }
+  & .mercado-como { max-width: 75ch; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--fio); }
+  & .mercado-como p { margin: 0 0 10px; color: var(--text-muted); font-size: var(--fs-sm); }
+  & .mercado-atraso { margin: 16px 0 0; color: var(--text-bright); }
+  & .home-mercado { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--fio); color: var(--text); font-size: var(--fs-sm); text-decoration: none; }
+  & .home-mercado-rotulo { color: var(--text-bright); font-weight: 600; }
+  & .home-mercado .var-preco { font-size: var(--fs-md); }
+  & .home-mercado-texto { color: var(--text-muted); }
+  & .home-mercado-ver { margin-left: auto; color: var(--text-bright); font-weight: 600; }
+  & .home-mercado:hover .home-mercado-ver { text-decoration: underline; }
+  @media screen and (max-width: 640px) {
+    & .home-mercado { flex-wrap: nowrap; gap: 4px 12px; min-height: 48px; align-items: center; }
+    & .home-mercado > span { white-space: nowrap; }
+    & .home-mercado-ver > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  /* Com "Mercado", o menu passava para duas linhas nestas larguras; o FAQ
+     e o Status seguem no rodapé. */
+  @media (min-width: 641px) and (max-width: 690px), (min-width: 881px) and (max-width: 1099px) {
+    & .nav-principal a[href$="/faq"] { display: none; }
+  }
+  @media (min-width: 881px) and (max-width: 1099px) {
+    & .nav-principal a[href$="/status"] { display: none; }
+  }
+  @media (min-width: 900px) {
+    & .mercado-resumo { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; gap: 64px; }
+    & :is(.mercado-mapa, .guias-hubs-grade) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    & .mercado-quadro { padding: 18px 20px; }
+    & .mercado-listas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 }
