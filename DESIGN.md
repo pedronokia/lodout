@@ -345,6 +345,11 @@ Leitura de cotação: no item, o gráfico ocupa a coluna larga e marca o preço
 mais recente numa etiqueta clara no eixo, com linha pontilhada; a coluna ao
 lado traz porquê, contas e movimento do dia em linhas com fio.
 
+Vitrine: acima de 640 px, cada item é um cartão numa superfície só
+(`--cartao`), com fio na cor da raridade entre imagem e dados; selos ficam em
+faixas próprias, nunca sobre a arte; a variação vai em etiqueta. Botões cheios
+têm um degrau de 2 a 3 px embaixo, que some ao tocar.
+
 ## Do's and Don'ts
 
 ### Do:

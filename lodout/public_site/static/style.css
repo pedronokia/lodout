@@ -333,6 +333,9 @@
   --fio: rgba(255, 255, 255, 0.09);
   --toque: rgba(255, 255, 255, 0.06);
   --toque-forte: rgba(255, 255, 255, 0.12);
+  --cartao: #17181F;
+  --cartao-alto: #1D1F27;
+  --degrau: rgb(0 0 0 / 0.28);
 
   /* Escala tipográfica -- os tamanhos da Apple: 12, 13, 14, 17, 18, 21,
      24, 32, 48 e 64px. */
@@ -39223,5 +39226,43 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   @media screen and (max-width: 899px) {
     & .home-abertura-skin-cotacao { justify-content: flex-start; margin-top: 2px; }
     & .home-cotacao-preco { font-size: var(--fs-titulo); }
+  }
+
+  /* Vitrine e botões (26/12, dono: "eu gosto do csgoempire"). Do mercado
+     deles: cartão numa superfície só, nada por cima da arte, variação em
+     etiqueta, abas numa trilha e botão com degrau embaixo, que afunda ao
+     tocar. Lista continua em linha. */
+  & :is(.botao-primario, .botao-acao, .avaliar-botao) { box-shadow: inset 0 -3px 0 var(--degrau); }
+  & :is(.botao-primario, .botao-acao, .avaliar-botao):hover { box-shadow: inset 0 -3px 0 var(--degrau); }
+  & :is(.botao-contorno, .ranking-btn-comparar, .podio-encomenda-btn, .tradeup-btn-exemplo):not(.item-btn-alerta) { box-shadow: inset 0 -2px 0 var(--degrau); }
+  & :is(.botao-primario, .botao-acao, .avaliar-botao, .botao-contorno, .ranking-btn-comparar, .podio-encomenda-btn, .tradeup-btn-exemplo):active { box-shadow: none; transform: translateY(1px); }
+
+  & .abas-categoria { width: fit-content; max-width: 100%; padding: 4px; border: 0; border-radius: var(--raio); background: var(--toque); }
+  & .aba-categoria { border: 0; border-radius: 6px; background: none; box-shadow: none; }
+  & .aba-categoria[aria-current] { background: var(--toque-forte); color: var(--text-bright); }
+
+  & .item-veja-card { overflow: hidden; border-radius: var(--raio); background: var(--cartao); transition: background-color 0.15s; }
+  & .item-veja-card:hover { background: var(--cartao-alto); }
+  & .item-veja-imagem { margin: 0; padding: 32px 0 14px; border-radius: 0; background: none; }
+  & .item-veja-imagem > img { width: 100%; max-width: 100%; height: 100%; max-height: 100%; object-fit: contain; transform: scale(1.16); scale: none; }
+  & .item-veja-link > :is(.item-veja-topo, .item-veja-nome, .item-veja-rodape) { margin-inline: 14px; }
+  & .item-veja-topo { margin-top: 12px; }
+  & .item-veja-rodape { margin-bottom: 12px; }
+
+  @media screen and (min-width: 641px) {
+    & .cartao-item { overflow: hidden; padding: 0; border-radius: var(--raio); background: var(--cartao); transition: background-color 0.15s; }
+    & .cartao-item:hover { background: var(--cartao-alto); }
+    & .cartao-item-imagem { margin: 0; height: 208px; padding: 40px 8px 34px; border-radius: 0; background: none; }
+    & .cartao-item-imagem-link { width: 100%; height: 100%; }
+    & .cartao-item-corpo { padding: 12px 12px 0; }
+    & .cartao-item-rodape { margin: auto 0 0; padding: 8px 0; border-top: 1px solid var(--fio); }
+    & .cartao-item-preco { margin-bottom: 12px; }
+    & .cartao-item-preco .icone-tendencia { padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, currentColor 14%, transparent); }
+    & .cartao-item-alertas { inset: auto 10px 8px auto; justify-content: flex-end; }
+    & .cartao-item-comparar-alvo { inset: auto auto 6px 6px; background: none; border: 0; box-shadow: none; }
+  }
+  @media screen and (min-width: 641px) and (hover: hover) {
+    & .cartao-item-comparar-alvo { opacity: 0; transition: opacity 0.15s; }
+    & .cartao-item:is(:hover, :focus-within) .cartao-item-comparar-alvo, & .cartao-item-comparar-alvo:has(:checked) { opacity: 1; }
   }
 }

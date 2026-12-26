@@ -362,6 +362,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   faltando segue logo abaixo da nota (11/12). Home: o destaque mostra preço
   grande e variação de 7 dias (`destaque_var_7d`, histórico guardado, uma
   leitura). Só visual.
+- **Vitrine em cartão e botão com relevo (26/12, pedido do usuário: "eu gosto do
+  csgoempire, compare"; `tests/test_vitrine_cartao.py`).** Visto no dia: o
+  mercado do CSGOEmpire (cartão numa superfície só, selos fora da arte,
+  variação em etiqueta, botão com degrau). Vale para a vitrine acima de 640 px
+  e o "Veja também": `--cartao`, `--cartao-alto`, `--degrau`. Listas seguem em
+  linha (folha aberta). "Comparar" aparece com mouse, foco ou marcado; sem
+  mouse fica sempre à vista. NÃO se copia de lá: caixa grátis, sorteio, moeda
+  própria, apostas ao vivo (o site é de análise, não de aposta).
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:
