@@ -265,6 +265,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   (`manutencao-vm` -> `simular-reserva-item`, só leitura, 265 itens): com a
   fila de 2 dias antes, 263 notas iguais, nenhuma a mais de 5 pontos e o
   mesmo Top 20; sem a fila (reserva de hoje), erro médio de 8,9 pontos.
+  **Buraco de 24 a 36 h (26/12, corrigido):** o dado tinha 25 h; não contava
+  como útil (24 h) nem era completado (o corte era 36 h), e a coleta caiu na
+  reserva inteira. As duas contas usam agora `_UTIL_H`.
   **Dia parcial seguido de fonte parada (corrigido em 24/12):** 4 coletas
   fecharam com 0 itens porque as listagens de ontem contavam como
   utilizáveis (a reserva não entrava) e os 10 primeiros da fila, os

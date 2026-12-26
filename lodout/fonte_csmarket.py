@@ -853,9 +853,10 @@ def tempos_de_reserva(por_item: bool = False) -> "list[float]":
 # catálogo; NÚMERO de encomendas da última contagem guardada (até
 # `_FILA_GUARDADA_H`) e vendas do dia pela média dos últimos 7 dias. Item sem
 # fila guardada não é completado: se faltar para a maioria, o ciclo cai na
-# reserva de sempre. Muda a nota desses itens.
+# reserva de sempre. Muda a nota desses itens. "Fresca" é a mesma régua de
+# `uteis_no_ciclo` (`_UTIL_H`): em 26/12 o corte aqui era 36 h, o dado tinha
+# 25 h, e nenhum item era completado nem contava como útil.
 _FILA_GUARDADA_H = 72.0
-_LISTAGEM_VELHA_H = 36.0
 _VENDAS_MEDIA_DIAS = 7
 _VENDAS_VELHAS_DIAS = 10
 # Fração dos alvos completados a partir da qual a foto vai para régua própria
@@ -926,7 +927,7 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
     for nome in nomes:
         it, fila = itens.get(nome), filas.get(nome)
         if (not it or not it.get("usd") or not fila
-                or listagem_fresca(listagens.get(nome), agora, _LISTAGEM_VELHA_H)):
+                or listagem_fresca(listagens.get(nome), agora, _UTIL_H)):
             continue
         escala = cambio_sk / cambio  # mesmo valor em reais da outra fonte
         media = vendas_media(nome, agora)

@@ -276,6 +276,19 @@ def test_completar_so_o_item_sem_listagem_fresca(dados):
     assert "fila_guardada_ts" not in (fc.pagina_e_overview("Fresco")[0])
 
 
+@pytest.mark.parametrize("horas", [2, 23, 25, 35, 37, 60])
+def test_todo_item_ou_e_util_ou_e_completado(dados, horas):
+    """26/12: com dado de 25 h, a listagem não servia ao ciclo nem era
+    completada, e a coleta caiu na reserva sem a fila de encomendas."""
+    agora = time.time()
+    lst = _lst(agora - DIA, ts=agora - horas * 3600, encomendas=400)
+    fc.gravar_livro_do_dia({"A": lst}, agora - DIA)
+    fc._CONTEXTO.update(ts=agora, cambio=5.0, listagens={"A": lst})
+    n = fc.completar_com_reserva(_sk(agora, "A"), ["A"], agora)
+    assert n == (1 if horas >= 24 else 0)
+    assert fc.uteis_no_ciclo(fc._CONTEXTO, ["A"], agora) == 1
+
+
 def test_fonte_toda_parada_ainda_monta_o_contexto(dados):
     agora = time.time()
     fc.gravar_livro_do_dia({"A": _lst(agora - DIA)}, agora - DIA)
