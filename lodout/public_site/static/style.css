@@ -38209,8 +38209,8 @@ html body.pagina-conta .link-excluir-conta .conta-excluir a:not(#_):not(#_) {
   }
 }
 
-/* 26. Encomenda com a taxa (25/12): "Não compensa hoje" e o botão da Steam
-   em cima; embaixo, o máximo sem prejuízo e a maior já aberta. */
+/* 26. Encomenda com a taxa (25/12): "Não compensa hoje", o "?" com o
+   máximo sem prejuízo e a maior já aberta, e o botão da Steam. */
 html body .encomenda-nao-topo:not(#_) {
   display: inline-flex;
   align-items: center;
@@ -38227,11 +38227,6 @@ html body .encomenda-nao .encomenda-nao-titulo:not(#_) {
   color: var(--text-bright);
   font-size: var(--fs-sm);
   font-weight: 600;
-}
-html body .encomenda-nao .encomenda-nao-sub:not(#_) {
-  color: #B4B9C6;
-  font-size: var(--fs-2xs);
-  font-variant-numeric: tabular-nums;
 }
 
 /* 27. /status: coleta incompleta (sem a fila ou parcial) em cinza, entre o
@@ -38288,4 +38283,63 @@ html body.pagina-conta .conta-insp-copiar[hidden]:not(#_) { display: none; }
 /* No computador a busca do inventário tem o atalho "/": sem a pílula. */
 @media (min-width: 641px) {
   html body .botao-topo.botao-ir-busca:not(#_) { display: none; }
+}
+
+/* 30. "?" das explicações (25/12; partials/_ajuda.html, ajuda.js). Desenho
+   de 18 px com área de toque de 40 px pelo ::before; o painel é o mesmo do
+   selo "Nota parcial" e, no computador, abre ao lado do botão. */
+html body .ajuda-botao:not(.ajuda-selo):not(#_) {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #6B7280;
+  border-radius: 50%;
+  background: transparent;
+  color: #C9CEDA;
+  font-family: var(--font-sans);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: help;
+}
+html body .ajuda-botao:not(#_)::before { content: ""; position: absolute; inset: -11px; }
+html body .ajuda-botao.ajuda-selo:not(#_) {
+  position: relative;
+  min-height: 0;
+  font-family: inherit;
+  cursor: help;
+}
+html body .ajuda-botao.ajuda-selo:not(#_)::before { inset: -10px -4px; }
+html body .ajuda-botao:not(.ajuda-selo):not(#_):hover { border-color: var(--text-bright); color: var(--text-bright); }
+html body .ajuda-botao:not(#_):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+html body .ajuda-painel:not(#_) { text-transform: none; letter-spacing: normal; font-weight: 400; }
+html body .ajuda-painel .selo-dado-titulo:not(#_),
+html body .ajuda-painel .selo-dado-frase:not(#_) { display: block; }
+html body .ajuda-painel .selo-dado-titulo:not(#_) { color: var(--text-bright); font-size: var(--fs-sm); }
+html body .ajuda-painel .selo-dado-frase:not(#_) { color: #C9CEDA; font-size: var(--fs-sm); }
+@media (hover: hover) and (pointer: fine) and (min-width: 641px) {
+  html body .ajuda-painel:not(#_):popover-open { width: min(320px, calc(100vw - 24px)); padding: 12px 14px; }
+  html body .ajuda-painel:not(#_)::backdrop { background: transparent; }
+  html body .ajuda-painel .selo-dado-fechar:not(#_) { display: none; }
+}
+/* Navegador antigo, sem popover: a explicação aparece no lugar. */
+@supports not selector(:popover-open) {
+  html body .ajuda-painel:not(#_) { display: block; }
+  html body .ajuda-botao:not(.ajuda-selo):not(#_),
+  html body .ajuda-painel .selo-dado-fechar:not(#_) { display: none; }
+}
+html body .guia-item-preco .ajuda-botao:not(.ajuda-selo):not(#_) { margin-right: 6px; }
+/* Caixas e Cápsulas no celular: Empate e Ref. global ficam no "?" (no
+   computador cabem na linha) e o cartão não guarda vão embaixo do preço. */
+@media screen and (max-width: 640px) {
+  html body main.pagina-caixas #caixas-lista:not(.mostra-ref) .linha-container-detalhes:not(#_):not(#_):not(#_) { display: none; }
+  html body main.pagina-guia-detalhe li.linha-container > .linha-container-preco:not(#_):not(#_):not(#_) { min-height: 0; }
 }

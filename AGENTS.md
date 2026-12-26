@@ -299,6 +299,15 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   detalhe no Método/Glossário. NÃO corte: "não é previsão", a comissão das
   lojas, o que é guardado (Privacidade), "a encomenda não vence no fim do
   dia" e o aviso de dado faltando. FAQ e Glossário: o JSON-LD repete o texto.
+- **Explicações no "?" (25/12, pedido do usuário; `partials/_ajuda.html`,
+  `static/ajuda.js`, `tests/test_ajuda.py`).** Ranking, Comparar, Caixas,
+  Cápsulas e item: `ajuda(id, titulo, frases)` põe o "?" e um `popover`
+  nativo (o painel do selo "Nota parcial"); o JS só acrescenta o mouse em
+  cima e a posição no computador. Explicação nova vai aí, não em `title` (não
+  aparece no celular). NÃO vai para o "?": "não é previsão", comissão das
+  lojas, alerta de alta, dado faltando e o aviso do trade-up. O id é único na
+  página e o botão nunca fica dentro de link. Em Caixas no celular, Empate e
+  Ref. global só ficam na linha na ordem "Perto da ref. global".
 - **502 em envios (25/12).** O gunicorn fechava a conexão ociosa em 2 s e o
   Caddy a guarda por 2 min: um POST que pegava a conexão fechando voltava 502
   (GET ele refaz). `--keep-alive 130` no `docker-compose.oracle.yml`; mantenha

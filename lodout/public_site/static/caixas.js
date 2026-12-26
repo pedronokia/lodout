@@ -45,6 +45,8 @@
     var itens = Array.prototype.slice.call(lista.children);
     var total = itens.length;
     var visiveis = 0;
+    // Na ordem pela ref. global, o valor que ordena fica à vista (25/12).
+    lista.classList.toggle("mostra-ref", ordemAtual === "premio");
 
     itens.sort(function (a, b) {
       if (ordemAtual === "desconto") {

@@ -18,6 +18,7 @@ from pathlib import Path
 ARQUIVOS = {
     "style.css": "text/css",
     "app.js": "text/javascript",
+    "ajuda.js": "text/javascript",
     "avaliar.js": "text/javascript",
     "calculadora.js": "text/javascript",
     "caixas.js": "text/javascript",

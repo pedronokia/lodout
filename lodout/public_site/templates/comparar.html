@@ -1,5 +1,6 @@
 {% from "partials/_icons.html" import icone %}
 {% from "partials/_selo_dado.html" import selo_dado %}
+{% from "partials/_ajuda.html" import ajuda with context %}
 {% from "partials/_logo_loja.html" import logo_loja with context %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
@@ -125,7 +126,7 @@
               <button type="button" class="copiar-preco" data-copiar-preco="{{ it.encomenda_sug.copiar }}" title="{{ t('Copiar {valor} para colar na encomenda da Steam.', valor=it.encomenda_sug.copiar) }}">{{ it.encomenda_sug.valor_fmt }}<span class="copiar-preco-rotulo" aria-hidden="true">{{ icone("copiar") }}{{ t('Copiar') }}</span></button>
               <span class="encomenda-preco-hoje">{{ t('sobram {valor} ({pct}%) depois da taxa', valor=it.encomenda_sug.sobra_fmt, pct=('%.1f'|format(it.encomenda_sug.sobra_pct))|replace('.', '.' if idioma == 'en' else ',')) }}</span>
             </div>
-            {% elif it.encomenda_nao %}{{ t('Não compensa hoje') }} <span class="status-muted">{{ t('Para revender sem prejuízo, pague no máximo {limite}. Já oferecem {maior}.', limite=it.encomenda_nao.limite_fmt|replace(' ', '\u00a0'), maior=it.encomenda_nao.maior_fmt|replace(' ', '\u00a0')) }}</span>{% else %}<span class="status-muted">{{ t('sem a fila de encomendas') }}</span>{% endif %}
+            {% elif it.encomenda_nao %}{{ t('Não compensa hoje') }} {{ ajuda('enc-' ~ (it.name|id_html), t('Não compensa hoje'), [t('Para revender sem prejuízo, pague no máximo {limite}. Já oferecem {maior}.', limite=it.encomenda_nao.limite_fmt|replace(' ', '\u00a0'), maior=it.encomenda_nao.maior_fmt|replace(' ', '\u00a0'))]) }}{% else %}<span class="status-muted">{{ t('sem a fila de encomendas') }}</span>{% endif %}
           </td>
           {% endfor %}
         </tr>
@@ -219,5 +220,6 @@
   <p class="visualmente-oculto" aria-live="polite" data-copiado></p>
   <script src="{{ static_v('app.js') }}" defer></script>
   <script src="{{ static_v('copiar_preco.js') }}" defer></script>
+  <script src="{{ static_v('ajuda.js') }}" defer></script>
 </body>
 </html>
