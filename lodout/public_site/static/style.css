@@ -39138,6 +39138,17 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & .item-gavetas { column-gap: 40px; row-gap: 0; }
   }
 
+  @media screen and (min-width: 1000px) and (max-width: 1199px) {
+    & .hero-acoes .botao-primario { margin-right: 50%; }
+  }
+
+  @media screen and (min-width: 1200px) and (max-width: 1399px) {
+    /* Cinco ações numa linha só, também na coluna estreita */
+    & .hero-acoes { flex-wrap: nowrap; }
+    & .hero-acoes .botao-primario { padding-inline: 12px; margin-right: 2px; white-space: nowrap; }
+    & .hero-acoes :is(.botao-favorito, .botao-comparar-item, .botao-copiar, .botao-compartilhar, .item-btn-alerta) { padding-inline: 4px; font-size: var(--fs-2xs); white-space: nowrap; }
+  }
+
   @media screen and (max-width: 999px) {
     & .conta-kpis > .conta-kpi:nth-child(odd) { padding-left: 0; }
     & .conta-inspector { border-left: 0; border-top: 1px solid var(--fio); padding-inline: 0; }
