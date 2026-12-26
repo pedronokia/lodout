@@ -332,6 +332,15 @@ dados, cálculo, workers, chamadas à Steam, CSP ou Caddyfile:
 A imagem de compartilhamento (`og-image.png`) continua gerada na CI a partir
 da marca oficial, com fundo `#161616`; ela não faz parte da rampa da página.
 
+### Folha aberta (26/12)
+Vale sobre o que está acima quando houver conflito. As superfícies não têm
+caixa: seções e listas se separam por fio de 1 px (`--fio`). Botão secundário e
+aba ativa usam fundo neutro (`--toque`, `--toque-forte`), sem moldura. Selo é
+texto com ponto. A raridade é uma linha de 2 px sob a imagem. Nas listas a nota
+é número grande com a palavra; o anel fica na página do item e nos cartões. O
+preço é o maior número do resumo do item. Dourado só na marca e na ação
+principal.
+
 ## Do's and Don'ts
 
 ### Do:

@@ -129,7 +129,7 @@
             <a class="botao-primario" href="{{ item.market_url }}" target="_blank" rel="noopener">{{ t('Ver no Mercado da Steam') }} <span aria-hidden="true">→</span></a>
             <button type="button" class="botao-favorito" data-favorito="{{ item.name }}" data-favorito-label="{{ item.name_fmt }}" aria-pressed="false" title="{{ t('Favoritar (fica só neste navegador)') }}" aria-label="{{ t('Favoritar {nome}', nome=item.name_fmt) }}">{{ icone("favorito") }}<span>{{ t('Favoritar') }}</span></button>
             <button type="button" class="botao-comparar-item" data-comparar-item="{{ item.name }}" aria-pressed="false" title="{{ t('Adicionar à comparação lado a lado (até 3 itens)') }}" aria-label="{{ t('Comparar {nome}', nome=item.name_fmt) }}">{{ icone("troca") }}<span>{{ t('Comparar') }}</span></button>
-            <a class="botao-contorno item-btn-alerta" href="#gaveta-alerta" title="{{ t('Criar alerta de preço neste navegador') }}">{{ t('Alerta') }}</a>
+            <a class="botao-contorno item-btn-alerta" href="#gaveta-alerta" title="{{ t('Criar alerta de preço neste navegador') }}">{{ icone("sino") }}<span>{{ t('Alerta') }}</span></a>
             <button type="button" class="botao-copiar" data-copiar="{{ item.name }}" aria-label="{{ t('Copiar nome') }}" title="{{ t('Copiar nome do item') }}">{{ icone("copiar") }}<span>{{ t('Copiar nome') }}</span></button>
             <button type="button" class="botao-compartilhar" data-nome="{{ item.name_fmt }}" data-nota="{{ item.score }}" data-preco="{{ item.price_fmt }}" data-url="{{ request.base_url }}" title="{{ t('Copiar resumo e link') }}" aria-label="{{ t('Compartilhar análise') }}">{{ icone("compartilhar") }}<span>{{ t('Compartilhar') }}</span></button>
           </div>

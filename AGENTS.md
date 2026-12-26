@@ -342,6 +342,18 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   por teste); a variação de 7 dias só sai em
   caixas de armas e terminais (custo na VM). `/comparar` sem item mostra
   `_comparacoes_prontas`.
+- **Folha aberta (26/12, pedido do usuário: "mais moderno e minimalista, uma
+  mudança grande"; ele explicou que o site precisa se parecer com o mercado
+  financeiro de skins; `tests/test_folha_aberta.py`).** Vistos em 26/12:
+  Pricempire (lista em linhas), CSFloat (linha da raridade sob a imagem),
+  Linear (botão sem moldura). É a última camada do `style.css` ("40. Folha
+  aberta"), em CSS aninhado sob `html body:not(#_)...` para vencer as regras
+  antigas; tokens `--fio`, `--toque` e `--toque-forte`. Sem caixa: separação
+  por fio de 1 px; botão e aba ativa em fundo neutro; nota em número grande nas
+  listas (o anel fica no item e nos cartões); preço do item é o maior número do
+  resumo. Peça nova entra nessa camada. Até 999 px o pódio do Ranking some (os
+  três já abrem a lista) e até 640 px também a coluna "No Top 20". Só visual:
+  dado, nota, ordem e textos não mudam.
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:

@@ -398,12 +398,12 @@
       <article class="home-ferramenta">
         <h2 class="home-ferramenta-titulo">{{ t('Avaliar inventário') }}</h2>
         <p class="home-ferramenta-texto">{{ t('Cole o link do seu perfil e veja quanto vale, já sem a taxa da Steam. Sem login.') }}</p>
-        <a class="botao-primario" href="{{ url_for('avaliar') }}">{{ t('Avaliar inventário') }}</a>
+        <a class="botao-primario" href="{{ url_for('avaliar') }}" aria-label="{{ t('Avaliar inventário') }}">{{ t('Avaliar') }}</a>
       </article>
       <article class="home-ferramenta">
         <h2 class="home-ferramenta-titulo">{{ t('Calculadora de trade-up') }}</h2>
         <p class="home-ferramenta-texto">{{ t('Veja as chances e o valor esperado de cada contrato.') }}</p>
-        <a class="botao-contorno" href="{{ url_for('trade_up') }}">{{ t('Abrir calculadora') }}</a>
+        <a class="botao-contorno" href="{{ url_for('trade_up') }}">{{ t('Abrir calculadora') }} <span aria-hidden="true">→</span></a>
       </article>
     </section>
     {% endif %}
