@@ -454,10 +454,57 @@
   // precisa voltar ao "Filtros" da barra (diagnóstico de 22/12).
   var gatilhoFiltros = null;
 
+  // Painel lateral (26/12): o corpo dos filtros abre por cima da página
+  // (popover nativo: Esc e toque fora fecham), à direita no computador e
+  // subindo de baixo no celular. Sem suporte, ou sem JavaScript, continua o
+  // bloco de antes, aberto no lugar.
+  var painelFiltros = detFiltros && detFiltros.querySelector(".filtros-mais-corpo");
+  if (painelFiltros && !painelFiltros.showPopover) painelFiltros = null;
+  function painelAberto() { return painelFiltros.matches(":popover-open"); }
+  function marcarGatilhos(aberto) {
+    [btnFiltroTopo, btnFiltroBarra].forEach(function (b) {
+      if (b) b.setAttribute("aria-expanded", aberto ? "true" : "false");
+    });
+  }
+  if (painelFiltros) {
+    painelFiltros.setAttribute("popover", "auto");
+    painelFiltros.setAttribute("role", "dialog");
+    painelFiltros.setAttribute("aria-label", T("Filtros do catálogo"));
+    detFiltros.open = true;
+    marcarGatilhos(false);
+    painelFiltros.addEventListener("toggle", function (e) {
+      var aberto = e.newState === "open";
+      marcarGatilhos(aberto);
+      if (!aberto) devolverFoco();
+    });
+    // O toque que fecha não pode abrir o item (ou o botão) que está atrás.
+    var fechandoPorFora = false;
+    document.addEventListener("pointerdown", function (e) {
+      fechandoPorFora = painelAberto() && !painelFiltros.contains(e.target);
+    }, true);
+    document.addEventListener("click", function (e) {
+      if (!fechandoPorFora) return;
+      fechandoPorFora = false;
+      e.preventDefault();
+      e.stopPropagation();
+      if (painelAberto()) painelFiltros.hidePopover();
+    }, true);
+  }
+
   function alternarFiltros(forcar, gatilho) {
     if (gatilho) gatilhoFiltros = gatilho;
     if (!detFiltros) {
       window.location.href = "/?abrir_filtros=1";
+      return;
+    }
+    if (painelFiltros) {
+      var abrir = (typeof forcar === "boolean") ? forcar : !painelAberto();
+      if (abrir === painelAberto()) return;
+      if (!abrir) { painelFiltros.hidePopover(); return; }
+      painelFiltros.showPopover();
+      // O foco entra no painel sem abrir o teclado do celular.
+      var primeiroCampo = painelFiltros.querySelector("button, input:not([type=hidden]), select, a[href]");
+      if (primeiroCampo) primeiroCampo.focus({ preventScroll: true });
       return;
     }
     var novoEstado = (typeof forcar === "boolean") ? forcar : !detFiltros.open;
@@ -523,7 +570,7 @@
     });
   }
 
-  if (detFiltros) {
+  if (detFiltros && !painelFiltros) {
     detFiltros.addEventListener("toggle", function () {
       if (btnFiltroTopo) {
         btnFiltroTopo.setAttribute("aria-expanded", detFiltros.open ? "true" : "false");
@@ -551,6 +598,7 @@
   }
 
   if (window.location.search.indexOf("abrir_filtros=1") !== -1 && detFiltros) {
+    if (painelFiltros) { alternarFiltros(true); return; }
     detFiltros.open = true;
     if (btnFiltroTopo) btnFiltroTopo.setAttribute("aria-expanded", "true");
   }

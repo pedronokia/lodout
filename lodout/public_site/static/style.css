@@ -38616,3 +38616,116 @@ html body.pagina-ranking .linha-7d .var-preco:not(#_) { font-size: var(--fs-sm);
   html body main.pagina-item .resumo-cards-item > .card-caixa .card-valor:not(#_):not(#_):not(#_) { flex: 1 1 0; text-align: right; }
   html body main.pagina-item .resumo-cards-item > .card-caixa .card-sub:not(#_):not(#_) { flex: 1 0 100%; margin: 0; text-align: right; }
 }
+
+/* 36. Filtros da página inicial em painel lateral (26/12): à direita no
+   computador, folha que sobe no celular, com as opções como botões. A regra
+   de "scripting" evita que o bloco pisque aberto antes do script; sem
+   JavaScript ele segue no lugar, como antes. */
+html body .filtro-opcoes:not(#_) { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; border: 0; }
+html body .filtro-opcoes legend:not(#_) { padding: 0; margin-bottom: 8px; }
+html body .filtro-opcoes-lista:not(#_) { display: flex; flex-wrap: wrap; gap: 6px; }
+html body .form-filtros label.filtro-opcao:not(#_) { position: relative; display: inline-flex; width: auto; margin: 0; padding: 0; cursor: pointer; }
+html body .form-filtros .filtro-opcao input:not(#_):not(#_) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+html body .filtro-opcao > span:not(#_) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+html body .filtro-opcao:hover > span:not(#_) { border-color: var(--border-strong); color: var(--text-bright); }
+html body .filtro-opcao input:checked + span:not(#_) { border-color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.12); color: var(--text-bright); font-weight: 600; }
+html body .filtro-opcao input:focus-visible + span:not(#_) { outline: 2px solid var(--ouro); outline-offset: 2px; }
+.filtro-opcao-cor { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--rar-cor); }
+
+@media (scripting: enabled) {
+  html body .filtros-mais-corpo:not(:popover-open):not(#_) { display: none; }
+  html body main .form-filtros:has(.filtros-mais-corpo:not(#_)),
+  html body main .form-filtros:not(#_) .filtros-mais[open] { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; }
+}
+html body .filtros-mais-corpo:popover-open:not(#_) {
+  position: fixed;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 18px;
+  box-sizing: border-box;
+  width: min(400px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-left: 1px solid var(--border-strong);
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: -24px 0 60px rgba(0, 0, 0, 0.5);
+  color: var(--text);
+}
+html body .filtros-mais-corpo:popover-open::backdrop { background: rgba(0, 0, 0, 0.55); }
+html body .filtros-mais-corpo:popover-open > *:not(#_) { flex: none; margin: 0; }
+html body .filtros-mais-corpo:popover-open > .filtros-cabecalho-popover:not(#_) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -20px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+html body .filtros-mais-corpo:popover-open > .filtros-mais-acoes:not(#_) {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 10px;
+  margin: auto -20px 0;
+  padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+html body .filtros-mais-corpo:popover-open > .filtros-mais-acoes > *:not(#_):not(#_):not(#_) { flex: 1 1 0; width: auto; min-height: 44px; margin: 0; font-size: var(--fs-sm); font-weight: 600; }
+html body .filtros-mais-corpo:popover-open .filtros-numericos:not(#_) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html body .form-filtros .filtros-mais-corpo:popover-open :is(select, input[type="number"]):not(#_) { width: 100%; min-height: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  html body .filtros-mais-corpo:popover-open:not(#_) { transform: none; transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @starting-style { html body .filtros-mais-corpo:popover-open:not(#_) { transform: translateX(100%); } }
+}
+@media screen and (max-width: 640px) {
+  html body .filtros-mais-corpo:popover-open:not(#_) {
+    inset: auto 0 0 0;
+    width: 100%;
+    height: auto;
+    max-height: 88dvh;
+    border: 0;
+    border-top: 1px solid var(--border-strong);
+    border-radius: 18px 18px 0 0;
+  }
+  html body .filtro-opcao > span:not(#_) { min-height: 40px; padding: 0 14px; font-size: var(--fs-sm); }
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style { html body .filtros-mais-corpo:popover-open:not(#_) { transform: translateY(100%); } }
+  }
+}

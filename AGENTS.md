@@ -310,6 +310,21 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   histórico que cubra o período, não há porcentagem (nunca 0%). A faixa vem de
   `tradeup_base.json` e, para faca e luva, de `tradeup_raros.json`; fases com
   faixas diferentes ou item fora da base: não aparece.
+- **Filtros da home em painel lateral (26/12, pedido do usuário: ver outros
+  sites e aplicar; `tests/test_filtros_painel.py`).** `.filtros-mais-corpo`
+  vira `popover` nativo pelo `busca_topo.js` (à direita no computador, folha
+  que sobe no celular); não abre sozinho com filtro aplicado (os chips já
+  mostram). Liquidez, desgaste, raridade e versão são rádios com cara de
+  botão (macro `opcoes`): mesmos nomes e valores na URL. No painel nada é
+  enviado ao marcar, só em "Mostrar resultados"; o toque que fecha não abre o que
+  está atrás. Sem JavaScript, ou sem popover, segue o bloco aberto na página.
+  **Palavras (26/12, lidas em CS.MONEY, DashSkins, Tradeit e Skinport em
+  português):** "Exterior", "Raridade", "Float" e "Limpar filtros" já eram as
+  mesmas; trocadas "Desconto curto" -> "Abaixo da média", "Aplicar filtros" ->
+  "Mostrar resultados" (Tradeit) e "Qualquer desgaste/raridade..." ->
+  "Qualquer". Skinport está em português de Portugal: não serve de modelo. O
+  motivo "Desconto curto em skin líquida" é reescrito só na exibição
+  (`i18n._JARGAO`); `signals` e a nota não mudam.
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:

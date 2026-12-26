@@ -97,6 +97,9 @@ document.documentElement.classList.add("js-ativo");
 document.addEventListener("change", function (e) {
   var campo = e.target;
   if (!campo.matches || !campo.matches("[data-enviar-ao-mudar]") || !campo.form) return;
+  // No painel lateral de filtros a pessoa marca várias opções e aplica uma
+  // vez só, no botão.
+  if (campo.closest(".filtros-mais-corpo[popover]")) return;
   campo.form.submit();
 });
 function copiarComFallback(texto, alvo, onOk, onErro) {

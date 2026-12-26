@@ -105,6 +105,9 @@ _JARGAO = (
     # 24/12: o fator compara encomendas EM ABERTO (acumuladas) com unidades
     # à venda (5x ou mais), não gente do dia. `signals` já grava a frase
     # nova; isto cobre as coletas guardadas antes.
+    # 26/12: "Desconto curto" não é palavra que se use; diz o que o fator mede.
+    ("Desconto curto em skin líquida",
+     "Preço bem abaixo da média de 30 dias, em skin fácil de vender"),
     ("Mais gente querendo comprar", "Bem mais encomendas do que itens à venda"),
     ("Mais gente querendo vender", "Bem mais itens à venda do que encomendas"),
 )

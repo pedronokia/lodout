@@ -445,6 +445,20 @@
           ordenar=ordenar_sel, ver=ver_sel) }}
     {%- endmacro %}
 
+    {#- Opções como botões (26/12): são rádios comuns, então o endereço da
+        página e o uso sem JavaScript seguem iguais aos da antiga lista. -#}
+    {% macro opcoes(nome, titulo, vazio, itens, sel, dica="") %}
+          <fieldset class="filtro-opcoes"{% if dica %} title="{{ dica }}"{% endif %}>
+            <legend class="filtro-campo-label">{{ titulo }}</legend>
+            <div class="filtro-opcoes-lista">
+              <label class="filtro-opcao"><input type="radio" name="{{ nome }}" value="" data-enviar-ao-mudar{% if not sel %} checked{% endif %}><span>{{ vazio }}</span></label>
+              {% for k, rotulo, classe in itens %}
+              <label class="filtro-opcao{{ ' ' ~ classe if classe else '' }}"><input type="radio" name="{{ nome }}" value="{{ k }}" data-enviar-ao-mudar{% if k == sel %} checked{% endif %}><span>{% if classe %}<i class="filtro-opcao-cor" aria-hidden="true"></i>{% endif %}{{ rotulo }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+    {%- endmacro %}
+
     <form class="form-filtros" method="get" action="{{ url_for('index') }}">
       <input type="hidden" name="q" value="{{ busca_sel or '' }}">
 
@@ -452,7 +466,7 @@
         <summary class="filtros-mais-toggle-nativo visualmente-oculto">{{ t('Mais filtros') }} {{ icone("chevron-baixo") }}</summary>
         <div class="filtros-mais-corpo">
           <div class="filtros-cabecalho-popover">
-            <span class="filtros-popover-titulo">{{ icone("filtro") }} {{ t('Filtros do catálogo') }}</span>
+            <span class="filtros-popover-titulo">{{ icone("filtro") }} {{ t('Filtros') }}</span>
             {# O "×" é decorativo (o nome vem do aria-label): com ele solto no
                conteúdo, o axe marcava a regra label-content-name-mismatch
                como "incompleta" por não saber julgar um símbolo sozinho. #}
@@ -471,7 +485,7 @@
             </label>
             <label class="filtro-check-opcao" title="{{ t('Skins fáceis de vender, com preço bem abaixo da média recente') }}">
               <input type="checkbox" name="desconto" value="1" data-enviar-ao-mudar{% if desconto_sel %} checked{% endif %}>
-              <span>{{ t('Desconto curto') }}{% if desconto_curto_n %} <span class="filtro-check-n">({{ desconto_curto_n }})</span>{% endif %}</span>
+              <span>{{ t('Abaixo da média') }}{% if desconto_curto_n %} <span class="filtro-check-n">({{ desconto_curto_n }})</span>{% endif %}</span>
             </label>
           </div>
 
@@ -487,52 +501,28 @@
           {% endif %}
           <div class="filtros-numericos">
             <label><span class="filtro-campo-label">{{ t('Preço mínimo (R$)') }}</span>
-              <input type="number" name="preco_min" min="0" step="0.01" value="{{ preco_min_sel if preco_min_sel is not none else '' }}" placeholder="{{ t('Sem mínimo') }}">
+              <input type="number" name="preco_min" min="0" step="0.01" value="{{ (preco_min_sel|int if preco_min_sel == preco_min_sel|int else preco_min_sel) if preco_min_sel is not none else '' }}" placeholder="{{ t('Sem mínimo') }}">
             </label>
             <label><span class="filtro-campo-label">{{ t('Preço máximo (R$)') }}</span>
-              <input type="number" name="preco_max" min="0" step="0.01" value="{{ preco_max_sel if preco_max_sel is not none else '' }}" placeholder="{{ t('Sem limite') }}">
+              <input type="number" name="preco_max" min="0" step="0.01" value="{{ (preco_max_sel|int if preco_max_sel == preco_max_sel|int else preco_max_sel) if preco_max_sel is not none else '' }}" placeholder="{{ t('Sem limite') }}">
             </label>
           </div>
           <label><span class="filtro-campo-label">{{ t('Nota mínima') }}</span>
-            <input type="number" name="nota_min" min="0" max="100" step="1" value="{{ nota_min_sel if nota_min_sel is not none else '' }}" placeholder="{{ t('Ex.: 70') }}">
+            <input type="number" name="nota_min" min="0" max="100" step="1" value="{{ (nota_min_sel|int if nota_min_sel == nota_min_sel|int else nota_min_sel) if nota_min_sel is not none else '' }}" placeholder="{{ t('Ex.: 70') }}">
           </label>
-          <label><span class="filtro-campo-label">{{ t('Liquidez mínima') }}</span>
-            <select name="liquidez_min" data-enviar-ao-mudar title="{{ t('Rapidez de venda. Itens sem esse dado ficam de fora.') }}">
-              <option value="">{{ t('Qualquer liquidez') }}</option>
-              {% for banda in liquidez_opcoes %}
-              <option value="{{ banda }}" {{ "selected" if banda == liquidez_min_sel else "" }}>{{ t('{nivel} ou melhor', nivel=banda|liquidez_label) }}</option>
-              {% endfor %}
-            </select>
-          </label>
+          {% set _ls = namespace(l=[]) %}{% for banda in liquidez_opcoes %}{% set _ls.l = _ls.l + [(banda, (banda|liquidez_label) if loop.last else t('{nivel} ou melhor', nivel=banda|liquidez_label), '')] %}{% endfor %}
+          {{ opcoes('liquidez_min', t('Liquidez mínima'), t('Qualquer'), _ls.l, liquidez_min_sel, t('Rapidez de venda. Itens sem esse dado ficam de fora.')) }}
           {# Os mesmos filtros do Mercado da Steam (2026-11-14). #}
-          <label><span class="filtro-campo-label">{{ t('Exterior') }}</span>
-            <select name="exterior" data-enviar-ao-mudar title="{{ t('Desgaste da skin, como no Mercado da Steam') }}">
-              <option value="">{{ t('Qualquer desgaste') }}</option>
-              {% for k, rotulo in exterior_opcoes.items() %}
-              <option value="{{ k }}" {{ "selected" if k == exterior_sel else "" }}>{{ rotulo|trad }}</option>
-              {% endfor %}
-            </select>
-          </label>
-          <label><span class="filtro-campo-label">{{ t('Raridade') }}</span>
-            <select name="raridade" data-enviar-ao-mudar title="{{ t('A cor da borda da imagem do item') }}">
-              <option value="">{{ t('Qualquer raridade') }}</option>
-              {% for k, rotulo in raridade_opcoes.items() %}
-              <option value="{{ k }}" {{ "selected" if k == raridade_filtro_sel else "" }}>{{ rotulo|trad }}</option>
-              {% endfor %}
-            </select>
-          </label>
+          {% set _ex = namespace(l=[]) %}{% for k, rotulo in exterior_opcoes.items() %}{% set _ex.l = _ex.l + [(k, rotulo|trad, '')] %}{% endfor %}
+          {{ opcoes('exterior', t('Exterior (desgaste)'), t('Qualquer'), _ex.l, exterior_sel, t('Desgaste da skin, como no Mercado da Steam')) }}
+          {% set _ra = namespace(l=[]) %}{% for k, rotulo in raridade_opcoes.items() %}{% set _ra.l = _ra.l + [(k, ('raridade-' ~ k)|raridade_curta(''), 'raridade-' ~ k)] %}{% endfor %}
+          {{ opcoes('raridade', t('Raridade'), t('Qualquer'), _ra.l, raridade_filtro_sel, t('A cor da borda da imagem do item')) }}
           {% if mostrar_versao %}
-          <label><span class="filtro-campo-label">{{ t('Versão') }}</span>
-            <select name="versao" data-enviar-ao-mudar title="{{ t('StatTrak™ conta abates; Souvenir vem de pacotes de campeonato') }}">
-              <option value="">{{ t('Qualquer versão') }}</option>
-              {% for k, rotulo in versao_opcoes.items() %}
-              <option value="{{ k }}" {{ "selected" if k == versao_sel else "" }}>{{ rotulo|trad }}</option>
-              {% endfor %}
-            </select>
-          </label>
+          {% set _ve = namespace(l=[]) %}{% for k, rotulo in versao_opcoes.items() %}{% set _ve.l = _ve.l + [(k, rotulo|trad, '')] %}{% endfor %}
+          {{ opcoes('versao', t('Versão'), t('Qualquer'), _ve.l, versao_sel, t('StatTrak™ conta abates; Souvenir vem de pacotes de campeonato')) }}
           {% endif %}
           <div class="filtros-mais-acoes">
-            <button type="submit" class="botao-aplicar-filtros">{{ t('Aplicar filtros') }}</button>
+            <button type="submit" class="botao-aplicar-filtros">{{ t('Mostrar resultados') }}</button>
             {% if n_filtros > 0 %}
             <a href="{{ url_for('index', categoria=categoria_sel, q=busca_sel, ordenar=ordenar_sel, ver=ver_sel) }}" class="botao-limpar-filtros">{{ t('Limpar filtros') }}</a>
             {% endif %}
@@ -712,7 +702,7 @@
         </div>
       </div>
       <div class="barra-atalhos-lista">
-        <button type="button" id="botao-filtros-barra" class="barra-acao-pill" aria-expanded="{{ 'true' if n_filtros > 0 else 'false' }}" title="{{ t('Abrir filtros do catálogo') }}">
+        <button type="button" id="botao-filtros-barra" class="barra-acao-pill" aria-expanded="false" title="{{ t('Abrir filtros do catálogo') }}">
           {{ icone("filtro") }}<span>{{ t('Filtros') }}</span>{% if n_filtros > 0 %}<span class="barra-acao-badge">{{ n_filtros }}</span>{% endif %}
         </button>
         <button type="button" id="botao-favoritos-barra" class="barra-acao-pill" data-toggle-favoritos aria-pressed="false" title="{{ t('Mostrar só seus favoritos') }}">
