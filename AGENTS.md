@@ -1577,6 +1577,7 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   como chave). O backtest começa só entre 2h e 6h de Brasília
   (`backtest_diario.JANELA_BR`, intervalo de 20 h) e o web tem
   `cpu_shares: 4096`. Só velocidade: dado, nota e ordem não mudam.
+  Mudou a janela do backtest? Roda no worker: publique com `[restart-worker]`.
 - **Pontos de preço impossíveis em quarentena (12/12,
   `lodout/quarentena_precos.py`, `tests/test_quarentena_precos.py`).** Facas
   e luvas ★ tinham dias com 1 venda a centavos num item de milhares (ex.: ★
