@@ -38729,3 +38729,9 @@ html body .form-filtros .filtros-mais-corpo:popover-open :is(select, input[type=
     @starting-style { html body .filtros-mais-corpo:popover-open:not(#_) { transform: translateY(100%); } }
   }
 }
+
+/* Pódio do Ranking (26/12): o preço fica inteiro numa linha e a variação
+   desce para a de baixo quando não cabe (preço de milhares no celular). */
+html body.pagina-ranking .podio-card .podio-preco-linha:not(#_) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+html body.pagina-ranking .podio-card .podio-preco:not(#_) { white-space: nowrap; }
+html body.pagina-ranking .podio-card .var-preco:not(#_) { font-size: var(--fs-xs); white-space: nowrap; }
