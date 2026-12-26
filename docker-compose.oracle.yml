@@ -9,6 +9,10 @@
 #     up --build -d
 services:
   web:
+    # Prioridade de processador (26/12): a VM tem 1/8 de núcleo. Quando o
+    # worker (peso padrão, 1024) calcula ao mesmo tempo, as páginas passam na
+    # frente. Só vale na disputa: sem disputa, nada muda.
+    cpu_shares: 4096
     # 12/12 (VM de 1 GB no limite: carga 4,5, 1,1 GB de swap, home de 4 a
     # 23 s medida de dentro da VM): 1 processo com 8 linhas em vez de 2
     # processos com 4 (Dockerfile). Com 1/8 de núcleo e 50-76% do tempo

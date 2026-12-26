@@ -18,12 +18,20 @@ import os
 import subprocess
 import sys
 import time
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from lodout import _paths, cases, scan_engine, scan_store, score_backtest
+from lodout.public_site import fmt
 
 _logger = logging.getLogger(__name__)
-INTERVALO_S = 24 * 3600
+# 20 h, não 24: de madrugada (`segundos_ate_a_janela`) o de ontem terminou
+# depois das 3h, e com 24 h ele pularia um dia sim, um dia não.
+INTERVALO_S = 20 * 3600
+# Janela de Brasília em que o cálculo pode COMEÇAR (26/12). Ele leva de 1 a 5
+# horas e ocupa ~460 MB de uma VM de 945 MB: rodava logo depois da coleta, no
+# horário de visita, e deixava o site lento.
+JANELA_BR = (2, 6)
 # Medição por fator (revisão 17/11): a faixa 85-100 teve o pior resultado
 # a 1 ano. Split fixo por item -- hipóteses saem da calibração (70%), o
 # que se reporta é a confirmação (30%). Só mede; não muda a nota.
@@ -380,6 +388,17 @@ def rodar_se_preciso() -> bool:
 _TIMEOUT_FILHO_S = 10 * 3600
 
 
+def segundos_ate_a_janela(agora: "float | None" = None) -> float:
+    """0 dentro da `JANELA_BR`; senão, quanto falta para ela abrir."""
+    dt = datetime.fromtimestamp(time.time() if agora is None else agora, tz=fmt.FUSO_BR)
+    if JANELA_BR[0] <= dt.hour < JANELA_BR[1]:
+        return 0.0
+    abre = dt.replace(hour=JANELA_BR[0], minute=0, second=0, microsecond=0)
+    if abre <= dt:
+        abre += timedelta(days=1)
+    return (abre - dt).total_seconds()
+
+
 def rodar_em_processo_filho() -> bool:
     """Roda `rodar_se_preciso` num processo à parte. True se o filho rodou
     e gravou um resultado novo."""
@@ -404,4 +423,6 @@ def rodar_em_processo_filho() -> bool:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    if hasattr(os, "nice"):
+        os.nice(10)  # cede a vez ao resto do worker (26/12)
     rodar_se_preciso()

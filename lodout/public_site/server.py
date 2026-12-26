@@ -2325,37 +2325,41 @@ def create_app() -> Flask:
     def guias_index():
         """Hub de guias vivos em pt-BR (e EN) com contagens reais do último scan."""
         scan = scan_store.load_last_scan()
-        candidatos = _candidatos_filtrados(
-            scan, com_historico=False, com_icone=False, formatar=False,
-            dedup_skin=True,
-        ) if scan else []
-        lista = []
-        descontos_lojas = _melhor_desconto_por_item(candidatos, minimo_pct=5.0)
-        perto_buff = _itens_perto_da_buff163(candidatos, limite=50)
-        ja_mostrados: "set[str]" = set()
-        for g in guias.GUIAS:
-            if g.slug == "mais-baratos-fora-da-steam":
-                itens_g = [c for c in candidatos if c["name"] in descontos_lojas]
-                itens_g.sort(key=lambda c: -descontos_lojas[c["name"]]["desconto_pct"])
-            elif g.slug == "perto-da-buff163":
-                itens_g = perto_buff
-            else:
-                itens_g = guias.filtrar_itens(g.slug, candidatos, limite=50)
-            total_g = len(itens_g)
-            amostra = _amostra_do_guia(itens_g, ja_mostrados)
-            lista.append({
-                "amostra": amostra,
-                "slug": g.slug,
-                "titulo": g.titulo,
-                "descricao": g.descricao,
-                "total": total_g,
-                "link_filtro": g.link_filtro,
-            })
-        total_caixas = sum(1 for c in candidatos if c.get("category") == "Caixas")
-        total_capsulas = sum(
-            1 for c in candidatos
-            if c.get("category") in ("Cápsulas", "Cápsulas de autógrafo")
-        )
+        def montar():
+            candidatos = _candidatos_filtrados(
+                scan, com_historico=False, com_icone=False, formatar=False,
+                dedup_skin=True,
+            ) if scan else []
+            lista = []
+            descontos_lojas = _melhor_desconto_por_item(candidatos, minimo_pct=5.0)
+            perto_buff = _itens_perto_da_buff163(candidatos, limite=50)
+            ja_mostrados: "set[str]" = set()
+            for g in guias.GUIAS:
+                if g.slug == "mais-baratos-fora-da-steam":
+                    itens_g = [c for c in candidatos if c["name"] in descontos_lojas]
+                    itens_g.sort(key=lambda c: -descontos_lojas[c["name"]]["desconto_pct"])
+                elif g.slug == "perto-da-buff163":
+                    itens_g = perto_buff
+                else:
+                    itens_g = guias.filtrar_itens(g.slug, candidatos, limite=50)
+                total_g = len(itens_g)
+                amostra = _amostra_do_guia(itens_g, ja_mostrados)
+                lista.append({
+                    "amostra": amostra,
+                    "slug": g.slug,
+                    "titulo": g.titulo,
+                    "descricao": g.descricao,
+                    "total": total_g,
+                    "link_filtro": g.link_filtro,
+                })
+            total_caixas = sum(1 for c in candidatos if c.get("category") == "Caixas")
+            total_capsulas = sum(
+                1 for c in candidatos
+                if c.get("category") in ("Cápsulas", "Cápsulas de autógrafo")
+            )
+            return lista, total_caixas, total_capsulas
+
+        lista, total_caixas, total_capsulas = _lista_pronta("guias", scan, montar)
         return render_template(
             "guias.html",
             guias_lista=lista,
@@ -2445,84 +2449,90 @@ def create_app() -> Flask:
     def caixas_page():
         """Hub interativo de caixas de Counter-Strike 2 (ativas e descontinuadas)."""
         scan = scan_store.load_last_scan()
-        candidatos = _candidatos_filtrados(
-            scan, com_historico=False, com_icone=False, formatar=False,
-            dedup_skin=True,
-        ) if scan else []
-        caixas = [dict(c) for c in candidatos if c.get("category") == "Caixas"]
-        descontos = _melhor_desconto_por_item(caixas, minimo_pct=5.0)
-        # "N de M skins acompanhadas" (14/12): M = skins DIFERENTES que a
-        # caixa pode dar, pelos arquivos do jogo (armas da coleção + facas
-        # e luvas do sorteio raro, `_skins_da_caixa`); N = quantas delas a
-        # coleta acompanha. Antes contava (a) cada anúncio (desgaste,
-        # StatTrak™, Souvenir: 131 na Caixa de Luvas) e depois (b) o campo
-        # `case` do item, que casa nome por trecho ("Sport Gloves" ->
-        # Glove Case) e jogava luvas de outras caixas na de Luvas (75).
-        skins_na_coleta: set[str] = set()
-        for item_scan in ((scan or {}).get("results") or []):
-            if not isinstance(item_scan, dict):
-                continue
-            if item_scan.get("is_container") or item_scan.get("category") == "Caixas":
-                continue
-            skins_na_coleta.add(_skin_distinta(item_scan.get("name") or ""))
+        def montar():
+            candidatos = _candidatos_filtrados(
+                scan, com_historico=False, com_icone=False, formatar=False,
+                dedup_skin=True,
+            ) if scan else []
+            caixas = [dict(c) for c in candidatos if c.get("category") == "Caixas"]
+            descontos = _melhor_desconto_por_item(caixas, minimo_pct=5.0)
+            # "N de M skins acompanhadas" (14/12): M = skins DIFERENTES que a
+            # caixa pode dar, pelos arquivos do jogo (armas da coleção + facas
+            # e luvas do sorteio raro, `_skins_da_caixa`); N = quantas delas a
+            # coleta acompanha. Antes contava (a) cada anúncio (desgaste,
+            # StatTrak™, Souvenir: 131 na Caixa de Luvas) e depois (b) o campo
+            # `case` do item, que casa nome por trecho ("Sport Gloves" ->
+            # Glove Case) e jogava luvas de outras caixas na de Luvas (75).
+            skins_na_coleta: set[str] = set()
+            for item_scan in ((scan or {}).get("results") or []):
+                if not isinstance(item_scan, dict):
+                    continue
+                if item_scan.get("is_container") or item_scan.get("category") == "Caixas":
+                    continue
+                skins_na_coleta.add(_skin_distinta(item_scan.get("name") or ""))
 
-        # Contagem (13/12): só conta como "Drop ativo" o que o registro das
-        # caixas diz que está no drop (status "active"). Pacotes de lembrança,
-        # caixas de música e de grafite, patches e caixa sem registro iam
-        # para "Drop ativo" por exclusão (133 de 170); agora ficam em "Outros".
-        total_ativas = 0
-        total_descontinuadas = 0
-        total_outras = 0
-        for cx in caixas:
-            nome = cx.get("name") or ""
-            st = cases.case_status(nome)
-            eh_desc = bool(st.get("is_discontinued")) or st.get("status") in ("discontinued", "rare")
-            if eh_desc:
-                cx["caixa_status"] = "descontinuada"
-                total_descontinuadas += 1
-            elif st.get("status") == "active" or cases.entrada_no_jogo(nome):
-                # Fever vem do Arsenal e os terminais caem no drop semanal
-                # (24/12): `caixa_entrada` diz por onde.
-                cx["caixa_status"] = "ativa"
-                cx["caixa_entrada"] = cases.entrada_no_jogo(nome) or "drop"
-                total_ativas += 1
-            else:
-                cx["caixa_status"] = "outra"
-                total_outras += 1
-            cx["caixa_ano"] = st.get("year") or 0
-            conteudo = _skins_da_caixa(nome)
-            cx["caixa_skins_total"] = len(conteudo) if conteudo else 0
-            cx["caixa_skins_n"] = len(conteudo & skins_na_coleta) if conteudo else 0
-            info = descontos.get(nome)
-            if info:
-                cx["melhor_loja"] = {
-                    **info,
-                    "url_ir": url_for("ir_parceiro", slug=info["slug"], item=nome),
-                    "url_calc": url_for(
-                        "calculadora_page",
-                        steam=f"{float(cx['price']):.2f}",
-                        loja=f"{float(info['preco_reais']):.2f}",
-                        item=nome,
-                    ),
-                }
+            # Contagem (13/12): só conta como "Drop ativo" o que o registro das
+            # caixas diz que está no drop (status "active"). Pacotes de lembrança,
+            # caixas de música e de grafite, patches e caixa sem registro iam
+            # para "Drop ativo" por exclusão (133 de 170); agora ficam em "Outros".
+            total_ativas = 0
+            total_descontinuadas = 0
+            total_outras = 0
+            for cx in caixas:
+                nome = cx.get("name") or ""
+                st = cases.case_status(nome)
+                eh_desc = bool(st.get("is_discontinued")) or st.get("status") in ("discontinued", "rare")
+                if eh_desc:
+                    cx["caixa_status"] = "descontinuada"
+                    total_descontinuadas += 1
+                elif st.get("status") == "active" or cases.entrada_no_jogo(nome):
+                    # Fever vem do Arsenal e os terminais caem no drop semanal
+                    # (24/12): `caixa_entrada` diz por onde.
+                    cx["caixa_status"] = "ativa"
+                    cx["caixa_entrada"] = cases.entrada_no_jogo(nome) or "drop"
+                    total_ativas += 1
+                else:
+                    cx["caixa_status"] = "outra"
+                    total_outras += 1
+                cx["caixa_ano"] = st.get("year") or 0
+                conteudo = _skins_da_caixa(nome)
+                cx["caixa_skins_total"] = len(conteudo) if conteudo else 0
+                cx["caixa_skins_n"] = len(conteudo & skins_na_coleta) if conteudo else 0
+                info = descontos.get(nome)
+                if info:
+                    cx["melhor_loja"] = {
+                        **info,
+                        "url_ir": url_for("ir_parceiro", slug=info["slug"], item=nome),
+                        "url_calc": url_for(
+                            "calculadora_page",
+                            steam=f"{float(cx['price']):.2f}",
+                            loja=f"{float(info['preco_reais']):.2f}",
+                            item=nome,
+                        ),
+                    }
 
-        _enriquecer_formatacao(caixas)
-        _enriquecer_com_icone(caixas)
-        for cx in caixas:
-            # Só caixas de armas e terminais: ler o histórico dos ~130
-            # pacotes a cada visita pesaria na VM.
-            if cx["caixa_status"] != "outra":
-                cx["var_7d"] = variacao.variacao_pct(_historico_do_item(cx["name"]), 7)
-            cx["empate_fmt"] = (
-                fmt.reais(portfolio.break_even_price(cx["price"]))
-                if cx.get("price") else None
+            _enriquecer_formatacao(caixas)
+            _enriquecer_com_icone(caixas)
+            for cx in caixas:
+                # Só caixas de armas e terminais: ler o histórico dos ~130
+                # pacotes a cada visita pesaria na VM.
+                if cx["caixa_status"] != "outra":
+                    cx["var_7d"] = variacao.variacao_pct(_historico_do_item(cx["name"]), 7)
+                cx["empate_fmt"] = (
+                    fmt.reais(portfolio.break_even_price(cx["price"]))
+                    if cx.get("price") else None
+                )
+            tem_buff_caixas = _enriquecer_buff163_lista(caixas)
+            caixas.sort(key=lambda x: (-(x.get("score") or 0), float(x.get("price") or 0)))
+            url_comparar_top3 = (
+                url_for("comparar", nomes=",".join(x["name"] for x in caixas[:3]))
+                if len(caixas) >= 2 else None
             )
-        tem_buff_caixas = _enriquecer_buff163_lista(caixas)
-        caixas.sort(key=lambda x: (-(x.get("score") or 0), float(x.get("price") or 0)))
-        url_comparar_top3 = (
-            url_for("comparar", nomes=",".join(x["name"] for x in caixas[:3]))
-            if len(caixas) >= 2 else None
-        )
+            return (caixas, total_ativas, total_descontinuadas,
+                    total_outras, tem_buff_caixas, url_comparar_top3)
+
+        (caixas, total_ativas, total_descontinuadas, total_outras,
+         tem_buff_caixas, url_comparar_top3) = _lista_pronta("caixas", scan, montar)
 
         return render_template(
             "caixas.html",
@@ -3698,6 +3708,42 @@ def _busca_bate(nome: str, busca: "str | None") -> bool:
 _nome_para_busca = catalogo.nome_para_busca
 
 
+@functools.lru_cache(maxsize=6000)
+def _texto_pesquisavel(nome: str, name_fmt: str) -> str:
+    """Texto de busca de um item, guardado (26/12): só depende do nome, e a
+    busca o refazia para os ~2.000 itens com nota a cada visita."""
+    return _texto_busca(_nome_para_busca(nome, name_fmt))
+
+
+# Listas prontas de /guias e /caixas (26/12). Cada visita refazia a conta com
+# os ~2.000 itens: 1,5 a 2,4 s na VM, com picos de 9 s. Vale para a MESMA
+# coleta (`scan_store.versao`), os mesmos preços de loja, a
+# mesma moeda e o mesmo idioma, por até 15 min (os textos dizem "há N h").
+_LISTAS_TTL_S = 15 * 60
+_LISTAS_PRONTAS: dict = {}
+
+
+def _lista_pronta(nome: str, scan: "dict | None", montar):
+    """`montar()` guardado. Quem recebe só lê: não altere o resultado."""
+    coleta = scan_store.versao(scan)
+    if coleta is None:
+        return montar()
+    try:
+        lojas = precos_lojas._arq_banco().stat().st_mtime_ns
+    except OSError:
+        lojas = 0
+    chave = (nome, fmt.moeda_atual(), i18n.ingles())
+    versao = (coleta, lojas, tuple(p["slug"] for p in afiliados.ativos()))
+    agora = time.time()
+    guardada = _LISTAS_PRONTAS.get(chave)
+    if (guardada and guardada[0] == versao
+            and 0 <= agora - guardada[1] < _LISTAS_TTL_S):
+        return guardada[2]
+    dados = montar()
+    _LISTAS_PRONTAS[chave] = (versao, agora, dados)
+    return dados
+
+
 def _quando_comparacao(atual: "dict | None", anterior: "dict | None") -> dict:
     """Datas das duas fotos do Top 20 comparadas no Ranking. Crítica 29/11:
     as fotos ficam a ~22-24 h uma da outra e podem cair no mesmo dia --
@@ -4507,6 +4553,7 @@ def _base_candidatos_scan(scan: "dict | None") -> "list[dict]":
     resultados = scan.get("results") or []
     chave = (
         id(recommendations.buy_candidates),
+        scan_store.versao(scan),
         scan.get("ts"),
         len(resultados),
         resultados[0].get("name") if resultados else None,
@@ -4528,6 +4575,7 @@ def _sem_categoria_padrao(scan: "dict | None", base_candidatos: "list[dict]") ->
     resultados = scan.get("results") or []
     chave = (
         id(recommendations.buy_candidates),
+        scan_store.versao(scan),
         scan.get("ts"),
         len(resultados),
         len(base_candidatos),
@@ -6597,6 +6645,8 @@ def _candidatos_filtrados(
         return []
     candidatos = ([dict(r) for r in base_candidatos]
                   if base_candidatos is not None
+                  else _base_candidatos_scan(scan)
+                  if scan_store.versao(scan) is not None
                   else recommendations.buy_candidates(
                       scan["results"], owned_names=set(),
                       limit=len(scan["results"]) or 1))
@@ -6629,7 +6679,7 @@ def _candidatos_filtrados(
             nome = c.get("name") or ""
             name_fmt = localize_name(nome)
             if not _busca_bate_compilada(
-                    _texto_busca(_nome_para_busca(nome, name_fmt)),
+                    _texto_pesquisavel(nome, name_fmt),
                     grupos_busca):
                 continue
         if formatar:

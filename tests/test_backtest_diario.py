@@ -59,6 +59,7 @@ def test_worker_roda_o_backtest_so_com_a_chave_ligada(monkeypatch):
     monkeypatch.setattr(backtest_diario, "rodar_em_processo_filho",
                         lambda: chamadas.append(1))
     monkeypatch.setattr(worker.time, "sleep", lambda s: None)
+    monkeypatch.setattr(backtest_diario, "segundos_ate_a_janela", lambda: 0.0)
     worker._esperar(3600)
     assert chamadas == []
     monkeypatch.setenv("LODOUT_BACKTEST_DIARIO", "1")

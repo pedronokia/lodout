@@ -1566,6 +1566,17 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   10 h; o backtest leva ~5,2 h na VM): a conta é a mesma função e o filho termina, então a memória volta ao
   sistema. Conferência na VM: modo `backtest-equivalencia` (roda dos dois
   jeitos em /tmp, `LODOUT_BACKTEST_SAIDA`, e compara); memória: `memoria-leve`.
+- **Lentidão de 26/12 (relato do usuário; `tests/test_velocidade.py`).** Medido
+  no ar, já sem a conexão: base 0,2 s, home 0,7 s, `/caixas` 1,5 s, `/guias`
+  2,4 s, busca 3,7 s, com picos de 10 s; roubo de CPU de 45-50% e o backtest
+  com ~460 MB no horário de visita. Agora: `/guias` e `/caixas` guardam a
+  lista pronta por até 15 min (`server._lista_pronta`; quem recebe só lê),
+  a busca guarda as últimas consultas (`catalogo._guardar_consulta`, até o
+  banco mudar) e o texto de cada item; tudo preso a `scan_store.versao`
+  (a rodada do Top 20 regrava a coleta com o MESMO `ts`: nunca use só o `ts`
+  como chave). O backtest começa só entre 2h e 6h de Brasília
+  (`backtest_diario.JANELA_BR`, intervalo de 20 h) e o web tem
+  `cpu_shares: 4096`. Só velocidade: dado, nota e ordem não mudam.
 - **Pontos de preço impossíveis em quarentena (12/12,
   `lodout/quarentena_precos.py`, `tests/test_quarentena_precos.py`).** Facas
   e luvas ★ tinham dias com 1 venda a centavos num item de milhares (ex.: ★

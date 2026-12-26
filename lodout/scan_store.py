@@ -85,6 +85,22 @@ def load_last_scan(path: Path | str | None = None) -> "dict | None":
     }
 
 
+def versao(scan: "dict | None") -> "tuple | None":
+    """Identidade do arquivo de onde veio `scan` (caminho, data, tamanho), para
+    guardar contas feitas com ele. A rodada rápida do Top 20 regrava a coleta
+    com o MESMO `ts`: só o `ts` não basta. None se `scan` não é o que
+    `load_last_scan` leu por último: aí não guarde nada."""
+    dados = _CACHE_SCAN["dados"]
+    if not scan or not dados:
+        return None
+    a, b = scan.get("results") or [], dados["results"]
+    if (scan.get("ts") != dados["ts"] or len(a) != len(b)
+            or a[0].get("name") != b[0].get("name")
+            or a[0].get("score") != b[0].get("score")):
+        return None
+    return _CACHE_SCAN["chave"]
+
+
 def registrar_ciclo(itens: int, duracao_min: float,
                     path: "Path | str | None" = None,
                     now: float | None = None,

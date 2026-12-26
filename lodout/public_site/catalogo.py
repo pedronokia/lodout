@@ -20,8 +20,10 @@ import json
 import logging
 import re
 import sqlite3
+import threading
 import time
 import unicodedata
+from collections import OrderedDict
 from pathlib import Path
 
 from lodout import _paths
@@ -1345,6 +1347,53 @@ def _where(filtros: dict, excluir: "list[str]",
     return " AND ".join(partes), args
 
 
+# Últimas consultas da busca (26/12). Cada busca varria as ~32 mil linhas do
+# banco duas vezes (contar e listar), e o mesmo endereço repetia tudo: 2 a 9 s
+# na VM. Guarda poucas, só enquanto o banco não muda, por até 10 min.
+_CONSULTAS_MAX = 48
+_CONSULTAS_TTL_S = 600
+_consultas: "OrderedDict" = OrderedDict()
+_consultas_trava = threading.Lock()
+
+
+def _versao_banco() -> tuple:
+    """Muda a cada gravação do worker (banco e WAL)."""
+    caminho = _caminho_banco()
+    partes: list = [str(caminho)]
+    for arq in (caminho, Path(f"{caminho}-wal")):
+        try:
+            st = arq.stat()
+            # WAL vazio nasce a cada leitura: não é gravação.
+            partes.append((st.st_mtime_ns, st.st_size) if st.st_size else None)
+        except OSError:
+            partes.append(None)
+    return tuple(partes)
+
+
+def _chave_consulta(tipo: str, filtros: dict, excluir, *resto) -> tuple:
+    return (tipo, _versao_banco(), tuple(sorted((k, str(v)) for k, v in filtros.items()
+                                                if v is not None)),
+            len(excluir), hash(tuple(excluir)), *resto)
+
+
+def _guardar_consulta(chave: tuple, consultar_banco):
+    """Resultado guardado de `chave`, ou o de agora. Falha (None) não fica."""
+    agora = time.time()
+    with _consultas_trava:
+        guardada = _consultas.get(chave)
+        if guardada and 0 <= agora - guardada[0] < _CONSULTAS_TTL_S:
+            _consultas.move_to_end(chave)
+            return guardada[1]
+    dados = consultar_banco()
+    if dados is None:
+        return {} if chave[0] == "contar" else None
+    with _consultas_trava:
+        _consultas[chave] = (agora, dados)
+        while len(_consultas) > _CONSULTAS_MAX:
+            _consultas.popitem(last=False)
+    return dados
+
+
 def consultar(filtros: dict, excluir: "list[str]" = (), ordenar: str = "a_venda",
               limite: int = 12, offset: int = 0,
               contar: bool = True) -> "tuple[int, list[dict]]":
@@ -1352,6 +1401,16 @@ def consultar(filtros: dict, excluir: "list[str]" = (), ordenar: str = "a_venda"
     `excluir` (os itens com nota, que a lista já mostra antes). Com
     `contar=False` não conta (o total volta 0): a home já tem o total
     de `contar_por_categoria`."""
+    chave = _chave_consulta("consultar", filtros, excluir, ordenar, limite,
+                            offset, contar, cambio())
+    total, linhas = _guardar_consulta(
+        chave, lambda: _consultar(filtros, excluir, ordenar, limite, offset, contar)
+    ) or (0, [])
+    return total, [dict(r) for r in linhas]
+
+
+def _consultar(filtros: dict, excluir: "list[str]", ordenar: str, limite: int,
+               offset: int, contar: bool) -> "tuple[int, list[dict]] | None":
     conn = _conectar_leitura()
     if conn is None:
         return 0, []
@@ -1378,7 +1437,7 @@ def consultar(filtros: dict, excluir: "list[str]" = (), ordenar: str = "a_venda"
         return total, [_em_reais(dict(r), taxa) for r in linhas]
     except sqlite3.Error:
         _logger.warning("leitura do catálogo falhou", exc_info=True)
-        return 0, []
+        return None
     finally:
         conn.close()
 
@@ -1463,6 +1522,12 @@ def sugerir_busca(busca: str, extras: "list[str]" = ()) -> "str | None":
 
 
 def contar_por_categoria(filtros: dict, excluir: "list[str]" = ()) -> dict:
+    """{categoria: quantos} do catálogo com esses filtros (guardado)."""
+    chave = _chave_consulta("contar", filtros, excluir)
+    return dict(_guardar_consulta(chave, lambda: _contar_por_categoria(filtros, excluir)))
+
+
+def _contar_por_categoria(filtros: dict, excluir: "list[str]") -> "dict | None":
     conn = _conectar_leitura()
     if conn is None:
         return {}
@@ -1473,7 +1538,7 @@ def contar_por_categoria(filtros: dict, excluir: "list[str]" = ()) -> dict:
             f"SELECT categoria, COUNT(*) FROM itens WHERE {where} "
             "GROUP BY categoria", args)}
     except sqlite3.Error:
-        return {}
+        return None
     finally:
         conn.close()
 

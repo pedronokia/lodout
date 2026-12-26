@@ -1328,19 +1328,25 @@ def _esperar(segundos: float, permitido: bool = True) -> None:
         except Exception:
             _logger.error("sincronização diária de inventários falhou",
                           exc_info=True)
-    # Backtest diário da nota: só cálculo local, sem consulta à Steam.
-    if backtest_diario.ligado() and not _parar:
-        try:
-            with _secao_critica():
-                backtest_diario.rodar_em_processo_filho()
-        except Exception:
-            _logger.error("backtest diário falhou", exc_info=True)
     if catalogo.ligado() and not _parar:
         try:
             with _secao_critica():
                 catalogo.varrer(fim - _CATALOGO_FOLGA_S, deve_parar=lambda: _parar)
         except Exception:
             _logger.error("varredura do catálogo falhou", exc_info=True)
+    # Backtest diário da nota: só cálculo local, sem consulta à Steam. De
+    # madrugada (26/12): de dia ele disputava a VM com quem visita. As esperas
+    # do worker cobrem o dia todo, então a janela sempre cai dentro de uma.
+    if backtest_diario.ligado() and not _parar:
+        ate = backtest_diario.segundos_ate_a_janela()
+        if ate < fim - time.time():
+            time.sleep(ate)
+            if not _parar:
+                try:
+                    with _secao_critica():
+                        backtest_diario.rodar_em_processo_filho()
+                except Exception:
+                    _logger.error("backtest diário falhou", exc_info=True)
     falta = fim - time.time()
     if falta > 0 and not _parar:
         time.sleep(falta)

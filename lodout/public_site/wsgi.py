@@ -57,6 +57,15 @@ def aquecer(aplicacao, rotas=("/", "/ranking")) -> None:
                  time.monotonic() - inicio)
 
 
+def aquecer_listas(aplicacao) -> None:
+    """Monta /guias e /caixas, que ficam guardadas (`server._lista_pronta`)."""
+    for rota in ("/guias", "/caixas"):
+        try:
+            aplicacao.test_client().head(rota)
+        except Exception:
+            logging.getLogger(__name__).warning("aquecimento de %s falhou", rota, exc_info=True)
+
+
 def _chave_coleta():
     """Identidade do arquivo da coleta (mtime, tamanho), ou None. O caminho
     é lido na hora (`scan_store._DEFAULT_PATH`), para os testes isolarem."""
@@ -96,6 +105,9 @@ def vigiar_coleta(aplicacao, intervalo: float = 10.0, parar=None,
                 # A visão geral do mercado (26/12) usa o histórico que o
                 # worker grava antes da coleta: 1x por dia de dado novo.
                 mercado.atualizar()
+                # /guias e /caixas são as listas mais pesadas (26/12). Vêm
+                # depois do "pronto", para não atrasar o deploy.
+                aquecer_listas(aplicacao)
             # O /readyz espera este 1º aquecimento (22/12): o teste
             # pós-deploy abre a home já montada. Marcado também quando a
             # coleta ainda não existe ou o aquecimento falhou, para nunca
