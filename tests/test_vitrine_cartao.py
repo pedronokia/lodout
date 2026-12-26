@@ -19,3 +19,16 @@ def test_cartao_vale_so_acima_do_celular():
 
 def test_botao_afunda_ao_tocar():
     assert ":active { box-shadow: none; transform: translateY(1px); }" in CAMADA
+
+
+def test_amostra_do_guia_nao_repete_entre_guias(monkeypatch):
+    from lodout.public_site import server
+    monkeypatch.setattr(server, "_enriquecer_formatacao", lambda c: None)
+    monkeypatch.setattr(server, "_enriquecer_com_icone", lambda c: None)
+    itens = [{"name": n, "icon": "x"} for n in "ABCDEF"] + [{"name": "G", "icon": None}]
+    vistos = set()
+    assert [c["name"] for c in server._amostra_do_guia(itens, vistos)] == ["A", "B", "C"]
+    assert [c["name"] for c in server._amostra_do_guia(itens, vistos)] == ["D", "E", "F"]
+    # Sem três itens novos, volta ao começo da lista; sem imagem, fica de fora.
+    assert [c["name"] for c in server._amostra_do_guia(itens, vistos)] == ["A", "B", "C"]
+    assert server._amostra_do_guia([{"name": "G", "icon": None}], set()) == []

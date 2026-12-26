@@ -370,6 +370,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   linha (folha aberta). "Comparar" aparece com mouse, foco ou marcado; sem
   mouse fica sempre à vista. NÃO se copia de lá: caixa grátis, sorteio, moeda
   própria, apostas ao vivo (o site é de análise, não de aposta).
+  Mesma superfície em `/guias` (`server._amostra_do_guia`: até 3 itens da
+  própria lista, sem repetir entre guias quando dá; só imagem), nas
+  comparações prontas e na faixa `skins-coleta`; imagem sempre inteira
+  (`--ampliar` por formato). `/caixas`: atalhos numa linha.
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:

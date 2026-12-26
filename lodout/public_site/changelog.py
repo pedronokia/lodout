@@ -13,6 +13,7 @@ ENTRADAS = [
         "itens": [
             "Visual novo no site inteiro: saíram as caixas e molduras, e as listas viraram linhas simples, como num site de cotações. Preço e nota ficaram em destaque. Nada mudou nos dados, na nota ou na ordem.",
             "Vitrine: cada item virou um cartão inteiro, com a imagem livre, e a variação do preço ganhou uma etiqueta verde ou vermelha. Os botões principais têm relevo e afundam ao tocar.",
+            "Guias, Comparar, Avaliar, Novidades e Sobre: as listas e skins agora vêm em cartões com imagem maior e inteira. Cada guia mostra três itens da própria lista.",
             "Página do item: o gráfico ficou mais alto e marca o preço mais recente no eixo. Ao lado dele ficam o porquê da nota, as contas do preço e o movimento do dia.",
             "Explicações: as frases que explicam alguma coisa agora têm uma setinha no lugar do sublinhado pontilhado. No celular, a explicação sobe da parte de baixo da tela.",
             "Página do item: uma barra mostra onde o preço de hoje está entre o menor e o maior do período do gráfico.",
@@ -32,6 +33,7 @@ ENTRADAS = [
         "itens_en": [
             "New look across the whole site: boxes and frames are gone, and lists became simple rows, like on a market quotes site. Price and score stand out. Nothing changed in the data, the score or the order.",
             "Grid view: each item is now one full card with a clear image, and the price change has a green or red tag. Main buttons have depth and press down when tapped.",
+            "Guides, Compare, Value my inventory, News and About: lists and skins now come in cards with larger, uncropped images. Each guide shows three items from its own list.",
             "Item page: the chart is taller and marks the latest price on the axis. Next to it are the reasons for the score, the price math and the day's activity.",
             "Explanations: phrases that explain something now have a small arrow instead of a dotted underline. On mobile, the explanation slides up from the bottom of the screen.",
             "Item page: a bar shows where today's price sits between the lowest and highest in the chart period.",

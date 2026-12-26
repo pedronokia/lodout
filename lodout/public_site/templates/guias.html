@@ -57,6 +57,7 @@
     <section class="guias-grade" aria-label="{{ t('Guias disponíveis') }}">
       {% for g in guias_lista %}
       <article class="card guia-card">
+        {% if g.amostra %}<span class="guia-card-imgs" aria-hidden="true">{% for it in g.amostra %}<span class="guia-card-img{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}{{ it.raridade_classe|raridade_basico(it.name) }}" data-img="{{ it.name|formato_img }}"><img src="{{ it.icon_url }}" alt="" width="192" height="144" loading="lazy" decoding="async"></span>{% endfor %}</span>{% endif %}
         <div class="guia-card-topo">
           <h2 class="guia-card-titulo"><a href="{{ url_for('guia_detalhe', slug=g.slug) }}">{{ g.titulo|trad }}</a></h2>
           <span class="guia-card-contagem">{{ tn('{n} item hoje', '{n} itens hoje', g.total) }}</span>

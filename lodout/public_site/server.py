@@ -2301,14 +2301,19 @@ def create_app() -> Flask:
         lista = []
         descontos_lojas = _melhor_desconto_por_item(candidatos, minimo_pct=5.0)
         perto_buff = _itens_perto_da_buff163(candidatos, limite=50)
+        ja_mostrados: "set[str]" = set()
         for g in guias.GUIAS:
             if g.slug == "mais-baratos-fora-da-steam":
-                total_g = len(descontos_lojas)
+                itens_g = [c for c in candidatos if c["name"] in descontos_lojas]
+                itens_g.sort(key=lambda c: -descontos_lojas[c["name"]]["desconto_pct"])
             elif g.slug == "perto-da-buff163":
-                total_g = len(perto_buff)
+                itens_g = perto_buff
             else:
-                total_g = len(guias.filtrar_itens(g.slug, candidatos, limite=50))
+                itens_g = guias.filtrar_itens(g.slug, candidatos, limite=50)
+            total_g = len(itens_g)
+            amostra = _amostra_do_guia(itens_g, ja_mostrados)
             lista.append({
+                "amostra": amostra,
                 "slug": g.slug,
                 "titulo": g.titulo,
                 "descricao": g.descricao,
@@ -6245,6 +6250,19 @@ def _skin_base(nome: str) -> str:
 
 _CONTEUDO_CAIXAS: "dict[str, frozenset] | None" = None
 _CONTEUDO_CAIXAS_LOCK = threading.Lock()
+
+
+def _amostra_do_guia(itens: "list[dict]", ja_mostrados: "set[str]", n: int = 3) -> "list[dict]":
+    """Até `n` itens da própria lista do guia, só para a imagem do cartão em
+    /guias (26/12). Prefere os que ainda não apareceram noutro guia: as
+    listas se repetem no começo. Quem não tem imagem fica de fora."""
+    com_icone = [c for c in itens if c.get("icon")]
+    novos = [c for c in com_icone if c["name"] not in ja_mostrados]
+    escolhidos = [dict(c) for c in (novos if len(novos) >= n else com_icone)[:n]]
+    ja_mostrados.update(c["name"] for c in escolhidos)
+    _enriquecer_formatacao(escolhidos)
+    _enriquecer_com_icone(escolhidos)
+    return escolhidos
 
 
 def _comparacoes_prontas(scan: dict) -> "list[dict]":
