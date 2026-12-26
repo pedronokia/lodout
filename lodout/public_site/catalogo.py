@@ -1526,17 +1526,21 @@ def _vocabulario() -> frozenset:
     return _VOCAB["palavras"]
 
 
-def sugerir_busca(busca: str, extras: "list[str]" = ()) -> "str | None":
+def palavras_de(textos) -> frozenset:
+    """Palavras (sem repetir) destes textos, para `sugerir_busca`."""
+    return frozenset(p for texto in textos for p in _palavras(texto))
+
+
+def sugerir_busca(busca: str, extras: "frozenset[str]" = frozenset()) -> "str | None":
     """Busca sem resultado com erro de digitação: troca cada palavra que
     não aparece em nenhum nome pela mais parecida ("asimov" -> "asiimov",
     "redlin" já acha "redline" sozinho). None quando não há o que trocar.
-    Só roda quando a busca volta vazia: o difflib percorre o vocabulário."""
+    Só roda quando a busca volta vazia: o difflib percorre o vocabulário.
+    `extras`: palavras a mais que o site conhece, já de `palavras_de`."""
     import difflib
     if not busca or len(busca) > 60 or len(_termos_busca_or(busca)) != 1:
         return None
-    vocab = set(_vocabulario())
-    for texto in extras:
-        vocab.update(_palavras(texto))
+    vocab = _vocabulario() | extras
     if not vocab:
         return None
     palavras = [p for p in re.split(r"\s+", texto_busca(busca).strip()) if p]

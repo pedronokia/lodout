@@ -1583,7 +1583,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   coluna nova no `_where` ou na ordem entra nele). O site o cria ao subir
   (`server.aquecer_busca`), sem reiniciar o worker. `_base_guardada` devolve
   os itens guardados SEM cópia: só leitura; `_candidatos_filtrados` copia só
-  quem passa no filtro.
+  quem passa no filtro. Busca vazia: as palavras do "Você quis dizer" ficam
+  guardadas por coleta e idioma (`_palavras_da_coleta`).
 - **Pontos de preço impossíveis em quarentena (12/12,
   `lodout/quarentena_precos.py`, `tests/test_quarentena_precos.py`).** Facas
   e luvas ★ tinham dias com 1 venda a centavos num item de milhares (ex.: ★

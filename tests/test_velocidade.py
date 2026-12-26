@@ -191,3 +191,24 @@ def test_indice_da_busca_nao_muda_o_resultado(monkeypatch, tmp_path):
     assert catalogo.preparar_busca() is True  # banco antigo ganha o índice
     assert catalogo.preparar_busca() is False
     catalogo._consultas.clear()
+
+
+def test_busca_vazia_nao_remonta_as_palavras(cliente, monkeypatch):
+    """O "Você quis dizer" usa as palavras guardadas e muda com a coleta."""
+    server._PALAVRAS_COLETA.clear()
+    contas = []
+    real = catalogo.palavras_de
+    monkeypatch.setattr(catalogo, "palavras_de", lambda t: contas.append(1) or real(t))
+    for _ in range(2):
+        assert "q=teste" in cliente.get("/?q=tesste").get_data(as_text=True)
+    assert cliente.get("/api/sugestoes?q=tesste").get_json()
+    assert len(contas) == 1
+    # Em inglês a lista é outra ("Case", não "Caixa").
+    cliente.set_cookie("pref_idioma", "en")
+    assert "q=recoil" in cliente.get("/?q=recoill").get_data(as_text=True)
+    assert len(contas) == 2
+    # Coleta nova: palavra nova já é sugerida.
+    novo = dict(_itens()[0], name="AWP | Asiimov (Field-Tested)")
+    scan_store.save_last_scan("all", [novo, *_itens()], now=time.time())
+    assert "q=asiimov" in cliente.get("/?q=asimov").get_data(as_text=True)
+    server._PALAVRAS_COLETA.clear()

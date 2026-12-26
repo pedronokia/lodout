@@ -1229,9 +1229,7 @@ def create_app() -> Flask:
             # Bloco 91 (04/12): conta o termo (anônimo, só a palavra) para
             # descobrir o que falta na busca em português; aparece no /admin.
             buscas.registrar_sem_resultado(busca)
-            sugestao_busca = catalogo.sugerir_busca(busca, [
-                _texto_busca(_nome_para_busca(r["name"], localize_name(r["name"])))
-                for r in (scan or {}).get("results") or [] if r.get("name")])
+            sugestao_busca = catalogo.sugerir_busca(busca, _palavras_da_coleta(scan))
         total_paginas = max(1, -(-total_itens // _PAGINA_TAMANHO))
         # Link antigo (?pagina=15 depois que a lista encolheu) ou digitado
         # à mão: mostra a última página que existe em vez de uma lista
@@ -2175,9 +2173,7 @@ def create_app() -> Flask:
         if not out:
             # Erro de digitação ("asimov"): tenta a palavra mais parecida
             # dos nomes que o site conhece (auditoria 29/11).
-            corrigida = catalogo.sugerir_busca(
-                q, [_texto_busca(_nome_para_busca(r.get("name") or "", localize_name(r.get("name") or "")))
-                    for r in scan.get("results") or []])
+            corrigida = catalogo.sugerir_busca(q, _palavras_da_coleta(scan))
             if corrigida:
                 out = buscar(corrigida)
         resp = jsonify(out)
@@ -3715,15 +3711,37 @@ def _texto_pesquisavel(nome: str, name_fmt: str) -> str:
     return _texto_busca(_nome_para_busca(nome, name_fmt))
 
 
+_PALAVRAS_COLETA: dict = {}  # idioma -> (versão da coleta, palavras)
+
+
+def _palavras_da_coleta(scan: "dict | None") -> frozenset:
+    """Palavras dos nomes dos itens com nota, para o "Você quis dizer".
+    Guardadas por coleta e idioma (26/12): cada busca sem resultado as
+    refazia, e na VM isso levava mais de 1 s."""
+    versao, idioma = scan_store.versao(scan), i18n.ingles()
+    guardado = _PALAVRAS_COLETA.get(idioma)
+    if versao is not None and guardado and guardado[0] == versao:
+        return guardado[1]
+    palavras = catalogo.palavras_de(
+        _texto_pesquisavel(r["name"], localize_name(r["name"]))
+        for r in (scan or {}).get("results") or [] if r.get("name"))
+    if versao is not None:
+        _PALAVRAS_COLETA[idioma] = (versao, palavras)
+    return palavras
+
+
 def aquecer_busca() -> None:
     """Deixa pronto o que a 1ª busca montava na hora (26/12): o índice do
-    catálogo e o texto dos itens com nota, nos dois idiomas."""
+    catálogo, o texto dos itens com nota nos dois idiomas e as palavras do
+    "Você quis dizer"."""
     catalogo.preparar_busca()
     for r in (scan_store.load_last_scan() or {}).get("results") or []:
         nome = r.get("name")
         if nome:
             _texto_pesquisavel(nome, _localize_name_pt(nome))
             _texto_pesquisavel(nome, nome)
+    _palavras_da_coleta(scan_store.load_last_scan())
+    catalogo._vocabulario()
 
 
 # Listas prontas de /guias e /caixas (26/12). Cada visita refazia a conta com
