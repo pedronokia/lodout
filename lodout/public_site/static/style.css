@@ -39139,7 +39139,7 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   }
 
   @media screen and (min-width: 1000px) and (max-width: 1199px) {
-    & .hero-acoes .botao-primario { margin-right: 50%; }
+    & .hero-acoes .botao-primario { margin-right: 60%; }
   }
 
   @media screen and (min-width: 1200px) and (max-width: 1399px) {
