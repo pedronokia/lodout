@@ -38492,7 +38492,7 @@ html body main.pagina-item .item-conta-sub.card-ref-buff-ok:not(#_) { color: var
     margin: 0;
     padding: 0;
   }
-  html body main.pagina-item .resumo-cards-item .card-preco-loja-destaque .card-label:not(#_):not(#_) { order: -1; margin-right: auto; }
+  html body main.pagina-item .resumo-cards-item .card-preco-loja-destaque .card-label:not(#_):not(#_) { order: -1; margin-right: auto !important; color: var(--text-muted); }
   html body main.pagina-item .resumo-cards-item .item-rl-valores:not(#_):not(#_) { flex-direction: row; flex-wrap: nowrap; gap: 8px; margin: 0; }
 
   /* 33. Ranking no celular (26/12): "Nota média" e "No Top 20" numa linha
