@@ -67,9 +67,9 @@
       <div class="hero-item-grade">
         <div class="hero-item-corpo">
           <h1 class="titulo-item" translate="no">{{ item.name_fmt|titulo_sem_pipe_orfao }}</h1>
-          {% if item.raridade_titulo %}<p class="hero-item-tag" title="{{ item.raridade_titulo|trad }}">{{ (item.raridade_titulo|trad).split(': ', 1)[-1].split(' (')[0].split(' —')[0] }}</p>{% endif %}
+          {% if item.raridade_titulo %}<p class="hero-item-tag item-raridade-ponto" title="{{ item.raridade_titulo|trad }}">{{ (item.raridade_titulo|trad).split(': ', 1)[-1].split(' (')[0].split(' —')[0] }}</p>{% endif %}
           <p class="hero-item-acoes">
-            <a class="botao-acao" href="{{ item.market_url }}" target="_blank" rel="noopener">{{ t('Ver no Mercado da Steam') }}</a>
+            <a class="botao-acao" href="{{ item.market_url }}" target="_blank" rel="noopener">{{ t('Ver no Mercado da Steam') }} <span aria-hidden="true">→</span></a>
             <button type="button" class="botao-copiar" data-copiar="{{ item.name }}" title="{{ t('Copiar nome do item') }}" aria-label="{{ t('Copiar nome') }}">{{ icone("copiar") }}{{ icone("check") }}<span class="texto-copiar">{{ t('Copiar nome') }}</span></button>
             <button type="button" class="botao-favorito" data-favorito="{{ item.name }}" data-favorito-label="{{ item.name_fmt }}" aria-pressed="false" title="{{ t('Favoritar (fica só neste navegador)') }}" aria-label="{{ t('Favoritar {nome}', nome=item.name_fmt) }}">{{ icone("favorito") }}<span>{{ t('Favoritar') }}</span></button>
           </p>

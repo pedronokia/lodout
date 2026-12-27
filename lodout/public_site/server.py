@@ -6287,6 +6287,11 @@ def _similares_para_comparar(scan: "dict | None", item: dict) -> "tuple[list[dic
             "name_fmt": localize_name(rn),
             "price_fmt": fmt.brl(float(rp)),
             "score": int(rs),
+            "icon_url": (url_for("icone_cache", hash_icone=r["icon"], v=3, tam=96)
+                         if r.get("icon") else None),
+            "icon_url_2x": (url_for("icone_cache", hash_icone=r["icon"], v=3)
+                            if r.get("icon") else None),
+            "raridade_classe": _raridade_classe(r),
             "url_comparar": url_for("comparar", nomes=f"{atual_nome},{rn}"),
         }))
     if not candidatos:

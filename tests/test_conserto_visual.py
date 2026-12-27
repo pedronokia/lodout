@@ -1,0 +1,55 @@
+"""Conserto geral do visual (27/12): o que quebrou na folha aberta não volta."""
+import re
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1] / "lodout" / "public_site"
+CSS = (RAIZ / "static" / "style.css").read_text(encoding="utf-8")
+CAMADA = CSS[CSS.index("Conserto geral do visual novo"):]
+
+
+def _modelo(nome):
+    return (RAIZ / "templates" / nome).read_text(encoding="utf-8")
+
+
+def test_painel_das_cores_nao_e_cortado_pela_tabela():
+    assert re.search(r"& \.ranking-top20 \{ overflow: visible; \}", CAMADA)
+
+
+def test_imagem_do_item_desvanece_sem_cobrir_o_titulo():
+    regra = CAMADA[CAMADA.index("& .hero-imagem.item-hero-imagem {"):].split("}", 1)[0]
+    assert "mask-composite: intersect" in regra
+    assert "overflow: visible" not in regra
+
+
+def test_nota_fraca_tem_uma_cor_so():
+    assert "& .nota-baixa, & .nota-rotulo-baixa { color: var(--danger-selo); }" in CAMADA
+
+
+def test_item_diz_a_palavra_da_nota():
+    assert "{{ nota_rotulo_html(item.score) }}" in _modelo("item.html")
+
+
+def test_divisor_da_busca_so_diz_sem_nota_quando_nenhum_tem():
+    index = _modelo("index.html")
+    com_nota = "busca_sel and itens_catalogo|rejectattr('score', 'none')|list"
+    assert index.count(com_nota) == index.count("t('Mais resultados.") == 2
+
+
+def test_veja_tambem_das_caixas_traz_imagem(monkeypatch):
+    from lodout.public_site import server
+    item = {"name": "Kilowatt Case", "category": "Cases", "price": 2.0}
+    scan = {"results": [{"name": "Clutch Case", "category": "Cases", "price": 2.1,
+                         "score": 55, "icon": "abc"},
+                        {"name": "Recoil Case", "category": "Cases", "price": 2.2,
+                         "score": 50}]}
+    monkeypatch.setattr(server, "url_for", lambda rota, **k: f"/{rota}/{k.get('hash_icone', '')}")
+    itens, _url = server._similares_para_comparar(scan, item)
+    assert itens[0]["icon_url"] == "/icone_cache/abc"
+    assert itens[1]["icon_url"] is None
+
+
+def test_exemplo_do_simulador_separa_o_milhar():
+    simulador = _modelo("partials/_simulador.html")
+    assert simulador.count("'{:,.2f}'.format(") == 2
+    # O valor que vai para o campo segue sem ponto de milhar.
+    assert 'data-valor="{{ _ex_oferta }}"' in simulador

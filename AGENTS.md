@@ -854,6 +854,15 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Tab real, o Chromium já rola respeitando `scroll-padding-bottom`; nada a
   fazer (um script de rolagem extra atrapalhava a rolagem suave).
 
+- **Conserto geral do visual (27/12, pedido do usuário: "todos os detalhes";
+  `tests/test_conserto_visual.py`).** Fim da camada "40. Folha aberta". Uma
+  borda esquerda só (`--largura-conteudo`, a da marca): caixas, cápsulas,
+  guias, comparar, avaliar, status e conta; ficam centradas só as de leitura e
+  /entrar. Nota "fraca": número, anel e palavra na mesma cor
+  (`--danger-selo`); o item diz a palavra. O brilho da imagem do item some aos
+  poucos (`mask`), nunca `overflow: visible` (a imagem cobria o título).
+  `.popover-legenda` precisa de pai sem `overflow: hidden`. Busca com nota no
+  bloco do catálogo: "Mais resultados.", e não "Sem nota ainda.".
 - Apelidos na busca (27/12, pedido do usuário; `catalogo.APELIDOS_BUSCA`,
   `tests/test_apelidos_busca.py`): scout, deagle, krieg, dualies, bfk e as
   siglas FN, MW, FT, WW e BS. Troca só a palavra inteira pelo trecho do nome

@@ -144,6 +144,7 @@
       <section class="resumo-cards resumo-cards-item" aria-label="{{ t('Resumo do item') }}">
         <div class="card card-nota-destaque">
           <span class="card-valor nota nota-grande nota-{{ item.score|nota_classe }}">{{ item.score|nota_anel|safe }}<span class="nota-numero">{{ item.score }}</span></span>
+          {{ nota_rotulo_html(item.score) }}
           <span class="card-label">{{ t('Nota') }}{% if item.nota_margem %} <span class="nota-margem" title="{{ t('A soma deu {n}, mas a nota para no limite.', n=item.score + item.nota_margem) }}">{{ "%+d"|format(item.nota_margem) }}</span>{% endif %}</span>
           {% if item.confianca_baixa %}<a class="selo-confianca-baixa selo-dado-link" href="#dado-da-nota">{{ icone("dado-limitado") }}{{ t('Dado limitado') }}</a>{% elif item.nota_parcial %}<a class="selo-confianca-baixa selo-nota-parcial selo-dado-link" href="#dado-da-nota">{{ t('Nota parcial') }}</a>{% endif %}
         </div>
@@ -468,8 +469,9 @@
         {% endfor %}
         {% if not itens_parecidos %}
         {% for sim in (similares_comparar or [])[:4] %}
-        <li class="item-veja-card">
+        <li class="item-veja-card{{ ' ' ~ sim.raridade_classe if sim.raridade_classe else '' }}">
           <a class="item-veja-link" href="{{ sim.url_comparar }}">
+            {% if sim.icon_url %}<span class="item-veja-imagem" data-img="{{ sim.name|formato_img }}" data-sil="{{ sim.name|silhueta_img }}"><img src="{{ sim.icon_url_2x or sim.icon_url }}" alt="" width="192" height="144" loading="lazy" decoding="async"></span>{% endif %}
             <div class="item-veja-topo">
               <span class="item-veja-motivo">{{ t('Mesma faixa') }}</span>
               <span class="item-desgaste-nota nota-{{ sim.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ sim.score }}</span>

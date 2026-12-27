@@ -33,13 +33,13 @@
 
   <main id="conteudo">
     {% include "partials/_aviso_idioma.html" %}
+    <p><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a></p>
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Comparar itens') }}</h1>
       <p class="descricao-pagina">{{ t('Preço, nota e risco lado a lado, com os dados da última coleta') }}{% if idade_coleta %} ({{ idade_coleta|trad }}){% endif %}.</p>
     </header>
 
     <div class="comparar-acoes">
-      <a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a>
       {% if itens %}
       <div class="comparar-acoes-direita">
         {% if itens|length >= 2 %}

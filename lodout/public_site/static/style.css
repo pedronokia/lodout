@@ -39386,4 +39386,204 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & .mercado-quadro { padding: 18px 20px; }
     & .mercado-listas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+
+  /* Conserto geral do visual novo (27/12, dono: "concerte tudo o que
+     observar", "todos os detalhes"). Só visual: alinhamento, imagem
+     inteira, sobras do estilo antigo e áreas de toque. */
+  /* Uma borda esquerda só: a mesma da marca e do rodapé. As páginas de
+     leitura e /entrar seguem na coluna centrada. */
+  & main:is(.pagina-caixas, .pagina-guias, .pagina-guia-detalhe, .avaliar-painel, .pagina-status, :has(.comparar-acoes)) { max-width: var(--largura-conteudo); padding-inline: 20px; }
+  &.pagina-conta main { max-width: var(--largura-conteudo); padding-inline: 20px; }
+  & .comparar-acoes:not(:has(*)) { display: none; }
+  & .comparar-acoes { justify-content: flex-end; min-height: 0; }
+  & table.tabela-comparar :is(.icone-item-quadro) { width: 88px; height: 66px; }
+  & table.tabela-comparar .icone-item { width: 100%; height: 100%; object-fit: contain; }
+  & :is(.pagina-mercado .titulo-pagina, .pagina-status .status-pagina-titulo) { font-size: var(--fs-2xl); line-height: 1.1; }
+
+  /* Nota: número e palavra na mesma cor, também na página do item */
+  & .nota-alta { color: var(--positive); }
+  & .nota-media { color: var(--warn); }
+  & .nota-baixa, & .nota-rotulo-baixa { color: var(--danger-selo); }
+  & .card-nota-destaque .nota-numero { color: var(--text-bright); }
+  & .card-nota-destaque .nota-rotulo { font-size: var(--fs-sm); }
+
+  /* Trade-up: resultado em linha de dados, itens e saídas em grade */
+  & .tradeup-resumo-cards { gap: 0 32px; border: 0; }
+  & .tradeup-resumo-cards > .calc-res-linha { padding: 16px 0; border: 0; border-top: 1px solid var(--fio); border-radius: 0; background: none; }
+  & h3.tradeup-subtitulo { margin: 32px 0 12px; }
+  & .tradeup-itens ~ .tradeup-acoes, & .tradeup-itens ~ .botao-primario, & .tradeup-itens ~ * > .botao-primario { margin-top: 16px; }
+  & .tradeup-saidas ~ .guia-disclaimer { max-width: none; margin-top: 20px; }
+  & .tradeup-saidas ~ .guia-disclaimer > span { max-width: none; }
+  & :is(.tradeup-itens, .tradeup-saidas) { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  & :is(.tradeup-item, .tradeup-saida) { align-content: start; margin: 0; padding: 14px; border: 0; border-radius: var(--raio); background: var(--cartao); }
+  & .tradeup-icone { width: 88px; height: 66px; filter: drop-shadow(0 0 14px rgb(255 255 255 / 0.16)); }
+  & .tradeup-item-topo a { font-size: var(--fs-md); text-decoration-color: transparent; }
+  & .tradeup-item-topo a:hover { text-decoration-color: currentColor; }
+  & .tradeup-chance { font-size: var(--fs-titulo); }
+  & .tradeup-saida-dados { padding-top: 10px; border-top: 1px solid var(--fio); }
+  & .tradeup-saida-dados dd { color: var(--text-bright); }
+  & .tradeup-acoes .botao-secundario { min-height: 40px; border-color: transparent; background: var(--toque); box-shadow: none; }
+  & .tradeup-acoes .botao-secundario:hover { background: var(--toque-forte); }
+  & form .botao-primario { margin-top: 0; }
+  @media screen and (min-width: 900px) {
+    & :is(.tradeup-itens, .tradeup-saidas) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    & .tradeup-item { grid-template-columns: minmax(0, 1fr) auto; }
+    & .tradeup-item > .tradeup-campos { grid-column: 1 / -1; }
+    & .tradeup-item > .tradeup-acoes { grid-area: 1 / 2; align-self: center; }
+    & .tradeup-item:has(> .tradeup-acoes > :nth-child(2)) > .tradeup-acoes { grid-area: auto / 1 / auto / -1; }
+  }
+
+  /* "Cores da borda": o painel não é mais cortado pela tabela */
+  & .ranking-top20:has(.popover-legenda[open]), & .ranking-top20 { overflow: visible; }
+  & .popover-legenda { position: relative; }
+  & .popover-legenda-conteudo { inset: calc(100% + 8px) 0 auto auto; width: 300px; box-sizing: border-box; border: 0; border-radius: var(--raio); background: var(--cartao-alto); }
+  & .popover-legenda-lista li { overflow-wrap: anywhere; }
+
+  /* Brilho da imagem do item sem recorte em retângulo */
+  & .hero-imagem.item-hero-imagem {
+    mask: linear-gradient(90deg, transparent, #000 48px calc(100% - 48px), transparent), linear-gradient(transparent, #000 40px calc(100% - 40px), transparent);
+    mask-composite: intersect;
+  }
+
+  /* Item do catálogo: as mesmas peças da página completa */
+  & .hero-item, & .hero-item-quadro { overflow: visible; }
+  & .resumo-cards-catalogo + .conta-revenda { border-top: 0; padding-top: 8px; }
+  & main.pagina-item > p > .link-com-seta { color: var(--text-bright); }
+  & .hero-item-imagem { background: none; }
+  & .hero-item-imagem .hero-item-quadro { box-shadow: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--rar-cor, transparent) 26%, transparent), transparent); }
+  & .hero-item-imagem .hero-item-quadro .icone-item { width: 100%; height: 100%; object-fit: contain; }
+  & .hero-item-imagem .hero-item-quadro::before, & .hero-item-imagem .hero-item-quadro::after { content: none; }
+  & .hero-item:has(.hero-item-imagem) { border-bottom: 0; margin-bottom: 0; }
+  & .item-raridade-ponto { display: flex; align-items: center; gap: 8px; color: var(--text-bright); font-size: var(--fs-md); font-weight: 600; letter-spacing: 0; text-transform: none; }
+  & .item-raridade-ponto::before { content: ""; width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--rar-cor, var(--border-strong)); }
+  & .secao-rotulo::before { content: none; }
+  & .simulador-usar-exemplo { color: var(--text-bright); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+  & .simulador-usar-exemplo:hover { text-decoration-color: currentColor; }
+  & .lista-motivos .extrato-total .breakdown-pontos { border-color: transparent; background: var(--toque-forte); color: var(--text-bright); }
+
+  /* Rodapé: mesma entrelinha nas três colunas e respiro sob a marca */
+  & .rodape-nav-grupo { gap: 2px; }
+  & .rodape-nav-grupo > :is(h2, a) { margin-block: 0; }
+  & .rodape-nav-grupo > h2 { margin-bottom: 6px; }
+  & .rodape-marca-nome { margin-bottom: 10px; }
+  & .rodape-frescor { flex-wrap: nowrap; align-items: baseline; }
+  & .rodape-frescor > a { margin-left: -4px; }
+  & .rodape-donate { min-height: 32px; border: 0; border-radius: 6px; background: var(--toque); box-shadow: none; padding: 4px 12px; }
+  & .rodape-donate:hover { background: var(--toque-forte); }
+
+  /* Pontos de estado na altura do texto */
+  & .status-coleta > .status-coleta-ponto { transform: none; }
+  & .changelog-entrada::before { content: none; }
+
+  /* Listas: imagens no fio da linha, nomes inteiros */
+  & .mercado-item { grid-template-columns: 84px minmax(0, 1fr) auto; min-height: 76px; padding: 6px 0; border-radius: 0; }
+  & .mercado-item-img { width: 84px; height: 63px; }
+  & .mercado-item:hover { background: none; }
+  & .mercado-item:hover .mercado-item-nome { text-decoration: underline; text-underline-offset: 3px; }
+  & table.tabela-top20 .link-item { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: break-word; }
+  & table.tabela-top20 .celula-hoje .selo-nota-parcial { margin-left: 0; }
+  & .podio-medalha { justify-content: flex-start; min-width: 0; }
+  & .ranking-mudou-cabeca + :is(.ranking-aviso-sem-fatores, .ranking-movimento) { margin-top: 16px; }
+  & .caixas-item-meta { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; }
+  & .guia-item-linha:not(.linha-container) { margin-bottom: 0; }
+  & .guia-item-linha:not(.linha-container) .icone-item-quadro { width: 76px; height: 57px; }
+  & .guia-item-linha:not(.linha-container) .icone-item { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+  & .guia-item-desconto-bloco { align-items: flex-start; text-align: left; }
+  @media screen and (min-width: 641px) {
+    & table.tabela-itens td { vertical-align: middle; }
+    & table.tabela-itens .celula-item-principal { align-items: center; }
+    & table.tabela-itens .celula-item { padding-left: 0; }
+    & table.tabela-itens .celula-item .icone-item-quadro { width: 88px; height: 66px; }
+    & table.tabela-itens .celula-item .icone-item { width: 100%; height: 100%; object-fit: contain; }
+    & table.tabela-itens .celula-item-acoes { margin: 0 0 0 88px; }
+    & .guia-item-linha:not(.linha-container) .guia-item-metricas { display: grid; grid-template-columns: 150px 76px auto 28px 40px; justify-items: start; align-items: center; }
+    & .guia-item-linha:not(.linha-container) .guia-item-metricas:not(:has(.guia-loja-link)) { grid-template-columns: 150px 76px 28px 40px; }
+  }
+  @media screen and (min-width: 641px) and (max-width: 1099px) {
+    & .encomenda-preco-hoje .ajuda-botao { white-space: normal; text-align: left; }
+    & table.tabela-top20 .encomenda-preco-hoje { white-space: normal; }
+    & .nav-principal { margin-left: 0; }
+  }
+  @media screen and (min-width: 1200px) {
+    & .guias-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  /* Comparar: cabeçalho e valores começam no mesmo ponto */
+  & table.tabela-comparar thead :is(th, td) { text-align: left; }
+  & table.tabela-comparar thead th > * { justify-content: flex-start; align-items: flex-start; margin-inline: 0; }
+  & table.tabela-comparar .rotulo-destaque-linha { display: block; width: fit-content; margin: 2px 0 0; }
+
+  /* Botões, campos e chips com a mesma forma em todo o site */
+  & .home-cta { gap: 8px; border: 0; }
+  & .home-cta-primaria { box-shadow: inset 0 -3px 0 var(--degrau); }
+  & .home-cta-secundaria { box-shadow: inset 0 -2px 0 var(--degrau); }
+  & .abas-mais-botao { gap: 6px; }
+  & :is(.filtros-limpar, .botao-limpar-filtros-ativos) { border: 0; border-radius: 6px; background: none; box-shadow: none; }
+  & :is(.lista-parceiros-compra > li, .item-veja-card) { margin: 0; }
+  & .item-gaveta-titulo::before, & .item-fatores-mais > summary::before { color: var(--text-muted); }
+  /* Busca vazia: texto solto e três atalhos, sem caixa dentro de caixa */
+  & .status-vazio { border: 0; background: none; box-shadow: none; padding-inline: 0; }
+  & .busca-vazia { padding: 20px 0 0; border: 0; border-top: 1px solid var(--fio); border-radius: 0; background: none; }
+  & .busca-vazia-exemplo { border-color: transparent; border-radius: var(--raio); background: var(--cartao); }
+  & .busca-vazia-exemplo:hover { background: var(--cartao-alto); }
+  & .faq-resposta p { text-wrap: pretty; max-width: none; }
+  & :is(.item-gaveta, .item-alertas) :is(input[type="text"], input[type="number"], input:not([type]), select) { border: 1px solid var(--border); background: var(--bg); }
+
+  /* Conta: as três páginas alinhadas ao fio */
+  & .conta-idade-precos, & .status-inventario { padding-inline: 0; }
+  & .status-inventario > * { margin-inline: 0; }
+  & .conta-rodape-acoes .botao-contorno, & .alerta-discord > summary { border-radius: 6px; }
+  & .recompensas-resumo { border-top: 0; padding-inline: 0; }
+  & .tabela-wrap:has(> table.tabela-conta-lista), & table.tabela-conta-lista { border: 0; background: none; box-shadow: none; }
+  & table.tabela-conta-lista :is(th, tr, td) { background: none; }
+  & table.tabela-conta-lista :is(th, td):first-child { padding-left: 0; }
+  & .conta-excluir-painel { border: 0; border-radius: var(--raio); background: var(--cartao); box-shadow: none; }
+  & .conta-excluir-acoes .botao-perigo { height: auto; min-height: 44px; padding-block: 10px; line-height: 1.3; }
+
+  /* Áreas de toque de 24 px ou mais, sem mudar o desenho */
+  @media screen and (max-width: 640px) {
+    & :is(a.card-preco-loja-destaque, a.encomenda-conferir, a.home-secao-link) { min-height: 24px; }
+    & a:is(.linha-container-nome, .cartao-item-nome, .cartao-top-nome, .cartao-item-desconto-loja) { padding-block: 3px; margin-block: -3px; }
+    & .ajuda-botao { padding-block: 3px; margin-block: -3px; }
+
+    & main:is(.pagina-caixas, .pagina-guias, .pagina-guia-detalhe, .avaliar-painel, .pagina-status, .pagina-mercado, :has(.comparar-acoes)) { padding-inline: 16px; }
+    & :is(.pagina-mercado .titulo-pagina, .pagina-status .status-pagina-titulo) { font-size: var(--fs-xl); }
+    /* Topo: o espaço vazio fica no meio, não colado na marca */
+    & header.topo .topo-busca-grupo { margin-right: 0; }
+    & header.topo .logo-topo { margin-right: 10px; }
+    /* Imagem inteira no quadro pequeno */
+    & .cartao-item .cartao-item-imagem-link .cartao-item-icon { width: 72px; height: 72px; max-width: 72px; max-height: 72px; scale: none; transform: none; object-fit: contain; }
+    & .item-desgastes-hero { gap: 8px; row-gap: 8px; }
+    & .item-desgastes-hero > li { margin: 0; }
+    & .comparar-form-adicionar { flex-wrap: wrap; }
+    & .comparar-form-adicionar > button { width: 100%; }
+    & .tradeup-saida-dados { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    & .tradeup-resumo-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+    & .tradeup-resumo-cards .calc-res-saida { grid-column: 1 / -1; }
+    & .guia-item-linha:not(.linha-container) .guia-item-metricas { justify-content: flex-start; }
+    & .guia-item-linha:not(.linha-container) .guia-item-metricas > .nota-com-rotulo { margin-left: auto; }
+    & footer.rodape { padding-bottom: 16px; }
+    /* Lista: item em cima; preço, histórico e nota numa linha só */
+    & table.tabela-itens tbody tr:not(.linha-divisor-catalogo) { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; padding: 12px 0; }
+    & table.tabela-itens tbody td { padding: 2px 0; justify-content: center; }
+    & table.tabela-itens tbody td::before { content: none; }
+    & table.tabela-itens td.celula-item { flex-direction: row; align-items: center; justify-content: space-between; }
+    & table.tabela-itens .celula-item-principal { flex: 1 1 auto; min-width: 0; }
+    & table.tabela-itens .celula-item-acoes { flex: none; margin: 0; gap: 0; }
+    & table.tabela-itens td.celula-preco { font-weight: 700; }
+    & table.tabela-itens td.celula-nota .nota-com-rotulo { flex-direction: row; align-items: center; gap: 6px; }
+    & .ranking-tabela-cabeca-dir { position: relative; }
+    & .ranking-tabela-cabeca-dir .popover-legenda { position: static; }
+    & .ranking-tabela-cabeca-dir .popover-legenda-conteudo { left: 0; right: 0; width: auto; }
+    & table.tabela-comparar tbody td { padding-inline: 6px; }
+    & table.tabela-comparar .icone-item-quadro { width: 72px; height: 54px; }
+    & .tradeup-icone { width: 72px; height: 54px; }
+    & .botao-limpar-filtros-ativos { margin-left: -10px; }
+    & .status-inventario-acoes { margin-left: 0; padding-left: 0; }
+    & .status-inventario-acoes > * { margin-left: 0; }
+    & table.tabela-conta-lista tbody td { padding-left: 0; }
+    &.pagina-conta main { padding-inline: 16px; }
+    & table.tabela-conta-lista tbody tr { border: 0; border-top: 1px solid var(--fio); border-radius: 0; padding-inline: 0; }
+    & .linha-container-nome, & .cartao-item-desconto-loja, & .ajuda-botao, & table.tabela-top20 .link-item, & table.tabela-itens .link-item { min-height: 24px; }
+  }
 }
