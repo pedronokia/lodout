@@ -546,17 +546,48 @@ def _categoria_sem_varredura(nome: str) -> "str | None":
     return _INDICE_COLETA.get(nome)
 
 
+def nomes_sem_ficha(precos: "dict[str, tuple]") -> "set[str]":
+    """Nomes que precisam de ficha (`fichas_itens`): os da lista do dia que
+    ainda não estão no banco e os do banco que ficaram sem imagem."""
+    conn = conectar()
+    try:
+        tem = {r[0]: r[1] for r in conn.execute("SELECT nome, icon FROM itens")}
+    finally:
+        conn.close()
+    return {n for n in precos if n not in tem} | {n for n, i in tem.items() if not i}
+
+
+def completar_imagens(fichas: "dict[str, dict]") -> int:
+    """Põe imagem (e raridade, se faltar) no item do banco que não tem.
+    Nunca troca o que já existe."""
+    linhas = [(f["icon"], _raridade_do_item(n, f.get("cor")), n)
+              for n, f in fichas.items() if f.get("icon")]
+    if not linhas:
+        return 0
+    conn = conectar()
+    try:
+        with conn:
+            n = conn.executemany(
+                "UPDATE itens SET icon = ?,"
+                " raridade = CASE WHEN raridade = '' THEN ? ELSE raridade END"
+                " WHERE nome = ? AND (icon IS NULL OR icon = '')", linhas).rowcount
+        return max(0, n)
+    finally:
+        conn.close()
+
+
 def inserir_novos(precos: "dict[str, tuple]",
-                  agora: "float | None" = None) -> dict:
+                  agora: "float | None" = None,
+                  fichas: "dict[str, dict] | None" = None) -> dict:
     """Insere os itens que a fonte traz e o banco ainda NÃO tem.
 
     Com a varredura da Steam parada desde 26/11, o catálogo só envelhecia:
     item lançado depois de 23/11 não entrava (01/12: as cápsulas Singapore
     2026). A fonte traz o mercado inteiro 1x/dia, então os novos chegam por
     ela, no MESMO formato de `atualizar_precos` (preço em dólar). Sem
-    inventar ficha: categoria só quando o nome a define, e imagem/cor de
-    raridade ficam para quando houver fonte de metadados (o card já usa o
-    placeholder e mostra a data real do preço)."""
+    inventar: a aba vem do nome ou da ficha (`fichas_itens`, 27/12), que
+    também traz a imagem e a cor da raridade; sem nenhum dos dois, fica fora."""
+    fichas = fichas or {}
     agora = time.time() if agora is None else agora
     conn = conectar()
     try:
@@ -571,7 +602,8 @@ def inserir_novos(precos: "dict[str, tuple]",
                     and isinstance(valores[2], (int, float)) else agora)
             if not (isinstance(usd, (int, float)) and usd > 0):
                 continue
-            categoria = _categoria_sem_varredura(nome)
+            ficha = fichas.get(nome) or {}
+            categoria = _categoria_sem_varredura(nome) or ficha.get("categoria")
             if not categoria:
                 sem_categoria += 1
                 continue
@@ -579,8 +611,8 @@ def inserir_novos(precos: "dict[str, tuple]",
             linhas.append((
                 nome, nome_pt, texto_busca(nome_para_busca(nome, nome_pt)),
                 usd, int(anuncios or 0), categoria,
-                _raridade_do_item(nome, None), exterior_do_item(nome),
-                versao_do_item(nome), None, hora,
+                _raridade_do_item(nome, ficha.get("cor")), exterior_do_item(nome),
+                versao_do_item(nome), ficha.get("icon"), hora,
             ))
         if linhas:
             with conn:

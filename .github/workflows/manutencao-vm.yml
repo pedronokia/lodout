@@ -113,9 +113,11 @@ jobs:
       # Só na simulação: o código do branch vai para uma pasta temporária do
       # container; a pasta da VM e o worker não mudam.
       - uses: actions/checkout@v4
-        if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado'
+        if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado' || inputs.acao == 'catalogo-sem-ficha'
       - if: inputs.acao == 'simular-mercado'
         run: echo "SIM_B64=$(base64 -w0 lodout/public_site/mercado.py)" >> "$GITHUB_ENV"
+      - if: inputs.acao == 'catalogo-sem-ficha'
+        run: echo "SIM_B64=$(base64 -w0 lodout/fichas_itens.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-nota-estavel'
         run: echo "SIM_B64=$(tar cz lodout/{nota_estavel,fonte_csmarket,scan_engine,steam_api}.py | base64 -w0)" >> "$GITHUB_ENV"
       - name: ${{ inputs.acao }}
@@ -177,17 +179,28 @@ jobs:
             fi
             if [ "$ACAO" = "catalogo-sem-ficha" ]; then
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
-              sudo docker exec -u lodout "$W" nice -n 19 python -c "
-            import base64, gzip, json
+              sudo docker exec -e SIM_B64="$SIM_B64" -u lodout "$W" nice -n 19 python -c "
+            import base64, collections, os, resource, time, types
             from lodout import fonte_skinstrack as f
             from lodout.public_site import catalogo as c
+            m = types.ModuleType('fichas'); exec(base64.b64decode(os.environ['SIM_B64']).decode(), m.__dict__)
             conn = c._conectar_leitura()
             tem = {r[0]: (r[1], r[2], r[3]) for r in conn.execute('SELECT nome, icon, raridade, categoria FROM itens')}
-            u = f.carregar_ultimo() or {}
-            d = {'total': len(tem), 'fora': sorted(set(u.get('itens') or {}) - set(tem)), 'sem_icone': {n: v[1:] for n, v in tem.items() if not v[0]}, 'sem_raridade': {n: v[2] for n, v in tem.items() if v[0] and not v[1]}}
-            print(d['total'], len(d['fora']), len(d['sem_icone']), len(d['sem_raridade']))
-            t = base64.b64encode(gzip.compress(json.dumps(d).encode(), 9)).decode()
-            for i in range(0, len(t), 4000): print('EXPORTA ' + t[i:i + 4000])
+            u = (f.carregar_ultimo() or {}).get('itens') or {}
+            fora = set(u) - set(tem); print('catalogo', len(tem), '| fora', len(fora), '| sem imagem', sum(not v[0] for v in tem.values()))
+            for arq in (m._ARQ_SKINS, m._ARQ_ADESIVOS, m._ARQ_CAIXAS):
+                t0, c0 = time.time(), time.process_time()
+                pedidos = {n for n in set(tem) | fora if m.arquivo_do_nome(n) == arq}
+                fs, _ = m._procurar(arq, pedidos, None)
+                k = collections.Counter(); ex = {}
+                for n, x in fs.items():
+                    if n not in tem: k['novos'] += 1; k['novos ' + x['categoria']] += 1; k['novos com 10+ anuncios e 1 real'] += (u[n].get('anuncios') or 0) >= 10 and u[n]['usd'] >= 0.18; continue
+                    r = c._raridade_do_item(n, x['cor'])
+                    for q, ok in (('aba', x['categoria'] == tem[n][2]), ('raridade', r == tem[n][1]), ('imagem', x['icon'] == tem[n][0])):
+                        k[q + (' igual' if ok else ' diferente')] += 1
+                        if not ok: ex.setdefault(q, []).append((n, x['categoria'], r, tem[n][1:]))
+                print(arq, 'pedidos', len(pedidos), 'achados', len(fs), dict(k), round(time.time() - t0, 1), 's, cpu', round(time.process_time() - c0, 1), 's, pico MB', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024)
+                for q, l in ex.items(): print('  ', q, l[:: max(1, len(l) // 6)][:7])
             "
               exit 0
             fi

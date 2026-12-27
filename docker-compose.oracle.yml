@@ -74,6 +74,9 @@ services:
       # chave). Só o catálogo (itens sem nota); a nota segue no CSMarketAPI.
       # Para desligar: tire a linha e faça deploy com [restart-worker].
       - LODOUT_CSGOTRADER=1
+      # 27/12: aba, raridade e imagem do item novo do catálogo, pelos arquivos
+      # do jogo (lodout/fichas_itens.py). Não mexe em preço nem na conta da nota.
+      - LODOUT_FICHAS_ITENS=1
       # 07/12 (aprovado pelo usuário): preço das lojas parceiras no "Onde
       # comprar" do item. DMarket pela API de preços (1 crédito por item, só
       # com a sobra: guarda 400/dia para a coleta da nota) e Skinport/CSFloat

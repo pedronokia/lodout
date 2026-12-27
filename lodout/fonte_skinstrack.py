@@ -491,7 +491,12 @@ def atualizar_catalogo(itens: "dict[str, dict]", ts: float) -> int:
     n = catalogo.atualizar_precos(precos, agora=ts)
     # Com a varredura da Steam parada, é por aqui que item NOVO entra no
     # catálogo (01/12: cápsulas Singapore 2026), sem consulta à Steam.
-    novos = catalogo.inserir_novos(precos, agora=ts)
+    # Desde 27/12 a ficha (aba, raridade, imagem) vem dos arquivos do jogo.
+    from lodout import fichas_itens
+    fichas = (fichas_itens.buscar(catalogo.nomes_sem_ficha(precos))
+              if fichas_itens.ligado() else {})
+    novos = catalogo.inserir_novos(precos, agora=ts, fichas=fichas)
+    novos["imagens"] = catalogo.completar_imagens(fichas)
     estado["catalogo_feito"] = ts
     estado["catalogo_itens"] = n
     estado["catalogo_novos"] = novos
