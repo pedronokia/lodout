@@ -874,6 +874,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Segunda volta (27/12): celular de 320 a 379 px tem bloco próprio (confira
   em 320 e 360); "Veja também" é lista no celular e, como `skins-coleta`,
   mostra a palavra da nota; /novidades segue a borda da marca.
+- Área da conta (27/12; `tests/test_conta_visual.py`): bloco "Conta (27/12)" no
+  fim da camada 40. Dourado só na ação principal (filtros, abas e barras de
+  progresso são neutros); sem caixa dentro de caixa. Histórico mostra a imagem
+  do item vendido (`raridade.completar_com_catalogo`, sem rede; some de 641 a
+  900 px para a tabela caber) e não repete o lucro que já está no quadro. No
+  celular, "Abrir na Steam" só no Inventário, e "remover" fica na linha de
+  "Editar alertas" (margem negativa em `.linha-regras`). Em inglês,
+  `nome_curto` tira o desgaste do Mercado.
 - Apelidos na busca (27/12, pedido do usuário; `catalogo.APELIDOS_BUSCA`,
   `tests/test_apelidos_busca.py`): scout, deagle, krieg, dualies, bfk e as
   siglas FN, MW, FT, WW e BS. Troca só a palavra inteira pelo trecho do nome

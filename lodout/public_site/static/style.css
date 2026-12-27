@@ -39663,8 +39663,77 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & .tabela-itens .detalhe-motivo > summary { font-size: var(--fs-sm); }
   }
 
+  /* Conta (27/12): inventário, favoritos, histórico e recompensas.
+     Uma superfície só, dourado apenas na ação principal. */
+  & .conta-hero-topo { padding-bottom: 12px; }
+  & .conta-hero .subnav-conta { margin-top: 0; }
+  & .conta-hero { gap: 0; }
+  & .menu-conta-lista a[aria-current="page"] .icone-ui { color: var(--text-bright); }
+  & .historico-kpis { border-top: 0; margin-top: 4px; }
+  & .historico-kpi { padding-left: 0; }
+  & .historico-kpi-rotulo { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  & .historico-barra-resumo { align-items: center; margin-top: 0; }
+  & .historico-barra-resumo .secao-titulo { margin: 0; font-size: var(--fs-lg); line-height: 1.3; }
+  & .conta-identidade-frase { text-wrap: balance; }
+  & .form-regras button[type=submit] { color: var(--texto-sobre-ouro); }
+  & .historico-ferramentas { padding: 0; border: 0; background: none; box-shadow: none; }
+  & .historico-chip, & .historico-ordem-pills { border-color: transparent; background: none; }
+  & :is(.historico-chip, .historico-ordem-pill).ativo { border-color: transparent; background: var(--toque-forte); color: var(--text-bright); }
+  & .historico-ordem-pill.ativo { box-shadow: none; }
+  & .historico-btn-filtrar { border-color: transparent; background: var(--toque-forte); box-shadow: none; }
+  & .watchlist-cabecalho-acoes > .botao-link, & .botao-exportar-csv { min-height: 34px; border-color: transparent; background: var(--toque); font-size: var(--fs-sm); }
+  & .linha-watchlist > td { border-bottom: 0; }
+  & .linha-regras > td { padding-bottom: 10px; }
+  & .linha-regras summary { width: fit-content; }
+  & .linha-regras .form-regras { padding: 12px 0; }
+  & .form-regras .alertas-avancados { border: 0; background: none; }
+  & .form-regras .alertas-avancados[open] { padding-bottom: 4px; }
+  & .encomenda-linha { text-wrap: balance; }
+  & .celula-item-ranking > :is(.nota, .item-quantidade) { flex: none; white-space: nowrap; }
+  & .adicionar-manual, & .adicionar-manual[open] { border: 0; background: none; box-shadow: none; }
+  & .adicionar-manual > summary, & .adicionar-manual[open] > summary { border-color: transparent; background: var(--toque); color: var(--text-bright); }
+  & .adicionar-manual > .form-adicionar, & .adicionar-manual > .alerta-discord-corpo { padding: 0; border: 0; background: none; box-shadow: none; }
+  & .conta-vazia { padding: 20px 0; border: 0; background: none; box-shadow: none; text-align: left; }
+  & .conta-excluir-painel { padding: 0; background: none; box-shadow: none; }
+  & .recompensas-barra-total, & .recompensa-progresso-barra { accent-color: var(--text-bright); }
+  & :is(.recompensas-barra-total, .recompensa-progresso-barra)::-webkit-progress-value { background: var(--text-muted); }
+  & :is(.recompensas-barra-total, .recompensa-progresso-barra)::-moz-progress-bar { background: var(--text-muted); }
+  & .recompensa-card-rodape { border-top: 0; padding-top: 4px; }
+  @media screen and (min-width: 641px) {
+    & .form-adicionar input { font-size: var(--fs-sm); }
+  }
+  @media screen and (min-width: 641px) and (max-width: 900px) {
+    & .tabela-vendidos .icone-item-quadro { display: none; }
+    & .tabela-vendidos :is(th, td) { padding-right: 8px; }
+    & .tabela-vendidos .botao-desfazer-venda { padding-inline: 6px; white-space: nowrap; }
+  }
+  @media screen and (max-width: 640px) {
+    & .cabecalho-pagina.conta-hero:not(.cabecalho-conta-com-itens) .conta-hero-acoes { display: none; }
+    & .cabecalho-conta-com-itens .conta-hero-topo { flex-flow: row nowrap; align-items: center; justify-content: space-between; }
+    & .cabecalho-conta-com-itens .conta-hero-acoes { width: auto; margin: 0; }
+    & .historico-form-filtros { flex-flow: row nowrap; }
+    & .historico-form-filtros .historico-btn-filtrar { width: auto; flex: none; }
+    & .historico-form-filtros .historico-busca-campo { flex: 1 1 0; min-width: 0; }
+    & .linha-watchlist > td:last-child { align-items: stretch; padding: 0; }
+    & .linha-watchlist > td:last-child .form-remover { align-self: flex-end; display: flex; width: auto; height: 44px; align-items: center; margin: 0; }
+    & .linha-watchlist > td:last-child .botao-remover { min-height: 44px; margin: 0; padding-inline: 12px 0; }
+    & .linha-watchlist > td:last-child::before { content: none; }
+    & .linha-regras { position: relative; margin-top: -65px; padding-bottom: 0; border-top: 0; pointer-events: none; }
+    & .linha-regras > td { padding-bottom: 0; }
+    & .tabela-vendidos tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    & .tabela-vendidos tbody td:not(:first-child) { border-bottom: 0; }
+    & .linha-regras > td > details > * { pointer-events: auto; }
+    & .conta-insp-link { padding-block: 6px; }
+    & .tabela-vendidos .botao-link { min-height: 40px; padding-inline: 8px; border-color: transparent; background: var(--toque); }
+    & .recompensa-card-rodape { flex-flow: row nowrap; align-items: center; }
+    & .recompensa-card-rodape .recompensa-progresso-bloco { flex: 1 1 0; }
+    & .recompensa-card-rodape :is(.recompensa-acao-form, .recompensa-btn) { width: auto; flex: none; }
+  }
+
   /* Celular pequeno (320 a 379 px): nada passa da tela nem se sobrepõe */
   @media screen and (max-width: 379px) {
+    & .conta-hero .subnav-conta { margin-inline: 0; padding-inline: 0; }
+    & .subnav-conta a { min-width: 0; padding-inline: 0; font-size: var(--fs-2xs); }
     & .home-mercado { gap: 4px 8px; }
     & .home-mercado-texto { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     & section.onde-comprar .parceiro-compra-link { flex-wrap: wrap; }

@@ -1,0 +1,52 @@
+"""Área da conta (27/12): imagem no Histórico, nome curto em inglês e texto sem repetição."""
+from pathlib import Path
+
+import pytest
+
+from lodout.public_site import catalogo, db, user_portfolio, user_vendidos
+from lodout.public_site.server import create_app
+from tests.test_watchlist_routes import _login
+
+SID = "76561198000000000"
+RAIZ = Path(__file__).resolve().parents[1] / "lodout" / "public_site"
+CSS = (RAIZ / "static" / "style.css").read_text(encoding="utf-8")
+CONTA = CSS[CSS.index("/* Conta (27/12)"):]
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "_DB_PATH", tmp_path / "public_site.db")
+    app = create_app()
+    app.config["TESTING"] = True
+    c = app.test_client()
+    _login(c, monkeypatch, SID)
+    return c
+
+
+def test_historico_mostra_a_imagem_do_item_vendido(client, monkeypatch):
+    monkeypatch.setattr(catalogo, "metadados",
+                        lambda nomes: {"Clutch Case": {"icon": "abc123", "raridade": ""}})
+    user_vendidos.adicionar(SID, "Clutch Case", 3.0, 5.0, 2)
+    user_vendidos.adicionar(SID, "Item Sem Imagem", 3.0, 5.0, 1)
+    html = client.get("/conta/historico").get_data(as_text=True)
+    assert html.count('class="icone-item"') == 1
+    assert "/icone/abc123" in html
+    assert "Lucro somado das vendas" not in html   # já está no quadro de cima
+
+
+def test_nome_do_item_em_ingles_vem_sem_o_desgaste(client):
+    user_portfolio.add_position(SID, "AK-47 | Redline (Field-Tested)", 10.0, 1)
+    client.set_cookie("pref_idioma", "en")
+    html = client.get("/conta").get_data(as_text=True)
+    assert '>AK-47 | Redline</span>' in html
+
+
+def test_recompensa_desbloqueada_nao_repete_a_barra_cheia():
+    modelo = (RAIZ / "templates" / "conta_recompensas.html").read_text(encoding="utf-8")
+    assert '{% if not b.desbloqueada %}<progress class="recompensa-progresso-barra"' in modelo
+
+
+def test_dourado_fora_dos_filtros_e_barras_da_conta():
+    bloco = CONTA[:CONTA.index("/* Celular pequeno")]
+    assert "var(--ouro)" not in bloco and "var(--accent)" not in bloco
+    assert ".historico-chip, .historico-ordem-pill).ativo { border-color: transparent; background: var(--toque-forte)" in bloco

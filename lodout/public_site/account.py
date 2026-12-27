@@ -175,11 +175,14 @@ def _formatar_linhas(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO) -> dic
         row["nome_curto"], row["exterior_fmt"] = row["name_fmt"], None
         ext = catalogo.exterior_do_item(row["name"])
         if ext:
-            rotulo = catalogo.EXTERIORES[ext][1]
-            sufixo = f" ({rotulo})"
-            if row["name_fmt"].endswith(sufixo):
-                row["nome_curto"] = row["name_fmt"][:-len(sufixo)]
-                row["exterior_fmt"] = rotulo
+            # Em inglês o nome vem com o desgaste do Mercado ("Field-Tested").
+            em_ingles, em_portugues = catalogo.EXTERIORES[ext]
+            for rotulo in (em_portugues, em_ingles.strip("()")):
+                sufixo = f" ({rotulo})"
+                if row["name_fmt"].endswith(sufixo):
+                    row["nome_curto"] = row["name_fmt"][:-len(sufixo)]
+                    row["exterior_fmt"] = rotulo
+                    break
         row["busca_extra"] = _palavras_busca(row["name"])
         row["price_fmt"] = fmt.brl(row.get("price"))
         if row.get("price") is not None:

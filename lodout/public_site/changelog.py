@@ -22,6 +22,7 @@ ENTRADAS = [
             "“Veja também” no celular virou uma lista curta, e a nota ganhou a palavra (forte, neutra ou fraca) ali e nas skins em destaque.",
             "Busca: os resultados aparecem mais cedo na tela e seguem numa grade só, sem cartão sozinho.",
             "Itens sem preço novo na coleta são buscados de novo ao longo do dia, também depois de uma coleta incompleta.",
+            "Conta: o Histórico mostra a imagem de cada item vendido, e as páginas de Favoritos, Histórico e Recompensas ficaram mais curtas no celular.",
         ],
         "titulo_en": "Search understands nicknames",
         "itens_en": [
@@ -36,6 +37,7 @@ ENTRADAS = [
             "“See also” on mobile is now a short list, and scores there and in the featured skins now carry a word (strong, neutral or weak).",
             "Search: results show up sooner on screen, in a single grid with no lone card.",
             "Items with no new price in the update are fetched again during the day, also after an incomplete update.",
+            "Account: History shows a picture of each item sold, and the Favorites, History and Rewards pages are shorter on mobile.",
         ],
     },
     {

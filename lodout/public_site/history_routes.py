@@ -14,7 +14,8 @@ from flask import (
 )
 
 from lodout.public_site.i18n import nome_item as localize_name
-from lodout.public_site import fmt, user_vendidos
+from lodout.public_site import fmt, raridade, user_vendidos
+from lodout.public_site.watchlist_routes import _scan_lookup
 from lodout.public_site.auth import csrf_protect, csrf_token, login_required
 from lodout.public_site.rate_limit import (
     MUTATION_MAX_HITS, MUTATION_WINDOW_S, rate_limited,
@@ -33,6 +34,9 @@ def listar():
     user_trocas.migrar_trades_antigos(steamid)
 
     brutos = user_vendidos.load(steamid)
+    # Imagem de cada item, como em Favoritos (27/12): só leitura local.
+    imagens = raridade.completar_com_catalogo(
+        _scan_lookup(), [v["name"] for v in brutos if v.get("name")])
     vendidos_todos = []
     for i, v in enumerate(brutos):
         pnl = float(v.get("pnl") or 0)
@@ -55,6 +59,7 @@ def listar():
             # Venda marcada na conta ("Vendi") volta para a conta ao desfazer;
             # a registrada à mão em "Meus trades" (até 17/11) só é apagada.
             "da_conta": v.get("source") == "conta",
+            **raridade.icone_raridade(imagens.get(v.get("name") or "")),
         })
 
     busca = (request.args.get("q") or "").strip()[:120]

@@ -209,7 +209,7 @@ def test_paginas_da_conta_em_ingles(client):
     esperado = {
         "/conta": ("My account", "Current value", "Break even", "Remove AK-47 | Redline (Field-Tested)"),
         "/conta/favoritos": ("Favorites", "Add to favorites", "Edit alerts", "price below R$ 130.00"),
-        "/conta/historico": ("Sales history", "No items sold."),
+        "/conta/historico": ("Sales history", "No items sold</strong>", "in your <a href"),
         "/conta/recompensas": ("Rewards and borders", "Lodout Cobalt", "Recruit"),
         "/conta/excluir": ("Delete my account", "Cancel and go back"),
     }

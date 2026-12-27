@@ -48,10 +48,10 @@
     {% endif %}
 
     {# Itens vendidos: o que vendemos e o lucro #}
-    <h2 class="secao-titulo" id="vendidos">{{ t('Itens vendidos') }}</h2>
+    {% if not total_vendas_bruto %}<h2 class="secao-titulo" id="vendidos">{{ t('Itens vendidos') }}</h2>{% endif %}
     {% if total_vendas_bruto %}
     <div class="historico-barra-resumo">
-      <p class="status-muted">{{ th('Lucro somado das vendas: <strong class="{v1}">{v2}</strong>, já sem a taxa da Steam.', v1=vendidos_total_classe, v2=vendidos_total_fmt) }}</p>
+      <h2 class="secao-titulo" id="vendidos">{{ t('Itens vendidos') }}</h2>
       <a class="botao-link botao-exportar-csv" href="{{ url_for('history.exportar_csv') }}" download>{{ t('Exportar CSV') }}</a>
     </div>
     {% if total_vendas_bruto >= 2 or filtros_ativos %}
@@ -103,7 +103,14 @@
       <tbody>
         {% for v in vendidos %}
         <tr role="row">
-          <td role="cell" data-label="{{ t('Item') }}" translate="no"><a class="link-item" href="{{ url_for('item_detail', name=v.nome_steam) }}">{{ v.nome }}</a>{% if v.quantidade > 1 %} <span class="item-quantidade">×{{ v.quantidade }}</span>{% endif %}</td>
+          <td role="cell" data-label="{{ t('Item') }}" translate="no"><div class="celula-item-ranking">
+            <span class="icone-item-quadro icone-item-quadro-compacto{{ ' icone-item-quadro-com-imagem' if v.icon_url else '' }}{{ ' ' ~ v.raridade_classe if v.raridade_classe else '' }}" aria-hidden="true">
+              <span class="icone-item-placeholder"></span>
+            {% if v.icon_url %}
+              <img class="icone-item" src="{{ v.icon_url|icone_1x }}" srcset="{{ v.icon_url|icone_1x }} 1x, {{ v.icon_url|icone_mini }} 2x, {{ v.icon_url|icone_3x }} 3x" alt="" loading="lazy" width="40" height="40" decoding="async">
+            {% endif %}
+            </span>
+            <a class="link-item" href="{{ url_for('item_detail', name=v.nome_steam) }}">{{ v.nome }}</a>{% if v.quantidade > 1 %} <span class="item-quantidade">×{{ v.quantidade }}</span>{% endif %}</div></td>
           <td role="cell" data-label="{{ t('Vendido em') }}" class="celula-data">{{ v.data|trad }}</td>
           <td role="cell" data-label="{{ t('Pagou (cada)') }}" class="celula-numero">{{ v.pagou_fmt }}</td>
           <td role="cell" data-label="{{ t('Vendeu (cada)') }}" class="celula-numero">{{ v.vendeu_fmt }}</td>
@@ -134,8 +141,8 @@
     {% endif %}
     {% else %}
       <div class="conta-vazio-bloco">
-      <p class="conta-vazio-bloco-titulo">{{ icone("grafico") }}<strong>{{ t('Nenhuma venda registrada') }}</strong></p>
-      <p class="status status-vazio">{{ th('Nenhum item vendido. Marque “Vendi” no seu <a href="{v1}">inventário</a> para registrar.', v1=url_for('account.conta')) }}</p>
+      <p class="conta-vazio-bloco-titulo">{{ icone("grafico") }}<strong>{{ t('Nenhum item vendido') }}</strong></p>
+      <p class="status status-vazio">{{ th('Marque “Vendi” no seu <a href="{v1}">inventário</a> para registrar.', v1=url_for('account.conta')) }}</p>
       <p class="conta-vazio-bloco-acoes"><a class="botao-contorno" href="{{ url_for('account.conta') }}">{{ t('Abrir o inventário') }}</a></p>
       </div>
     {% endif %}

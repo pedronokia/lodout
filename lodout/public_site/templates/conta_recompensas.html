@@ -121,7 +121,7 @@
         <div class="recompensa-card-rodape">
           <div class="recompensa-progresso-bloco">
             <span class="recompensa-progresso-txt">{{ b.progresso_txt|trad }}</span>
-            <progress class="recompensa-progresso-barra" max="{{ b.progresso_meta }}" value="{{ b.progresso_atual }}" aria-label="{{ t('Progresso de {nome}: {progresso}', nome=b.nome|trad, progresso=b.progresso_txt|trad) }}"></progress>
+            {% if not b.desbloqueada %}<progress class="recompensa-progresso-barra" max="{{ b.progresso_meta }}" value="{{ b.progresso_atual }}" aria-label="{{ t('Progresso de {nome}: {progresso}', nome=b.nome|trad, progresso=b.progresso_txt|trad) }}"></progress>{% endif %}
           </div>
           {% if b.equipada or b.desbloqueada %}
           <form method="post" action="{{ url_for('rewards.equipar') }}" class="recompensa-acao-form">
