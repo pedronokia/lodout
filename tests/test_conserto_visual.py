@@ -76,3 +76,10 @@ def test_veja_tambem_e_destaques_dizem_a_palavra_da_nota():
 
 def test_colecao_nao_repete_a_palavra():
     assert "if not origem.colecoes[0].nome.startswith('Coleção')" in _modelo("item.html")
+
+
+def test_busca_com_nota_em_tudo_usa_uma_grade_so():
+    index = _modelo("index.html")
+    assert "set tudo_com_nota = busca_sel and not itens_catalogo|selectattr('score', 'none')|list" in index
+    fim = index.index("divisor-catalogo-fim")
+    assert index.rindex("cartao_catalogo(c)", 0, fim) > index.index("if not tudo_com_nota")

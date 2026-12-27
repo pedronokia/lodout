@@ -762,8 +762,12 @@
     <ul class="grade-cards" aria-label="{{ t('Vitrine de itens') }}">
       {% for c in candidatos %}{{ cartao_candidato(c, loop.index0) }}{% endfor %}
       {% if itens_catalogo %}
-      <li class="divisor-catalogo">{% if busca_sel and itens_catalogo|rejectattr('score', 'none')|list %}{{ t('Mais resultados. Preço parado há mais de 30 dias fica de fora.') }}{% elif busca_sel %}{{ t('Sem nota ainda. Preço parado há mais de 30 dias fica de fora.') }}{% elif itens_catalogo and itens_catalogo[0].score is not none %}{{ t('Mais itens desta categoria.') }}{% else %}{{ t('Mais itens desta categoria, ainda sem nota.') }}{% endif %}</li>
+      {#- 27/12: busca em que tudo tem nota segue numa grade só; antes, o
+          primeiro cartão ficava sozinho numa fileira vazia. -#}
+      {% set tudo_com_nota = busca_sel and not itens_catalogo|selectattr('score', 'none')|list %}
+      {% if not tudo_com_nota %}<li class="divisor-catalogo">{% if busca_sel and itens_catalogo|rejectattr('score', 'none')|list %}{{ t('Mais resultados. Preço parado há mais de 30 dias fica de fora.') }}{% elif busca_sel %}{{ t('Sem nota ainda. Preço parado há mais de 30 dias fica de fora.') }}{% elif itens_catalogo and itens_catalogo[0].score is not none %}{{ t('Mais itens desta categoria.') }}{% else %}{{ t('Mais itens desta categoria, ainda sem nota.') }}{% endif %}</li>{% endif %}
       {% for c in itens_catalogo %}{{ cartao_catalogo(c) }}{% endfor %}
+      {% if tudo_com_nota %}<li class="divisor-catalogo divisor-catalogo-fim">{{ t('Preço parado há mais de 30 dias fica de fora.') }}</li>{% endif %}
       {% endif %}
     </ul>
     </div>

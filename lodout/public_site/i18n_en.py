@@ -748,6 +748,7 @@ TEXTOS: "dict[str, str]" = {
     'Risco': 'Risk',
     'Sem caixa ou cápsula registrada': 'No case or capsule on record',
     'Sem limite': 'No limit',
+    'Preço parado há mais de 30 dias fica de fora.': 'Prices older than 30 days are left out.',
     'Mais resultados. Preço parado há mais de 30 dias fica de fora.': 'More results. Prices older than 30 days are left out.',
     'Sem nota ainda. Preço parado há mais de 30 dias fica de fora.': 'No score yet. Prices older than 30 days are left out.',
     'Sem preço novo na última coleta; valores anteriores.': 'No new price in the last collection; previous values.',

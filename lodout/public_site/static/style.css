@@ -39638,6 +39638,31 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & table.tabela-top20 tbody tr:first-child { padding-top: 0; }
   }
 
+  /* Terceira volta (27/12): busca, comparar, status e resumo do item */
+  & .home-abertura-enxuta .home-abertura-texto { max-width: none; }
+  & .home-abertura-enxuta h1.home-tese-titulo { max-width: none; font-size: var(--fs-xl); line-height: 1.25; }
+  & .home-abertura-enxuta .home-tese-texto { max-width: none; margin-top: 4px; }
+  & .home-tese-enxuta { padding-bottom: 12px; }
+  & .home-tese-enxuta + .status-coleta { margin-bottom: 20px; }
+  & .divisor-catalogo-fim { border-top: 0; padding-top: 0; }
+  & .tabela-wrap { scrollbar-gutter: auto; }
+  & .tabela-comparar :is(th, td):first-child { padding-left: 0; }
+  & .status-hero-card { overflow: visible; }
+  & .status-hero-indicador { margin-left: 4px; }
+  @media screen and (min-width: 641px) {
+    & .comparar-acoes { position: relative; margin-top: -68px; margin-bottom: 20px; }
+  }
+  @media screen and (max-width: 640px) {
+    & .home-abertura-enxuta .home-acoes { display: none; }
+    & .home-abertura-enxuta h1.home-tese-titulo { font-size: var(--fs-lg); }
+    & .avaliar-hero { padding-top: 0; }
+    & .resumo-cards-status { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    & .resumo-cards-status > .card { grid-column: auto; padding-inline: 4px; border-bottom: 0; }
+    & :is(.card-nota-destaque, .card-preco-steam) { align-items: flex-start; text-align: left; }
+    & .card-nota-destaque .nota-grande { margin-inline: 8px 0; }
+    & .tabela-itens .detalhe-motivo > summary { font-size: var(--fs-sm); }
+  }
+
   /* Celular pequeno (320 a 379 px): nada passa da tela nem se sobrepõe */
   @media screen and (max-width: 379px) {
     & .home-mercado { gap: 4px 8px; }
