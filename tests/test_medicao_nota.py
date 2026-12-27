@@ -50,6 +50,11 @@ def test_pistas_nao_olham_o_futuro():
     assert m._pistas(serie, T0 + 10 * D) == {}
 
 
+def test_preco_baixo_so_no_dia_nao_vira_queda():
+    serie = [(T0 + d * D, 100.0, 5) for d in range(-40, 0)] + [(T0, 10.0, 1)]
+    assert m._pistas(serie, T0 + 3600)["mais_cairam_30d"] == 0
+
+
 def test_regra_simples_usa_a_serie_guardada():
     linhas = _linhas(0)
     # Quem mais vende é quem mais subiu.

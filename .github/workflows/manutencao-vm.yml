@@ -224,7 +224,16 @@ jobs:
                 exec(t.extractfile(n + '.py').read().decode(), m.__dict__)
             for h in (7, 30):
                 t0 = time.time(); r = m.teste_para_frente([], h)
-                print('HORIZONTE', h, 'pares', r['pares'], round(time.time() - t0, 1), 's'); print(json.dumps(r.get('dia_a_dia'), ensure_ascii=False, indent=1))
+                print('HORIZONTE', h, 'pares', r['pares'], round(time.time() - t0, 1), 's'); print(json.dumps({k: v for k, v in (r.get('dia_a_dia') or {}).items() if k != 'por_regua'}, ensure_ascii=False))
+            # Mesma conta só com itens de 20+ vendas por dia: preço menos sujeito a acaso.
+            mn = sys.modules['lodout.public_site.medicao_nota']; ler = mn.series_com_vendas
+            mn.series_com_vendas = lambda d: {n: v for n, v in ler(d).items() if sum(x[2] for x in v[-60:]) >= 20 * len(v[-60:])}
+            medir = mn.medir; mn.medir = lambda l, sr, h: medir([r for r in l if r['name'] in sr], sr, h)
+            for h in (7, 30):
+                x = m.teste_para_frente([], h).get('dia_a_dia') or {}
+                print('LIQUIDOS', h, json.dumps({k: v for k, v in x.items() if k != 'por_regua'}, ensure_ascii=False))
+            tops = m._top20_salvo(); ds = sorted(tops)
+            print('TROCAS', [(b[5:], len(tops[a] - tops[b]), len(tops[a])) for a, b in zip(ds, ds[1:])])
             print('pico MB', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024)
             "
               exit 0

@@ -24,6 +24,7 @@ from lodout import score_backtest
 VAGAS = 20
 MIN_ITENS_DIA = 40
 _DIA = 86400
+_FOLGA = 3 * _DIA
 REGRAS = ("nota", "mais_vendidos", "mais_baratos", "mais_caros",
           "mais_cairam_30d", "mais_subiram_30d")
 
@@ -47,9 +48,13 @@ def _pistas(serie, ts: float) -> dict:
     vendas = [p[2] for p in serie if ts - 7 * _DIA < p[0] <= ts]
     if sum(vendas):
         out["mais_vendidos"] = sum(vendas)
-    velho = _antes(serie, ts - 30 * _DIA)
-    if velho and velho[1]:
-        var = agora[1] / velho[1] - 1
+    # A queda é medida até 3 dias ANTES da nota: o preço do dia é a base do
+    # retorno, e um preço baixo por acaso contaria duas vezes (o item entraria
+    # como "caiu" e depois "subiria" só por voltar ao normal). No ensaio de
+    # 27/12, sem essa folga, a regra parecia melhor do que é.
+    recente, velho = _antes(serie, ts - _FOLGA), _antes(serie, ts - _FOLGA - 30 * _DIA)
+    if recente and velho:
+        var = recente[1] / velho[1] - 1
         out.update(mais_cairam_30d=-var, mais_subiram_30d=var)
     return out
 
