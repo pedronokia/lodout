@@ -39484,7 +39484,11 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   & table.tabela-top20 .celula-hoje .selo-nota-parcial { margin-left: 0; }
   & .podio-medalha { justify-content: flex-start; min-width: 0; }
   & .ranking-mudou-cabeca + :is(.ranking-aviso-sem-fatores, .ranking-movimento) { margin-top: 16px; }
-  & .caixas-item-meta { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; }
+  /* O ponto fica no meio do vão; no começo da linha, some no corte */
+  & .caixas-item-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; overflow: hidden; }
+  & .caixas-item-meta > * { position: relative; margin: 0; padding: 0; }
+  & .caixas-item-meta > *::before { left: -9px; }
+  & .caixas-item-meta .caixas-selo-autografo, & .caixas-item-meta .caixas-selo-adesivo { color: var(--text-muted); font-weight: 600; }
   & .guia-item-linha:not(.linha-container) { margin-bottom: 0; }
   & .guia-item-linha:not(.linha-container) .icone-item-quadro { width: 76px; height: 57px; }
   & .guia-item-linha:not(.linha-container) .icone-item { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
@@ -39493,11 +39497,17 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & table.tabela-itens td { vertical-align: middle; }
     & table.tabela-itens .celula-item-principal { align-items: center; }
     & table.tabela-itens .celula-item { padding-left: 0; }
-    & table.tabela-itens .celula-item .icone-item-quadro { width: 88px; height: 66px; }
+    & table.tabela-itens thead th:first-child { padding-left: 0; }
+    & table.tabela-itens .celula-item .celula-item-principal .icone-item-quadro.icone-item-quadro-com-imagem { width: 88px; min-width: 88px; height: 66px; }
     & table.tabela-itens .celula-item .icone-item { width: 100%; height: 100%; object-fit: contain; }
-    & table.tabela-itens .celula-item-acoes { margin: 0 0 0 88px; }
     & .guia-item-linha:not(.linha-container) .guia-item-metricas { display: grid; grid-template-columns: 150px 76px auto 28px 40px; justify-items: start; align-items: center; }
     & .guia-item-linha:not(.linha-container) .guia-item-metricas:not(:has(.guia-loja-link)) { grid-template-columns: 150px 76px 28px 40px; }
+  }
+  /* Ações da linha por cima dela, só com o mouse: não empurram o nome */
+  @media screen and (min-width: 641px) and (hover: hover) {
+    & table.tabela-itens .celula-item { position: relative; }
+    & table.tabela-itens .celula-item-acoes { position: absolute; inset: auto 0 8px auto; margin: 0; border-radius: 6px; background: var(--bg); opacity: 0; }
+    & table.tabela-itens tr:is(:hover, :focus-within) .celula-item-acoes, & table.tabela-itens .celula-item-acoes:has(:checked, [open]) { opacity: 1; }
   }
   @media screen and (min-width: 641px) and (max-width: 1099px) {
     & .encomenda-preco-hoje .ajuda-botao { white-space: normal; text-align: left; }
