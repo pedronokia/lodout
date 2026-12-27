@@ -295,7 +295,7 @@ def teste_para_frente(itens: "list[dict]", horizonte_dias: int = 30,
             continue
         dia = _dia_br(ts)
         fontes[fonte] += 1
-        linhas.append({"name": nome, "score": nota, "retorno_pct": ret, "dia": dia,
+        linhas.append({"name": nome, "score": nota, "retorno_pct": ret, "dia": dia, "ts": ts,
                        "regua": _regua_da_foto(ts, dia, reserva, por_item, estavel),
                        "is_container": cases.is_container(nome),
                        "top20": nome in top_do_dia.get(dia, ())})
@@ -345,6 +345,26 @@ def teste_para_frente(itens: "list[dict]", horizonte_dias: int = 30,
         lado: {**_resumo([r for r in linhas if r["name"] in ns]),
                "top20": _resumo([r for r in linhas if r["name"] in ns and r["top20"]])}
         for lado, ns in lados.items()}}
+    try:
+        out["dia_a_dia"] = _dia_a_dia(linhas, inicio, horizonte_dias, fotos,
+                                      top_do_dia, reserva, por_item, estavel)
+    except Exception:  # medir não pode derrubar o backtest do dia
+        _logger.exception("Medição dia a dia falhou")
+    return out
+
+
+def _dia_a_dia(linhas, inicio, horizonte, fotos, top_do_dia, reserva,
+               por_item, estavel) -> dict:
+    """Medição dentro de cada dia (27/12). Só para o admin."""
+    from lodout.public_site import medicao_nota
+    desde = time.strftime("%Y-%m-%d", time.gmtime((inicio or linhas[0]["ts"]) - 40 * 86400))
+    out = medicao_nota.medir(linhas, medicao_nota.series_com_vendas(desde), horizonte)
+    reguas = {}
+    for _nome, ts, _nota in fotos:
+        dia = _dia_br(ts)
+        if dia not in reguas:
+            reguas[dia] = _regua_da_foto(ts, dia, reserva, por_item, estavel)
+    out["troca_top20"] = medicao_nota.troca_top(top_do_dia, reguas)
     return out
 
 

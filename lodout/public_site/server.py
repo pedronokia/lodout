@@ -3452,6 +3452,7 @@ def create_app() -> Flask:
                 (scan_store.load_historico_ciclos() or [None])[-1]),
             rodada_top=scan_store.load_rodada_top(),
             vendas_dia=vendas_dia.resumo(),
+            medicao=_medicao_da_nota(),
             progresso=progresso,
             latencias=latencia.resumo(),
             disco=_disco_info(),
@@ -4908,6 +4909,39 @@ def _item_para_api(item: dict) -> dict:
     return limpo
 
 
+_REGRA_ROTULO = {
+    "nota": "Maior nota", "mais_vendidos": "Mais vendidos em 7 dias",
+    "mais_baratos": "Mais baratos", "mais_caros": "Mais caros",
+    "mais_cairam_30d": "Mais caíram em 30 dias",
+    "mais_subiram_30d": "Mais subiram em 30 dias",
+}
+
+
+def _medicao_da_nota() -> "list[dict]":
+    """Linhas do quadro "A nota separa os itens?" do /admin (27/12)."""
+    pf = backtest_diario.ler().get("para_frente")
+    out = []
+    for h in ("7", "30"):
+        r = pf.get(h) if isinstance(pf, dict) else None
+        m = r.get("dia_a_dia") if isinstance(r, dict) else None
+        if not isinstance(m, dict) or not m.get("regras"):
+            continue
+        out.append({**m, "horizonte": h, "linhas": [
+            {**m["regras"][k], "rotulo": rotulo}
+            for k, rotulo in _REGRA_ROTULO.items() if k in m["regras"]]})
+    return out
+
+
+def _backtest_publico(dados: dict) -> dict:
+    """O backtest sem a medição dia a dia (27/12): essa é só do /admin."""
+    pf = dados.get("para_frente")
+    if not isinstance(pf, dict):
+        return dados
+    return {**dados, "para_frente": {
+        h: {k: v for k, v in r.items() if k != "dia_a_dia"} if isinstance(r, dict) else r
+        for h, r in pf.items()}}
+
+
 def saude_publica() -> dict:
     """O que qualquer um vê em /api/health (05/12)."""
     scan = scan_store.load_last_scan()
@@ -4925,7 +4959,7 @@ def saude_publica() -> dict:
         "no_ar_desde": uptime.no_ar_desde(),
         # "A nota acertou no passado?" (backtest_diario.py): público por
         # decisão do usuário, sem o nome da fonte de cada régua.
-        "backtest": _sem_nome_de_fonte(backtest_diario.ler()),
+        "backtest": _sem_nome_de_fonte(_backtest_publico(backtest_diario.ler())),
     }
 
 

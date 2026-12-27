@@ -204,6 +204,19 @@
     </ul>
     {% endif %}
     {% endif %}
+    {% for m in medicao %}
+    <h3 class="secao-titulo">A nota separa os itens? {{ m.horizonte }} dias depois</h3>
+    <p>{{ m.dias }} dias medidos, um de cada vez. Acerto médio: {{ m.acerto_medio }} (0 é sorteio, 1 é perfeito).{% if m.janelas < 6 %} Pouco tempo: só {{ m.janelas }} {{ "período independente" if m.janelas == 1 else "períodos independentes" }}.{% endif %}</p>
+    <table>
+      <thead><tr><th scope="col">20 itens por</th><th scope="col">Vantagem</th><th scope="col">Dias à frente</th><th scope="col">Cobriu a taxa</th></tr></thead>
+      <tbody>
+      {% for l in m.linhas %}
+      <tr><th scope="row">{{ l.rotulo }}</th><td>{{ "%+.1f"|format(l.vantagem_media) }} pontos</td><td>{{ l.dias_a_frente }} de {{ l.dias }}</td><td>{{ l.cobriu_taxa_pct }}%</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if m.troca_top20 %}<p>Troca do Top 20 de um dia para o outro: {{ m.troca_top20.media_pct }}% em média, {{ m.troca_top20.pior_pct }}% no pior dia.</p>{% endif %}
+    {% endfor %}
     <p><a href="{{ url_for('admin_saude') }}">Saúde completa em JSON</a> (fonte, catálogo, rodadas, backups: o que o /api/health público mostrava até 05/12).</p>
 
     <h2 class="secao-titulo">Ciclo em andamento</h2>

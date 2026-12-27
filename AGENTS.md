@@ -249,6 +249,16 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Arquivo repetido (90% dos preços iguais ao dia anterior) não vira ponto. Preço
   que destoa mais de 30% (24 h x 7 dias, ou o nosso x a venda) aparece só no
   `/admin` ("Preços a conferir") e no `/admin/saude` -> `vendas_dia`.
+- **Medição da nota dia a dia (27/12, ok do usuário; `public_site/medicao_nota.py`,
+  `tests/test_medicao_nota.py`).** O para-frente junta todos os dias, e a alta ou
+  queda geral do mercado entra na conta. `para_frente` -> "7"/"30" ->
+  `dia_a_dia` mede cada dia sozinho: acerto médio, vantagem dos 20 de maior nota
+  contra o item do meio do dia, as mesmas 20 vagas por regras simples (mais
+  vendidos, mais baratos...) e a troca do Top 20. Só no `/admin` e no
+  `/admin/saude` (`server._backtest_publico` tira do `/api/health`). Não muda
+  nota, peso nem ordem. `janelas` = períodos independentes: com menos de ~6, não
+  conclua nada. Conferir na VM: `manutencao-vm` -> `medicao-nota-teste` (só
+  leitura). Roda no worker: publique com `[restart-worker]`.
 - **A busca antiga do Mercado foi DESATIVADA pela Steam (lido em 27/12).**
   `/market/search/render` responde 404 desde a reforma do Mercado, no ar para
   todos em 23/11 (cs2.sh/guides/steam-community-market-api, 18/12; PR 106 do
