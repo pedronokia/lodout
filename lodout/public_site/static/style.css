@@ -39488,7 +39488,7 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   & .caixas-item-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; overflow: hidden; }
   & .caixas-item-meta > * { position: relative; margin: 0; padding: 0; }
   & .caixas-item-meta > *::before { left: -9px; }
-  & .caixas-item-meta .caixas-selo-autografo, & .caixas-item-meta .caixas-selo-adesivo { color: var(--text-muted); font-weight: 600; }
+  & .caixas-item-meta .caixas-selo-auto { color: var(--text-muted); font-weight: 600; }
   & .guia-item-linha:not(.linha-container) { margin-bottom: 0; }
   & .guia-item-linha:not(.linha-container) .icone-item-quadro { width: 76px; height: 57px; }
   & .guia-item-linha:not(.linha-container) .icone-item { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
