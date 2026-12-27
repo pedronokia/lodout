@@ -863,6 +863,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   poucos (`mask`), nunca `overflow: visible` (a imagem cobria o título).
   `.popover-legenda` precisa de pai sem `overflow: hidden`. Busca com nota no
   bloco do catálogo: "Mais resultados.", e não "Sem nota ainda.".
+  Segunda volta (27/12): celular de 320 a 379 px tem bloco próprio (confira
+  em 320 e 360); "Veja também" é lista no celular e, como `skins-coleta`,
+  mostra a palavra da nota; /novidades segue a borda da marca.
 - Apelidos na busca (27/12, pedido do usuário; `catalogo.APELIDOS_BUSCA`,
   `tests/test_apelidos_busca.py`): scout, deagle, krieg, dualies, bfk e as
   siglas FN, MW, FT, WW e BS. Troca só a palavra inteira pelo trecho do nome

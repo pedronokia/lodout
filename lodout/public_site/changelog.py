@@ -19,6 +19,7 @@ ENTRADAS = [
             "Página do item: a nota agora diz se é forte, neutra ou fraca, e as caixas em “Veja também” ganharam imagem.",
             "Ranking: o painel “Cores da borda” abre inteiro.",
             "Celular pequeno: a página inicial e a do item não passam mais da largura da tela, e preços e botões aparecem inteiros.",
+            "“Veja também” no celular virou uma lista curta, e a nota ganhou a palavra (forte, neutra ou fraca) ali e nas skins em destaque.",
         ],
         "titulo_en": "Search understands nicknames",
         "itens_en": [
@@ -30,6 +31,7 @@ ENTRADAS = [
             "Item page: the score now says whether it is strong, neutral or weak, and cases in “See also” now have images.",
             "Ranking: the “Border colors” panel now opens in full.",
             "Small phones: the home and item pages no longer run past the screen width, and prices and buttons show in full.",
+            "“See also” on mobile is now a short list, and scores there and in the featured skins now carry a word (strong, neutral or weak).",
         ],
     },
     {

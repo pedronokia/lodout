@@ -65,3 +65,14 @@ def test_uma_venda_no_dia_sai_em_ingles():
 def test_celular_pequeno_nao_estoura_a_loja():
     bloco = CAMADA[CAMADA.index("(max-width: 379px)"):]
     assert "& section.onde-comprar .parceiro-compra-link { flex-wrap: wrap; }" in bloco
+
+
+def test_veja_tambem_e_destaques_dizem_a_palavra_da_nota():
+    item = _modelo("item.html")
+    assert "{{ nota_rotulo_html(p.score) }}" in item
+    assert "{{ nota_rotulo_html(sim.score) }}" in item
+    assert "{{ nota_rotulo_html(s.score) }}" in _modelo("partials/_skins_da_coleta.html")
+
+
+def test_colecao_nao_repete_a_palavra():
+    assert "if not origem.colecoes[0].nome.startswith('Coleção')" in _modelo("item.html")

@@ -39601,6 +39601,43 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & .linha-container-nome, & .cartao-item-desconto-loja, & .ajuda-botao, & table.tabela-top20 .link-item, & table.tabela-itens .link-item { min-height: 24px; }
   }
 
+  /* Segunda volta (27/12): espaços, alinhamentos e a nota sempre com nome */
+  & p:has(> .link-com-seta:only-child) + .cabecalho-pagina { padding-top: 0; margin-top: -8px; }
+  & .guia-card { padding-bottom: 6px; }
+  & .guia-card .link-com-seta { margin-bottom: 0; }
+  & .ranking-avisos { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; }
+  & .ranking-avisos > p { flex: 0 1 auto; width: auto; }
+  & .ranking-top20 table.tabela-top20 tbody tr:last-child { border-bottom: 0; }
+  & .ranking-mudou-secao .ranking-base { margin: 4px 0 16px; padding: 0; border: 0; background: none; }
+  & .ranking-movimento { column-gap: 32px; }
+  & .ordenar-vitrine { margin-left: 0; }
+  & .onde-comprar-topo { align-items: center; }
+  & .onde-comprar-topo > * { margin-block: 0; }
+  & .onde-comprar-topo .conta-revenda-titulo { font-size: var(--fs-lg); }
+  & .mercado-item-img { width: 72px; }
+  & .mercado-item-img > img { width: 72px; object-fit: contain; object-position: left center; }
+  & .pagina-novidades > section { padding-top: 0; border-top: 0; }
+  @media screen and (min-width: 1100px) {
+    & main.pagina-novidades { max-width: var(--largura-conteudo); padding-inline: 20px; grid-template-columns: minmax(0, 1fr) 280px; column-gap: 64px; }
+    & .pagina-novidades > .skins-coleta-coluna { padding-top: 28px; }
+    & .pagina-novidades > section { max-width: none; }
+  }
+  & .extrato-partida, & .extrato-partida ~ li { padding-block: 6px; }
+  & .item-veja-topo { align-items: baseline; gap: 6px; }
+  & .item-veja-topo .item-veja-motivo { flex: 1 1 auto; min-width: 0; }
+  @media screen and (max-width: 640px) {
+    /* Veja também em linhas, como as outras listas do celular */
+    & .item-veja-grid { gap: 0; }
+    & .item-veja-card { border-radius: 0; border-bottom: 1px solid var(--fio); background: none; }
+    & .item-veja-link { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; column-gap: 14px; padding: 12px 0; }
+    & .item-veja-imagem { grid-row: 1 / span 3; width: 104px; height: 78px; min-height: 0; box-sizing: border-box; aspect-ratio: auto; padding: 6px; border-radius: var(--raio); background: var(--cartao); }
+    & .item-veja-imagem > img { transform: none; }
+    & .item-veja-imagem > span { display: none; }
+    & .item-veja-link > :is(.item-veja-topo, .item-veja-nome, .item-veja-rodape) { grid-column: 2; margin: 0; }
+    & .item-veja-nome { min-height: 0; }
+    & table.tabela-top20 tbody tr:first-child { padding-top: 0; }
+  }
+
   /* Celular pequeno (320 a 379 px): nada passa da tela nem se sobrepõe */
   @media screen and (max-width: 379px) {
     & .home-mercado { gap: 4px 8px; }

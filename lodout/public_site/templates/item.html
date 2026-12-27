@@ -93,7 +93,7 @@
           {% if origem and (origem.caixas or origem.colecoes) %}
           {% macro _link_caixa(cx) %}{% if cx.url %}<a href="{{ cx.url }}">{{ cx.nome }}</a>{% else %}{{ cx.nome }}{% endif %}{% endmacro %}
           <div class="item-origem" id="origem-do-item">
-            {% if origem.colecoes %}<p class="item-origem-linha"><span class="item-origem-rotulo">{{ t('Coleção') }}:</span> {% for col in origem.colecoes %}{{ col.nome }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+            {% if origem.colecoes %}<p class="item-origem-linha">{% if not origem.colecoes[0].nome.startswith('Coleção') %}<span class="item-origem-rotulo">{{ t('Coleção') }}:</span> {% endif %}{% for col in origem.colecoes %}{{ col.nome }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
             {% if origem.caixas %}
             <p class="item-origem-linha"><span class="item-origem-rotulo">{{ t('Caixa') if origem.caixas|length == 1 else t('Caixas') }}:</span> {% for cx in origem.caixas[:3] %}{{ _link_caixa(cx) }}{{ ', ' if not loop.last }}{% endfor %}</p>
             {% if origem.caixas|length > 3 %}
@@ -457,7 +457,7 @@
             {% if p.icon_url %}<span class="item-veja-imagem" data-img="{{ p.name|formato_img }}" data-sil="{{ p.name|silhueta_img }}"><img src="{{ p.icon_url_2x or p.icon_url }}" alt="" width="192" height="144" loading="lazy" decoding="async">{% if _rar_p %}<span class="item-veja-rar selo-raridade">{{ _rar_p }}</span>{% endif %}</span>{% elif _rar_p %}<span class="item-veja-rar selo-raridade selo-raridade-solto">{{ _rar_p }}</span>{% endif %}
             <div class="item-veja-topo">
               <span class="item-veja-motivo">{{ p.motivo_txt or t(p.motivo) }}</span>
-              <span class="item-desgaste-nota nota-{{ p.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ p.score }}</span>
+              <span class="item-desgaste-nota nota-{{ p.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ p.score }}</span>{{ nota_rotulo_html(p.score) }}
             </div>
             <span class="item-veja-nome" translate="no">{{ p.name_fmt }}</span>
             <div class="item-veja-rodape">
@@ -474,7 +474,7 @@
             {% if sim.icon_url %}<span class="item-veja-imagem" data-img="{{ sim.name|formato_img }}" data-sil="{{ sim.name|silhueta_img }}"><img src="{{ sim.icon_url_2x or sim.icon_url }}" alt="" width="192" height="144" loading="lazy" decoding="async"></span>{% endif %}
             <div class="item-veja-topo">
               <span class="item-veja-motivo">{{ t('Mesma faixa') }}</span>
-              <span class="item-desgaste-nota nota-{{ sim.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ sim.score }}</span>
+              <span class="item-desgaste-nota nota-{{ sim.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ sim.score }}</span>{{ nota_rotulo_html(sim.score) }}
             </div>
             <span class="item-veja-nome" translate="no">{{ sim.name_fmt }}</span>
             <div class="item-veja-rodape">
