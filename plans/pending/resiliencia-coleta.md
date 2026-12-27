@@ -683,3 +683,16 @@ de histórico testada por esta mesma prova.
 - Serve para: vendas e mediana do dia (guardar 1 ponto por dia) e reserva de preço.
   Não serve para completar a nota parcial sozinha. Cuidado com a memória da VM:
   ler o arquivo em processo filho ou aos pedaços.
+
+## Etapa 6 — Lições de outros repositórios (27/12)
+
+- **Feito:** histórico diário do preço de venda (`lodout/vendas_dia.py`), do
+  arquivo que já baixávamos. Medido na VM (run 52166530223): 2.064 de 2.081
+  itens com nota, 0,6 s; 31 preços a conferir (10 do nosso preço contra a venda
+  e 21 da venda de 24 h contra 7 dias; 29 são da expansão).
+- **Para depois de 31/12 e 14/01:** testar, com a mesma prova de 25/12, se esse
+  histórico melhora a nota parcial. Nada entra na nota antes do ok do Pedro.
+- **Não usar:** Asalio123/cs2-skins-daily-dataset (licença CC BY-NC e fim em
+  24/08/2026); coletores com cookie de conta ou troca de IP; 17mafo (mesmo
+  formato do arquivo que já temos, histórico por item parado em 08/07/2026).
+- **Ganho pequeno, não feito:** ETag nos arquivos das lojas.
