@@ -65,6 +65,10 @@ DESGASTES = (
     ("Well-Worn", 0.38, 0.45),
     ("Battle-Scarred", 0.45, 1.0),
 )
+DESGASTES_PT = {
+    "Factory New": "Nova de Fábrica", "Minimal Wear": "Pouco Usada",
+    "Field-Tested": "Testada em Campo", "Well-Worn": "Bem Desgastada",
+    "Battle-Scarred": "Veterana de Guerra"}
 _EPS = 1e-6
 
 
@@ -244,6 +248,40 @@ def _normalizado(f: float, lo: float, hi: float) -> float:
     return min(1.0, max(0.0, (f - lo) / (hi - lo)))
 
 
+def tetos_de_float(aceitos: "list[dict]", saida: dict) -> "list[dict]":
+    """Float que os itens não podem passar para a saída vir num desgaste
+    melhor (`melhora`) ou não piorar (27/12). É a conta da saída ao contrário:
+    a média normalizada precisa ficar abaixo de (fim do desgaste - mín) /
+    (máx - mín), e cada item é trazido de volta para a faixa da própria skin.
+
+    Com uma skin só, o limite vale para o float médio. Com várias, é por item:
+    se todos ficam abaixo do seu, a média também fica."""
+    lo, hi, atual = saida["float_min"], saida["float_max"], saida.get("desgaste")
+    if lo is None or hi is None or hi <= lo or atual is None:
+        return []
+    skins: "dict[str, tuple[float, float]]" = {}
+    for a in aceitos:
+        skins.setdefault(a["nome_base"], a["faixa_skin"])
+    ordem = [d for d, _a, _b in DESGASTES]
+    i = ordem.index(atual)
+    out = []
+    # O melhor desgaste mais perto que a skin tem, depois o atual.
+    for j in (i - 1, i):
+        if j < 0 or DESGASTES[j][2] <= lo or DESGASTES[j][2] >= hi:
+            continue        # não existe nesta skin, ou qualquer float serve
+        media = (DESGASTES[j][2] - lo) / (hi - lo)
+        itens = []
+        for nome, (a, b) in skins.items():
+            teto = math.floor((a + media * (b - a)) * 1e4 + 1e-6) / 1e4
+            if teto <= a:
+                break       # arredondado, não sobra float possível
+            itens.append({"nome_base": nome, "teto": teto})
+        else:
+            out.append({"desgaste": ordem[j], "desgaste_pt": DESGASTES_PT[ordem[j]],
+                        "melhora": j < i, "itens": itens})
+    return out
+
+
 def calcular(aceitos: "list[dict]", existe_fn: Callable[[str], bool],
              precos_fn: Callable[[list], dict],
              base: "dict | None" = None,
@@ -279,6 +317,7 @@ def calcular(aceitos: "list[dict]", existe_fn: Callable[[str], bool],
         f = reg["float_min"] + media * (reg["float_max"] - reg["float_min"])
         reg["float"] = round(f, 6)
         reg["desgaste"] = desgaste_do_float(f)
+        reg["tetos"] = tetos_de_float(aceitos, reg)
         reg["nome"] = nome_mercado(reg["nome_base"], reg["desgaste"], st)
         nomes.append(reg["nome"])
     precos = precos_fn(nomes) or {}
@@ -390,6 +429,7 @@ def calcular_raro(aceitos: "list[dict]", precos_fn: Callable[[list], dict],
             f = reg["float_min"] + media * (reg["float_max"] - reg["float_min"])
             reg["float"] = round(f, 6)
             reg["desgaste"] = desgaste_do_float(f)
+        reg["tetos"] = tetos_de_float(aceitos, reg)
         reg["nome"] = nome_mercado_raro(reg["nome_base"], reg["desgaste"], st)
     precos = precos_fn(sorted({r["nome"] for r in saidas.values()})) or {}
     resumo = _resumir(aceitos, saidas.values(), precos)

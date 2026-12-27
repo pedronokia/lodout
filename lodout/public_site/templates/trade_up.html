@@ -225,6 +225,24 @@
             <div><dt>{{ t('Preço') }}</dt><dd>{% if s.preco is not none %}{{ s.preco|reais }}{% if s.preco_data %} <span class="tradeup-data">({{ s.preco_data }})</span>{% endif %}{% elif s.fase %}{{ t('sem preço por fase') }}{% if s.preco_referencia is not none %} <span class="tradeup-data">{{ t('(menor anúncio do nome, qualquer fase: {v})', v=s.preco_referencia|reais) }}</span>{% endif %}{% else %}{{ t('sem preço conhecido') }}{% endif %}</dd></div>
             <div><dt>{{ t('Você recebe') }}</dt><dd>{{ s.liquido|reais if s.liquido is not none else '—' }}</dd></div>
           </dl>
+          {% if s.tetos %}
+          <details class="tradeup-tetos">
+            <summary>{{ t('Float máximo dos itens') }}</summary>
+            <dl>
+              {% for a in s.tetos %}
+              <div>
+                <dt>{{ t('Para sair {d}', d=t(a.desgaste_pt)) if a.melhora else t('Para não piorar de {d}', d=t(a.desgaste_pt)) }}</dt>
+                {% if a.itens|length == 1 %}
+                <dd>{{ t('float médio abaixo de {f}', f=float_fmt(a.itens[0].teto, 4)) }}</dd>
+                {% else %}
+                {% for x in a.itens %}<dd><span translate="no">{{ x.nome_base }}</span>: {{ t('abaixo de {f}', f=float_fmt(x.teto, 4)) }}</dd>{% endfor %}
+                {% endif %}
+              </div>
+              {% endfor %}
+            </dl>
+            {% if s.tetos[0].itens|length > 1 %}<p class="tradeup-ajuda">{{ t('Vale se todos ficarem abaixo. Um item acima pode ser compensado por outro mais baixo.') }}</p>{% endif %}
+          </details>
+          {% endif %}
         </li>
       {% endmacro %}
       <ul class="tradeup-saidas">

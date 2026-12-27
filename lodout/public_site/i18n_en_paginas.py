@@ -1023,6 +1023,13 @@ TEXTOS = {
     'Pior saída': 'Worst outcome',
     'Valor parcial: {p} das chances caem em saídas sem preço, fora da soma.': 'Partial value: {p} of the odds fall on outcomes with no price, left out of the sum.',
     'Saídas possíveis ({raridade})': 'Possible outcomes ({raridade})',
+    'Float máximo dos itens': 'Maximum float of your items',
+    'Para sair {d}': 'To get {d}',
+    'Para não piorar de {d}': 'To stay {d}',
+    'float médio abaixo de {f}': 'average float below {f}',
+    'abaixo de {f}': 'below {f}',
+    'Vale se todos ficarem abaixo. Um item acima pode ser compensado por outro mais baixo.':
+        'It holds if all of them stay below. One item above can be offset by a lower one.',
     'Float estimado': 'Estimated float',
     'sem preço conhecido': 'no known price',
     'Simulação com preços guardados e float estimado. O sorteio pode dar qualquer saída, e a Steam segura o item antes da revenda. Não é recomendação nem promessa de lucro.': 'Simulation with stored prices and an estimated float. The draw can give any outcome, and Steam holds the item before resale. Not advice or a promise of profit.',

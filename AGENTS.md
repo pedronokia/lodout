@@ -1699,6 +1699,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   inglês vem de `tradeup.RARIDADES_EN`, não do dicionário geral (lá
   "Secreto" é o selo das recompensas). O 1º botão do formulário é um
   "Calcular" oculto: o Enter num campo usava o "Duplicar" do 1º item.
+- **Float máximo no trade-up (27/12, ok do usuário; `tradeup.tetos_de_float`,
+  `tests/test_tradeup_tetos.py`).** Cada saída diz até que float dos itens ela
+  vem num desgaste melhor e até quanto não piora: a mesma conta ao contrário,
+  sem dado novo. Uma skin só = limite do float médio; várias = limite por item
+  (basta todos abaixo). Ideia do cs2-tradeup-calculator (MIT, lido em 27/12); o
+  exemplo publicado lá é um dos testes. No mesmo dia, axe-core em 10 páginas do
+  ar: link do Status no rodapé voltou a ter sublinhado e a frase da encomenda
+  no Ranking ganhou 24 px de altura.
 - **Oculto -> faca/luva na calculadora (12/12, pedido do usuário;
   `tests/test_tradeup_ocultos.py`).** 5 Ocultos (Covert), não 10
   (`tradeup.MAX_OCULTOS`, `maximo_para`/`maximo_do_primeiro`); cada coleção
