@@ -53,3 +53,15 @@ def test_exemplo_do_simulador_separa_o_milhar():
     assert simulador.count("'{:,.2f}'.format(") == 2
     # O valor que vai para o campo segue sem ponto de milhar.
     assert 'data-valor="{{ _ex_oferta }}"' in simulador
+
+
+def test_uma_venda_no_dia_sai_em_ingles():
+    from lodout.public_site.i18n_en import PADROES
+    achados = [re.fullmatch(p, "Nas últimas 24 h: 1 venda.") for p, _ in PADROES]
+    regra = next((f, m) for (_, f), m in zip(PADROES, achados) if m)
+    assert regra[0](regra[1]) == "Last 24 h: 1 sale."
+
+
+def test_celular_pequeno_nao_estoura_a_loja():
+    bloco = CAMADA[CAMADA.index("(max-width: 379px)"):]
+    assert "& section.onde-comprar .parceiro-compra-link { flex-wrap: wrap; }" in bloco

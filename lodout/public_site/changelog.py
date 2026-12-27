@@ -18,6 +18,7 @@ ENTRADAS = [
             "Trade-up: o resultado ficou organizado, com itens e saídas lado a lado e imagens maiores.",
             "Página do item: a nota agora diz se é forte, neutra ou fraca, e as caixas em “Veja também” ganharam imagem.",
             "Ranking: o painel “Cores da borda” abre inteiro.",
+            "Celular pequeno: a página inicial e a do item não passam mais da largura da tela, e preços e botões aparecem inteiros.",
         ],
         "titulo_en": "Search understands nicknames",
         "itens_en": [
@@ -28,6 +29,7 @@ ENTRADAS = [
             "Trade-up: the result is tidier, with items and outcomes side by side and larger images.",
             "Item page: the score now says whether it is strong, neutral or weak, and cases in “See also” now have images.",
             "Ranking: the “Border colors” panel now opens in full.",
+            "Small phones: the home and item pages no longer run past the screen width, and prices and buttons show in full.",
         ],
     },
     {

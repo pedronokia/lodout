@@ -39573,6 +39573,10 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & .guia-item-linha:not(.linha-container) .guia-item-metricas { justify-content: flex-start; }
     & .guia-item-linha:not(.linha-container) .guia-item-metricas > .nota-com-rotulo { margin-left: auto; }
     & footer.rodape { padding-bottom: 16px; }
+    & .rodape-frescor { display: block; position: relative; padding-left: 16px; }
+    & .rodape-frescor-ponto { position: absolute; left: 0; top: .6em; margin: 0; }
+    & .rodape-frescor > a { margin-left: 0; white-space: nowrap; }
+    & table.tabela-top20 .ranking-item-texto .link-item { padding-block: 3px; }
     /* Lista: item em cima; preço, histórico e nota numa linha só */
     & table.tabela-itens tbody tr:not(.linha-divisor-catalogo) { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; padding: 12px 0; }
     & table.tabela-itens tbody td { padding: 2px 0; justify-content: center; }
@@ -39595,5 +39599,22 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     &.pagina-conta main { padding-inline: 16px; }
     & table.tabela-conta-lista tbody tr { border: 0; border-top: 1px solid var(--fio); border-radius: 0; padding-inline: 0; }
     & .linha-container-nome, & .cartao-item-desconto-loja, & .ajuda-botao, & table.tabela-top20 .link-item, & table.tabela-itens .link-item { min-height: 24px; }
+  }
+
+  /* Celular pequeno (320 a 379 px): nada passa da tela nem se sobrepõe */
+  @media screen and (max-width: 379px) {
+    & .home-mercado { gap: 4px 8px; }
+    & .home-mercado-texto { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    & section.onde-comprar .parceiro-compra-link { flex-wrap: wrap; }
+    & section.onde-comprar .parceiro-compra-principal .parceiro-compra-cta { flex: 1 0 100%; margin: 0; justify-content: center; text-align: center; }
+    & .item-faixa-dias { display: none; }
+    & .celula-7d::before { content: none; }
+  }
+  @media screen and (max-width: 349px) {
+    & .home-mercado-texto { display: none; }
+    & .hero-acoes > * > span, & .hero-acoes > * { white-space: normal; text-align: center; line-height: 1.2; }
+    & .hero-acoes { align-items: start; }
+    & .topo-busca-grupo .spotlight-gatilho-txt { margin-right: 4px; }
+    & .card-preco-steam .card-valor .preco-valor-unico { font-size: var(--fs-lg); }
   }
 }

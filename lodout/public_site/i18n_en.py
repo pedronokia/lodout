@@ -1493,7 +1493,7 @@ PADROES: "list[tuple[str, object]]" = [
     (r"Venda desfeita: (.+) voltou para a sua conta como “fora do inventário”\.",
      lambda m: f"Sale undone: {m.group(1)} went back to your account as “out of the inventory”."),
     (r"(\d\d)/(\d\d), (\d+)h(\d\d)", lambda m: f"{_dia_mes(m)}, {m.group(3)}:{m.group(4)}"),
-    (r"Nas últimas 24 h: ([\d.]+) vendas\.", lambda m: f"Last 24 h: {_num(m.group(1))} sale{'' if m.group(1) == '1' else 's'}."),
+    (r"Nas últimas 24 h: ([\d.]+) vendas?\.", lambda m: f"Last 24 h: {_num(m.group(1))} sale{'' if m.group(1) == '1' else 's'}."),
     (r"([\d.]+) ", lambda m: _num(m.group(1)) + " "),
     (r"([\d.]+) à venda", lambda m: _num(m.group(1)) + " for sale"),
     (r"([\d,]+) anos", lambda m: _num(m.group(1)) + " years"),
