@@ -854,6 +854,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Tab real, o Chromium já rola respeitando `scroll-padding-bottom`; nada a
   fazer (um script de rolagem extra atrapalhava a rolagem suave).
 
+- Apelidos na busca (27/12, pedido do usuário; `catalogo.APELIDOS_BUSCA`,
+  `tests/test_apelidos_busca.py`): scout, deagle, krieg, dualies, bfk e as
+  siglas FN, MW, FT, WW e BS. Troca só a palavra inteira pelo trecho do nome
+  ("ft" achava "Drift"). Apelido novo: duas fontes, registradas ali.
+
 - Ícones e fonte (05/12, `tests/test_icones.py`): pedido do usuário, "a
   tipografia e os ícones da Apple". SF Pro e SF Symbols NÃO podem ir para o
   site (a licença da Apple só permite em apps para os aparelhos dela), então:

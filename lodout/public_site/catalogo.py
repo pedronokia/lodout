@@ -177,12 +177,37 @@ NOMES_PT_BUSCA = {
 PALAVRAS_LIGACAO = frozenset({"de", "do", "da", "dos", "das"})
 
 
+# Apelidos (27/12, pedido do usuário): a palavra digitada INTEIRA vira o
+# trecho do nome da Steam (já em `texto_busca`: sem hífen). Antes "scout" não
+# achava nada, "deagle" só achava a The Daily Deagle e "ft" achava "Drift".
+# A Valve não publica apelidos: só entrou o que está em duas fontes da
+# comunidade, lidas em 27/12/2026. Fora por ter uma só: "p2k", "mata-pombo".
+APELIDOS_BUSCA = {
+    # liquipedia.net/counterstrike/Definitions + counterstrike.fandom.com
+    "scout": "ssg 08",
+    "deagle": "desert eagle",
+    "dualies": "dual berettas",
+    # Nome da arma nos jogos antigos (fandom Krieg_552), que os jogadores
+    # seguem usando (reddit r/GlobalOffensive 1c9a254).
+    "krieg": "sg 553",
+    # reddit r/ohnePixel 1f0zjgm e r/csgomarketforum fdouiw
+    "bfk": "butterfly knife",
+    # buff.market "CS2 Trading Slang" (11/09/2026) + blast.tv (06/07/2023)
+    "fn": "factory new",
+    "mw": "minimal wear",
+    "ft": "fieldtested",
+    "ww": "wellworn",
+    "bs": "battlescarred",
+}
+
+
 def palavras_da_busca(grupo: str) -> "list[str]":
     """Palavras de um grupo da busca já normalizado (`texto_busca`): só as
-    que têm letra ou número, sem as de ligação quando há outras."""
+    que têm letra ou número, sem as de ligação quando há outras. Apelido
+    vira o trecho do nome (`APELIDOS_BUSCA`), então pode vir com espaço."""
     palavras = [p for p in grupo.split() if any(ch.isalnum() for ch in p)]
     uteis = [p for p in palavras if p not in PALAVRAS_LIGACAO]
-    return uteis or palavras
+    return [APELIDOS_BUSCA.get(p.strip("()"), p) for p in uteis or palavras]
 
 
 def nome_para_busca(nome_original: str, nome_pt: str) -> str:
@@ -1548,7 +1573,7 @@ def sugerir_busca(busca: str, extras: "frozenset[str]" = frozenset()) -> "str | 
         return None
     saida, trocou = [], False
     for p in palavras:
-        if len(p) < 4 or any(p in v for v in vocab):
+        if len(p) < 4 or p in APELIDOS_BUSCA or any(p in v for v in vocab):
             saida.append(p)
             continue
         parecida = difflib.get_close_matches(p, vocab, n=1, cutoff=0.8)

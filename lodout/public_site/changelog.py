@@ -8,6 +8,21 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-27",
+        "titulo": "A busca entende apelidos",
+        "itens": [
+            "A busca entende os apelidos das armas: scout, deagle, krieg, dualies e bfk (Butterfly Knife).",
+            "A busca entende as siglas de desgaste: FN, MW, FT, WW e BS. Exemplo: \"awp asiimov ft\".",
+            "A busca que não encontra nada responde mais rápido.",
+        ],
+        "titulo_en": "Search understands nicknames",
+        "itens_en": [
+            "Search understands weapon nicknames: scout, deagle, krieg, dualies and bfk (Butterfly Knife).",
+            "Search understands wear abbreviations: FN, MW, FT, WW and BS. Example: \"awp asiimov ft\".",
+            "Searches that find nothing now respond faster.",
+        ],
+    },
+    {
         "data": "2026-12-26",
         "titulo": "Explicações e números do item com cara nova",
         "itens": [
