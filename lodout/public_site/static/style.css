@@ -39639,11 +39639,11 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   }
 
   /* Terceira volta (27/12): busca, comparar, status e resumo do item */
-  & .home-abertura-enxuta .home-abertura-texto { max-width: none; }
-  & .home-abertura-enxuta h1.home-tese-titulo { max-width: none; font-size: var(--fs-xl); line-height: 1.25; }
-  & .home-abertura-enxuta .home-tese-texto { max-width: none; margin-top: 4px; }
-  & .home-tese-enxuta { padding-bottom: 12px; }
-  & .home-tese-enxuta + .status-coleta { margin-bottom: 20px; }
+  & .home-abertura-enxuta:not(:has(.home-abertura-skin)) .home-abertura-texto { max-width: none; }
+  & .home-abertura-enxuta:not(:has(.home-abertura-skin)) h1.home-tese-titulo { max-width: none; font-size: var(--fs-xl); line-height: 1.25; }
+  & .home-abertura-enxuta:not(:has(.home-abertura-skin)) .home-tese-texto { max-width: none; margin-top: 4px; }
+  & .home-tese-enxuta:not(:has(.home-abertura-skin)) { padding-bottom: 12px; }
+  & .home-tese-enxuta:not(:has(.home-abertura-skin)) + .status-coleta { margin-bottom: 20px; }
   & .divisor-catalogo-fim { border-top: 0; padding-top: 0; }
   & .tabela-wrap { scrollbar-gutter: auto; }
   & .tabela-comparar :is(th, td):first-child { padding-left: 0; }
@@ -39653,8 +39653,8 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & .comparar-acoes { position: relative; margin-top: -68px; margin-bottom: 20px; }
   }
   @media screen and (max-width: 640px) {
-    & .home-abertura-enxuta .home-acoes { display: none; }
-    & .home-abertura-enxuta h1.home-tese-titulo { font-size: var(--fs-lg); }
+    & .home-abertura-enxuta:not(:has(.home-abertura-skin)) .home-acoes { display: none; }
+    & .home-abertura-enxuta:not(:has(.home-abertura-skin)) h1.home-tese-titulo { font-size: var(--fs-lg); }
     & .avaliar-hero { padding-top: 0; }
     & .resumo-cards-status { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     & .resumo-cards-status > .card { grid-column: auto; padding-inline: 4px; border-bottom: 0; }

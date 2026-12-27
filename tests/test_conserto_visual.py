@@ -83,3 +83,12 @@ def test_busca_com_nota_em_tudo_usa_uma_grade_so():
     assert "set tudo_com_nota = busca_sel and not itens_catalogo|selectattr('score', 'none')|list" in index
     fim = index.index("divisor-catalogo-fim")
     assert index.rindex("cartao_catalogo(c)", 0, fim) > index.index("if not tudo_com_nota")
+
+
+def test_titulo_menor_vale_so_na_busca():
+    """A página inicial normal (com a skin em destaque) mantém o título grande."""
+    css = (RAIZ / "static" / "style.css").read_text(encoding="utf-8")
+    volta = css.split("/* Terceira volta", 1)[1].split("/* Celular pequeno (320 a 379", 1)[0]
+    regras = [linha for linha in volta.splitlines() if "home-abertura-enxuta" in linha or "home-tese-enxuta" in linha]
+    assert regras
+    assert all(":not(:has(.home-abertura-skin))" in linha for linha in regras)
