@@ -46,7 +46,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from lodout import (
     __version__, cases, cotacoes, gamedata, portfolio, precos_lojas, ranking,
-    recommendations, scan_store, scan_targets, signals, steam_news,
+    recommendations, scan_store, scan_targets, signals, steam_news, vendas_dia,
 )
 from lodout._paths import DATA_DIR, atomic_write_bytes
 from lodout.localization import localize_name as _localize_name_pt
@@ -3451,6 +3451,7 @@ def create_app() -> Flask:
             cobertura=_cobertura_coleta(
                 (scan_store.load_historico_ciclos() or [None])[-1]),
             rodada_top=scan_store.load_rodada_top(),
+            vendas_dia=vendas_dia.resumo(),
             progresso=progresso,
             latencias=latencia.resumo(),
             disco=_disco_info(),
@@ -4957,6 +4958,8 @@ def saude_completa() -> dict:
         # Preço das lojas parceiras (07/12): verba, consultas e itens com
         # preço de até 36 h por loja.
         "lojas": precos_lojas.resumo(),
+        # Preço de venda de cada dia e itens com preço a conferir (27/12).
+        "vendas_dia": vendas_dia.resumo(),
         "ultima_rodada_top": scan_store.load_rodada_top(),
         # 26/11: histórico recente, incluindo rodadas cortadas por 429,
         # pra medir "falha recorrente" sem SSH.

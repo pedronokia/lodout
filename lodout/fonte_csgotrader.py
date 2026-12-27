@@ -67,6 +67,12 @@ def _gravar_tendencias(tendencias: "dict[str, list]", ts: float) -> None:
     tmp = _arq_tendencias().with_suffix(".gz.tmp")
     tmp.write_bytes(payload)
     tmp.replace(_arq_tendencias())
+    # 27/12: o mesmo download vira 1 ponto de venda por dia (fora da nota).
+    try:
+        from lodout import vendas_dia
+        vendas_dia.registrar(tendencias, ts)
+    except Exception:  # guardar o histórico nunca derruba a coleta
+        _logger.warning("Vendas do dia: não gravou", exc_info=True)
 
 
 def _carregar_tendencias() -> "tuple[float, dict[str, list]] | None":

@@ -40,6 +40,8 @@
 #             código do branch e o histórico guardado; não grava nada.
 #   catalogo-sem-ficha -> (27/12) só leitura: itens da lista de preços do dia
 #             que não entram no catálogo e linhas do catálogo sem imagem.
+#   vendas-dia-teste -> (27/12) só leitura: grava o ponto de venda do dia
+#             num banco em /tmp e lista os preços a conferir.
 #   memoria -> (12/12) só leitura: memória e swap por processo (dentro e
 #             fora dos containers), pressão de memória/CPU, tamanho dos
 #             arquivos em /data e o tempo da home e de um item medidos de
@@ -95,7 +97,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, notas-diario, simular-mercado, catalogo-sem-ficha]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste]
         required: true
 
 permissions:
@@ -113,11 +115,13 @@ jobs:
       # Só na simulação: o código do branch vai para uma pasta temporária do
       # container; a pasta da VM e o worker não mudam.
       - uses: actions/checkout@v4
-        if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado' || inputs.acao == 'catalogo-sem-ficha'
+        if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado' || inputs.acao == 'catalogo-sem-ficha' || inputs.acao == 'vendas-dia-teste'
       - if: inputs.acao == 'simular-mercado'
         run: echo "SIM_B64=$(base64 -w0 lodout/public_site/mercado.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'catalogo-sem-ficha'
         run: echo "SIM_B64=$(base64 -w0 lodout/fichas_itens.py)" >> "$GITHUB_ENV"
+      - if: inputs.acao == 'vendas-dia-teste'
+        run: echo "SIM_B64=$(base64 -w0 lodout/vendas_dia.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-nota-estavel'
         run: echo "SIM_B64=$(tar cz lodout/{nota_estavel,fonte_csmarket,scan_engine,steam_api}.py | base64 -w0)" >> "$GITHUB_ENV"
       - name: ${{ inputs.acao }}
@@ -201,6 +205,26 @@ jobs:
                         if not ok: ex.setdefault(q, []).append((n, x['categoria'], r, tem[n][1:]))
                 print(arq, 'pedidos', len(pedidos), 'achados', len(fs), dict(k), round(time.time() - t0, 1), 's, cpu', round(time.process_time() - c0, 1), 's, pico MB', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024)
                 for q, l in ex.items(): print('  ', q, l[:: max(1, len(l) // 6)][:7])
+            "
+              exit 0
+            fi
+            if [ "$ACAO" = "vendas-dia-teste" ]; then
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
+              sudo docker exec -e SIM_B64="$SIM_B64" -u lodout "$W" nice -n 19 python -c "
+            import base64, collections, os, pathlib, resource, tempfile, time, types
+            from lodout import fonte_csgotrader as f, scan_store
+            m = types.ModuleType('vendas'); exec(base64.b64decode(os.environ['SIM_B64']).decode(), m.__dict__)
+            with tempfile.TemporaryDirectory() as d:
+                m._arq = lambda: pathlib.Path(d) / 'v.sqlite3'
+                ts, tend = f._carregar_tendencias()
+                scan = scan_store.load_last_scan() or {}
+                print('arquivo', len(tend), 'idade h', round((time.time() - ts) / 3600, 1), '| com nota', len(scan.get('results') or []), 'idade h', round((time.time() - scan['ts']) / 3600, 1))
+                t0 = time.time(); print(m.registrar(tend, ts), round(time.time() - t0, 1), 's')
+                s = m.suspeitos(); print('a conferir', len(s), dict(collections.Counter(x['tipo'] for x in s)))
+                tipo = {r['name']: 'expansao' if r.get('expansao_skinstrack') else 'principal' for r in scan['results']}
+                print(dict(collections.Counter((x['tipo'], tipo.get(x['nome'])) for x in s)))
+                for x in s[:25]: print('  ', x, tipo.get(x['nome']))
+                print('banco KB', os.path.getsize(m._arq()) // 1024, '| pico MB', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024)
             "
               exit 0
             fi

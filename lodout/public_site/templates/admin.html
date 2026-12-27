@@ -192,6 +192,18 @@
     {% if rodada_top %}
     <p>Última rodada do Top 20 entre coletas: {{ rodada_top.itens }} de {{ rodada_top.alvos }} itens.</p>
     {% endif %}
+    {% if vendas_dia.dias %}
+    <p>Preço de venda guardado: {{ vendas_dia.dias }} {{ "dia" if vendas_dia.dias == 1 else "dias" }}, {{ vendas_dia.itens_no_ultimo_dia }} itens no último.</p>
+    {% if vendas_dia.suspeitos %}
+    <h3 class="secao-titulo">Preços a conferir ({{ vendas_dia.suspeitos|length }})</h3>
+    <p>Destoam mais de 30%. Pode ser erro da fonte ou mudança de verdade.</p>
+    <ul>
+      {% for s in vendas_dia.suspeitos[:15] %}
+      <li>{{ s.nome }} — {{ "%+.0f"|format(s.desvio_pct) }}%, {{ "venda de 24 h contra a de 7 dias" if s.tipo == "venda" else "nosso preço contra a venda de 24 h" }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% endif %}
     <p><a href="{{ url_for('admin_saude') }}">Saúde completa em JSON</a> (fonte, catálogo, rodadas, backups: o que o /api/health público mostrava até 05/12).</p>
 
     <h2 class="secao-titulo">Ciclo em andamento</h2>

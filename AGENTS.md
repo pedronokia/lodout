@@ -241,6 +241,21 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   NÃO publica `Offer` com esse preço. Painel: `/api/health` -> `catalogo` ->
   `csgotrader` e `cobertura_precos` -> `por_fonte`. Nenhuma nota usa esse
   preço. O arquivo não tem termos publicados: o site cita a fonte.
+- **Preço de venda de cada dia (27/12, ok do usuário; `lodout/vendas_dia.py`,
+  `tests/test_vendas_dia.py`).** O arquivo que o CSGOTrader já nos dá 1x por
+  dia vira 1 ponto por item com nota por dia (`last_24h`, dólar, 400 dias,
+  `data/csgotrader/vendas_dia.sqlite3`), sem rede nova e FORA da nota: é para
+  testar as notas parciais depois de 31/12 e 14/01. Sem quantidade vendida.
+  Arquivo repetido (90% dos preços iguais ao dia anterior) não vira ponto. Preço
+  que destoa mais de 30% (24 h x 7 dias, ou o nosso x a venda) aparece só no
+  `/admin` ("Preços a conferir") e no `/admin/saude` -> `vendas_dia`.
+- **A busca antiga do Mercado foi DESATIVADA pela Steam (lido em 27/12).**
+  `/market/search/render` responde 404 desde a reforma do Mercado, no ar para
+  todos em 23/11 (cs2.sh/guides/steam-community-market-api, 18/12; PR 106 do
+  woctezuma/steam-market, 14/12). É a causa mais provável dos 404 de 23/11 (mesma data e
+  mesmo endereço), e não recusa do nosso IP: `LODOUT_CATALOGO=1` não volta a funcionar com aquele endereço, nem
+  em outra VM. O 429 desde 28/11 é outro problema. O contrato da Steam proíbe
+  robôs: não migre para os endereços novos.
 - **Ficha do item novo (27/12, ok do usuário; `lodout/fichas_itens.py`,
   `tests/test_fichas_itens.py`).** O item novo da lista de preços do dia ganha
   aba, raridade e imagem do ByMykel/CSGO-API (MIT, arquivos do jogo); antes
