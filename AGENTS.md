@@ -265,6 +265,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   (`manutencao-vm` -> `simular-reserva-item`, só leitura, 265 itens): com a
   fila de 2 dias antes, 263 notas iguais, nenhuma a mais de 5 pontos e o
   mesmo Top 20; sem a fila (reserva de hoje), erro médio de 8,9 pontos.
+  **Faltantes que não eram buscados (27/12, corrigido, ok do usuário):** (a)
+  depois de uma coleta de reserva, o item mantido vinha com `fonte`
+  "skinstrack" e virava `fora_da_fonte` (sem nova busca e com o aviso de
+  "última coleta na Steam"); agora, se a fonte o trouxe nos últimos 7 dias
+  (`fonte_csmarket.itens_cobertos`), ganha `fonte_atrasada`, é buscado de
+  novo e o aviso é o comum. Segue fora do Top 20 e do histórico (outra
+  régua). (b) `precos_lojas` gastava a sobra inteira logo após a coleta;
+  agora deixa 180 consultas (`_PARA_FALTANTES`, 3 rodadas de 60).
   **Buraco de 24 a 36 h (26/12, corrigido):** o dado tinha 25 h; não contava
   como útil (24 h) nem era completado (o corte era 36 h), e a coleta caiu na
   reserva inteira. As duas contas usam agora `_UTIL_H`.

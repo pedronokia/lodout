@@ -70,8 +70,9 @@ def test_api_busca_dmarket_dentro_da_verba_e_nao_repete_no_mesmo_dia(monkeypatch
         "Glove Case": (200, {"listings": [{"market": "DMARKET", "ask_price": 6.6,
                                            "available": False}]}),
     }
-    # 5.002 restando e 10 dias: verba de 5.002 - 1.000 - 4.000 = 2.
-    monkeypatch.setattr(fonte_csmarket, "_get", _api_falsa(5_002, respostas, chamadas))
+    # 5.182 restando e 10 dias: 5.182 - 1.000 - 4.000 - 180 (os itens que
+    # faltaram na coleta, 27/12) = verba de 2.
+    monkeypatch.setattr(fonte_csmarket, "_get", _api_falsa(5_182, respostas, chamadas))
     res = precos_lojas.atualizar_pela_api([NOME, "Glove Case", "Prisma Case"], agora=AGORA)
     assert chamadas == [(NOME, "DMARKET"), ("Glove Case", "DMARKET")]
     assert res["consultas"] == 2 and res["com_preco"] == 1

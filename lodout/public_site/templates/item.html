@@ -203,7 +203,7 @@
         {% if item.fila_guardada_ts %}
         <p class="card-coleta">{{ t('Preço de hoje. Encomendas de {quando}; vendas pela média de 7 dias.', quando=item.fila_guardada_ts|idade_ts|trad) }}</p>
         {% endif %}
-        {% if item.fora_da_fonte %}
+        {% if item.fora_da_fonte and not item.fonte_atrasada %}
         <p class="card-coleta">{{ t('Sem atualização por enquanto: valores da última coleta na Steam.') }}</p>
         {% elif item.mantido_do_ciclo_anterior %}
         <p class="card-coleta">{{ t('Sem preço novo na última coleta; valores anteriores.') }}</p>

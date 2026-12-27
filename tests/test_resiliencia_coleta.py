@@ -447,3 +447,49 @@ def test_itens_que_a_fonte_nao_traz_nao_fazem_ela_parecer_parada(dados, monkeypa
     assert fc.fonte_parada() is None
     assert sorted(pedidos) == sorted(raros + comuns)
     assert fc.uteis_no_ciclo(ctx, raros + comuns, agora) == 52
+
+
+# ── Faltantes depois de uma coleta de reserva (27/12) ────────────────
+
+def test_faltante_depois_da_reserva_e_buscado_de_novo(dados):
+    """26/12: 20 itens que a fonte traz ficaram como `fora_da_fonte` porque a
+    coleta anterior tinha sido de reserva, e ninguém os buscou de novo."""
+    agora = time.time()
+    fc._gravar_json(fc._arq_listagens(), {
+        "Atrasado": _lst(agora, ts=agora - 2 * DIA, disponivel=False),
+        "Raro": _lst(agora, ts=agora - 30 * DIA, disponivel=False),
+        "SemPreco": _lst(agora, ask=None)})
+    anterior = {"ts": agora - DIA / 3, "results": [
+        {"name": n, "score": 60, "category": "Rifles", "fonte": "skinstrack", **x}
+        for n, x in (("Atrasado", {}), ("Raro", {"fonte_atrasada": True}),
+                     ("SemPreco", {}), ("Desconhecido", {}))]}
+    mantidos = worker._manter_do_ciclo_anterior(
+        [], anterior, {"Atrasado", "Raro", "SemPreco", "Desconhecido"},
+        agora=agora, fora_da_fonte="csmarket")
+    por = {r["name"]: r for r in mantidos}
+    # Continuam fora do Top 20 e do histórico: a nota é da outra régua.
+    assert len(por) == 4 and all(r["fora_da_fonte"] for r in mantidos)
+    assert [n for n, r in por.items() if r.get("fonte_atrasada")] == ["Atrasado"]
+    assert [r["name"] for r in worker._faltantes({"results": mantidos})] == ["Atrasado"]
+
+
+def test_aviso_do_item_atrasado_nao_fala_em_ultima_coleta_na_steam():
+    raiz = worker.Path(worker.__file__).parent / "templates"
+    assert "{% if item.fora_da_fonte and not item.fonte_atrasada %}" in (
+        raiz / "item.html").read_text(encoding="utf-8")
+    index = (raiz / "index.html").read_text(encoding="utf-8")
+    assert index.count("{% if c.fora_da_fonte and not c.fonte_atrasada %}") == 3
+    assert "{% if c.fora_da_fonte %}" not in index
+    assert "fonte_atrasada" not in server._item_para_api({"fonte_atrasada": True})
+
+
+def test_lojas_deixam_consultas_para_os_faltantes(dados, monkeypatch):
+    pl = worker.precos_lojas
+    monkeypatch.setattr(pl, "ligado", lambda: True)
+    monkeypatch.setattr(pl, "_conta", lambda: (3906, 3))  # o saldo de 26/12
+    gastos = []
+    monkeypatch.setattr(pl, "_buscar_api", lambda n, c, a=None: (
+        gastos.append(n), (200, (1.0, 5, a)))[1])
+    res = pl.atualizar_pela_api([f"I{i}" for i in range(2000)])
+    assert len(gastos) == res["consultas"] == 1706 - 180
+    assert pl.orcamento(3906 - len(gastos), 3) == 180 == 3 * worker._FALTANTES_MAX

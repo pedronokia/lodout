@@ -475,6 +475,20 @@ def listagem_fresca(lst: "dict | None", agora: float,
     return not isinstance(ts, (int, float)) or agora - float(ts) < horas * 3600
 
 
+# Dado da fonte de até tantos dias = ela costuma trazer o item; a falta de
+# hoje é atraso. Faca rara e item fora da base dela passam disso.
+_COBRE_DIAS = 7.0
+
+
+def itens_cobertos(agora: "float | None" = None) -> "set[str]":
+    """Itens que a fonte trouxe com preço há até `_COBRE_DIAS` dias, pelas
+    listagens guardadas (sem rede)."""
+    agora = time.time() if agora is None else agora
+    return {n for n, l in _carregar_listagens().items()
+            if isinstance(l, dict) and isinstance(l.get("ts"), (int, float))
+            and listagem_fresca(l, agora, _COBRE_DIAS * 24)}
+
+
 def fonte_parada() -> "dict | None":
     """{desde, detectado_em, sondas} se a última sondagem achou a fonte
     parada; None se ela respondeu com dado fresco."""

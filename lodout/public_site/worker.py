@@ -205,6 +205,7 @@ def _manter_do_ciclo_anterior(novos: "list[dict]", anterior: "dict | None",
     limite_normal = agora - _MANTER_ANTERIOR_MAX_H * 3600
     limite_fora = agora - _MANTER_FORA_DA_FONTE_H * 3600
     mantidos = []
+    cobertos: "set[str] | None" = None
     for r in anterior.get("results") or []:
         nome = r.get("name")
         if nome in vieram or nome not in alvos:
@@ -219,8 +220,18 @@ def _manter_do_ciclo_anterior(novos: "list[dict]", anterior: "dict | None",
             continue
         mantido = {**r, "coletado_em": coletado,
                    "mantido_do_ciclo_anterior": True}
+        mantido.pop("fonte_atrasada", None)
         if fora:
             mantido["fora_da_fonte"] = True
+            # 27/12: depois de uma coleta de reserva, o item vem com outra
+            # `fonte` e caía aqui mesmo quando a fonte atual o cobre: não era
+            # buscado de novo e a página falava em "última coleta na Steam".
+            # Segue fora do Top 20 e do histórico (a régua é outra).
+            if atual == "csmarket":
+                if cobertos is None:
+                    cobertos = fonte_csmarket.itens_cobertos(agora)
+                if nome in cobertos:
+                    mantido["fonte_atrasada"] = True
         mantidos.append(mantido)
     return mantidos
 
@@ -1243,10 +1254,11 @@ _FALTANTES_FRESCO_H = 36.0
 def _faltantes(scan: "dict | None") -> "list[dict]":
     """Itens da última coleta que ficaram com o dado de um ciclo anterior,
     as maiores notas primeiro. Fora: os que a fonte não traz
-    (`fora_da_fonte`), que faltariam de novo."""
+    (`fora_da_fonte` sem dado recente dela), que faltariam de novo."""
+    cobertos = fonte_csmarket.itens_cobertos()
     faltam = [r for r in (scan or {}).get("results") or []
               if r.get("name") and r.get("mantido_do_ciclo_anterior")
-              and not r.get("fora_da_fonte")]
+              and (not r.get("fora_da_fonte") or r["name"] in cobertos)]
     return sorted(faltam, key=lambda r: -(r.get("score") or 0))[:_FALTANTES_MAX]
 
 

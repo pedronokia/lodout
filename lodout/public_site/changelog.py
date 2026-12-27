@@ -21,6 +21,7 @@ ENTRADAS = [
             "Celular pequeno: a página inicial e a do item não passam mais da largura da tela, e preços e botões aparecem inteiros.",
             "“Veja também” no celular virou uma lista curta, e a nota ganhou a palavra (forte, neutra ou fraca) ali e nas skins em destaque.",
             "Busca: os resultados aparecem mais cedo na tela e seguem numa grade só, sem cartão sozinho.",
+            "Itens sem preço novo na coleta são buscados de novo ao longo do dia, também depois de uma coleta incompleta.",
         ],
         "titulo_en": "Search understands nicknames",
         "itens_en": [
@@ -34,6 +35,7 @@ ENTRADAS = [
             "Small phones: the home and item pages no longer run past the screen width, and prices and buttons show in full.",
             "“See also” on mobile is now a short list, and scores there and in the featured skins now carry a word (strong, neutral or weak).",
             "Search: results show up sooner on screen, in a single grid with no lone card.",
+            "Items with no new price in the update are fetched again during the day, also after an incomplete update.",
         ],
     },
     {

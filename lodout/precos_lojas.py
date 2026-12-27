@@ -44,6 +44,7 @@ LOJAS_ARQUIVO = {
 _RENOVA_H = 20.0
 _FRESCO_H = 36.0          # mais velho que isto não aparece no site
 _POR_DIA_COLETA = 400     # créditos/dia guardados para a coleta da nota
+_PARA_FALTANTES = 180     # da sobra, para buscar de novo quem faltou na coleta (27/12)
 _SONDA_N = 5              # respostas sem preço fresco seguidas antes de parar
 URL_PRICEMPIRE = "https://api.pricempire.com/v4/trader/items/prices?app_id=730"
 _TIMEOUT_S = 90.0
@@ -264,7 +265,10 @@ def atualizar_pela_api(nomes: "list[str]", agora: "float | None" = None) -> "dic
         return None
     agora = time.time() if agora is None else agora
     resta, dias = _conta()
-    verba = orcamento(resta, dias)
+    # 26/12: a loja gastou a sobra inteira (1.706) logo depois da coleta e
+    # `worker.rodada_faltantes`, que só roda com sobra, ficou sem nada.
+    # 180 = 3 rodadas de até 60 itens.
+    verba = max(0, orcamento(resta, dias) - _PARA_FALTANTES)
     gastos = {"consultas": 0, "com_preco": 0, "sem_preco": 0, "verba": verba,
               "parada": []}
     if verba > 0 and fonte_csmarket.fonte_parada():

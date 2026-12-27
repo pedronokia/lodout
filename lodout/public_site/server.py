@@ -4895,7 +4895,7 @@ def _sem_nome_de_fonte(valor):
 
 # Campos do item que contam os bastidores da coleta (06/12: a API pública
 # devolvia `"fonte": "csmarket"` em cada item).
-_CAMPOS_FORA_DA_API = ("fonte", "faltas_nota", "fila_guardada_ts")
+_CAMPOS_FORA_DA_API = ("fonte", "fonte_atrasada", "faltas_nota", "fila_guardada_ts")
 
 
 def _item_para_api(item: dict) -> dict:
