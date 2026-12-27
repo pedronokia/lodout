@@ -97,7 +97,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta]
         required: true
 
 permissions:
@@ -207,6 +207,23 @@ jobs:
                         if not ok: ex.setdefault(q, []).append((n, x['categoria'], r, tem[n][1:]))
                 print(arq, 'pedidos', len(pedidos), 'achados', len(fs), dict(k), round(time.time() - t0, 1), 's, cpu', round(time.process_time() - c0, 1), 's, pico MB', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024)
                 for q, l in ex.items(): print('  ', q, l[:: max(1, len(l) // 6)][:7])
+            "
+              exit 0
+            fi
+            if [ "$ACAO" = "csmarket-conta" ]; then
+              # Só leitura (27/12): créditos, dias até renovar e quando cada
+              # histórico semanal vence. A consulta da conta não gasta crédito.
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
+              sudo docker exec -u lodout "$W" python -c "
+            import collections, time
+            from lodout import fonte_csmarket as f, precos_lojas as p, scan_store
+            print('CONTA', p._conta(), 'reserva', f._RESERVA, 'por dia', p._POR_DIA_COLETA, 'sobra', p.sobra_do_mes())
+            res = [r['name'] for r in (scan_store.load_last_scan() or {}).get('results') or [] if not r.get('expansao_skinstrack')]
+            b = f._buscas(); d = lambda t: time.strftime('%d/%m', time.gmtime(t))
+            print('HISTORICO vence em', sorted(collections.Counter(d(b[n] + f._HIST_RENOVA_DIAS * 86400) if n in b else 'nunca' for n in res).items()))
+            for r in (scan_store.load_historico_ciclos() or [])[-6:]: print('CICLO', {k: v for k, v in r.items() if not isinstance(v, (list, dict))})
+            m = [r['name'] for r in (scan_store.load_last_scan() or {}).get('results') or [] if r.get('mantido_do_ciclo_anterior')]
+            print('MANTIDOS', len(m), m[:25])
             "
               exit 0
             fi
