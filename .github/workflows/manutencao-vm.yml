@@ -38,6 +38,8 @@
 #             da VM por scripts/simular_fila_externa.py.
 #   simular-mercado -> (26/12) só leitura: a conta da página Mercado com o
 #             código do branch e o histórico guardado; não grava nada.
+#   catalogo-sem-ficha -> (27/12) só leitura: itens da lista de preços do dia
+#             que não entram no catálogo e linhas do catálogo sem imagem.
 #   memoria -> (12/12) só leitura: memória e swap por processo (dentro e
 #             fora dos containers), pressão de memória/CPU, tamanho dos
 #             arquivos em /data e o tempo da home e de um item medidos de
@@ -93,7 +95,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, notas-diario, simular-mercado]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, notas-diario, simular-mercado, catalogo-sem-ficha]
         required: true
 
 permissions:
@@ -171,6 +173,22 @@ jobs:
             if [ "$ACAO" = "simular-mercado" ]; then
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               printf '%s' "$SIM_B64" | base64 -d | sudo docker exec -i -u lodout "$W" nice -n 19 python -
+              exit 0
+            fi
+            if [ "$ACAO" = "catalogo-sem-ficha" ]; then
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
+              sudo docker exec -u lodout "$W" nice -n 19 python -c "
+            import base64, gzip, json
+            from lodout import fonte_skinstrack as f
+            from lodout.public_site import catalogo as c
+            conn = c._conectar_leitura()
+            tem = {r[0]: (r[1], r[2], r[3]) for r in conn.execute('SELECT nome, icon, raridade, categoria FROM itens')}
+            u = f.carregar_ultimo() or {}
+            d = {'total': len(tem), 'fora': sorted(set(u.get('itens') or {}) - set(tem)), 'sem_icone': {n: v[1:] for n, v in tem.items() if not v[0]}, 'sem_raridade': {n: v[2] for n, v in tem.items() if v[0] and not v[1]}}
+            print(d['total'], len(d['fora']), len(d['sem_icone']), len(d['sem_raridade']))
+            t = base64.b64encode(gzip.compress(json.dumps(d).encode(), 9)).decode()
+            for i in range(0, len(t), 4000): print('EXPORTA ' + t[i:i + 4000])
+            "
               exit 0
             fi
             if [ "$ACAO" = "simular-fila-externa" ]; then
