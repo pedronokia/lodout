@@ -241,6 +241,16 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   NÃO publica `Offer` com esse preço. Painel: `/api/health` -> `catalogo` ->
   `csgotrader` e `cobertura_precos` -> `por_fonte`. Nenhuma nota usa esse
   preço. O arquivo não tem termos publicados: o site cita a fonte.
+- **Ficha do item novo (27/12, ok do usuário; `lodout/fichas_itens.py`,
+  `tests/test_fichas_itens.py`).** O item novo da lista de preços do dia ganha
+  aba, raridade e imagem do ByMykel/CSGO-API (MIT, arquivos do jogo); antes
+  ficava de fora (738 nomes/dia em 27/12). Liga com `LODOUT_FICHAS_ITENS=1` no
+  worker, chamado em `fonte_skinstrack.atualizar_catalogo`; só baixa se houver
+  nome sem ficha, lendo um objeto por vez. Conferido na VM (`manutencao-vm` ->
+  `catalogo-sem-ficha`, só leitura): 26.577 itens do banco com aba e raridade
+  100% iguais; 6 s, pico de 84-90 MB; 134 skins novas. Zeus (63), agentes,
+  chaveiros, emblemas, músicas, broches e destaques (541) não têm aba: seguem
+  fora. Não muda a conta da nota.
 - **Coleta resistente (24/12, pedido do usuário; plano em
   `plans/pending/resiliencia-coleta.md`, `tests/test_resiliencia_coleta.py`).**
   (1) Volta antecipada: com `fonte_parada`, `worker._fonte_voltou` chama
