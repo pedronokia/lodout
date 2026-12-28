@@ -862,6 +862,20 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   (`visits.eh_robo`) ficam fora. Aparece só no `/admin` ("Pessoas únicas") e
   a Privacidade explica. O contador antigo (`visits.registrar`, 21 mil em
   08/12) soma cada abertura da home: é visualização, não pessoa.
+- **Pessoas de verdade, com cookie (28/12, pedido do usuário: "com cookie, o
+  contador deve aparecer apenas para o admin"; `tests/test_contagem_pessoas.py`).**
+  `unicos_*` (bullet acima) é inflado por robô que se passa por navegador:
+  27/12 deu 8.665 "pessoas" com 1.814 aberturas da home, e 96% dos códigos de
+  dezembro apareceram num dia só. Não use como número de usuários (nem na
+  candidatura ao CSFloat). `static/contagem.js` + `POST /api/visita` só contam
+  quem ficou 10 s com a página à vista e rolou, tocou, clicou ou teclou; o
+  cookie `lodout_visita` (código aleatório + dia da 1ª visita, httponly, 13
+  meses sem renovar) reconhece quem volta. O banco guarda HMAC(sal do mês),
+  apagado na virada. Fonte lida em 28/12: guia de cookies da ANPD (legítimo
+  interesse para medição de audiência, com aviso, prazo e recusa) e ficha 16
+  da CNIL. NÃO ligue o código à conta, não o use para mais nada e não tire o
+  aviso nem a recusa. O número nunca sai do `/admin`; quem está logado no
+  admin não conta.
 - Ações destrutivas pedem confirmação antes de enviar a requisição.
 - A busca da home (`/?q=`) mostra primeiro os itens com nota (por nota) e depois
   o bloco do catálogo ("sem nota ainda"). Com busca e sem a escolha de ordenar

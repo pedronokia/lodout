@@ -2207,6 +2207,36 @@ def create_app() -> Flask:
             _logger.warning("registro de quem está no site falhou", exc_info=True)
         return jsonify({"agora": online.contar()})
 
+    @app.route("/api/visita", methods=["POST"])
+    @rate_limit.rate_limited(rate_limit.ONLINE_MAX_HITS, rate_limit.ONLINE_WINDOW_S)
+    def registrar_visita_api():
+        """Contagem de pessoas com cookie (28/12, `visits.registrar_pessoa`).
+        `{}` conta; `{"contar": false}` recusa; `{"contar": true}` volta a
+        contar. Só JSON do próprio site (outro site não consegue enviar JSON
+        sem CORS). O número não volta na resposta: só o /admin vê."""
+        dados = request.get_json(silent=True)
+        if (not isinstance(dados, dict)
+                or request.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin"):
+            return jsonify({"erro": "pedido inválido"}), 400
+        atual = request.cookies.get(visits.COOKIE_VISITA)
+        escolha = dados.get("contar")
+        novo = None
+        if escolha is False:
+            novo = visits.VISITA_RECUSADA
+        elif atual == visits.VISITA_RECUSADA and escolha is not True:
+            pass
+        elif not (_admin_ativo() or visits.eh_robo(request.headers.get("User-Agent"))):
+            if not visits.visita_valida(atual):
+                atual = novo = visits.nova_visita()
+            visits.registrar_pessoa(atual)
+        resp = jsonify({"ok": True})
+        resp.headers["Cache-Control"] = "no-store"
+        if novo:
+            resp.set_cookie(visits.COOKIE_VISITA, novo, max_age=visits.COOKIE_VISITA_S,
+                            samesite="Lax", httponly=True,
+                            secure=app.config["SESSION_COOKIE_SECURE"])
+        return resp
+
     @app.route("/api/retorno", methods=["POST"])
     @rate_limit.rate_limited(rate_limit.ONLINE_MAX_HITS, rate_limit.ONLINE_WINDOW_S)
     def registrar_retorno_api():
@@ -3439,9 +3469,19 @@ def create_app() -> Flask:
              f"{'pessoa' if qtd == 1 else 'pessoas'}"
              for dia, qtd in pessoas["por_dia"]],
             aria_label="Pessoas por dia") if pessoas["por_dia"] else None
+        gente = visits.pessoas_reais(dias=30)
+        grafico_gente = charts.bar_chart_svg(
+            [qtd for _dia, qtd, _v in gente["por_dia"]],
+            [date.fromisoformat(dia).strftime("%d/%m") for dia, _q, _v in gente["por_dia"]],
+            [f"{date.fromisoformat(dia).strftime('%d/%m/%Y')} — {qtd} "
+             f"{'pessoa' if qtd == 1 else 'pessoas'}, {volta} já tinham vindo antes"
+             for dia, qtd, volta in gente["por_dia"]],
+            aria_label="Pessoas de verdade por dia") if gente["por_dia"] else None
         usuarios_info = _resumo_usuarios_admin()
         return render_template(
             "admin.html",
+            gente=gente,
+            grafico_gente=grafico_gente,
             pessoas=pessoas,
             grafico_pessoas=grafico_pessoas,
             build=_build_id(),

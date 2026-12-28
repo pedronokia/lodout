@@ -31,20 +31,33 @@
       <div class="card"><span class="card-label">Online agora</span><span class="card-valor" data-online title="Pessoas com o Lodout aberto nos últimos 3 minutos"><strong data-online-n>{{ "{:,}".format(online_agora or 0)|replace(",", ".") }}</strong></span></div>
       <div class="card"><span class="card-label">Visitas hoje</span><span class="card-valor">{{ "{:,}".format(visitas_hoje or 0)|replace(",", ".") }}</span></div>
       <div class="card"><span class="card-label">Visitas totais</span><span class="card-valor">{{ "{:,}".format(visitas_total or visitas or 0)|replace(",", ".") }}</span></div>
-      <div class="card"><span class="card-label">Pessoas neste mês</span><span class="card-valor">{{ "{:,}".format(pessoas.mes_atual.pessoas)|replace(",", ".") if pessoas else 0 }}</span></div>
+      <div class="card"><span class="card-label">Pessoas hoje</span><span class="card-valor">{{ "{:,}".format(gente.hoje)|replace(",", ".") }}</span></div>
+      <div class="card"><span class="card-label">Pessoas neste mês</span><span class="card-valor">{{ "{:,}".format(gente.mes_atual.pessoas)|replace(",", ".") }}</span></div>
       <div class="card"><span class="card-label">Retornos em 7 dias</span><span class="card-valor">{{ retornos_7d|default(0) }}</span></div>
       <div class="card"><span class="card-label">Backups guardados</span><span class="card-valor">{{ backups|length }}</span></div>
       <div class="card"><span class="card-label">Contas com login</span><span class="card-valor">{{ usuarios }}</span></div>
       <div class="card"><span class="card-label">Disco livre</span><span class="card-valor {{ 'valor-negativo' if disco.livre_pct is not none and disco.livre_pct < 15 else '' }}">{{ disco.livre_fmt }} ({{ disco.livre_pct }}%)</span></div>
     </section>
 
-    <h2 class="secao-titulo" id="pessoas">Pessoas únicas</h2>
-    <p>Pessoas diferentes que abriram alguma página, contadas desde 08/12/2026. Robôs conhecidos ficam de fora. Cada visita vira um código embaralhado com um sal do mês; na virada do mês o sal e os códigos são apagados e só a contagem fica. Sem cookie e sem IP guardado.</p>
+    <h2 class="secao-titulo" id="gente">Pessoas de verdade</h2>
+    <p>Só conta quem ficou 10 segundos na página e rolou, tocou ou clicou. Um cookie reconhece quem volta. Contagem desde 28/12/2026; você, logado aqui, não conta. A mesma pessoa em dois aparelhos conta duas vezes.</p>
+    <ul>
+      <li><strong>{{ gente.mes_atual.mes[5:] }}/{{ gente.mes_atual.mes[:4] }} (até agora):</strong> {{ "{:,}".format(gente.mes_atual.pessoas)|replace(",", ".") }} pessoas, {{ "{:,}".format(gente.mes_atual.voltaram)|replace(",", ".") }} voltaram em outro dia</li>
+      {% for mes, qtd, volta in gente.meses %}
+      <li><strong>{{ mes[5:] }}/{{ mes[:4] }}:</strong> {{ "{:,}".format(qtd)|replace(",", ".") }} pessoas, {{ "{:,}".format(volta)|replace(",", ".") }} voltaram em outro dia</li>
+      {% endfor %}
+    </ul>
+    {% if grafico_gente %}
+    <div class="card grafico-card">{{ grafico_gente|safe }}</div>
+    {% endif %}
+
+    <h2 class="secao-titulo" id="pessoas">Acessos por endereço (com robôs)</h2>
+    <p>Número inflado: soma robôs que se passam por navegador. Não use como total de pessoas. Contado desde 08/12/2026; só os robôs que se identificam ficam de fora. Cada visita vira um código embaralhado com um sal do mês; na virada do mês o sal e os códigos são apagados e só a contagem fica. Sem cookie e sem IP guardado.</p>
     {% if pessoas %}
     <ul>
-      <li><strong>{{ pessoas.mes_atual.mes[5:] }}/{{ pessoas.mes_atual.mes[:4] }} (até agora):</strong> {{ "{:,}".format(pessoas.mes_atual.pessoas)|replace(",", ".") }} pessoas</li>
+      <li><strong>{{ pessoas.mes_atual.mes[5:] }}/{{ pessoas.mes_atual.mes[:4] }} (até agora):</strong> {{ "{:,}".format(pessoas.mes_atual.pessoas)|replace(",", ".") }} endereços</li>
       {% for mes, qtd in pessoas.meses %}
-      <li><strong>{{ mes[5:] }}/{{ mes[:4] }}:</strong> {{ "{:,}".format(qtd)|replace(",", ".") }} pessoas</li>
+      <li><strong>{{ mes[5:] }}/{{ mes[:4] }}:</strong> {{ "{:,}".format(qtd)|replace(",", ".") }} endereços</li>
       {% endfor %}
     </ul>
     {% endif %}

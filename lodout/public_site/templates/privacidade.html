@@ -49,7 +49,7 @@
         servidor" prometia mais do que a contagem mensal e o limite de
         acessos descritos abaixo. -#}
     <h2 class="secao-titulo">{{ t('Sem login') }}</h2>
-    <p>{{ t('Sem cookie de rastreamento e sem seu endereço de internet gravado em disco. Guardamos só contagens que não dizem quem você é.') }}</p>
+    <p>{{ t('Sem anúncio, sem rastreamento entre sites e sem seu endereço de internet gravado em disco. Guardamos só contagens que não dizem quem você é.') }}</p>
 
     <h2 class="secao-titulo">{{ t('Com login pela Steam') }}</h2>
     <p>{{ th('O login é pelo <strong>Steam OpenID</strong>, no site da Steam. Recebemos só seu <strong>SteamID64</strong> (um número público) e guardamos:') }}</p>
@@ -67,7 +67,17 @@
       <li>{{ th('<code>pref_ordenar</code> e <code>pref_ver</code>: como você prefere ver a lista, por um ano.') }}</li>
       <li>{{ th('<code>pref_moeda</code>: a moeda escolhida, por um ano. Escolher “Real” apaga o cookie.') }}</li>
       <li>{{ th('<code>pref_idioma</code>: o idioma escolhido, por um ano.') }}</li>
+      <li id="contagem">{{ th('<code>lodout_visita</code>: um código aleatório para contar quantas pessoas usam o site e quantas voltam. Só existe depois de 10 segundos de uso e dura até 13 meses. Não é ligado à sua conta nem repassado. No servidor, o código fica embaralhado e é apagado na virada do mês.') }}</li>
     </ul>
+    {# O botão só aparece com JavaScript: sem ele a contagem nem existe. #}
+    <p data-contagem-escolha hidden>
+      {% if request.cookies.get('lodout_visita') == 'nao' %}
+      <span>{{ t('Este navegador não é contado.') }}</span>
+      <button type="button" class="botao-contorno" data-contar="sim">{{ t('Voltar a contar') }}</button>
+      {% else %}
+      <button type="button" class="botao-contorno" data-contar="nao">{{ t('Não contar este navegador') }}</button>
+      {% endif %}
+    </p>
     <p>{{ t('Favoritos sem login, comparação e buscas salvas ficam só no seu navegador.') }}</p>
     <p>{{ t('O contador “online” usa um código aleatório por aba, sem cookie e sem IP, guardado por até 10 minutos.') }}</p>
     <p>{{ t('Para contar pessoas por mês, o endereço de internet e o navegador viram um código embaralhado, com uma chave que muda todo mês. O endereço não é guardado. Na virada do mês, a chave e os códigos são apagados e fica só o total.') }}</p>

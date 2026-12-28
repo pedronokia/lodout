@@ -1,7 +1,7 @@
 """Contador de visitas simples e privado -- só pra saber se alguém usa.
 
-Sem cookie, sem IP, sem nada por visitante (a página de privacidade já
-promete isso). Total acumulado + série por dia (pro gráfico em /status).
+O total de aberturas não usa cookie nem IP. Desde 28/12 há também a contagem
+de pessoas com cookie próprio (fim do arquivo), só no /admin. Total acumulado + série por dia (pro gráfico em /status).
 Não é analytics de verdade, é um termômetro.
 """
 from __future__ import annotations
@@ -396,6 +396,14 @@ def _garantir_schema_unicos(conn: sqlite3.Connection) -> None:
                  "dia TEXT PRIMARY KEY, pessoas INTEGER NOT NULL)")
     conn.execute("CREATE TABLE IF NOT EXISTS unicos_mes ("
                  "mes TEXT PRIMARY KEY, pessoas INTEGER NOT NULL)")
+    # Contagem com cookie (28/12), mais abaixo: mesmo sal, mesma virada.
+    conn.execute("CREATE TABLE IF NOT EXISTS gente_vistos ("
+                 "mes TEXT NOT NULL, dia TEXT NOT NULL, codigo TEXT NOT NULL, "
+                 "voltou INTEGER NOT NULL, PRIMARY KEY (dia, codigo))")
+    conn.execute("CREATE TABLE IF NOT EXISTS gente_dia (dia TEXT PRIMARY KEY, "
+                 "pessoas INTEGER NOT NULL, voltaram INTEGER NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS gente_mes (mes TEXT PRIMARY KEY, "
+                 "pessoas INTEGER NOT NULL, voltaram INTEGER NOT NULL)")
 
 
 def _fechar_meses(conn: sqlite3.Connection, mes: str) -> None:
@@ -410,8 +418,28 @@ def _fechar_meses(conn: sqlite3.Connection, mes: str) -> None:
         "INSERT OR REPLACE INTO unicos_mes (mes, pessoas) "
         "SELECT mes, COUNT(DISTINCT codigo) FROM unicos_vistos WHERE mes < ? "
         "GROUP BY mes", (mes,))
+    conn.execute(
+        "INSERT OR REPLACE INTO gente_dia (dia, pessoas, voltaram) "
+        "SELECT dia, COUNT(*), SUM(voltou) FROM gente_vistos WHERE mes < ? "
+        "GROUP BY dia", (mes,))
+    conn.execute(
+        "INSERT OR REPLACE INTO gente_mes (mes, pessoas, voltaram) "
+        "SELECT mes, COUNT(*), SUM(v) FROM (SELECT mes, codigo, MAX(voltou) v "
+        "FROM gente_vistos WHERE mes < ? GROUP BY mes, codigo) GROUP BY mes", (mes,))
+    conn.execute("DELETE FROM gente_vistos WHERE mes < ?", (mes,))
     conn.execute("DELETE FROM unicos_vistos WHERE mes < ?", (mes,))
     conn.execute("DELETE FROM unicos_sal WHERE mes < ?", (mes,))
+
+
+def _sal_do_mes(conn: sqlite3.Connection, mes: str, corte: str) -> bytes:
+    linha = conn.execute("SELECT sal FROM unicos_sal WHERE mes = ?", (mes,)).fetchone()
+    if linha is not None:
+        return bytes(linha[0])
+    sal = os.urandom(32)
+    conn.execute("INSERT INTO unicos_sal (mes, sal) VALUES (?, ?)", (mes, sal))
+    conn.execute("DELETE FROM unicos_dia WHERE dia < ?", (corte,))
+    conn.execute("DELETE FROM gente_dia WHERE dia < ?", (corte,))
+    return sal
 
 
 def registrar_unico(ip: "str | None", user_agent: "str | None",
@@ -433,13 +461,7 @@ def registrar_unico(ip: "str | None", user_agent: "str | None",
             _garantir_schema_unicos(conn)
             conn.execute("BEGIN IMMEDIATE")
             _fechar_meses(conn, mes)
-            linha = conn.execute("SELECT sal FROM unicos_sal WHERE mes = ?", (mes,)).fetchone()
-            if linha is None:
-                sal = os.urandom(32)
-                conn.execute("INSERT INTO unicos_sal (mes, sal) VALUES (?, ?)", (mes, sal))
-                conn.execute("DELETE FROM unicos_dia WHERE dia < ?", (corte,))
-            else:
-                sal = bytes(linha[0])
+            sal = _sal_do_mes(conn, mes, corte)
             codigo = hmac.new(sal, f"{ip}|{(user_agent or '')[:300]}".encode(),
                               hashlib.sha256).hexdigest()[:24]
             conn.execute("INSERT OR IGNORE INTO unicos_vistos (mes, dia, codigo) "
@@ -490,3 +512,101 @@ def pessoas_unicas(path: "Path | str | None" = None,
     return {"mes_atual": {"mes": mes, "pessoas": int(atual or 0)},
             "meses": [(str(m), int(c)) for m, c in meses],
             "por_dia": sorted(por_dia.items())}
+
+
+# Pessoas de verdade (28/12, pedido do usuário: "com cookie, o contador deve
+# aparecer apenas para o admin"). `unicos_*` acima soma também o robô que se
+# passa por navegador (27/12: 8.665 "pessoas" e 1.814 aberturas da home).
+# Aqui só entra o navegador que ficou 10 s com a página à vista E rolou, tocou
+# ou clicou (static/contagem.js). Um cookie próprio reconhece quem volta.
+#
+# Regra lida em 28/12: Guia Orientativo de Cookies da ANPD (medição de
+# audiência cabe em legítimo interesse com dado agregado, sem cruzar com outra
+# finalidade nem repassar; aviso na tela, prazo e forma de recusar) e ficha 16
+# da CNIL (no máximo 13 meses). Por isso: o cookie não se liga à conta, o banco
+# guarda só HMAC(sal do mês, código), apagado na virada do mês.
+COOKIE_VISITA = "lodout_visita"
+COOKIE_VISITA_S = 395 * 86400  # 13 meses, contados da 1ª visita (não renova)
+VISITA_RECUSADA = "nao"
+_VISITA = re.compile(r"([0-9a-f]{32})\.(\d{4}-\d{2}-\d{2})")
+
+
+def nova_visita(now: "float | None" = None) -> str:
+    """Valor do cookie: código aleatório + dia da 1ª visita."""
+    return f"{os.urandom(16).hex()}.{dia_local(now)}"
+
+
+def visita_valida(valor: "str | None") -> bool:
+    return bool(_VISITA.fullmatch(valor or ""))
+
+
+def registrar_pessoa(valor: "str | None", path: "Path | str | None" = None,
+                     now: "float | None" = None) -> bool:
+    """Marca o navegador do cookie como visto hoje (1x por dia)."""
+    m = _VISITA.fullmatch(valor or "")
+    if not m:
+        return False
+    db_path, _ = _resolver_caminhos(path)
+    momento = time.time() if now is None else now
+    dia = dia_local(now)
+    mes = dia[:7]
+    corte = dia_local(momento - _UNICOS_DIAS_GUARDADOS * 86400)
+    with _LOCK:
+        conn = None
+        try:
+            conn = _conectar(db_path)
+            _garantir_schema_unicos(conn)
+            conn.execute("BEGIN IMMEDIATE")
+            _fechar_meses(conn, mes)
+            sal = _sal_do_mes(conn, mes, corte)
+            codigo = hmac.new(sal, b"visita|" + m.group(1).encode(),
+                              hashlib.sha256).hexdigest()[:24]
+            conn.execute("INSERT OR IGNORE INTO gente_vistos (mes, dia, codigo, voltou) "
+                         "VALUES (?, ?, ?, ?)", (mes, dia, codigo, int(m.group(2) < dia)))
+            conn.execute("COMMIT")
+            return True
+        except (sqlite3.Error, OSError):
+            if conn is not None and conn.in_transaction:
+                try:
+                    conn.execute("ROLLBACK")
+                except sqlite3.Error:
+                    pass
+            return False
+        finally:
+            if conn is not None:
+                conn.close()
+
+
+def pessoas_reais(path: "Path | str | None" = None,
+                  now: "float | None" = None, dias: int = 30) -> dict:
+    """{hoje, mes_atual: {mes, pessoas, voltaram}, meses: [(mes, pessoas,
+    voltaram)], por_dia: [(dia, pessoas, voltaram)]}. Só o /admin lê."""
+    db_path, _ = _resolver_caminhos(path)
+    hoje = dia_local(now)
+    mes = hoje[:7]
+    fim = {"hoje": 0, "mes_atual": {"mes": mes, "pessoas": 0, "voltaram": 0},
+           "meses": [], "por_dia": []}
+    if not db_path.exists():
+        return fim
+    momento = time.time() if now is None else now
+    corte = dia_local(momento - (max(1, int(dias)) - 1) * 86400)
+    conn = sqlite3.connect(str(db_path), timeout=5.0)
+    try:
+        _garantir_schema_unicos(conn)
+        n, v = conn.execute(
+            "SELECT COUNT(*), SUM(v) FROM (SELECT MAX(voltou) v FROM gente_vistos "
+            "WHERE mes = ? GROUP BY codigo)", (mes,)).fetchone()
+        meses = conn.execute("SELECT mes, pessoas, voltaram FROM gente_mes WHERE mes < ? "
+                             "ORDER BY mes DESC LIMIT 12", (mes,)).fetchall()
+        por_dia = conn.execute(
+            "SELECT dia, pessoas, voltaram FROM gente_dia WHERE dia >= ? UNION ALL "
+            "SELECT dia, COUNT(*), SUM(voltou) FROM gente_vistos WHERE dia >= ? "
+            "GROUP BY dia ORDER BY 1", (corte, corte)).fetchall()
+    except sqlite3.Error:
+        return fim
+    finally:
+        conn.close()
+    fim["mes_atual"].update(pessoas=int(n or 0), voltaram=int(v or 0))
+    fim["meses"], fim["por_dia"] = meses, por_dia
+    fim["hoje"] = next((q for d, q, _v in por_dia if d == hoje), 0)
+    return fim

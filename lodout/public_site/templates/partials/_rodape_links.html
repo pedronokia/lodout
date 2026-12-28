@@ -1,5 +1,16 @@
 {%- set _sep = "," if idioma == "en" else "." -%}
 {% from "partials/_icons.html" import icone %}
+{# Aviso do cookie de contagem (28/12): o contagem.js copia daqui na hora de
+   contar; quem não é contado (robô, sem JavaScript) nunca o vê. #}
+<template id="aviso-contagem">
+  <section class="aviso-contagem" aria-label="{{ t('Aviso sobre cookie') }}">
+    <p>{{ t('Usamos um cookie só para contar visitas. Nada de anúncio.') }} <a href="{{ url_for('privacidade') }}#contagem">{{ t('Saiba mais') }}</a></p>
+    <div class="aviso-contagem-botoes">
+      <button type="button" class="botao-contorno" data-contar="nao">{{ t('Não contar') }}</button>
+      <button type="button" class="botao-contorno" data-contar="ok">{{ t('Tudo bem') }}</button>
+    </div>
+  </section>
+</template>
 <div class="rodape-marca">
   <a class="rodape-marca-nome" href="{{ url_for('index') }}" aria-label="{{ t('Lodout — página inicial') }}"><span class="rodape-marca-logo">{% include "partials/_logo_svg.html" %}</span></a>
   {#- O que é, o que não é e o resumo das ferramentas gratuitas. -#}
@@ -75,3 +86,4 @@
   </nav>
 </div>
 <script src="{{ static_v('online.js') }}" defer></script>
+<script src="{{ static_v('contagem.js') }}" defer></script>

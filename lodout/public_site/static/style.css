@@ -39832,3 +39832,20 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & .home-mov-lista li:first-child .home-mov-var .var-preco { font-size: var(--fs-xl); }
   }
 }
+
+/* Aviso do cookie de contagem (28/12): faixa pequena no canto, sem travar a
+   página; os dois botões têm o mesmo peso (recusar é tão fácil quanto aceitar). */
+html body:not(#_) .aviso-contagem {
+  position: fixed; z-index: 60; right: 20px; bottom: 20px;
+  display: grid; gap: 12px; width: min(360px, calc(100vw - 32px)); padding: 16px;
+  border: 1px solid var(--fio); border-radius: var(--raio);
+  background: var(--cartao-alto); color: var(--text); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+html body:not(#_) .aviso-contagem p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; }
+html body:not(#_) .aviso-contagem a { color: var(--text-bright); }
+html body:not(#_) .aviso-contagem-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+html body:not(#_) .aviso-contagem button { min-height: 44px; justify-content: center; }
+@media screen and (max-width: 640px) {
+  html body:not(#_) .aviso-contagem { right: 16px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+}
+html body:not(#_) [data-contagem-escolha]:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

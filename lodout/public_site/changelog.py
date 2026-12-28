@@ -14,12 +14,14 @@ ENTRADAS = [
             "Página inicial: o topo ficou com um botão só, o de entrar com a Steam, e o foco são as altas e quedas de preço.",
             "Celular: \"Mercado\" entrou na barra de baixo.",
             "\"Avaliar inventário\" e as calculadoras continuam no site, agora só no rodapé.",
+            "Privacidade: um cookie próprio passa a contar quantas pessoas usam o site. Ele só conta, não é ligado à sua conta e dá para recusar.",
         ],
         "titulo_en": "The market comes first",
         "itens_en": [
             "Home page: the top now has a single button, to sign in with Steam, and the focus is on price gains and drops.",
             "Mobile: \"Market\" is now in the bottom bar.",
             "\"Evaluate inventory\" and the calculators are still on the site, now only in the footer.",
+            "Privacy: our own cookie now counts how many people use the site. It only counts, is not linked to your account, and you can opt out.",
         ],
     },
     {

@@ -31,7 +31,7 @@
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "dateModified": "2026-12-25",
+  "dateModified": "2026-12-28",
   "mainEntity": [
     {
       "@type": "Question",
@@ -102,7 +102,7 @@
       "name": "O que fica guardado de quem visita?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Sem login: só contagens que não dizem quem você é, e um cookie se você escolher idioma ou moeda. Com login: seu SteamID64 (um número público), os itens do inventário público e o que você digitar. Dá para baixar ou apagar tudo em Minha conta. Mais em privacidade."
+        "text": "Sem login: só contagens que não dizem quem você é, um cookie que conta visitas (dá para recusar) e outro se você escolher idioma ou moeda. Com login: seu SteamID64 (um número público), os itens do inventário público e o que você digitar. Dá para baixar ou apagar tudo em Minha conta. Mais em privacidade."
       }
     },
     {
@@ -170,7 +170,7 @@
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Perguntas frequentes') }}</h1>
       <p class="descricao-pagina">{{ t('Nota, preços, conta e privacidade.') }}</p>
-      <p class="faq-data"><time datetime="2026-12-25">{{ t('Atualizada em 25 de dezembro de 2026.') }}</time></p>
+      <p class="faq-data"><time datetime="2026-12-28">{{ t('Atualizada em 28 de dezembro de 2026.') }}</time></p>
     </header>
 
     <div class="faq-lista">
@@ -242,7 +242,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O que fica guardado de quem visita?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('<strong>Sem login:</strong> só contagens que não dizem quem você é, e um cookie se você escolher idioma ou moeda.') }}</p>
+          <p>{{ th('<strong>Sem login:</strong> só contagens que não dizem quem você é, um cookie que conta visitas (dá para recusar) e outro se você escolher idioma ou moeda.') }}</p>
           <p>{{ th('<strong>Com login:</strong> seu SteamID64 (um número público), os itens do inventário público e o que você digitar. Dá para baixar ou apagar tudo em <a href="{vc}">Minha conta</a>. Mais em <a href="{v1}">privacidade</a>.', v1=url_for('privacidade'), vc=url_for('account.conta')) }}</p>
         </div>
         </details>
