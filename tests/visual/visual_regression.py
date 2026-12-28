@@ -69,6 +69,11 @@ PASTA_DIFF = _PASTA / "diff"
 # última coleta de preço 1 h atrás e o snapshot "atual" do ranking
 # 15 min atrás.
 AGORA_FIXO = 1_799_000_000.0
+_MOV_ALTAS = ["AK-47 | Redline (Field-Tested)", "AWP | Asiimov (Field-Tested)",
+              "USP-S | Neo-Noir (Factory New)", "M4A4 | Howl (Field-Tested)",
+              "Glock-18 | Water Elemental (Minimal Wear)"]
+_MOV_QUEDAS = ["Desert Eagle | Blaze (Factory New)", "AK-47 | Bloodsport (Field-Tested)",
+               "Clutch Case", "Kilowatt Case", "★ Karambit | Fade (Factory New)"]
 # Dia do contador de visitas (visits.dia_local é substituído por este
 # valor; visitas.json semeia exatamente esta chave).
 DIA_FIXO = "2027-01-04"
@@ -345,8 +350,27 @@ def _semear_catalogo(data_dir: Path) -> None:
             {"hash_name": "Sticker | Vitality | Paris 2023", "price": 0.12,
              "listings": 700, "name_color": "4b69ff", "icon": None},
         ], agora=AGORA_FIXO - 3600)
+        # Imagens das altas e quedas da home (28/12); itens que já têm nota.
+        catalogo.gravar(conn, "Rifles", [
+            {"hash_name": n, "price": 5.0, "listings": 500,
+             "name_color": "d32ce6", "icon": ICONE_A if i % 2 == 0 else ICONE_B}
+            for i, n in enumerate(_MOV_ALTAS + _MOV_QUEDAS)], agora=AGORA_FIXO - 3600)
     finally:
         conn.close()
+    # Resumo do mercado: a home abre com ele. `dia` no futuro porque a página
+    # compara com o relógio de verdade, e a imagem não pode vencer.
+    from lodout.public_site import mercado
+    (data_dir / "mercado").mkdir(exist_ok=True)
+    (data_dir / "mercado" / "resumo.json").write_text(json.dumps({
+        "versao": mercado.VERSAO, "dia": 90000, "itens": 6657, "indice": [],
+        "periodos": {"7": {
+            "pct": 4.5, "n": 6657, "subiram": 4032, "cairam": 1940, "estaveis": 685,
+            "categorias": [],
+            "altas": [{"name": n, "preco": 120.0 - 20 * i, "pct": 40.0 - 6 * i}
+                      for i, n in enumerate(_MOV_ALTAS)],
+            "quedas": [{"name": n, "preco": 90.0 - 15 * i, "pct": -30.0 + 5 * i}
+                       for i, n in enumerate(_MOV_QUEDAS)]}}},
+        ensure_ascii=False), encoding="utf-8")
     # Histórico diário do mercado (bloco 83, 04/12): 8 dias para a linha
     # "Nos últimos 7 dias, o menor anúncio subiu 10,0%." na página do item.
     # Valores redondos em reais (x5): o histórico guarda centavos, então

@@ -444,7 +444,7 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   um aviso só ("Tudo funcionando"), sem "Sistema operacional". O rodapé não
   ganhou o link (a lista enxuta de 11/12 é decisão dele, protegida por teste):
   no celular entra-se pela home e por `/guias`.
-- **Altas e quedas na abertura da home (28/12, ideia do usuário: "a home ficou
+- **Altas e quedas na abertura da home (NO AR desde 28/12, ideia do usuário: "a home ficou
   bem confusa com esse top20"; `partials/_home_movimento.html`,
   `tests/test_home_movimento.py`).** O Top 20 saía partido em dois grupos (skins
   a partir da posição 7). No lugar: variação do mercado em 7 dias, 5 que mais

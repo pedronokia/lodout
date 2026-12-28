@@ -11,6 +11,7 @@ ENTRADAS = [
         "data": "2026-12-27",
         "titulo": "A busca entende apelidos",
         "itens": [
+            "Página inicial nova: abre com o que mais subiu e o que mais caiu de preço em 7 dias, no lugar do Top 20. Mostra o que já aconteceu, não é previsão. As melhores notas ficam no Ranking.",
             "A busca entende os apelidos das armas: scout, deagle, krieg, dualies e bfk (Butterfly Knife).",
             "A busca entende as siglas de desgaste: FN, MW, FT, WW e BS. Exemplo: \"awp asiimov ft\".",
             "A busca que não encontra nada responde mais rápido.",
@@ -28,6 +29,7 @@ ENTRADAS = [
         ],
         "titulo_en": "Search understands nicknames",
         "itens_en": [
+            "New home page: it opens with the biggest price gains and drops over 7 days, instead of the Top 20. It shows what already happened and is not a forecast. The best scores are in the Ranking.",
             "Search understands weapon nicknames: scout, deagle, krieg, dualies and bfk (Butterfly Knife).",
             "Search understands wear abbreviations: FN, MW, FT, WW and BS. Example: \"awp asiimov ft\".",
             "Searches that find nothing now respond faster.",
