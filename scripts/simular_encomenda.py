@@ -19,54 +19,58 @@ def quant(v, q):
     return v[min(len(v) - 1, int(q * len(v)))] if v else 0
 
 
-# 1) Passado: âncoras semanais do último ano. Atendida = algum dia em que
-# METADE das vendas saiu por esse valor ou menos (critério exigente).
-REGRAS = {
-    "tipico30": lambda h30, h90, hoje: median(h30),
-    "tipico90": lambda h30, h90, hoje: median(h90),
-    "menor(tipico30,hoje)": lambda h30, h90, hoje: min(median(h30), hoje),
-    "menor(tipico90,hoje)": lambda h30, h90, hoje: min(median(h90), hoje),
-    "menor(30,90,hoje)": lambda h30, h90, hoje: min(median(h30), median(h90), hoje),
-}
-MARGENS = (0, 3, 5, 10)
+# 1) Passado: âncoras semanais. Atendida = algum dia em que METADE das vendas
+# saiu por esse valor ou menos. Recupera = depois disso, algum dia a metade das
+# vendas saiu pelo preço que paga a encomenda e a taxa (ou mais).
 ac = {}
-n_series = 0
 for nome in fila:
     v = {d: m for d, m, _q in f.vendas(nome) if m and m > 0}
-    if len(v) < 150:
+    if len(v) < 300:
         continue
-    n_series += 1
-    fim = max(v)
-    d0 = datetime.date.fromisoformat(fim)
-    arr = [v.get((d0 - datetime.timedelta(days=i)).isoformat()) for i in range(460)][::-1]
+    d0 = datetime.date.fromisoformat(max(v))
+    arr = [v.get((d0 - datetime.timedelta(days=i)).isoformat()) for i in range(1100)][::-1]
     caixa = " | " not in nome
-    for a in range(100, len(arr) - 91, 7):
+    for a in range(100, len(arr) - 271, 14):
         h30 = [x for x in arr[a - 30:a] if x]; h90 = [x for x in arr[a - 90:a] if x]
-        if len(h30) < 15 or len(h90) < 45:
+        if len(h30) < 15 or len(h90) < 45 or sum(1 for x in arr[a:a + 271] if x) < 135:
             continue
-        hoje = next(x for x in reversed(h30) if x)
-        fut = arr[a:a + 91]
-        if sum(1 for x in fut if x) < 45:
-            continue
-        for r, fn in REGRAS.items():
-            alvo = fn(h30, h90, hoje)
-            for m in MARGENS:
-                t = alvo / 1.15 / (1 + m / 100)
-                dia = next((i for i, x in enumerate(fut) if x and x <= t), None)
-                ganho = None
-                if dia is not None:
-                    dep = [x for x in arr[a + dia + 1:a + dia + 61] if x]
-                    if len(dep) >= 20:
-                        ganho = (median(dep) / 1.15 / t - 1) * 100
-                ac.setdefault((caixa, r, m), []).append((dia, ganho, t / hoje))
-print("series usadas", n_series, round(time.time() - T0), "s")
-print("tipo;regra;margem;casos;valor/hoje%;atendida30%;atendida90%;ganho mediano;% com sobra;dias med")
-for (cx, r, m), v in sorted(ac.items()):
-    g = [x[1] for x in v if x[1] is not None]; d = [x[0] for x in v if x[0] is not None]
-    print(";".join(map(str, ("caixa" if cx else "skin", r, m, len(v), round(100 * median(x[2] for x in v)),
-          round(100 * sum(1 for x in v if x[0] is not None and x[0] < 30) / len(v), 1),
-          round(100 * len(d) / len(v), 1), round(median(g), 1) if g else None,
-          round(100 * sum(1 for x in g if x > 0) / len(g)) if g else None, median(d) if d else None))))
+        hoje = h30[-1]
+        ano = "recente" if len(arr) - a < 500 else "antigo"
+        tip = min(median(h30), median(h90))
+        for r, t in (("tipico30/1.15", median(h30) / 1.15), ("prudente/1.15", min(tip, hoje) / 1.15),
+                     ("prudente/1.15/1.05", min(tip, hoje) / 1.15 / 1.05), ("hoje+fila(-2%)", hoje * .98)):
+            dia = next((i for i, x in enumerate(arr[a:a + 91]) if x and x <= t), None)
+            volta = None
+            if dia is not None:
+                volta = [next((True for x in arr[a + dia + 8:a + dia + 8 + h] if x and x >= t * 1.15), False) for h in (30, 90, 180)]
+            ja = sum(1 for x in h90 if x <= t)
+            ac.setdefault((caixa, ano, r), []).append((dia, volta, ja))
+print("PASSADO", round(time.time() - T0), "s")
+print("tipo;periodo;regra;casos;atendida90%;recupera30%;90%;180%;atendida se ja tocou em 90d%;se nunca tocou%")
+for k, v in sorted(ac.items()):
+    ok = [x[1] for x in v if x[1]]
+    s = [x for x in v if x[2]]; n = [x for x in v if not x[2]]
+    pc = lambda q, tot: round(100 * q / tot, 1) if tot else None
+    print(";".join(map(str, ("caixa" if k[0] else "skin", k[1], k[2], len(v), pc(len(ok), len(v)),
+          *[pc(sum(x[h] for x in ok), len(ok)) for h in range(3)],
+          pc(sum(x[0] is not None for x in s), len(s)), pc(sum(x[0] is not None for x in n), len(n))))))
+
+# 1b) O salto recente é real? Vendas (dólar), listagem e histórico, dia a dia.
+from lodout import cotacoes, fonte_skinstrack
+print("cotacao", cotacoes.ler())
+for n in ("CS20 Case", "Danger Zone Case", "Fracture Case", "AK-47 | Uncharted (Minimal Wear)"):
+    vd = {d: (round(m, 3), q) for d, m, q in f.vendas(n)[-34:]}
+    ld = {p["time"]: 0 for p in []}
+    sd = f.series_diarias("2026-11-28").get(n) or []
+    h = {}
+    for p in server._historico_do_item(n):
+        ts = server.variacao._ts(p.get("ts"))
+        if ts and ts > time.time() - 32 * 86400:
+            h.setdefault(time.strftime("%m-%d", time.gmtime(ts)), []).append((round(p["price"], 2), p.get("source") or p.get("fonte")))
+    sk = {time.strftime("%m-%d", time.gmtime(p[0])): round(p[1], 2) for p in fonte_skinstrack.serie(n)[-32:]}
+    print("ITEM", n, "| preco", res[n].get("price"))
+    print(" vendas", vd); print(" diaria", [(str(p["time"])[:16], round(p["price_median"], 3)) for p in sd][-14:])
+    print(" historico", h); print(" listagem", sk)
 
 # 2) Hoje: as 20 linhas do Ranking e um resumo de todos com fila.
 rk = [i["name"] for i in notas_historico.ranking_consistente(7)["itens"]][:20]
