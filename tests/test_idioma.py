@@ -87,7 +87,8 @@ def test_paginas_de_texto_em_ingles(client):
         "/glossario": "The site's terms, in a few words.",
         "/sobre": "What it is, who it is for and who runs it.",
         "/como-usar": "Four steps.",
-        "/privacidade": "<code>pref_idioma</code>: the chosen language",
+        "/privacidade": "We use cookies to keep you signed in",
+        "/cookies": "The site language.",
     }
     for url, texto in esperado.items():
         body = _en(client, url).data.decode()

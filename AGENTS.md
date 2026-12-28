@@ -907,6 +907,18 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   da CNIL. NÃO ligue o código à conta, não o use para mais nada e não tire o
   aviso nem a recusa. O número nunca sai do `/admin`; quem está logado no
   admin não conta.
+- **Política de cookies (28/12, pedido do usuário: ver outros sites de skins e
+  aplicar; `/cookies`, `tests/test_cookies.py`).** Lidos em 28/12: Skinport
+  (aceitar tudo / recusar os não essenciais), CS.MONEY (gerenciar / aceitar),
+  DashSkins (só "Got it"), Tradeit e Swap.gg (página própria por tipo, com
+  duração), e o guia de cookies da ANPD (recusa fácil no 1º aviso, tipos
+  explicados, política em português). O aviso aparece na 1ª visita, antes da
+  contagem, e fica até a resposta; dois botões de mesmo peso. A contagem segue
+  ligada por padrão (interesse legítimo para medir audiência, previsto no
+  guia): por isso o botão é "Entendi", e não "Aceitar". Cookie novo no código:
+  entra em `/cookies` com a data. Cookie de anúncio ou de outra empresa mudaria
+  a regra: só com o "sim" da pessoa antes. O rodapé não ganhou o link (lista
+  enxuta, decisão do usuário): chega-se pelo aviso e pela Privacidade.
 - **Robô fora dos links das lojas (28/12, pedido do usuário;
   `afiliados.clique_de_pessoa`, `templates/ir_loja.html`,
   `tests/test_afiliados.py`).** Os 116.972 cliques de 05 a 28/12 eram quase

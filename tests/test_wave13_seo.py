@@ -41,6 +41,7 @@ def test_home_declara_searchaction_da_busca(client):
 @pytest.mark.parametrize("rota, nome", [
     ("/faq", "Perguntas frequentes"), ("/glossario", "Glossário"),
     ("/como-usar", "Como usar"), ("/privacidade", "Privacidade"),
+    ("/cookies", "Política de cookies"),
     ("/changelog", "Mudanças"), ("/api", "API"), ("/comparar", "Comparar itens"),
 ])
 def test_paginas_editoriais_tem_breadcrumb(client, rota, nome):
@@ -155,7 +156,7 @@ def test_sitemap_do_catalogo_respeita_o_teto(catalogo_isolado, monkeypatch):
 _NOME_DIFICIL = 'Sticker | "Aspas" & Cia <Holo>'
 
 _PAGINAS = ["/", "/ranking", "/metodo", "/sobre", "/status", "/novidades", "/faq",
-            "/glossario", "/como-usar", "/privacidade", "/changelog", "/api", "/comparar"]
+            "/glossario", "/como-usar", "/privacidade", "/cookies", "/changelog", "/api", "/comparar"]
 
 
 @pytest.fixture

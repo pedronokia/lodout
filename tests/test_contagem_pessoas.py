@@ -75,10 +75,11 @@ def test_recusar_vale_ate_a_pessoa_mudar_de_ideia(client):
         "/api/visita", json={"contar": False}, headers=NAV).headers["Set-Cookie"]
     assert "Set-Cookie" not in client.post("/api/visita", json={}, headers=NAV).headers
     assert visits.pessoas_reais()["mes_atual"]["pessoas"] == 0
-    assert "Voltar a contar" in client.get("/privacidade").get_data(as_text=True)
+    assert "Voltar a contar" in client.get("/cookies").get_data(as_text=True)
     client.post("/api/visita", json={"contar": True}, headers=NAV)
     assert visits.pessoas_reais()["mes_atual"]["pessoas"] == 1
-    assert "Não contar este navegador" in client.get("/privacidade").get_data(as_text=True)
+    assert "Não contar este navegador" in client.get("/cookies").get_data(as_text=True).split("<main")[1].split("</main>")[0]
+    assert "Voltar a contar" not in client.get("/cookies").get_data(as_text=True)
 
 
 def test_robo_outro_site_e_admin_nao_contam(client):
@@ -95,7 +96,7 @@ def test_robo_outro_site_e_admin_nao_contam(client):
 
 
 def test_abrir_paginas_nao_cria_o_cookie(client):
-    for rota in ("/", "/mercado", "/privacidade"):
+    for rota in ("/", "/mercado", "/privacidade", "/cookies"):
         assert "lodout_visita" not in str(client.get(rota, headers=NAV).headers)
 
 
@@ -105,12 +106,12 @@ def test_so_conta_com_tempo_e_gesto_e_o_aviso_tem_recusa(client):
         assert trecho in js
     html = client.get("/").get_data(as_text=True)
     modelo = html.split('<template id="aviso-contagem">')[1].split("</template>")[0]
-    assert 'data-contar="nao"' in modelo and "/privacidade" in modelo
+    assert 'data-contar="nao"' in modelo and "/cookies" in modelo
     assert "botao-primario" not in modelo
 
 
-def test_privacidade_explica_o_cookie(client):
-    html = client.get("/privacidade").get_data(as_text=True)
+def test_politica_explica_o_cookie(client):
+    html = client.get("/cookies").get_data(as_text=True)
     assert "lodout_visita" in html and "13 meses" in html
     assert "Não é ligado à sua conta" in html
     assert "Sem cookie de rastreamento" not in html

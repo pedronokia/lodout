@@ -4,7 +4,7 @@
 // O cookie é do servidor (httponly); aqui ficam só o dia contado e a escolha.
 (function () {
   if (!window.fetch || !window.localStorage) return;
-  var DIA = "lodout_contado_dia", ESCOLHA = "lodout_contagem", VISTO = "lodout_contagem_aviso";
+  var DIA = "lodout_contado_dia", ESCOLHA = "lodout_contagem";
   var MINIMO_MS = 10000;
 
   function ler(loja, chave) { try { return loja.getItem(chave); } catch (e) { return null; } }
@@ -23,7 +23,7 @@
     }).then(function (r) { return r.ok; }).catch(function () { return false; });
   }
 
-  // Botões do aviso e da página de Privacidade.
+  // Botões do aviso e da página de cookies.
   var bloco = document.querySelector("[data-contagem-escolha]");
   if (bloco) bloco.hidden = false;
   document.addEventListener("click", function (ev) {
@@ -48,12 +48,12 @@
 
   if (navigator.webdriver || ler(localStorage, ESCOLHA) === "nao") return;
 
-  function avisar() {
-    if (ler(localStorage, ESCOLHA) || ler(sessionStorage, VISTO)) return;
-    var modelo = document.getElementById("aviso-contagem");
-    if (!modelo || !modelo.content) return;
-    gravar(sessionStorage, VISTO, "1");
-    document.body.appendChild(modelo.content.cloneNode(true));
+  // O aviso vem antes da contagem e fica até a pessoa responder. Entra logo
+  // depois do atalho "Pular para o conteúdo", para o teclado achar cedo.
+  var modelo = document.getElementById("aviso-contagem");
+  if (!ler(localStorage, ESCOLHA) && !bloco && modelo && modelo.content) {
+    var pular = document.querySelector(".link-pular-conteudo");
+    document.body.insertBefore(modelo.content.cloneNode(true), pular ? pular.nextSibling : null);
   }
 
   var visivel = 0, desde = null, mexeu = false, pronto = false, relogio = null;
@@ -64,7 +64,6 @@
     pronto = true;
     clearTimeout(relogio);
     SINAIS.forEach(function (s) { window.removeEventListener(s, sinal); });
-    avisar();
     if (ler(localStorage, DIA) === hoje()) return;
     enviar({}).then(function (ok) { if (ok) gravar(localStorage, DIA, hoje()); });
   }

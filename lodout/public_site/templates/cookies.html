@@ -1,0 +1,104 @@
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t('Política de cookies') }} — Lodout</title>
+  <meta name="description" content="Quais cookies o Lodout usa, para que servem, quanto duram e como recusar.">
+  <meta property="og:title" content="Política de cookies — Lodout">
+  <meta property="og:description" content="Quais cookies o Lodout usa, para que servem, quanto duram e como recusar.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta name="twitter:title" content="Política de cookies — Lodout">
+  <meta name="twitter:description" content="Quais cookies o Lodout usa, para que servem, quanto duram e como recusar.">
+  <meta property="og:locale" content="pt_BR">
+  <link rel="canonical" href="{{ request.base_url }}">
+  {% include "partials/_head_pwa.html" %}
+  <link rel="alternate" type="application/rss+xml" title="Lodout — Preços e notas" href="{{ url_for('feed') }}">
+  {% include "partials/_styles.html" %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Lodout", "item": {{ request.url_root|tojson }}},
+      {"@type": "ListItem", "position": 2, "name": "Política de cookies", "item": {{ request.base_url|tojson }}}
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-texto pagina-leitura">
+    {% include "partials/_aviso_idioma.html" %}
+    <header class="cabecalho-pagina">
+      <h1 class="titulo-pagina">{{ t('Política de cookies') }}</h1>
+      <p class="descricao-pagina">{{ t('Atualizada em 28 de dezembro de 2026.') }}</p>
+    </header>
+    {# 28/12 (pedido do usuário, a partir das políticas de outros sites de
+       skins): cookies por tipo, com para que serve e duração. Mudou um cookie
+       no código? Mude aqui e a data (tests/test_cookies.py confere os nomes). #}
+    <p>{{ t('Cookie é um arquivo pequeno que o site guarda no seu navegador. No Lodout, nenhum é de anúncio nem de outra empresa.') }}</p>
+
+    {% macro cookie(nome, texto, duracao) %}
+      <li><code>{{ nome }}</code><span>{{ texto }}</span><span class="cookies-duracao">{{ duracao }}</span></li>
+    {% endmacro %}
+    <section class="cookies-grupo" aria-labelledby="cookies-necessarios">
+      <h2 class="secao-titulo" id="cookies-necessarios">{{ t('Necessários') }}</h2>
+      <p class="cookies-estado">{{ t('Sempre ligados.') }}</p>
+      <ul>
+        {{ cookie('session', t('Mantém você conectado e protege os formulários. Só ao entrar com a Steam.'), t('Até 30 dias')) }}
+      </ul>
+    </section>
+
+    <section class="cookies-grupo" aria-labelledby="cookies-preferencias">
+      <h2 class="secao-titulo" id="cookies-preferencias">{{ t('Preferências') }}</h2>
+      <p class="cookies-estado">{{ t('Só existem se você escolher.') }}</p>
+      <ul>
+        {{ cookie('pref_idioma', t('O idioma do site.'), t('1 ano')) }}
+        {{ cookie('pref_moeda', t('A moeda dos preços. Voltar para o real apaga o cookie.'), t('1 ano')) }}
+        {{ cookie('pref_ordenar', t('A ordem da lista de itens.'), t('1 ano')) }}
+        {{ cookie('pref_ver', t('Lista em cartões ou em linhas.'), t('1 ano')) }}
+      </ul>
+    </section>
+
+    <section class="cookies-grupo" id="contagem" aria-labelledby="cookies-contagem">
+      <h2 class="secao-titulo" id="cookies-contagem">{{ t('Contagem de visitas') }}</h2>
+      {% set recusou = request.cookies.get('lodout_visita') == 'nao' %}
+      <p class="cookies-estado">{{ t('Recusada neste navegador.') if recusou else t('Ligada, mas você pode recusar.') }}</p>
+      <ul>
+        {{ cookie('lodout_visita', t('Um código aleatório que conta quantas pessoas usam o site e quantas voltam. Só existe depois de 10 segundos de uso.'), t('Até 13 meses')) }}
+      </ul>
+      <p>{{ t('Não é ligado à sua conta nem repassado. No servidor, o código fica embaralhado e é apagado na virada do mês. Se você recusar, o cookie guarda só a sua recusa.') }}</p>
+      {# O botão só aparece com JavaScript: sem ele a contagem nem existe. #}
+      <p data-contagem-escolha hidden>
+        {% if recusou %}
+        <button type="button" class="botao-contorno" data-contar="sim">{{ t('Voltar a contar') }}</button>
+        {% else %}
+        <button type="button" class="botao-contorno" data-contar="nao">{{ t('Não contar este navegador') }}</button>
+        {% endif %}
+      </p>
+    </section>
+
+    <h2 class="secao-titulo">{{ t('Guardado só no seu navegador') }}</h2>
+    <p>{{ t('Favoritos sem login, comparação, buscas salvas, alertas locais e a sua resposta ao aviso de cookies. Não são cookies e não vão para o servidor sozinhos.') }}</p>
+
+    <h2 class="secao-titulo">{{ t('Outros sites') }}</h2>
+    <p>{{ t('Ao abrir a Steam ou uma loja por um link daqui, valem os cookies e as regras de lá.') }}</p>
+
+    <h2 class="secao-titulo">{{ t('Como apagar') }}</h2>
+    <p>{{ t('Apague ou bloqueie cookies nas configurações do navegador. O site continua abrindo; só o login precisa de cookie.') }}</p>
+    <p>{{ th('Veja também a <a href="{v1}">Privacidade</a>. Dúvida: <a href="mailto:{v2}">{v2}</a>.', v1=url_for('privacidade'), v2="contato@lodout.com") }}</p>
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+</body>
+</html>

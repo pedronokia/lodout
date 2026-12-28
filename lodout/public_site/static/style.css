@@ -39834,7 +39834,7 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   }
 }
 
-/* Aviso do cookie de contagem (28/12): faixa pequena no canto, sem travar a
+/* Aviso de cookies (28/12): cartão pequeno no canto, sem travar a
    página; os dois botões têm o mesmo peso (recusar é tão fácil quanto aceitar). */
 html body:not(#_) .aviso-contagem {
   position: fixed; z-index: 60; right: 20px; bottom: 20px;
@@ -39842,12 +39842,30 @@ html body:not(#_) .aviso-contagem {
   border: 1px solid var(--fio); border-radius: var(--raio);
   background: var(--cartao-alto); color: var(--text); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
+html body:not(#_) .aviso-contagem h2 { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text-bright); }
 html body:not(#_) .aviso-contagem p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; }
 html body:not(#_) .aviso-contagem a { color: var(--text-bright); text-decoration: underline; text-underline-offset: 3px; }
 html body:not(#_) .aviso-contagem-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 html body:not(#_) .aviso-contagem button { min-height: 44px; justify-content: center; }
 @media screen and (max-width: 640px) {
   html body:not(#_) .aviso-contagem { right: 16px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+}
+@media print { html body:not(#_) .aviso-contagem { display: none; } }
+
+/* Página /cookies: um bloco por tipo; nome, para que serve e duração. */
+html body:not(#_):not(#_) main .cookies-grupo { margin-top: 32px; padding-top: 0; border-top: 0; }
+html body:not(#_) .cookies-grupo code { justify-self: start; }
+html body:not(#_) .cookies-grupo .secao-titulo { margin: 0; }
+html body:not(#_) .cookies-grupo .cookies-estado { margin: 4px 0 12px; font-size: var(--fs-sm); color: var(--text-muted); }
+html body:not(#_) .cookies-grupo ul { margin: 0 0 16px; padding: 0; list-style: none; border-top: 1px solid var(--fio); }
+html body:not(#_) .cookies-grupo li {
+  display: grid; grid-template-columns: 9rem minmax(0, 1fr) 7rem; gap: 4px 16px; align-items: baseline;
+  margin: 0; padding: 12px 0; border-bottom: 1px solid var(--fio);
+}
+html body:not(#_) .cookies-grupo .cookies-duracao { font-size: var(--fs-sm); color: var(--text-muted); text-align: right; }
+@media screen and (max-width: 640px) {
+  html body:not(#_) .cookies-grupo li { grid-template-columns: minmax(0, 1fr) auto; }
+  html body:not(#_) .cookies-grupo li > span:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
 }
 html body:not(#_) [data-contagem-escolha]:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 

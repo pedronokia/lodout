@@ -1,13 +1,14 @@
 {%- set _sep = "," if idioma == "en" else "." -%}
 {% from "partials/_icons.html" import icone %}
-{# Aviso do cookie de contagem (28/12): o contagem.js copia daqui na hora de
-   contar; quem não é contado (robô, sem JavaScript) nunca o vê. #}
+{# Aviso de cookies (28/12): o contagem.js copia daqui na 1ª visita e ele fica
+   até a pessoa responder; sem JavaScript não há contagem nem aviso. #}
 <template id="aviso-contagem">
-  <section class="aviso-contagem" aria-label="{{ t('Aviso sobre cookie') }}">
-    <p>{{ t('Usamos um cookie só para contar visitas. Nada de anúncio.') }} <a href="{{ url_for('privacidade') }}#contagem">{{ t('Saiba mais') }}</a></p>
+  <section class="aviso-contagem" aria-labelledby="aviso-cookies-titulo">
+    <h2 id="aviso-cookies-titulo">Cookies</h2>
+    <p>{{ t('Usamos cookies para o site funcionar e para contar visitas. Nenhum é de anúncio. Se não quiser ser contado, toque em “Não contar”.') }} <a href="{{ url_for('cookies') }}">{{ t('Política de cookies') }}</a></p>
     <div class="aviso-contagem-botoes">
       <button type="button" class="botao-contorno" data-contar="nao">{{ t('Não contar') }}</button>
-      <button type="button" class="botao-contorno" data-contar="ok">{{ t('Tudo bem') }}</button>
+      <button type="button" class="botao-contorno" data-contar="ok">{{ t('Entendi') }}</button>
     </div>
   </section>
 </template>

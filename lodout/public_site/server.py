@@ -2892,7 +2892,7 @@ def create_app() -> Flask:
     @rate_limit.rate_limited(rate_limit.API_MAX_HITS, rate_limit.API_WINDOW_S)
     def sitemap():
         base = request.url_root.rstrip("/")
-        paginas = ["/", "/privacidade", "/status", "/changelog", "/api",
+        paginas = ["/", "/privacidade", "/cookies", "/status", "/changelog", "/api",
                   "/ranking", "/novidades", "/metodo", "/sobre", "/termos", "/transparencia", "/faq",
                   "/glossario", "/como-usar", "/guias", "/caixas", "/capsulas", "/calculadora",
                   "/trade-up", "/mercado",
@@ -3031,6 +3031,10 @@ def create_app() -> Flask:
     @app.route("/privacidade")
     def privacidade():
         return render_template("privacidade.html")
+
+    @app.route("/cookies")
+    def cookies():
+        return render_template("cookies.html")
 
     @app.route("/changelog")
     def changelog_page():
