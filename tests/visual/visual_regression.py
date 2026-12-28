@@ -352,7 +352,7 @@ def _semear_catalogo(data_dir: Path) -> None:
         ], agora=AGORA_FIXO - 3600)
         # Imagens das altas e quedas da home (28/12); itens que já têm nota.
         catalogo.gravar(conn, "Rifles", [
-            {"hash_name": n, "price": 5.0, "listings": 500,
+            {"hash_name": n, "price": None, "listings": 500,  # sem preço: não mexe na cotação
              "name_color": "d32ce6", "icon": ICONE_A if i % 2 == 0 else ICONE_B}
             for i, n in enumerate(_MOV_ALTAS + _MOV_QUEDAS)], agora=AGORA_FIXO - 3600)
     finally:
