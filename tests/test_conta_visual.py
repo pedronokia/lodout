@@ -92,3 +92,17 @@ def test_novidades_vazias_ficam_numa_linha(client):
     html = client.get("/conta/favoritos").get_data(as_text=True)
     assert "fav-mudou-vazio" in html
     assert '<h2 class="visualmente-oculto" id="novidades-titulo">' in html
+
+
+def test_linha_da_raridade_e_reta():
+    # Pedido do usuário (28/12): os cantos de baixo arredondados faziam a
+    # linha colorida subir nas pontas.
+    from pathlib import Path
+    from lodout.public_site import server
+    css = (Path(server.__file__).parent / "static" / "style.css").read_text("utf-8")
+    regra = css.split("/* 44. Linha da raridade")[1].split("}")[0]
+    for classe in (".conta-insp-palco", ".cartao-item-imagem", ".podio-palco",
+                   ".icone-item-quadro-com-imagem", ".item-veja-imagem"):
+        assert classe in regra
+    assert "border-bottom-left-radius: 0" in regra
+    assert "border-bottom-right-radius: 0" in regra

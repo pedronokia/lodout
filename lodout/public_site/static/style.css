@@ -40053,3 +40053,10 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_) {
     & .linha-watchlist .encomenda-linha { gap: 2px 6px; }
   }
 }
+
+/* 44. Linha da raridade sempre reta (28/12, pedido do usuário): os cantos de
+   baixo da imagem são retos, senão a linha sobe nas pontas. */
+html body:not(#_):not(#_):not(#_):not(#_) :is(.conta-insp-palco, .cartao-top-imagem, .icone-item-quadro-com-imagem, .linha-container-imagem, .cartao-item-imagem, .cartao-item-imagem-link, .podio-palco, .item-veja-imagem, .skins-coleta-img) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}

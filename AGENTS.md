@@ -325,6 +325,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   `fonte_csmarket.uteis_no_ciclo` (dado da fonte de menos de 24 h), e fonte
   externa só encerra cedo se o resto da lista também não tem dado
   (`scan_engine._fonte_tem_dado`).
+  **Volta em menos de 20 h (28/12, corrigido).** A coleta antecipada pela volta
+  da fonte pulou 275 de 288 itens: a regra das 20 h olhava a hora da consulta,
+  e não a do dado. `_precisa_buscar`: no ciclo completo, dado parado
+  (`_UTIL_H`) consultado há 3 h ou mais é buscado de novo.
   **`available: false` é atraso, não falta de anúncio (24/12, ok do
   usuário).** A API marca assim todo item que o mercado não atualiza há 6 h
   e manda o corpo completo; o código jogava isso fora (07, 22 e 24/12
@@ -1005,6 +1009,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   que isso perde para a camada 40). Cada item da lista traz "Vender por"
   (`[data-tile-venda]`, atualizado junto com o valor pago). As bordas Cobalto e
   Safira têm azul próprio: com `var(--accent)` ficaram douradas.
+  Seção "44.": a linha da raridade é reta em todo o site (pedido do usuário):
+  imagem com essa linha não arredonda os cantos de baixo.
   3ª rodada (28/12): seção "43.", mesma regra dos quatro `:not(#_)`. Favoritos:
   o Discord fica depois da lista e o aviso vazio de novidades é uma linha só.
   Nome de item na conta usa `|titulo_com_desgaste` (desgaste na linha de baixo).

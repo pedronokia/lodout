@@ -70,6 +70,9 @@ _SONDA_FRESCO_H = 12.0
 # (24/12, ok do usuário). É a mesma régua dos dois freios e da reserva; a
 # volta antecipada (`sondar_volta`) segue pedindo dado de `_SONDA_FRESCO_H`.
 _UTIL_H = 24.0
+# Dado parado consultado há menos que isto não é pago de novo (a coleta que
+# recomeça depois de um restart, por exemplo).
+_REBUSCA_MIN_H = 3.0
 # 2º freio (22/12): a fonte pode parar só em parte. Em 22/12, das 287
 # listagens guardadas, 35 tinham preço e 252 vinham `available: false`
 # (dado de 1 a 3 dias atrás); como 1 das 5 sondas veio fresca, o ciclo pagou
@@ -624,6 +627,18 @@ def _renovar_historicos_cedo(nomes: "list[str]", agora: float) -> int:
     return feitos
 
 
+def _precisa_buscar(lst: "dict | None", agora: float, renova_h: float,
+                    ciclo: bool) -> bool:
+    """A listagem guardada venceu? No ciclo completo vale também a hora do
+    DADO: em 28/12 a fonte voltou 19 h depois da coleta anterior, que tinha
+    guardado dado parado, e a regra das 20 h pulou 275 dos 288 itens."""
+    idade_s = agora - float((lst or {}).get("busca_ts") or 0)
+    if idade_s >= renova_h * 3600:
+        return True
+    return (ciclo and idade_s >= _REBUSCA_MIN_H * 3600
+            and not listagem_fresca(lst, agora, _UTIL_H))
+
+
 def preparar(nomes: "list[str]", agora: "float | None" = None,
              gastar: bool = True, renovar_h: "float | None" = None,
              com_historico: bool = True,
@@ -667,7 +682,8 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
         for nome in nomes:
             if orcamento <= 0:
                 break
-            if agora - float((listagens.get(nome) or {}).get("busca_ts") or 0) >= renova * 3600:
+            if _precisa_buscar(listagens.get(nome), agora, renova,
+                               ciclo=renovar_h is None):
                 status, lst = buscar_listagem(nome)
                 time.sleep(_PAUSA_S)
                 if status == 429:

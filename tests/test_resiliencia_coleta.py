@@ -493,3 +493,39 @@ def test_lojas_deixam_consultas_para_os_faltantes(dados, monkeypatch):
     res = pl.atualizar_pela_api([f"I{i}" for i in range(2000)])
     assert len(gastos) == res["consultas"] == 1706 - 180
     assert pl.orcamento(3906 - len(gastos), 3) == 180 == 3 * worker._FALTANTES_MAX
+
+
+# ── Volta da fonte menos de 20 h depois da coleta (28/12) ────────────
+
+@pytest.mark.parametrize("consulta_h,dado_h,busca", [
+    (19, 35, True),    # 28/12: dado parado, guardado 19 h antes
+    (19, 20, False),   # dado ainda útil: não paga de novo
+    (2, 35, False),    # acabou de ser consultado (restart no meio)
+    (21, 22, True),    # a regra de sempre
+])
+def test_ciclo_busca_de_novo_o_dado_parado(dados, monkeypatch, consulta_h, dado_h, busca):
+    agora = time.time()
+    nomes = [f"I{i}" for i in range(40)]
+    velho = _lst(agora - consulta_h * 3600, ts=agora - dado_h * 3600)
+    fc._gravar_json(fc._arq_listagens(), {n: velho for n in nomes})
+    pedidos = []
+    monkeypatch.setattr(fc, "buscar_listagem",
+                        lambda n: (pedidos.append(n), (200, _lst(agora)))[1])
+    monkeypatch.setattr(fc, "buscar_vendas", lambda *a, **k: (200, None))
+    monkeypatch.setattr(fc, "creditos_restantes", lambda: 5000)
+    ctx = fc.preparar(nomes, agora)
+    assert len(pedidos) == (40 if busca else 0)
+    if busca:
+        assert fc.do_dia(ctx, nomes) == 40
+
+
+def test_rodada_rapida_mantem_a_propria_janela(dados, monkeypatch):
+    agora = time.time()
+    fc._gravar_json(fc._arq_listagens(),
+                    {"A": _lst(agora - 4 * 3600, ts=agora - 40 * 3600)})
+    pedidos = []
+    monkeypatch.setattr(fc, "buscar_listagem",
+                        lambda n: (pedidos.append(n), (200, _lst(agora)))[1])
+    monkeypatch.setattr(fc, "creditos_restantes", lambda: 5000)
+    fc.preparar(["A"], agora, renovar_h=5.0, com_historico=False)
+    assert pedidos == []
