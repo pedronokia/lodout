@@ -472,6 +472,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   duas linhas). Não há bloco "o que
   tende a subir": só depois das leituras de 31/12 e 14/01, com sinais que passarem
   no teste e com o ok dele.
+- **Menos rolagem no celular (28/12, "mais melhorias visuais";
+  `tests/test_faixas_celular.py`).** Seção "45." do `style.css` (quatro
+  `:not(#_)`): até 640 px, atalhos, abas, ordenação e anos de Caixas e Cápsulas
+  e os termos do Glossário correm de lado, com o fim esmaecido. A barra da
+  lista da home é uma linha só: a legenda das cores vira três bolinhas (nunca
+  "?" sozinho; o texto segue no HTML). Confira em 320, 360 e 390. Guias: 4
+  colunas a partir de 1200 px. Itens "sem imagem" numa captura feita em
+  sequência são o limite de acessos do `/icone/`, e não falta de dado.
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:

@@ -96,7 +96,7 @@ def test_paginas_de_texto_em_ingles(client):
         assert texto in body.replace("&#39;", "'"), url
         assert "only in Portuguese" not in body, url
     for url, texto in {
-        "/status": "Price collection, including when it fails.",
+        "/status": "Latest price collections",
         "/novidades": "Counter-Strike 2 news",
         "/comparar": "Compare items",
         "/api": "The same list as the home page, in JSON.",

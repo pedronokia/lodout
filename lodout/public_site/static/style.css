@@ -40078,3 +40078,63 @@ html body:not(#_):not(#_):not(#_):not(#_) :is(.conta-insp-palco, .cartao-top-ima
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }
+
+/* 45. Menos rolagem no celular (28/12): faixas que não cabem correm de lado,
+   em vez de empilhar; e o fim da faixa some aos poucos para mostrar que há mais. */
+html body:not(#_):not(#_):not(#_):not(#_) {
+  @media screen and (min-width: 1200px) {
+    & main.pagina-guias .guias-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media screen and (max-width: 640px) {
+    & :is(main.pagina-caixas .guia-meta-barra, .caixas-abas, .caixas-ordenar, .caixas-anos-barra, .indice-glossario) {
+      flex-flow: row nowrap;
+      justify-content: flex-start;
+      margin-inline: -16px;
+      padding: 4px 40px 4px 16px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    }
+    & :is(main.pagina-caixas .guia-meta-barra, .caixas-abas, .caixas-ordenar, .caixas-anos-barra, .indice-glossario) > * { flex: none; width: auto; white-space: nowrap; }
+    & main.pagina-caixas .guia-meta-barra { gap: 20px; margin-top: 4px; }
+    & main.pagina-caixas .guia-meta-barra .guias-atualizacao { order: 9; }
+    & .caixas-anos-barra a, & .caixas-anos-barra button { min-height: 36px; }
+    & .indice-glossario { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; gap: 8px; }
+    & .indice-glossario a { justify-content: center; text-align: center; }
+
+    & .calc-campos-dupla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    & .calc-campos-dupla .calc-campo { justify-content: flex-end; }
+
+    & .tradeup-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+    & .tradeup-numero { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 12px 6px; border: 0; }
+    & .tradeup-numero + .tradeup-numero { border-left: 1px solid var(--fio); }
+    & .tradeup-numero dt { font-size: var(--fs-2xs); }
+    & .tradeup-numero dd { font-size: var(--fs-lg); white-space: nowrap; }
+    & .ranking-controles .seletor-periodo a { min-height: 40px; }
+    & .caixas-resumo { border-bottom: 1px solid var(--fio); }
+    & .caixas-resumo > * { border-bottom: 0; }
+
+    & .ordenar-vitrine-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* A barra da lista numa linha só: a legenda das cores fica só com três cores */
+    & .barra-visao { flex-wrap: nowrap; gap: 6px; }
+    & .barra-visao .barra-atalhos-lista { flex: none; gap: 6px; margin-left: auto; }
+    & .barra-visao .barra-acao-pill { padding-inline: 10px; }
+    & .barra-visao .popover-legenda { flex: none; width: auto; margin: 0; }
+    & .barra-visao .popover-legenda-toggle { position: relative; width: 44px; padding: 0; overflow: hidden; white-space: nowrap; text-indent: -999px; }
+    & .barra-visao .popover-legenda-toggle .icone-ui { display: none; }
+    & .barra-visao .popover-legenda-toggle::before {
+      content: ""; position: absolute; inset: 0; width: 24px; height: 7px; margin: auto;
+      background: radial-gradient(circle at 3.5px 50%, #4b69ff 3px, transparent 3.5px), radial-gradient(circle at 12px 50%, #d32ce6 3px, transparent 3.5px), radial-gradient(circle at 20.5px 50%, #e4ae39 3px, transparent 3.5px);
+    }
+    @media screen and (max-width: 379px) {
+      & .barra-visao #botao-favoritos-barra { gap: 0; justify-content: center; min-width: 44px; }
+      & .barra-visao #botao-favoritos-barra > span:not(.barra-acao-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    }
+    @media screen and (max-width: 339px) {
+      & .barra-visao, & .barra-visao .barra-atalhos-lista { gap: 4px; }
+      & .barra-visao .seletor-ordenar a { min-width: 0; padding-inline: 10px; }
+    }
+  }
+  & .comparar-vazio-bloco { padding-inline: 0; text-align: left; }
+}

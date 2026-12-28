@@ -240,7 +240,6 @@ TEXTOS: "dict[str, str]" = {
     "Histórico de preço de {nome}": "Price history of {nome}",
     "Histórico de preço": "Price history",
     # ---- home, item e ranking (textos fixos)
-    'A coleta de preços, inclusive quando falha.': 'Price collection, including when it fails.',
     'Item ainda sem nome público': 'Item without a public name yet',
     'Cápsula ainda sem nome público': 'Capsule without a public name yet',
     'Pacote de lembrança ainda sem nome público': 'Souvenir package without a public name yet',
@@ -847,7 +846,6 @@ TEXTOS: "dict[str, str]" = {
     # ---- Ranking page ----
     "Dados públicos da Steam": "Public Steam data",
     # ---- Status page ----
-    "A coleta de preços, inclusive quando falha.": "Price collection, including when it fails.",
     "Transparência": "Transparency",
     "Preços atrasados": "Prices delayed",
     "Preços em dia": "Prices up to date",
@@ -864,7 +862,6 @@ TEXTOS: "dict[str, str]" = {
     "Ver análise do item": "View item analysis",
     "Por onde começar": "Where to start",
     # ---- Status page ----
-    "A coleta de preços, inclusive quando falha.": "Price collection, including when it fails.",
     "Transparência": "Transparency",
     "Preços atrasados": "Prices delayed",
     "Preços em dia": "Prices up to date",
@@ -880,7 +877,6 @@ TEXTOS: "dict[str, str]" = {
     "Por onde começar": "Where to start",
     "Veja o ranking, abra um item e entenda os fatores por trás da nota.": "See the ranking, open an item, and understand the factors behind the score.",
     # ---- Status page ----
-    "A coleta de preços, inclusive quando falha.": "Price collection, including when it fails.",
     "Transparência": "Transparency",
     "Preços atrasados": "Prices delayed",
     "Preços em dia": "Prices up to date",
