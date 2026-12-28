@@ -1329,7 +1329,11 @@ def create_app() -> Flask:
         top_skins: list = []
         top_caixas: list = []
         mais_skins: list = []
-        if (home_entrada and ordenar == "nota" and dedup_ativo
+        mercado_7d = _mercado_na_home() if home_entrada else None
+        # 28/12 (ideia do dono: o Top 20 confundia): com altas e quedas de
+        # dado recente, elas abrem a home e o Top 20 não aparece.
+        if (home_entrada and not (mercado_7d and mercado_7d["listas"])
+                and ordenar == "nota" and dedup_ativo
                 and ver != "lista" and todos):
             top_hoje = todos[:_LIMIT_CANDIDATOS]
             # Top em dois grupos (22/12, pedido do dono: "não passar impressão
@@ -1355,7 +1359,7 @@ def create_app() -> Flask:
             candidatos=candidatos_pagina,
             destaque_hero=destaque_hero,
             destaque_var_7d=destaque_var_7d,
-            mercado_7d=_mercado_na_home(),
+            mercado_7d=mercado_7d,
             top_hoje=top_hoje,
             top_skins=top_skins,
             top_pela_media=bool(top_hoje) and top_estavel.ordenar(
@@ -6423,13 +6427,32 @@ def _dia_do_mercado(dia: int) -> str:
     return fmt.dia_mes_br(dia * 86400 + 43200)
 
 
+# Altas e quedas na abertura da home (28/12): quantas, e o mínimo para mostrar.
+_MOV_N = 5
+_MOV_MIN = 3
+
+
 def _mercado_na_home() -> "dict | None":
-    """A linha "Mercado em 7 dias" da home; None sem dado recente."""
+    """O bloco "Mercado em 7 dias" da home; None sem dado recente. Só lê o
+    resumo já calculado, o mesmo da página Mercado."""
     dados = mercado.resumo()
     p = ((dados or {}).get("periodos") or {}).get("7")
     if not p or not mercado.recente(dados):
         return None
-    return {"pct": p["pct"], "subiram_pct": round(p["subiram"] * 100 / p["n"])}
+    saida = {"pct": p["pct"], "subiram": p["subiram"], "cairam": p["cairam"],
+             "subiram_pct": round(p["subiram"] * 100 / p["n"]),
+             "cairam_pct": round(p["cairam"] * 100 / p["n"]), "listas": []}
+    if min(len(p["altas"]), len(p["quedas"])) < _MOV_MIN:
+        return saida  # sem lista que preste: fica a linha e o Top 20
+    metas = catalogo.metadados([i["name"] for c in ("altas", "quedas")
+                                for i in p[c][:_MOV_N]])
+    for chave in ("altas", "quedas"):
+        itens = [{**i, "icon": (metas.get(i["name"]) or {}).get("icon"),
+                  "price": i["preco"]} for i in p[chave][:_MOV_N]]
+        _enriquecer_formatacao(itens)
+        _enriquecer_com_icone(itens)
+        saida["listas"].append((chave, itens))
+    return saida
 
 
 def _amostra_do_guia(itens: "list[dict]", ja_mostrados: "set[str]", n: int = 3) -> "list[dict]":

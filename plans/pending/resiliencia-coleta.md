@@ -716,3 +716,5 @@ de histórico testada por esta mesma prova.
 - **Preparado em 28/12 (desligado):** `top_estavel.py`, média de 5 dias, ordem só
   das 20 primeiras vagas. Falta: rodar `simular-top-estavel` de novo em 31/12 e a
   escolha do usuário entre ela, a nota estável, as duas ou nenhuma.
+- **Se a home com altas e quedas (28/12) for ao ar:** o bloco Top 20 some dali; a
+  frase "Ordem pela nota média" precisa ir para a lista "Com nota".

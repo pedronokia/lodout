@@ -444,6 +444,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   um aviso só ("Tudo funcionando"), sem "Sistema operacional". O rodapé não
   ganhou o link (a lista enxuta de 11/12 é decisão dele, protegida por teste):
   no celular entra-se pela home e por `/guias`.
+- **Altas e quedas na abertura da home (28/12, ideia do usuário: "a home ficou
+  bem confusa com esse top20"; `partials/_home_movimento.html`,
+  `tests/test_home_movimento.py`).** O Top 20 saía partido em dois grupos (skins
+  a partir da posição 7). No lugar: variação do mercado em 7 dias, 5 que mais
+  subiram e 5 que mais caíram (3 no celular), e a chamada para o Ranking. Mesmos
+  números de `/mercado` (`server._mercado_na_home`, só leitura). Fica "não é
+  previsão". Sem dado de até 3 dias, ou com menos de 3 itens de um lado, volta o
+  Top 20. É mudança de PREÇO; as mudanças de NOTA seguem fora da home (21/11).
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:

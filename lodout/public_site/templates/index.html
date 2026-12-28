@@ -392,7 +392,9 @@
         {% endif %}
       </div>
     </header>
-    {% if home_entrada and mercado_7d %}
+    {% if home_entrada and mercado_7d and mercado_7d.listas %}
+    {% include "partials/_home_movimento.html" %}
+    {% elif home_entrada and mercado_7d %}
     <a class="home-mercado" href="{{ url_for('mercado_page') }}">
       <span class="home-mercado-rotulo">{{ t('Mercado em 7 dias') }}</span>
       {{ variacao(mercado_7d.pct, 7) }}
