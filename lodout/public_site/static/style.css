@@ -40127,6 +40127,9 @@ html body:not(#_):not(#_):not(#_):not(#_) {
       content: ""; position: absolute; inset: 0; width: 24px; height: 7px; margin: auto;
       background: radial-gradient(circle at 3.5px 50%, #4b69ff 3px, transparent 3.5px), radial-gradient(circle at 12px 50%, #d32ce6 3px, transparent 3.5px), radial-gradient(circle at 20.5px 50%, #e4ae39 3px, transparent 3.5px);
     }
+    /* Com número no botão (filtro ligado ou favoritos), "Favoritos" vira só a estrela */
+    & .barra-visao:has(.barra-acao-badge:not([hidden])) #botao-favoritos-barra > span:not(.barra-acao-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    & .barra-visao:has(.barra-acao-badge:not([hidden])) .barra-acao-pill { gap: 6px; padding-inline: 8px; }
     @media screen and (max-width: 379px) {
       & .barra-visao #botao-favoritos-barra { gap: 0; justify-content: center; min-width: 44px; }
       & .barra-visao #botao-favoritos-barra > span:not(.barra-acao-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -40134,6 +40137,7 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     @media screen and (max-width: 339px) {
       & .barra-visao, & .barra-visao .barra-atalhos-lista { gap: 4px; }
       & .barra-visao .seletor-ordenar a { min-width: 0; padding-inline: 10px; }
+      & .barra-visao #botao-filtros-barra:has(.barra-acao-badge) .icone-ui { display: none; }
     }
   }
   & .comparar-vazio-bloco { padding-inline: 0; text-align: left; }
