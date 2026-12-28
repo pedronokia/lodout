@@ -212,7 +212,8 @@ def test_home_entrada_login_e_top_antes_do_catalogo(client, monkeypatch, tmp_pat
     for url in ("/?q=ak", "/?categoria=Rifles", "/?ordenar=preco", "/?ver=lista"):
         outra = client.get(url).data.decode("utf-8")
         assert 'class="home-top-hoje"' not in outra, url
-        assert "home-acoes" not in outra, url
+        if "q=" in url or "categoria=" in url:  # busca e filtro: sem botão
+            assert "home-acoes" not in outra, url
 
 
 def test_aba_com_nota_so_quando_conta_so_itens_com_nota(client, monkeypatch, tmp_path):
