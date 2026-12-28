@@ -11,13 +11,13 @@ ENTRADAS = [
         "data": "2026-12-28",
         "titulo": "O mercado em primeiro lugar",
         "itens": [
-            "Página inicial: os botões do topo agora levam às altas e quedas de preço e ao Ranking.",
+            "Página inicial: o topo ficou com um botão só, o de entrar com a Steam, e o foco são as altas e quedas de preço.",
             "Celular: \"Mercado\" entrou na barra de baixo.",
             "\"Avaliar inventário\" e as calculadoras continuam no site, agora só no rodapé.",
         ],
         "titulo_en": "The market comes first",
         "itens_en": [
-            "Home page: the top buttons now lead to price gains and drops and to the Ranking.",
+            "Home page: the top now has a single button, to sign in with Steam, and the focus is on price gains and drops.",
             "Mobile: \"Market\" is now in the bottom bar.",
             "\"Evaluate inventory\" and the calculators are still on the site, now only in the footer.",
         ],

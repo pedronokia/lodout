@@ -369,12 +369,11 @@
         <div class="home-abertura-texto">
           <h1 class="home-tese-titulo">{{ th('Antes de comprar uma skin de <span class="sem-quebra">Counter-Strike 2</span>, entenda <span class="titulo-destaque">o preço dela</span>') }}</h1>
           <p class="home-tese-texto">{{ th('Nota explicada para cada skin: preço, histórico e o porquê, sem promessa de lucro.') }}</p>
-          {% if home_mov %}
-          {# O foco é o mercado (28/12, pedido do dono): inventário e
-             calculadora ficam no rodapé. Dourado só na ação principal. #}
+          {% if home_entrada and not session.steamid %}
+          {# Um botão só, o de login (28/12, pedido do dono). Mercado e Ranking
+             estão no menu; inventário e calculadora, no rodapé. #}
           <div class="acoes-principais home-acoes home-acoes-topo">
-            <a class="botao-primario" href="{{ url_for('mercado_page') }}">{{ t('Ver altas e quedas') }}</a>
-            <a class="botao-contorno" href="{{ url_for('ranking_page') }}">{{ t('Ver ranking') }}</a>
+            <a class="botao-primario" href="{{ url_for('account.entrar') }}">{{ icone("steam") }}{{ t('Entrar com Steam') }}</a>
           </div>
           {% endif %}
         </div>
@@ -394,11 +393,6 @@
           </span>
         </a>
         {% endif %}
-        {% if not home_entrada %}
-        <div class="acoes-principais home-acoes">
-          <a class="botao-primario" href="{{ url_for('mercado_page') }}">{{ t('Ver altas e quedas') }}</a>
-        </div>
-        {% endif %}
       </div>
     </header>
     {% if home_mov %}
@@ -410,23 +404,6 @@
       <span class="home-mercado-texto">{{ t('{pct}% dos itens subiram', pct=mercado_7d.subiram_pct) }}</span>
       <span class="home-mercado-ver"><span>{{ t('Ver o mercado') }}</span> <span aria-hidden="true">→</span></span>
     </a>
-    {% endif %}
-    {% if home_entrada and not home_mov %}
-    {# Sem as altas e quedas do dia, os dois caminhos principais aparecem
-       aqui, antes do Top 20 e do catálogo (28/12: Ranking e Mercado no lugar
-       do inventário e da calculadora). Dourado só no principal. #}
-    <section class="acoes-principais home-acoes home-ferramentas" aria-label="{{ t('Comece por aqui') }}">
-      <article class="home-ferramenta">
-        <h2 class="home-ferramenta-titulo">Ranking</h2>
-        <p class="home-ferramenta-texto">{{ t('As skins que se mantêm com nota boa ao longo dos dias.') }}</p>
-        <a class="botao-primario" href="{{ url_for('ranking_page') }}">{{ t('Ver ranking') }}</a>
-      </article>
-      <article class="home-ferramenta">
-        <h2 class="home-ferramenta-titulo">{{ t('Mercado') }}</h2>
-        <p class="home-ferramenta-texto">{{ t('O que subiu e o que caiu de preço.') }}</p>
-        <a class="botao-contorno" href="{{ url_for('mercado_page') }}">{{ t('Ver altas e quedas') }} <span aria-hidden="true">→</span></a>
-      </article>
-    </section>
     {% endif %}
     {% include "partials/_aviso_reserva.html" %}
 

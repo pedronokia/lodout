@@ -71,11 +71,11 @@ def test_so_a_porcentagem_sem_grafico(abrir):
 
 
 def test_foco_no_mercado_no_topo_e_lista_com_titulo(abrir):
-    """28/12 (pedido do dono): os botões do topo levam ao mercado e ao
-    Ranking; inventário e calculadora ficam só no rodapé."""
+    """28/12 (pedido do dono): "apenas um botão, o de login".
+    Mercado e Ranking estão no menu; inventário e calculadora ficam só no rodapé."""
     home = abrir()
     topo = home[home.index("home-acoes-topo"):home.index('class="home-mov"')]
-    assert 'class="botao-primario" href="/mercado"' in topo and 'class="botao-contorno" href="/ranking"' in topo
+    assert topo.count('class="botao-') == 1 and 'class="botao-primario" href="/entrar"' in topo
     antes_do_rodape, rodape = home.split("<footer", 1)
     for href in ('href="/avaliar"', 'href="/trade-up"'):
         assert href not in antes_do_rodape and href in rodape

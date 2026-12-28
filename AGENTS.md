@@ -459,8 +459,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Tablet (641 a 1099 px): a skin em destaque fica ao lado do título (duas colunas).
 - **Foco no mercado (28/12, pedido do usuário: "quem entra quer ver o que
   valorizou e desvalorizou"; o inventário e a calculadora "não são a parte mais
-  importante").** Home: "Ver altas e quedas" (dourado) e "Ver ranking" no lugar de
-  "Avaliar inventário" e da calculadora. "Avaliar" saiu do topo e da barra de
+  importante").** Home: um botão só, "Entrar com Steam" (dourado; some com a conta
+  aberta), no lugar de "Avaliar inventário" e da calculadora ("apenas um botão, o de
+  login"); busca e filtros ficam sem botão no topo. "Avaliar" saiu do topo e da barra de
   baixo (no celular entrou Mercado, ícone `mercado`); as páginas seguem no rodapé
   e no FAQ. Substitui os pedidos de 11/12 e 22/12 sobre o destaque delas. FAQ e
   Status seguem fora do topo de 881 a 1099 px (com a conta aberta ele quebraria em
