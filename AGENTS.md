@@ -876,6 +876,17 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   da CNIL. NÃO ligue o código à conta, não o use para mais nada e não tire o
   aviso nem a recusa. O número nunca sai do `/admin`; quem está logado no
   admin não conta.
+- **Robô fora dos links das lojas (28/12, pedido do usuário;
+  `afiliados.clique_de_pessoa`, `templates/ir_loja.html`,
+  `tests/test_afiliados.py`).** Os 116.972 cliques de 05 a 28/12 eram quase
+  todos de robô (4 lojas com o mesmo total), e cada um chegava à loja com o
+  código de afiliado. Agora `/ir/<slug>` só segue direto com os sinais de
+  clique do navegador (`Sec-Fetch-*`); o Safari não manda `Sec-Fetch-User`
+  (MDN, lido em 28/12), então não o exija dele. O resto vê "Continuar para a
+  loja" (POST). O CSP `form-action 'self'` proíbe o POST redirecionar para
+  fora: ele responde uma página com `meta refresh`. Contagem nova em
+  `afiliados_cliques_pessoas.json`; a antiga fica guardada. No `/admin`,
+  muitos cliques pelo botão = o bloqueio está pegando gente.
 - Ações destrutivas pedem confirmação antes de enviar a requisição.
 - A busca da home (`/?q=`) mostra primeiro os itens com nota (por nota) e depois
   o bloco do catálogo ("sem nota ainda"). Com busca e sem a escolha de ordenar

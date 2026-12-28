@@ -170,7 +170,7 @@ def _sem_historico_de_notas_nem_online_de_outro_teste():
     # nota leem este arquivo.
     (paths.DATA_DIR / "csmarket" / "reserva.json").unlink(missing_ok=True)
     # Cotações da troca de moeda (07/12).
-    for nome in ("afiliados_cliques.json", "afiliados_cliques.json.lock", "cotacoes.json"):
+    for nome in ("afiliados_cliques_pessoas.json", "afiliados_cliques_pessoas.json.lock", "cotacoes.json"):
         p = paths.DATA_DIR / nome
         if p.exists():
             p.unlink()

@@ -1017,7 +1017,7 @@ def create_app() -> Flask:
         guardar IP."""
         if (request.method == "GET" and resp.status_code == 200
                 and resp.mimetype == "text/html"
-                and not request.path.startswith("/admin")):
+                and not request.path.startswith(("/admin", "/ir/"))):
             try:
                 visits.registrar_unico(request.remote_addr,
                                        request.headers.get("User-Agent"))
@@ -1675,19 +1675,35 @@ def create_app() -> Flask:
             ref_buff163=_referencia_buff163(name, item.get("price")),
         ), na_conta)
 
-    @app.route("/ir/<slug>")
+    @app.route("/ir/<slug>", methods=["GET", "POST"])
     @rate_limit.rate_limited(rate_limit.API_MAX_HITS, rate_limit.API_WINDOW_S)
     def ir_parceiro(slug: str):
         """Redireciona para uma loja parceira ativa e conta o clique de forma
         anônima. Allowlist fechada em `afiliados.PARCEIROS`: slug desconhecido
-        ou sem código configurado responde 404 (sem open redirect)."""
+        ou sem código configurado responde 404 (sem open redirect).
+
+        Só o clique com cara de pessoa segue direto
+        (`afiliados.clique_de_pessoa`, 28/12). O resto vê a página com o
+        botão, que envia um POST: ninguém fica sem saída, e o robô que só
+        abre links para ali. O POST não pode redirecionar para fora (CSP
+        `form-action 'self'`), então ele responde uma página que abre a loja."""
         item_name = request.args.get("item", "")
         destino = afiliados.destino_parceiro(slug, item_name)
         if destino is None:
             return render_template("404.html"), 404
-        if request.method == "GET":
-            afiliados.registrar_clique(slug, item_name)
-        resp = redirect(destino, code=302)
+        pelo_botao = (request.method == "POST" and request.headers.get(
+            "Sec-Fetch-Site", "same-origin") == "same-origin")
+        if pelo_botao or (request.method == "GET"
+                          and afiliados.clique_de_pessoa(request.headers)):
+            afiliados.registrar_clique(slug, item_name, pelo_botao=pelo_botao)
+            resp = (make_response(render_template(
+                        "ir_loja.html", loja=afiliados.nome_da_loja(slug), destino=destino))
+                    if pelo_botao else redirect(destino, code=302))
+        else:
+            if request.method == "GET":
+                afiliados.registrar_barrado()
+            resp = make_response(render_template(
+                "ir_loja.html", loja=afiliados.nome_da_loja(slug), destino=None))
         resp.headers["X-Robots-Tag"] = "noindex, nofollow"
         resp.headers["Cache-Control"] = "no-store"
         resp.headers["Referrer-Policy"] = "no-referrer"

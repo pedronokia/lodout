@@ -12,6 +12,13 @@ from lodout import scan_store
 from lodout.public_site import afiliados, catalogo, server
 
 
+CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"
+IPHONE = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 "
+          "Version/18.0 Mobile/15E148 Safari/604.1")
+CLIQUE = {"User-Agent": CHROME, "Sec-Fetch-Site": "same-origin",
+          "Sec-Fetch-Mode": "navigate", "Sec-Fetch-User": "?1"}
+
+
 @pytest.fixture
 def _sem_env_afiliados(monkeypatch):
     for spec in afiliados.PARCEIROS:
@@ -237,7 +244,7 @@ def test_rota_ir_parceiro_redireciona_conta_clique_e_nega_inativo(
 
     # Ativo -> 302 com cabeçalhos de privacidade/SEO e +1 clique
     monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout_tr")
-    r_ok = client.get("/ir/tradeit?item=AK-47%20%7C%20Redline%20%28Field-Tested%29")
+    r_ok = client.get("/ir/tradeit?item=AK-47%20%7C%20Redline%20%28Field-Tested%29", headers=CLIQUE)
     assert r_ok.status_code == 302
     assert r_ok.headers["X-Robots-Tag"] == "noindex, nofollow"
     assert r_ok.headers["Cache-Control"] == "no-store"
@@ -248,7 +255,7 @@ def test_rota_ir_parceiro_redireciona_conta_clique_e_nega_inativo(
 
     # HEAD não soma clique duplicado
     r_head = client.head("/ir/tradeit?item=AK-47%20%7C%20Redline%20%28Field-Tested%29")
-    assert r_head.status_code == 302
+    assert r_head.status_code == 200 and "Location" not in r_head.headers
 
     res = afiliados.resumo_admin()
     assert res["total"] == 1
@@ -272,7 +279,7 @@ def test_admin_exibe_secao_de_parceiros_e_cliques(monkeypatch, _sem_env_afiliado
     c = app.test_client()
 
     # Dispara 1 clique antes de abrir o admin
-    assert c.get("/ir/tradeit?item=AWP%20%7C%20Redline%20%28Field-Tested%29").status_code == 302
+    assert c.get("/ir/tradeit?item=AWP%20%7C%20Redline%20%28Field-Tested%29", headers=CLIQUE).status_code == 302
 
     r_login = c.post("/admin/login", data={"senha": "segredo-teste"})
     assert r_login.status_code == 302
@@ -353,7 +360,51 @@ def test_keydrop_aceita_url_ou_codigo_e_redireciona_sem_param_item(
     assert "Key-Drop" in body
     assert "/ir/keydrop?item=" in body
 
-    r = client.get("/ir/keydrop?item=AK-47%20%7C%20Redline%20%28Field-Tested%29")
+    r = client.get("/ir/keydrop?item=AK-47%20%7C%20Redline%20%28Field-Tested%29", headers=CLIQUE)
     assert r.status_code == 302
     assert r.headers["Location"] == "https://kd.link/?code=SO_CODIGO"
     assert afiliados.resumo_admin()["por_parceiro"] == [("Key-Drop", 1)]
+
+
+def test_so_clique_de_pessoa_vai_direto():
+    """28/12: 116.972 cliques eram quase todos de robô."""
+    sem = lambda d, *k: {a: b for a, b in d.items() if a not in k}
+    assert afiliados.clique_de_pessoa(CLIQUE)
+    # Safari não manda Sec-Fetch-User (MDN, lido em 28/12).
+    assert afiliados.clique_de_pessoa({**sem(CLIQUE, "Sec-Fetch-User"), "User-Agent": IPHONE})
+    assert not afiliados.clique_de_pessoa(sem(CLIQUE, "Sec-Fetch-User"))
+    assert not afiliados.clique_de_pessoa({"User-Agent": CHROME})
+    assert not afiliados.clique_de_pessoa({**CLIQUE, "Sec-Fetch-Site": "none"})
+    assert not afiliados.clique_de_pessoa({**CLIQUE, "User-Agent": "Mozilla/5.0 (compatible; bingbot/2.0)"})
+
+
+def test_robo_para_no_botao_e_pessoa_segue_por_ele(client, monkeypatch):
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout_tr")
+    url = "/ir/tradeit?item=AK-47%20%7C%20Redline%20%28Field-Tested%29"
+    r = client.get(url, headers={"User-Agent": CHROME})
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200 and r.headers["X-Robots-Tag"] == "noindex, nofollow"
+    assert "Continuar para a loja" in html and "<form method=\"post\">" in html
+    # Nada do endereço da loja nem do código para o robô achar.
+    assert "tradeit.gg" not in html and "lodout_tr" not in html
+    assert afiliados.resumo_admin()["total"] == 0
+
+    ok = client.post(url, headers={"User-Agent": CHROME})
+    corpo = ok.get_data(as_text=True)
+    assert ok.status_code == 200 and "http-equiv=\"refresh\"" in corpo
+    assert "tradeit.gg" in corpo and "aff=lodout_tr" in corpo
+    res = afiliados.resumo_admin()
+    assert (res["total"], res["pelo_botao"], res["barrados"]) == (1, 1, 1)
+
+    fora = client.post(url, headers={"User-Agent": CHROME, "Sec-Fetch-Site": "cross-site"})
+    assert "tradeit.gg" not in fora.get_data(as_text=True)
+    assert afiliados.resumo_admin()["total"] == 1
+
+
+def test_pagina_do_botao_em_ingles_e_fora_da_contagem_de_acessos(client, monkeypatch):
+    from lodout.public_site import visits
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "x")
+    monkeypatch.setattr(visits, "registrar_unico", lambda *a, **k: pytest.fail("contou robô"))
+    client.set_cookie("pref_idioma", "en")
+    html = client.get("/ir/tradeit", headers={"User-Agent": CHROME}).get_data(as_text=True)
+    assert "Continue to the store" in html and "only in Portuguese" not in html

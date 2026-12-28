@@ -1,0 +1,50 @@
+{% from "partials/_icons.html" import icone %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t('Ir para a loja') }} — Lodout</title>
+  <meta name="robots" content="noindex, nofollow">
+  {% if destino %}<meta http-equiv="refresh" content="0;url={{ destino }}">{% endif %}
+  <meta name="theme-color" content="#07090D">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ static_v('favicon-32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ static_v('favicon-16.png') }}">
+  {% include "partials/_styles.html" %}
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-texto">
+    {# 28/12: parada para quem não chegou por um clique reconhecido (robô,
+       navegador antigo). O botão é um POST de propósito; o link da loja só
+       aparece depois dele. Ver `ir_parceiro`. #}
+    <header class="cabecalho-pagina">
+      {% if destino %}
+      <h1 class="titulo-pagina">{{ t('Abrindo {loja}', loja=loja) }}</h1>
+      <p class="descricao-pagina">{{ t('Se não abrir sozinha, use o link abaixo.') }}</p>
+      {% else %}
+      <h1 class="titulo-pagina">{{ t('Você vai para {loja}', loja=loja) }}</h1>
+      <p class="descricao-pagina">{{ t('A loja abre fora do Lodout. Ela é parceira: se você comprar, podemos receber uma comissão, sem custo a mais para você.') }}</p>
+      {% endif %}
+    </header>
+    <div class="acoes-erro">
+      {% if destino %}
+      <a class="botao-primario" href="{{ destino }}" rel="sponsored noopener noreferrer">{{ t('Abrir a loja') }}</a>
+      {% else %}
+      <form method="post"><button type="submit" class="botao-primario">{{ t('Continuar para a loja') }}</button></form>
+      {% endif %}
+      <a class="acao-texto" href="{{ url_for('index') }}">{{ t('Ir para a página inicial') }}</a>
+    </div>
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+</body>
+</html>

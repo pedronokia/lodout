@@ -171,12 +171,13 @@
     {% endif %}
 
     <h2 class="secao-titulo" id="parceiros">Cliques em lojas parceiras</h2>
-    <p>Contagem anônima dos cliques de saída nas páginas de itens. Só aparecem no site as lojas com código configurado no ambiente.</p>
+    <p>Cliques de pessoas, contados do zero desde 28/12/2026. Os de antes (116.972) eram quase todos de robô e não entram. Só aparecem no site as lojas com código configurado no ambiente.</p>
     {% if afiliados_info and afiliados_info.ativos %}
     <p><strong>Lojas ativas:</strong> {% for p in afiliados_info.ativos %}{{ p.nome }}{% if p.cupom %} (cupom <code>{{ p.cupom }}</code>){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
     {% else %}
     <p class="status status-vazio">Nenhuma loja parceira ativa. Configure no GitHub (Settings → Secrets and variables → Actions) alguma das variáveis: {% for env_nome in afiliados_info.envs_disponiveis %}<code>{{ env_nome }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
     {% endif %}
+    <p>Pararam na página do botão: {{ "{:,}".format(afiliados_info.barrados)|replace(",", ".") }}. Destes, apertaram o botão e foram à loja: {{ "{:,}".format(afiliados_info.pelo_botao)|replace(",", ".") }}. Se muitos apertarem, o bloqueio está pegando gente.</p>
     {% if afiliados_info and afiliados_info.total %}
     <ul>
       <li><strong>Total de cliques:</strong> {{ afiliados_info.total }} ({{ afiliados_info.ultimos_7d }} nos últimos 7 dias · {{ afiliados_info.ultimos_30d }} em 30 dias)</li>

@@ -7,7 +7,13 @@ definida, o bloco não é renderizado e a rota `/ir/<slug>` responde 404.
 O contador de cliques segue a mesma filosofia de `buscas.py` e `visits.py`:
 nenhum dado pessoal por visitante, apenas totais agregados por parceiro,
 por dia (últimos 90 dias) e por item (até 200 itens mais clicados), gravados
-com escrita atômica em `DATA_DIR/afiliados_cliques.json`.
+com escrita atômica em `DATA_DIR/afiliados_cliques_pessoas.json`.
+
+O arquivo antigo (`afiliados_cliques.json`, 05 a 28/12) fica guardado e não
+soma mais: os 116.972 cliques dele eram quase todos de robô (quatro lojas com
+o mesmo total e o item mais clicado com 25). Robô levado à loja com o código
+de afiliado parece clique falso, então `/ir/<slug>` só segue direto com
+`clique_de_pessoa`; o resto vê a página com o botão "Continuar para a loja".
 """
 from __future__ import annotations
 
@@ -22,6 +28,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 from lodout import _paths
 from lodout._ambiente import ambiente
 from lodout._paths import atomic_write_text, load_json_record
+from lodout.public_site import visits
 
 try:
     import fcntl
@@ -129,7 +136,27 @@ _PARCEIROS_POR_SLUG: dict[str, dict] = {p["slug"]: p for p in PARCEIROS}
 
 
 def _caminho_padrao() -> Path:
-    return Path(_paths.DATA_DIR) / "afiliados_cliques.json"
+    return Path(_paths.DATA_DIR) / "afiliados_cliques_pessoas.json"
+
+
+def clique_de_pessoa(cabecalhos) -> bool:
+    """True se o pedido tem os sinais que o navegador põe num clique em link
+    do próprio site. Nenhuma página consegue forjar os `Sec-Fetch-*`; um
+    programa consegue, mas o robô comum que só segue links não os manda.
+
+    Fonte (MDN browser-compat-data, lida em 28/12): Chrome 76+ e Firefox 90+
+    mandam `Sec-Fetch-Site` e `Sec-Fetch-User: ?1`; o Safari manda só o
+    primeiro (16.4+), e por isso não se exige o segundo dele (nem dos
+    navegadores do iPhone, que são Safari por dentro)."""
+    if (cabecalhos.get("Sec-Fetch-Site") != "same-origin"
+            or cabecalhos.get("Sec-Fetch-Mode") != "navigate"):
+        return False
+    ua = cabecalhos.get("User-Agent") or ""
+    if visits.eh_robo(ua):
+        return False
+    if cabecalhos.get("Sec-Fetch-User") == "?1":
+        return True
+    return "AppleWebKit" in ua and not re.search(r"Chrom(e|ium)/|Firefox/", ua)
 
 
 def _limpar_texto(valor: "str | None", limite: int) -> str:
@@ -201,6 +228,10 @@ def links_do_item(item_name: str) -> list[dict]:
     return ativos()
 
 
+def nome_da_loja(slug: str) -> str:
+    return _PARCEIROS_POR_SLUG[(slug or "").strip().lower()]["nome"]
+
+
 def destino_parceiro(slug: str, item_name: str = "") -> "str | None":
     """Monta a URL final de redirecionamento de um parceiro ativo.
 
@@ -253,7 +284,21 @@ def _carregar_dados(p: Path) -> dict:
         if isinstance(bruto.get("por_dia"), dict) else {},
         "por_item": dict(bruto.get("por_item") or {})
         if isinstance(bruto.get("por_item"), dict) else {},
+        "barrados": int(bruto.get("barrados", 0) or 0),
+        "pelo_botao": int(bruto.get("pelo_botao", 0) or 0),
     }
+
+
+def registrar_barrado(path: "Path | str | None" = None) -> None:
+    """Soma 1 pedido que parou na página do botão (só o total)."""
+    p = Path(path) if path is not None else _caminho_padrao()
+    with _lock_arquivo(p):
+        dados = _carregar_dados(p)
+        dados["barrados"] += 1
+        try:
+            atomic_write_text(p, json.dumps(dados, ensure_ascii=False))
+        except OSError:
+            pass
 
 
 def registrar_clique(
@@ -261,6 +306,7 @@ def registrar_clique(
     item_name: str = "",
     path: "Path | str | None" = None,
     hoje: "date | None" = None,
+    pelo_botao: bool = False,
 ) -> None:
     """Soma 1 clique anônimo para um parceiro conhecido."""
     slug_limpo = (slug or "").strip().lower()
@@ -272,6 +318,7 @@ def registrar_clique(
     with _lock_arquivo(p):
         dados = _carregar_dados(p)
         dados["total"] = int(dados["total"]) + 1
+        dados["pelo_botao"] += int(pelo_botao)
         dados["por_parceiro"][slug_limpo] = int(
             dados["por_parceiro"].get(slug_limpo, 0)
         ) + 1
@@ -343,4 +390,6 @@ def resumo_admin(
         "ultimos_30d": ultimos_30d,
         "por_parceiro": por_parceiro,
         "por_item": por_item,
+        "barrados": dados["barrados"],
+        "pelo_botao": dados["pelo_botao"],
     }
