@@ -19,6 +19,38 @@ def quant(v, q):
     return v[min(len(v) - 1, int(q * len(v)))] if v else 0
 
 
+# 0) Venda (28/12): anunciar por um preço tirado de 30 dias. Vendido = algum dia
+# em que METADE das vendas saiu por ele ou mais. "Ganho" = o valor contra vender
+# hoje; quem não vendeu em 90 dias fica com o preço do 90º dia.
+vd = {}
+for nome in fila:
+    v = {d: m for d, m, _q in f.vendas(nome) if m and m > 0}
+    if len(v) < 300:
+        continue
+    d0 = datetime.date.fromisoformat(max(v))
+    arr = [v.get((d0 - datetime.timedelta(days=i)).isoformat()) for i in range(1100)][::-1]
+    for a in range(100, len(arr) - 91, 14):
+        h30 = [x for x in arr[a - 30:a] if x]
+        fut = arr[a:a + 91]
+        if len(h30) < 15 or sum(1 for x in fut if x) < 45:
+            continue
+        hoje, m30 = h30[-1], median(h30)
+        fim = [x for x in fut if x][-1]
+        for r, t in (("mediana ou hoje", max(m30, hoje)), ("p75 ou hoje", max(quant(h30, .75), hoje)),
+                     ("maior de 30d", max(h30)), ("hoje", hoje)):
+            dia = next((i for i, x in enumerate(fut) if x and x >= t * .9999), None)
+            vd.setdefault((" | " not in nome, "recente" if len(arr) - a < 500 else "antigo",
+                           "hoje abaixo" if hoje < m30 * .98 else "hoje no tipico", r), []).append(
+                (dia, t / hoje - 1, (t if dia is not None else fim) / hoje - 1))
+print("VENDA tipo;periodo;situacao;regra;casos;vende7%;30%;90%;pede a mais% (mediana);ganho em 90d% (mediana);ganho medio%;piorou%")
+for k, x in sorted(vd.items()):
+    n = len(x)
+    pc = [round(100 * sum(1 for d, _t, _g in x if d is not None and d < h) / n, 1) for h in (7, 30, 91)]
+    print(";".join(map(str, ("caixa" if k[0] else "skin", *k[1:], n, *pc, round(100 * median(t for _d, t, _g in x), 1),
+          round(100 * median(g for _d, _t, g in x), 1), round(100 * sum(min(g, 2) for _d, _t, g in x) / n, 1),
+          round(100 * sum(1 for _d, _t, g in x if g < -.01) / n, 1)))))
+print("fim venda", round(time.time() - T0), "s", flush=True)
+
 # 1) Passado: âncoras semanais. Atendida = algum dia em que METADE das vendas
 # saiu por esse valor ou menos. Recupera = depois disso, algum dia a metade das
 # vendas saiu pelo preço que paga a encomenda e a taxa (ou mais).
