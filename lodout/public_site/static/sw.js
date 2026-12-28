@@ -37,6 +37,9 @@ self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") {
     return;
   }
+  // Link de loja: o navegador segue sozinho. Refeito aqui, o pedido perde o
+  // Sec-Fetch-User e quem já visitou o site cairia no botão (28/12).
+  if (new URL(event.request.url).pathname.indexOf("/ir/") === 0) return;
   // Navegação de página: sempre a rede; sem rede, a página "Sem internet".
   if (event.request.mode === "navigate") {
     event.respondWith(

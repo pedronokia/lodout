@@ -156,6 +156,10 @@ def clique_de_pessoa(cabecalhos) -> bool:
         return False
     if cabecalhos.get("Sec-Fetch-User") == "?1":
         return True
+    # Clique refeito pelo service worker antigo do próprio site (visto no
+    # Chromium em 28/12): sem o User e com `Sec-Fetch-Dest: empty`.
+    if cabecalhos.get("Sec-Fetch-Dest") == "empty":
+        return True
     return "AppleWebKit" in ua and not re.search(r"Chrom(e|ium)/|Firefox/", ua)
 
 

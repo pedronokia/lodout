@@ -882,7 +882,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   todos de robô (4 lojas com o mesmo total), e cada um chegava à loja com o
   código de afiliado. Agora `/ir/<slug>` só segue direto com os sinais de
   clique do navegador (`Sec-Fetch-*`); o Safari não manda `Sec-Fetch-User`
-  (MDN, lido em 28/12), então não o exija dele. O resto vê "Continuar para a
+  (MDN, lido em 28/12), então não o exija dele. O `sw.js` não toca em `/ir/`:
+  refeito por ele, o pedido perde esse sinal. O resto vê "Continuar para a
   loja" (POST). O CSP `form-action 'self'` proíbe o POST redirecionar para
   fora: ele responde uma página com `meta refresh`. Contagem nova em
   `afiliados_cliques_pessoas.json`; a antiga fica guardada. No `/admin`,

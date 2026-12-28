@@ -373,9 +373,17 @@ def test_so_clique_de_pessoa_vai_direto():
     # Safari não manda Sec-Fetch-User (MDN, lido em 28/12).
     assert afiliados.clique_de_pessoa({**sem(CLIQUE, "Sec-Fetch-User"), "User-Agent": IPHONE})
     assert not afiliados.clique_de_pessoa(sem(CLIQUE, "Sec-Fetch-User"))
+    # Quem já visitou: o service worker refaz o pedido e apaga o User.
+    assert afiliados.clique_de_pessoa({**sem(CLIQUE, "Sec-Fetch-User"), "Sec-Fetch-Dest": "empty"})
+    assert not afiliados.clique_de_pessoa({**sem(CLIQUE, "Sec-Fetch-User"), "Sec-Fetch-Dest": "document"})
     assert not afiliados.clique_de_pessoa({"User-Agent": CHROME})
     assert not afiliados.clique_de_pessoa({**CLIQUE, "Sec-Fetch-Site": "none"})
     assert not afiliados.clique_de_pessoa({**CLIQUE, "User-Agent": "Mozilla/5.0 (compatible; bingbot/2.0)"})
+
+
+def test_service_worker_nao_mexe_nos_links_das_lojas(client):
+    sw = client.get("/sw.js").get_data(as_text=True)
+    assert 0 < sw.index('indexOf("/ir/") === 0') < sw.index('mode === "navigate"')
 
 
 def test_robo_para_no_botao_e_pessoa_segue_por_ele(client, monkeypatch):
