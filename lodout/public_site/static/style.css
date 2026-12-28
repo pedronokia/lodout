@@ -39765,6 +39765,12 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   /* Altas e quedas na abertura da home (28/12) */
   & .home-mov { margin-block: 8px 40px; padding-top: 28px; border-top: 1px solid var(--fio); }
   & .home-acoes-topo { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
+  /* Tablet (28/12): a skin fica ao lado do título; antes descia e sobrava vazio à esquerda */
+  @media screen and (min-width: 641px) and (max-width: 1099px) {
+    & .home-abertura-enxuta:has(> .home-abertura-skin) { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); column-gap: clamp(16px, 3vw, 32px); }
+    & .home-abertura-enxuta .home-abertura-skin { justify-self: center; width: 100%; margin: 0; padding-inline: 0; }
+    & .home-abertura-skin-cotacao { justify-content: center; }
+  }
   & .home-mov-topo { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 16px 56px; }
   & .home-lista-topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 12px; }
   & .home-mov ~ .status-coleta { margin-block: 0 28px; }
@@ -39815,6 +39821,12 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & .home-mov-lista li:first-child .home-mov-item { min-height: 148px; padding: 12px 16px; column-gap: 16px; }
     & .home-mov-lista li:first-child .home-mov-img { height: 116px; }
     & .home-mov-ranking { padding: 16px; }
+  }
+  /* Tablet estreito: a porcentagem grande saía do cartão */
+  @media screen and (min-width: 641px) and (max-width: 799px) {
+    & .home-mov-listas { column-gap: 24px; }
+    & .home-mov-lista li:first-child .home-mov-item { padding-inline: 16px; column-gap: 16px; }
+    & .home-mov-lista li:first-child .home-mov-var .var-preco { font-size: var(--fs-xl); }
   }
   @media screen and (max-width: 379px) {
     & .home-mov-lista li:first-child .home-mov-var .var-preco { font-size: var(--fs-xl); }

@@ -456,6 +456,7 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   novo com título e o atalho "Só skins" (filtro que já existia; a ordem não
   muda). O gráfico do mercado e a linha de preço de cada item foram mostrados e
   ele não gostou ("só com a %"): não recolocar na home.
+  Tablet (641 a 1099 px): a skin em destaque fica ao lado do título (duas colunas).
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:

@@ -77,3 +77,12 @@ def test_ferramentas_no_topo_e_lista_com_titulo(abrir):
     assert "home-ferramentas" not in home  # uma vez só na página
     assert home.count('id="todos-os-itens"') == 1
     assert 'href="/?so_skins=1"' in home[home.index('id="todos-os-itens"'):]
+
+
+def test_tablet_poe_a_skin_ao_lado_do_titulo():
+    """No tablet a skin em destaque descia e deixava um vazio à esquerda."""
+    from pathlib import Path
+    css = (Path(__file__).parents[1] / "lodout/public_site/static/style.css").read_text(encoding="utf-8")
+    bloco = css.split("/* Tablet (28/12)")[1][:700]
+    assert "(min-width: 641px) and (max-width: 1099px)" in bloco
+    assert "grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr)" in bloco
