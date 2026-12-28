@@ -665,6 +665,12 @@ jobs:
             from lodout import _paths
             from lodout.public_site import online
             print('com a página aberta agora:', online.contar())
+            if hasattr(visits, 'pessoas_reais'): print('pessoas de verdade:', visits.pessoas_reais())
+            from lodout.public_site import afiliados
+            ra = afiliados.resumo_admin()
+            print('cliques lojas:', {k: v for k, v in ra.items() if k not in ('ativos', 'envs_disponiveis')})
+            print('cliques por dia:', sorted(afiliados._carregar_dados(afiliados._caminho_padrao())['por_dia'].items())[-30:])
+            print('lojas ativas:', [x.get('nome') for x in ra['ativos']])
             def q(arq, sql, *v):
                 c = sqlite3.connect(f'file:{arq}?mode=ro', uri=True, timeout=5)
                 try: return c.execute(sql, v).fetchall()
