@@ -80,6 +80,7 @@
 #             último scan mantendo a hora da coleta. Itens da coleta base
 #             ficam iguais. Usado após o ajuste B do alerta de alta.
 #   logs    -> últimas 150 linhas do worker e (11/12) do web (só leitura).
+#   visitas -> (28/12) pessoas únicas e aberturas por dia; só leitura e só totais.
 #   saude   -> (05/12) o /api/health completo de antes (fonte, créditos,
 #             catálogo, rodadas do Top 20, backups), que saiu do ar público.
 #   chave-deploy -> (05/12, plano plans/pending/repo-privado.md) prepara a
@@ -97,7 +98,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas]
         required: true
 
 permissions:
@@ -646,6 +647,20 @@ jobs:
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
               sudo docker exec -u lodout "$W" python -m lodout.public_site.saude
+              exit 0
+            fi
+            if [ "$ACAO" = "visitas" ]; then
+              # Só leitura e só totais: nenhum IP, código, conta ou SteamID.
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E 'web' | head -1)
+              if [ -z "$W" ]; then echo "web não está rodando"; exit 1; fi
+              sudo docker exec -i -u lodout "$W" python - <<'PY'
+            from lodout.public_site import visits
+            print('pessoas únicas:', visits.pessoas_unicas())
+            print('aberturas da home por dia:', visits.serie_por_dia()[-14:])
+            print('total de aberturas da home:', visits.total())
+            print('voltaram em 7 dias:', visits.retornos_7d())
+            print('itens mais abertos em 7 dias:', visits.itens_mais_abertos(7, 5))
+            PY
               exit 0
             fi
             if [ "$ACAO" = "fechar-antigravity" ]; then
