@@ -70,10 +70,15 @@ def test_so_a_porcentagem_sem_grafico(abrir):
     assert "mercado-grafico" not in bloco and "sparkline" not in bloco
 
 
-def test_ferramentas_no_topo_e_lista_com_titulo(abrir):
+def test_foco_no_mercado_no_topo_e_lista_com_titulo(abrir):
+    """28/12 (pedido do dono): os botões do topo levam ao mercado e ao
+    Ranking; inventário e calculadora ficam só no rodapé."""
     home = abrir()
     topo = home[home.index("home-acoes-topo"):home.index('class="home-mov"')]
-    assert 'class="botao-primario" href="/avaliar"' in topo and 'href="/trade-up"' in topo
+    assert 'class="botao-primario" href="/mercado"' in topo and 'class="botao-contorno" href="/ranking"' in topo
+    antes_do_rodape, rodape = home.split("<footer", 1)
+    for href in ('href="/avaliar"', 'href="/trade-up"'):
+        assert href not in antes_do_rodape and href in rodape
     assert "home-ferramentas" not in home  # uma vez só na página
     assert home.count('id="todos-os-itens"') == 1
     assert 'href="/?so_skins=1"' in home[home.index('id="todos-os-itens"'):]

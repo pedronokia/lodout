@@ -457,6 +457,16 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   muda). O gráfico do mercado e a linha de preço de cada item foram mostrados e
   ele não gostou ("só com a %"): não recolocar na home.
   Tablet (641 a 1099 px): a skin em destaque fica ao lado do título (duas colunas).
+- **Foco no mercado (28/12, pedido do usuário: "quem entra quer ver o que
+  valorizou e desvalorizou"; o inventário e a calculadora "não são a parte mais
+  importante").** Home: "Ver altas e quedas" (dourado) e "Ver ranking" no lugar de
+  "Avaliar inventário" e da calculadora. "Avaliar" saiu do topo e da barra de
+  baixo (no celular entrou Mercado, ícone `mercado`); as páginas seguem no rodapé
+  e no FAQ. Substitui os pedidos de 11/12 e 22/12 sobre o destaque delas. FAQ e
+  Status seguem fora do topo de 881 a 1099 px (com a conta aberta ele quebraria em
+  duas linhas). Não há bloco "o que
+  tende a subir": só depois das leituras de 31/12 e 14/01, com sinais que passarem
+  no teste e com o ok dele.
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:

@@ -8,6 +8,21 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-28",
+        "titulo": "O mercado em primeiro lugar",
+        "itens": [
+            "Página inicial: os botões do topo agora levam às altas e quedas de preço e ao Ranking.",
+            "Celular: \"Mercado\" entrou na barra de baixo.",
+            "\"Avaliar inventário\" e as calculadoras continuam no site, agora só no rodapé.",
+        ],
+        "titulo_en": "The market comes first",
+        "itens_en": [
+            "Home page: the top buttons now lead to price gains and drops and to the Ranking.",
+            "Mobile: \"Market\" is now in the bottom bar.",
+            "\"Evaluate inventory\" and the calculators are still on the site, now only in the footer.",
+        ],
+    },
+    {
         "data": "2026-12-27",
         "titulo": "A busca entende apelidos",
         "itens": [

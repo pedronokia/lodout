@@ -189,8 +189,8 @@ def test_nenhum_nome_de_fornecedor_no_texto_do_site():
 
 def test_home_entrada_ferramentas_e_top_antes_do_catalogo(client, monkeypatch, tmp_path):
     """22/12 (pedido do dono): a home é página de entrada. Depois da
-    promessa vêm os dois cartões de ferramenta (Avaliar inventário e
-    Calculadora de trade-up, com botão direto), o Top de hoje e só então
+    promessa vêm os dois cartões de entrada (desde 28/12, a pedido dele,
+    Ranking e Mercado no lugar do inventário e da calculadora), o Top de hoje e só então
     "Todos os itens" com abas, ordenar e filtros."""
     _cenario(tmp_path, monkeypatch)
     body = client.get("/").data.decode("utf-8")
@@ -202,7 +202,7 @@ def test_home_entrada_ferramentas_e_top_antes_do_catalogo(client, monkeypatch, t
     i_vitrine = body.index('aria-label="Vitrine de itens"')
     assert i_promessa < i_ferr < i_top < i_todos < i_abas < i_vitrine
     ferr = body[i_ferr:i_top]
-    assert 'href="/avaliar"' in ferr and 'href="/trade-up"' in ferr
+    assert 'href="/ranking"' in ferr and 'href="/mercado"' in ferr
     assert ferr.count('class="botao-primario"') == 1
     top = body[i_top:i_todos]
     assert "Coleta completa de preços" in top

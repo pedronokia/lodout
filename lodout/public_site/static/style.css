@@ -39373,8 +39373,8 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & .home-mercado > span { white-space: nowrap; }
     & .home-mercado-ver > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
-  /* Com "Mercado", o menu passava para duas linhas nestas larguras; o FAQ
-     e o Status seguem no rodapé. */
+  /* Nestas larguras, com a conta aberta, o topo passava para duas linhas; o
+     FAQ e o Status seguem no rodapé. */
   @media (min-width: 641px) and (max-width: 690px), (min-width: 881px) and (max-width: 1099px) {
     & .nav-principal a[href$="/faq"] { display: none; }
   }

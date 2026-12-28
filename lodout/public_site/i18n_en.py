@@ -1247,6 +1247,9 @@ TEXTOS: "dict[str, str]" = {
     'os itens com nota mais alta e mais estável.': 'the items with the highest, steadiest scores.',
     # Reforma visual (12/12): rótulos de seção, faixa da nota, trade-up
     'Mercado': 'Market',
+    'Ver altas e quedas': 'See gains and drops',
+    'As skins que se mantêm com nota boa ao longo dos dias.': 'The skins that keep a good score day after day.',
+    'O que subiu e o que caiu de preço.': 'What went up and what went down in price.',
     'Ferramenta': 'Tool',
     'Jogo': 'Game',
     'forte': 'strong',

@@ -81,6 +81,9 @@ def test_navegacao_inferior_do_celular(client):
     assert 'href="/status"' in nav
     assert "icone-ui-inicio" in nav
     assert "icone-ui-ranking" in nav
+    # 28/12 (pedido do dono): Mercado no lugar de Avaliar.
+    assert 'href="/mercado"' in nav and "icone-ui-mercado" in nav
+    assert 'href="/avaliar"' not in body.split("<footer", 1)[0]
 
 
 def test_rodape_mostra_grade_por_categoria(client):
