@@ -39842,7 +39842,7 @@ html body:not(#_) .aviso-contagem {
   background: var(--cartao-alto); color: var(--text); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 html body:not(#_) .aviso-contagem p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; }
-html body:not(#_) .aviso-contagem a { color: var(--text-bright); }
+html body:not(#_) .aviso-contagem a { color: var(--text-bright); text-decoration: underline; text-underline-offset: 3px; }
 html body:not(#_) .aviso-contagem-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 html body:not(#_) .aviso-contagem button { min-height: 44px; justify-content: center; }
 @media screen and (max-width: 640px) {
