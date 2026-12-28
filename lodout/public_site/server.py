@@ -6432,32 +6432,6 @@ _MOV_N = 5
 _MOV_MIN = 3
 
 
-_MOV_LINHAS: dict = {"dia": None, "linhas": {}}
-
-
-def _linhas_do_movimento(dia, nomes: "list[str]") -> "dict[str, str]":
-    """{nome: minigráfico de 7 dias} dos itens das altas e quedas. Uma leitura
-    por dia de dado novo: a série é diária e o resto é cópia em memória."""
-    if _MOV_LINHAS["dia"] != dia:
-        _MOV_LINHAS.update(dia=dia, linhas={})
-    from lodout import fonte_skinstrack
-    linhas = _MOV_LINHAS["linhas"]
-    for nome in nomes:
-        if nome in linhas:
-            continue
-        try:
-            pts = [p for p in fonte_skinstrack.serie(nome) if p[1]]
-        except Exception:
-            _logger.warning("home: minigráfico falhou", exc_info=True)
-            continue
-        corte = pts[-1][0] - 7.5 * 86400 if pts else 0
-        serie = [{"total": p[1]} for p in pts if p[0] >= corte]
-        linhas[nome] = charts.line_chart_svg(
-            serie, width=96, height=32, padding=2,
-            css_class="mini-sparkline") if len(serie) >= 3 else ""
-    return linhas
-
-
 def _mercado_na_home() -> "dict | None":
     """O bloco "Mercado em 7 dias" da home; None sem dado recente. Só lê o
     resumo já calculado, o mesmo da página Mercado."""
@@ -6472,10 +6446,8 @@ def _mercado_na_home() -> "dict | None":
         return saida  # sem lista que preste: fica a linha e o Top 20
     metas = catalogo.metadados([i["name"] for c in ("altas", "quedas")
                                 for i in p[c][:_MOV_N]])
-    linhas = _linhas_do_movimento(dados.get("dia"), list(
-        i["name"] for c in ("altas", "quedas") for i in p[c][:_MOV_N]))
     for chave in ("altas", "quedas"):
-        itens = [{**i, "linha": linhas.get(i["name"]), "icon": (metas.get(i["name"]) or {}).get("icon"),
+        itens = [{**i, "icon": (metas.get(i["name"]) or {}).get("icon"),
                   "price": i["preco"]} for i in p[chave][:_MOV_N]]
         _enriquecer_formatacao(itens)
         _enriquecer_com_icone(itens)

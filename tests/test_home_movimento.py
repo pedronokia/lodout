@@ -62,24 +62,12 @@ def test_em_ingles(abrir):
         assert frase in home
 
 
-def test_linha_de_7_dias_em_cada_item(abrir, monkeypatch):
-    """28/12: a linha de 7 dias de cada item sai do que já está guardado; sem histórico, a linha some e o resto fica."""
-    from lodout import fonte_skinstrack
-    monkeypatch.setattr(server, "_MOV_LINHAS", {"dia": None, "linhas": {}})
-    lidos = []
-
-    def serie(nome):
-        if nome.startswith("AWP"):
-            lidos.append(nome)
-        return [] if "Queda" in nome else [[1e9 + d * 86400, 10.0 + d, 0, 0] for d in range(12)]
-    monkeypatch.setattr(fonte_skinstrack, "serie", serie)
-    for _ in range(2):
-        home = abrir()
-    assert len(lidos) == 2 * server._MOV_N  # a 2ª visita não relê
-    altas, quedas = home.split('id="mov-quedas"')
-    assert altas.count('class="home-mov-linha"') == server._MOV_N
-    assert 'class="home-mov-linha"' not in quedas
-    assert "mercado-grafico" not in home  # o dono não gostou (28/12)
+def test_so_a_porcentagem_sem_grafico(abrir):
+    """28/12: o dono viu o gráfico do mercado e a linha de preço de cada
+    item e não gostou de nenhum dos dois: fica só a porcentagem."""
+    home = abrir()
+    bloco = home[home.index('class="home-mov"'):home.index('class="home-mov-ranking"')]
+    assert "mercado-grafico" not in bloco and "sparkline" not in bloco
 
 
 def test_ferramentas_no_topo_e_lista_com_titulo(abrir):

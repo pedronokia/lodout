@@ -452,12 +452,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   números de `/mercado` (`server._mercado_na_home`, só leitura). Fica "não é
   previsão". Sem dado de até 3 dias, ou com menos de 3 itens de um lado, volta o
   Top 20. É mudança de PREÇO; as mudanças de NOTA seguem fora da home (21/11).
-  2ª rodada (28/12; vistos Pricempire e CoinMarketCap no dia): linha de
-  7 dias em cada item (`server._linhas_do_movimento`, histórico guardado, 1
-  leitura por dia de dado novo; abaixo de 380 px só no item grande), ferramentas
-  como botões ao lado da promessa e a lista de novo com título e o atalho "Só
-  skins" (filtro que já existia; a ordem não muda). O gráfico do mercado ao lado do
-  número foi mostrado e ele não gostou: não recolocar (fica só em `/mercado`).
+  2ª rodada (28/12): ferramentas como botões ao lado da promessa e a lista de
+  novo com título e o atalho "Só skins" (filtro que já existia; a ordem não
+  muda). O gráfico do mercado e a linha de preço de cada item foram mostrados e
+  ele não gostou ("só com a %"): não recolocar na home.
 - **Explicação na própria frase (25/12, pedido do usuário; o "?" ao lado
   ele achou feio; `partials/_ajuda.html`, `static/ajuda.js`,
   `tests/test_ajuda.py`).** Ranking, Comparar, Caixas, Cápsulas e item:

@@ -27,7 +27,6 @@
           <span class="home-mov-nome" translate="no">{{ it.name_fmt|titulo_com_desgaste }}</span>
           <span class="home-mov-preco num">{{ it.price_fmt }}</span>
           <span class="home-mov-var">{{ variacao(it.pct, 7) }}</span>
-          {% if it.linha %}<span class="home-mov-linha" aria-hidden="true">{{ it.linha|safe }}</span>{% endif %}
         </a></li>
         {% endfor %}
       </ol>
