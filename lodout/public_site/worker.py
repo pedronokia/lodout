@@ -41,7 +41,7 @@ def _fonte_externa() -> "str | None":
 from lodout._paths import atomic_write_text, load_json_record
 from lodout.public_site import (
     backtest_diario, catalogo, db_backup, inventario, itens_extras, notas_historico,
-    scan_progress,
+    scan_progress, top_estavel,
     worker_alert,
 )
 from lodout._ambiente import ambiente
@@ -754,8 +754,13 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
             # sem isso "O que mudou no Top 20" e a rodada rápida (que
             # renova exatamente estes nomes) seguiam os itens da expansão.
             # `ordenados` continua inteiro para o histórico das notas.
-            ranking.save_snapshot(recommendations.completos_primeiro(
-                ordenados)[:_TOP_RANKING])
+            pela_media = top_estavel.ordenar(ordenados, ordenados, time.time())
+            if pela_media is None:
+                ranking.save_snapshot(recommendations.completos_primeiro(
+                    ordenados)[:_TOP_RANKING])
+            else:
+                ranking.save_snapshot(recommendations.completos_primeiro(
+                    pela_media)[:_TOP_RANKING], manter_ordem=True)
             # Nota de TODOS os itens, para o gráfico da nota (até 1 ano) e o
             # Ranking de 90 dias / 1 ano (notas_historico.py, pedido 17/11).
             ts_foto = time.time()

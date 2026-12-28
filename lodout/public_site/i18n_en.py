@@ -1350,6 +1350,8 @@ TEXTOS.update({
     '<strong>Ref. global</strong>: preço num mercado fora da Steam; o percentual diz quanto a Steam está acima ou abaixo.': '<strong>Global ref.</strong>: price on a market outside Steam; the percentage shows how far above or below Steam is.',
     "Top 20 de hoje": "Today's Top 20",
     'Uma versão de cada skin.': 'One version of each skin.',
+    'Ordem pela nota média dos últimos 5 dias.': 'Ordered by the average score of the last 5 days.',
+    'A ordem dele é pela nota média dos últimos 5 dias.': 'It is ordered by the average score of the last 5 days.',
     "A maior nota de hoje": "Today's highest score",
     "As {n} maiores notas de hoje": "Today's {n} highest scores",
     "Posição {n}": "Position {n}",

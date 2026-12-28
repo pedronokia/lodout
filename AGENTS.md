@@ -249,6 +249,13 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Arquivo repetido (90% dos preços iguais ao dia anterior) não vira ponto. Preço
   que destoa mais de 30% (24 h x 7 dias, ou o nosso x a venda) aparece só no
   `/admin` ("Preços a conferir") e no `/admin/saude` -> `vendas_dia`.
+- **Top 20 pela nota média de 5 dias, DESLIGADO (28/12;
+  `public_site/top_estavel.py`, `tests/test_top_estavel.py`).** Medido: ~54% do
+  Top 20 troca por dia; pela média, ~28%, sem perda clara em 7 dias (amostra
+  pequena). `LODOUT_TOP_ESTAVEL=1` no web E no worker, com `[restart-worker]`:
+  muda só a ordem das 20 primeiras vagas (home, API, Comparar, Top 20 gravado).
+  Só com o ok do usuário (31/12, junto com `nota_estavel`). No dia em que ligar,
+  "O que mudou no Top 20" compara duas regras: avise no changelog.
 - **Medição da nota dia a dia (27/12, ok do usuário; `public_site/medicao_nota.py`,
   `tests/test_medicao_nota.py`).** O para-frente junta todos os dias, e a alta ou
   queda geral do mercado entra na conta. `para_frente` -> "7"/"30" ->

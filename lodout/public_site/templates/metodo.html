@@ -184,7 +184,7 @@
           <li>{{ t('“Risco” mede apenas alta rápida e possivelmente artificial.') }}</li>
           <li>{{ t('Os pesos podem mudar conforme os dados crescem.') }}</li>
           <li>{{ t('Se a soma passa do limite, um número ao lado (ex.: “+23”) mostra o excedente.') }}</li>
-          <li>{{ t('“Dado limitado”: menos de 10 dias de histórico. “Nota parcial”: falta outro dado, e o selo diz qual. Só notas completas entram no Top 20 da página inicial.') }}</li>
+          <li>{{ t('“Dado limitado”: menos de 10 dias de histórico. “Nota parcial”: falta outro dado, e o selo diz qual. Só notas completas entram no Top 20 da página inicial.') }}{% if top_pela_media %} {{ t('A ordem dele é pela nota média dos últimos 5 dias.') }}{% endif %}</li>
           <li>{{ th('Itens pouco negociados aparecem como <a href="{v1}#termo-sem-nota">“sem nota ainda”</a>.', v1=url_for('glossario')) }}</li>
         </ul>
         <p class="metodo-decisao">{{ t('A decisão é sempre sua.') }}</p>

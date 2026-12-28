@@ -38,6 +38,9 @@ services:
       # Mesmo intervalo do worker: o aviso de "dados atrasados" aparece com
       # 2 intervalos sem coleta (com 6 h, apareceria todo dia às 12 h).
       - LODOUT_WORKER_INTERVAL_HORAS=24
+      # Top 20 pela nota média de 5 dias (28/12), DESLIGADO: decisão do
+      # usuário em 31/12. Para ligar, 1 aqui E no worker, com [restart-worker].
+      - LODOUT_TOP_ESTAVEL=0
 
   # Catálogo amplo (plans/archive/catalogo-grande.md): só em produção. Para
   # desligar, troque por 0 e faça deploy com [restart-worker].
@@ -89,6 +92,8 @@ services:
       # de a coleta inteira sair sem a fila. Desligar: tire a linha e faça
       # deploy com [restart-worker].
       - LODOUT_RESERVA_POR_ITEM=1
+      # Igual ao web, sempre os dois juntos.
+      - LODOUT_TOP_ESTAVEL=0
 
   caddy:
     image: caddy:2-alpine

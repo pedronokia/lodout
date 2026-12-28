@@ -713,3 +713,6 @@ de histórico testada por esta mesma prova.
   ~16 h. NÃO é conclusão: a coleta mudou de horário junto com a parada de
   17/12. Medir com poucas consultas em horários diferentes depois da renovação
   do plano, antes de mudar a hora.
+- **Preparado em 28/12 (desligado):** `top_estavel.py`, média de 5 dias, ordem só
+  das 20 primeiras vagas. Falta: rodar `simular-top-estavel` de novo em 31/12 e a
+  escolha do usuário entre ela, a nota estável, as duas ou nenhuma.

@@ -644,7 +644,7 @@
         <h2 id="titulo-top-hoje" class="home-secao-titulo">{% if top_hoje|length >= 20 %}{{ t('Top 20 de hoje') }}{% else %}{{ tn('A maior nota de hoje', 'As {n} maiores notas de hoje', top_hoje|length, n=top_hoje|length) }}{% endif %}</h2>
         <a class="home-secao-link" href="{{ url_for('ranking_page') }}">{{ t('Ver ranking') }} <span aria-hidden="true">→</span></a>
       </div>
-      {% if frescor %}<p class="home-top-frescor{{ ' home-top-frescor-atrasada' if frescor.atrasada else '' }}"><span class="status-coleta-ponto" aria-hidden="true"></span><span>{{ rotulo_frescor(frescor) }}. {{ t('Uma versão de cada skin.') }}</span></p>{% endif %}
+      {% if frescor %}<p class="home-top-frescor{{ ' home-top-frescor-atrasada' if frescor.atrasada else '' }}"><span class="status-coleta-ponto" aria-hidden="true"></span><span>{{ rotulo_frescor(frescor) }}. {{ t('Uma versão de cada skin.') }}{% if top_pela_media %} {{ t('Ordem pela nota média dos últimos 5 dias.') }}{% endif %}</span></p>{% endif %}
       {#- Dois grupos (22/12): os mesmos itens do Top, na ordem e com a posição
           real; abaixo das skins do Top, as próximas skins da lista. -#}
       <div class="home-top-grupos">

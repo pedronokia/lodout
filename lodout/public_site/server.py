@@ -66,7 +66,7 @@ from lodout.public_site import (
     notas_historico, og_cards, online,
     profile_fetcher,
     raridade, rate_limit, reserva,
-    scan_progress, user_store, uptime, visits,
+    scan_progress, top_estavel, user_store, uptime, visits,
     variacao,
 )
 from lodout.public_site.auth import csrf_token, csrf_valid
@@ -1305,8 +1305,12 @@ def create_app() -> Flask:
         # uma caixa. Sem skin com nota, sem destaque. Nada muda de ordem.
         destaque_hero = None
         if pagina == 1 and sem_filtro_ativo and ordenar == "nota" and candidatos_pagina:
-            destaque_hero = next((c for c in todos if _eh_skin_home(c)
-                                  and c.get("score") is not None), None)
+            skins_com_nota = [c for c in todos if _eh_skin_home(c)
+                              and c.get("score") is not None]
+            destaque_hero = skins_com_nota[0] if skins_com_nota else None
+            if top_estavel.ligado() and skins_com_nota:
+                # A lista vai pela média; o rótulo diz "maior nota hoje".
+                destaque_hero = max(skins_com_nota, key=lambda c: c["score"])
             if destaque_hero is not None and all(
                     c is not destaque_hero for c in candidatos_pagina):
                 _enriquecer_formatacao([destaque_hero])
@@ -1354,6 +1358,8 @@ def create_app() -> Flask:
             mercado_7d=_mercado_na_home(),
             top_hoje=top_hoje,
             top_skins=top_skins,
+            top_pela_media=bool(top_hoje) and top_estavel.ordenar(
+                [], (scan or {}).get("results") or [], (scan or {}).get("ts")) is not None,
             top_caixas=top_caixas,
             mais_skins=mais_skins,
             home_entrada=home_entrada,
@@ -3025,6 +3031,7 @@ def create_app() -> Flask:
         from lodout.public_site import resultado_nota
         from lodout import fonte_csgotrader
         return render_template("metodo.html", resultado=resultado_nota.para_o_metodo(),
+                               top_pela_media=top_estavel.ligado(),
                                csgotrader_em_uso=fonte_csgotrader.em_uso())
 
     @app.route("/faq")
@@ -6776,6 +6783,10 @@ def _candidatos_filtrados(
     if reservar:
         universo = scan.get("results") or []
         pos_nota = {id(c): i for i, c in enumerate(out)}
+        # Top 20 pela média de 5 dias (28/12, DESLIGADO: top_estavel.py).
+        pela_media = top_estavel.ordenar(out, universo, scan.get("ts"))
+        if pela_media is not None:
+            out = pela_media
         # Antes da vaga por skin: se a skin tem um desgaste com todos os
         # fatores, é ele que a representa no ranking da home.
         out = recommendations.completos_primeiro(out, universo=universo)
@@ -6793,6 +6804,12 @@ def _candidatos_filtrados(
     if reservar:
         # Só as 20 primeiras vagas são dos itens completos; da 21ª em
         # diante volta a ordem da nota para todos (pedido de 11/12).
+        if pela_media is not None:
+            frente = [c for c in out if recommendations.fatores_completos(c)
+                      ][:_LIMIT_CANDIDATOS]
+            na_frente = {id(c) for c in frente}
+            return frente + sorted((c for c in out if id(c) not in na_frente),
+                                   key=lambda c: pos_nota[id(c)])
         out.sort(key=lambda c: pos_nota[id(c)])
         out = recommendations.completos_primeiro(
             out, universo=universo, vagas=_LIMIT_CANDIDATOS)

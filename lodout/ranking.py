@@ -26,10 +26,13 @@ _CACHE_SNAPSHOTS: dict = {"chave": None, "dados": []}
 
 
 def save_snapshot(results: list[dict],
-                  path: Path | str | None = None) -> dict:
+                  path: Path | str | None = None,
+                  manter_ordem: bool = False) -> dict:
     """Grava snapshot dos resultados de um scan.
 
     results: lista de {name, score, ...} ordenada por score desc.
+    manter_ordem: a posição é a da lista recebida (Top 20 pela média de 5
+    dias, `public_site/top_estavel.py`), e não a da nota de agora.
     Retorna o snapshot gravado.
     """
     path = _RANKINGS_PATH if path is None else path
@@ -37,7 +40,7 @@ def save_snapshot(results: list[dict],
     # motivo de recommendations.buy_candidates: sem isso, itens
     # empatados em 100 (comum: o modelo não tem teto antes do clamp)
     # ficavam em ordem arbitrária no Top 20.
-    sorted_r = sorted(results, key=lambda r: (
+    sorted_r = results if manter_ordem else sorted(results, key=lambda r: (
         -r.get("score", 0), -signals.raw_score(r.get("breakdown"))))
     items = [
         {
