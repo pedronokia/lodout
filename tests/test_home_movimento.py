@@ -20,8 +20,7 @@ def abrir(tmp_path, monkeypatch):
         _completo(f"Glock-18 | Skin {i} (Field-Tested)", 90 - i) for i in range(25)])
 
     def _abrir(altas=8, quedas=8, recente=True, url="/"):
-        monkeypatch.setattr(mercado, "resumo", lambda: {"dia": 20814, "indice": [
-            [20800, 100.0], [20807, 101.0], [20814, 105.5]], "periodos": {"7": {
+        monkeypatch.setattr(mercado, "resumo", lambda: {"dia": 20814, "periodos": {"7": {
             "pct": 4.5, "n": 1000, "subiram": 600, "cairam": 300, "estaveis": 100,
             "altas": _itens(altas, 1), "quedas": _itens(quedas, -1)}}})
         monkeypatch.setattr(mercado, "recente", lambda *a, **k: recente)
@@ -63,9 +62,8 @@ def test_em_ingles(abrir):
         assert frase in home
 
 
-def test_graficos_do_mercado_e_de_cada_item(abrir, monkeypatch):
-    """28/12: o caminho do mercado e a linha de 7 dias de cada item saem do
-    que já está guardado; sem histórico, a linha some e o resto fica."""
+def test_linha_de_7_dias_em_cada_item(abrir, monkeypatch):
+    """28/12: a linha de 7 dias de cada item sai do que já está guardado; sem histórico, a linha some e o resto fica."""
     from lodout import fonte_skinstrack
     monkeypatch.setattr(server, "_MOV_LINHAS", {"dia": None, "linhas": {}})
     lidos = []
@@ -81,7 +79,7 @@ def test_graficos_do_mercado_e_de_cada_item(abrir, monkeypatch):
     altas, quedas = home.split('id="mov-quedas"')
     assert altas.count('class="home-mov-linha"') == server._MOV_N
     assert 'class="home-mov-linha"' not in quedas
-    assert 'class="mercado-linha"' in altas and "+5,9%" in altas
+    assert "mercado-grafico" not in home  # o dono não gostou (28/12)
 
 
 def test_ferramentas_no_topo_e_lista_com_titulo(abrir):

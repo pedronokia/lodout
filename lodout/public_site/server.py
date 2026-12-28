@@ -810,7 +810,6 @@ def create_app() -> Flask:
     app.jinja_env.filters["trad"] = i18n.traduzir
     app.jinja_env.filters["pontos_fmt"] = _pontos_fmt
     app.jinja_env.filters["milhar"] = _milhar
-    app.jinja_env.filters["dia_mercado"] = _dia_do_mercado
     app.jinja_env.filters["preco_mono"] = _preco_mono
     app.jinja_env.filters["motivo_fmt"] = _motivo_fmt
     app.jinja_env.filters["silhueta_img"] = _silhueta_img
@@ -6468,9 +6467,7 @@ def _mercado_na_home() -> "dict | None":
         return None
     saida = {"pct": p["pct"], "subiram": p["subiram"], "cairam": p["cairam"],
              "subiram_pct": round(p["subiram"] * 100 / p["n"]),
-             "cairam_pct": round(p["cairam"] * 100 / p["n"]), "listas": [],
-             "grafico": mercado.grafico(dados.get("indice") or [], 7),
-             "tom": mercado.tom(p["pct"], 7).split("-")[0]}
+             "cairam_pct": round(p["cairam"] * 100 / p["n"]), "listas": []}
     if min(len(p["altas"]), len(p["quedas"])) < _MOV_MIN:
         return saida  # sem lista que preste: fica a linha e o Top 20
     metas = catalogo.metadados([i["name"] for c in ("altas", "quedas")

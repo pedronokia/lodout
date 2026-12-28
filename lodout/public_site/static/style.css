@@ -39765,12 +39765,7 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   /* Altas e quedas na abertura da home (28/12) */
   & .home-mov { margin-block: 8px 40px; padding-top: 28px; border-top: 1px solid var(--fio); }
   & .home-acoes-topo { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
-  & .home-mov-topo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 20px 56px; }
-  & .home-mov-topo:not(:has(.home-mov-grafico)) { grid-template-columns: minmax(0, 1fr); }
-  & .home-mov-resumo .mercado-barra { margin-top: 24px; }
-  & .home-mov-grafico { display: block; min-width: 0; text-decoration: none; }
-  & .home-mov-grafico .mercado-grafico-area { grid-template-rows: minmax(0, 1fr); height: 168px; }
-  & .home-mov-grafico :is(line, polyline) { fill: none; vector-effect: non-scaling-stroke; }
+  & .home-mov-topo { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 16px 56px; }
   & .home-lista-topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 12px; }
   & .home-mov ~ .status-coleta { margin-block: 0 28px; }
   & .home-lista-topo a.home-lista-skins:not(#_) { margin: 0; padding-block: 8px; }
@@ -39820,7 +39815,6 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & .home-mov-topo { grid-template-columns: minmax(0, 1fr); }
     & .home-acoes-topo { margin-top: 16px; }
     & .home-acoes-topo > a { flex: 1 1 auto; justify-content: center; }
-    & .home-mov-grafico .mercado-grafico-area { height: 124px; }
     & .home-mov-item { grid-template-columns: 64px minmax(0, 1fr) 64px 64px; column-gap: 12px; }
     & .home-mov-linha svg.mini-sparkline { width: 64px; height: 24px; }
     & .home-mov-listas { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 24px; }
