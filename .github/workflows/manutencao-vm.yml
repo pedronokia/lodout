@@ -660,6 +660,23 @@ jobs:
             print('total de aberturas da home:', visits.total())
             print('voltaram em 7 dias:', visits.retornos_7d())
             print('itens mais abertos em 7 dias:', visits.itens_mais_abertos(7, 5))
+            # Robô disfarçado de navegador entra em "pessoas"; estes ajudam a separar.
+            import sqlite3, time
+            from lodout import _paths
+            from lodout.public_site import online
+            print('com a página aberta agora:', online.contar())
+            def q(arq, sql, *v):
+                c = sqlite3.connect(f'file:{arq}?mode=ro', uri=True, timeout=5)
+                try: return c.execute(sql, v).fetchall()
+                finally: c.close()
+            V = visits._resolver_caminhos()[0]
+            print('itens por dia (aberturas, itens diferentes):', q(V, 'SELECT day, SUM(count), COUNT(*) FROM item_views GROUP BY day ORDER BY day DESC LIMIT 10'))
+            print('voltaram, por dia:', q(V, 'SELECT day, count FROM returns_7d ORDER BY day DESC LIMIT 10'))
+            print('vistos em N dias (N, pessoas):', q(V, 'SELECT n, COUNT(*) FROM (SELECT COUNT(DISTINCT dia) n FROM unicos_vistos GROUP BY codigo) GROUP BY n ORDER BY n'))
+            from lodout.public_site import db
+            U = db._DB_PATH
+            t7 = time.time() - 7 * 86400
+            print('contas (total, novas 7 dias, entraram 7 dias):', q(U, 'SELECT COUNT(*), SUM(created_ts > ?), SUM(last_login_ts > ?) FROM users', t7, t7))
             PY
               exit 0
             fi
