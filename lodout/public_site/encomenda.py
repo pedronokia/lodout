@@ -7,8 +7,8 @@ escolhe. Aqui o site mostra:
 - "encomende por até R$ X": o máximo a pagar para lucrar a meta da
   pessoa (20% sem login) revendendo pelo preço de hoje, já com a taxa
   (`portfolio.max_buy_price`). É conta com o preço de hoje, não previsão;
-- a encomenda sugerida: R$ 0,01 acima da maior, só quando sobra dinheiro
-  depois da taxa (24/12);
+- a encomenda sugerida: pelo preço típico de 30 dias do item, com sobra
+  depois da taxa (28/12, `sugestao`);
 - a maior encomenda que já existe na Steam (`scan_engine._encomenda`).
 
 Regras da Steam (FAQ oficial, help.steampowered.com, 61F0-72B7-9A18-C70B,
@@ -23,14 +23,16 @@ lidas em 24/12 depois do aviso do usuário: "a encomenda ela não é diária"):
   não a maior. O valor maior só alcança anúncios que as outras não pagam.
 
 Por isso `pedidos` é um estoque de encomendas acumuladas, não a procura do
-dia, e a sugestão traz `rever_abaixo`: ela segue aberta enquanto o preço muda.
+dia, e o valor sugerido vem do histórico, não da fila do momento.
 """
 from __future__ import annotations
 
 import math
+import time
+from statistics import median
 
-from lodout import portfolio
-from lodout.public_site import fmt
+from lodout import fonte_skinstrack, portfolio, signals
+from lodout.public_site import fmt, i18n, variacao
 
 def info(preco_hoje: "float | None", dado_scan: "dict | None", meta: int) -> "dict | None":
     """Textos do bloco "Comprar por encomenda". None sem preço de hoje."""
@@ -68,64 +70,106 @@ def liquido(preco: float) -> float:
     return max(0, math.floor(centavos + 1e-6)) / 100
 
 
-def venda_minima(valor: float) -> float:
-    """Menor preço de venda, em centavos inteiros, que devolve `valor`
-    depois da taxa: o inverso de `liquido`."""
-    preco = math.floor(portfolio.break_even_price(valor) * 100) / 100
-    while liquido(preco) < valor:
-        preco = round(preco + 0.01, 2)
-    return preco
-
-
 def _maior(dado_scan: "dict | None") -> "float | None":
     return _numero((dado_scan or {}).get("maior"))
 
 
-def sugestao(preco_hoje: "float | None", dado_scan: "dict | None") -> "dict | None":
-    """Encomenda sugerida: R$ 0,01 acima da maior encomenda que já existe
-    (escolha do usuário, 17/11: alcança anúncios que as outras não pagam), e SÓ
-    quando revender pelo preço de hoje deixa sobra depois da taxa da Steam
-    (24/12, pedido do usuário: "precisa ser vantajoso"). Em 24/12, a frente
-    da fila dava prejuízo nos 20 itens do Top 20.
+MIN_DIAS = 10        # menos dias com preço que isto: não há preço típico
+_JANELA_DIAS = 30
+_SOBRA_PCT = 5.0     # o que precisa sobrar depois da taxa
 
-    `sobra` é a conta com o preço de HOJE, não previsão. Como a encomenda
-    fica aberta, `rever_abaixo` é o menor preço de venda que ainda a paga:
-    com o item abaixo dele, vale cancelar ou refazer. None sem preço, sem
-    a fila ou quando não sobra nada (`sem_vantagem` diz até quanto
-    compensaria)."""
-    preco, maior = _numero(preco_hoje), _maior(dado_scan)
-    if preco is None or maior is None:
+
+def _um_por_dia(pontos, agora: float) -> "list[float]":
+    """Último preço de cada dia (UTC) da janela."""
+    por_dia: "dict[int, tuple[float, float]]" = {}
+    for ts, preco in pontos:
+        if ts and preco and preco > 0 and 0 <= agora - ts <= _JANELA_DIAS * 86400:
+            dia = int(ts // 86400)
+            if dia not in por_dia or ts >= por_dia[dia][0]:
+                por_dia[dia] = (ts, float(preco))
+    return [por_dia[d][1] for d in sorted(por_dia)]
+
+
+def precos_recentes(nome: str, agora: "float | None" = None) -> "list[float]":
+    """Um preço por dia dos últimos 30 dias, em reais, só com o que já está
+    guardado: o histórico do item e, se ele parou, a série diária."""
+    agora = time.time() if agora is None else agora
+    precos = _um_por_dia(((variacao._ts(p.get("ts")), p.get("price"))
+                          for p in signals.load_item_history(nome)), agora)
+    if len(precos) >= MIN_DIAS:
+        return precos
+    try:
+        serie = fonte_skinstrack.serie(nome)
+    except Exception:
+        return precos
+    diaria = _um_por_dia(((p[0], p[1]) for p in serie), agora)
+    return diaria if len(diaria) > len(precos) else precos
+
+
+def sugestao(preco_hoje: "float | None", dado_scan: "dict | None",
+             precos: "list[float]") -> "dict | None":
+    """Encomenda sugerida pelo histórico (28/12, pedido do usuário: "análise
+    de um preço médio do item, de acordo com o histórico, e indicar um valor
+    que compensa"). Substitui a conta que partia da maior encomenda: como a
+    fila costuma estar a 7% do preço e a taxa leva 13%, ela dizia "Não
+    compensa hoje" em 18 dos 20 itens do Ranking.
+
+    Preço típico = a mediana de 30 dias, ou o preço de hoje se estiver
+    abaixo dela. O valor deixa `_SOBRA_PCT` depois da taxa para quem revende
+    por esse preço. A fila não muda o valor; só avisa se já oferecem mais.
+
+    Medido em 28/12 com as vendas diárias (`scripts/simular_encomenda.py`),
+    contando como atendida só no dia em que metade das vendas saiu por ele:
+    cerca de 3 em 10 em 90 dias. Depois disso o preço voltou ao que paga a
+    encomenda e a taxa, em 90 dias, em 83% das vezes nas caixas e 49% nas
+    skins (perto do preço do dia: 47% e 63%). Não é previsão."""
+    preco = _numero(preco_hoje)
+    if preco is None or len(precos) < MIN_DIAS:
         return None
-    valor = round(maior + 0.01, 2)
-    sobra = round(liquido(preco) - valor, 2)
-    if sobra <= 0:
+    mediana = median(precos)
+    tipico = round(min(mediana, preco), 2)
+    recebe = liquido(tipico)
+    valor = math.floor(recebe / (1 + _SOBRA_PCT / 100) * 100 + 1e-6) / 100
+    sobra = round(recebe - valor, 2)
+    if valor <= 0 or sobra <= 0:
         return None
+    maior = _maior(dado_scan)
     pedidos = (dado_scan or {}).get("pedidos")
-    rever = venda_minima(valor)
     return {
         "valor": valor,
-        "rever_abaixo": rever,
-        "rever_abaixo_fmt": fmt.reais(rever),
         "valor_fmt": fmt.reais(valor),
         "copiar": f"{valor:.2f}".replace(".", ","),
         "abaixo_pct": max(1, int(round(100 * (1 - valor / preco)))),
+        "tipico_fmt": fmt.reais(tipico),
+        "tipico_e_hoje": preco < mediana,
         "sobra": sobra,
         "sobra_fmt": fmt.reais(sobra),
-        "sobra_pct": round(100 * sobra / valor, 1),
-        "maior_fmt": fmt.reais(maior),
+        "dias": len(precos),
+        "dias_no_valor": sum(1 for p in precos if p <= valor),
+        "maior_fmt": fmt.reais(maior) if maior else None,
+        "acima_da_fila": bool(maior and valor > maior),
         "pedidos": int(pedidos) if isinstance(pedidos, (int, float)) else None,
     }
 
 
-def sem_vantagem(preco_hoje: "float | None", dado_scan: "dict | None") -> "dict | None":
-    """A fila é conhecida, mas a frente dela já passa do que compensa pagar:
-    até quanto a encomenda sairia sem prejuízo, com a taxa. None quando há
-    sugestão ou quando falta o preço ou a fila."""
-    preco, maior = _numero(preco_hoje), _maior(dado_scan)
-    if preco is None or maior is None or sugestao(preco_hoje, dado_scan):
-        return None
-    limite = liquido(preco)
-    if limite <= 0:
-        return None
-    return {"limite": limite, "limite_fmt": fmt.reais(limite),
-            "maior_fmt": fmt.reais(maior)}
+def explicacao(s: dict) -> "list[str]":
+    """As frases do painel da encomenda, na língua da visita."""
+    def v(texto: str) -> str:
+        return texto.replace(" ", "\u00a0")
+    frases = [
+        i18n.t("O preço de hoje está abaixo do típico de 30 dias. Revendendo por {tipico}, sobram {sobra} depois da taxa da Steam.",
+               tipico=v(s["tipico_fmt"]), sobra=v(s["sobra_fmt"]))
+        if s["tipico_e_hoje"] else
+        i18n.t("Preço típico de 30 dias: {tipico}. Revendendo por ele, sobram {sobra} depois da taxa da Steam.",
+               tipico=v(s["tipico_fmt"]), sobra=v(s["sobra_fmt"])),
+        i18n.t("Em {dias} dias com preço guardado, chegou a esse valor em {n}.",
+               dias=s["dias"], n=s["dias_no_valor"])
+        if s["dias_no_valor"] else
+        i18n.t("Em {dias} dias com preço guardado, não chegou a esse valor.", dias=s["dias"]),
+    ]
+    if s["maior_fmt"] and not s["acima_da_fila"]:
+        frases.append(i18n.t("Já oferecem {maior}: a sua pode demorar ou não ser atendida. Não é previsão.",
+                             maior=v(s["maior_fmt"])))
+    else:
+        frases.append(i18n.t("Ela pode demorar ou não ser atendida. Não é previsão."))
+    return frases

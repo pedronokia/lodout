@@ -116,7 +116,7 @@
           </td>
           {% endfor %}
         </tr>
-        {% if itens|selectattr('encomenda_sug')|list or itens|selectattr('encomenda_nao')|list %}
+        {% if itens|selectattr('encomenda_sug')|list %}
         <tr role="row" class="linha-comparar-encomenda">
           <td role="cell">{{ t('Encomenda sugerida') }}</td>
           {% for it in itens %}
@@ -124,9 +124,9 @@
             {% if it.encomenda_sug %}
             <div class="comparar-enc-cell">
               <button type="button" class="copiar-preco" data-copiar-preco="{{ it.encomenda_sug.copiar }}" title="{{ t('Copiar {valor} para colar na encomenda da Steam.', valor=it.encomenda_sug.copiar) }}">{{ it.encomenda_sug.valor_fmt }}<span class="copiar-preco-rotulo" aria-hidden="true">{{ icone("copiar") }}{{ t('Copiar') }}</span></button>
-              <span class="encomenda-preco-hoje">{{ t('sobram {valor} ({pct}%) depois da taxa', valor=it.encomenda_sug.sobra_fmt, pct=('%.1f'|format(it.encomenda_sug.sobra_pct))|replace('.', '.' if idioma == 'en' else ',')) }}</span>
+              <span class="encomenda-preco-hoje">{{ ajuda('enc-' ~ (it.name|id_html), t('{pct}% abaixo do preço de hoje', pct=it.encomenda_sug.abaixo_pct), t('Encomenda sugerida'), explicar_encomenda(it.encomenda_sug)) }}</span>
             </div>
-            {% elif it.encomenda_nao %}{{ ajuda('enc-' ~ (it.name|id_html), t('Não compensa hoje'), t('Não compensa hoje'), [t('Para revender sem prejuízo, pague no máximo {limite}. Já oferecem {maior}.', limite=it.encomenda_nao.limite_fmt|replace(' ', '\u00a0'), maior=it.encomenda_nao.maior_fmt|replace(' ', '\u00a0'))]) }}{% else %}<span class="status-muted">{{ t('sem a fila de encomendas') }}</span>{% endif %}
+            {% else %}<span class="status-muted">{{ t('histórico curto') }}</span>{% endif %}
           </td>
           {% endfor %}
         </tr>

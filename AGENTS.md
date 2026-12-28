@@ -493,6 +493,19 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   ar). Agora só conta a imagem que ainda não está em disco
   (`icon_cache.guardado`); acima do limite o navegador vai direto à Steam, sem
   gravar nada aqui.
+- **Encomenda pelo histórico (28/12, pedido do usuário, com vídeo: "tá
+  parecendo que não compensa encomendar nenhum item"; `encomenda.sugestao`,
+  `precos_recentes`, `explicacao`, `tests/test_encomenda.py`).** Substitui a
+  regra de 17/11 e 24/12 (maior encomenda + R$ 0,01, "Não compensa hoje",
+  filtro "Só com encomenda"). Valor = mediana de 30 dias (ou o preço de hoje,
+  se estiver abaixo), menos a taxa, deixando 5% de sobra; a fila NÃO muda o
+  valor. Menos de 10 dias com preço: não sugere. À vista: valor, Copiar e "X%
+  abaixo do preço de hoje"; na frase: a conta, em quantos dias o preço chegou
+  lá e quanto já oferecem. Segue valendo "precisa ser vantajoso" e "não é
+  diária" (bullet abaixo). Medido (`manutencao-vm` -> `simular-encomenda`, só
+  leitura): atendida em ~3 de 10 casos em 90 dias; depois disso o preço voltou
+  ao que paga tudo em 83% das vezes nas caixas e 49% nas skins (perto do preço
+  do dia: 47% e 63%). Não prometa que será atendida. Nada entra na nota.
 - **Encomenda sempre com a taxa (24/12, pedido do usuário: "precisa ser
   vantajoso essa revenda, levando em consideração as taxas da Steam
   sempre"; substitui a escolha de 17/11).** `encomenda.sugestao` só devolve

@@ -120,7 +120,7 @@ jobs:
       - uses: actions/checkout@v4
         if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado' || inputs.acao == 'catalogo-sem-ficha' || inputs.acao == 'vendas-dia-teste' || inputs.acao == 'medicao-nota-teste' || inputs.acao == 'simular-encomenda'
       - if: inputs.acao == 'simular-encomenda'
-        run: echo "SIM_B64=$(base64 -w0 scripts/simular_encomenda.py)" >> "$GITHUB_ENV"
+        run: echo "SIM_B64=$( (echo "ENC='$(base64 -w0 lodout/public_site/encomenda.py)'"; cat scripts/simular_encomenda.py) | base64 -w0)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-mercado'
         run: echo "SIM_B64=$(base64 -w0 lodout/public_site/mercado.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'catalogo-sem-ficha'

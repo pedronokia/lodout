@@ -95,6 +95,25 @@ for n in rk:
     print(";".join(map(str, (n, r.get("price"), e.get("maior"), e.get("pedidos"), len(a), round(m30, 2),
           round(median(b), 2) if b else None, round(min(a), 2) if a else None,
           round(min(m30, r.get("price") or 0) / 1.15, 2)))))
+# 3) A regra escolhida, com o código do branch (`ENC` vem do workflow).
+import base64  # noqa: E402
+import types  # noqa: E402
+
+enc = types.ModuleType("enc")
+exec(base64.b64decode(ENC).decode(), enc.__dict__)  # noqa: F821
+t1 = time.time()
+print("REGRA nome;preco;maior;valor;abaixo%;tipico;sobra;dias no valor/dias")
+for n in rk:
+    r = res.get(n) or {}
+    s = enc.sugestao(r.get("price"), r.get("encomenda"), enc.precos_recentes(n))
+    print(";".join(map(str, (n, r.get("price"), (r.get("encomenda") or {}).get("maior"), *(
+        (s["valor"], s["abaixo_pct"], s["tipico_fmt"], s["sobra"], "%d/%d" % (s["dias_no_valor"], s["dias"])) if s else ("SEM", len(enc.precos_recentes(n))))))))
+print("20 itens em", round(time.time() - t1, 2), "s")
+todos = [enc.sugestao(r.get("price"), r.get("encomenda"), enc.precos_recentes(n)) for n, r in res.items()]
+ok = [s for s in todos if s]
+print("com valor", len(ok), "de", len(todos), "| ja chegou no valor", sum(s["dias_no_valor"] > 0 for s in ok),
+      "| acima da fila", sum(s["acima_da_fila"] for s in ok), "| abaixo% p10/med/p90",
+      [quant([s["abaixo_pct"] for s in ok], q) for q in (.1, .5, .9)], round(time.time() - t1, 1), "s")
 raz = [r["encomenda"]["maior"] / r["price"] for r in fila.values()]
 print("maior/preco: p10 %.3f mediana %.3f p90 %.3f" % (quant(raz, .1), median(raz), quant(raz, .9)))
 cob = {n: len(pontos(n, 30)) for n in list(res)[:400]}

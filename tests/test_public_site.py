@@ -1829,10 +1829,10 @@ def test_ranking_ordena_pela_nota_media_e_nao_pelo_pico(client, monkeypatch, tmp
     assert client.get("/ranking?periodo=xyz").status_code == 200
 
 
-def test_ranking_sem_fila_em_nenhum_item_esconde_a_coluna(client, monkeypatch, tmp_path):
-    """Pedido 11/12: quando a coleta não trouxe a fila de nenhum item, a
-    coluna "Encomenda sugerida" sai e fica um aviso só, em vez de
-    "conferir na Steam" em todas as linhas. O título diz o critério e o
+def test_ranking_sem_encomenda_em_nenhum_item_esconde_a_coluna(client, monkeypatch, tmp_path):
+    """Pedido 11/12: sem valor para sugerir em nenhum item (desde 28/12,
+    histórico curto em todos), a coluna sai, em vez de "conferir na Steam"
+    em todas as linhas. O título diz o critério e o
     período, com atalho para o Top 20 de hoje."""
     _salva_scan(tmp_path, monkeypatch, [
         {"name": "Sem Fila A", "score": 90, "price": 15.0, "case_label": "",
@@ -1848,17 +1848,14 @@ def test_ranking_sem_fila_em_nenhum_item_esconde_a_coluna(client, monkeypatch, t
     body = client.get("/ranking").data.decode("utf-8")
     assert "conferir na Steam" not in body
     assert 'class="th-encomenda"' not in body and "celula-encomenda" not in body
-    assert "a coluna &#34;Encomenda sugerida&#34; volta quando" in body or \
-        'a coluna "Encomenda sugerida" volta quando' in body
-    assert body.count("ranking-aviso-sem-fila") == 1
     assert 'id="titulo-top20"' in body and "Ver Top 20 de hoje" in body
     assert "— 7 dias" in body
 
 
-def test_ranking_sugere_encomenda_da_frente_da_fila(client, monkeypatch, tmp_path):
+def test_ranking_sugere_encomenda_pelo_historico(client, monkeypatch, tmp_path):
     """Escolha do usuário (17/11): o site sugere a encomenda e a pessoa só
-    copia (mudar fica a critério dela). Sugestão = R$ 0,01 acima da maior
-    encomenda que já existe; número sem "R$" e sem ponto de milhar."""
+    copia (mudar fica a critério dela). Desde 28/12 o valor vem do histórico
+    do item; número sem "R$" e sem ponto de milhar."""
     _salva_scan(tmp_path, monkeypatch, [
         {"name": "Faca Cara", "score": 90, "price": 1500.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": [],
@@ -1866,6 +1863,8 @@ def test_ranking_sugere_encomenda_da_frente_da_fila(client, monkeypatch, tmp_pat
         {"name": "Sem Fila", "score": 80, "price": 10.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
+    monkeypatch.setattr("lodout.public_site.server.encomenda.precos_recentes",
+                        lambda nome, *a: [1500.0] * 30 if nome == "Faca Cara" else [])
     agora = time.time()
     snaps = [{"ts": agora - h * 3600, "items": [{"name": "Faca Cara", "score": 90, "position": 1},
                                                 {"name": "Sem Fila", "score": 80, "position": 2}]}
@@ -1874,14 +1873,13 @@ def test_ranking_sugere_encomenda_da_frente_da_fila(client, monkeypatch, tmp_pat
     body = client.get("/ranking").data.decode("utf-8")
     assert "Encomenda sugerida" in body and "já com a taxa" in body
     faca = body.split(">Faca Cara<", 1)[1].split("</tr>", 1)[0]
-    assert 'data-copiar-preco="1200,01"' in faca and "R$ 1.200,01" in faca
-    # 24/12: 1.500 / 1,15 = 1.304,34 líquidos; sobram 104,33 sobre 1.200,01.
-    assert "sobram R$ 104,33 (8,7%) depois da taxa" in faca
-    assert "preço de hoje (R$ 1.500,00), não é previsão" in faca
-    # A encomenda fica aberta: abaixo deste preço ela deixa de compensar.
-    assert "Reveja se cair abaixo de R$ 1.380,02" in faca
+    # 1.500 / 1,15 = 1.304,34 líquidos; com 5% de sobra, 1.242,22.
+    assert 'data-copiar-preco="1242,22"' in faca and "R$ 1.242,22" in faca
+    assert "17% abaixo do preço de hoje" in faca
+    assert "sobram R$\u00a062,12 depois da taxa" in faca and "Não é previsão." in faca
     assert "A encomenda não vence no fim do dia" in body
-    assert "Maior encomenda aberta: R$ 1.200,00 (3 pedidos)" in faca
+    # A fila (R$ 1.200,00) está abaixo do valor sugerido.
+    assert "Ela pode demorar ou não ser atendida" in faca
     # Abrir o item na Steam ao lado do valor: copiar e já ir colar.
     assert 'class="encomenda-steam" href="https://steamcommunity.com/market/listings/730/Faca%20Cara"' in faca
     assert 'target="_blank" rel="noopener"' in faca
@@ -1889,7 +1887,7 @@ def test_ranking_sugere_encomenda_da_frente_da_fila(client, monkeypatch, tmp_pat
     # 29/11 (crítica): em vez de "sem dado", diz o que fazer e leva à Steam.
     assert "data-copiar-preco" not in sem_fila and "conferir na Steam" in sem_fila
     assert 'class="encomenda-conferir" href="https://steamcommunity.com/market/listings/730/Sem%20Fila"' in sem_fila
-    assert "Para 1 item a última coleta não trouxe a fila de encomendas" in body
+    assert "Histórico curto demais para sugerir um valor" in sem_fila
     assert "copiar_preco.js" in body and "data-copiado" in body
     assert 'aria-label="Nota de hoje 90 de 100"' in body
     # Nome longo corta com reticências no ranking, mas o completo fica no title.
@@ -1897,19 +1895,6 @@ def test_ranking_sugere_encomenda_da_frente_da_fila(client, monkeypatch, tmp_pat
     # Não promete lucro, e a barra de meta não fica no Ranking.
     assert "Não é previsão de lucro" in body
     assert "data-meta-lucro" not in body and 'type="range"' not in body
-
-
-def test_sugestao_de_encomenda_regras():
-    from lodout.public_site import encomenda
-    assert encomenda.sugestao(None, {"maior": 1.0}) is None
-    assert encomenda.sugestao(2.0, None) is None
-    assert encomenda.sugestao(2.0, {"maior": 0}) is None
-    # Frente da fila já no preço de hoje: comprar direto sai igual.
-    assert encomenda.sugestao(2.0, {"maior": 1.99}) is None
-    # 24/12: 4% abaixo de hoje não paga a taxa da Steam; 20% abaixo paga.
-    assert encomenda.sugestao(2.46, {"maior": 2.36, "pedidos": 79}) is None
-    s = encomenda.sugestao(2.46, {"maior": 1.96, "pedidos": 79})
-    assert s["copiar"] == "1,97" and s["abaixo_pct"] == 20 and s["pedidos"] == 79
 
 
 def test_ranking_sem_historico_completo_usa_presenca_no_top20(client, monkeypatch):
@@ -5253,7 +5238,10 @@ def test_comparar_so_enriquece_os_itens_comparados(client, monkeypatch, tmp_path
         "lodout.public_site.server.signals.load_item_history", _contado)
     resp = client.get("/comparar?nomes=Item 000,Item 001,Item 002")
     assert resp.status_code == 200
-    assert len(chamadas) <= 3  # só os 3 itens comparados, nunca os 152
+    # Só os 3 itens comparados, nunca os 152 (2 leituras em memória por item
+    # desde 28/12: a tendência e a encomenda sugerida).
+    assert set(chamadas) == {"Item 000", "Item 001", "Item 002"}
+    assert len(chamadas) <= 6
 
 
 def test_index_explica_categoria_sem_coleta(client, monkeypatch, tmp_path):
@@ -6789,13 +6777,14 @@ def test_item_home_mostram_comprar_por_encomenda(client, monkeypatch, tmp_path):
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": [],
          "encomenda": {"maior": 75.5, "pedidos": 1234}},
     ])
+    monkeypatch.setattr("lodout.public_site.server.encomenda.precos_recentes",
+                        lambda nome, *a: [100.0] * 30)
     body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
     # 21/11: encomenda e simulação num bloco só (página enxuta), com a
-    # mesma sugestão do Ranking (frente da fila), copiável.
+    # mesma sugestão do Ranking, copiável (28/12: pelo histórico).
     assert "Simular compra" in body
-    assert 'data-copiar-preco="75,51"' in body and 'value="75,51"' in body
-    assert ('Sugestão: R$ 0,01 acima da maior <a href="/glossario#termo-encomenda">'
-            'encomenda</a> (R$ 75,50 · 1.234 pedidos).') in body
+    assert 'data-copiar-preco="82,80"' in body and 'value="82,80"' in body
+    assert '<a href="/glossario#termo-encomenda">Encomenda sugerida</a>' in body
     # 28/11: rótulos da ficha levam ao Glossário.
     for termo in ("termo-risco", "termo-caixa-descontinuada"):
         assert f'class="card-label-termo" href="/glossario#{termo}"' in body
@@ -7714,8 +7703,10 @@ def test_sugestao_do_simulador_diz_a_idade_e_avisa_atraso(client, monkeypatch, t
     original = scan_store.load_last_scan
     monkeypatch.setattr(scan_store, "load_last_scan", lambda: original(path=p))
     monkeypatch.setattr(scan_store, "ts_ultima_gravacao", lambda path=None: velho)
+    monkeypatch.setattr("lodout.public_site.server.encomenda.precos_recentes",
+                        lambda nome, *a: [100.0] * 30)
     body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
-    assert "Sugestão: R$ 0,01" in body
+    assert "Encomenda sugerida</a>" in body
     assert "simulador-aviso-atraso" in body
     assert "A coleta está atrasada: confira a maior encomenda na Steam" in body
     comp = client.get("/comparar?nomes=AK-47 | Redline (Field-Tested)").data.decode("utf-8")
@@ -7758,30 +7749,29 @@ def test_ranking_com_top20_parado_data_a_comparacao(client, monkeypatch):
     assert "Top 20 de agora" not in body
 
 
-def test_ranking_diz_por_que_nao_ha_encomenda_sugerida(client, monkeypatch, tmp_path):
-    """Crítica 29/11: fila que já chega ao preço de hoje não é "sem dado"."""
+def test_ranking_mostra_o_valor_mesmo_com_a_fila_cheia(client, monkeypatch, tmp_path):
+    """28/12 (pedido do usuário, com vídeo: "tá parecendo que não compensa
+    encomendar nenhum item"): com a fila já no preço de hoje, a linha segue
+    com o valor e o Copiar; o quanto já oferecem fica na explicação."""
     _salva_scan(tmp_path, monkeypatch, [
         {"name": "Fila Cheia", "score": 90, "price": 10.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": [],
          "encomenda": {"maior": 10.0, "pedidos": 5}},
     ])
+    monkeypatch.setattr("lodout.public_site.server.encomenda.precos_recentes",
+                        lambda nome, *a: [10.0] * 30)
     agora = time.time()
     snaps = [{"ts": agora - hh * 3600, "items": [{"name": "Fila Cheia", "score": 90, "position": 1}]}
              for hh in (12, 6, 0)]
     monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda *a, **k: snaps)
     body = client.get("/ranking").data.decode("utf-8")
     linha = body.split(">Fila Cheia<", 1)[1].split("</tr>", 1)[0]
-    # 25/12 (pedido do usuário): o "até R$ X" sozinho parecia recomendação.
-    assert "Não compensa hoje" in linha and "conferir na Steam" not in linha
-    assert "Para revender sem prejuízo, pague no máximo R$\u00a08,69. Já oferecem R$\u00a010,00." in linha
-    assert 'data-label="Encomenda"' in linha
-    assert 'class="encomenda-steam"' in linha
-    assert "data-copiar-preco" not in linha
-    # O filtro vazio diz o motivo, não "ainda não há notas".
-    vazio = client.get("/ranking?so_enc=1").data.decode("utf-8")
-    assert "Nenhuma encomenda compensa hoje depois da taxa da Steam" in vazio
-    assert "Ver o ranking inteiro" in vazio and "Ainda não há notas" not in vazio
-    assert "a última coleta não trouxe a fila" not in body
+    assert 'data-copiar-preco="8,27"' in linha and "Não compensa" not in body
+    assert "Já oferecem R$\u00a010,00: a sua pode demorar" in linha
+    assert 'class="encomenda-steam"' in linha and "conferir na Steam" not in linha
+    # O filtro "Só com encomenda" saiu: o endereço antigo abre a lista toda.
+    antigo = client.get("/ranking?so_enc=1").data.decode("utf-8")
+    assert ">Fila Cheia<" in antigo and "Só com encomenda" not in antigo
 
 
 def test_item_por_que_mostra_a_conta_da_nota(client, monkeypatch, tmp_path):

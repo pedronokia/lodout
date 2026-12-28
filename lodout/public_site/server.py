@@ -834,7 +834,7 @@ def create_app() -> Flask:
         from lodout.public_site import tradeup
         return tradeup.nome_raridade(nome_pt or "")
     app.jinja_env.filters["raridade_tu"] = _raridade_tu
-    app.jinja_env.globals["encomenda_sugestao"] = encomenda.sugestao
+    app.jinja_env.globals["explicar_encomenda"] = encomenda.explicacao
     app.jinja_env.globals["fonte_skinstrack_ativa"] = _fonte_skinstrack_ativa
     app.jinja_env.globals["fonte_precos"] = _fonte_precos
 
@@ -1524,13 +1524,9 @@ def create_app() -> Flask:
                 sem_anuncio=item_cat["sem_anuncio"],
                 variacao_txt=_variacao_do_catalogo(name),
                 preco_empate=fmt.reais(portfolio.break_even_price(item_cat["price"])),
-                encomenda_sugestao=(
-                    encomenda.sugestao(item_cat["price"], {"maior": item_cat["encomenda_brl"]})
-                    if item_cat.get("encomenda_brl") and item_cat.get("price")
-                    else None
-                ),
-                encomenda_sem_vantagem=encomenda.sem_vantagem(
-                    item_cat.get("price"), {"maior": item_cat.get("encomenda_brl")}),
+                encomenda_sugestao=encomenda.sugestao(
+                    item_cat.get("price"), {"maior": item_cat.get("encomenda_brl")},
+                    encomenda.precos_recentes(name)),
                 fila_encomenda=({"maior": item_cat["encomenda_brl"]}
                                 if item_cat.get("encomenda_brl") else None),
                 taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
@@ -1650,10 +1646,9 @@ def create_app() -> Flask:
                     and fila_encomenda["maior"] < item["price"])
                 else None
             ),
-            # A mesma sugestão do Ranking (frente da fila), copiável (17/11),
-            # só quando sobra depois da taxa da Steam (24/12).
-            encomenda_sugestao=encomenda.sugestao(item.get("price"), fila_encomenda),
-            encomenda_sem_vantagem=encomenda.sem_vantagem(item.get("price"), fila_encomenda),
+            # A mesma sugestão do Ranking, pelo histórico do item (28/12).
+            encomenda_sugestao=encomenda.sugestao(
+                item.get("price"), fila_encomenda, encomenda.precos_recentes(name)),
             # O simulador compara a oferta com a maior encomenda real (sem
             # isto, a sugestão de +R$ 0,01 aparecia como "empatado no topo").
             fila_encomenda=fila_encomenda,
@@ -1865,9 +1860,9 @@ def create_app() -> Flask:
                 fmt.reais(portfolio.break_even_price(it["price"]))
                 if it.get("price") else None
             )
-            sug_enc = encomenda.sugestao(it.get("price"), raw_r.get("encomenda"))
+            sug_enc = encomenda.sugestao(it.get("price"), raw_r.get("encomenda"),
+                                         encomenda.precos_recentes(it["name"]))
             it["encomenda_sug"] = sug_enc
-            it["encomenda_nao"] = encomenda.sem_vantagem(it.get("price"), raw_r.get("encomenda"))
             it["encomenda_empate_fmt"] = (
                 fmt.reais(portfolio.break_even_price(sug_enc["valor"]))
                 if isinstance(sug_enc, dict) and sug_enc.get("valor") else None
@@ -3162,7 +3157,6 @@ def create_app() -> Flask:
         tipo_sel = (request.args.get("tipo") or "todos").strip().lower()
         if tipo_sel not in ("todos", "skins", "caixas"):
             tipo_sel = "todos"
-        so_enc_sel = request.args.get("so_enc") == "1"
         dias = _PERIODOS_CONSISTENCIA[periodo][0]
         consistente = (
             notas_historico.ranking_consistente(dias, top=120)
@@ -3226,16 +3220,10 @@ def create_app() -> Flask:
         lista = []
         for pos, it in enumerate(consistente["itens"], start=1):
             atual_scan = por_nome_scan.get(it["name"])
-            # Encomenda sugerida, copiável (escolha do usuário, 17/11): a
-            # frente da fila. Mudar o valor fica a critério da pessoa.
-            sugestao_enc = encomenda.sugestao((atual_scan or {}).get("price"),
-                                              (atual_scan or {}).get("encomenda"))
-            nao_enc = encomenda.sem_vantagem((atual_scan or {}).get("price"),
-                                             (atual_scan or {}).get("encomenda"))
-            # Sem sugestão, diz por quê (29/11, crítica: "sem dado" em 19 de
-            # 20 linhas não dizia o motivo nem o que fazer).
-            motivo_enc = (None if sugestao_enc else
-                          "nao_compensa" if nao_enc else "sem_fila")
+            # Encomenda sugerida, copiável, pelo histórico do item (28/12).
+            sugestao_enc = encomenda.sugestao(
+                (atual_scan or {}).get("price"), (atual_scan or {}).get("encomenda"),
+                encomenda.precos_recentes(it["name"]))
             preco_hoje_num = (atual_scan or {}).get("price")
             buff_rk = None
             pr_buff = (lote_buff_rk.get(it["name"]) or {}).get("buff163")
@@ -3276,10 +3264,8 @@ def create_app() -> Flask:
                     width=72, height=24, padding=2, css_class="mini-sparkline")
                 if len(serie_7d) >= 3 else "",
                 "encomenda": sugestao_enc,
-                "encomenda_nao": nao_enc,
                 "buff163": buff_rk,
                 "tem_preco_hoje": preco_hoje_num is not None and float(preco_hoje_num) > 0,
-                "encomenda_motivo": motivo_enc,
                 "preco_hoje_fmt": fmt.brl((atual_scan or {}).get("price")),
                 "tendencia": (atual_scan or {}).get("tendencia"),
                 "variacao_pct": (atual_scan or {}).get("variacao_pct"),
@@ -3344,16 +3330,9 @@ def create_app() -> Flask:
                 "cairam": sorted([it for it in itens if it.get("delta", 0) < 0],
                                  key=lambda it: (it["delta"], it["position"])),
             }
-        n_encomendas = sum(1 for it in lista if it["encomenda"])
-        n_nao_compensa = sum(1 for it in lista if it["encomenda_nao"])
-        if so_enc_sel:
-            lista = [it for it in lista if it.get("encomenda")]
         return render_template(
             "ranking.html",
             lista=lista,
-            so_enc_sel=so_enc_sel,
-            n_encomendas=n_encomendas,
-            n_nao_compensa=n_nao_compensa,
             modo=consistente["modo"],
             coletas=consistente["coletas"],
             dias_reserva=consistente.get("dias_reserva") or 0,
@@ -3370,7 +3349,7 @@ def create_app() -> Flask:
             # A foto "de agora" pode ser de outro dia quando a coleta para
             # (29/11: título "desde ontem" com a foto de 28/11 contra 27/11).
             top_de_hoje=bool(atual) and fmt.data_hora_br(atual["ts"])[:10] == fmt.data_hora_br(time.time())[:10],
-            sem_fila_n=sum(1 for it in lista if it["encomenda_motivo"] == "sem_fila"),
+            sem_encomenda_n=sum(1 for it in lista if not it["encomenda"]),
             tamanho_top=len((atual or {}).get("items") or []),
             visiveis_por_bloco=_MOVIMENTO_VISIVEIS,
             url_comparar_top3=(

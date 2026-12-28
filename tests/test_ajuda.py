@@ -25,6 +25,7 @@ def cliente(monkeypatch):
               "items": [{"name": "Fracture Case", "score": 94, "position": 1}]}
              for h in (12, 6, 0)]
     monkeypatch.setattr(server.ranking, "load_snapshots", lambda *a, **k: fotos)
+    monkeypatch.setattr(server.encomenda, "precos_recentes", lambda *a, **k: [2.0] * 30)
     return server.create_app().test_client()
 
 
@@ -56,8 +57,10 @@ def test_todo_botao_tem_painel_unico_e_nome(cliente, rota):
 def test_ranking_guarda_a_conta_e_mantem_a_resposta_a_vista(cliente):
     html = cliente.get("/ranking").get_data(as_text=True)
     visivel = _sem_paineis(html)
-    assert "pague no máximo" in html and "pague no máximo" not in visivel
-    assert "Não compensa hoje" in visivel and 'class="encomenda-steam"' in visivel
+    assert "Preço típico de 30 dias" in html and "Preço típico de 30 dias" not in visivel
+    # 28/12: o valor e o "Copiar" ficam à vista, sem "Não compensa hoje".
+    assert 'data-copiar-preco="1,64"' in visivel and "31% abaixo do preço de hoje" in visivel
+    assert "Não compensa hoje" not in html and 'class="encomenda-steam"' in visivel
     # O aviso de honestidade não pode depender de um toque.
     assert PREVISAO in visivel
     assert "em cerca de 7 dias" in html
