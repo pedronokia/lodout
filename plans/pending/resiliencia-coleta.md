@@ -696,3 +696,20 @@ de histórico testada por esta mesma prova.
   24/08/2026); coletores com cookie de conta ou troca de IP; 17mafo (mesmo
   formato do arquivo que já temos, histórico por item parado em 08/07/2026).
 - **Ganho pequeno, não feito:** ETag nos arquivos das lojas.
+
+## Etapa 7 — Top 20 que troca demais (medido em 28/12, só leitura)
+
+- Entre dias vizinhos sem reserva, desde 01/12, ~54% do Top 20 sai de um dia
+  para o outro; cerca de 1 em cada 3 itens muda mais de 10 pontos num dia, com
+  mediana 0 (a nota salta em degraus). `manutencao-vm` -> `simular-top-estavel`.
+- Ordenar pela média da nota: 3 dias -> troca 36%; 5 dias -> 28%; 7 dias -> 24%.
+  Vantagem a 7 dias (12-13 dias, 2 a 3 períodos independentes): 1,5 hoje, 1,4
+  (3 dias), 1,5 (5 dias), 0,7 (7 dias): diferença dentro do ruído.
+- Faixa de permanência (quem está na lista só sai abaixo da 40ª posição): troca
+  40%, vantagem 0,9. É a regra dos índices (MSCI "buffer zones"; S&P 500 Top 20:
+  quem já está fica até a 22ª posição; lidos em 28/12). Pior que a média aqui.
+- Proposta: decidir em 31/12 junto com a nota estável. Muda a ORDEM: só com ok.
+- Horário da fonte: buscas de 20h a 2h trouxeram dado de minutos, as das 17h de
+  ~16 h. NÃO é conclusão: a coleta mudou de horário junto com a parada de
+  17/12. Medir com poucas consultas em horários diferentes depois da renovação
+  do plano, antes de mudar a hora.
