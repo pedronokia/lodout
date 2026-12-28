@@ -3,11 +3,9 @@
     Mesmos números da página Mercado, só lidos do resumo guardado. -#}
 <section class="home-mov" aria-labelledby="titulo-mov">
   <div class="home-mov-topo">
-    <div>
+    <div class="home-mov-resumo">
       <h2 id="titulo-mov" class="home-mov-rotulo">{{ t('Mercado em 7 dias') }}</h2>
       <p class="home-mov-numero">{{ variacao(mercado_7d.pct, 7) }}</p>
-    </div>
-    <div class="home-mov-placar">
       <svg class="mercado-barra" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <rect class="mercado-barra-igual" x="0" y="0" width="100" height="4"/>
         <rect class="mercado-barra-alta" x="0" y="0" width="{{ mercado_7d.subiram_pct }}" height="4"/>
@@ -15,6 +13,23 @@
       </svg>
       <p class="home-mov-contagem"><span class="mercado-alta">{{ t('{n} subiram', n=mercado_7d.subiram|milhar) }}</span> <span class="mercado-baixa">{{ t('{n} caíram', n=mercado_7d.cairam|milhar) }}</span></p>
     </div>
+    {% set _g = mercado_7d.grafico %}
+    {% if _g %}
+    {#- O caminho desde o 1º dia guardado, com os 7 dias em destaque (28/12);
+        é o mesmo gráfico da página Mercado. -#}
+    <a class="home-mov-grafico mercado-{{ mercado_7d.tom }}" href="{{ url_for('mercado_page') }}" aria-label="{{ t('Ver o mercado') }}">
+      <span class="mercado-grafico-area" aria-hidden="true">
+        <svg viewBox="0 0 {{ _g.largura }} {{ _g.altura }}" preserveAspectRatio="none" focusable="false">
+          {% for i in range(4) %}<line class="mercado-grade" x1="0" x2="{{ _g.largura }}" y1="{{ _g.altura * i / 3 }}" y2="{{ _g.altura * i / 3 }}"/>{% endfor %}
+          <polygon class="mercado-area" points="{{ _g.area }}"/>
+          <polyline class="mercado-linha-toda" points="{{ _g.linha }}"/>
+          <polyline class="mercado-linha" points="{{ _g.periodo }}"/>
+        </svg>
+        <span class="mercado-eixo-y">{% for m in _g.marcas %}{% set _m = "%+.1f"|format(m) %}<span>{{ _m if idioma == "en" else _m|replace(".", ",") }}%</span>{% endfor %}</span>
+      </span>
+      <span class="mercado-eixo-x" aria-hidden="true">{% for d in _g.dias %}<span>{{ d|dia_mercado }}</span>{% endfor %}</span>
+    </a>
+    {% endif %}
   </div>
   <div class="home-mov-listas">
     {% for chave, itens in mercado_7d.listas %}
@@ -27,6 +42,7 @@
           <span class="home-mov-nome" translate="no">{{ it.name_fmt|titulo_com_desgaste }}</span>
           <span class="home-mov-preco num">{{ it.price_fmt }}</span>
           <span class="home-mov-var">{{ variacao(it.pct, 7) }}</span>
+          {% if it.linha %}<span class="home-mov-linha" aria-hidden="true">{{ it.linha|safe }}</span>{% endif %}
         </a></li>
         {% endfor %}
       </ol>

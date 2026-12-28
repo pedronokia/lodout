@@ -363,11 +363,20 @@
        quem chegava pela 1ª vez via só o ícone e um cartão de cápsula, sem
        saber o que é o Lodout (revisão 17/11). Agora é a tese em uma
        linha, com o link para o Método. #}
+    {% set home_mov = home_entrada and mercado_7d and mercado_7d.listas %}
     <header class="home-tese home-tese-enxuta">
       <div class="home-abertura home-abertura-enxuta">
         <div class="home-abertura-texto">
           <h1 class="home-tese-titulo">{{ th('Antes de comprar uma skin de <span class="sem-quebra">Counter-Strike 2</span>, entenda <span class="titulo-destaque">o preço dela</span>') }}</h1>
           <p class="home-tese-texto">{{ th('Nota explicada para cada skin: preço, histórico e o porquê, sem promessa de lucro.') }}</p>
+          {% if home_mov %}
+          {# As duas ferramentas ao lado da promessa (28/12): embaixo das altas
+             e quedas elas ficavam longe demais. Dourado só na principal. #}
+          <div class="acoes-principais home-acoes home-acoes-topo">
+            <a class="botao-primario" href="{{ url_for('avaliar') }}">{{ t('Avaliar inventário') }}</a>
+            <a class="botao-contorno" href="{{ url_for('trade_up') }}">{{ t('Calculadora de trade-up') }}</a>
+          </div>
+          {% endif %}
         </div>
         {% if home_entrada and destaque_hero and destaque_hero.icon_url %}
         {#- 22/12 (pedido do dono): a skin protagonista ocupa a metade que
@@ -392,7 +401,7 @@
         {% endif %}
       </div>
     </header>
-    {% if home_entrada and mercado_7d and mercado_7d.listas %}
+    {% if home_mov %}
     {% include "partials/_home_movimento.html" %}
     {% elif home_entrada and mercado_7d %}
     <a class="home-mercado" href="{{ url_for('mercado_page') }}">
@@ -402,7 +411,7 @@
       <span class="home-mercado-ver"><span>{{ t('Ver o mercado') }}</span> <span aria-hidden="true">→</span></span>
     </a>
     {% endif %}
-    {% if home_entrada %}
+    {% if home_entrada and not home_mov %}
     {# Página de entrada (22/12, pedido do dono): as duas ferramentas à
        vista, sem abrir menu, antes do Top 20 e do catálogo. Dourado só no
        botão principal (Avaliar inventário). #}
@@ -675,6 +684,12 @@
       </div>
     </section>
     <h2 id="todos-os-itens" class="home-secao-titulo home-todos-titulo">{{ t('Itens com nota') }}</h2>
+    {% endif %}
+    {% if home_mov %}
+    <div class="home-lista-topo">
+      <h2 id="todos-os-itens" class="home-secao-titulo">{{ t('Itens com nota') }}</h2>
+      <a class="link-com-seta home-lista-skins" href="{{ url_for('index', so_skins='1') }}">{{ t('Só skins') }} <span aria-hidden="true">→</span></a>
+    </div>
     {% endif %}
     <nav class="abas-categoria-grupo" aria-label="{{ t('Categorias') }}">
       <div class="abas-categoria">
