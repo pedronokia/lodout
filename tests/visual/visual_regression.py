@@ -463,6 +463,9 @@ def _congelar_relogio():
     # Validade do cache de preços (6 h) contada do mesmo relógio.
     import lodout.prices as prices
     prices.time = _TempoContaFixo()
+    # Janela de 30 dias da encomenda e da venda sugeridas (28/12).
+    import lodout.public_site.encomenda as encomenda
+    encomenda.time = _TempoContaFixo()
 
 
 def _subir_servidor():

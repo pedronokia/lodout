@@ -31,7 +31,7 @@ import math
 import time
 from statistics import median
 
-from lodout import fonte_skinstrack, portfolio, signals
+from lodout import cotacoes, fonte_skinstrack, portfolio, signals
 from lodout.public_site import fmt, i18n, variacao
 
 def info(preco_hoje: "float | None", dado_scan: "dict | None", meta: int) -> "dict | None":
@@ -173,3 +173,78 @@ def explicacao(s: dict) -> "list[str]":
     else:
         frases.append(i18n.t("Ela pode demorar ou não ser atendida. Não é previsão."))
     return frases
+
+
+_MAX_ANUNCIO_USD = 1800   # teto do anúncio na Steam (mesma FAQ, lida em 28/12)
+
+
+def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
+                   pago: "float | None" = None) -> "dict | None":
+    """Por quanto anunciar um item da conta (28/12, pedido do usuário: "assim
+    como o site me recomenda um preço por encomenda, quero que na aba conta
+    ele me recomende um valor para que eu venda").
+
+    Preço típico = a mediana de 30 dias, ou o de hoje se já estiver acima. Se
+    não cobre o valor pago e a taxa, sobe até o empate, mas só quando o item
+    chegou a esse preço nos 30 dias; senão fica no típico e diz a perda.
+
+    A Steam vende primeiro o anúncio mais barato (FAQ 61F0-72B7-9A18-C70B,
+    lida em 28/12): acima do preço de hoje, só vende se o preço subir.
+
+    Medido em 28/12 com as vendas diárias (`scripts/simular_encomenda.py`,
+    período recente). Com o preço abaixo do típico, anunciar pelo típico vendeu
+    em 30 dias em 48% (caixas) e 52% (skins) das vezes, e em 62% em 90 dias;
+    pelo maior preço do mês, 19% e 24%. Com o preço já no típico: 80% e 88%.
+    Não é previsão."""
+    preco = _numero(preco_hoje)
+    if preco is None or len(precos) < MIN_DIAS:
+        return None
+    mediana = round(median(precos), 2)
+    valor = max(mediana, round(preco, 2))
+    motivo = "tipico" if valor > preco + 0.005 else "hoje"
+    custo = _numero(pago)
+    empate = perda = None
+    if custo is not None and liquido(valor) < custo - 0.005:
+        empate = math.ceil(portfolio.break_even_price(custo) * 100 - 1e-6) / 100
+        while liquido(empate) < custo - 0.005:
+            empate = round(empate + 0.01, 2)
+        if empate <= max(precos):
+            valor, motivo = empate, "empate"
+        else:
+            perda = round(custo - liquido(valor), 2)
+    recebe = liquido(valor)
+    if recebe <= 0:
+        return None
+    dolar = (cotacoes.ler().get("USD") or {}).get("brl")
+    return {
+        "valor": valor,
+        "valor_fmt": fmt.reais(valor),
+        "copiar": f"{valor:.2f}".replace(".", ","),
+        "motivo": motivo,
+        "recebe_fmt": fmt.reais(recebe),
+        "tipico_fmt": fmt.reais(mediana),
+        "acima_de_hoje": valor > preco + 0.005,
+        "perda_fmt": fmt.reais(perda) if perda else None,
+        "empate_fmt": fmt.reais(empate) if perda else None,
+        "acima_do_teto": bool(dolar and valor > _MAX_ANUNCIO_USD * dolar),
+    }
+
+
+def explicacao_venda(s: dict) -> str:
+    """O porquê do valor de venda, em frases curtas, na língua da visita."""
+    def v(texto: str) -> str:
+        return texto.replace(" ", "\u00a0")
+    recebe = v(s["recebe_fmt"])
+    frases = [{
+        "tipico": i18n.t("Preço típico de 30 dias; hoje está abaixo. Você recebe {recebe}.", recebe=recebe),
+        "hoje": i18n.t("O preço de hoje já está no típico de 30 dias ou acima. Você recebe {recebe}.", recebe=recebe),
+        "empate": i18n.t("O menor preço que cobre o que você pagou e a taxa. O item chegou a ele nos últimos 30 dias."),
+    }[s["motivo"]]]
+    if s["perda_fmt"]:
+        frases.append(i18n.t("Nesse preço você perde {perda} por unidade. Para empatar seria {empate}, que não apareceu em 30 dias.",
+                             perda=v(s["perda_fmt"]), empate=v(s["empate_fmt"])))
+    if s["acima_do_teto"]:
+        frases.append(i18n.t("A Steam não aceita anúncio acima de cerca de US$ 1.800."))
+    frases.append(i18n.t("Os anúncios mais baratos vendem antes: pode demorar ou não vender. Não é previsão.")
+                  if s["acima_de_hoje"] else i18n.t("Não é previsão."))
+    return " ".join(frases)

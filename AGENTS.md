@@ -506,6 +506,20 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   leitura): atendida em ~3 de 10 casos em 90 dias; depois disso o preço voltou
   ao que paga tudo em 83% das vezes nas caixas e 49% nas skins (perto do preço
   do dia: 47% e 63%). Não prometa que será atendida. Nada entra na nota.
+- **Venda sugerida na conta (28/12, pedido do usuário: "quero que na aba conta
+  ele me recomende um valor para que eu venda"; `encomenda.sugestao_venda`,
+  `account._venda_sugerida`, `tests/test_venda_sugerida.py`).** Valor = mediana de
+  30 dias, ou o preço de hoje se já estiver acima. Se não cobre o pago e a taxa,
+  sobe até o empate só quando o item chegou a ele em 30 dias; senão fica no típico
+  e diz a perda. Menos de 10 dias com preço: não sugere. A Steam vende primeiro o
+  anúncio mais barato e tem teto de ~US$ 1.800 (FAQ 61F0-72B7-9A18-C70B, lida em
+  28/12). Medido (`simular-encomenda`, bloco VENDA, período recente): com o preço
+  abaixo do típico, anunciar pelo típico vendeu em 30 dias em ~50% das vezes; pelo
+  maior preço do mês, ~20%; com o preço já no típico, 80 a 88%. Não prometa venda.
+  Está no painel do item, na tabela e na planilha; muda junto com o valor pago.
+  No mesmo dia, a encomenda sugerida foi para a lista de contas da página do item
+  (antes só dentro do simulador) no lugar do "Empate na encomenda", e o Comparar
+  perdeu o "Encomenda:" do empate (dois valores de encomenda confundiam).
 - **Encomenda sempre com a taxa (24/12, pedido do usuário: "precisa ser
   vantajoso essa revenda, levando em consideração as taxas da Steam
   sempre"; substitui a escolha de 17/11).** `encomenda.sugestao` só devolve

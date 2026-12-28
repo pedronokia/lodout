@@ -39849,3 +39849,49 @@ html body:not(#_) .aviso-contagem button { min-height: 44px; justify-content: ce
   html body:not(#_) .aviso-contagem { right: 16px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 }
 html body:not(#_) [data-contagem-escolha]:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* 41. Títulos, encomenda no item e linhas inteiras (28/12). */
+html body:not(#_):not(#_) :is(.titulo-pagina, .status-pagina-titulo) { font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+html body:not(#_) .podio-dias { white-space: nowrap; }
+@media screen and (min-width: 1000px) {
+  /* A coluna "No Top 20" da tabela já diz os dias */
+  html body.pagina-ranking:not(#_) article.podio-card .podio-dias { display: none; }
+  html body.pagina-ranking:not(#_) article.podio-card .podio-rodape { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; }
+}
+html body:not(#_) main.pagina-item .item-conta-encomenda { align-items: center; }
+html body:not(#_) main.pagina-item .item-conta-encomenda dt { display: grid; gap: 2px; justify-items: start; }
+html body:not(#_) main.pagina-item .item-conta-encomenda .ajuda-botao { color: var(--text-bright); font-weight: 600; }
+html body:not(#_) main.pagina-item .item-conta-abaixo { color: var(--text-muted); font-size: var(--fs-2xs); }
+html body:not(#_) main.pagina-item .item-conta-encomenda .copiar-preco { margin: 0; font-size: var(--fs-md); font-weight: 700; }
+/* Resumo: a palavra ao lado do anel, e não embaixo */
+html body:not(#_) main.pagina-item .card-nota-destaque { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; column-gap: 12px; }
+html body:not(#_) main.pagina-item .card-nota-destaque > .card-valor { grid-row: 1 / span 2; margin: 0; }
+html body:not(#_) main.pagina-item .card-nota-destaque > .nota-rotulo { align-self: end; margin: 0; font-size: var(--fs-md); }
+html body:not(#_) main.pagina-item .card-nota-destaque > .card-label { align-self: start; margin: 0; }
+html body:not(#_) main.pagina-item .card-nota-destaque > .selo-dado-link { grid-column: 1 / -1; justify-self: start; margin-top: 8px; }
+/* Veja também: motivo numa linha e a nota junto do preço */
+html body:not(#_) .item-veja-motivo { letter-spacing: 0; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body:not(#_) .item-veja-nota { display: inline-flex; align-items: baseline; gap: 6px; margin-left: auto; }
+html body:not(#_) .linha-comparar-encomenda .copiar-preco { margin: 0; font-size: var(--fs-sm); font-weight: 600; }
+html body:not(#_):not(#_) :is(main.pagina-item .item-conta-encomenda, .linha-comparar-encomenda) .copiar-preco { padding: 6px 10px; }
+@media screen and (max-width: 640px) {
+  html body:not(#_):not(#_) main :is(.titulo-pagina, .status-pagina-titulo) { font-size: var(--fs-xl); }
+  html body:not(#_) main .hero-acoes > :is(button, a):not(.botao-primario) .icone-ui { width: 20px; height: 20px; }
+}
+@media screen and (max-width: 379px) {
+  html body:not(#_) main .hero-acoes { grid-template-columns: repeat(5, auto); column-gap: 4px; }
+  html body:not(#_) main .hero-acoes > :is(button, a):not(.botao-primario) { letter-spacing: -0.02em; overflow: visible; }
+}
+
+/* Conta: a venda sugerida é o número principal do painel do item (28/12) */
+html body.pagina-conta:not(#_) .conta-insp-venda { padding: 12px 14px; border-radius: var(--raio); background: var(--cartao-alto); }
+html body.pagina-conta:not(#_) .conta-insp-venda-topo { display: flex; align-items: center; gap: 10px; }
+html body.pagina-conta:not(#_) .conta-insp-venda-topo .conta-insp-meta-rotulo { color: var(--text-bright); font-size: var(--fs-sm); font-weight: 600; }
+html body.pagina-conta:not(#_) .conta-insp-venda-val { margin-left: auto; color: var(--text-bright); font-size: var(--fs-md); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html body.pagina-conta:not(#_) .conta-insp-venda-texto { margin: 6px 0 0; color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.45; }
+html body.pagina-conta:not(#_) .venda-por-sugerida strong { color: var(--text-bright); }
+@media screen and (min-width: 641px) and (max-width: 1000px) {
+  html body.pagina-conta:not(#_):not(#_) section.resumo-cards-conta:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 20px; }
+  html body.pagina-conta:not(#_):not(#_) section.resumo-cards-conta:has(> :nth-child(4)) > article.conta-kpi { padding-inline: 0; }
+  html body.pagina-conta:not(#_):not(#_) section.resumo-cards-conta:has(> :nth-child(4)) .card-valor { font-size: var(--fs-lg); }
+}

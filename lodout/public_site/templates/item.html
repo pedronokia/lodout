@@ -305,9 +305,13 @@
       {% if preco_empate or ref_buff163 %}
       {# Contas do preço (26/12): cada número com o próprio nome, que explica. #}
       <dl class="item-contas" aria-label="{{ t('Contas do preço') }}">
+        {#- 28/12: a encomenda à vista, com o botão de copiar; antes só dentro do simulador. -#}
+        {% if encomenda_sugestao is mapping %}
+        <div class="item-conta item-conta-encomenda"><dt>{{ ajuda('enc-item', t('Encomenda sugerida'), t('Encomenda sugerida'), explicar_encomenda(encomenda_sugestao)) }}<span class="item-conta-abaixo">{{ t('{pct}% abaixo do preço de hoje', pct=encomenda_sugestao.abaixo_pct) }}</span></dt><dd><button type="button" class="copiar-preco" data-copiar-preco="{{ encomenda_sugestao.copiar }}" title="{{ t('Copiar {valor} para colar na encomenda da Steam.', valor=encomenda_sugestao.copiar) }}">{{ encomenda_sugestao.valor_fmt }}<span class="copiar-preco-rotulo" aria-hidden="true">{{ icone("copiar") }}{{ t('Copiar') }}</span></button></dd></div>
+        {% endif %}
         {% if preco_empate %}
         <div class="item-conta card-empate-steam"><dt>{{ ajuda('empate', t('Empate com a taxa'), t('Empate com a taxa'), [t('O preço mínimo na revenda para cobrir a taxa de {n}% da Steam.', n=taxa_steam_pct|string|trad)]) }}</dt><dd>{{ preco_empate }}</dd></div>
-        {% if preco_empate_encomenda %}
+        {% if preco_empate_encomenda and encomenda_sugestao is not mapping %}
         <div class="item-conta"><dt>{{ ajuda('empate-enc', t('Empate na encomenda'), t('Empate na encomenda'), [t('O empate de quem compra pelo valor da maior encomenda.')]) }}</dt><dd>{{ preco_empate_encomenda }}</dd></div>
         {% endif %}
         {% endif %}
@@ -457,12 +461,11 @@
             {% if p.icon_url %}<span class="item-veja-imagem" data-img="{{ p.name|formato_img }}" data-sil="{{ p.name|silhueta_img }}"><img src="{{ p.icon_url_2x or p.icon_url }}" alt="" width="192" height="144" loading="lazy" decoding="async">{% if _rar_p %}<span class="item-veja-rar selo-raridade">{{ _rar_p }}</span>{% endif %}</span>{% elif _rar_p %}<span class="item-veja-rar selo-raridade selo-raridade-solto">{{ _rar_p }}</span>{% endif %}
             <div class="item-veja-topo">
               <span class="item-veja-motivo">{{ p.motivo_txt or t(p.motivo) }}</span>
-              <span class="item-desgaste-nota nota-{{ p.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ p.score }}</span>{{ nota_rotulo_html(p.score) }}
             </div>
             <span class="item-veja-nome" translate="no">{{ p.name_fmt }}</span>
             <div class="item-veja-rodape">
               <strong class="item-veja-preco">{{ p.price_fmt }}</strong>
-              <span class="item-veja-info">{{ t('Mais informações') }} <span aria-hidden="true">›</span></span>
+              <span class="item-veja-nota"><span class="item-desgaste-nota nota-{{ p.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ p.score }}</span>{{ nota_rotulo_html(p.score) }}</span>
             </div>
           </a>
         </li>
@@ -474,12 +477,11 @@
             {% if sim.icon_url %}<span class="item-veja-imagem" data-img="{{ sim.name|formato_img }}" data-sil="{{ sim.name|silhueta_img }}"><img src="{{ sim.icon_url_2x or sim.icon_url }}" alt="" width="192" height="144" loading="lazy" decoding="async"></span>{% endif %}
             <div class="item-veja-topo">
               <span class="item-veja-motivo">{{ t('Mesma faixa') }}</span>
-              <span class="item-desgaste-nota nota-{{ sim.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ sim.score }}</span>{{ nota_rotulo_html(sim.score) }}
             </div>
             <span class="item-veja-nome" translate="no">{{ sim.name_fmt }}</span>
             <div class="item-veja-rodape">
               <strong class="item-veja-preco">{{ sim.price_fmt }}</strong>
-              <span class="item-veja-info">{{ t('Comparar') }} <span aria-hidden="true">›</span></span>
+              <span class="item-veja-nota"><span class="item-desgaste-nota nota-{{ sim.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ sim.score }}</span>{{ nota_rotulo_html(sim.score) }}<span class="visualmente-oculto">{{ t('Comparar') }}</span></span>
             </div>
           </a>
         </li>

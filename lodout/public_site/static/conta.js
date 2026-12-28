@@ -1109,6 +1109,12 @@
           linha.setAttribute("data-meta-atingida", d.atingiu_meta ? "1" : "0");
         }
         titulosVenda(linha);
+        if (d.venda !== undefined) {
+          var v = d.venda || {};
+          linha.setAttribute("data-venda", v.valor_fmt || "");
+          linha.setAttribute("data-venda-copiar", v.copiar || "");
+          linha.setAttribute("data-venda-texto", v.texto || "");
+        }
         var confira = linha.querySelector('[data-campo="confira"]');
         if (confira) {
           confira.textContent = d.confira || "";
@@ -1631,6 +1637,17 @@
       }
     }
 
+    var elVenda = insp.querySelector("[data-insp-venda]");
+    if (elVenda) {
+      var venda = tr.getAttribute("data-venda") || "";
+      var txtVenda = elVenda.querySelector("[data-insp-venda-texto]");
+      elVenda.classList.toggle("sem-valor", !venda);
+      elVenda.querySelector("[data-insp-venda-val]").textContent = venda;
+      elVenda.querySelector("[data-insp-copiar]").hidden = !venda;
+      txtVenda.textContent = venda ? tr.getAttribute("data-venda-texto")
+        : txtVenda.getAttribute(Number(tr.getAttribute("data-valor")) > 0 ? "data-sem-historico" : "data-sem-preco");
+    }
+
     var celVenda = tr.querySelectorAll("td")[4];
     var botoesCopiar = celVenda ? celVenda.querySelectorAll(".copiar-preco") : [];
     var txtEmp = botoesCopiar[0] ? (botoesCopiar[0].getAttribute("data-copiar-preco") || botoesCopiar[0].textContent.trim()) : "";
@@ -1737,6 +1754,10 @@
       var qual = btn.getAttribute("data-insp-copiar");
       var alvo = qual === "empate" ? elEmpate : elAlvo;
       var limpo = alvo ? (alvo.textContent || "").replace(/[^0-9,.]/g, "") : "";
+      if (qual === "venda") {
+        var trVenda = idxAtual !== null ? trDoIdx(idxAtual) : null;
+        limpo = trVenda ? trVenda.getAttribute("data-venda-copiar") : "";
+      }
       if (!limpo || !(navigator.clipboard && navigator.clipboard.writeText)) return;
       navigator.clipboard.writeText(limpo).then(function () {
         var orig = btn.textContent;

@@ -1,0 +1,90 @@
+"""Venda sugerida na conta (28/12, pedido do usuário): por quanto anunciar,
+pelo histórico de 30 dias, respeitando o valor pago e a taxa da Steam."""
+import json
+
+import pytest
+
+from lodout.public_site import encomenda, i18n
+from tests.test_account_routes import _csrf_token, _login, client  # noqa: F401
+
+
+def _v(preco, precos, pago=None):
+    return encomenda.sugestao_venda(preco, precos, pago)
+
+
+def test_preco_abaixo_do_tipico_sugere_o_tipico():
+    s = _v(8.0, [10.0] * 20)
+    assert s["valor"] == 10.0 and s["motivo"] == "tipico" and s["acima_de_hoje"]
+    assert s["recebe_fmt"] == "R$ 8,69" and s["copiar"] == "10,00"
+    assert "pode demorar ou não vender. Não é previsão." in encomenda.explicacao_venda(s)
+
+
+def test_preco_ja_no_tipico_sugere_o_de_hoje():
+    s = _v(12.0, [10.0] * 20)
+    assert s["valor"] == 12.0 and s["motivo"] == "hoje" and not s["acima_de_hoje"]
+
+
+def test_sobe_ate_o_empate_se_o_item_chegou_la():
+    s = _v(8.0, [10.0] * 19 + [12.0], pago=10.0)
+    assert s["motivo"] == "empate" and s["valor"] == 11.5
+    assert encomenda.liquido(s["valor"]) >= 10.0 and s["perda_fmt"] is None
+
+
+def test_empate_fora_de_alcance_mostra_a_perda():
+    """Pagou 100 num item de 10: não manda anunciar por 115 como se vendesse."""
+    s = _v(8.0, [10.0] * 20, pago=100.0)
+    assert s["valor"] == 10.0 and s["perda_fmt"] == "R$ 91,31" and s["empate_fmt"] == "R$ 115,00"
+    assert "você perde" in encomenda.explicacao_venda(s)
+
+
+@pytest.mark.parametrize("pago", [0.01, 0.03, 0.17, 1.95, 12.5, 333.33])
+def test_empate_cobre_o_pago_ate_nos_centavos(pago):
+    s = _v(pago, [pago] * 19 + [pago * 2 + 1], pago=pago)
+    assert encomenda.liquido(s["valor"]) >= pago - 0.005
+
+
+def test_sem_historico_ou_sem_preco_nao_inventa():
+    assert _v(10.0, [10.0] * 9) is None
+    assert _v(None, [10.0] * 20) is None and _v(0, [10.0] * 20) is None
+
+
+def test_teto_do_anuncio_da_steam(monkeypatch):
+    monkeypatch.setattr(encomenda.cotacoes, "ler", lambda *a: {"USD": {"brl": 5.0}})
+    assert _v(9500.0, [9500.0] * 20)["acima_do_teto"]
+    assert not _v(8900.0, [8900.0] * 20)["acima_do_teto"]
+
+
+def test_textos_em_ingles():
+    for s in (_v(8.0, [10.0] * 20), _v(12.0, [10.0] * 20), _v(8.0, [10.0] * 19 + [12.0], 10.0),
+              _v(8.0, [10.0] * 20, 100.0)):
+        token = i18n.usar_idioma("en")
+        try:
+            texto = encomenda.explicacao_venda(s)
+        finally:
+            i18n.voltar_idioma(token)
+        assert "forecast" in texto and "você" not in texto.lower() and "preço" not in texto.lower()
+
+
+def test_conta_mostra_e_atualiza_ao_salvar_o_valor_pago(client, monkeypatch):  # noqa: F811
+    from lodout.public_site import account
+    monkeypatch.setattr(account, "_preco_do_dia", lambda pos: _Preco())
+    monkeypatch.setattr(account, "_precos_da_venda", lambda nome: [10.0] * 19 + [12.0])
+    _login(client, monkeypatch)
+    token = _csrf_token(client)
+    client.post("/conta/posicoes", data={"name": "Caixa X", "cost": "", "quantity": "1", "csrf_token": token})
+    pagina = client.get("/conta").get_data(as_text=True)
+    assert 'data-venda="R$ 10,00"' in pagina and 'data-venda-copiar="10,00"' in pagina
+    assert "data-insp-venda-val" in pagina and 'data-insp-copiar="venda"' in pagina
+    r = client.post("/conta/posicoes/Caixa X/custo", data={"cost": "10", "csrf_token": token},
+                    headers={"Accept": "application/json"})
+    assert json.loads(r.data)["venda"]["copiar"] == "11,50"
+    csv = client.get("/conta/tabela.csv").data.decode("utf-8-sig").splitlines()
+    assert csv[0].endswith(";Venda sugerida (cada);Situação") and ";11,50;" in csv[1]
+
+
+class _Preco:
+    def __call__(self, nome):
+        return 8.0
+
+    def data(self, nome):
+        return None

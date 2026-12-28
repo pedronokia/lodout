@@ -111,7 +111,6 @@
           <td role="cell">
             {% if it.preco_empate_fmt %}
             <span class="comparar-empate-val">{{ it.preco_empate_fmt }}</span>
-            {% if it.encomenda_empate_fmt %}<span class="comparar-empate-sub">{{ t('Encomenda:') }} {{ it.encomenda_empate_fmt }}</span>{% endif %}
             {% else %}<span class="status-muted">—</span>{% endif %}
           </td>
           {% endfor %}

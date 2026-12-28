@@ -170,6 +170,7 @@
         <div><dt>{{ t('Você pagou') }}</dt><dd>{{ t('Valor por unidade. Só você sabe, por isso digita.') }}</dd></div>
         <div><dt>{{ t('Vale hoje') }}</dt><dd>{{ t('Último preço coletado.') }}</dd></div>
         <div><dt>{{ t('Lucro hoje') }}</dt><dd>{{ t('Venda hoje, menos a taxa e o que você pagou.') }}</dd></div>
+        <div><dt>{{ t('Venda sugerida') }}</dt><dd>{{ t('Preço típico de 30 dias, ou o de hoje se já estiver acima. Não é previsão.') }}</dd></div>
         <div><dt>{{ t('Sem prejuízo') }}</dt><dd>{{ t('Preço de anúncio para recuperar o que pagou.') }}</dd></div>
         <div><dt data-meta-rotulo>{{ th('Lucrar {v1}%', v1=meta_lucro) }}</dt><dd>{{ th('O preço para anunciar e ficar com <span data-meta-num>{v1}</span>% acima do que pagou. Ajuste em “Quero lucrar”.', v1=meta_lucro) }}</dd></div>
         <div><dt>{{ t('Inventário') }}</dt><dd>{{ t('Lido a cada login e uma vez por dia. Item com valor pago que some fica como “fora do inventário”: marque se anunciou ou vendeu.') }}</dd></div>
@@ -243,6 +244,15 @@
             <span class="conta-insp-metrica-sub" data-insp-lucro-sub></span>
           </div>
         </div>
+        {#- 28/12 (pedido do usuário): por quanto anunciar, pelo histórico. -#}
+        <div class="conta-insp-venda" data-insp-venda>
+          <div class="conta-insp-venda-topo">
+            <span class="conta-insp-meta-rotulo">{{ t('Venda sugerida') }}</span>
+            <strong class="conta-insp-venda-val" data-insp-venda-val></strong>
+            <button type="button" class="conta-insp-copiar" data-insp-copiar="venda" title="{{ t('Copiar: na Steam, cole em “O comprador paga”') }}">{{ t('Copiar') }}</button>
+          </div>
+          <p class="conta-insp-venda-texto" data-insp-venda-texto data-sem-historico="{{ t('Histórico curto demais para sugerir um valor.') }}" data-sem-preco="{{ t('O Lodout ainda não tem o preço deste item') }}"></p>
+        </div>
         <div class="conta-insp-metas">
           <div class="conta-insp-meta-linha">
             <span class="conta-insp-meta-rotulo">{{ t('Empate (0%)') }}</span>
@@ -280,7 +290,7 @@
       </thead>
       <tbody role="rowgroup">
         {% for row in avaliacao.rows %}
-        <tr role="row" data-conta-idx="{{ loop.index0 }}" class="linha-posicao{{ ' linha-sem-custo' if not row.has_cost else '' }}{{ ' linha-lote' if row.lotes_total and row.lotes_total > 1 else '' }}{{ ' linha-fora' if row.fora_desde else '' }}" data-busca="{{ (row.name_fmt ~ ' ' ~ row.name ~ ' ' ~ row.busca_extra)|lower }}" data-item="{{ row.name }}" data-qtd="{{ row.quantity or 1 }}" data-valor="{{ '%.4f'|format((row.price or 0) * (row.quantity or 1)) }}" data-lucro="{{ '%.4f'|format(row.pnl) if row.has_cost and row.pnl is not none else '' }}" data-empate="{{ '%.4f'|format(row.empate) if row.empate else '' }}" data-meta-atingida="{{ '1' if row.atingiu_meta else '0' }}">
+        <tr role="row" data-conta-idx="{{ loop.index0 }}" class="linha-posicao{{ ' linha-sem-custo' if not row.has_cost else '' }}{{ ' linha-lote' if row.lotes_total and row.lotes_total > 1 else '' }}{{ ' linha-fora' if row.fora_desde else '' }}" data-busca="{{ (row.name_fmt ~ ' ' ~ row.name ~ ' ' ~ row.busca_extra)|lower }}" data-item="{{ row.name }}" data-qtd="{{ row.quantity or 1 }}" data-valor="{{ '%.4f'|format((row.price or 0) * (row.quantity or 1)) }}" data-lucro="{{ '%.4f'|format(row.pnl) if row.has_cost and row.pnl is not none else '' }}" data-empate="{{ '%.4f'|format(row.empate) if row.empate else '' }}" data-meta-atingida="{{ '1' if row.atingiu_meta else '0' }}" data-venda="{{ row.venda.valor_fmt if row.venda else '' }}" data-venda-copiar="{{ row.venda.copiar if row.venda else '' }}" data-venda-texto="{{ row.venda.texto if row.venda else '' }}">
           <td role="cell" data-label="{{ t('Item') }}">
             <div class="celula-item-conta">
             <span class="icone-item-quadro icone-item-quadro-compacto{{ ' icone-item-quadro-com-imagem' if row.icon_url else '' }}{{ ' ' ~ row.raridade_classe if row.raridade_classe else '' }}" aria-hidden="true"{% if row.raridade_titulo %} title="{{ row.raridade_titulo|trad }}"{% endif %}>
@@ -436,6 +446,7 @@
             {% if row.atingiu_meta %}<span class="selo-meta-atingida" title="{{ t('Atingiu a meta de {meta}% de lucro se vender hoje', meta=meta_lucro) }}">{{ t('na meta') }}</span>{% endif %}
           </td>
           <td role="cell" data-label="{{ t('Venda por') }}" class="celula-venda-por">
+            {% if row.venda %}<span class="venda-por-linha venda-por-sugerida" title="{{ row.venda.texto }}">{{ t('Venda sugerida') }} <strong>{{ row.venda.valor_fmt }}</strong></span>{% endif %}
             <button type="button" class="venda-por-falta" data-ir-ao-campo aria-label="{{ t('Informar quanto pagou em {nome}', nome=row.name_fmt) }}">{{ t('informe quanto pagou') }}</button>
             <span class="venda-por-bloco">
             {# Clicar no preço copia o número (ex.: "53,41") para colar na

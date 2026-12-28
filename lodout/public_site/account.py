@@ -17,12 +17,12 @@ from flask import (
     send_file, session, url_for,
 )
 
-from lodout import portfolio, precos_lojas, scan_store
+from lodout import _paths, portfolio, precos_lojas, scan_store
 from lodout.localization import localize_name as _localize_name_pt
 from lodout.public_site.i18n import nome_item as localize_name
 from lodout.prices import PriceCache
 from lodout.public_site import (
-    catalogo, fmt, i18n, inventario, raridade, steam_openid, user_history, user_portfolio,
+    catalogo, encomenda, fmt, i18n, inventario, raridade, steam_openid, user_history, user_portfolio,
     user_rewards, user_store, user_trocas, user_vendidos, user_watchlist,
 )
 from lodout.public_site.auth import csrf_protect, csrf_token, login_required
@@ -149,6 +149,33 @@ def _meta_lucro(steamid: str) -> int:
     return meta if 1 <= meta <= _META_LUCRO_MAX else _META_LUCRO_PADRAO
 
 
+_PRECOS_VENDA: dict = {}
+
+
+def _precos_da_venda(nome: str) -> "list[float]":
+    """Os 30 dias de preço do item, guardados por até 1 h: a conta lê o
+    histórico de cada item da lista (~3 ms cada na VM)."""
+    agora = time.time()
+    chave = (str(_paths.DATA_DIR), nome)
+    achado = _PRECOS_VENDA.get(chave)
+    if achado and 0 <= agora - achado[0] < 3600:
+        return achado[1]
+    precos = encomenda.precos_recentes(nome)
+    if len(_PRECOS_VENDA) >= 3000:
+        _PRECOS_VENDA.clear()
+    _PRECOS_VENDA[chave] = (agora, precos)
+    return precos
+
+
+def _venda_sugerida(row: dict) -> "dict | None":
+    """Por quanto anunciar esta linha (28/12), com o porquê já escrito."""
+    if row.get("price") is None:
+        return None
+    s = encomenda.sugestao_venda(row["price"], _precos_da_venda(row["name"]),
+                                 row.get("cost") if row.get("has_cost") else None)
+    return dict(s, texto=encomenda.explicacao_venda(s)) if s else None
+
+
 def _formatar_linhas(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO) -> dict:
     """Acrescenta campos *_fmt pro template -- mesmo padrão de
     `server.py:_candidatos` (formata em Python, template fica simples).
@@ -185,6 +212,7 @@ def _formatar_linhas(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO) -> dic
                     break
         row["busca_extra"] = _palavras_busca(row["name"])
         row["price_fmt"] = fmt.brl(row.get("price"))
+        row["venda"] = _venda_sugerida(row)
         if row.get("price") is not None:
             row["valor_total_fmt"] = fmt.brl(row["price"] * (row.get("quantity") or 1))
         row["cost_fmt"] = fmt.brl(row.get("cost"))
@@ -976,6 +1004,7 @@ def editar_custo(name: str):
             "totais": totais,
             "empate_fmt": row.get("empate_fmt"),
             "alvo_fmt": row.get("alvo_fmt"),
+            "venda": {k: row["venda"][k] for k in ("valor_fmt", "copiar", "texto")} if row.get("venda") else None,
             "lucro_fmt": row.get("pnl_fmt") if pnl is not None else None,
             "lucro_pct_fmt": row.get("pnl_pct_fmt") or "",
             "empate": round(row["empate"], 4) if row.get("empate") else None,
@@ -1130,7 +1159,7 @@ def exportar_tabela():
         "Você pagou (cada)", "Vale hoje (cada)", "Vale hoje (total)",
         "Lucro se vender hoje", "Lucro (%)",
         "Venda sem prejuízo (cada)", f"Venda para lucrar {meta}% (cada)",
-        "Situação"])
+        "Venda sugerida (cada)", "Situação"])
     for r in avaliacao["rows"]:
         custo = r.get("cost") if r.get("has_cost") else None
         empate = portfolio.break_even_price(custo) if custo else None
@@ -1143,6 +1172,7 @@ def exportar_tabela():
             _num_csv(r.get("pnl") if custo is not None else None),
             _num_csv(r.get("pnl_pct") if custo else None),
             _num_csv(empate), _num_csv(empate * (1 + meta / 100) if empate else None),
+            _num_csv(r["venda"]["valor"] if r.get("venda") else None),
             # Revisão 30 (16/11): anunciado / fora do inventário.
             (("anunciado no Mercado" + (f" por {r['anuncio_preco_fmt']}" if r.get("anuncio_preco_fmt") else ""))
              if r.get("anunciado") else
