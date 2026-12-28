@@ -27,9 +27,9 @@
 
     {# Wave 19 (05/12): o que mudou desde a última visita (favoritos_novidades). #}
     {% if items and novidades %}
-    <section class="card fav-mudou-card" aria-labelledby="novidades-titulo">
+    <section class="card fav-mudou-card{{ '' if novidades.novidades else ' fav-mudou-vazio' }}" aria-labelledby="novidades-titulo">
       {% if novidades.primeira_visita %}
-      <h2 class="secao-titulo" id="novidades-titulo">{{ t('O que mudou desde a sua última visita') }}</h2>
+      <h2 class="visualmente-oculto" id="novidades-titulo">{{ t('O que mudou desde a sua última visita') }}</h2>
       <p class="status">{{ t('Na próxima visita, aparece aqui o que mudou nos seus favoritos.') }}</p>
       {% elif novidades.novidades %}
       <h2 class="secao-titulo" id="novidades-titulo">{{ t('O que mudou desde a sua última visita') }}{% if novidades.desde_txt %} <span class="fav-mudou-desde">({{ novidades.desde_txt|trad }})</span>{% endif %}</h2>
@@ -44,7 +44,7 @@
       {% if novidades.novidades|length > 10 %}<p class="status">{{ th('E mais {v1} na tabela abaixo.', v1=novidades.novidades|length - 10) }}</p>{% endif %}
       <p class="status fav-mudou-regra">{{ th('Mostra nota que andou {v1} pontos ou mais, preço que andou {v2} ou mais e alerta que disparou. Não é previsão.', v1=novidades.limiar_nota, v2=novidades.limiar_preco) }}</p>
       {% else %}
-      <h2 class="secao-titulo" id="novidades-titulo">{{ t('O que mudou desde a sua última visita') }}</h2>
+      <h2 class="visualmente-oculto" id="novidades-titulo">{{ t('O que mudou desde a sua última visita') }}</h2>
       <p class="status">{% if novidades.desde_txt %}{{ t('Nada mudou muito desde a última visita ({quando}): menos de {nota} pontos e de {preco}, sem alerta novo.', quando=novidades.desde_txt|trad, nota=novidades.limiar_nota, preco=novidades.limiar_preco) }}{% else %}{{ t('Nada mudou muito: menos de {nota} pontos e de {preco}, sem alerta novo.', nota=novidades.limiar_nota, preco=novidades.limiar_preco) }}{% endif %}</p>
       {% endif %}
     </section>
@@ -98,20 +98,6 @@
           <input type="text" name="target" inputmode="decimal" pattern="(R\$ ?)?[0-9]{1,3}(\.?[0-9]{3})*([.,][0-9]{1,2})?" maxlength="12" autocomplete="off" placeholder="{{ t('ex.: 35,10') }}" title="{{ t('Valor em reais, por exemplo 35,10') }}"></label>
         <button type="submit" class="botao-acao">{{ t('+ Favoritar') }}</button>
       </form>
-      <details class="adicionar-manual alerta-discord"{% if erro_webhook %} open{% endif %} aria-expanded="{% if erro_webhook %}true{% else %}false{% endif %}">
-        <summary>{{ t('Receber os alertas no Discord (opcional)') }}</summary>
-        <div class="alerta-discord-corpo">
-        <p class="status">{{ t('Cole o webhook de um canal seu. O Lodout avisa quando um alerta dispara, mesmo com o site fechado.') }}</p>
-        {% if erro_webhook %}
-        <p class="status status-erro" role="alert">{{ th('Essa URL não parece um webhook do Discord (precisa começar com <code>https://discord.com/api/webhooks/</code>) e não foi salva.') }}</p>
-        {% endif %}
-        <form class="form-adicionar" method="post" action="{{ url_for('watchlist.salvar_webhook') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <input type="url" name="webhook_url" class="input-webhook" autocomplete="off" spellcheck="false" placeholder="{{ t('https://discord.com/api/webhooks/…') }}" value="{{ webhook_url }}" pattern="https://(discord|discordapp)\.com/api/webhooks/.+" title="{{ t('Precisa ser uma URL de webhook do Discord') }}" aria-label="{{ t('URL do webhook do Discord') }}"{% if erro_webhook %} aria-invalid="true"{% endif %}>
-          <button type="submit" class="botao-acao">{{ t('Salvar') }}</button>
-        </form>
-        </div>
-      </details>
     </div>
 
     <div class="watchlist-cabecalho-lista">
@@ -149,7 +135,7 @@
               <img class="icone-item" src="{{ it.icon_url|icone_1x }}" srcset="{{ it.icon_url|icone_1x }} 1x, {{ it.icon_url|icone_mini }} 2x, {{ it.icon_url|icone_3x }} 3x" alt="" aria-hidden="true" loading="lazy" width="40" height="40" decoding="async">
             {% endif %}
             </span>
-            <a class="link-item" href="{{ url_for('item_detail', name=it.name) }}" translate="no">{{ it.name_fmt }}</a>
+            <a class="link-item" href="{{ url_for('item_detail', name=it.name) }}" translate="no">{{ it.name_fmt|titulo_com_desgaste }}</a>
           {% if it.score is not none %}
             <span class="nota nota-{{ it.score|nota_classe }}">{{ it.score|nota_anel|safe }}<span class="nota-numero">{{ it.score }}</span></span>{{ nota_rotulo_html(it.score) }}
           {% endif %}
@@ -228,6 +214,24 @@
       <p class="conta-vazio-bloco-acoes"><a class="botao-contorno" href="{{ url_for('index') }}">{{ t('Ver as notas de hoje') }}</a></p>
       </div>
     {% endif %}
+
+    {# 28/12: o Discord é opcional e fica depois da lista. #}
+    <div class="card card-adicionar-watchlist card-discord">
+      <details class="adicionar-manual alerta-discord"{% if erro_webhook %} open{% endif %} aria-expanded="{% if erro_webhook %}true{% else %}false{% endif %}">
+        <summary>{{ t('Receber os alertas no Discord (opcional)') }}</summary>
+        <div class="alerta-discord-corpo">
+        <p class="status">{{ t('Cole o webhook de um canal seu. O Lodout avisa quando um alerta dispara, mesmo com o site fechado.') }}</p>
+        {% if erro_webhook %}
+        <p class="status status-erro" role="alert">{{ th('Essa URL não parece um webhook do Discord (precisa começar com <code>https://discord.com/api/webhooks/</code>) e não foi salva.') }}</p>
+        {% endif %}
+        <form class="form-adicionar" method="post" action="{{ url_for('watchlist.salvar_webhook') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="url" name="webhook_url" class="input-webhook" autocomplete="off" spellcheck="false" placeholder="{{ t('https://discord.com/api/webhooks/…') }}" value="{{ webhook_url }}" pattern="https://(discord|discordapp)\.com/api/webhooks/.+" title="{{ t('Precisa ser uma URL de webhook do Discord') }}" aria-label="{{ t('URL do webhook do Discord') }}"{% if erro_webhook %} aria-invalid="true"{% endif %}>
+          <button type="submit" class="botao-acao">{{ t('Salvar') }}</button>
+        </form>
+        </div>
+      </details>
+    </div>
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>

@@ -76,3 +76,19 @@ def test_favorito_sem_alerta_nao_repete_o_aviso(client):
     assert "linha-sem-alerta" in client.get("/conta/favoritos").get_data(as_text=True)
     user_watchlist.update_rules(SID, "Clutch Case", {"price_below": 5.0})
     assert "linha-sem-alerta" not in client.get("/conta/favoritos").get_data(as_text=True)
+
+
+def test_discord_depois_da_lista_e_desgaste_embaixo_do_nome(client):
+    from lodout.public_site import user_watchlist
+    user_watchlist.add_item(SID, "AK-47 | Redline (Field-Tested)")
+    html = client.get("/conta/favoritos").get_data(as_text=True)
+    assert html.index("tabela-conta-lista") < html.index("alerta-discord")
+    assert '<span class="titulo-desgaste">(Testada em Campo)</span>' in html
+
+
+def test_novidades_vazias_ficam_numa_linha(client):
+    from lodout.public_site import user_watchlist
+    user_watchlist.add_item(SID, "Clutch Case")
+    html = client.get("/conta/favoritos").get_data(as_text=True)
+    assert "fav-mudou-vazio" in html
+    assert '<h2 class="visualmente-oculto" id="novidades-titulo">' in html

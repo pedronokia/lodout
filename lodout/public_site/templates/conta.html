@@ -88,10 +88,17 @@
     </section>
     {% endif %}
 
+    {% set inv = inventario_estado or {} %}
     <section class="conta-inventario-bloco" aria-labelledby="conta-inventario-titulo">
       <div class="conta-lista-cabecalho">
         <div class="conta-lista-titulos">
           <h2 class="secao-titulo" id="conta-inventario-titulo">{{ t('Seus itens') }}</h2>
+    {# De quando são os preços também sem inventário lido (auditoria
+       29/11: só a linha do "ok" dizia, e quem só adicionou à mão via
+       "Vale hoje" sem saber que era de ontem). #}
+    {% if idade_precos and inv.status != "ok" and not inv.em_andamento %}
+    <p class="status-muted conta-idade-precos">{{ idade_precos|trad }}{% if coleta_atrasada %} {{ t('A coleta está atrasada.') }}{% endif %}</p>
+    {% endif %}
         </div>
         {% if avaliacao.rows %}
         {% set meta_voltar, meta_logado, meta_descricao = "conta", True, "explica-meta" %}
@@ -100,7 +107,6 @@
       </div>
     {# Inventário da Steam (conta-inventario.md, fase 2): sincroniza no
        login e 1x por dia; abrir esta página nunca consulta a Steam. #}
-    {% set inv = inventario_estado or {} %}
     {% if inv.em_andamento %}
     {# A página se atualiza sozinha (conta.js lê de novo esta página do
        próprio site, sem consultar a Steam) até a busca terminar. #}
@@ -117,12 +123,6 @@
     <p class="status-inventario"><span class="status-inventario-texto">{{ t('A Steam não deixou ler o inventário agora') }}{% if inventario_ultimo_ok %}{{ t('; a última leitura foi {quando}', quando=inventario_ultimo_ok|trad) }}{% endif %}. {{ t('O site tenta de novo todo dia. Você também pode adicionar itens à mão, no fim da página.') }}</span></p>
     {% else %}
     <p class="status-inventario">{{ th('<span class="status-inventario-texto">Seus itens da Steam aparecem aqui a partir do próximo login.</span><span class="status-inventario-acoes">{v1}</span>', v1=atualizar_agora(t("Buscar inventário agora"))) }}</p>
-    {% endif %}
-    {# De quando são os preços também sem inventário lido (auditoria
-       29/11: só a linha do "ok" dizia, e quem só adicionou à mão via
-       "Vale hoje" sem saber que era de ontem). #}
-    {% if idade_precos and inv.status != "ok" and not inv.em_andamento %}
-    <p class="status-muted conta-idade-precos">{{ idade_precos|trad }}{% if coleta_atrasada %} {{ t('A coleta está atrasada.') }}{% endif %}</p>
     {% endif %}
     {# O formulário do "Atualizar agora" fica fora do parágrafo (form não
        pode ficar dentro de <p>); os botões apontam pra ele com form=. #}

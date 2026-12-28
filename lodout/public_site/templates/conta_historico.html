@@ -110,7 +110,7 @@
               <img class="icone-item" src="{{ v.icon_url|icone_1x }}" srcset="{{ v.icon_url|icone_1x }} 1x, {{ v.icon_url|icone_mini }} 2x, {{ v.icon_url|icone_3x }} 3x" alt="" loading="lazy" width="40" height="40" decoding="async">
             {% endif %}
             </span>
-            <a class="link-item" href="{{ url_for('item_detail', name=v.nome_steam) }}">{{ v.nome }}</a>{% if v.quantidade > 1 %} <span class="item-quantidade">×{{ v.quantidade }}</span>{% endif %}</div></td>
+            <a class="link-item" href="{{ url_for('item_detail', name=v.nome_steam) }}">{{ v.nome|titulo_com_desgaste }}</a>{% if v.quantidade > 1 %} <span class="item-quantidade">×{{ v.quantidade }}</span>{% endif %}</div></td>
           <td role="cell" data-label="{{ t('Vendido em') }}" class="celula-data">{{ v.data|trad }}</td>
           <td role="cell" data-label="{{ t('Pagou (cada)') }}" class="celula-numero">{{ v.pagou_fmt }}</td>
           <td role="cell" data-label="{{ t('Vendeu (cada)') }}" class="celula-numero">{{ v.vendeu_fmt }}</td>

@@ -39977,3 +39977,79 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_) {
     & .card-adicionar-watchlist .form-adicionar:not(details *) .botao-acao { width: auto; }
   }
 }
+
+/* 43. Conta, 3ª rodada (28/12): lista primeiro, nome em cima e desgaste embaixo. */
+html body.pagina-conta:not(#_):not(#_):not(#_):not(#_) {
+  /* Inventário: cada item é um cartão, o mesmo da vitrine da home */
+  & .conta-lista-titulos .conta-idade-precos { margin: 2px 0 0; }
+  & .conta-tile { background: var(--cartao); }
+  & .conta-tile:hover { background: var(--cartao-alto); }
+  & .conta-tile .conta-tile-palco { border-radius: var(--raio) var(--raio) 0 0; background: none; }
+  & .conta-tile.conta-tile-selecionado { background: var(--cartao-alto); box-shadow: inset 0 0 0 1px var(--text-muted); }
+  & .conta-tile-venda { margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--fio); }
+  @media screen and (min-width: 641px) and (max-width: 960px) {
+    /* Tablet: imagem ao lado das contas, em vez de uma faixa da largura toda */
+    & .conta-inspector { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: repeat(5, auto) 1fr; column-gap: 28px; align-items: start; }
+    & .conta-inspector > * { grid-column: 2; min-width: 0; }
+    & .conta-inspector > .conta-insp-topo { grid-column: 1 / -1; }
+    & .conta-inspector > .conta-insp-palco { grid-area: 2 / 1 / 7 / 2; width: 100%; }
+  }
+
+  /* Nome e desgaste em duas linhas: nada de nome quebrado em três */
+  & .link-item .titulo-desgaste { display: block; margin: 1px 0 0; color: var(--text-muted); font-size: var(--fs-xs); font-weight: 400; line-height: 1.35; white-space: nowrap; }
+
+  /* Favoritos */
+  & .fav-mudou-vazio { margin: 0; padding-block: 0 14px; }
+  & .fav-mudou-vazio p.status { margin: 0; }
+  & .fav-mudou { border-left: 0; padding-left: 0; }
+  & .card-discord { margin-top: 0; padding-top: 0; border: 0; }
+  @media screen and (min-width: 641px) and (max-width: 960px) {
+    /* Tablet: a nota é só o número com a palavra, e sobra lugar para o nome */
+    & .linha-watchlist .celula-item-ranking { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0 6px; align-items: center; }
+    & .linha-watchlist .celula-item-ranking > .icone-item-quadro { grid-row: 1 / 3; margin-right: 6px; }
+    & .linha-watchlist .celula-item-ranking > .link-item { grid-column: 2 / -1; }
+    & .linha-watchlist .nota { display: inline; width: auto; height: auto; background: none; }
+    & .linha-watchlist .nota > svg { display: none; }
+    & .linha-watchlist .nota .nota-numero { position: static; color: inherit; font-size: var(--fs-sm); font-weight: 700; }
+    & .linha-regras summary { margin-top: -4px; }
+    & .tabela-conta-lista:not(.tabela-vendidos) th:first-child { width: 34%; }
+    & .dica-rolagem-tabela-conta { display: none; }
+    & .tabela-conta-lista { min-width: 0; }
+    & .tabela-vendidos :is(th, td):nth-child(n + 2) { padding-left: 6px; }
+  }
+  & .badge-disparado { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--text-bright); font-weight: 600; }
+  & .badge-disparado::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
+
+  /* Histórico */
+  & .tabela-vendidos .botao-desfazer-venda { border-color: transparent; background: none; color: var(--text-muted); }
+  & .tabela-vendidos .botao-desfazer-venda:is(:hover, :focus-visible) { color: var(--text-bright); text-decoration: underline; text-underline-offset: 3px; }
+  @media screen and (min-width: 641px) {
+    & .tabela-vendidos .botao-desfazer-venda { padding-inline: 8px 0; }
+  }
+
+  /* Recompensas: o botão já diz que está liberada */
+  & .recompensa-card:not(.recompensa-bloqueada) .recompensa-card-topo { grid-column: 1; }
+  & .recompensa-card:not(.recompensa-bloqueada) .recompensa-card-rodape { grid-area: 1 / 2; }
+  & .recompensa-card:not(.recompensa-bloqueada) .recompensa-desc { grid-column: 1 / -1; padding-left: 56px; color: var(--text-muted); }
+  & .recompensa-selo-ok { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media screen and (max-width: 640px) {
+    & .conta-insp-palco { min-height: 0; height: 128px; }
+    & .conta-insp-img { max-height: 104px; }
+    /* Venda: nome e lucro em cima, os três valores no meio, data e ação embaixo */
+    & .tabela-vendidos tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "item item lucro" "pagou vendeu recebeu" "data data acao"; gap: 10px 12px; padding: 14px 0 6px; }
+    & .tabela-vendidos tbody td:nth-child(n) { padding: 0; border: 0; }
+    & .tabela-vendidos td:nth-child(1) { grid-area: item; }
+    & .tabela-vendidos td:nth-child(2) { grid-area: data; align-self: center; color: var(--text-muted); font-size: var(--fs-xs); }
+    & .tabela-vendidos td:nth-child(3) { grid-area: pagou; }
+    & .tabela-vendidos td:nth-child(4) { grid-area: vendeu; }
+    & .tabela-vendidos td:nth-child(5) { grid-area: recebeu; text-align: right; align-items: flex-end; }
+    & .tabela-vendidos td:nth-child(6) { grid-area: lucro; align-self: center; text-align: right; align-items: flex-end; font-size: var(--fs-md); }
+    & .tabela-vendidos td:nth-child(7) { grid-area: acao; justify-content: flex-end; }
+    & .tabela-vendidos td:is(:nth-child(2), :nth-child(6))::before { content: none; }
+    & .tabela-vendidos .botao-link { padding-inline: 8px 0; background: none; }
+    & .tabela-vendidos .form-remover { width: auto; margin-left: auto; }
+    & .linha-watchlist { padding-bottom: 8px; }
+    & .linha-watchlist .encomenda-linha { gap: 2px 6px; }
+  }
+}

@@ -1005,6 +1005,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   que isso perde para a camada 40). Cada item da lista traz "Vender por"
   (`[data-tile-venda]`, atualizado junto com o valor pago). As bordas Cobalto e
   Safira têm azul próprio: com `var(--accent)` ficaram douradas.
+  3ª rodada (28/12): seção "43.", mesma regra dos quatro `:not(#_)`. Favoritos:
+  o Discord fica depois da lista e o aviso vazio de novidades é uma linha só.
+  Nome de item na conta usa `|titulo_com_desgaste` (desgaste na linha de baixo).
+  "Alerta disparado" é neutro com ponto âmbar: vermelho é só perda. No tablet, a
+  nota dos Favoritos é número + palavra, sem anel. Confira também em 641 px.
 - Apelidos na busca (27/12, pedido do usuário; `catalogo.APELIDOS_BUSCA`,
   `tests/test_apelidos_busca.py`): scout, deagle, krieg, dualies, bfk e as
   siglas FN, MW, FT, WW e BS. Troca só a palavra inteira pelo trecho do nome
