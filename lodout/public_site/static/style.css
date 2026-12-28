@@ -40056,7 +40056,7 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_) {
 
 /* 44. Linha da raridade sempre reta (28/12, pedido do usuário): os cantos de
    baixo da imagem são retos, senão a linha sobe nas pontas. */
-html body:not(#_):not(#_):not(#_):not(#_) :is(.conta-insp-palco, .cartao-top-imagem, .icone-item-quadro-com-imagem, .linha-container-imagem, .cartao-item-imagem, .cartao-item-imagem-link, .podio-palco, .item-veja-imagem, .skins-coleta-img) {
+html body:not(#_):not(#_):not(#_):not(#_) :is(.conta-insp-palco, .cartao-top-imagem, .icone-item-quadro-com-imagem, .linha-container-imagem, .cartao-item-imagem, .cartao-item-imagem-link, .podio-palco, .item-veja-imagem, .skins-coleta-img, .item-desgaste-chip.atual) {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }

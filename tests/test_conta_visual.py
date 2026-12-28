@@ -102,7 +102,8 @@ def test_linha_da_raridade_e_reta():
     css = (Path(server.__file__).parent / "static" / "style.css").read_text("utf-8")
     regra = css.split("/* 44. Linha da raridade")[1].split("}")[0]
     for classe in (".conta-insp-palco", ".cartao-item-imagem", ".podio-palco",
-                   ".icone-item-quadro-com-imagem", ".item-veja-imagem"):
+                   ".icone-item-quadro-com-imagem", ".item-veja-imagem",
+                   ".item-desgaste-chip.atual"):
         assert classe in regra
     assert "border-bottom-left-radius: 0" in regra
     assert "border-bottom-right-radius: 0" in regra
