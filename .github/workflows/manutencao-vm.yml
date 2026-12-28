@@ -97,7 +97,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel]
         required: true
 
 permissions:
@@ -207,6 +207,59 @@ jobs:
                         if not ok: ex.setdefault(q, []).append((n, x['categoria'], r, tem[n][1:]))
                 print(arq, 'pedidos', len(pedidos), 'achados', len(fs), dict(k), round(time.time() - t0, 1), 's, cpu', round(time.process_time() - c0, 1), 's, pico MB', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024)
                 for q, l in ex.items(): print('  ', q, l[:: max(1, len(l) // 6)][:7])
+            "
+              exit 0
+            fi
+            if [ "$ACAO" = "simular-top-estavel" ]; then
+              # Só leitura (28/12): quanto o Top 20 trocaria com nota média de
+              # alguns dias ou com faixa de permanência (regra de índices), e a
+              # que horas a fonte atualiza os itens. Nada é gravado.
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
+              sudo docker exec -u lodout "$W" nice -n 19 python -c "
+            import collections, json, statistics as st, time, zlib
+            from lodout import fonte_csmarket as f, score_backtest as sb
+            from lodout.public_site import backtest_diario as b, notas_historico as nh
+            T0 = time.time(); res = b._tempos_de_reserva()
+            ser = f.series_diarias('2026-11-10'); dias = collections.defaultdict(dict); hora = {}
+            for n, ts, s in nh.fotos_diarias(time.time()):
+                if n in ser: dias[ts][n] = s
+            ds = [t for t in sorted(dias) if b._regua_da_foto(t, b._dia_br(t), res) != b._REGUA_RESERVA]
+            cz = lambda n: zlib.crc32(n.encode())
+            ret = {t: {n: r for n in dias[t] if (r := sb.forward_return(ser[n], t, 7, tolerancia_dias=2.0)) is not None} for t in ds}
+            def media(i, k):
+                out = {}
+                for n in dias[ds[i]]:
+                    v = [dias[ds[j]][n] for j in range(max(0, i - k + 1), i + 1) if n in dias[ds[j]]]
+                    out[n] = st.mean(v)
+                return out
+            def rodar(k, fica, ini):
+                ant, troca, van, taxa = None, [], [], []
+                for i, t in enumerate(ds):
+                    m = media(i, k); o = sorted(m, key=lambda n: (-m[n], cz(n))); pos = {n: q for q, n in enumerate(o)}
+                    top = [] if not (ant and fica) else sorted((n for n in ant if pos.get(n, 999) < fica), key=pos.get)[:20]
+                    top += [n for n in o if n not in top][:20 - len(top)]
+                    if b._dia_br(t) >= ini:
+                        if ant: troca.append(len(set(ant) - set(top)) * 5)
+                        r = [ret[t][n] for n in top if n in ret[t]]
+                        if len(r) >= 15 and len(ret[t]) >= 40:
+                            van.append(st.median(r) - st.median(ret[t].values())); taxa.append(100 * sum(x >= 15 for x in r) / len(r))
+                    ant = top
+                return dict(troca=round(st.mean(troca)), vantagem7=round(st.mean(van), 2), a_frente=str(sum(x > 0 for x in van)) + '/' + str(len(van)), taxa=round(st.mean(taxa)))
+            for ini in ('2026-11-17', '2026-12-01', '2026-12-15'):
+                for k, fica in ((1, 0), (3, 0), (5, 0), (7, 0), (1, 40), (1, 60), (3, 40), (5, 40)): print('TOP desde', ini, 'media', k, 'dias, fica ate', fica or 20, rodar(k, fica, ini))
+            # nota muda quanto de um dia para o outro
+            for a, c in list(zip(ds, ds[1:]))[-10:]:
+                q = [abs(dias[c][n] - dias[a][n]) for n in dias[a] if n in dias[c]]
+                print('MUDA', b._dia_br(a)[5:], b._dia_br(c)[5:], 'mediana', st.median(q), 'mais de 10 pontos', round(100 * sum(x > 10 for x in q) / len(q)), '%')
+            # horario da fonte
+            conn = f._conectar_livro(); H = collections.defaultdict(collections.Counter); ID = collections.defaultdict(list)
+            for n, d, x, t in conn.execute('select nome, dia, dados, ts from livro where dia >= ?', ('2026-12-10',)):
+                x = json.loads(x) or {}
+                if x.get('ts'): H[d][time.gmtime(x['ts'] - 10800).tm_hour] += 1
+                if x.get('ts') and x.get('busca_ts'): ID[time.gmtime(x['busca_ts'] - 10800).tm_hour].append((x['busca_ts'] - x['ts']) / 3600)
+            for d in sorted(H): print('HORA BR do dado', d, dict(sorted(H[d].items())))
+            for h in sorted(ID): print('BUSCA as', h, 'h BR: n', len(ID[h]), 'idade mediana', round(st.median(ID[h]), 1), 'h, menos de 6 h', round(100 * sum(z < 6 for z in ID[h]) / len(ID[h])), '%')
+            print('FIM %.0fs' % (time.time() - T0))
             "
               exit 0
             fi
