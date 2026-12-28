@@ -39892,6 +39892,6 @@ html body.pagina-conta:not(#_) .conta-insp-venda-texto { margin: 6px 0 0; color:
 html body.pagina-conta:not(#_) .venda-por-sugerida strong { color: var(--text-bright); }
 @media screen and (min-width: 641px) and (max-width: 1000px) {
   html body.pagina-conta:not(#_):not(#_) section.resumo-cards-conta:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 20px; }
-  html body.pagina-conta:not(#_):not(#_) section.resumo-cards-conta:has(> :nth-child(4)) > article.conta-kpi { padding-inline: 0; }
+  html body.pagina-conta:not(#_):not(#_) section.resumo-cards-conta:has(> :nth-child(4)) > article.conta-kpi { padding-inline: 0 20px; }
   html body.pagina-conta:not(#_):not(#_) section.resumo-cards-conta:has(> :nth-child(4)) .card-valor { font-size: var(--fs-lg); }
 }
