@@ -1646,6 +1646,11 @@
       elVenda.querySelector("[data-insp-copiar]").hidden = !venda;
       txtVenda.textContent = venda ? tr.getAttribute("data-venda-texto")
         : txtVenda.getAttribute(Number(tr.getAttribute("data-valor")) > 0 ? "data-sem-historico" : "data-sem-preco");
+      var tileVenda = tile.querySelector("[data-tile-venda]");
+      if (tileVenda) {
+        tileVenda.hidden = !venda;
+        tileVenda.querySelector("strong").textContent = venda;
+      }
     }
 
     var celVenda = tr.querySelectorAll("td")[4];

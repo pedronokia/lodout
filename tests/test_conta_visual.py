@@ -50,3 +50,29 @@ def test_dourado_fora_dos_filtros_e_barras_da_conta():
     bloco = CONTA[:CONTA.index("/* Celular pequeno")]
     assert "var(--ouro)" not in bloco and "var(--accent)" not in bloco
     assert ".historico-chip, .historico-ordem-pill).ativo { border-color: transparent; background: var(--toque-forte)" in bloco
+
+
+def test_venda_sugerida_aparece_em_cada_item_da_lista(client, monkeypatch):
+    from lodout.public_site import account
+    user_portfolio.add_position(SID, "AK-47 | Redline (Field-Tested)", 10.0, 1)
+    monkeypatch.setattr(account, "_venda_sugerida", lambda row: {
+        "valor_fmt": "R$ 60,00", "copiar": "60,00", "texto": "Preço típico de 30 dias."})
+    html = client.get("/conta").get_data(as_text=True)
+    assert '<span class="conta-tile-venda" data-tile-venda><span>Vender por</span> <strong>R$ 60,00</strong>' in html
+    monkeypatch.setattr(account, "_venda_sugerida", lambda row: None)
+    assert 'data-tile-venda hidden>' in client.get("/conta").get_data(as_text=True)
+
+
+@pytest.mark.parametrize("borda", ["cobalto", "safira"])
+def test_borda_azul_nao_segue_o_dourado_do_tema(borda):
+    regra = CSS[CSS.index(f".avatar-borda-{borda},"):]
+    regra = regra[:regra.index("}")]
+    assert "--accent" not in regra and "--ouro" not in regra
+
+
+def test_favorito_sem_alerta_nao_repete_o_aviso(client):
+    from lodout.public_site import user_watchlist
+    user_watchlist.add_item(SID, "Clutch Case")
+    assert "linha-sem-alerta" in client.get("/conta/favoritos").get_data(as_text=True)
+    user_watchlist.update_rules(SID, "Clutch Case", {"price_below": 5.0})
+    assert "linha-sem-alerta" not in client.get("/conta/favoritos").get_data(as_text=True)

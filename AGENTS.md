@@ -1001,6 +1001,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   celular, "Abrir na Steam" só no Inventário, e "remover" fica na linha de
   "Editar alertas" (margem negativa em `.linha-regras`). Em inglês,
   `nome_curto` tira o desgaste do Mercado.
+  2ª rodada (28/12): seção "42." do `style.css`, com quatro `:not(#_)` (menos
+  que isso perde para a camada 40). Cada item da lista traz "Vender por"
+  (`[data-tile-venda]`, atualizado junto com o valor pago). As bordas Cobalto e
+  Safira têm azul próprio: com `var(--accent)` ficaram douradas.
 - Apelidos na busca (27/12, pedido do usuário; `catalogo.APELIDOS_BUSCA`,
   `tests/test_apelidos_busca.py`): scout, deagle, krieg, dualies, bfk e as
   siglas FN, MW, FT, WW e BS. Troca só a palavra inteira pelo trecho do nome

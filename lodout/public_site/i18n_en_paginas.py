@@ -575,6 +575,7 @@ TEXTOS = {
     'Bloqueadas': 'Locked',
     'Equipada': 'Equipped',
     'Desbloqueada': 'Unlocked',
+    'Vender por': 'Sell for',
     'Bloqueada': 'Locked',
     'Progresso de {nome}: {progresso}': 'Progress of {nome}: {progresso}',
     'Equipar borda': 'Equip border',

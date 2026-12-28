@@ -205,6 +205,7 @@
               <strong class="conta-tile-preco">{{ row.price_fmt or '—' }}</strong>
               <span class="conta-tile-pnl{{ ' valor-positivo' if row.has_cost and row.pnl is not none and row.pnl > 0 else (' valor-negativo' if row.has_cost and row.pnl is not none and row.pnl < 0 else '') }}" data-tile-pnl>{{ row.pnl_pct_fmt or '' }}</span>
             </span>
+            <span class="conta-tile-venda" data-tile-venda{% if not row.venda %} hidden{% endif %}><span>{{ t('Vender por') }}</span> <strong>{{ row.venda.valor_fmt if row.venda else '' }}</strong></span>
           </span>
         </button>
         {% endfor %}
