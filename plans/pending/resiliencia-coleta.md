@@ -777,3 +777,20 @@ Serve de reserva se: traz preço, encomenda e vendas de menos de 24 h em 90% dos
 nossos itens; menor anúncio a até 10% do nosso em 90% dos pares de hora próxima;
 e, na próxima parada da nossa fonte, continuar com dado novo. `mesma_leitura`
 alto = provável origem comum. Ligar no site precisa de novo ok.
+
+**1ª leitura (29/12, 20:16 UTC; runs 52604928833 e 52604933027).** Conta grátis, sem
+custo. 33.263 itens num arquivo de 1,1 MB comprimido.
+
+- Nossos 289 alvos: 289 achados, 285 completos com menos de 24 h; idade mediana
+  0,2 h (a nossa, 23,5 h). Os 1.789 itens com nota e sem fila: todos achados.
+- Contra o nosso dado de até 40 h (244 itens): anúncio e encomenda com razão
+  mediana 1,00; a até 10% em 87% e 86%, a até 25% em 99% e 100%. Só 18 pares têm
+  hora próxima (anúncio a até 10% nos 18): amostra pequena.
+- Vendas de 24 h (20+ por dia): mediana 0,89, a até 25% só em 64%. São janelas de
+  horas diferentes; ainda não prova erro nem acerto.
+- Nenhuma leitura igual à nossa. Redline FT: 48.048 encomendas (consulta por item) contra
+  47.972 no nosso dado de 22 h antes. Indício de origem própria, NÃO prova.
+- O número de encomendas não vem no lote. `priceUpdatedAt` pode valer só para o
+  preço: conferir se encomenda e vendas mudam de um dia para o outro.
+
+Próximo: 1 leitura por dia até 05/01 e decidir; a prova final é uma parada da nossa.
