@@ -321,19 +321,20 @@
   /* Stagger -- delay incremental para listas/grids (15ms). */
   --delay-stagger-xs: 15ms;
 
-  /* Tipografia (05/12, pedido do usuário: a tipografia da Apple). No
-     iPhone, iPad e Mac o texto usa a fonte do próprio aparelho, a SF Pro
-     (-apple-system no Safari, BlinkMacSystemFont no Chrome do Mac). A SF
-     Pro não pode ser hospedada num site (a licença da Apple não permite),
-     então no Windows e no Android entra a Inter auto-hospedada, a mais
-     parecida com ela. */
-  --font-display: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
+  /* Tipografia (05/12, pedido do usuário: a tipografia da Apple). A SF Pro
+     não pode ser hospedada num site (licença da Apple): no iPhone, iPad e
+     Mac vale a do aparelho (`data-so="apple"`, logo depois deste bloco); nos
+     outros, a Inter. -apple-system/BlinkMacSystemFont NÃO entram na pilha
+     geral: no Chrome do Windows e do Android viram a fonte do sistema
+     (Segoe UI, Roboto) e a Inter nunca aparecia (29/12). */
+  --font-display: 'Barlow Semi Condensed', var(--fonte-texto);
+  --fonte-texto: 'Inter', 'Inter Fallback', sans-serif;
+  --font-sans: var(--fonte-texto);
   --font-mono: 'Geist Mono', monospace;
   /* 29/12 (pedido do usuário: "para cada detalhe, uma fonte"): Barlow Semi
      Condensed só em títulos e nomes de skin; a fonte da Apple no topo e no que
      se lê; Geist Mono em preço, porcentagem e nota. */
-  --font-num: 'Geist Mono', -apple-system, BlinkMacSystemFont, 'Inter', ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+  --font-num: 'Geist Mono', var(--fonte-texto);
 
   /* Folha aberta (26/12): fio de separação e fundos de toque, sem caixa */
   --fio: rgba(255, 255, 255, 0.09);
@@ -371,6 +372,13 @@
   --sp-8: 40px;
   --sp-9: 48px;
   --sp-10: 56px;
+}
+
+:root[data-so="apple"] {
+  --fonte-texto: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
+  --font-display: 'Barlow Semi Condensed', var(--fonte-texto);
+  --font-sans: var(--fonte-texto);
+  --font-num: 'Geist Mono', var(--fonte-texto);
 }
 
 /* ── Base ─────────────────────────────────────────────── */
@@ -40363,7 +40371,10 @@ html body main.pagina-item:not(#_):not(#_):not(#_):not(#_) {
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
   & header.topo, & header.topo :is(a, button, summary, input, span, kbd),
   & :is(.botao-primario, .botao-contorno, .botao-secundario, .link-com-seta, .ranking-btn-comparar, .home-mov-ranking-ver) { font-family: var(--font-sans); }
-  & header.topo .nav-principal a { font-weight: 500; letter-spacing: -0.01em; }
+  /* Medido na apple.com (29/12): 12 px, peso 400, -0,01em. Aqui 13 px, para
+     ler melhor em texto claro sobre fundo escuro. */
+  & header.topo :is(a, button, summary), & header.topo :is(a, button, summary) span:not(.visualmente-oculto), & header.topo kbd { font-weight: 400; letter-spacing: -0.01em; }
+  & header.topo .nav-principal a { font-size: var(--fs-xs); }
 
   & :is(.link-item, .cartao-item-nome, .mercado-item-nome, .linha-container-nome, .home-mov-nome, .podio-nome, .item-veja-nome, .home-abertura-skin-nome) { color: var(--cor-nome); font-family: var(--font-display); }
   & :is(.link-item, .cartao-item-nome, .mercado-item-nome, .linha-container-nome, .home-mov-nome, .podio-nome, .item-veja-nome, .home-abertura-skin-nome) :is(span, .pipe-colado) { color: inherit; font-family: inherit; }

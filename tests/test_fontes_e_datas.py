@@ -17,9 +17,27 @@ def test_topo_usa_a_fonte_da_apple_e_numero_tem_fonte_propria():
     topo = bloco[bloco.index("& header.topo"):]
     assert "font-family: var(--font-sans)" in topo[:topo.index("}")]
     pilhas = {n: re.search(rf"--font-{n}: ([^;]+);", _CSS)[1].split(",")[0] for n in ("display", "sans", "num")}
-    assert pilhas == {"display": "'Barlow Semi Condensed'", "sans": "-apple-system", "num": "'Geist Mono'"}
+    assert pilhas == {"display": "'Barlow Semi Condensed'", "sans": "var(--fonte-texto)", "num": "'Geist Mono'"}
     # A licença da SF Pro não permite hospedar o arquivo dela no site.
     assert "SF-Pro" not in _CSS and "sf-pro" not in _CSS
+
+
+def test_fonte_do_sistema_so_nos_aparelhos_da_apple(monkeypatch):
+    # No Chrome do Windows e do Android, BlinkMacSystemFont vira a fonte do
+    # sistema: fora do bloco da Apple, a Inter tem de vir primeiro (29/12).
+    css = re.sub(r"/\*.*?\*/", "", _CSS, flags=re.S)
+    assert css.count("BlinkMacSystemFont") == 1
+    bloco = css[css.index(':root[data-so="apple"]'):]
+    assert "--fonte-texto: -apple-system, BlinkMacSystemFont," in bloco[:bloco.index("}")]
+    assert re.search(r"--fonte-texto: ([^;]+);", css)[1].startswith("'Inter'")
+    c = server.create_app().test_client()
+    for ua, apple in (("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140", False),
+                      ("Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile", False),
+                      ("Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X)", True),
+                      ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", True)):
+        html = c.get("/faq", headers={"User-Agent": ua}).get_data(as_text=True)
+        assert ('data-so="apple"' in html) is apple
+        assert ("inter-latin-opsz" in html) is not apple
 
 
 def test_texto_comum_nao_e_branco():

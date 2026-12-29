@@ -120,7 +120,7 @@ def test_dourado_sempre_com_texto_escuro():
 
 
 def test_numeros_em_mono_do_sistema_sem_fonte_externa():
-    assert "--font-num: 'Geist Mono', -apple-system, BlinkMacSystemFont, 'Inter'" in _CSS
+    assert "--font-num: 'Geist Mono', var(--fonte-texto);" in _CSS
     assert "fonts.googleapis" not in _CSS
     assert "@import url(" not in _CSS
 

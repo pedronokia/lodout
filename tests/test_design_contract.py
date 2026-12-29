@@ -170,12 +170,12 @@ def test_fontes_oficiais_autohospedadas():
         assert f'src: url("fonts/{arquivo}?v=1") format("woff2");' in css
         assert f"font-weight: {pesos};" in css
     assert css.count("font-display: swap;") >= 6
-    assert "--font-display: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
-    assert "--font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
+    assert "--font-display: 'Barlow Semi Condensed', var(--fonte-texto);" in css
+    assert "--fonte-texto: 'Inter', 'Inter Fallback', sans-serif;" in css
     assert "--font-mono: 'Geist Mono', monospace;" in css
     # 29/12 (pedido do usuário: uma fonte para cada detalhe): Barlow só em títulos e
     # nomes, a fonte da Apple no que se lê e Geist Mono nos números.
-    assert "--font-num: 'Geist Mono', -apple-system, BlinkMacSystemFont, 'Inter'" in css
+    assert "--font-num: 'Geist Mono', var(--fonte-texto);" in css
 
 
 def test_fallback_com_a_medida_das_fontes():
@@ -249,7 +249,7 @@ def test_titulos_outfit_700_e_escala_32_48_64():
     css = _css()
     titulos = _bloco(css, "h1, h2, h3")
     assert "font-family: var(--font-display);" in titulos
-    assert "--font-display: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
+    assert "--font-display: 'Barlow Semi Condensed', var(--fonte-texto);" in css
     assert "font-weight: 700;" in titulos
     assert "letter-spacing: -0.025em;" in titulos
     assert "line-height: 1.15;" in titulos

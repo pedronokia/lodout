@@ -951,6 +951,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Do claro ao cinza: `--text-bright`, `--cor-nome`, `--text`, `--cor-leitura`,
   `--text-muted`; branco puro não. Vistos no dia: Pricempire (uma fonte de texto e outra
   de número) e CSFloat (texto cinza).
+  Topo no estilo medido na apple.com em 29/12 (12 px, peso 400, -0,01em): aqui 13 px,
+  peso 400 em links e botões.
 - **Período do Ranking dito uma vez (29/12, pedido do usuário: "está muito redundante").**
   Só o botão do topo diz o período; pódio, título da tabela e linhas não o repetem. A
   variação do preço segue o período escolhido (`var_periodo`, antes sempre 7 dias) e some
@@ -1121,8 +1123,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
 - Ícones e fonte (05/12, `tests/test_icones.py`): pedido do usuário, "a
   tipografia e os ícones da Apple". SF Pro e SF Symbols NÃO podem ir para o
   site (a licença da Apple só permite em apps para os aparelhos dela), então:
-  fonte = pilha do sistema primeiro (`-apple-system, BlinkMacSystemFont`, que
-  dá a SF Pro no iPhone/iPad/Mac) e Inter auto-hospedada no resto; ícones =
+  fonte = a do sistema só no iPhone/iPad/Mac (`data-so="apple"` no `<html>`,
+  pelo User-Agent) e Inter auto-hospedada no resto. **Nunca ponha
+  `BlinkMacSystemFont`/`-apple-system` na pilha geral** (29/12): no Windows e no
+  Android o Chrome desenha a fonte do sistema e a Inter não aparece; ícones =
   Framework7 Icons (MIT, estilo SF Symbols, forma cheia no quadro de 56,
   classe `icone-ph`; licença em `partials/LICENSE-framework7-icons.txt`).
   Antes disso o usuário viu Phosphor, Lucide, Hugeicons, Solar, Tabler e
