@@ -40354,7 +40354,9 @@ html body main.pagina-item:not(#_):not(#_):not(#_):not(#_) {
 }
 html body .caixas-periodo:not(#_):not(#_):not(#_):not(#_) {
   max-width: none; margin: 0 0 4px; padding-right: 78px; color: var(--text-muted); font-size: var(--fs-xs); text-align: right;
-  @media screen and (max-width: 640px) { padding-right: 0; text-align: left; }
+}
+@media screen and (max-width: 640px) {
+  html body .caixas-periodo:not(#_):not(#_):not(#_):not(#_) { padding-right: 0; text-align: left; }
 }
 
 /* 53. Item: perguntas, nas mesmas gavetas das ferramentas (29/12). */
