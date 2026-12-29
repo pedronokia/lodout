@@ -86,6 +86,8 @@
       <summary>{{ t('O que são Empate e Ref. global') if tem_buff163 else t('O que é Empate') }}</summary>
       <p class="lista-containers-legenda texto-suave">{{ th('<strong>Empate</strong>: o menor preço de revenda na Steam que cobre a taxa de 15%.') }}{% if tem_buff163 %} {{ th('<strong>Ref. global</strong>: preço num mercado fora da Steam; o percentual diz quanto a Steam está acima ou abaixo.') }}{% endif %}</p>
     </details>
+    {# 29/12: o período dito uma vez, em vez de "em 7 dias" em cada linha. #}
+    {% if caixas|selectattr("var_7d", "number")|list %}<p class="caixas-periodo">{{ t('Variação em 7 dias') }}</p>{% endif %}
     <ol class="guia-lista-itens caixas-lista lista-containers" id="caixas-lista" data-paginar="30">
       {% for c in caixas %}
       {% call linha_container(c, c.caixa_status, c.name_fmt ~ ' ' ~ c.name, c.caixa_ano, loop.index <= 6) %}

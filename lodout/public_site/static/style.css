@@ -40345,11 +40345,14 @@ html body .compartilhar-painel:not(#_):not(#_):not(#_):not(#_) {
 html body main.pagina-sobre .sobre-nunca strong:not(#_):not(#_):not(#_):not(#_) { color: var(--text-bright); }
 html body main.pagina-leitura #golpes { scroll-margin-top: 88px; }
 
-/* 52. Item: o dia do menor e do maior preço nas pontas da barra (29/12). */
+/* 52. Um período por quadro (29/12, pedido do usuário: datas demais). Item:
+   a variação e o período numa linha só, em cima da barra do menor e do maior
+   preço. Caixas: "Variação em 7 dias" uma vez, no alto da lista. */
 html body main.pagina-item:not(#_):not(#_):not(#_):not(#_) {
-  & .item-faixa-datas { align-items: center; gap: 0 2px; margin-top: 0; }
-  & .item-faixa-dias > .ajuda-botao { min-height: 24px; margin: 0; padding-block: 0; font-size: var(--fs-2xs); line-height: 24px; }
+  & .item-faixa-periodo { display: flex; align-items: center; justify-content: flex-start; gap: 0 5px; margin-bottom: 6px; font-size: var(--fs-xs); }
+  & .item-faixa-periodo > .ajuda-botao { min-height: 24px; margin: 0; padding-block: 0; font-size: var(--fs-xs); line-height: 24px; }
 }
+html body .caixas-periodo:not(#_):not(#_):not(#_):not(#_) { margin: 0 0 4px; color: var(--text-muted); font-size: var(--fs-xs); text-align: right; }
 
 /* 53. Item: perguntas, nas mesmas gavetas das ferramentas (29/12). */
 html body main.pagina-item:not(#_):not(#_):not(#_):not(#_) {

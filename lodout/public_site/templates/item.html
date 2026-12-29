@@ -166,26 +166,24 @@
         <div class="card card-preco-steam">
           <span class="card-valor"><span class="preco-valor-unico">{{ item.price_fmt|preco_mono }}</span></span>
           <span class="card-label">{% if sem_anuncio %}{{ t('Último preço na Steam') }}{% else %}{{ preco_como(t('Preço na Steam'), preco_quando, lojas=parceiros_compra) }}{% endif %}</span>
-          {% if variacoes[7] is not none and not sem_anuncio %}<span class="card-sub item-var-7d">{{ variacao(variacoes[7], 7, t('em 7 dias')) }}</span>{% endif %}
+          {# 29/12 (pedido do usuário: datas demais): um período só no quadro do preço, o do gráfico. #}
+          {% set _var_p = variacoes[periodo_hist] if not sem_anuncio else none %}
           {% if preco_coletado_txt %}<span class="card-sub">{{ t('coletado {quando}', quando=preco_coletado_txt|trad) }}</span>{% endif %}
           {% if hist_resumo and hist_resumo.faixa_x is not none and not sem_anuncio %}
-          {# 29/12: o dia de cada ponta; "desde 13/11" quando o histórico guardado não cobre o período. #}
+          {# 29/12: o dia de cada ponta fica na explicação; "desde 13/11" quando o histórico guardado não cobre o período. #}
           {% set _h = hist_resumo %}
           {% set _periodo = t('desde {data}', data=_h.preco_desde) if _h.preco_desde else t('{n} dias', n=periodo_hist) %}
           <span class="item-faixa">
-            <svg class="item-faixa-barra" viewBox="0 0 104 8" width="104" height="8" role="img" aria-label="{{ t('Preço entre o menor ({a}, em {da}) e o maior ({b}, em {db})', a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}"><rect class="item-faixa-fundo" x="0" y="2.5" width="104" height="3" rx="1.5"/><rect class="item-faixa-cheio" x="0" y="2.5" width="{{ hist_resumo.faixa_x + 2 }}" height="3" rx="1.5"/><circle class="item-faixa-ponto" cx="{{ [[hist_resumo.faixa_x + 2, 4]|max, 100]|min }}" cy="4" r="3.5"/></svg>
-            <span class="item-faixa-pontas" aria-hidden="true"><span>{{ _h.preco_min_fmt }}</span><span>{{ _h.preco_max_fmt }}</span></span>
-            <span class="item-faixa-pontas item-faixa-datas">
-              <span class="item-faixa-dia" aria-hidden="true">{{ _h.preco_min_dia }}</span>
-              <span class="item-faixa-dias">{{ ajuda('faixa', _periodo, t('Menor e maior preço'), [
+            <span class="item-faixa-periodo">{{ variacao(_var_p, periodo_hist) }}{{ ajuda('faixa', t('em {n} dias', n=periodo_hist) if _var_p is not none else _periodo, t('Menor e maior preço'), [
                 t('Menor: {a}, em {da}.', a=_h.preco_min_fmt, da=_h.preco_min_dia),
                 t('Maior: {b}, em {db}.', b=_h.preco_max_fmt, db=_h.preco_max_dia),
                 t('Nosso histórico deste item começa em {data}.', data=_h.preco_desde) if _h.preco_desde else none,
                 tn('Temos preço de {n} dia, um por dia: em outras horas ele pode ter sido diferente.', 'Temos preço de {n} dias, um por dia: em outras horas ele pode ter sido diferente.', _h.n_precos),
                 t('É o que já aconteceu; não é previsão.')]) }}</span>
-              <span class="item-faixa-dia" aria-hidden="true">{{ _h.preco_max_dia }}</span>
-            </span>
+            <svg class="item-faixa-barra" viewBox="0 0 104 8" width="104" height="8" role="img" aria-label="{{ t('Preço entre o menor ({a}, em {da}) e o maior ({b}, em {db})', a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}"><rect class="item-faixa-fundo" x="0" y="2.5" width="104" height="3" rx="1.5"/><rect class="item-faixa-cheio" x="0" y="2.5" width="{{ hist_resumo.faixa_x + 2 }}" height="3" rx="1.5"/><circle class="item-faixa-ponto" cx="{{ [[hist_resumo.faixa_x + 2, 4]|max, 100]|min }}" cy="4" r="3.5"/></svg>
+            <span class="item-faixa-pontas" aria-hidden="true"><span>{{ _h.preco_min_fmt }}</span><span>{{ _h.preco_max_fmt }}</span></span>
           </span>
+          {% elif _var_p is not none %}<span class="card-sub">{{ variacao(_var_p, periodo_hist, t('em {n} dias', n=periodo_hist)) }}</span>
           {% endif %}
         </div>
 
@@ -278,12 +276,14 @@
         {% set _rev_hor = [] %}
         {% for _h in ('7', '30', '90') %}{% if _h in _rev %}{% set _ = _rev_hor.append((_h, _rev[_h])) %}{% endif %}{% endfor %}
         {% if _rev_hor %}
+        {# Só o período escolhido no gráfico; os outros ficam na explicação. #}
+        {% set _rev_sel = (_rev_hor|selectattr(0, 'equalto', periodo_hist|string)|list or _rev_hor)[0] %}
+        {% set _rev_frases = [t('Em quantos % dos dias do último ano comprar e revender N dias depois pagou a taxa de 15%. Só passado; não é previsão.')] %}
+        {% for _h, _d in _rev_hor %}{% set _ = _rev_frases.append(t('Revenda {n} dias depois: {p}%.', n=_h, p=_d.pct)) %}{% endfor %}
         <div class="item-revenda-faixa">
-          <span class="item-revenda-rotulo">{{ ajuda('revenda', t('Venceu a taxa (15%) no passado'), t('Venceu a taxa no passado'), [t('Em quantos % dos dias do último ano comprar e revender N dias depois pagou a taxa de 15%. Só passado; não é previsão.')]) }}</span>
+          <span class="item-revenda-rotulo">{{ ajuda('revenda', t('Venceu a taxa (15%) no passado'), t('Venceu a taxa no passado'), _rev_frases) }}</span>
           <span class="item-revenda-itens">
-            {% for _h, _d in _rev_hor %}
-            <span class="item-revenda-chip"><span class="item-revenda-d">{{ _h }}d</span> <strong class="item-revenda-pct{{ ' delta-positivo' if _d.pct >= 50 else '' }}">{{ _d.pct }}%</strong></span>
-            {% endfor %}
+            <span class="item-revenda-chip"><strong class="item-revenda-pct{{ ' delta-positivo' if _rev_sel[1].pct >= 50 else '' }}">{{ _rev_sel[1].pct }}%</strong></span>
           </span>
         </div>
         {% endif %}

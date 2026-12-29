@@ -78,8 +78,9 @@ def test_barra_do_item_mostra_as_datas(pagina):
     menor, maior = f"{_dia(12):%d/%m}", f"{_dia(5):%d/%m}"
     assert f"Menor: {fmt.brl(145)}, em {menor}." in bloco
     assert f"Maior: {fmt.brl(195)}, em {maior}." in bloco
-    assert re.findall(r'class="item-faixa-dia"[^>]*>([^<]+)<', bloco) == [menor, maior]
-    assert ">30 dias</button>" in bloco and "começa em" not in bloco
+    # As datas ficam na explicação, e o período aparece uma vez (29/12).
+    assert "item-faixa-dia" not in bloco
+    assert ">em 30 dias</button>" in bloco and "começa em" not in bloco
     assert "não é previsão" in bloco
 
 

@@ -962,6 +962,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Mesmo pedido na home (29/12: "tem muita informação de data no site"): o destaque diz só
   "Skin de maior nota" e a %, sem "hoje" nem "em 7 dias" (o período segue para leitor de
   tela); o único período à vista ali é o título "Mercado em 7 dias".
+  Item e Caixas (mesmo dia): um período por quadro. No item, a variação junto do preço e o
+  "Venceu a taxa" seguem o período do gráfico (30 dias ao abrir), e as datas do menor e do
+  maior preço ficam na explicação; em Caixas, "Variação em 7 dias" uma vez, no alto.
 - **Como o preço foi escolhido (29/12, plano do usuário;
   `partials/_preco_como.html`, `tests/test_preco_como.py`).** A frase "Preço na
   Steam" (e "Preço" no item sem nota) abre até três linhas: menor anúncio e não a
@@ -970,8 +973,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   diga que a taxa da Steam já está no preço: a ajuda oficial (61F0-72B7-9A18-C70B,
   lida em 29/12) não afirma isso. Sem anúncio na Steam, não há explicação (o aviso já diz).
 - **Dia do menor e do maior preço (29/12, plano do usuário; `variacao.extremos`,
-  `tests/test_menor_maior.py`).** Na barra do preço do item: a data em cada ponta e
-  o período como explicação. Um preço por dia, os mesmos pontos do gráfico. Se o
+  `tests/test_menor_maior.py`).** Na barra do preço do item, na explicação do período
+  (até 29/12 as datas ficavam à vista em cada ponta). Um preço por dia, os mesmos pontos do gráfico. Se o
   histórico guardado começa depois do período pedido, o texto é "desde 13/11", e
   nunca "90 dias". Só exibição: não entra na nota. A foto do dia repete o último
   preço quando a coleta não traz um novo: o dia mostrado é o primeiro da sequência

@@ -83,8 +83,13 @@ def test_ranking_mostra_a_linha_e_a_porcentagem_de_7_dias(cliente):
 
 
 def test_item_mostra_a_mesma_variacao_no_preco_e_no_botao_do_periodo(cliente):
+    # 29/12 (pedido do usuário: datas demais): o preço segue o período do gráfico.
     html = cliente.get("/item/AK-47%20%7C%20Redline%20(Field-Tested)").get_data(as_text=True)
-    assert "Subiu 5,3% em 7 dias" in _texto(html[html.index("item-var-7d"):][:900])
+    quadro = html[html.index("card-preco-steam"):][:1500]
+    assert "Subiu 27,3% em 30 dias" in _texto(quadro) and "7 dias" not in _texto(quadro)
+    sete = cliente.get("/item/AK-47%20%7C%20Redline%20(Field-Tested)?periodo=7").get_data(as_text=True)
+    quadro = _texto(sete[sete.index("card-preco-steam"):][:1500])
+    assert "Subiu 5,3% em 7 dias" in quadro and "30 dias" not in quadro
     nav = html[html.index('<nav class="item-historico-periodos"'):]
     nav = nav[:nav.index("</nav>")]
     assert "Subiu 5,3% em 7 dias" in _texto(nav) and "em 30 dias" in _texto(nav)

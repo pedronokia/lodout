@@ -92,7 +92,9 @@ def test_caixas_sem_quadro_repetido_e_com_variacao(cliente):
     html = cliente.get("/caixas").get_data(as_text=True)
     assert "caixas-kpi" not in html
     assert 'data-filtro-status="ativa"' in html  # os números seguem nas abas
-    assert _texto(html).count("Subiu 5,3% em 7 dias") == 2
+    assert _texto(html).count("Subiu 5,3% em 7 dias") == 2  # leitor de tela
+    # À vista, o período é dito uma vez, no alto da lista (29/12).
+    assert html.count("Variação em 7 dias") == 1 and "var-rotulo" not in html
 
 
 def test_comparar_vazio_oferece_comparacoes_prontas(cliente):
