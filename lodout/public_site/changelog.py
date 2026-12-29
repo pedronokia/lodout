@@ -8,17 +8,6 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
-        "data": "2026-12-30",
-        "titulo": "A data certa do preço",
-        "itens": [
-            "Página do item: quando a coleta não traz preço novo, a barra do menor e maior preço e as perguntas agora mostram o dia em que o preço foi visto. Antes, podiam mostrar um dia depois ou dizer “hoje”.",
-        ],
-        "titulo_en": "The right price date",
-        "itens_en": [
-            "Item page: when the collection brings no new price, the lowest and highest price bar and the questions now show the day the price was seen. Before, they could show a later day or say “today”.",
-        ],
-    },
-    {
         "data": "2026-12-29",
         "titulo": "Preços das lojas mais claros",
         "itens": [
@@ -26,6 +15,7 @@ ENTRADAS = [
             "Página do item: toque em “Preço na Steam” para ver como o preço foi escolhido: é o menor anúncio, de que hora ele é e o que fica de fora.",
             "Página do item: a barra do preço agora diz o dia do menor e do maior preço. Em 90 dias, quando nosso histórico é mais curto, ela avisa desde quando ele vale.",
             "Página do item: novo bloco de perguntas, como quanto sobra se você vender, se o preço está alto para o período e quando dá para revender.",
+            "Página do item: quando a coleta não traz preço novo, a barra do menor e maior preço e as perguntas agora mostram o dia em que o preço foi visto. Antes, podiam mostrar um dia depois ou dizer “hoje”.",
             "Página inicial: passe o mouse ou toque no preço de uma skin para ver o preço dela nas lojas parceiras, do menor ao maior, com a Steam junto.",
             "Método: a página agora mostra a versão da nota em uso, desde quando vale, o que mudou nela e em que ponto está o teste. Nenhuma nota mudou.",
             "Página do item: cada loja diz quanto o preço está abaixo ou acima da Steam, há quanto tempo foi visto e que o link é de afiliado. Antes, a idade só aparecia com o mouse em cima.",
@@ -39,6 +29,7 @@ ENTRADAS = [
             "Item page: tap “Steam price” to see how the price was chosen: it is the lowest listing, what time it is from and what is left out.",
             "Item page: the price bar now shows the day of the lowest and the highest price. For 90 days, when our history is shorter, it says when it starts.",
             "Item page: a new questions block, such as how much you keep if you sell, whether the price is high for the period and when you can resell.",
+            "Item page: when the collection brings no new price, the lowest and highest price bar and the questions now show the day the price was seen. Before, they could show a later day or say “today”.",
             "Home: hover or tap a skin's price to see its price at partner stores, lowest to highest, next to Steam.",
             "Method: the page now shows the score version in use, since when, what changed in it and where the test stands. No score changed.",
             "Item page: each store says how far its price is below or above Steam, how long ago it was seen and that the link is an affiliate link. Before, the age only showed on mouse hover.",
