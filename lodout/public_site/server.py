@@ -5220,7 +5220,7 @@ _UA_APPLE = re.compile(r"iPhone|iPad|iPod|Macintosh")
 
 def _fonte_do_sistema_apple() -> bool:
     """iPhone, iPad e Mac desenham o texto com a fonte do sistema
-    (`data-so="apple"` no <html>, ver `--fonte-texto` no style.css): neles a
+    (`data-so="apple"` no <html>, ver `--font-topo` no style.css): neles a
     Inter nunca é usada, e o preload dela baixava 72 KB à toa (06/12)."""
     try:
         ua = request.headers.get("User-Agent", "")

@@ -943,9 +943,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Sem emoji nem "lucro", e o clique não é contado.
 - **Uma fonte e uma cor por tipo de informação (29/12, pedido do usuário: "parece que é
   tudo uma mesma informação"; seção "54." do `style.css`, `tests/test_fontes_e_datas.py`).**
-  Substitui a Barlow no site inteiro (14/12). Título, nome de skin e número grande de
-  destaque: Barlow Semi Condensed (`--font-display`). Topo, botões e leitura: a pilha da
-  Apple (`--font-sans`; a apple.com usa a SF Pro, lida em 29/12, e a licença proíbe
+  Título, nome de skin, texto e
+  botão: Barlow Semi Condensed (`--font-display`, `--font-sans`). **SÓ o topo** (com a barra
+  de baixo do celular): a pilha da Apple (`--font-topo`; ela foi para o site inteiro e o
+  usuário reclamou: "eu pedi para mudar a fonte do topo"; a apple.com usa a SF Pro, lida em 29/12, e a licença proíbe
   hospedá-la: no Windows e no Android entra a Inter). Preço, % e nota em lista: Geist Mono
   (`--font-num`), nunca em palavra; o `unicode-range` tira dela espaço, vírgula e ponto.
   Do claro ao cinza: `--text-bright`, `--cor-nome`, `--text`, `--cor-leitura`,
@@ -1123,7 +1124,7 @@ do trade-up são fórmula da comunidade (a Valve não publica).
 - Ícones e fonte (05/12, `tests/test_icones.py`): pedido do usuário, "a
   tipografia e os ícones da Apple". SF Pro e SF Symbols NÃO podem ir para o
   site (a licença da Apple só permite em apps para os aparelhos dela), então:
-  fonte = a do sistema só no iPhone/iPad/Mac (`data-so="apple"` no `<html>`,
+  fonte = Barlow (14/12); no topo, a do sistema no iPhone/iPad/Mac (`data-so="apple"` no `<html>`,
   pelo User-Agent) e Inter auto-hospedada no resto. **Nunca ponha
   `BlinkMacSystemFont`/`-apple-system` na pilha geral** (29/12): no Windows e no
   Android o Chrome desenha a fonte do sistema e a Inter não aparece; ícones =

@@ -12,12 +12,15 @@ _CSS = Path(server.__file__).with_name("static").joinpath("style.css").read_text
 DIA = 86400
 
 
-def test_topo_usa_a_fonte_da_apple_e_numero_tem_fonte_propria():
+def test_fonte_da_apple_so_no_topo_e_numero_tem_fonte_propria():
     bloco = _CSS[_CSS.index("/* 54. Uma fonte"):]
     topo = bloco[bloco.index("& header.topo"):]
-    assert "font-family: var(--font-sans)" in topo[:topo.index("}")]
-    pilhas = {n: re.search(rf"--font-{n}: ([^;]+);", _CSS)[1].split(",")[0] for n in ("display", "sans", "num")}
-    assert pilhas == {"display": "'Barlow Semi Condensed'", "sans": "var(--fonte-texto)", "num": "'Geist Mono'"}
+    assert "--font-sans: var(--font-topo)" in topo[:topo.index("}")]
+    # Pedido do usuário: ela não sai do topo (já saiu uma vez, 29/12).
+    usos = [l for l in _CSS.splitlines() if "var(--font-topo)" in l]
+    assert usos and all("& header.topo" in l for l in usos)
+    pilhas = {n: re.search(rf"--font-{n}: ([^;]+);", _CSS)[1].split(",")[0] for n in ("topo", "display", "sans", "num")}
+    assert pilhas == {"display": "'Barlow Semi Condensed'", "sans": "'Barlow Semi Condensed'", "topo": "'Inter'", "num": "'Geist Mono'"}
     # A licença da SF Pro não permite hospedar o arquivo dela no site.
     assert "SF-Pro" not in _CSS and "sf-pro" not in _CSS
 
@@ -28,8 +31,8 @@ def test_fonte_do_sistema_so_nos_aparelhos_da_apple(monkeypatch):
     css = re.sub(r"/\*.*?\*/", "", _CSS, flags=re.S)
     assert css.count("BlinkMacSystemFont") == 1
     bloco = css[css.index(':root[data-so="apple"]'):]
-    assert "--fonte-texto: -apple-system, BlinkMacSystemFont," in bloco[:bloco.index("}")]
-    assert re.search(r"--fonte-texto: ([^;]+);", css)[1].startswith("'Inter'")
+    assert "--font-topo: -apple-system, BlinkMacSystemFont," in bloco[:bloco.index("}")]
+    assert re.search(r"--font-topo: ([^;]+);", css)[1].startswith("'Inter'")
     c = server.create_app().test_client()
     for ua, apple in (("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140", False),
                       ("Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile", False),

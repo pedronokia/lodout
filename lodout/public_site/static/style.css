@@ -327,14 +327,13 @@
      outros, a Inter. -apple-system/BlinkMacSystemFont NÃO entram na pilha
      geral: no Chrome do Windows e do Android viram a fonte do sistema
      (Segoe UI, Roboto) e a Inter nunca aparecia (29/12). */
-  --font-display: 'Barlow Semi Condensed', var(--fonte-texto);
-  --fonte-texto: 'Inter', 'Inter Fallback', sans-serif;
-  --font-sans: var(--fonte-texto);
+  --font-topo: 'Inter', 'Inter Fallback', sans-serif;
+  /* 29/12 (pedido do usuário): a fonte da Apple é SÓ do topo. Título, texto,
+     botão e nome de skin: Barlow. Preço, porcentagem e nota: Geist Mono. */
+  --font-display: 'Barlow Semi Condensed', 'Inter Fallback', sans-serif;
+  --font-sans: 'Barlow Semi Condensed', 'Inter Fallback', sans-serif;
   --font-mono: 'Geist Mono', monospace;
-  /* 29/12 (pedido do usuário: "para cada detalhe, uma fonte"): Barlow Semi
-     Condensed só em títulos e nomes de skin; a fonte da Apple no topo e no que
-     se lê; Geist Mono em preço, porcentagem e nota. */
-  --font-num: 'Geist Mono', var(--fonte-texto);
+  --font-num: 'Geist Mono', 'Barlow Semi Condensed', sans-serif;
 
   /* Folha aberta (26/12): fio de separação e fundos de toque, sem caixa */
   --fio: rgba(255, 255, 255, 0.09);
@@ -375,10 +374,7 @@
 }
 
 :root[data-so="apple"] {
-  --fonte-texto: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
-  --font-display: 'Barlow Semi Condensed', var(--fonte-texto);
-  --font-sans: var(--fonte-texto);
-  --font-num: 'Geist Mono', var(--fonte-texto);
+  --font-topo: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
 }
 
 /* ── Base ─────────────────────────────────────────────── */
@@ -40365,12 +40361,12 @@ html body main.pagina-item:not(#_):not(#_):not(#_):not(#_) {
 }
 
 /* 54. Uma fonte e uma cor para cada tipo de informação (29/12, pedido do
-   usuário: "parece que é tudo uma mesma informação"). Título e nome: Barlow.
-   Topo, botão e leitura: fonte da Apple. Preço, % e nota: Geist Mono. Do mais
+   usuário: "parece que é tudo uma mesma informação"). Título, nome,
+   botão e leitura: Barlow. Só o topo: fonte da Apple. Preço, % e nota: Geist Mono. Do mais
    claro ao mais cinza: título, preço, nome, leitura, apoio. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
-  & header.topo, & header.topo :is(a, button, summary, input, span, kbd),
-  & :is(.botao-primario, .botao-contorno, .botao-secundario, .link-com-seta, .ranking-btn-comparar, .home-mov-ranking-ver) { font-family: var(--font-sans); }
+  & header.topo { --font-sans: var(--font-topo); }
+  & header.topo, & header.topo :is(a, button, summary, input, span, kbd) { font-family: var(--font-topo); }
   /* Medido na apple.com (29/12): 12 px, peso 400, -0,01em. Aqui 13 px, para
      ler melhor em texto claro sobre fundo escuro. */
   & header.topo :is(a, button, summary), & header.topo :is(a, button, summary) span:not(.visualmente-oculto), & header.topo kbd { font-weight: 400; letter-spacing: -0.01em; }
@@ -40388,9 +40384,6 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
   & :is(.nota-rotulo, .copiar-preco-rotulo, .ajuda-botao:not(.lojas-preco-botao), .caixas-meta-empate, .movimento-linha-numeros, .movimento-linha-numeros *, .paginacao-passo, .selo-dado-rotulo, .podio-encomenda-btn, .card-valor.risco, .card-valor.liquidez, .status-muted, .seletor-periodo a, .caixas-aba, .caixas-ord-btn, .aba-categoria, .filtros-ativos-contagem, .cartao-item-mais-info, .comparar-btn-adicionar, .botao-acao, .seletor-ordenar a) { font-family: var(--font-sans); letter-spacing: 0; }
   & :is(.preco-catalogo-idade, .card-valor-texto, .card-valor-texto a, .card:has([data-falta-rotulo]) .card-valor) { font-family: var(--font-sans); letter-spacing: 0; }
   & .conta-tile-nome { color: var(--cor-nome); font-family: var(--font-display); font-weight: 600; }
-  @media screen and (max-width: 640px) {
-    & .subnav-conta a { font-family: var(--font-display); font-size: var(--fs-2xs); letter-spacing: 0; }
-  }
   & .guia-item-preco, & .guia-item-preco .ajuda-botao { font-family: var(--font-num); letter-spacing: -0.03em; }
   &.pagina-ranking td.celula-7d::before { content: none; }
   &.pagina-ranking td.celula-hoje::before { font-family: var(--font-sans); letter-spacing: 0; }
@@ -40406,15 +40399,6 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
   /* Na tela de 320 px a palavra ficava embaixo do ícone dos filtros. */
   @media screen and (max-width: 359px) {
     & header.topo .spotlight-gatilho-txt { display: none; }
-  }
-  & main.pagina-item .hero-acoes { font-family: var(--font-sans); }
-  @media screen and (min-width: 641px) {
-    & main.pagina-item .hero-acoes { display: grid; grid-template-columns: repeat(5, max-content); justify-content: start; gap: 8px 14px; }
-    & main.pagina-item .hero-acoes > .botao-primario { grid-column: 1 / -1; justify-self: start; width: auto; padding-inline: 22px; }
-    & main.pagina-item .hero-acoes > :not(.botao-primario) { width: auto; }
-  }
-  @media screen and (max-width: 640px) {
-    & main.pagina-item .hero-acoes > :not(.botao-primario) { font-family: var(--font-display); }
   }
 
   & footer.rodape a { color: var(--cor-leitura); }
