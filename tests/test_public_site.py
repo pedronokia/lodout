@@ -1248,6 +1248,7 @@ def test_index_aposentada_com_data_so_na_pagina_do_item(
     resultados = [
         {"name": "Gallery Case", "score": 80, "price": 1.0,
          "case_label": "Gallery Case (aposentada em 01/10/2025)",
+         "case_retired_at": "2025-10-01",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
