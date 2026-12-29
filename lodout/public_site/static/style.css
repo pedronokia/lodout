@@ -40143,7 +40143,7 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   & .comparar-vazio-bloco { padding-inline: 0; text-align: left; }
 }
 
-/* 46. Conta, 4ª rodada (29/12): no celular e no tablet, os detalhes do item
+/* 46. Conta, 4ª rodada (28/12): no celular e no tablet, os detalhes do item
    sobem numa folha em vez de ficar depois da lista inteira. */
 html body.pagina-conta:not(#_):not(#_):not(#_):not(#_) {
   /* Inventário */

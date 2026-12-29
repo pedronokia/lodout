@@ -8,23 +8,6 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
-        "data": "2026-12-29",
-        "titulo": "Minha conta no celular",
-        "itens": [
-            "Minha conta no celular e no tablet: toque num item e os detalhes sobem por cima da lista. Feche e continue de onde parou, sem rolar tudo de novo.",
-            "\"Preencher agora\" voltou a funcionar: abre o primeiro item sem valor pago, com o cursor no campo.",
-            "Favoritos: notas alinhadas numa coluna. No celular, o preço e a encomenda ficam lado a lado, e o item sem alerta ocupa menos espaço.",
-            "Histórico e Recompensas: textos e botões alinhados, com menos rolagem no celular.",
-        ],
-        "titulo_en": "My account on mobile",
-        "itens_en": [
-            "My account on phones and tablets: tap an item and its details slide up over the list. Close it and carry on from where you were, with no extra scrolling.",
-            "\"Fill in now\" works again: it opens the first item with no price paid, with the cursor in the field.",
-            "Favorites: scores line up in one column. On mobile, the price and the buy order sit side by side, and an item with no alert takes less space.",
-            "History and Rewards: aligned text and buttons, with less scrolling on mobile.",
-        ],
-    },
-    {
         "data": "2026-12-28",
         "titulo": "O mercado em primeiro lugar",
         "itens": [
@@ -33,6 +16,10 @@ ENTRADAS = [
             "\"Avaliar inventário\" e as calculadoras continuam no site, agora só no rodapé.",
             "Minha conta: cada item mostra a venda sugerida, com o motivo e o botão de copiar. Ela vem do preço típico de 30 dias e leva em conta o que você pagou e a taxa da Steam.",
             "Minha conta: a venda sugerida aparece em cada item da lista, com imagens maiores para quem tem poucos itens. Favoritos, Histórico e Recompensas ficaram mais curtos e fáceis de ler.",
+            "Minha conta no celular e no tablet: toque num item e os detalhes sobem por cima da lista. Feche e continue de onde parou, sem rolar tudo de novo.",
+            "\"Preencher agora\" voltou a funcionar: abre o primeiro item sem valor pago, com o cursor no campo.",
+            "Favoritos: notas alinhadas numa coluna. No celular, o preço e a encomenda ficam lado a lado, e o item sem alerta ocupa menos espaço.",
+            "Histórico e Recompensas: textos e botões alinhados, com menos rolagem no celular.",
             "Minha conta: em Favoritos, a lista aparece antes e o desgaste fica embaixo do nome. No celular, cada venda do Histórico mostra o lucro logo em cima.",
             "A linha colorida embaixo da imagem dos itens agora é reta em todo o site.",
             "Encomenda sugerida: agora vem do preço típico de 30 dias de cada item e deixa sobra depois da taxa da Steam. Quase todo item mostra um valor para copiar, no lugar de \"Não compensa hoje\". Toque na frase para ver a conta.",
@@ -50,6 +37,10 @@ ENTRADAS = [
             "\"Evaluate inventory\" and the calculators are still on the site, now only in the footer.",
             "My account: each item shows a suggested listing price, with the reason and a copy button. It comes from the 30-day typical price and considers what you paid and the Steam fee.",
             "My account: the suggested listing price shows on every item in the list, with larger images if you have few items. Favorites, History and Rewards are shorter and easier to read.",
+            "My account on phones and tablets: tap an item and its details slide up over the list. Close it and carry on from where you were, with no extra scrolling.",
+            "\"Fill in now\" works again: it opens the first item with no price paid, with the cursor in the field.",
+            "Favorites: scores line up in one column. On mobile, the price and the buy order sit side by side, and an item with no alert takes less space.",
+            "History and Rewards: aligned text and buttons, with less scrolling on mobile.",
             "My account: in Favorites, the list comes sooner and the wear sits below the name. On mobile, each sale in History shows the profit right at the top.",
             "The colored line below item images is now straight across the whole site.",
             "Suggested buy order: it now comes from each item's typical 30-day price and leaves something after the Steam fee. Almost every item shows a value to copy instead of \"Not worth it today\". Tap the phrase to see the math.",

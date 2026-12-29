@@ -109,7 +109,7 @@ def test_linha_da_raridade_e_reta():
     assert "border-bottom-right-radius: 0" in regra
 
 
-# ── 4ª rodada (29/12): detalhes numa folha no celular ─────────────────────
+# ── 4ª rodada (28/12): detalhes numa folha no celular ─────────────────────
 
 CONTA_JS = (RAIZ / "static" / "conta.js").read_text(encoding="utf-8")
 
