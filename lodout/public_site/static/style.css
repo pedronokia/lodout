@@ -40587,7 +40587,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
 @media screen and (max-width: 640px) {
   html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & .grade-cards > li.cartao-item:has(.cartao-item-situacao) { grid-template-areas: "img meta nota nota" "img nome nota nota" "img sit fav comp" "img preco fav comp" ". alert alert alert"; }
-    & .grade-cards .cartao-item-situacao { grid-area: sit; margin: 0; }
+    & .grade-cards .cartao-item-situacao { grid-area: sit; margin: 0 -10px 0 0; text-wrap: balance; }
   }
 }
 @media screen and (max-width: 420px) {
