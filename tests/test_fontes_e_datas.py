@@ -19,10 +19,17 @@ def test_fonte_da_apple_so_no_topo_e_numero_tem_fonte_propria():
     # Pedido do usuário: ela não sai do topo (já saiu uma vez, 29/12).
     usos = [l for l in _CSS.splitlines() if "var(--font-topo)" in l]
     assert usos and all("& header.topo" in l for l in usos)
-    pilhas = {n: re.search(rf"--font-{n}: ([^;]+);", _CSS)[1].split(",")[0] for n in ("topo", "display", "sans", "num")}
-    assert pilhas == {"display": "'Barlow Semi Condensed'", "sans": "'Barlow Semi Condensed'", "topo": "'Inter'", "num": "'Geist Mono'"}
+    pilhas = {n: re.search(rf"--font-{n}: ([^;]+);", _CSS)[1].split(",")[0] for n in ("topo", "titulo", "display", "sans", "num")}
+    assert pilhas == {"titulo": "'Barlow Condensed'", "display": "'Barlow Semi Condensed'", "sans": "'Barlow'", "topo": "'Inter'", "num": "'Geist Mono'"}
     # A licença da SF Pro não permite hospedar o arquivo dela no site.
     assert "SF-Pro" not in _CSS and "sf-pro" not in _CSS
+
+
+def test_titulo_estreito_em_maiusculas_mas_nome_de_skin_nao():
+    bloco = _CSS[_CSS.index("/* 55. Três larguras"):]
+    regra = next(l for l in bloco.splitlines() if "var(--font-titulo)" in l)
+    assert "text-transform: uppercase" in regra
+    assert ".titulo-item" in regra and "summary *" in regra  # item e FAQ são para ler
 
 
 def test_fonte_do_sistema_so_nos_aparelhos_da_apple(monkeypatch):

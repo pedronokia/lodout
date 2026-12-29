@@ -163,6 +163,8 @@ def test_fontes_oficiais_autohospedadas():
     css = _css()
     for familia, arquivo, pesos in (
         ("Barlow Semi Condensed", "barlow-semi-condensed-latin-700-normal.woff2", "700"),
+        ("Barlow", "barlow-latin-400-normal.woff2", "400"),
+        ("Barlow Condensed", "barlow-condensed-latin-700-normal.woff2", "700"),
         ("Inter", "inter-latin-opsz-normal.woff2", "100 900"),
         ("Geist Mono", "geist-mono-latin.woff2", "500 700"),
     ):
@@ -175,7 +177,7 @@ def test_fontes_oficiais_autohospedadas():
     assert "--font-mono: 'Geist Mono', monospace;" in css
     # 29/12 (pedido do usuário: uma fonte para cada detalhe): Barlow só em títulos e
     # no que se lê, a fonte da Apple só no topo e Geist Mono nos números.
-    assert "--font-num: 'Geist Mono', 'Barlow Semi Condensed', sans-serif;" in css
+    assert "--font-num: 'Geist Mono', 'Barlow', sans-serif;" in css
 
 
 def test_fallback_com_a_medida_das_fontes():

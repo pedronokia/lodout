@@ -943,8 +943,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Sem emoji nem "lucro", e o clique não é contado.
 - **Uma fonte e uma cor por tipo de informação (29/12, pedido do usuário: "parece que é
   tudo uma mesma informação"; seção "54." do `style.css`, `tests/test_fontes_e_datas.py`).**
-  Título, nome de skin, texto e
-  botão: Barlow Semi Condensed (`--font-display`, `--font-sans`). **SÓ o topo** (com a barra
+  Barlow em três larguras (seção "55.",
+  como a Flama do CSGOEmpire, lida em 29/12; ela é paga, a Barlow é OFL): título estreito em
+  maiúsculas (`--font-titulo`), nome de skin e número grande no meio (`--font-display`), texto,
+  botão e etiqueta na largura normal (`--font-sans`). Nome de skin e pergunta do FAQ nunca em
+  maiúsculas. **SÓ o topo** (com a barra
   de baixo do celular): a pilha da Apple (`--font-topo`; ela foi para o site inteiro e o
   usuário reclamou: "eu pedi para mudar a fonte do topo"; a apple.com usa a SF Pro, lida em 29/12, e a licença proíbe
   hospedá-la: no Windows e no Android entra a Inter). Preço, % e nota em lista: Geist Mono

@@ -24,6 +24,87 @@
    pesos pedida, então são três downloads, não doze. O "?v=1" no src
    é manual: permite trocar o arquivo no futuro sem depender do cache
    de 1 ano do /static. */
+/* Barlow nas três larguras (29/12, pedido do usuário; licença OFL). */
+@font-face {
+  font-family: "Barlow";
+  src: url("fonts/barlow-latin-400-normal.woff2?v=1") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("fonts/barlow-latin-ext-400-normal.woff2?v=1") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("fonts/barlow-latin-500-normal.woff2?v=1") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("fonts/barlow-latin-ext-500-normal.woff2?v=1") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("fonts/barlow-latin-600-normal.woff2?v=1") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("fonts/barlow-latin-ext-600-normal.woff2?v=1") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("fonts/barlow-latin-700-normal.woff2?v=1") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("fonts/barlow-latin-ext-700-normal.woff2?v=1") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("fonts/barlow-condensed-latin-700-normal.woff2?v=1") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("fonts/barlow-condensed-latin-ext-700-normal.woff2?v=1") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 @font-face {
   font-family: "Barlow Semi Condensed";
   src: url("fonts/barlow-semi-condensed-latin-400-normal.woff2?v=1") format("woff2");
@@ -328,12 +409,15 @@
      geral: no Chrome do Windows e do Android viram a fonte do sistema
      (Segoe UI, Roboto) e a Inter nunca aparecia (29/12). */
   --font-topo: 'Inter', 'Inter Fallback', sans-serif;
-  /* 29/12 (pedido do usuário): a fonte da Apple é SÓ do topo. Título, texto,
-     botão e nome de skin: Barlow. Preço, porcentagem e nota: Geist Mono. */
+  /* 29/12 (pedido do usuário): a fonte da Apple é SÓ do topo. No resto, a
+     Barlow em três larguras, como a Flama no CSGOEmpire: título estreito em
+     maiúsculas, nome de skin no meio, texto e botão na largura normal.
+     Preço, porcentagem e nota: Geist Mono. */
+  --font-titulo: 'Barlow Condensed', 'Barlow Semi Condensed', sans-serif;
   --font-display: 'Barlow Semi Condensed', 'Inter Fallback', sans-serif;
-  --font-sans: 'Barlow Semi Condensed', 'Inter Fallback', sans-serif;
+  --font-sans: 'Barlow', 'Inter Fallback', sans-serif;
   --font-mono: 'Geist Mono', monospace;
-  --font-num: 'Geist Mono', 'Barlow Semi Condensed', sans-serif;
+  --font-num: 'Geist Mono', 'Barlow', sans-serif;
 
   /* Folha aberta (26/12): fio de separação e fundos de toque, sem caixa */
   --fio: rgba(255, 255, 255, 0.09);
@@ -30427,7 +30511,7 @@ main.avaliar-painel .resumo-cards-exemplo .resumo-card {
 html body :is(.botao-primario, .botao-acao, .avaliar-botao, .comparar-btn-adicionar) {
   background: var(--ouro);
   color: var(--texto-sobre-ouro);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 700;
   border: 0;
   border-radius: var(--raio);
@@ -30447,7 +30531,7 @@ html body :is(.botao-primario, .botao-acao, .avaliar-botao, .comparar-btn-adicio
 html body :is(.botao-contorno, .botao-secundario, header.topo .conta-pill, header.topo .exibicao-pill) {
   background: var(--surface-2);
   color: var(--text);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 600;
   border: 1px solid var(--border-strong);
   border-radius: var(--raio);
@@ -30601,7 +30685,7 @@ html body :is(.seletor-periodo, .seletor-visao, .seletor-ordenar, .calc-moeda-to
 html body :is(.seletor-periodo, .seletor-visao, .seletor-ordenar) > a,
 html body .caixas-aba,
 html body .calc-moeda-btn {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 600;
   border-radius: 5px;
 }
@@ -30620,7 +30704,7 @@ html body .seletor-visao > a[aria-current="page"] {
 html body table :is(thead th, thead.cabecalho-fixo th) {
   background: var(--chrome-fundo);
   color: var(--text-muted);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 600;
   border-bottom: 1px solid var(--border);
 }
@@ -30648,7 +30732,7 @@ html body .grade-cards > .cartao-item .cartao-item-imagem {
   border-radius: var(--raio);
 }
 html body .grade-cards > .cartao-item .cartao-item-raridade {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -30681,7 +30765,7 @@ html body form.form-filtros .filtros-mais-acoes a.botao-limpar-filtros {
   border: 1px solid var(--border-strong);
   border-radius: var(--raio);
   color: var(--text);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 600;
   box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
 }
@@ -30904,7 +30988,7 @@ html body .grade-cards > .cartao-item .cartao-item-topo-meta {
   top: 9px;
   left: 11px;
   right: 44px;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.025em;
@@ -30947,7 +31031,7 @@ html body .grade-cards > .cartao-item .cartao-item-corpo {
 }
 html body .grade-cards > .cartao-item .cartao-item-arma {
   display: block;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--fs-xs);
   font-weight: 500;
   color: #9096A6;
@@ -31015,7 +31099,7 @@ html body .grade-cards > .cartao-item .cartao-item-rodape .botao-favorito:hover 
   border-color: #323748;
 }
 html body .grade-cards > .cartao-item .cartao-item-mais-info {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--fs-xs);
   font-weight: 400;
   color: #8E95A5;
@@ -31462,7 +31546,7 @@ html body main.pagina-item details.item-gaveta > summary.item-gaveta-titulo {
   cursor: pointer;
   list-style: none;
   padding: 13px 18px;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-bright);
@@ -31805,7 +31889,7 @@ html body main.pagina-status details.item-gaveta > summary.item-gaveta-titulo {
   cursor: pointer;
   list-style: none;
   padding: 13px 18px;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-bright);
@@ -37188,7 +37272,7 @@ html body .selo-raridade:not(#_) {
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.025em;
@@ -40414,4 +40498,19 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
   & :is(.rodape-frescor, .mercado-quadro-itens, .item-origem-rotulo) { color: var(--text-muted); }
   & :is(.link-com-seta, .breakdown-texto, .exibicao-idioma, .exibicao-moeda, .metodo-prova-limite) { color: var(--cor-leitura); }
   & .link-com-seta:hover { color: var(--text-bright); }
+}
+
+/* 55. Três larguras da mesma família (29/12, pedido do usuário). Lido no dia
+   no CSGOEmpire: Flama estreita em maiúsculas nos títulos, normal no texto e
+   etiqueta em maiúsculas espaçadas. A Flama é paga; a Barlow é livre (OFL).
+   O nome da skin e a pergunta do FAQ não vão em maiúsculas: são para ler. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & main :is(h1, h2):not(.titulo-item, .hero-title, .guia-card-titulo, .entrar-seguranca-titulo, .visualmente-oculto, summary *), & .home-mov-lista > h3 { font-family: var(--font-titulo); font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  & main summary :is(h2, h3) { font-family: var(--font-sans); font-weight: 600; letter-spacing: 0; }
+  /* Título pequeno (12 a 16 px) é etiqueta: estreito, ficava difícil de ler. */
+  & main :is(.ranking-tabela-titulo, .mercado-rotulo, .home-mov-rotulo, .metodo-secao-rotulo, .avaliar-exemplo-titulo, .tradeup-secao-rotulo, .entrar-rotulo, .secao-rotulo, .home-abertura-skin-rotulo, .avaliar-exemplo .card-label, thead th) { font-family: var(--font-sans); font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+  & main :is(.guia-card-contagem, .changelog-data, .card-label) { font-family: var(--font-sans); }
+  /* Os cinco atalhos cabem ao lado do botão dourado, sem apertar a palavra. */
+  & main.pagina-item .hero-acoes > :not(.botao-primario) { font-family: var(--font-display); }
+  & main.pagina-item .hero-acoes > .botao-primario { flex: none; }
 }

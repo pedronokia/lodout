@@ -12,7 +12,7 @@ ENTRADAS = [
         "titulo": "Preços das lojas mais claros",
         "itens": [
             "Topo mais leve: letras menores e finas, no estilo do site da Apple.",
-            "Leitura mais fácil: preços, porcentagens e notas têm uma fonte só para números, e só o que importa mais fica claro; o resto do texto é cinza.",
+            "Leitura mais fácil: títulos, textos, nomes de skin e números agora têm letras diferentes, e só o que importa mais fica claro; o resto do texto é cinza.",
             "Ranking: o período aparece só no botão do topo. A variação do preço agora segue o período escolhido (antes era sempre de 7 dias), e a data da média foi para “Como a média é feita”.",
             "Página do item: “Compartilhar” agora envia a skin pelo WhatsApp, com nota, preço e a data do preço. Você vê a mensagem antes de enviar.",
             "Página do item: toque em “Preço na Steam” para ver como o preço foi escolhido: é o menor anúncio, de que hora ele é e o que fica de fora.",
@@ -31,7 +31,7 @@ ENTRADAS = [
         "titulo_en": "Clearer store prices",
         "itens_en": [
             "Lighter top bar: smaller, thinner letters, in the style of Apple’s site.",
-            "Easier reading: prices, percentages and scores have a font just for numbers, and only what matters most is bright; the rest of the text is grey.",
+            "Easier reading: titles, text, skin names and numbers now have different lettering, and only what matters most is bright; the rest of the text is grey.",
             "Ranking: the period shows only in the button at the top. The price change now follows the period you choose (it was always 7 days), and the date of the average moved to “How the average is made”.",
             "Item page: “Share” now sends the skin on WhatsApp, with the score, the price and the price date. You see the message before sending it.",
             "Item page: tap “Steam price” to see how the price was chosen: it is the lowest listing, what time it is from and what is left out.",
