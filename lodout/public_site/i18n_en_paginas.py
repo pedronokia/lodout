@@ -5,6 +5,14 @@ inteiro (com o HTML), e a tradução mantém as mesmas tags e `{v1}`...
 """
 
 TEXTOS = {
+    'O que nunca faz': 'What it never does',
+    'O que o Lodout nunca faz': 'What Lodout never does',
+    '<strong>Não vende skins.</strong> A compra é na Steam ou na loja que você escolher.': '<strong>It does not sell skins.</strong> You buy on Steam or at the store you choose.',
+    '<strong>Não guarda seus itens nem seu dinheiro.</strong> Também não acessa sua conta da Steam.': '<strong>It does not hold your items or your money.</strong> It does not access your Steam account either.',
+    '<strong>Não pede senha</strong>, código do Steam Guard nem chave de API.': '<strong>It does not ask for your password</strong>, Steam Guard code or API key.',
+    '<strong>Não garante o preço nem a entrega das lojas.</strong> Confira na loja antes de pagar.': '<strong>It does not guarantee store prices or delivery.</strong> Check at the store before paying.',
+    '<strong>Não promete lucro.</strong> O preço pode cair, e a nota não é previsão nem recomendação de investimento.': '<strong>It does not promise profit.</strong> Prices can fall, and the score is not a forecast or investment advice.',
+    'O Lodout não é afiliado à Valve nem à Steam. O único endereço é <strong translate="no">lodout.com</strong>: veja <a href="{v1}">como evitar golpes</a>.': 'Lodout is not affiliated with Valve or Steam. The only address is <strong translate="no">lodout.com</strong>: see <a href="{v1}">how to avoid scams</a>.',
     'Como este preço foi escolhido': 'How this price was chosen',
     'É o menor anúncio no Mercado da Steam, e não a última venda.': 'It is the lowest listing on the Steam Market, not the last sale.',
     'É o preço das vendas das últimas 24 horas na Steam, e não o menor anúncio.': 'It is the price of sales on Steam in the last 24 hours, not the lowest listing.',
@@ -995,11 +1003,6 @@ TEXTOS = {
     'Quem faz': 'Who makes it',
     'Sou o nokia, jogo <span class="sem-quebra">Counter-Strike 2</span> e fiz o Lodout pensando na comunidade trader — pra decidir compra e venda de skin com dado, não no escuro. É um projeto pessoal, sem empresa por trás. Meu perfil na Steam: <a href="{v1}" target="_blank" rel="noopener">nokia</a>.': 'I\'m nokia, I play <span class="sem-quebra">Counter-Strike 2</span> and I built Lodout with the trading community in mind — to decide on buying and selling skins with data, not in the dark. It is a personal project, with no company behind it. My Steam profile: <a href="{v1}" target="_blank" rel="noopener">nokia</a>.',
     'Também indica lojas parceiras para pesquisar o mesmo item.': 'It also points to partner stores where you can look up the same item.',
-    'O que não é': 'What it is not',
-    'Não vende skins: a compra é na Steam ou na loja que você escolher.': 'It does not sell skins: you buy on Steam or in the store you choose.',
-    'Não guarda seus itens nem acessa sua conta da Steam.': 'It does not hold your items or access your Steam account.',
-    'Não é afiliado à Valve nem à Steam.': 'It is not affiliated with Valve or Steam.',
-    'Não recomenda investimento nem promete lucro.': 'It does not give investment advice or promise profit.',
     'Como o site se mantém': 'How the site pays for itself',
     'O Lodout é grátis e recebe comissão de lojas parceiras, sem custo extra para você e sem mudar a nota. Veja a <a href="{v1}">Transparência</a>.': 'Lodout is free and earns a commission from partner stores, at no extra cost to you and without changing the score. See <a href="{v1}">Transparency</a>.',
     'Também dá para apoiar com uma skin (link “Doação” no rodapé).': 'You can also support it with a skin (“Donate” link in the footer).',

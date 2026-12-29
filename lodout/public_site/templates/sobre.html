@@ -47,7 +47,7 @@
         <ul>
         <li><a href="#quem-faz">{{ t('Quem faz') }}</a></li>
         <li><a href="#o-que-e">{{ t('O que é') }}</a></li>
-        <li><a href="#o-que-nao-e">{{ t('O que não é') }}</a></li>
+        <li><a href="#nunca-faz">{{ t('O que nunca faz') }}</a></li>
         <li><a href="#para-quem-e">{{ t('Para quem é') }}</a></li>
         <li><a href="#como-se-mantem">{{ t('Como o site se mantém') }}</a></li>
         <li><a href="#contato">{{ t('Contato') }}</a></li>
@@ -62,13 +62,17 @@
     <p>{{ th('Notas com o motivo, preços do Mercado da Steam e, com login, o lucro dos seus itens.') }}</p>
     <p>{{ t('Também indica lojas parceiras para pesquisar o mesmo item.') }}</p>
 
-    <h2 class="secao-titulo" id="o-que-nao-e">{{ t('O que não é') }}</h2>
-    <ul>
-      <li>{{ t('Não vende skins: a compra é na Steam ou na loja que você escolher.') }}</li>
-      <li>{{ t('Não guarda seus itens nem acessa sua conta da Steam.') }}</li>
-      <li>{{ t('Não é afiliado à Valve nem à Steam.') }}</li>
-      <li>{{ t('Não recomenda investimento nem promete lucro.') }}</li>
+    {#- 29/12 (plano do usuário): era "O que não é". Só promessas que o código
+        cumpre; as de golpe repetem a Transparência. -#}
+    <h2 class="secao-titulo" id="nunca-faz">{{ t('O que o Lodout nunca faz') }}</h2>
+    <ul class="sobre-nunca">
+      <li>{{ th('<strong>Não vende skins.</strong> A compra é na Steam ou na loja que você escolher.') }}</li>
+      <li>{{ th('<strong>Não guarda seus itens nem seu dinheiro.</strong> Também não acessa sua conta da Steam.') }}</li>
+      <li>{{ th('<strong>Não pede senha</strong>, código do Steam Guard nem chave de API.') }}</li>
+      <li>{{ th('<strong>Não garante o preço nem a entrega das lojas.</strong> Confira na loja antes de pagar.') }}</li>
+      <li>{{ th('<strong>Não promete lucro.</strong> O preço pode cair, e a nota não é previsão nem recomendação de investimento.') }}</li>
     </ul>
+    <p>{{ th('O Lodout não é afiliado à Valve nem à Steam. O único endereço é <strong translate="no">lodout.com</strong>: veja <a href="{v1}">como evitar golpes</a>.', v1=url_for('transparencia') ~ '#golpes') }}</p>
 
     <h2 class="secao-titulo" id="para-quem-e">{{ t('Para quem é') }}</h2>
     <p>{{ th('Para quem quer dados antes de comprar ou vender. Veja o <a href="{v1}">Glossário</a> e <a href="{v2}">como a nota funciona</a>.', v1=url_for('glossario'), v2=url_for('metodo')) }}</p>

@@ -77,6 +77,19 @@ def test_sobre_sem_expressoes_vagas_e_com_quem_faz(client):
     assert "uma pessoa" not in faq
 
 
+def test_sobre_diz_o_que_nunca_faz(client):
+    """29/12: cinco promessas curtas, a não-afiliação e o caminho do antifraude."""
+    html = client.get("/sobre").data.decode("utf-8")
+    bloco = html.split('id="nunca-faz"', 1)[1].split("<h2", 1)[0]
+    texto = _visivel(bloco)
+    assert bloco.count("<li>") == 5
+    for frase in ("Não vende skins", "nem seu dinheiro", "Não pede senha", "nem chave de API",
+                  "nem a entrega das lojas", "Não promete lucro", "não é afiliado à Valve", "lodout.com"):
+        assert frase in texto
+    assert 'href="/transparencia#golpes"' in bloco
+    assert 'id="golpes"' in client.get("/transparencia").data.decode("utf-8")
+
+
 @pytest.mark.parametrize("rota", ("/sobre", "/termos", "/transparencia"))
 def test_paginas_em_ingles(client, rota):
     client.set_cookie("pref_idioma", "en")

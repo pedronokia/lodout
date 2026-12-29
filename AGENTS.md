@@ -948,6 +948,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   catálogo usa o preço das vendas de 24 h (`preco_venda_24h`): ali o texto muda. Não
   diga que a taxa da Steam já está no preço: a ajuda oficial (61F0-72B7-9A18-C70B,
   lida em 29/12) não afirma isso. Sem anúncio na Steam, não há explicação (o aviso já diz).
+- **O que o Lodout nunca faz (29/12, plano do usuário; `/sobre#nunca-faz`,
+  `tests/test_identidade.py`).** Substitui a lista "O que não é". Cinco frases, só
+  com o que o código cumpre: mudou o produto (vender, guardar item, pedir chave)?
+  Mude a lista antes. A parte de golpes mora em `/transparencia#golpes`.
 - **Política de cookies (28/12, pedido do usuário: ver outros sites de skins e
   aplicar; `/cookies`, `tests/test_cookies.py`).** Lidos em 28/12: Skinport
   (aceitar tudo / recusar os não essenciais), CS.MONEY (gerenciar / aceitar),

@@ -40331,3 +40331,7 @@ html body .compartilhar-painel:not(#_):not(#_):not(#_):not(#_) {
     & .compartilhar-acoes { grid-template-columns: minmax(0, 1fr); }
   }
 }
+
+/* 51. Sobre: o que o Lodout nunca faz; a promessa lê-se só pelo começo (29/12). */
+html body main.pagina-sobre .sobre-nunca strong:not(#_):not(#_):not(#_):not(#_) { color: var(--text-bright); }
+html body main.pagina-leitura #golpes { scroll-margin-top: 88px; }
