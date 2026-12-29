@@ -948,6 +948,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   catálogo usa o preço das vendas de 24 h (`preco_venda_24h`): ali o texto muda. Não
   diga que a taxa da Steam já está no preço: a ajuda oficial (61F0-72B7-9A18-C70B,
   lida em 29/12) não afirma isso. Sem anúncio na Steam, não há explicação (o aviso já diz).
+- **Dia do menor e do maior preço (29/12, plano do usuário; `variacao.extremos`,
+  `tests/test_menor_maior.py`).** Na barra do preço do item: a data em cada ponta e
+  o período como explicação. Um preço por dia, os mesmos pontos do gráfico. Se o
+  histórico guardado começa depois do período pedido, o texto é "desde 13/11", e
+  nunca "90 dias". Só exibição: não entra na nota.
 - **O que o Lodout nunca faz (29/12, plano do usuário; `/sobre#nunca-faz`,
   `tests/test_identidade.py`).** Substitui a lista "O que não é". Cinco frases, só
   com o que o código cumpre: mudou o produto (vender, guardar item, pedir chave)?

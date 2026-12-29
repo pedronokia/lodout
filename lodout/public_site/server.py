@@ -1557,8 +1557,13 @@ def create_app() -> Flask:
         if len(precos_h) >= 2 and precos_h[0] > 0:
             preco_var_pct = round(((precos_h[-1] - precos_h[0]) / precos_h[0]) * 100.0, 1)
         nota_delta = (notas_h[-1] - notas_h[0]) if len(notas_h) >= 2 else None
+        extremos = variacao.extremos(hist_pontos, periodo_hist)
         hist_resumo = {
             "n_pontos": len(hist_pontos),
+            # 29/12: o dia do menor e do maior preço, na barra do preço.
+            "preco_min_dia": _dia_curto(extremos["min_dia"]) if extremos else None,
+            "preco_max_dia": _dia_curto(extremos["max_dia"]) if extremos else None,
+            "preco_desde": _dia_curto(extremos["desde"]) if extremos and extremos["desde"] else None,
             "n_precos": len(precos_h),
             "n_notas": len(notas_h),
             "preco_min_fmt": fmt.brl(min(precos_h)) if precos_h else None,
@@ -5848,6 +5853,11 @@ def _texto_para_compartilhar(item: dict, url: str, ts, sem_anuncio: bool = False
                       + f": {item.get('price_fmt') or fmt.brl(item['price'])}"
                       + (f" ({quando})" if quando else ""))
     return "\n".join([*linhas, url])
+
+
+def _dia_curto(dia) -> str:
+    """"03/12" / "Dec 3"."""
+    return f"{dia:%b} {dia.day}" if i18n.ingles() else dia.strftime("%d/%m")
 
 
 def _data_hora_do_preco(ts) -> "str | None":

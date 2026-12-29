@@ -6,10 +6,10 @@ entra na nota. A porcentagem descreve o que já aconteceu; não é previsão.
 from __future__ import annotations
 
 import time
-from datetime import datetime
+from datetime import date, datetime
 
 from lodout import tradeup_base, tradeup_raros
-from lodout.public_site import tradeup
+from lodout.public_site import fmt, tradeup
 
 _DIA = 86400.0
 # O último preço precisa ser recente e tem de haver um preço perto do começo
@@ -60,6 +60,27 @@ def variacao_pct(hist: "list[dict]", dias: int,
     if not serie:
         return None
     return round((serie[-1]["price"] / serie[0]["price"] - 1) * 100, 1)
+
+
+def extremos(pontos: "list[dict]", dias: int,
+             agora: "float | None" = None) -> "dict | None":
+    """Menor e maior preço do período, com o dia de cada um (29/12).
+
+    `pontos`: 1 por dia (notas_historico.historico_combinado). Valor repetido
+    fica com o dia mais recente. `desde` só vem quando o histórico guardado
+    começa depois do período pedido: aí a página não pode dizer "90 dias"."""
+    com_preco = [(float(p["price"]), date.fromisoformat(p["day"]))
+                 for p in pontos or [] if p.get("price")]
+    if not com_preco:
+        return None
+    menor = min(com_preco, key=lambda p: (p[0], -p[1].toordinal()))
+    maior = max(com_preco)
+    primeiro = min(d for _, d in com_preco)
+    corte = datetime.fromtimestamp(
+        (time.time() if agora is None else agora) - dias * _DIA, tz=fmt.FUSO_BR).date()
+    return {"min": menor[0], "min_dia": menor[1], "max": maior[0], "max_dia": maior[1],
+            "n": len(com_preco),
+            "desde": primeiro if (primeiro - corte).days > _folga(dias) else None}
 
 
 def _faixa_da_skin(nome: str) -> "tuple[float, float] | None":
