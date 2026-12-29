@@ -40513,4 +40513,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   /* Os cinco atalhos cabem ao lado do botão dourado, sem apertar a palavra. */
   & main.pagina-item .hero-acoes > :not(.botao-primario) { font-family: var(--font-display); }
   & main.pagina-item .hero-acoes > .botao-primario { flex: none; }
+  @media screen and (max-width: 640px) {
+    & .subnav-conta a { font-family: var(--font-display); }
+  }
 }
