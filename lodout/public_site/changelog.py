@@ -8,6 +8,19 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-29",
+        "titulo": "Preços das lojas mais claros",
+        "itens": [
+            "Página do item: cada loja diz quanto o preço está abaixo ou acima da Steam, há quanto tempo foi visto e que o link é de afiliado. Antes, a idade só aparecia com o mouse em cima.",
+            "Lojas parceiras: a Key-Drop saiu. Ela é um site de abertura de caixas, e aqui só entram lojas que vendem skins.",
+        ],
+        "titulo_en": "Clearer store prices",
+        "itens_en": [
+            "Item page: each store says how far its price is below or above Steam, how long ago it was seen and that the link is an affiliate link. Before, the age only showed on mouse hover.",
+            "Partner stores: Key-Drop is gone. It is a case opening site, and only stores that sell skins belong here.",
+        ],
+    },
+    {
         "data": "2026-12-28",
         "titulo": "O mercado em primeiro lugar",
         "itens": [

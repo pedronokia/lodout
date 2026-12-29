@@ -40253,3 +40253,21 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_) {
     & .tabela-vendidos .celula-item-ranking { padding-bottom: 6px; }
   }
 }
+
+/* 47. Lojas do item (28/12): base da comparação, idade do preço e rótulo de
+   afiliado à vista, sem depender do mouse. */
+html body section.onde-comprar:not(#_):not(#_):not(#_):not(#_) {
+  & .parceiro-compra-corpo { display: grid; gap: 2px; min-width: 0; }
+  & .parceiro-compra-meta { display: flex; flex-wrap: wrap; gap: 0 10px; color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.4; }
+  & .parceiro-compra-meta > span { white-space: nowrap; }
+  & .parceiro-compra-preco { flex: none; flex-direction: column; align-items: flex-end; gap: 2px; }
+  & .parceiro-compra-vs-steam { font-size: var(--fs-xs); white-space: nowrap; }
+  @media screen and (min-width: 641px) {
+    & ul.lista-parceiros-compra > .parceiro-compra-item:not(.parceiro-compra-principal) { flex: 1 1 310px; }
+  }
+  @media screen and (max-width: 640px) {
+    & .parceiro-compra-link { flex-wrap: wrap; }
+    & .parceiro-compra-corpo { flex: 1 1 0; }
+    & .parceiro-compra-principal .parceiro-compra-cta { flex: 1 0 100%; min-height: 44px; margin: 0; justify-content: center; text-align: center; }
+  }
+}

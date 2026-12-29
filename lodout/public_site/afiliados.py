@@ -119,17 +119,8 @@ PARCEIROS: tuple[dict, ...] = (
         "param_ref": "ref",
         "params_fixos": {},
     },
-    {
-        "slug": "keydrop",
-        "nome": "Key-Drop",
-        "env": "AFILIADO_KEYDROP",
-        "env_cupom": None,
-        "resumo": "Abertura de caixas e bônus de depósito (+18)",
-        "base_url": "https://kd.link/",
-        "param_item": None,
-        "param_ref": "code",
-        "params_fixos": {},
-    },
+    # Site de abertura de caixas NÃO entra (Key-Drop saiu em 28/12, com o ok do
+    # usuário): é jogo de azar, e a Transparência diz que parceira vende skins.
 )
 
 _PARCEIROS_POR_SLUG: dict[str, dict] = {p["slug"]: p for p in PARCEIROS}

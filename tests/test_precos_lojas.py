@@ -184,6 +184,23 @@ def test_loja_mais_barata_e_a_acao_principal(client, monkeypatch):
     assert "R$ 110,00" in body and "convertidos do dólar" in body
 
 
+def test_bloco_diz_a_base_a_idade_e_o_afiliado_a_vista(client, monkeypatch):
+    """28/12: "−21%" sozinho não dizia contra o quê, e a idade do preço só
+    aparecia com o mouse em cima."""
+    import re
+    monkeypatch.setenv("LODOUT_AFILIADO_TRADEIT", "lodout")
+    monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
+    precos_lojas.gravar("dmarket", {NOME: (20.0, 1)}, time.time() - 3 * 3600)
+    bloco = client.get(_URL).data.decode("utf-8").split("onde-comprar-topo", 1)[1].split("</section>", 1)[0]
+    texto = re.sub(r"<[^>]+>", " ", bloco)     # sem atributos: só o que se vê
+    assert "9% abaixo da Steam" in texto       # R$ 110 contra R$ 120,50
+    assert "visto há 3 h" in texto
+    assert texto.count("link de afiliado") == 2
+    client.set_cookie("pref_idioma", "en")
+    texto = re.sub(r"<[^>]+>", " ", client.get(_URL).data.decode("utf-8"))
+    assert "9% below Steam" in texto and texto.count("affiliate link") == 2
+
+
 def test_pagina_sem_preco_fica_como_antes(client, monkeypatch):
     monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
     precos_lojas.gravar("dmarket", {NOME: (20.0, 1)}, time.time() - 40 * 3600)

@@ -915,6 +915,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   da CNIL. NÃO ligue o código à conta, não o use para mais nada e não tire o
   aviso nem a recusa. O número nunca sai do `/admin`; quem está logado no
   admin não conta.
+- **Bloco de lojas e Key-Drop (29/12, ok do usuário; `partials/_onde_comprar.html`,
+  seção "47." do `style.css`, `tests/test_precos_lojas.py`, `test_afiliados.py`).**
+  À vista em cada loja: "N% abaixo/acima da Steam" (nunca só "−N%"), "visto há N h"
+  e "link de afiliado". A Key-Drop (abertura de caixas, jogo de azar) saiu de
+  `afiliados.PARCEIROS`; site assim não volta. O nome dela segue só nos arquivos
+  de publicação (variável sem efeito).
 - **Política de cookies (28/12, pedido do usuário: ver outros sites de skins e
   aplicar; `/cookies`, `tests/test_cookies.py`).** Lidos em 28/12: Skinport
   (aceitar tudo / recusar os não essenciais), CS.MONEY (gerenciar / aceitar),

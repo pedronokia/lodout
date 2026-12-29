@@ -28,13 +28,16 @@
         {{ logo_loja(p, "logo-loja logo-loja-grande") }}
         <span class="parceiro-compra-corpo">
           <strong class="parceiro-compra-nome">{{ p.nome }}</strong>
+          {#- 28/12: a idade do preço e o rótulo de afiliado ficam à vista; antes
+              a idade só saía no `title`, que não existe no toque. -#}
+          <span class="parceiro-compra-meta"><span>{{ t('link de afiliado') }}</span>{% if p.preco_txt and p.preco_idade %} <span>{{ t('visto {quando}', quando=p.preco_idade|trad) }}</span>{% endif %}</span>
           {% if p.cupom %}<span class="parceiro-compra-resumo">{{ t('Cupom') }} <code translate="no">{{ p.cupom }}</code></span>{% endif %}
         </span>
         {% if p.preco_txt %}
-        <span class="parceiro-compra-preco" title="{% if moeda_atual != 'USD' %}{{ p.preco_usd_txt }} · {% endif %}{{ t('visto {quando}', quando=p.preco_idade|trad) }}">
+        <span class="parceiro-compra-preco"{% if moeda_atual != 'USD' %} title="{{ p.preco_usd_txt }}"{% endif %}>
           <strong class="parceiro-compra-valor">{{ p.preco_txt }}</strong>
           {% if not sem_anuncio and item.price and p.preco_reais is defined and item.price > 0 %}{% set _vs = ((p.preco_reais / item.price) - 1) * 100 %}{% set _vs_txt = '%.0f'|format(_vs|abs) %}
-          <span class="parceiro-compra-vs-steam {{ 'delta-positivo' if _vs <= -0.5 else ('delta-negativo' if _vs >= 0.5 else 'delta-neutro') }}">{% if _vs <= -0.5 %}−{{ _vs_txt }}%{% elif _vs >= 0.5 %}+{{ _vs_txt }}%{% else %}0%{% endif %}</span>
+          <span class="parceiro-compra-vs-steam {{ 'delta-positivo' if _vs <= -0.5 else ('delta-negativo' if _vs >= 0.5 else 'delta-neutro') }}">{% if _vs <= -0.5 %}{{ t('{n}% abaixo da Steam', n=_vs_txt) }}{% elif _vs >= 0.5 %}{{ t('{n}% acima da Steam', n=_vs_txt) }}{% else %}{{ t('mesmo preço da Steam') }}{% endif %}</span>
           {% endif %}
         </span>
         {% if _principal %}<span class="parceiro-compra-cta">{{ t('Ver oferta') }} <span aria-hidden="true">›</span></span>{% endif %}

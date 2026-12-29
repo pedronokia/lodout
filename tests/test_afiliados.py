@@ -339,31 +339,17 @@ def test_favoritos_e_recompensas_exibem_parceiros_so_quando_ativos(
     assert 'rel="sponsored noopener noreferrer"' in rec_com
 
 
-def test_keydrop_aceita_url_ou_codigo_e_redireciona_sem_param_item(
-    client, tmp_path, monkeypatch
-):
+def test_site_de_abertura_de_caixas_nao_e_parceiro(client, tmp_path, monkeypatch):
+    """28/12, com o ok do usuário: a Key-Drop saiu. Mesmo com o código ainda
+    guardado no servidor, ela não aparece e o link antigo não leva a lugar nenhum."""
     _salvar_scan_minimo(tmp_path, monkeypatch)
-    item = "AK-47 | Redline (Field-Tested)"
-
-    # Aceita a URL completa gerada pelo painel (kd.link/?code=...)
-    monkeypatch.setenv("LODOUT_AFILIADO_KEYDROP", "https://kd.link/?code=TESTECODIGO")
-    destino = afiliados.destino_parceiro("keydrop", item)
-    assert destino == "https://kd.link/?code=TESTECODIGO"
-
-    # Também aceita só o código puro
     monkeypatch.setenv("LODOUT_AFILIADO_KEYDROP", "SO_CODIGO")
-    assert afiliados.destino_parceiro("keydrop", item) == "https://kd.link/?code=SO_CODIGO"
-    assert afiliados.destino_parceiro("keydrop", "") == "https://kd.link/?code=SO_CODIGO"
-
-    # Aparece na página do item e redireciona corretamente via /ir/keydrop
-    body = client.get("/item/AK-47%20%7C%20Redline%20%28Field-Tested%29").data.decode("utf-8")
-    assert "Key-Drop" in body
-    assert "/ir/keydrop?item=" in body
-
-    r = client.get("/ir/keydrop?item=AK-47%20%7C%20Redline%20%28Field-Tested%29", headers=CLIQUE)
-    assert r.status_code == 302
-    assert r.headers["Location"] == "https://kd.link/?code=SO_CODIGO"
-    assert afiliados.resumo_admin()["por_parceiro"] == [("Key-Drop", 1)]
+    monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
+    url = "/item/AK-47%20%7C%20Redline%20%28Field-Tested%29"
+    for pagina in (url, "/transparencia", "/comparar"):
+        assert "key-drop" not in client.get(pagina).data.decode("utf-8").lower()
+    assert "/ir/dmarket" in client.get(url).data.decode("utf-8")
+    assert client.get("/ir/keydrop", headers=CLIQUE).status_code == 404
 
 
 def test_so_clique_de_pessoa_vai_direto():
