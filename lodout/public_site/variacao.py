@@ -62,24 +62,43 @@ def variacao_pct(hist: "list[dict]", dias: int,
     return round((serie[-1]["price"] / serie[0]["price"] - 1) * 100, 1)
 
 
-def extremos(pontos: "list[dict]", dias: int,
-             agora: "float | None" = None) -> "dict | None":
+def _dia_do_valor(com_preco: "list[tuple[float, date]]", valor: float) -> date:
+    """O primeiro dia da última sequência seguida com esse preço."""
+    i = max(k for k, (p, _) in enumerate(com_preco) if p == valor)
+    while i and com_preco[i - 1][0] == valor:
+        i -= 1
+    return com_preco[i][1]
+
+
+def extremos(pontos: "list[dict]", dias: int, agora: "float | None" = None,
+             visto_em: "float | None" = None) -> "dict | None":
     """Menor e maior preço do período, com o dia de cada um (29/12).
 
-    `pontos`: 1 por dia (notas_historico.historico_combinado). Valor repetido
-    fica com o dia mais recente. `desde` só vem quando o histórico guardado
+    `pontos`: 1 por dia (notas_historico.historico_combinado). A foto do dia
+    repete o último preço quando a coleta não traz um novo; por isso o valor
+    repetido em dias seguidos fica com o PRIMEIRO deles, e o preço atual nunca
+    ganha data depois de `visto_em` (a hora em que ele foi visto). `desde` só vem quando o histórico guardado
     começa depois do período pedido: aí a página não pode dizer "90 dias"."""
-    com_preco = [(float(p["price"]), date.fromisoformat(p["day"]))
-                 for p in pontos or [] if p.get("price")]
+    com_preco = sorted(((float(p["price"]), date.fromisoformat(p["day"]))
+                        for p in pontos or [] if p.get("price")), key=lambda p: p[1])
     if not com_preco:
         return None
-    menor = min(com_preco, key=lambda p: (p[0], -p[1].toordinal()))
-    maior = max(com_preco)
+    if visto_em:
+        dia_visto = datetime.fromtimestamp(float(visto_em), tz=fmt.FUSO_BR).date()
+        atual, repetidos = com_preco[-1][0], 0
+        while com_preco and com_preco[-1][0] == atual and com_preco[-1][1] > dia_visto:
+            com_preco.pop()
+            repetidos += 1
+        if repetidos and (atual, dia_visto) not in com_preco:
+            com_preco.append((atual, dia_visto))
+            com_preco.sort(key=lambda p: p[1])
+    menor, maior = min(p for p, _ in com_preco), max(p for p, _ in com_preco)
     primeiro = min(d for _, d in com_preco)
     corte = datetime.fromtimestamp(
         (time.time() if agora is None else agora) - dias * _DIA, tz=fmt.FUSO_BR).date()
-    return {"min": menor[0], "min_dia": menor[1], "max": maior[0], "max_dia": maior[1],
-            "n": len(com_preco),
+    return {"min": menor, "min_dia": _dia_do_valor(com_preco, menor),
+            "max": maior, "max_dia": _dia_do_valor(com_preco, maior),
+            "n": len({d for _, d in com_preco}),
             "desde": primeiro if (primeiro - corte).days > _folga(dias) else None}
 
 

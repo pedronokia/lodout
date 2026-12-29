@@ -29,9 +29,9 @@
     {% endif %}
 
     {% if _h.faixa_x is not none and _h.faixa_x is defined and _h.preco_min_dia and not sem_anuncio %}
-    {% call pergunta(t('O preço de hoje está alto ou baixo?')) %}
+    {% call pergunta(t('O preço está alto ou baixo?')) %}
       {% set _onde = t('Variou pouco') if _h.faixa_pct < 5 else (t('Perto do menor') if _h.faixa_x <= 25 else (t('Perto do maior') if _h.faixa_x >= 75 else t('No meio'))) %}
-      <p>{% if _h.preco_desde %}{{ t('{onde}, comparando com os preços desde {data}: o menor foi {a}, em {da}, e o maior foi {b}, em {db}.', onde=_onde, data=_h.preco_desde, a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}{% else %}{{ t('{onde}, comparando com os preços dos últimos {n} dias: o menor foi {a}, em {da}, e o maior foi {b}, em {db}.', onde=_onde, n=periodo_hist, a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}{% endif %}</p>
+      <p>{% if preco_visto_dia %}{{ t('{onde}: {preco}, visto em {dia}.', onde=_onde, preco=item.price_fmt, dia=preco_visto_dia) }}{% else %}{{ _onde }}.{% endif %} {% if _h.preco_desde %}{{ t('Desde {data}, o menor foi {a}, em {da}, e o maior foi {b}, em {db}.', data=_h.preco_desde, a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}{% else %}{{ t('Nos últimos {n} dias, o menor foi {a}, em {da}, e o maior foi {b}, em {db}.', n=periodo_hist, a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}{% endif %}</p>
       <p>{{ t('É o que já aconteceu; não é previsão.') }}</p>
     {% endcall %}
     {% endif %}
@@ -39,7 +39,7 @@
     {% if sobra_hoje and preco_empate and not sem_anuncio %}
     {% call pergunta(t('Quanto sobra se eu vender na Steam?')) %}
       <p>{{ t('Vendendo por {preco}, sobram cerca de {sobra}, já sem a taxa de {n}%. O dinheiro fica como saldo da Steam.', preco=preco_reais_txt, sobra=sobra_hoje, n=taxa_steam_pct|string|trad) }}</p>
-      <p>{{ t('Quem compra hoje por esse preço só empata se vender por {empate} ou mais.', empate=preco_empate) }}</p>
+      <p>{{ t('Quem compra por esse preço só empata se vender por {empate} ou mais.', empate=preco_empate) }}</p>
     {% endcall %}
     {% endif %}
 
@@ -61,8 +61,8 @@
     {% set _mais = item.breakdown|selectattr('delta', 'defined')|selectattr('delta', 'ge', 0.5)|list|length %}
     {% set _menos = item.breakdown|selectattr('delta', 'defined')|selectattr('delta', 'le', -0.5)|list|length %}
     {% call pergunta(t('Por que a nota é {n}?', n=item.score)) %}
-      <p>{{ t('Todo item começa em 50. Hoje, fatores que somaram pontos: {a}. Que tiraram: {b}.', a=_mais, b=_menos) }} <a href="#por-que">{{ t('Ver cada um') }}</a></p>
-      <p>{{ t('A nota descreve os dados de hoje; não é previsão.') }} <a href="{{ url_for('metodo') }}">{{ t('Como a nota é calculada') }}</a></p>
+      <p>{{ t('Todo item começa em 50. Fatores que somaram pontos: {a}. Que tiraram: {b}.', a=_mais, b=_menos) }} <a href="#por-que">{{ t('Ver cada um') }}</a></p>
+      <p>{{ t('A nota descreve os dados da última coleta; não é previsão.') }} <a href="{{ url_for('metodo') }}">{{ t('Como a nota é calculada') }}</a></p>
     {% endcall %}
     {% endif %}
   </div>

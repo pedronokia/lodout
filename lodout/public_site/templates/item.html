@@ -173,7 +173,7 @@
           {% set _h = hist_resumo %}
           {% set _periodo = t('desde {data}', data=_h.preco_desde) if _h.preco_desde else t('{n} dias', n=periodo_hist) %}
           <span class="item-faixa">
-            <svg class="item-faixa-barra" viewBox="0 0 104 8" width="104" height="8" role="img" aria-label="{{ t('Preço de hoje entre o menor ({a}, em {da}) e o maior ({b}, em {db})', a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}"><rect class="item-faixa-fundo" x="0" y="2.5" width="104" height="3" rx="1.5"/><rect class="item-faixa-cheio" x="0" y="2.5" width="{{ hist_resumo.faixa_x + 2 }}" height="3" rx="1.5"/><circle class="item-faixa-ponto" cx="{{ [[hist_resumo.faixa_x + 2, 4]|max, 100]|min }}" cy="4" r="3.5"/></svg>
+            <svg class="item-faixa-barra" viewBox="0 0 104 8" width="104" height="8" role="img" aria-label="{{ t('Preço entre o menor ({a}, em {da}) e o maior ({b}, em {db})', a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}"><rect class="item-faixa-fundo" x="0" y="2.5" width="104" height="3" rx="1.5"/><rect class="item-faixa-cheio" x="0" y="2.5" width="{{ hist_resumo.faixa_x + 2 }}" height="3" rx="1.5"/><circle class="item-faixa-ponto" cx="{{ [[hist_resumo.faixa_x + 2, 4]|max, 100]|min }}" cy="4" r="3.5"/></svg>
             <span class="item-faixa-pontas" aria-hidden="true"><span>{{ _h.preco_min_fmt }}</span><span>{{ _h.preco_max_fmt }}</span></span>
             <span class="item-faixa-pontas item-faixa-datas">
               <span class="item-faixa-dia" aria-hidden="true">{{ _h.preco_min_dia }}</span>

@@ -1557,14 +1557,17 @@ def create_app() -> Flask:
         if len(precos_h) >= 2 and precos_h[0] > 0:
             preco_var_pct = round(((precos_h[-1] - precos_h[0]) / precos_h[0]) * 100.0, 1)
         nota_delta = (notas_h[-1] - notas_h[0]) if len(notas_h) >= 2 else None
-        extremos = variacao.extremos(hist_pontos, periodo_hist)
+        # 29/12: item sem preço novo na coleta mostra o dia em que o preço foi
+        # visto, e não o da coleta que o repetiu.
+        preco_visto_ts = item.get("coletado_em") or (scan or {}).get("ts")
+        extremos = variacao.extremos(hist_pontos, periodo_hist, visto_em=item.get("coletado_em"))
         hist_resumo = {
             "n_pontos": len(hist_pontos),
             # 29/12: o dia do menor e do maior preço, na barra do preço.
             "preco_min_dia": _dia_curto(extremos["min_dia"]) if extremos else None,
             "preco_max_dia": _dia_curto(extremos["max_dia"]) if extremos else None,
             "preco_desde": _dia_curto(extremos["desde"]) if extremos and extremos["desde"] else None,
-            "n_precos": len(precos_h),
+            "n_precos": extremos["n"] if extremos else 0,
             "n_notas": len(notas_h),
             "preco_min_fmt": fmt.brl(min(precos_h)) if precos_h else None,
             "preco_max_fmt": fmt.brl(max(precos_h)) if precos_h else None,
@@ -1674,6 +1677,8 @@ def create_app() -> Flask:
             # fonte pegou o preço na Steam, algumas horas antes), não a do
             # ciclo que o gravou no histórico.
             preco_coletado_txt=_idade_do_preco(item, hist),
+            preco_visto_dia=(_dia_curto(datetime.fromtimestamp(float(preco_visto_ts), tz=fmt.FUSO_BR))
+                             if preco_visto_ts else None),
             preco_quando=(_data_hora_do_preco(item["coletado_em"])
                           if item.get("coletado_em") else None),
             texto_compartilhar=_texto_para_compartilhar(

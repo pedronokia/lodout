@@ -1,6 +1,7 @@
 """Perguntas na página do item (29/12): só com dado, e com os números da página."""
 import re
 import time
+from datetime import datetime
 from html import unescape
 
 import pytest
@@ -44,8 +45,8 @@ def test_seis_perguntas_com_os_numeros_da_pagina(perguntas):
     assert len(r) == 6
     custo = next(v for k, v in r.items() if k.startswith("Quanto custa"))
     assert fmt.brl(175) in custo and "R$ 150,00, na Loja X, visto há 2 h" in custo
-    alto = r["O preço de hoje está alto ou baixo?"]
-    assert alto.startswith("No meio, comparando com os preços dos últimos 30 dias")
+    alto = r["O preço está alto ou baixo?"]
+    assert alto.startswith(f"No meio: {fmt.brl(175)}, visto em ") and "Nos últimos 30 dias, o menor" in alto
     assert fmt.brl(145) in alto and fmt.brl(195) in alto and "não é previsão" in alto
     sobra = r["Quanto sobra se eu vender na Steam?"].replace("\xa0", " ")
     assert fmt.reais(encomenda.liquido(175.0)) in sobra
@@ -62,18 +63,28 @@ def test_seis_perguntas_com_os_numeros_da_pagina(perguntas):
 @pytest.mark.parametrize("hoje,texto", [(146.0, "Perto do menor"), (194.0, "Perto do maior")])
 def test_alto_ou_baixo_segue_a_faixa(perguntas, hoje, texto):
     r, _ = perguntas(price=hoje)
-    assert r["O preço de hoje está alto ou baixo?"].startswith(texto)
+    assert r["O preço está alto ou baixo?"].startswith(texto)
 
 
 def test_variacao_pequena_nao_vira_alta(perguntas):
     r, _ = perguntas(precos=lambda d: 175.0 if d % 2 == 0 else 172.0)
-    assert r["O preço de hoje está alto ou baixo?"].startswith("Variou pouco")
+    assert r["O preço está alto ou baixo?"].startswith("Variou pouco")
+
+
+def test_preco_de_dias_atras_diz_a_data_e_nunca_hoje(perguntas):
+    visto = time.time() - 2 * 86400
+    r, html = perguntas(coletado_em=visto, precos=lambda d: 175.0 if d <= 2 else 150.0)
+    dia = f"{datetime.fromtimestamp(visto, tz=fmt.FUSO_BR):%d/%m}"
+    alto = r["O preço está alto ou baixo?"]
+    assert f"Perto do maior: {fmt.brl(175)}, visto em {dia}." in alto and f"o maior foi {fmt.brl(175)}, em {dia}" in alto
+    assert not re.search(r"\bhoje\b", " ".join([*r, *r.values()]), re.I)
+    assert f"Maior: {fmt.brl(175)}, em {dia}." in html
 
 
 def test_historico_curto_diz_desde_quando(perguntas):
     r, _ = perguntas(periodo=90)
-    assert "desde" in r["O preço de hoje está alto ou baixo?"]
-    assert "90 dias" not in r["O preço de hoje está alto ou baixo?"]
+    assert "Desde" in r["O preço está alto ou baixo?"]
+    assert "90 dias" not in r["O preço está alto ou baixo?"]
 
 
 def test_sem_dado_a_pergunta_some(perguntas):

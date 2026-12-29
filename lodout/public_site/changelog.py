@@ -8,6 +8,17 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-30",
+        "titulo": "A data certa do preço",
+        "itens": [
+            "Página do item: quando a coleta não traz preço novo, a barra do menor e maior preço e as perguntas agora mostram o dia em que o preço foi visto. Antes, podiam mostrar um dia depois ou dizer “hoje”.",
+        ],
+        "titulo_en": "The right price date",
+        "itens_en": [
+            "Item page: when the collection brings no new price, the lowest and highest price bar and the questions now show the day the price was seen. Before, they could show a later day or say “today”.",
+        ],
+    },
+    {
         "data": "2026-12-29",
         "titulo": "Preços das lojas mais claros",
         "itens": [

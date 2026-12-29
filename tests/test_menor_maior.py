@@ -21,11 +21,24 @@ def test_extremos_com_o_dia_de_cada_um():
     r = variacao.extremos(_pontos(("2026-11-29", 12.0), ("2026-12-03", 8.0), ("2026-12-10", None),
                                   ("2026-12-20", 15.0), ("2026-12-21", 15.0)), 30, AGORA)
     assert (r["min"], r["min_dia"]) == (8.0, date(2026, 12, 3))
-    # Valor repetido: o dia mais recente.
-    assert (r["max"], r["max_dia"]) == (15.0, date(2026, 12, 21))
+    # Repetido em dias seguidos: o primeiro deles (a foto do dia repete o
+    # último preço quando a coleta não traz um novo).
+    assert (r["max"], r["max_dia"]) == (15.0, date(2026, 12, 20))
     assert r["n"] == 4 and r["desde"] is None
-    r = variacao.extremos(_pontos(("2026-12-03", 8.0), ("2026-12-21", 8.0)), 30, AGORA)
-    assert r["min_dia"] == r["max_dia"] == date(2026, 12, 21)
+    # O mesmo valor em duas épocas: a mais recente.
+    r = variacao.extremos(_pontos(("2026-12-03", 8.0), ("2026-12-10", 9.0), ("2026-12-21", 8.0)), 30, AGORA)
+    assert r["min_dia"] == date(2026, 12, 21)
+
+
+def test_preco_repetido_pela_coleta_fica_com_o_dia_em_que_foi_visto():
+    """29/12: a Redline marcava o maior preço em 28/12, mas ele foi visto em 27/12."""
+    visto = datetime(2026, 12, 27, 13, 27, tzinfo=fmt.FUSO_BR).timestamp()
+    pts = _pontos(("2026-12-26", 160.0), ("2026-12-27", 165.0), ("2026-12-28", 175.0), ("2026-12-29", 175.0))
+    r = variacao.extremos(pts, 30, AGORA, visto_em=visto)
+    assert (r["max"], r["max_dia"], r["n"]) == (175.0, date(2026, 12, 27), 2)
+    # Visto no próprio dia: nada muda.
+    hoje = variacao.extremos(pts[:3], 30, AGORA, visto_em=datetime(2026, 12, 28, 12, tzinfo=fmt.FUSO_BR).timestamp())
+    assert (hoje["max_dia"], hoje["n"]) == (date(2026, 12, 28), 3)
 
 
 def test_historico_mais_curto_que_o_periodo_diz_desde_quando():

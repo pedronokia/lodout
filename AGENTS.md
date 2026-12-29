@@ -952,7 +952,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   `tests/test_menor_maior.py`).** Na barra do preço do item: a data em cada ponta e
   o período como explicação. Um preço por dia, os mesmos pontos do gráfico. Se o
   histórico guardado começa depois do período pedido, o texto é "desde 13/11", e
-  nunca "90 dias". Só exibição: não entra na nota.
+  nunca "90 dias". Só exibição: não entra na nota. A foto do dia repete o último
+  preço quando a coleta não traz um novo: o dia mostrado é o primeiro da sequência
+  e nunca passa de `coletado_em` (`visto_em`; a Redline dizia 28/12 num preço de
+  27/12). Nas perguntas do item, a data do preço, e nunca "hoje".
 - **Perguntas do item (29/12, plano do usuário; `partials/_perguntas_item.html`,
   seção "53." do `style.css`, `tests/test_perguntas_item.py`).** Até seis, fechadas,
   só na página do item com nota, com os mesmos números da página; sem dado, a
