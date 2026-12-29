@@ -120,6 +120,9 @@ services:
       # Chave do CSMarketAPI (lodout/fonte_csmarket.py), do secret
       # CSMARKETAPI_KEY via deploy.yml. Só com LODOUT_FONTE_PRECOS=csmarket.
       - LODOUT_CSMARKET_KEY=${LODOUT_CSMARKET_KEY:-}
+      # Segunda fonte da reserva (lodout/fonte_steamdata.py), do secret
+      # STEAMDATAAPI_KEY via deploy.yml. Só com LODOUT_RESERVA_STEAMDATA=1.
+      - LODOUT_STEAMDATA_KEY=${LODOUT_STEAMDATA_KEY:-}
       # PRICEMPIRE_API_KEY via deploy.yml (plano Trader grátis: Buff163).
       - LODOUT_PRICEMPIRE_KEY=${LODOUT_PRICEMPIRE_KEY:-}
     volumes:

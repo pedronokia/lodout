@@ -272,7 +272,8 @@ def scan_item(name: str, category: str | None = None,
                         if externa else time.time()),
         **({"fonte": fonte} if externa else {}),
         # Reserva por item (24/12): a fila e as vendas não são de hoje.
-        **({"fila_guardada_ts": page["fila_guardada_ts"]}
+        **({"fila_guardada_ts": page["fila_guardada_ts"],
+            **({"vendas_do_dia": True} if page.get("vendas_do_dia") else {})}
            if (page or {}).get("fila_guardada_ts") else {}),
         "price": lowest,
         "median": median,

@@ -5032,8 +5032,8 @@ _REGUA_PUBLICA = {
 # 06/12: o texto `moeda` do para-frente citava o fornecedor entre
 # parênteses; qualquer nome de fornecedor em texto público sai daqui.
 _NOME_FONTE_EM_TEXTO = re.compile(
-    r"\s*\((?:CSMarketAPI|CSMarket|Skinstrack|CSGOTrader)\)"
-    r"|\b(?:CSMarketAPI|CSMarket|Skinstrack|CSGOTrader)\b", re.IGNORECASE)
+    r"\s*\((?:CSMarketAPI|CSMarket|Skinstrack|CSGOTrader|Steam ?Data ?API|steamdata)\)"
+    r"|\b(?:CSMarketAPI|CSMarket|Skinstrack|CSGOTrader|Steam ?Data ?API|steamdata)\b", re.IGNORECASE)
 
 
 def _sem_nome_de_fonte(valor):
@@ -5049,7 +5049,8 @@ def _sem_nome_de_fonte(valor):
 
 # Campos do item que contam os bastidores da coleta (06/12: a API pública
 # devolvia `"fonte": "csmarket"` em cada item).
-_CAMPOS_FORA_DA_API = ("fonte", "fonte_atrasada", "faltas_nota", "fila_guardada_ts")
+_CAMPOS_FORA_DA_API = ("fonte", "fonte_atrasada", "faltas_nota", "fila_guardada_ts",
+                      "vendas_do_dia")
 
 
 def _item_para_api(item: dict) -> dict:
@@ -5172,7 +5173,7 @@ def _cobertura_coleta(ultimo_ciclo: "dict | None") -> dict:
     `ultimo_ciclo` no formato do histórico de ciclos do worker."""
     if not ultimo_ciclo:
         return {}
-    from lodout import fonte_csmarket
+    from lodout import fonte_csmarket, fonte_steamdata
     alvos = int(ultimo_ciclo.get("alvos") or 0)
     itens = int(ultimo_ciclo.get("itens") or 0)
     mantidos = int(ultimo_ciclo.get("mantidos") or 0)
@@ -5195,6 +5196,7 @@ def _cobertura_coleta(ultimo_ciclo: "dict | None") -> dict:
         "estimativa_acima_do_plano": estimado is not None and estimado > 20000,
         # Sondagem de 08/12: a fonte respondeu, mas com dado parado.
         "fonte_parada": parada,
+        "segunda_fonte": fonte_steamdata.painel(),
         "fonte_parada_desde_txt": (
             datetime.fromtimestamp(float(parada["desde"]), timezone.utc).strftime("%d/%m %H:%M UTC")
             if parada and isinstance(parada.get("desde"), (int, float)) else None),

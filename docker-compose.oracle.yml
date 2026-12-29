@@ -92,6 +92,11 @@ services:
       # de a coleta inteira sair sem a fila. Desligar: tire a linha e faça
       # deploy com [restart-worker].
       - LODOUT_RESERVA_POR_ITEM=1
+      # 29/12: segunda fonte da reserva por item (preço e vendas do dia quando
+      # a principal falha; lodout/fonte_steamdata.py). DESLIGADA: ligar muda a
+      # nota desses itens nesses dias e só com o ok do usuário. Trocar para 1
+      # e fazer deploy com [restart-worker].
+      - LODOUT_RESERVA_STEAMDATA=0
       # Igual ao web, sempre os dois juntos.
       - LODOUT_TOP_ESTAVEL=0
 

@@ -889,6 +889,7 @@ def tempos_de_reserva(por_item: bool = False) -> "list[float]":
 _FILA_GUARDADA_H = 72.0
 _VENDAS_MEDIA_DIAS = 7
 _VENDAS_VELHAS_DIAS = 10
+_SEGUNDA_SALTO = 3.0
 # Fração dos alvos completados a partir da qual a foto vai para régua própria
 # no teste "para a frente".
 POR_ITEM_REGUA_MIN = 0.1
@@ -901,10 +902,16 @@ def reserva_por_item_ligada() -> bool:
 def filas_guardadas(agora: float) -> "dict[str, tuple[float, int]]":
     """{nome: (hora do dado, encomendas)} da contagem mais nova do livro
     diário com até `_FILA_GUARDADA_H` horas."""
+    return {n: (ts, int(_num(lst["encomendas"])))
+            for n, (ts, lst) in _livro_guardado(agora).items()}
+
+
+def _livro_guardado(agora: float) -> "dict[str, tuple[float, dict]]":
+    """{nome: (hora do dado, listagem)} por trás de `filas_guardadas`."""
     if not _arq_livro_diario().exists():
         return {}
     limite = agora - _FILA_GUARDADA_H * 3600
-    out: "dict[str, tuple[float, int]]" = {}
+    out: "dict[str, tuple[float, dict]]" = {}
     conn = _conectar_livro()
     try:
         linhas = conn.execute(
@@ -922,7 +929,7 @@ def filas_guardadas(agora: float) -> "dict[str, tuple[float, int]]":
                 or ts < limite or ts > agora + 3600):
             continue
         if nome not in out or ts > out[nome][0]:
-            out[nome] = (ts, int(n))
+            out[nome] = (ts, lst)
     return out
 
 
@@ -941,23 +948,52 @@ def vendas_media(nome: str, agora: float) -> "float | None":
 
 
 def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
-                          agora: "float | None" = None) -> int:
+                          agora: "float | None" = None,
+                          segunda: "dict[str, dict] | None" = None) -> int:
     """Completa, só no contexto do ciclo, os `nomes` sem listagem fresca.
+    `segunda` (29/12, desligada: lodout/fonte_steamdata.py) tem preferência
+    sobre a fonte do catálogo, porque traz a venda do dia; preço dela que
+    destoa mais de `_SEGUNDA_SALTO` vezes do guardado é descartado.
     Nada disso vai para as listagens nem para o livro guardados: a fila
     reaproveitada não pode virar "nova" amanhã. Devolve quantos completou."""
     agora = time.time() if agora is None else agora
     itens, cambio_sk = ctx_sk.get("itens") or {}, ctx_sk.get("cambio")
-    if not itens or not cambio_sk:
+    if not cambio_sk:
+        itens = {}
+    segunda = segunda or {}
+    if not itens and not segunda:
         return 0
-    cambio = _CONTEXTO.get("cambio") or cambio_sk
+    # A segunda fonte é em dólar da Steam, como a principal: a mesma PTAX.
+    cambio = (_CONTEXTO.get("cambio")
+              or (_num(_ler_estado().get("cambio_ultimo")) if segunda else None) or cambio_sk)
+    if not cambio:
+        return 0
     listagens = dict(_CONTEXTO.get("listagens") or {})
     fator_bid = float(ctx_sk.get("fator_encomenda") or 1.0)
-    filas = filas_guardadas(agora)
-    n = 0
+    livro = _livro_guardado(agora)
+    n = da_segunda = 0
     for nome in nomes:
-        it, fila = itens.get(nome), filas.get(nome)
-        if (not it or not it.get("usd") or not fila
-                or listagem_fresca(listagens.get(nome), agora, _UTIL_H)):
+        fila = livro.get(nome)
+        if not fila or listagem_fresca(listagens.get(nome), agora, _UTIL_H):
+            continue
+        it, s = itens.get(nome) or {}, segunda.get(nome)
+        encomendas = int(_num(fila[1]["encomendas"]))
+        if (s and s["ask"] < fila[1]["ask"] * _SEGUNDA_SALTO
+                and s["ask"] * _SEGUNDA_SALTO > fila[1]["ask"]):
+            media = vendas_media(nome, agora) if s["vendas_24h"] is None else None
+            listagens[nome] = {
+                "disponivel": True, "ask": s["ask"], "bid": s["bid"],
+                "anuncios": it.get("anuncios") or fila[1].get("anuncios"),
+                "encomendas": encomendas,
+                "vendas_24h": (s["vendas_24h"] if s["vendas_24h"] is not None
+                               else None if media is None else int(round(media))),
+                "vendas_do_dia": s["vendas_24h"] is not None,
+                "mediana": None, "busca_ts": agora, "ts": s["ts"],
+                "fila_guardada_ts": fila[0]}
+            n += 1
+            da_segunda += 1
+            continue
+        if not it.get("usd"):
             continue
         escala = cambio_sk / cambio  # mesmo valor em reais da outra fonte
         media = vendas_media(nome, agora)
@@ -965,7 +1001,7 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
             "disponivel": True, "ask": it["usd"] * escala,
             "bid": (it["encomenda_usd"] * escala * fator_bid
                     if it.get("encomenda_usd") else None),
-            "anuncios": it.get("anuncios"), "encomendas": fila[1],
+            "anuncios": it.get("anuncios"), "encomendas": encomendas,
             "vendas_24h": None if media is None else int(round(media)),
             "mediana": None, "busca_ts": agora,
             "ts": it.get("atualizado") or ctx_sk.get("ts") or agora,
@@ -974,7 +1010,8 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
     if n:
         _CONTEXTO.setdefault("ts", agora)
         _CONTEXTO.update(cambio=cambio, listagens=listagens)
-        _logger.info("Reserva por item: %d itens completados com a fila guardada", n)
+        _logger.info("Reserva por item: %d itens completados com a fila guardada "
+                     "(%d pela segunda fonte)", n, da_segunda)
     return n
 
 
@@ -1061,6 +1098,7 @@ def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":
             "meta": meta, "coletado_em": lst.get("ts") or lst.get("busca_ts")}
     if lst.get("fila_guardada_ts"):
         page["fila_guardada_ts"] = lst["fila_guardada_ts"]
+        page["vendas_do_dia"] = bool(lst.get("vendas_do_dia"))
     from lodout import nota_estavel
     if nota_estavel.ligada():
         agora = float(ctx.get("ts") or time.time())

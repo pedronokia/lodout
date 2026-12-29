@@ -705,6 +705,7 @@ TEXTOS: "dict[str, str]" = {
     'Sem a fila de encomendas': 'No buy order queue',
     'Parcial': 'Partial',
     'Incompleta: sem a fila de encomendas ou com dado novo só para parte dos itens': 'Incomplete: without the buy order queue, or with new data for only some of the items',
+    'Preço e vendas de hoje. Encomendas de {quando}.': "Today's price and sales. Buy orders from {quando}.",
     'Preço de hoje. Encomendas de {quando}; vendas pela média de 7 dias.': "Today's price. Buy orders from {quando}; sales are a 7-day average.",
     '{n} com encomenda que compensa depois da taxa': '{n} with a buy order that pays off after the fee',
     'Nenhuma encomenda compensa hoje depois da taxa da Steam': 'No buy order pays off today after the Steam fee',

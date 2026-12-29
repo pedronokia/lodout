@@ -25,7 +25,7 @@ from lodout import (
     gamedata, ranking, recommendations, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
-from lodout import _paths, cotacoes, expansao_skinstrack, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, nota_estavel, precos_lojas
+from lodout import _paths, cotacoes, expansao_skinstrack, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, fonte_steamdata, nota_estavel, precos_lojas
 
 # Fontes de fora da Steam (que barra a VM desde 28/11): nenhuma consulta à
 # Steam, ciclo diário, sem rodada rápida do Top 20.
@@ -506,6 +506,22 @@ def _verificar_arquivos_do_jogo() -> None:
                      len(resultado.get("events") or []))
 
 
+def _segunda_fonte(ctx: "dict | None", ordem: "list[str]") -> "dict[str, dict]":
+    """Preço e vendas do dia pela segunda fonte da reserva (29/12, DESLIGADA:
+    `fonte_steamdata`). Só gasta consulta quando falta dado fresco para 10% ou
+    mais dos alvos: a falta de alguns itens raros é de todo dia."""
+    if not (ordem and fonte_steamdata.ligado()
+            and fonte_csmarket.reserva_por_item_ligada()):
+        return {}
+    if fonte_csmarket.uteis_no_ciclo(ctx, ordem) > scan_store.PARCIAL_FRACAO * len(ordem):
+        return {}
+    try:
+        return fonte_steamdata.precos(ordem)
+    except Exception:
+        _logger.warning("segunda fonte da reserva falhou", exc_info=True)
+        return {}
+
+
 def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
     """Um ciclo: checa os arquivos do jogo, escaneia, grava scan_store +
     ranking. Devolve os resultados."""
@@ -584,9 +600,11 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         do_dia = fonte_csmarket.do_dia(ctx_cm, ordem)
         # Reserva por item (24/12): ligada em produção em 25/12, com o ok do
         # usuário. Muda a nota dos itens sem listagem fresca.
-        if ctx_sk and fonte_csmarket.reserva_por_item_ligada():
+        segunda = _segunda_fonte(ctx_cm, ordem)
+        if (ctx_sk or segunda) and fonte_csmarket.reserva_por_item_ligada():
             try:
-                por_item = fonte_csmarket.completar_com_reserva(ctx_sk, ordem)
+                por_item = fonte_csmarket.completar_com_reserva(
+                    ctx_sk or {}, ordem, **({"segunda": segunda} if segunda else {}))
                 if por_item:
                     ctx_cm = dict(fonte_csmarket._CONTEXTO)
             except Exception:
