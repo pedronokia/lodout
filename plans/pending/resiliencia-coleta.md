@@ -836,4 +836,5 @@ liberados por eles; run 52638384716, só leitura, 582 consultas, nenhum erro).**
 - Idade do dado deles: 98% com menos de 12 h, mediana 0,4 h. 5 itens raros velhos.
 - **A nossa fonte está parada de novo:** nada de depois de 28/12 22h UTC (só 1 item),
   mesmo nas buscas de 29/12 15h e 21h. As duas não param juntas.
+- **Ligada em produção em 29/12 com o ok do usuário ("Ligar a reserva").**
 - Falta medir: a nota com os quatro dados deles, no mesmo horário da nossa coleta.

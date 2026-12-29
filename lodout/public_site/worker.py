@@ -507,7 +507,7 @@ def _verificar_arquivos_do_jogo() -> None:
 
 
 def _segunda_fonte(ctx: "dict | None", ordem: "list[str]") -> "dict[str, dict]":
-    """Preço e vendas do dia pela segunda fonte da reserva (29/12, DESLIGADA:
+    """Preço e vendas do dia pela segunda fonte da reserva (29/12, LIGADA:
     `fonte_steamdata`). Só gasta consulta quando falta dado fresco para 10% ou
     mais dos alvos: a falta de alguns itens raros é de todo dia."""
     if not (ordem and fonte_steamdata.ligado()

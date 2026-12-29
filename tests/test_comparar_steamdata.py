@@ -73,12 +73,12 @@ def test_baixar_grava_e_faz_duas_consultas(monkeypatch, tmp_path):
     assert "sdk_segredo" not in texto and json.loads(texto)["data"][0]["marketHashName"] == "A"
 
 
-def test_so_a_reserva_desligada_conhece_a_fonte():
-    # 29/12 (ok do usuário): preparada como reserva; em produção segue em 0.
+def test_so_a_reserva_conhece_a_fonte():
+    # 29/12 (ok do usuário): reserva ligada em produção, só no worker.
     usam = {p.name for p in (RAIZ / "lodout").rglob("*.py")
             if "steamdataapi.com" in p.read_text(encoding="utf-8").lower()}
     assert usam == {"fonte_steamdata.py"}
-    assert "- LODOUT_RESERVA_STEAMDATA=0" in (
+    assert "- LODOUT_RESERVA_STEAMDATA=1" in (
         RAIZ / "docker-compose.oracle.yml").read_text(encoding="utf-8")
 
 
