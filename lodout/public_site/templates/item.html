@@ -1,5 +1,6 @@
 {% from "partials/_ajuda.html" import ajuda with context %}
 {% from "partials/_variacao.html" import variacao with context %}
+{% from "partials/_preco_como.html" import preco_como with context %}
 {% from "partials/_icons.html" import icone %}
 {% from "partials/_ui.html" import rotulo %}
 <!doctype html>
@@ -164,7 +165,7 @@
 
         <div class="card card-preco-steam">
           <span class="card-valor"><span class="preco-valor-unico">{{ item.price_fmt|preco_mono }}</span></span>
-          <span class="card-label">{{ t('Último preço na Steam') if sem_anuncio else t('Preço na Steam') }}</span>
+          <span class="card-label">{% if sem_anuncio %}{{ t('Último preço na Steam') }}{% else %}{{ preco_como(t('Preço na Steam'), preco_quando, lojas=parceiros_compra) }}{% endif %}</span>
           {% if variacoes[7] is not none and not sem_anuncio %}<span class="card-sub item-var-7d">{{ variacao(variacoes[7], 7, t('em 7 dias')) }}</span>{% endif %}
           {% if preco_coletado_txt %}<span class="card-sub">{{ t('coletado {quando}', quando=preco_coletado_txt|trad) }}</span>{% endif %}
           {% if hist_resumo and hist_resumo.faixa_x is not none and not sem_anuncio %}

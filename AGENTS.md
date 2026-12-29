@@ -941,6 +941,13 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   nota, preço com a data e link), com "Enviar no WhatsApp" e "Copiar texto". O preço
   sempre leva a data, também na imagem de prévia (`og_cards`, "preço de 29/12/2026").
   Sem emoji nem "lucro", e o clique não é contado.
+- **Como o preço foi escolhido (29/12, plano do usuário;
+  `partials/_preco_como.html`, `tests/test_preco_como.py`).** A frase "Preço na
+  Steam" (e "Preço" no item sem nota) abre até três linhas: menor anúncio e não a
+  última venda, a data, e que taxas de pagamento das lojas ficam de fora. Parte do
+  catálogo usa o preço das vendas de 24 h (`preco_venda_24h`): ali o texto muda. Não
+  diga que a taxa da Steam já está no preço: a ajuda oficial (61F0-72B7-9A18-C70B,
+  lida em 29/12) não afirma isso. Sem anúncio na Steam, não há explicação (o aviso já diz).
 - **Política de cookies (28/12, pedido do usuário: ver outros sites de skins e
   aplicar; `/cookies`, `tests/test_cookies.py`).** Lidos em 28/12: Skinport
   (aceitar tudo / recusar os não essenciais), CS.MONEY (gerenciar / aceitar),

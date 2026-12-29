@@ -5,6 +5,11 @@ inteiro (com o HTML), e a tradução mantém as mesmas tags e `{v1}`...
 """
 
 TEXTOS = {
+    'Como este preço foi escolhido': 'How this price was chosen',
+    'É o menor anúncio no Mercado da Steam, e não a última venda.': 'It is the lowest listing on the Steam Market, not the last sale.',
+    'É o preço das vendas das últimas 24 horas na Steam, e não o menor anúncio.': 'It is the price of sales on Steam in the last 24 hours, not the lowest listing.',
+    'Preço de {quando}. Pode ter mudado: confira na Steam.': 'Price from {quando}. It may have changed: check on Steam.',
+    'Nas lojas, é o menor anúncio. Taxas de pagamento da loja, se houver, ficam de fora.': 'At stores, it is the lowest listing. Store payment fees, if any, are left out.',
     'Enviar no WhatsApp ou copiar': 'Send on WhatsApp or copy',
     'Enviar no WhatsApp': 'Send on WhatsApp',
     'Copiar texto': 'Copy text',

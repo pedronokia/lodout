@@ -1660,6 +1660,8 @@ def create_app() -> Flask:
             # fonte pegou o preço na Steam, algumas horas antes), não a do
             # ciclo que o gravou no histórico.
             preco_coletado_txt=_idade_do_preco(item, hist),
+            preco_quando=(_data_hora_do_preco(item["coletado_em"])
+                          if item.get("coletado_em") else None),
             texto_compartilhar=_texto_para_compartilhar(
                 item, request.url_root + "item/" + urllib.parse.quote(name, safe=""), item.get("coletado_em") or (scan or {}).get("ts"),
                 bool(_sem_anuncio(item.get("supply"), None))),
