@@ -3902,7 +3902,7 @@ def test_readyz_com_banco_corrompido_nao_e_ready(client, monkeypatch, tmp_path):
 
 def test_item_detail_mostra_tempo_de_aposentadoria(client, monkeypatch, tmp_path):
     resultados = [
-        {"name": "Chroma 2 Case", "score": 85, "price": 1.0, "case_label": "Descontinuada",
+        {"name": "Chroma 2 Case", "score": 85, "price": 1.0, "case_label": "Chroma 2 Case (aposentada em 01/01/2020)",
          "case_retired_at": "2020-01-01", "pump_risk": {"level": "low"},
          "category": "Caixas", "breakdown": []},
     ]
