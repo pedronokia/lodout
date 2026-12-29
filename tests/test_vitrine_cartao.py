@@ -32,3 +32,11 @@ def test_amostra_do_guia_nao_repete_entre_guias(monkeypatch):
     # Sem três itens novos, volta ao começo da lista; sem imagem, fica de fora.
     assert [c["name"] for c in server._amostra_do_guia(itens, vistos)] == ["A", "B", "C"]
     assert server._amostra_do_guia([{"name": "G", "icon": None}], set()) == []
+
+
+def test_cartao_diz_o_alerta_por_escrito_e_usa_a_imagem_grande():
+    """29/12: o "!" sozinho não dizia nada, e o arquivo de 192 px era esticado."""
+    bloco = CSS[CSS.index("/* 56. Cartão no desenho"):]
+    assert ".cartao-item-alertas > *::before, & .cartao-item-alertas > *::after { content: none; }" in bloco
+    html = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates" / "index.html").read_text(encoding="utf-8")
+    assert html.count('sizes="(max-width: 640px) 100px, 330px"') == 2

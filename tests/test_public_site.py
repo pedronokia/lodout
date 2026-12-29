@@ -3909,7 +3909,7 @@ def test_item_detail_mostra_tempo_de_aposentadoria(client, monkeypatch, tmp_path
     _salva_scan(tmp_path, monkeypatch, resultados)
     resp = client.get("/item/Chroma 2 Case")
     corpo = resp.data.decode("utf-8")
-    assert "Aposentada há" in corpo
+    assert "Fora do jogo há" in corpo and "saiu em 01/01/2020" in corpo
     # Vírgula decimal (auditoria técnica 29/11: saía "6.9 anos").
     import re as _re
     assert _re.search(r"\d+,\d anos", corpo) and not _re.search(r"\d+\.\d anos", corpo)
@@ -3922,7 +3922,7 @@ def test_item_detail_sem_data_aposentadoria_nao_mostra_card(client, monkeypatch,
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
     resp = client.get("/item/Item X")
-    assert "Aposentada há" not in resp.data.decode("utf-8")
+    assert "Fora do jogo há" not in resp.data.decode("utf-8")
 
 
 def test_item_detail_mostra_itens_da_caixa(client, monkeypatch, tmp_path):
@@ -5288,7 +5288,7 @@ def test_index_traduz_caixa_igual_coluna_item(client, monkeypatch, tmp_path):
     body = client.get("/?ver=lista").data.decode("utf-8")
 
     assert "Caixa de Armas do CS:GO" in body
-    assert 'title="Caixa de Armas do CS:GO (descontinuada, 2013) —' in body
+    assert 'title="Caixa de Armas do CS:GO (descontinuada, lançada em 2013) —' in body
     assert "<title>Lodout</title>" in body
 
 
@@ -5326,9 +5326,9 @@ def test_coluna_caixa_nao_repete_nome_da_propria_capsula(
     body = client.get("/?ver=lista").data.decode("utf-8")
 
     assert "Descontinuada" in body
-    assert f">{nome} (descontinuada, 2024)</span>" not in body
+    assert f">{nome} (descontinuada" not in body
     assert "Operação Fênix" in body
-    assert 'title="Caixa de Armas da Operação Fênix (descontinuada, 2014) —' in body
+    assert 'title="Caixa de Armas da Operação Fênix (descontinuada, lançada em 2014) —' in body
 
 
 def test_favoritos_fora_da_pagina_e_estilos_da_tabela(client):

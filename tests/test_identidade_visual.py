@@ -119,8 +119,8 @@ def test_dourado_sempre_com_texto_escuro():
     assert ".botao-primario" in bloco
 
 
-def test_numeros_em_mono_do_sistema_sem_fonte_externa():
-    assert "--font-num: 'Geist Mono', 'Barlow', sans-serif;" in _CSS
+def test_numeros_com_zero_liso_sem_fonte_externa():
+    assert "--font-num: 'Geist', 'Barlow', sans-serif;" in _CSS
     assert "fonts.googleapis" not in _CSS
     assert "@import url(" not in _CSS
 
@@ -193,7 +193,7 @@ def test_destaque_da_home_e_a_skin_de_maior_nota(client, tmp_path, monkeypatch):
     _salva(tmp_path, monkeypatch, [caixa, adesivo] + itens)
     body = client.get("/").data.decode("utf-8")
     bloco = _bloco_destaque(body)
-    assert "Skin de maior nota<" in bloco and "nota hoje" not in bloco
+    assert ">Maior nota<" in bloco and "Skin de maior" not in bloco and "nota hoje" not in bloco
     assert "AK-47%20%7C%20Teste%200%20" in bloco and ">90<" in bloco
     assert "R$ 10,00" in bloco
     assert "Danger Zone" not in bloco and "Sticker" not in bloco
@@ -209,7 +209,7 @@ def test_sem_skin_com_nota_nao_ha_destaque(client, tmp_path, monkeypatch):
     _salva(tmp_path, monkeypatch, [caixa])
     body = client.get("/").data.decode("utf-8")
     assert _bloco_destaque(body) == ""
-    assert "Skin de maior nota<" not in body
+    assert ">Maior nota<" not in body
 
 
 @pytest.mark.parametrize("rota", ["/avaliar", "/entrar", "/sobre", "/novidades"])

@@ -108,6 +108,8 @@ _JARGAO = (
     # 26/12: "Desconto curto" não é palavra que se use; diz o que o fator mede.
     ("Desconto curto em skin líquida",
      "Preço bem abaixo da média de 30 dias, em skin fácil de vender"),
+    # 29/12: a conta usa o ano de LANÇAMENTO (o da saída quase nunca tem fonte).
+    ("Descontinuada há ", "Descontinuada, lançada há "),
     ("Mais gente querendo comprar", "Bem mais encomendas do que itens à venda"),
     ("Mais gente querendo vender", "Bem mais itens à venda do que encomendas"),
 )

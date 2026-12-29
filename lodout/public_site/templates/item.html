@@ -91,6 +91,10 @@
           {% if _rar_txt %}
           <p class="hero-subtitle item-raridade-escrita"><span class="item-raridade-rotulo">{{ t('Raridade') }}</span> {{ _rar_txt }}</p>
           {% endif %}
+          {#- 29/12: a caixa diz aqui o ano em que foi lançada e, quando há
+              registro com fonte, o dia em que saiu do jogo. -#}
+          {% set _sit = (item.case_label|rotulo_caixa_partes(item.name)) if item.case_label else none %}
+          {% if _sit and not _sit[0] and _sit[1] %}<p class="item-origem-linha">{{ _sit[1] }}{% if saiu_em %} · {{ ('saiu em ' ~ saiu_em)|trad }}{% endif %}</p>{% endif %}
           {% if origem and (origem.caixas or origem.colecoes) %}
           {% macro _link_caixa(cx) %}{% if cx.url %}<a href="{{ cx.url }}">{{ cx.nome }}</a>{% else %}{{ cx.nome }}{% endif %}{% endmacro %}
           <div class="item-origem" id="origem-do-item">
@@ -200,7 +204,7 @@
         <div class="card card-caixa">
           <span class="card-valor card-valor-texto">{% if origem and origem.caixas|length > 1 %}<a href="#origem-do-item">{{ tn('{n} caixa', '{n} caixas', origem.caixas|length) }}</a>{% else %}{{ item.case_label|rotulo_caixa(item.name) or "—" }}{% endif %}</span>
           <span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-caixa-descontinuada">{{ t('Caixa/Cápsula') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a></span>
-          {% if tempo_aposentadoria %}<span class="card-sub">{{ t('Aposentada há') }} {{ tempo_aposentadoria|trad }}</span>{% elif itens_da_caixa %}<span class="card-sub">{{ tn('{n} item desta caixa no Lodout', '{n} itens desta caixa no Lodout', itens_da_caixa) }}</span>{% endif %}
+          {% if tempo_aposentadoria %}<span class="card-sub">{{ t('Fora do jogo há') }} {{ tempo_aposentadoria|trad }}</span>{% elif itens_da_caixa %}<span class="card-sub">{{ tn('{n} item desta caixa no Lodout', '{n} itens desta caixa no Lodout', itens_da_caixa) }}</span>{% endif %}
         </div>
         {% endif %}
 

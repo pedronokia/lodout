@@ -23,7 +23,7 @@
       <ol>
         {% for it in itens %}
         <li><a class="home-mov-item{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}" href="{{ url_for('item_detail', name=it.name) }}">
-          <span class="home-mov-img" data-img="{{ it.name|formato_img }}" aria-hidden="true">{% if it.icon_url %}<img src="{{ it.icon_url }}" alt="" width="192" height="144" loading="{{ 'eager' if loop.first else 'lazy' }}" decoding="async">{% endif %}</span>
+          <span class="home-mov-img" data-img="{{ it.name|formato_img }}" aria-hidden="true">{% if it.icon_url %}<img src="{{ it.icon_url_2x or it.icon_url }}" alt="" width="192" height="144" loading="{{ 'eager' if loop.first else 'lazy' }}" decoding="async">{% endif %}</span>
           <span class="home-mov-nome" translate="no">{{ it.name_fmt|titulo_com_desgaste }}</span>
           <span class="home-mov-preco num">{{ it.price_fmt }}</span>
           <span class="home-mov-var">{{ variacao(it.pct, 7) }}</span>

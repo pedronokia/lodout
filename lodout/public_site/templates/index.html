@@ -168,7 +168,7 @@
       {% endif %}
       <a class="cartao-item-imagem-link" href="{{ url_for('item_detail', name=c.name) }}" aria-label="{{ t('Abrir detalhes e histórico de {nome}', nome=c.name_fmt) }}">
         {% if c.icon_url %}
-        <img class="cartao-item-icon" src="{{ c.icon_url_2x or c.icon_url }}" srcset="{{ c.icon_url }} 192w, {{ c.icon_url_2x or c.icon_url }} 384w" sizes="(max-width: 640px) 46vw, (max-width: 1100px) 200px, 180px" alt="" aria-hidden="true" loading="{{ 'eager' if indice < 6 else 'lazy' }}" width="192" height="192" decoding="async">
+        <img class="cartao-item-icon" src="{{ c.icon_url_2x or c.icon_url }}" srcset="{{ c.icon_url }} 192w, {{ c.icon_url_2x or c.icon_url }} 384w" sizes="(max-width: 640px) 100px, 330px" alt="" aria-hidden="true" loading="{{ 'eager' if indice < 6 else 'lazy' }}" width="192" height="192" decoding="async">
         {% else %}
         <span class="icone-item-placeholder" aria-hidden="true"></span>
         {% endif %}
@@ -279,7 +279,7 @@
       {% endif %}
       <a class="cartao-item-imagem-link" href="{{ url_for('item_detail', name=c.name) }}" aria-label="{{ t('Abrir {nome}', nome=c.name_fmt) }}">
         {% if c.icon_url %}
-        <img class="cartao-item-icon" src="{{ c.icon_url_2x or c.icon_url }}" srcset="{{ c.icon_url }} 192w, {{ c.icon_url_2x or c.icon_url }} 384w" sizes="(max-width: 640px) 46vw, (max-width: 1100px) 200px, 180px" alt="" aria-hidden="true" loading="lazy" width="192" height="192" decoding="async">
+        <img class="cartao-item-icon" src="{{ c.icon_url_2x or c.icon_url }}" srcset="{{ c.icon_url }} 192w, {{ c.icon_url_2x or c.icon_url }} 384w" sizes="(max-width: 640px) 100px, 330px" alt="" aria-hidden="true" loading="lazy" width="192" height="192" decoding="async">
         {% else %}
         <span class="icone-item-placeholder" aria-hidden="true"></span>
         {% endif %}
@@ -387,7 +387,7 @@
           <span class="home-abertura-skin-brilho" aria-hidden="true"></span>
           <img class="home-abertura-skin-img" src="{{ _dh.icon_url_2x or _dh.icon_url }}" alt="" width="360" height="270" fetchpriority="high" decoding="async">
           <span class="home-abertura-skin-legenda">
-            <span class="home-abertura-skin-rotulo">{{ t('Skin de maior nota') }}</span>
+            <span class="home-abertura-skin-rotulo">{{ t('Maior nota') }}</span>
             <span class="home-abertura-skin-nome" translate="no">{{ _dh.name_fmt|titulo_com_desgaste if _dh.name_fmt else _dh.name }}</span>
             <span class="home-abertura-skin-cotacao"><span class="home-cotacao-preco num">{{ _dh.price_fmt }}</span>{{ variacao(destaque_var_7d, 7) }}</span>
             <span class="home-abertura-skin-dados">{{ t('nota') }} <span class="num">{{ _dh.score }}</span> {{ nota_rotulo_html(_dh.score) }}</span>

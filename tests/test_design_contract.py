@@ -176,8 +176,8 @@ def test_fontes_oficiais_autohospedadas():
     assert "--font-topo: 'Inter', 'Inter Fallback', sans-serif;" in css
     assert "--font-mono: 'Geist Mono', monospace;" in css
     # 29/12 (pedido do usuário: uma fonte para cada detalhe): Barlow só em títulos e
-    # no que se lê, a fonte da Apple só no topo e Geist Mono nos números.
-    assert "--font-num: 'Geist Mono', 'Barlow', sans-serif;" in css
+    # no que se lê, a fonte da Apple só no topo e Geist nos números (zero sem corte, pedido do usuário).
+    assert "--font-num: 'Geist', 'Barlow', sans-serif;" in css
 
 
 def test_fallback_com_a_medida_das_fontes():

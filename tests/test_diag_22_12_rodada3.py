@@ -9,14 +9,19 @@ def _en():
     return mock.patch.object(i18n, "ingles", return_value=True)
 
 
-def test_caixa_aposentada_com_data_traduzida():
+def test_toda_caixa_no_mesmo_formato():
+    """29/12: a data de saída registrada não muda o formato, e o ano é dito
+    como o de lançamento (é o que `cases.py` guarda)."""
     rotulo = "Gallery Case (aposentada em 01/10/2025)"
     with _en():
-        assert server._rotulo_caixa(rotulo, "Gallery Case") == "Retired Oct 1, 2025"
-        assert server._rotulo_caixa_partes(rotulo, "AK-47 | X")[1] == "Retired Oct 1, 2025"
-        assert server._rotulo_caixa(rotulo, "AK-47 | X") == "Gallery Case (retired Oct 1, 2025)"
-    # Em português não muda.
-    assert server._rotulo_caixa(rotulo, "Gallery Case") == "Aposentada em 01/10/2025"
+        assert server._rotulo_caixa(rotulo, "Gallery Case") == "Discontinued · released in 2024"
+        assert server._rotulo_caixa_partes(rotulo, "AK-47 | X")[1] == "Discontinued · released in 2024"
+        assert server._rotulo_caixa(rotulo, "AK-47 | X") == "Gallery Case (discontinued, released in 2024)"
+        assert i18n.traduzir("saiu em 01/10/2025") == "left the game Oct 1, 2025"
+    assert server._rotulo_caixa(rotulo, "Gallery Case") == "Descontinuada · lançada em 2024"
+    assert server._rotulo_caixa("Shadow Case (descontinuada, 2015)", "Shadow Case") == "Descontinuada · lançada em 2015"
+    assert server._rotulo_caixa("Fever Case (ativa)", "Fever Case") == "Ativa"
+    assert i18n.traduzir("Descontinuada há 11 anos (+2)").startswith("Descontinuada, lançada há 11 anos")
 
 
 def test_motivos_do_alerta_de_alta_traduzidos():

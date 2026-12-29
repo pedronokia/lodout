@@ -1640,6 +1640,7 @@ def create_app() -> Flask:
             url_comparar_similares=url_comparar_similares,
             na_conta=na_conta,
             tempo_aposentadoria=_tempo_desde_aposentadoria(item.get("case_retired_at")),
+            saiu_em="/".join(reversed((item.get("case_retired_at") or "").split("-"))),
             eventos_jogo=_eventos_do_jogo(set(), so_do_item=name),
             itens_da_caixa=cases.skins_in_case(item.get("case")),
             # "Para revender sem prejuízo" (2026-11-15): quem entra no site
@@ -4281,40 +4282,50 @@ _STATUS_PT = {
 }
 
 
+_SAIDA_REGISTRADA = re.compile(r"aposentada em \d{2}/\d{2}/\d{4}", re.I)
+
+
+def _situacao_da_caixa(nome: str, resto: str) -> str:
+    """"Descontinuada · lançada em 2015", no mesmo formato para toda caixa.
+
+    29/12: o ano de `cases.py` é o de LANÇAMENTO; "Descontinuada · 2015"
+    dizia que a caixa saiu do jogo em 2015. E a que tem data de saída
+    registrada aparecia em outro formato ("Aposentada em 11/03/2026"); o dia
+    da saída fica na página do item."""
+    status, _, ano = resto.rstrip(")").partition(", ")
+    status = status.strip()
+    if _SAIDA_REGISTRADA.fullmatch(status):
+        status = "descontinuada"
+        ano = str(cases.case_status(nome).get("year") or "")
+    status_pt = _STATUS_PT.get(status.lower(), status[:1].upper() + status[1:])
+    texto = i18n.traduzir(status_pt)
+    return f"{texto} · {i18n.t('lançada em {ano}', ano=ano)}" if (texto and ano) else texto
+
+
 def _rotulo_caixa(case_label: "str | None",
                   item_name: "str | None" = None) -> str:
-    """Traduz o nome da caixa em "X Case (descontinuada, 2014)" com o mesmo
+    """Traduz o nome da caixa em "X Case (descontinuada, lançada em 2014)" com o mesmo
     `localize_name` da coluna Item -- sem isso a linha mostrava "Caixa
     CS:GO Weapon" no nome e "CS:GO Weapon Case" ao lado.
 
     Com `item_name` igual à própria caixa/cápsula, devolve só o status
-    ("Descontinuada · 2024"): repetir o nome que já está na
+    ("Descontinuada · lançada em 2024"): repetir o nome que já está na
     coluna Item ocupava a célula sem dizer nada novo."""
     if not case_label:
         return ""
-    nome, sep, resto = case_label.partition(" (")
-    if item_name and nome == item_name and resto:
-        status, _, ano = resto.rstrip(")").partition(", ")
-        status_limpo = status.strip().lower()
-        texto = i18n.traduzir(_STATUS_PT.get(status_limpo, status[:1].upper() + status[1:]))
-        return f"{texto} · {ano}" if ano else texto
-    if resto and i18n.ingles():
-        interno = resto.rstrip(")")
-        status, sep_ano, ano = interno.partition(", ")
-        status_limpo = status.strip().lower()
-        status_pt = _STATUS_PT.get(status_limpo, status[:1].upper() + status[1:])
-        traduzido = i18n.t(status_pt)
-        if traduzido != status_pt:
-            sufixo = f"{traduzido.lower()}{sep_ano}{ano}"
-        else:
-            sufixo = i18n.traduzir(interno)
-        return f"{localize_name(nome)} ({sufixo})"
-    return localize_name(nome) + sep + resto
+    nome, _sep, resto = case_label.partition(" (")
+    if not resto:
+        return localize_name(nome)
+    situacao = _situacao_da_caixa(nome, resto)
+    if item_name and nome == item_name:
+        return situacao
+    situacao = situacao[:1].lower() + situacao[1:].replace(" · ", ", ")
+    return f"{localize_name(nome)} ({situacao})"
 
 
 def _rotulo_caixa_partes(case_label: "str | None",
                          item_name: "str | None" = None) -> "tuple[str, str]":
-    """(nome da caixa, "Descontinuada · 2019") para a lista: o selo guarda
+    """(nome da caixa, "Descontinuada · lançada em 2019") para a lista: o selo guarda
     só o status, e o nome fica em texto comum ao lado (crítica 29/11, 3ª
     rodada: o selo com "Caixa Prisma (descontinuada, 2019)" inteiro partia
     "descontinuad/a" na coluna estreita). Nome vazio quando o item é a
@@ -4322,11 +4333,8 @@ def _rotulo_caixa_partes(case_label: "str | None",
     if not case_label:
         return "", ""
     nome, _sep, resto = case_label.partition(" (")
-    status, _, ano = resto.rstrip(")").partition(", ")
-    status_limpo = status.strip().lower()
-    texto = i18n.traduzir(_STATUS_PT.get(status_limpo, status[:1].upper() + status[1:])) if status else ""
-    status_txt = f"{texto} · {ano}" if (texto and ano) else texto
-    return ("" if (item_name and nome == item_name) else localize_name(nome)), status_txt
+    return ("" if (item_name and nome == item_name) else localize_name(nome),
+            _situacao_da_caixa(nome, resto) if resto else "")
 
 
 def _rotulo_caixa_curto(case_label: "str | None",
@@ -4348,12 +4356,7 @@ def _rotulo_caixa_curto(case_label: "str | None",
     curto = re.sub(r"^(Operação da|Operação de|Operação|Operation)\s+", "", curto, flags=re.I)
     curto = re.sub(r"\s+(Case|Collection)$", "", curto, flags=re.I).strip()
     if resto:
-        status, _, ano = resto.rstrip(")").partition(", ")
-        status_limpo = status.strip().lower()
-        texto_status = i18n.t(_STATUS_PT.get(status_limpo, ""))
-        if ano:
-            return f"{curto} · {ano}"
-        return f"{curto} · {texto_status}" if texto_status else curto
+        return f"{curto} · {resto.rstrip(')').split(', ')[0]}"
     return curto
 
 

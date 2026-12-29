@@ -98,7 +98,7 @@
           {% else %}
           <span class="caixas-selo caixas-selo-desc">{{ t('Descontinuada') }}</span>
           {% endif %}
-          {% if c.caixa_ano %}<span class="caixas-meta-sep">{{ c.caixa_ano }}</span>{% endif %}
+          {% if c.caixa_ano %}<span class="caixas-meta-sep">{{ t('lançada em {ano}', ano=c.caixa_ano) }}</span>{% endif %}
           {% if c.caixa_skins_total %}<span class="caixas-meta-sep">{{ t('{n} de {m} skins acompanhadas', n=c.caixa_skins_n, m=c.caixa_skins_total) }}</span>{% endif %}
       {% endcall %}
       {% endfor %}

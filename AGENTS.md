@@ -950,13 +950,24 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   maiúsculas. **SÓ o topo** (com a barra
   de baixo do celular): a pilha da Apple (`--font-topo`; ela foi para o site inteiro e o
   usuário reclamou: "eu pedi para mudar a fonte do topo"; a apple.com usa a SF Pro, lida em 29/12, e a licença proíbe
-  hospedá-la: no Windows e no Android entra a Inter). Preço, % e nota em lista: Geist Mono
-  (`--font-num`), nunca em palavra; o `unicode-range` tira dela espaço, vírgula e ponto.
+  hospedá-la: no Windows e no Android entra a Inter). Preço, % e nota em lista: Geist
+  (`--font-num`), nunca em palavra. A Geist Mono saiu no mesmo dia: o zero cortado não
+  agrada ao usuário e ela não tem outro desenho de zero (já tinha saído em 26/11).
   Do claro ao cinza: `--text-bright`, `--cor-nome`, `--text`, `--cor-leitura`,
   `--text-muted`; branco puro não. Vistos no dia: Pricempire (uma fonte de texto e outra
   de número) e CSFloat (texto cinza).
   Topo no estilo medido na apple.com em 29/12 (12 px, peso 400, -0,01em): aqui 13 px,
   peso 400 em links e botões.
+- **Cartão no desenho do CSGOEmpire (29/12, pedido do usuário: "o mais próximo possível";
+  seção "56." do `style.css`, `tests/test_vitrine_cartao.py`).** Quadro da arte escuro e
+  recuado, etiqueta de 11 px em maiúsculas, linha de apoio cinza, nome e preço em destaque,
+  rodapé discreto. Nota: só o número colorido, sem anel e sem palavra (14/12). Alerta
+  escrito ("Risco médio", "Nota parcial"), nunca "!" ou "?". Imagem de 384 px no computador
+  (a de 192 era esticada). O destaque da home diz só "Maior nota".
+- **Ano da caixa é o de LANÇAMENTO (29/12; `server._situacao_da_caixa`).** `cases.py` guarda
+  o ano em que ela foi lançada: "Descontinuada · 2015" dizia que saiu do jogo em 2015.
+  Toda caixa: "Descontinuada · lançada em 2015". O dia da saída (`retirements.py`, só com
+  fonte) fica na página do item.
 - **Período do Ranking dito uma vez (29/12, pedido do usuário: "está muito redundante").**
   Só o botão do topo diz o período; pódio, título da tabela e linhas não o repetem. A
   variação do preço segue o período escolhido (`var_periodo`, antes sempre 7 dias) e some

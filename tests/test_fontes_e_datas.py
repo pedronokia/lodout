@@ -20,7 +20,7 @@ def test_fonte_da_apple_so_no_topo_e_numero_tem_fonte_propria():
     usos = [l for l in _CSS.splitlines() if "var(--font-topo)" in l]
     assert usos and all("& header.topo" in l for l in usos)
     pilhas = {n: re.search(rf"--font-{n}: ([^;]+);", _CSS)[1].split(",")[0] for n in ("topo", "titulo", "display", "sans", "num")}
-    assert pilhas == {"titulo": "'Barlow Condensed'", "display": "'Barlow Semi Condensed'", "sans": "'Barlow'", "topo": "'Inter'", "num": "'Geist Mono'"}
+    assert pilhas == {"titulo": "'Barlow Condensed'", "display": "'Barlow Semi Condensed'", "sans": "'Barlow'", "topo": "'Inter'", "num": "'Geist'"}
     # A licença da SF Pro não permite hospedar o arquivo dela no site.
     assert "SF-Pro" not in _CSS and "sf-pro" not in _CSS
 

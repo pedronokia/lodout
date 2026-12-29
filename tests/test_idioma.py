@@ -324,7 +324,7 @@ def test_wave39_correcoes_ingles_rotulo_caixa_conta_favoritos_status(client):
     token = i18n.usar_idioma("en")
     try:
         assert server._rotulo_caixa("Revolution Case (ativa)", "M4A1-S | Emphorosaur-S") == "Revolution Case (active)"
-        assert server._rotulo_caixa("Operation Riptide Case (descontinuada, 2021)", "M4A1-S | Night Terror") == "Operation Riptide Case (discontinued, 2021)"
+        assert server._rotulo_caixa("Operation Riptide Case (descontinuada, 2021)", "M4A1-S | Night Terror") == "Operation Riptide Case (discontinued, released in 2021)"
         assert i18n.traduzir("Nenhum alerta ainda") == "No alerts yet"
     finally:
         i18n.voltar_idioma(token)

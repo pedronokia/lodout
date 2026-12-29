@@ -412,12 +412,12 @@
   /* 29/12 (pedido do usuário): a fonte da Apple é SÓ do topo. No resto, a
      Barlow em três larguras, como a Flama no CSGOEmpire: título estreito em
      maiúsculas, nome de skin no meio, texto e botão na largura normal.
-     Preço, porcentagem e nota: Geist Mono. */
+     Preço, porcentagem e nota: Geist, com o zero liso. */
   --font-titulo: 'Barlow Condensed', 'Barlow Semi Condensed', sans-serif;
   --font-display: 'Barlow Semi Condensed', 'Inter Fallback', sans-serif;
   --font-sans: 'Barlow', 'Inter Fallback', sans-serif;
   --font-mono: 'Geist Mono', monospace;
-  --font-num: 'Geist Mono', 'Barlow', sans-serif;
+  --font-num: 'Geist', 'Barlow', sans-serif;
 
   /* Folha aberta (26/12): fio de separação e fundos de toque, sem caixa */
   --fio: rgba(255, 255, 255, 0.09);
@@ -425,6 +425,8 @@
   --toque-forte: rgba(255, 255, 255, 0.12);
   --cartao: #17181F;
   --cartao-alto: #1D1F27;
+  --cartao-quadro: #111217;
+  --cartao-pe: #14151B;
   --degrau: rgb(0 0 0 / 0.28);
 
   /* Escala tipográfica -- os tamanhos da Apple: 12, 13, 14, 17, 18, 21,
@@ -40515,5 +40517,52 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   & main.pagina-item .hero-acoes > .botao-primario { flex: none; }
   @media screen and (max-width: 640px) {
     & .subnav-conta a { font-family: var(--font-display); }
+  }
+}
+
+/* 56. Cartão no desenho do CSGOEmpire (29/12, pedido do usuário). Visto no
+   dia: quadro da arte mais escuro e recuado, etiqueta em maiúsculas de 11 px,
+   linha de apoio cinza e pequena, nome e preço em destaque, rodapé discreto.
+   A nota troca o anel pelo número colorido; o alerta é dito por escrito. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & .cartao-item :is(.cartao-item-arma, .cartao-item-nome, .cartao-item-preco, .cartao-item-preco *, .cartao-item-topo-meta, .cartao-item-nota-numero, .cartao-item-mais-info) { font-family: var(--font-sans); }
+  & .cartao-item-nota-area { display: flex; flex-direction: row; align-items: baseline; gap: 4px; width: auto; height: auto; }
+  & .cartao-item-nota-area :is(.cartao-item-nota, .nota) { position: static; display: inline; width: auto; height: auto; min-width: 0; padding: 0; border: 0; background: none; }
+  & .cartao-item-nota-area svg { display: none; }
+  & .cartao-item-nota-area :is(.cartao-item-nota-numero, .nota-numero) { position: static; inset: auto; color: inherit; font-family: var(--font-sans); font-size: var(--fs-md); font-weight: 700; line-height: 1.2; transform: none; }
+  & .cartao-item-alertas > :is(.selo-risco, .selo-confianca-baixa, .selo-dado-anterior) { width: auto; min-width: 0; height: auto; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--text-muted); font-family: var(--font-sans); font-size: var(--fs-2xs); font-weight: 500; line-height: 1.3; white-space: nowrap; }
+  & .cartao-item-alertas > .selo-risco.risco-medium { color: var(--risco-medio); }
+  & .cartao-item-alertas > .selo-risco.risco-high { color: var(--danger); }
+  & .cartao-item-alertas > *::before, & .cartao-item-alertas > *::after { content: none; }
+  & .cartao-item-alertas .icone-ui { display: none; }
+  & .cartao-item-alertas .selo-dado-rotulo { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font: inherit; color: inherit; }
+}
+@media screen and (min-width: 641px) {
+  html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    & .cartao-item-imagem { height: 196px; margin: 4px 4px 0; padding: 32px 8px 24px; border-radius: 6px 6px 0 0; background: var(--cartao-quadro); }
+    & .cartao-item-imagem, & .cartao-item-imagem-link { overflow: visible; }
+    & .cartao-item .cartao-item-imagem-link .cartao-item-icon { scale: 1.15; }
+    & .cartao-item-topo-meta { top: 10px; left: 10px; font-size: var(--fs-2xs); font-weight: 600; letter-spacing: 0.03em; }
+    & .cartao-item-nota-area { top: 8px; right: 10px; }
+    & .cartao-item-alertas { inset: auto 10px 7px auto; gap: 8px; }
+    & .cartao-item-corpo { gap: 0; padding: 12px 14px 0; }
+    & .cartao-item-arma { color: var(--text-muted); font-size: var(--fs-2xs); font-weight: 500; line-height: 1.4; }
+    & .cartao-item-nome { margin-top: 1px; font-size: var(--fs-sm); font-weight: 700; line-height: 1.4; }
+    & .cartao-item-preco { margin: 4px 0 12px; }
+    & .cartao-item-preco-valor, & .cartao-item-preco-valor * { font-size: var(--fs-md); font-weight: 700; }
+    & .cartao-item-preco .icone-tendencia { font-size: var(--fs-2xs); font-weight: 600; }
+    & .cartao-item-rodape { margin: auto -14px 0; padding: 2px 14px; border-top: 0; background: var(--cartao-pe); }
+    & .cartao-item-mais-info { color: var(--text-muted); font-size: var(--fs-2xs); font-weight: 400; }
+    & .cartao-item-mais-info:hover { color: var(--text-bright); }
+  }
+}
+@media screen and (max-width: 640px) {
+  html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    & .cartao-item-arma { color: var(--text-muted); font-size: var(--fs-2xs); font-weight: 400; white-space: nowrap; }
+  }
+}
+@media screen and (max-width: 379px) {
+  html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    & .cartao-item-arma { white-space: normal; }
   }
 }
