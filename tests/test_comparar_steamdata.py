@@ -44,7 +44,7 @@ def test_dado_de_dia_diferente_nao_entra_na_diferenca():
 
 def test_le_o_log_do_actions():
     t = base64.b64encode(gzip.compress(json.dumps({"listagens": {"A": 1}}).encode())).decode()
-    log = f"2026-12-30 linha\n2026-12-30 EXPORTA {t[:10]}\n2026-12-30 EXPORTA {t[10:]}\n"
+    log = f"print('EXPORTA ' + t[i:i + 4000])\n2026-12-30 EXPORTA {t[:10]}\n2026-12-30 EXPORTA {t[10:]}\n"
     assert m.ler_exporta(log) == {"listagens": {"A": 1}}
 
 

@@ -20,6 +20,7 @@ import base64
 import gzip
 import json
 import os
+import re
 import statistics as st
 import sys
 import time
@@ -121,8 +122,8 @@ def resumo(planilha: dict) -> None:
 
 def ler_exporta(texto: str) -> dict:
     """Junta as linhas `EXPORTA <base64>` do log do Actions."""
-    t = "".join(l.split("EXPORTA ", 1)[1].strip()
-                for l in texto.splitlines() if "EXPORTA " in l)
+    # O log também ecoa o próprio script (`print('EXPORTA ' + ...)`): não serve.
+    t = "".join(re.findall(r"EXPORTA ([A-Za-z0-9+/=]+)\s*$", texto, re.M))
     return json.loads(gzip.decompress(base64.b64decode(t)))
 
 
