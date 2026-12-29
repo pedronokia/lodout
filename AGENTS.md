@@ -921,6 +921,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   e "link de afiliado". A Key-Drop (abertura de caixas, jogo de azar) saiu de
   `afiliados.PARCEIROS`; site assim não volta. O nome dela segue só nos arquivos
   de publicação (variável sem efeito).
+- **Skins.com parceira (29/12, pedido do usuário; `afiliados.PARCEIROS`,
+  `.conta-insp-loja`, `tests/test_afiliados.py`).** O painel dela paga só pela
+  venda na hora e não mostra a porcentagem; é loja, sem abertura de caixa. O link
+  (`/r/lodout`) abre a página inicial: por isso "Abrir a loja", sem preço e fora dos
+  atalhos por item (`com_busca_por_item`). Aparece no bloco de lojas e no painel da
+  conta, sempre com "costuma pagar menos do que anunciar". A Transparência deixou de
+  exigir "regras públicas" e diz de onde vem essa comissão. Código no
+  `docker-compose.public-site.yml` (é público).
 - **O preço do cartão abre as lojas (29/12, ideia do usuário no plano;
   `partials/_lojas_no_preco.html`, `server._lojas_por_item`, seção "48." do
   `style.css`, `tests/test_lojas_no_preco.py`).** Na home (vitrine e lista), o

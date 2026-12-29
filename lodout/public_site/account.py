@@ -22,6 +22,7 @@ from lodout.localization import localize_name as _localize_name_pt
 from lodout.public_site.i18n import nome_item as localize_name
 from lodout.prices import PriceCache
 from lodout.public_site import (
+    afiliados,
     catalogo, encomenda, fmt, i18n, inventario, raridade, steam_openid, user_history, user_portfolio,
     user_rewards, user_store, user_trocas, user_vendidos, user_watchlist,
 )
@@ -512,6 +513,7 @@ def conta():
         taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
         conta_patente=conta_patente,
         buff163_resumo=buff163_resumo,
+        loja_que_compra=afiliados.loja_que_compra(),
     )
 
 

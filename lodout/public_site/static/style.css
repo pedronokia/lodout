@@ -40602,3 +40602,17 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & .caixa-ficha > div { padding-inline: 0; border-left: 0; }
   }
 }
+
+/* Loja afiliada que compra a skin na hora (29/12), no painel da conta. */
+html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  /* Painel mais alto que a tela rola; sem isto, a imagem encolhia e cobria o texto. */
+  & .conta-inspector:popover-open > * { flex-shrink: 0; }
+  & .conta-insp-loja { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--fio); }
+  & .conta-insp-loja .logo-loja { flex: none; margin-top: 2px; }
+  & .conta-insp-loja-corpo { min-width: 0; }
+  & .conta-insp-loja-corpo strong { color: var(--cor-nome); font-size: var(--fs-sm); font-weight: 600; }
+  & .conta-insp-loja-corpo p { margin: 3px 0 0; color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.45; }
+  & .conta-insp-loja-pe { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+  & .conta-insp-loja-pe a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-bright); font-size: var(--fs-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  @media screen and (max-width: 640px) { & .conta-insp-loja-pe a { min-height: 44px; } }
+}

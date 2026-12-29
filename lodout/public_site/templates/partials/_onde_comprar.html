@@ -31,6 +31,7 @@
           {#- 28/12: a idade do preço e o rótulo de afiliado ficam à vista; antes
               a idade só saía no `title`, que não existe no toque. -#}
           <span class="parceiro-compra-meta"><span>{{ t('link de afiliado') }}</span>{% if p.preco_txt and p.preco_idade %} <span>{{ t('visto {quando}', quando=p.preco_idade|trad) }}</span>{% endif %}</span>
+          {% if p.abre_inicio %}<span class="parceiro-compra-resumo">{{ t('Abre a página inicial da loja') }}</span>{% endif %}
           {% if p.cupom %}<span class="parceiro-compra-resumo">{{ t('Cupom') }} <code translate="no">{{ p.cupom }}</code></span>{% endif %}
         </span>
         {% if p.preco_txt %}
@@ -42,7 +43,7 @@
         </span>
         {% if _principal %}<span class="parceiro-compra-cta">{{ t('Ver oferta') }} <span aria-hidden="true">›</span></span>{% endif %}
         {% else %}
-        <span class="parceiro-compra-acao">{{ t('Ver oferta') }} <span aria-hidden="true">›</span></span>
+        <span class="parceiro-compra-acao">{% if p.abre_inicio %}{{ t('Abrir a loja') }}{% else %}{{ t('Ver oferta') }}{% endif %} <span aria-hidden="true">›</span></span>
         {% endif %}
       </a>
     </li>

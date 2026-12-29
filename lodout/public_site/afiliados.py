@@ -23,7 +23,7 @@ import re
 import threading
 from datetime import date, timedelta
 from pathlib import Path
-from urllib.parse import parse_qs, urlencode, urlparse
+from urllib.parse import parse_qs, quote, urlencode, urlparse
 
 from lodout import _paths
 from lodout._ambiente import ambiente
@@ -119,6 +119,24 @@ PARCEIROS: tuple[dict, ...] = (
         "param_ref": "ref",
         "params_fixos": {},
     },
+    {
+        # 29/12, pedido do usuário. A comissão vem só da venda na hora (painel
+        # dele) e a loja não divulga a porcentagem. O link de indicação abre a
+        # página inicial: não achamos como juntar o código e a skin.
+        "slug": "skinscom",
+        "logo": "lojas/skinscom.svg",
+        "nome": "Skins.com",
+        "env": "AFILIADO_SKINSCOM",
+        "env_cupom": None,
+        "resumo": "Compra e vende skins, com venda na hora",
+        "base_url": "https://skins.com/",
+        "url_codigo": "https://skins.com/r/{codigo}",
+        "param_item": "",
+        "param_ref": "ref",
+        "params_fixos": {},
+        "abre_inicio": True,
+        "compra_de_voce": True,
+    },
     # Site de abertura de caixas NÃO entra (Key-Drop saiu em 28/12, com o ok do
     # usuário): é jogo de azar, e a Transparência diz que parceira vende skins.
 )
@@ -202,6 +220,8 @@ def _config_parceiro(spec: dict) -> "dict | None":
         "codigo": codigo,
         "cupom": cupom,
         "env": "LODOUT_" + spec["env"],
+        "abre_inicio": bool(spec.get("abre_inicio")),
+        "compra_de_voce": bool(spec.get("compra_de_voce")),
     }
 
 
@@ -213,6 +233,17 @@ def ativos() -> list[dict]:
         if cfg is not None:
             saida.append(cfg)
     return saida
+
+
+def com_busca_por_item() -> list[dict]:
+    """Parceiros cujo link abre a busca do item. Quem só abre a página inicial
+    fica fora dos atalhos "Ver a skin X na loja Y" (Comparar, Favoritos)."""
+    return [p for p in ativos() if not p["abre_inicio"]]
+
+
+def loja_que_compra() -> "dict | None":
+    """Parceiro que compra a skin na hora (bloco da conta, 29/12)."""
+    return next((p for p in ativos() if p["compra_de_voce"]), None)
 
 
 def links_do_item(item_name: str) -> list[dict]:
@@ -239,6 +270,8 @@ def destino_parceiro(slug: str, item_name: str = "") -> "str | None":
     cfg = _config_parceiro(spec)
     if cfg is None:
         return None
+    if spec.get("url_codigo") and cfg["codigo"]:
+        return spec["url_codigo"].format(codigo=quote(cfg["codigo"], safe=""))
     params: dict[str, str] = dict(spec.get("params_fixos") or {})
     nome_limpo = _limpar_texto(item_name, _MAX_ITEM)
     if nome_limpo and spec.get("param_item"):

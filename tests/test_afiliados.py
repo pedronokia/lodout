@@ -402,3 +402,34 @@ def test_pagina_do_botao_em_ingles_e_fora_da_contagem_de_acessos(client, monkeyp
     client.set_cookie("pref_idioma", "en")
     html = client.get("/ir/tradeit", headers={"User-Agent": CHROME}).get_data(as_text=True)
     assert "Continue to the store" in html and "only in Portuguese" not in html
+
+
+# --- Skins.com (29/12): compra a skin na hora; o link abre a página inicial ---
+
+def test_skinscom_usa_o_link_de_indicacao(_sem_env_afiliados, monkeypatch):
+    for valor in ("lodout", "https://skins.com/r/lodout"):
+        monkeypatch.setenv("LODOUT_AFILIADO_SKINSCOM", valor)
+        assert afiliados.destino_parceiro("skinscom", "AK-47 | Redline (Field-Tested)") \
+            == "https://skins.com/r/lodout"
+    monkeypatch.setenv("LODOUT_AFILIADO_SKINSCOM", "a/../b?x")
+    assert afiliados.destino_parceiro("skinscom") == "https://skins.com/r/a%2F..%2Fb%3Fx"
+
+
+def test_skinscom_no_item_sem_prometer_a_skin(client, tmp_path, monkeypatch):
+    nome = "AK-47 | Redline (Field-Tested)"
+    _salvar_scan_minimo(tmp_path, monkeypatch, nome)
+    monkeypatch.setenv("LODOUT_AFILIADO_SKINSCOM", "lodout")
+    corpo = client.get("/item/AK-47%20%7C%20Redline%20(Field-Tested)").get_data(as_text=True)
+    assert "/ir/skinscom" in corpo and "Abre a página inicial da loja" in corpo
+    assert "Abrir a loja" in corpo and "link de afiliado" in corpo
+    # "Ver a skin X em Skins.com" seria falso: fica fora desses atalhos.
+    assert [p["slug"] for p in afiliados.com_busca_por_item()] == []
+
+
+def test_transparencia_diz_de_onde_vem_a_comissao(client, monkeypatch):
+    frase = "Na Skins.com, a comissão vem só de quem vende"
+    assert frase not in client.get("/transparencia").get_data(as_text=True)
+    monkeypatch.setenv("LODOUT_AFILIADO_SKINSCOM", "lodout")
+    corpo = client.get("/transparencia").get_data(as_text=True)
+    assert frase in corpo and "Skins.com</strong>" in corpo
+    assert "regras públicas" not in corpo

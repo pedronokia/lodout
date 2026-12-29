@@ -88,3 +88,17 @@ class _Preco:
 
     def data(self, nome):
         return None
+
+
+def test_conta_mostra_a_loja_que_compra_so_com_codigo(client, monkeypatch):  # noqa: F811
+    from lodout.public_site import account
+    monkeypatch.delenv("LODOUT_AFILIADO_SKINSCOM", raising=False)
+    monkeypatch.setattr(account, "_preco_do_dia", lambda pos: _Preco())
+    _login(client, monkeypatch)
+    client.post("/conta/posicoes", data={"name": "Caixa X", "cost": "", "quantity": "1",
+                                         "csrf_token": _csrf_token(client)})
+    assert "conta-insp-loja" not in client.get("/conta").get_data(as_text=True)
+    monkeypatch.setenv("LODOUT_AFILIADO_SKINSCOM", "lodout")
+    pagina = client.get("/conta").get_data(as_text=True)
+    assert "/ir/skinscom" in pagina and "Costuma pagar menos" in pagina
+    assert "link de afiliado" in pagina and "lojas/skinscom.svg" in pagina

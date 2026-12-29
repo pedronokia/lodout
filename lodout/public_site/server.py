@@ -1954,7 +1954,7 @@ def create_app() -> Flask:
             prontas=prontas,
             erro_adicionar=erro_adicionar,
             idade_coleta=scan_store.idade_txt(scan["ts"]) if scan and scan.get("ts") else None,
-            parceiros_compra=afiliados.ativos(),
+            parceiros_compra=afiliados.com_busca_por_item(),
         )
 
     @app.route("/api/recommendations")
@@ -3138,7 +3138,8 @@ def create_app() -> Flask:
         # têm código ativo neste servidor, na ordem em que aparecem no site.
         return render_template(
             "transparencia.html",
-            lojas_parceiras=[p["nome"] for p in afiliados.ativos()])
+            lojas_parceiras=[p["nome"] for p in afiliados.ativos()],
+            loja_que_compra=afiliados.loja_que_compra())
 
     @app.route("/novidades")
     def novidades():

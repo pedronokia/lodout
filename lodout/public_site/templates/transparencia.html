@@ -43,7 +43,7 @@
     </header>
 
     <h2 class="secao-titulo">{{ t('Como funcionam os links de afiliado') }}</h2>
-    <p>{{ t('Alguns itens mostram links de lojas parceiras. Se você comprar por eles, a loja paga uma comissão ao Lodout. O preço para você é o mesmo.') }}</p>
+    <p>{{ t('Alguns itens mostram links de lojas parceiras. Se você comprar ou vender por eles, a loja pode pagar uma comissão ao Lodout. O preço para você é o mesmo.') }}</p>
     <ul>
       <li>{{ t('A comissão não muda a nota.') }}</li>
       <li>{{ t('As lojas aparecem da mais barata para a mais cara.') }}</li>
@@ -51,6 +51,7 @@
     </ul>
     {% if lojas_parceiras %}
     <p>{{ t('Lojas parceiras hoje:') }} <strong>{{ lojas_parceiras|join(', ') }}</strong>.</p>
+    {% if loja_que_compra %}<p>{{ t('Na {loja}, a comissão vem só de quem vende uma skin na hora para a loja. Ela não divulga a porcentagem.', loja=loja_que_compra.nome) }}</p>{% endif %}
     {% else %}
     <p>{{ t('Hoje nenhuma loja parceira está ativa.') }}</p>
     {% endif %}
@@ -60,7 +61,7 @@
     <ul>
       <li>{{ th('vende skins de <span class="sem-quebra">Counter-Strike 2</span> e entrega pela troca da Steam;') }}</li>
       <li>{{ t('não pede sua senha da Steam nem o código do Steam Guard;') }}</li>
-      <li>{{ t('tem um programa de afiliados com regras públicas;') }}</li>
+      <li>{{ t('tem um programa de afiliados;') }}</li>
       <li>{{ t('tem avaliações públicas de outros jogadores.') }}</li>
     </ul>
     <p>{{ t('Loja que deixar de cumprir isso sai da lista ou fica sem o preço.') }}</p>

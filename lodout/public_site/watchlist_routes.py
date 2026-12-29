@@ -223,7 +223,7 @@ def listar():
         comparaveis=comparaveis,
         idade_precos=idade_precos, novidades=novidades,
         semana=favoritos_semana.resumo(avaliados),
-        parceiros_compra=afiliados.ativos(),
+        parceiros_compra=afiliados.com_busca_por_item(),
         csrf_token=csrf_token(),
         webhook_url=webhook_url,
         erro_webhook=bool(request.args.get("erro_webhook")),
