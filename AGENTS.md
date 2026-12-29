@@ -341,6 +341,18 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Parada longa (17-20/12, dado de mais de 36 h) segue indo para a reserva.
   Pricempire (plano grátis) testado em 24/12: só Buff163 e Skins, sem
   Mercado da Steam nem número de encomendas; não serve de reserva.
+- **Segunda fonte da reserva por item, DESLIGADA (29/12, ok do usuário para
+  preparar; `lodout/fonte_steamdata.py`, `tests/test_fonte_steamdata.py`).** Steam
+  Data API, plano grátis (20 consultas em lote por mês; docs e termos lidos em 29/12).
+  Com `LODOUT_RESERVA_STEAMDATA=1` no worker, `completar_com_reserva` usa primeiro o
+  preço e as vendas de 24 h dela, e depois a fonte do catálogo. Só consulta quando
+  10% ou mais dos alvos estão sem dado fresco; teto de 15 por mês, contado antes de
+  pedir. NÃO traz o número de encomendas: segue a última contagem (até 72 h), e uma
+  parada mais longa continua caindo na reserva sem fila. Guarda só os itens pedidos
+  (os termos proíbem redistribuir a base). Muda a nota desses itens: ligar só com o
+  ok do usuário, trocando o 0 por 1 em `docker-compose.oracle.yml` e publicando com
+  `[restart-worker]`. Medir: `manutencao-vm` -> `simular-segunda-fonte` (só leitura,
+  gasta 1 consulta). Painel: `/admin/saude` -> `cobertura` -> `segunda_fonte`.
 - **Nota mais estável, DESLIGADA (24/12; `lodout/nota_estavel.py`, plano
   em `plans/pending/resiliencia-coleta.md`, Etapa 5).** Medido: a nota usa um
   histórico de vendas de até 7+ dias de atraso (erro médio de ~13 pontos em

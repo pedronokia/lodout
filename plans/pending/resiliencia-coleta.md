@@ -794,3 +794,26 @@ custo. 33.263 itens num arquivo de 1,1 MB comprimido.
   preço: conferir se encomenda e vendas mudam de um dia para o outro.
 
 Próximo: 1 leitura por dia até 05/01 e decidir; a prova final é uma parada da nossa.
+
+### Etapa 8b — Preparada como segunda fonte da reserva por item (29/12; DESLIGADA)
+
+Código no branch: `lodout/fonte_steamdata.py` (regras no AGENTS.md). Nada publicado.
+
+**Simulação só de leitura (29/12, 22:25 UTC, run 52626716367; gastou 1 das 20
+consultas).** 244 itens com dado da última coleta (idade mediana 24,6 h), como se a
+fonte principal tivesse parado, com a fila de 2 dias antes:
+
+| | itens completados | nota a até 5 pontos | mais de 10 | Top 20 em comum |
+|---|---|---|---|---|
+| como é hoje | 133 (55%) | 67 de 133 | 65 | 10 |
+| com a segunda fonte | 213 (87%) | 129 de 213 | 83 | 13 |
+
+- O ganho é a cobertura: 55% fica quase no corte de 50% que derruba a coleta
+  inteira para a reserva sem fila.
+- A nota segue instável: quase toda a diferença é do fator `spread`, e parte é
+  mercado (a referência tinha um dia). Os dois grupos não têm os mesmos itens: não
+  compare o erro médio direto (6,9 e 5,6).
+- A linha "fila de 1 dia" saiu vazia pela janela de horas do script: não vale.
+- O leitor levou 3,7 s e +1 MB na VM.
+
+Falta: as leituras diárias até 05/01 e, para a prova final, uma parada da nossa.
