@@ -189,7 +189,7 @@ def _motivo_partes(motivo: str) -> "tuple[str, str]":
 def cartao_item(nome_fmt: str, nota: "int | None", preco_fmt: str,
                 raridade: "str | None" = None,
                 icone: "bytes | None" = None,
-                motivos: "list[str] | None" = None) -> bytes:
+                motivos: "list[str] | None" = None, dia: str = "") -> bytes:
     """1200x630: ícone à esquerda (se houver), nome, nota e preço.
 
     Com `motivos` (08/12, atrativo do site: a nota com o porquê), os até 3
@@ -305,8 +305,9 @@ def cartao_item(nome_fmt: str, nota: "int | None", preco_fmt: str,
     f_dominio = _fonte(26, 600)
     d.text((tx, ALTURA - 70), "lodout.com", font=f_dominio, fill=_LARANJA)
     d.text((tx + f_dominio.getlength("lodout.com") + 12, ALTURA - 70),
-           "· dados públicos da Steam", font=_fonte(26, 400),
-           fill=_TEXTO_FRACO)
+           # 29/12: a prévia fica guardada na conversa; o preço leva a data.
+           f"· preço de {dia}" if dia and preco_fmt else "· dados públicos da Steam",
+           font=_fonte(26, 400), fill=_TEXTO_FRACO)
     return _png(img)
 
 
@@ -317,21 +318,21 @@ def _dir_cache() -> Path:
 def cartao_item_em_cache(nome_fmt: str, nota, preco_fmt: str,
                          raridade: "str | None",
                          icone: "bytes | None",
-                         motivos: "list[str] | None" = None) -> bytes:
+                         motivos: "list[str] | None" = None, dia: str = "") -> bytes:
     """`cartao_item` com cache em disco pela combinação dos dados -- nota
     ou preço novos geram arquivo novo; os velhos saem pelo teto."""
     chave = hashlib.sha1("|".join([
         nome_fmt, str(nota), preco_fmt, raridade or "",
         hashlib.sha1(icone, usedforsecurity=False).hexdigest() if icone else "-",
         "\x1f".join((motivos or [])[:3]),
-        "v10"]).encode("utf-8"), usedforsecurity=False).hexdigest()  # v10: motivos e desgaste em linha própria (08/12)
+        dia, "v11"]).encode("utf-8"), usedforsecurity=False).hexdigest()  # v11: data do preço (29/12)
     pasta = _dir_cache()
     caminho = pasta / f"{chave}.png"
     try:
         return caminho.read_bytes()
     except OSError:
         pass
-    dados = cartao_item(nome_fmt, nota, preco_fmt, raridade, icone, motivos)
+    dados = cartao_item(nome_fmt, nota, preco_fmt, raridade, icone, motivos, dia)
     try:
         pasta.mkdir(parents=True, exist_ok=True)
         atomic_write_bytes(caminho, dados)

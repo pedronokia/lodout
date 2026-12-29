@@ -1660,6 +1660,9 @@ def create_app() -> Flask:
             # fonte pegou o preço na Steam, algumas horas antes), não a do
             # ciclo que o gravou no histórico.
             preco_coletado_txt=_idade_do_preco(item, hist),
+            texto_compartilhar=_texto_para_compartilhar(
+                item, request.url_root + "item/" + urllib.parse.quote(name, safe=""), item.get("coletado_em") or (scan or {}).get("ts"),
+                bool(_sem_anuncio(item.get("supply"), None))),
             # JSON-LD (bloco 80): oferta só com preço de até 36 h.
             preco_fresco=_preco_fresco(item, scan),
             sem_anuncio=_sem_anuncio(
@@ -1744,7 +1747,8 @@ def create_app() -> Flask:
             item.get("name_fmt") or nome, item.get("score"),
             item.get("price_fmt") or "",
             raridade.raridade_suffix(item) or None, icone,
-            [m for m in (item.get("reasons") or []) if isinstance(m, str)][:3])
+            [m for m in (item.get("reasons") or []) if isinstance(m, str)][:3],
+            _dia_do_preco(item.get("coletado_em") or (scan or {}).get("ts")))
         resp = Response(dados, mimetype="image/png")
         resp.headers["Cache-Control"] = "public, max-age=3600"
         return resp
@@ -4403,6 +4407,14 @@ _MESES_PT = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho"
              "agosto", "setembro", "outubro", "novembro", "dezembro")
 
 
+def _dia_do_preco(ts) -> str:
+    """"29/12/2026" (Brasília), para a imagem de prévia, que é sempre em português."""
+    try:
+        return datetime.fromtimestamp(float(ts), tz=fmt.FUSO_BR).strftime("%d/%m/%Y")
+    except (TypeError, ValueError, OverflowError, OSError):
+        return ""
+
+
 def _idade_do_preco(item: dict, hist: "list[dict] | None") -> "str | None":
     """"há 6 h" do preço do item: a hora do dado quando ele vem do
     Skinstrack (`coletado_em` = updated_at da fonte); senão, o último
@@ -5807,6 +5819,23 @@ _LIQUIDEZ_ORDEM = ["iliquido", "fino", "moderado", "liquido", "muito_liquido"]
 _EXTERIORES = catalogo.EXTERIORES
 _VERSOES = catalogo.VERSOES
 _versao_do_item = catalogo.versao_do_item
+
+
+def _texto_para_compartilhar(item: dict, url: str, ts, sem_anuncio: bool = False) -> str:
+    """Mensagem pronta do "Compartilhar" (29/12): nome, nota, preço COM a data
+    e o link (todo codificado: "|" e ")" soltos cortariam o endereço na
+    conversa). A data vai junto porque a mensagem fica guardada na conversa."""
+    nota = item.get("score")
+    linhas = [item.get("name_fmt") or item.get("name") or ""]
+    if nota is not None:
+        rotulo = i18n.t("Nota parcial") if item.get("nota_parcial") else i18n.t("Nota")
+        linhas.append(f"{rotulo}: {nota} ({i18n.t(_nota_rotulo(nota))})")
+    if item.get("price"):
+        quando = _data_hora_do_preco(ts) if ts else None
+        linhas.append((i18n.t("Último preço na Steam") if sem_anuncio else i18n.t("Preço na Steam"))
+                      + f": {item.get('price_fmt') or fmt.brl(item['price'])}"
+                      + (f" ({quando})" if quando else ""))
+    return "\n".join([*linhas, url])
 
 
 def _data_hora_do_preco(ts) -> "str | None":

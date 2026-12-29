@@ -131,7 +131,20 @@
             <button type="button" class="botao-comparar-item" data-comparar-item="{{ item.name }}" aria-pressed="false" title="{{ t('Adicionar à comparação lado a lado (até 3 itens)') }}" aria-label="{{ t('Comparar {nome}', nome=item.name_fmt) }}">{{ icone("troca") }}<span>{{ t('Comparar') }}</span></button>
             <a class="botao-contorno item-btn-alerta" href="#gaveta-alerta" title="{{ t('Criar alerta de preço neste navegador') }}">{{ icone("sino") }}<span>{{ t('Alerta') }}</span></a>
             <button type="button" class="botao-copiar" data-copiar="{{ item.name }}" aria-label="{{ t('Copiar nome') }}" title="{{ t('Copiar nome do item') }}">{{ icone("copiar") }}<span>{{ t('Copiar nome') }}</span></button>
-            <button type="button" class="botao-compartilhar" data-nome="{{ item.name_fmt }}" data-nota="{{ item.score }}" data-preco="{{ item.price_fmt }}" data-url="{{ request.base_url }}" title="{{ t('Copiar resumo e link') }}" aria-label="{{ t('Compartilhar análise') }}">{{ icone("compartilhar") }}<span>{{ t('Compartilhar') }}</span></button>
+            <button type="button" class="botao-compartilhar" popovertarget="compartilhar-item" title="{{ t('Enviar no WhatsApp ou copiar') }}" aria-label="{{ t('Compartilhar análise') }}">{{ icone("compartilhar") }}<span>{{ t('Compartilhar') }}</span></button>
+          </div>
+          {#- 29/12: wa.me/?text= abre a escolha da conversa (formato conferido em
+              29/12 na documentação da 360dialog e numa resposta que cita a ajuda
+              do WhatsApp; a página oficial não abriu daqui). Nada é enviado
+              sozinho nem contado. -#}
+          <div class="selo-dado-painel compartilhar-painel" id="compartilhar-item" popover role="dialog" aria-label="{{ t('Compartilhar análise') }}">
+            <p class="selo-dado-titulo">{{ t('Compartilhar') }}</p>
+            <p class="compartilhar-texto" id="compartilhar-texto">{{ texto_compartilhar }}</p>
+            <div class="compartilhar-acoes">
+              <a class="botao-contorno" href="https://wa.me/?text={{ texto_compartilhar|urlencode }}" target="_blank" rel="noopener noreferrer">{{ t('Enviar no WhatsApp') }}</a>
+              <button type="button" class="botao-contorno botao-compartilhar-copiar">{{ t('Copiar texto') }}</button>
+            </div>
+            <button type="button" class="selo-dado-fechar" popovertarget="compartilhar-item" popovertargetaction="hide">{{ t('Fechar') }}</button>
           </div>
         </div>
         {% if item.icon_url %}

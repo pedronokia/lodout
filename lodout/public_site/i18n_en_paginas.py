@@ -5,6 +5,9 @@ inteiro (com o HTML), e a tradução mantém as mesmas tags e `{v1}`...
 """
 
 TEXTOS = {
+    'Enviar no WhatsApp ou copiar': 'Send on WhatsApp or copy',
+    'Enviar no WhatsApp': 'Send on WhatsApp',
+    'Copiar texto': 'Copy text',
     'Versão em uso: {data}': 'Version in use: {data}',
     'Versões da nota': 'Score versions',
     'em uso': 'in use',

@@ -48,11 +48,7 @@ var LODOUT_TEXTOS_EN = {
   "Fila desconhecida": "Unknown queue",
   "Valor inválido": "Invalid value",
   "Digite um valor maior que zero, como 12,50.": "Type a value above zero, like 12,50.",
-  "🔥 {nome} no Lodout": "🔥 {nome} on Lodout",
-  "📊 Nota: {nota} · Preço: {preco}": "📊 Score: {nota} · Price: {preco}",
-  "Análise completa e simulador de lucro no link:": "Full analysis and profit simulator at the link:",
   "✓ Resumo e link da skin copiados!": "✓ Skin summary and link copied!",
-  "Compartilhar": "Share",
   "Link do item: {url}": "Item link: {url}",
   "Alerta salvo neste navegador.": "Alert saved in this browser.",
   "Alerta removido.": "Alert removed.",
@@ -1142,34 +1138,20 @@ if ("serviceWorker" in navigator) {
   }
   window.lodoutToast = mostrarToast;
 
-  var btnCompartilhar = document.querySelector(".botao-compartilhar");
-  if (btnCompartilhar) {
+  // O WhatsApp é um link comum; aqui só o "Copiar texto" do mesmo painel.
+  var btnCompartilhar = document.querySelector(".botao-compartilhar-copiar");
+  var textoCompartilhar = document.getElementById("compartilhar-texto");
+  if (btnCompartilhar && textoCompartilhar) {
+    var rotuloCompartilhar = btnCompartilhar.textContent;
     btnCompartilhar.addEventListener("click", function () {
-      var nome = btnCompartilhar.getAttribute("data-nome") || "";
-      var nota = btnCompartilhar.getAttribute("data-nota") || "";
-      var preco = btnCompartilhar.getAttribute("data-preco") || "";
-      var url = btnCompartilhar.getAttribute("data-url") || window.location.href;
-
-      var texto = lodoutT("🔥 {nome} no Lodout", {nome: nome}) + "\n" +
-                  lodoutT("📊 Nota: {nota} · Preço: {preco}", {nota: nota, preco: preco}) + "\n" +
-                  lodoutT("Análise completa e simulador de lucro no link:") + "\n" + url;
-
-      function ativarSucesso() {
-        btnCompartilhar.classList.add("copiado");
-        btnCompartilhar.setAttribute("aria-pressed", "true");
-        var txtSpan = btnCompartilhar.querySelector(".texto-compartilhar");
-        if (txtSpan) txtSpan.textContent = lodoutT("Copiado!");
-        mostrarToast(lodoutT("✓ Resumo e link da skin copiados!"));
+      copiarComFallback(textoCompartilhar.textContent, btnCompartilhar, function () {
+        btnCompartilhar.textContent = lodoutT("Copiado!");
         clearTimeout(btnCompartilhar._compartilharTimer);
         btnCompartilhar._compartilharTimer = setTimeout(function () {
-          btnCompartilhar.classList.remove("copiado");
-          btnCompartilhar.removeAttribute("aria-pressed");
-          if (txtSpan) txtSpan.textContent = lodoutT("Compartilhar");
+          btnCompartilhar.textContent = rotuloCompartilhar;
         }, 2200);
-      }
-
-      copiarComFallback(texto, btnCompartilhar, ativarSucesso, function () {
-        mostrarToast(lodoutT("Link do item: {url}", {url: url}));
+      }, function () {
+        mostrarToast(lodoutT("Link do item: {url}", {url: window.location.href}));
       });
     });
   }

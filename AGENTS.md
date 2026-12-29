@@ -935,6 +935,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   marca da conta e falha sem isso. A 1ª versão registrada é a de 15/12. O texto "A
   nota já foi provada?" só muda com o ok do usuário, e nunca diz que a nota funciona;
   a data de 14/01 precisa ser trocada depois da leitura.
+- **Compartilhar no WhatsApp (29/12, plano do usuário; `server._texto_para_compartilhar`,
+  painel `#compartilhar-item` em `item.html`, seção "50." do `style.css`,
+  `tests/test_compartilhar.py`).** O botão "Compartilhar" abre a mensagem pronta (nome,
+  nota, preço com a data e link), com "Enviar no WhatsApp" e "Copiar texto". O preço
+  sempre leva a data, também na imagem de prévia (`og_cards`, "preço de 29/12/2026").
+  Sem emoji nem "lucro", e o clique não é contado.
 - **Política de cookies (28/12, pedido do usuário: ver outros sites de skins e
   aplicar; `/cookies`, `tests/test_cookies.py`).** Lidos em 28/12: Skinport
   (aceitar tudo / recusar os não essenciais), CS.MONEY (gerenciar / aceitar),

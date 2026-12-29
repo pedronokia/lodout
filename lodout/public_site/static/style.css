@@ -40320,3 +40320,14 @@ html body.pagina-metodo-body:not(#_):not(#_):not(#_):not(#_) {
     & .metodo-versoes-grid { grid-template-columns: minmax(0, 1fr); }
   }
 }
+
+/* 50. Compartilhar o item: a mensagem à vista antes de enviar (29/12). */
+html body .compartilhar-painel:not(#_):not(#_):not(#_):not(#_) {
+  & .selo-dado-titulo { margin: 0 0 10px; color: var(--text-bright); }
+  & .compartilhar-texto { max-width: none; margin: 0 0 14px; padding: 12px 14px; border-radius: var(--raio); background: var(--toque); color: var(--text); font-size: var(--fs-sm); line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+  & .compartilhar-acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  & .compartilhar-acoes .botao-contorno { display: flex; align-items: center; justify-content: center; width: auto; min-height: 44px; margin: 0; padding: 8px 10px; font-size: var(--fs-sm); text-align: center; }
+  @media screen and (max-width: 359px) {
+    & .compartilhar-acoes { grid-template-columns: minmax(0, 1fr); }
+  }
+}

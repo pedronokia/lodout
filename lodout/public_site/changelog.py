@@ -11,6 +11,7 @@ ENTRADAS = [
         "data": "2026-12-29",
         "titulo": "Preços das lojas mais claros",
         "itens": [
+            "Página do item: “Compartilhar” agora envia a skin pelo WhatsApp, com nota, preço e a data do preço. Você vê a mensagem antes de enviar.",
             "Página inicial: passe o mouse ou toque no preço de uma skin para ver o preço dela nas lojas parceiras, do menor ao maior, com a Steam junto.",
             "Método: a página agora mostra a versão da nota em uso, desde quando vale, o que mudou nela e em que ponto está o teste. Nenhuma nota mudou.",
             "Página do item: cada loja diz quanto o preço está abaixo ou acima da Steam, há quanto tempo foi visto e que o link é de afiliado. Antes, a idade só aparecia com o mouse em cima.",
@@ -18,6 +19,7 @@ ENTRADAS = [
         ],
         "titulo_en": "Clearer store prices",
         "itens_en": [
+            "Item page: “Share” now sends the skin on WhatsApp, with the score, the price and the price date. You see the message before sending it.",
             "Home: hover or tap a skin's price to see its price at partner stores, lowest to highest, next to Steam.",
             "Method: the page now shows the score version in use, since when, what changed in it and where the test stands. No score changed.",
             "Item page: each store says how far its price is below or above Steam, how long ago it was seen and that the link is an affiliate link. Before, the age only showed on mouse hover.",
