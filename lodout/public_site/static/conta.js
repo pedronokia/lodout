@@ -567,6 +567,16 @@
     aplicar();
   }
 
+  // Com a grade no lugar da tabela (que fica escondida), quem mostra o item
+  // é o painel de detalhes, no fim deste arquivo: ele responde ao evento.
+  function selecionarNaGrade(tr, campo) {
+    if (!tr || !document.querySelector(".conta-tabela-wrap[hidden]")) return false;
+    document.dispatchEvent(new CustomEvent("conta:selecionar", {
+      detail: { idx: tr.getAttribute("data-conta-idx"), campo: !!campo }
+    }));
+    return true;
+  }
+
   // "Preencher agora" no aviso: mostra só os itens sem valor pago e põe o
   // cursor no primeiro campo (com Enter, a pessoa segue para o próximo).
   var preencher = document.querySelector("[data-preencher]");
@@ -579,6 +589,7 @@
       }
       var alvo = document.querySelector("tr.linha-sem-custo:not([hidden]) .input-custo");
       if (!alvo) return;
+      if (selecionarNaGrade(alvo.closest("tr"), true)) return;
       var suave = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       alvo.scrollIntoView({ block: "center", behavior: suave ? "smooth" : "auto" });
       alvo.focus({ preventScroll: true });
@@ -836,6 +847,7 @@
     var linhas = document.querySelectorAll("tr.linha-fora");
     if (!linhas.length) return;
     var ir = function (focar) {
+      if (selecionarNaGrade(linhas[0], false)) return;
       var reduzir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       linhas[0].scrollIntoView({ block: "nearest", behavior: reduzir ? "auto" : "smooth" });
       Array.prototype.forEach.call(linhas, realcar);
@@ -1712,9 +1724,71 @@
     var tile = e.target.closest("[data-conta-tile]");
     if (!tile) return;
     atualizarInspector(tile.getAttribute("data-conta-tile"));
-    if (window.innerWidth <= 960) {
-      insp.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    abrirPainel();
+  });
+
+  // Celular e tablet: os detalhes abrem por cima, numa folha que sobe de
+  // baixo (popover nativo: Esc e toque fora fecham). Antes ficavam depois da
+  // lista inteira, e a pessoa perdia o lugar a cada item.
+  var telaPequena = window.matchMedia("(max-width: 960px)");
+  var btnFechar = insp.querySelector("[data-insp-fechar]");
+  function folhaAberta() { return insp.hasAttribute("popover") && insp.matches(":popover-open"); }
+  function abrirPainel() {
+    if (!insp.hasAttribute("popover") || folhaAberta()) return;
+    insp.showPopover();
+    insp.scrollTop = 0;
+    if (btnFechar) btnFechar.focus({ preventScroll: true });
+  }
+  function ajustarPainel() {
+    if (!insp.showPopover) return;
+    if (telaPequena.matches) {
+      insp.setAttribute("popover", "auto");
+      insp.setAttribute("role", "dialog");
+    } else {
+      if (folhaAberta()) insp.hidePopover();
+      insp.removeAttribute("popover");
+      insp.removeAttribute("role");
     }
+    if (btnFechar) btnFechar.hidden = !telaPequena.matches;
+  }
+  ajustarPainel();
+  if (telaPequena.addEventListener) telaPequena.addEventListener("change", ajustarPainel);
+  if (btnFechar) btnFechar.addEventListener("click", function () { insp.hidePopover(); });
+  insp.addEventListener("toggle", function (e) {
+    // Fechou: o foco volta para o item, sem mexer na rolagem.
+    if (e.newState !== "closed" || document.querySelector("dialog[open]")) return;
+    var ativo = document.activeElement;
+    if (ativo && ativo !== document.body && !insp.contains(ativo)) return;
+    if (tilePorIdx[idxAtual]) tilePorIdx[idxAtual].focus({ preventScroll: true });
+  });
+  // O toque que fecha não pode abrir o item que está atrás.
+  var fechandoPorFora = false;
+  document.addEventListener("pointerdown", function (e) {
+    fechandoPorFora = folhaAberta() && !insp.contains(e.target);
+  }, true);
+  // Nem pôr o foco no que está atrás.
+  document.addEventListener("mousedown", function (e) {
+    if (fechandoPorFora) e.preventDefault();
+  }, true);
+  document.addEventListener("click", function (e) {
+    if (!fechandoPorFora) return;
+    fechandoPorFora = false;
+    e.preventDefault();
+    e.stopPropagation();
+    if (folhaAberta()) insp.hidePopover();
+  }, true);
+
+  document.addEventListener("conta:selecionar", function (e) {
+    var idx = e.detail && e.detail.idx;
+    if (!tilePorIdx[idx]) return;
+    atualizarInspector(idx);
+    abrirPainel();
+    if (!folhaAberta()) {
+      var reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      tilePorIdx[idx].scrollIntoView({ block: "center", behavior: reduzir ? "auto" : "smooth" });
+    }
+    if (e.detail.campo && elCustoInput) elCustoInput.focus({ preventScroll: true });
+    else if (!folhaAberta()) tilePorIdx[idx].focus({ preventScroll: true });
   });
 
   grade.addEventListener("keydown", function (e) {

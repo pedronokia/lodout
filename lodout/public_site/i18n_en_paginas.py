@@ -514,6 +514,8 @@ TEXTOS = {
     'alerta disparado': 'alert triggered',
     'nenhum alerta disparado': 'no alert triggered',
     'Remover dos favoritos {nome}': 'Remove {nome} from favorites',
+    'Criar alerta<span class="visualmente-oculto"> para {v1}</span>': 'Create alert<span class="visualmente-oculto"> for {v1}</span>',
+    'Toque num item para ver os detalhes.': 'Tap an item to see its details.',
     'Editar alertas<span class="visualmente-oculto"> de {v1}</span>': 'Edit alerts<span class="visualmente-oculto"> for {v1}</span>',
     'Avisar quando o preço cair abaixo de (R$)': 'Alert when the price drops below (R$)',
     'Avisar quando cair (%) desde o preço base': 'Alert when it drops (%) from the base price',

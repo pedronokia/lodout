@@ -8,6 +8,23 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-29",
+        "titulo": "Minha conta no celular",
+        "itens": [
+            "Minha conta no celular e no tablet: toque num item e os detalhes sobem por cima da lista. Feche e continue de onde parou, sem rolar tudo de novo.",
+            "\"Preencher agora\" voltou a funcionar: abre o primeiro item sem valor pago, com o cursor no campo.",
+            "Favoritos: notas alinhadas numa coluna. No celular, o preço e a encomenda ficam lado a lado, e o item sem alerta ocupa menos espaço.",
+            "Histórico e Recompensas: textos e botões alinhados, com menos rolagem no celular.",
+        ],
+        "titulo_en": "My account on mobile",
+        "itens_en": [
+            "My account on phones and tablets: tap an item and its details slide up over the list. Close it and carry on from where you were, with no extra scrolling.",
+            "\"Fill in now\" works again: it opens the first item with no price paid, with the cursor in the field.",
+            "Favorites: scores line up in one column. On mobile, the price and the buy order sit side by side, and an item with no alert takes less space.",
+            "History and Rewards: aligned text and buttons, with less scrolling on mobile.",
+        ],
+    },
+    {
         "data": "2026-12-28",
         "titulo": "O mercado em primeiro lugar",
         "itens": [

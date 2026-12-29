@@ -136,8 +136,6 @@
           </form>
           {% elif b.acao_endpoint %}
           <a class="botao-secundario recompensa-btn recompensa-btn-link" href="{{ url_for(b.acao_endpoint) }}">{{ b.acao_label|trad }}</a>
-          {% else %}
-          <button type="button" class="botao-secundario recompensa-btn" disabled aria-disabled="true">{{ t('Bloqueada') }}</button>
           {% endif %}
         </div>
       </article>

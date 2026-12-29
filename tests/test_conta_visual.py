@@ -107,3 +107,39 @@ def test_linha_da_raridade_e_reta():
         assert classe in regra
     assert "border-bottom-left-radius: 0" in regra
     assert "border-bottom-right-radius: 0" in regra
+
+
+# ── 4ª rodada (29/12): detalhes numa folha no celular ─────────────────────
+
+CONTA_JS = (RAIZ / "static" / "conta.js").read_text(encoding="utf-8")
+
+
+def test_detalhes_do_item_abrem_por_cima_no_celular(client):
+    user_portfolio.add_position(SID, "Clutch Case", None, 1)
+    html = client.get("/conta").get_data(as_text=True)
+    assert 'data-insp-fechar aria-label="Fechar" hidden' in html
+    assert "Toque num item para ver os detalhes." in html
+    assert 'insp.setAttribute("popover", "auto")' in CONTA_JS
+    rodada = CSS.split("/* 46. Conta, 4ª rodada")[1]
+    assert ".conta-inspector[popover]:not(:popover-open) { display: none; }" in rodada
+
+
+def test_preencher_agora_usa_a_grade_e_nao_a_tabela_escondida():
+    # A tabela fica escondida: focar um campo dela não fazia nada.
+    bloco = CONTA_JS.split('querySelector("[data-preencher]")')[1][:900]
+    assert 'selecionarNaGrade(alvo.closest("tr"), true)' in bloco
+    assert 'addEventListener("conta:selecionar"' in CONTA_JS
+
+
+def test_favorito_sem_alerta_convida_a_criar(client):
+    from lodout.public_site import user_watchlist
+    user_watchlist.add_item(SID, "Clutch Case")
+    assert "Criar alerta<" in client.get("/conta/favoritos").get_data(as_text=True)
+    user_watchlist.update_rules(SID, "Clutch Case", {"price_below": 5.0})
+    html = client.get("/conta/favoritos").get_data(as_text=True)
+    assert "Editar alertas<" in html and "Criar alerta<" not in html
+
+
+def test_borda_bloqueada_diz_isso_uma_vez():
+    modelo = (RAIZ / "templates" / "conta_recompensas.html").read_text(encoding="utf-8")
+    assert modelo.count("{{ t('Bloqueada') }}") == 1

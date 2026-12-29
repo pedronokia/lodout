@@ -1034,6 +1034,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Nome de item na conta usa `|titulo_com_desgaste` (desgaste na linha de baixo).
   "Alerta disparado" é neutro com ponto âmbar: vermelho é só perda. No tablet, a
   nota dos Favoritos é número + palavra, sem anel. Confira também em 641 px.
+  4ª rodada (29/12): seção "46.". Até 960 px, o painel do item
+  (`[data-conta-inspector]`) é um `popover` que o `conta.js` abre ao tocar no item;
+  antes ficava depois da lista inteira. A tabela da conta está escondida desde
+  15/12: botão que levava o foco a uma linha dela não fazia nada ("Preencher
+  agora"); use o evento `conta:selecionar`.
   Seção "44.": a linha da raridade é reta em todo o site (pedido do usuário):
   imagem com essa linha não arredonda os cantos de baixo.
 - Apelidos na busca (27/12, pedido do usuário; `catalogo.APELIDOS_BUSCA`,

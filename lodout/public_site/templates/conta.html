@@ -178,6 +178,7 @@
       </dl>
     </details>
     <p class="visualmente-oculto" data-copiado role="status" aria-live="polite" aria-atomic="true"></p>
+    <p class="status-muted conta-dica-toque">{{ t('Toque num item para ver os detalhes.') }}</p>
     <div class="conta-vitrine-layout" data-conta-vitrine>
       <div class="conta-grade-inv" data-conta-grade role="listbox" aria-label="{{ t('Seu inventário') }}">
         {% for row in avaliacao.rows %}
@@ -220,6 +221,7 @@
             </div>
           </div>
           <a class="conta-insp-link" data-insp-link href="#">{{ t('Ver página') }} →</a>
+          <button type="button" class="conta-insp-fechar" data-insp-fechar aria-label="{{ t('Fechar') }}" hidden><span aria-hidden="true">×</span></button>
         </div>
         <div class="conta-insp-palco" data-insp-palco>
           <span class="conta-insp-nota" data-insp-nota></span>
