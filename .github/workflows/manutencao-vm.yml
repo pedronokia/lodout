@@ -200,7 +200,7 @@ jobs:
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               printf '%s' "$SIM_B64" | sudo docker exec -i -u lodout "$W" sh -c 'rm -rf /tmp/sim_seg && mkdir /tmp/sim_seg && base64 -d | tar xz -C /tmp/sim_seg'
               export LODOUT_STEAMDATA_KEY
-              sudo --preserve-env=LODOUT_STEAMDATA_KEY docker exec -u lodout -e LODOUT_STEAMDATA_KEY "$W" nice -n 19 python /tmp/sim_seg/scripts/simular_segunda_fonte.py || E=$?
+              sudo --preserve-env=LODOUT_STEAMDATA_KEY docker exec -u lodout -e LODOUT_STEAMDATA_KEY "$W" nice -n 19 env PYTHONPATH=/app python /tmp/sim_seg/scripts/simular_segunda_fonte.py || E=$?
               sudo docker exec -u lodout "$W" rm -rf /tmp/sim_seg
               exit "${E:-0}"
             fi
