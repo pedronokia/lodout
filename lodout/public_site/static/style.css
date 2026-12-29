@@ -40567,3 +40567,9 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & .cartao-item-arma { white-space: normal; }
   }
 }
+
+/* Situação da caixa na página dela (29/12, pedido do usuário): logo abaixo
+   do nome, menor e mais cinza que a raridade. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & .item-situacao-caixa { margin: 4px 0 10px; color: var(--text-muted); font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: 400; line-height: 1.4; }
+}

@@ -88,13 +88,14 @@
       <div class="item-hero-topo">
         <div class="hero-content item-hero-info">
           <h1 class="titulo-item" id="titulo-principal-item" translate="no">{{ item.name_fmt|titulo_com_desgaste }}</h1>
+          {#- 29/12: a caixa diz aqui o ano em que foi lançada e, quando há
+              registro com fonte, o dia em que saiu do jogo. Logo abaixo do nome, pequeno e cinza
+              (pedido do usuário). -#}
+          {% set _sit = (item.case_label|rotulo_caixa_partes(item.name)) if item.case_label else none %}
+          {% if _sit and not _sit[0] and _sit[1] %}<p class="item-situacao-caixa">{{ _sit[1] }}{% if saiu_em %} · {{ ('saiu em ' ~ saiu_em)|trad }}{% endif %}</p>{% endif %}
           {% if _rar_txt %}
           <p class="hero-subtitle item-raridade-escrita"><span class="item-raridade-rotulo">{{ t('Raridade') }}</span> {{ _rar_txt }}</p>
           {% endif %}
-          {#- 29/12: a caixa diz aqui o ano em que foi lançada e, quando há
-              registro com fonte, o dia em que saiu do jogo. -#}
-          {% set _sit = (item.case_label|rotulo_caixa_partes(item.name)) if item.case_label else none %}
-          {% if _sit and not _sit[0] and _sit[1] %}<p class="item-origem-linha">{{ _sit[1] }}{% if saiu_em %} · {{ ('saiu em ' ~ saiu_em)|trad }}{% endif %}</p>{% endif %}
           {% if origem and (origem.caixas or origem.colecoes) %}
           {% macro _link_caixa(cx) %}{% if cx.url %}<a href="{{ cx.url }}">{{ cx.nome }}</a>{% else %}{{ cx.nome }}{% endif %}{% endmacro %}
           <div class="item-origem" id="origem-do-item">

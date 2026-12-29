@@ -1258,6 +1258,9 @@ def test_index_aposentada_com_data_so_na_pagina_do_item(
     item = client.get("/item/Gallery Case").data.decode("utf-8")
     assert "Descontinuada · lançada em 2024" in item
     assert "saiu em 01/10/2025" in item
+    # Logo abaixo do nome e antes da raridade (29/12, pedido do usuário).
+    assert item.index("</h1>") < item.index('class="item-situacao-caixa"')
+    assert item.index('class="item-situacao-caixa"') < item.index("Descontinuada · lançada em 2024")
 
 
 def test_index_mostra_contagem_por_categoria(client, monkeypatch, tmp_path):
