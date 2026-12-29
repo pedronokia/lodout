@@ -1,0 +1,18 @@
+{#- Preço da Steam que abre os preços das lojas parceiras (29/12): a frase é o
+    próprio preço, com a setinha do _ajuda.html, sem selo novo no cartão (a
+    home enxuta de 14/12). Mouse em cima, toque ou Enter. Sem preço de loja,
+    fica só o preço. A comissão vem escrita no mesmo painel dos links. -#}
+{% from "partials/_icons.html" import icone %}
+{% from "partials/_logo_loja.html" import logo_loja with context %}
+{% macro preco_com_lojas(c, id) -%}
+{% if c.lojas -%}
+<button type="button" class="ajuda-botao ajuda-frase lojas-preco-botao" popovertarget="lojas-{{ id }}" aria-label="{{ t('{preco}: ver preços em outras lojas', preco=c.price_fmt) }}">{{ c.price_fmt }}</button><span class="selo-dado-painel ajuda-painel lojas-painel" id="lojas-{{ id }}" popover role="dialog" aria-label="{{ t('Preços de {nome}', nome=c.name_fmt) }}"><span class="selo-dado-titulo">{{ t('Do menor ao maior preço') }}</span>
+{%- for l in c.lojas %}
+{%- set _tag = 'a' if l.slug else 'span' %}
+<{{ _tag }} class="lojas-linha{{ ' lojas-linha-menor' if loop.first }}"{% if l.slug %} href="{{ url_for('ir_parceiro', slug=l.slug, item=c.name) }}" target="_blank" rel="sponsored noopener noreferrer"{% endif %}>
+<span class="lojas-linha-nome">{% if l.slug %}{{ logo_loja(l) }}{% else %}{{ icone("steam") }}{% endif %}{{ l.nome or t('Mercado da Steam') }}</span><strong class="lojas-linha-preco">{{ l.preco_txt }}</strong>
+<span class="lojas-linha-idade">{% if l.idade %}{{ t('visto {quando}', quando=l.idade|trad) }}{% endif %}</span><span class="lojas-linha-pct">{% if l.slug %}{% if l.pct < 0 %}{{ t('{n}% abaixo da Steam', n=-l.pct) }}{% elif l.pct > 0 %}{{ t('{n}% acima da Steam', n=l.pct) }}{% else %}{{ t('mesmo preço da Steam') }}{% endif %}{% endif %}</span></{{ _tag }}>
+{%- endfor %}
+<span class="lojas-nota">{{ t('Links de parceiros: o Lodout recebe comissão, sem custo para você e sem mudar a nota. Preços convertidos do dólar; confira na loja.') }}</span><button type="button" class="selo-dado-fechar" popovertarget="lojas-{{ id }}" popovertargetaction="hide">{{ t('Fechar') }}</button></span>
+{%- else %}{{ c.price_fmt }}{% endif %}
+{%- endmacro %}

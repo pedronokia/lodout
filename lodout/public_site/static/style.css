@@ -40271,3 +40271,29 @@ html body section.onde-comprar:not(#_):not(#_):not(#_):not(#_) {
     & .parceiro-compra-principal .parceiro-compra-cta { flex: 1 0 100%; min-height: 44px; margin: 0; justify-content: center; text-align: center; }
   }
 }
+
+/* 48. O preço do cartão abre os preços das lojas (29/12): mesmo painel das
+   explicações, com uma linha por loja; a mais barata tem fundo. */
+html body .lojas-painel:not(#_):not(#_):not(#_):not(#_) {
+  & .lojas-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; min-height: 48px; padding: 6px 10px; border-radius: var(--raio); color: var(--text); text-decoration: none; }
+  & a.lojas-linha:hover { background: var(--toque-forte); }
+  & a.lojas-linha:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  & .lojas-linha-menor { background: var(--toque); }
+  & .lojas-linha-nome { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-bright); font-size: var(--fs-sm); font-weight: 600; }
+  & .lojas-linha-nome :is(img, svg) { flex: none; width: 16px; height: 16px; }
+  & .lojas-linha-preco { color: var(--text-bright); font-size: var(--fs-md); text-align: right; }
+  & .lojas-linha-idade { padding-left: 24px; color: var(--text-muted); font-size: var(--fs-xs); }
+  & .lojas-linha-pct { color: var(--text-muted); font-size: var(--fs-xs); text-align: right; }
+  & .lojas-nota { display: block; margin-top: 8px; padding-inline: 10px; color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.45; }
+  & .selo-dado-titulo { padding-inline: 10px; }
+  @media (hover: hover) and (pointer: fine) and (min-width: 641px) {
+    &:popover-open { width: min(340px, calc(100vw - 24px)); padding: 12px 6px; }
+  }
+  @media screen and (max-width: 640px) {
+    &:popover-open { padding-inline: 10px; }
+    & .lojas-linha { min-height: 56px; }
+  }
+}
+/* Na lista, tocar no preço não contorna a linha inteira (o foco do teclado
+   segue no próprio preço). */
+html body .tabela-wrap table.tabela-candidatos tbody tr:not(#_):not(#_):has(.lojas-preco-botao:focus, .lojas-painel :focus) { outline: 0; }

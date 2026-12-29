@@ -921,6 +921,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   e "link de afiliado". A Key-Drop (abertura de caixas, jogo de azar) saiu de
   `afiliados.PARCEIROS`; site assim não volta. O nome dela segue só nos arquivos
   de publicação (variável sem efeito).
+- **O preço do cartão abre as lojas (29/12, ideia do usuário no plano;
+  `partials/_lojas_no_preco.html`, `server._lojas_por_item`, seção "48." do
+  `style.css`, `tests/test_lojas_no_preco.py`).** Na home (vitrine e lista), o
+  preço é o botão, com o painel e o `ajuda.js` das explicações: mouse, toque ou
+  Enter. Nenhum selo de desconto volta ao cartão (home enxuta, 14/12). A Steam
+  entra na lista por preço, com a idade dela; ordem sempre pelo menor preço, nunca
+  por comissão. Uma leitura do banco por página, sem rede. Sem preço de loja de
+  até 36 h, ou sem anúncio na Steam, o preço fica como antes.
 - **Política de cookies (28/12, pedido do usuário: ver outros sites de skins e
   aplicar; `/cookies`, `tests/test_cookies.py`).** Lidos em 28/12: Skinport
   (aceitar tudo / recusar os não essenciais), CS.MONEY (gerenciar / aceitar),

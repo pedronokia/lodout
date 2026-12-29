@@ -2,6 +2,7 @@
 {% from "partials/_selo_dado.html" import selo_dado %}
 {% from "partials/_ui.html" import rotulo %}
 {% from "partials/_variacao.html" import variacao with context %}
+{% from "partials/_lojas_no_preco.html" import preco_com_lojas with context %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}" data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
@@ -41,7 +42,7 @@
 </head>
 <body>
   <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
-  {% macro linha_candidato(c, destaque=false) %}
+  {% macro linha_candidato(c, destaque=false, indice=0) %}
   <tr class="{{ "linha-destaque" if destaque else "" }}" data-nome="{{ c.name }}" data-nota="{{ c.score }}">
     <td class="celula-item" data-label="{{ t('Item') }}">
       <div class="celula-item-principal">
@@ -74,7 +75,7 @@
       <input type="text" class="input-tag-local" data-item="{{ c.name }}" placeholder="{{ t('sua nota (só neste navegador)') }}" aria-label="{{ t('Sua nota pessoal sobre {nome}, salva só neste navegador', nome=c.name_fmt) }}" maxlength="60" hidden>
     </td>
     <td class="celula-preco" data-label="{{ t('Preço') }}">
-      {{ c.price_fmt }}
+      {{ preco_com_lojas(c, 'l' ~ indice) }}
       {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" title="{% set _q = (' (' ~ (c.coletado_txt|trad) ~ ')') if c.coletado_txt else '' %}{% if c.fora_da_fonte and not c.fonte_atrasada %}{{ t('Último preço da Steam{quando}. Sem atualização por enquanto.', quando=_q) }}{% else %}{{ t('Sem preço novo na última coleta. Este é o anterior{quando}.', quando=_q) }}{% endif %}">{{ t('Preço anterior') }}</span>{% endif %}
       {% if c.tendencia in ("alta", "baixa") %}
       {% set _pct = "%.1f"|format(c.variacao_pct|abs) if c.variacao_pct is number else "" %}{% set pct_txt = ((_pct if idioma == "en" else _pct|replace(".", ",")) ~ "%") if _pct else "" %}
@@ -195,7 +196,7 @@
       {% if _arma %}<span class="cartao-item-arma"><span translate="no">{{ _arma }}</span>{% if _desgaste and _rar %} · {{ _desgaste }}{% endif %}</span>{% elif c.case_label %}<span class="cartao-item-arma">{{ c.case_label|rotulo_caixa(c.name) }}</span>{% elif _desgaste and _rar %}<span class="cartao-item-arma">{{ _desgaste }}</span>{% endif %}
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no" title="{{ c.name_fmt }}">{{ _skin }}</a>
       <div class="cartao-item-preco">
-        <span class="cartao-item-preco-valor">{{ c.price_fmt }}</span>
+        <span class="cartao-item-preco-valor">{{ preco_com_lojas(c, 'v' ~ indice) }}</span>
         {% if c.tendencia in ("alta", "baixa") %}
         {% set _pct = "%.1f"|format(c.variacao_pct|abs) if c.variacao_pct is number else "" %}{% set pct_txt = ((_pct if idioma == "en" else _pct|replace(".", ",")) ~ "%") if _pct else "" %}
         {% set verbo = t("subiu") if c.tendencia == "alta" else t("caiu") %}{% set _tend = t("Preço subiu {pct} desde a coleta anterior", pct=pct_txt) if c.tendencia == "alta" else t("Preço caiu {pct} desde a coleta anterior", pct=pct_txt) %}
@@ -741,7 +742,7 @@
     <table role="grid" class="tabela-candidatos tabela-itens">{{ colgroup_itens() }}
       <thead class="cabecalho-fixo">{{ cabecalho_tabela() }}</thead>
       <tbody>
-        {% for c in candidatos %}{{ linha_candidato(c, pagina == 1 and loop.first) }}{% endfor %}
+        {% for c in candidatos %}{{ linha_candidato(c, pagina == 1 and loop.first, loop.index0) }}{% endfor %}
         {% if itens_catalogo %}
         <tr class="linha-divisor-catalogo"><td colspan="6">{% if busca_sel and itens_catalogo|rejectattr('score', 'none')|list %}{{ t('Mais resultados. Preço parado há mais de 30 dias fica de fora.') }}{% elif busca_sel %}{{ t('Sem nota ainda. Preço parado há mais de 30 dias fica de fora.') }}{% elif itens_catalogo and itens_catalogo[0].score is not none %}{{ t('Mais itens desta categoria.') }}{% else %}{{ t('Mais itens desta categoria, ainda sem nota.') }}{% endif %}</td></tr>
         {% for c in itens_catalogo %}{{ linha_catalogo(c) }}{% endfor %}
@@ -834,5 +835,6 @@
 
   <script src="{{ static_v('app.js') }}" defer></script>
   <script src="{{ static_v('popover.js') }}" defer></script>
+  <script src="{{ static_v('ajuda.js') }}" defer></script>
 </body>
 </html>

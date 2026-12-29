@@ -1262,11 +1262,9 @@ def create_app() -> Flask:
         _marca("historico")
         _enriquecer_com_icone(candidatos_pagina)
         _marca("icones")
-        descontos_pag = _melhor_desconto_por_item(candidatos_pagina, minimo_pct=10.0)
+        _por_lojas = _lojas_por_item(candidatos_pagina, scan)
         for _c in candidatos_pagina:
-            _ml = descontos_pag.get(_c.get("name") or "")
-            if _ml:
-                _c["melhor_loja"] = _ml
+            _c["lojas"] = _por_lojas.get(_c.get("name") or "")
         intervalo_horas = float(ambiente("WORKER_INTERVAL_HORAS", _INTERVALO_HORAS_DEFAULT))
         # Banner de "dado pode estar desatualizado" -- pedido depois do
         # bloqueio real de 429 que durou horas (2026-10-25): sem isto, a
@@ -4585,6 +4583,45 @@ def _melhor_desconto_por_item(
                 }
         if melhor is not None:
             out[nome] = melhor
+    return out
+
+
+def _lojas_por_item(candidatos: "list[dict]", scan: "dict | None" = None,
+                    agora: "float | None" = None) -> "dict[str, list[dict]]":
+    """Preços da Steam e das lojas parceiras de cada item da página, do menor
+    ao maior (29/12: o preço do cartão abre esta lista). Uma leitura só do
+    banco das lojas, sem rede. Item sem preço de loja de até 36 h, ou sem
+    anúncio na Steam (o preço dela é antigo), fica de fora: nada muda nele."""
+    ativos = {p["slug"]: p for p in afiliados.ativos() if p["slug"] in _LOJAS_COM_PRECO}
+    if not ativos or not candidatos:
+        return {}
+    try:
+        lote = precos_lojas.precos_dos_itens(
+            [c["name"] for c in candidatos if c.get("name")], list(ativos), agora=agora)
+        cambio = catalogo.cambio() if lote else None
+    except Exception:
+        _logger.warning("preço das lojas (cartões): leitura falhou", exc_info=True)
+        return {}
+    if not lote or not cambio:
+        return {}
+    out: "dict[str, list[dict]]" = {}
+    for c in candidatos:
+        nome, steam = c.get("name"), c.get("price")
+        da_loja = lote.get(nome)
+        if not da_loja or not steam or steam <= 0 or _sem_anuncio(c.get("supply"), None):
+            continue
+        ts = c.get("coletado_em") or (scan or {}).get("ts")
+        linhas = [{"slug": "", "nome": "", "reais": float(steam), "preco_txt": fmt.brl(steam),
+                   "idade": scan_store.idade_txt(ts, now=agora) if ts else ""}]
+        for slug, pr in da_loja.items():
+            reais = pr["usd"] * cambio
+            linhas.append({
+                "slug": slug, "nome": ativos[slug]["nome"], "logo": ativos[slug].get("logo"),
+                "reais": reais,
+                "preco_txt": fmt.usd(pr["usd"]) if fmt.moeda_atual() == "USD" else fmt.brl(reais),
+                "pct": int(round((reais / steam - 1) * 100)),
+                "idade": scan_store.idade_txt(pr["ts"], now=agora)})
+        out[nome] = sorted(linhas, key=lambda x: x["reais"])
     return out
 
 
