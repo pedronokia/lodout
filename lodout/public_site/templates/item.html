@@ -88,12 +88,19 @@
       <div class="item-hero-topo">
         <div class="hero-content item-hero-info">
           <h1 class="titulo-item" id="titulo-principal-item" translate="no">{{ item.name_fmt|titulo_com_desgaste }}</h1>
-          {#- 29/12: a caixa diz aqui o ano em que foi lançada e, quando há
-              registro com fonte, o dia em que saiu do jogo. Logo abaixo do nome, pequeno e cinza
-              (pedido do usuário). -#}
-          {% set _sit = (item.case_label|rotulo_caixa_partes(item.name)) if item.case_label else none %}
-          {% if _sit and not _sit[0] and _sit[1] %}<p class="item-situacao-caixa">{{ _sit[1] }}{% if saiu_em %} · {{ ('saiu em ' ~ saiu_em)|trad }}{% endif %}</p>{% endif %}
-          {% if _rar_txt %}
+          {#- 29/12 (pedido do usuário): na página da própria caixa, uma ficha
+              curta com um dado por coluna. O dia da saída só aparece quando
+              há registro com fonte. -#}
+          {% set _ficha = item.case_label|ficha_da_caixa(item.name) %}
+          {% if _ficha %}
+          {% set _nivel = item.raridade_classe|raridade_curta(item.name) if item.raridade_classe else "" %}
+          <dl class="caixa-ficha">
+            {% if _nivel %}<div><dt>{{ t('Nível') }}</dt><dd><span class="caixa-ficha-cor" aria-hidden="true"></span>{{ _nivel }}</dd></div>{% endif %}
+            <div><dt>{{ t('Situação') }}</dt><dd>{{ _ficha.situacao }}</dd></div>
+            {% if _ficha.ano %}<div><dt>{{ t('Lançamento') }}</dt><dd>{{ _ficha.ano }}</dd></div>{% endif %}
+            {% if saiu_em %}<div><dt>{{ t('Saiu do jogo') }}</dt><dd>{{ saiu_em }}</dd></div>{% endif %}
+          </dl>
+          {% elif _rar_txt %}
           <p class="hero-subtitle item-raridade-escrita"><span class="item-raridade-rotulo">{{ t('Raridade') }}</span> {{ _rar_txt }}</p>
           {% endif %}
           {% if origem and (origem.caixas or origem.colecoes) %}
@@ -203,9 +210,15 @@
         </div>
         {% else %}
         <div class="card card-caixa">
-          <span class="card-valor card-valor-texto">{% if origem and origem.caixas|length > 1 %}<a href="#origem-do-item">{{ tn('{n} caixa', '{n} caixas', origem.caixas|length) }}</a>{% else %}{{ item.case_label|rotulo_caixa(item.name) or "—" }}{% endif %}</span>
+          {% if _ficha and tempo_aposentadoria %}
+          {#- A situação já está na ficha, no alto: aqui, só o tempo. -#}
+          <span class="card-valor card-valor-texto">{{ tempo_aposentadoria|trad }}</span>
+          <span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-caixa-descontinuada">{{ t('Fora do jogo há') }}</a></span>
+          {% else %}
+          <span class="card-valor card-valor-texto">{% if origem and origem.caixas|length > 1 %}<a href="#origem-do-item">{{ tn('{n} caixa', '{n} caixas', origem.caixas|length) }}</a>{% else %}{{ _ficha.situacao if _ficha else (item.case_label|rotulo_caixa(item.name) or "—") }}{% endif %}</span>
           <span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-caixa-descontinuada">{{ t('Caixa/Cápsula') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a></span>
           {% if tempo_aposentadoria %}<span class="card-sub">{{ t('Fora do jogo há') }} {{ tempo_aposentadoria|trad }}</span>{% elif itens_da_caixa %}<span class="card-sub">{{ tn('{n} item desta caixa no Lodout', '{n} itens desta caixa no Lodout', itens_da_caixa) }}</span>{% endif %}
+          {% endif %}
         </div>
         {% endif %}
 

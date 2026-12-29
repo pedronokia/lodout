@@ -799,6 +799,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["raridade_curta"] = raridade.raridade_curta
     app.jinja_env.filters["raridade_titulo_exibido"] = raridade.raridade_titulo_exibido
     app.jinja_env.filters["raridade_basico"] = raridade.raridade_cinza_basico
+    app.jinja_env.filters["ficha_da_caixa"] = _ficha_da_caixa
     app.jinja_env.filters["rotulo_caixa_partes"] = _rotulo_caixa_partes
     app.jinja_env.filters["nota_anel"] = _nota_anel
     app.jinja_env.filters["risco_nivel"] = _risco_nivel
@@ -4285,6 +4286,29 @@ _STATUS_PT = {
 _SAIDA_REGISTRADA = re.compile(r"aposentada em \d{2}/\d{2}/\d{4}", re.I)
 
 
+def _situacao_e_ano(nome: str, resto: str) -> "tuple[str, str]":
+    """("Descontinuada", "2015"): a situação da caixa e o ano de lançamento."""
+    status, _, ano = resto.rstrip(")").partition(", ")
+    status = status.strip()
+    if _SAIDA_REGISTRADA.fullmatch(status):
+        status = "descontinuada"
+        ano = str(cases.case_status(nome).get("year") or "")
+    status_pt = _STATUS_PT.get(status.lower(), status[:1].upper() + status[1:])
+    return i18n.traduzir(status_pt), ano
+
+
+def _ficha_da_caixa(case_label: "str | None",
+                    item_name: "str | None" = None) -> "dict | None":
+    """{situacao, ano} quando o item É a própria caixa ou cápsula (29/12,
+    pedido do usuário): a página dela mostra uma ficha com um dado por
+    coluna, no lugar da frase corrida."""
+    nome, _sep, resto = (case_label or "").partition(" (")
+    if not resto or nome != item_name:
+        return None
+    situacao, ano = _situacao_e_ano(nome, resto)
+    return {"situacao": situacao, "ano": ano} if situacao else None
+
+
 def _situacao_da_caixa(nome: str, resto: str) -> str:
     """"Descontinuada · lançada em 2015", no mesmo formato para toda caixa.
 
@@ -4292,13 +4316,7 @@ def _situacao_da_caixa(nome: str, resto: str) -> str:
     dizia que a caixa saiu do jogo em 2015. E a que tem data de saída
     registrada aparecia em outro formato ("Aposentada em 11/03/2026"); o dia
     da saída fica na página do item."""
-    status, _, ano = resto.rstrip(")").partition(", ")
-    status = status.strip()
-    if _SAIDA_REGISTRADA.fullmatch(status):
-        status = "descontinuada"
-        ano = str(cases.case_status(nome).get("year") or "")
-    status_pt = _STATUS_PT.get(status.lower(), status[:1].upper() + status[1:])
-    texto = i18n.traduzir(status_pt)
+    texto, ano = _situacao_e_ano(nome, resto)
     return f"{texto} · {i18n.t('lançada em {ano}', ano=ano)}" if (texto and ano) else texto
 
 

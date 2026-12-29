@@ -1226,41 +1226,66 @@ def test_index_paginacao_numerada_some_com_1_pagina_so(
     assert "paginacao-numeros" not in body
 
 
-def test_index_nao_mostra_situacao_da_caixa(client, monkeypatch, tmp_path):
-    resultados = [
-        {"name": "Caixa Velha", "score": 80, "price": 1.0,
-         "case_label": "Alguma Caixa (descontinuada, 2018)",
-         "pump_risk": {"level": "low"}, "breakdown": []},
-    ]
-    _salva_scan(tmp_path, monkeypatch, resultados)
-    # 29/12 (pedido do usuário): a situação da caixa saiu da página inicial
-    # (lista e cartões) e fica só na página do item.
-    for url in ("/?ver=lista", "/"):
-        body = client.get(url).data.decode("utf-8")
-        assert "lançada em" not in body
-        assert "selo-descontinuada" not in body
-
-
-def test_index_aposentada_com_data_so_na_pagina_do_item(
-        client, monkeypatch, tmp_path):
-    """A caixa com data de saída registrada (retirements.py) segue a mesma
-    regra: nada na página inicial, tudo na página do item (29/12)."""
+def test_index_situacao_da_caixa_abaixo_do_nome(client, monkeypatch, tmp_path):
+    """29/12 (pedido do usuário): na home, a situação da caixa vem abaixo do
+    nome, pequena e cinza, no mesmo formato para toda caixa. A data exata da
+    saída (retirements.py) fica na página dela."""
     resultados = [
         {"name": "Gallery Case", "score": 80, "price": 1.0,
          "case_label": "Gallery Case (aposentada em 01/10/2025)",
          "case_retired_at": "2025-10-01",
          "pump_risk": {"level": "low"}, "breakdown": []},
+        {"name": "Shadow Case", "score": 70, "price": 1.0,
+         "case_label": "Shadow Case (descontinuada, 2015)",
+         "pump_risk": {"level": "low"}, "breakdown": []},
+        {"name": "AK-47 | Redline (Field-Tested)", "score": 69, "price": 170.0,
+         "case_label": "Operation Phoenix Weapon Case (descontinuada, 2014)",
+         "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    for url in ("/?ver=lista", "/"):
+    for url, classe in (("/", "cartao-item-situacao"),
+                        ("/?ver=lista", "caixa-situacao-lista")):
         body = client.get(url).data.decode("utf-8")
-        assert "lançada em" not in body and "posentada em" not in body
-    item = client.get("/item/Gallery Case").data.decode("utf-8")
-    assert "Descontinuada · lançada em 2024" in item
-    assert "saiu em 01/10/2025" in item
-    # Logo abaixo do nome e antes da raridade (29/12, pedido do usuário).
-    assert item.index("</h1>") < item.index('class="item-situacao-caixa"')
-    assert item.index('class="item-situacao-caixa"') < item.index("Descontinuada · lançada em 2024")
+        for ano in (2024, 2015):
+            assert (f'<span class="{classe}">Descontinuada · lançada em {ano}'
+                    "</span>") in body
+        if url == "/":
+            vitrine = body[body.index('<ul class="grade-cards"'):]
+            assert (vitrine.index('class="cartao-item-nome"')
+                    < vitrine.index('class="cartao-item-situacao"')
+                    < vitrine.index('class="cartao-item-preco"'))
+        # Só na própria caixa: a skin não ganha a situação da caixa dela.
+        assert "lançada em 2014" not in body
+        assert "posentada em" not in body
+        assert "selo-descontinuada" not in body
+
+
+def test_pagina_da_caixa_tem_ficha_curta(client, monkeypatch, tmp_path):
+    """29/12 (pedido do usuário: a frase corrida estava genérica): um dado por
+    coluna. Sem registro com fonte, não há coluna de saída."""
+    import re as _re
+    resultados = [
+        {"name": "Gallery Case", "score": 80, "price": 1.0,
+         "case_label": "Gallery Case (aposentada em 01/10/2025)",
+         "case_retired_at": "2025-10-01",
+         "pump_risk": {"level": "low"}, "breakdown": []},
+        {"name": "Shadow Case", "score": 70, "price": 1.0,
+         "case_label": "Shadow Case (descontinuada, 2015)",
+         "pump_risk": {"level": "low"}, "breakdown": []},
+    ]
+    _salva_scan(tmp_path, monkeypatch, resultados)
+
+    def ficha(nome):
+        body = client.get(f"/item/{nome}").data.decode("utf-8")
+        bloco = body[body.index('<dl class="caixa-ficha">'):]
+        bloco = bloco[:bloco.index("</dl>")]
+        return dict(_re.findall(r"<dt>([^<]+)</dt><dd>([^<]+)</dd>", bloco))
+
+    assert ficha("Gallery Case") == {
+        "Situação": "Descontinuada", "Lançamento": "2024",
+        "Saiu do jogo": "01/10/2025"}
+    assert ficha("Shadow Case") == {
+        "Situação": "Descontinuada", "Lançamento": "2015"}
 
 
 def test_index_mostra_contagem_por_categoria(client, monkeypatch, tmp_path):
@@ -3919,7 +3944,7 @@ def test_item_detail_mostra_tempo_de_aposentadoria(client, monkeypatch, tmp_path
     _salva_scan(tmp_path, monkeypatch, resultados)
     resp = client.get("/item/Chroma 2 Case")
     corpo = resp.data.decode("utf-8")
-    assert "Fora do jogo há" in corpo and "saiu em 01/01/2020" in corpo
+    assert "Fora do jogo há" in corpo and "<dd>01/01/2020</dd>" in corpo
     # Vírgula decimal (auditoria técnica 29/11: saía "6.9 anos").
     import re as _re
     assert _re.search(r"\d+,\d anos", corpo) and not _re.search(r"\d+\.\d anos", corpo)
@@ -5298,7 +5323,7 @@ def test_index_traduz_caixa_igual_coluna_item(client, monkeypatch, tmp_path):
     body = client.get("/?ver=lista").data.decode("utf-8")
 
     assert "Caixa de Armas do CS:GO" in body
-    # 29/12 (pedido do usuário): a situação e o ano ficam na página do item.
+    # 29/12: na skin, só o nome da caixa, sem a situação dela.
     assert 'title="Caixa de Armas do CS:GO"' in body
     assert "lançada em" not in body
     assert "<title>Lodout</title>" in body
@@ -5337,8 +5362,8 @@ def test_coluna_caixa_nao_repete_nome_da_propria_capsula(
     ])
     body = client.get("/?ver=lista").data.decode("utf-8")
 
-    assert "lançada em" not in body
-    assert "O item é a própria caixa ou cápsula" in body
+    assert '<span class="caixa-situacao-lista">Descontinuada · lançada em 2024</span>' in body
+    assert "lançada em 2014" not in body
     assert f">{nome} (descontinuada" not in body
     assert "Operação Fênix" in body
     assert 'title="Caixa de Armas da Operação Fênix"' in body

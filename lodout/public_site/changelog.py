@@ -12,7 +12,7 @@ ENTRADAS = [
         "titulo": "Preços das lojas mais claros",
         "itens": [
             "Cartões das skins e caixas redesenhados: imagem mais nítida, nome e preço em destaque, e os alertas agora são escritos por extenso, no lugar do “!”.",
-            "Caixas: todas dizem agora se saíram do jogo e em que ano foram lançadas, no mesmo formato. Antes, o ano ao lado de “Descontinuada” parecia ser o da saída. A informação saiu da página inicial e fica na página de cada caixa.",
+            "Caixas: todas dizem agora se saíram do jogo e em que ano foram lançadas, no mesmo formato. Antes, o ano ao lado de “Descontinuada” parecia ser o da saída. Na página inicial, isso fica em letra pequena, abaixo do nome; na página da caixa, numa ficha curta.",
             "Topo mais leve: letras menores e finas, no estilo do site da Apple.",
             "Leitura mais fácil: títulos, textos, nomes de skin e números agora têm letras diferentes, e só o que importa mais fica claro; o resto do texto é cinza.",
             "Ranking: o período aparece só no botão do topo. A variação do preço agora segue o período escolhido (antes era sempre de 7 dias), e a data da média foi para “Como a média é feita”.",
@@ -33,7 +33,7 @@ ENTRADAS = [
         "titulo_en": "Clearer store prices",
         "itens_en": [
             "Skin and case cards redesigned: sharper images, name and price stand out, and alerts are now written out instead of a “!”.",
-            "Cases: every one now says whether it left the game and the year it was released, in the same format. Before, the year next to “Discontinued” looked like the year it left. It is no longer on the home page; it stays on each case’s page.",
+            "Cases: every one now says whether it left the game and the year it was released, in the same format. Before, the year next to “Discontinued” looked like the year it left. On the home page it sits below the name, in small print; on the case’s page, in a short fact strip.",
             "Lighter top bar: smaller, thinner letters, in the style of Apple’s site.",
             "Easier reading: titles, text, skin names and numbers now have different lettering, and only what matters most is bright; the rest of the text is grey.",
             "Ranking: the period shows only in the button at the top. The price change now follows the period you choose (it was always 7 days), and the date of the average moved to “How the average is made”.",

@@ -102,10 +102,10 @@
       {{ selo_dado(c, 'lista') }}
     </td>
     <td data-label="{{ t('Caixa/Cápsula') }}">
-      {#- 29/12 (pedido do usuário): só o nome da caixa. A situação e o ano
-          ficam na página do item. -#}
-      {% set caixa_nome = (c.case_label|rotulo_caixa_partes(c.name))[0] if c.case_label else "" %}
-      {% if caixa_nome %}<span class="texto-caixa" title="{{ caixa_nome }}">{{ caixa_nome }}</span>{% elif c.case_label %}<span class="texto-sem-dado" aria-label="{{ t('O item é a própria caixa ou cápsula') }}">—</span>{% else %}<span class="texto-sem-dado" aria-label="{{ t('Sem caixa ou cápsula registrada') }}">—</span>{% endif %}
+      {#- 29/12 (pedido do usuário): nas skins, só o nome da caixa; na
+          própria caixa, a situação dela, pequena e cinza. -#}
+      {% set caixa_nome, caixa_sit = c.case_label|rotulo_caixa_partes(c.name) %}
+      {% if caixa_nome %}<span class="texto-caixa" title="{{ caixa_nome }}">{{ caixa_nome }}</span>{% elif caixa_sit %}<span class="caixa-situacao-lista">{{ caixa_sit }}</span>{% else %}<span class="texto-sem-dado" aria-label="{{ t('Sem caixa ou cápsula registrada') }}">—</span>{% endif %}
     </td>
     <td data-label="{{ t('Por quê') }}">
       {# O resumo (texto-motivo) já mostra c.reasons[0] -- repeti-lo
@@ -190,9 +190,11 @@
     <div class="cartao-item-corpo">
       {#- 22/12: o selo de cima é sempre a raridade (categoria); o desgaste
           fica aqui, ao lado da arma, nunca no lugar da categoria.
-          29/12: "Descontinuada · lançada em..." só na página do item. -#}
+          29/12: a situação da caixa vem ABAIXO do nome, menor e cinza. -#}
       {% if _arma %}<span class="cartao-item-arma"><span translate="no">{{ _arma }}</span>{% if _desgaste and _rar %} · {{ _desgaste }}{% endif %}</span>{% elif _desgaste and _rar %}<span class="cartao-item-arma">{{ _desgaste }}</span>{% endif %}
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no" title="{{ c.name_fmt }}">{{ _skin }}</a>
+      {% set _de_qual, _sit = c.case_label|rotulo_caixa_partes(c.name) %}
+      {% if _sit and not _de_qual %}<span class="cartao-item-situacao">{{ _sit }}</span>{% endif %}
       <div class="cartao-item-preco">
         <span class="cartao-item-preco-valor">{{ preco_com_lojas(c, 'v' ~ indice) }}</span>
         {% if c.tendencia in ("alta", "baixa") %}
@@ -293,9 +295,11 @@
     <div class="cartao-item-corpo">
       {#- 22/12: o selo de cima é sempre a raridade (categoria); o desgaste
           fica aqui, ao lado da arma, nunca no lugar da categoria.
-          29/12: "Descontinuada · lançada em..." só na página do item. -#}
+          29/12: a situação da caixa vem ABAIXO do nome, menor e cinza. -#}
       {% if _arma %}<span class="cartao-item-arma"><span translate="no">{{ _arma }}</span>{% if _desgaste and _rar %} · {{ _desgaste }}{% endif %}</span>{% elif _desgaste and _rar %}<span class="cartao-item-arma">{{ _desgaste }}</span>{% endif %}
       <a class="cartao-item-nome" href="{{ url_for('item_detail', name=c.name) }}" translate="no" title="{{ c.name_fmt }}">{{ _skin }}</a>
+      {% set _de_qual, _sit = c.case_label|rotulo_caixa_partes(c.name) %}
+      {% if _sit and not _de_qual %}<span class="cartao-item-situacao">{{ _sit }}</span>{% endif %}
       <div class="cartao-item-preco">
         <span class="cartao-item-preco-valor">{{ c.price_fmt }}</span>
       </div>

@@ -966,8 +966,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   (a de 192 era esticada). O destaque da home diz só "Maior nota".
 - **Ano da caixa é o de LANÇAMENTO (29/12; `server._situacao_da_caixa`).** `cases.py` guarda
   o ano em que ela foi lançada: "Descontinuada · 2015" dizia que saiu do jogo em 2015.
-  Fora da home desde 29/12 (pedido do usuário): a situação e o ano ficam na página do item,
-  logo abaixo do nome, em letra pequena e cinza (`.item-situacao-caixa`).
+  Na home (29/12, pedido do usuário) ela vem ABAIXO do nome, em letra pequena e cinza
+  (`.cartao-item-situacao`), nunca acima nem com destaque. Na página da caixa, no lugar da
+  frase corrida ("genérica"), uma ficha com um dado por coluna: nível, situação, lançamento
+  e, com registro, a saída (`_ficha_da_caixa`, `.caixa-ficha`); não repita ali embaixo.
   Toda caixa: "Descontinuada · lançada em 2015". O dia da saída (`retirements.py`, só com
   fonte) fica na página do item.
 - **Período do Ranking dito uma vez (29/12, pedido do usuário: "está muito redundante").**
