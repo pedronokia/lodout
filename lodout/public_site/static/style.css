@@ -40352,7 +40352,10 @@ html body main.pagina-item:not(#_):not(#_):not(#_):not(#_) {
   & .item-faixa-periodo { display: flex; align-items: center; justify-content: flex-start; gap: 0 5px; margin-bottom: 6px; font-size: var(--fs-xs); }
   & .item-faixa-periodo > .ajuda-botao { min-height: 24px; margin: 0; padding-block: 0; font-size: var(--fs-xs); line-height: 24px; }
 }
-html body .caixas-periodo:not(#_):not(#_):not(#_):not(#_) { margin: 0 0 4px; color: var(--text-muted); font-size: var(--fs-xs); text-align: right; }
+html body .caixas-periodo:not(#_):not(#_):not(#_):not(#_) {
+  max-width: none; margin: 0 0 4px; padding-right: 78px; color: var(--text-muted); font-size: var(--fs-xs); text-align: right;
+  @media screen and (max-width: 640px) { padding-right: 0; text-align: left; }
+}
 
 /* 53. Item: perguntas, nas mesmas gavetas das ferramentas (29/12). */
 html body main.pagina-item:not(#_):not(#_):not(#_):not(#_) {
