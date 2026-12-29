@@ -40573,14 +40573,14 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
    nome, menor e mais cinza que ele. Na página da caixa: uma ficha curta, um
    dado por coluna, no lugar da frase corrida. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
-  & :is(.cartao-item-situacao, .caixa-situacao-lista) { color: var(--cor-apoio); font-family: var(--font-sans); font-size: 0.6875rem; font-weight: 400; line-height: 1.4; }
+  & :is(.cartao-item-situacao, .caixa-situacao-lista) { color: var(--cor-apoio); font-family: var(--font-sans); font-size: var(--fs-2xs); font-weight: 400; line-height: 1.4; }
   & .cartao-item-situacao { display: block; margin-top: 2px; }
   & .cartao-item-nome:has(+ .cartao-item-situacao) { min-height: 0; }
   & .caixa-ficha { display: flex; flex-wrap: wrap; gap: 12px 0; margin: 12px 0 8px; }
   & .caixa-ficha > div { display: grid; gap: 3px; padding-inline: 16px; border-left: 1px solid var(--fio); }
   & .caixa-ficha > div:first-child { padding-left: 0; border-left: 0; }
   & .caixa-ficha > div:last-child { padding-right: 0; }
-  & .caixa-ficha dt { margin: 0; color: var(--cor-apoio); font-family: var(--font-sans); font-size: 0.6875rem; font-weight: 500; line-height: 1.3; }
+  & .caixa-ficha dt { margin: 0; color: var(--cor-apoio); font-family: var(--font-sans); font-size: var(--fs-2xs); font-weight: 500; line-height: 1.3; }
   & .caixa-ficha dd { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--cor-leitura); font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: 600; line-height: 1.3; white-space: nowrap; }
   & .caixa-ficha-cor { width: 7px; height: 7px; border-radius: 50%; background: var(--rar-cor, var(--text-muted)); }
 }
