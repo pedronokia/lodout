@@ -36,6 +36,9 @@
 #   simular-fila-externa -> (25/12) só leitura: imprime a última coleta
 #             (nota, fatores, preço) compactada, para a conta ser feita FORA
 #             da VM por scripts/simular_fila_externa.py.
+#   exportar-listagens -> (29/12) só leitura, sem rede: imprime compactado o
+#             preço, a fila e as vendas guardados, para comparar FORA da VM
+#             com scripts/comparar_steamdata.py.
 #   simular-encomenda -> (28/12) só leitura: por que valor uma encomenda teria
 #     sido atendida e quanto sobraria, com as vendas guardadas
 #   simular-mercado -> (26/12) só leitura: a conta da página Mercado com o
@@ -100,7 +103,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, exportar-listagens, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda]
         required: true
 
 permissions:
@@ -330,6 +333,19 @@ jobs:
                 print(dict(collections.Counter((x['tipo'], tipo.get(x['nome'])) for x in s)))
                 for x in s[:25]: print('  ', x, tipo.get(x['nome']))
                 print('banco KB', os.path.getsize(m._arq()) // 1024, '| pico MB', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024)
+            "
+              exit 0
+            fi
+            if [ "$ACAO" = "exportar-listagens" ]; then
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
+              if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
+              sudo docker exec -u lodout "$W" nice -n 19 python -c "
+            import base64, gzip, json, time
+            from lodout import fonte_csmarket as f
+            L = {n: {k: x.get(k) for k in ('ask', 'bid', 'encomendas', 'anuncios', 'vendas_24h', 'disponivel', 'ts', 'busca_ts')} for n, x in f._carregar_listagens().items() if isinstance(x, dict)}
+            print('listagens', len(L), '| fonte_parada', f._ler_estado().get('fonte_parada'))
+            t = base64.b64encode(gzip.compress(json.dumps({'ts': time.time(), 'listagens': L}).encode(), 9)).decode()
+            for i in range(0, len(t), 4000): print('EXPORTA ' + t[i:i + 4000])
             "
               exit 0
             fi

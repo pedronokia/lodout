@@ -17,13 +17,35 @@ on:
       modo:
         description: "csmarket = teste original; lojas = preços das lojas parceiras (07/12); logos = logotipos oficiais das lojas parceiras"
         type: choice
-        options: [csmarket, lojas, logos, cotacoes, steamwebapi, pricempire, steamapis]
+        options: [csmarket, lojas, logos, cotacoes, steamwebapi, pricempire, steamapis, steamdata]
         default: csmarket
 
 permissions:
   contents: read
 
 jobs:
+  steamdata:
+    # 29/12: teste da Steam Data API (plano grátis, segredo STEAMDATAAPI_KEY).
+    # Duas consultas por rodada, no máximo 1 rodada por dia: o grátis dá 20 em
+    # lote e 20 por item no mês. Nada chega ao site nem à VM.
+    if: inputs.modo == 'steamdata'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Baixar a planilha do jogo e medir a idade
+        env:
+          STEAMDATAAPI_KEY: ${{ secrets.STEAMDATAAPI_KEY }}
+        run: python3 scripts/comparar_steamdata.py baixar planilha.json.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steamdata-planilha
+          path: planilha.json.gz
+          if-no-files-found: ignore
+          retention-days: 2
+
   steamapis:
     # 25/12: teste da SteamApis (plano grátis, segredo STEAMAPIS_KEY). Duas
     # consultas: a conta (só plano e cobrança extra) e a lista do jogo. A

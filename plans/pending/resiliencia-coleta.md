@@ -765,3 +765,15 @@ vendas por dia até 24/08/2026, licença indefinida) só serviria para estudo.
 **Proposta:** testar a Steam Data API grátis em modo só leitura, 1 lote por dia, e
 comparar com a nossa coleta até a próxima parada. Se parar junto, testar o Steam
 API Hub. Nota, pesos e ordem não mudam; ligar como reserva precisa de novo ok.
+
+### Teste da Steam Data API: preparado em 29/12 (ok do usuário; só leitura)
+
+1. O usuário cria a conta grátis e salva a chave no segredo `STEAMDATAAPI_KEY`.
+2. `teste-csmarketapi` -> `steamdata` no branch, 1x por dia (20 por mês).
+3. `manutencao-vm` -> `exportar-listagens` no branch (sem rede, sem gravar).
+4. `python scripts/comparar_steamdata.py comparar planilha.json.gz log.txt`.
+
+Serve de reserva se: traz preço, encomenda e vendas de menos de 24 h em 90% dos
+nossos itens; menor anúncio a até 10% do nosso em 90% dos pares de hora próxima;
+e, na próxima parada da nossa fonte, continuar com dado novo. `mesma_leitura`
+alto = provável origem comum. Ligar no site precisa de novo ok.
