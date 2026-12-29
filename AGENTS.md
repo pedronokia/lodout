@@ -953,6 +953,13 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   o período como explicação. Um preço por dia, os mesmos pontos do gráfico. Se o
   histórico guardado começa depois do período pedido, o texto é "desde 13/11", e
   nunca "90 dias". Só exibição: não entra na nota.
+- **Perguntas do item (29/12, plano do usuário; `partials/_perguntas_item.html`,
+  seção "53." do `style.css`, `tests/test_perguntas_item.py`).** Até seis, fechadas,
+  só na página do item com nota, com os mesmos números da página; sem dado, a
+  pergunta some. "Variou pouco" quando o maior preço passa do menor em menos de 5%.
+  Sem `FAQPage` no JSON-LD: o Google parou de mostrar esse destaque em maio de 2026
+  (lido em 29/12). Não há pergunta de Pix: falta fonte oficial de cada loja. Espera de
+  7 dias: ajuda da Steam 451E-96B3-D194-50FC e 365F-4BEE-2AE2-7BDD, lidas em 29/12.
 - **O que o Lodout nunca faz (29/12, plano do usuário; `/sobre#nunca-faz`,
   `tests/test_identidade.py`).** Substitui a lista "O que não é". Cinco frases, só
   com o que o código cumpre: mudou o produto (vender, guardar item, pedir chave)?

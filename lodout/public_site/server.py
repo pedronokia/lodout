@@ -1570,6 +1570,10 @@ def create_app() -> Flask:
             "preco_max_fmt": fmt.brl(max(precos_h)) if precos_h else None,
             "preco_var_pct": preco_var_pct,
             "faixa_x": _posicao_na_faixa(item.get("price"), precos_h),
+            # Quanto o maior preço passa do menor, em %: abaixo de 5%, as
+            # perguntas do item dizem "variou pouco" (29/12).
+            "faixa_pct": ((max(precos_h) / min(precos_h) - 1) * 100
+                          if precos_h and min(precos_h) > 0 else 0.0),
             "nota_min": min(notas_h) if notas_h else None,
             "nota_max": max(notas_h) if notas_h else None,
             "nota_delta": nota_delta,
@@ -1623,6 +1627,7 @@ def create_app() -> Flask:
             caixa_conteudo=caixa_conteudo.conteudo(name),
             preco_max_hist_fmt=preco_max_hist_fmt,
             outros_desgastes=outros_desgastes,
+            desgastes_extremos=_desgastes_extremos(outros_desgastes),
             tabela_desgastes=tabela_desgastes,
             itens_parecidos=_itens_parecidos(scan, item),
             origem=_origem_com_links(scan, name),
@@ -1642,6 +1647,8 @@ def create_app() -> Flask:
                           if item.get("price") else None),
             sobra_hoje=(fmt.reais(encomenda.liquido(item["price"])).replace(" ", "\u00a0")
                         if item.get("price") else None),
+            # Em reais, como a sobra e o empate (29/12, perguntas do item).
+            preco_reais_txt=fmt.reais(item["price"]) if item.get("price") else None,
             preco_empate_encomenda=(
                 fmt.reais(portfolio.break_even_price(fila_encomenda["maior"]))
                 if (isinstance(fila_encomenda, dict)
@@ -6212,6 +6219,7 @@ def _outros_desgastes_da_skin(scan: "dict | None", name: str) -> list[dict]:
                 "name": cand_nome,
                 "desgaste": rotulo,
                 "price_fmt": fmt.brl(preco) if preco is not None else "—",
+                "preco": preco,
                 "score": int(r["score"]) if r.get("score") is not None else None,
                 "atual": cand_nome == name,
             })
@@ -6223,10 +6231,27 @@ def _outros_desgastes_da_skin(scan: "dict | None", name: str) -> list[dict]:
                 "name": cand_nome,
                 "desgaste": rotulo,
                 "price_fmt": cartao.get("price_fmt") or "—",
+                "preco": cartao.get("price"),
                 "score": None,
                 "atual": cand_nome == name,
             })
     return variantes if len(variantes) >= 2 else []
+
+
+def _desgastes_extremos(variantes: "list[dict] | None") -> "dict | None":
+    """O desgaste mais barato e o mais caro da skin (29/12, perguntas do
+    item). None com menos de dois preços ou diferença que some no
+    arredondamento ("1,0 vezes o preço" não diz nada)."""
+    com = [v for v in variantes or [] if v.get("preco")]
+    if len(com) < 2:
+        return None
+    menor, maior = min(com, key=lambda v: v["preco"]), max(com, key=lambda v: v["preco"])
+    vezes = round(maior["preco"] / menor["preco"], 1)
+    if vezes < 1.1:
+        return None
+    txt = f"{vezes:.1f}" if vezes < 10 else f"{vezes:.0f}"
+    return {"menor": menor, "maior": maior,
+            "vezes_txt": txt if i18n.ingles() else txt.replace(".", ",")}
 
 
 

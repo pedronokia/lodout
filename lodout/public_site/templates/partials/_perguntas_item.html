@@ -1,0 +1,69 @@
+{#- Perguntas do item (29/12, plano do usuário; tests/test_perguntas_item.py).
+    Cada resposta sai dos mesmos números da página, e a pergunta sem dado não
+    aparece. Sem FAQPage no JSON-LD: o Google deixou de mostrar esse destaque em
+    maio de 2026 (developers.google.com/search/updates, lido em 29/12).
+    Espera de 7 dias: ajuda oficial da Steam 451E-96B3-D194-50FC (compra no
+    Mercado: até a data que aparece no inventário) e 365F-4BEE-2AE2-7BDD (troca
+    de Counter-Strike 2: 7 dias), lidas em 29/12. -#}
+{% macro pergunta(titulo) %}
+<details class="item-gaveta item-pergunta">
+  <summary class="item-gaveta-titulo">{{ titulo }}</summary>
+  <div class="item-gaveta-corpo">{{ caller() }}</div>
+</details>
+{% endmacro %}
+{% set _h = hist_resumo or {} %}
+<section class="item-perguntas" id="perguntas" aria-labelledby="titulo-perguntas">
+  <h2 class="secao-titulo" id="titulo-perguntas">{{ t('Perguntas sobre este item') }}</h2>
+  <div class="item-gavetas">
+    {% if item.price %}
+    {% call pergunta(t('Quanto custa {nome}?', nome=item.name_fmt)) %}
+      {% if sem_anuncio %}
+      <p>{{ t('Agora não há anúncio na Steam. O último preço que vimos lá foi {preco}.', preco=item.price_fmt) }}</p>
+      {% elif preco_quando %}
+      <p>{{ t('Na Steam, o menor anúncio era {preco} em {quando}.', preco=item.price_fmt, quando=preco_quando) }}</p>
+      {% else %}
+      <p>{{ t('Na Steam, o menor anúncio visto na última coleta era {preco}.', preco=item.price_fmt) }}</p>
+      {% endif %}
+      {% if loja_barata %}<p>{{ t('Nas lojas parceiras, o menor preço é {preco}, na {loja}, visto {quando}.', preco=loja_barata.preco_txt, loja=loja_barata.nome, quando=loja_barata.preco_idade|trad) }}</p>{% endif %}
+    {% endcall %}
+    {% endif %}
+
+    {% if _h.faixa_x is not none and _h.faixa_x is defined and _h.preco_min_dia and not sem_anuncio %}
+    {% call pergunta(t('O preço de hoje está alto ou baixo?')) %}
+      {% set _onde = t('Variou pouco') if _h.faixa_pct < 5 else (t('Perto do menor') if _h.faixa_x <= 25 else (t('Perto do maior') if _h.faixa_x >= 75 else t('No meio'))) %}
+      <p>{% if _h.preco_desde %}{{ t('{onde}, comparando com os preços desde {data}: o menor foi {a}, em {da}, e o maior foi {b}, em {db}.', onde=_onde, data=_h.preco_desde, a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}{% else %}{{ t('{onde}, comparando com os preços dos últimos {n} dias: o menor foi {a}, em {da}, e o maior foi {b}, em {db}.', onde=_onde, n=periodo_hist, a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}{% endif %}</p>
+      <p>{{ t('É o que já aconteceu; não é previsão.') }}</p>
+    {% endcall %}
+    {% endif %}
+
+    {% if sobra_hoje and preco_empate and not sem_anuncio %}
+    {% call pergunta(t('Quanto sobra se eu vender na Steam?')) %}
+      <p>{{ t('Vendendo por {preco}, sobram cerca de {sobra}, já sem a taxa de {n}%. O dinheiro fica como saldo da Steam.', preco=preco_reais_txt, sobra=sobra_hoje, n=taxa_steam_pct|string|trad) }}</p>
+      <p>{{ t('Quem compra hoje por esse preço só empata se vender por {empate} ou mais.', empate=preco_empate) }}</p>
+    {% endcall %}
+    {% endif %}
+
+    {% call pergunta(t('Posso revender logo depois de comprar?')) %}
+      <p>{{ t('Não. O item comprado no Mercado da Steam fica cerca de 7 dias sem poder ser vendido nem trocado. A data certa aparece no seu inventário.') }}</p>
+      <p>{{ t('O item recebido em troca também fica protegido por 7 dias.') }}</p>
+    {% endcall %}
+
+    {% if desgastes_extremos %}
+    {% set _d = desgastes_extremos %}
+    {% call pergunta(t('Quanto o desgaste muda o preço?')) %}
+      <p>{{ t('A opção mais barata é {a}, por {pa}. A mais cara é {b}, por {pb}: {vezes} vezes o preço.', a=_d.menor.desgaste, pa=_d.menor.price_fmt, b=_d.maior.desgaste, pb=_d.maior.price_fmt, vezes=_d.vezes_txt) }}</p>
+      <p>{{ t('Cada preço pode ser de um dia diferente.') }}</p>
+    {% endcall %}
+    {% endif %}
+
+    {#- Sem repetir os motivos: eles já estão no "Por quê" da página. -#}
+    {% if item.breakdown %}
+    {% set _mais = item.breakdown|selectattr('delta', 'defined')|selectattr('delta', 'ge', 0.5)|list|length %}
+    {% set _menos = item.breakdown|selectattr('delta', 'defined')|selectattr('delta', 'le', -0.5)|list|length %}
+    {% call pergunta(t('Por que a nota é {n}?', n=item.score)) %}
+      <p>{{ t('Todo item começa em 50. Hoje, fatores que somaram pontos: {a}. Que tiraram: {b}.', a=_mais, b=_menos) }} <a href="#por-que">{{ t('Ver cada um') }}</a></p>
+      <p>{{ t('A nota descreve os dados de hoje; não é previsão.') }} <a href="{{ url_for('metodo') }}">{{ t('Como a nota é calculada') }}</a></p>
+    {% endcall %}
+    {% endif %}
+  </div>
+</section>

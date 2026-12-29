@@ -469,6 +469,8 @@
       {% endif %}
     </div>
 
+    {% include "partials/_perguntas_item.html" %}
+
     {# ── 5. VEJA TAMBÉM (1 bloco único enxuto) ── #}
     {% if itens_parecidos or similares_comparar %}
     {% set _veja_id = 'titulo-itens-parecidos' if itens_parecidos else 'titulo-similares-comparar' %}
