@@ -823,3 +823,17 @@ número de encomendas FICA na nota: falha da fonte não é motivo para tirá-lo.
 da nota sem ele foi recusado. Steam API Hub (paga) só se vier outra parada longa, e
 com novo ok. `markzhdan/buff163-unofficial-api`: não serve (pede o cookie da conta e
 lê o Buff163, não a Steam).
+
+**Teste do plano Scale da Steam Data API, 1º dia (29/12, 23:40 UTC; 3 dias grátis,
+liberados por eles; run 52638384716, só leitura, 582 consultas, nenhum erro).**
+- Encomendas (`buyorderVolume`): 289 de 289. Contra a nossa última leitura (~27 h
+  antes, 244 itens): mediana 1,001, 98% a ±10%. O lote `/buy-orders` traz o mesmo
+  número da consulta item a item (289 de 289), então o Dev (item a item) basta.
+- 16 a 20/12, nossa fonte sem nenhum dado: eles têm os 288-289 itens em todos os
+  dias, com preço ou quantidade diferente da véspera em 94 a 99% deles.
+- Histórico contra o nosso livro (3.587 pares): preço mediana 1,000, 91% a ±10%.
+  Vendas por dia: 5.583 de 5.615 iguais (as duas repetem o histórico da Steam).
+- Idade do dado deles: 98% com menos de 12 h, mediana 0,4 h. 5 itens raros velhos.
+- **A nossa fonte está parada de novo:** nada de depois de 28/12 22h UTC (só 1 item),
+  mesmo nas buscas de 29/12 15h e 21h. As duas não param juntas.
+- Falta medir: a nota com os quatro dados deles, no mesmo horário da nossa coleta.
