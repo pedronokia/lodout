@@ -40375,6 +40375,11 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
   & :is(.mercado-numero, .mercado-quadro-pct, .linha-container-nota-num, .home-mov-numero .var-preco, .home-mov-lista li:first-child .home-mov-var .var-preco) { font-family: var(--font-display); letter-spacing: -0.01em; }
   /* Palavra nunca vai na fonte de número. */
   & :is(.nota-rotulo, .copiar-preco-rotulo, .ajuda-botao:not(.lojas-preco-botao), .caixas-meta-empate, .movimento-linha-numeros, .movimento-linha-numeros *, .paginacao-passo, .selo-dado-rotulo, .podio-encomenda-btn, .card-valor.risco, .card-valor.liquidez, .status-muted, .seletor-periodo a, .caixas-aba, .caixas-ord-btn, .aba-categoria, .filtros-ativos-contagem, .cartao-item-mais-info, .comparar-btn-adicionar, .botao-acao, .seletor-ordenar a) { font-family: var(--font-sans); letter-spacing: 0; }
+  & :is(.preco-catalogo-idade, .card-valor-texto, .card-valor-texto a, .card:has([data-falta-rotulo]) .card-valor) { font-family: var(--font-sans); letter-spacing: 0; }
+  & .conta-tile-nome { color: var(--cor-nome); font-family: var(--font-display); font-weight: 600; }
+  @media screen and (max-width: 640px) {
+    & .subnav-conta a { font-family: var(--font-display); font-size: var(--fs-xs); }
+  }
   & .guia-item-preco, & .guia-item-preco .ajuda-botao { font-family: var(--font-num); letter-spacing: -0.03em; }
   &.pagina-ranking td.celula-7d::before { content: none; }
   &.pagina-ranking td.celula-hoje::before { font-family: var(--font-sans); letter-spacing: 0; }
