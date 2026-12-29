@@ -40548,10 +40548,11 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & .cartao-item-corpo { gap: 0; padding: 12px 14px 0; }
     & .cartao-item-arma { color: var(--text-muted); font-size: var(--fs-2xs); font-weight: 500; line-height: 1.4; }
     & .cartao-item-nome { margin-top: 1px; font-size: var(--fs-sm); font-weight: 700; line-height: 1.4; }
-    & .cartao-item-preco { margin: 4px 0 12px; }
+    /* Caixa não tem a linha da arma: o preço continua na altura do vizinho. */
+    & .cartao-item-preco { margin: auto 0 12px; padding-top: 4px; }
     & .cartao-item-preco-valor, & .cartao-item-preco-valor * { font-size: var(--fs-md); font-weight: 700; }
     & .cartao-item-preco .icone-tendencia { font-size: var(--fs-2xs); font-weight: 600; }
-    & .cartao-item-rodape { margin: auto -14px 0; padding: 2px 14px; border-top: 0; background: var(--cartao-pe); }
+    & .cartao-item-rodape { margin: 0 -14px 0; padding: 2px 14px; border-top: 0; background: var(--cartao-pe); }
     & .cartao-item-mais-info { color: var(--text-muted); font-size: var(--fs-2xs); font-weight: 400; }
     & .cartao-item-mais-info:hover { color: var(--text-bright); }
   }

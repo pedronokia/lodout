@@ -1226,31 +1226,37 @@ def test_index_paginacao_numerada_some_com_1_pagina_so(
     assert "paginacao-numeros" not in body
 
 
-def test_index_descontinuada_ganha_selo(client, monkeypatch, tmp_path):
+def test_index_nao_mostra_situacao_da_caixa(client, monkeypatch, tmp_path):
     resultados = [
         {"name": "Caixa Velha", "score": 80, "price": 1.0,
          "case_label": "Alguma Caixa (descontinuada, 2018)",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/?ver=lista").data.decode("utf-8")
-    assert "selo-descontinuada" in body
+    # 29/12 (pedido do usuário): a situação da caixa saiu da página inicial
+    # (lista e cartões) e fica só na página do item.
+    for url in ("/?ver=lista", "/"):
+        body = client.get(url).data.decode("utf-8")
+        assert "lançada em" not in body
+        assert "selo-descontinuada" not in body
 
 
-def test_index_aposentada_com_data_tambem_ganha_selo(client, monkeypatch,
-                                                      tmp_path):
-    """achado 2026-10-30: com data exata registrada em retirements.py,
-    cases.py gera "aposentada em DD/MM/AAAA" em vez de "descontinuada"
-    -- esse rótulo (o mais confiável, por ter fonte factual) ficava sem
-    o selo .selo-descontinuada."""
+def test_index_aposentada_com_data_so_na_pagina_do_item(
+        client, monkeypatch, tmp_path):
+    """A caixa com data de saída registrada (retirements.py) segue a mesma
+    regra: nada na página inicial, tudo na página do item (29/12)."""
     resultados = [
-        {"name": "Caixa Gallery", "score": 80, "price": 1.0,
-         "case_label": "Caixa Gallery (aposentada em 01/10/2025)",
+        {"name": "Gallery Case", "score": 80, "price": 1.0,
+         "case_label": "Gallery Case (aposentada em 01/10/2025)",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/?ver=lista").data.decode("utf-8")
-    assert "selo-descontinuada" in body
+    for url in ("/?ver=lista", "/"):
+        body = client.get(url).data.decode("utf-8")
+        assert "lançada em" not in body and "posentada em" not in body
+    item = client.get("/item/Gallery Case").data.decode("utf-8")
+    assert "Descontinuada · lançada em 2024" in item
+    assert "saiu em 01/10/2025" in item
 
 
 def test_index_mostra_contagem_por_categoria(client, monkeypatch, tmp_path):
@@ -5288,7 +5294,9 @@ def test_index_traduz_caixa_igual_coluna_item(client, monkeypatch, tmp_path):
     body = client.get("/?ver=lista").data.decode("utf-8")
 
     assert "Caixa de Armas do CS:GO" in body
-    assert 'title="Caixa de Armas do CS:GO (descontinuada, lançada em 2013) —' in body
+    # 29/12 (pedido do usuário): a situação e o ano ficam na página do item.
+    assert 'title="Caixa de Armas do CS:GO"' in body
+    assert "lançada em" not in body
     assert "<title>Lodout</title>" in body
 
 
@@ -5325,10 +5333,11 @@ def test_coluna_caixa_nao_repete_nome_da_propria_capsula(
     ])
     body = client.get("/?ver=lista").data.decode("utf-8")
 
-    assert "Descontinuada" in body
+    assert "lançada em" not in body
+    assert "O item é a própria caixa ou cápsula" in body
     assert f">{nome} (descontinuada" not in body
     assert "Operação Fênix" in body
-    assert 'title="Caixa de Armas da Operação Fênix (descontinuada, lançada em 2014) —' in body
+    assert 'title="Caixa de Armas da Operação Fênix"' in body
 
 
 def test_favoritos_fora_da_pagina_e_estilos_da_tabela(client):
