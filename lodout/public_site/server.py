@@ -1635,6 +1635,8 @@ def create_app() -> Flask:
             # da carteira (portfolio.break_even_price).
             preco_empate=(fmt.reais(portfolio.break_even_price(item["price"]))
                           if item.get("price") else None),
+            sobra_hoje=(fmt.reais(encomenda.liquido(item["price"])).replace(" ", "\u00a0")
+                        if item.get("price") else None),
             preco_empate_encomenda=(
                 fmt.reais(portfolio.break_even_price(fila_encomenda["maior"]))
                 if (isinstance(fila_encomenda, dict)
@@ -2715,6 +2717,7 @@ def create_app() -> Flask:
             "calculadora.html",
             taxa_steam=taxa_steam,
             taxa_steam_pct=round(taxa_steam * 100),
+            sobra_de_100=_sobra_de_100(),
             cambio_usd=cambio_valor,
             cambio_real=cambio_real,
             prefill_steam=prefill_steam,
@@ -3094,7 +3097,7 @@ def create_app() -> Flask:
 
     @app.route("/glossario")
     def glossario():
-        return render_template("glossario.html")
+        return render_template("glossario.html", sobra_de_100=_sobra_de_100())
 
     # Guia para iniciantes (pedido do usuário, 26/11): resume e linka o
     # Método e o Glossário, que continuam sendo a fonte completa.
@@ -4407,6 +4410,13 @@ def _titulo_com_desgaste(nome_fmt: "str | None") -> Markup:
 
 _MESES_PT = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
              "agosto", "setembro", "outubro", "novembro", "dezembro")
+
+
+def _sobra_de_100() -> str:
+    """"R$ 87": o que sobra de uma venda de R$ 100 (29/12), da mesma taxa das
+    contas do site. Saldo que não se saca: ajuda oficial da Steam
+    (61F0-72B7-9A18-C70B, lida em 29/12)."""
+    return f"R$\u00a0{portfolio.net_proceeds(100):.0f}"
 
 
 def _dia_do_preco(ts) -> str:

@@ -952,6 +952,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   `tests/test_identidade.py`).** Substitui a lista "O que não é". Cinco frases, só
   com o que o código cumpre: mudou o produto (vender, guardar item, pedir chave)?
   Mude a lista antes. A parte de golpes mora em `/transparencia#golpes`.
+- **Exemplo da taxa em reais (29/12, plano do usuário; `server._sobra_de_100`,
+  `tests/test_exemplo_taxa.py`).** Venda de R$ 100 deixa ~R$ 87 (100 ÷ 1,15), e não
+  R$ 85; o número sai de `portfolio.STEAM_FEE`. Está no Glossário (texto e JSON-LD), na
+  calculadora e, com o preço do item, em "Empate com a taxa". O saldo da Steam não
+  pode ser sacado (ajuda oficial 61F0-72B7-9A18-C70B, lida em 29/12).
 - **Política de cookies (28/12, pedido do usuário: ver outros sites de skins e
   aplicar; `/cookies`, `tests/test_cookies.py`).** Lidos em 28/12: Skinport
   (aceitar tudo / recusar os não essenciais), CS.MONEY (gerenciar / aceitar),

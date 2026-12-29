@@ -47,7 +47,7 @@
       {"@type": "DefinedTerm", "name": "Oculto", "description": "A raridade mais alta das skins comuns, abaixo de facas e luvas. Cor vermelha."},
       {"@type": "DefinedTerm", "name": "Raridade", "description": "A cor da borda: cinza (Consumidor), azul claro (Industrial), azul (Militar), roxo (Restrito), rosa (Secreto), vermelho (Oculto) e dourado (facas, luvas e contrabandeados)."},
       {"@type": "DefinedTerm", "name": "Procura × Oferta", "description": "Vendas do dia contra itens à venda. Abaixo de 1, há mais vendedores que compradores."},
-      {"@type": "DefinedTerm", "name": "Taxa da Steam", "description": "15% sobre o que você recebe (5% da Steam e 10% do jogo). O lucro no Lodout já desconta."},
+      {"@type": "DefinedTerm", "name": "Taxa da Steam", "description": {{ ("15% sobre o que você recebe (5% da Steam e 10% do jogo). Vendeu por R$ 100? Sobram cerca de " ~ sobra_de_100 ~ ", em saldo da Steam, que não dá para sacar. O lucro no Lodout já desconta.")|tojson }}},
       {"@type": "DefinedTerm", "name": "Encomenda", "description": "Você define o máximo que paga e espera alguém vender. Não vence no fim do dia: fica aberta até ser atendida ou cancelada, por você ou pela Steam. Entre as que servem para um anúncio, a Steam atende a mais antiga."},
       {"@type": "DefinedTerm", "name": "Fila grande e pouca venda", "description": "Muitas encomendas esperando e poucas vendas nas últimas 24 h. As encomendas não vencem no fim do dia, então a fila junta pedidos antigos: fila longa não quer dizer venda rápida. Não é previsão."}
     ]
@@ -176,7 +176,7 @@
 
       <div class="termo-glossario">
       <dt id="termo-taxa">{{ th('<strong>Taxa da Steam</strong>') }}</dt>
-      <dd>{{ t('15% sobre o que você recebe (5% da Steam e 10% do jogo). O lucro no Lodout já desconta.') }}</dd>
+      <dd>{{ t('15% sobre o que você recebe (5% da Steam e 10% do jogo). Vendeu por R$ 100? Sobram cerca de {v}, em saldo da Steam, que não dá para sacar. O lucro no Lodout já desconta.', v=sobra_de_100) }}</dd>
       </div>
 
       <div class="termo-glossario">

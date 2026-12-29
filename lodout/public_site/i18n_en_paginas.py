@@ -5,6 +5,9 @@ inteiro (com o HTML), e a tradução mantém as mesmas tags e `{v1}`...
 """
 
 TEXTOS = {
+    '15% sobre o que você recebe (5% da Steam e 10% do jogo). Vendeu por R$ 100? Sobram cerca de {v}, em saldo da Steam, que não dá para sacar. O lucro no Lodout já desconta.': '15% on top of what you receive (5% Steam and 10% game). Sold for R$ 100? You keep about {v}, as Steam balance, which cannot be withdrawn. Profit on Lodout already accounts for it.',
+    'Vendeu por R$ 100? Sobram cerca de {v}, em saldo da Steam, que não dá para sacar.': 'Sold for R$ 100? You keep about {v}, as Steam balance, which cannot be withdrawn.',
+    'Vendendo pelo preço desta página, sobram cerca de {v}, em saldo da Steam.': "Selling at the price on this page, you keep about {v}, as Steam balance.",
     'O que nunca faz': 'What it never does',
     'O que o Lodout nunca faz': 'What Lodout never does',
     '<strong>Não vende skins.</strong> A compra é na Steam ou na loja que você escolher.': '<strong>It does not sell skins.</strong> You buy on Steam or at the store you choose.',
@@ -172,7 +175,6 @@ TEXTOS = {
     '<strong>Procura × Oferta</strong>': '<strong>Demand × Supply</strong>',
     'Vendas do dia contra itens à venda. Abaixo de 1, há mais vendedores que compradores.': 'Daily sales against items for sale. Below 1, there are more sellers than buyers.',
     '<strong>Taxa da Steam</strong>': '<strong>Steam fee</strong>',
-    '15% sobre o que você recebe (5% da Steam e 10% do jogo). O lucro no Lodout já desconta.': '15% on top of what you receive (5% Steam and 10% game). Profit on Lodout already accounts for it.',
     '<strong>Encomenda</strong>': '<strong>Buy order</strong>',
     'Você define o máximo que paga e espera alguém vender. Não vence no fim do dia: fica aberta até ser atendida ou cancelada, por você ou pela Steam. Entre as que servem para um anúncio, a Steam atende a mais antiga.': 'You set the most you will pay and wait for someone to sell. It does not expire at the end of the day: it stays open until it is filled or canceled, by you or by Steam. Among orders that match a listing, Steam fills the oldest.',
     '<strong>Fila grande e pouca venda</strong>': '<strong>Long queue, few sales</strong>',
@@ -871,7 +873,6 @@ TEXTOS = {
     'Simulação com a taxa padrão (~15%). Considere a trava de 7 dias na troca, o câmbio e as taxas da loja. Não é recomendação nem promessa de lucro.': 'Simulation with the standard fee (~15%). Consider the 7-day trade hold, exchange rates and store fees. Not advice or a promise of profit.',
     'Como a taxa do Mercado da Steam funciona': 'How the Steam Market fee works',
     'A Steam soma 15% ao que você recebe: 10% do jogo e 5% dela.': 'Steam adds 15% on top of what you receive: 10% for the game and 5% for itself.',
-    'Anunciando por R$ 115,00, você recebe cerca de R$ 100,00.': 'If you list for R$ 115.00, you receive about R$ 100.00.',
     'Para empatar, anuncie por pelo menos 1,15 vez o que pagou.': 'To break even, list for at least 1.15 times what you paid.',
     'Itens mais baratos em lojas parceiras do que na Steam.': 'Items cheaper in partner stores than on Steam.',
     'Guias e listas atualizadas': 'Updated guides and lists',
