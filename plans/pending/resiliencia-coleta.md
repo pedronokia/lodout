@@ -817,3 +817,9 @@ fonte principal tivesse parado, com a fila de 2 dias antes:
 - O leitor levou 3,7 s e +1 MB na VM.
 
 Falta: as leituras diárias até 05/01 e, para a prova final, uma parada da nossa.
+
+**Decisões do usuário (29/12):** esperar, com a Steam Data API pronta e desligada. O
+número de encomendas FICA na nota: falha da fonte não é motivo para tirá-lo. O teste
+da nota sem ele foi recusado. Steam API Hub (paga) só se vier outra parada longa, e
+com novo ok. `markzhdan/buff163-unofficial-api`: não serve (pede o cookie da conta e
+lê o Buff163, não a Steam).
