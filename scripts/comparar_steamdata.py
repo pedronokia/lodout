@@ -7,6 +7,10 @@ pelo site; nota, preço e ordem não mudam.
       roda no Actions (`teste-csmarketapi` -> `steamdata`): 1 consulta em lote
       (o jogo inteiro) e 1 por item. O grátis dá 20 de cada por mês.
       A chave vem de STEAMDATAAPI_KEY e nunca é impressa.
+  python scripts/comparar_steamdata.py escala saida.json.gz
+      (30/12, teste grátis de 3 dias do plano Scale) para os nomes de NOMES (um
+      por linha): cada item sozinho (o que o plano Dev daria), a lista de
+      encomendas em lote e o histórico de dezembro. Sem nova tentativa.
   python scripts/comparar_steamdata.py comparar planilha.json.gz log.txt
       roda fora da VM; log.txt = `manutencao-vm` -> `exportar-listagens`.
 
@@ -42,10 +46,12 @@ class _SemDesvio(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _pedir(caminho: str, chave: str) -> "tuple[int, bytes]":
-    req = urllib.request.Request(API + caminho, headers={
-        "Authorization": f"Bearer {chave}", "Accept-Encoding": "gzip",
-        "User-Agent": "price-check/1.0"})
+def _pedir(caminho: str, chave: str, corpo: "dict | None" = None) -> "tuple[int, bytes]":
+    req = urllib.request.Request(
+        API + caminho, data=json.dumps(corpo).encode() if corpo else None, headers={
+            "Authorization": f"Bearer {chave}", "Accept-Encoding": "gzip",
+            "User-Agent": "price-check/1.0",
+            **({"Content-Type": "application/json"} if corpo else {})})
     try:
         with urllib.request.build_opener(_SemDesvio).open(req, timeout=120) as r:
             corpo, codigo = r.read(), r.status
@@ -77,6 +83,47 @@ def baixar(destino: str) -> int:
     with open(destino, "wb") as f:
         f.write(gzip.compress(json.dumps(planilha).encode()))
     resumo(planilha)
+    return 0
+
+
+def escala(destino: str) -> int:
+    chave = os.environ.get("STEAMDATAAPI_KEY", "").strip()
+    nomes = [n.strip() for n in os.environ.get("NOMES", "").splitlines() if n.strip()]
+    print("chave presente:", bool(chave), "| nomes:", len(nomes))
+    if not chave or not nomes or len(nomes) > 500:
+        return 1
+    fora: dict = {"inicio_ts": time.time(), "itens": {}, "vendas": {}, "historico": []}
+    codigos: dict = {}
+
+    def pedir(grupo: str, caminho: str, corpo: "dict | None" = None):
+        codigo, dados = _pedir(caminho, chave, corpo)
+        codigos.setdefault(grupo, {}).setdefault(codigo, 0)
+        codigos[grupo][codigo] += 1
+        if codigo == 200:
+            return json.loads(dados)
+        if codigos[grupo][codigo] == 1:
+            print(grupo, codigo, dados[:200].decode("utf-8", "replace").replace(chave, "[oculto]"))
+        return None
+
+    fora["encomendas"] = pedir("encomendas em lote", "/buy-orders",
+                               {"game": "cs2", "market": "steam", "names": nomes})
+    for i in range(0, len(nomes), 100):
+        fora["historico"].append(pedir("historico em lote", "/items/history", {
+            "game": "cs2", "from": "2026-12-01", "to": "2026-12-30", "names": nomes[i:i + 100]}))
+    for n in nomes:
+        q = urllib.parse.quote(n, safe="")
+        for grupo, onde, caminho in (
+                ("item", "itens", f"/items/{q}?game=cs2"),
+                ("vendas por dia", "vendas",
+                 f"/items/{q}/history?game=cs2&source=steam&from=2026-12-01&to=2026-12-30")):
+            if codigos.get(grupo, {}).get(429) or codigos.get(grupo, {}).get(403):
+                continue  # sem cota ou sem acesso: não insiste
+            fora[onde][n] = pedir(grupo, caminho)
+        time.sleep(0.1)  # o Scale dá 300 históricos por minuto
+    fora["fim_ts"] = time.time()
+    with open(destino, "wb") as f:
+        f.write(gzip.compress(json.dumps(fora).encode()))
+    print("respostas:", codigos, "| segundos:", round(fora["fim_ts"] - fora["inicio_ts"]))
     return 0
 
 
@@ -158,6 +205,8 @@ def comparar(planilha: dict, nosso: dict) -> dict:
 def main(args: "list[str]") -> int:
     if len(args) == 2 and args[0] == "baixar":
         return baixar(args[1])
+    if len(args) == 2 and args[0] == "escala":
+        return escala(args[1])
     if len(args) == 3 and args[0] == "comparar":
         planilha = json.loads(gzip.decompress(open(args[1], "rb").read()))
         resumo(planilha)

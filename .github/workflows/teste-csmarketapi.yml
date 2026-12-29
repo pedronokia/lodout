@@ -17,7 +17,7 @@ on:
       modo:
         description: "csmarket = teste original; lojas = preços das lojas parceiras (07/12); logos = logotipos oficiais das lojas parceiras"
         type: choice
-        options: [csmarket, lojas, logos, cotacoes, steamwebapi, pricempire, steamapis, steamdata]
+        options: [csmarket, lojas, logos, cotacoes, steamwebapi, pricempire, steamapis, steamdata, steamdata-escala]
         default: csmarket
 
 permissions:
@@ -43,6 +43,28 @@ jobs:
         with:
           name: steamdata-planilha
           path: planilha.json.gz
+          if-no-files-found: ignore
+          retention-days: 2
+
+  steamdata-escala:
+    # 30/12: teste grátis de 3 dias do plano Scale, liberado por eles no
+    # atendimento. Só leitura; nada chega ao site nem à VM.
+    if: inputs.modo == 'steamdata-escala'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Buscar item a item, encomendas em lote e histórico
+        env:
+          STEAMDATAAPI_KEY: ${{ secrets.STEAMDATAAPI_KEY }}
+          NOMES: ${{ inputs.itens }}
+        run: python3 scripts/comparar_steamdata.py escala escala.json.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steamdata-escala
+          path: escala.json.gz
           if-no-files-found: ignore
           retention-days: 2
 

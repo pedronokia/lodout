@@ -357,7 +357,13 @@ jobs:
             from lodout import fonte_csmarket as f
             L = {n: {k: x.get(k) for k in ('ask', 'bid', 'encomendas', 'anuncios', 'vendas_24h', 'disponivel', 'ts', 'busca_ts')} for n, x in f._carregar_listagens().items() if isinstance(x, dict)}
             print('listagens', len(L), '| fonte_parada', f._ler_estado().get('fonte_parada'))
-            t = base64.b64encode(gzip.compress(json.dumps({'ts': time.time(), 'listagens': L}).encode(), 9)).decode()
+            conn = f._conectar_livro(); livro = {}
+            for dia, n, d in conn.execute('SELECT dia, nome, dados FROM livro WHERE dia >= ?', (time.strftime('%Y-%m-%d', time.gmtime(time.time() - 25 * 86400)),)):
+                x = json.loads(d) or {}
+                if n in L and f.tem_preco(x): livro.setdefault(n, {})[dia] = [x.get(k) for k in ('ask', 'bid', 'encomendas', 'anuncios', 'vendas_24h')] + [int(x.get('ts') or 0)]
+            conn.close()
+            V = {n: [v for v in f.vendas(n) if v[0] >= '2026-12-01'] for n in L}
+            t = base64.b64encode(gzip.compress(json.dumps({'ts': time.time(), 'listagens': L, 'livro': livro, 'vendas': V}).encode(), 9)).decode()
             for i in range(0, len(t), 4000): print('EXPORTA ' + t[i:i + 4000])
             "
               exit 0

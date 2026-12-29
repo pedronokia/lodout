@@ -80,3 +80,21 @@ def test_so_a_reserva_desligada_conhece_a_fonte():
     assert usam == {"fonte_steamdata.py"}
     assert "- LODOUT_RESERVA_STEAMDATA=0" in (
         RAIZ / "docker-compose.oracle.yml").read_text(encoding="utf-8")
+
+
+def test_escala_nao_insiste_sem_cota_e_nao_mostra_a_chave(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("STEAMDATAAPI_KEY", "sdk_segredo")
+    monkeypatch.setenv("NOMES", "A | B (Factory New)\n\nC\nD\n")
+    monkeypatch.setattr(m.time, "sleep", lambda s: None)
+    vezes = []
+
+    def pedir(caminho, chave, corpo=None):
+        vezes.append((caminho, corpo))
+        return (429, b"sdk_segredo sem cota") if "source=steam" in caminho else (200, b'{"ok": 1}')
+    monkeypatch.setattr(m, "_pedir", pedir)
+    alvo = tmp_path / "e.gz"
+    assert m.escala(str(alvo)) == 0
+    assert sum("source=steam" in c for c, _ in vezes) == 1
+    assert vezes[0][1]["names"] == ["A | B (Factory New)", "C", "D"]
+    assert "sdk_segredo" not in capsys.readouterr().out
+    assert len(json.loads(gzip.decompress(alvo.read_bytes()))["itens"]) == 3
