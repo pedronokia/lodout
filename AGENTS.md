@@ -959,6 +959,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   variação do preço segue o período escolhido (`var_periodo`, antes sempre 7 dias) e some
   sem histórico que o cubra. "Média de N coletas desde DD/MM" fica no painel "Como a
   média é feita". "X% abaixo do preço", sem "de hoje": o preço pode ser de outro dia.
+  Mesmo pedido na home (29/12: "tem muita informação de data no site"): o destaque diz só
+  "Skin de maior nota" e a %, sem "hoje" nem "em 7 dias" (o período segue para leitor de
+  tela); o único período à vista ali é o título "Mercado em 7 dias".
 - **Como o preço foi escolhido (29/12, plano do usuário;
   `partials/_preco_como.html`, `tests/test_preco_como.py`).** A frase "Preço na
   Steam" (e "Preço" no item sem nota) abre até três linhas: menor anúncio e não a

@@ -922,7 +922,7 @@ TEXTOS = {
     'Ordenar caixas': 'Sort cases',
     'Maior nota': 'Highest score',
     'nota': 'score',
-    'Skin de maior nota hoje': "Today's highest-scored skin",
+    'Skin de maior nota': "Highest-scored skin",
     'Sobre esta lista': 'About this list',
     'Skins com as maiores notas hoje': 'Skins with the highest scores today',
     'Menor preço': 'Lowest price',
