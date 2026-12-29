@@ -3075,10 +3075,11 @@ def create_app() -> Flask:
     def metodo():
         # "Como a nota se saiu" (Wave 17, rascunho): desligada até o usuário
         # aprovar com o resultado de 17/12 (resultado_nota.ligada()).
-        from lodout.public_site import resultado_nota
+        from lodout.public_site import resultado_nota, versoes_nota
         from lodout import fonte_csgotrader
         return render_template("metodo.html", resultado=resultado_nota.para_o_metodo(),
                                top_pela_media=top_estavel.ligado(),
+                               versoes=versoes_nota.VERSOES,
                                csgotrader_em_uso=fonte_csgotrader.em_uso())
 
     @app.route("/faq")

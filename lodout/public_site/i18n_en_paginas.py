@@ -5,6 +5,22 @@ inteiro (com o HTML), e a tradução mantém as mesmas tags e `{v1}`...
 """
 
 TEXTOS = {
+    'Versão em uso: {data}': 'Version in use: {data}',
+    'Versões da nota': 'Score versions',
+    'em uso': 'in use',
+    'menos de 45': 'below 45',
+    '15 de dezembro de 2026': 'December 15, 2026',
+    'Pesam menos a facilidade de comprar e vender e a fila de encomendas.': 'How easy it is to buy and sell, and the buy order queue, now weigh less.',
+    'Nas skins, a tendência recente do preço também pesa menos. Em caixas e cápsulas, segue igual.': 'For skins, the recent price trend also weighs less. For cases and capsules, it stays the same.',
+    'Entrou o tempo que os anúncios levariam para acabar no ritmo atual de vendas.': "Added: how long the current listings would take to sell out at today's sales pace.",
+    'Entrou o desconto curto: skin muito negociada, bem abaixo do preço dos últimos 30 dias.': 'Added: the short discount, a heavily traded skin priced well below its last 30 days.',
+    'A nota já foi provada?': 'Has the score been proven?',
+    'Ainda não. Guardamos a nota de cada dia e, 30 dias depois, comparamos com o preço.': "Not yet. We save each day's score and compare it with the price 30 days later.",
+    'Na primeira leitura, com notas de novembro e regras antigas, a nota não separou os itens que subiram dos que caíram.': 'In the first reading, with November scores and the old rules, the score did not separate the items that rose from those that fell.',
+    'A primeira leitura da versão em uso sai por volta de 14 de janeiro de 2027.': 'The first reading of the version in use comes out around January 14, 2027.',
+    'A nota não prevê preço, não é recomendação de compra e não promete retorno.': 'The score does not predict prices, is not a buying recommendation and does not promise returns.',
+    'Notas de antes e de depois de uma mudança não se comparam. As mudanças anteriores estão em <a href="{v1}">Mudanças</a>.': 'Scores from before and after a change are not comparable. Earlier changes are in <a href="{v1}">Changes</a>.',
+    'Quando os preços foram lidos: veja o <a href="{v1}">Status</a>.': 'When prices were last read: see <a href="{v1}">Status</a>.',
     'Compare todas as caixas de Counter-Strike 2 acompanhadas hoje no Lodout: se ainda saem no jogo ou não, ano de lançamento, preço no Mercado da Steam e nota explicada.': 'Compare every Counter-Strike 2 case tracked today on Lodout: whether it still enters the game, release year, Steam Market price, and explained score.',
     'As que ainda saem no jogo e as descontinuadas, com preço, ano e nota.': 'Those that still drop and the discontinued ones, with price, year and score.',
     'São {total}: {armas} caixas de armas e terminais ({ativas} ainda saem no jogo, {desc} descontinuadas) e {outras} outros pacotes.': 'There are {total}: {armas} weapon cases and terminals ({ativas} still drop, {desc} discontinued) and {outras} other packages.',

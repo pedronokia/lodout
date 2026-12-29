@@ -70,6 +70,7 @@
             <span class="metodo-pill-ponto" aria-hidden="true"></span>
             <span>{{ t('Não é previsão · Descreve o que já aconteceu') }}</span>
           </div>
+          <p class="metodo-versao-topo"><a href="#versoes">{{ t('Versão em uso: {data}', data=versoes[0].titulo|trad) }}</a></p>
         </div>
         <div class="metodo-recibo" aria-label="{{ t('Exemplo de cálculo de nota') }}">
           <span class="metodo-secao-rotulo">{{ t('Exemplo de cálculo') }}</span>
@@ -174,6 +175,37 @@
           <p>{{ t('Por isso o nível do preço conta em caixas e cápsulas. Nas skins, o efeito foi pequeno demais.') }}</p>
         </article>
       </div>
+    </section>
+
+    {#- Versões e estado da prova (29/12). Nada aqui pode dizer que a nota
+        funciona, ordena retorno ou dá lucro: o texto da prova só muda com o
+        ok do usuário. -#}
+    <section class="metodo-secao metodo-versoes" id="versoes" aria-labelledby="metodo-versoes-titulo">
+      <h2 class="metodo-secao-rotulo" id="metodo-versoes-titulo">{{ t('Versões da nota') }}</h2>
+      <div class="metodo-versoes-grid">
+        <div class="metodo-versoes-lista">
+          {% for v in versoes %}
+          <article class="metodo-versao">
+            <h3 class="achado-titulo"><time datetime="{{ v.desde }}">{{ v.titulo|trad }}</time>{% if loop.first %} <span class="metodo-versao-atual">{{ t('em uso') }}</span>{% endif %}</h3>
+            <ul>{% for m in v.mudou %}<li>{{ m|trad }}</li>{% endfor %}</ul>
+          </article>
+          {% endfor %}
+          <p class="metodo-versao-antes">{{ th('Notas de antes e de depois de uma mudança não se comparam. As mudanças anteriores estão em <a href="{v1}">Mudanças</a>.', v1=url_for('changelog_page')) }}</p>
+        </div>
+        <div class="metodo-prova" id="prova">
+          <h3 class="achado-titulo">{{ t('A nota já foi provada?') }}</h3>
+          <p>{{ t('Ainda não. Guardamos a nota de cada dia e, 30 dias depois, comparamos com o preço.') }}</p>
+          <p>{{ t('Na primeira leitura, com notas de novembro e regras antigas, a nota não separou os itens que subiram dos que caíram.') }}</p>
+          <p>{{ t('A primeira leitura da versão em uso sai por volta de 14 de janeiro de 2027.') }}</p>
+          <p class="metodo-prova-limite">{{ t('A nota não prevê preço, não é recomendação de compra e não promete retorno.') }}</p>
+        </div>
+      </div>
+      <dl class="metodo-faixas" aria-label="{{ t('Como ler a nota') }}">
+        <div><dt>{{ nota_rotulo_html(70) }}</dt><dd>{{ t('70 ou mais') }}</dd></div>
+        <div><dt>{{ nota_rotulo_html(45) }}</dt><dd>{{ t('45 a 69') }}</dd></div>
+        <div><dt>{{ nota_rotulo_html(44) }}</dt><dd>{{ t('menos de 45') }}</dd></div>
+      </dl>
+      <p class="metodo-versao-antes">{{ th('Quando os preços foram lidos: veja o <a href="{v1}">Status</a>.', v1=url_for('status')) }}</p>
     </section>
 
     <details class="item-gaveta metodo-limites-drawer">

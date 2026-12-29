@@ -12,12 +12,14 @@ ENTRADAS = [
         "titulo": "Preços das lojas mais claros",
         "itens": [
             "Página inicial: passe o mouse ou toque no preço de uma skin para ver o preço dela nas lojas parceiras, do menor ao maior, com a Steam junto.",
+            "Método: a página agora mostra a versão da nota em uso, desde quando vale, o que mudou nela e em que ponto está o teste. Nenhuma nota mudou.",
             "Página do item: cada loja diz quanto o preço está abaixo ou acima da Steam, há quanto tempo foi visto e que o link é de afiliado. Antes, a idade só aparecia com o mouse em cima.",
             "Lojas parceiras: a Key-Drop saiu. Ela é um site de abertura de caixas, e aqui só entram lojas que vendem skins.",
         ],
         "titulo_en": "Clearer store prices",
         "itens_en": [
             "Home: hover or tap a skin's price to see its price at partner stores, lowest to highest, next to Steam.",
+            "Method: the page now shows the score version in use, since when, what changed in it and where the test stands. No score changed.",
             "Item page: each store says how far its price is below or above Steam, how long ago it was seen and that the link is an affiliate link. Before, the age only showed on mouse hover.",
             "Partner stores: Key-Drop is gone. It is a case opening site, and only stores that sell skins belong here.",
         ],

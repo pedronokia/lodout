@@ -929,6 +929,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   entra na lista por preço, com a idade dela; ordem sempre pelo menor preço, nunca
   por comissão. Uma leitura do banco por página, sem rede. Sem preço de loja de
   até 36 h, ou sem anúncio na Steam, o preço fica como antes.
+- **Versões da nota no Método (29/12, plano do usuário; `public_site/versoes_nota.py`,
+  `/metodo#versoes`, `tests/test_versoes_nota.py`).** Mudou a conta da nota? Versão
+  nova no início de `VERSOES`, com a data no ar, e a antiga fica: um teste guarda a
+  marca da conta e falha sem isso. A 1ª versão registrada é a de 15/12. O texto "A
+  nota já foi provada?" só muda com o ok do usuário, e nunca diz que a nota funciona;
+  a data de 14/01 precisa ser trocada depois da leitura.
 - **Política de cookies (28/12, pedido do usuário: ver outros sites de skins e
   aplicar; `/cookies`, `tests/test_cookies.py`).** Lidos em 28/12: Skinport
   (aceitar tudo / recusar os não essenciais), CS.MONEY (gerenciar / aceitar),

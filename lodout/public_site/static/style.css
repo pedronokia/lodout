@@ -40297,3 +40297,26 @@ html body .lojas-painel:not(#_):not(#_):not(#_):not(#_) {
 /* Na lista, tocar no preço não contorna a linha inteira (o foco do teclado
    segue no próprio preço). */
 html body .tabela-wrap table.tabela-candidatos tbody tr:not(#_):not(#_):has(.lojas-preco-botao:focus, .lojas-painel :focus) { outline: 0; }
+
+/* 49. Método: versões da nota e estado da prova (29/12). */
+html body.pagina-metodo-body:not(#_):not(#_):not(#_):not(#_) {
+  & .metodo-versao-topo { margin: 10px 0 0; font-size: var(--fs-xs); }
+  & .metodo-versao-topo a { display: inline-block; padding-block: 6px; }
+  & .metodo-versoes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
+  & .metodo-versoes .achado-titulo { margin: 0 0 8px; color: var(--text-bright); font-size: var(--fs-md); }
+  & .metodo-versao + .metodo-versao { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--fio); }
+  & .metodo-versao ul { display: grid; gap: 6px; margin: 0; padding-left: 18px; }
+  & .metodo-versao li { margin: 0; padding: 0; }
+  & .metodo-versao li, & .metodo-prova p { max-width: none; color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; }
+  & .metodo-prova p { margin: 0 0 8px; }
+  & .metodo-prova .metodo-prova-limite { color: var(--text-bright); }
+  & .metodo-versao-atual { margin-left: 6px; color: var(--text-muted); font-size: var(--fs-xs); font-weight: 500; }
+  & .metodo-versao-antes { max-width: none; margin: 14px 0 0; color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.5; }
+  & .metodo-faixas { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--fio); }
+  & .metodo-faixas > div { display: flex; align-items: baseline; gap: 8px; }
+  & .metodo-faixas dt { margin: 0; padding: 0; }
+  & .metodo-faixas dd { margin: 0; padding: 0; color: var(--text-muted); font-size: var(--fs-sm); }
+  @media screen and (max-width: 640px) {
+    & .metodo-versoes-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+}
