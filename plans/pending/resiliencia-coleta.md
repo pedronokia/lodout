@@ -718,3 +718,50 @@ de histórico testada por esta mesma prova.
   escolha do usuário entre ela, a nota estável, as duas ou nenhuma.
 - **Se a home com altas e quedas (28/12) for ao ar:** o bloco Top 20 some dali; a
   frase "Ordem pela nota média" precisa ir para a lista "Com nota".
+
+## Etapa 8 — Procura ampla de alternativas (29/12/2026; nada contratado nem ligado)
+
+Pedido do usuário. ~25 serviços e ~10 repositórios, pelas páginas oficiais lidas
+em 29/12. Critério: preço, maior encomenda, NÚMERO de encomendas e vendas de 24 h da
+Steam para os ~288 alvos, com uso permitido num site com links de afiliado.
+
+**Candidatas (documentação lida; dado NÃO testado, independência desconhecida)**
+
+- **Steam Data API (correção da nota de 25/12).** O grátis tem 20 consultas
+  em LOTE por mês (10 por dia), separadas das 20 por item. `GET /items/all`
+  devolve o jogo inteiro (~35 mil itens, ~1,3 MB comprimido) e conta como 1:
+  menor anúncio, mediana, maior encomenda e `sold24h`. O NÚMERO de encomendas só
+  aparece na consulta por item. Cobre ~20 dias por mês. Termos (16/09/2026):
+  permitem site de preços; proíbem redistribuir a base. Não exige crédito visível.
+- **Steam API Hub** (steamapihub.com). `GET /market-items/all`, até 25 mil itens
+  por chamada: menor anúncio, maior encomenda, `buyOrderCount`,
+  `sellOrderCount`, vendas de 24 h/7/30/90 dias e `updatedAt`. Pré-pago, sem
+  assinatura, recarga mínima de US$ 5 (cartão, PayPal ou cripto), sem
+  devolução. US$ 3,99/mês cobrados por HORA ligada (~US$ 0,006); liga e desliga
+  no painel, à mão. Uma pessoa só opera, sem garantia. Termos (02/12/2026) não
+  proíbem o nosso uso, mas também não o citam.
+
+**Testado em 29/12**
+
+- TastyRock (grátis, sem chave): tem os 2.047 itens com nota, mas só 12% com
+  preço de menos de 24 h (mediana 107 h). Caixas e cápsulas: 80%. Sem encomenda
+  nem venda, e pede crédito visível. Não usar.
+- take.skin: histórico parado em 03/12. Não usar.
+- OpenSkin: responde (Redline de 28/12 13:27 UTC, 30 h). Os mesmos 28,71 / 29,69 /
+  47.972 encomendas / 1.054 anúncios que a fonte atual mostra na página dela:
+  reforça a origem comum vista em 25/12. Segue descartada.
+
+**Fora:** apiskins (100 consultas/30 dias; só o preço da encomenda; vendas não são da
+Steam); skinpricer (proíbe serviço de análise concorrente e exige crédito);
+skintick (só preço e anúncios); CS2Cap grátis (não comercial); CSMarketAPI Pro
+US$ 9,99 (mesma fonte que para); cs2.sh US$ 75, cspriceapi US$ 50, tradeon US$ 39,
+SteamWebAPI EUR 25, Pricempire US$ 119,90 (preço); raspadores Apify e RapidAPI
+(usam troca de IP ou cota mínima).
+
+**GitHub:** nenhum repositório substitui a fonte. Os coletores leem a Steam direto
+(vetado) ou usam troca de IP. Asalio123/cs2-skins-daily-dataset (865 itens, mediana e
+vendas por dia até 24/08/2026, licença indefinida) só serviria para estudo.
+
+**Proposta:** testar a Steam Data API grátis em modo só leitura, 1 lote por dia, e
+comparar com a nossa coleta até a próxima parada. Se parar junto, testar o Steam
+API Hub. Nota, pesos e ordem não mudam; ligar como reserva precisa de novo ok.
