@@ -11,6 +11,8 @@ ENTRADAS = [
         "data": "2026-12-29",
         "titulo": "Preços das lojas mais claros",
         "itens": [
+            "Leitura mais fácil: título, texto e número agora têm cada um a sua fonte, o topo voltou à fonte da Apple e só o que importa mais fica claro; o resto do texto é cinza.",
+            "Ranking: o período aparece só no botão do topo. A variação do preço agora segue o período escolhido (antes era sempre de 7 dias), e a data da média foi para “Como a média é feita”.",
             "Página do item: “Compartilhar” agora envia a skin pelo WhatsApp, com nota, preço e a data do preço. Você vê a mensagem antes de enviar.",
             "Página do item: toque em “Preço na Steam” para ver como o preço foi escolhido: é o menor anúncio, de que hora ele é e o que fica de fora.",
             "Página do item: a barra do preço agora diz o dia do menor e do maior preço. Em 90 dias, quando nosso histórico é mais curto, ela avisa desde quando ele vale.",
@@ -25,6 +27,8 @@ ENTRADAS = [
         ],
         "titulo_en": "Clearer store prices",
         "itens_en": [
+            "Easier reading: titles, text and numbers now each have their own font, the top bar is back to Apple’s font, and only what matters most is bright; the rest of the text is grey.",
+            "Ranking: the period shows only in the button at the top. The price change now follows the period you choose (it was always 7 days), and the date of the average moved to “How the average is made”.",
             "Item page: “Share” now sends the skin on WhatsApp, with the score, the price and the price date. You see the message before sending it.",
             "Item page: tap “Steam price” to see how the price was chosen: it is the lowest listing, what time it is from and what is left out.",
             "Item page: the price bar now shows the day of the lowest and the highest price. For 90 days, when our history is shorter, it says when it starts.",

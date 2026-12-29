@@ -149,7 +149,7 @@ O Lodout é uma plataforma independente e calma de leitura do mercado de skins: 
 
 O clima é de terminal de trader: fundo quase preto neutro (`#0A0A0C`), cartões em camadas (`#141417` / `#1C1C21`), números em mono do sistema e um único dourado (`#F5C318`) **só na marca e na ação principal** de cada tela, sempre com texto escuro (`#0A0A0C`) por cima. Links de leitura ficam claros e sublinhados (`#F3EFE6`), não dourados. Verde, âmbar e vermelho só dizem alto/médio/baixo ou subiu/caiu, e a cor da raridade do jogo (o dado do próprio item) colore cada item: fio de cima do cartão, etiqueta e brilho suave atrás da imagem. Nada pesado: sem fonte externa, sem desfoque, sem animação além da faixa de cotações, que respeita a redução de movimento.
 
-Tipografia: a fonte do sistema (SF Pro no iPhone/Mac, Inter auto-hospedada nos outros) no texto, títulos em peso 800, e **mono do sistema** (`ui-monospace`, SF Mono, Cascadia Mono, Roboto Mono, Menlo, Consolas) em preços, variações, notas e contadores (`--font-num`). Rótulos de seção em mono, caixa alta e espaçados, com um quadradinho dourado.
+Tipografia (29/12): Barlow Semi Condensed em títulos, nomes de skin e números grandes de destaque; a fonte da Apple (SF Pro no iPhone/Mac, Inter auto-hospedada nos outros) no topo, nos botões e no texto; Geist Mono (`--font-num`) em preços, porcentagens e notas de lista. Cor por função, do claro ao cinza: `--text-bright`, `--cor-nome`, `--text`, `--cor-leitura`, `--text-muted`.
 
 **Key Characteristics:**
 - Quase preto neutro em camadas (`#060607` moldura, `#0A0A0C` fundo, `#141417` folha, `#1C1C21` hover, `#0F0F12` rebaixo), borda `#2A2A31`.

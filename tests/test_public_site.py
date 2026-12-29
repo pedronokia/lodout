@@ -1849,7 +1849,8 @@ def test_ranking_sem_encomenda_em_nenhum_item_esconde_a_coluna(client, monkeypat
     assert "conferir na Steam" not in body
     assert 'class="th-encomenda"' not in body and "celula-encomenda" not in body
     assert 'id="titulo-top20"' in body and "Ver Top 20 de hoje" in body
-    assert "— 7 dias" in body
+    # 29/12 (pedido do usuário): o período fica só no botão do topo.
+    assert "— 7 dias" not in body
 
 
 def test_ranking_sugere_encomenda_pelo_historico(client, monkeypatch, tmp_path):
@@ -1875,7 +1876,7 @@ def test_ranking_sugere_encomenda_pelo_historico(client, monkeypatch, tmp_path):
     faca = body.split(">Faca Cara<", 1)[1].split("</tr>", 1)[0]
     # 1.500 / 1,15 = 1.304,34 líquidos; com 5% de sobra, 1.242,22.
     assert 'data-copiar-preco="1242,22"' in faca and "R$ 1.242,22" in faca
-    assert "17% abaixo do preço de hoje" in faca
+    assert "17% abaixo do preço" in faca
     assert "sobram R$\u00a062,12 depois da taxa" in faca and "Não é previsão." in faca
     assert "A encomenda não vence no fim do dia" in body
     # A fila (R$ 1.200,00) está abaixo do valor sugerido.

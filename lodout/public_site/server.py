@@ -3285,13 +3285,13 @@ def create_app() -> Flask:
                 )
             )
             hist_rk = _historico_do_item(it["name"])
-            serie_7d = variacao.serie_do_periodo(hist_rk, 7)
+            serie_rk = variacao.serie_do_periodo(hist_rk, dias)
             lista.append({
-                "var_7d": variacao.variacao_pct(hist_rk, 7),
-                "linha_7d": charts.line_chart_svg(
-                    [{"total": p["price"]} for p in serie_7d],
+                "var_periodo": variacao.variacao_pct(hist_rk, dias),
+                "linha_periodo": charts.line_chart_svg(
+                    [{"total": p["price"]} for p in serie_rk],
                     width=72, height=24, padding=2, css_class="mini-sparkline")
-                if len(serie_7d) >= 3 else "",
+                if len(serie_rk) >= 3 else "",
                 "encomenda": sugestao_enc,
                 "buff163": buff_rk,
                 "tem_preco_hoje": preco_hoje_num is not None and float(preco_hoje_num) > 0,
@@ -3369,6 +3369,7 @@ def create_app() -> Flask:
             dias_minimos=notas_historico.MIN_DIAS_COMPLETOS,
             quando=scan_store.idade_txt(atual["ts"]) if atual else None,
             periodo_sel=periodo,
+            dias_periodo=dias,
             periodos=_PERIODOS_CONSISTENCIA,
             tipo_sel=tipo_sel,
             composicao_top=composicao_top,

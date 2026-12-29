@@ -131,15 +131,16 @@
       {% if modo == "presenca" %}
       <p class="aviso-periodo-ranking status-muted">{{ t('Ordem pela frequência no Top 20 até completar {n} dias', n=dias_minimos) }}{% if desde %} {{ t('desde {dia}', dia=desde|trad) }}{% endif %} ({{ tn('{n} coleta', '{n} coletas', coletas) }}).</p>
       {% elif modo == "media" and desde %}
-      <p class="status-muted ranking-base">{{ ajuda('base-media', tn('Média de {n} coleta desde {dia}.', 'Média de {n} coletas desde {dia}.', coletas, dia=desde|trad), t('Como a média é feita'), [t('Só itens presentes em metade delas ou mais.'), tn('{n} dia de coleta sem a fila de encomendas ficou fora da média.', '{n} dias de coleta sem a fila de encomendas ficaram fora da média.', dias_reserva) if dias_reserva else '']) }}</p>
+      <p class="status-muted ranking-base">{{ ajuda('base-media', t('Como a média é feita'), t('Como a média é feita'), [tn('Média de {n} coleta desde {dia}.', 'Média de {n} coletas desde {dia}.', coletas, dia=desde|trad), t('Só itens presentes em metade delas ou mais.'), tn('{n} dia de coleta sem a fila de encomendas ficou fora da média.', '{n} dias de coleta sem a fila de encomendas ficaram fora da média.', dias_reserva) if dias_reserva else '']) }}</p>
       {% endif %}
     </section>
     {% endif %}
 
     {% if lista %}
-    {% set tem_linha_7d = lista|rejectattr('var_7d', 'none')|list|length > 0 %}
+    {#- 29/12 (pedido do usuário): o período escolhido no topo vale para a página
+        inteira, inclusive para a variação do preço; nenhuma linha o repete. -#}
+    {% set tem_linha_7d = lista|rejectattr('var_periodo', 'none')|list|length > 0 %}
     {% set sem_coluna_encomenda = sem_encomenda_n == lista|length %}
-    {% set _rotulo_periodo = (periodos[periodo_sel][1]|trad) if periodo_sel in periodos else '' %}
 
     {# Pódio Top 3: só aparece quando há 3+ itens no ranking, dando destaque visual às líderes do período #}
     {% if lista|length >= 3 %}
@@ -191,12 +192,9 @@
             {% if it.tem_preco_hoje %}
             <span class="podio-preco-linha">
               <strong class="podio-preco">{{ it.preco_hoje_fmt }}</strong>
-              {{ variacao(it.var_7d, 7, t('em 7 dias')) }}
+              {{ variacao(it.var_periodo, dias_periodo) }}
             </span>
             {% endif %}
-            <span class="podio-dias">
-              {% if it.dias_no_top %}{{ tn('{n} dia', '{n} dias', it.dias_no_top) }} {{ t('no Top 20') }}{% else %}{{ t('Nota média do período') }}{% endif %}
-            </span>
           </div>
           {% if _podio_enc %}
           <button type="button" class="podio-encomenda-btn" data-copiar-preco="{{ it.encomenda.copiar }}" title="{{ t('Copiar {valor} para colar na encomenda da Steam.', valor=it.encomenda.copiar) }}">{{ t('Encomenda {valor}', valor=it.encomenda.valor_fmt) }}</button>
@@ -212,7 +210,7 @@
     <section class="ranking-top20" aria-labelledby="titulo-top20">
       <div class="ranking-tabela-cabeca">
         <div class="ranking-tabela-cabeca-esq">
-          <h2 class="secao-titulo ranking-tabela-titulo" id="titulo-top20">{% if modo == 'media' %}{{ t('Ranking por nota média') }}{% else %}{{ t('Ranking por frequência no Top 20') }}{% endif %}{% if _rotulo_periodo %} <span class="ranking-tabela-periodo">— {{ _rotulo_periodo }}</span>{% endif %}</h2>
+          <h2 class="secao-titulo ranking-tabela-titulo" id="titulo-top20">{% if modo == 'media' %}{{ t('Ranking por nota média') }}{% else %}{{ t('Ranking por frequência no Top 20') }}{% endif %}</h2>
         </div>
         <div class="ranking-tabela-cabeca-dir">
           {% include "partials/_legenda_raridade.html" %}
@@ -229,8 +227,8 @@
             <th role="columnheader" scope="col">{{ t('Item') }}</th>
             <th role="columnheader" scope="col" title="{{ t('Nota média no período') if modo == 'media' else t('Em quantas coletas do período o item esteve no Top 20') }}">{{ t("Nota média") if modo == "media" else t("Frequência") }}</th>
             <th role="columnheader" scope="col" title="{{ t('Nota na última coleta') }}">{{ t('Nota hoje') }}</th>
-            <th role="columnheader" scope="col" title="{{ t('Em quantos dias do período o item esteve no Top 20') }}">{{ t('No Top 20') }}</th>
-            {% if tem_linha_7d %}<th role="columnheader" scope="col" class="th-7d" title="{{ t('Preço na Steam nos últimos 7 dias') }}">{{ t('Preço em 7 dias') }}</th>{% endif %}
+            <th role="columnheader" scope="col" title="{{ t('Em quantos dias do período o item esteve no Top 20') }}">{{ t('Dias no Top 20') }}</th>
+            {% if tem_linha_7d %}<th role="columnheader" scope="col" class="th-7d" title="{{ t('Quanto o preço na Steam mudou no período escolhido') }}">{{ t('Preço no período') }}</th>{% endif %}
 {% if not sem_coluna_encomenda %}            <th role="columnheader" scope="col" class="th-encomenda" title="{{ t('Pelo preço típico de 30 dias, com sobra depois da taxa da Steam. Clique para copiar.') }}">{{ t('Encomenda sugerida') }}<span class="th-sub">{{ t('já com a taxa') }}</span></th>{% endif %}
           </tr>
         </thead>
@@ -251,9 +249,9 @@
             </div></td>
             <td role="cell" class="celula-valor-ranking" data-label="{{ t('Nota média') if modo == 'media' else t('Frequência') }}">{% if modo == "media" %}<span class="nota-com-rotulo">{{ nota_figurinha(it.media_int, rotulo=t("Nota média")) }}{{ nota_rotulo_html(it.media_int) }}</span>{% else %}<span class="frequencia"><strong>{{ it.presenca_pct }}%</strong><span class="visualmente-oculto"> {{ t('das coletas no Top 20') }}</span><svg class="frequencia-barra" width="72" height="6" viewBox="0 0 72 6" role="img" aria-label="{{ t('Frequência no Top 20: {n}%', n=it.presenca_pct) }}"><rect class="frequencia-fundo" width="72" height="6" rx="3"/>{% if it.presenca_pct %}<rect class="frequencia-cheio" width="{{ [it.presenca_pct * 0.72, 6]|max|round(1) }}" height="6" rx="3"/>{% endif %}</svg></span>{% endif %}</td>
             <td role="cell" class="celula-hoje" data-label="{{ t('Nota hoje') }}">{% if it.nota_hoje is not none %}<span class="nota-hoje-num nota-hoje-num-{{ it.nota_hoje|nota_classe }}" role="img" title="{{ t('Nota de hoje') }}: {{ it.nota_hoje }}" aria-label="{{ t('{rotulo} {n} de 100', rotulo=t('Nota de hoje'), n=it.nota_hoje) }}">{{ it.nota_hoje }}</span>{{ nota_rotulo_html(it.nota_hoje) }}{% if it.nota_hoje_sem_fatores %}<span class="nota-hoje-legenda nota-hoje-sem-fatores" title="{{ t('Nenhum fator contou hoje: a nota ficou no ponto de partida.') }}">{{ t('hoje · sem fatores') }}</span>{% else %}<span class="nota-hoje-legenda" aria-hidden="true">{{ t('hoje') }}</span>{% endif %}<span class="ranking-selo-dado">{{ selo_dado(it, 'rk') }}</span>{% else %}<span class="status-muted sem-nota-hoje" title="{{ t('Fora da última coleta; vale a média do período.') }}">{{ t('sem nota hoje') }}</span>{% endif %}</td>
-            <td role="cell" class="celula-no-top" data-label="{{ t('No Top 20') }}">{% if it.dias_no_top %}{{ tn('{n} dia', '{n} dias', it.dias_no_top) }}{% else %}<span class="status-muted" title="{{ t('Entrou pela nota média, sem ficar no Top 20 do dia.') }}">{{ t('nenhum dia') }}</span>{% endif %}</td>
-            {% if tem_linha_7d %}<td role="cell" class="celula-7d" data-label="{{ t('7 dias') }}">{% if it.var_7d is not none %}<span class="linha-7d var-{{ 'alta' if it.var_7d >= 0.1 else ('baixa' if it.var_7d <= -0.1 else 'igual') }}">{{ it.linha_7d|safe }}{{ variacao(it.var_7d, 7) }}</span>{% else %}<span class="status-muted" title="{{ t('Sem preço guardado de 7 dias atrás.') }}">—</span>{% endif %}</td>{% endif %}
-{% if not sem_coluna_encomenda %}            <td role="cell" class="celula-encomenda" data-label="{{ t('Encomendar por') }}">{% if it.encomenda %}<span class="encomenda-acoes"><button type="button" class="copiar-preco" data-copiar-preco="{{ it.encomenda.copiar }}" title="{{ t('Copiar {valor} para colar na encomenda da Steam.', valor=it.encomenda.copiar) }}" aria-label="{{ t('Copiar {valor}, encomenda sugerida para {nome}', valor=it.encomenda.valor_fmt, nome=it.name_fmt) }}">{{ it.encomenda.valor_fmt }}<span class="copiar-preco-rotulo" aria-hidden="true">{{ icone("copiar") }}{{ t('Copiar') }}</span></button><a class="encomenda-steam" href="{{ it.market_url }}" target="_blank" rel="noopener" title="{{ t('Abrir no Mercado da Steam para encomendar') }}" aria-label="{{ t('Abrir {nome} no Mercado da Steam (nova aba)', nome=it.name_fmt) }}">{{ icone("steam") }}</a></span><span class="encomenda-preco-hoje">{{ ajuda('enc-' ~ (it.name|id_html), t('{pct}% abaixo do preço de hoje', pct=it.encomenda.abaixo_pct), t('Encomenda sugerida'), explicar_encomenda(it.encomenda)) }}</span>{% else %}<a class="encomenda-conferir" href="{{ it.market_url }}" target="_blank" rel="noopener" title="{{ t('Histórico curto demais para sugerir um valor. Veja as encomendas na Steam.') }}" aria-label="{{ t('Conferir a fila de encomendas de {nome} no Mercado da Steam (nova aba)', nome=it.name_fmt) }}">{{ t('conferir na Steam') }}{{ icone("steam") }}</a>{% endif %}</td>{% endif %}
+            <td role="cell" class="celula-no-top" data-label="{{ t('Dias no Top 20') }}">{% if it.dias_no_top %}{{ it.dias_no_top }}{% else %}<span class="status-muted" title="{{ t('Entrou pela nota média, sem ficar no Top 20 do dia.') }}">0</span>{% endif %}</td>
+            {% if tem_linha_7d %}<td role="cell" class="celula-7d" data-label="{{ t('Preço no período') }}">{% if it.var_periodo is not none %}<span class="linha-7d var-{{ 'alta' if it.var_periodo >= 0.1 else ('baixa' if it.var_periodo <= -0.1 else 'igual') }}">{{ it.linha_periodo|safe }}{{ variacao(it.var_periodo, dias_periodo) }}</span>{% else %}<span class="status-muted" title="{{ t('Sem preço guardado desde o começo do período.') }}">—</span>{% endif %}</td>{% endif %}
+{% if not sem_coluna_encomenda %}            <td role="cell" class="celula-encomenda" data-label="{{ t('Encomendar por') }}">{% if it.encomenda %}<span class="encomenda-acoes"><button type="button" class="copiar-preco" data-copiar-preco="{{ it.encomenda.copiar }}" title="{{ t('Copiar {valor} para colar na encomenda da Steam.', valor=it.encomenda.copiar) }}" aria-label="{{ t('Copiar {valor}, encomenda sugerida para {nome}', valor=it.encomenda.valor_fmt, nome=it.name_fmt) }}">{{ it.encomenda.valor_fmt }}<span class="copiar-preco-rotulo" aria-hidden="true">{{ icone("copiar") }}{{ t('Copiar') }}</span></button><a class="encomenda-steam" href="{{ it.market_url }}" target="_blank" rel="noopener" title="{{ t('Abrir no Mercado da Steam para encomendar') }}" aria-label="{{ t('Abrir {nome} no Mercado da Steam (nova aba)', nome=it.name_fmt) }}">{{ icone("steam") }}</a></span><span class="encomenda-preco-hoje">{{ ajuda('enc-' ~ (it.name|id_html), t('{pct}% abaixo do preço', pct=it.encomenda.abaixo_pct), t('Encomenda sugerida'), explicar_encomenda(it.encomenda)) }}</span>{% else %}<a class="encomenda-conferir" href="{{ it.market_url }}" target="_blank" rel="noopener" title="{{ t('Histórico curto demais para sugerir um valor. Veja as encomendas na Steam.') }}" aria-label="{{ t('Conferir a fila de encomendas de {nome} no Mercado da Steam (nova aba)', nome=it.name_fmt) }}">{{ t('conferir na Steam') }}{{ icone("steam") }}</a>{% endif %}</td>{% endif %}
           </tr>
           {% endfor %}
         </tbody>
@@ -281,7 +279,7 @@
     <section class="ranking-mudou-secao" aria-labelledby="ranking-mudou-titulo">
       <div class="ranking-mudou-cabeca">
         <h2 class="secao-titulo ranking-mudou-titulo" id="ranking-mudou-titulo">{% if top_de_hoje %}{{ t('O que mudou no Top 20 desde ontem') }}{% else %}{{ t('O que mudou no Top 20 de {a} para {b}', a=anterior_quando|trad, b=atual_quando|trad) }}{% endif %}</h2>
-        <p class="status-muted ranking-base">{% if top_de_hoje %}{{ t('Comparando o Top 20 de agora com o de {a}.', a=anterior_quando|trad) }}{% else %}{{ t('Comparando o Top 20 de {a} com o de {b}; a coleta não atualizou o Top 20 depois disso.', a=anterior_quando|trad, b=atual_quando|trad) }}{% endif %}{% if novos %} {{ tn('{n} de {total} itens é novo.', '{n} dos {total} itens são novos.', novos, total=tamanho_top) }}{% endif %}</p>
+        <p class="status-muted ranking-base">{% if not top_de_hoje %}{{ t('Comparando o Top 20 de {a} com o de {b}; a coleta não atualizou o Top 20 depois disso.', a=anterior_quando|trad, b=atual_quando|trad) }}{% endif %}{% if novos %} {{ tn('{n} de {total} itens é novo.', '{n} dos {total} itens são novos.', novos, total=tamanho_top) }}{% endif %}</p>
       </div>
       {% set sf = movimento.saidas_sem_fatores %}
       {% if reserva_na_comparacao %}

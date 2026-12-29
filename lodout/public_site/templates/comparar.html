@@ -123,7 +123,7 @@
             {% if it.encomenda_sug %}
             <div class="comparar-enc-cell">
               <button type="button" class="copiar-preco" data-copiar-preco="{{ it.encomenda_sug.copiar }}" title="{{ t('Copiar {valor} para colar na encomenda da Steam.', valor=it.encomenda_sug.copiar) }}">{{ it.encomenda_sug.valor_fmt }}<span class="copiar-preco-rotulo" aria-hidden="true">{{ icone("copiar") }}{{ t('Copiar') }}</span></button>
-              <span class="encomenda-preco-hoje">{{ ajuda('enc-' ~ (it.name|id_html), t('{pct}% abaixo do preço de hoje', pct=it.encomenda_sug.abaixo_pct), t('Encomenda sugerida'), explicar_encomenda(it.encomenda_sug)) }}</span>
+              <span class="encomenda-preco-hoje">{{ ajuda('enc-' ~ (it.name|id_html), t('{pct}% abaixo do preço', pct=it.encomenda_sug.abaixo_pct), t('Encomenda sugerida'), explicar_encomenda(it.encomenda_sug)) }}</span>
             </div>
             {% else %}<span class="status-muted">{{ t('histórico curto') }}</span>{% endif %}
           </td>

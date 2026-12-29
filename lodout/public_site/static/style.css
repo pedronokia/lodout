@@ -181,6 +181,9 @@
   font-weight: 500 700;
   font-style: normal;
   font-display: swap;
+  /* Sem espaço, vírgula e ponto (29/12): saem da fonte de leitura, mais
+     estreitos. Com os da mono, "R$ 0,97" ficava solto. */
+  unicode-range: U+0021-002B, U+002D, U+002F-009F, U+00A1-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212;
 }
 
 /* Fallbacks com a medida das fontes do site (28/11). Na primeira visita,
@@ -242,9 +245,11 @@
 
   /* Texto -- branco limpo #E5E7EB, títulos #FFFFFF, secundário #9CA1B2
      (>= 5,9:1 contra --surface-hover #222530). */
-  --text: #E5E7EB;
-  --text-bright: #ffffff;
+  --text: #C6CBD8;
+  --text-bright: #F4F6FA;
   --text-muted: #9CA1B2;
+  --cor-nome: #DCE0EA;
+  --cor-leitura: #B7BDCB;
   --text-fraco: rgba(229, 231, 235, 0.74);
 
   /* Marca e ação -- ouro quente #F0B90B, sempre com texto escuro #111217. */
@@ -321,13 +326,14 @@
      (-apple-system no Safari, BlinkMacSystemFont no Chrome do Mac). A SF
      Pro não pode ser hospedada num site (a licença da Apple não permite),
      então no Windows e no Android entra a Inter auto-hospedada, a mais
-     parecida com ela. Geist Mono só em código. */
+     parecida com ela. */
   --font-display: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
-  --font-sans: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;
   --font-mono: 'Geist Mono', monospace;
-  /* Números em Barlow Semi Condensed tabular (14/12): grotesca semi-condensada
-     limpa e compacta em preços, variações, notas e contadores, auto-hospedada. */
-  --font-num: 'Barlow Semi Condensed', ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+  /* 29/12 (pedido do usuário: "para cada detalhe, uma fonte"): Barlow Semi
+     Condensed só em títulos e nomes de skin; a fonte da Apple no topo e no que
+     se lê; Geist Mono em preço, porcentagem e nota. */
+  --font-num: 'Geist Mono', -apple-system, BlinkMacSystemFont, 'Inter', ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
 
   /* Folha aberta (26/12): fio de separação e fundos de toque, sem caixa */
   --fio: rgba(255, 255, 255, 0.09);
@@ -40348,4 +40354,56 @@ html body main.pagina-item:not(#_):not(#_):not(#_):not(#_) {
   & .item-perguntas .item-gaveta-corpo p { max-width: 68ch; margin: 0 0 8px; color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.55; }
   & .item-perguntas .item-gaveta-corpo p a { color: var(--text-bright); }
   & .item-perguntas .item-gaveta-corpo p:first-child { color: var(--text); }
+}
+
+/* 54. Uma fonte e uma cor para cada tipo de informação (29/12, pedido do
+   usuário: "parece que é tudo uma mesma informação"). Título e nome: Barlow.
+   Topo, botão e leitura: fonte da Apple. Preço, % e nota: Geist Mono. Do mais
+   claro ao mais cinza: título, preço, nome, leitura, apoio. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & header.topo, & header.topo :is(a, button, summary, input, span, kbd),
+  & :is(.botao-primario, .botao-contorno, .botao-secundario, .link-com-seta, .ranking-btn-comparar, .home-mov-ranking-ver) { font-family: var(--font-sans); }
+  & header.topo .nav-principal a { font-weight: 500; letter-spacing: -0.01em; }
+
+  & :is(.link-item, .cartao-item-nome, .mercado-item-nome, .linha-container-nome, .home-mov-nome, .podio-nome, .item-veja-nome, .home-abertura-skin-nome) { color: var(--cor-nome); font-family: var(--font-display); }
+  & :is(.link-item, .cartao-item-nome, .mercado-item-nome, .linha-container-nome, .home-mov-nome, .podio-nome, .item-veja-nome, .home-abertura-skin-nome) :is(span, .pipe-colado) { color: inherit; font-family: inherit; }
+  & a:hover :is(.cartao-item-nome, .mercado-item-nome, .linha-container-nome, .home-mov-nome, .item-veja-nome), & a:is(.link-item, .podio-nome):hover { color: var(--text-bright); }
+
+  & :is(.mercado-item-preco, .ranking-item-preco, .podio-preco, .home-cotacao-preco, .preco-valor-unico, .item-veja-preco, .item-desgaste-chip-preco, .parceiro-compra-valor, .copiar-preco, .lojas-preco-botao, .var-preco, .nota-numero, .cartao-item-nota-numero, .nota-hoje-num, .num) { font-family: var(--font-num); letter-spacing: -0.03em; }
+  & .var-preco .var-rotulo { font-family: var(--font-sans); letter-spacing: 0; }
+  /* O número grande de destaque é título, e não coluna. */
+  & :is(.mercado-numero, .mercado-quadro-pct, .linha-container-nota-num, .home-mov-numero .var-preco, .home-mov-lista li:first-child .home-mov-var .var-preco) { font-family: var(--font-display); letter-spacing: -0.01em; }
+  /* Palavra nunca vai na fonte de número. */
+  & :is(.nota-rotulo, .copiar-preco-rotulo, .ajuda-botao:not(.lojas-preco-botao), .caixas-meta-empate, .movimento-linha-numeros, .movimento-linha-numeros *, .paginacao-passo, .selo-dado-rotulo, .podio-encomenda-btn, .card-valor.risco, .card-valor.liquidez, .status-muted, .seletor-periodo a, .caixas-aba, .caixas-ord-btn, .aba-categoria, .filtros-ativos-contagem, .cartao-item-mais-info, .comparar-btn-adicionar, .botao-acao, .seletor-ordenar a) { font-family: var(--font-sans); letter-spacing: 0; }
+  & .guia-item-preco, & .guia-item-preco .ajuda-botao { font-family: var(--font-num); letter-spacing: -0.03em; }
+  &.pagina-ranking td.celula-7d::before { content: none; }
+  &.pagina-ranking td.celula-hoje::before { font-family: var(--font-sans); letter-spacing: 0; }
+  &.pagina-ranking table.tabela-top20 thead th { line-height: 1.35; white-space: normal; }
+  &.pagina-ranking table.tabela-top20 thead th:nth-child(5) { padding-right: 24px; }
+  @media screen and (min-width: 641px) and (max-width: 999px) {
+    &.pagina-ranking table.tabela-top20 :is(th, td):nth-child(5) { display: none; }
+  }
+  @media screen and (max-width: 379px) {
+    & header.topo :is(button, .conta-pill, .entrar-com-steam), & header.topo :is(button, .conta-pill, .entrar-com-steam) span { font-size: var(--fs-2xs); letter-spacing: -0.03em; }
+    & header.topo .topo-busca-divisor { display: none; }
+  }
+  /* Na tela de 320 px a palavra ficava embaixo do ícone dos filtros. */
+  @media screen and (max-width: 359px) {
+    & header.topo .spotlight-gatilho-txt { display: none; }
+  }
+  & main.pagina-item .hero-acoes { font-family: var(--font-sans); }
+  @media screen and (min-width: 641px) {
+    & main.pagina-item .hero-acoes { display: grid; grid-template-columns: repeat(5, max-content); justify-content: start; gap: 8px 14px; }
+    & main.pagina-item .hero-acoes > .botao-primario { grid-column: 1 / -1; justify-self: start; width: auto; padding-inline: 22px; }
+    & main.pagina-item .hero-acoes > :not(.botao-primario) { width: auto; }
+  }
+  @media screen and (max-width: 640px) {
+    & main.pagina-item .hero-acoes > :not(.botao-primario) { font-family: var(--font-display); }
+  }
+
+  & footer.rodape a { color: var(--cor-leitura); }
+  & footer.rodape a:hover { color: var(--text-bright); }
+  & :is(.rodape-frescor, .mercado-quadro-itens, .item-origem-rotulo) { color: var(--text-muted); }
+  & :is(.link-com-seta, .breakdown-texto, .exibicao-idioma, .exibicao-moeda, .metodo-prova-limite) { color: var(--cor-leitura); }
+  & .link-com-seta:hover { color: var(--text-bright); }
 }

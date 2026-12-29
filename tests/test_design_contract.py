@@ -99,7 +99,7 @@ def test_tokens_de_superficie_opencode():
     assert "--surface-strong: #14151B" in css
     assert "--surface-sunken: #13141A" in css
     assert "--surface-escura: #111217" in css
-    assert "--text: #E5E7EB" in css
+    assert "--text: #C6CBD8" in css
     assert "--text-muted: #9CA1B2" in css
     assert "--border: #262936" in css
 
@@ -171,10 +171,11 @@ def test_fontes_oficiais_autohospedadas():
         assert f"font-weight: {pesos};" in css
     assert css.count("font-display: swap;") >= 6
     assert "--font-display: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
-    assert "--font-sans: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
+    assert "--font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Inter Fallback', sans-serif;" in css
     assert "--font-mono: 'Geist Mono', monospace;" in css
-    # 14/12 (identidade grafite & ouro tátil): números e títulos em Barlow Semi Condensed auto-hospedada.
-    assert "--font-num: 'Barlow Semi Condensed', ui-monospace, 'SF Mono'" in css
+    # 29/12 (pedido do usuário: uma fonte para cada detalhe): Barlow só em títulos e
+    # nomes, a fonte da Apple no que se lê e Geist Mono nos números.
+    assert "--font-num: 'Geist Mono', -apple-system, BlinkMacSystemFont, 'Inter'" in css
 
 
 def test_fallback_com_a_medida_das_fontes():

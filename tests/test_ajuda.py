@@ -59,7 +59,7 @@ def test_ranking_guarda_a_conta_e_mantem_a_resposta_a_vista(cliente):
     visivel = _sem_paineis(html)
     assert "Preço típico de 30 dias" in html and "Preço típico de 30 dias" not in visivel
     # 28/12: o valor e o "Copiar" ficam à vista, sem "Não compensa hoje".
-    assert 'data-copiar-preco="1,64"' in visivel and "31% abaixo do preço de hoje" in visivel
+    assert 'data-copiar-preco="1,64"' in visivel and "31% abaixo do preço" in visivel
     assert "Não compensa hoje" not in html and 'class="encomenda-steam"' in visivel
     # O aviso de honestidade não pode depender de um toque.
     assert PREVISAO in visivel

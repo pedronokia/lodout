@@ -941,6 +941,21 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   nota, preço com a data e link), com "Enviar no WhatsApp" e "Copiar texto". O preço
   sempre leva a data, também na imagem de prévia (`og_cards`, "preço de 29/12/2026").
   Sem emoji nem "lucro", e o clique não é contado.
+- **Uma fonte e uma cor por tipo de informação (29/12, pedido do usuário: "parece que é
+  tudo uma mesma informação"; seção "54." do `style.css`, `tests/test_fontes_e_datas.py`).**
+  Substitui a Barlow no site inteiro (14/12). Título, nome de skin e número grande de
+  destaque: Barlow Semi Condensed (`--font-display`). Topo, botões e leitura: a pilha da
+  Apple (`--font-sans`; a apple.com usa a SF Pro, lida em 29/12, e a licença proíbe
+  hospedá-la: no Windows e no Android entra a Inter). Preço, % e nota em lista: Geist Mono
+  (`--font-num`), nunca em palavra; o `unicode-range` tira dela espaço, vírgula e ponto.
+  Do claro ao cinza: `--text-bright`, `--cor-nome`, `--text`, `--cor-leitura`,
+  `--text-muted`; branco puro não. Vistos no dia: Pricempire (uma fonte de texto e outra
+  de número) e CSFloat (texto cinza).
+- **Período do Ranking dito uma vez (29/12, pedido do usuário: "está muito redundante").**
+  Só o botão do topo diz o período; pódio, título da tabela e linhas não o repetem. A
+  variação do preço segue o período escolhido (`var_periodo`, antes sempre 7 dias) e some
+  sem histórico que o cubra. "Média de N coletas desde DD/MM" fica no painel "Como a
+  média é feita". "X% abaixo do preço", sem "de hoje": o preço pode ser de outro dia.
 - **Como o preço foi escolhido (29/12, plano do usuário;
   `partials/_preco_como.html`, `tests/test_preco_como.py`).** A frase "Preço na
   Steam" (e "Preço" no item sem nota) abre até três linhas: menor anúncio e não a
