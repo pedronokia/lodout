@@ -238,12 +238,12 @@ def ativos() -> list[dict]:
 def com_busca_por_item() -> list[dict]:
     """Parceiros cujo link abre a busca do item. Quem só abre a página inicial
     fica fora dos atalhos "Ver a skin X na loja Y" (Comparar, Favoritos)."""
-    return [p for p in ativos() if not p["abre_inicio"]]
+    return [p for p in ativos() if not p.get("abre_inicio")]
 
 
 def loja_que_compra() -> "dict | None":
     """Parceiro que compra a skin na hora (bloco da conta, 29/12)."""
-    return next((p for p in ativos() if p["compra_de_voce"]), None)
+    return next((p for p in ativos() if p.get("compra_de_voce")), None)
 
 
 def links_do_item(item_name: str) -> list[dict]:
