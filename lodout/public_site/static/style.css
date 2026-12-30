@@ -40638,7 +40638,7 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   /* "Vendi" e "Anunciado": o que o comprador paga e o que a pessoa recebe. */
   & .dialogo-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
-  & .dialogo-par .campo-reais { display: block; }
+  & .dialogo-par .campo-reais { display: grid; align-items: center; }
   & .dialogo-par .input-venda { width: 100%; min-height: 44px; text-align: left; }
   & .dialogo-dicas { display: grid; gap: 4px; }
 
