@@ -7,6 +7,7 @@ histórico parado N dias antes dela (ao vivo ele é renovado 1x por semana). Só
 entram itens cujo histórico guardado já chega à véspera do dia."""
 import collections
 import os
+import signal
 import statistics as st
 import time
 
@@ -14,6 +15,20 @@ from lodout import fonte_csmarket as f, scan_engine, signals
 
 for g in ("record_item_price", "record_item_volume", "record_item_supply"):
     setattr(signals, g, lambda *a, **k: None)
+# O SSH que estoura o tempo não encerra o `python -` dentro do container: para
+# as simulações antigas (só elas rodam por `python -`) antes de começar.
+for _p in os.listdir("/proc"):
+    if _p.isdigit() and int(_p) != os.getpid():
+        try:
+            with open(f"/proc/{_p}/cmdline", "rb") as _a:
+                if _a.read().split(b"\0")[:2] == [b"python", b"-"]:
+                    os.kill(int(_p), signal.SIGTERM)
+                    print("simulação antiga encerrada")
+        except OSError:
+            pass
+if os.environ.get("SO_LIMPAR"):
+    raise SystemExit
+signal.alarm(33 * 60)
 T0 = time.time()
 META, VD, LIM = {}, {}, [""]
 _ler, _vendas = scan_engine._ler_pagina_guardada, f.vendas
@@ -80,6 +95,7 @@ for d in dias:
         o = {}
         for n in ctx[d]["listagens"]:
             r = scan_engine.scan_item(n, fonte="csmarket", persistir_historico=False)
+            time.sleep(0.03)
             if r:
                 o[n] = (r["score"], signals.raw_score(r["breakdown"]))
         N[d, rot] = o
