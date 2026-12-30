@@ -462,6 +462,7 @@ TEXTOS = {
     'Unidades': 'Units',
     'Comprador pagou R$': 'Buyer paid R$',
     '(cada)': '(each)',
+    'Segure e gire': 'Hold and spin',
     '{n}º lugar': 'Place {n}',
     'Último preço que temos, já no típico ou acima.': 'Last price we have, already at the typical price or above.',
     'Confira na Steam antes.': 'Check it on Steam first.',

@@ -213,6 +213,12 @@ def main() -> None:
     fundo.alpha_composite(iphone)
     fundo.convert("RGB").resize((180, 180), Image.Resampling.LANCZOS).save(
         STATIC / "apple-touch-icon.png", optimize=True)
+    # O contorno do monograma para a caixa viva do rodapé (static/caixa3d.js).
+    passo = 3
+    campo = np.clip((_CAMPO[::passo, ::passo] + 25) / 40, 0, 1) * 255
+    Image.fromarray(campo.round().astype(np.uint8), "L").save(
+        STATIC / "caixa3d-simbolo.png", optimize=True)
+    print("medidas do monograma:", 100 + marca.D, 100 - marca.ASC)
     print("ícones da caixa gerados em", STATIC)
 
 

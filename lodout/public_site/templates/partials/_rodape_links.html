@@ -72,7 +72,7 @@
    build ficam no title, pra conferir deploy passando o mouse. #}
 <div class="rodape-base">
   <div class="rodape-autor-apoio">
-    <p class="versao" title="Lodout {{ versao }}">Lodout — {{ t('feito por') }} <a class="rodape-autor-nome" href="https://steamcommunity.com/profiles/76561199685192075" target="_blank" rel="noopener">nokia</a> · <a class="rodape-autor-email" href="mailto:contato@lodout.com">contato@lodout.com</a></p>
+    <p class="versao" title="Lodout {{ versao }}"><span class="caixa3d" data-caixa3d data-simbolo="{{ static_v('caixa3d-simbolo.png') }}" data-larg="198" data-alt="144" title="{{ t('Segure e gire') }}" aria-hidden="true"><img src="{{ static_v('favicon-48.png') }}" width="24" height="24" alt="" loading="lazy" decoding="async" draggable="false"><canvas width="1" height="1"></canvas></span>Lodout — {{ t('feito por') }} <a class="rodape-autor-nome" href="https://steamcommunity.com/profiles/76561199685192075" target="_blank" rel="noopener">nokia</a> · <a class="rodape-autor-email" href="mailto:contato@lodout.com">contato@lodout.com</a></p>
     <a class="rodape-donate" href="https://steamcommunity.com/tradeoffer/new/?partner=1724926347&amp;token=BF-doIBi" target="_blank" rel="noopener noreferrer" title="{{ t('Presentear o criador com uma skin via troca na Steam') }}">
       <span class="rodape-donate-coracao" aria-hidden="true">{{ icone("coracao") }}</span>
       <span>{{ t('Doação') }}</span>
@@ -87,4 +87,5 @@
   </nav>
 </div>
 <script src="{{ static_v('online.js') }}" defer></script>
+<script src="{{ static_v('caixa3d.js') }}" defer></script>
 <script src="{{ static_v('contagem.js') }}" defer></script>

@@ -1050,6 +1050,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   (só o `apple-touch-icon.png` tem fundo: o iPhone pinta de preto o que é transparente). Pequena, precisa PARECER caixa: 32 e
   48 px têm fresta, fechos e símbolo reforçados; 16 px não leva o símbolo. Logo do topo e do rodapé
   (`_logo_relevo.html`, `gerar_icone_relevo.py`): mesmo desenho, branco metalizado, "t" no amarelo da caixa.
+  Rodapé, antes de "Lodout — feito por nokia" (nome no amarelo da caixa, `--caixa`): a caixa viva
+  (`static/caixa3d.js`, WebGL sem biblioteca, `tests/test_caixa3d.py`): gira sozinha e, segurando, cresce e gira em
+  todos os ângulos. Só trabalha com o rodapé na tela; com "reduzir movimento" fica parada até alguém segurar.
+  Mudou a caixa no gerador? Mude também as medidas no `caixa3d.js`.
   Recusados: dourado, cores Fade (roxo), preto metalizado (some no topo), acabamento liso da apple.com e só a
   frente da caixa num quadrado. `_logo_svg.html`, branca e chapada, segue só no cartão de compartilhamento.
 - **Selos de metal na conta (30/12, pedido do usuário: "olha a medalha que tu fez").** Seção

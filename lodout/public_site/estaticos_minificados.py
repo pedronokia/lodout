@@ -27,6 +27,7 @@ ARQUIVOS = {
     "copiar_preco.js": "text/javascript",
     "online.js": "text/javascript",
     "contagem.js": "text/javascript",
+    "caixa3d.js": "text/javascript",
     "popover.js": "text/javascript",
 }
 
