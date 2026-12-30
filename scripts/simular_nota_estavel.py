@@ -40,10 +40,9 @@ def antes(dia, k):
     return time.strftime("%Y-%m-%d", time.gmtime(f._dia_ts(dia) - k * 86400 + 3600))
 
 
-hoje = time.strftime("%Y-%m-%d", time.gmtime())
 ctx, dias = {}, []
-for k in range(9, 0, -1):
-    d = antes(hoje, k)
+# ~0,3 s por nota na VM: 4 dias x 5 versões cabem nos 35 min do SSH.
+for d in ("2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"):
     c = f.contexto_do_dia(d)
     if not c:
         print(d, "sem livro")
@@ -57,8 +56,20 @@ for k in range(9, 0, -1):
         ctx[d] = {**c, "listagens": ok}
         dias.append(d)
 print("dias usados:", dias)
-V = {"atual, atraso 3": ("0", 3), "atual, atraso 6": ("0", 6), "as três, atraso 3": ("1", 3), "as três, atraso 6": ("1", 6),
-     "as três, histórico a cada 2 dias": ("1", 1), "REF": ("0", 0), "REF + spread e tendência": ("spread,tendencia", 0)}
+V = {"atual, atraso 3": ("0", 3), "atual, atraso 6": ("0", 6), "as três, atraso 3": ("1", 3),
+     "as três, histórico a cada 2 dias": ("1", 1), "REF": ("0", 0)}
+def topo(o, nomes):
+    return set(sorted(nomes, key=lambda n: (-o[n][0], -o[n][1], n))[:20])
+
+
+def cmp(x, y):
+    com = [n for n in x if n in y]
+    if len(com) < 40:
+        return None
+    e = [abs(x[n][0] - y[n][0]) for n in com]
+    return len(e), st.mean(e), sum(q > 10 for q in e), len(topo(x, com) & topo(y, com))
+
+
 N = {}
 for d in dias:
     f._CONTEXTO.clear()
@@ -72,24 +83,12 @@ for d in dias:
             if r:
                 o[n] = (r["score"], signals.raw_score(r["breakdown"]))
         N[d, rot] = o
-    print(d, "%.0f s" % (time.time() - T0), flush=True)
-
-
-def topo(o, nomes):
-    return set(sorted(nomes, key=lambda n: (-o[n][0], -o[n][1], n))[:20])
-
-
-def cmp(x, y):
-    com = [n for n in x if n in y]
-    if len(com) < 40:
-        return None
-    e = [abs(x[n][0] - y[n][0]) for n in com]
-    return len(e), st.mean(e), sum(q > 10 for q in e), len(topo(x, com) & topo(y, com))
+    print(d, "%.0f s |" % (time.time() - T0), {v: cmp(N[d, v], N[d, "REF"]) for v in V if v != "REF"}, flush=True)
 
 
 soma = collections.defaultdict(list)
 print("== distância da referência: variante | dia | itens, erro médio, mais de 10 pontos, Top 20 em comum")
-for ref in ("REF", "REF + spread e tendência"):
+for ref in ("REF",):
     for rot in V:
         for d in dias:
             q = cmp(N[d, rot], N[d, ref]) if rot != ref else None
