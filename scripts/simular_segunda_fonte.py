@@ -20,6 +20,7 @@ import lodout
 lodout.__path__.insert(0, "/tmp/sim_seg/lodout")
 from lodout import fonte_csmarket as f, fonte_skinstrack as sk, fonte_steamdata as d, scan_engine, signals
 
+assert "_com_encomendas" in vars(d)
 assert f.__file__.startswith("/tmp/sim_seg") and scan_engine.__file__.startswith("/tmp/sim_seg")
 for g in ("record_item_price", "record_item_volume", "record_item_supply"):
     setattr(signals, g, lambda *a, **k: None)
@@ -60,8 +61,14 @@ def topo(o):
 # `disponivel` evita que a idade da coleta de hoje tire itens da referência.
 real = notas({n: {**x, "disponivel": True} for n, x in hoje.items()})
 print("referência:", len(real), "itens")
+com = [n for n in seg if seg[n].get("encomendas")]
+raz = sorted(seg[n]["encomendas"] / hoje[n]["encomendas"] for n in com if hoje[n].get("encomendas"))
+print("encomendas da segunda fonte:", len(com), "de", len(seg), "| razão contra a nossa: mediana %.3f, a ±10%%: %d de %d" % (
+    st.median(raz), sum(abs(x - 1) <= .1 for x in raz), len(raz)))
+sem_fila = {n: {k: v for k, v in x.items() if not k.startswith("encomendas")} for n, x in seg.items()}
 livro_de = f._livro_guardado
-for atras in (1, 2):
+# 9 = parada longa: nada no livro das últimas 72 h.
+for atras in (2, 9):
     corte = st.median(x["ts"] for x in hoje.values()) - (atras - 0.5) * 86400
     antigo = {}
     conn = f._conectar_livro()
@@ -71,7 +78,7 @@ for atras in (1, 2):
             antigo[nome] = (x["ts"], x)
     conn.close()
     f._livro_guardado = lambda _agora, a=antigo: a
-    for rot, segunda in (("como é hoje", {}), ("com a segunda fonte", seg)):
+    for rot, segunda in (("sem ela", {}), ("ela, sem encomendas", sem_fila), ("ela, com encomendas", seg)):
         f._CONTEXTO.clear()
         f._CONTEXTO.update(ts=agora, cambio=cambio, listagens={})
         n = f.completar_com_reserva(ctx_sk, list(hoje), agora, segunda=segunda)
@@ -83,3 +90,11 @@ for atras in (1, 2):
         print("   fatores que mudaram:", dict(collections.Counter(
             k for x in com for k in set(r[x][1]) | set(real[x][1]) if r[x][1].get(k) != real[x][1].get(k))), flush=True)
 f._livro_guardado = livro_de
+
+# O caminho do plano Dev: o lote recusado e um pedido por item.
+pedir = d._pedir
+d._pedir = lambda m, c, **k: (403, {}) if m == "POST" else pedir(m, c, **k)
+t = time.time()
+um, como = d._encomendas(sorted(seg))
+print("item a item:", como, len(um), "itens em %.0f s | iguais ao lote: %d" % (
+    time.time() - t, sum(um[n]["encomendas"] == seg[n].get("encomendas") for n in um)))

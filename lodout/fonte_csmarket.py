@@ -947,6 +947,26 @@ def vendas_media(nome: str, agora: float) -> "float | None":
     return sum(v or 0 for d, _m, v in serie if _dia_ts(d) >= inicio) / _VENDAS_MEDIA_DIAS
 
 
+_REFERENCIA_MAX_H = 30 * 24.0
+
+
+def _fila_da_reserva(do_livro, s: "dict | None", ultima: "dict | None",
+                     agora: float) -> "tuple[float, dict] | None":
+    """(hora da contagem, listagem com ela): a mais nova entre a do livro e a
+    da segunda fonte (30/12). Sem livro (parada de mais de 3 dias), a última
+    listagem de até 30 dias serve só para conferir o preço; os anúncios dela
+    são velhos demais e saem."""
+    n, ts = _num((s or {}).get("encomendas")), _num((s or {}).get("encomendas_ts"))
+    if not n or not ts or not -3600 < agora - ts < _FILA_GUARDADA_H * 3600:
+        return do_livro
+    if do_livro:
+        return (ts, {**do_livro[1], "encomendas": n}) if ts > do_livro[0] else do_livro
+    visto = _num((ultima or {}).get("ts"))
+    if not visto or not tem_preco(ultima) or agora - visto > _REFERENCIA_MAX_H * 3600:
+        return None
+    return ts, {**ultima, "encomendas": n, "anuncios": None}
+
+
 def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
                           agora: "float | None" = None,
                           segunda: "dict[str, dict] | None" = None) -> int:
@@ -971,9 +991,11 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
     listagens = dict(_CONTEXTO.get("listagens") or {})
     fator_bid = float(ctx_sk.get("fator_encomenda") or 1.0)
     livro = _livro_guardado(agora)
+    ultimas = _carregar_listagens() if any(
+        s.get("encomendas") for s in segunda.values()) else {}
     n = da_segunda = 0
     for nome in nomes:
-        fila = livro.get(nome)
+        fila = _fila_da_reserva(livro.get(nome), segunda.get(nome), ultimas.get(nome), agora)
         if not fila or listagem_fresca(listagens.get(nome), agora, _UTIL_H):
             continue
         it, s = itens.get(nome) or {}, segunda.get(nome)
@@ -983,13 +1005,16 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
             media = vendas_media(nome, agora) if s["vendas_24h"] is None else None
             listagens[nome] = {
                 "disponivel": True, "ask": s["ask"], "bid": s["bid"],
-                "anuncios": it.get("anuncios") or fila[1].get("anuncios"),
+                "anuncios": (s.get("anuncios") or it.get("anuncios")
+                             or fila[1].get("anuncios")),
                 "encomendas": encomendas,
                 "vendas_24h": (s["vendas_24h"] if s["vendas_24h"] is not None
                                else None if media is None else int(round(media))),
                 "vendas_do_dia": s["vendas_24h"] is not None,
                 "mediana": None, "busca_ts": agora, "ts": s["ts"],
-                "fila_guardada_ts": fila[0]}
+                # Os quatro dados são de hoje: não há fila guardada a avisar.
+                **({} if s["vendas_24h"] is not None and agora - fila[0] < _UTIL_H * 3600
+                   and s.get("encomendas") else {"fila_guardada_ts": fila[0]})}
             n += 1
             da_segunda += 1
             continue
