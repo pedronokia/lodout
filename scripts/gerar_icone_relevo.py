@@ -1,20 +1,17 @@
-"""Ícone da aba, do app e logo do topo em alto-relevo, em branco metalizado.
+"""Logo do topo e do rodapé em alto-relevo, em branco metalizado.
 
 Uso: python scripts/gerar_icone_relevo.py   (precisa de numpy e Pillow)
 
-30/12/2026, pedido do usuário: manter o DESENHO do ícone (o monograma "do"
-de `gerar_marca_svg.py`) e caprichar no acabamento, em alto-relevo. A forma
-vem das mesmas medidas (`S`, `D`, `ASC`, `CY`, raio 39); a altura sai da
-distância exata até o traço, sem filtro de imagem, e por isso o reflexo não
-tem degraus. Gera `favicon-16/32/48.png`, `favicon.ico`,
-`apple-touch-icon.png`, `icon-192.png`, `icon-512.png` e a logo do topo e do
-rodapé (`logo-relevo-64/96.webp`). As medalhas não mudam.
+30/12/2026, pedido do usuário: manter o DESENHO da logo (as medidas de
+`gerar_marca_svg.py`) e caprichar no acabamento. A altura sai da distância
+exata até o traço, sem filtro de imagem, e por isso o reflexo não tem
+degraus. Gera `logo-relevo-64/96.webp`. O ícone da aba e do app é a caixa de
+`gerar_icone_caixa.py`, que usa daqui o contorno do monograma.
 """
 from __future__ import annotations
 
 import importlib.util
 import re
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +26,7 @@ _spec.loader.exec_module(marca)
 
 # Branco metalizado (30/12, escolha do usuário; antes eram as cores Fade).
 PRATA = ((0, "#D3D7DF"), (.5, "#BFC4CE"), (1, "#D3D7DF"))
+CAIXA = "#E8AE28"      # o risco do "t", no amarelo da caixa do ícone
 MEIO = marca.S / 2
 
 
@@ -121,71 +119,6 @@ def _relevo(d: np.ndarray, raio: float, base: np.ndarray, passo: float) -> np.nd
     return base * (e * 1.18 + .17 + borda * .12) + np.clip(e - .95, 0, None) * .95
 
 
-def icone(lado: int, *, largura: float, aro: float, canto: float,
-          pequeno: bool = False) -> Image.Image:
-    """`largura` do monograma em % do lado; `aro` 0 = quadrado inteiro (app)."""
-    n = 1024
-    passo = 100 / n
-    y, x = np.mgrid[0:n, 0:n] * passo + passo / 2
-    esc = largura / (100 + marca.D)
-    u = (x - (100 - largura) / 2) / esc
-    v = (y - (100 - (100 - marca.ASC) * esc) / 2) / esc + marca.ASC
-    dist, nova, visivel = _partes(u, v)
-    dist = [d * esc for d in dist]
-    mascara = [np.clip(d / passo + .5, 0, 1) for d in dist]
-    mascara[2] = mascara[2] * visivel
-    nova = np.clip(nova * esc / passo + .5, 0, 1)
-
-    p = np.clip((x * .85 + y * .35 - 8) / 92, 0, 1)
-    pontos = [q for q, _ in PRATA]
-    cores = np.array([_linear(c) for _, c in PRATA])
-    base = np.dstack([np.interp(p, pontos, cores[:, i]) for i in range(3)])
-    if pequeno:                       # metal mais claro para 16 a 48 px
-        base = base * 1.6 + .01
-
-    # Fundo liso, sem brilho nem névoa (30/12, pedido do usuário).
-    img = np.ones((n, n, 1)) * _linear(marca.FUNDO)
-
-    def sombra(m, dx, dy, b):
-        s = _borra(m, b / passo)
-        return np.roll(s, (int(dy / passo), int(dx / passo)), (0, 1))[..., None]
-
-    qx, qy = np.abs(x - 50) - (50 - canto), np.abs(y - 50) - (50 - canto)
-    fora = canto - (np.hypot(np.maximum(qx, 0), np.maximum(qy, 0))
-                    + np.minimum(np.maximum(qx, qy), 0))
-    for i, (d, m) in enumerate(zip(dist, mascara)):
-        cor = _relevo(d, MEIO * esc * .97, base, passo)
-        if i < 2:                     # sombra de quem passa por cima
-            cima = nova if i else np.maximum(nova, mascara[1])
-            cor *= 1 - .70 * np.clip(sombra(cima, .25, .35, .75) * 1.25, 0, 1)
-        img = img * (1 - m[..., None]) + cor * m[..., None]
-    if aro:
-        cor = _relevo(np.minimum(fora, aro - fora), aro / 2, base * .72, passo)
-        cor *= (1.2 - .5 * (x + y) / 200)[..., None]
-        m = np.clip((aro - fora) / passo + .5, 0, 1)[..., None]
-        img = img * (1 - m) + cor * m
-
-    img = np.clip(img, 0, None)
-    img = np.where(img > .75, .75 + (1 - np.exp(-(img - .75) * 2.2)) * .25, img)
-    alfa = np.clip(fora / passo + .5, 0, 1) if canto else np.ones((n, n))
-    rgba = np.dstack([np.clip(img, 0, 1) ** (1 / 2.2), alfa]) * 255
-    return Image.fromarray(rgba.round().astype(np.uint8), "RGBA").resize(
-        (lado, lado), Image.Resampling.LANCZOS)
-
-
-def grande(lado: int) -> Image.Image:
-    return icone(lado, largura=82, aro=3.4, canto=22)
-
-
-def aba(lado: int) -> Image.Image:
-    return icone(lado, largura=88, aro=2.2, canto=22, pequeno=True)
-
-
-def aplicativo(lado: int) -> Image.Image:
-    # Quadrado inteiro: o celular recorta o canto; o desenho fica em 70%.
-    return icone(lado, largura=70, aro=0, canto=0).convert("RGB")
-
-
 def palavra() -> Image.Image:
     """A logo do topo: tudo no mesmo metal do ícone.
 
@@ -226,7 +159,7 @@ def palavra() -> Image.Image:
     cores = np.array([_linear(c) for _, c in PRATA])
     prata = np.dstack([np.interp(p, pontos, cores[:, i]) for i in range(3)]) * 1.05 + .004
     branco = np.ones((*u.shape, 3)) * _linear("#D3D7DF") * 1.05
-    ouro = np.ones((*u.shape, 3)) * _linear(marca.OURO) * 1.35
+    ouro = np.ones((*u.shape, 3)) * _linear(CAIXA) * 1.35
     masc = lambda d: np.clip(d * k + .5, 0, 1)
     img, alfa = np.zeros((*u.shape, 3)), np.zeros(u.shape)
 
@@ -254,22 +187,12 @@ def palavra() -> Image.Image:
 
 
 def main() -> None:
-    with ProcessPoolExecutor(4) as fila:
-        abas = dict(zip((16, 32, 48), fila.map(aba, (16, 32, 48))))
-        apps = list(fila.map(aplicativo, (180, 192, 512)))
-    for lado, img in abas.items():
-        img.save(STATIC / f"favicon-{lado}.png", optimize=True)
-    abas[48].save(STATIC / "favicon.ico", format="ICO",
-                  sizes=[(16, 16), (32, 32), (48, 48)],
-                  append_images=[abas[16], abas[32]])
-    for nome, img in zip(("apple-touch-icon", "icon-192", "icon-512"), apps):
-        img.save(STATIC / f"{nome}.png", optimize=True)
     logo = palavra()
     for alto in (64, 96):
         logo.resize((round(logo.width * alto / logo.height), alto),
                     Image.Resampling.LANCZOS).save(
             STATIC / f"logo-relevo-{alto}.webp", quality=92, method=6)
-    print("ícones em relevo gerados em", STATIC)
+    print("logo em relevo gerada em", STATIC)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ Fontes:
   do cartão não tem ícone em cache.
 
 Os SVGs saem de `scripts/gerar_marca_svg.py` (rode-o antes). Os ícones da
-aba e do app (PNG e ICO) saem de `scripts/gerar_icone_relevo.py` desde 30/12.
+aba e do app (PNG e ICO) saem de `scripts/gerar_icone_caixa.py` desde 30/12.
 - `logo-lodout.svg`: marca de 25/11, mantida só como histórico; não
   é mais usada no cartão de compartilhamento.
 

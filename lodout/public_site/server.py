@@ -2949,7 +2949,7 @@ def create_app() -> Flask:
             "  <ShortName>lodout</ShortName>\n"
             "  <Description>Buscar uma skin de Counter-Strike 2 por nome no Lodout"
             "</Description>\n"
-            f"  <Image width=\"32\" height=\"32\" type=\"image/svg+xml\">{_xml_escape(base)}/static/favicon.svg</Image>\n"
+            f"  <Image width=\"32\" height=\"32\" type=\"image/png\">{_xml_escape(base)}/static/favicon-32.png</Image>\n"
             f"  <Url type=\"text/html\" template=\"{_xml_escape(base)}/?q={{searchTerms}}\"/>\n"
             "  <InputEncoding>UTF-8</InputEncoding>\n"
             "</OpenSearchDescription>\n"

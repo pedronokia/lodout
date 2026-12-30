@@ -1043,15 +1043,15 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   dentro vai o NOSSO monograma: a marca deles nunca entra no site); sem a coluna "Preço no período" (a % segue
   só no pódio); Steam em cores (`logo_steam`) nos links do Mercado; imagem de 144 ou 384 px,
   nunca mais 48 ou 96, que o zoom da arte embaçava.
-- **Ícone em alto-relevo (30/12, pedido do usuário: "o desenho do ícone é o mesmo, ele tem que
-  manter; eu tô falando dos detalhes"; "eu quero o melhor que tem").** Aba, favoritos e app:
-  mesmo monograma "do", em branco metalizado (escolha dele em 30/12: as cores Fade, com
-  roxo, chegaram ao ar e ele não quis; o preto metalizado some no topo; a versão lisa, no estilo do "PRO" da
-  apple.com, também foi recusada). Sai de
-  `scripts/gerar_icone_relevo.py` (numpy, só para gerar); 16 a 48 px têm versão própria, mais
-  clara. Fundo preto liso (`FUNDO`), sem névoa nem brilho: o arroxeado ele não quis. Não gostou de outro símbolo nem de só trocar a cor. A logo do topo e do
-  rodapé também (`_logo_relevo.html`: tudo no mesmo metal, gancho dourado no
-  "t"); `_logo_svg.html`, branca e chapada, segue só no cartão de compartilhamento.
+- **Ícone = caixa em 3D; logo em branco metalizado (30/12, pedidos do usuário).** Ideia da esposa dele:
+  o risco amarelo do "t" é o amarelo da caixa do jogo. Aba, favoritos e app: a caixa com o monograma "do"
+  na frente, desenho nosso (nada da arte da Valve), em `scripts/gerar_icone_caixa.py` (numpy e Pillow, só
+  para gerar, ~25 s). "No maior tamanho que der": encosta nas bordas, com o fundo transparente
+  (só o `apple-touch-icon.png` tem fundo: o iPhone pinta de preto o que é transparente). Pequena, precisa PARECER caixa: 32 e
+  48 px têm fresta, fechos e símbolo reforçados; 16 px não leva o símbolo. Logo do topo e do rodapé
+  (`_logo_relevo.html`, `gerar_icone_relevo.py`): mesmo desenho, branco metalizado, "t" no amarelo da caixa.
+  Recusados: dourado, cores Fade (roxo), preto metalizado (some no topo), acabamento liso da apple.com e só a
+  frente da caixa num quadrado. `_logo_svg.html`, branca e chapada, segue só no cartão de compartilhamento.
 - **Selos de metal na conta (30/12, pedido do usuário: "olha a medalha que tu fez").** Seção
   "61." do `style.css`: moeda de ouro no anúncio, prata na quantidade e em "Fora", aro da cor da
   nota na nota (`currentColor`, sem cor nova).
@@ -2149,7 +2149,7 @@ desatualizadas. Regras para toda sessão:
    da marca saem de `scripts/gerar_assets_marca.py`: o cartão usa
    a marca oficial de `templates/partials/_logo_svg.html` (via
    `logo-escura-og.png`) e `static/logo-L.svg` como reserva; os ícones da aba e do
-   app (PNG e ICO) saem de `scripts/gerar_icone_relevo.py` (30/12).
+   app (PNG e ICO) saem de `scripts/gerar_icone_caixa.py` (30/12).
    Não recompile raster à mão. Desde 05/12 esses quatro SVGs também são
    gerados, por `scripts/gerar_marca_svg.py` (desde 14/12, a logo nova em
    geometria pura); um

@@ -1674,7 +1674,7 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     palavra "lodout" em minúsculas, TODA BRANCA, com o "d" e o "o" ligados
     por um traço contínuo, sem dourado e sem etiqueta. A logo leva à página
     inicial, por isso o menu do topo não tem mais "Início". 30/12 (pedido do
-    usuário): o mesmo desenho em alto-relevo, em branco metalizado como o ícone;
+    usuário): o mesmo desenho em alto-relevo, em branco metalizado;
     vira imagem, e o nome fica no `aria-label` do link."""
     _salva_scan(tmp_path, monkeypatch, [])
     body = client.get("/").data.decode("utf-8")
@@ -4399,50 +4399,58 @@ def test_manifest_json_tem_icones_png(client):
                if icone["sizes"] != "any")
     assert all("?v=" in icone["src"] for icone in data["icons"])
 
-    for nome in ("apple-touch-icon.png", "icon-192.png", "icon-512.png"):
+    for nome in ("apple-touch-icon.png", "icon-180.png", "icon-192.png", "icon-512.png"):
         resp = client.get(f"/static/{nome}")
         assert resp.status_code == 200
         assert resp.mimetype == "image/png"
 
 
-def test_manifest_so_tem_icones_em_relevo(client):
-    """30/12 (pedido do usuário: ícone em alto-relevo): o SVG chapado saiu do
-    manifest, senão o celular o escolheria no lugar dos PNGs em relevo.
+def test_manifest_so_tem_os_pngs_da_caixa(client):
+    """30/12 (pedido do usuário): o SVG chapado saiu do
+    manifest, senão o celular o escolheria no lugar dos PNGs da caixa.
     `?v=7` quebra o cache."""
     data = client.get("/static/manifest.json").get_json()
     assert not [i for i in data["icons"] if i["type"] == "image/svg+xml"]
     assert all(i["src"].endswith("?v=7") for i in data["icons"])
 
 
-def _metal_branco(img):
-    """Pontos claros do desenho (x, y) e a maior diferença de cor entre eles.
-    30/12, escolha do usuário: branco metalizado, sem as cores Fade."""
-    rgb = img.convert("RGB")
-    pontos = [(x, y, rgb.getpixel((x, y))) for x in range(img.width)
-              for y in range(img.height) if max(rgb.getpixel((x, y))) > 120]
-    return ([(x, y) for x, y, _ in pontos],
-            max(max(c) - min(c) for _, _, c in pontos))
+def _pontos_da_caixa(img):
+    """Pontos do amarelo da caixa e do preto do símbolo e das ferragens."""
+    rgba = img.convert("RGBA")
+    pts = [(x, y, rgba.getpixel((x, y))) for x in range(img.width) for y in range(img.height)]
+    amarelo = [(x, y) for x, y, c in pts if c[3] > 200 and c[0] > 110 and c[0] > c[2] * 1.6]
+    preto = [(x, y) for x, y, c in pts if c[3] > 200 and max(c[:3]) < 80]
+    return amarelo, preto
 
 
-def test_icones_do_app_em_relevo(client):
-    """30/12: o mesmo monograma "do", em branco metalizado, num
-    quadrado escuro inteiro e dentro da margem de segurança."""
+def test_icones_do_app_sao_a_caixa(client):
+    """30/12 (pedido do usuário): só a caixa, "no maior tamanho que der" e com
+    o fundo transparente. O iPhone é a exceção: ele pinta de preto o que é
+    transparente, então ali o fundo é o nosso escuro. O manifest só usa
+    `purpose: any`, que o celular não recorta em círculo."""
     import io
 
     from PIL import Image
-    for nome, lado in (("apple-touch-icon.png", 180),
+    for nome, lado in (("apple-touch-icon.png", 180), ("icon-180.png", 180),
                        ("icon-192.png", 192), ("icon-512.png", 512)):
         img = Image.open(io.BytesIO(client.get(f"/static/{nome}").data))
-        assert img.mode == "RGB" and img.size == (lado, lado)
-        for canto in ((0, 0), (lado - 1, 0), (0, lado - 1), (lado - 1, lado - 1)):
-            assert img.getpixel(canto) == (10, 10, 12)     # fundo liso
-        vivos, cor = _metal_branco(img)
-        assert len(vivos) > lado * lado * 0.06
-        assert cor <= 24                                   # metal, sem cor
-        # Safe zone de 80%: o desenho não encosta na máscara do celular.
-        assert min(x for x, _ in vivos) >= lado * 0.10
-        assert max(x for x, _ in vivos) <= lado * 0.90
-        assert min(y for _, y in vivos) >= lado * 0.12
+        assert img.size == (lado, lado)
+        cantos = ((0, 0), (lado - 1, 0), (0, lado - 1), (lado - 1, lado - 1))
+        if nome.startswith("apple"):
+            assert img.mode == "RGB"
+            assert all(img.getpixel(c) == (10, 10, 12) for c in cantos)
+        else:
+            assert all(img.convert("RGBA").getpixel(c)[3] == 0 for c in cantos)
+            x0, y0, x1, y1 = img.getchannel("A").getbbox()
+            assert (x0, x1) == (0, lado) and y1 - y0 >= lado * 0.95
+        amarelo, _ = _pontos_da_caixa(img)
+        assert len(amarelo) > lado * lado * 0.4
+        for eixo in (0, 1):
+            faixa = [p[eixo] for p in amarelo]
+            assert max(faixa) - min(faixa) >= lado * 0.9
+    icones = client.get("/static/manifest.json").get_json()["icons"]
+    assert {i["purpose"] for i in icones} == {"any"}
+    assert not [i for i in icones if "apple" in i["src"]]
 
 
 def test_apple_touch_icon_usa_png_180(client, monkeypatch):
@@ -6909,10 +6917,10 @@ def test_pessoas_no_site_agora_tem_limite_por_ip(client):
     rate_limit._hits.clear()
 
 
-def test_icone_da_aba_em_png_em_relevo(client):
-    """30/12 (pedido do usuário): 16/32/48 px trazem o monograma "do" em
-    branco metalizado, no quadrado escuro de canto arredondado. Vale
-    também no favicon.ico."""
+def test_icone_da_aba_e_a_caixa_recortada(client):
+    """30/12 (pedido do usuário): 16/32/48 px trazem a caixa, sem quadrado em
+    volta e encostando nas quatro bordas, para se reconhecer mesmo pequena.
+    Vale também no favicon.ico."""
     import io
 
     from PIL import Image
@@ -6923,12 +6931,11 @@ def test_icone_da_aba_em_png_em_relevo(client):
     for lado in (16, 32, 48):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         assert img.size == (lado, lado)
-        for canto in ((0, 0), (lado - 1, 0), (0, lado - 1), (lado - 1, lado - 1)):
-            assert img.getpixel(canto)[3] < 128
-        assert img.getpixel((lado // 2, lado // 2))[3] == 255
-        vivos, cor = _metal_branco(img)
-        assert len(vivos) >= lado * lado * 0.12            # aparece na aba
-        assert cor <= 24
+        assert img.getchannel("A").getbbox() == (0, 0, lado, lado)
+        assert img.getpixel((0, 0))[3] < 128 and img.getpixel((0, lado - 1))[3] < 128
+        amarelo, preto = _pontos_da_caixa(img)
+        assert len(amarelo) >= lado * lado * 0.4
+        assert len(preto) >= lado * lado * (0.02 if lado == 16 else 0.08)
     ico = Image.open(io.BytesIO(client.get("/favicon.ico").data))
     assert {(16, 16), (32, 32), (48, 48)} <= ico.info["sizes"]
 
