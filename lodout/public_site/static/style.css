@@ -40668,8 +40668,12 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & table.tabela-itens td.celula-vazia { display: none; }
     & table.tabela-itens tr:has(> .celula-vazia) > td.celula-nota { grid-column: 3; justify-self: end; }
     & table.tabela-itens .texto-caixa { color: var(--text-muted); font-size: var(--fs-xs); }
+    & table.tabela-itens td.celula-preco .icone-tendencia { text-align: left; }
     & table.tabela-itens td.celula-porque-catalogo { display: block; color: var(--text-muted); font-size: var(--fs-xs); }
     & table.tabela-itens .linha-divisor-catalogo { display: block; }
     & table.tabela-itens .linha-divisor-catalogo > td { display: block; font-size: var(--fs-xs); }
+  }
+  @media screen and (max-width: 379px) {
+    & table.tabela-itens td.celula-sparkline svg { width: 72px; height: auto; }
   }
 }
