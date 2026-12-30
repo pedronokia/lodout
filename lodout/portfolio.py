@@ -153,7 +153,8 @@ def evaluate_portfolio(positions: list[dict], price_fn,
             rows.append({"name": name, "cost": cost, "quantity": qty,
                          "price": None, "pnl": None,
                          "cost_total": cost * qty,
-                         "has_cost": conhecido, "icon": icon})
+                         "has_cost": conhecido, "icon": icon,
+                         "meta_pct": pos.get("meta_pct")})
             continue
         d = position_pnl(cost, price, qty, fee_rate)
         if not conhecido:
@@ -164,6 +165,7 @@ def evaluate_portfolio(positions: list[dict], price_fn,
             d["is_loss"] = False
         rows.append({"name": name, "cost": cost, "quantity": qty,
                      "price": price, "has_cost": conhecido, "icon": icon,
+                     "meta_pct": pos.get("meta_pct"),
                      **d})
         t_market += d["market"]
         t_net += d["net_if_sold"]

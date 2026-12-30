@@ -45,7 +45,7 @@
           <p class="conta-identidade">
             {% if avatar_local %}<img class="conta-identidade-avatar{% if avatar_borda_classe %} {{ avatar_borda_classe }}{% endif %}" src="{{ url_for('account.avatar', t=96) }}" srcset="{{ url_for('account.avatar', t=48) }} 1x, {{ url_for('account.avatar', t=96) }} 2x, {{ url_for('account.avatar', t=128) }} 3x" alt="" width="28" height="28" decoding="async" fetchpriority="high">{% endif %}
             <span class="conta-identidade-texto">
-              {% if usuario and usuario.persona_name %}<strong class="conta-identidade-nome" translate="no">{{ usuario.persona_name }}</strong>{% if conta_patente %}<a class="recompensa-patente conta-patente-link" href="{{ url_for('rewards.listar') }}" title="{{ t('Sua patente no Lodout — abrir Recompensas e bordas') }}">{{ t(conta_patente) }}</a>{% endif %}<span class="conta-identidade-frase">{{ t('seus itens, quanto valem') }}</span>{% else %}<span class="conta-identidade-frase">{{ t('Seu inventário, custos e lucro líquido.') }}</span>{% endif %}
+              {% if usuario and usuario.persona_name %}<strong class="conta-identidade-nome" translate="no">{{ usuario.persona_name }}</strong>{% if conta_patente %}<a class="recompensa-patente conta-patente-link" href="{{ url_for('rewards.listar') }}" title="{{ t('Sua patente no Lodout — abrir Recompensas e bordas') }}">{{ t(conta_patente) }}</a>{% endif %}<span class="conta-identidade-frase">{{ t('seus itens, quanto valem') }}</span>{% else %}<span class="conta-identidade-frase">{{ t('Seu inventário e por quanto vender.') }}</span>{% endif %}
             </span>
           </p>
         </div>
@@ -81,11 +81,6 @@
         <span class="card-sub" data-total="pago_sub">{{ tx.pago_sub }}</span>
         {% if avaliacao.totals.positions %}<progress class="card-progresso" max="{{ avaliacao.totals.positions }}" value="{{ avaliacao.totals.known_cost }}" data-total-progresso aria-label="{{ t('Itens com o valor pago informado') }}"></progress>{% endif %}
       </article>
-      <article class="card conta-kpi">
-        <span class="card-label">{{ t('Lucro hoje') }}</span>
-        <strong class="card-valor {{ tx.lucro_classe }}" data-total="lucro">{{ tx.lucro }}</strong>
-        <span class="card-sub" data-total="lucro_sub">{{ tx.lucro_sub }}</span>
-      </article>
       {% if tx.falta_texto %}
       {# "Preencher agora" (conta.js): filtra os itens sem valor e põe o
          cursor no primeiro campo. Sem JavaScript, o botão fica escondido
@@ -105,17 +100,9 @@
       <div class="conta-lista-cabecalho">
         <div class="conta-lista-titulos">
           <h2 class="secao-titulo" id="conta-inventario-titulo">{{ t('Seus itens') }}</h2>
-    {# De quando são os preços também sem inventário lido (auditoria
-       29/11: só a linha do "ok" dizia, e quem só adicionou à mão via
-       "Vale hoje" sem saber que era de ontem). #}
-    {% if idade_precos and inv.status != "ok" and not inv.em_andamento %}
-    <p class="status-muted conta-idade-precos">{{ idade_precos|trad }}{% if coleta_atrasada %} {{ t('A coleta está atrasada.') }}{% endif %}</p>
-    {% endif %}
         </div>
-        {% if avaliacao.rows %}
-        {% set meta_voltar, meta_logado, meta_descricao = "conta", True, "explica-meta" %}
-        {% include "partials/_meta_lucro.html" %}
-        {% endif %}
+        {# 30/12 (pedido do usuário): sem o aviso do próximo login; fica só o botão. #}
+        {% if inv.status not in ("ok", "private", "empty", "rate_limited", "error") and not inv.em_andamento %}<span class="conta-buscar">{{ atualizar_agora(t("Buscar inventário agora")) }}</span>{% endif %}
       </div>
     {# Inventário da Steam (conta-inventario.md, fase 2): sincroniza no
        login e 1x por dia; abrir esta página nunca consulta a Steam. #}
@@ -124,7 +111,7 @@
        próprio site, sem consultar a Steam) até a busca terminar. #}
     <p class="status-inventario status-inventario-buscando" data-recarregar-enquanto-busca>{{ t('Buscando seu inventário…') }}</p>
     {% elif inv.status == "ok" %}
-    <p class="status-inventario"><span class="status-inventario-texto">{{ t('Inventário da Steam lido {quando}.', quando=inventario_idade|trad) }}{% if idade_precos %} {{ idade_precos|trad }}{% endif %}{% if inv.resumo and inv.resumo.novos %} {{ tn('{n} item novo: informe quanto pagou.', '{n} itens novos: informe quanto pagou.', inv.resumo.novos) }}{% endif %}{% if avaliacao.fora_n %} {{ tn('{n} item fora do inventário (anunciado ou vendido).', '{n} itens fora do inventário (anunciados ou vendidos).', avaliacao.fora_n) }}{% endif %}</span><span class="status-inventario-acoes">{% if avaliacao.fora_n == 1 %}<button type="button" class="acao-texto" data-ir-fora hidden>{{ t('Ver qual') }}</button>{% elif avaliacao.fora_n %}<button type="button" class="acao-texto" data-ir-fora hidden>{{ t('Ver quais') }}</button>{% endif %}{{ atualizar_agora() }}<a class="acao-texto" href="https://steamcommunity.com/my/inventory/#730" target="_blank" rel="noopener">{{ t('Abrir na Steam') }}<span class="visualmente-oculto"> {{ t('(seu inventário, em nova aba)') }}</span></a></span></p>
+    <p class="status-inventario"><span class="status-inventario-texto">{{ t('Inventário da Steam lido {quando}.', quando=inventario_idade|trad) }}{% if inv.resumo and inv.resumo.novos %} {{ tn('{n} item novo: informe quanto pagou.', '{n} itens novos: informe quanto pagou.', inv.resumo.novos) }}{% endif %}{% if avaliacao.fora_n %} {{ tn('{n} item fora do inventário (anunciado ou vendido).', '{n} itens fora do inventário (anunciados ou vendidos).', avaliacao.fora_n) }}{% endif %}</span><span class="status-inventario-acoes">{% if avaliacao.fora_n == 1 %}<button type="button" class="acao-texto" data-ir-fora hidden>{{ t('Ver qual') }}</button>{% elif avaliacao.fora_n %}<button type="button" class="acao-texto" data-ir-fora hidden>{{ t('Ver quais') }}</button>{% endif %}{{ atualizar_agora() }}<a class="acao-texto" href="https://steamcommunity.com/my/inventory/#730" target="_blank" rel="noopener">{{ t('Abrir na Steam') }}<span class="visualmente-oculto"> {{ t('(seu inventário, em nova aba)') }}</span></a></span></p>
     {% elif inv.status == "private" %}
     <p class="status-inventario status-inventario-alerta">{{ th('<span class="status-inventario-texto">Seu inventário está privado. <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener">Deixe público na Steam</a> (Privacidade → Inventário).</span><span class="status-inventario-acoes">{v1}</span>', v1=atualizar_agora("Já deixei público: tentar de novo")) }}</p>
     {% elif inv.status == "empty" %}
@@ -133,8 +120,6 @@
     {# 06/12: a Steam tem recusado a leitura vinda do servidor; dizer de
        quando são os itens da lista e que dá para seguir à mão. #}
     <p class="status-inventario"><span class="status-inventario-texto">{{ t('A Steam não deixou ler o inventário agora') }}{% if inventario_ultimo_ok %}{{ t('; a última leitura foi {quando}', quando=inventario_ultimo_ok|trad) }}{% endif %}. {{ t('O site tenta de novo todo dia. Você também pode adicionar itens à mão, no fim da página.') }}</span></p>
-    {% else %}
-    <p class="status-inventario">{{ th('<span class="status-inventario-texto">Seus itens da Steam aparecem aqui a partir do próximo login.</span><span class="status-inventario-acoes">{v1}</span>', v1=atualizar_agora(t("Buscar inventário agora"))) }}</p>
     {% endif %}
     {# O formulário do "Atualizar agora" fica fora do parágrafo (form não
        pode ficar dentro de <p>); os botões apontam pra ele com form=. #}
@@ -142,7 +127,6 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     </form>
     {% if avaliacao.rows %}
-    <p class="visualmente-oculto" id="explica-meta">{{ t('Preço de venda para a meta, já com a taxa de {pct}%.', pct=taxa_steam_pct) }}</p>
     {# Ferramentas da lista (2026-11-15): com o inventário inteiro, achar
        o que importa sem rolar a lista toda. Tudo no navegador (conta.js),
        sem consulta nova; sem JavaScript fica escondida e a lista aparece
@@ -181,10 +165,9 @@
         <div><dt>{{ t('Venda por') }}</dt><dd>{{ th('Preço por unidade, com a taxa de {v1}%. Na Steam, cole em “O <strong>comprador paga</strong>”.', v1=taxa_steam_pct) }}</dd></div>
         <div><dt>{{ t('Você pagou') }}</dt><dd>{{ t('Valor por unidade. Só você sabe, por isso digita.') }}</dd></div>
         <div><dt>{{ t('Vale hoje') }}</dt><dd>{{ t('Último preço coletado.') }}</dd></div>
-        <div><dt>{{ t('Lucro hoje') }}</dt><dd>{{ t('Venda hoje, menos a taxa e o que você pagou.') }}</dd></div>
         <div><dt>{{ t('Venda sugerida') }}</dt><dd>{{ t('Preço típico de 30 dias, ou o de hoje se já estiver acima. Não é previsão.') }}</dd></div>
         <div><dt>{{ t('Sem prejuízo') }}</dt><dd>{{ t('Preço de anúncio para recuperar o que pagou.') }}</dd></div>
-        <div><dt data-meta-rotulo>{{ th('Lucrar {v1}%', v1=meta_lucro) }}</dt><dd>{{ th('O preço para anunciar e ficar com <span data-meta-num>{v1}</span>% acima do que pagou. Ajuste em “Quero lucrar”.', v1=meta_lucro) }}</dd></div>
+        <div><dt>{{ t('Quero lucrar') }}</dt><dd>{{ t('Escolha a porcentagem no item: o site diz por quanto anunciar.') }}</dd></div>
         <div><dt>{{ t('Inventário') }}</dt><dd>{{ t('Lido a cada login e uma vez por dia. Item com valor pago que some fica como “fora do inventário”: marque se anunciou ou vendeu.') }}</dd></div>
         <div><dt>{{ t('Atalhos') }}</dt><dd>{{ t('Clique num preço para copiar. Enter salva o valor pago.') }}</dd></div>
       </dl>
@@ -216,7 +199,6 @@
             <span class="conta-tile-nome" translate="no" title="{{ row.name_fmt }}">{{ row.nome_curto }}</span>
             <span class="conta-tile-numeros">
               <strong class="conta-tile-preco">{{ row.price_fmt or '—' }}</strong>
-              <span class="conta-tile-pnl{{ ' valor-positivo' if row.has_cost and row.pnl is not none and row.pnl > 0 else (' valor-negativo' if row.has_cost and row.pnl is not none and row.pnl < 0 else '') }}" data-tile-pnl>{{ row.pnl_pct_fmt or '' }}</span>
             </span>
             {# Última linha do cartão: o preço do anúncio, a venda sugerida,
                o empate ou o que falta. conta.js refaz ao salvar o valor. #}
@@ -259,11 +241,6 @@
             <strong class="conta-insp-metrica-val" data-insp-vale>—</strong>
             <span class="conta-insp-metrica-sub" data-insp-vale-sub></span>
           </div>
-          <div class="conta-insp-metrica">
-            <span class="conta-insp-metrica-rotulo" data-insp-rotulo="{{ t('Lucro hoje') }}" data-antigo="{{ t('Lucro') }}">{{ t('Lucro hoje') }}</span>
-            <strong class="conta-insp-metrica-val" data-insp-lucro>—</strong>
-            <span class="conta-insp-metrica-sub" data-insp-lucro-sub></span>
-          </div>
         </div>
         {#- 28/12 (pedido do usuário): por quanto anunciar, pelo histórico. -#}
         <div class="conta-insp-venda" data-insp-venda>
@@ -301,7 +278,7 @@
             <button type="button" class="conta-insp-copiar" data-insp-copiar="empate">{{ t('Copiar') }}</button>
           </div>
           <div class="conta-insp-meta-linha">
-            <span class="conta-insp-meta-rotulo" data-insp-meta-rotulo>{{ t('Lucrar {pct}%', pct=meta_lucro) }}</span>
+            <label class="conta-insp-meta-rotulo conta-insp-lucrar">{{ t('Quero lucrar') }} <span class="conta-insp-lucrar-campo"><input type="text" class="conta-insp-lucrar-input" data-insp-meta inputmode="numeric" maxlength="3" autocomplete="off" aria-label="{{ t('Quanto quer lucrar neste item, em porcentagem') }}"><span aria-hidden="true">%</span></span></label>
             <strong class="conta-insp-meta-val" data-insp-alvo data-sem-valor="{{ t('informe quanto pagou') }}">—</strong>
             <button type="button" class="conta-insp-copiar" data-insp-copiar="alvo">{{ t('Copiar') }}</button>
           </div>
@@ -331,7 +308,7 @@
       </thead>
       <tbody role="rowgroup">
         {% for row in avaliacao.rows %}
-        <tr role="row" data-conta-idx="{{ loop.index0 }}" class="linha-posicao{{ ' linha-sem-custo' if not row.has_cost else '' }}{{ ' linha-lote' if row.lotes_total and row.lotes_total > 1 else '' }}{{ ' linha-fora' if row.fora_desde else '' }}" data-busca="{{ (row.name_fmt ~ ' ' ~ row.name ~ ' ' ~ row.busca_extra)|lower }}" data-item="{{ row.name }}" data-qtd="{{ row.quantity or 1 }}" data-valor="{{ '%.4f'|format((row.price or 0) * (row.quantity or 1)) }}" data-lucro="{{ '%.4f'|format(row.pnl) if row.has_cost and row.pnl is not none else '' }}" data-empate="{{ '%.4f'|format(row.empate) if row.empate else '' }}" data-meta-atingida="{{ '1' if row.atingiu_meta else '0' }}" data-gratis="{{ '1' if row.gratis else '0' }}"{% if row.preco_antigo %} data-preco-antigo="1"{% endif %} data-venda="{{ row.venda.valor_fmt if row.venda else '' }}" data-venda-copiar="{{ row.venda.copiar if row.venda else '' }}" data-venda-texto="{{ row.venda.texto if row.venda else '' }}"{% if row.venda and row.venda.esperar %} data-esperar="{{ row.venda.esperar.valor_fmt }}" data-esperar-copiar="{{ row.venda.esperar.copiar }}" data-esperar-texto="{{ row.venda.esperar.texto }}"{% endif %}>
+        <tr role="row" data-conta-idx="{{ loop.index0 }}" class="linha-posicao{{ ' linha-sem-custo' if not row.has_cost else '' }}{{ ' linha-lote' if row.lotes_total and row.lotes_total > 1 else '' }}{{ ' linha-fora' if row.fora_desde else '' }}" data-busca="{{ (row.name_fmt ~ ' ' ~ row.name ~ ' ' ~ row.busca_extra)|lower }}" data-item="{{ row.name }}" data-qtd="{{ row.quantity or 1 }}" data-valor="{{ '%.4f'|format((row.price or 0) * (row.quantity or 1)) }}" data-lucro="{{ '%.4f'|format(row.pnl) if row.has_cost and row.pnl is not none else '' }}" data-empate="{{ '%.4f'|format(row.empate) if row.empate else '' }}" data-meta="{{ row.meta }}" data-meta-atingida="{{ '1' if row.atingiu_meta else '0' }}" data-gratis="{{ '1' if row.gratis else '0' }}"{% if row.preco_antigo %} data-preco-antigo="1"{% endif %} data-venda="{{ row.venda.valor_fmt if row.venda else '' }}" data-venda-copiar="{{ row.venda.copiar if row.venda else '' }}" data-venda-texto="{{ row.venda.texto if row.venda else '' }}"{% if row.venda and row.venda.esperar %} data-esperar="{{ row.venda.esperar.valor_fmt }}" data-esperar-copiar="{{ row.venda.esperar.copiar }}" data-esperar-texto="{{ row.venda.esperar.texto }}"{% endif %}>
           <td role="cell" data-label="{{ t('Item') }}">
             <div class="celula-item-conta">
             <span class="icone-item-quadro icone-item-quadro-compacto{{ ' icone-item-quadro-com-imagem' if row.icon_url else '' }}{{ ' ' ~ row.raridade_classe if row.raridade_classe else '' }}" aria-hidden="true"{% if row.raridade_titulo %} title="{{ row.raridade_titulo|trad }}"{% endif %}>
@@ -419,7 +396,7 @@
                 {% if not row.anunciado %}<span class="item-fora-pergunta">{{ t('Anunciou ou vendeu?') }}</span>{% endif %}
                 {# Preço do anúncio (pedido 16/11): com JavaScript, marcar a caixa
                    abre #dialogo-anuncio; sem, o campo fica ao lado. #}
-                {% set sugestao = row.anuncio_preco_campo or (('%.2f'|format(row.empate * (1 + meta_lucro / 100)))|replace('.', ',') if row.empate else (('%.2f'|format(row.price))|replace('.', ',') if row.price else '')) %}
+                {% set sugestao = row.anuncio_preco_campo or (('%.2f'|format(row.empate * (1 + row.meta / 100)))|replace('.', ',') if row.empate else (('%.2f'|format(row.price))|replace('.', ',') if row.price else '')) %}
                 {{ form_anunciado(row, sugestao) }}
                 <details class="vendi" data-vendi data-vendi-acao="{{ url_for('account.marcar_vendido', name=row.name) }}" data-vendi-lote="{{ row.lote or '' }}" data-vendi-nome="{{ row.name_fmt }}" data-vendi-nome-curto="{{ row.nome_curto }}" data-vendi-exterior="{{ row.exterior_fmt or '' }}" data-vendi-icone="{{ row.icon_url or '' }}" data-vendi-raridade="{{ row.raridade_classe or '' }}" data-vendi-anuncio="{{ row.anuncio_preco_campo or '' }}" data-vendi-qtd="{{ row.quantity or 1 }}" data-vendi-preco="{{ ('%.2f'|format(row.price))|replace('.', ',') if row.price else '' }}" data-vendi-custo="{{ '%.4f'|format(row.cost) if row.has_cost else '' }}" aria-expanded="false">
                   <summary class="acao-texto">{{ th('Vendi<span class="visualmente-oculto"> {v1}</span>', v1=row.name_fmt) }}</summary>
@@ -482,7 +459,7 @@
           <td role="cell" data-label="{{ t('Lucro hoje') }}" data-campo="lucro" class="celula-numero {{ 'valor-positivo' if row.has_cost and row.pnl and row.pnl > 0 else ('valor-negativo' if row.has_cost and row.pnl and row.pnl < 0 else 'celula-sem-valor') }}">
             <span data-campo="lucro-valor">{{ row.pnl_fmt if row.has_cost and row.pnl is not none else "—" }}</span>
             <span class="lucro-pct" data-campo="lucro-pct">{{ row.pnl_pct_fmt or "" }}</span>
-            {% if row.atingiu_meta %}<span class="selo-meta-atingida" title="{{ t('Atingiu a meta de {meta}% de lucro se vender hoje', meta=meta_lucro) }}">{{ t('na meta') }}</span>{% endif %}
+            {% if row.atingiu_meta %}<span class="selo-meta-atingida">{{ t('na meta') }}</span>{% endif %}
           </td>
           <td role="cell" data-label="{{ t('Venda por') }}" class="celula-venda-por">
             {% if row.venda %}<span class="venda-por-linha venda-por-sugerida" title="{{ row.venda.texto }}">{{ t('Venda sugerida') }} <strong>{{ row.venda.valor_fmt }}</strong></span>{% endif %}
@@ -491,7 +468,7 @@
             {# Clicar no preço copia o número (ex.: "53,41") para colar na
                tela de venda da Steam (conta.js). #}
             <span class="venda-por-linha">{{ t('Sem prejuízo') }} <button type="button" class="copiar-preco venda-por-valor" data-copiar title="{{ t('Copiar: na Steam, cole em “O comprador paga”') }}" aria-label="{{ t('Copiar {preco}, preço sem prejuízo de {nome}', preco=row.empate_fmt or '', nome=row.name_fmt) }}"><span data-campo="empate">{{ row.empate_fmt or "—" }}</span><span class="icone-copiar" aria-hidden="true"></span></button></span>
-            <span class="venda-por-linha venda-por-meta"><span data-meta-rotulo>{{ t('Lucrar {meta}%', meta=meta_lucro) }}</span> <button type="button" class="copiar-preco preco-alvo" data-copiar title="{{ t('Copiar: na Steam, cole em “O comprador paga”') }}" aria-label="{{ t('Copiar {preco}, preço para lucrar {meta}% em {nome}', preco=row.alvo_fmt or '', meta=meta_lucro, nome=row.name_fmt) }}"><span data-campo="alvo">{{ row.alvo_fmt or "—" }}</span><span class="icone-copiar" aria-hidden="true"></span></button></span>
+            <span class="venda-por-linha venda-por-meta"><span data-meta-rotulo>{{ t('Lucrar {meta}%', meta=row.meta) }}</span> <button type="button" class="copiar-preco preco-alvo" data-copiar title="{{ t('Copiar: na Steam, cole em “O comprador paga”') }}" aria-label="{{ t('Copiar {preco}, preço para lucrar {meta}% em {nome}', preco=row.alvo_fmt or '', meta=row.meta, nome=row.name_fmt) }}"><span data-campo="alvo">{{ row.alvo_fmt or "—" }}</span><span class="icone-copiar" aria-hidden="true"></span></button></span>
             </span>
           </td>
         </tr>

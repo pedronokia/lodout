@@ -17,6 +17,8 @@ Saídas:
   com margem para a máscara do iOS/Android.
 - `static/logo-L.svg`: "do" branco sem fundo, símbolo de reserva do
   cartão de compartilhamento.
+- `static/medalha-1.svg`, `-2` e `-3`: moedas de ouro, prata e bronze do
+  Ranking (30/12), com o monograma entre louros.
 
 Nenhum destes arquivos deve ser editado à mão: mude aqui e gere de novo.
 """
@@ -204,6 +206,38 @@ def simbolo() -> str:
             f'role="img" aria-label="Lodout">{_do_monograma(100, 84)}</svg>')
 
 
+# Claro, meio, sombra e reflexo de cada metal.
+_METAIS = {1: ("#FFF3B8", "#FFCF33", "#B97A06", "#FFE27A"),
+           2: ("#FFFFFF", "#C9D6E2", "#74869A", "#EEF5FB"),
+           3: ("#FFE0C4", "#E58A4B", "#8A4318", "#F6B17F")}
+
+
+def medalha(lugar: int) -> str:
+    """Moeda do 1º, 2º e 3º lugar: aro de metal, louros e o monograma."""
+    a, b, c, d = _METAIS[lugar]
+    paradas = "".join(f'<stop offset="{o}" stop-color="{cor}"/>' for o, cor in
+                      ((0, a), (.35, b), (.62, c), (.85, d), (1, b)))
+    louros = ""
+    for lado in (-1, 1):
+        for k in range(6):
+            ang = 90 - lado * (22 + k * 21)
+            x = 32 + 22.5 * math.cos(math.radians(ang))
+            y = 32 + 22.5 * math.sin(math.radians(ang))
+            giro = ang - 90 - lado * 30 + (0 if lado > 0 else 180)
+            louros += (f'<ellipse rx="3.6" ry="1.7" transform="translate({_n(x)} '
+                       f'{_n(y)}) rotate({_n(giro)})"/>')
+    mono = _do_monograma(64, 36.6).replace(BRANCO, "url(#m)")
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>'
+            f'<linearGradient id="r" x2="1" y2="1">{paradas}</linearGradient>'
+            f'<linearGradient id="m" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-44" y2="100">'
+            f'<stop stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>'
+            '<radialGradient id="f" cx=".5" cy=".3" r=".8"><stop stop-color="#2B2C33"/>'
+            f'<stop offset="1" stop-color="{FUNDO}"/></radialGradient></defs>'
+            '<circle cx="32" cy="32" r="31" fill="url(#r)"/>'
+            '<circle cx="32" cy="32" r="27.5" fill="url(#f)"/>'
+            f'<g fill="{b}">{louros}</g>{mono}</svg>')
+
+
 _CABECALHO_PARTIAL = """{# Marca "lodout" — Opção 2 (15/12, aprovada pelo usuário): a
    palavra em minúsculas, branca, com o "d" e o "o" ligados por um traço
    contínuo e corte diagonal dourado (#F0B90B) na travessa do "t".
@@ -218,7 +252,8 @@ def main() -> None:
         _CABECALHO_PARTIAL + marca() + "\n", encoding="utf-8")
     for nome, svg in (("favicon.svg", favicon()),
                       ("logo-escura-app.svg", aplicativo()),
-                      ("logo-L.svg", simbolo())):
+                      ("logo-L.svg", simbolo()),
+                      *((f"medalha-{n}.svg", medalha(n)) for n in _METAIS)):
         (SITE / "static" / nome).write_text(svg + "\n", encoding="utf-8")
     print("SVGs da marca gerados")
 

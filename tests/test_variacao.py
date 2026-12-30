@@ -90,7 +90,8 @@ def test_ranking_com_medalhas_steam_em_cores_e_imagem_grande(cliente):
     html = cliente.get("/ranking").get_data(as_text=True)
     celulas = re.findall(r'<td role="cell" class="ranking-pos".*?</td>', html, re.DOTALL)
     for n, celula in enumerate(celulas[:3], 1):
-        assert f"medalha-{n}" in celula and f'alt="{n}º lugar"' in celula
+        # Moeda como a da FACEIT, com o NOSSO ícone (a marca deles não entra).
+        assert f"medalha-{n}.svg" in celula and f'alt="{n}º lugar"' in celula
         assert _texto(celula).strip() == ""
     fonte = (Path(server.__file__).parent / "templates" / "ranking.html").read_text(encoding="utf-8")
     assert "icone_1x" not in fonte and fonte.count("icone_grande") >= 3

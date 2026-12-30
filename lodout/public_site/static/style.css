@@ -40735,12 +40735,32 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   }
 }
 
-/* 59. Ranking (30/12): medalha no lugar do 1, 2 e 3, e a Steam em cores. */
+/* 59. Ranking (30/12): moedas de ouro, prata e bronze no 1, 2 e 3 (como
+   no ranking da FACEIT, com o nosso ícone), e a Steam em cores. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
-  & .ranking-medalha { display: block; flex: none; width: 24px; min-width: 24px; max-width: none; height: 24px; margin: 0; }
+  & .ranking-medalha { display: block; flex: none; width: 36px; min-width: 36px; max-width: none; height: 36px; margin: 0; }
+  & .podio-medalha:has(> .ranking-medalha) { width: auto; height: auto; line-height: 0; }
+  & .podio-topo { min-height: 36px; align-items: center; }
   @media screen and (min-width: 641px) and (max-width: 999px) { & .frequencia-barra { display: none; } }
   & .ranking-pos-num:has(> .ranking-medalha) { display: inline-block; padding: 0; }
-  & .ranking-pos-celular:has(> .ranking-medalha) { min-width: 0; }
+  & .ranking-pos-celular { min-width: 38px; }
+  & td .ranking-pos-num:has(> .ranking-medalha) { margin-left: -6px; }
   & .logo-steam { display: block; width: 18px; height: 18px; }
   & .encomenda-conferir .logo-steam { display: inline-block; margin-left: 6px; vertical-align: -4px; }
+}
+
+/* 60. Conta (30/12): "Quero lucrar" fica dentro de cada item. */
+html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & .conta-insp-metricas { grid-template-columns: minmax(0, 1fr); }
+  & .conta-buscar > .botao-atualizar-inventario { min-height: 36px; margin: 0; padding: 0 14px; border: 0; border-radius: var(--raio); background: var(--toque); color: var(--text); font-size: var(--fs-sm); font-weight: 600; text-decoration: none; }
+  & .conta-buscar > .botao-atualizar-inventario:hover { background: var(--toque-forte); color: var(--text-bright); }
+  @media (pointer: coarse) { & .conta-buscar > .botao-atualizar-inventario { min-height: 44px; } }
+  & .conta-insp-lucrar { display: inline-flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
+  & .conta-insp-lucrar-campo { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 9px 0 4px; border: 1px solid var(--fio); border-radius: var(--raio); background: var(--toque); color: var(--text); }
+  & .conta-insp-lucrar-campo:focus-within { outline: 2px solid var(--text-bright); outline-offset: 1px; }
+  & .conta-insp-lucrar-input { width: 3.6ch; min-width: 0; height: 30px; margin: 0; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; color: var(--text-bright); font-family: var(--font-num); font-size: var(--fs-sm); font-weight: 600; text-align: right; }
+  @media (pointer: coarse) {
+    & .conta-insp-lucrar-campo { height: 40px; }
+    & .conta-insp-lucrar-input { height: 38px; font-size: var(--fs-md); }
+  }
 }

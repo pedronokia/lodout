@@ -60,20 +60,6 @@ def _openid_return_to_matches(expected: "str | None") -> bool:
     )
 
 
-def _idade_dos_precos(quandos: "list[float]") -> "str | None":
-    """De quando são os preços da lista, visível também no celular (a dica
-    por item só aparece passando o mouse -- revisão 2026-11-16). Vale o
-    mais antigo: "Preços coletados há até 20 h".
-    """
-    if not quandos:
-        return None
-    novo = scan_store.idade_txt(max(quandos))
-    velho = scan_store.idade_txt(min(quandos))
-    if novo == velho:
-        return f"Preços coletados {velho}."
-    return f"Preços coletados {velho.replace('há ', 'há até ', 1)}."
-
-
 def _preco_do_dia(positions: "list[dict]"):
     """Preço de cada item da conta: o da coleta com nota em BRL quando
     existe; depois PriceCache (legado/testes); senão o do catálogo amplo
@@ -139,7 +125,6 @@ def _scan_lookup() -> dict:
 # Meta de lucro da pessoa (2026-11-15): começa em 20%, ela escolhe. Fica
 # em user_data (kind "preferencias"), junto do resto do que é dela.
 _META_LUCRO_PADRAO = 20
-_META_LUCRO_OPCOES = (10, 20, 30, 50, 100)
 _META_LUCRO_MAX = 500
 _MAX_NOME = 200
 _MAX_QUANTIDADE = 10_000
@@ -147,12 +132,19 @@ _MAX_PRECO = 10_000_000.0
 
 
 def _meta_lucro(steamid: str) -> int:
+    """Meta de quem ainda não escolheu uma no item: a que valia para a conta
+    toda até 30/12, ou o padrão."""
     prefs = user_store.load_user_json(steamid, "preferencias", {})
     try:
         meta = int((prefs or {}).get("meta_lucro_pct", _META_LUCRO_PADRAO))
     except (TypeError, ValueError):
         return _META_LUCRO_PADRAO
     return meta if 1 <= meta <= _META_LUCRO_MAX else _META_LUCRO_PADRAO
+
+
+def _meta_do_item(pos: dict, padrao: int) -> int:
+    meta = pos.get("meta_pct")
+    return meta if isinstance(meta, int) and 1 <= meta <= _META_LUCRO_MAX else padrao
 
 
 _PRECOS_VENDA: dict = {}
@@ -209,11 +201,12 @@ def _formatar_linhas(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO) -> dic
     do_catalogo = raridade.completar_com_catalogo({}, sem_imagem) if sem_imagem else {}
     for row in avaliacao["rows"]:
         custo = row.get("cost") or 0
+        row["meta"] = _meta_do_item(row, meta_pct)
         if row.get("has_cost") and custo > 0:
             empate = portfolio.break_even_price(custo)
             row["empate"] = empate
             row["empate_fmt"] = fmt.brl(empate)
-            row["alvo_fmt"] = fmt.brl(empate * (1 + meta_pct / 100))
+            row["alvo_fmt"] = fmt.brl(empate * (1 + row["meta"] / 100))
         raw = por_nome_scan.get(row["name"])
         row["name_fmt"] = localize_name(row["name"])
         # Nome em cima, desgaste embaixo em cinza (polimento, 2026-11-15).
@@ -240,22 +233,21 @@ def _formatar_linhas(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO) -> dic
         row["pnl_pct_fmt"] = _pct_curto(row.get("pnl_pct")) \
             if row.get("has_cost") and row.get("pnl") is not None and custo > 0 else None
         pnl_pct = row.get("pnl_pct")
-        row["atingiu_meta"] = bool(row.get("has_cost") and custo > 0 and pnl_pct is not None and pnl_pct >= meta_pct)
+        row["atingiu_meta"] = bool(row.get("has_cost") and custo > 0 and pnl_pct is not None and pnl_pct >= row["meta"])
         row["score"] = raw.get("score") if raw else None
         # Item do inventário fora da coleta: a imagem vem do próprio
         # inventário (hash do CDN da Steam), em vez de ficar sem foto.
         row.update(raridade.icone_raridade(
             raw or do_catalogo.get(row["name"]) or {"icon": row.get("icon")}))
-    avaliacao["textos"] = _formatar_totais(avaliacao, meta_pct)
+    avaliacao["textos"] = _formatar_totais(avaliacao)
     return avaliacao
 
 
-def _formatar_totais(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO) -> dict:
+def _formatar_totais(avaliacao: dict) -> dict:
     """Preenche os campos *_fmt e contadores de `avaliacao['totals']` e devolve
     os textos dos cartões do topo, sem precisar formatar cada linha da tabela."""
     t = avaliacao["totals"]
-    # Quanto valem hoje os itens sem valor pago: o lucro em destaque não
-    # os inclui, e o cartão "Sem valor pago" diz isso (crítica de 15/11).
+    # Quanto valem hoje os itens sem valor pago (cartão "Sem valor pago").
     t["market_sem_custo"] = sum(
         (r.get("price") or 0) * (r.get("quantity") or 1)
         for r in avaliacao["rows"] if not r.get("has_cost"))
@@ -263,11 +255,6 @@ def _formatar_totais(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO) -> dic
     t["cost_known_fmt"] = fmt.brl(t.get("cost_known"))
     t["market_fmt"] = fmt.brl(t.get("market"))
     t["net_if_sold_fmt"] = fmt.brl(t.get("net_if_sold"))
-    t["pnl_fmt"] = fmt.brl(t.get("pnl"))
-    t["atingiu_meta_n"] = sum(
-        1 for r in avaliacao["rows"]
-        if r.get("has_cost") and (r.get("cost") or 0) > 0
-        and r.get("pnl_pct") is not None and r["pnl_pct"] >= meta_pct)
     return _textos_totais(t)
 
 
@@ -330,36 +317,10 @@ def _textos_totais(t: dict) -> dict:
     n = t.get("itens", t.get("positions")) or 0
     com = t.get("itens_com_custo", t.get("known_cost")) or 0
     sem = t.get("itens_sem_custo", t.get("unknown_cost")) or 0
-    pnl, pct = t.get("pnl"), t.get("pnl_pct")
-    gratis = t.get("itens_gratis") or 0
-    if gratis and pct is not None:
-        pct = t.get("pnl_pct_comprados")
-    if pnl is None:
-        lucro_sub = i18n.t("informe o valor pago para ver")
-    else:
-        sinal = "+" if pct and pct > 0.05 else ("\u2212" if pct and pct < -0.05 else "")
-        base = (i18n.t("{pct}% do que você pagou", pct=f"{sinal}{fmt.pct(abs(pct))}")
-                if pct is not None else i18n.t("dos itens com o valor pago"))
-        # Com itens sem valor pago, o lucro é só de parte da carteira: diz
-        # de quantos (crítica de 15/11, problema P1). Conta os que entraram
-        # na conta de verdade: item com valor pago mas sem preço hoje fica
-        # de fora (revisão 16/11 -- dizia "10 itens" com a conta feita em 9).
-        no_lucro = t.get("itens_no_lucro", t.get("pnl_positions", com))
-        sem_preco = max(0, com - no_lucro)
-        if (sem or sem_preco) and pct is not None:
-            lucro_sub = (i18n.tn("{pct}% · só {n} item com valor pago",
-                                 "{pct}% · só {n} itens com valor pago", no_lucro,
-                                 pct=f"{sinal}{fmt.pct(abs(pct))}")
-                         + (i18n.t(" e preço hoje") if sem_preco else ""))
-        else:
-            lucro_sub = base
-        if gratis:
-            lucro_sub = (i18n.t("{pct}% nos comprados, mais {n} de graça", pct=f"{sinal}{fmt.pct(abs(pct))}", n=gratis)
-                         if pct is not None else i18n.t("de itens que vieram de graça"))
     if sem:
         aviso = i18n.tn(
-            "{n} item está sem o valor pago. Preencha, ou marque “Veio de graça”, para ele entrar no lucro.",
-            "{n} itens estão sem o valor pago. Preencha, ou marque “Veio de graça”, para eles entrarem no lucro.",
+            "{n} item está sem o valor pago. Preencha, ou marque “Veio de graça”, para ele entrar na conta.",
+            "{n} itens estão sem o valor pago. Preencha, ou marque “Veio de graça”, para eles entrarem na conta.",
             sem)
     else:
         aviso = ""
@@ -374,11 +335,6 @@ def _textos_totais(t: dict) -> dict:
         "falta_sub": (i18n.t("valem {valor} hoje", valor=fmt.brl(falta_valor)) if sem and falta_valor else ""),
         "pago": t.get("cost_known_fmt") or fmt.brl(t.get("cost_known")),
         "pago_sub": i18n.tn("em {com} de {n} item", "em {com} de {n} itens", n, com=com),
-        "lucro": ("+" if pnl > 0 else "") + fmt.brl(pnl) if pnl is not None else "—",
-        "lucro_sub": lucro_sub,
-        "lucro_classe": ("valor-positivo" if pnl and pnl > 0 else
-                         "valor-negativo" if pnl and pnl < 0 else
-                         "card-valor-texto" if pnl is None else ""),
         "aviso_sem_custo": aviso,
         "com_valor": com,
         "total_itens": n,
@@ -477,13 +433,10 @@ def conta():
     # quando a Steam não respondeu).
     preco_do_dia = _preco_do_dia(positions)
     avaliacao_bruta = portfolio.evaluate_portfolio(positions, preco_do_dia)
-    quandos = []
     for row in avaliacao_bruta["rows"]:
         quando = preco_do_dia.data(row["name"]) if row.get("price") is not None else None
         row["preco_antigo"] = _preco_antigo(quando)
         row["preco_idade"] = scan_store.idade_txt(quando) if quando else None
-        if quando:
-            quandos.append(quando)
     # Grava o ponto de histórico ANTES de formatar -- precisa do valor
     # numérico (totals.market), não do "_fmt" em string. Dedup embutido:
     # visitar /conta duas vezes seguidas sem nada mudar não dobra a série.
@@ -526,15 +479,12 @@ def conta():
     return render_template(
         "conta.html", avaliacao=avaliacao,
         csrf_token=csrf_token(),
-        meta_lucro=meta,
         inventario_estado=estado_inv,
         inventario_idade=(scan_store.idade_txt(estado_inv["ts"])
                           if estado_inv.get("ts") else None),
         inventario_ultimo_ok=(scan_store.idade_txt(estado_inv["ultimo_ok_ts"])
                               if estado_inv.get("ultimo_ok_ts") else None),
-        meta_lucro_opcoes=_META_LUCRO_OPCOES,
         mudanca_valor=mudanca,
-        idade_precos=_idade_dos_precos(quandos),
         taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
         conta_patente=conta_patente,
         buff163_resumo=buff163_resumo,
@@ -709,7 +659,8 @@ def resumo_na_conta(steamid: "str | None", name: str) -> "dict | None":
                 "quantidade": int(p.get("quantity") or 1),
                 "pago_fmt": fmt.brl(custo_f),
                 "empate_fmt": fmt.brl(empate) if empate is not None else None,
-                "alvo_fmt": fmt.brl(empate * (1 + meta / 100)) if empate is not None else None,
+                "alvo_fmt": fmt.brl(empate * (1 + _meta_do_item(p, meta) / 100)) if empate is not None else None,
+                "meta": _meta_do_item(p, meta),
             })
     sem_valor = unidades - sum(l["quantidade"] for l in com_valor)
     # Lucro se vender hoje (revisão 2026-11-16): o mesmo preço e a mesma
@@ -815,35 +766,24 @@ def juntar_lotes(name: str):
     return redirect(url_for("account.conta"))
 
 
-@bp.route("/conta/meta", methods=["POST"])
-@rate_limited(MUTATION_MAX_HITS, MUTATION_WINDOW_S)
+@bp.route("/conta/posicoes/<path:name>/meta", methods=["POST"])
+@rate_limited(CUSTO_MAX_HITS, CUSTO_WINDOW_S)
 @login_required
 @csrf_protect
-def definir_meta():
-    """Meta de lucro (%) usada no preço de venda de cada item."""
-    steamid = session["steamid"]
+def definir_meta(name: str):
+    """"Quero lucrar X%" de um item (30/12, pedido do usuário: cada item tem o
+    seu, no lugar da barra que valia para a conta toda). Só o conta.js chama."""
     try:
         meta = int((request.form.get("meta") or "").strip())
     except ValueError:
         meta = 0
-    quer_json = "application/json" in (request.headers.get("Accept") or "")
     if not 1 <= meta <= _META_LUCRO_MAX:
-        if quer_json:
-            return jsonify({"ok": False}), 400
-        flash(f"A meta de lucro precisa ser um número entre 1 e {_META_LUCRO_MAX}.",
-              "error")
-        return redirect(url_for("account.conta"))
-
-    def _salvar_meta(prefs):
-        dados = dict(prefs) if isinstance(prefs, dict) else {}
-        dados["meta_lucro_pct"] = meta
-        return True, dados, None
-
-    user_store.update_user_json(steamid, "preferencias", dict, _salvar_meta)
-    if quer_json:
-        # conta.js recalcula os preços na própria página (sem recarregar).
-        return jsonify({"ok": True, "meta": meta})
-    return redirect(url_for("account.conta"))
+        return jsonify({"ok": False, "erro": i18n.t(
+            "Digite um número de 1 a {max}.", max=_META_LUCRO_MAX)}), 400
+    lote = (request.form.get("lote") or "").strip() or None
+    if not user_portfolio.update_position_meta(session["steamid"], name, meta, lote=lote):
+        return jsonify({"ok": False, "recarregar": True}), 404
+    return jsonify({"ok": True, "meta": meta})
 
 
 _ATUALIZAR_INVENTARIO_INTERVALO_S = 300
@@ -1020,7 +960,7 @@ def editar_custo(name: str):
         meta_pct = _meta_lucro(steamid)
         preco_do_dia = _preco_do_dia(todas)
         av_todas = portfolio.evaluate_portfolio(todas, preco_do_dia)
-        totais = _formatar_totais(av_todas, meta_pct)
+        totais = _formatar_totais(av_todas)
         row = _formatar_linhas(
             {"rows": [dict(av_todas["rows"][alvo_idx], preco_antigo=_preco_antigo(preco_do_dia.data(name)))],
              "totals": dict(av_todas["totals"])},
@@ -1201,7 +1141,7 @@ def exportar_tabela():
         "Item", "Nome na Steam", "Quantidade", "Lote",
         "Você pagou (cada)", "Vale hoje (cada)", "Vale hoje (total)",
         "Lucro se vender hoje", "Lucro (%)",
-        "Venda sem prejuízo (cada)", f"Venda para lucrar {meta}% (cada)",
+        "Venda sem prejuízo (cada)", "Quero lucrar (%)", "Venda para esse lucro (cada)",
         "Venda sugerida (cada)", "Situação"])
     for r in avaliacao["rows"]:
         custo = r.get("cost") if r.get("has_cost") else None
@@ -1214,7 +1154,8 @@ def exportar_tabela():
             _num_csv(r["price"] * qtd if r.get("price") is not None else None),
             _num_csv(r.get("pnl") if custo is not None else None),
             _num_csv(r.get("pnl_pct") if custo else None),
-            _num_csv(empate), _num_csv(empate * (1 + meta / 100) if empate else None),
+            _num_csv(empate), r["meta"] if empate else "",
+            _num_csv(empate * (1 + r["meta"] / 100) if empate else None),
             _num_csv(r["venda"]["valor"] if r.get("venda") else None),
             # Revisão 30 (16/11): anunciado / fora do inventário.
             (("anunciado no Mercado" + (f" por {r['anuncio_preco_fmt']}" if r.get("anuncio_preco_fmt") else ""))

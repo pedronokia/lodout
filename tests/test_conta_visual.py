@@ -160,8 +160,7 @@ def test_cartao_da_conta_nunca_termina_vazio(client):
     assert linhas == ["Anunciado por R$ 14,50", "Empate R$ 11,50", "Falta quanto pagou"]
 
 
-def test_lucro_positivo_da_conta_leva_o_sinal():
+def test_conta_sem_lucro_de_hoje():
+    """30/12 (pedido do usuário): "Todas essas informações do lucro hoje" saem."""
     from lodout.public_site import account
-    assert account._textos_totais({"pnl": 4.65, "pnl_pct": 3.4})["lucro"].startswith("+R$")
-    assert not account._textos_totais({"pnl": -4.65, "pnl_pct": -3.4})["lucro"].startswith("+")
-    assert account._textos_totais({"pnl": None})["lucro"] == "—"
+    assert not [k for k in account._textos_totais({"pnl": 4.65, "pnl_pct": 3.4}) if k.startswith("lucro")]

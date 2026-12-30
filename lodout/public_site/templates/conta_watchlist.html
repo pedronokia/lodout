@@ -21,7 +21,7 @@
   <main id="conteudo">
     {% include "partials/_aviso_idioma.html" %}
     {% from "partials/_cabecalho_conta.html" import cabecalho_conta with context %}
-    {{ cabecalho_conta(t("Favoritos"), t("Itens que você acompanha, com alertas de preço.") ~ (" " ~ idade_precos|trad if idade_precos else "") ~ (" " ~ t("A coleta está atrasada.") if coleta_atrasada else ""), "pagina-watchlist") }}
+    {{ cabecalho_conta(t("Favoritos"), t("Itens que você acompanha, com alertas de preço.") ~ (" " ~ t("A coleta está atrasada.") if coleta_atrasada else ""), "pagina-watchlist") }}
 
     {% include "partials/_mensagens.html" %}
 

@@ -11,7 +11,8 @@ ENTRADAS = [
         "data": "2026-12-30",
         "titulo": "Acabamento visual",
         "itens": [
-            "Ranking: medalhas no lugar dos números 1, 2 e 3, imagens mais nítidas e o ícone da Steam em cores no link do Mercado. A coluna com o gráfico do preço saiu.",
+            "Ranking: medalhas de ouro, prata e bronze no 1º, 2º e 3º lugar, imagens mais nítidas e o ícone da Steam em cores no link do Mercado. A coluna com o gráfico do preço saiu.",
+            "Sua conta: você escolhe quanto quer lucrar em cada item, dentro dele, e o site diz por quanto anunciar. O texto da venda sugerida ficou mais curto, e saíram o lucro de hoje e a idade dos preços.",
             "Página inicial, Status, Mercado e Caixas: saíram as contagens de itens. O total agora só aparece como resultado da sua busca ou filtro.",
             "Sua conta: o botão “Já anunciei” aparece em todos os itens, e você escolhe quantas unidades anunciou. Antes, era preciso esperar a próxima leitura do inventário. Item sem valor pago também não some mais quando você o marca.",
             "Sua conta: ao marcar uma venda, digite o valor que aparece no histórico da Steam (o que você recebeu). O preço que o comprador pagou é calculado na hora, e o contrário também vale. Se não lembrar por quanto anunciou, deixe em branco.",
@@ -24,7 +25,8 @@ ENTRADAS = [
         ],
         "titulo_en": "Visual finish",
         "itens_en": [
-            "Ranking: medals instead of the numbers 1, 2 and 3, sharper images and the Steam icon in color on the Market link. The price chart column is gone.",
+            "Ranking: gold, silver and bronze medals for 1st, 2nd and 3rd place, sharper images and the Steam icon in color on the Market link. The price chart column is gone.",
+            "Your account: you choose how much profit you want on each item, inside it, and the site tells you what price to list it at. The suggested sale text is shorter, and today's profit and the price age are gone.",
             "Home, Status, Market and Cases: the item counts are gone. The total now only shows as the result of your search or filter.",
             "Your account: the “I listed it” button shows on every item, and you choose how many units you listed. Before, you had to wait for the next inventory read. An item without a price paid no longer disappears once you mark it.",
             "Your account: when you mark a sale, type the amount shown in Steam's history (what you received). The price the buyer paid is worked out right away, and the other way around too. If you don't remember your listing price, leave it blank.",

@@ -757,7 +757,6 @@ TEXTOS: "dict[str, str]" = {
     'Ver página': 'View page',
     'Você pagou (R$)': 'You paid (R$)',
     'Você pagou por unidade (R$)': 'You paid per unit (R$)',
-    'Lucrar {pct}%': 'Profit {pct}%',
     'Vendi': 'Sold',
     'Remover': 'Remove',
     'Mais opções': 'More options',

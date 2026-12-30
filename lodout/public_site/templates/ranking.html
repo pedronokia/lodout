@@ -41,8 +41,9 @@
     </div>
   </header>
 
-  {#- 30/12 (pedido do usuário): medalha no lugar dos números 1, 2 e 3. -#}
-  {% macro posicao(n, prefixo="") %}{% if n <= 3 %}<img class="ranking-medalha" src="{{ static_v('medalha-' ~ n ~ '.svg') }}" width="24" height="24" alt="{{ t('{n}º lugar', n=n) }}" title="{{ t('{n}º lugar', n=n) }}">{% else %}{{ prefixo }}{{ n }}{% endif %}{% endmacro %}
+  {#- 30/12 (pedido do usuário): no lugar do 1, 2 e 3, moedas de ouro, prata e
+      bronze como as do ranking da FACEIT, com o nosso ícone. -#}
+  {% macro posicao(n, prefixo="") %}{% if n <= 3 %}<img class="ranking-medalha" src="{{ static_v('medalha-' ~ n ~ '.svg') }}" width="36" height="36" alt="{{ t('{n}º lugar', n=n) }}" decoding="async">{% else %}{{ prefixo }}{{ n }}{% endif %}{% endmacro %}
 
   {% macro posicao_candidato(it) %}
     {% if it.label == "NOVO" %}

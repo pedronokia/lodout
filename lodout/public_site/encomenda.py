@@ -255,36 +255,27 @@ def explicacao_venda(s: dict, antigo: bool = False) -> str:
     se põe a data (30/12, pedido do usuário: o site já tem data demais)."""
     def v(texto: str) -> str:
         return texto.replace(" ", "\u00a0")
-    recebe = v(s["recebe_fmt"])
     frases = [{
-        "tipico": (i18n.t("Preço típico de 30 dias; o último que temos está abaixo. Você recebe {recebe}.", recebe=recebe)
-                   if antigo else
-                   i18n.t("Preço típico de 30 dias; hoje está abaixo. Você recebe {recebe}.", recebe=recebe)),
-        "hoje": (i18n.t("O último preço que temos já está no típico de 30 dias ou acima. Você recebe {recebe}.", recebe=recebe)
-                 if antigo else
-                 i18n.t("O preço de hoje já está no típico de 30 dias ou acima. Você recebe {recebe}.", recebe=recebe)),
-        "empate": i18n.t("O menor preço que cobre o que você pagou e a taxa. O item chegou a ele nos últimos 30 dias."),
-        "gratis": (i18n.t("É o último preço que temos. Veio de graça: o que sobra da taxa é seu, {recebe}.",
-                          recebe=recebe) if antigo else
-                   i18n.t("É o preço de hoje. Veio de graça: o que sobra da taxa é seu, {recebe}.", recebe=recebe)),
-    }[s["motivo"]]]
-    if s["cai_no_drop"]:
-        frases.append(i18n.t("Ainda cai no drop semanal."))
+        "tipico": i18n.t("Preço típico de 30 dias."),
+        "hoje": (i18n.t("Último preço que temos, já no típico ou acima.") if antigo else
+                 i18n.t("Preço de hoje, já no típico ou acima.")),
+        "empate": i18n.t("Cobre o que você pagou e a taxa."),
+        "gratis": i18n.t("Último preço que temos.") if antigo else i18n.t("Preço de hoje."),
+    }[s["motivo"]], i18n.t("Você recebe {recebe}.", recebe=v(s["recebe_fmt"]))]
     if s["motivo"] == "gratis" and s["tipico_fmt"] and not s["esperar"]:
-        frases.append(i18n.t("O típico de 30 dias é {tipico}.", tipico=v(s["tipico_fmt"])))
+        frases.append(i18n.t("Típico de 30 dias: {tipico}.", tipico=v(s["tipico_fmt"])))
     if s["perda_fmt"]:
-        frases.append(i18n.t("Nesse preço você perde {perda} por unidade. Para empatar seria {empate}, que não apareceu em 30 dias.",
-                             perda=v(s["perda_fmt"]), empate=v(s["empate_fmt"])))
+        frases.append(i18n.t("Perde {perda} por unidade.", perda=v(s["perda_fmt"])))
     if s["acima_do_teto"]:
         frases.append(i18n.t("A Steam não aceita anúncio acima de cerca de US$ 1.800."))
     if antigo:
-        frases.append(i18n.t("Confira o preço na Steam antes de anunciar."))
-    frases.append(i18n.t("Os anúncios mais baratos vendem antes: pode demorar ou não vender. Não é previsão.")
+        frases.append(i18n.t("Confira na Steam antes."))
+    frases.append(i18n.t("Pode demorar ou não vender. Não é previsão.")
                   if s["acima_de_hoje"] else i18n.t("Não é previsão."))
     return " ".join(frases)
 
 
 def explicacao_esperar(s: dict) -> str:
     """O outro preço do item de graça fora do drop: o típico de 30 dias."""
-    return i18n.t("Preço típico de 30 dias. Você recebe {recebe}, mas pode demorar ou não vender.",
+    return i18n.t("Você recebe {recebe}. Pode demorar ou não vender.",
                   recebe=s["esperar"]["recebe_fmt"].replace(" ", "\u00a0"))

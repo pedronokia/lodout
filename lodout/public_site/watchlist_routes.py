@@ -211,17 +211,13 @@ def listar():
     _notificar_discord(steamid, avaliados, webhook_url)
     # Wave 19 (05/12): o que mudou desde a última visita, sem Discord.
     novidades = favoritos_novidades.registrar_visita(steamid, avaliados)
-    # De quando são os preços (auditoria 29/11: a página não dizia).
-    scan = scan_store.load_last_scan()
-    idade_precos = (f"Preços coletados {scan_store.idade_txt(scan['ts'])}."
-                    if scan and scan.get("ts") else None)
     comparaveis = [it["name"] for it in avaliados if it.get("score") is not None][:3]
     from lodout.public_site import afiliados
     _loja_mais_barata(avaliados)
     return render_template(
         "conta_watchlist.html", items=avaliados,
         comparaveis=comparaveis,
-        idade_precos=idade_precos, novidades=novidades,
+        novidades=novidades,
         semana=favoritos_semana.resumo(avaliados),
         parceiros_compra=afiliados.com_busca_por_item(),
         csrf_token=csrf_token(),

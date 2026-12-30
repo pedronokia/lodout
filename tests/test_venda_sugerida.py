@@ -18,7 +18,7 @@ def test_preco_abaixo_do_tipico_sugere_o_tipico():
     s = _v(8.0, [10.0] * 20)
     assert s["valor"] == 10.0 and s["motivo"] == "tipico" and s["acima_de_hoje"]
     assert s["recebe_fmt"] == "R$ 8,70" and s["copiar"] == "10,00"
-    assert "pode demorar ou não vender. Não é previsão." in encomenda.explicacao_venda(s)
+    assert "Pode demorar ou não vender. Não é previsão." in encomenda.explicacao_venda(s)
 
 
 def test_preco_ja_no_tipico_sugere_o_de_hoje():
@@ -36,7 +36,7 @@ def test_empate_fora_de_alcance_mostra_a_perda():
     """Pagou 100 num item de 10: não manda anunciar por 115 como se vendesse."""
     s = _v(8.0, [10.0] * 20, pago=100.0)
     assert s["valor"] == 10.0 and s["perda_fmt"] == "R$ 91,30" and s["empate_fmt"] == "R$ 115,00"
-    assert "você perde" in encomenda.explicacao_venda(s)
+    assert "Perde" in encomenda.explicacao_venda(s)
 
 
 @pytest.mark.parametrize("pago", [0.01, 0.03, 0.17, 1.95, 12.5, 333.33])
@@ -111,8 +111,8 @@ def test_de_graca_sugere_o_preco_de_hoje():
     s = _v(8.0, [10.0] * 20, pago=0.0)
     assert (s["valor"], s["motivo"], s["perda_fmt"]) == (8.0, "gratis", None)
     texto = encomenda.explicacao_venda(s).replace("\u00a0", " ")
-    assert "Veio de graça" in texto and s["esperar"]["valor_fmt"].endswith("10,00")
-    assert texto.endswith("Não é previsão.") and "pode demorar" not in texto
+    assert texto.startswith("Preço de hoje. Você recebe") and s["esperar"]["valor_fmt"].endswith("10,00")
+    assert texto.endswith("Não é previsão.") and "ode demorar" not in texto
 
 
 def test_de_graca_com_historico_curto_ainda_sugere():
@@ -128,7 +128,7 @@ def test_de_graca_em_ingles():
         texto = encomenda.explicacao_venda(_v(8.0, [10.0] * 20, 0.0))
     finally:
         i18n.voltar_idioma(token)
-    assert "for free" in texto and "típico" not in texto and "graça" not in texto
+    assert "You receive" in texto and "típico" not in texto and "graça" not in texto
 
 
 def test_marcar_e_desmarcar_de_graca_na_conta(client, monkeypatch):  # noqa: F811
@@ -155,7 +155,6 @@ def test_marcar_e_desmarcar_de_graca_na_conta(client, monkeypatch):  # noqa: F81
     assert "data-insp-gratis" in antes and 'data-gratis="0"' in antes and 'data-venda="R$ 10,00"' in antes
     d = salvar(cost="0")
     assert d["gratis"] and d["has_cost"] and d["venda"]["copiar"] == "8,00" and not d["empate_fmt"]
-    assert d["totais"]["lucro_sub"] == "de itens que vieram de graça"
     assert d["venda"]["esperar"]["copiar"] == "10,00"
     pagina = client.get("/conta").get_data(as_text=True)
     assert 'data-gratis="1"' in pagina and 'data-venda="R$ 8,00"' in pagina
@@ -167,21 +166,19 @@ def test_marcar_e_desmarcar_de_graca_na_conta(client, monkeypatch):  # noqa: F81
 
 def test_item_de_graca_nao_infla_a_porcentagem():
     from lodout import portfolio
-    from lodout.public_site import account
     av = portfolio.evaluate_portfolio(
         [{"name": "A", "cost": 10.0, "quantity": 1}, {"name": "B", "cost": 0.0, "quantity": 1}],
         lambda n: 11.5)
     t = av["totals"]
     assert t["itens_gratis"] == 1 and t["pnl"] == pytest.approx(10.0, abs=0.02)
     assert t["pnl_pct_comprados"] == pytest.approx(0, abs=0.2)
-    assert account._formatar_totais(av)["lucro_sub"].endswith("nos comprados, mais 1 de graça")
 
 
 # 30/12 (ok do usuário): o que ainda cai no drop x o resto.
 def test_de_graca_no_drop_mostra_so_o_preco_de_hoje():
     s = encomenda.sugestao_venda(8.0, [10.0] * 20, 0.0, cai_no_drop=True)
     assert s["valor"] == 8.0 and s["esperar"] is None
-    assert "Ainda cai no drop semanal." in encomenda.explicacao_venda(s)
+    assert "Típico de 30 dias" in encomenda.explicacao_venda(s)
 
 
 def test_de_graca_fora_do_drop_mostra_tambem_o_tipico():
@@ -190,7 +187,7 @@ def test_de_graca_fora_do_drop_mostra_tambem_o_tipico():
     texto = encomenda.explicacao_venda(s)
     assert "drop" not in texto and "típico" not in texto and texto.endswith("Não é previsão.")
     espera = encomenda.explicacao_esperar(s).replace("\u00a0", " ")
-    assert "Você recebe R$ 8,70" in espera and "pode demorar ou não vender" in espera
+    assert "Você recebe R$ 8,70" in espera and "Pode demorar ou não vender" in espera
 
 
 def test_sem_segunda_opcao_quando_nao_ha_o_que_esperar():
@@ -205,15 +202,15 @@ def test_sem_segunda_opcao_quando_nao_ha_o_que_esperar():
 # 30/12 (print do usuário): preço de outro dia não é "hoje", e o painel não ganha
 # data ("o site tá cheio de data"); o centavo é um só.
 @pytest.mark.parametrize("preco,pago,trecho", [
-    (8.0, 0.0, "É o último preço que temos."),
-    (8.0, None, "o último que temos está abaixo"),
-    (12.0, None, "O último preço que temos já está no típico")])
+    (8.0, 0.0, "Último preço que temos."),
+    (8.0, None, "Preço típico de 30 dias."),
+    (12.0, None, "Último preço que temos, já no típico")])
 def test_preco_de_outro_dia_nao_diz_hoje_nem_a_data(preco, pago, trecho):
     s = _v(preco, [10.0] * 20, pago)
     texto = encomenda.explicacao_venda(s, True)
-    assert trecho in texto and "hoje" not in texto and "Confira o preço na Steam" in texto
+    assert trecho in texto and "hoje" not in texto and "Confira na Steam" in texto
     assert not re.search(r"\d/\d", texto)
-    assert "último" not in encomenda.explicacao_venda(s)
+    assert "Último" not in encomenda.explicacao_venda(s)
 
 
 def test_preco_antigo_vira_no_dia_de_brasilia(monkeypatch):
@@ -252,6 +249,6 @@ def test_painel_com_preco_antigo_e_lucro_igual_ao_texto(client, monkeypatch):  #
                                headers={"Accept": "application/json"}).data)
     assert d["lucro_fmt"].replace("\u00a0", " ").endswith("1,29")
     texto = d["venda"]["texto"].replace("\u00a0", " ")
-    assert "R$ 1,29" in texto and "É o último preço que temos." in texto and "hoje" not in texto
+    assert "R$ 1,29" in texto and "Último preço que temos." in texto and "hoje" not in texto
     pagina = client.get("/conta").get_data(as_text=True)
     assert 'data-preco-antigo="1"' in pagina and 'data-antigo="Último preço"' in pagina

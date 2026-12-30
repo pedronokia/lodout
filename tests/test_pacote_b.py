@@ -268,14 +268,13 @@ def test_atualizar_inventario_destrava_em_andamento_velho_e_meta_preserva_prefer
     assert r.status_code == 302
     assert disparos == [sid]
 
-    # definir_meta preserva outras chaves de preferencias
+    # A meta do item (30/12) não mexe nas preferências da conta.
+    from lodout.public_site import user_portfolio
+    user_portfolio.add_position(sid, "Caixa A", 1.0)
     user_store.save_user_json(sid, "preferencias", {"recuperar_ignorar": ["Caixa A"]})
-    r_meta = client.post("/conta/meta", data={"meta": "35", "csrf_token": token},
-                         headers={"Accept": "application/json"})
-    assert r_meta.status_code == 200 and r_meta.get_json() == {"ok": True, "meta": 35}
-    prefs = user_store.load_user_json(sid, "preferencias", {})
-    assert prefs["meta_lucro_pct"] == 35
-    assert prefs["recuperar_ignorar"] == ["Caixa A"]
+    r_meta = client.post("/conta/posicoes/Caixa A/meta", data={"meta": "35", "csrf_token": token})
+    assert r_meta.get_json() == {"ok": True, "meta": 35}
+    assert user_store.load_user_json(sid, "preferencias", {}) == {"recuperar_ignorar": ["Caixa A"]}
 
 
 def test_migrar_trades_antigos_concorrente_nao_duplica_vendas(tmp_path):

@@ -1038,10 +1038,18 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   nota" e as contagens da home, os números e a coluna de itens do /status, o "de N itens" do
   Mercado e o "N de M skins acompanhadas" de Caixas (substitui 11/12, 14/12 e 22/12). O total só
   aparece com busca ou filtro da pessoa (`com_filtro` em `index.html`). Não recolocar.
-  **Ranking, no mesmo pedido** (seção "59.", `tests/test_variacao.py`): medalha
-  (`static/medalha-N.svg`) onde ficavam o 1, 2 e 3; sem a coluna "Preço no período" (a % segue
+  **Ranking, no mesmo pedido** (seção "59.", `tests/test_variacao.py`): moeda
+  de ouro, prata e bronze (`gerar_marca_svg.medalha`) onde ficavam o 1, 2 e 3 (formato do ranking da FACEIT, visto em 30/12;
+  dentro vai o NOSSO monograma: a marca deles nunca entra no site); sem a coluna "Preço no período" (a % segue
   só no pódio); Steam em cores (`logo_steam`) nos links do Mercado; imagem de 144 ou 384 px,
   nunca mais 48 ou 96, que o zoom da arte embaçava.
+- **"Quero lucrar" é de cada item (30/12, pedido do usuário; `user_portfolio.update_position_meta`,
+  campo `meta_pct` da posição, rota `/conta/posicoes/<nome>/meta`, `conta.js` evento
+  `conta:meta`).** Substitui a barra da conta (17/11). Sem escolha, vale a meta antiga da conta
+  (`meta_lucro_pct`) ou 20%. NÃO recolocar na conta: a barra, "Lucro hoje" (cartão do topo,
+  porcentagem no cartão do item, painel), "Preços coletados há..." (também nos Favoritos) e o
+  aviso do próximo login (ficou só o botão "Buscar inventário agora"). Texto da venda sugerida:
+  frases curtas em `encomenda.explicacao_venda`, sempre com "Não é previsão".
 - **"Já anunciei" em todo item da conta (30/12, relato do usuário: "não consigo anunciar
   alguns itens"; `user_portfolio.anunciar_do_inventario`, `inventario._descontar_recem_marcados`,
   `tests/test_ja_anunciei.py`).** O botão só existia depois de a leitura do inventário (1x por

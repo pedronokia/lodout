@@ -446,14 +446,18 @@ def test_conta_mostra_preco_para_empatar_e_para_a_meta(client, monkeypatch):
     assert 'aria-label="Copiar R$ 138,00, preço para lucrar 20% em AK-47 | Redline (Testada em Campo)"' in pagina
     assert "Lucrar 20%" in pagina
 
-    resp = client.post("/conta/meta", data={"meta": "50", "csrf_token": token})
-    assert resp.status_code == 302
+    # 30/12 (pedido do usuário): a porcentagem é de cada item, dentro dele.
+    client.post("/conta/posicoes", data={
+        "name": "Caixa X", "cost": "100", "quantity": "1", "csrf_token": token})
+    resp = client.post("/conta/posicoes/AK-47 | Redline (Field-Tested)/meta",
+                       data={"meta": "50", "csrf_token": token})
+    assert resp.get_json() == {"ok": True, "meta": 50}
     pagina = client.get("/conta").data.decode("utf-8")
     assert '<span data-campo="alvo">R$ 172,50</span>' in pagina
-    # Barra de arrastar (17/11), no lugar do menu de opções.
-    assert 'type="range" id="meta-lucro-conta" name="meta" min="1" max="100" step="1" value="50"' in pagina
-    assert 'data-meta-lucro-valor>50%</output>' in pagina
-    assert "<select name=\"meta\"" not in pagina
+    assert '<span data-campo="alvo">R$ 138,00</span>' in pagina   # o outro item não muda
+    assert "data-insp-meta" in pagina and "form-meta-lucro" not in pagina
+    csv = client.get("/conta/tabela.csv").data.decode("utf-8-sig")
+    assert ";50;172,50;" in csv and ";20;138,00;" in csv
 
 
 def test_meta_de_lucro_invalida_e_recusada(client, monkeypatch):
@@ -463,14 +467,16 @@ def test_meta_de_lucro_invalida_e_recusada(client, monkeypatch):
         "name": "AK-47 | Redline (Field-Tested)", "cost": "100",
         "quantity": "1", "csrf_token": token})
     for valor in ("0", "-5", "abc", "9999"):
-        client.post("/conta/meta", data={"meta": valor, "csrf_token": token})
+        r = client.post("/conta/posicoes/AK-47 | Redline (Field-Tested)/meta",
+                        data={"meta": valor, "csrf_token": token})
+        assert r.status_code == 400
     pagina = client.get("/conta").data.decode("utf-8")
     assert "Lucrar 20%" in pagina
 
 
 def test_meta_de_lucro_exige_csrf(client, monkeypatch):
     _login(client, monkeypatch)
-    resp = client.post("/conta/meta", data={"meta": "50"})
+    resp = client.post("/conta/posicoes/Caixa X/meta", data={"meta": "50"})
     assert resp.status_code in (400, 403)
 
 
@@ -584,7 +590,9 @@ def test_conta_separa_o_desgaste_do_nome(client, monkeypatch):
     assert '<span class="item-exterior">Testada em Campo</span>' in pagina
     # Cartão "Sem valor pago" (no lugar da faixa amarela, crítica de 15/11).
     assert 'data-total="falta_texto">1 item<' in pagina
-    assert "informe o valor pago para ver" in pagina
+    # 30/12 (pedido do usuário): sem o lucro de hoje no topo, no cartão e no painel.
+    assert 'data-total="lucro"' not in pagina and "data-insp-lucro\"" not in pagina
+    assert "data-tile-pnl" not in pagina and "próximo login" not in pagina
     # Revisão de 16/11: cartão de lucro sem o destaque laranja, campo
     # vazio pergunta "quanto?" em vez de "0,00" (parecia um valor pago).
     assert 'class="card card-nota-destaque"' not in pagina
@@ -695,12 +703,28 @@ def test_confira_valor_fora_do_comum():
     assert account._confira(None, 33.0) == ""
 
 
-def test_meta_de_lucro_responde_json(client, monkeypatch):
+def test_meta_do_item_segue_separar_a_leitura_e_a_meta_antiga(client, monkeypatch):
+    """30/12: a meta mora na posição; quem não escolheu usa a que valia para a
+    conta toda. Item que não está na conta: 404."""
+    from lodout.public_site import inventario, user_portfolio, user_store
     _login(client, monkeypatch)
+    sid = "76561198000000000"
+    user_store.save_user_json(sid, "preferencias", {"meta_lucro_pct": 35})
     token = _csrf_token(client)
-    r = client.post("/conta/meta", data={"meta": "30", "csrf_token": token},
-                    headers={"Accept": "application/json"})
-    assert r.get_json() == {"ok": True, "meta": 30}
+    client.post("/conta/posicoes", data={
+        "name": "Caixa X", "cost": "100", "quantity": "3", "csrf_token": token})
+    assert 'data-meta="35"' in client.get("/conta").data.decode("utf-8")
+    assert client.post("/conta/posicoes/Outra/meta", data={
+        "meta": "30", "csrf_token": token}).status_code == 404
+    assert client.post("/conta/posicoes/Caixa X/meta", data={
+        "meta": "30", "csrf_token": token}).get_json()["ok"]
+    lote = user_portfolio.separar(sid, "Caixa X", 1)
+    assert client.post("/conta/posicoes/Caixa X/meta", data={
+        "meta": "80", "lote": lote, "csrf_token": token}).get_json()["ok"]
+    pos = [{**p, "source": inventario.SOURCE_STEAM} for p in user_portfolio.load_positions(sid)]
+    assert [p["meta_pct"] for p in pos] == [30, 80]
+    depois = inventario._acertar_lotes(pos, {"quantity": 2}, 1.0)
+    assert {p["meta_pct"] for p in depois} <= {30, 80}
 
 
 def test_atualizar_inventario_a_pedido_com_intervalo(client, monkeypatch):
@@ -816,17 +840,16 @@ def test_separar_em_lotes_nao_muda_quantos_itens(client, monkeypatch):
     assert textos["falta_texto"] == "1 item"
 
 
-def test_lucro_diz_de_quantos_itens_e():
+def test_cartao_sem_valor_pago_diz_quantos_itens():
     # Crítica de 15/11 (P1): "−50%" era só de parte da carteira.
     from lodout.public_site import account
     t = {"positions": 17, "known_cost": 9, "unknown_cost": 8, "pnl": -55.46,
          "pnl_pct": -50.3, "market": 1118.11, "net_if_sold": 972.27,
          "cost_known": 130.49, "market_sem_custo": 1050.0}
     tx = account._textos_totais(t)
-    assert tx["lucro_sub"] == "−50,3% · só 9 itens com valor pago"
+    assert "lucro" not in tx                  # 30/12: a conta não mostra mais o lucro de hoje
     assert tx["falta_texto"] == "8 itens" and tx["falta_sub"] == "valem R$ 1.050,00 hoje"
     t.update(unknown_cost=0, known_cost=17, market_sem_custo=0)
-    assert account._textos_totais(t)["lucro_sub"] == "−50,3% do que você pagou"
     assert account._textos_totais(t)["falta_texto"] == ""
 
 
@@ -842,16 +865,6 @@ def test_lista_longa_tem_ferramentas_e_botao_de_voltar_a_busca(client, monkeypat
     pagina = client.get("/conta").data.decode("utf-8")
     assert "data-conta-ferramentas" in pagina
     assert 'data-ir-busca hidden' in pagina
-
-
-def test_idade_dos_precos_visivel_na_lista():
-    """Revisão de 16/11: a idade do preço só aparecia passando o mouse."""
-    import time
-    from lodout.public_site import account
-    agora = time.time()
-    assert account._idade_dos_precos([]) is None
-    assert account._idade_dos_precos([agora - 7200, agora - 7300]) == "Preços coletados há 2 h."
-    assert account._idade_dos_precos([agora - 7200, agora - 72000]) == "Preços coletados há até 20 h."
 
 
 def test_sair_limpa_mensagens_e_token(client, monkeypatch):
@@ -885,7 +898,7 @@ def test_lucro_conta_so_os_itens_que_entraram_na_conta():
     precos = {"A": 11.5, "C": 3.0}
     t = portfolio.evaluate_portfolio(pos, precos.get)["totals"]
     assert t["known_cost"] == 2 and t["pnl_positions"] == 1
-    assert account._textos_totais(t)["lucro_sub"].endswith("só 1 item com valor pago e preço hoje")
+    assert "lucro" not in account._textos_totais(t)   # 30/12: fora da conta
 
 
 def test_preencher_rapido_nao_esbarra_no_limite(client, monkeypatch):
@@ -1160,7 +1173,7 @@ def test_conta_js_limpar_custo_e_meta_multiquantidade():
     js = (Path(account.__file__).parent / "static" / "conta.js").read_text(encoding="utf-8")
     assert "if (!limpar && valor)" in js
     assert 'tr.getAttribute("data-qtd")' in js
-    assert "pnl / custoTotal" in js
+    assert "(pnl / custo) * 100 >= meta" in js
 
 
 
@@ -1221,9 +1234,9 @@ def test_webhook_com_quebra_de_linha_no_fim_nao_passa():
     assert not url_valida("https://discord.com/api/webhooks/1/abc\n")
 
 
-def test_conta_e_favoritos_dizem_de_quando_sao_os_precos(client, monkeypatch, tmp_path):
-    """Auditoria 29/11: sem o inventário lido, a conta mostrava "Vale hoje"
-    sem dizer de quando era o preço; os Favoritos também não diziam."""
+def test_conta_e_favoritos_sem_a_idade_dos_precos(client, monkeypatch, tmp_path):
+    """30/12 (pedido do usuário: "retira isso para mim"): substitui a auditoria
+    de 29/11. Preço de outro dia segue dito no painel ("Último preço")."""
     import time as _t
     from lodout import scan_store
     p = tmp_path / "scanner_last.json"
@@ -1237,9 +1250,10 @@ def test_conta_e_favoritos_dizem_de_quando_sao_os_precos(client, monkeypatch, tm
     client.post("/conta/posicoes", data={"name": "AK-47 | Redline (Field-Tested)",
                 "cost": "5", "quantity": "1", "csrf_token": token})
     conta = client.get("/conta").data.decode("utf-8")
-    assert "conta-idade-precos" in conta and "Preços coletados há 1 dia e 6 h." in conta
+    assert "Vale hoje" in conta and "Preços coletados" not in conta
+    assert "próximo login" not in conta and "Buscar inventário agora" in conta
     fav = client.get("/conta/favoritos").data.decode("utf-8")
-    assert "Preços coletados há 1 dia e 6 h." in fav
+    assert "Preços coletados" not in fav
 
 
 # ── tela de entrada (13/12, pedido do usuário) ───────────────

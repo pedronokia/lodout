@@ -24,16 +24,17 @@
     "Copiar {preco}, preço para lucrar {meta}% em {nome}": "Copy {preco}, price for a {meta}% profit on {nome}",
     "A busca do seu inventário está demorando mais que o normal. ": "Fetching your inventory is taking longer than usual. ",
     "Recarregar a página": "Reload the page",
-    "lucro e preços completos": "profit and prices complete",
+    "preços de venda completos": "sale prices complete",
     "Sem conexão: não salvou. Tente de novo.": "No connection: not saved. Try again.",
     "Muitos valores em pouco tempo: espere alguns segundos e aperte Enter de novo.": "Too many values in a short time: wait a few seconds and press Enter again.",
     "Não foi possível salvar agora. Tente de novo em instantes.": "Could not save right now. Try again in a moment.",
+    "salvo ✓": "saved ✓",
     "Não foi possível salvar. Tente de novo.": "Could not save. Try again.",
     "Remover {nome} da sua lista? Se ele ainda estiver no seu inventário da Steam, volta na próxima atualização, sem o valor pago.": "Remove {nome} from your list? If it is still in your Steam inventory, it comes back on the next update, without the price paid.",
     "Total recebido: ": "Total received: ",
     " cada": " each",
     "Já vem o preço do seu anúncio. Corrija se vendeu por outro valor.": "This is your listing price. Correct it if you sold for a different amount.",
-    "Já vem o preço para lucrar {meta}%, o recomendado na sua conta. Corrija se vendeu por outro valor.": "This is the price for a {meta}% profit, the one recommended in your account. Correct it if you sold for a different amount.",
+    "Já vem o preço para lucrar {meta}%, o que você escolheu neste item. Corrija se vendeu por outro valor.": "This is the price for a {meta}% profit, the one you chose for this item. Correct it if you sold for a different amount.",
     "Já vem o preço de hoje. Corrija se vendeu por outro valor.": "This is today's price. Correct it if you sold for a different amount.",
     "de {n}": "of {n}",
     "Você recebe (total)": "You receive (total)",
@@ -45,7 +46,7 @@
     "Lucro se vender: ": "Profit if it sells: ",
     "Prejuízo se vender: ": "Loss if it sells: ",
     "O preço que você informou antes. Mude se alterou o anúncio.": "The price you entered before. Change it if you changed the listing.",
-    "Já vem o preço para lucrar {meta}%, o recomendado na sua conta. Corrija se anunciou por outro valor.": "This is the price for a {meta}% profit, the one recommended in your account. Correct it if you listed it for a different amount.",
+    "Já vem o preço para lucrar {meta}%, o que você escolheu neste item. Corrija se anunciou por outro valor.": "This is the price for a {meta}% profit, the one you chose for this item. Correct it if you listed it for a different amount.",
     "Já vem o preço de hoje. Corrija se anunciou por outro valor.": "This is today's price. Correct it if you listed it for a different amount."
   };
   function T(texto, valores) {
@@ -136,32 +137,8 @@
   document.addEventListener("change", function (e) {
     var campo = e.target;
     if (!campo.matches || !campo.matches("[data-enviar-ao-mudar]") || !campo.form) return;
-    if (campo.form.classList.contains("form-meta-lucro") && window.fetch) {
-      // Barra de arrastar (17/11): com as setas do teclado cada passo
-      // dispara "change"; salva só quando a pessoa para.
-      clearTimeout(metaEspera);
-      metaEspera = setTimeout(function () { trocarMeta(campo); }, 400);
-      return;
-    }
     campo.form.submit();
   });
-
-  // Enquanto arrasta: número ao lado da barra e preços da lista mudam na
-  // hora; salvar fica para quando soltar ("change", acima).
-  var metaEspera = null;
-  document.addEventListener("input", function (e) {
-    var barra = e.target;
-    if (!barra.matches || !barra.matches(".form-meta-lucro [name=\"meta\"]")) return;
-    aplicarMeta(Number(barra.value));
-  });
-
-  // Trecho preenchido da barra (--pct no CSS; o atributo style é
-  // bloqueado pela CSP, a propriedade via JS não).
-  function pintarBarra(barra) {
-    var min = Number(barra.min) || 1, max = Number(barra.max) || 100;
-    barra.style.setProperty("--pct", ((Number(barra.value) - min) / (max - min) * 100) + "%");
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('.form-meta-lucro [name="meta"]'), pintarBarra);
 
   // Mesmo parser de fmt.ler_reais no servidor: aceita "10,50", "10.50",
   // "R$ 1.234,56" e "1.234,56" sem apagar o ponto decimal de "10.50".
@@ -201,84 +178,56 @@
     Array.prototype.forEach.call(janela.querySelectorAll(seletor), function (el) { el.hidden = !mostrar; });
   }
 
-  function aplicarMeta(meta) {
-    Array.prototype.forEach.call(document.querySelectorAll('.form-meta-lucro input[name="meta"]'), pintarBarra);
-    Array.prototype.forEach.call(document.querySelectorAll("[data-meta-lucro-valor]"), function (el) {
-      el.textContent = meta + "%";
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('.form-meta-lucro [name="meta"]'), function (el) {
-      el.setAttribute("aria-valuetext", meta + "%");
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-meta-rotulo]"), function (el) {
-      el.textContent = T("Lucrar {meta}%", { meta: meta });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-meta-num]"), function (el) {
-      el.textContent = String(meta);
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("tr.linha-posicao"), function (tr) {
-      var empate = Number(tr.getAttribute("data-empate") || 0);
-      if (!empate) return;
-      texto(tr.querySelector('[data-campo="alvo"]'), reais(empate * (1 + meta / 100)));
-      titulosVenda(tr);
-      var pnl = lucroDe(tr);
-      var campoCusto = tr.querySelector('input[name="cost"]');
-      var custo = campoCusto ? (lerReais(campoCusto.value) || 0) : 0;
-      var qtd = Math.max(1, Number(tr.getAttribute("data-qtd") || 1));
-      var custoTotal = custo * qtd;
-      var atingiu = false;
-      if (custoTotal > 0 && pnl !== null) {
-        var pct = (pnl / custoTotal) * 100;
-        atingiu = pct >= meta;
-      }
-      tr.setAttribute("data-meta-atingida", atingiu ? "1" : "0");
-      var lucroEl = tr.querySelector('[data-campo="lucro"]');
-      if (lucroEl) {
-        var selo = lucroEl.querySelector(".selo-meta-atingida");
-        if (atingiu) {
-          if (!selo) {
-            selo = document.createElement("span");
-            selo.className = "selo-meta-atingida";
-            selo.textContent = "na meta";
-            lucroEl.appendChild(selo);
-          }
-          selo.title = "Atingiu a meta de " + meta + "% de lucro se vender hoje";
-        } else if (selo) {
-          selo.remove();
-        }
-      }
-    });
-    aplicar();
+  // "Quero lucrar X%" de cada item (30/12): o painel do item chama isto
+  // enquanto a pessoa digita; o servidor só guarda o número.
+  function metaDe(tr) { return Number(tr && tr.getAttribute("data-meta")) || 20; }
+  function aplicarMeta(tr, meta) {
+    tr.setAttribute("data-meta", String(meta));
+    texto(tr.querySelector("[data-meta-rotulo]"), T("Lucrar {meta}%", { meta: meta }));
+    var empate = Number(tr.getAttribute("data-empate") || 0);
+    if (!empate) return;
+    texto(tr.querySelector('[data-campo="alvo"]'), reais(empate * (1 + meta / 100)));
+    titulosVenda(tr);
+    var pnl = lucroDe(tr);
+    var campoCusto = tr.querySelector('input[name="cost"]');
+    var custo = (campoCusto ? (lerReais(campoCusto.value) || 0) : 0) * Math.max(1, Number(tr.getAttribute("data-qtd") || 1));
+    var atingiu = custo > 0 && pnl !== null && (pnl / custo) * 100 >= meta;
+    tr.setAttribute("data-meta-atingida", atingiu ? "1" : "0");
   }
 
-  // "Quero lucrar X%" sem recarregar (2026-11-15): salva a preferência e
-  // recalcula o preço de venda de cada linha aqui mesmo (empate × meta).
-  // Uma troca por vez: com a internet lenta, a 1ª resposta chegava por
-  // último e a conta ficava com a meta velha, embora a lista mostrasse a
-  // nova (revisão 2026-11-16). A escolha feita durante o envio sai depois.
-  var metaEnviando = false, metaDeNovo = false;
-  function trocarMeta(seletor) {
-    var form = seletor.form;
-    if (metaEnviando) { metaDeNovo = true; return; }
+  document.addEventListener("conta:meta", function (e) {
+    if (e.detail.salvar) { salvarMeta(e.detail.tr, e.detail.salvar); aplicar(); }
+    else aplicarMeta(e.detail.tr, e.detail.meta);
+  });
+
+  // Um envio por vez: com a internet lenta, a 1ª resposta chegava por último
+  // e ficava guardada a meta velha (revisão 2026-11-16).
+  var metaEnviando = false, metaNaFila = [];
+  function salvarMeta(tr, avisar) {
+    metaNaFila = metaNaFila.filter(function (m) { return m[0] !== tr; });
+    metaNaFila.push([tr, avisar]);
+    if (!metaEnviando) enviarMeta();
+  }
+  function enviarMeta() {
+    var proximo = metaNaFila.shift();
+    if (!proximo) return;
+    var form = proximo[0].querySelector(".form-custo");
+    if (!form) return;
     metaEnviando = true;
-    var enviada = seletor.value;
-    var terminar = function () {
+    var dados = new FormData();
+    dados.append("csrf_token", form.querySelector('[name="csrf_token"]').value);
+    var lote = form.querySelector('[name="lote"]');
+    if (lote) dados.append("lote", lote.value);
+    dados.append("meta", String(metaDe(proximo[0])));
+    fetch(form.action.replace(/\/custo$/, "/meta"), {
+      method: "POST", body: dados, headers: { "Accept": "application/json" },
+      credentials: "same-origin", keepalive: true
+    }).then(function (r) { return r.ok; }, function () { return false; }).then(function (ok) {
+      proximo[1](ok ? T("salvo ✓") : T("Não foi possível salvar. Tente de novo."));
+    }).then(function () {
       metaEnviando = false;
-      if (metaDeNovo) {
-        metaDeNovo = false;
-        if (seletor.value !== enviada) trocarMeta(seletor);
-      }
-    };
-    fetch(form.action, {
-      method: "POST", body: new FormData(form),
-      headers: { "Accept": "application/json" }, credentials: "same-origin",
-      keepalive: true
-    }).then(function (resp) {
-      return resp.ok ? resp.json() : Promise.reject();
-    }).then(function (d) {
-      if (!d || !d.ok) return Promise.reject();
-      aplicarMeta(Number(d.meta));
-      terminar();
-    }).catch(function () { form.submit(); });
+      enviarMeta();
+    });
   }
 
   // Valor colado ou digitado do jeito brasileiro ("R$ 1.234,56") vira
@@ -673,8 +622,7 @@
   function titulosVenda(tr) {
     var tabela = tr.closest("table");
     var taxa = Number((tabela && tabela.getAttribute("data-taxa")) || 15) / 100;
-    var seletor = document.querySelector('.form-meta-lucro [name="meta"]');
-    var meta = Number((seletor && seletor.value) || 20) / 100;
+    var meta = metaDe(tr) / 100;
     var empate = Number(tr.getAttribute("data-empate") || 0);
     if (!empate) return;
     var pago = empate / (1 + taxa);
@@ -784,7 +732,7 @@
         }
       } else if (chave === "falta_sub") {
         var c2 = el.closest("[data-card-falta]");
-        el.textContent = totais[chave] || (c2 && c2.classList.contains("card-pronto") ? T("lucro e preços completos") : "");
+        el.textContent = totais[chave] || (c2 && c2.classList.contains("card-pronto") ? T("preços de venda completos") : "");
       } else {
         texto(el, totais[chave]);
       }
@@ -1262,8 +1210,7 @@
       // pago, o preço de hoje.
       var trVenda = d.closest("tr");
       var empateVenda = trVenda ? Number(trVenda.getAttribute("data-empate") || 0) : 0;
-      var seletorMeta = document.querySelector('.form-meta-lucro [name="meta"]');
-      var metaVenda = Number((seletorMeta && seletorMeta.value) || 20);
+      var metaVenda = metaDe(trVenda);
       var dica = formVendi.querySelector("[data-janela-vendi-dica]");
       var anuncioVenda = d.getAttribute("data-vendi-anuncio");
       if (anuncioVenda) {
@@ -1271,7 +1218,7 @@
         if (dica) dica.textContent = T("Já vem o preço do seu anúncio. Corrija se vendeu por outro valor.");
       } else if (empateVenda > 0) {
         campoPreco.value = (Math.round(empateVenda * (1 + metaVenda / 100) * 100) / 100).toFixed(2).replace(".", ",");
-        if (dica) dica.textContent = T("Já vem o preço para lucrar {meta}%, o recomendado na sua conta. Corrija se vendeu por outro valor.", { meta: metaVenda });
+        if (dica) dica.textContent = T("Já vem o preço para lucrar {meta}%, o que você escolheu neste item. Corrija se vendeu por outro valor.", { meta: metaVenda });
       } else {
         campoPreco.value = d.getAttribute("data-vendi-preco") || "";
         if (dica) dica.textContent = T("Já vem o preço de hoje. Corrija se vendeu por outro valor.");
@@ -1405,14 +1352,13 @@
       vazioAnuncio.hidden = !!atual;
       var tr = form.closest("tr");
       var empate = tr ? Number(tr.getAttribute("data-empate") || 0) : 0;
-      var seletor = document.querySelector('.form-meta-lucro [name="meta"]');
-      var meta = Number((seletor && seletor.value) || 20);
+      var meta = metaDe(tr);
       if (atual) {
         campoAnuncio.value = atual;
         dicaAnuncio.textContent = T("O preço que você informou antes. Mude se alterou o anúncio.");
       } else if (empate > 0) {
         campoAnuncio.value = (Math.round(empate * (1 + meta / 100) * 100) / 100).toFixed(2).replace(".", ",");
-        dicaAnuncio.textContent = T("Já vem o preço para lucrar {meta}%, o recomendado na sua conta. Corrija se anunciou por outro valor.", { meta: meta });
+        dicaAnuncio.textContent = T("Já vem o preço para lucrar {meta}%, o que você escolheu neste item. Corrija se anunciou por outro valor.", { meta: meta });
       } else {
         campoAnuncio.value = form.getAttribute("data-anuncio-preco-hoje") || "";
         dicaAnuncio.textContent = T("Já vem o preço de hoje. Corrija se anunciou por outro valor.");
@@ -1544,8 +1490,7 @@
   var elStatus = insp.querySelector("[data-insp-status]");
   var elVale = insp.querySelector("[data-insp-vale]");
   var elValeSub = insp.querySelector("[data-insp-vale-sub]");
-  var elLucro = insp.querySelector("[data-insp-lucro]");
-  var elLucroSub = insp.querySelector("[data-insp-lucro-sub]");
+  var elMeta = insp.querySelector("[data-insp-meta]");
   var elEmpate = insp.querySelector("[data-insp-empate]");
   var elAlvo = insp.querySelector("[data-insp-alvo]");
   var elAcoes = insp.querySelector("[data-insp-acoes]");
@@ -1561,6 +1506,7 @@
   });
 
   var idxAtual = null;
+  function metaDe(tr) { return Number(tr.getAttribute("data-meta")) || 20; }
 
   function trDoIdx(idx) {
     return corpoTabela.querySelector('tr[data-conta-idx="' + idx + '"]');
@@ -1661,44 +1607,7 @@
       }
     }
 
-    var celLucro = tr.querySelectorAll("td")[3];
-    if (elLucro && celLucro) {
-      var pctL = celLucro.querySelector(".lucro-pct");
-      var txtP = pctL ? pctL.textContent.trim() : "";
-      var cloneL = celLucro.cloneNode(true);
-      var clonePct = cloneL.querySelector(".lucro-pct");
-      if (clonePct) clonePct.remove();
-      // O selo "na meta" tem lugar próprio na tabela; aqui ele colava no
-      // valor ("R$ 0,42 na meta").
-      var cloneSelo = cloneL.querySelector(".selo-meta-atingida");
-      if (cloneSelo) cloneSelo.remove();
-      var txtL = cloneL.textContent.trim();
-      elLucro.textContent = (Number(tr.getAttribute("data-lucro")) > 0 && txtL.charAt(0) !== "+" ? "+" : "") + (txtL || "—");
-      if (elLucroSub) {
-        elLucroSub.textContent = txtP;
-        elLucroSub.classList.remove("valor-positivo", "valor-negativo");
-      }
-      elLucro.classList.remove("valor-positivo", "valor-negativo");
-      var numL = tr.getAttribute("data-lucro");
-      if (numL !== "" && numL !== null) {
-        if (Number(numL) > 0) {
-          elLucro.classList.add("valor-positivo");
-          if (elLucroSub) elLucroSub.classList.add("valor-positivo");
-        } else if (Number(numL) < 0) {
-          elLucro.classList.add("valor-negativo");
-          if (elLucroSub) elLucroSub.classList.add("valor-negativo");
-        }
-      }
-      var tilePnl = tile.querySelector("[data-tile-pnl]");
-      if (tilePnl) {
-        tilePnl.textContent = txtP;
-        tilePnl.classList.remove("valor-positivo", "valor-negativo");
-        if (numL !== "" && numL !== null) {
-          if (Number(numL) > 0) tilePnl.classList.add("valor-positivo");
-          else if (Number(numL) < 0) tilePnl.classList.add("valor-negativo");
-        }
-      }
-    }
+    if (elMeta && document.activeElement !== elMeta) elMeta.value = String(metaDe(tr));
 
     // Preço de outro dia: o painel não diz "hoje", nem a data (30/12).
     var precoAntigo = tr.hasAttribute("data-preco-antigo");
@@ -1874,6 +1783,34 @@
       alvo.focus();
     }
   });
+
+  if (elMeta) {
+    var avisarMeta = function (detalhe) { document.dispatchEvent(new CustomEvent("conta:meta", { detail: detalhe })); };
+    var lerMeta = function () {
+      var v = Number(elMeta.value.replace(/\D/g, ""));
+      return v >= 1 && v <= 500 ? v : 0;
+    };
+    elMeta.addEventListener("input", function () {
+      var tr = trDoIdx(idxAtual), meta = lerMeta();
+      if (!tr || !meta) return;
+      avisarMeta({ tr: tr, meta: meta });
+      atualizarInspector(idxAtual);
+    });
+    elMeta.addEventListener("change", function () {
+      var tr = trDoIdx(idxAtual), idx = idxAtual;
+      if (!tr) return;
+      // Vazio ou fora do limite: volta ao número que valia.
+      if (!lerMeta()) { elMeta.value = String(metaDe(tr)); return; }
+      elMeta.value = String(metaDe(tr));
+      avisarMeta({ tr: tr, salvar: function (msg) {
+        if (idxAtual === idx && elStatus) elStatus.textContent = msg;
+      } });
+    });
+    elMeta.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); elMeta.blur(); }
+    });
+    elMeta.addEventListener("focus", function () { elMeta.select(); });
+  }
 
   if (elCustoForm) {
     elCustoForm.addEventListener("submit", function (e) {

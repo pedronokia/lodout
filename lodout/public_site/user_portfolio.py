@@ -78,6 +78,20 @@ def update_position_cost(steamid: str, name: str, cost: "float | None",
     return result
 
 
+def update_position_meta(steamid: str, name: str, meta: int,
+                         lote: "str | None" = None) -> bool:
+    """Quanto a pessoa quer lucrar neste item, em % (30/12: item por item)."""
+    def _mut(positions):
+        lista = list(positions) if isinstance(positions, list) else []
+        alvos = [p for p in lista if _alvo(p, name, lote)]
+        for pos in alvos:
+            pos["meta_pct"] = meta
+        return bool(alvos), lista, bool(alvos)
+
+    _, ok = user_store.update_user_json(steamid, _KIND, list, _mut)
+    return bool(ok)
+
+
 def _fora_alvo(pos: dict, name: str, lote: "str | None") -> bool:
     """Lote fora do inventário que a pessoa marcou (sem `lote`, só os
     marcados fora desse nome -- nunca os que ainda estão no inventário)."""
