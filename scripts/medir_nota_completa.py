@@ -1,13 +1,12 @@
 """Só leitura (30/12, pedido do usuário): quantos itens teriam NOTA COMPLETA com
 o plano Scale da Steam Data API (teste grátis até ~01/01). Roda na VM por
 `manutencao-vm` -> `medir-nota-completa`. Gasta 1 lista completa, ~35 lotes de
-encomendas, 6 de histórico e 60 itens; nada é gravado, a chave não é impressa.
+encomendas e 400 históricos; nada é gravado, a chave não é impressa.
 
 Conta: 4 dados do dia (preço, encomendas, vendas de 24 h, anúncios) para todos;
 histórico de 30+ dias e a nota em si numa amostra sorteada (semente fixa)."""
 import collections
 import random
-import statistics as st
 import time
 
 import httpx
@@ -97,49 +96,41 @@ print("POR CATEGORIA:", {c: dict(v) for c, v in porcat.items()})
 print("elegíveis (R$ 1+, mínimo de anúncios da regra atual):", len(bons))
 
 random.seed(20261230)
-amostra = random.sample(sorted(bons), min(600, len(bons)))
-hist, forma = {}, None
-for i in range(0, len(amostra), 100):
-    for o in post("/items/history", {"game": "cs2", "from": "2026-06-01", "to": "2026-12-30", "names": amostra[i:i + 100]}):
-        forma = forma or {k: (type(v).__name__, (v[:1] if isinstance(v, list) else str(v)[:40])) for k, v in o.items()}
-        pts = next((v for v in o.values() if isinstance(v, list) and v and isinstance(v[0], dict) and "date" in v[0]), [])
-        hist[o.get("marketHashName")] = [(p["date"][:10], p["price"] / 100, int(p.get("sold") or 0)) for p in pts if p.get("price")]
-    time.sleep(1.5)
-print("formato do histórico:", forma)
-q = sorted(len(hist.get(n) or []) for n in amostra)
-print("AMOSTRA", len(amostra), "| dias com venda desde 01/06: mediana", q[len(q) // 2], "| com 30+:", sum(x >= 30 for x in q),
-      "| 10 a 29:", sum(10 <= x < 30 for x in q), "| menos de 10:", sum(x < 10 for x in q))
-
-raz = []
-for n in amostra[:60]:
-    cod, corpo = d._pedir("/items/" + d.quote(n, safe=""), {"game": "cs2"})
-    codigos["/items/x", cod] += 1
-    ov = d._inteiro((corpo.get("volume") or {}).get("offerVolume"))
-    if ov and cat[n][1]:
-        raz.append(cat[n][1] / ov)
-    time.sleep(0.2)
-if raz:
-    print("anúncios do nosso catálogo ÷ os deles:", len(raz), "itens, mediana", round(st.median(raz), 3), "| a ±25%:", sum(abs(x - 1) <= .25 for x in raz))
-
-f.vendas = lambda nome: hist.get(nome) or []
+amostra = random.sample(sorted(bons), min(400, len(bons)))
+atual = []
+f.vendas = lambda _nome: atual
 f._CONTEXTO.clear()
 f._CONTEXTO.update(ts=agora, cambio=f._ler_estado().get("cambio_ultimo") or taxa, listagens={
     n: {"disponivel": True, "ask": dia[n]["ask"], "bid": dia[n]["bid"], "anuncios": cat[n][1],
         "encomendas": dia[n]["encomendas"], "vendas_24h": dia[n]["vendas_24h"], "vendas_do_dia": True,
         "mediana": None, "busca_ts": agora, "ts": dia[n]["ts"]} for n in amostra})
-faltas, notas, esc, t1 = collections.Counter(), [], 0, time.time()
+faltas, notas, dias, esc, forma = collections.Counter(), [], [], 0, None
+# Um por vez, com o histórico inteiro, como a nossa fonte: calcula e descarta.
 for n in amostra:
+    t1 = time.time()
+    cod, corpo = d._pedir("/items/" + d.quote(n, safe="") + "/history",
+                          {"game": "cs2", "source": "steam", "from": "2013-01-01", "to": "2026-12-30"})
+    codigos["/items/x/history", cod] += 1
+    if cod in (401, 403, 429):
+        break
+    pts = next((v for v in corpo.values() if isinstance(v, list) and v and isinstance(v[0], dict) and "date" in v[0]), [])
+    forma = forma or pts[-1:]
+    atual[:] = [(p["date"][:10], p["price"] / 100, int(p.get("sold") or 0)) for p in pts if p.get("price")]
+    dias.append(sum(1 for p in atual if p[0] >= "2026-12-01"))
     r = scan_engine.scan_item(n, category=cat[n][0], fonte="csmarket", persistir_historico=False)
     if not r:
         faltas["sem resultado"] += 1
-        continue
-    x = recommendations.faltas_da_nota(r)
-    faltas.update(x or ["COMPLETA"])
-    if not recommendations.buy_candidates([r], limit=1):
-        esc += 1
-    elif not x:
-        notas.append((r.get("score") or 0, n))
-print("NOTA na amostra:", dict(faltas), "| escondidos por alta:", esc, "|", round((time.time() - t1) / max(1, len(amostra)) * 1000), "ms por item")
+    else:
+        x = recommendations.faltas_da_nota(r)
+        faltas.update(x or ["COMPLETA"])
+        if not recommendations.buy_candidates([r], limit=1):
+            esc += 1
+        elif not x:
+            notas.append((r.get("score") or 0, n))
+    time.sleep(max(0.0, 0.25 - (time.time() - t1)))
+dias.sort()
+print("formato:", forma, "| avaliados", len(dias), "| dias com venda em dezembro: mediana", dias[len(dias) // 2] if dias else None)
+print("NOTA na amostra:", dict(faltas), "| escondidos por alta:", esc)
 s = [a for a, _ in notas]
 print("notas completas visíveis:", len(s), {"0-44": sum(a < 45 for a in s), "45-69": sum(45 <= a < 70 for a in s),
                                            "70-84": sum(70 <= a < 85 for a in s), "85+": sum(a >= 85 for a in s)})
