@@ -41,6 +41,8 @@
 #             com scripts/comparar_steamdata.py.
 #   simular-encomenda -> (28/12) só leitura: por que valor uma encomenda teria
 #     sido atendida e quanto sobraria, com as vendas guardadas
+#   simular-drop -> (30/12) só leitura: por quanto vender um item de drop,
+#             com as vendas guardadas
 #   simular-segunda-fonte -> (29/12) só leitura, gasta 1 consulta da segunda
 #             fonte da reserva: a nota num dia de parada, com e sem ela.
 #   simular-mercado -> (26/12) só leitura: a conta da página Mercado com o
@@ -105,7 +107,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, exportar-listagens, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda, simular-segunda-fonte]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, exportar-listagens, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda, simular-segunda-fonte, simular-drop]
         required: true
 
 permissions:
@@ -123,7 +125,9 @@ jobs:
       # Só na simulação: o código do branch vai para uma pasta temporária do
       # container; a pasta da VM e o worker não mudam.
       - uses: actions/checkout@v4
-        if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado' || inputs.acao == 'catalogo-sem-ficha' || inputs.acao == 'vendas-dia-teste' || inputs.acao == 'medicao-nota-teste' || inputs.acao == 'simular-encomenda' || inputs.acao == 'simular-segunda-fonte'
+        if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado' || inputs.acao == 'catalogo-sem-ficha' || inputs.acao == 'vendas-dia-teste' || inputs.acao == 'medicao-nota-teste' || inputs.acao == 'simular-encomenda' || inputs.acao == 'simular-segunda-fonte' || inputs.acao == 'simular-drop'
+      - if: inputs.acao == 'simular-drop'
+        run: echo "SIM_B64=$(base64 -w0 scripts/simular_drop.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-encomenda'
         run: echo "SIM_B64=$( (echo "ENC='$(base64 -w0 lodout/public_site/encomenda.py)'"; cat scripts/simular_encomenda.py) | base64 -w0)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-mercado'
@@ -191,7 +195,7 @@ jobs:
                 echo "Swap de 4 GB criado e ligado."
               fi
             fi
-            if [ "$ACAO" = "simular-mercado" ] || [ "$ACAO" = "simular-encomenda" ]; then
+            if [ "$ACAO" = "simular-mercado" ] || [ "$ACAO" = "simular-drop" ] || [ "$ACAO" = "simular-encomenda" ]; then
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               printf '%s' "$SIM_B64" | base64 -d | sudo docker exec -i -u lodout "$W" nice -n 19 python -
               exit 0

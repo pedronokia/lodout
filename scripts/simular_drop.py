@@ -1,0 +1,65 @@
+"""Só leitura (30/12): por quanto vender um item de drop (custo zero). Compara
+regras de preço com as vendas diárias guardadas. Roda na VM por `manutencao-vm`
+-> `simular-drop`; nada é gravado."""
+import datetime
+import time
+from statistics import mean, median
+
+from lodout import cases, fonte_csmarket as f, scan_store, tradeup_base
+
+T0 = time.time()
+# Coleções no drop semanal (tradeit.gg/blog/cs2-drop-pool, shattered.io, lidos em 30/12).
+COL = ("Ascent", "Boreal", "Radiant", "Harlequin", "Achroma")
+nomes = [r["name"] for r in (scan_store.load_last_scan() or {}).get("results") or []]
+caixas = [n for n, v in cases._ENTRADA_NO_JOGO.items() if v == "drop"] if hasattr(cases, "_ENTRADA_NO_JOGO") else []
+caixas = caixas or ["Dreams & Nightmares Case", "Revolution Case", "Kilowatt Case",
+                    "Sealed Genesis Terminal", "Sealed Dead Hand Terminal"]
+def da_colecao(n):
+    s = tradeup_base.skin(n) or {}
+    return any(c in str(s) for c in COL)
+skins = [n for n in nomes if " | " in n and "StatTrak" not in n and "Souvenir" not in n and da_colecao(n)]
+outras = [n for n in nomes if n.endswith(" Case") and n not in caixas]
+print("caixas", len(caixas), "skins do drop", len(skins), "outras caixas", len(outras))
+
+ac, sem = {}, {}
+for grupo, lista in (("drop", caixas), ("skin do drop", skins), ("outra caixa", outras)):
+    for nome in lista:
+        v = {d: m for d, m, _q in f.vendas(nome) if m and m > 0}
+        if len(v) < 60:
+            print("pouco historico:", nome, len(v))
+            continue
+        d0 = datetime.date.fromisoformat(max(v))
+        n = min(760, (d0 - datetime.date.fromisoformat(min(v))).days + 1)
+        arr = [v.get((d0 - datetime.timedelta(days=i)).isoformat()) for i in range(n)][::-1]
+        if grupo == "drop":
+            print(nome, "| até", d0, "| dias", len(v), "| hoje US$", arr[-1], "| med7", round(median([x for x in arr[-7:] if x]), 3),
+                  "| med30", round(median([x for x in arr[-30:] if x]), 3), "| há 1 ano", arr[-366] if n > 366 else None)
+        for i in range(3, n - 3):
+            viz = [x for x in arr[i - 3:i + 4] if x]
+            if arr[i] and len(viz) == 7 and i > n - 366:
+                dia = (d0 - datetime.timedelta(days=n - 1 - i)).weekday()
+                sem.setdefault((grupo, dia), []).append(arr[i] / mean(viz) - 1)
+        for a in range(35, n - 31, 7):
+            h30 = [x for x in arr[a - 30:a] if x]
+            h7 = [x for x in arr[a - 7:a] if x]
+            fut = arr[a:a + 31]
+            if len(h30) < 20 or len(h7) < 4 or sum(1 for x in fut if x) < 20:
+                continue
+            hoje, m7, m30 = h7[-1], median(h7), median(h30)
+            per = "último ano" if a > n - 366 else "ano anterior"
+            sit = "abaixo do típico" if hoje < m30 * .98 else "no típico"
+            for r, t in (("hoje", hoje), ("mediana 7", max(m7, hoje)), ("mediana 30", max(m30, hoje)), ("maior 30", max(h30))):
+                for prazo in (7, 30):
+                    dia = next((i for i, x in enumerate(fut[:prazo]) if x and x >= t * .9999), None)
+                    fim = next((x for x in fut[prazo - 1::-1] if x), hoje)
+                    g = (t if dia is not None else fim) / hoje - 1
+                    ac.setdefault((grupo, per, sit, r, prazo), []).append((dia is not None, g))
+print("grupo;período;situação;regra;espera;casos;vendeu%;ganho médio%;ganho mediano%;pior que vender hoje%")
+for k, x in sorted(ac.items()):
+    q = len(x)
+    print(";".join(map(str, (*k, q, round(100 * sum(s for s, _ in x) / q), round(100 * mean(min(g, 2) for _, g in x), 1),
+                             round(100 * median(g for _, g in x), 1), round(100 * sum(g < -.01 for _, g in x) / q)))))
+print("dia da semana (UTC, 0=segunda) contra a média de 7 dias, último ano")
+for k, x in sorted(sem.items()):
+    print(k, len(x), round(100 * mean(max(-.5, min(.5, g)) for g in x), 2), "%")
+print("fim", round(time.time() - T0), "s")
