@@ -40633,3 +40633,43 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   & .conta-insp-esperar :is(.conta-insp-meta-rotulo, .conta-insp-venda-val) { color: var(--text); }
   @media screen and (max-width: 640px) { & .conta-insp-gratis { min-height: 44px; } }
 }
+
+/* 57. Polimento geral (30/12): textos que passavam por cima de outros. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  /* Busca: a ref. global saía do tamanho do preço e cobria o histórico e a nota. */
+  & table.tabela-itens .card-ref-buff163 { display: block; margin-top: 2px; color: var(--text-muted); font: 400 var(--fs-2xs)/1.35 var(--font-sans); white-space: normal; }
+  & table.tabela-itens .card-ref-buff163 .ranking-item-buff-gap { color: inherit; white-space: nowrap; }
+  & table.tabela-itens .icone-tendencia .tendencia-rotulo { display: block; }
+
+  /* Aviso do inglês: a mesma largura do conteúdo em toda página. */
+  & main .sugestao-idioma { max-width: none; }
+
+  /* Quatro lojas: duas por linha, em vez de uma sozinha embaixo. */
+  @media screen and (min-width: 641px) {
+    & section.onde-comprar ul.lista-parceiros-compra:has(> :nth-child(4)):not(:has(> :nth-child(5))) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  & .hero-acoes > :is(.botao-favorito, .botao-comparar-item, .item-btn-alerta, .botao-copiar, .botao-compartilhar) { gap: 5px; }
+  & .hero-acoes > :is(.botao-favorito, .botao-comparar-item, .item-btn-alerta, .botao-copiar, .botao-compartilhar) .icone-ui { width: 16px; height: 16px; margin: 0; }
+  & .mercado-quadro-itens { color: color-mix(in srgb, var(--text-bright) 80%, transparent); }
+
+  /* Entrar: com um aviso no alto, as skins começam ao lado do título. */
+  @media screen and (min-width: 1100px) {
+    & main.entrar-painel:has(> .sugestao-idioma, > .aviso-idioma, > p.status) > .skins-coleta { grid-row: 2 / span 2; }
+    & main.entrar-painel:has(> p.status):has(> .sugestao-idioma, > .aviso-idioma) > .skins-coleta { grid-row: 3 / span 2; }
+  }
+
+  @media screen and (max-width: 640px) {
+    & main .sugestao-idioma { gap: 6px 8px; }
+    & main .sugestao-idioma > span { flex: 1 0 100%; }
+    & main.avaliar-painel :is(.avaliar-resumo, .avaliar-exemplo) .card-valor { font-size: var(--fs-lg); }
+    & .rodape-frescor-sep { display: none; }
+    & .rodape-frescor > a { display: block; width: max-content; }
+    & table.tabela-itens td.celula-vazia { display: none; }
+    & table.tabela-itens tr:has(> .celula-vazia) > td.celula-nota { grid-column: 3; justify-self: end; }
+    & table.tabela-itens .texto-caixa { color: var(--text-muted); font-size: var(--fs-xs); }
+    & table.tabela-itens td.celula-porque-catalogo { display: block; color: var(--text-muted); font-size: var(--fs-xs); }
+    & table.tabela-itens .linha-divisor-catalogo { display: block; }
+    & table.tabela-itens .linha-divisor-catalogo > td { display: block; font-size: var(--fs-xs); }
+  }
+}

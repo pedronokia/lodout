@@ -1009,6 +1009,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   rodapé discreto. Nota: só o número colorido, sem anel e sem palavra (14/12). Alerta
   escrito ("Risco médio", "Nota parcial"), nunca "!" ou "?". Imagem de 384 px no computador
   (a de 192 era esticada). O destaque da home diz só "Maior nota".
+- **Polimento geral (30/12, pedido do usuário; seção "57." do `style.css`,
+  `tests/test_polimento_geral.py`).** Confira a busca TAMBÉM em `ver=lista` (a escolha fica
+  guardada e o padrão são os cartões) e as páginas com o navegador em inglês: o aviso
+  `.sugestao-idioma` é mais um filho do `main` e desmontava a grade de `/entrar`. O ícone
+  "alerta" usa o desenho de "aviso" (o anterior não era da Framework7 e saía torto).
 - **Ano da caixa é o de LANÇAMENTO (29/12; `server._situacao_da_caixa`).** `cases.py` guarda
   o ano em que ela foi lançada: "Descontinuada · 2015" dizia que saiu do jogo em 2015.
   Na home (29/12, pedido do usuário) ela vem ABAIXO do nome, em letra pequena e cinza

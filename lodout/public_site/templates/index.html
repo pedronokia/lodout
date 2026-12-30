@@ -324,11 +324,11 @@
         <a class="link-item" href="{{ url_for('item_detail', name=c.name) }}" translate="no">{{ c.name_fmt }}</a>
       </div>
     </td>
-    <td class="celula-preco" data-label="{{ t('Preço') }}">{{ c.price_fmt }}<span class="preco-catalogo-idade">{{ c.preco_rotulo|trad }}</span>{% if c.ref_buff163 %}<span class="card-ref-buff163" title="{{ t('Referência global de liquidez') }}">{{ t('Ref. global') }} {{ c.ref_buff163.preco_txt }}{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}</td>
-    <td class="celula-sparkline" data-label="{{ t('Histórico') }}">—</td>
+    <td class="celula-preco" data-label="{{ t('Preço') }}">{{ c.price_fmt }}<span class="preco-catalogo-idade">{{ c.preco_rotulo|trad }}</span>{% if c.ref_buff163 %}<span class="card-ref-buff163" title="{{ t('Referência global de liquidez') }}">{{ t('Ref. global') }} <span class="sem-quebra">{{ c.ref_buff163.preco_txt }}</span>{% if c.ref_buff163.steam_premio_pct is not none %} <span class="ranking-item-buff-gap{{ ' card-ref-buff-ok' if c.ref_buff163.steam_premio_pct <= 15 else '' }}">(Steam {{ '%+d'|format(c.ref_buff163.steam_premio_pct) }}%)</span>{% endif %}</span>{% endif %}</td>
+    <td class="celula-sparkline celula-vazia" data-label="{{ t('Histórico') }}">—</td>
     <td class="celula-nota" data-label="{{ t('Nota') }}">{% if c.score is not none %}<span class="nota nota-mini{{ ' nota-tres-digitos' if c.score >= 100 else '' }} nota-{{ c.score|nota_classe }}" role="img" title="{{ t('Nota') }}: {{ c.score }}" aria-label="{{ t('Nota {n} de 100', n=c.score) }}">{{ c.score|nota_anel|safe }}<span class="nota-numero" aria-hidden="true">{{ c.score }}</span></span>{{ nota_rotulo_html(c.score) }}{% else %}<span class="selo-sem-nota">{{ t('sem nota ainda') }}</span>{% endif %}</td>
-    <td data-label="{{ t('Caixa/Cápsula') }}">—</td>
-    <td data-label="{{ t('Por quê') }}">{% if c.score is not none and c.motivo_catalogo %}{{ c.motivo_catalogo|motivo_fmt }} · {% endif %}{{ t('{n} à venda', n=c.a_venda|trad) }} · <a href="{{ c.market_url }}" target="_blank" rel="noopener" aria-label="{{ t('Ver na Steam: {nome} (nova aba)', nome=c.name_fmt) }}">{{ t('Ver na Steam') }}</a></td>
+    <td class="celula-vazia" data-label="{{ t('Caixa/Cápsula') }}">—</td>
+    <td class="celula-porque-catalogo" data-label="{{ t('Por quê') }}">{% if c.score is not none and c.motivo_catalogo %}{{ c.motivo_catalogo|motivo_fmt }} · {% endif %}{{ t('{n} à venda', n=c.a_venda|trad) }} · <a href="{{ c.market_url }}" target="_blank" rel="noopener" aria-label="{{ t('Ver na Steam: {nome} (nova aba)', nome=c.name_fmt) }}">{{ t('Ver na Steam') }}</a></td>
   </tr>
   {% endmacro %}
 

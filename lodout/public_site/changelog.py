@@ -8,6 +8,25 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-30",
+        "titulo": "Acabamento visual",
+        "itens": [
+            "Busca em lista: a referência global ficou pequena e no lugar certo. Antes, ela saía grande e cobria o histórico e a nota.",
+            "Página do item: as quatro lojas aparecem duas por linha, e o nome da skin sem nota não quebra mais no meio.",
+            "Entrar: a página não desmonta mais quando aparece o aviso de idioma no alto.",
+            "Celular: os valores do exemplo em Avaliar inventário cabem no quadro, e a lista da busca ficou mais enxuta.",
+            "Mercado: os números de cada categoria ficaram mais fáceis de ler.",
+        ],
+        "titulo_en": "Visual finish",
+        "itens_en": [
+            "List search: the global reference is now small and in the right place. Before, it came out large and covered the history and the score.",
+            "Item page: the four stores show two per row, and the name of a skin without a score no longer breaks in the middle.",
+            "Sign in: the page no longer falls apart when the language notice shows at the top.",
+            "Phone: the example values in Value inventory fit their box, and the search list is leaner.",
+            "Market: the numbers in each category are easier to read.",
+        ],
+    },
+    {
         "data": "2026-12-29",
         "titulo": "Preços das lojas mais claros",
         "itens": [
