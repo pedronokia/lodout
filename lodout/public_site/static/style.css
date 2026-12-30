@@ -40653,7 +40653,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & .hero-acoes > :is(.botao-favorito, .botao-comparar-item, .item-btn-alerta, .botao-copiar, .botao-compartilhar) { gap: 5px; }
     & .hero-acoes > :is(.botao-favorito, .botao-comparar-item, .item-btn-alerta, .botao-copiar, .botao-compartilhar) .icone-ui { width: 16px; height: 16px; margin: 0; }
   }
-  & .rodape-frescor-sep { margin-inline: -4px; }
+  & .rodape-frescor-sep { margin-left: -4px; }
   & .mercado-quadro-itens { color: color-mix(in srgb, var(--text-bright) 80%, transparent); }
 
   /* Entrar: com um aviso no alto, as skins começam ao lado do título. */
