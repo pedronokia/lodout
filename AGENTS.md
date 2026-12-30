@@ -1040,6 +1040,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   com `marcado_em`. A leitura feita 1 h ou mais depois decide: item fora = confirmado; ainda no
   inventário = volta ao lote de onde saiu (`lote_origem`). Item sem valor pago marcado não some.
   Mexe na mesclagem: publique com `[restart-worker]`. No ar desde 30/12.
+- **Venda pelo valor recebido (30/12, pedido do usuário: "só aparece o valor que eu
+  recebi"; `conta.js` `ligarValores`, `tests/test_valor_recebido.py`).** O histórico do
+  Mercado mostra, na venda, o que o vendedor recebeu (print do usuário e guia da forcebuy.net,
+  lidos em 30/12). "Vendi" e "Anunciado por quanto?" têm os dois valores ligados: digitar um
+  preenche o outro (`pagaPara`/`recebeDe`, a mesma conta de `portfolio.recebe`, no centavo). O
+  servidor segue recebendo só o que o comprador pagou, e `user_vendidos.adicionar` grava com `recebe`:
+  R$ 2,13 digitado aparece como R$ 2,13 no Histórico. Vendas antigas não mudam. O preço do
+  anúncio pode ficar em branco.
 - **Como o preço foi escolhido (29/12, plano do usuário;
   `partials/_preco_como.html`, `tests/test_preco_como.py`).** A frase "Preço na
   Steam" (e "Preço" no item sem nota) abre até três linhas: menor anúncio e não a

@@ -40636,6 +40636,12 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
 
 /* 57. Polimento geral (30/12): textos que passavam por cima de outros. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  /* "Vendi" e "Anunciado": o que o comprador paga e o que a pessoa recebe. */
+  & .dialogo-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+  & .dialogo-par .campo-reais { display: block; }
+  & .dialogo-par .input-venda { width: 100%; min-height: 44px; text-align: left; }
+  & .dialogo-dicas { display: grid; gap: 4px; }
+
   /* Busca: a ref. global saía do tamanho do preço e cobria o histórico e a nota. */
   & table.tabela-itens .card-ref-buff163 { display: block; margin-top: 2px; color: var(--text-muted); font: 400 var(--fs-2xs)/1.35 var(--font-sans); white-space: normal; }
   & table.tabela-itens .card-ref-buff163 .ranking-item-buff-gap { color: inherit; white-space: nowrap; }

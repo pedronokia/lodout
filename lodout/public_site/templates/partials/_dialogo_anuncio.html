@@ -10,11 +10,20 @@
         <span class="dialogo-campo-rotulo">{{ t('Unidades anunciadas') }}</span>
         <span class="dialogo-campo-linha"><input type="number" min="1" value="1" inputmode="numeric" class="input-compacto input-quantidade" data-janela-anuncio-qtd> <span class="dialogo-campo-sufixo" data-janela-anuncio-de></span></span>
       </label>
-      <label class="dialogo-campo">
-        <span class="dialogo-campo-rotulo">{{ t('O comprador paga') }}</span>
-        <span class="dialogo-campo-linha"><span class="campo-reais"><span class="campo-reais-prefixo" aria-hidden="true">R$</span><input type="text" inputmode="decimal" maxlength="12" autocomplete="off" class="input-compacto input-venda" aria-describedby="dialogo-anuncio-dica" data-janela-anuncio-preco></span> <span class="dialogo-campo-sufixo">{{ t('cada') }}</span></span>
+      <div class="dialogo-par">
+        <label class="dialogo-campo">
+          <span class="dialogo-campo-rotulo">{{ t('O comprador paga') }}<span data-janela-anuncio-cada hidden> {{ t('(cada)') }}</span></span>
+          <span class="campo-reais"><span class="campo-reais-prefixo" aria-hidden="true">R$</span><input type="text" inputmode="decimal" maxlength="12" autocomplete="off" class="input-compacto input-venda" aria-describedby="dialogo-anuncio-dica" data-janela-anuncio-preco></span>
+        </label>
+        <label class="dialogo-campo">
+          <span class="dialogo-campo-rotulo">{{ t('Você recebe') }}<span data-janela-anuncio-cada hidden> {{ t('(cada)') }}</span></span>
+          <span class="campo-reais"><span class="campo-reais-prefixo" aria-hidden="true">R$</span><input type="text" inputmode="decimal" maxlength="12" autocomplete="off" class="input-compacto input-venda" aria-describedby="dialogo-anuncio-dica" data-janela-anuncio-recebe></span>
+        </label>
+      </div>
+      <div class="dialogo-dicas">
         <span class="dialogo-dica" id="dialogo-anuncio-dica" data-janela-anuncio-dica></span>
-      </label>
+        <span class="dialogo-dica" data-janela-anuncio-vazio>{{ t('Não lembra o valor? Deixe em branco.') }}</span>
+      </div>
     </div>
     <p class="dialogo-conta" data-janela-anuncio-conta aria-live="polite" aria-atomic="true"></p>
     <div class="dialogo-acoes">

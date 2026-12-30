@@ -30,12 +30,8 @@
     "Não foi possível salvar agora. Tente de novo em instantes.": "Could not save right now. Try again in a moment.",
     "Não foi possível salvar. Tente de novo.": "Could not save. Try again.",
     "Remover {nome} da sua lista? Se ele ainda estiver no seu inventário da Steam, volta na próxima atualização, sem o valor pago.": "Remove {nome} from your list? If it is still in your Steam inventory, it comes back on the next update, without the price paid.",
-    "Você recebe ≈ ": "You receive ≈ ",
-    " pelas {n},": " for the {n},",
-    " depois da taxa": " after the fee",
-    "prejuízo": "loss",
-    "lucro": "profit",
-    " cada · ": " each · ",
+    "Total recebido: ": "Total received: ",
+    " cada": " each",
     "Já vem o preço do seu anúncio. Corrija se vendeu por outro valor.": "This is your listing price. Correct it if you sold for a different amount.",
     "Já vem o preço para lucrar {meta}%, o recomendado na sua conta. Corrija se vendeu por outro valor.": "This is the price for a {meta}% profit, the one recommended in your account. Correct it if you sold for a different amount.",
     "Já vem o preço de hoje. Corrija se vendeu por outro valor.": "This is today's price. Correct it if you sold for a different amount.",
@@ -46,7 +42,8 @@
     "Você pagou": "You paid",
     "Prejuízo": "Loss",
     "Lucro": "Profit",
-    "Se vender por esse preço, você recebe ≈ ": "If you sell at this price, you receive ≈ ",
+    "Lucro se vender: ": "Profit if it sells: ",
+    "Prejuízo se vender: ": "Loss if it sells: ",
     "O preço que você informou antes. Mude se alterou o anúncio.": "The price you entered before. Change it if you changed the listing.",
     "Já vem o preço para lucrar {meta}%, o recomendado na sua conta. Corrija se anunciou por outro valor.": "This is the price for a {meta}% profit, the one recommended in your account. Correct it if you listed it for a different amount.",
     "Já vem o preço de hoje. Corrija se anunciou por outro valor.": "This is today's price. Correct it if you listed it for a different amount."
@@ -173,6 +170,35 @@
     if (!v) return NaN;
     if (v.indexOf(",") !== -1) v = v.replace(/\./g, "").replace(",", ".");
     return Number(v);
+  }
+
+  // Taxa da Steam no centavo, igual a portfolio.recebe: 5% e 10% do que o
+  // vendedor recebe, cada uma arredondada para baixo, mínimo de 1 centavo.
+  function pagaPara(recebido) {
+    var r = Math.round(recebido * 100);
+    return (r + Math.max(1, Math.floor(r / 20)) + Math.max(1, Math.floor(r / 10))) / 100;
+  }
+  function recebeDe(preco) {
+    var total = Math.round(preco * 100);
+    var r = Math.floor(total / 1.15) + 2;
+    while (r > 0 && Math.round(pagaPara(r / 100) * 100) > total) r--;
+    return r / 100;
+  }
+  // Dois campos ligados (30/12): digitar um preenche o outro.
+  function ligarValores(campoPago, campoRecebido, contar) {
+    var passar = function (de, para, conta) {
+      var v = lerReais(de.value);
+      var saida = isFinite(v) && v > 0 ? conta(v) : 0;
+      para.value = saida > 0 ? saida.toFixed(2).replace(".", ",") : "";
+      contar();
+    };
+    var doPago = function () { passar(campoPago, campoRecebido, recebeDe); };
+    campoPago.addEventListener("input", doPago);
+    campoRecebido.addEventListener("input", function () { passar(campoRecebido, campoPago, pagaPara); });
+    return doPago;
+  }
+  function mostrarCada(janela, seletor, mostrar) {
+    Array.prototype.forEach.call(janela.querySelectorAll(seletor), function (el) { el.hidden = !mostrar; });
   }
 
   function aplicarMeta(meta) {
@@ -1191,8 +1217,7 @@
     var campoQtd = formVendi.querySelector("[data-janela-vendi-qtd]");
     var campoPreco = formVendi.querySelector("[data-janela-vendi-preco]");
     var contaVendi = formVendi.querySelector("[data-janela-vendi-conta]");
-    var tabelaVendi = document.querySelector(".tabela-conta");
-    var taxaVendi = Number((tabelaVendi && tabelaVendi.getAttribute("data-taxa")) || 15) / 100;
+    var campoRecebeu = formVendi.querySelector("[data-janela-vendi-recebeu]");
     var origemVendi = null;
     var custoVendi = null;
     var lerPreco = function () { return lerReais(campoPreco.value); };
@@ -1201,15 +1226,16 @@
       var qtd = Math.max(1, parseInt(campoQtd.value, 10) || 1);
       contaVendi.textContent = "";
       if (!isFinite(preco) || preco <= 0) return;
-      var recebe = preco / (1 + taxaVendi) * qtd;
-      contaVendi.appendChild(document.createTextNode(T("Você recebe ≈ ")));
-      var forte = document.createElement("strong");
-      forte.textContent = reais(recebe);
-      contaVendi.appendChild(forte);
-      contaVendi.appendChild(document.createTextNode((qtd > 1 ? T(" pelas {n},", { n: qtd }) : "") + T(" depois da taxa")));
+      var recebe = recebeDe(preco) * qtd;
+      if (qtd > 1) {
+        contaVendi.appendChild(document.createTextNode(T("Total recebido: ")));
+        var forte = document.createElement("strong");
+        forte.textContent = reais(recebe);
+        contaVendi.appendChild(forte);
+      }
       if (custoVendi !== null) {
         var lucro = recebe - custoVendi * qtd;
-        contaVendi.appendChild(document.createTextNode(" · " + (lucro < 0 ? T("prejuízo") : T("lucro")) + " ≈ "));
+        contaVendi.appendChild(document.createTextNode((qtd > 1 ? " · " : "") + (lucro < 0 ? T("Prejuízo") : T("Lucro")) + ": "));
         var valor = document.createElement("strong");
         valor.className = lucro > 0 ? "valor-positivo" : lucro < 0 ? "valor-negativo" : "";
         valor.textContent = reais(Math.abs(lucro));
@@ -1229,7 +1255,8 @@
       campoQtd.max = String(qtd);
       campoQtd.value = String(qtd);
       formVendi.querySelector("[data-janela-vendi-qtd-campo]").hidden = qtd <= 1;
-      formVendi.querySelector("[data-janela-vendi-de]").textContent = "de " + qtd;
+      formVendi.querySelector("[data-janela-vendi-de]").textContent = T("de {n}", { n: qtd });
+      mostrarCada(formVendi, "[data-janela-vendi-cada]", qtd > 1);
       // Preço que vem preenchido (pedido do usuário, 16/11): quem anuncia
       // costuma usar o "Lucrar X%" recomendado na própria linha; sem valor
       // pago, o preço de hoje.
@@ -1251,14 +1278,14 @@
       }
       var custo = d.getAttribute("data-vendi-custo");
       custoVendi = custo ? Number(custo) : null;
-      contarVenda();
+      doPagoVenda();
       mostrarPasso(1);
       dialogoVendi.showModal();
-      campoPreco.focus();
-      campoPreco.select();
+      campoRecebeu.focus();
+      campoRecebeu.select();
     });
     campoQtd.addEventListener("input", contarVenda);
-    campoPreco.addEventListener("input", contarVenda);
+    var doPagoVenda = ligarValores(campoPreco, campoRecebeu, contarVenda);
     // Duas confirmações (pedido do usuário, 16/11): "Confirmar venda"
     // mostra o resumo; só o "Sim, vendi" envia.
     var passo1 = formVendi.querySelector("[data-janela-vendi-passo1]");
@@ -1288,7 +1315,7 @@
       var preco = lerPreco();
       if (!isFinite(preco) || preco <= 0) { campoPreco.focus(); return; }
       var qtd = Math.max(1, parseInt(campoQtd.value, 10) || 1);
-      var recebe = preco / (1 + taxaVendi) * qtd;
+      var recebe = recebeDe(preco) * qtd;
       tituloVenda.textContent = "Confirmar a venda?";
       var origem = origemVendi ? origemVendi.parentNode : null;
       var attr = function (n) { return origem ? origem.getAttribute(n) || "" : ""; };
@@ -1322,7 +1349,7 @@
     });
     formVendi.querySelector("[data-janela-vendi-voltar]").addEventListener("click", function () {
       mostrarPasso(1);
-      campoPreco.focus();
+      campoRecebeu.focus();
     });
     formVendi.querySelector("[data-janela-vendi-cancelar]").addEventListener("click", function () { dialogoVendi.close(); });
     dialogoVendi.addEventListener("click", function (e) { if (e.target === dialogoVendi) dialogoVendi.close(); });
@@ -1340,8 +1367,8 @@
     var campoAnuncio = formJanela.querySelector("[data-janela-anuncio-preco]");
     var contaAnuncio = formJanela.querySelector("[data-janela-anuncio-conta]");
     var dicaAnuncio = formJanela.querySelector("[data-janela-anuncio-dica]");
-    var tabelaAnuncio = document.querySelector(".tabela-conta");
-    var taxaAnuncio = Number((tabelaAnuncio && tabelaAnuncio.getAttribute("data-taxa")) || 15) / 100;
+    var campoRecebe = formJanela.querySelector("[data-janela-anuncio-recebe]");
+    var vazioAnuncio = formJanela.querySelector("[data-janela-anuncio-vazio]");
     var campoQtdAnuncio = formJanela.querySelector("[data-janela-anuncio-qtd]");
     var formLinha = null;
     var origemAnuncio = null;
@@ -1350,22 +1377,16 @@
       contaAnuncio.textContent = "";
       var preco = lerAnuncio();
       if (!formLinha || !isFinite(preco) || preco <= 0) return;
-      var recebe = preco / (1 + taxaAnuncio);
-      contaAnuncio.appendChild(document.createTextNode(T("Se vender por esse preço, você recebe ≈ ")));
-      var forte = document.createElement("strong");
-      forte.textContent = reais(recebe);
-      contaAnuncio.appendChild(forte);
+      var recebe = recebeDe(preco);
       var custo = formLinha.getAttribute("data-anuncio-custo");
       if (custo) {
         var lucro = recebe - Number(custo);
-        contaAnuncio.appendChild(document.createTextNode(T(" cada · ") + (lucro < 0 ? T("prejuízo") : T("lucro")) + " ≈ "));
+        contaAnuncio.appendChild(document.createTextNode((lucro < 0 ? T("Prejuízo se vender: ") : T("Lucro se vender: "))));
         var valor = document.createElement("strong");
         valor.className = lucro > 0 ? "valor-positivo" : lucro < 0 ? "valor-negativo" : "";
         valor.textContent = reais(Math.abs(lucro));
         contaAnuncio.appendChild(valor);
-        contaAnuncio.appendChild(document.createTextNode(" cada"));
-      } else {
-        contaAnuncio.appendChild(document.createTextNode(" cada."));
+        if (Number(campoQtdAnuncio.max) > 1) contaAnuncio.appendChild(document.createTextNode(T(" cada")));
       }
     };
     var abrirAnuncio = function (form, origem) {
@@ -1379,7 +1400,9 @@
       campoQtdAnuncio.value = String(qtdMax);
       formJanela.querySelector("[data-janela-anuncio-qtd-campo]").hidden = qtdMax <= 1;
       formJanela.querySelector("[data-janela-anuncio-de]").textContent = T("de {n}", { n: qtdMax });
+      mostrarCada(formJanela, "[data-janela-anuncio-cada]", qtdMax > 1);
       var atual = form.getAttribute("data-anuncio-atual");
+      vazioAnuncio.hidden = !!atual;
       var tr = form.closest("tr");
       var empate = tr ? Number(tr.getAttribute("data-empate") || 0) : 0;
       var seletor = document.querySelector('.form-meta-lucro [name="meta"]');
@@ -1394,7 +1417,7 @@
         campoAnuncio.value = form.getAttribute("data-anuncio-preco-hoje") || "";
         dicaAnuncio.textContent = T("Já vem o preço de hoje. Corrija se anunciou por outro valor.");
       }
-      contarAnuncio();
+      doPagoAnuncio();
       dialogoAnuncio.showModal();
       campoAnuncio.focus();
       campoAnuncio.select();
@@ -1417,11 +1440,13 @@
         }
       });
     });
-    campoAnuncio.addEventListener("input", contarAnuncio);
+    var doPagoAnuncio = ligarValores(campoAnuncio, campoRecebe, contarAnuncio);
     formJanela.addEventListener("submit", function (e) {
       e.preventDefault();
       var preco = lerAnuncio();
-      if (!formLinha || !isFinite(preco) || preco <= 0) { campoAnuncio.focus(); return; }
+      // Sem valor (30/12): quem não lembra só marca que anunciou.
+      var semValor = !vazioAnuncio.hidden && !campoAnuncio.value.trim() && !campoRecebe.value.trim();
+      if (!formLinha || (!semValor && (!isFinite(preco) || preco <= 0))) { campoAnuncio.focus(); return; }
       var campoPrecoAnuncio = formLinha.querySelector('input[name="anuncio_preco"]');
       if (!campoPrecoAnuncio) {
         campoPrecoAnuncio = document.createElement("input");
@@ -1431,7 +1456,7 @@
       }
       var qtdForm = formLinha.querySelector("[data-anuncio-qtd]");
       if (qtdForm) qtdForm.value = campoQtdAnuncio.value;
-      campoPrecoAnuncio.value = preco.toFixed(2).replace(".", ",");
+      campoPrecoAnuncio.value = semValor ? "" : preco.toFixed(2).replace(".", ",");
       var caixaAnunciado = formLinha.querySelector('input[name="anunciado"]');
       if (caixaAnunciado) caixaAnunciado.checked = true;
       origemAnuncio = null;

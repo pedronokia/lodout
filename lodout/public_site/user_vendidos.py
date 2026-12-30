@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 import secrets
 
-from lodout import trades as trades_mod
+from lodout import portfolio, trades as trades_mod
 from lodout.public_site import user_store
 
 _KIND = "vendidos"
@@ -30,10 +30,12 @@ def adicionar(steamid: str, name: str, custo: float, preco_venda: float,
               quantidade: int, path: "Path | str | None" = None,
               posicao: "dict | None" = None) -> dict:
     """Registra a venda. `preco_venda` é o que o comprador pagou (por
-    unidade); o líquido desconta a taxa, como no resto do site.
+    unidade); o líquido desconta a taxa no centavo, igual ao
+    valor que o histórico da Steam mostra (30/12).
     `posicao` é o lote de onde saiu (para desfazer)."""
     venda = trades_mod.build_trade(name, custo, preco_venda, quantidade,
-                                   source="conta")
+                                   source="conta",
+                                   recebido=portfolio.recebe(preco_venda))
     venda["id"] = secrets.token_hex(6)
     if posicao:
         venda["posicao"] = {k: posicao[k] for k in _CAMPOS_LOTE if posicao.get(k) is not None}

@@ -12,10 +12,12 @@ def build_trade(name: str, buy_cost: float, sell_price: float,
                 buy_ts: float | None = None,
                 source: str = "manual",
                 steam_event_id: str | None = None,
-                sell_ts: float | None = None) -> dict:
-    """Monta o registro de venda com líquido descontando a taxa da Steam."""
+                sell_ts: float | None = None,
+                recebido: float | None = None) -> dict:
+    """Monta o registro de venda com líquido descontando a taxa da Steam.
+    `recebido`: o valor exato, por unidade, quando já se sabe (30/12)."""
     cost_total = buy_cost * quantity
-    net = net_proceeds(sell_price) * quantity
+    net = (net_proceeds(sell_price) if recebido is None else recebido) * quantity
     pnl = net - cost_total
     now = time.time()
     return {

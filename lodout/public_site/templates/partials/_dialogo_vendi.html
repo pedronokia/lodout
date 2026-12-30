@@ -16,11 +16,23 @@
         <span class="dialogo-campo-rotulo">{{ t('Unidades vendidas') }}</span>
         <span class="dialogo-campo-linha"><input type="number" name="quantidade" min="1" value="1" inputmode="numeric" class="input-compacto input-quantidade" data-janela-vendi-qtd> <span class="dialogo-campo-sufixo" data-janela-vendi-de></span></span>
       </label>
-      <label class="dialogo-campo">
-        <span class="dialogo-campo-rotulo">{{ t('O comprador pagou') }}</span>
-        <span class="dialogo-campo-linha"><span class="campo-reais"><span class="campo-reais-prefixo" aria-hidden="true">R$</span><input type="text" name="sell_price" inputmode="decimal" required maxlength="12" autocomplete="off" class="input-compacto input-venda" aria-describedby="dialogo-vendi-dica" data-janela-vendi-preco></span> <span class="dialogo-campo-sufixo">{{ t('cada') }}</span></span>
+      {# Os dois valores (30/12, pedido do usuário): o histórico da Steam só
+         mostra o que o vendedor recebeu. Digitar um preenche o outro; o
+         servidor recebe sempre o que o comprador pagou. #}
+      <div class="dialogo-par">
+        <label class="dialogo-campo">
+          <span class="dialogo-campo-rotulo">{{ t('Você recebeu') }}<span data-janela-vendi-cada hidden> {{ t('(cada)') }}</span></span>
+          <span class="campo-reais"><span class="campo-reais-prefixo" aria-hidden="true">R$</span><input type="text" inputmode="decimal" maxlength="12" autocomplete="off" class="input-compacto input-venda" aria-describedby="dialogo-vendi-onde dialogo-vendi-dica" data-janela-vendi-recebeu></span>
+        </label>
+        <label class="dialogo-campo">
+          <span class="dialogo-campo-rotulo">{{ t('O comprador pagou') }}<span data-janela-vendi-cada hidden> {{ t('(cada)') }}</span></span>
+          <span class="campo-reais"><span class="campo-reais-prefixo" aria-hidden="true">R$</span><input type="text" inputmode="decimal" maxlength="12" autocomplete="off" class="input-compacto input-venda" name="sell_price" required aria-describedby="dialogo-vendi-dica" data-janela-vendi-preco></span>
+        </label>
+      </div>
+      <div class="dialogo-dicas">
+        <span class="dialogo-dica" id="dialogo-vendi-onde">{{ t('No histórico da Steam aparece o que você recebeu. Preencha um, e o outro se completa.') }}</span>
         <span class="dialogo-dica" id="dialogo-vendi-dica" data-janela-vendi-dica>{{ t('Já vem o preço de hoje. Corrija se vendeu por outro valor.') }}</span>
-      </label>
+      </div>
     </div>
     <p class="dialogo-conta" data-janela-vendi-conta aria-live="polite" aria-atomic="true"></p>
     <div class="dialogo-acoes">
