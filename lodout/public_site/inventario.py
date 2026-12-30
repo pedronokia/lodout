@@ -41,6 +41,43 @@ def diario_ligado() -> bool:
     return (ambiente("INVENTARIO_DIARIO") or "").strip().lower() in ("1", "true", "sim")
 
 
+# Quem marcou "Já anunciei" há menos disto pode ter marcado durante a
+# leitura, ou antes de confirmar no celular: a marca vale mais que a leitura.
+_FOLGA_MARCADO_S = 3600.0
+
+
+def _descontar_recem_marcados(posicoes: "list[dict]", inv: dict, agora: float) -> dict:
+    """Tira da leitura as unidades recém-marcadas como anunciadas que ela
+    ainda mostra, para não desfazer a marca (30/12)."""
+    recentes: dict = {}
+    for p in posicoes:
+        if (p.get("fora_desde") and p.get("marcado_em")
+                and float(p["marcado_em"]) > agora - _FOLGA_MARCADO_S):
+            nome = p.get("name")
+            recentes[nome] = recentes.get(nome, 0) + int(p.get("quantity") or 1)
+    inv = dict(inv)
+    for nome, n in recentes.items():
+        if nome not in inv:
+            continue
+        do_nome = [p for p in posicoes if p.get("name") == nome]
+        da_steam = [p for p in do_nome if p.get("source") == SOURCE_STEAM]
+        dentro = sum(int(p.get("quantity") or 1) for p in (da_steam or do_nome)
+                     if not p.get("fora_desde"))
+        lido = int(inv[nome].get("quantity") or 1)
+        if lido <= dentro:
+            continue
+        sobra = max(dentro, lido - n)
+        if sobra > 0:
+            inv[nome] = {**inv[nome], "quantity": sobra}
+        else:
+            del inv[nome]
+    return inv
+
+
+def _sem_marcas(p: dict) -> dict:
+    return {k: v for k, v in p.items() if k not in user_portfolio.MARCAS_FORA}
+
+
 def mesclar(posicoes: "list[dict]", itens: "list[dict]",
             agora: "float | None" = None) -> "tuple[list[dict], dict]":
     """Junta o inventário às posições da pessoa. Devolve (posições, resumo).
@@ -53,7 +90,8 @@ def mesclar(posicoes: "list[dict]", itens: "list[dict]",
       daqui não dá para saber qual. Com valor pago, fica na conta marcado
       `fora_desde` e a pessoa diz se vendeu ("Vendi, tirar da lista"); se
       o anúncio for cancelado e o item voltar, a marca some. Sem valor
-      pago, sai (não perde nada e volta sozinho). Antes (15/11) saía
+      pago, sai (não perde nada e volta sozinho), a não ser que a pessoa
+      tenha marcado que está anunciado (30/12). Antes (15/11) saía
       sempre, e anunciar apagava o valor pago (relato de 16/11).
     - Item adicionado à mão continua como está. Se ele aparece no
       inventário (uma linha só desse nome), passa a ser acompanhado pelo
@@ -65,6 +103,7 @@ def mesclar(posicoes: "list[dict]", itens: "list[dict]",
         nome = it.get("name") if isinstance(it, dict) else None
         if nome:
             inv[nome] = it
+    inv = _descontar_recem_marcados(posicoes, inv, agora)
     manuais_por_nome: dict = {}
     for p in posicoes:
         if p.get("source") != SOURCE_STEAM:
@@ -94,7 +133,7 @@ def mesclar(posicoes: "list[dict]", itens: "list[dict]",
                 atualizados += 1
             else:
                 for lote in lotes_steam[nome]:
-                    if lote.get("cost") is None:
+                    if lote.get("cost") is None and not lote.get("anunciado"):
                         removidos += 1
                     else:
                         saida.append({**lote, "fora_desde": lote.get("fora_desde") or agora})
@@ -103,7 +142,7 @@ def mesclar(posicoes: "list[dict]", itens: "list[dict]",
         if (nome in inv and nome not in lotes_steam
                 and manuais_por_nome.get(nome) == 1 and nome not in vistos):
             it = inv[nome]
-            saida.append({**p, "source": SOURCE_STEAM,
+            saida.append({**_sem_marcas(p), "source": SOURCE_STEAM,
                           "quantity": int(it.get("quantity") or 1),
                           "icon": it.get("icon") or p.get("icon")})
             vistos.add(nome)
@@ -120,6 +159,10 @@ def mesclar(posicoes: "list[dict]", itens: "list[dict]",
                       "added_ts": agora, "source": SOURCE_STEAM,
                       "icon": it.get("icon")})
         novos += 1
+    # A leitura confirmou que saiu: daqui em diante é um anúncio comum.
+    for p in saida:
+        if p.get("marcado_em") and float(p["marcado_em"]) <= agora - _FOLGA_MARCADO_S:
+            p.pop("marcado_em", None)
     return saida, {"novos": novos, "atualizados": atualizados,
                    "removidos": removidos, "fora": fora}
 
@@ -149,11 +192,7 @@ def _acertar_lotes(lotes: "list[dict]", it: dict, agora: float) -> "list[dict]":
         return int(l.get("quantity") or 1)
 
     def sem_marca(l):
-        l = dict(l)
-        l.pop("fora_desde", None)
-        l.pop("anunciado", None)
-        l.pop("anuncio_preco", None)
-        return l
+        return _sem_marcas(l)
 
     if len(lotes) == 1:
         l0 = lotes[0]
@@ -198,7 +237,8 @@ def _acertar_lotes(lotes: "list[dict]", it: dict, agora: float) -> "list[dict]":
             volta = min(qtd(l), falta)
             if volta == qtd(l):
                 fora.remove(l)
-                dentro.append(sem_marca(l))
+                dentro.append(l)
+                user_portfolio._voltar_para_dentro(dentro, l)
             else:
                 l["quantity"] = qtd(l) - volta
                 dentro.append({**sem_marca(l), "quantity": volta,

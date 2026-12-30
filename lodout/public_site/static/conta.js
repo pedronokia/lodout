@@ -39,6 +39,7 @@
     "Já vem o preço do seu anúncio. Corrija se vendeu por outro valor.": "This is your listing price. Correct it if you sold for a different amount.",
     "Já vem o preço para lucrar {meta}%, o recomendado na sua conta. Corrija se vendeu por outro valor.": "This is the price for a {meta}% profit, the one recommended in your account. Correct it if you sold for a different amount.",
     "Já vem o preço de hoje. Corrija se vendeu por outro valor.": "This is today's price. Correct it if you sold for a different amount.",
+    "de {n}": "of {n}",
     "Você recebe (total)": "You receive (total)",
     "Você recebe": "You receive",
     "Você pagou (total)": "You paid (total)",
@@ -1341,6 +1342,7 @@
     var dicaAnuncio = formJanela.querySelector("[data-janela-anuncio-dica]");
     var tabelaAnuncio = document.querySelector(".tabela-conta");
     var taxaAnuncio = Number((tabelaAnuncio && tabelaAnuncio.getAttribute("data-taxa")) || 15) / 100;
+    var campoQtdAnuncio = formJanela.querySelector("[data-janela-anuncio-qtd]");
     var formLinha = null;
     var origemAnuncio = null;
     var lerAnuncio = function () { return lerReais(campoAnuncio.value); };
@@ -1370,6 +1372,13 @@
       formLinha = form;
       origemAnuncio = origem;
       formJanela.querySelector("[data-janela-anuncio-nome]").textContent = form.getAttribute("data-anuncio-nome") || "";
+      // Item ainda no inventário (30/12): quantas unidades anunciou.
+      var qtdLinha = form.querySelector("[data-anuncio-qtd]");
+      var qtdMax = qtdLinha ? Number(qtdLinha.getAttribute("data-anuncio-qtd")) || 1 : 1;
+      campoQtdAnuncio.max = String(qtdMax);
+      campoQtdAnuncio.value = String(qtdMax);
+      formJanela.querySelector("[data-janela-anuncio-qtd-campo]").hidden = qtdMax <= 1;
+      formJanela.querySelector("[data-janela-anuncio-de]").textContent = T("de {n}", { n: qtdMax });
       var atual = form.getAttribute("data-anuncio-atual");
       var tr = form.closest("tr");
       var empate = tr ? Number(tr.getAttribute("data-empate") || 0) : 0;
@@ -1420,6 +1429,8 @@
         campoPrecoAnuncio.name = "anuncio_preco";
         formLinha.appendChild(campoPrecoAnuncio);
       }
+      var qtdForm = formLinha.querySelector("[data-anuncio-qtd]");
+      if (qtdForm) qtdForm.value = campoQtdAnuncio.value;
       campoPrecoAnuncio.value = preco.toFixed(2).replace(".", ",");
       var caixaAnunciado = formLinha.querySelector('input[name="anunciado"]');
       if (caixaAnunciado) caixaAnunciado.checked = true;
@@ -1710,6 +1721,7 @@
     if (btnAnunciado) {
       btnAnunciado.hidden = !formAnunc;
       if (cbAnunc) {
+        btnAnunciado.textContent = btnAnunciado.getAttribute(cbAnunc.checked ? "data-marcado" : "data-marcar");
         btnAnunciado.classList.toggle("is-ativo", !!cbAnunc.checked);
         btnAnunciado.setAttribute("aria-pressed", cbAnunc.checked ? "true" : "false");
       }

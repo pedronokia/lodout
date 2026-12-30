@@ -370,7 +370,8 @@ def test_anunciado_fica_e_vendi_vai_para_o_historico(client):
     _logado(client, sid)
     pagina = client.get("/conta").data.decode("utf-8")
     token = re.search(r'name="csrf_token" value="([^"]+)"', pagina).group(1)
-    # Item que está no inventário não pode ser marcado.
+    # Item que está no inventário só é marcado por "Já anunciei"
+    # (dentro=1, tests/test_ja_anunciei.py).
     client.post("/conta/posicoes/Caixa N/anunciado", data={"csrf_token": token, "anunciado": "1"})
     assert not any(p.get("anunciado") for p in user_portfolio.load_positions(sid))
     client.post("/conta/posicoes/Caixa V/anunciado", data={"csrf_token": token, "anunciado": "1"})

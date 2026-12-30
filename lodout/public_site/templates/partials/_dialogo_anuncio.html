@@ -6,6 +6,10 @@
     <h2 class="dialogo-titulo" id="dialogo-anuncio-titulo">{{ t('Anunciado por quanto?') }}</h2>
     <p class="resumo-venda-item" data-janela-anuncio-nome translate="no"></p>
     <div class="dialogo-campos">
+      <label class="dialogo-campo" data-janela-anuncio-qtd-campo hidden>
+        <span class="dialogo-campo-rotulo">{{ t('Unidades anunciadas') }}</span>
+        <span class="dialogo-campo-linha"><input type="number" min="1" value="1" inputmode="numeric" class="input-compacto input-quantidade" data-janela-anuncio-qtd> <span class="dialogo-campo-sufixo" data-janela-anuncio-de></span></span>
+      </label>
       <label class="dialogo-campo">
         <span class="dialogo-campo-rotulo">{{ t('O comprador paga') }}</span>
         <span class="dialogo-campo-linha"><span class="campo-reais"><span class="campo-reais-prefixo" aria-hidden="true">R$</span><input type="text" inputmode="decimal" maxlength="12" autocomplete="off" class="input-compacto input-venda" aria-describedby="dialogo-anuncio-dica" data-janela-anuncio-preco></span> <span class="dialogo-campo-sufixo">{{ t('cada') }}</span></span>

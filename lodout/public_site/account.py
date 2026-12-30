@@ -764,6 +764,7 @@ def _marcar_lotes(rows: "list[dict]", positions: "list[dict]") -> None:
         row["fora_desde"] = fora
         row["fora_quando"] = fmt.dia_mes_br(float(fora)) if fora else None
         row["anunciado"] = bool(fora and pos.get("anunciado"))
+        row["marcado_a_mao"] = bool(row["anunciado"] and pos.get("marcado_em"))
         preco_anuncio = pos.get("anuncio_preco") if row["anunciado"] else None
         row["anuncio_preco"] = preco_anuncio
         row["anuncio_preco_fmt"] = fmt.brl(preco_anuncio) if preco_anuncio else None
@@ -1079,9 +1080,10 @@ def remover_posicao(name: str):
 @login_required
 @csrf_protect
 def marcar_anunciado(name: str):
-    """Item fora do inventário: "Está anunciado no Mercado" (caixa de
-    marcar). Fica na conta até a pessoa marcar "Vendi" ou remover
-    (pedido do usuário, 16/11)."""
+    """"Está anunciado no Mercado" (caixa de marcar). Fica na conta até a
+    pessoa marcar "Vendi" ou remover (pedido do usuário, 16/11). Com
+    `dentro=1`, o item ainda aparecia no inventário na última leitura
+    (30/12): marca só as unidades escolhidas."""
     steamid = session["steamid"]
     lote = (request.form.get("lote") or "").strip() or None
     anunciado = request.form.get("anunciado") == "1"
@@ -1097,7 +1099,19 @@ def marcar_anunciado(name: str):
         if preco is None or not math.isfinite(preco) or preco <= 0 or preco > _MAX_PRECO:
             flash("Confira o preço do anúncio (o que o comprador paga, ex.: 35,10).", "error")
             return redirect(url_for("account.conta"))
-    if user_portfolio.marcar_anunciado(steamid, name, anunciado, lote=lote, preco=preco):
+    if anunciado and request.form.get("dentro") == "1":
+        try:
+            quantidade = int((request.form.get("quantidade") or "1").strip())
+        except ValueError:
+            quantidade = 0
+        mudou = user_portfolio.anunciar_do_inventario(steamid, name, quantidade,
+                                                      lote=lote, preco=preco)
+        if not mudou:
+            flash("Não foi possível marcar: confira a quantidade.", "error")
+    else:
+        mudou = user_portfolio.marcar_anunciado(steamid, name, anunciado,
+                                                lote=lote, preco=preco)
+    if mudou:
         if anunciado:
             flash(f"{localize_name(name)}: anunciado no Mercado"
                   + (f" por {fmt.brl(preco)}" if preco else "")

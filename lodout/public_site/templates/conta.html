@@ -3,6 +3,17 @@
 {% macro atualizar_agora(rotulo=none) -%}
  <button type="submit" form="form-atualizar-inventario" class="acao-texto botao-atualizar-inventario">{{ rotulo or t('Atualizar agora') }}</button>
 {%- endmacro %}
+{% macro form_anunciado(row, sugestao, dentro=false) %}
+<form method="post" action="{{ url_for('account.marcar_anunciado', name=row.name) }}" class="form-anunciado" data-anuncio data-anuncio-nome="{{ row.name_fmt }}" data-anuncio-atual="{{ row.anuncio_preco_campo or '' }}" data-anuncio-preco-hoje="{{ ('%.2f'|format(row.price))|replace('.', ',') if row.price else '' }}" data-anuncio-custo="{{ '%.4f'|format(row.cost) if row.has_cost else '' }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  {% if row.lote %}<input type="hidden" name="lote" value="{{ row.lote }}">{% endif %}
+                  {% if dentro %}<input type="hidden" name="dentro" value="1"><input type="hidden" name="quantidade" value="{{ row.quantity or 1 }}" data-anuncio-qtd="{{ row.quantity or 1 }}">{% endif %}
+                  {% set id_linha = row.name|urlencode ~ ('-' ~ row.lote if row.lotes_total and row.lotes_total > 1 and row.lote else '') %}
+                  <label class="caixa-marcar" for="anunciado-{{ id_linha }}"><input type="checkbox" id="anunciado-{{ id_linha }}" name="anunciado" value="1"{{ ' checked' if row.anunciado else '' }}> {{ t('Está anunciado') }}<span class="visualmente-oculto"> ({{ row.name_fmt }})</span></label>
+                  <noscript><label class="anuncio-preco-sem-js" for="anuncio-preco-{{ id_linha }}">{{ t('por R$') }} <input type="text" id="anuncio-preco-{{ id_linha }}" name="anuncio_preco" inputmode="decimal" maxlength="12" autocomplete="off" value="{{ sugestao }}" class="input-compacto input-venda"></label><button type="submit" class="botao-link botao-filtrar-sem-js">{{ t('salvar') }}</button></noscript>
+                  {% if row.anunciado %}<button type="button" class="acao-texto botao-mudar-anuncio" data-mudar-anuncio hidden>{{ t("mudar preço") if row.anuncio_preco_fmt else t("informar preço") }}</button>{% endif %}
+                </form>
+{%- endmacro %}
 {% from "partials/_icons.html" import icone %}
 {% from "partials/_logo_loja.html" import logo_loja with context %}
 <!doctype html>
@@ -292,7 +303,7 @@
           </div>
         </div>
         <div class="conta-insp-acoes" data-insp-acoes hidden>
-          <button type="button" class="conta-insp-acao-btn" data-insp-acao="anunciado" hidden>{{ t('Anunciado') }}</button>
+          <button type="button" class="conta-insp-acao-btn" data-insp-acao="anunciado" data-marcar="{{ t('Já anunciei') }}" data-marcado="{{ t('Anunciado') }}" hidden>{{ t('Anunciado') }}</button>
           <button type="button" class="conta-insp-acao-btn" data-insp-acao="vendi" hidden>{{ t('Vendi') }}</button>
           <button type="button" class="conta-insp-acao-btn conta-insp-acao-perigo" data-insp-acao="remover" hidden>{{ t('Remover') }}</button>
         </div>
@@ -335,7 +346,7 @@
                 {% if row.exterior_fmt %}<span class="item-exterior">{{ row.exterior_fmt }}</span>{% endif %}
                 {% if row.quantity and row.quantity > 1 %}<span class="item-quantidade" title="{{ t('Quantidade') }}">×{{ row.quantity }}</span>{% endif %}
                 {% if row.lotes_total and row.lotes_total > 1 %}<span class="item-lote" title="{{ t('Unidades deste item separadas por valor pago') }}">{{ t('lote {i} de {n}', i=row.lote_numero, n=row.lotes_total) }}</span>{% endif %}
-                {% if row.anunciado %}<span class="item-etiqueta-fora item-etiqueta-anunciado" title="{{ t('Fora do seu inventário da Steam desde {quando}', quando=row.fora_quando|trad) }}">{{ t('anunciado') }}{% if row.anuncio_preco_fmt %} {{ t('por {preco}', preco=row.anuncio_preco_fmt) }}{% endif %}</span>{% elif row.fora_desde %}<span class="item-etiqueta-fora" title="{{ t('Não aparece no seu inventário público da Steam: anunciado no Mercado ou vendido') }}">{{ t('fora do inventário desde {quando}', quando=row.fora_quando|trad) }}</span>{% endif %}
+                {% if row.anunciado %}<span class="item-etiqueta-fora item-etiqueta-anunciado" title="{{ t('Você marcou como anunciado') if row.marcado_a_mao else t('Fora do seu inventário da Steam desde {quando}', quando=row.fora_quando|trad) }}">{{ t('anunciado') }}{% if row.anuncio_preco_fmt %} {{ t('por {preco}', preco=row.anuncio_preco_fmt) }}{% endif %}</span>{% elif row.fora_desde %}<span class="item-etiqueta-fora" title="{{ t('Não aparece no seu inventário público da Steam: anunciado no Mercado ou vendido') }}">{{ t('fora do inventário desde {quando}', quando=row.fora_quando|trad) }}</span>{% endif %}
                 {% if not tem_acao_lote and row.quantity and row.quantity > 1 and not row.fora_desde %}
                 <details class="separar-lote" aria-expanded="false">
                   <summary class="acao-texto">{{ th('valores diferentes?<span class="visualmente-oculto"> Separar unidades de {v1}</span>', v1=row.name_fmt) }}</summary>
@@ -405,13 +416,7 @@
                 {# Preço do anúncio (pedido 16/11): com JavaScript, marcar a caixa
                    abre #dialogo-anuncio; sem, o campo fica ao lado. #}
                 {% set sugestao = row.anuncio_preco_campo or (('%.2f'|format(row.empate * (1 + meta_lucro / 100)))|replace('.', ',') if row.empate else (('%.2f'|format(row.price))|replace('.', ',') if row.price else '')) %}
-                <form method="post" action="{{ url_for('account.marcar_anunciado', name=row.name) }}" class="form-anunciado" data-anuncio data-anuncio-nome="{{ row.name_fmt }}" data-anuncio-atual="{{ row.anuncio_preco_campo or '' }}" data-anuncio-preco-hoje="{{ ('%.2f'|format(row.price))|replace('.', ',') if row.price else '' }}" data-anuncio-custo="{{ '%.4f'|format(row.cost) if row.has_cost else '' }}">
-                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                  {% if row.lote %}<input type="hidden" name="lote" value="{{ row.lote }}">{% endif %}
-                  <label class="caixa-marcar" for="anunciado-{{ row.name|urlencode }}"><input type="checkbox" id="anunciado-{{ row.name|urlencode }}" name="anunciado" value="1"{{ ' checked' if row.anunciado else '' }}> {{ t('Está anunciado') }}<span class="visualmente-oculto"> ({{ row.name_fmt }})</span></label>
-                  <noscript><label class="anuncio-preco-sem-js" for="anuncio-preco-{{ row.name|urlencode }}">{{ t('por R$') }} <input type="text" id="anuncio-preco-{{ row.name|urlencode }}" name="anuncio_preco" inputmode="decimal" maxlength="12" autocomplete="off" value="{{ sugestao }}" class="input-compacto input-venda"></label><button type="submit" class="botao-link botao-filtrar-sem-js">{{ t('salvar') }}</button></noscript>
-                  {% if row.anunciado %}<button type="button" class="acao-texto botao-mudar-anuncio" data-mudar-anuncio hidden>{{ t("mudar preço") if row.anuncio_preco_fmt else t("informar preço") }}</button>{% endif %}
-                </form>
+                {{ form_anunciado(row, sugestao) }}
                 <details class="vendi" data-vendi data-vendi-acao="{{ url_for('account.marcar_vendido', name=row.name) }}" data-vendi-lote="{{ row.lote or '' }}" data-vendi-nome="{{ row.name_fmt }}" data-vendi-nome-curto="{{ row.nome_curto }}" data-vendi-exterior="{{ row.exterior_fmt or '' }}" data-vendi-icone="{{ row.icon_url or '' }}" data-vendi-raridade="{{ row.raridade_classe or '' }}" data-vendi-anuncio="{{ row.anuncio_preco_campo or '' }}" data-vendi-qtd="{{ row.quantity or 1 }}" data-vendi-preco="{{ ('%.2f'|format(row.price))|replace('.', ',') if row.price else '' }}" data-vendi-custo="{{ '%.4f'|format(row.cost) if row.has_cost else '' }}" aria-expanded="false">
                   <summary class="acao-texto">{{ th('Vendi<span class="visualmente-oculto"> {v1}</span>', v1=row.name_fmt) }}</summary>
                   <form method="post" action="{{ url_for('account.marcar_vendido', name=row.name) }}" class="form-vendi">
@@ -433,6 +438,10 @@
                   <button type="submit" class="botao-link botao-remover botao-fora-remover" aria-label="{{ t('Remover {nome}', nome=row.name_fmt) }}">{{ t('remover') }}</button>
                 </form>
               </span>
+              {% else %}
+              {# 30/12: a leitura do inventário é 1x por dia; quem acabou de
+                 anunciar marca aqui, e escolhe quantas unidades. #}
+              <span class="item-fora">{{ form_anunciado(row, ('%.2f'|format(row.price))|replace('.', ',') if row.price else '', dentro=true) }}</span>
               {% endif %}
             </span>
             </div>

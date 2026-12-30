@@ -11,6 +11,7 @@ ENTRADAS = [
         "data": "2026-12-30",
         "titulo": "Acabamento visual",
         "itens": [
+            "Sua conta: o botão “Já anunciei” aparece em todos os itens, e você escolhe quantas unidades anunciou. Antes, era preciso esperar a próxima leitura do inventário. Item sem valor pago também não some mais quando você o marca.",
             "Busca em lista: a referência global ficou pequena e no lugar certo. Antes, ela saía grande e cobria o histórico e a nota.",
             "Página do item: as quatro lojas aparecem duas por linha, e o nome da skin sem nota não quebra mais no meio.",
             "Entrar: a página não desmonta mais quando aparece o aviso de idioma no alto.",
@@ -19,6 +20,7 @@ ENTRADAS = [
         ],
         "titulo_en": "Visual finish",
         "itens_en": [
+            "Your account: the “I listed it” button shows on every item, and you choose how many units you listed. Before, you had to wait for the next inventory read. An item without a price paid no longer disappears once you mark it.",
             "List search: the global reference is now small and in the right place. Before, it came out large and covered the history and the score.",
             "Item page: the four stores show two per row, and the name of a skin without a score no longer breaks in the middle.",
             "Sign in: the page no longer falls apart when the language notice shows at the top.",

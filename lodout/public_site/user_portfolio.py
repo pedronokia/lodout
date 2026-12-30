@@ -105,11 +105,67 @@ def marcar_anunciado(steamid: str, name: str, anunciado: bool,
             else:
                 pos.pop("anunciado", None)
                 pos.pop("anuncio_preco", None)
+                if pos.get("marcado_em"):
+                    # Marcou antes de a leitura ver o item sair: desmarcar
+                    # devolve as unidades para onde estavam.
+                    _voltar_para_dentro(lista, pos)
+                    return True, lista, True
             mudou = mudou or antes != (bool(pos.get("anunciado")), pos.get("anuncio_preco"))
         return mudou, lista, mudou
 
     _, mudou = user_store.update_user_json(steamid, _KIND, list, _mut, path=path)
     return bool(mudou)
+
+
+MARCAS_FORA = ("fora_desde", "anunciado", "anuncio_preco", "marcado_em", "lote_origem")
+
+
+def _voltar_para_dentro(lista: "list[dict]", pos: dict) -> None:
+    """Tira as marcas de um lote que voltou; se ele saiu de um lote que
+    ainda existe, com o mesmo valor pago, soma as unidades nele."""
+    origem = pos.get("lote_origem")
+    for m in MARCAS_FORA:
+        pos.pop(m, None)
+    mae = next((p for p in lista if origem and p is not pos
+                and p.get("name") == pos.get("name") and p.get("lote") == origem
+                and not p.get("fora_desde") and p.get("cost") == pos.get("cost")), None)
+    if mae is not None:
+        mae["quantity"] = int(mae.get("quantity") or 1) + int(pos.get("quantity") or 1)
+        lista[:] = [p for p in lista if p is not pos]
+
+
+def anunciar_do_inventario(steamid: str, name: str, quantidade: int,
+                           lote: "str | None" = None,
+                           path: "Path | str | None" = None,
+                           preco: "float | None" = None) -> bool:
+    """"Já anunciei" num item que a última leitura ainda via no inventário
+    (30/12, relato do usuário: a leitura é 1x por dia, então quem anuncia
+    depois dela não tinha como marcar). As unidades viram um lote fora do
+    inventário com `marcado_em`; a leitura seguinte confirma ou desfaz."""
+    def _mut(positions):
+        lista = list(positions) if isinstance(positions, list) else []
+        for i, pos in enumerate(lista):
+            if not _alvo(pos, name, lote) or pos.get("fora_desde"):
+                continue
+            qtd = int(pos.get("quantity") or 1)
+            if not 1 <= quantidade <= qtd:
+                continue
+            agora = time.time()
+            marcas = {"fora_desde": agora, "marcado_em": agora, "anunciado": True}
+            if preco is not None:
+                marcas["anuncio_preco"] = round(float(preco), 2)
+            pos.setdefault("lote", novo_lote())
+            if quantidade == qtd:
+                pos.update(marcas)
+            else:
+                pos["quantity"] = qtd - quantidade
+                lista.insert(i + 1, {**pos, "quantity": quantidade, "lote": novo_lote(),
+                                     "lote_origem": pos["lote"], **marcas})
+            return True, lista, True
+        return False, lista, False
+
+    _, ok = user_store.update_user_json(steamid, _KIND, list, _mut, path=path)
+    return bool(ok)
 
 
 def tirar_vendidas(steamid: str, name: str, quantidade: int,

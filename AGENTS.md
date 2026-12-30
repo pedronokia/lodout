@@ -1033,6 +1033,13 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Item e Caixas (mesmo dia): um período por quadro. No item, a variação junto do preço e o
   "Venceu a taxa" seguem o período do gráfico (30 dias ao abrir), e as datas do menor e do
   maior preço ficam na explicação; em Caixas, "Variação em 7 dias" uma vez, no alto.
+- **"Já anunciei" em todo item da conta (30/12, relato do usuário: "não consigo anunciar
+  alguns itens"; `user_portfolio.anunciar_do_inventario`, `inventario._descontar_recem_marcados`,
+  `tests/test_ja_anunciei.py`).** O botão só existia depois de a leitura do inventário (1x por
+  dia) ver o item sair. Agora vale para qualquer item, com a quantidade; as unidades viram um lote
+  com `marcado_em`. A leitura feita 1 h ou mais depois decide: item fora = confirmado; ainda no
+  inventário = volta ao lote de onde saiu (`lote_origem`). Item sem valor pago marcado não some.
+  Mexe na mesclagem: publique com `[restart-worker]`.
 - **Como o preço foi escolhido (29/12, plano do usuário;
   `partials/_preco_como.html`, `tests/test_preco_como.py`).** A frase "Preço na
   Steam" (e "Preço" no item sem nota) abre até três linhas: menor anúncio e não a
