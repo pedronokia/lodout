@@ -40763,3 +40763,24 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
     & .conta-insp-lucrar-input { height: 38px; font-size: var(--fs-md); }
   }
 }
+
+/* 61. Conta (30/12): os selos do cartão são moedinhas de metal, como as medalhas
+   do Ranking: ouro no anúncio, prata na quantidade, cor da nota na nota. */
+html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & .conta-tile-tag { top: 8px; left: 8px; gap: 6px; height: 24px; padding: 0 9px 0 3px; border: 0; border-radius: 999px; background: linear-gradient(180deg, #2B2C33, #121216); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 1px 3px rgba(0, 0, 0, .5); backdrop-filter: none; color: var(--text-bright); font-size: var(--fs-2xs); font-weight: 600; line-height: 1; }
+  & .conta-tile-tag::before { content: none; }
+  & .conta-tile-tag-fora { color: var(--text); }
+  & .conta-tile-moeda { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, #FFF3B8, #FFCF33 40%, #C88A10 78%, #FFE27A); color: #0A0A0C; }
+  & .conta-tile-moeda svg { display: block; width: 11px; height: 11px; }
+  & .conta-tile-tag-fora .conta-tile-moeda, & .conta-tile-tag-qtd { background: linear-gradient(135deg, #FFFFFF, #C9D6E2 40%, #8A9BAE 78%, #EEF5FB); }
+  & .conta-tile-tag-qtd { justify-content: center; min-width: 24px; padding: 0 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, .5); color: #0A0A0C; font-family: var(--font-num); font-weight: 700; }
+  & :is(.conta-tile-nota, .conta-insp-nota .nota) { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 25%, #2F3038, #0A0A0C 85%) padding-box, linear-gradient(135deg, color-mix(in srgb, currentColor 35%, #FFFFFF), currentColor 40%, color-mix(in srgb, currentColor 55%, #0A0A0C) 78%, color-mix(in srgb, currentColor 65%, #FFFFFF)) border-box; box-shadow: 0 1px 3px rgba(0, 0, 0, .5); transform: none; }
+  & :is(.conta-tile-nota, .conta-insp-nota .nota).nota-alta { color: var(--positive); }
+  & :is(.conta-tile-nota, .conta-insp-nota .nota).nota-media { color: var(--warn); }
+  & :is(.conta-tile-nota, .conta-insp-nota .nota).nota-baixa { color: var(--danger-selo); }
+  & :is(.conta-tile-nota, .conta-insp-nota .nota) { border: 2.5px solid transparent; }
+  & :is(.conta-tile-nota, .conta-insp-nota .nota) .nota-anel { display: none; }
+  & :is(.conta-tile-nota, .conta-insp-nota .nota) .nota-numero { position: static; inset: auto; margin: 0; color: var(--text-bright); font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: 700; line-height: 1; letter-spacing: 0; transform: none; }
+  & .conta-tile-nota { top: 6px; right: 6px; }
+  & .conta-insp-nota .conta-tile-nota { position: static; }
+}

@@ -180,9 +180,9 @@
         <button type="button" class="conta-tile{{ ' ' ~ row.raridade_classe if row.raridade_classe else '' }}{{ ' conta-tile-selecionado' if loop.first else '' }}{{ ' conta-tile-fora' if row.fora_desde else '' }}" data-conta-tile="{{ loop.index0 }}" role="option" aria-selected="{{ 'true' if loop.first else 'false' }}">
           <span class="conta-tile-palco">
             {% if row.anunciado %}
-            <span class="conta-tile-tag conta-tile-tag-anunciado">{{ t('Anunciado') }}</span>
+            <span class="conta-tile-tag conta-tile-tag-anunciado"><span class="conta-tile-moeda" aria-hidden="true">{{ icone("etiqueta") }}</span>{{ t('Anunciado') }}</span>
             {% elif row.fora_desde %}
-            <span class="conta-tile-tag conta-tile-tag-fora">{{ t('Fora') }}</span>
+            <span class="conta-tile-tag conta-tile-tag-fora"><span class="conta-tile-moeda" aria-hidden="true">{{ icone("sair") }}</span>{{ t('Fora') }}</span>
             {% elif row.quantity and row.quantity > 1 %}
             <span class="conta-tile-tag conta-tile-tag-qtd">×{{ row.quantity }}</span>
             {% endif %}

@@ -1043,6 +1043,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   dentro vai o NOSSO monograma: a marca deles nunca entra no site); sem a coluna "Preço no período" (a % segue
   só no pódio); Steam em cores (`logo_steam`) nos links do Mercado; imagem de 144 ou 384 px,
   nunca mais 48 ou 96, que o zoom da arte embaçava.
+- **Selos de metal na conta (30/12, pedido do usuário: "olha a medalha que tu fez").** Seção
+  "61." do `style.css`: moeda de ouro no anúncio, prata na quantidade e em "Fora", aro da cor da
+  nota na nota (`currentColor`, sem cor nova).
 - **"Quero lucrar" é de cada item (30/12, pedido do usuário; `user_portfolio.update_position_meta`,
   campo `meta_pct` da posição, rota `/conta/posicoes/<nome>/meta`, `conta.js` evento
   `conta:meta`).** Substitui a barra da conta (17/11). Sem escolha, vale a meta antiga da conta
