@@ -1180,9 +1180,9 @@ def test_index_pagina_2(client, monkeypatch, tmp_path):
     # 22/12: a página 1 abre com o Top 20 de hoje (os 20 primeiros da mesma
     # lista); a paginação é a da vitrine, que vem depois.
     assert "Item 12" not in pagina1.split('aria-label="Vitrine de itens"', 1)[1]
-    assert "Mostrando 1–12 de 25 itens" in pagina1
-    assert "Mostrando 13–24 de 25 itens" in pagina2
-    assert "Mostrando 25–25 de 25 itens" in pagina3
+    assert "Mostrando 1–12<" in pagina1
+    assert "Mostrando 13–24<" in pagina2
+    assert "Mostrando 25–25<" in pagina3
     # 25 itens / 12 por página = 3 páginas -- cabem todas na janela, sem
     # reticências.
     for pagina_corpo in (pagina1, pagina2, pagina3):
@@ -1299,10 +1299,13 @@ def test_index_mostra_contagem_por_categoria(client, monkeypatch, tmp_path):
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
     body = client.get("/").data.decode("utf-8")
-    # Contagem nas abas (o menu de categoria saiu do formulário em
-    # 2026-11-14: repetia as abas).
-    assert 'Facas <span class="aba-contagem">2</span>' in body
-    assert 'Luvas <span class="aba-contagem">1</span>' in body
+    # 30/12 (pedido do usuário): sem busca nem filtro, as abas trazem só o
+    # nome; o site não diz quantos itens acompanha.
+    assert ">Facas</a>" in body and ">Luvas</a>" in body
+    assert "aba-contagem" not in body
+    filtrado = client.get("/?nota_min=1").data.decode("utf-8")
+    assert 'Facas <span class="aba-contagem">2</span>' in filtrado
+    assert 'Luvas <span class="aba-contagem">1</span>' in filtrado
 
 
 def test_index_mostra_badge_proximo_scan(client, monkeypatch, tmp_path):
@@ -1639,8 +1642,8 @@ def test_index_abas_de_categoria_sem_icone(client, monkeypatch, tmp_path):
     abas = body.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
     assert "icone-ui" not in abas
     assert "<svg" not in abas
-    assert ">Rifles <span" in abas
-    assert ">Luvas <span" in abas
+    assert ">Rifles</a>" in abas
+    assert ">Luvas</a>" in abas
 
 
 def test_index_aba_todas_bate_com_total_mostrado(client, monkeypatch, tmp_path):
@@ -1656,9 +1659,12 @@ def test_index_aba_todas_bate_com_total_mostrado(client, monkeypatch, tmp_path):
     ])
     body = client.get("/").data.decode("utf-8")
     abas = body.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
-    # 22/12 (verdade de rótulo): sem catálogo na conta, a aba se chama
-    # "Com nota"; a contagem é a mesma.
-    assert ">Com nota <span class=\"aba-contagem\">1</span>" in abas
+    # 30/12 (pedido do usuário): sem filtro, nenhum dos dois diz o total.
+    assert ">Todas</a>" in abas and "aba-contagem" not in abas
+    assert "Mostrando 1–1<" in body
+    body = client.get("/?nota_min=1").data.decode("utf-8")
+    abas = body.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
+    assert '>Todas <span class="aba-contagem">1</span>' in abas
     assert "Mostrando 1–1 de 1 item<" in body
 
 
@@ -2776,8 +2782,9 @@ def test_status_mostra_cobertura_e_falhas_do_ultimo_ciclo(client, monkeypatch):
     assert 'class="saude-ciclos"' in body
     assert "itens com preço novo" not in body
     assert "Itens que ficaram sem preço novo" not in body
-    assert "180 de 185" in body
-    assert "(+5 mantidos)" in body
+    # 30/12 (pedido do usuário): nem a tabela diz quantos itens a coleta tem.
+    assert "180" not in body.split("<main", 1)[1].split("</main>", 1)[0]
+    assert "mantidos" not in body
 
 
 def test_status_ciclo_antigo_sem_cobertura_nao_quebra(client, monkeypatch):
@@ -2787,8 +2794,9 @@ def test_status_ciclo_antigo_sem_cobertura_nao_quebra(client, monkeypatch):
                   "sucesso": True}])
     body = client.get("/status").data.decode("utf-8")
     assert "itens com preço novo" not in body
-    # 30/11: a célula ganhou classe e data-label (tabela no celular).
-    assert '>178</td>' in body
+    # 30/12: a tabela só diz quando e o resultado.
+    assert "178" not in body.split("<main", 1)[1].split("</main>", 1)[0]
+    assert body.count('class="status-col-resultado"') == 1
 
 
 def test_item_avisa_quando_dado_e_do_ciclo_anterior(
@@ -5866,8 +5874,9 @@ def test_status_mostra_scan_em_andamento(client, monkeypatch):
         lambda: [{"ts": time.time() - 6 * 3600, "itens": 185, "alvos": 185,
                   "duracao_min": 30.0, "sucesso": True}])
     body = client.get("/status").data.decode("utf-8")
-    assert "item <strong>42 de 185</strong>" in body
-    assert 'value="42" max="185"' in body
+    # 30/12 (pedido do usuário): a barra anda, sem dizer quantos itens são.
+    assert "Coleta em andamento" in body and "42 de 185" not in body
+    assert 'value="23" max="100"' in body
     assert "&lt;b&gt;x&lt;/b&gt;" in body
     assert "termina em ~" in body
 
@@ -6476,8 +6485,7 @@ def test_abas_contam_o_que_a_busca_acha(client, monkeypatch, tmp_path):
          "breakdown": []},
     ])
     sem_busca = client.get("/").data.decode("utf-8")
-    assert 'Facas <span class="aba-contagem">2</span>' in sem_busca
-    assert 'Rifles <span class="aba-contagem">1</span>' in sem_busca
+    assert ">Facas</a>" in sem_busca and ">Rifles</a>" in sem_busca
 
     com_busca = client.get("/?q=ak-47").data.decode("utf-8")
     assert 'Todas <span class="aba-contagem">1</span>' in com_busca
@@ -6507,7 +6515,7 @@ def test_pagina_alem_do_fim_mostra_a_ultima(client, monkeypatch, tmp_path):
         {"name": f"Item {i}", "score": 100 - i, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []} for i in range(25)])
     body = client.get("/?pagina=999").data.decode("utf-8")
-    assert "Mostrando 25–25 de 25 itens<" in body
+    assert "Mostrando 25–25<" in body
     assert "aria-current=\"page\">3<" in body
     assert "Item 24" in body
     assert "Mostrando 1–12" in client.get("/?pagina=0").data.decode("utf-8")
@@ -6584,7 +6592,7 @@ def test_ts_ultima_gravacao_e_so_um_stat(tmp_path):
     assert abs(scan_store.ts_ultima_gravacao(p) - p.stat().st_mtime) < 1e-6
 
 
-def test_index_status_conta_itens_ocultos_por_risco_alto(
+def test_status_nao_conta_itens_da_lista_nem_os_ocultos(
         client, monkeypatch, tmp_path):
     # Achado 2026-11-14: a linha de status dizia "Preços de 183 itens" e a
     # aba "Todas" 173, sem explicar que 10 ficam fora por risco alto.
@@ -6595,10 +6603,9 @@ def test_index_status_conta_itens_ocultos_por_risco_alto(
          "pump_risk": {"level": "high"}, "breakdown": []},
     ])
     body = client.get("/status").data.decode("utf-8")
-    assert "<strong>1</strong> item com nota na lista" in body
+    # 30/12 (pedido do usuário): saíram as contagens da página.
     assert "Coleta completa de preços" in body
-    assert "(1 fora da lista por <a" in body
-    assert "#termo-risco" in body
+    assert "com nota na lista" not in body and "fora da lista por" not in body
 
 
 def test_index_status_sem_ocultos_nao_fala_em_risco(

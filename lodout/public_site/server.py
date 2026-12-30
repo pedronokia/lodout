@@ -792,6 +792,7 @@ def create_app() -> Flask:
     app.jinja_env.filters["icone_mini"] = _icone_mini
     app.jinja_env.filters["icone_3x"] = _icone_3x
     app.jinja_env.filters["icone_1x"] = _icone_1x
+    app.jinja_env.filters["icone_grande"] = _icone_grande
     app.jinja_env.filters["nota_classe"] = _nota_classe
     app.jinja_env.filters["nota_rotulo"] = _nota_rotulo
     app.jinja_env.globals["nota_rotulo_html"] = _nota_rotulo_html
@@ -1165,12 +1166,6 @@ def create_app() -> Flask:
         if desconto_sel:
             todos = [c for c in todos if _eh_desconto_curto(c)]
         total_geral = len(sem_categoria)
-        # Número principal da linha de status (11/12): os itens com nota da
-        # lista padrão (o mesmo da aba "Todas" sem filtro), e não o scan
-        # inteiro -- a home mostrava 278, 246 e 32.550 sem dizer de onde.
-        n_na_lista = (len(sem_categoria) if sem_filtros_scan
-                      else (len(_sem_categoria_padrao(scan, base_candidatos))
-                            if scan else 0))
         # Itens coletados que a lista nunca mostra (risco alto de alta
         # artificial, descartados em `buy_candidates`). A linha de status
         # conta o scan inteiro; sem isto ela dizia 183 e a aba "Todas" 173,
@@ -1383,20 +1378,7 @@ def create_app() -> Flask:
             # A faixa de atraso já aparece; o rodapé não repete (28/11).
             aviso_atraso_na_pagina=bool(scan and scan_desatualizado),
             ocultos_risco=ocultos_risco,
-            total_catalogo_notas_txt=(
-                f"{(sum(_contagem_catalogo_total(nomes_com_nota).values()) + len(scan['results'])):,}".replace(
-                    ",", "," if i18n.idioma_atual() == "en" else "."
-                )
-                if scan and catalogo.tem_dados() and sum(_contagem_catalogo_total(nomes_com_nota).values()) > 0
-                else None
-            ),
-            n_na_lista=n_na_lista,
-            numeros=_numeros_do_site(scan),
             frescor=_frescor_coleta(scan, intervalo_horas),
-            # Fora da lista sem ser por risco: outras versões (desgaste,
-            # StatTrak) do mesmo skin, que a busca continua mostrando.
-            n_repetidos=max(0, (len(scan["results"]) if scan else 0)
-                            - ocultos_risco - n_na_lista),
             categorias=sorted(set(scan_targets.SCAN_BY_CATEGORY.keys())
                               | set(contagem_abas.keys())),
             **_abas_categoria(sorted(set(scan_targets.SCAN_BY_CATEGORY.keys())
@@ -1431,7 +1413,6 @@ def create_app() -> Flask:
             # 22/12: sem catálogo na conta, a 1ª aba só conta itens com nota
             # e se chama "Com nota"; com categoria, busca ou filtro da Steam
             # ela soma o catálogo (itens só com preço) e segue "Todas".
-            aba_so_com_nota=not usa_catalogo,
             categoria_sel=categoria,
             nota_min_sel=nota_min,
             preco_min_sel=preco_min,
@@ -1454,7 +1435,6 @@ def create_app() -> Flask:
             total_catalogo=total_cat,
             catalogo_sel=catalogo_completo,
             total_mercado_catalogo=total_mercado_catalogo,
-            total_mercado_catalogo_fmt=f"{total_mercado_catalogo:,}".replace(",", "."),
             total_paginas=total_paginas,
             paginas_visiveis=_paginas_visiveis(pagina, total_paginas),
         ))
@@ -2528,21 +2508,6 @@ def create_app() -> Flask:
             ) if scan else []
             caixas = [dict(c) for c in candidatos if c.get("category") == "Caixas"]
             descontos = _melhor_desconto_por_item(caixas, minimo_pct=5.0)
-            # "N de M skins acompanhadas" (14/12): M = skins DIFERENTES que a
-            # caixa pode dar, pelos arquivos do jogo (armas da coleção + facas
-            # e luvas do sorteio raro, `_skins_da_caixa`); N = quantas delas a
-            # coleta acompanha. Antes contava (a) cada anúncio (desgaste,
-            # StatTrak™, Souvenir: 131 na Caixa de Luvas) e depois (b) o campo
-            # `case` do item, que casa nome por trecho ("Sport Gloves" ->
-            # Glove Case) e jogava luvas de outras caixas na de Luvas (75).
-            skins_na_coleta: set[str] = set()
-            for item_scan in ((scan or {}).get("results") or []):
-                if not isinstance(item_scan, dict):
-                    continue
-                if item_scan.get("is_container") or item_scan.get("category") == "Caixas":
-                    continue
-                skins_na_coleta.add(_skin_distinta(item_scan.get("name") or ""))
-
             # Contagem (13/12): só conta como "Drop ativo" o que o registro das
             # caixas diz que está no drop (status "active"). Pacotes de lembrança,
             # caixas de música e de grafite, patches e caixa sem registro iam
@@ -2567,9 +2532,6 @@ def create_app() -> Flask:
                     cx["caixa_status"] = "outra"
                     total_outras += 1
                 cx["caixa_ano"] = st.get("year") or 0
-                conteudo = _skins_da_caixa(nome)
-                cx["caixa_skins_total"] = len(conteudo) if conteudo else 0
-                cx["caixa_skins_n"] = len(conteudo & skins_na_coleta) if conteudo else 0
                 info = descontos.get(nome)
                 if info:
                     cx["melhor_loja"] = {
@@ -3288,13 +3250,8 @@ def create_app() -> Flask:
                 )
             )
             hist_rk = _historico_do_item(it["name"])
-            serie_rk = variacao.serie_do_periodo(hist_rk, dias)
             lista.append({
                 "var_periodo": variacao.variacao_pct(hist_rk, dias),
-                "linha_periodo": charts.line_chart_svg(
-                    [{"total": p["price"]} for p in serie_rk],
-                    width=72, height=24, padding=2, css_class="mini-sparkline")
-                if len(serie_rk) >= 3 else "",
                 "encomenda": sugestao_enc,
                 "buff163": buff_rk,
                 "tem_preco_hoje": preco_hoje_num is not None and float(preco_hoje_num) > 0,
@@ -3652,7 +3609,6 @@ def create_app() -> Flask:
                                      _INTERVALO_HORAS_DEFAULT))
         return render_template(
             "status.html",
-            numeros=_numeros_do_site(scan_atual) if scan_atual else None,
             frescor=_frescor_coleta(scan_atual, intervalo_h),
             rodada_top=rodada_top,
             top20_quando=top20_quando,
@@ -4805,47 +4761,6 @@ def _milhar(n) -> str:
     return txt if i18n.ingles() else txt.replace(",", ".")
 
 
-def _numeros_do_site(scan: "dict | None") -> dict:
-    """Os três números que a home e o /status mostram, com a mesma
-    definição nas duas páginas (auditoria de 11/12: o /status dizia "288
-    itens" e a home "1.127 de 32.550" sem dizer o que cada um conta).
-
-    - `na_lista`: itens com nota na lista padrão (uma versão de cada skin;
-      é o número da aba "Todas").
-    - `coleta_completa`: alvos da última coleta completa (preço,
-      encomendas e vendas do dia).
-    - `acompanhados`: todos os itens com preço que o site acompanha
-      (catálogo + itens com nota), com ou sem nota."""
-    if not scan:
-        return {"na_lista": 0, "coleta_completa": None, "acompanhados": None,
-                "repetidos": 0, "ocultos_risco": 0, "com_nota": 0}
-    resultados = scan.get("results") or []
-    base = _base_guardada(scan)
-    na_lista = len(_sem_categoria_padrao(scan, base))
-    ocultos_risco = len(resultados) - len(base)
-    ciclos = scan_store.load_historico_ciclos()
-    alvos = None
-    for c in reversed(ciclos):
-        if c.get("alvos"):
-            alvos = int(c["alvos"])
-            break
-    acompanhados = None
-    if catalogo.tem_dados():
-        extra = sum(_contagem_catalogo_total([r["name"] for r in resultados]).values())
-        if extra > 0:
-            acompanhados = extra + len(resultados)
-    return {
-        "na_lista": na_lista,
-        "coleta_completa": alvos,
-        "acompanhados": acompanhados,
-        "repetidos": max(0, len(resultados) - ocultos_risco - na_lista),
-        # Todos os itens com nota, cada desgaste e versão (18/12): a coleta
-        # completa cobre só uma parte deles, e o texto diz quanto.
-        "com_nota": len(resultados),
-        "ocultos_risco": ocultos_risco,
-    }
-
-
 def _frescor_coleta(scan: "dict | None", intervalo_horas: float,
                     agora: "float | None" = None) -> "dict | None":
     """Idade da última coleta COMPLETA de preços, com um rótulo só para a
@@ -5276,6 +5191,14 @@ def _icone_3x(url: "str | None") -> "str | None":
     if not url or "/icone/" not in url or "tam=" in url:
         return url
     return url + ("&" if "?" in url else "?") + "tam=144"
+
+
+def _icone_grande(url: "str | None") -> "str | None":
+    """Ícone em 384px (30/12): o Ranking mostra a arte em 80px com zoom, e as
+    cópias de 48 e 96 saíam embaçadas, principalmente as caixas."""
+    if not url or "/icone/" not in url or "tam=" in url:
+        return url
+    return url + ("&" if "?" in url else "?") + "tam=384"
 
 
 def _nota_classe(score: "int | float | None") -> str:

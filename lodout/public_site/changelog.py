@@ -11,6 +11,8 @@ ENTRADAS = [
         "data": "2026-12-30",
         "titulo": "Acabamento visual",
         "itens": [
+            "Ranking: medalhas no lugar dos números 1, 2 e 3, imagens mais nítidas e o ícone da Steam em cores no link do Mercado. A coluna com o gráfico do preço saiu.",
+            "Página inicial, Status, Mercado e Caixas: saíram as contagens de itens. O total agora só aparece como resultado da sua busca ou filtro.",
             "Sua conta: o botão “Já anunciei” aparece em todos os itens, e você escolhe quantas unidades anunciou. Antes, era preciso esperar a próxima leitura do inventário. Item sem valor pago também não some mais quando você o marca.",
             "Sua conta: ao marcar uma venda, digite o valor que aparece no histórico da Steam (o que você recebeu). O preço que o comprador pagou é calculado na hora, e o contrário também vale. Se não lembrar por quanto anunciou, deixe em branco.",
             "Sua conta: todo cartão agora diz o próximo passo do item: por quanto vender, por quanto você anunciou, o preço de empate ou se falta o valor pago. Os botões do painel e os Favoritos ficaram mais fáceis de ler.",
@@ -22,6 +24,8 @@ ENTRADAS = [
         ],
         "titulo_en": "Visual finish",
         "itens_en": [
+            "Ranking: medals instead of the numbers 1, 2 and 3, sharper images and the Steam icon in color on the Market link. The price chart column is gone.",
+            "Home, Status, Market and Cases: the item counts are gone. The total now only shows as the result of your search or filter.",
             "Your account: the “I listed it” button shows on every item, and you choose how many units you listed. Before, you had to wait for the next inventory read. An item without a price paid no longer disappears once you mark it.",
             "Your account: when you mark a sale, type the amount shown in Steam's history (what you received). The price the buyer paid is worked out right away, and the other way around too. If you don't remember your listing price, leave it blank.",
             "Your account: every card now shows the item's next step: the price to sell for, the price you listed it at, the break-even price or that the price paid is missing. The panel buttons and Favorites are easier to read.",

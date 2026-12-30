@@ -1033,6 +1033,15 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Item e Caixas (mesmo dia): um período por quadro. No item, a variação junto do preço e o
   "Venceu a taxa" seguem o período do gráfico (30 dias ao abrir), e as datas do menor e do
   maior preço ficam na explicação; em Caixas, "Variação em 7 dias" uma vez, no alto.
+- **Sem dizer quantos itens o site acompanha (30/12, pedido do usuário: "como a gente não
+  escaneia todos os itens, a gente não deve informar quantos").** Saíram o título "Itens com
+  nota" e as contagens da home, os números e a coluna de itens do /status, o "de N itens" do
+  Mercado e o "N de M skins acompanhadas" de Caixas (substitui 11/12, 14/12 e 22/12). O total só
+  aparece com busca ou filtro da pessoa (`com_filtro` em `index.html`). Não recolocar.
+  **Ranking, no mesmo pedido** (seção "59.", `tests/test_variacao.py`): medalha
+  (`static/medalha-N.svg`) onde ficavam o 1, 2 e 3; sem a coluna "Preço no período" (a % segue
+  só no pódio); Steam em cores (`logo_steam`) nos links do Mercado; imagem de 144 ou 384 px,
+  nunca mais 48 ou 96, que o zoom da arte embaçava.
 - **"Já anunciei" em todo item da conta (30/12, relato do usuário: "não consigo anunciar
   alguns itens"; `user_portfolio.anunciar_do_inventario`, `inventario._descontar_recem_marcados`,
   `tests/test_ja_anunciei.py`).** O botão só existia depois de a leitura do inventário (1x por

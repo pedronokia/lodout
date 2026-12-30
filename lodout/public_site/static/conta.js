@@ -1720,12 +1720,16 @@
       elVenda.querySelector("[data-insp-esperar-val]").textContent = esperar;
       elVenda.querySelector("[data-insp-esperar-texto]").textContent = tr.getAttribute("data-esperar-texto") || "";
       var tileVenda = tile.querySelector("[data-tile-venda]");
-      if (tileVenda && !tileVenda.hasAttribute("data-anunciado")) {
-        var empateTile = Number(tr.getAttribute("data-empate") || 0);
-        var faltaTile = tr.classList.contains("linha-sem-custo");
-        tileVenda.hidden = !venda && !faltaTile && !empateTile;
-        tileVenda.querySelector("span").textContent = tileVenda.getAttribute(venda ? "data-vender" : faltaTile ? "data-falta" : "data-empatar");
-        tileVenda.querySelector("strong").textContent = venda || (!faltaTile && empateTile ? tr.querySelector('[data-campo="empate"]').textContent.trim() : "");
+      var tileOutra = tile.querySelector("[data-tile-outra]");
+      if (tileVenda && tileOutra && !tileOutra.hasAttribute("data-anunciado")) {
+        var falta = tr.classList.contains("linha-sem-custo");
+        var temEmpate = !falta && Number(tr.getAttribute("data-empate") || 0) > 0;
+        tileVenda.hidden = !venda;
+        tileVenda.querySelector("strong").textContent = venda;
+        tileOutra.hidden = Boolean(venda) || (!falta && !temEmpate);
+        tileOutra.querySelector("span").textContent = tileOutra.getAttribute(falta ? "data-falta" : "data-empatar");
+        tileOutra.querySelector("strong").textContent = temEmpate
+          ? tr.querySelector('[data-campo="empate"]').textContent.trim() : "";
       }
     }
 

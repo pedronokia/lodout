@@ -267,14 +267,14 @@ def test_status_com_fonte_de_fora_sem_textos_da_steam(client, monkeypatch):
 def test_status_sem_repetir_a_cobertura(client, monkeypatch):
     html = _status_csmarket(monkeypatch, client)
     # 05/12 (pedido do usuário): só a barra visual em "Últimas coletas de
-    # preços", sem os textos extras acima ou abaixo dela; os números ficam
-    # na tabela.
+    # preços", sem os textos extras acima ou abaixo dela; desde 30/12 nem a
+    # tabela diz quantos itens a coleta tem.
     antes_da_tabela = html.split('class="tabela-candidatos tabela-status"', 1)[0]
     assert 'class="saude-ciclos"' in antes_da_tabela
     assert "itens com preço novo" not in antes_da_tabela
     assert "a mais recente à direita" not in antes_da_tabela
     assert "Itens que ficaram sem preço novo" not in antes_da_tabela
-    assert "274 de 288" in html
+    assert "274" not in html.split("<main", 1)[1].split("</main>", 1)[0]
 
 
 def test_status_frases_na_fonte_do_texto():

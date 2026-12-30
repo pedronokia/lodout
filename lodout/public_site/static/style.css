@@ -40734,3 +40734,13 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & .historico-ordem-pills { margin-left: 0; padding-left: 0; }
   }
 }
+
+/* 59. Ranking (30/12): medalha no lugar do 1, 2 e 3, e a Steam em cores. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & .ranking-medalha { display: block; flex: none; width: 24px; min-width: 24px; max-width: none; height: 24px; margin: 0; }
+  @media screen and (min-width: 641px) and (max-width: 999px) { & .frequencia-barra { display: none; } }
+  & .ranking-pos-num:has(> .ranking-medalha) { display: inline-block; padding: 0; }
+  & .ranking-pos-celular:has(> .ranking-medalha) { min-width: 0; }
+  & .logo-steam { display: block; width: 18px; height: 18px; }
+  & .encomenda-conferir .logo-steam { display: inline-block; margin-left: 6px; vertical-align: -4px; }
+}

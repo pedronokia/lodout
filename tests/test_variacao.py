@@ -2,6 +2,7 @@
 desgaste (26/12). Só apresentação: nada disto entra na nota."""
 import re
 import time
+from pathlib import Path
 
 import pytest
 
@@ -72,14 +73,28 @@ def _texto(html):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
 
 
-def test_ranking_mostra_a_linha_e_a_porcentagem_de_7_dias(cliente):
+def test_ranking_sem_a_coluna_do_preco_no_periodo(cliente):
+    """30/12 (pedido do usuário): sem a coluna nem o minigráfico; a variação
+    fica só no pódio, junto do preço."""
     html = cliente.get("/ranking").get_data(as_text=True)
-    celulas = re.findall(r'<td role="cell" class="celula-7d".*?</td>', html, re.DOTALL)
-    assert len(celulas) == 3
-    assert "mini-sparkline" in celulas[0] and "Subiu 5,3% em 7 dias" in _texto(celulas[0])
-    assert "Caiu 1,2% em 7 dias" in _texto(celulas[1])
-    # Sem preço guardado: traço, nunca 0%.
-    assert "—" in celulas[2] and "%" not in celulas[2]
+    assert "celula-7d" not in html and "mini-sparkline" not in html
+    assert "Preço no período" not in html
+    podio = re.findall(r'<article class="podio-card.*?</article>', html, re.DOTALL)
+    assert "Subiu 5,3% em 7 dias" in _texto(podio[0])
+    assert "Caiu 1,2% em 7 dias" in _texto(podio[1])
+    assert " em 7 dias" not in _texto(podio[2])  # sem preço guardado, nunca 0%
+
+
+def test_ranking_com_medalhas_steam_em_cores_e_imagem_grande(cliente):
+    """30/12 (pedido do usuário)."""
+    html = cliente.get("/ranking").get_data(as_text=True)
+    celulas = re.findall(r'<td role="cell" class="ranking-pos".*?</td>', html, re.DOTALL)
+    for n, celula in enumerate(celulas[:3], 1):
+        assert f"medalha-{n}" in celula and f'alt="{n}º lugar"' in celula
+        assert _texto(celula).strip() == ""
+    fonte = (Path(server.__file__).parent / "templates" / "ranking.html").read_text(encoding="utf-8")
+    assert "icone_1x" not in fonte and fonte.count("icone_grande") >= 3
+    assert fonte.count('logo_steam("logo-steam")') == 2 and 'icone("steam")' not in fonte
 
 
 def test_item_mostra_a_mesma_variacao_no_preco_e_no_botao_do_periodo(cliente):

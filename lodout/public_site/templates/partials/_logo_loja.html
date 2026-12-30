@@ -6,3 +6,9 @@
 {% macro logo_loja(p, classe="logo-loja") -%}
 {% if p.logo %}<img class="{{ classe }}" src="{{ static_v(p.logo) }}" width="16" height="16" alt="" aria-hidden="true" loading="lazy" decoding="async">{% endif %}
 {%- endmacro %}
+{#- Ícone oficial da Steam em cores (30/12, pedido do usuário), nos links que
+    abrem o Mercado: o mesmo desenho do _icons.html (Simple Icons, CC0) com o
+    azul do ícone oficial (commons.wikimedia.org, File:Steam icon logo.svg). -#}
+{% macro logo_steam(classe="logo-loja") -%}
+<img class="{{ classe }}" src="{{ static_v('lojas/steam.svg') }}" width="16" height="16" alt="" aria-hidden="true" decoding="async">
+{%- endmacro %}

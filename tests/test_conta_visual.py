@@ -156,7 +156,7 @@ def test_cartao_da_conta_nunca_termina_vazio(client):
         {**base, "name": "Caixa C", "cost": None}])
     corpo = client.get("/conta").data.decode("utf-8")
     linhas = [" ".join(re.sub(r"<[^>]+>", " ", x).split())
-              for x in re.findall(r'class="conta-tile-venda"[^>]*>(.*?</strong>)', corpo)]
+              for x in re.findall(r'class="conta-tile-venda"(?![^>]*hidden)[^>]*>(.*?</strong>)', corpo)]
     assert linhas == ["Anunciado por R$ 14,50", "Empate R$ 11,50", "Falta quanto pagou"]
 
 

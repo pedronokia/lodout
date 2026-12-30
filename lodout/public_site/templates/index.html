@@ -537,7 +537,10 @@
       <noscript><button type="submit" class="botao-filtrar-sem-js">{{ t('Filtrar') }}</button></noscript>
     </form>
 
-    {% if categoria_sel or arma_sel or nota_min_sel is not none or preco_min_sel is not none or preco_max_sel is not none or liquidez_min_sel or busca_sel or exterior_sel or raridade_filtro_sel or versao_sel %}
+    {# 30/12 (pedido do usuário): o site não diz quantos itens acompanha. O total
+       só aparece como resultado de uma busca ou de um filtro da pessoa. #}
+    {% set com_filtro = categoria_sel or arma_sel or nota_min_sel is not none or preco_min_sel is not none or preco_max_sel is not none or liquidez_min_sel or busca_sel or exterior_sel or raridade_filtro_sel or versao_sel %}
+    {% if com_filtro %}
     <nav class="filtros-ativos" aria-label="{{ t('Filtros aplicados') }}">
       <span class="filtros-ativos-titulo">{{ t('Filtrando por:') }}</span>
       {# Chips SEM aria-label (01/12): o nome acessível vem do próprio
@@ -605,7 +608,7 @@
     {% endif %}
 
     {% if candidatos or itens_catalogo %}
-    {% if not top_hoje %}<h2 class="visualmente-oculto">{{ t('Itens com nota') if aba_so_com_nota else t('Todos os itens') }}</h2>{% endif %}
+    {% if not top_hoje %}<h2 class="visualmente-oculto">{{ t('Lista de skins') }}</h2>{% endif %}
     {#- A legenda forte/neutra/fraca fica só em "Como ler a nota", acima
         (polimento de 13/12: aparecia duas vezes na home). -#}
     {% endif %}
@@ -627,7 +630,7 @@
        primeiro item. À vista ficam "Todas", as 3 maiores e a escolhida; o
        resto em "Mais categorias" (abre aberto se a escolhida estiver lá). #}
     {% macro aba(cat) -%}
-      <a class="aba-categoria" href="{{ url_categoria(cat) }}"{% if cat == categoria_sel %} aria-current="page"{% endif %}>{{ t("Autógrafos") if cat == "Cápsulas de autógrafo" else (t("Caixas e pacotes") if cat == "Caixas" else cat|trad) }} <span class="aba-contagem">{{ contagem_abas.get(cat, 0)|milhar }}</span></a>
+      <a class="aba-categoria" href="{{ url_categoria(cat) }}"{% if cat == categoria_sel %} aria-current="page"{% endif %}>{{ t("Autógrafos") if cat == "Cápsulas de autógrafo" else (t("Caixas e pacotes") if cat == "Caixas" else cat|trad) }}{% if com_filtro %} <span class="aba-contagem">{{ contagem_abas.get(cat, 0)|milhar }}</span>{% endif %}</a>
     {%- endmacro %}
     {% if top_hoje %}
     {% from "partials/_numeros_coleta.html" import rotulo_frescor %}
@@ -664,22 +667,20 @@
         {% endif %}
       </div>
     </section>
-    <h2 id="todos-os-itens" class="home-secao-titulo home-todos-titulo">{{ t('Itens com nota') }}</h2>
+    <h2 id="todos-os-itens" class="visualmente-oculto">{{ t('Lista de skins') }}</h2>
     {% endif %}
     {% if home_mov %}
-    <div class="home-lista-topo">
-      <h2 id="todos-os-itens" class="home-secao-titulo">{{ t('Itens com nota') }}</h2>
-      <a class="link-com-seta home-lista-skins" href="{{ url_for('index', so_skins='1') }}">{{ t('Só skins') }} <span aria-hidden="true">→</span></a>
-    </div>
+    <h2 id="todos-os-itens" class="visualmente-oculto">{{ t('Lista de skins') }}</h2>
     {% endif %}
     <nav class="abas-categoria-grupo" aria-label="{{ t('Categorias') }}">
       <div class="abas-categoria">
-        <a class="aba-categoria" href="{{ url_categoria(None) }}"{% if not categoria_sel %} aria-current="page"{% endif %}>{{ t('Com nota') if aba_so_com_nota else t('Todas') }} <span class="aba-contagem">{{ total_geral|milhar }}</span></a>
+        <a class="aba-categoria" href="{{ url_categoria(None) }}"{% if not categoria_sel %} aria-current="page"{% endif %}>{{ t('Todas') }}{% if com_filtro %} <span class="aba-contagem">{{ total_geral|milhar }}</span>{% endif %}</a>
+        {% if home_mov %}<a class="aba-categoria home-lista-skins" href="{{ url_for('index', so_skins='1') }}">{{ t('Só skins') }}</a>{% endif %}
         {% for cat in abas_visiveis %}{{ aba(cat) }}{% endfor %}
       </div>
       {% if abas_extras %}
       <details class="abas-mais"{% if categoria_sel in abas_extras %} open{% endif %} aria-expanded="{% if categoria_sel in abas_extras %}true{% else %}false{% endif %}">
-        <summary class="aba-categoria abas-mais-botao">{{ t('Mais categorias') }} <span class="aba-contagem">{{ abas_extras|length }}</span>{{ icone("chevron-baixo") }}</summary>
+        <summary class="aba-categoria abas-mais-botao">{{ t('Mais categorias') }}{{ icone("chevron-baixo") }}</summary>
         <div class="abas-categoria abas-categoria-extras">
           {% for cat in abas_extras %}{{ aba(cat) }}{% endfor %}
         </div>
@@ -688,7 +689,7 @@
     </nav>
     {% if total_mercado_catalogo and not catalogo_sel %}
     <div class="home-catalogo-atalho">
-      <a class="link-com-seta home-catalogo-link" href="{{ url_for('index', catalogo='1', ordenar=ordenar_sel, ver=ver_sel) }}">{{ t('Explorar todo o catálogo ({n} itens)', n=total_catalogo_notas_txt) if total_catalogo_notas_txt else t('Explorar todo o catálogo (+{n} itens)', n=total_mercado_catalogo_fmt) }} {{ icone("seta-direita") }}</a>
+      <a class="link-com-seta home-catalogo-link" href="{{ url_for('index', catalogo='1', ordenar=ordenar_sel, ver=ver_sel) }}">{{ t('Explorar todo o catálogo') }} {{ icone("seta-direita") }}</a>
     </div>
     {% elif catalogo_sel %}
     <div class="home-catalogo-atalho">
@@ -775,7 +776,7 @@
     <nav class="paginacao" aria-label="{{ t('Paginação') }}">
       {# Uma linha só: Anterior · números · Próxima (2026-11-14). "Ver mais"
          era ambíguo, e "· página N" repetia o número destacado. #}
-      <p class="paginacao-resumo">{{ tn('Mostrando {a}–{b} de {n} item', 'Mostrando {a}–{b} de {n} itens', total_candidatos, a=primeiro_item|milhar, b=ultimo_item|milhar) }}</p>
+      <p class="paginacao-resumo">{% if com_filtro %}{{ tn('Mostrando {a}–{b} de {n} item', 'Mostrando {a}–{b} de {n} itens', total_candidatos, a=primeiro_item|milhar, b=ultimo_item|milhar) }}{% else %}{{ t('Mostrando {a}–{b}', a=primeiro_item|milhar, b=ultimo_item|milhar) }}{% endif %}</p>
       {# Uma página só: fica só o resumo. Os dois botões apagados de
          "Anterior/Próxima" pareciam clicáveis e não levavam a lugar nenhum. #}
       {% if tem_pagina_anterior or tem_proxima_pagina or total_paginas > 1 %}

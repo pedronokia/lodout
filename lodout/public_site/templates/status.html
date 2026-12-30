@@ -39,7 +39,7 @@
 {% set _CLS = {"ok": "ok", "reserva": "parcial", "parcial": "parcial", "falha": "falha"} %}
 <main id="conteudo" class="pagina-status">
     {% include "partials/_aviso_idioma.html" %}
-    {% from "partials/_numeros_coleta.html" import rotulo_frescor, explica_numeros %}
+    {% from "partials/_numeros_coleta.html" import rotulo_frescor %}
     {% set frescor_atrasada = frescor.atrasada if frescor else coleta_atrasada %}
     {% set frescor_quando = frescor.quando if frescor else coleta_quando %}
     {% set frescor_rotulo = (rotulo_frescor(frescor)|string|trim) if frescor else (t('Coleta completa de preços {quando}', quando=coleta_quando|trad) if coleta_quando else t('Ainda não há coleta completa de preços')) %}
@@ -74,12 +74,6 @@
         {% if rodada_top and fonte_precos() != "skinstrack" %}
         <div class="card"><span class="card-label">{{ t('Última atualização do Top 20') }}</span><span class="card-valor">{{ (top20_quando or rodada_top.quando)|trad }}</span></div>
         {% endif %}
-        {% if numeros %}
-        <div class="card"><span class="card-label">{{ t('Itens com nota') }}</span><span class="card-valor">{{ numeros.na_lista|milhar }}</span></div>
-        {% if numeros.acompanhados %}
-        <div class="card"><span class="card-label">{{ t('Skins no catálogo') }}</span><span class="card-valor">{{ numeros.acompanhados|milhar }}</span></div>
-        {% endif %}
-        {% endif %}
       </section>
     </section>
 
@@ -94,8 +88,8 @@
 
       {% if estado_scan.rodando %}
       <div class="estado-scan status-scan-ativo">
-        <p class="estado-scan-titulo"><span class="estado-scan-ponto" aria-hidden="true"></span><span>{{ th('Coleta em andamento: item <strong>{i} de {n}</strong>', i=estado_scan.indice, n=estado_scan.total) }}{% if estado_scan.faltam_txt %}{{ t(', termina em {quando}', quando=estado_scan.faltam_txt) }}{% endif %}.</span></p>
-        <progress class="estado-scan-barra" value="{{ estado_scan.indice }}" max="{{ estado_scan.total }}" aria-label="{{ t('Progresso da coleta: {i} de {n} itens', i=estado_scan.indice, n=estado_scan.total) }}"></progress>
+        <p class="estado-scan-titulo"><span class="estado-scan-ponto" aria-hidden="true"></span><span>{{ t('Coleta em andamento') }}{% if estado_scan.faltam_txt %}{{ t(', termina em {quando}', quando=estado_scan.faltam_txt) }}{% endif %}.</span></p>
+        <progress class="estado-scan-barra" value="{{ (100 * estado_scan.indice / estado_scan.total)|round|int if estado_scan.total else 0 }}" max="100" aria-label="{{ t('Progresso da coleta') }}"></progress>
         <p class="status-muted">{{ th('Agora: {v1}. Os preços mudam no site ao fim da coleta.', v1=estado_scan.item_fmt) }}</p>
       </div>
       {% endif %}
@@ -131,7 +125,6 @@
               <thead>
                 <tr role="row">
                   <th role="columnheader" scope="col">{{ t('Quando') }}</th>
-                  <th role="columnheader" scope="col">{{ t('Itens da coleta completa') }}</th>
                   <th role="columnheader" scope="col">{{ t('Resultado') }}</th>
                 </tr>
               </thead>
@@ -139,29 +132,16 @@
                 {% for c in ciclos %}
                 <tr role="row">
                   <td role="cell" class="status-col-quando" data-label="{{ t('Quando') }}"><time datetime="{{ c.quando_iso }}" title="{{ c.quando|trad }}">{{ c.quando_exato }}</time></td>
-                  <td role="cell" class="status-col-itens" data-label="{{ t('Itens da coleta completa') }}">{{ c.itens }}{% if c.alvos %} {{ t('de') }} {{ c.alvos }}{% endif %}{% if c.mantidos %} <span class="status-muted" title="{{ t('Itens que não vieram nesta coleta e ficaram com o preço anterior') }}">{{ t('(+{n} mantidos)', n=c.mantidos) }}</span>{% endif %}{% set _sem = (c.alvos or 0) - (c.itens or 0) - (c.mantidos or 0) %}{% if c.alvos and c.itens and _sem > 0 %} <span class="status-muted" title="{{ t('Itens que não vieram nesta coleta e não tinham preço anterior para manter') }}">{{ tn('(+{n} sem preço)', '(+{n} sem preço)', _sem) }}</span>{% endif %}</td>
                   <td role="cell" class="status-col-resultado" data-label="{{ t('Resultado') }}"><span class="selo-resultado {{ _CLS[c.resultado] }}">{{ _RES[c.resultado] }}</span></td>
                 </tr>
                 {% endfor %}
               </tbody>
             </table>
           </div>
-          {% if ciclos|selectattr('mantidos')|list %}<p class="status-nota-tabela">{{ t('“Mantidos”: não vieram e ficam com o preço anterior.') }} {{ t('“Sem preço”: não vieram e não tinham preço anterior.') }}</p>{% endif %}
         </div>
       </details>
       {% endif %}
 
-      {% if numeros %}
-      <details class="item-gaveta" id="gaveta-numeros">
-        <summary class="item-gaveta-titulo" id="titulo-numeros">{{ t('O que cada número conta') }}</summary>
-        <div class="item-gaveta-corpo">
-          <div class="status-numeros">
-            <p class="status-numeros-frescor{{ ' status-numeros-atrasada' if frescor_atrasada else '' }}">{{ frescor_rotulo }}.</p>
-            {{ explica_numeros(numeros) }}
-          </div>
-        </div>
-      </details>
-      {% endif %}
     </div>
   </main>
 

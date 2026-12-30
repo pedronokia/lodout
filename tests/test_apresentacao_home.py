@@ -85,12 +85,11 @@ def test_home_tem_promessa_tres_numeros_e_como_funciona(client, monkeypatch, tmp
 def test_numeros_tem_a_mesma_redacao_na_home_e_no_status(client, monkeypatch, tmp_path):
     _cenario(tmp_path, monkeypatch, alvos=288)
     status = client.get("/status").data.decode("utf-8")
-    for frase in ("<strong>2</strong> itens com nota na lista: uma versão de cada skin.",
-                  "<strong>288</strong> itens na coleta completa: preço, encomendas em aberto e "
-                  "vendas do dia, todo dia."):
-        assert frase in status, frase
-    assert "O que cada número conta" in status
-    assert "Itens da coleta completa" in status
+    # 30/12 (pedido do usuário): o site não diz quantos itens acompanha.
+    corpo = status.split("<main", 1)[1].split("</main>", 1)[0]
+    assert "288" not in corpo and "itens com nota na lista" not in corpo
+    assert "O que cada número conta" not in status
+    assert "Itens da coleta completa" not in status
     assert "Itens avaliados" not in status
 
 
@@ -216,16 +215,15 @@ def test_home_entrada_login_e_top_antes_do_catalogo(client, monkeypatch, tmp_pat
             assert "home-acoes" not in outra, url
 
 
-def test_aba_com_nota_so_quando_conta_so_itens_com_nota(client, monkeypatch, tmp_path):
-    """22/12 (verdade de rótulo): "Todas 1.111" sob "Todos os itens" fazia
-    parecer o catálogo inteiro. Sem catálogo na conta, a aba é "Com nota" e
-    a seção é "Itens com nota"; com categoria ou busca (que somam os itens
-    só com preço) a aba segue "Todas". O link do catálogo não muda."""
+def test_home_nao_diz_quantos_itens_tem(client, monkeypatch, tmp_path):
+    """30/12 (pedido do usuário; substitui o rótulo "Com nota" de 22/12): sem
+    título "Itens com nota" e sem contagem, porque o site não acompanha todos
+    os itens que existem. O total só aparece como resultado de busca ou filtro."""
     _cenario(tmp_path, monkeypatch)
     body = client.get("/").data.decode("utf-8")
     abas = body.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
-    assert ">Com nota <span" in abas and ">Todas <span" not in abas
-    assert ">Itens com nota</h2>" in body and "Todos os itens" not in body
+    assert ">Todas</a>" in abas and "aba-contagem" not in abas
+    assert "Itens com nota" not in body and "Todos os itens" not in body
     outra = client.get("/?q=item").data.decode("utf-8")
     abas = outra.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
     assert ">Todas <span" in abas

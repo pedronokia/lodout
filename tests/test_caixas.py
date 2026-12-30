@@ -184,40 +184,18 @@ def test_drop_ativo_conta_so_o_que_o_registro_diz_estar_no_drop(cliente, monkeyp
     assert html.count('data-caixa-status="outra"') == 2
 
 
-def test_skins_acompanhadas_conta_o_conteudo_real_da_caixa(cliente, monkeypatch):
-    """14/12: "N de M skins acompanhadas". M vem dos arquivos do jogo (armas
-    da coleção + facas e luvas do sorteio raro) e N é quantas delas estão
-    na coleta, cada desgaste e versão uma vez só. Antes o número contava
-    cada anúncio (131 na Caixa de Luvas) e depois o campo `case` do item,
-    que casava "Sport Gloves" por trecho e jogava luvas de OUTRAS caixas na
-    de Luvas (75)."""
-    total = len(server._skins_da_caixa("Glove Case"))
-    assert total == 41                         # 17 armas + 24 luvas
+def test_caixas_nao_dizem_quantas_skins_o_site_acompanha(cliente, monkeypatch):
+    """30/12 (pedido do usuário): saiu o "N de M skins acompanhadas"."""
+    # O conteúdo pelos arquivos do jogo segue certo (17 armas + 24 luvas).
+    assert len(server._skins_da_caixa("Glove Case")) == 41
     assert len(server._skins_da_caixa("Shadow Case")) == 29
     assert server._skins_da_caixa("Caixa que não existe") is None
     itens = [{"name": "Glove Case", "category": "Caixas", "price": 3.0, "score": 60}]
-    variantes = [
-        # Glove Case: 2 skins de arma e 1 luva, em várias versões.
-        "M4A4 | Buzz Kill (Factory New)", "StatTrak™ M4A4 | Buzz Kill (Minimal Wear)",
-        "USP-S | Cyrex (Field-Tested)",
-        "★ Sport Gloves | Pandora's Box (Field-Tested)",
-        "★ Sport Gloves | Pandora's Box (Minimal Wear)",
-        # Luva de OUTRA caixa (Hydra), com "case" errado: não conta.
-        "★ Sport Gloves | Vice (Field-Tested)",
-        # Skin de outra caixa: não conta.
-        "AK-47 | Redline (Field-Tested)",
-    ]
-    resultados = [{"name": n, "case": "Glove Case", "category": "Rifles"} for n in variantes]
-    monkeypatch.setattr(server.scan_store, "load_last_scan", lambda: {"ts": 0, "results": resultados})
+    monkeypatch.setattr(server.scan_store, "load_last_scan", lambda: {"ts": 0, "results": [
+        {"name": "M4A4 | Buzz Kill (Factory New)", "case": "Glove Case", "category": "Rifles"}]})
     monkeypatch.setattr(server, "_candidatos_filtrados", lambda *a, **k: [dict(i) for i in itens])
     html = cliente.get("/caixas").get_data(as_text=True)
-    assert f"3 de {total} skins acompanhadas" in html
-    assert "pelos arquivos do jogo" in html
-    # O rótulo nunca mais aparece sem o total da caixa ao lado.
-    import re
-    assert not re.search(r"\d+ skins? acompanhadas?<", html.replace(f"3 de {total} skins acompanhadas<", ""))
-
-
+    assert "skins acompanhadas" not in html and "estão na coleta" not in html
 
 
 def _linhas_lista(html):

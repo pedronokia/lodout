@@ -28,7 +28,7 @@
       <div>
         <h1 class="titulo-pagina">{{ t('Mercado') }}</h1>
         {% if dados %}
-        <p class="descricao-pagina">{{ t('Como andaram os preços de {n} itens no Mercado da Steam até {dia}.', n=dados.itens|milhar, dia=dia_txt(dados.dia)) }}</p>
+        <p class="descricao-pagina">{{ t('Como andaram os preços no Mercado da Steam até {dia}.', dia=dia_txt(dados.dia)) }}</p>
         {% endif %}
       </div>
       {% if dados and periodos|length > 1 %}
