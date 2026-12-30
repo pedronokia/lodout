@@ -1039,7 +1039,7 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   dia) ver o item sair. Agora vale para qualquer item, com a quantidade; as unidades viram um lote
   com `marcado_em`. A leitura feita 1 h ou mais depois decide: item fora = confirmado; ainda no
   inventário = volta ao lote de onde saiu (`lote_origem`). Item sem valor pago marcado não some.
-  Mexe na mesclagem: publique com `[restart-worker]`.
+  Mexe na mesclagem: publique com `[restart-worker]`. No ar desde 30/12.
 - **Como o preço foi escolhido (29/12, plano do usuário;
   `partials/_preco_como.html`, `tests/test_preco_como.py`).** A frase "Preço na
   Steam" (e "Preço" no item sem nota) abre até três linhas: menor anúncio e não a
