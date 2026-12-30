@@ -180,21 +180,13 @@ def _iso(ts):
     return time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(ts))
 
 
-def _plano(monkeypatch, agora, nome, cota=2):
-    """Falso do `_pedir` nos três planos; devolve a lista de consultas."""
+def _plano(monkeypatch, agora, cota=10**6):
+    """Falso do `_pedir`; `cota` = consultas por item até o 429."""
     vezes = []
 
-    def pedir(metodo, caminho, **kw):
-        vezes.append((metodo, caminho))
-        if caminho == "/buy-orders":
-            if nome != "scale":
-                return 403, {}
-            return 200, {"data": [
-                {"marketHashName": n, "found": True, "buyOrders": [
-                    {"market": "buff163", "price": 1, "demand": None},
-                    {"market": "steam", "price": 280, "demand": 1000, "capturedAt": _iso(agora - 600)}]}
-                for n in kw["json"]["names"]] + [{"marketHashName": "X", "found": False}]}
-        if nome == "gratis" and sum(m == "GET" for m, _ in vezes) > cota:
+    def pedir(caminho, params):
+        vezes.append(caminho)
+        if len(vezes) > cota:
             return 429, {}
         return 200, {"priceUpdatedAt": _iso(agora - 600),
                      "volume": {"sold24h": 5, "offerVolume": 77, "buyorderVolume": 2000}}
@@ -203,18 +195,15 @@ def _plano(monkeypatch, agora, nome, cota=2):
     return vezes
 
 
-def test_encomendas_por_plano(ligada, monkeypatch):
+def test_encomendas_e_anuncios_item_a_item(ligada, monkeypatch):
     agora, nomes = time.time(), [f"★ I{i} | B" for i in range(4)]
     _rede(monkeypatch, [_obj(n, agora) for n in nomes])
-    vezes = _plano(monkeypatch, agora, "scale")
-    r = fd.precos(nomes, agora)
-    assert [r[n]["encomendas"] for n in nomes] == [1000] * 4 and len(vezes) == 1
-    vezes = _plano(monkeypatch, agora, "dev")
-    fd._arq_precos().unlink(), fd._arq_estado().unlink()
-    r = fd.precos(nomes, agora)
-    assert (r[nomes[0]]["encomendas"], r[nomes[0]]["anuncios"]) == (2000, 77)
-    assert len(vezes) == 5  # o lote recusado e um por item
-    assert all("%E2%98%85%20I" in c for m, c in vezes if m == "GET")
+    vezes = _plano(monkeypatch, agora)
+    r = fd.precos(nomes + ["Fora"], agora)
+    assert [(r[n]["encomendas"], r[n]["anuncios"]) for n in nomes] == [(2000, 77)] * 4
+    assert vezes[0] == "/items/%E2%98%85%20I0%20%7C%20B" and len(vezes) == 4
+    fd.precos(nomes, agora + 3600)  # nova tentativa do ciclo: usa o guardado
+    assert len(vezes) == 4
 
 
 def test_gratis_para_na_cota_e_herda_a_contagem_anterior(ligada, monkeypatch):
@@ -223,9 +212,9 @@ def test_gratis_para_na_cota_e_herda_a_contagem_anterior(ligada, monkeypatch):
     fd._gravar(fd._arq_precos(), {"ts": agora - DIA, "itens": {
         "D": {"encomendas": 700, "encomendas_ts": agora - DIA},
         "E": {"encomendas": 700, "encomendas_ts": agora - 4 * DIA}}})
-    vezes = _plano(monkeypatch, agora, "gratis")
+    vezes = _plano(monkeypatch, agora, cota=2)
     r = fd.precos(nomes, agora)
-    assert len(vezes) == 4 and set(r) == set(nomes)  # lote, 2 itens e o 429
+    assert len(vezes) == 3 and set(r) == set(nomes)
     assert r["A"]["encomendas"] == 2000 and "encomendas" not in r["C"]
     assert (r["D"]["encomendas"], r["D"]["encomendas_ts"]) == (700, agora - DIA)
     assert "encomendas" not in r["E"] and "HTTP 429" in fd.painel(agora)["encomendas"]
@@ -236,6 +225,7 @@ def test_falha_das_encomendas_nao_perde_o_preco(ligada, monkeypatch):
     _rede(monkeypatch, [_obj("A", agora)])
     vezes = []
     monkeypatch.setattr(fd, "_pedir", lambda *a, **k: vezes.append(a) or (503, {}))
+    monkeypatch.setattr(fd.time, "sleep", lambda s: None)
     assert fd.precos(["A"], agora)["A"]["ask"] == 3.0 and len(vezes) == 1
 
     def quebra(nomes):
@@ -248,8 +238,8 @@ def test_falha_das_encomendas_nao_perde_o_preco(ligada, monkeypatch):
 def test_pedir_nao_vaza_a_chave(ligada, monkeypatch, caplog):
     def cai(*a, **kw):
         raise httpx.ConnectError("sdk_segredo")
-    monkeypatch.setattr(fd.httpx, "request", cai)
-    assert fd._pedir("GET", "/x") == (0, {}) and "sdk_segredo" not in caplog.text
+    monkeypatch.setattr(fd.httpx, "get", cai)
+    assert fd._pedir("/x", {}) == (0, {}) and "sdk_segredo" not in caplog.text
 
 
 def test_quatro_dados_de_hoje_nao_levam_aviso_de_fila_guardada():

@@ -4,9 +4,8 @@ Quando a fonte principal para, `fonte_csmarket.completar_com_reserva` completa
 o item com o preço do dia da fonte do catálogo e a média de vendas de 7 dias.
 Esta fonte entra ANTES dela, se ligada: preço, maior encomenda e vendas de 24 h
 do dia, inclusive de itens que a do catálogo não traz (cápsulas, facas raras).
-O NÚMERO de encomendas depende do plano (30/12, `_encomendas`): no Scale vem de
-uma consulta só (`POST /buy-orders`, até 500 itens); no Dev, item a item. No
-grátis não vem, e segue a última contagem guardada (até 72 h), nossa ou daqui.
+O NÚMERO de encomendas e o de anúncios vêm item a item (30/12, `_encomendas`),
+do plano Dev para cima. No grátis não há cota para isso, e segue a última contagem guardada (até 72 h), nossa ou daqui.
 
 Fonte: Steam Data API, documentação e termos lidos em 29/12/2026
 (steamdataapi.com/docs): plano grátis com 20 consultas em lote por mês (10 por
@@ -48,7 +47,6 @@ _UTIL_H = 24.0           # a mesma régua de `fonte_csmarket._UTIL_H`
 _TIMEOUT_S = 60.0
 _PRAZO_S = 300.0
 _BUFFER_MAX = 2_000_000
-_LOTE = 500              # nomes por consulta em `/buy-orders`
 _PAUSA_ITEM_S = 0.65     # o Dev permite 100 itens por minuto
 _FILA_GUARDADA_H = 72.0  # a mesma validade de `fonte_csmarket._FILA_GUARDADA_H`
 
@@ -93,11 +91,11 @@ def _stream(url: str, **kw):
     return httpx.stream("GET", url, **kw)
 
 
-def _pedir(metodo: str, caminho: str, **kw) -> "tuple[int, dict]":
-    """(código, corpo) das consultas pequenas; 0 = falha de rede ou de formato."""
+def _pedir(caminho: str, params: dict) -> "tuple[int, dict]":
+    """(código, corpo) de um item; 0 = falha de rede ou de formato."""
     try:
-        r = httpx.request(metodo, _API + caminho, timeout=_TIMEOUT_S, headers={
-            "Authorization": f"Bearer {_chave()}"}, **kw)
+        r = httpx.get(_API + caminho, params=params, timeout=_TIMEOUT_S, headers={
+            "Authorization": f"Bearer {_chave()}"})
         corpo = r.json() if r.status_code == 200 else {}
     except (httpx.HTTPError, ValueError):
         return 0, {}  # sem registrar a exceção: pode citar a requisição
@@ -167,39 +165,25 @@ def _inteiro(v) -> "int | None":
 
 
 def _encomendas(nomes: "list[str]") -> "tuple[dict[str, dict], str]":
-    """({nome: {encomendas, encomendas_ts[, anuncios]}}, como veio). O lote só
-    existe do Scale para cima; `403` (fora do plano) passa ao item a item, que
-    para no primeiro "sem cota": no grátis são 2 consultas por minuto."""
+    """({nome: {encomendas, encomendas_ts, anuncios}}, como veio), um item por
+    vez. Para no primeiro "sem cota": o grátis só dá 2 consultas por minuto.
+    O lote `/buy-orders` (Scale) traz a mesma contagem (242 de 242 em 30/12),
+    mas sem os anúncios; por isso não é usado."""
     out: "dict[str, dict]" = {}
-    for i in range(0, len(nomes), _LOTE):
-        codigo, corpo = _pedir("POST", "/buy-orders", json={
-            "game": "cs2", "market": "steam", "names": nomes[i:i + _LOTE]})
-        if codigo != 200:
-            break
-        for d in corpo.get("data") or []:
-            o = next((o for o in d.get("buyOrders") or []
-                      if o.get("market") == "steam"), {}) if isinstance(d, dict) else {}
-            n, ts = _inteiro(o.get("demand")), _ts(o.get("capturedAt"))
-            if n and ts and d.get("marketHashName"):
-                out[d["marketHashName"]] = {"encomendas": n, "encomendas_ts": ts}
-    else:
-        return out, "lote"
-    if codigo != 403:
-        return out, f"lote: HTTP {codigo}"
     falhas, fim = 0, time.monotonic() + _PRAZO_S
     for nome in nomes:
         inicio = time.monotonic()
-        codigo, corpo = _pedir("GET", "/items/" + quote(nome, safe=""), params={"game": "cs2"})
+        codigo, corpo = _pedir("/items/" + quote(nome, safe=""), {"game": "cs2"})
         falhas = 0 if codigo in (200, 404) else falhas + 1
         if codigo in (401, 403, 429) or falhas >= 5 or inicio > fim:
-            return out, f"item a item: parou em {len(out)} (HTTP {codigo})"
+            return out, f"parou (HTTP {codigo})"
         v = corpo.get("volume") if isinstance(corpo.get("volume"), dict) else {}
         n, ts = _inteiro(v.get("buyorderVolume")), _ts(corpo.get("priceUpdatedAt"))
         if n and ts:
             out[nome] = {"encomendas": n, "encomendas_ts": ts,
                          "anuncios": _inteiro(v.get("offerVolume"))}
         time.sleep(max(0.0, _PAUSA_ITEM_S - (time.monotonic() - inicio)))
-    return out, "item a item"
+    return out, "ok"
 
 
 def _com_encomendas(itens: "dict[str, dict]", agora: float) -> str:

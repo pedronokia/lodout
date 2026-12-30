@@ -347,9 +347,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Com `LODOUT_RESERVA_STEAMDATA=1` no worker, `completar_com_reserva` usa primeiro o
   preço e as vendas de 24 h dela, e depois a fonte do catálogo. Só consulta quando
   10% ou mais dos alvos estão sem dado fresco; teto de 15 por mês, contado antes de
-  pedir. **Número de encomendas (30/12, pedido do usuário):** depende do plano.
-  `_encomendas` tenta o lote `POST /buy-orders` (Scale); com 403 vai item a item (Dev) e
-  para no primeiro "sem cota" (grátis: ~2 itens). Sem ele, vale a contagem mais nova,
+  pedir. **Número de encomendas (30/12, pedido do usuário):** e o de anúncios
+  vêm item a item (`_encomendas`, plano Dev para cima, ~3 min só em dia de parada); no
+  grátis para no primeiro "sem cota" (~2 itens). Sem ele, vale a contagem mais nova,
   do nosso livro ou dela, até 72 h. Com ele, a parada de mais de 3 dias também mantém a
   fila: o preço é conferido contra a nossa última listagem (até 30 dias) e os anúncios
   velhos saem. Com os quatro dados de hoje, a página do item não mostra aviso. Guarda só os itens pedidos
