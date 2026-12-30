@@ -107,7 +107,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, exportar-listagens, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda, simular-segunda-fonte, simular-drop, simular-mais-notas]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, exportar-listagens, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda, simular-segunda-fonte, simular-drop, simular-mais-notas, medir-nota-completa]
         required: true
 
 permissions:
@@ -125,7 +125,9 @@ jobs:
       # Só na simulação: o código do branch vai para uma pasta temporária do
       # container; a pasta da VM e o worker não mudam.
       - uses: actions/checkout@v4
-        if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado' || inputs.acao == 'catalogo-sem-ficha' || inputs.acao == 'vendas-dia-teste' || inputs.acao == 'medicao-nota-teste' || inputs.acao == 'simular-encomenda' || inputs.acao == 'simular-segunda-fonte' || inputs.acao == 'simular-drop' || inputs.acao == 'simular-mais-notas'
+        if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado' || inputs.acao == 'catalogo-sem-ficha' || inputs.acao == 'vendas-dia-teste' || inputs.acao == 'medicao-nota-teste' || inputs.acao == 'simular-encomenda' || inputs.acao == 'simular-segunda-fonte' || inputs.acao == 'simular-drop' || inputs.acao == 'simular-mais-notas' || inputs.acao == 'medir-nota-completa'
+      - if: inputs.acao == 'medir-nota-completa'
+        run: echo "SIM_B64=$(base64 -w0 scripts/medir_nota_completa.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-mais-notas'
         run: echo "SIM_B64=$(base64 -w0 scripts/simular_mais_notas.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-drop'
@@ -150,7 +152,7 @@ jobs:
           ACAO: ${{ inputs.acao }}
           SKINSTRACK_API_KEY: ${{ secrets.SKINSTRACK_API_KEY }}
           CSMARKETAPI_KEY: ${{ secrets.CSMARKETAPI_KEY }}
-          LODOUT_STEAMDATA_KEY: ${{ inputs.acao == 'simular-segunda-fonte' && secrets.STEAMDATAAPI_KEY || '' }}
+          LODOUT_STEAMDATA_KEY: ${{ (inputs.acao == 'simular-segunda-fonte' || inputs.acao == 'medir-nota-completa') && secrets.STEAMDATAAPI_KEY || '' }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: opc
@@ -200,6 +202,12 @@ jobs:
             if [ "$ACAO" = "simular-mercado" ] || [ "$ACAO" = "simular-drop" ] || [ "$ACAO" = "simular-mais-notas" ] || [ "$ACAO" = "simular-encomenda" ]; then
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               printf '%s' "$SIM_B64" | base64 -d | sudo docker exec -i -u lodout "$W" nice -n 19 python -
+              exit 0
+            fi
+            if [ "$ACAO" = "medir-nota-completa" ]; then
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
+              export LODOUT_STEAMDATA_KEY
+              printf '%s' "$SIM_B64" | base64 -d | sudo --preserve-env=LODOUT_STEAMDATA_KEY docker exec -i -u lodout -e LODOUT_STEAMDATA_KEY "$W" nice -n 19 python -
               exit 0
             fi
             if [ "$ACAO" = "simular-segunda-fonte" ]; then
