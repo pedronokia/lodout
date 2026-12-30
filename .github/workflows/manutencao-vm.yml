@@ -357,6 +357,7 @@ jobs:
             from lodout import fonte_csmarket as f
             L = {n: {k: x.get(k) for k in ('ask', 'bid', 'encomendas', 'anuncios', 'vendas_24h', 'disponivel', 'ts', 'busca_ts')} for n, x in f._carregar_listagens().items() if isinstance(x, dict)}
             print('listagens', len(L), '| fonte_parada', f._ler_estado().get('fonte_parada'))
+            from lodout import fonte_steamdata as sd; print('segunda fonte ligada com chave:', sd.ligado(), '| por item:', f.reserva_por_item_ligada(), '|', sd.painel())
             conn = f._conectar_livro(); livro = {}
             for dia, n, d in conn.execute('SELECT dia, nome, dados FROM livro WHERE dia >= ?', (time.strftime('%Y-%m-%d', time.gmtime(time.time() - 25 * 86400)),)):
                 x = json.loads(d) or {}
