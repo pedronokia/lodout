@@ -1,4 +1,4 @@
-# Venda sugerida de item de drop (30/12, pedido do usuário; só pesquisa, nada publicado)
+# Venda sugerida de item de drop (30/12, pedido do usuário; pesquisa e opção no branch, sem publicar)
 
 Pergunta: por quanto vender o que veio no drop semanal, sem preço pago?
 
@@ -22,8 +22,8 @@ anterior a diferença nas caixas do drop era pequena (-1,9% x -0,8%). Os casos s
 ano é quase uma queda só. Dia da semana (contra a média de 7 dias): quarta -3,5%, quinta -2,8%,
 domingo e segunda +1,8%. Sem histórico: Sealed Genesis Terminal e quase todas as skins do drop.
 
-**Achado:** `portfolio.has_cost_basis` ignora custo 0 em item vindo do inventário da Steam
-(`source == "steam_sync"`): digitar 0 não registra "veio de graça".
+**Correção:** custo 0 já valia como "de graça" nos itens lidos hoje (`source == "steam"`); só a origem
+antiga `steam_sync` o ignora. Nenhum dado novo é gravado.
 
 **Proposta:** a pessoa marca "Veio de graça"; sugestão = preço de hoje, com o que ela recebe; a mediana de
-30 dias fica só como referência. Aguarda o ok do usuário.
+30 dias fica só como referência. Preparado em 30/12 com o ok do usuário; publicar espera outro ok.

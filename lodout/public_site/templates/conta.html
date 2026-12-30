@@ -234,6 +234,8 @@
             <input type="text" id="conta-insp-custo-input" class="conta-insp-custo-input" data-insp-custo-input aria-label="{{ t('Você pagou (R$)') }}" inputmode="decimal" placeholder="{{ t('quanto?') }}" autocomplete="off">
             <button type="submit" class="botao-primario conta-insp-salvar">{{ t('Salvar') }}</button>
           </div>
+          <button type="button" class="conta-insp-gratis" data-insp-gratis aria-pressed="false" aria-describedby="conta-insp-gratis-dica"><span class="conta-insp-gratis-caixa" aria-hidden="true"></span>{{ t('Veio de graça') }}</button>
+          <span class="conta-insp-gratis-dica" id="conta-insp-gratis-dica">{{ t('Ganhou no jogo, como no drop semanal? Marque e a venda sugerida passa a ser o preço de hoje.') }}</span>
           <span class="conta-insp-status" data-insp-status role="status" aria-live="polite"></span>
         </form>
         <div class="conta-insp-metricas">
@@ -268,7 +270,7 @@
           </div>
         </div>
         {% endif %}
-        <div class="conta-insp-metas">
+        <div class="conta-insp-metas" data-insp-metas>
           <div class="conta-insp-meta-linha">
             <span class="conta-insp-meta-rotulo">{{ t('Empate (0%)') }}</span>
             <strong class="conta-insp-meta-val" data-insp-empate data-sem-valor="{{ t('informe quanto pagou') }}">—</strong>
@@ -305,7 +307,7 @@
       </thead>
       <tbody role="rowgroup">
         {% for row in avaliacao.rows %}
-        <tr role="row" data-conta-idx="{{ loop.index0 }}" class="linha-posicao{{ ' linha-sem-custo' if not row.has_cost else '' }}{{ ' linha-lote' if row.lotes_total and row.lotes_total > 1 else '' }}{{ ' linha-fora' if row.fora_desde else '' }}" data-busca="{{ (row.name_fmt ~ ' ' ~ row.name ~ ' ' ~ row.busca_extra)|lower }}" data-item="{{ row.name }}" data-qtd="{{ row.quantity or 1 }}" data-valor="{{ '%.4f'|format((row.price or 0) * (row.quantity or 1)) }}" data-lucro="{{ '%.4f'|format(row.pnl) if row.has_cost and row.pnl is not none else '' }}" data-empate="{{ '%.4f'|format(row.empate) if row.empate else '' }}" data-meta-atingida="{{ '1' if row.atingiu_meta else '0' }}" data-venda="{{ row.venda.valor_fmt if row.venda else '' }}" data-venda-copiar="{{ row.venda.copiar if row.venda else '' }}" data-venda-texto="{{ row.venda.texto if row.venda else '' }}">
+        <tr role="row" data-conta-idx="{{ loop.index0 }}" class="linha-posicao{{ ' linha-sem-custo' if not row.has_cost else '' }}{{ ' linha-lote' if row.lotes_total and row.lotes_total > 1 else '' }}{{ ' linha-fora' if row.fora_desde else '' }}" data-busca="{{ (row.name_fmt ~ ' ' ~ row.name ~ ' ' ~ row.busca_extra)|lower }}" data-item="{{ row.name }}" data-qtd="{{ row.quantity or 1 }}" data-valor="{{ '%.4f'|format((row.price or 0) * (row.quantity or 1)) }}" data-lucro="{{ '%.4f'|format(row.pnl) if row.has_cost and row.pnl is not none else '' }}" data-empate="{{ '%.4f'|format(row.empate) if row.empate else '' }}" data-meta-atingida="{{ '1' if row.atingiu_meta else '0' }}" data-gratis="{{ '1' if row.gratis else '0' }}" data-venda="{{ row.venda.valor_fmt if row.venda else '' }}" data-venda-copiar="{{ row.venda.copiar if row.venda else '' }}" data-venda-texto="{{ row.venda.texto if row.venda else '' }}">
           <td role="cell" data-label="{{ t('Item') }}">
             <div class="celula-item-conta">
             <span class="icone-item-quadro icone-item-quadro-compacto{{ ' icone-item-quadro-com-imagem' if row.icon_url else '' }}{{ ' ' ~ row.raridade_classe if row.raridade_classe else '' }}" aria-hidden="true"{% if row.raridade_titulo %} title="{{ row.raridade_titulo|trad }}"{% endif %}>

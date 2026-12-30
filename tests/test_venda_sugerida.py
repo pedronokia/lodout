@@ -102,3 +102,71 @@ def test_conta_mostra_a_loja_que_compra_so_com_codigo(client, monkeypatch):  # n
     pagina = client.get("/conta").get_data(as_text=True)
     assert "/ir/skinscom" in pagina and "Costuma pagar menos" in pagina
     assert "link de afiliado" in pagina and "lojas/skinscom.svg" in pagina
+
+
+# "Veio de graça" (30/12, pedido do usuário): item do drop semanal, custo zero.
+def test_de_graca_sugere_o_preco_de_hoje():
+    s = _v(8.0, [10.0] * 20, pago=0.0)
+    assert (s["valor"], s["motivo"], s["perda_fmt"]) == (8.0, "gratis", None)
+    texto = encomenda.explicacao_venda(s).replace("\u00a0", " ")
+    assert "Veio de graça" in texto and "O típico de 30 dias é R$ 10,00." in texto
+    assert texto.endswith("Não é previsão.") and "pode demorar" not in texto
+
+
+def test_de_graca_com_historico_curto_ainda_sugere():
+    s = _v(8.0, [], pago=0.0)
+    assert s["valor"] == 8.0 and s["tipico_fmt"] is None
+    assert "típico" not in encomenda.explicacao_venda(s)
+    assert _v(None, [10.0] * 20, pago=0.0) is None
+
+
+def test_de_graca_em_ingles():
+    token = i18n.usar_idioma("en")
+    try:
+        texto = encomenda.explicacao_venda(_v(8.0, [10.0] * 20, 0.0))
+    finally:
+        i18n.voltar_idioma(token)
+    assert "for free" in texto and "típico" not in texto and "graça" not in texto
+
+
+def test_marcar_e_desmarcar_de_graca_na_conta(client, monkeypatch):  # noqa: F811
+    """Item lido do inventário: 0 é "de graça"; apagar volta a "sem valor"."""
+    from lodout.public_site import account, inventario, user_portfolio
+    monkeypatch.setattr(account, "_preco_do_dia", lambda pos: _Preco())
+    monkeypatch.setattr(account, "_precos_da_venda", lambda nome: [10.0] * 20)
+    _login(client, monkeypatch)
+    token = _csrf_token(client)
+    client.post("/conta/posicoes", data={"name": "Caixa X", "cost": "", "quantity": "1", "csrf_token": token})
+    with client.session_transaction() as sessao:
+        steamid = sessao["steamid"]
+    posicoes = user_portfolio.load_positions(steamid)
+    posicoes[0]["source"] = inventario.SOURCE_STEAM
+    from lodout.public_site import user_store
+    user_store.save_user_json(steamid, "portfolio", posicoes)
+
+    def salvar(**dados):
+        r = client.post("/conta/posicoes/Caixa X/custo", data={"csrf_token": token, **dados},
+                        headers={"Accept": "application/json"})
+        return json.loads(r.data)
+
+    antes = client.get("/conta").get_data(as_text=True)
+    assert "data-insp-gratis" in antes and 'data-gratis="0"' in antes and 'data-venda="R$ 10,00"' in antes
+    d = salvar(cost="0")
+    assert d["gratis"] and d["has_cost"] and d["venda"]["copiar"] == "8,00" and not d["empate_fmt"]
+    assert d["totais"]["lucro_sub"] == "de itens que vieram de graça"
+    pagina = client.get("/conta").get_data(as_text=True)
+    assert 'data-gratis="1"' in pagina and 'data-venda="R$ 8,00"' in pagina
+    d = salvar(cost="", limpar="1")
+    assert not d["gratis"] and not d["has_cost"] and d["venda"]["copiar"] == "10,00"
+
+
+def test_item_de_graca_nao_infla_a_porcentagem():
+    from lodout import portfolio
+    from lodout.public_site import account
+    av = portfolio.evaluate_portfolio(
+        [{"name": "A", "cost": 10.0, "quantity": 1}, {"name": "B", "cost": 0.0, "quantity": 1}],
+        lambda n: 11.5)
+    t = av["totals"]
+    assert t["itens_gratis"] == 1 and t["pnl"] == pytest.approx(10.0, abs=0.02)
+    assert t["pnl_pct_comprados"] == pytest.approx(0, abs=0.2)
+    assert account._formatar_totais(av)["lucro_sub"].endswith("nos comprados, mais 1 de graça")

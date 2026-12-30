@@ -1120,6 +1120,7 @@
         if (d.atingiu_meta !== undefined) {
           linha.setAttribute("data-meta-atingida", d.atingiu_meta ? "1" : "0");
         }
+        if (d.gratis !== undefined) linha.setAttribute("data-gratis", d.gratis ? "1" : "0");
         titulosVenda(linha);
         if (d.venda !== undefined) {
           var v = d.venda || {};
@@ -1508,6 +1509,8 @@
   var elEmpate = insp.querySelector("[data-insp-empate]");
   var elAlvo = insp.querySelector("[data-insp-alvo]");
   var elAcoes = insp.querySelector("[data-insp-acoes]");
+  var btnGratis = insp.querySelector("[data-insp-gratis]");
+  var elMetas = insp.querySelector("[data-insp-metas]");
   var btnAnunciado = insp.querySelector('[data-insp-acao="anunciado"]');
   var btnVendi = insp.querySelector('[data-insp-acao="vendi"]');
   var btnRemover = insp.querySelector('[data-insp-acao="remover"]');
@@ -1593,6 +1596,10 @@
     var inputReal = tr.querySelector(".input-custo");
     if (elCustoInput) elCustoInput.value = inputReal ? inputReal.value : "";
     if (elStatus) elStatus.textContent = "";
+    // "Veio de graça" (30/12): custo zero não tem empate nem meta de lucro.
+    var gratis = tr.getAttribute("data-gratis") === "1";
+    if (btnGratis) btnGratis.setAttribute("aria-pressed", gratis ? "true" : "false");
+    if (elMetas) elMetas.hidden = gratis;
 
     var celVale = tr.querySelectorAll("td")[2];
     if (elVale && celVale) {
@@ -1818,14 +1825,26 @@
       inputReal.value = elCustoInput ? elCustoInput.value.trim() : "";
       if (elStatus) elStatus.textContent = "salvando…";
       formReal.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-      setTimeout(function () {
-        if (idxAtual !== null) {
-          atualizarInspector(idxAtual);
-          var avisoReal = formReal.querySelector(".custo-salvo");
-          if (elStatus && avisoReal) elStatus.textContent = avisoReal.textContent.trim();
+      // Espera o envio terminar (até 15 s): com a internet lenta, o painel
+      // voltava a mostrar o valor de antes (30/12).
+      var idxSalvo = idxAtual, inicio = Date.now();
+      (function conferir() {
+        if (formReal.getAttribute("data-enviando") && Date.now() - inicio < 15000) { setTimeout(conferir, 120); return; }
+        atualizarInspector(idxAtual);
+        var avisoReal = formReal.querySelector(".custo-salvo");
+        if (idxAtual === idxSalvo && elStatus && avisoReal) {
+          var primeiro = avisoReal.firstChild; // sem o "desfazer", que é um botão
+          elStatus.textContent = primeiro ? primeiro.textContent.trim() : "";
         }
-      }, 650);
+      })();
     });
+    if (btnGratis) {
+      btnGratis.addEventListener("click", function () {
+        var marcado = btnGratis.getAttribute("aria-pressed") === "true";
+        elCustoInput.value = marcado ? "" : "0";
+        elCustoForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      });
+    }
   }
 
   Array.prototype.forEach.call(insp.querySelectorAll("[data-insp-copiar]"), function (btn) {

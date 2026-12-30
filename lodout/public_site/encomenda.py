@@ -195,13 +195,22 @@ def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
     período recente). Com o preço abaixo do típico, anunciar pelo típico vendeu
     em 30 dias em 48% (caixas) e 52% (skins) das vezes, e em 62% em 90 dias;
     pelo maior preço do mês, 19% e 24%. Com o preço já no típico: 80% e 88%.
-    Não é previsão."""
+    Não é previsão.
+
+    Veio de graça (`pago` = 0; 30/12, pedido do usuário): o preço de hoje, sem
+    esperar o típico. Medido com as caixas e skins do drop semanal no último ano
+    (`scripts/simular_drop.py`, preço abaixo do típico): pelo de hoje vendeu em
+    30 dias em 70% das vezes; pelo típico, em 12% e 13%, e rendeu menos."""
     preco = _numero(preco_hoje)
-    if preco is None or len(precos) < MIN_DIAS:
+    gratis = pago is not None and pago == 0
+    if preco is None or (len(precos) < MIN_DIAS and not gratis):
         return None
-    mediana = round(median(precos), 2)
-    valor = max(mediana, round(preco, 2))
-    motivo = "tipico" if valor > preco + 0.005 else "hoje"
+    mediana = round(median(precos), 2) if len(precos) >= MIN_DIAS else None
+    if gratis:
+        valor, motivo = round(preco, 2), "gratis"
+    else:
+        valor = max(mediana, round(preco, 2))
+        motivo = "tipico" if valor > preco + 0.005 else "hoje"
     custo = _numero(pago)
     empate = perda = None
     if custo is not None and liquido(valor) < custo - 0.005:
@@ -222,7 +231,7 @@ def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
         "copiar": f"{valor:.2f}".replace(".", ","),
         "motivo": motivo,
         "recebe_fmt": fmt.reais(recebe),
-        "tipico_fmt": fmt.reais(mediana),
+        "tipico_fmt": fmt.reais(mediana) if mediana is not None else None,
         "acima_de_hoje": valor > preco + 0.005,
         "perda_fmt": fmt.reais(perda) if perda else None,
         "empate_fmt": fmt.reais(empate) if perda else None,
@@ -239,7 +248,10 @@ def explicacao_venda(s: dict) -> str:
         "tipico": i18n.t("Preço típico de 30 dias; hoje está abaixo. Você recebe {recebe}.", recebe=recebe),
         "hoje": i18n.t("O preço de hoje já está no típico de 30 dias ou acima. Você recebe {recebe}.", recebe=recebe),
         "empate": i18n.t("O menor preço que cobre o que você pagou e a taxa. O item chegou a ele nos últimos 30 dias."),
+        "gratis": i18n.t("É o preço de hoje. Veio de graça: o que sobra da taxa é seu, {recebe}.", recebe=recebe),
     }[s["motivo"]]]
+    if s["motivo"] == "gratis" and s["tipico_fmt"]:
+        frases.append(i18n.t("O típico de 30 dias é {tipico}.", tipico=v(s["tipico_fmt"])))
     if s["perda_fmt"]:
         frases.append(i18n.t("Nesse preço você perde {perda} por unidade. Para empatar seria {empate}, que não apareceu em 30 dias.",
                              perda=v(s["perda_fmt"]), empate=v(s["empate_fmt"])))

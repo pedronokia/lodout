@@ -106,6 +106,8 @@ def evaluate_portfolio(positions: list[dict], price_fn,
     t_cost = t_market = t_net = 0.0
     t_cost_known = 0.0
     t_net_conhecido = 0.0
+    t_net_gratis = 0.0
+    nomes_gratis: set = set()
     sem_custo = 0
     com_custo = 0
     # Por item (nome), não por linha: separar um item em lotes ("valores
@@ -154,6 +156,9 @@ def evaluate_portfolio(positions: list[dict], price_fn,
             nomes_no_lucro.add(name)
             t_cost += d["cost_total"]
             t_net_conhecido += d["net_if_sold"]
+            if cost == 0:
+                t_net_gratis += d["net_if_sold"]
+                nomes_gratis.add(name)
     # O gatilho e' EXISTIR posicao com custo conhecido, nao o custo somar
     # mais que zero: drop declarado manualmente custa zero e tem P&L real.
     pnl = (t_net_conhecido - t_cost) if com_custo else None
@@ -164,6 +169,10 @@ def evaluate_portfolio(positions: list[dict], price_fn,
         "net_if_sold": t_net,
         "pnl": pnl,
         "pnl_pct": (pnl / t_cost * 100) if (pnl is not None and t_cost) else None,
+        # Só dos itens comprados: o que veio de graça (custo zero) entra no
+        # lucro em reais, mas inflaria a porcentagem sobre o que foi pago.
+        "pnl_pct_comprados": ((pnl - t_net_gratis) / t_cost * 100) if (pnl is not None and t_cost) else None,
+        "itens_gratis": len(nomes_gratis),
         "unknown_cost": sem_custo,
         "known_cost": len(positions) - sem_custo,
         # Quantas entraram no P&L (custo conhecido E preço hoje): menor que

@@ -549,6 +549,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   No mesmo dia, a encomenda sugerida foi para a lista de contas da página do item
   (antes só dentro do simulador) no lugar do "Empate na encomenda", e o Comparar
   perdeu o "Encomenda:" do empate (dois valores de encomenda confundiam).
+- **"Veio de graça" na conta (30/12, pedido do usuário: item do drop semanal;
+  `encomenda.sugestao_venda`, `tests/test_venda_sugerida.py`).** Custo 0 = de graça, sem
+  campo novo; a venda sugerida é o preço de hoje, e não o típico, mesmo com histórico curto.
+  Medido (`manutencao-vm` -> `simular-drop`, só leitura, último ano, preço abaixo do típico):
+  pelo de hoje vendeu em 30 dias em 70% das vezes; pelo típico, em 12% (caixas) e 13% (skins).
+  O inventário não diz o que veio do drop: quem marca é a pessoa. O lucro em reais inclui o
+  item de graça; a porcentagem, só os comprados. Fontes em
+  `plans/pending/venda-item-de-drop.md`.
 - **Encomenda sempre com a taxa (24/12, pedido do usuário: "precisa ser
   vantajoso essa revenda, levando em consideração as taxas da Steam
   sempre"; substitui a escolha de 17/11).** `encomenda.sugestao` só devolve

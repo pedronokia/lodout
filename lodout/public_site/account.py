@@ -217,6 +217,7 @@ def _formatar_linhas(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO) -> dic
         if row.get("price") is not None:
             row["valor_total_fmt"] = fmt.brl(row["price"] * (row.get("quantity") or 1))
         row["cost_fmt"] = fmt.brl(row.get("cost"))
+        row["gratis"] = bool(row.get("has_cost") and custo == 0)
         row["pnl_fmt"] = fmt.brl(row.get("pnl"))
         row["confira"] = _confira(custo if row.get("has_cost") else None, row.get("price"))
         row["pnl_pct_fmt"] = _pct_curto(row.get("pnl_pct")) \
@@ -313,6 +314,9 @@ def _textos_totais(t: dict) -> dict:
     com = t.get("itens_com_custo", t.get("known_cost")) or 0
     sem = t.get("itens_sem_custo", t.get("unknown_cost")) or 0
     pnl, pct = t.get("pnl"), t.get("pnl_pct")
+    gratis = t.get("itens_gratis") or 0
+    if gratis and pct is not None:
+        pct = t.get("pnl_pct_comprados")
     if pnl is None:
         lucro_sub = i18n.t("informe o valor pago para ver")
     else:
@@ -332,10 +336,13 @@ def _textos_totais(t: dict) -> dict:
                          + (i18n.t(" e preço hoje") if sem_preco else ""))
         else:
             lucro_sub = base
+        if gratis:
+            lucro_sub = (i18n.t("{pct}% nos comprados, mais {n} de graça", pct=f"{sinal}{fmt.pct(abs(pct))}", n=gratis)
+                         if pct is not None else i18n.t("de itens que vieram de graça"))
     if sem:
         aviso = i18n.tn(
-            "{n} item está sem o valor pago. Preencha para ver por quanto vender e para ele entrar no lucro.",
-            "{n} itens estão sem o valor pago. Preencha para ver por quanto vender e para eles entrarem no lucro.",
+            "{n} item está sem o valor pago. Preencha, ou marque “Veio de graça”, para ele entrar no lucro.",
+            "{n} itens estão sem o valor pago. Preencha, ou marque “Veio de graça”, para eles entrarem no lucro.",
             sem)
     else:
         aviso = ""
@@ -1003,6 +1010,7 @@ def editar_custo(name: str):
         return jsonify({
             "ok": True,
             "has_cost": bool(row.get("has_cost")),
+            "gratis": row["gratis"],
             "totais": totais,
             "empate_fmt": row.get("empate_fmt"),
             "alvo_fmt": row.get("alvo_fmt"),
