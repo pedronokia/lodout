@@ -1045,10 +1045,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   nunca mais 48 ou 96, que o zoom da arte embaçava.
 - **Ícone em alto-relevo (30/12, pedido do usuário: "o desenho do ícone é o mesmo, ele tem que
   manter; eu tô falando dos detalhes"; "eu quero o melhor que tem").** Aba, favoritos e app:
-  mesmo monograma "do", em metal com as cores Fade (não dourado). Sai de
+  mesmo monograma "do", em branco metalizado (escolha dele em 30/12: as cores Fade, com
+  roxo, chegaram ao ar e ele não quis; o preto metalizado some no topo; a versão lisa, no estilo do "PRO" da
+  apple.com, também foi recusada). Sai de
   `scripts/gerar_icone_relevo.py` (numpy, só para gerar); 16 a 48 px têm versão própria, mais
   clara. Fundo preto liso (`FUNDO`), sem névoa nem brilho: o arroxeado ele não quis. Não gostou de outro símbolo nem de só trocar a cor. A logo do topo e do
-  rodapé também (`_logo_relevo.html`: letras em branco polido, "do" em Fade, gancho dourado no
+  rodapé também (`_logo_relevo.html`: tudo no mesmo metal, gancho dourado no
   "t"); `_logo_svg.html`, branca e chapada, segue só no cartão de compartilhamento.
 - **Selos de metal na conta (30/12, pedido do usuário: "olha a medalha que tu fez").** Seção
   "61." do `style.css`: moeda de ouro no anúncio, prata na quantidade e em "Fora", aro da cor da

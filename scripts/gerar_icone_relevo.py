@@ -1,4 +1,4 @@
-"""Ícone da aba, do app e logo do topo em alto-relevo, acabamento "Fade".
+"""Ícone da aba, do app e logo do topo em alto-relevo, em branco metalizado.
 
 Uso: python scripts/gerar_icone_relevo.py   (precisa de numpy e Pillow)
 
@@ -27,9 +27,8 @@ _spec = importlib.util.spec_from_file_location(
 marca = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(marca)
 
-# Amarelo, laranja, rosa, roxo e azul das skins Fade.
-FADE = ((0, "#FFD640"), (.27, "#FF7A2A"), (.54, "#FF2E84"),
-        (.80, "#B03CFF"), (1, "#6350FF"))
+# Branco metalizado (30/12, escolha do usuário; antes eram as cores Fade).
+PRATA = ((0, "#D3D7DF"), (.5, "#BFC4CE"), (1, "#D3D7DF"))
 MEIO = marca.S / 2
 
 
@@ -138,11 +137,11 @@ def icone(lado: int, *, largura: float, aro: float, canto: float,
     nova = np.clip(nova * esc / passo + .5, 0, 1)
 
     p = np.clip((x * .85 + y * .35 - 8) / 92, 0, 1)
-    pontos = [q for q, _ in FADE]
-    cores = np.array([_linear(c) for _, c in FADE])
+    pontos = [q for q, _ in PRATA]
+    cores = np.array([_linear(c) for _, c in PRATA])
     base = np.dstack([np.interp(p, pontos, cores[:, i]) for i in range(3)])
     if pequeno:                       # metal mais claro para 16 a 48 px
-        base = base * 1.45 + .035
+        base = base * 1.6 + .01
 
     # Fundo liso, sem brilho nem névoa (30/12, pedido do usuário).
     img = np.ones((n, n, 1)) * _linear(marca.FUNDO)
@@ -188,7 +187,7 @@ def aplicativo(lado: int) -> Image.Image:
 
 
 def palavra() -> Image.Image:
-    """A logo do topo: letras em branco polido e o "do" igual ao ícone.
+    """A logo do topo: tudo no mesmo metal do ícone.
 
     Mesmas medidas de `gerar_marca_svg._palavra`, em 6 px por unidade."""
     k, alto, larg = 6, 100 - marca.ASC + 2, 537
@@ -223,10 +222,10 @@ def palavra() -> Image.Image:
     corte = ((u - gx0) * gy1 - (gy1 - v) * 12) / np.hypot(gy1, 12)
     gancho = np.minimum(np.minimum(corte, gx1 - u), np.minimum(v, gy1 - v))
 
-    pontos = [q for q, _ in FADE]
-    cores = np.array([_linear(c) for _, c in FADE])
-    fade = np.dstack([np.interp(p, pontos, cores[:, i]) for i in range(3)]) * 1.3 + .02
-    branco = np.ones((*u.shape, 3)) * _linear("#F4F6FA") * 1.55
+    pontos = [q for q, _ in PRATA]
+    cores = np.array([_linear(c) for _, c in PRATA])
+    prata = np.dstack([np.interp(p, pontos, cores[:, i]) for i in range(3)]) * 1.05 + .004
+    branco = np.ones((*u.shape, 3)) * _linear("#D3D7DF") * 1.05
     ouro = np.ones((*u.shape, 3)) * _linear(marca.OURO) * 1.35
     masc = lambda d: np.clip(d * k + .5, 0, 1)
     img, alfa = np.zeros((*u.shape, 3)), np.zeros(u.shape)
@@ -245,9 +244,9 @@ def palavra() -> Image.Image:
         poe(d, branco, MEIO * .97)
     poe(gancho, ouro, gy1 / 2 * .8)
     m_haste, m_nova = masc(partes[1]), masc(nova)
-    poe(partes[0], fade, MEIO * .97, cima=np.maximum(m_haste, m_nova))
-    poe(partes[1], fade, MEIO * .97, cima=m_nova)
-    poe(partes[2], fade, MEIO * .97, m=masc(partes[2]) * visivel)
+    poe(partes[0], prata, MEIO * .97, cima=np.maximum(m_haste, m_nova))
+    poe(partes[1], prata, MEIO * .97, cima=m_nova)
+    poe(partes[2], prata, MEIO * .97, m=masc(partes[2]) * visivel)
     img = img / np.maximum(alfa, 1e-3)[..., None]
     img = np.where(img > .75, .75 + (1 - np.exp(-(img - .75) * 2.2)) * .25, np.clip(img, 0, None))
     rgba = np.dstack([np.clip(img, 0, 1) ** (1 / 2.2), alfa]) * 255

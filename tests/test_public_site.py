@@ -1674,7 +1674,7 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     palavra "lodout" em minúsculas, TODA BRANCA, com o "d" e o "o" ligados
     por um traço contínuo, sem dourado e sem etiqueta. A logo leva à página
     inicial, por isso o menu do topo não tem mais "Início". 30/12 (pedido do
-    usuário): o mesmo desenho em alto-relevo, com o "do" nas cores do ícone;
+    usuário): o mesmo desenho em alto-relevo, em branco metalizado como o ícone;
     vira imagem, e o nome fica no `aria-label` do link."""
     _salva_scan(tmp_path, monkeypatch, [])
     body = client.get("/").data.decode("utf-8")
@@ -4408,24 +4408,24 @@ def test_manifest_json_tem_icones_png(client):
 def test_manifest_so_tem_icones_em_relevo(client):
     """30/12 (pedido do usuário: ícone em alto-relevo): o SVG chapado saiu do
     manifest, senão o celular o escolheria no lugar dos PNGs em relevo.
-    `?v=6` quebra o cache."""
+    `?v=7` quebra o cache."""
     data = client.get("/static/manifest.json").get_json()
     assert not [i for i in data["icons"] if i["type"] == "image/svg+xml"]
-    assert all(i["src"].endswith("?v=6") for i in data["icons"])
+    assert all(i["src"].endswith("?v=7") for i in data["icons"])
 
 
-def _cores_do_metal(img):
-    """Pontos vivos do monograma: laranja à esquerda, roxo à direita."""
-    px, (w, h) = img.convert("RGB").load(), img.size
-    vivos = [(x, y, px[x, y]) for y in range(h) for x in range(w)
-             if max(px[x, y]) > 140 and max(px[x, y]) - min(px[x, y]) > 60]
-    quentes = [x for x, _, c in vivos if c[0] > c[2] + 40]
-    frios = [x for x, _, c in vivos if c[2] > c[0] + 20]
-    return vivos, quentes, frios
+def _metal_branco(img):
+    """Pontos claros do desenho (x, y) e a maior diferença de cor entre eles.
+    30/12, escolha do usuário: branco metalizado, sem as cores Fade."""
+    rgb = img.convert("RGB")
+    pontos = [(x, y, rgb.getpixel((x, y))) for x in range(img.width)
+              for y in range(img.height) if max(rgb.getpixel((x, y))) > 120]
+    return ([(x, y) for x, y, _ in pontos],
+            max(max(c) - min(c) for _, _, c in pontos))
 
 
 def test_icones_do_app_em_relevo(client):
-    """30/12: o mesmo monograma "do", em metal com as cores Fade, num
+    """30/12: o mesmo monograma "do", em branco metalizado, num
     quadrado escuro inteiro e dentro da margem de segurança."""
     import io
 
@@ -4436,13 +4436,13 @@ def test_icones_do_app_em_relevo(client):
         assert img.mode == "RGB" and img.size == (lado, lado)
         for canto in ((0, 0), (lado - 1, 0), (0, lado - 1), (lado - 1, lado - 1)):
             assert img.getpixel(canto) == (10, 10, 12)     # fundo liso
-        vivos, quentes, frios = _cores_do_metal(img)
+        vivos, cor = _metal_branco(img)
         assert len(vivos) > lado * lado * 0.06
-        assert sum(quentes) / len(quentes) < lado / 2 < sum(frios) / len(frios)
+        assert cor <= 24                                   # metal, sem cor
         # Safe zone de 80%: o desenho não encosta na máscara do celular.
-        assert min(x for x, _, _ in vivos) >= lado * 0.10
-        assert max(x for x, _, _ in vivos) <= lado * 0.90
-        assert min(y for _, y, _ in vivos) >= lado * 0.12
+        assert min(x for x, _ in vivos) >= lado * 0.10
+        assert max(x for x, _ in vivos) <= lado * 0.90
+        assert min(y for _, y in vivos) >= lado * 0.12
 
 
 def test_apple_touch_icon_usa_png_180(client, monkeypatch):
@@ -6911,7 +6911,7 @@ def test_pessoas_no_site_agora_tem_limite_por_ip(client):
 
 def test_icone_da_aba_em_png_em_relevo(client):
     """30/12 (pedido do usuário): 16/32/48 px trazem o monograma "do" em
-    metal com as cores Fade, no quadrado escuro de canto arredondado. Vale
+    branco metalizado, no quadrado escuro de canto arredondado. Vale
     também no favicon.ico."""
     import io
 
@@ -6926,9 +6926,9 @@ def test_icone_da_aba_em_png_em_relevo(client):
         for canto in ((0, 0), (lado - 1, 0), (0, lado - 1), (lado - 1, lado - 1)):
             assert img.getpixel(canto)[3] < 128
         assert img.getpixel((lado // 2, lado // 2))[3] == 255
-        vivos, quentes, frios = _cores_do_metal(img)
+        vivos, cor = _metal_branco(img)
         assert len(vivos) >= lado * lado * 0.12            # aparece na aba
-        assert quentes and frios
+        assert cor <= 24
     ico = Image.open(io.BytesIO(client.get("/favicon.ico").data))
     assert {(16, 16), (32, 32), (48, 48)} <= ico.info["sizes"]
 
