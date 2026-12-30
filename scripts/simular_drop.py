@@ -8,15 +8,16 @@ from statistics import mean, median
 from lodout import cases, fonte_csmarket as f, scan_store, tradeup_base
 
 T0 = time.time()
-# Coleções no drop semanal (tradeit.gg/blog/cs2-drop-pool, shattered.io, lidos em 30/12).
-COL = ("Ascent", "Boreal", "Radiant", "Harlequin", "Achroma")
+# Coleções do drop semanal: `set_timed_drops_*` nos arquivos do jogo (Ascent,
+# Boreal, Radiant, Harlequin e Achroma em tradeit.gg/blog/cs2-drop-pool, 30/12).
 nomes = [r["name"] for r in (scan_store.load_last_scan() or {}).get("results") or []]
-caixas = [n for n, v in cases._ENTRADA_NO_JOGO.items() if v == "drop"] if hasattr(cases, "_ENTRADA_NO_JOGO") else []
-caixas = caixas or ["Dreams & Nightmares Case", "Revolution Case", "Kilowatt Case",
-                    "Sealed Genesis Terminal", "Sealed Dead Hand Terminal"]
+caixas = [n for n, v in cases._ENTRADA.items() if v == "drop"]
+
+
 def da_colecao(n):
-    s = tradeup_base.skin(n) or {}
-    return any(c in str(s) for c in COL)
+    return any("timed_drops" in c for c in (tradeup_base.skin(n) or {}).get("colecoes") or [])
+
+
 skins = [n for n in nomes if " | " in n and "StatTrak" not in n and "Souvenir" not in n and da_colecao(n)]
 outras = [n for n in nomes if n.endswith(" Case") and n not in caixas]
 print("caixas", len(caixas), "skins do drop", len(skins), "outras caixas", len(outras))
