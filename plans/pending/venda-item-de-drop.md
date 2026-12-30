@@ -27,3 +27,17 @@ antiga `steam_sync` o ignora. Nenhum dado novo é gravado.
 
 **Proposta:** a pessoa marca "Veio de graça"; sugestão = preço de hoje, com o que ela recebe; a mediana de
 30 dias fica só como referência. Preparado em 30/12 com o ok do usuário; publicar espera outro ok.
+
+## Vale esperar? (30/12, run 52655695256, até 4 anos de vendas; média contra vender no dia)
+
+| no último ano | 30 dias | 90 dias | 180 dias | anunciar +10% por 90 dias |
+|---|---|---|---|---|
+| skins das coleções do drop (9 itens) | -13% | -34% (1% dos casos rendeu mais) | -56% | -28% |
+| caixas e terminais do drop (4) | -13% | -28% (21%) | -46% | -25% |
+| outras skins (97) | -4% | -12% (17%) | -23% | -7% |
+| outras caixas (34) | -4% | -9% (27%) | -21% | -11% |
+
+Nos anos anteriores muda: caixas do drop, 1 ano guardadas: -41%, +44%, -34% (do mais novo ao mais
+antigo); skins do drop, -76% (só um ano medido); outras skins, +48%, +54%, -18%; outras caixas, +19%, +87%, +25%.
+**Leitura:** item que ainda cai no drop, vender logo; item que não cai mais, não há resposta única.
+Limites: poucos itens do drop com histórico, casos sobrepostos, e a lista é a dos itens acompanhados hoje.
