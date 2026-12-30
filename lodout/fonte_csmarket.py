@@ -972,7 +972,8 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
                           segunda: "dict[str, dict] | None" = None) -> int:
     """Completa, só no contexto do ciclo, os `nomes` sem listagem fresca.
     `segunda` (29/12: lodout/fonte_steamdata.py) tem preferência
-    sobre a fonte do catálogo, porque traz a venda do dia; preço dela que
+    sobre a fonte do catálogo, porque traz a venda do dia e, conforme o
+    plano, o número de encomendas (`_fila_da_reserva`); preço dela que
     destoa mais de `_SEGUNDA_SALTO` vezes do guardado é descartado.
     Nada disso vai para as listagens nem para o livro guardados: a fila
     reaproveitada não pode virar "nova" amanhã. Devolve quantos completou."""

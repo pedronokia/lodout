@@ -347,8 +347,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Com `LODOUT_RESERVA_STEAMDATA=1` no worker, `completar_com_reserva` usa primeiro o
   preço e as vendas de 24 h dela, e depois a fonte do catálogo. Só consulta quando
   10% ou mais dos alvos estão sem dado fresco; teto de 15 por mês, contado antes de
-  pedir. NÃO traz o número de encomendas: segue a última contagem (até 72 h), e uma
-  parada mais longa continua caindo na reserva sem fila. Guarda só os itens pedidos
+  pedir. **Número de encomendas (30/12, pedido do usuário):** depende do plano.
+  `_encomendas` tenta o lote `POST /buy-orders` (Scale); com 403 vai item a item (Dev) e
+  para no primeiro "sem cota" (grátis: ~2 itens). Sem ele, vale a contagem mais nova,
+  do nosso livro ou dela, até 72 h. Com ele, a parada de mais de 3 dias também mantém a
+  fila: o preço é conferido contra a nossa última listagem (até 30 dias) e os anúncios
+  velhos saem. Com os quatro dados de hoje, a página do item não mostra aviso. Guarda só os itens pedidos
   (os termos proíbem redistribuir a base). Muda a nota desses itens. Desligar: 1 por 0
   em `docker-compose.oracle.yml`, com `[restart-worker]`. Medido em 29/12 (244 itens):
   completa 213, contra 133 sem ela. De 17 a 20/12, com a nossa fonte parada, ela tinha
