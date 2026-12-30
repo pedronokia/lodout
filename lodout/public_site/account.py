@@ -173,15 +173,12 @@ def _precos_da_venda(nome: str) -> "list[float]":
     return precos
 
 
-def _dia_do_preco(quando) -> "str | None":
-    """"28/12" / "Dec 28" (Brasília) se o preço guardado não é de hoje; None se é
-    de hoje ou se não sabemos de quando."""
+def _preco_antigo(quando) -> bool:
+    """O preço guardado não é de hoje (Brasília)? Sem a hora, não afirma."""
     if not isinstance(quando, (int, float)) or quando <= 0:
-        return None
-    dia = datetime.fromtimestamp(quando, tz=fmt.FUSO_BR)
-    if dia.date() >= datetime.fromtimestamp(time.time(), tz=fmt.FUSO_BR).date():
-        return None
-    return f"{dia:%b} {dia.day}" if i18n.ingles() else dia.strftime("%d/%m")
+        return False
+    dia = datetime.fromtimestamp(quando, tz=fmt.FUSO_BR).date()
+    return dia < datetime.fromtimestamp(time.time(), tz=fmt.FUSO_BR).date()
 
 
 def _venda_sugerida(row: dict) -> "dict | None":
@@ -194,7 +191,7 @@ def _venda_sugerida(row: dict) -> "dict | None":
     if not s:
         return None
     esperar = s["esperar"] and dict(s["esperar"], texto=encomenda.explicacao_esperar(s))
-    return dict(s, texto=encomenda.explicacao_venda(s, row.get("preco_dia")), esperar=esperar)
+    return dict(s, texto=encomenda.explicacao_venda(s, bool(row.get("preco_antigo"))), esperar=esperar)
 
 
 def _formatar_linhas(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO) -> dict:
@@ -483,7 +480,7 @@ def conta():
     quandos = []
     for row in avaliacao_bruta["rows"]:
         quando = preco_do_dia.data(row["name"]) if row.get("price") is not None else None
-        row["preco_dia"] = _dia_do_preco(quando)
+        row["preco_antigo"] = _preco_antigo(quando)
         row["preco_idade"] = scan_store.idade_txt(quando) if quando else None
         if quando:
             quandos.append(quando)
@@ -1024,7 +1021,7 @@ def editar_custo(name: str):
         av_todas = portfolio.evaluate_portfolio(todas, preco_do_dia)
         totais = _formatar_totais(av_todas, meta_pct)
         row = _formatar_linhas(
-            {"rows": [dict(av_todas["rows"][alvo_idx], preco_dia=_dia_do_preco(preco_do_dia.data(name)))],
+            {"rows": [dict(av_todas["rows"][alvo_idx], preco_antigo=_preco_antigo(preco_do_dia.data(name)))],
              "totals": dict(av_todas["totals"])},
             meta_pct,
         )["rows"][0]

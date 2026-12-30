@@ -1664,10 +1664,10 @@
       }
     }
 
-    // Preço de outro dia: o painel diz a data, e não "hoje" (30/12).
-    var precoDia = tr.getAttribute("data-preco-dia") || "";
+    // Preço de outro dia: o painel não diz "hoje", nem a data (30/12).
+    var precoAntigo = tr.hasAttribute("data-preco-antigo");
     Array.prototype.forEach.call(insp.querySelectorAll("[data-insp-rotulo]"), function (r) {
-      r.textContent = precoDia ? r.getAttribute("data-antigo") + precoDia : r.getAttribute("data-insp-rotulo");
+      r.textContent = precoAntigo ? r.getAttribute("data-antigo") : r.getAttribute("data-insp-rotulo");
     });
 
     var elVenda = insp.querySelector("[data-insp-venda]");

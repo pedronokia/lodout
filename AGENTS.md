@@ -562,9 +562,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   não sabemos: não escreva "não cai mais". Fontes em
   `plans/pending/venda-item-de-drop.md`.
 - **Preço de outro dia e centavos na conta (30/12, print do usuário;
-  `portfolio.recebe`, `account._dia_do_preco`, `tests/test_portfolio.py`).** A conta usa a
+  `portfolio.recebe`, `account._preco_antigo`, `tests/test_portfolio.py`).** A conta usa a
   hora do preço do ITEM (`coletado_em`), e não a da coleta; preço de outro dia: o painel diz
-  "Preço de 28/12", nunca "hoje". Lucro da conta e venda sugerida usam `portfolio.recebe`
+  "Último preço", nunca "hoje" e NUNCA a data (a data chegou a ir ao `main` e o usuário
+  reclamou: "o site tá cheio de data"). Lucro da conta e venda sugerida usam `portfolio.recebe`
   (cada taxa arredondada para baixo, mínimo de 1 centavo, fontes no código). A encomenda
   sugerida, a sobra na página do item e a calculadora ainda usam a conta aproximada
   (1 a 2 centavos de diferença): mudar ali espera o ok do usuário.

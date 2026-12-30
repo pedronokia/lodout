@@ -249,22 +249,23 @@ def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
     }
 
 
-def explicacao_venda(s: dict, dia: "str | None" = None) -> str:
+def explicacao_venda(s: dict, antigo: bool = False) -> str:
     """O porquê do valor de venda, em frases curtas, na língua da visita.
-    `dia` ("28/12") quando o preço guardado não é de hoje: aí não se diz "hoje"."""
+    `antigo`: o preço guardado não é de hoje; aí não se diz "hoje", e também não
+    se põe a data (30/12, pedido do usuário: o site já tem data demais)."""
     def v(texto: str) -> str:
         return texto.replace(" ", "\u00a0")
     recebe = v(s["recebe_fmt"])
     frases = [{
-        "tipico": (i18n.t("Preço típico de 30 dias; o de {dia} está abaixo. Você recebe {recebe}.", dia=dia, recebe=recebe)
-                   if dia else
+        "tipico": (i18n.t("Preço típico de 30 dias; o último que temos está abaixo. Você recebe {recebe}.", recebe=recebe)
+                   if antigo else
                    i18n.t("Preço típico de 30 dias; hoje está abaixo. Você recebe {recebe}.", recebe=recebe)),
-        "hoje": (i18n.t("O preço de {dia} já está no típico de 30 dias ou acima. Você recebe {recebe}.", dia=dia, recebe=recebe)
-                 if dia else
+        "hoje": (i18n.t("O último preço que temos já está no típico de 30 dias ou acima. Você recebe {recebe}.", recebe=recebe)
+                 if antigo else
                  i18n.t("O preço de hoje já está no típico de 30 dias ou acima. Você recebe {recebe}.", recebe=recebe)),
         "empate": i18n.t("O menor preço que cobre o que você pagou e a taxa. O item chegou a ele nos últimos 30 dias."),
-        "gratis": (i18n.t("É o preço de {dia}, o último que temos. Veio de graça: o que sobra da taxa é seu, {recebe}.",
-                          dia=dia, recebe=recebe) if dia else
+        "gratis": (i18n.t("É o último preço que temos. Veio de graça: o que sobra da taxa é seu, {recebe}.",
+                          recebe=recebe) if antigo else
                    i18n.t("É o preço de hoje. Veio de graça: o que sobra da taxa é seu, {recebe}.", recebe=recebe)),
     }[s["motivo"]]]
     if s["cai_no_drop"]:
@@ -276,7 +277,7 @@ def explicacao_venda(s: dict, dia: "str | None" = None) -> str:
                              perda=v(s["perda_fmt"]), empate=v(s["empate_fmt"])))
     if s["acima_do_teto"]:
         frases.append(i18n.t("A Steam não aceita anúncio acima de cerca de US$ 1.800."))
-    if dia:
+    if antigo:
         frases.append(i18n.t("Confira o preço na Steam antes de anunciar."))
     frases.append(i18n.t("Os anúncios mais baratos vendem antes: pode demorar ou não vender. Não é previsão.")
                   if s["acima_de_hoje"] else i18n.t("Não é previsão."))

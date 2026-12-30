@@ -1,6 +1,7 @@
 """Venda sugerida na conta (28/12, pedido do usuário): por quanto anunciar,
 pelo histórico de 30 dias, respeitando o valor pago e a taxa da Steam."""
 import json
+import re
 
 import pytest
 
@@ -201,30 +202,26 @@ def test_sem_segunda_opcao_quando_nao_ha_o_que_esperar():
         encomenda.sugestao_venda(8.0, [10.0] * 20, 5.0, cai_no_drop=True))
 
 
-# 30/12 (print do usuário): preço de outro dia não é "hoje", e o centavo é um só.
+# 30/12 (print do usuário): preço de outro dia não é "hoje", e o painel não ganha
+# data ("o site tá cheio de data"); o centavo é um só.
 @pytest.mark.parametrize("preco,pago,trecho", [
-    (8.0, 0.0, "É o preço de 28/12, o último que temos."),
-    (8.0, None, "o de 28/12 está abaixo"),
-    (12.0, None, "O preço de 28/12 já está no típico")])
-def test_preco_de_outro_dia_diz_a_data(preco, pago, trecho):
+    (8.0, 0.0, "É o último preço que temos."),
+    (8.0, None, "o último que temos está abaixo"),
+    (12.0, None, "O último preço que temos já está no típico")])
+def test_preco_de_outro_dia_nao_diz_hoje_nem_a_data(preco, pago, trecho):
     s = _v(preco, [10.0] * 20, pago)
-    texto = encomenda.explicacao_venda(s, "28/12")
+    texto = encomenda.explicacao_venda(s, True)
     assert trecho in texto and "hoje" not in texto and "Confira o preço na Steam" in texto
-    assert "28/12" not in encomenda.explicacao_venda(s)
+    assert not re.search(r"\d/\d", texto)
+    assert "último" not in encomenda.explicacao_venda(s)
 
 
-def test_dia_do_preco_so_quando_nao_e_hoje(monkeypatch):
+def test_preco_antigo_vira_no_dia_de_brasilia(monkeypatch):
     from lodout.public_site import account
     agora = 1798595919.0                       # 30/12/2026, 01h58 em UTC = 29/12 em Brasília
     monkeypatch.setattr(account.time, "time", lambda: agora)
-    assert account._dia_do_preco(agora - 3600) is None
-    assert account._dia_do_preco(agora - 27 * 3600) == "28/12"
-    assert account._dia_do_preco(None) is None
-    token = i18n.usar_idioma("en")
-    try:
-        assert account._dia_do_preco(agora - 27 * 3600) == "Dec 28"
-    finally:
-        i18n.voltar_idioma(token)
+    assert not account._preco_antigo(agora - 3600) and not account._preco_antigo(None)
+    assert account._preco_antigo(agora - 27 * 3600)
 
 
 def test_conta_usa_a_hora_do_preco_do_item_e_nao_a_da_coleta(monkeypatch):
@@ -255,6 +252,6 @@ def test_painel_com_preco_antigo_e_lucro_igual_ao_texto(client, monkeypatch):  #
                                headers={"Accept": "application/json"}).data)
     assert d["lucro_fmt"].replace("\u00a0", " ").endswith("1,29")
     texto = d["venda"]["texto"].replace("\u00a0", " ")
-    assert "R$ 1,29" in texto and "o último que temos" in texto and "hoje" not in texto
+    assert "R$ 1,29" in texto and "É o último preço que temos." in texto and "hoje" not in texto
     pagina = client.get("/conta").get_data(as_text=True)
-    assert "data-preco-dia=" in pagina and 'data-antigo="Preço de "' in pagina
+    assert 'data-preco-antigo="1"' in pagina and 'data-antigo="Último preço"' in pagina
