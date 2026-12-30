@@ -40626,7 +40626,7 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   & .conta-insp-gratis[aria-pressed="true"] .conta-insp-gratis-caixa { border-color: var(--text-bright); background: var(--text-bright); }
   & .conta-insp-gratis[aria-pressed="true"] .conta-insp-gratis-caixa::after { content: ""; width: 5px; height: 9px; margin-top: -2px; border: solid var(--bg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
   & .conta-insp-gratis-dica { color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.45; }
-  & .conta-insp-gratis[aria-pressed="true"] + .conta-insp-gratis-dica { display: none; }
+  & .conta-insp-gratis[hidden], & .conta-insp-gratis:is([hidden], [aria-pressed="true"]) + .conta-insp-gratis-dica { display: none; }
   & .conta-insp-metas[hidden], & tr[data-gratis="1"] .venda-por-bloco { display: none; }
   @media screen and (max-width: 640px) { & .conta-insp-gratis { min-height: 44px; } }
 }

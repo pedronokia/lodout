@@ -1598,7 +1598,11 @@
     if (elStatus) elStatus.textContent = "";
     // "Veio de graça" (30/12): custo zero não tem empate nem meta de lucro.
     var gratis = tr.getAttribute("data-gratis") === "1";
-    if (btnGratis) btnGratis.setAttribute("aria-pressed", gratis ? "true" : "false");
+    if (btnGratis) {
+      btnGratis.setAttribute("aria-pressed", gratis ? "true" : "false");
+      // Já tem valor pago: some, para um toque sem querer não apagar o valor.
+      btnGratis.hidden = !gratis && Boolean(inputReal && inputReal.value.trim());
+    }
     if (elMetas) elMetas.hidden = gratis;
 
     var celVale = tr.querySelectorAll("td")[2];
