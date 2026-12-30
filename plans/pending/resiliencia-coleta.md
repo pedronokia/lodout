@@ -846,3 +846,17 @@ antes: encomendas 239 de 242 a ±10%; anúncios 235 de 242 a ±25%. Parada de ma
 91 a mais de 10; 13 do Top 20 em comum. Quase toda a diferença vem do `spread` (93 itens),
 e parte dela é um dia de mercado: a referência é de ontem. `book` e `supply_demand` mudam
 em 2 itens cada. Runs 52645917780 e 52647515915.
+
+**Nota para (quase) todos os itens (30/12, pergunta do usuário; só leitura, nada mudou no site).**
+- Hoje: 2.074 com nota (274 do núcleo + 1.800 parciais, `expansao_skinstrack.LIMITE_PADRAO`).
+  Fora adesivos, o catálogo tem 16.554; 10.754 passam na regra atual das parciais.
+- Limite em 5.000 (`manutencao-vm` -> `simular-mais-notas`, run 52795701114): +3.200 parciais,
+  77% fracas, 618 skins novas na lista, 24 s, +4,9 MB no `scanner_last.json`. Falta medir a
+  velocidade das páginas. Histórico deles: 27 dias; aos 30 (~02/01) entram o drawdown e o alerta
+  "perto do maior preço", também nas 1.800 que já estão no ar. Repetir depois disso.
+- Nota completa com o plano Scale da Steam Data API (`medir-nota-completa`, run 52797967856):
+  14.520 com os quatro dados do dia; 10.515 com R$ 1+ e o mínimo de anúncios; 7.624 com 10+
+  anúncios e 1+ venda no dia. Amostra sorteada de 400: 400 com nota completa, 20 escondidos por
+  alta; das 380 visíveis, 54 fracas, 281 neutras, 45 fortes (3 com 85+). O Top 20 mudaria muito.
+- Custo por dia no Scale (US$ 30/mês): 1 lista + 34 lotes de encomendas; histórico item a item.
+  O Dev (US$ 10/mês) não tem o lote nem o histórico: 60 mil itens/mês, ~2.000 por dia.
