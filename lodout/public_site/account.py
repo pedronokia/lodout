@@ -11,6 +11,7 @@ import math
 import secrets
 import time
 import urllib.parse
+from datetime import datetime
 
 from flask import (
     Blueprint, flash, jsonify, make_response, redirect, render_template, request,
@@ -80,6 +81,7 @@ def _preco_do_dia(positions: "list[dict]"):
     scan = scan_store.load_last_scan()
     do_scan: dict = {}
     scan_ts = None
+    visto_em: dict = {}
     if scan:
         scan_ts = scan.get("ts")
         for r in scan.get("results") or []:
@@ -87,6 +89,9 @@ def _preco_do_dia(positions: "list[dict]"):
             preco_r = r.get("price")
             if nome_r and isinstance(preco_r, (int, float)):
                 do_scan[nome_r] = float(preco_r)
+                # 30/12: a hora do preço DESTE item; a coleta repete o último
+                # quando a fonte não traz um novo.
+                visto_em[nome_r] = r.get("coletado_em") or scan_ts
     cache = PriceCache()
     nomes = [p.get("name") for p in positions]
     faltam_cat = [n for n in nomes if n and n not in do_scan]
@@ -95,8 +100,8 @@ def _preco_do_dia(positions: "list[dict]"):
 
     def _preco(nome: str):
         if nome in do_scan:
-            if scan_ts:
-                datas[nome] = scan_ts
+            if visto_em.get(nome):
+                datas[nome] = visto_em[nome]
             return do_scan[nome]
         preco = cache.get(nome)
         if preco is not None:
@@ -168,6 +173,17 @@ def _precos_da_venda(nome: str) -> "list[float]":
     return precos
 
 
+def _dia_do_preco(quando) -> "str | None":
+    """"28/12" / "Dec 28" (Brasília) se o preço guardado não é de hoje; None se é
+    de hoje ou se não sabemos de quando."""
+    if not isinstance(quando, (int, float)) or quando <= 0:
+        return None
+    dia = datetime.fromtimestamp(quando, tz=fmt.FUSO_BR)
+    if dia.date() >= datetime.fromtimestamp(time.time(), tz=fmt.FUSO_BR).date():
+        return None
+    return f"{dia:%b} {dia.day}" if i18n.ingles() else dia.strftime("%d/%m")
+
+
 def _venda_sugerida(row: dict) -> "dict | None":
     """Por quanto anunciar esta linha (28/12), com o porquê já escrito."""
     if row.get("price") is None:
@@ -178,7 +194,7 @@ def _venda_sugerida(row: dict) -> "dict | None":
     if not s:
         return None
     esperar = s["esperar"] and dict(s["esperar"], texto=encomenda.explicacao_esperar(s))
-    return dict(s, texto=encomenda.explicacao_venda(s), esperar=esperar)
+    return dict(s, texto=encomenda.explicacao_venda(s, row.get("preco_dia")), esperar=esperar)
 
 
 def _formatar_linhas(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO) -> dict:
@@ -467,6 +483,7 @@ def conta():
     quandos = []
     for row in avaliacao_bruta["rows"]:
         quando = preco_do_dia.data(row["name"]) if row.get("price") is not None else None
+        row["preco_dia"] = _dia_do_preco(quando)
         row["preco_idade"] = scan_store.idade_txt(quando) if quando else None
         if quando:
             quandos.append(quando)
@@ -1003,10 +1020,11 @@ def editar_custo(name: str):
             return jsonify({"ok": False, "recarregar": True, "erro":
                             "Este item não está mais na sua lista. "}), 404
         meta_pct = _meta_lucro(steamid)
-        av_todas = portfolio.evaluate_portfolio(todas, _preco_do_dia(todas))
+        preco_do_dia = _preco_do_dia(todas)
+        av_todas = portfolio.evaluate_portfolio(todas, preco_do_dia)
         totais = _formatar_totais(av_todas, meta_pct)
         row = _formatar_linhas(
-            {"rows": [dict(av_todas["rows"][alvo_idx])],
+            {"rows": [dict(av_todas["rows"][alvo_idx], preco_dia=_dia_do_preco(preco_do_dia.data(name)))],
              "totals": dict(av_todas["totals"])},
             meta_pct,
         )["rows"][0]

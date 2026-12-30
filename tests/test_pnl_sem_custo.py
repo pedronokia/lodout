@@ -13,9 +13,9 @@ def _preco(_nome):
     return 100.0
 
 
-# A taxa da Steam incide sobre a VENDA: quem lista por 100 recebe 100/1.15,
+# A taxa da Steam incide sobre a VENDA: quem lista por 100 recebe 86,97,
 # nao 100*0.85. O projeto ja' modela assim -- estes numeros seguem dai'.
-NET = round(100.0 / 1.15, 2)      # 86.96
+NET = 86.97
 
 
 SYNC = {"name": "Kilowatt Case", "cost": 0.0, "quantity": 1,
@@ -60,7 +60,7 @@ def test_so_itens_de_sync_nao_geram_lucro():
     assert tot["unknown_cost"] == 2
     # Valor de mercado NAO depende de custo e continua valendo.
     assert tot["market"] == 200.0
-    assert round(tot["net_if_sold"], 2) == round(100.0 / 1.15 * 2, 2)
+    assert round(tot["net_if_sold"], 2) == round(86.97 * 2, 2)
 
 
 def test_linha_de_sync_nao_tem_pnl():
@@ -76,7 +76,7 @@ def test_pnl_agrega_so_o_que_tem_custo():
     """Misto: o item de sync nao pode inflar o lucro do item comprado."""
     r = portfolio.evaluate_portfolio([SYNC, COMPRADO], _preco)
     tot = r["totals"]
-    # comprado: net 86.96 - custo 60. O de sync fica fora do P&L.
+    # comprado: net 86.97 - custo 60. O de sync fica fora do P&L.
     assert round(tot["pnl"], 2) == round(NET - 60.0, 2)
     assert tot["cost"] == 60.0
     assert tot["unknown_cost"] == 1

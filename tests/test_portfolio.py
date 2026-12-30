@@ -15,14 +15,14 @@ def test_net_proceeds_and_break_even():
 def test_position_pnl_pct_is_0_100():
     """pnl_pct retorna 0-100, nao fracao."""
     d = portfolio.position_pnl(cost=100.0, current_price=150.0)
-    assert d["pnl_pct"] == pytest.approx(30.43, abs=0.01)
+    assert d["pnl_pct"] == pytest.approx(30.44, abs=0.001)
 
 
 def test_evaluate_portfolio_pnl_pct_is_0_100():
     """totals.pnl_pct retorna 0-100, nao fracao."""
     positions = [{"name": "AK", "cost": 100.0, "quantity": 1}]
     res = portfolio.evaluate_portfolio(positions, lambda n: 150.0)
-    assert res["totals"]["pnl_pct"] == pytest.approx(30.43, abs=0.01)
+    assert res["totals"]["pnl_pct"] == pytest.approx(30.44, abs=0.001)
 
 
 def test_position_que_PARECE_lucro_mas_e_prejuizo():
@@ -36,9 +36,9 @@ def test_position_que_PARECE_lucro_mas_e_prejuizo():
 
 
 def test_position_lucro_real():
-    # paguei 100, vale 150 -> recebo 130.43 -> +30.43 de fato
+    # paguei 100, vale 150 -> recebo 130.44 (a Steam arredonda cada taxa para baixo) -> +30.44 de fato
     d = portfolio.position_pnl(cost=100.0, current_price=150.0)
-    assert d["pnl"] == pytest.approx(30.43, abs=0.01)
+    assert d["pnl"] == pytest.approx(30.44, abs=0.001)
     assert d["status"] == "profit"
 
 
@@ -61,6 +61,22 @@ def test_evaluate_portfolio_totais_e_sem_preco():
     assert by["SemPreco"]["pnl"] is None
     # totais ignoram o item sem preco
     assert res["totals"]["cost"] == pytest.approx(800.0)
-    # AK: net 130.43 (+30.43) ; AWP: net 700.0 (even)
-    assert res["totals"]["net_if_sold"] == pytest.approx(130.43 + 700.0, abs=0.02)
-    assert res["totals"]["pnl"] == pytest.approx(30.43, abs=0.02)
+    # AK: net 130.44 (+30.44) ; AWP: net 700.0 (even)
+    assert res["totals"]["net_if_sold"] == pytest.approx(130.44 + 700.0, abs=0.001)
+    assert res["totals"]["pnl"] == pytest.approx(30.44, abs=0.001)
+
+
+@pytest.mark.parametrize("preco,vendedor", [
+    (0.02, 0.0), (0.03, 0.01), (0.05, 0.03), (0.10, 0.08), (0.22, 0.19), (1.47, 1.29),
+    (10.0, 8.70), (11.5, 10.0), (21.34, 18.57), (22.67, 19.72)])
+def test_recebe_segue_o_arredondamento_da_steam(preco, vendedor):
+    """Exemplos publicados por virtwave.com, steamstat.io e csrated.com (30/12)."""
+    assert portfolio.recebe(preco) == vendedor
+
+
+def test_recebe_e_o_maior_valor_que_cabe_no_preco():
+    def comprador(r):
+        return r + max(1, r // 20) + max(1, r // 10)
+    for total in list(range(3, 3000)) + [99_999, 1_234_567]:
+        r = round(portfolio.recebe(total / 100) * 100)
+        assert comprador(r) <= total < comprador(r + 1), total

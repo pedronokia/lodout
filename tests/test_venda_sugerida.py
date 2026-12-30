@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from lodout import portfolio
 from lodout.public_site import encomenda, i18n
 from tests.test_account_routes import _csrf_token, _login, client  # noqa: F401
 
@@ -15,7 +16,7 @@ def _v(preco, precos, pago=None):
 def test_preco_abaixo_do_tipico_sugere_o_tipico():
     s = _v(8.0, [10.0] * 20)
     assert s["valor"] == 10.0 and s["motivo"] == "tipico" and s["acima_de_hoje"]
-    assert s["recebe_fmt"] == "R$ 8,69" and s["copiar"] == "10,00"
+    assert s["recebe_fmt"] == "R$ 8,70" and s["copiar"] == "10,00"
     assert "pode demorar ou não vender. Não é previsão." in encomenda.explicacao_venda(s)
 
 
@@ -27,20 +28,20 @@ def test_preco_ja_no_tipico_sugere_o_de_hoje():
 def test_sobe_ate_o_empate_se_o_item_chegou_la():
     s = _v(8.0, [10.0] * 19 + [12.0], pago=10.0)
     assert s["motivo"] == "empate" and s["valor"] == 11.5
-    assert encomenda.liquido(s["valor"]) >= 10.0 and s["perda_fmt"] is None
+    assert portfolio.recebe(s["valor"]) >= 10.0 and s["perda_fmt"] is None
 
 
 def test_empate_fora_de_alcance_mostra_a_perda():
     """Pagou 100 num item de 10: não manda anunciar por 115 como se vendesse."""
     s = _v(8.0, [10.0] * 20, pago=100.0)
-    assert s["valor"] == 10.0 and s["perda_fmt"] == "R$ 91,31" and s["empate_fmt"] == "R$ 115,00"
+    assert s["valor"] == 10.0 and s["perda_fmt"] == "R$ 91,30" and s["empate_fmt"] == "R$ 115,00"
     assert "você perde" in encomenda.explicacao_venda(s)
 
 
 @pytest.mark.parametrize("pago", [0.01, 0.03, 0.17, 1.95, 12.5, 333.33])
 def test_empate_cobre_o_pago_ate_nos_centavos(pago):
     s = _v(pago, [pago] * 19 + [pago * 2 + 1], pago=pago)
-    assert encomenda.liquido(s["valor"]) >= pago - 0.005
+    assert portfolio.recebe(s["valor"]) >= pago - 0.005
 
 
 def test_sem_historico_ou_sem_preco_nao_inventa():
@@ -188,7 +189,7 @@ def test_de_graca_fora_do_drop_mostra_tambem_o_tipico():
     texto = encomenda.explicacao_venda(s)
     assert "drop" not in texto and "típico" not in texto and texto.endswith("Não é previsão.")
     espera = encomenda.explicacao_esperar(s).replace("\u00a0", " ")
-    assert "Você recebe R$ 8,69" in espera and "pode demorar ou não vender" in espera
+    assert "Você recebe R$ 8,70" in espera and "pode demorar ou não vender" in espera
 
 
 def test_sem_segunda_opcao_quando_nao_ha_o_que_esperar():
@@ -198,3 +199,62 @@ def test_sem_segunda_opcao_quando_nao_ha_o_que_esperar():
     assert _v(8.0, [10.0] * 20)["esperar"] is None            # sem valor pago
     assert "drop" not in encomenda.explicacao_venda(
         encomenda.sugestao_venda(8.0, [10.0] * 20, 5.0, cai_no_drop=True))
+
+
+# 30/12 (print do usuário): preço de outro dia não é "hoje", e o centavo é um só.
+@pytest.mark.parametrize("preco,pago,trecho", [
+    (8.0, 0.0, "É o preço de 28/12, o último que temos."),
+    (8.0, None, "o de 28/12 está abaixo"),
+    (12.0, None, "O preço de 28/12 já está no típico")])
+def test_preco_de_outro_dia_diz_a_data(preco, pago, trecho):
+    s = _v(preco, [10.0] * 20, pago)
+    texto = encomenda.explicacao_venda(s, "28/12")
+    assert trecho in texto and "hoje" not in texto and "Confira o preço na Steam" in texto
+    assert "28/12" not in encomenda.explicacao_venda(s)
+
+
+def test_dia_do_preco_so_quando_nao_e_hoje(monkeypatch):
+    from lodout.public_site import account
+    agora = 1798595919.0                       # 30/12/2026, 01h58 em UTC = 29/12 em Brasília
+    monkeypatch.setattr(account.time, "time", lambda: agora)
+    assert account._dia_do_preco(agora - 3600) is None
+    assert account._dia_do_preco(agora - 27 * 3600) == "28/12"
+    assert account._dia_do_preco(None) is None
+    token = i18n.usar_idioma("en")
+    try:
+        assert account._dia_do_preco(agora - 27 * 3600) == "Dec 28"
+    finally:
+        i18n.voltar_idioma(token)
+
+
+def test_conta_usa_a_hora_do_preco_do_item_e_nao_a_da_coleta(monkeypatch):
+    from lodout.public_site import account
+    monkeypatch.setattr(account.scan_store, "load_last_scan", lambda: {"ts": 2000.0, "results": [
+        {"name": "A", "price": 1.0, "coletado_em": 1000.0}, {"name": "B", "price": 2.0}]})
+    preco = account._preco_do_dia([{"name": "A"}, {"name": "B"}])
+    assert (preco("A"), preco("B")) == (1.0, 2.0)
+    assert (preco.data("A"), preco.data("B")) == (1000.0, 2000.0)
+
+
+def test_painel_com_preco_antigo_e_lucro_igual_ao_texto(client, monkeypatch):  # noqa: F811
+    import time as _t
+    from lodout.public_site import account
+
+    class Antigo(_Preco):
+        def __call__(self, nome):
+            return 1.47
+
+        def data(self, nome):
+            return _t.time() - 3 * 86400
+    monkeypatch.setattr(account, "_preco_do_dia", lambda pos: Antigo())
+    monkeypatch.setattr(account, "_precos_da_venda", lambda nome: [1.14] * 20)
+    _login(client, monkeypatch)
+    token = _csrf_token(client)
+    client.post("/conta/posicoes", data={"name": "Caixa X", "cost": "2", "quantity": "1", "csrf_token": token})
+    d = json.loads(client.post("/conta/posicoes/Caixa X/custo", data={"cost": "0", "csrf_token": token},
+                               headers={"Accept": "application/json"}).data)
+    assert d["lucro_fmt"].replace("\u00a0", " ").endswith("1,29")
+    texto = d["venda"]["texto"].replace("\u00a0", " ")
+    assert "R$ 1,29" in texto and "o último que temos" in texto and "hoje" not in texto
+    pagina = client.get("/conta").get_data(as_text=True)
+    assert "data-preco-dia=" in pagina and 'data-antigo="Preço de "' in pagina

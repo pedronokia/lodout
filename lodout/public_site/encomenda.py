@@ -215,15 +215,15 @@ def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
         motivo = "tipico" if valor > preco + 0.005 else "hoje"
     custo = _numero(pago)
     empate = perda = None
-    if custo is not None and liquido(valor) < custo - 0.005:
+    if custo is not None and portfolio.recebe(valor) < custo - 0.005:
         empate = math.ceil(portfolio.break_even_price(custo) * 100 - 1e-6) / 100
-        while liquido(empate) < custo - 0.005:
+        while portfolio.recebe(empate) < custo - 0.005:
             empate = round(empate + 0.01, 2)
         if empate <= max(precos):
             valor, motivo = empate, "empate"
         else:
-            perda = round(custo - liquido(valor), 2)
-    recebe = liquido(valor)
+            perda = round(custo - portfolio.recebe(valor), 2)
+    recebe = portfolio.recebe(valor)
     if recebe <= 0:
         return None
     dolar = (cotacoes.ler().get("USD") or {}).get("brl")
@@ -232,7 +232,7 @@ def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
     if gratis and not cai_no_drop and mediana and mediana > valor + 0.005 and not (teto and mediana > teto):
         esperar = {"valor": mediana, "valor_fmt": fmt.reais(mediana),
                    "copiar": f"{mediana:.2f}".replace(".", ","),
-                   "recebe_fmt": fmt.reais(liquido(mediana))}
+                   "recebe_fmt": fmt.reais(portfolio.recebe(mediana))}
     return {
         "valor": valor,
         "valor_fmt": fmt.reais(valor),
@@ -249,16 +249,23 @@ def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
     }
 
 
-def explicacao_venda(s: dict) -> str:
-    """O porquê do valor de venda, em frases curtas, na língua da visita."""
+def explicacao_venda(s: dict, dia: "str | None" = None) -> str:
+    """O porquê do valor de venda, em frases curtas, na língua da visita.
+    `dia` ("28/12") quando o preço guardado não é de hoje: aí não se diz "hoje"."""
     def v(texto: str) -> str:
         return texto.replace(" ", "\u00a0")
     recebe = v(s["recebe_fmt"])
     frases = [{
-        "tipico": i18n.t("Preço típico de 30 dias; hoje está abaixo. Você recebe {recebe}.", recebe=recebe),
-        "hoje": i18n.t("O preço de hoje já está no típico de 30 dias ou acima. Você recebe {recebe}.", recebe=recebe),
+        "tipico": (i18n.t("Preço típico de 30 dias; o de {dia} está abaixo. Você recebe {recebe}.", dia=dia, recebe=recebe)
+                   if dia else
+                   i18n.t("Preço típico de 30 dias; hoje está abaixo. Você recebe {recebe}.", recebe=recebe)),
+        "hoje": (i18n.t("O preço de {dia} já está no típico de 30 dias ou acima. Você recebe {recebe}.", dia=dia, recebe=recebe)
+                 if dia else
+                 i18n.t("O preço de hoje já está no típico de 30 dias ou acima. Você recebe {recebe}.", recebe=recebe)),
         "empate": i18n.t("O menor preço que cobre o que você pagou e a taxa. O item chegou a ele nos últimos 30 dias."),
-        "gratis": i18n.t("É o preço de hoje. Veio de graça: o que sobra da taxa é seu, {recebe}.", recebe=recebe),
+        "gratis": (i18n.t("É o preço de {dia}, o último que temos. Veio de graça: o que sobra da taxa é seu, {recebe}.",
+                          dia=dia, recebe=recebe) if dia else
+                   i18n.t("É o preço de hoje. Veio de graça: o que sobra da taxa é seu, {recebe}.", recebe=recebe)),
     }[s["motivo"]]]
     if s["cai_no_drop"]:
         frases.append(i18n.t("Ainda cai no drop semanal."))
@@ -269,6 +276,8 @@ def explicacao_venda(s: dict) -> str:
                              perda=v(s["perda_fmt"]), empate=v(s["empate_fmt"])))
     if s["acima_do_teto"]:
         frases.append(i18n.t("A Steam não aceita anúncio acima de cerca de US$ 1.800."))
+    if dia:
+        frases.append(i18n.t("Confira o preço na Steam antes de anunciar."))
     frases.append(i18n.t("Os anúncios mais baratos vendem antes: pode demorar ou não vender. Não é previsão.")
                   if s["acima_de_hoje"] else i18n.t("Não é previsão."))
     return " ".join(frases)

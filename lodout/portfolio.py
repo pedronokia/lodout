@@ -16,6 +16,21 @@ def net_proceeds(price: float, fee_rate: float = STEAM_FEE) -> float:
     return price / (1.0 + fee_rate)
 
 
+def recebe(price: float) -> float:
+    """Quanto cai na carteira ao vender 1 unidade por `price`, no centavo.
+
+    Regra da Steam: 5% e 10% do que o VENDEDOR recebe, cada taxa arredondada
+    para baixo e com mínimo de 1 centavo; o vendedor fica com o maior valor que
+    cabe no preço. Lida em 30/12 numa cópia do `economy_common.js` da Steam
+    (gist mozeek/a4904bd3, com teste de 0 a 100.000 centavos) e igual em
+    steamstat.io, virtwave.com, nanocalcs.com e csrated.com."""
+    total = round(price * 100)
+    r = int(total / (1.0 + STEAM_FEE)) + 2
+    while r > 0 and r + max(1, r // 20) + max(1, r // 10) > total:
+        r -= 1
+    return r / 100
+
+
 def break_even_price(cost: float, fee_rate: float = STEAM_FEE) -> float:
     """Preco de LISTAGEM necessario pra receber de volta o que custou."""
     return cost * (1.0 + fee_rate)
@@ -39,7 +54,8 @@ def position_pnl(cost: float, current_price: float, quantity: int = 1,
     valer); 'net_if_sold' e' o que voce realmente recebe; 'pnl' e' a verdade."""
     cost_total = cost * quantity
     market = current_price * quantity
-    net = net_proceeds(current_price, fee_rate) * quantity
+    unidade = recebe(current_price) if fee_rate == STEAM_FEE else net_proceeds(current_price, fee_rate)
+    net = unidade * quantity
     pnl = net - cost_total
     if pnl > 0.005:
         status = "profit"
