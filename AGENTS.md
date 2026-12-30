@@ -1047,7 +1047,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   manter; eu tô falando dos detalhes"; "eu quero o melhor que tem").** Aba, favoritos e app:
   mesmo monograma "do", em metal com as cores Fade (não dourado). Sai de
   `scripts/gerar_icone_relevo.py` (numpy, só para gerar); 16 a 48 px têm versão própria, mais
-  clara. Fundo preto liso (`FUNDO`), sem névoa nem brilho: o arroxeado ele não quis. Não gostou de outro símbolo nem de só trocar a cor. A palavra do topo segue branca.
+  clara. Fundo preto liso (`FUNDO`), sem névoa nem brilho: o arroxeado ele não quis. Não gostou de outro símbolo nem de só trocar a cor. A logo do topo e do
+  rodapé também (`_logo_relevo.html`: letras em branco polido, "do" em Fade, gancho dourado no
+  "t"); `_logo_svg.html`, branca e chapada, segue só no cartão de compartilhamento.
 - **Selos de metal na conta (30/12, pedido do usuário: "olha a medalha que tu fez").** Seção
   "61." do `style.css`: moeda de ouro no anúncio, prata na quantidade e em "Fora", aro da cor da
   nota na nota (`currentColor`, sem cor nova).

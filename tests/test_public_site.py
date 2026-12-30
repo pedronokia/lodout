@@ -1673,26 +1673,25 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     cabeçalho, à esquerda. 14/12 (logo nova aprovada pelo usuário): a
     palavra "lodout" em minúsculas, TODA BRANCA, com o "d" e o "o" ligados
     por um traço contínuo, sem dourado e sem etiqueta. A logo leva à página
-    inicial, por isso o menu do topo não tem mais "Início"."""
+    inicial, por isso o menu do topo não tem mais "Início". 30/12 (pedido do
+    usuário): o mesmo desenho em alto-relevo, com o "do" nas cores do ícone;
+    vira imagem, e o nome fica no `aria-label` do link."""
     _salva_scan(tmp_path, monkeypatch, [])
     body = client.get("/").data.decode("utf-8")
     cabecalho = body.split('<header class="topo', 1)[1].split("</header>", 1)[0]
     rodape = body.split('class="rodape-marca-nome"', 1)[1].split("</a>", 1)[0]
     assert 'class="logo logo-topo" href="/"' in cabecalho
-    assert 'viewBox="-1 -45 537 146"' in cabecalho
     # A marca vem antes da navegação, e a navegação não repete o "Início".
     assert cabecalho.index('class="logo logo-topo"') < cabecalho.index('class="nav-principal"')
     nav = cabecalho.split('class="nav-principal"', 1)[1].split("</nav>", 1)[0]
     assert ">Início</a>" not in nav and 'href="/"' not in nav
     assert "lodout-ouro-metal" not in body and 'class="defs-marca"' not in body
     for marca in (cabecalho, rodape):
-        assert 'fill="#FFFFFF"' in marca and 'stroke="#FFFFFF"' in marca
-        assert "#07090D" not in marca and "#F5C318" not in marca
-    assert '<svg' in rodape and 'viewBox="-1 -45 537 146"' in rodape
-    assert 'aria-label="Lodout"' in rodape
-    assert '<text' not in rodape          # geometria, sem fonte
-    assert '™' not in rodape and 'TM' not in rodape
-    assert 'stroke="#3B82F6"' not in rodape   # anel antigo saiu
+        assert 'class="logo-relevo" src="/static/logo-relevo-64.webp?v=' in marca
+        assert 'logo-relevo-96.webp' in marca and 'width="118" height="32"' in marca
+        assert 'aria-label="Lodout — página inicial"' in marca
+    for alto in (64, 96):
+        assert client.get(f"/static/logo-relevo-{alto}.webp").mimetype == "image/webp"
     assert 'class="rodape-marca-logo"' in rodape
     assert 'class="logo-icone"' not in body          # símbolo antigo saiu
     assert 'class="logo-aspas"' not in body          # aspas antigas saíram

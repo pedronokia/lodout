@@ -1,4 +1,4 @@
-"""Ícone da aba, dos favoritos e do app em alto-relevo, acabamento "Fade".
+"""Ícone da aba, do app e logo do topo em alto-relevo, acabamento "Fade".
 
 Uso: python scripts/gerar_icone_relevo.py   (precisa de numpy e Pillow)
 
@@ -7,8 +7,8 @@ de `gerar_marca_svg.py`) e caprichar no acabamento, em alto-relevo. A forma
 vem das mesmas medidas (`S`, `D`, `ASC`, `CY`, raio 39); a altura sai da
 distância exata até o traço, sem filtro de imagem, e por isso o reflexo não
 tem degraus. Gera `favicon-16/32/48.png`, `favicon.ico`,
-`apple-touch-icon.png`, `icon-192.png` e `icon-512.png`. A palavra "lodout"
-do topo e as medalhas não mudam.
+`apple-touch-icon.png`, `icon-192.png`, `icon-512.png` e a logo do topo e do
+rodapé (`logo-relevo-64/96.webp`). As medalhas não mudam.
 """
 from __future__ import annotations
 
@@ -187,6 +187,73 @@ def aplicativo(lado: int) -> Image.Image:
     return icone(lado, largura=70, aro=0, canto=0).convert("RGB")
 
 
+def palavra() -> Image.Image:
+    """A logo do topo: letras em branco polido e o "do" igual ao ícone.
+
+    Mesmas medidas de `gerar_marca_svg._palavra`, em 6 px por unidade."""
+    k, alto, larg = 6, 100 - marca.ASC + 2, 537
+    v, u = np.mgrid[0:alto * k, 0:larg * k] / k + .5 / k
+    u, v = u - 1, v + marca.ASC - 1
+    s, raio, vao = marca.S, marca.R, marca.ESPACO
+
+    def ret(x0, y0, x1, y1):
+        return np.minimum(np.minimum(u - x0, x1 - u), np.minimum(v - y0, y1 - v))
+
+    x = 0.
+    letra_l = ret(x, marca.ASC, x + s, 100)
+    x += s + vao
+    letra_o = MEIO - np.abs(np.hypot(u - x - 50, v - 50) - raio)
+    x += 100 + vao
+    partes, nova, visivel = _partes(u - x, v)
+    p = np.clip((u - x) / (100 + marca.D), 0, 1)
+    x += 100 + marca.D + vao
+    cu = x + 50
+    curva = np.where(v < 50, np.abs(u - cu), np.hypot(u - cu, v - 50))
+    letra_u = np.maximum(np.minimum(MEIO - np.abs(curva - raio), v),
+                         ret(cu + 50 - s, 0, cu + 50, 100))
+    x += 100 + vao
+    tx, rt = x + s / 2, 28.
+    base_t = 100 - s / 2 - rt
+    canto = np.abs(np.hypot(u - tx - rt, v - base_t) - rt)
+    eixo = np.where(v < base_t, np.where(u < tx + rt, np.abs(u - tx), 99.),
+                    np.where(u < tx + rt, canto, np.abs(v - 100 + s / 2)))
+    letra_t = np.minimum(np.minimum(MEIO - eixo, v - marca.TOPO_T), tx + rt + 12 - u)
+    gx0, gx1 = x + s + 4, tx + rt + 12
+    gy1 = s * .92
+    corte = ((u - gx0) * gy1 - (gy1 - v) * 12) / np.hypot(gy1, 12)
+    gancho = np.minimum(np.minimum(corte, gx1 - u), np.minimum(v, gy1 - v))
+
+    pontos = [q for q, _ in FADE]
+    cores = np.array([_linear(c) for _, c in FADE])
+    fade = np.dstack([np.interp(p, pontos, cores[:, i]) for i in range(3)]) * 1.3 + .02
+    branco = np.ones((*u.shape, 3)) * _linear("#F4F6FA") * 1.55
+    ouro = np.ones((*u.shape, 3)) * _linear(marca.OURO) * 1.35
+    masc = lambda d: np.clip(d * k + .5, 0, 1)
+    img, alfa = np.zeros((*u.shape, 3)), np.zeros(u.shape)
+
+    def poe(d, base, raio_, m=None, cima=None):
+        nonlocal img, alfa
+        m = masc(d) if m is None else m
+        cor = _relevo(d, raio_, base, 1 / k)
+        if cima is not None:
+            som = np.roll(_borra(cima, 1.8 * k), (int(.9 * k), int(.6 * k)), (0, 1))
+            cor *= 1 - .70 * np.clip(som * 1.25, 0, 1)[..., None]
+        img = img * (1 - m[..., None]) + cor * m[..., None]
+        alfa = np.maximum(alfa, m)
+
+    for d in (letra_l, letra_o, letra_u, letra_t):
+        poe(d, branco, MEIO * .97)
+    poe(gancho, ouro, gy1 / 2 * .8)
+    m_haste, m_nova = masc(partes[1]), masc(nova)
+    poe(partes[0], fade, MEIO * .97, cima=np.maximum(m_haste, m_nova))
+    poe(partes[1], fade, MEIO * .97, cima=m_nova)
+    poe(partes[2], fade, MEIO * .97, m=masc(partes[2]) * visivel)
+    img = img / np.maximum(alfa, 1e-3)[..., None]
+    img = np.where(img > .75, .75 + (1 - np.exp(-(img - .75) * 2.2)) * .25, np.clip(img, 0, None))
+    rgba = np.dstack([np.clip(img, 0, 1) ** (1 / 2.2), alfa]) * 255
+    return Image.fromarray(rgba.round().astype(np.uint8), "RGBA")
+
+
 def main() -> None:
     with ProcessPoolExecutor(4) as fila:
         abas = dict(zip((16, 32, 48), fila.map(aba, (16, 32, 48))))
@@ -198,6 +265,11 @@ def main() -> None:
                   append_images=[abas[16], abas[32]])
     for nome, img in zip(("apple-touch-icon", "icon-192", "icon-512"), apps):
         img.save(STATIC / f"{nome}.png", optimize=True)
+    logo = palavra()
+    for alto in (64, 96):
+        logo.resize((round(logo.width * alto / logo.height), alto),
+                    Image.Resampling.LANCZOS).save(
+            STATIC / f"logo-relevo-{alto}.webp", quality=92, method=6)
     print("ícones em relevo gerados em", STATIC)
 
 

@@ -40784,3 +40784,17 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
   & .conta-tile-nota { top: 6px; right: 6px; }
   & .conta-insp-nota .conta-tile-nota { position: static; }
 }
+
+/* 62. Logo em alto-relevo no topo e no rodapé (30/12, pedido do usuário). Um
+   pouco maior que a chapada (21 e 18 px), para o relevo aparecer. */
+html body {
+  & .logo-relevo { display: block; width: auto; height: 26px; }
+  & footer.rodape .logo-relevo { height: 34px; }
+  /* De 641 a 760 px o menu inteiro divide a linha com a conta. */
+  @media screen and (max-width: 760px) {
+    & header.topo .logo-relevo { height: 19px; }
+  }
+  @media screen and (max-width: 640px) {
+    & header.topo .logo-relevo { height: 22px; }
+  }
+}
