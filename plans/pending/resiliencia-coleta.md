@@ -865,3 +865,24 @@ em 2 itens cada. Runs 52645917780 e 52647515915.
 (276 com preço, 276 de 276 com encomendas, 1 chamada em lote, 5 créditos nossos); sem reserva inteira. A nossa fonte
 seguia parada desde 28/12 22h15 UTC na sonda das 12h44: sem dado nosso do dia, não há o que comparar, e o modo
 `steamdata-escala` não foi gasto. Anúncios deles contra o nosso catálogo (60 itens): mediana 1,0, 59 a ±25%.
+
+### 5.4 — Nota estável com dias recentes (30/12, só leitura, run 52806171934)
+
+24 a 27/12, 219 a 250 itens por dia, contra as regras de hoje com o histórico até a véspera:
+
+| Versão | Erro médio | Mais de 10 pontos | Top 20 em comum | Salto de um dia: média / mais de 10 |
+|---|---|---|---|---|
+| atual, histórico 3 dias atrás | 9,8 | 32% | 12,5 | 8,8 / 33% |
+| atual, histórico 6 dias atrás | 12,9 | 41% | 9,8 | 8,5 / 31% |
+| as três correções, 3 dias atrás | 7,2 | 28% | 14,0 | 8,0 / 33% |
+| as três + histórico a cada 2 dias | 6,8 | 27% | 13,5 | 7,9 / 34% |
+| histórico em dia (referência) | 0 | 0 | 20 | 7,1 / 30% |
+
+- Critério atendido: com as correções a nota fica mais perto da certa. Mas quase não fica mais calma: os
+  saltos grandes seguem em ~1 de cada 3 itens.
+- Limites: 4 dias de feriado; "mais perto" é do histórico em dia, não prova que a nota acerta o preço; o histórico
+  de 26 e 27/12 pode não chegar à véspera em todos os itens.
+- Não ligar agora: a fonte do histórico está parada desde 28/12, e a leitura de 31/12 ainda usa a régua atual.
+  Rever com o usuário depois dela e com a fonte de volta.
+- Coletas de 25 a 30/12: nenhuma completa (267, 274 sem fila, 254, 260, 158, 263, 273 de 288). Créditos: 20.000.
+- Cuidado: o SSH que estoura 35 min deixa o `python -` rodando no container (home a 6,5 s em 30/12).
