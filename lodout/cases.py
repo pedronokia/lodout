@@ -1210,6 +1210,27 @@ def entrada_no_jogo(nome: str) -> "str | None":
     return _ENTRADA.get(nome)
 
 
+# Coleções de skins do drop semanal: Ascent, Boreal e Radiant (notas da Valve de
+# 31/03/2025), Achroma e Harlequin (21/01/2026). Lista de 124 skins conferida em
+# 30/12 em betrefs.gg/cs2-drop-pool (que lê as notas da Valve), tradeit.gg/blog,
+# wiki.csdrop.com, expcarry.com e shattered.io. A Valve não publica a lista das
+# caixas. Lista escrita aqui de propósito: o nome interno fica nos arquivos do
+# jogo mesmo que a coleção saia do drop.
+_COLECOES_DO_DROP = {"set_timed_drops_cool", "set_timed_drops_neutral", "set_timed_drops_warm",
+                     "set_timed_drops_achroma", "set_timed_drops_exuberant"}
+
+
+def cai_no_drop(nome: str) -> bool:
+    """True se o item ainda vem do drop semanal. False também para o que não
+    sabemos: quem mostra não deve afirmar que ele "não cai mais"."""
+    from lodout import tradeup_base
+    if entrada_no_jogo(nome) == "drop":
+        return True
+    if nome.startswith(("StatTrak", "Souvenir", "\u2605")):
+        return False
+    return bool(_COLECOES_DO_DROP & set((tradeup_base.skin(nome) or {}).get("colecoes") or ()))
+
+
 def _container_status_dict(container_name: str, meta: dict,
                            as_of: float | None = None) -> dict:
     """Constroi o dict de retorno de case_status a partir do meta do container.

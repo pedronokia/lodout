@@ -17,7 +17,7 @@ from flask import (
     send_file, session, url_for,
 )
 
-from lodout import _paths, portfolio, precos_lojas, scan_store
+from lodout import _paths, cases, portfolio, precos_lojas, scan_store
 from lodout.localization import localize_name as _localize_name_pt
 from lodout.public_site.i18n import nome_item as localize_name
 from lodout.prices import PriceCache
@@ -173,8 +173,12 @@ def _venda_sugerida(row: dict) -> "dict | None":
     if row.get("price") is None:
         return None
     s = encomenda.sugestao_venda(row["price"], _precos_da_venda(row["name"]),
-                                 row.get("cost") if row.get("has_cost") else None)
-    return dict(s, texto=encomenda.explicacao_venda(s)) if s else None
+                                 row.get("cost") if row.get("has_cost") else None,
+                                 cai_no_drop=cases.cai_no_drop(row["name"]))
+    if not s:
+        return None
+    esperar = s["esperar"] and dict(s["esperar"], texto=encomenda.explicacao_esperar(s))
+    return dict(s, texto=encomenda.explicacao_venda(s), esperar=esperar)
 
 
 def _formatar_linhas(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO) -> dict:
@@ -1014,7 +1018,7 @@ def editar_custo(name: str):
             "totais": totais,
             "empate_fmt": row.get("empate_fmt"),
             "alvo_fmt": row.get("alvo_fmt"),
-            "venda": {k: row["venda"][k] for k in ("valor_fmt", "copiar", "texto")} if row.get("venda") else None,
+            "venda": {k: row["venda"][k] for k in ("valor_fmt", "copiar", "texto", "esperar")} if row.get("venda") else None,
             "lucro_fmt": row.get("pnl_fmt") if pnl is not None else None,
             "lucro_pct_fmt": row.get("pnl_pct_fmt") or "",
             "empate": round(row["empate"], 4) if row.get("empate") else None,

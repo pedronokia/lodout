@@ -258,6 +258,15 @@
             <button type="button" class="conta-insp-copiar" data-insp-copiar="venda" title="{{ t('Copiar: na Steam, cole em “O comprador paga”') }}">{{ t('Copiar') }}</button>
           </div>
           <p class="conta-insp-venda-texto" data-insp-venda-texto data-sem-historico="{{ t('Histórico curto demais para sugerir um valor.') }}" data-sem-preco="{{ t('O Lodout ainda não tem o preço deste item') }}"></p>
+          {#- 30/12: item de graça que não vem do drop semanal; a pessoa escolhe. -#}
+          <div class="conta-insp-esperar" data-insp-esperar hidden>
+            <div class="conta-insp-venda-topo">
+              <span class="conta-insp-meta-rotulo">{{ t('Se preferir esperar') }}</span>
+              <strong class="conta-insp-venda-val" data-insp-esperar-val></strong>
+              <button type="button" class="conta-insp-copiar" data-insp-copiar="esperar" title="{{ t('Copiar: na Steam, cole em “O comprador paga”') }}">{{ t('Copiar') }}</button>
+            </div>
+            <p class="conta-insp-venda-texto" data-insp-esperar-texto></p>
+          </div>
         </div>
         {% if loja_que_compra %}
         {#- 29/12 (pedido do usuário): loja afiliada que compra a skin na hora. -#}
@@ -307,7 +316,7 @@
       </thead>
       <tbody role="rowgroup">
         {% for row in avaliacao.rows %}
-        <tr role="row" data-conta-idx="{{ loop.index0 }}" class="linha-posicao{{ ' linha-sem-custo' if not row.has_cost else '' }}{{ ' linha-lote' if row.lotes_total and row.lotes_total > 1 else '' }}{{ ' linha-fora' if row.fora_desde else '' }}" data-busca="{{ (row.name_fmt ~ ' ' ~ row.name ~ ' ' ~ row.busca_extra)|lower }}" data-item="{{ row.name }}" data-qtd="{{ row.quantity or 1 }}" data-valor="{{ '%.4f'|format((row.price or 0) * (row.quantity or 1)) }}" data-lucro="{{ '%.4f'|format(row.pnl) if row.has_cost and row.pnl is not none else '' }}" data-empate="{{ '%.4f'|format(row.empate) if row.empate else '' }}" data-meta-atingida="{{ '1' if row.atingiu_meta else '0' }}" data-gratis="{{ '1' if row.gratis else '0' }}" data-venda="{{ row.venda.valor_fmt if row.venda else '' }}" data-venda-copiar="{{ row.venda.copiar if row.venda else '' }}" data-venda-texto="{{ row.venda.texto if row.venda else '' }}">
+        <tr role="row" data-conta-idx="{{ loop.index0 }}" class="linha-posicao{{ ' linha-sem-custo' if not row.has_cost else '' }}{{ ' linha-lote' if row.lotes_total and row.lotes_total > 1 else '' }}{{ ' linha-fora' if row.fora_desde else '' }}" data-busca="{{ (row.name_fmt ~ ' ' ~ row.name ~ ' ' ~ row.busca_extra)|lower }}" data-item="{{ row.name }}" data-qtd="{{ row.quantity or 1 }}" data-valor="{{ '%.4f'|format((row.price or 0) * (row.quantity or 1)) }}" data-lucro="{{ '%.4f'|format(row.pnl) if row.has_cost and row.pnl is not none else '' }}" data-empate="{{ '%.4f'|format(row.empate) if row.empate else '' }}" data-meta-atingida="{{ '1' if row.atingiu_meta else '0' }}" data-gratis="{{ '1' if row.gratis else '0' }}" data-venda="{{ row.venda.valor_fmt if row.venda else '' }}" data-venda-copiar="{{ row.venda.copiar if row.venda else '' }}" data-venda-texto="{{ row.venda.texto if row.venda else '' }}"{% if row.venda and row.venda.esperar %} data-esperar="{{ row.venda.esperar.valor_fmt }}" data-esperar-copiar="{{ row.venda.esperar.copiar }}" data-esperar-texto="{{ row.venda.esperar.texto }}"{% endif %}>
           <td role="cell" data-label="{{ t('Item') }}">
             <div class="celula-item-conta">
             <span class="icone-item-quadro icone-item-quadro-compacto{{ ' icone-item-quadro-com-imagem' if row.icon_url else '' }}{{ ' ' ~ row.raridade_classe if row.raridade_classe else '' }}" aria-hidden="true"{% if row.raridade_titulo %} title="{{ row.raridade_titulo|trad }}"{% endif %}>

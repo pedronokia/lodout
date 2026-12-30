@@ -40628,5 +40628,8 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   & .conta-insp-gratis-dica { color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.45; }
   & .conta-insp-gratis[hidden], & .conta-insp-gratis:is([hidden], [aria-pressed="true"]) + .conta-insp-gratis-dica { display: none; }
   & .conta-insp-metas[hidden], & tr[data-gratis="1"] .venda-por-bloco { display: none; }
+  & .conta-insp-esperar { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--fio); }
+  & .conta-insp-esperar[hidden] { display: none; }
+  & .conta-insp-esperar :is(.conta-insp-meta-rotulo, .conta-insp-venda-val) { color: var(--text); }
   @media screen and (max-width: 640px) { & .conta-insp-gratis { min-height: 44px; } }
 }

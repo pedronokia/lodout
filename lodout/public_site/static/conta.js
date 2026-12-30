@@ -1127,6 +1127,10 @@
           linha.setAttribute("data-venda", v.valor_fmt || "");
           linha.setAttribute("data-venda-copiar", v.copiar || "");
           linha.setAttribute("data-venda-texto", v.texto || "");
+          var esp = v.esperar || {};
+          linha.setAttribute("data-esperar", esp.valor_fmt || "");
+          linha.setAttribute("data-esperar-copiar", esp.copiar || "");
+          linha.setAttribute("data-esperar-texto", esp.texto || "");
         }
         var confira = linha.querySelector('[data-campo="confira"]');
         if (confira) {
@@ -1669,6 +1673,10 @@
       elVenda.querySelector("[data-insp-copiar]").hidden = !venda;
       txtVenda.textContent = venda ? tr.getAttribute("data-venda-texto")
         : txtVenda.getAttribute(Number(tr.getAttribute("data-valor")) > 0 ? "data-sem-historico" : "data-sem-preco");
+      var esperar = tr.getAttribute("data-esperar") || "";
+      elVenda.querySelector("[data-insp-esperar]").hidden = !esperar;
+      elVenda.querySelector("[data-insp-esperar-val]").textContent = esperar;
+      elVenda.querySelector("[data-insp-esperar-texto]").textContent = tr.getAttribute("data-esperar-texto") || "";
       var tileVenda = tile.querySelector("[data-tile-venda]");
       if (tileVenda) {
         tileVenda.hidden = !venda;
@@ -1856,9 +1864,9 @@
       var qual = btn.getAttribute("data-insp-copiar");
       var alvo = qual === "empate" ? elEmpate : elAlvo;
       var limpo = alvo ? (alvo.textContent || "").replace(/[^0-9,.]/g, "") : "";
-      if (qual === "venda") {
+      if (qual === "venda" || qual === "esperar") {
         var trVenda = idxAtual !== null ? trDoIdx(idxAtual) : null;
-        limpo = trVenda ? trVenda.getAttribute("data-venda-copiar") : "";
+        limpo = trVenda ? trVenda.getAttribute("data-" + qual + "-copiar") : "";
       }
       if (!limpo || !(navigator.clipboard && navigator.clipboard.writeText)) return;
       navigator.clipboard.writeText(limpo).then(function () {

@@ -32,3 +32,18 @@ def test_por_onde_cada_caixa_ainda_entra_no_jogo():
     assert por("Fever Case") == "arsenal"
     assert por("Sealed Dead Hand Terminal") == por("Kilowatt Case") == "drop"
     assert por("Recoil Case") is None and por("Prisma Case") is None
+
+
+def test_o_que_ainda_cai_no_drop_semanal():
+    """Conferido em 30/12 em cinco listas datadas (ver `cases._COLECOES_DO_DROP`)."""
+    from lodout import tradeup_base
+    cai = cases.cai_no_drop
+    for nome in ("Kilowatt Case", "Sealed Genesis Terminal", "AWP | The End (Field-Tested)",
+                 "M4A1-S | Party Animal (Minimal Wear)"):
+        assert cai(nome), nome
+    for nome in ("Fever Case", "Recoil Case", "Clutch Case", "AK-47 | Redline (Field-Tested)",
+                 "\u2605 Karambit | Fade (Factory New)", "Nome Desconhecido", ""):
+        assert not cai(nome), nome
+    import json
+    base = json.loads(tradeup_base._ARQUIVO.read_text(encoding="utf-8"))
+    assert cases._COLECOES_DO_DROP <= set(base["colecoes"])

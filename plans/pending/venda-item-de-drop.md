@@ -41,3 +41,6 @@ Nos anos anteriores muda: caixas do drop, 1 ano guardadas: -41%, +44%, -34% (do 
 antigo); skins do drop, -76% (só um ano medido); outras skins, +48%, +54%, -18%; outras caixas, +19%, +87%, +25%.
 **Leitura:** item que ainda cai no drop, vender logo; item que não cai mais, não há resposta única.
 Limites: poucos itens do drop com histórico, casos sobrepostos, e a lista é a dos itens acompanhados hoje.
+
+**Separação (30/12, preparada com o ok do usuário; publicar espera outro ok):** no que ainda cai no drop,
+só o preço de hoje; no resto, também "Se preferir esperar", com o típico de 30 dias, quando ele está acima.

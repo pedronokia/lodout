@@ -555,7 +555,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Medido (`manutencao-vm` -> `simular-drop`, só leitura, último ano, preço abaixo do típico):
   pelo de hoje vendeu em 30 dias em 70% das vezes; pelo típico, em 12% (caixas) e 13% (skins).
   O inventário não diz o que veio do drop: quem marca é a pessoa. O lucro em reais inclui o
-  item de graça; a porcentagem, só os comprados. Fontes em
+  item de graça; a porcentagem, só os comprados. **Dois casos (30/12, ok do usuário):**
+  o que ainda cai no drop (`cases.cai_no_drop`, lista escrita à mão com a data: confira
+  quando a Valve mudar o drop) mostra só o preço de hoje; o resto mostra também "Se preferir
+  esperar", com o típico de 30 dias, se estiver acima do de hoje. `False` ali inclui o que
+  não sabemos: não escreva "não cai mais". Fontes em
   `plans/pending/venda-item-de-drop.md`.
 - **Encomenda sempre com a taxa (24/12, pedido do usuário: "precisa ser
   vantajoso essa revenda, levando em consideração as taxas da Steam

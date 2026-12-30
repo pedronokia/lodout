@@ -109,7 +109,7 @@ def test_de_graca_sugere_o_preco_de_hoje():
     s = _v(8.0, [10.0] * 20, pago=0.0)
     assert (s["valor"], s["motivo"], s["perda_fmt"]) == (8.0, "gratis", None)
     texto = encomenda.explicacao_venda(s).replace("\u00a0", " ")
-    assert "Veio de graça" in texto and "O típico de 30 dias é R$ 10,00." in texto
+    assert "Veio de graça" in texto and s["esperar"]["valor_fmt"].endswith("10,00")
     assert texto.endswith("Não é previsão.") and "pode demorar" not in texto
 
 
@@ -154,10 +154,13 @@ def test_marcar_e_desmarcar_de_graca_na_conta(client, monkeypatch):  # noqa: F81
     d = salvar(cost="0")
     assert d["gratis"] and d["has_cost"] and d["venda"]["copiar"] == "8,00" and not d["empate_fmt"]
     assert d["totais"]["lucro_sub"] == "de itens que vieram de graça"
+    assert d["venda"]["esperar"]["copiar"] == "10,00"
     pagina = client.get("/conta").get_data(as_text=True)
     assert 'data-gratis="1"' in pagina and 'data-venda="R$ 8,00"' in pagina
+    assert 'data-esperar-copiar="10,00"' in pagina and "data-insp-esperar-val" in pagina
     d = salvar(cost="", limpar="1")
     assert not d["gratis"] and not d["has_cost"] and d["venda"]["copiar"] == "10,00"
+    assert d["venda"]["esperar"] is None
 
 
 def test_item_de_graca_nao_infla_a_porcentagem():
@@ -170,3 +173,28 @@ def test_item_de_graca_nao_infla_a_porcentagem():
     assert t["itens_gratis"] == 1 and t["pnl"] == pytest.approx(10.0, abs=0.02)
     assert t["pnl_pct_comprados"] == pytest.approx(0, abs=0.2)
     assert account._formatar_totais(av)["lucro_sub"].endswith("nos comprados, mais 1 de graça")
+
+
+# 30/12 (ok do usuário): o que ainda cai no drop x o resto.
+def test_de_graca_no_drop_mostra_so_o_preco_de_hoje():
+    s = encomenda.sugestao_venda(8.0, [10.0] * 20, 0.0, cai_no_drop=True)
+    assert s["valor"] == 8.0 and s["esperar"] is None
+    assert "Ainda cai no drop semanal." in encomenda.explicacao_venda(s)
+
+
+def test_de_graca_fora_do_drop_mostra_tambem_o_tipico():
+    s = _v(8.0, [10.0] * 20, 0.0)
+    assert s["valor"] == 8.0 and s["esperar"]["copiar"] == "10,00"
+    texto = encomenda.explicacao_venda(s)
+    assert "drop" not in texto and "típico" not in texto and texto.endswith("Não é previsão.")
+    espera = encomenda.explicacao_esperar(s).replace("\u00a0", " ")
+    assert "Você recebe R$ 8,69" in espera and "pode demorar ou não vender" in espera
+
+
+def test_sem_segunda_opcao_quando_nao_ha_o_que_esperar():
+    assert _v(12.0, [10.0] * 20, 0.0)["esperar"] is None      # já está acima do típico
+    assert _v(8.0, [], 0.0)["esperar"] is None                # histórico curto
+    assert _v(8.0, [10.0] * 20, 5.0)["esperar"] is None       # comprado
+    assert _v(8.0, [10.0] * 20)["esperar"] is None            # sem valor pago
+    assert "drop" not in encomenda.explicacao_venda(
+        encomenda.sugestao_venda(8.0, [10.0] * 20, 5.0, cai_no_drop=True))

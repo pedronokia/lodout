@@ -179,7 +179,7 @@ _MAX_ANUNCIO_USD = 1800   # teto do anúncio na Steam (mesma FAQ, lida em 28/12)
 
 
 def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
-                   pago: "float | None" = None) -> "dict | None":
+                   pago: "float | None" = None, cai_no_drop: bool = False) -> "dict | None":
     """Por quanto anunciar um item da conta (28/12, pedido do usuário: "assim
     como o site me recomenda um preço por encomenda, quero que na aba conta
     ele me recomende um valor para que eu venda").
@@ -200,7 +200,9 @@ def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
     Veio de graça (`pago` = 0; 30/12, pedido do usuário): o preço de hoje, sem
     esperar o típico. Medido com as caixas e skins do drop semanal no último ano
     (`scripts/simular_drop.py`, preço abaixo do típico): pelo de hoje vendeu em
-    30 dias em 70% das vezes; pelo típico, em 12% e 13%, e rendeu menos."""
+    30 dias em 70% das vezes; pelo típico, em 12% e 13%, e rendeu menos.
+    Fora do drop semanal (`cai_no_drop`), esperar já rendeu mais e já rendeu
+    menos, conforme o ano: vai junto o típico (`esperar`), para a pessoa escolher."""
     preco = _numero(preco_hoje)
     gratis = pago is not None and pago == 0
     if preco is None or (len(precos) < MIN_DIAS and not gratis):
@@ -225,6 +227,12 @@ def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
     if recebe <= 0:
         return None
     dolar = (cotacoes.ler().get("USD") or {}).get("brl")
+    teto = _MAX_ANUNCIO_USD * dolar if dolar else None
+    esperar = None
+    if gratis and not cai_no_drop and mediana and mediana > valor + 0.005 and not (teto and mediana > teto):
+        esperar = {"valor": mediana, "valor_fmt": fmt.reais(mediana),
+                   "copiar": f"{mediana:.2f}".replace(".", ","),
+                   "recebe_fmt": fmt.reais(liquido(mediana))}
     return {
         "valor": valor,
         "valor_fmt": fmt.reais(valor),
@@ -235,7 +243,9 @@ def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
         "acima_de_hoje": valor > preco + 0.005,
         "perda_fmt": fmt.reais(perda) if perda else None,
         "empate_fmt": fmt.reais(empate) if perda else None,
-        "acima_do_teto": bool(dolar and valor > _MAX_ANUNCIO_USD * dolar),
+        "acima_do_teto": bool(teto and valor > teto),
+        "cai_no_drop": bool(gratis and cai_no_drop),
+        "esperar": esperar,
     }
 
 
@@ -250,7 +260,9 @@ def explicacao_venda(s: dict) -> str:
         "empate": i18n.t("O menor preço que cobre o que você pagou e a taxa. O item chegou a ele nos últimos 30 dias."),
         "gratis": i18n.t("É o preço de hoje. Veio de graça: o que sobra da taxa é seu, {recebe}.", recebe=recebe),
     }[s["motivo"]]]
-    if s["motivo"] == "gratis" and s["tipico_fmt"]:
+    if s["cai_no_drop"]:
+        frases.append(i18n.t("Ainda cai no drop semanal."))
+    if s["motivo"] == "gratis" and s["tipico_fmt"] and not s["esperar"]:
         frases.append(i18n.t("O típico de 30 dias é {tipico}.", tipico=v(s["tipico_fmt"])))
     if s["perda_fmt"]:
         frases.append(i18n.t("Nesse preço você perde {perda} por unidade. Para empatar seria {empate}, que não apareceu em 30 dias.",
@@ -260,3 +272,9 @@ def explicacao_venda(s: dict) -> str:
     frases.append(i18n.t("Os anúncios mais baratos vendem antes: pode demorar ou não vender. Não é previsão.")
                   if s["acima_de_hoje"] else i18n.t("Não é previsão."))
     return " ".join(frases)
+
+
+def explicacao_esperar(s: dict) -> str:
+    """O outro preço do item de graça fora do drop: o típico de 30 dias."""
+    return i18n.t("Preço típico de 30 dias. Você recebe {recebe}, mas pode demorar ou não vender.",
+                  recebe=s["esperar"]["recebe_fmt"].replace(" ", "\u00a0"))
