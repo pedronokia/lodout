@@ -860,3 +860,8 @@ em 2 itens cada. Runs 52645917780 e 52647515915.
   alta; das 380 visíveis, 54 fracas, 281 neutras, 45 fortes (3 com 85+). O Top 20 mudaria muito.
 - Custo por dia no Scale (US$ 30/mês): 1 lista + 34 lotes de encomendas; histórico item a item.
   O Dev (US$ 10/mês) não tem o lote nem o histórico: 60 mil itens/mês, ~2.000 por dia.
+
+**Leitura diária da reserva, 30/12 (coleta das 12h57 de Brasília).** 273 de 288 itens, todos pela reserva por item
+(276 com preço, 276 de 276 com encomendas, 1 chamada em lote, 5 créditos nossos); sem reserva inteira. A nossa fonte
+seguia parada desde 28/12 22h15 UTC na sonda das 12h44: sem dado nosso do dia, não há o que comparar, e o modo
+`steamdata-escala` não foi gasto. Anúncios deles contra o nosso catálogo (60 itens): mediana 1,0, 59 a ±25%.
