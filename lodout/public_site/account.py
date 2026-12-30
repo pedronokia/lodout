@@ -374,7 +374,7 @@ def _textos_totais(t: dict) -> dict:
         "falta_sub": (i18n.t("valem {valor} hoje", valor=fmt.brl(falta_valor)) if sem and falta_valor else ""),
         "pago": t.get("cost_known_fmt") or fmt.brl(t.get("cost_known")),
         "pago_sub": i18n.tn("em {com} de {n} item", "em {com} de {n} itens", n, com=com),
-        "lucro": fmt.brl(pnl) if pnl is not None else "—",
+        "lucro": ("+" if pnl > 0 else "") + fmt.brl(pnl) if pnl is not None else "—",
         "lucro_sub": lucro_sub,
         "lucro_classe": ("valor-positivo" if pnl and pnl > 0 else
                          "valor-negativo" if pnl and pnl < 0 else

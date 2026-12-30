@@ -143,3 +143,25 @@ def test_favorito_sem_alerta_convida_a_criar(client):
 def test_borda_bloqueada_diz_isso_uma_vez():
     modelo = (RAIZ / "templates" / "conta_recompensas.html").read_text(encoding="utf-8")
     assert modelo.count("{{ t('Bloqueada') }}") == 1
+
+
+def test_cartao_da_conta_nunca_termina_vazio(client):
+    """30/12: a última linha diz o anúncio, a venda, o empate ou o que falta."""
+    import re
+    from lodout.public_site import user_store
+    base = {"quantity": 1, "source": "steam"}
+    user_store.save_user_json(SID, "portfolio", [
+        {**base, "name": "Caixa A", "cost": 10.0, "fora_desde": 1.0, "anunciado": True, "anuncio_preco": 14.5},
+        {**base, "name": "Caixa B", "cost": 10.0},
+        {**base, "name": "Caixa C", "cost": None}])
+    corpo = client.get("/conta").data.decode("utf-8")
+    linhas = [" ".join(re.sub(r"<[^>]+>", " ", x).split())
+              for x in re.findall(r'class="conta-tile-venda"[^>]*>(.*?</strong>)', corpo)]
+    assert linhas == ["Anunciado por R$ 14,50", "Empate R$ 11,50", "Falta quanto pagou"]
+
+
+def test_lucro_positivo_da_conta_leva_o_sinal():
+    from lodout.public_site import account
+    assert account._textos_totais({"pnl": 4.65, "pnl_pct": 3.4})["lucro"].startswith("+R$")
+    assert not account._textos_totais({"pnl": -4.65, "pnl_pct": -3.4})["lucro"].startswith("+")
+    assert account._textos_totais({"pnl": None})["lucro"] == "—"

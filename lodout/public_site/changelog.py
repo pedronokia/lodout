@@ -13,6 +13,7 @@ ENTRADAS = [
         "itens": [
             "Sua conta: o botão “Já anunciei” aparece em todos os itens, e você escolhe quantas unidades anunciou. Antes, era preciso esperar a próxima leitura do inventário. Item sem valor pago também não some mais quando você o marca.",
             "Sua conta: ao marcar uma venda, digite o valor que aparece no histórico da Steam (o que você recebeu). O preço que o comprador pagou é calculado na hora, e o contrário também vale. Se não lembrar por quanto anunciou, deixe em branco.",
+            "Sua conta: todo cartão agora diz o próximo passo do item: por quanto vender, por quanto você anunciou, o preço de empate ou se falta o valor pago. Os botões do painel e os Favoritos ficaram mais fáceis de ler.",
             "Busca em lista: a referência global ficou pequena e no lugar certo. Antes, ela saía grande e cobria o histórico e a nota.",
             "Página do item: as quatro lojas aparecem duas por linha, e o nome da skin sem nota não quebra mais no meio.",
             "Entrar: a página não desmonta mais quando aparece o aviso de idioma no alto.",
@@ -23,6 +24,7 @@ ENTRADAS = [
         "itens_en": [
             "Your account: the “I listed it” button shows on every item, and you choose how many units you listed. Before, you had to wait for the next inventory read. An item without a price paid no longer disappears once you mark it.",
             "Your account: when you mark a sale, type the amount shown in Steam's history (what you received). The price the buyer paid is worked out right away, and the other way around too. If you don't remember your listing price, leave it blank.",
+            "Your account: every card now shows the item's next step: the price to sell for, the price you listed it at, the break-even price or that the price paid is missing. The panel buttons and Favorites are easier to read.",
             "List search: the global reference is now small and in the right place. Before, it came out large and covered the history and the score.",
             "Item page: the four stores show two per row, and the name of a skin without a score no longer breaks in the middle.",
             "Sign in: the page no longer falls apart when the language notice shows at the top.",

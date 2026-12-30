@@ -40686,3 +40686,51 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & table.tabela-itens td.celula-sparkline svg { width: 72px; height: auto; }
   }
 }
+
+/* 58. Conta (30/12, 5ª rodada): cartões completos e botões com cara de botão. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  /* As etiquetas ficam acima da imagem, e não sobre ela. */
+  & .conta-tile .conta-tile-palco { padding-top: 28px; }
+  @media screen and (min-width: 961px) {
+    & .conta-grade-inv:not(:has(> :nth-child(10))) .conta-tile-img { height: 120px; }
+  }
+  & .conta-tile-venda > strong:empty { display: none; }
+
+  /* "Quero lucrar": a barra ocupa o espaço que sobrava antes do número. */
+  & .form-meta-lucro .form-meta-lucro-rotulo { flex: 1 1 auto; min-width: 0; }
+  & .form-meta-lucro .meta-lucro-barra { flex: 1 1 auto; width: auto; min-width: 0; }
+  & .form-meta-lucro .meta-lucro-valor { flex: none; }
+
+  /* Painel do item: "Já anunciei" e "Vendi" pareciam desativados. */
+  & .conta-insp-acoes .conta-insp-acao-btn:not(.conta-insp-acao-perigo) { color: var(--text-bright); background: var(--toque-forte); }
+  & .conta-insp-acoes .conta-insp-acao-btn:not(.conta-insp-acao-perigo):hover { background: var(--border-strong); }
+  & .conta-insp-status:empty { margin-top: -12px; }
+
+  /* Excluir a conta não disputa com os downloads. */
+  & .link-excluir-conta .conta-excluir a { padding-inline: 0; border-color: transparent; background: none; color: var(--text-muted); font-size: var(--fs-xs); }
+  & .link-excluir-conta .conta-excluir a:hover { color: var(--danger-selo); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Favoritos: o nome encosta em "Editar alertas", e cabe numa linha. */
+  @media screen and (min-width: 1100px) {
+    & tr.linha-watchlist > td:is(:first-child, .celula-numero, :last-child) { vertical-align: bottom; }
+    & tr.linha-watchlist > td:first-child { width: 34%; }
+  }
+
+  /* 641 a 699 px: o topo cabe numa linha, e o Histórico, na tela. */
+  @media screen and (min-width: 641px) and (max-width: 699px) {
+    & header.topo .nav-principal { gap: 0; }
+    & header.topo .nav-principal > a { padding-inline: 7px; }
+    & table.tabela-vendidos :is(th, td) { padding-inline: 0 8px; }
+    & table.tabela-vendidos .botao-desfazer-venda { width: min-content; padding-inline: 0; text-align: right; white-space: normal; }
+  }
+
+  @media screen and (max-width: 640px) {
+    & tr.linha-watchlist > td:first-child { padding-right: 0; }
+    & tr.linha-watchlist .celula-item-ranking { width: 100%; }
+    & tr.linha-watchlist .celula-item-ranking > .link-item { flex: 1 1 auto; }
+    & tr.linha-watchlist .encomenda-rotulo::first-letter { text-transform: uppercase; }
+    & .historico-ordem-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    & tr.linha-regras + tr.linha-watchlist { margin-top: -16px; }
+    & .historico-ordem-pills { margin-left: 0; padding-left: 0; }
+  }
+}

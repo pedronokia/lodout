@@ -1203,6 +1203,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   antes ficava depois da lista inteira. A tabela da conta está escondida desde
   15/12: botão que levava o foco a uma linha dela não fazia nada ("Preencher
   agora"); use o evento `conta:selecionar`.
+  5ª rodada (30/12): seção "58.", com oito `:not(#_)`. A última linha do cartão nunca fica
+  vazia: "Anunciado por", "Vender por", "Falta quanto pagou" ou "Empate", nessa ordem
+  (`[data-tile-venda]`; `conta.js` refaz ao salvar o valor pago). Lucro positivo leva "+".
+  Etiqueta do cartão acima da imagem, nunca sobre ela.
   Seção "44.": a linha da raridade é reta em todo o site (pedido do usuário):
   imagem com essa linha não arredonda os cantos de baixo.
 - Apelidos na busca (27/12, pedido do usuário; `catalogo.APELIDOS_BUSCA`,

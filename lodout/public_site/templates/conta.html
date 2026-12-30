@@ -218,7 +218,10 @@
               <strong class="conta-tile-preco">{{ row.price_fmt or '—' }}</strong>
               <span class="conta-tile-pnl{{ ' valor-positivo' if row.has_cost and row.pnl is not none and row.pnl > 0 else (' valor-negativo' if row.has_cost and row.pnl is not none and row.pnl < 0 else '') }}" data-tile-pnl>{{ row.pnl_pct_fmt or '' }}</span>
             </span>
-            <span class="conta-tile-venda" data-tile-venda{% if not row.venda %} hidden{% endif %}><span>{{ t('Vender por') }}</span> <strong>{{ row.venda.valor_fmt if row.venda else '' }}</strong></span>
+            {# Última linha do cartão: o preço do anúncio, a venda sugerida,
+               o empate ou o que falta. conta.js refaz ao salvar o valor. #}
+            {% set linha = (t('Anunciado por'), row.anuncio_preco_fmt) if row.anuncio_preco_fmt else ((t('Vender por'), row.venda.valor_fmt) if row.venda else ((t('Falta quanto pagou'), '') if not row.has_cost else ((t('Empate'), row.empate_fmt) if row.empate else none))) %}
+            <span data-vender="{{ t('Vender por') }}" data-falta="{{ t('Falta quanto pagou') }}" data-empatar="{{ t('Empate') }}"{% if row.anuncio_preco_fmt %} data-anunciado{% endif %} class="conta-tile-venda" data-tile-venda{% if not linha %} hidden{% endif %}><span>{{ linha[0] if linha else '' }}</span> <strong>{{ linha[1] if linha else '' }}</strong></span>
           </span>
         </button>
         {% endfor %}
