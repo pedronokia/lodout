@@ -143,7 +143,7 @@ jobs:
       - if: inputs.acao == 'vendas-dia-teste'
         run: echo "SIM_B64=$(base64 -w0 lodout/vendas_dia.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-nota-estavel'
-        run: echo "SIM_B64=$(tar cz lodout/{nota_estavel,fonte_csmarket,scan_engine,steam_api}.py | base64 -w0)" >> "$GITHUB_ENV"
+        run: echo "SIM_B64=$(base64 -w0 scripts/simular_nota_estavel.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-segunda-fonte'
         run: echo "SIM_B64=$(tar cz lodout/{fonte_steamdata,fonte_csmarket,scan_engine}.py scripts/simular_segunda_fonte.py | base64 -w0)" >> "$GITHUB_ENV"
       - name: ${{ inputs.acao }}
@@ -199,7 +199,7 @@ jobs:
                 echo "Swap de 4 GB criado e ligado."
               fi
             fi
-            if [ "$ACAO" = "simular-mercado" ] || [ "$ACAO" = "simular-drop" ] || [ "$ACAO" = "simular-mais-notas" ] || [ "$ACAO" = "simular-encomenda" ]; then
+            if [ "$ACAO" = "simular-mercado" ] || [ "$ACAO" = "simular-drop" ] || [ "$ACAO" = "simular-mais-notas" ] || [ "$ACAO" = "simular-nota-estavel" ] || [ "$ACAO" = "simular-encomenda" ]; then
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               printf '%s' "$SIM_B64" | base64 -d | sudo docker exec -i -u lodout "$W" nice -n 19 python -
               exit 0
@@ -399,7 +399,7 @@ jobs:
             "
               exit 0
             fi
-            case "$ACAO" in csmarket-*|simular-reserva-item|simular-atraso|medir-nota|simular-nota-estavel)
+            case "$ACAO" in csmarket-*|simular-reserva-item|simular-atraso|medir-nota)
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               if [ -z "$W" ]; then echo "worker não está rodando"; exit 1; fi
               if [ "$ACAO" = "csmarket-disponivel" ]; then
@@ -538,59 +538,6 @@ jobs:
                 for x, n in alt[len(alt) // 2: len(alt) // 2 + 4]: print('  exemplo', n, ['%.1f%%' % sp(livro[e][n]) for e in ('2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15')])
             print('tempo %.0fs' % (time.time() - T0))
             "
-                exit 0
-              fi
-              if [ "$ACAO" = "simular-nota-estavel" ]; then
-                # Só leitura (24/12): notas de 13 a 15/12 com a chave
-                # LODOUT_NOTA_ESTAVEL desligada e ligada, código do branch.
-                printf '%s' "$SIM_B64" | sudo docker exec -i -u lodout "$W" sh -c 'rm -rf /tmp/sim_nota && mkdir /tmp/sim_nota && base64 -d | tar xz -C /tmp/sim_nota'
-                sudo docker exec -u lodout "$W" nice -n 19 python -c "
-            import collections, os, statistics as st, time
-            import lodout; lodout.__path__.insert(0, '/tmp/sim_nota/lodout')
-            from lodout import fonte_csmarket as f, nota_estavel, scan_engine, signals
-            assert f.__file__.startswith('/tmp/sim_nota')
-            for g in ('record_item_price', 'record_item_volume', 'record_item_supply'): setattr(signals, g, lambda *a, **k: None)
-            T0 = time.time(); META = {}; VD = {}; ler = scan_engine._ler_pagina_guardada; vendas = f.vendas
-            def meta(n):
-                if n not in META:
-                    c = ler(n); META[n] = (0, {'meta': c[1].get('meta')}) if c else None
-                return META[n]
-            scan_engine._ler_pagina_guardada = meta
-            # atrasado = historico parado em 09/12 (renovado 1x por semana, como ao
-            # vivo); em dia = historico ate a vespera, a referencia do que e certo.
-            LIM = ['']
-            def cortada(n):
-                if n not in VD: VD[n] = [v for v in vendas(n) if v[0] <= '2026-12-14']
-                return [v for v in VD[n] if v[0] <= LIM[0]]
-            f.vendas = cortada
-            dias = ['2026-12-13', '2026-12-14', '2026-12-15']; vesp = dict(zip(dias, ['2026-12-12'] + dias)); N = {}
-            V = {'atual': ('0', 0), 'so spread': ('spread', 0), 'so historico': ('historico', 0), 'as tres': ('1', 0), 'REF em dia': ('0', 1), 'REF em dia+spread+tendencia': ('spread,tendencia', 1)}
-            for d in dias:
-                c = f.contexto_do_dia(d); f._CONTEXTO.clear(); f._CONTEXTO.update(c)
-                for rot, (liga, emdia) in V.items():
-                    if d == dias[0] and rot not in ('atual', 'so spread'): continue
-                    os.environ['LODOUT_NOTA_ESTAVEL'] = liga; LIM[0] = vesp[d] if emdia else '2026-12-09'; o = {}
-                    for n in c['listagens']:
-                        r = scan_engine.scan_item(n, fonte='csmarket', persistir_historico=False)
-                        if r: o[n] = (r['score'], signals.raw_score(r['breakdown']))
-                    N[d, rot] = o
-                print(d, '%.0fs' % (time.time() - T0), flush=True)
-            top = lambda o: set(sorted(o, key=lambda n: (-o[n][0], -o[n][1], n))[:20])
-            def cmp(x, y):
-                e = [abs(x[n][0] - y[n][0]) for n in x if n in y]
-                return 'itens %d media %.1f mais de 10: %d mais de 20: %d Top 20 em comum %d' % (len(e), st.mean(e), sum(q > 10 for q in e), sum(q > 20 for q in e), len(top(x) & top(y)))
-            print('== salto de um dia para o outro')
-            for rot in V:
-                for a, b in zip(dias, dias[1:]):
-                    if (a, rot) in N: print(rot, a[8:], '->', b[8:], cmp(N[a, rot], N[b, rot]))
-            print('== distancia da referencia (historico em dia)')
-            for ref in ('REF em dia', 'REF em dia+spread+tendencia'):
-                for d in dias[1:]:
-                    for rot in V:
-                        if rot != ref: print(ref, '|', d[8:], rot, cmp(N[d, rot], N[d, ref]))
-            print('== so spread x atual no mesmo dia'); [print(d[8:], cmp(N[d, 'so spread'], N[d, 'atual'])) for d in dias]
-            "
-                sudo docker exec -u lodout "$W" rm -rf /tmp/sim_nota
                 exit 0
               fi
               if [ "$ACAO" = "simular-reserva-item" ]; then
