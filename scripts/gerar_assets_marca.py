@@ -1,4 +1,4 @@
-"""Regera os PNGs e o ICO da marca a partir dos SVGs em static/.
+"""Regera os PNGs da marca a partir dos SVGs em static/.
 
 Uso: python scripts/gerar_assets_marca.py
 
@@ -9,16 +9,13 @@ Fontes:
   (`og_cards.py`).
 - `logo-L.svg`: o "odo" ligado, branco e sem fundo, usado quando um item
   do cartão não tem ícone em cache.
-- `favicon.svg`: "odo" branco no quadrado quase-preto arredondado (aba e
-  marcadores; 14/12).
-- `logo-escura-app.svg`: o mesmo "odo" em quadrado seguro
-  (apple-touch-icon e ícones do manifest).
 
-Os quatro SVGs saem de `scripts/gerar_marca_svg.py` (rode-o antes).
+Os SVGs saem de `scripts/gerar_marca_svg.py` (rode-o antes). Os ícones da
+aba e do app (PNG e ICO) saem de `scripts/gerar_icone_relevo.py` desde 30/12.
 - `logo-lodout.svg`: marca de 25/11, mantida só como histórico; não
   é mais usada no cartão de compartilhamento.
 
-Nenhum PNG/ICO da marca deve ser editado à mão. O Outfit é embutido
+Nenhum PNG da marca deve ser editado à mão. O Outfit é embutido
 no HTML de renderização para que o texto dos SVGs não caia no fallback.
 """
 from __future__ import annotations
@@ -92,8 +89,6 @@ def main(apenas_marca_og: bool = False) -> None:
     """Os SVGs abaixo são a fonte; nada de PNG editado à mão."""
     marca_oficial = _marca_oficial_svg()
     simbolo_og = (STATIC / "logo-L.svg").read_text(encoding="utf-8")
-    simbolo = (STATIC / "favicon.svg").read_text(encoding="utf-8")
-    aplicativo = (STATIC / "logo-escura-app.svg").read_text(encoding="utf-8")
 
     with sync_playwright() as p:
         navegador = p.chromium.launch()
@@ -111,31 +106,6 @@ def main(apenas_marca_og: bool = False) -> None:
         # Símbolo de reserva dos cartões de item sem ícone em cache.
         _salvar_png(_render(pagina, simbolo_og, 440, 440, fator=1),
                     "logo-L.png")
-
-        # Aba e marcadores: o "odo" no quadrado quase-preto (14/12).
-        for lado in (16, 32, 48):
-            _salvar_png(_render(pagina, simbolo, lado, lado),
-                        f"favicon-{lado}.png")
-
-        # iOS/Android não contam com transparência: fundo quase-preto do
-        # tema (#0A0A0C) e o "odo" dentro da margem de segurança.
-        _salvar_png(_render(pagina, aplicativo, 180, 180, fundo="#0A0A0C"),
-                    "apple-touch-icon.png", modo="RGB")
-        for lado in (192, 512):
-            _salvar_png(_render(pagina, aplicativo, lado, lado,
-                                fundo="#0A0A0C"),
-                        f"icon-{lado}.png", modo="RGB")
-
-        # ICO com os três tamanhos usados pelo Windows.
-        imagens = [_render(pagina, simbolo, lado, lado).convert("RGBA")
-                   for lado in (16, 32, 48)]
-        # O ICO é gerado a partir do maior (48px): o Pillow faz o
-        # downcast pra 16/32. Salvar a partir do 16px deixava só um
-        # tamanho no arquivo.
-        imagens[-1].save(
-            STATIC / "favicon.ico", format="ICO",
-            sizes=[(16, 16), (32, 32), (48, 48)],
-        )
 
         navegador.close()
 

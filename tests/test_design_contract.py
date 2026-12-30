@@ -336,8 +336,13 @@ def test_svgs_dos_icones_sao_a_marca_oficial():
 
     scripts = Path(__file__).resolve().parents[1] / "scripts"
     gerador = (scripts / "gerar_assets_marca.py").read_text(encoding="utf-8")
-    assert "favicon.svg" in gerador and "logo-escura-app.svg" in gerador
-    assert "apple-touch-icon.png" in gerador and "favicon.ico" in gerador
+    assert "logo-L.svg" in gerador
+    # 30/12 (pedido do usuário): os ícones da aba e do app em alto-relevo
+    # saem de um gerador próprio, com o MESMO desenho (medidas da marca).
+    relevo = (scripts / "gerar_icone_relevo.py").read_text(encoding="utf-8")
+    for trecho in ("marca._corrente", "marca.ASC", "favicon-", "favicon.ico",
+                   "apple-touch-icon", "icon-192", "icon-512"):
+        assert trecho in relevo
     fonte_svg = (scripts / "gerar_marca_svg.py").read_text(encoding="utf-8")
     for saida in ("_logo_svg.html", "favicon.svg", "logo-escura-app.svg", "logo-L.svg"):
         assert saida in fonte_svg

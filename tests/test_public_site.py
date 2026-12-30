@@ -4406,55 +4406,44 @@ def test_manifest_json_tem_icones_png(client):
         assert resp.mimetype == "image/png"
 
 
-def test_manifest_any_usa_a_marca_completa(client):
-    """05/12: o ícone `any` no app usa o mesmo desenho dos PNGs, com o
-    cache quebrado por `?v=5` (14/12: troca para o "odo" da logo nova)."""
+def test_manifest_so_tem_icones_em_relevo(client):
+    """30/12 (pedido do usuário: ícone em alto-relevo): o SVG chapado saiu do
+    manifest, senão o celular o escolheria no lugar dos PNGs em relevo.
+    `?v=6` quebra o cache."""
     data = client.get("/static/manifest.json").get_json()
-    any_icon = next(i for i in data["icons"] if i["sizes"] == "any")
-    assert any_icon["src"] == "/static/logo-escura-app.svg?v=5"
-    resp = client.get(any_icon["src"])
-    assert resp.status_code == 200
-    assert resp.mimetype == "image/svg+xml"
+    assert not [i for i in data["icons"] if i["type"] == "image/svg+xml"]
+    assert all(i["src"].endswith("?v=6") for i in data["icons"])
 
 
-def test_icones_do_site_usam_a_marca_oficial(client):
-    """14/12 (logo nova aprovada pelo usuário): o favicon é o "odo" ligado,
-    branco no quadrado quase-preto arredondado; os PNGs grandes do app
-    trazem o mesmo "odo" num quadrado escuro, dentro da margem de
-    segurança."""
-    import xml.dom.minidom
-    svg = client.get("/static/favicon.svg").data.decode("utf-8").lower()
-    xml.dom.minidom.parseString(svg)           # SVG válido (sem "--" em comentário)
-    for trecho in ('fill="#0a0a0c"', 'fill="#ffffff"', 'stroke="#ffffff"'):
-        assert trecho in svg                     # fundo quase-preto e "odo" branco
-    for proibido in ('™', 'tm', '#0e0e10', '#17171b', '#fe540c', '<text',
-                     '#3b82f6', '#07090d', '#f5c318'):
-        assert proibido not in svg
+def _cores_do_metal(img):
+    """Pontos vivos do monograma: laranja à esquerda, roxo à direita."""
+    px, (w, h) = img.convert("RGB").load(), img.size
+    vivos = [(x, y, px[x, y]) for y in range(h) for x in range(w)
+             if max(px[x, y]) > 140 and max(px[x, y]) - min(px[x, y]) > 60]
+    quentes = [x for x, _, c in vivos if c[0] > c[2] + 40]
+    frios = [x for x, _, c in vivos if c[2] > c[0] + 20]
+    return vivos, quentes, frios
+
+
+def test_icones_do_app_em_relevo(client):
+    """30/12: o mesmo monograma "do", em metal com as cores Fade, num
+    quadrado escuro inteiro e dentro da margem de segurança."""
+    import io
 
     from PIL import Image
-    import io
     for nome, lado in (("apple-touch-icon.png", 180),
                        ("icon-192.png", 192), ("icon-512.png", 512)):
-        img = Image.open(io.BytesIO(client.get(f"/static/{nome}").data)).convert("RGB")
-        assert img.size == (lado, lado)
-        px = img.load()
-        total = lado * lado
-        # Fundo #0A0A0C (quase-preto do tema) e o "odo" branco no meio.
-        diferentes = [(x, y) for y in range(lado) for x in range(lado)
-                      if px[x, y] != (10, 10, 12)]
-        brancos = sum(1 for y in range(lado) for x in range(lado)
-                      if min(px[x, y]) > 200)
-        laranjas = sum(1 for y in range(lado) for x in range(lado)
-                       if px[x, y][0] > 90 and px[x, y][0] - px[x, y][2] > 80)
-        assert len(diferentes) > total * 0.05   # etiqueta presente
-        assert brancos > total * 0.015          # etiqueta branca
-        assert laranjas == 0                    # sem laranja na marca
-        # Safe zone: a marca não encosta na borda da máscara arredondada.
-        esq = min(x for x, _ in diferentes)
-        dir_ = max(x for x, _ in diferentes)
-        topo = min(y for _, y in diferentes)
-        assert esq >= lado * 0.07 and dir_ <= lado * 0.93
-        assert topo >= lado * 0.12
+        img = Image.open(io.BytesIO(client.get(f"/static/{nome}").data))
+        assert img.mode == "RGB" and img.size == (lado, lado)
+        for canto in ((0, 0), (lado - 1, 0), (0, lado - 1), (lado - 1, lado - 1)):
+            assert img.getpixel(canto) == (10, 10, 12)     # fundo liso
+        vivos, quentes, frios = _cores_do_metal(img)
+        assert len(vivos) > lado * lado * 0.06
+        assert sum(quentes) / len(quentes) < lado / 2 < sum(frios) / len(frios)
+        # Safe zone de 80%: o desenho não encosta na máscara do celular.
+        assert min(x for x, _, _ in vivos) >= lado * 0.10
+        assert max(x for x, _, _ in vivos) <= lado * 0.90
+        assert min(y for _, y, _ in vivos) >= lado * 0.12
 
 
 def test_apple_touch_icon_usa_png_180(client, monkeypatch):
@@ -6921,10 +6910,10 @@ def test_pessoas_no_site_agora_tem_limite_por_ip(client):
     rate_limit._hits.clear()
 
 
-def test_icone_da_aba_em_png_com_a_marca_oficial(client):
-    """14/12 (logo nova aprovada pelo usuário): 16/32/48 px saem do
-    favicon, o "odo" ligado, branco, no quadrado quase-preto de canto
-    arredondado. Vale também no favicon.ico."""
+def test_icone_da_aba_em_png_em_relevo(client):
+    """30/12 (pedido do usuário): 16/32/48 px trazem o monograma "do" em
+    metal com as cores Fade, no quadrado escuro de canto arredondado. Vale
+    também no favicon.ico."""
     import io
 
     from PIL import Image
@@ -6935,18 +6924,15 @@ def test_icone_da_aba_em_png_com_a_marca_oficial(client):
     for lado in (16, 32, 48):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         assert img.size == (lado, lado)
-        px = img.load()
-        # Canto arredondado: os quatro cantos ficam transparentes; o meio
-        # da borda de cima é o fundo quase-preto, opaco.
-        for x, y in ((0, 0), (lado - 1, 0), (0, lado - 1), (lado - 1, lado - 1)):
-            assert px[x, y][3] < 128
-        meio = px[lado // 2, 0]
-        assert meio[3] > 250 and max(meio[:3]) < 30
-        claros = [(x, y) for y in range(lado) for x in range(lado)
-                  if px[x, y][3] > 200 and min(px[x, y][:3]) > 170]
-        assert len(claros) >= lado * lado * 0.08   # o "odo" branco aparece
-        cores = [px[x, y] for y in range(lado) for x in range(lado)]
-        assert not any(c[0] > 150 and c[0] - c[2] > 90 for c in cores)  # sem laranja nem amarelo
+        for canto in ((0, 0), (lado - 1, 0), (0, lado - 1), (lado - 1, lado - 1)):
+            assert img.getpixel(canto)[3] < 128
+        assert img.getpixel((lado // 2, lado // 2))[3] == 255
+        vivos, quentes, frios = _cores_do_metal(img)
+        assert len(vivos) >= lado * lado * 0.12            # aparece na aba
+        assert quentes and frios
+    ico = Image.open(io.BytesIO(client.get("/favicon.ico").data))
+    assert {(16, 16), (32, 32), (48, 48)} <= ico.info["sizes"]
+
 
 def test_historico_da_nota_compacta_e_apaga_o_velho():
     """notas_historico (17/11): 35 dias completos; mais velho, 1 foto por
