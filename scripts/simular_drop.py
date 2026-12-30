@@ -64,3 +64,43 @@ print("dia da semana (UTC, 0=segunda) contra a média de 7 dias, último ano")
 for k, x in sorted(sem.items()):
     print(k, len(x), round(100 * mean(max(-.5, min(.5, g)) for g in x), 2), "%")
 print("fim", round(time.time() - T0), "s")
+
+# 2) Esperar (30/12): guardar e vender depois, ou anunciar mais caro e, se não
+# vender em 90 dias, vender pelo preço daquele dia. Sempre contra vender hoje.
+print("ESPERAR grupo;período;regra;itens;casos;rendeu mais que hoje%;ganho médio%;ganho mediano%")
+T1 = time.time()
+comuns = [n for n in nomes if " | " in n and not n.startswith("★") and n not in skins
+          and "Sticker" not in n and "Souvenir" not in n and "StatTrak" not in n]
+es = {}
+for grupo, lista in (("caixa do drop", caixas), ("skin do drop", skins), ("outra skin", comuns), ("outra caixa", outras)):
+    for nome in lista:
+        v = {d: m for d, m, _q in f.vendas(nome) if m and m > 0}
+        if len(v) < 60 or time.time() - T1 > 90:
+            continue
+        d0 = datetime.date.fromisoformat(max(v))
+        n = min(1460, (d0 - datetime.date.fromisoformat(min(v))).days + 1)
+        arr = [v.get((d0 - datetime.timedelta(days=i)).isoformat()) for i in range(n)][::-1]
+
+        def perto(i):
+            x = [y for y in arr[max(0, i - 3):i + 4] if y]
+            return median(x) if len(x) >= 3 else None
+        for a in range(10, n - 31, 14):
+            hoje = perto(a)
+            if not hoje:
+                continue
+            ano = "ano -%d" % ((n - a) // 365 + 1)
+            for h in (30, 90, 180, 365):
+                fim = perto(a + h) if a + h < n - 3 else None
+                if fim:
+                    es.setdefault((grupo, ano, "guardar %03d dias" % h), []).append((nome, fim / hoje - 1))
+            if a + 90 < n - 3 and perto(a + 90):
+                for mais in (5, 10, 20):
+                    alvo = hoje * (1 + mais / 100)
+                    ok = any(x and x >= alvo for x in arr[a + 1:a + 91])
+                    es.setdefault((grupo, ano, "anunciar +%02d%%" % mais), []).append(
+                        (nome, (alvo if ok else perto(a + 90)) / hoje - 1))
+for k, x in sorted(es.items()):
+    g = [y for _, y in x]
+    print(";".join(map(str, ("E", *k, len({m for m, _ in x}), len(g), round(100 * sum(y > .01 for y in g) / len(g)),
+                             round(100 * mean(min(y, 3) for y in g), 1), round(100 * median(g), 1)))))
+print("fim esperar", round(time.time() - T1), "s")
