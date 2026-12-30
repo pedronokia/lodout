@@ -40738,13 +40738,12 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
 /* 59. Ranking (30/12): moedas de ouro, prata e bronze no 1, 2 e 3 (como
    no ranking da FACEIT, com o nosso ícone), e a Steam em cores. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
-  & .ranking-medalha { display: block; flex: none; width: 36px; min-width: 36px; max-width: none; height: 36px; margin: 0; }
+  & .ranking-medalha { display: block; flex: none; width: 24px; min-width: 24px; max-width: none; height: 24px; margin: 0; }
   & .podio-medalha:has(> .ranking-medalha) { width: auto; height: auto; line-height: 0; }
-  & .podio-topo { min-height: 36px; align-items: center; }
+  & .podio-topo { min-height: 24px; align-items: center; }
   @media screen and (min-width: 641px) and (max-width: 999px) { & .frequencia-barra { display: none; } }
   & .ranking-pos-num:has(> .ranking-medalha) { display: inline-block; padding: 0; }
-  & .ranking-pos-celular { min-width: 38px; }
-  & td .ranking-pos-num:has(> .ranking-medalha) { margin-left: -6px; }
+  & .ranking-pos-celular { min-width: 28px; }
   & .logo-steam { display: block; width: 18px; height: 18px; }
   & .encomenda-conferir .logo-steam { display: inline-block; margin-left: 6px; vertical-align: -4px; }
 }
