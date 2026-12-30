@@ -40649,8 +40649,11 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & section.onde-comprar ul.lista-parceiros-compra:has(> :nth-child(4)):not(:has(> :nth-child(5))) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
-  & .hero-acoes > :is(.botao-favorito, .botao-comparar-item, .item-btn-alerta, .botao-copiar, .botao-compartilhar) { gap: 5px; }
-  & .hero-acoes > :is(.botao-favorito, .botao-comparar-item, .item-btn-alerta, .botao-copiar, .botao-compartilhar) .icone-ui { width: 16px; height: 16px; margin: 0; }
+  @media screen and (min-width: 641px) {
+    & .hero-acoes > :is(.botao-favorito, .botao-comparar-item, .item-btn-alerta, .botao-copiar, .botao-compartilhar) { gap: 5px; }
+    & .hero-acoes > :is(.botao-favorito, .botao-comparar-item, .item-btn-alerta, .botao-copiar, .botao-compartilhar) .icone-ui { width: 16px; height: 16px; margin: 0; }
+  }
+  & .rodape-frescor-sep { margin-inline: -4px; }
   & .mercado-quadro-itens { color: color-mix(in srgb, var(--text-bright) 80%, transparent); }
 
   /* Entrar: com um aviso no alto, as skins começam ao lado do título. */
