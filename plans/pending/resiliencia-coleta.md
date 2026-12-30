@@ -839,8 +839,8 @@ liberados por eles; run 52638384716, só leitura, 582 consultas, nenhum erro).**
 - **Ligada em produção em 29/12 com o ok do usuário ("Ligar a reserva").**
 - Falta medir: a nota com os quatro dados deles, no mesmo horário da nossa coleta.
 
-**Encomendas e anúncios da segunda fonte (30/12 UTC, pedido do usuário; no branch, sem
-publicar).** Item a item, 244 consultas em 161 s, +8 MB. Contra a nossa listagem de ~27 h
+**Encomendas e anúncios da segunda fonte (30/12 UTC, pedido do usuário; publicado
+no mesmo dia com o ok dele).** Item a item, 244 consultas em 161 s, +8 MB. Contra a nossa listagem de ~27 h
 antes: encomendas 239 de 242 a ±10%; anúncios 235 de 242 a ±25%. Parada de mais de 3 dias
 (livro vazio): completa 242 de 244; sem isso, 0. Erro médio da nota 5,4; 150 até 5 pontos,
 91 a mais de 10; 13 do Top 20 em comum. Quase toda a diferença vem do `spread` (93 itens),

@@ -30,7 +30,7 @@ ENTRADAS = [
             "Menos datas: em Caixas, o período aparece uma vez no alto da lista; na página do item, os números seguem o período escolhido no gráfico.",
             "Loja parceira nova: Skins.com. Na conta, o painel da skin mostra o link para quem prefere vender na hora e receber em dinheiro. A Transparência explica como essa comissão funciona.",
             "Lojas parceiras: a Key-Drop saiu. Ela é um site de abertura de caixas, e aqui só entram lojas que vendem skins.",
-            "Coleta mais resistente: quando faltar preço novo para parte dos itens, mais deles passam a receber o preço e as vendas do dia. A página do item avisa quando o número de encomendas é de outro dia.",
+            "Coleta mais resistente: quando faltar preço novo para parte dos itens, mais deles passam a receber o preço, as vendas e, quando dá, as encomendas do dia. A página do item avisa quando o número de encomendas é de outro dia.",
         ],
         "titulo_en": "Clearer store prices",
         "itens_en": [
@@ -53,7 +53,7 @@ ENTRADAS = [
             "Fewer dates: in Cases, the period shows once at the top of the list; on the item page, the numbers follow the period chosen in the chart.",
             "New partner store: Skins.com. In your account, the skin panel shows the link for those who would rather sell instantly and get paid in cash. Transparency explains how that commission works.",
             "Partner stores: Key-Drop is gone. It is a case opening site, and only stores that sell skins belong here.",
-            "Sturdier price collection: when some items have no new price, more of them now get that day's price and sales. The item page says when the number of buy orders is from another day.",
+            "Sturdier price collection: when some items have no new price, more of them now get that day's price, sales and, when possible, buy orders. The item page says when the number of buy orders is from another day.",
         ],
     },
     {
