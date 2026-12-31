@@ -1120,7 +1120,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   "61." do `style.css`: moeda de ouro no anúncio, prata na quantidade e em "Fora", aro da cor da
   nota na nota (`currentColor`, sem cor nova). Desde 31/12 (pedido do usuário, seção "74."): anúncio e "Fora"
   SEM texto à vista (fica no `title` e para leitor de tela), símbolo de 14 px em moeda de 28 (medidas pares:
-  com ímpar sobra meio pixel de lado), aro e miolo como as medalhas.
+  com ímpar sobra meio pixel de lado), miolo ESCURO com aro e símbolo de metal, como a nota (opção A dele; o miolo
+  claro ele achou "muito feio": não voltar).
 - **"Quero lucrar" é de cada item (30/12, pedido do usuário; `user_portfolio.update_position_meta`,
   campo `meta_pct` da posição, rota `/conta/posicoes/<nome>/meta`, `conta.js` evento
   `conta:meta`).** Substitui a barra da conta (17/11). Sem escolha, vale a meta antiga da conta
