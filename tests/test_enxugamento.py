@@ -80,7 +80,7 @@ def test_saiba_mais_da_coleta_cinza_e_sem_linha():
 
 def test_sem_linha_no_mouse_e_ranking_so_com_o_numero():
     """31/12 (pedidos do usuário): no lugar da linha, o nome da skin
-    acende na cor da raridade dela ao passar o mouse (o amarelo ficou "muito destacado"); no Ranking, medalha menor e a nota sem a palavra à vista."""
+    fica na cor da raridade dela e acende, com luz em volta, ao passar o mouse; no Ranking, medalha menor e a nota sem a palavra à vista."""
     from pathlib import Path
 
     from lodout.public_site import server
@@ -90,7 +90,9 @@ def test_sem_linha_no_mouse_e_ranking_so_com_o_numero():
     assert "& footer.rodape a, & footer.rodape a:hover { text-decoration: none; }" in bloco
     assert "& .link-item:hover { color: var(--texto-mouse); }" in bloco
     for rar in ("consumer", "industrial", "milspec", "restricted", "classified", "covert", "dourado"):
-        assert f":is(.raridade-{rar}, :has(.raridade-{rar})) {{ --texto-mouse:" in bloco
+        assert f":is(.raridade-{rar}, :has(.raridade-{rar})) {{ --nome-luz:" in bloco
+    assert "color: var(--nome-rar, var(--cor-nome));" in bloco
+    assert "text-shadow: 0 0 8px" in bloco
     assert "& .ranking-medalha { width: 18px;" in bloco
     assert "&.pagina-ranking .nota-rotulo { position: absolute;" in bloco
     # A palavra continua no HTML, para leitor de tela.
