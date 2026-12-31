@@ -153,7 +153,7 @@
 
   function desenhar() {
     var tam = canvas.clientWidth;
-    var px = Math.round(tam * (tam < 60 ? 3 : Math.max(2, Math.min(window.devicePixelRatio || 1, 2.5))));
+    var px = Math.round(tam * (tam < 120 ? 3 : Math.max(2, Math.min(window.devicePixelRatio || 1, 2.5))));
     if (canvas.width !== px) { canvas.width = canvas.height = px; }
     gl.viewport(0, 0, px, px);
     gl.uniform1f(u.lado, px);

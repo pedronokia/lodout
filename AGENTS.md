@@ -1112,7 +1112,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   (só o `apple-touch-icon.png` tem fundo: o iPhone pinta de preto o que é transparente). Desde
   31/12 (pedidos do usuário: "magra", "pro lado", "apagada", "uma imagem virada de frente") a caixa é larga, DE FRENTE e em
   amarelo mais vivo: a câmera um pouco acima mostra o tampo, a fresta, os fechos e as nervuras, e por isso parece caixa. De
-  lado (duas versões) ele achou que não ficou legal na aba. Confira no tamanho real. Logo do topo
+  lado (duas versões) ele achou que não ficou legal na aba. 16, 24, 32 e 48 px têm medidas próprias
+  (`_na_grade`): cada borda num pixel inteiro, que é o que tira o embaçado. Confira no tamanho real. Logo do topo
   (`_logo_relevo.html`, `gerar_icone_relevo.py`): mesmo desenho, branco metalizado, "t" no amarelo da caixa.
   No alto do rodapé, no lugar da palavra "lodout" (30/12, pedido do usuário; 72 px), a caixa viva
   (`static/caixa3d.js`, WebGL sem biblioteca, `tests/test_caixa3d.py`): gira sozinha e, segurando, cresce e gira em

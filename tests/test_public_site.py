@@ -6940,7 +6940,7 @@ def test_pessoas_no_site_agora_tem_limite_por_ip(client):
 
 
 def test_icone_da_aba_e_a_caixa_recortada(client):
-    """30/12 (pedido do usuário): 16/32/48 px trazem a caixa, sem quadrado em
+    """30/12 (pedido do usuário): 16/24/32/48 px trazem a caixa, sem quadrado em
     volta e no maior tamanho que cabe, para se reconhecer mesmo pequena.
     31/12 (pedido do usuário): de frente; encosta nos dois lados e quase em cima e embaixo.
     Vale também no favicon.ico."""
@@ -6948,10 +6948,10 @@ def test_icone_da_aba_e_a_caixa_recortada(client):
 
     from PIL import Image
     body = client.get("/faq").data.decode("utf-8")
-    for lado in (16, 32, 48):
+    for lado in (16, 24, 32, 48):
         assert f'rel="icon" type="image/png" sizes="{lado}x{lado}"' in body
     assert 'rel="icon" href="/static/favicon.svg' not in body
-    for lado in (16, 32, 48):
+    for lado in (16, 24, 32, 48):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         assert img.size == (lado, lado)
         x0, y0, x1, y1 = img.getchannel("A").getbbox()
@@ -6960,8 +6960,12 @@ def test_icone_da_aba_e_a_caixa_recortada(client):
         amarelo, preto = _pontos_da_caixa(img)
         assert len(amarelo) >= lado * lado * 0.4
         assert len(preto) >= lado * lado * (0.02 if lado == 16 else 0.08)
+        # 31/12 (pedido do usuário: "a melhor qualidade possível"): as laterais do
+        # corpo caem em pixel inteiro, sem coluna pela metade.
+        meio = [img.getpixel((x, lado * 3 // 4))[3] for x in range(lado)]
+        assert set(meio) == {0, 255}
     ico = Image.open(io.BytesIO(client.get("/favicon.ico").data))
-    assert {(16, 16), (32, 32), (48, 48)} <= ico.info["sizes"]
+    assert {(16, 16), (24, 24), (32, 32), (48, 48)} <= ico.info["sizes"]
 
 
 def test_historico_da_nota_compacta_e_apaga_o_velho():
