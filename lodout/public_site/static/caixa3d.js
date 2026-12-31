@@ -17,7 +17,7 @@
   var FRAGMENTO = `
     precision highp float;
     uniform float lado; uniform float g; uniform mat3 m; uniform sampler2D s;
-    const vec3 W = vec3(1.18, .76, .92);
+    const vec3 W = vec3(1.18, .86, .92);
     float bloco(vec3 p, vec3 c, vec3 h, float r) {
       vec3 q = abs(p - c) - h + r;
       return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - r;
@@ -32,26 +32,26 @@
     vec2 junta(vec2 a, float d, float k) { return d < a.x ? vec2(d, k) : a; }
     vec2 cena(vec3 p) {
       vec3 a = abs(p);
-      float v = mix(.055, .022, g), n = mix(.02, .055, g);
-      float d = bloco(p, vec3(0., (.44 - v - W.y) * .5, 0.), vec3(W.x, (W.y + .44 - v) * .5, W.z), .05);
-      d = min(d, bloco(p, vec3(0., (.44 + v + W.y) * .5, 0.), vec3(W.x + .05, (W.y - .44 - v) * .5, W.z + .05), .07));
-      d = min(d, bloco(vec3(a.x, p.y, a.z), vec3(1.062, -.16, W.z), vec3(.085, .55, n), .02));
-      d = min(d, bloco(vec3(a.x, p.y, a.z), vec3(.773, -.16, W.z), vec3(.07, .55, n), .02));
-      d = min(d, bloco(vec3(a.x, p.y, a.z), vec3(W.x, -.16, .8), vec3(n, .55, .075), .02));
+      float v = mix(.055, .024, g), n = mix(.02, .055, g);
+      float d = bloco(p, vec3(0., (.52 - v - W.y) * .5, 0.), vec3(W.x, (W.y + .52 - v) * .5, W.z), .05);
+      d = min(d, bloco(p, vec3(0., (.52 + v + W.y) * .5, 0.), vec3(W.x + .05, (W.y - .52 - v) * .5, W.z + .05), .07));
+      d = min(d, bloco(vec3(a.x, p.y, a.z), vec3(1.062, -.17, W.z), vec3(.085, .64, n), .02));
+      d = min(d, bloco(vec3(a.x, p.y, a.z), vec3(.773, -.17, W.z), vec3(.07, .64, n), .02));
+      d = min(d, bloco(vec3(a.x, p.y, a.z), vec3(W.x, -.17, .8), vec3(n, .64, .075), .02));
       float o = min(a.z, min(abs(a.z - .313), abs(a.z - .626)));
       d = min(d, bloco(vec3(p.x, p.y, o), vec3(0., W.y, 0.), vec3(W.x - .06, .035, .106), .03));
       vec2 r = vec2(d, 0.);
-      r = junta(r, bloco(p, vec3(0., .44, 0.), vec3(W.x - .05, .16, W.z - .05), .02), 1.);
+      r = junta(r, bloco(p, vec3(0., .52, 0.), vec3(W.x - .05, .16, W.z - .05), .02), 1.);
       vec3 f = vec3(a.x, p.y, a.z);
       float c = mix(.88, .773, g);
-      float k = bloco(f, vec3(c, .54, W.z + .06), vec3(mix(.11, .105, g), .075, mix(.07, .05, g)), .02);
-      k = min(k, bloco(f, vec3(c, .39, W.z + .075), vec3(mix(.11, .075, g), .115, .045), .02));
+      float k = bloco(f, vec3(c, .62, W.z + .06), vec3(mix(.11, .105, g), .075, mix(.07, .05, g)), .02);
+      k = min(k, bloco(f, vec3(c, .47, W.z + .075), vec3(mix(.11, .075, g), .115, .045), .02));
       float h = bloco(f, vec3(W.x, -.06, 0.), vec3(.045, .17, .24), .03);
       h = max(h, -bloco(f, vec3(W.x + .06, -.06, 0.), vec3(.05, .11, .18), .02));
       k = min(k, min(h, bloco(f, vec3(W.x + .045, -.01, 0.), vec3(.03, .035, .19), .025)));
       r = junta(r, k, 2.);
       if (a.z > .7) {
-        vec2 q = vec2(traco(vec2(p.x * sign(p.z), p.y + .14), mix(1.36, 1.2, g)) + mix(.02, .033, g), a.z - W.z - .025);
+        vec2 q = vec2(traco(vec2(p.x * sign(p.z), p.y + .17), mix(1.5, 1.35, g)) + mix(.01, .025, g), a.z - W.z - .025);
         r = junta(r, (length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .03) * .8, 3.);
       }
       return r;
@@ -59,7 +59,7 @@
     vec3 reta(vec3 c) { return pow(c, vec3(2.2)); }
     float faixa(float v, float c, float h, float e) { return smoothstep(h + e, h - e, abs(v - c)); }
     void main() {
-      vec2 t = (gl_FragCoord.xy / lado - .5) * 3.5;
+      vec2 t = (gl_FragCoord.xy / lado - .5) * 3.6;
       vec3 olho = m * vec3(0., 0., 9.), raio = normalize(m * vec3(t, -9.));
       float z = 7., perto = 1.; vec2 d;
       for (int i = 0; i < 70; i++) {
@@ -113,7 +113,7 @@
   function dePe(volta) { return vezes(eixo(1, 0, 0, 0.4), eixo(0, 1, 0, volta)); }
 
   var gl = null, u = {}, pronto = false, ligando = false;
-  var volta = -0.6, giro = dePe(volta), vx = 0, vy = 0, solta = 0;
+  var volta = 0, giro = dePe(volta), vx = 0, vy = 0, solta = 0;
   var segura = null, visivel = false, laco = 0, antes = 0, g = 0, precisa = true;
 
   function ligar() {

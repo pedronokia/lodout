@@ -14,7 +14,7 @@ ENTRADAS = [
             "Página do item: nota, preço, loja mais barata, risco e liquidez seguem o mesmo desenho, com o nome em cima, o valor do mesmo tamanho e a explicação embaixo.",
             "Página do item: o bloco \"Mais barato fora da Steam\" abre a loja direto, pelo nosso link de afiliado.",
             "Mercado: a página abre direto nas maiores altas e quedas, sem gráfico. As categorias ficaram numa aba à parte, e tocar numa delas mostra só as altas e quedas dela.",
-            "O ícone do site ficou mais nítido na aba: a caixa está mais larga e com o símbolo maior. A caixa do rodapé acompanha.",
+            "O ícone do site ficou mais nítido na aba: a caixa agora aparece de frente, mais larga e com o símbolo maior. A caixa do rodapé acompanha.",
             "Conta: os selos de anunciado e de item fora do inventário ficaram só com o símbolo, centralizado, em fundo escuro.",
             "Ranking: o ícone da Steam ficou branco e nítido, dentro de um botão.",
             "Página do item no tablet: o cartão de uma loja não cobre mais o botão de outra.",
@@ -26,7 +26,7 @@ ENTRADAS = [
         "titulo_en": "Fixes in the account and on tablets",
         "itens_en": [
             "Market: the page opens straight on the top gainers and losers, without a chart. Categories moved to their own tab, and tapping one shows only its gainers and losers.",
-            "The site icon is sharper in the browser tab: the case is wider and has a bigger symbol. The one in the footer matches.",
+            "The site icon is sharper in the browser tab: the case now faces you, wider and with a bigger symbol. The one in the footer matches.",
             "Item page: score, price, cheapest store, risk and liquidity now share one layout, with the name on top, values of the same size and the detail below.",
             "Item page: the \"Cheapest outside Steam\" block opens the store directly, through our affiliate link.",
             "Account: the listed and out-of-inventory badges now show only a centered symbol on a dark background.",

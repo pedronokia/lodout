@@ -7,9 +7,10 @@ caixa do jogo, e o ícone virou uma caixa. O desenho é nosso (nenhuma arte da
 Valve): formas simples descritas por distância, com luz, sombra e reflexo
 calculados por traçado de raios. Três versões, porque detalhe pequeno vira
 borrão: "app" (nervuras, fechos e alça), "aba" (32 e 48 px) e "mini" (16 px),
-de lado como a do jogo, sem fechos e com o símbolo bem grosso. Desde 31/12 (pedido do
-usuário: "tá meio magra e meio pro lado", "apagada") a caixa é larga, baixa e
-funda, na proporção da do jogo, e o amarelo é mais vivo. Ela ocupa o quadrado, sem fundo (só o iPhone tem). Gera `favicon-16/32/48.png`,
+com o símbolo bem grosso. Desde 31/12 (pedido do usuário: "meio magra e meio pro
+lado", "apagada", "uma imagem virada de frente") ela é larga, de frente e num
+amarelo mais vivo; o que a faz parecer caixa é a câmera um pouco acima, que mostra
+o tampo, a fresta escura, os fechos e as nervuras dos lados. Ocupa o quadrado, sem fundo (só o iPhone tem). Gera `favicon-16/32/48.png`,
 `favicon.ico`, `icon-180/192/512.png` e `apple-touch-icon.png`.
 """
 from __future__ import annotations
@@ -33,9 +34,9 @@ _spec.loader.exec_module(relevo)
 marca, _linear = relevo.marca, relevo._linear
 
 # meia largura, meia altura, altura da tampa, fresta, giro e inclinação
-VERSOES = {"app": (1.18, .76, .44, .022, .60, .40),
-           "aba": (1.18, .87, .52, .055, .44, .36),
-           "mini": (1.18, .90, .52, .09, .38, .36)}
+VERSOES = {"app": (1.18, .86, .52, .024, 0., .40),
+           "aba": (1.18, 1.08, .70, .060, 0., .40),
+           "mini": (1.18, 1.10, .70, .115, 0., .38)}
 D = .92
 AMARELO, VAO, ACO, PRETO = "#F9AC0D", "#15120A", "#54575E", "#0B0C0F"
 
@@ -91,11 +92,12 @@ def _cena(ponto, versao):
                           -_bloco(x, y, z, (larg + .06, -.06, 0), (.05, .11, .18), .02))
         barra = _bloco(x, y, z, (larg + .045, -.01, 0), (.03, .035, .19), .025)
         aco = np.minimum(aco, np.minimum(alca, barra))
-        tam, cy, rel, gordo = 1.20, meio + .02, .055, .012
+        tam, cy, rel, gordo = 1.35, meio, .055, .020
     else:
-        aco = (np.full_like(x, 9) if versao == "mini"
-               else _bloco(x, y, z, (larg, -.10, 0), (.05, .15, .34), .02))
-        tam, cy, rel, gordo = 1.88, meio - .02, .05, .050
+        aco = (_bloco(ax, y, z, (.80 * larg, corte, D + .07), (.13, .17, .06), .02)
+               if versao == "mini" else
+               _bloco(ax, y, z, (.74 * larg, corte, D + .07), (.10, .17, .06), .02))
+        tam, cy, rel, gordo = 1.72, meio, .05, .055
     s, r = _simbolo(x, y - cy, tam) - gordo + .045, .03
     w = np.abs(z - D) - rel + r
     simbolo = (np.sqrt(np.maximum(s, 0) ** 2 + np.maximum(w, 0) ** 2)

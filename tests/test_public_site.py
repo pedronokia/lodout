@@ -6942,7 +6942,7 @@ def test_pessoas_no_site_agora_tem_limite_por_ip(client):
 def test_icone_da_aba_e_a_caixa_recortada(client):
     """30/12 (pedido do usuário): 16/32/48 px trazem a caixa, sem quadrado em
     volta e no maior tamanho que cabe, para se reconhecer mesmo pequena.
-    31/12 (pedido do usuário): larga como a do jogo, encosta nos dois lados.
+    31/12 (pedido do usuário): de frente; encosta nos dois lados e quase em cima e embaixo.
     Vale também no favicon.ico."""
     import io
 
@@ -6955,7 +6955,7 @@ def test_icone_da_aba_e_a_caixa_recortada(client):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         assert img.size == (lado, lado)
         x0, y0, x1, y1 = img.getchannel("A").getbbox()
-        assert (x0, x1) == (0, lado) and y1 - y0 >= lado * 0.85 and abs(y0 - (lado - y1)) <= 1
+        assert (x0, x1) == (0, lado) and y1 - y0 >= lado * 0.93 and abs(y0 - (lado - y1)) <= 1
         assert img.getpixel((0, 0))[3] < 128 and img.getpixel((0, lado - 1))[3] < 128
         amarelo, preto = _pontos_da_caixa(img)
         assert len(amarelo) >= lado * lado * 0.4
