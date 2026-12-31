@@ -747,6 +747,8 @@ _EXCECOES_ESCALA = {
     ".nav-inferior a": "0.6875rem",
     ".badge-contagem-filtros": "0.6875rem",
     ".botao-filtro-topo .badge-contagem-filtros": "0.625rem",
+    # Rodapé no computador: "bota 2 a menos" (pedido do usuário, 30/12).
+    "html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape :is(.rodape-nav a , .rodape-nav h2 , .rodape-marca p , .rodape-base p , .rodape-base a)": "0.6875rem",
     ".icone-item-placeholder::before": "1.6rem",
     # Duas regras (desktop e celular) com tamanhos próprios do ícone.
     ".icone-item-quadro-compacto .icone-item-placeholder::before": None,

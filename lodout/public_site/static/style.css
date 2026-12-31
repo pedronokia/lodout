@@ -40826,3 +40826,12 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape { --font-sans: v
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape :is(a, p, span, h2) { font-family: var(--font-topo); letter-spacing: -.01em; }
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape :is(.rodape-nav a, .rodape-marca p, .rodape-base p, .rodape-base a) { font-size: var(--fs-xs); }
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape .rodape-nav h2 { font-size: var(--fs-2xs); font-weight: 600; text-transform: none; }
+/* "Bota 2 a menos" (30/12, pedido do usuário): 13 -> 11 px no computador. No
+   celular, 12 px, para dar para ler. "nokia" sem a linha embaixo. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape :is(.rodape-autor-nome, .rodape-autor-nome:hover) { text-decoration: none; }
+@media screen and (max-width: 640px) {
+  html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape :is(.rodape-nav a, .rodape-marca p, .rodape-base p, .rodape-base a) { font-size: var(--fs-2xs); }
+}
+@media screen and (min-width: 641px) {
+  html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape :is(.rodape-nav a, .rodape-nav h2, .rodape-marca p, .rodape-base p, .rodape-base a) { font-size: 0.6875rem; }
+}
