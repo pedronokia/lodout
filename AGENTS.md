@@ -1117,7 +1117,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   (`_logo_relevo.html`, `gerar_icone_relevo.py`): mesmo desenho, branco metalizado, "t" no amarelo da caixa.
   No alto do rodapé, no lugar da palavra "lodout" (30/12, pedido do usuário; 72 px), a caixa viva
   (`static/caixa3d.js`, WebGL sem biblioteca, `tests/test_caixa3d.py`): gira sozinha e, segurando, cresce e gira em
-  todos os ângulos. Só trabalha com o rodapé na tela; com "reduzir movimento" fica parada até alguém segurar.
+  todos os ângulos. O canvas tem os pixels reais da
+  tela e cada um é a média de k x k pontos (31/12: maior e encolhido pelo navegador, a borda serrilhava). Só trabalha com o rodapé na tela; com "reduzir movimento" fica parada até alguém segurar.
   Embaixo fica só "Feito por nokia" (nome em `--caixa`), o e-mail e a Doação (coração em relevo), com os links
   legais à direita. Mudou a caixa no gerador? Mude também as medidas no `caixa3d.js`.
   Recusados: dourado, cores Fade (roxo), preto metalizado (some no topo), acabamento liso da apple.com e só a

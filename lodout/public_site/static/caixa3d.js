@@ -89,6 +89,22 @@
       gl_FragColor = vec4(c * cobre, cobre);
     }`;
 
+  /* A cena sai maior, fora da tela, e cada pixel do canvas é a média exata dos
+     k x k pontos dela (31/12: o navegador encolhia pulando pontos, e a borda
+     ficava serrilhada). */
+  var REDUZ = `
+    precision highp float;
+    uniform float lado; uniform float k; uniform sampler2D s;
+    void main() {
+      vec2 canto = floor(gl_FragCoord.xy) * k + .5;
+      vec4 soma = vec4(0.);
+      for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) {
+        vec2 o = vec2(float(x), float(y));
+        if (o.x < k && o.y < k) soma += texture2D(s, (canto + o) / lado);
+      }
+      gl_FragColor = soma / (k * k);
+    }`;
+
   /* ---- giro: quatérnios [x, y, z, w] ---- */
   function eixo(x, y, z, a) { var s = Math.sin(a / 2); return [x * s, y * s, z * s, Math.cos(a / 2)]; }
   function vezes(a, b) {
@@ -112,9 +128,29 @@
   }
   function dePe(volta) { return vezes(eixo(1, 0, 0, 0.4), eixo(0, 1, 0, volta)); }
 
-  var gl = null, u = {}, pronto = false, ligando = false;
+  var gl = null, u = {}, r = {}, prog, reduz, simbolo, grande, quadroGrande, ladoGrande = 0, pronto = false, ligando = false;
   var volta = 0, giro = dePe(volta), vx = 0, vy = 0, solta = 0;
   var segura = null, visivel = false, laco = 0, antes = 0, g = 0, precisa = true;
+
+  function programa(fragmento) {
+    var p = gl.createProgram();
+    [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, fragmento]].forEach(function (par) {
+      var sh = gl.createShader(par[0]);
+      gl.shaderSource(sh, par[1]);
+      gl.compileShader(sh);
+      gl.attachShader(p, sh);
+    });
+    gl.bindAttribLocation(p, 0, "p");
+    gl.linkProgram(p);
+    return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+  }
+  function textura(filtro) {
+    var t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); });
+    [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k, filtro); });
+    return t;
+  }
 
   function ligar() {
     if (ligando) return;
@@ -122,29 +158,23 @@
     gl = canvas.getContext("webgl", { antialias: false, powerPreference: "low-power" });
     if (!gl) return;
     var campo = [Number(lugar.dataset.larg), Number(lugar.dataset.alt)];
-    var prog = gl.createProgram();
-    [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, FRAGMENTO.replace(/CAMPO_L/g, campo[0].toFixed(1)).replace(/CAMPO_A/g, campo[1].toFixed(1))]].forEach(function (par) {
-      var sh = gl.createShader(par[0]);
-      gl.shaderSource(sh, par[1]);
-      gl.compileShader(sh);
-      gl.attachShader(prog, sh);
-    });
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; return; }
-    gl.useProgram(prog);
+    prog = programa(FRAGMENTO.replace(/CAMPO_L/g, campo[0].toFixed(1)).replace(/CAMPO_A/g, campo[1].toFixed(1)));
+    reduz = programa(REDUZ);
+    if (!prog || !reduz) { gl = null; return; }
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(gl.getAttribLocation(prog, "p"), 2, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     ["lado", "g", "m"].forEach(function (n) { u[n] = gl.getUniformLocation(prog, n); });
+    ["lado", "k"].forEach(function (n) { r[n] = gl.getUniformLocation(reduz, n); });
+    grande = textura(gl.NEAREST);
+    quadroGrande = gl.createFramebuffer();
     var img = new Image();
     img.onload = function () {
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      simbolo = textura(gl.LINEAR);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, img);
-      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); });
-      [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR); });
       pronto = true;
       acordar();
     };
@@ -153,12 +183,30 @@
 
   function desenhar() {
     var tam = canvas.clientWidth;
-    var px = Math.round(tam * (tam < 120 ? 3 : Math.max(2, Math.min(window.devicePixelRatio || 1, 2.5))));
+    /* O canvas tem os pixels reais da tela; k = quantos pontos por pixel. */
+    var px = Math.round(tam * Math.min(window.devicePixelRatio || 1, tam < 120 ? 3 : 2.5));
+    var k = Math.max(1, Math.min(4, Math.floor(440 / px))), lado = px * k;
     if (canvas.width !== px) { canvas.width = canvas.height = px; }
-    gl.viewport(0, 0, px, px);
-    gl.uniform1f(u.lado, px);
+    if (ladoGrande !== lado) {
+      gl.bindTexture(gl.TEXTURE_2D, grande);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, lado, lado, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      ladoGrande = lado;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, quadroGrande);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, grande, 0);
+    gl.viewport(0, 0, lado, lado);
+    gl.useProgram(prog);
+    gl.bindTexture(gl.TEXTURE_2D, simbolo);
+    gl.uniform1f(u.lado, lado);
     gl.uniform1f(u.g, g);
     gl.uniformMatrix3fv(u.m, false, matriz(giro));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, px, px);
+    gl.useProgram(reduz);
+    gl.bindTexture(gl.TEXTURE_2D, grande);
+    gl.uniform1f(r.lado, lado);
+    gl.uniform1f(r.k, k);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     lugar.classList.add("caixa3d-viva");
   }
