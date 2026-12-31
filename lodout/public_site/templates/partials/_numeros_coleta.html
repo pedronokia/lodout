@@ -1,14 +1,9 @@
-{#- Idade da coleta com a mesma redação na home e no /status (11/12).
-    `frescor` vem de server._frescor_coleta. As contagens de itens saíram em
-    30/12 (pedido do usuário: o site não acompanha todos os que existem). -#}
-{#- O rótulo diz só a idade, sem "atrasada": o atraso é dito uma vez, pela
-    faixa da home e pela frase do /status (regra de 28/11); aqui ele aparece
-    só na cor âmbar. -#}
+{#- Idade da última coleta, com a mesma redação na home e no /status (11/12).
+    31/12 (pedido do usuário): uma linha só, com a idade e o resultado; o nome
+    do resultado vem do estado da coleta (`reserva.estado`), e sem histórico a
+    frase não afirma nada. O atraso é dito uma vez, pela faixa da home e pela
+    frase do /status (28/11); aqui ele aparece só na cor âmbar. -#}
 {% macro rotulo_frescor(frescor) -%}
-{#- 31/12: o nome vem do estado da coleta (`reserva.estado`); sem histórico,
-    a frase não afirma nada. -#}
-{%- if frescor.resultado == "ok" -%}{{ t('Coleta completa de preços {quando}', quando=frescor.quando|trad) }}
-{%- elif frescor.resultado == "parcial" -%}{{ t('Coleta parcial de preços {quando}', quando=frescor.quando|trad) }}
-{%- elif frescor.resultado == "reserva" -%}{{ t('Coleta de preços sem a fila de encomendas {quando}', quando=frescor.quando|trad) }}
-{%- else -%}{{ t('Última coleta de preços {quando}', quando=frescor.quando|trad) }}{%- endif %}
+{%- set _res = {"ok": t('completa'), "parcial": t('parcial'), "reserva": t('sem a fila de encomendas')}.get(frescor.resultado) -%}
+{{ t('Última coleta {quando}', quando=frescor.quando|trad) }}{% if _res %} · {{ _res }}{% endif %}
 {%- endmacro %}

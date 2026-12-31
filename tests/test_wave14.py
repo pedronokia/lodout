@@ -274,7 +274,11 @@ def test_status_sem_repetir_a_cobertura(client, monkeypatch):
     assert "itens com preço novo" not in antes_da_tabela
     assert "a mais recente à direita" not in antes_da_tabela
     assert "Itens que ficaram sem preço novo" not in antes_da_tabela
-    assert "274" not in antes_da_tabela.split("<main", 1)[1]
+    # 31/12 (pedido do usuário: "verdade curta na superfície, prova atrás de um
+    # toque"): a conta da última coleta fica no bloco fechado.
+    abertura, detalhes = antes_da_tabela.split("<main", 1)[1].split('id="detalhes-da-coleta"', 1)
+    assert "274" not in abertura and "274 de " in detalhes.split("</details>", 1)[0]
+    assert "274" not in detalhes.split("</details>", 1)[1]
     assert "274 de " in html.split('class="tabela-candidatos tabela-status"', 1)[1]
 
 

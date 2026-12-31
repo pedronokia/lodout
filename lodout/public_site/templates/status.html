@@ -43,7 +43,7 @@
     {% from "partials/_contas_coleta.html" import contas_coleta, explica_coleta %}
     {% set frescor_atrasada = frescor.atrasada if frescor else coleta_atrasada %}
     {% set frescor_quando = frescor.quando if frescor else coleta_quando %}
-    {% set frescor_rotulo = (rotulo_frescor(frescor)|string|trim) if frescor else (t('Última coleta de preços {quando}', quando=coleta_quando|trad) if coleta_quando else t('Ainda não há coleta de preços')) %}
+    {% set frescor_rotulo = (rotulo_frescor(frescor)|string|trim) if frescor else (t('Última coleta {quando}', quando=coleta_quando|trad) if coleta_quando else t('Ainda não há coleta de preços')) %}
     {#- 31/12 (pedido do usuário): o topo usa o mesmo estado da tabela, da home e
         do Ranking (`reserva.estado`). "Tudo funcionando" só com coleta completa. -#}
     {% set _est = coleta_estado %}
@@ -79,16 +79,15 @@
       {% if _est and _est.tentativa_falhou and not frescor_atrasada %}
       <p class="status-resumo">{{ t('A última tentativa ({quando}) não trouxe preços novos.', quando=ciclos[0].quando|trad) }} {{ t('Enquanto isso, valem os preços guardados.') }}</p>
       {% endif %}
-      {% if _incompleta %}
-      <p class="status-resumo status-resumo-conta">{{ explica_coleta(_est, coleta_minimo_pct) }}</p>
-      {% endif %}
-
-      <section class="resumo-cards resumo-cards-status" aria-label="{{ t('Indicadores do sistema') }}">
-        <div class="card"><span class="card-label">{{ t('No ar') }}</span><span class="card-valor">{% set _no_ar = no_ar_desde_txt|trad %}{{ ("for " ~ _no_ar[:-4]) if idioma == "en" and _no_ar and _no_ar.endswith(" ago") else _no_ar }}</span></div>
-        {% if rodada_top and fonte_precos() != "skinstrack" %}
-        <div class="card"><span class="card-label">{{ t('Última atualização do Top 20') }}</span><span class="card-valor">{{ (top20_quando or rodada_top.quando)|trad }}</span></div>
-        {% endif %}
-      </section>
+      {#- 31/12 (pedido do usuário): o estado em uma frase; a conta, a regra e o
+          tempo no ar abrem num toque. -#}
+      <details class="item-gaveta status-detalhes" id="detalhes-da-coleta">
+        <summary class="item-gaveta-titulo">{{ t('Ver detalhes') }}</summary>
+        <div class="item-gaveta-corpo">
+          <p class="status-resumo status-resumo-conta">{% if _est %}{{ explica_coleta(_est, coleta_minimo_pct) }}{% else %}{{ t('Ainda não há histórico de coletas registrado.') }}{% endif %}</p>
+          <p class="status-resumo">{% set _no_ar = no_ar_desde_txt|trad %}{{ t('No ar') }} {{ ("for " ~ _no_ar[:-4]) if idioma == "en" and _no_ar and _no_ar.endswith(" ago") else _no_ar }}.{% if rodada_top and fonte_precos() != "skinstrack" %} {{ t('Última atualização do Top 20') }}: {{ (top20_quando or rodada_top.quando)|trad }}.{% endif %}</p>
+        </div>
+      </details>
     </section>
 
     {# ── 2. SAÚDE DAS ÚLTIMAS COLETAS ── #}
@@ -118,9 +117,9 @@
       </div>
       <div class="saude-ciclos-eixo" aria-hidden="true"><span>{{ t('Mais antiga') }}</span><span>{{ t('Mais recente') }}</span></div>
       <ul class="saude-ciclos-legenda">
-        <li><span class="saude-legenda-cor saude-ciclo-ok" aria-hidden="true"></span>{{ t('Completa: {n}% dos itens ou mais com dado do dia da fonte principal', n=coleta_minimo_pct) }}</li>
-        {% if ciclos|selectattr('resultado', 'in', ['reserva', 'parcial'])|list %}<li><span class="saude-legenda-cor saude-ciclo-parcial" aria-hidden="true"></span>{{ t('Parcial, abaixo disso, ou sem a fila de encomendas: a reserva pode ter completado itens') }}</li>{% endif %}
-        <li><span class="saude-legenda-cor saude-ciclo-falha" aria-hidden="true"></span>{{ t('Sem preços novos: a coleta rodou, mas o site seguiu com os preços guardados') }}</li>
+        <li><span class="saude-legenda-cor saude-ciclo-ok" aria-hidden="true"></span>{{ t('Completa') }}</li>
+        {% if ciclos|selectattr('resultado', 'in', ['reserva', 'parcial'])|list %}<li><span class="saude-legenda-cor saude-ciclo-parcial" aria-hidden="true"></span>{{ t('Parcial') }}</li>{% endif %}
+        <li><span class="saude-legenda-cor saude-ciclo-falha" aria-hidden="true"></span>{{ t('Sem preços novos') }}</li>
       </ul>
       {% else %}
       <p class="status status-vazio">{{ t('Ainda não há histórico de coletas registrado.') }}</p>
@@ -133,6 +132,7 @@
       <details class="item-gaveta" id="gaveta-historico-coletas">
         <summary class="item-gaveta-titulo">{{ tn('Última coleta', 'Últimas {n} coletas', ciclos|length) }}</summary>
         <div class="item-gaveta-corpo">
+          <p class="status-resumo">{{ t('Completa: {n}% dos itens ou mais com dado do dia da fonte principal', n=coleta_minimo_pct) }}. {{ t('Parcial, abaixo disso, ou sem a fila de encomendas: a reserva pode ter completado itens') }}. {{ t('Sem preços novos: a coleta rodou, mas o site seguiu com os preços guardados') }}.</p>
           <p class="dica-rolagem-tabela dica-rolagem-tabela-status">{{ t('Deslize a tabela para ver mais colunas.') }}</p>
           <div class="tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Tabela das últimas coletas de preços, com rolagem lateral') }}">
             <table role="grid" class="tabela-candidatos tabela-status">
