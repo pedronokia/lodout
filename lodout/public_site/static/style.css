@@ -24343,17 +24343,6 @@ header.topo .conta-link-entrar:hover {
 .pagina-texto a.card-preco-loja:hover {
   text-decoration: underline;
 }
-/* 07/12: loja parceira mais barata nos favoritos (link de parceiro). */
-a.valor-total.loja-barata-linha {
-  margin-top: 2px;
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-  font-variant-numeric: tabular-nums;
-}
-a.valor-total.loja-barata-linha:hover {
-  text-decoration: underline;
-}
 /* 07/12: nos favoritos, "encomendar por R$ X" passava da célula no celular
    (célula de 165 px sem quebra, frase de 204 px) e o valor ficava maior que
    o próprio preço de hoje. */
@@ -40342,7 +40331,6 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_) {
     & .linha-watchlist .encomenda-linha { display: grid; grid-area: 1 / 2 / 3 / 3; gap: 0; margin: 0; justify-items: start; }
     & .linha-watchlist .encomenda-rotulo { color: var(--text-muted); font-size: var(--fs-xs); }
     & .linha-watchlist .encomenda-linha .copiar-preco { min-height: 32px; padding: 0; background: none; }
-    & .linha-watchlist .loja-barata-linha { grid-area: 3 / 1 / 4 / 3; }
     & .linha-sem-alerta > td:nth-child(3) { display: none; }
     & .linha-regras:not(:has(details[open])) { height: 44px; min-height: 0; margin-top: -64px; }
 
@@ -41082,7 +41070,6 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & .resumo-cards-item .card-preco-loja-destaque > .card-preco-loja { order: 2; }
   }
   /* Dourado é só da marca e da ação principal. */
-  & a.valor-total.loja-barata-linha { color: var(--text); }
   & section.resumo-cards-conta .card-falta:not(.card-pronto) .card-valor { color: var(--text-bright); }
   /* Favoritos: lojas só com o símbolo (o nome fica no título e para leitor de
      tela), ao lado de "remover"; tudo na mesma altura. */

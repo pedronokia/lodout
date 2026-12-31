@@ -25,8 +25,7 @@ def test_acoes_dos_favoritos_valem_nos_dois_idiomas():
     assert "[data-label=" not in CSS
 
 
-def test_dourado_fora_do_preco_de_loja_e_do_resumo():
-    assert "a.valor-total.loja-barata-linha { color: var(--text); }" in CSS
+def test_dourado_fora_do_resumo_da_conta():
     assert ".card-falta:not(.card-pronto) .card-valor { color: var(--text-bright); }" in CSS
 
 
