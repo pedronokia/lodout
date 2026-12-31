@@ -40918,3 +40918,15 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_) .home-selo-nota.nota-alta { co
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) .home-selo-nota.nota-media { color: var(--warn); }
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) .home-selo-nota.nota-baixa { color: var(--danger-selo); }
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) .home-selo-nota > span { color: var(--text-bright); font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: 700; line-height: 1; }
+
+/* 69. Números da coleta no /status (31/12, pedido do usuário): a conta e a
+   regra ficam em texto corrido, sem caixa; na tabela, a conta quebra linha. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) main.pagina-status .status-hero-card > .status-resumo {
+  max-width: 75ch; margin: 0; padding: 0 0 var(--sp-2); border: 0; background: none; color: var(--cor-leitura); line-height: 1.6;
+}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) table.tabela-status .status-col-itens {
+  color: var(--cor-leitura); font-family: var(--font-sans); white-space: normal; text-align: left;
+}
+@media screen and (max-width: 640px) {
+  html body:not(#_):not(#_):not(#_):not(#_):not(#_) table.tabela-status tbody td.status-col-itens { grid-column: 1 / -1; flex: 1 1 100%; width: 100%; max-width: none; }
+}

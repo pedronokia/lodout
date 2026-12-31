@@ -249,6 +249,19 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Arquivo repetido (90% dos preços iguais ao dia anterior) não vira ponto. Preço
   que destoa mais de 30% (24 h x 7 dias, ou o nosso x a venda) aparece só no
   `/admin` ("Preços a conferir") e no `/admin/saude` -> `vendas_dia`.
+- **Estado único da coleta e Ranking sem mistura (31/12, pedido do usuário;
+  `reserva.estado`, `scan_store.contas_do_ciclo`, `partials/_contas_coleta.html`,
+  `tests/test_resiliencia_coleta.py`, `test_reserva_exibicao.py`).** Topo e tabela do
+  /status, home e Ranking leem só `reserva.estado()`: "Tudo funcionando" e "Coleta
+  completa" exigem `resultado_do_ciclo` = "ok" (90% com dado do dia da fonte principal;
+  a regra não mudou). A conta de cada coleta (novos, completados, véspera, preço de antes,
+  sem preço) é a exceção que ele pediu à regra de 30/12 de não dizer quantos itens há. A
+  nova busca de faltantes não muda o estado: o aviso diz quantos voltaram. Na média do
+  Ranking não entram as coletas da reserva inteira nem as da reserva por item (10% ou
+  mais); as com menos entram e são declaradas, com a quantidade em
+  `data/csmarket/completados.json` (400 dias, gravado pelo worker). `top_estavel`, desligado,
+  ainda não faz isso. Item: "Na última leitura", nunca "Agora": a fonte só informa a hora do
+  preço.
 - **Top 20 pela nota média de 5 dias, DESLIGADO (28/12;
   `public_site/top_estavel.py`, `tests/test_top_estavel.py`).** Medido: ~54% do
   Top 20 troca por dia; pela média, ~28%, sem perda clara em 7 dias (amostra

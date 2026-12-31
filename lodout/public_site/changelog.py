@@ -8,6 +8,23 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2026-12-31",
+        "titulo": "Números mais claros",
+        "itens": [
+            "Ranking: coletas em que a reserva cobriu 10% dos itens ou mais saíram da média, para não misturar contas diferentes. Isso troca itens do Top 20: 1 em 7 dias, 5 em 30 dias e 4 em 90 dias. A página diz quantas coletas entraram e quantas ficaram de fora.",
+            "Status, página inicial e Ranking agora dizem a mesma coisa sobre a última coleta. Antes, o Status mostrava \"Tudo funcionando\" e \"Coleta completa\" numa coleta parcial.",
+            "Status: cada coleta mostra quantos itens tiveram dado novo, quantos a reserva completou, quantos ficaram com o preço de antes e quantos ficaram sem preço.",
+            "Página do item: vendas, encomendas e itens à venda agora aparecem como \"Na última leitura\", e não como \"Agora\".",
+        ],
+        "titulo_en": "Clearer numbers",
+        "itens_en": [
+            "Ranking: collections where the backup covered 10% of the items or more left the average, so it does not mix different ways of scoring. This changes items in the Top 20: 1 over 7 days, 5 over 30 days and 4 over 90 days. The page says how many collections count and how many were left out.",
+            "Status, home and Ranking now say the same thing about the last collection. Before, Status showed \"Everything is working\" and \"Full price collection\" for a partial one.",
+            "Status: each collection shows how many items had new data, how many the backup filled in, how many kept the earlier price and how many had no price.",
+            "Item page: sales, buy orders and items for sale now show as \"At the last reading\" instead of \"Now\".",
+        ],
+    },
+    {
         "data": "2026-12-30",
         "titulo": "Acabamento visual",
         "itens": [
