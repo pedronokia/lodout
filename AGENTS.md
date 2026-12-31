@@ -249,6 +249,17 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Arquivo repetido (90% dos preços iguais ao dia anterior) não vira ponto. Preço
   que destoa mais de 30% (24 h x 7 dias, ou o nosso x a venda) aparece só no
   `/admin` ("Preços a conferir") e no `/admin/saude` -> `vendas_dia`.
+- **Enxugamento de texto (31/12, pedido do usuário: "verdade curta na superfície, prova atrás
+  de um toque, detalhe operacional no painel interno"; seção "70." do `style.css`,
+  `tests/test_enxugamento.py`).** Vale sobre as descrições antigas deste arquivo. À vista, em
+  uma linha: preço velho, nota parcial, link de afiliado e taxa da Steam. Aviso de coleta =
+  "Coleta parcial hoje" + "Saiba mais", sem número à vista; ponto do rodapé âmbar em coleta não
+  completa. Item: "Detalhes do preço" (como foi escolhido, menor e maior com datas) e "O que são
+  estes números", fechados; saíram três perguntas que repetiam o alto. Explicação não se repete
+  por linha (Ranking) nem por cartão (Caixas, Cápsulas). Idade ("há 3 h") onde a decisão é "está
+  velho ou não" (`_idade_do_preco` usa `coletado_em` de qualquer origem); data só onde ela é o
+  dado (histórico, changelog, lançamento). A conta inteira de cada coleta, por origem, fica no
+  `/admin` ("Últimos ciclos do worker"): a soma das origens é o total buscado.
 - **Estado único da coleta e Ranking sem mistura (31/12, pedido do usuário;
   `reserva.estado`, `scan_store.contas_do_ciclo`, `partials/_contas_coleta.html`,
   `tests/test_resiliencia_coleta.py`, `test_reserva_exibicao.py`).** Topo e tabela do

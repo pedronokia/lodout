@@ -26,7 +26,7 @@
       <h1 class="titulo-pagina">{{ t('Guias do mercado') }}</h1>
       <p class="descricao-pagina">{{ t('Listas com preço, liquidez e o motivo da nota, sem promessa de lucro.') }}</p>
       {% if idade %}
-      <p class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</p>
+      <p class="guias-atualizacao">{{ t('Atualizado {quando}', quando=idade|trad) }}</p>
       {% endif %}
     </header>
 

@@ -9,6 +9,27 @@ from __future__ import annotations
 ENTRADAS = [
     {
         "data": "2026-12-31",
+        "titulo": "Menos texto, mesma informação",
+        "itens": [
+            "O aviso de coleta parcial agora é uma linha só, na página inicial e no Ranking. Toque em \"Saiba mais\" para ver os números. O ponto do rodapé fica âmbar quando a última coleta não foi completa.",
+            "Página do item: a nota, o preço, a idade do preço e a variação ficam no alto. O menor e o maior preço, e como o preço foi escolhido, abrem em \"Detalhes do preço\".",
+            "Ranking: cada linha mostra só a nota média, a nota de hoje, o preço e a encomenda sugerida. A explicação aparece uma vez, embaixo da lista.",
+            "Caixas e Cápsulas: cartões mais curtos, com o menor preço de loja em reais. O que são Empate e Ref. global fica explicado uma vez, no alto.",
+            "Lojas parceiras: uma linha por loja, com o preço, a diferença para a Steam e \"link de afiliado\". O aviso da comissão aparece uma vez.",
+            "Status: o estado da coleta em uma frase. Os números e a tabela das últimas coletas abrem num toque.",
+        ],
+        "titulo_en": "Less text, same information",
+        "itens_en": [
+            "The partial collection notice is now a single line on the home page and in the Ranking. Tap \"Learn more\" to see the numbers. The dot in the footer turns amber when the last collection was not full.",
+            "Item page: the score, the price, the price age and the change are at the top. The lowest and highest price, and how the price was chosen, open in \"Price details\".",
+            "Ranking: each row shows only the average score, today's score, the price and the suggested buy order. The explanation appears once, below the list.",
+            "Cases and Capsules: shorter cards, with the lowest store price as an amount. What Break-even and Global ref. mean is explained once, at the top.",
+            "Partner stores: one row per store, with the price, the difference to Steam and \"affiliate link\". The commission notice appears once.",
+            "Status: the state of the collection in one sentence. The numbers and the table of recent collections open with a tap.",
+        ],
+    },
+    {
+        "data": "2026-12-31",
         "titulo": "Números mais claros",
         "itens": [
             "Ranking: coletas em que a reserva cobriu 10% dos itens ou mais saíram da média, para não misturar contas diferentes. Isso troca itens do Top 20: 1 em 7 dias, 5 em 30 dias e 4 em 90 dias. A página diz quantas coletas entraram e quantas ficaram de fora.",
