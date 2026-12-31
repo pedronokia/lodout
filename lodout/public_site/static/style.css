@@ -40953,6 +40953,8 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & table.tabela-top20 thead th:nth-child(5) { width: 21%; }
   }
   & .ranking-mais-dados { margin: 0; }
+  & .ranking-mais-dados table { width: 100%; table-layout: auto; }
+  & .ranking-mais-dados :is(th, td) { white-space: normal; overflow-wrap: anywhere; }
   & .ranking-mais-dados p { margin: var(--sp-2) 0 0; font-size: var(--fs-xs); }
   /* No celular, o valor da encomenda leva o próprio rótulo. */
   @media screen and (max-width: 640px) {
@@ -40980,6 +40982,6 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   /* Painel interno */
   & table.admin-coletas { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
   & table.admin-coletas :is(th, td) { padding: 6px 10px; border-bottom: 1px solid var(--fio); text-align: right; white-space: nowrap; }
-  & table.admin-coletas :is(th:first-child, td:nth-child(2)) { text-align: left; }
+  & table.admin-coletas :is(th:first-child, td:nth-child(2), thead th:nth-child(2)) { text-align: left; }
   & table.admin-coletas thead th { white-space: normal; vertical-align: bottom; font-weight: 600; }
 }
