@@ -2783,9 +2783,11 @@ def test_status_mostra_cobertura_e_falhas_do_ultimo_ciclo(client, monkeypatch):
     assert 'class="saude-ciclos"' in body
     assert "itens com preço novo" not in body
     assert "Itens que ficaram sem preço novo" not in body
-    # 30/12 (pedido do usuário): nem a tabela diz quantos itens a coleta tem.
-    assert "180" not in body.split("<main", 1)[1].split("</main>", 1)[0]
-    assert "mantidos" not in body
+    # 30/12: a tabela não dizia quantos itens. 31/12 (pedido do usuário): diz a
+    # conta de cada coleta; os nomes dos itens sem preço seguem fora.
+    tabela = body.split('class="tabela-candidatos tabela-status"', 1)[1]
+    assert "180 de 185 com dado novo · 5 com o preço de antes" in tabela
+    assert "Kilowatt Case" not in body.split("<main", 1)[1].split("</main>", 1)[0]
 
 
 def test_status_ciclo_antigo_sem_cobertura_nao_quebra(client, monkeypatch):
