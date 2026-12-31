@@ -40767,7 +40767,7 @@ html body {
    O canvas é absoluto: crescer não empurra o texto (static/caixa3d.js). */
 html body footer.rodape .caixa3d { position: relative; display: block; width: 72px; height: 72px; margin: 0 0 14px -4px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 html body footer.rodape .caixa3d img { position: absolute; inset: 0; width: 72px; height: 72px; max-width: none; pointer-events: none; }
-html body footer.rodape .caixa3d canvas { position: absolute; left: -6px; bottom: -6px; width: 84px; height: 84px; max-width: none; opacity: 0; pointer-events: none; transition: width .22s ease-out, height .22s ease-out; }
+html body footer.rodape .caixa3d canvas { position: absolute; left: -12px; bottom: -12px; width: 96px; height: 96px; max-width: none; opacity: 0; pointer-events: none; transition: width .22s ease-out, height .22s ease-out; }
 html body footer.rodape .caixa3d-viva img { visibility: hidden; }
 html body footer.rodape .caixa3d-viva canvas { opacity: 1; }
 html body footer.rodape .caixa3d-aberta { z-index: 30; }

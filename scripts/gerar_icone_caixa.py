@@ -6,9 +6,10 @@ Uso: python scripts/gerar_icone_caixa.py   (precisa de numpy e Pillow)
 caixa do jogo, e o ícone virou uma caixa. O desenho é nosso (nenhuma arte da
 Valve): formas simples descritas por distância, com luz, sombra e reflexo
 calculados por traçado de raios. Três versões, porque detalhe pequeno vira
-borrão: "app" (nervuras, fechos e alça), "aba" (32 e 48 px: fresta, fechos e
-símbolo reforçados) e "mini" (16 px: só a caixa). A caixa ocupa o quadrado
-inteiro, sem fundo (só o iPhone tem). Gera `favicon-16/32/48.png`,
+borrão: "app" (nervuras, fechos e alça), "aba" (32 e 48 px) e "mini" (16 px),
+de lado como a do jogo, sem fechos e com o símbolo bem grosso. Desde 31/12 (pedido do
+usuário: "tá meio magra e meio pro lado", "apagada") a caixa é larga, baixa e
+funda, na proporção da do jogo, e o amarelo é mais vivo. Ela ocupa o quadrado, sem fundo (só o iPhone tem). Gera `favicon-16/32/48.png`,
 `favicon.ico`, `icon-180/192/512.png` e `apple-touch-icon.png`.
 """
 from __future__ import annotations
@@ -32,11 +33,11 @@ _spec.loader.exec_module(relevo)
 marca, _linear = relevo.marca, relevo._linear
 
 # meia largura, meia altura, altura da tampa, fresta, giro e inclinação
-VERSOES = {"app": (.96, .87, .39, .03, .50, .40),
-           "aba": (1., .96, .48, .05, .42, .36),
-           "mini": (1., .95, .36, .085, .42, .36)}
-D = .62
-AMARELO, VAO, ACO, PRETO = "#DB991C", "#15120A", "#54575E", "#0B0C0F"
+VERSOES = {"app": (1.18, .76, .44, .022, .60, .40),
+           "aba": (1.18, .87, .52, .055, .44, .36),
+           "mini": (1.18, .90, .52, .09, .38, .36)}
+D = .92
+AMARELO, VAO, ACO, PRETO = "#F9AC0D", "#15120A", "#54575E", "#0B0C0F"
 
 # Distância até o traço do monograma, numa grade, para ler rápido.
 _N = 640
@@ -77,34 +78,29 @@ def _cena(ponto, versao):
     fresta = _bloco(x, y, z, (0, corte, 0), (larg - .05, .16, D - .05), .02)
     meio, pe = (corte - alt) / 2, (alt + corte) / 2 - .05
     if versao == "app":
-        for c, m in ((.86, .075), (.655, .055)):
+        for c, m in ((.90 * larg, .085), (.655 * larg, .07)):
             pintura = np.minimum(pintura, _bloco(ax, y, z, (c, meio, D), (m, pe, .055), .03))
-        pintura = np.minimum(pintura, _bloco(x, y, np.abs(z), (larg, meio, .50),
+        pintura = np.minimum(pintura, _bloco(x, y, np.abs(z), (larg, meio, D - .12),
                                              (.055, pe, .075), .03))
-        for c in (-.42, -.14, .14, .42):
-            pintura = np.minimum(pintura, _bloco(x, y, z, (0, alt, c), (larg - .06, .035, .085), .03))
-        aco = np.minimum(_bloco(ax, y, z, (.40, corte + .13, D + .06), (.105, .075, .05), .02),
-                         _bloco(ax, y, z, (.40, corte - .035, D + .075), (.075, .115, .045), .02))
+        for c in np.linspace(-.68, .68, 5) * D:
+            pintura = np.minimum(pintura, _bloco(x, y, z, (0, alt, c),
+                                                 (larg - .06, .035, D * .115), .03))
+        aco = np.minimum(_bloco(ax, y, z, (.655 * larg, corte + .10, D + .06), (.105, .075, .05), .02),
+                         _bloco(ax, y, z, (.655 * larg, corte - .05, D + .075), (.075, .115, .045), .02))
         alca = np.maximum(_bloco(x, y, z, (larg, -.06, 0), (.045, .17, .24), .03),
                           -_bloco(x, y, z, (larg + .06, -.06, 0), (.05, .11, .18), .02))
         barra = _bloco(x, y, z, (larg + .045, -.01, 0), (.03, .035, .19), .025)
         aco = np.minimum(aco, np.minimum(alca, barra))
-        tam, cy, rel, gordo = 1.13, meio - .05, .055, 0
+        tam, cy, rel, gordo = 1.20, meio + .02, .055, .012
     else:
-        mini = versao == "mini"
-        fecho = ((.66, corte - .02, D + .06), (.15, .26, .07)) if mini else (
-            (.76, corte - .01, D + .06), (.095, .19, .07))
-        aco = np.minimum(_bloco(ax, y, z, *fecho, .02),
-                         _bloco(x, y, z, (larg, -.14 if mini else -.10, 0), (.05, .16, .30), .02))
-        tam, cy, rel, gordo = 1.50, meio - .04, .05, .020
-    if versao == "mini":
-        simbolo = np.full_like(x, 9)
-    else:
-        s, r = _simbolo(x, y - cy, tam) - gordo + .045, .03
-        w = np.abs(z - D) - rel + r
-        simbolo = (np.sqrt(np.maximum(s, 0) ** 2 + np.maximum(w, 0) ** 2)
-                   + np.minimum(np.maximum(s, w), 0) - r)
-        simbolo = np.where(z > D - .2, simbolo, 9) * .8
+        aco = (np.full_like(x, 9) if versao == "mini"
+               else _bloco(x, y, z, (larg, -.10, 0), (.05, .15, .34), .02))
+        tam, cy, rel, gordo = 1.88, meio - .02, .05, .050
+    s, r = _simbolo(x, y - cy, tam) - gordo + .045, .03
+    w = np.abs(z - D) - rel + r
+    simbolo = (np.sqrt(np.maximum(s, 0) ** 2 + np.maximum(w, 0) ** 2)
+               + np.minimum(np.maximum(s, w), 0) - r)
+    simbolo = np.where(z > D - .2, simbolo, 9) * .8
     return np.stack([pintura, fresta, aco, simbolo])
 
 

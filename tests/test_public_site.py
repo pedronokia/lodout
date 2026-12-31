@@ -4459,12 +4459,15 @@ def test_icones_do_app_sao_a_caixa(client):
         else:
             assert all(img.convert("RGBA").getpixel(c)[3] == 0 for c in cantos)
             x0, y0, x1, y1 = img.getchannel("A").getbbox()
-            assert (x0, x1) == (0, lado) and y1 - y0 >= lado * 0.95
+            # 31/12 (pedido do usuário: "uma caixa mais gorda, igual a do CS"): mais
+            # larga do que alta. Encosta nos dois lados e fica no meio da altura.
+            assert (x0, x1) == (0, lado) and lado * 0.8 <= y1 - y0 < lado * 0.95
+            assert abs(y0 - (lado - y1)) <= 2
         amarelo, _ = _pontos_da_caixa(img)
         assert len(amarelo) > lado * lado * 0.4
-        for eixo in (0, 1):
+        for eixo, minimo in ((0, 0.9), (1, 0.75)):
             faixa = [p[eixo] for p in amarelo]
-            assert max(faixa) - min(faixa) >= lado * 0.9
+            assert max(faixa) - min(faixa) >= lado * minimo
     icones = client.get("/static/manifest.json").get_json()["icons"]
     assert {i["purpose"] for i in icones} == {"any"}
     assert not [i for i in icones if "apple" in i["src"]]
@@ -6938,7 +6941,8 @@ def test_pessoas_no_site_agora_tem_limite_por_ip(client):
 
 def test_icone_da_aba_e_a_caixa_recortada(client):
     """30/12 (pedido do usuário): 16/32/48 px trazem a caixa, sem quadrado em
-    volta e encostando nas quatro bordas, para se reconhecer mesmo pequena.
+    volta e no maior tamanho que cabe, para se reconhecer mesmo pequena.
+    31/12 (pedido do usuário): larga como a do jogo, encosta nos dois lados.
     Vale também no favicon.ico."""
     import io
 
@@ -6950,7 +6954,8 @@ def test_icone_da_aba_e_a_caixa_recortada(client):
     for lado in (16, 32, 48):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         assert img.size == (lado, lado)
-        assert img.getchannel("A").getbbox() == (0, 0, lado, lado)
+        x0, y0, x1, y1 = img.getchannel("A").getbbox()
+        assert (x0, x1) == (0, lado) and y1 - y0 >= lado * 0.85 and abs(y0 - (lado - y1)) <= 1
         assert img.getpixel((0, 0))[3] < 128 and img.getpixel((0, lado - 1))[3] < 128
         amarelo, preto = _pontos_da_caixa(img)
         assert len(amarelo) >= lado * lado * 0.4
