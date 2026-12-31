@@ -155,7 +155,7 @@
             {% if parceiros_compra %}
             <div class="parceiros-chips parceiros-chips-watchlist">
               {% for p in parceiros_compra %}
-              <a class="parceiro-chip" href="{{ url_for('ir_parceiro', slug=p.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer" aria-label="{{ t('Ver {nome} em {loja}', nome=it.name_fmt, loja=p.nome) }}">{{ logo_loja(p) }}{{ p.nome }}</a>
+              <a class="parceiro-chip" href="{{ url_for('ir_parceiro', slug=p.slug, item=it.name) }}" target="_blank" rel="sponsored noopener noreferrer" title="{{ p.nome }}" aria-label="{{ t('Ver {nome} em {loja}', nome=it.name_fmt, loja=p.nome) }}">{{ logo_loja(p) }}<span class="parceiro-chip-nome">{{ p.nome }}</span></a>
               {% endfor %}
             </div>
             {% endif %}
@@ -172,13 +172,14 @@
               <form method="post" action="{{ url_for('watchlist.editar_regras', name=it.name) }}" class="form-regras">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <label for="watch-price-below-{{ it.name|urlencode }}">{{ t('Avisar quando o preço cair abaixo de (R$)') }}
-                  <input type="number" id="watch-price-below-{{ it.name|urlencode }}" inputmode="decimal" name="price_below" step="0.01" min="0.01" value="{{ '%.2f'|format(it.preco_abaixo|float) if it.preco_abaixo else '' }}">
+                  {#- 31/12: texto com vírgula, como o valor pago; o campo numérico mostrava "30.00". -#}
+                  <input type="text" id="watch-price-below-{{ it.name|urlencode }}" inputmode="decimal" name="price_below" autocomplete="off" value="{{ ('%.2f'|format(it.preco_abaixo|float))|replace('.', ',') if it.preco_abaixo else '' }}">
                 </label>
                 <label for="watch-price-drop-{{ it.name|urlencode }}">{{ t('Avisar quando cair (%) desde o preço base') }}
                   <input type="number" id="watch-price-drop-{{ it.name|urlencode }}" inputmode="decimal" name="price_drop_pct" step="0.1" min="0.1" max="100" value="{{ it.rules.price_drop_pct if it.rules else '' }}">
                 </label>
                 <label for="watch-baseline-{{ it.name|urlencode }}">{{ t('Preço base (R$, opcional: em branco usa o de hoje)') }}
-                  <input type="number" id="watch-baseline-{{ it.name|urlencode }}" inputmode="decimal" name="baseline_price" step="0.01" min="0.01" value="{{ it.baseline_price or '' }}">
+                  <input type="text" id="watch-baseline-{{ it.name|urlencode }}" inputmode="decimal" name="baseline_price" autocomplete="off" value="{{ ('%.2f'|format(it.baseline_price|float))|replace('.', ',') if it.baseline_price else '' }}">
                 </label>
                 <label for="watch-score-{{ it.name|urlencode }}">{{ t('Avisar quando a nota chegar a') }}
                   <input type="number" id="watch-score-{{ it.name|urlencode }}" inputmode="numeric" name="score_above" step="1" min="1" max="100" value="{{ it.rules.score_above if it.rules else '' }}">

@@ -249,6 +249,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Arquivo repetido (90% dos preços iguais ao dia anterior) não vira ponto. Preço
   que destoa mais de 30% (24 h x 7 dias, ou o nosso x a venda) aparece só no
   `/admin` ("Preços a conferir") e no `/admin/saude` -> `vendas_dia`.
+- **Conta, tablet e inglês (31/12, pedido do usuário; seção "72." do `style.css`,
+  `tests/test_diagnostico_tablet.py`).** Mudou o bloco de lojas do item? Confira de 641 a 1100 px, e não
+  só 390 e 1280: a linha única por loja cobria o botão da vizinha no tablet. Regra de celular ou tablet
+  nunca por `[data-label="..."]` em português (não vale em inglês): use a posição da célula. Favoritos
+  acima de 640 px: lojas só com o símbolo; de 641 a 960 px, cada item em duas linhas.
 - **Diagnóstico visual (31/12, ok do usuário; seção "71." do `style.css`).** Catálogo: a variação à
   vista é a de 7 dias (`var_7d`), com o período dito uma vez; a da última coleta fica só no Comparar,
   com o rótulo dela. A linha do histórico tem a cor do próprio desenho (`linha_direcao`). Coleta: verde

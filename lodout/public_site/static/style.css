@@ -41042,3 +41042,81 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & :is(.parceiro-compra-nome, .parceiro-compra-meta) { white-space: normal; }
   }
 }
+
+/* 72. Diagnóstico da conta, do tablet e do inglês (31/12, pedido do usuário):
+   dez consertos, só de aparência. Nota, preço e ordem não mudam. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  /* Lojas do item: a linha única só cabe em tela larga. De 641 a 1099 px o
+     cartão de uma loja cobria o botão da outra. */
+  @media screen and (min-width: 641px) and (max-width: 1099px) {
+    & section.onde-comprar .parceiro-compra-link { flex-wrap: nowrap; }
+    & section.onde-comprar .parceiro-compra-corpo { flex: 1 1 0; flex-direction: column; gap: 0; }
+    & section.onde-comprar .parceiro-compra-preco { flex-direction: column-reverse; align-items: flex-end; gap: 0; }
+  }
+  @media screen and (min-width: 641px) and (max-width: 899px) {
+    & section.onde-comprar .parceiro-compra-cta { flex: none; width: auto; min-width: 0; margin: 0; padding-inline: 10px; }
+    & section.onde-comprar .parceiro-compra-cta .parceiro-compra-verbo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* Resumo do item: tudo à esquerda e os rótulos na mesma altura. */
+    & .resumo-cards-item > .card { align-items: flex-start; padding-inline: 0 12px; text-align: left; }
+    & .resumo-cards-item .card-valor:not(.nota) { justify-content: flex-start; text-align: left; }
+    & .resumo-cards-item > .card:not(.card-risco-liquidez) .card-valor:not(.nota) { display: flex; align-items: center; min-height: 40px; font-size: var(--fs-titulo); }
+    & .resumo-cards-item .card-preco-loja-destaque { align-items: flex-start; text-align: left; }
+    & .hero-acoes { flex-wrap: nowrap; }
+    & .hero-acoes > .botao-primario { padding-inline: 12px; white-space: nowrap; }
+    & .hero-acoes > :not(.botao-primario) { padding-inline: 5px; white-space: nowrap; }
+  }
+  @media screen and (min-width: 641px) and (max-width: 1099px) {
+    & .resumo-cards-item .item-rl-sep { display: none; }
+    & .resumo-cards-item .item-rl-valores { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+    & .resumo-cards-item .item-rl-valores .gauge-barras { min-width: 30px; }
+    /* Caixas e Cápsulas: a data numa linha e os atalhos juntos na outra. */
+    & .pagina-guia-detalhe .guia-meta-barra { flex-flow: row wrap; justify-content: flex-start; gap: 4px 20px; }
+    & .pagina-guia-detalhe .guia-meta-barra > .guias-atualizacao { flex: 1 0 100%; margin: 0; }
+    & main.avaliar-painel :is(.avaliar-resumo, .avaliar-exemplo) .card-valor { font-size: var(--fs-lg); }
+  }
+  /* Comparar: de 700 px para cima, os três itens cabem; a dica sobrava. */
+  @media screen and (min-width: 700px) {
+    & .dica-rolagem-tabela:has(+ .tabela-wrap > .tabela-comparar) { display: none; }
+  }
+  @media screen and (min-width: 641px) {
+    & .resumo-cards-item .card-preco-loja-destaque > .card-preco-loja { order: 2; }
+  }
+  /* Dourado é só da marca e da ação principal. */
+  & a.valor-total.loja-barata-linha { color: var(--text); }
+  & section.resumo-cards-conta .card-falta:not(.card-pronto) .card-valor { color: var(--text-bright); }
+  /* Favoritos: lojas só com o símbolo (o nome fica no título e para leitor de
+     tela), ao lado de "remover"; tudo na mesma altura. */
+  @media screen and (min-width: 641px) {
+    & .parceiros-chips-watchlist { display: flex; flex-flow: row nowrap; gap: 6px; }
+    & .parceiros-chips-watchlist .parceiro-chip { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; min-width: 0; height: 32px; min-height: 0; padding: 0; }
+    & .parceiros-chips-watchlist .parceiro-chip .logo-loja { margin: 0; }
+    & .parceiros-chips-watchlist .parceiro-chip-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  @media screen and (min-width: 961px) {
+    & tr.linha-watchlist > td:is(:first-child, .celula-numero, :last-child, :nth-child(3), :nth-child(4)) { vertical-align: middle; }
+    & tr.linha-watchlist > td:last-child { white-space: nowrap; }
+    & tr.linha-watchlist > td:last-child > * { display: inline-flex; vertical-align: middle; margin: 0; }
+  }
+  /* Tablet: cada favorito em duas linhas, em vez de colunas de uma palavra. */
+  @media screen and (min-width: 641px) and (max-width: 960px) {
+    & table.tabela-conta-lista:has(.linha-watchlist) { display: block; }
+    & table.tabela-conta-lista:has(.linha-watchlist) > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    & table.tabela-conta-lista:has(.linha-watchlist) > tbody { display: block; }
+    & tr.linha-watchlist { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 24px; align-items: center; padding-block: 14px 8px; }
+    & tr.linha-watchlist > td { display: block; width: auto; min-width: 0; padding: 0; }
+    & tr.linha-watchlist > td:nth-child(3) { grid-area: 2 / 1; padding-left: 54px; }
+    & tr.linha-watchlist > td:nth-child(4) { grid-area: 2 / 2 / 3 / 4; text-align: left; }
+    & tr.linha-watchlist > td:is(:nth-child(3), :nth-child(4))::before { content: attr(data-label); display: block; color: var(--text-muted); font-size: var(--fs-2xs); }
+    & tr.linha-watchlist.linha-sem-alerta > td:is(:nth-child(3), :nth-child(4)) { display: none; }
+    & tr.linha-watchlist > td:last-child { display: flex; grid-area: 1 / 3; align-items: center; gap: 4px; }
+    & tr.linha-watchlist > td:last-child > * { margin: 0; }
+    & tr.linha-regras, & tr.linha-regras > td { display: block; }
+    & tr.linha-regras > td { padding-inline: 0; }
+  }
+  /* Celular em inglês: a célula de ações ocupa a linha, como em português.
+     Lojas: uma por linha até 640 px. */
+  @media screen and (max-width: 640px) {
+    & section.onde-comprar ul.lista-parceiros-compra { display: grid; grid-template-columns: minmax(0, 1fr); }
+    & tr.linha-watchlist > td:is(:first-child, :last-child) { grid-column: 1 / -1; }
+  }
+}

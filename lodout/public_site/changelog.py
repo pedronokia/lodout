@@ -9,6 +9,25 @@ from __future__ import annotations
 ENTRADAS = [
     {
         "data": "2026-12-31",
+        "titulo": "Consertos na conta e no tablet",
+        "itens": [
+            "Página do item no tablet: o cartão de uma loja não cobre mais o botão de outra.",
+            "Favoritos: cada item ocupa menos espaço, com nome, nota, preço e lojas na mesma linha. No tablet, os alertas não ficam mais espremidos.",
+            "Conta: a Ref. global agora diz em quantos dos seus itens ela existe.",
+            "Alertas: o preço aparece com vírgula, como no resto do site.",
+            "Também acertamos o alinhamento do item, de Caixas, de Comparar e de Avaliar inventário no tablet, e os Favoritos em inglês no celular.",
+        ],
+        "titulo_en": "Fixes in the account and on tablets",
+        "itens_en": [
+            "Item page on tablets: one store's card no longer covers another store's button.",
+            "Favorites: each item takes less space, with name, score, price and stores on the same line. On tablets, the alerts are no longer squeezed.",
+            "Account: the Global ref. now says how many of your items have one.",
+            "Alerts: in Portuguese, the price now shows with a comma, as in the rest of the site.",
+            "We also fixed the alignment of the item page, Cases, Compare and Evaluate inventory on tablets, and Favorites in English on phones.",
+        ],
+    },
+    {
+        "data": "2026-12-31",
         "titulo": "Consertos no visual",
         "itens": [
             "Catálogo: a variação do preço agora é a de 7 dias, igual à do Ranking e de Caixas. Antes era a da última coleta, sem dizer o período, e o mesmo item podia aparecer caindo numa página e subindo na outra.",
