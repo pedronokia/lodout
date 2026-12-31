@@ -218,7 +218,8 @@ def test_item_do_catalogo_mostra_data_do_preco(monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     html = c.get("/item/" + urllib.parse.quote("MP9 | Starlight Protector (Field-Tested)")).data.decode("utf-8")
-    assert re.search(r'class="card-sub card-preco-data">coletado (há|agora)[^<]*<', html)
+    # 31/12: o resumo do item tem um padrão só (`res-*`); só a classe mudou.
+    assert re.search(r'class="res-apoio card-preco-data">coletado (há|agora)[^<]*<', html)
     c.set_cookie("pref_idioma", "en")
     html_en = c.get("/item/" + urllib.parse.quote("MP9 | Starlight Protector (Field-Tested)")).data.decode("utf-8")
     assert re.search(r'card-preco-data">collected [^<]*<', html_en)

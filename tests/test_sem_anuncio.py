@@ -74,7 +74,8 @@ def test_item_oculto_usa_a_data_do_preco_dele_e_nao_a_da_coleta(client):
 def test_contagem_ausente_nao_vira_zero(client):
     html = _html(client, "★ Karambit | Night (Field-Tested)")
     assert 'id="sem-anuncio"' not in html
-    assert '<span class="card-valor">—</span>' in html
+    # 31/12: o resumo do item tem um padrão só (`res-*`); só a classe mudou.
+    assert '<span class="res-valor">—</span>' in html
 
 
 def test_item_com_anuncio_segue_igual(client):

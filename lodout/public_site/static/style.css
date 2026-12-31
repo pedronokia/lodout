@@ -41137,6 +41137,8 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   }
 }
 
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .linha-regras summary { min-height: 24px; }
+
 /* 73. Steam no Ranking (31/12): símbolo branco num botão neutro, sem fio (opção D, escolha do usuário). */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   & a.encomenda-steam { display: inline-grid; place-items: center; flex: none; box-sizing: border-box; width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: var(--raio); background: #1D2027; box-shadow: none; }

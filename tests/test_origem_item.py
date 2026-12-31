@@ -61,7 +61,8 @@ def _origem(html):
 
 
 def _card_caixa(html):
-    ini = html.index('class="card card-caixa"')
+    # 31/12: o resumo do item tem um padrão só (`res-*`); só a classe mudou.
+    ini = html.index('class="card res-caixa"')
     return html[ini:html.index("</div>", ini)]
 
 
