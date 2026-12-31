@@ -52,7 +52,6 @@
     {% if total_vendas_bruto %}
     <div class="historico-barra-resumo">
       <h2 class="secao-titulo" id="vendidos">{{ t('Itens vendidos') }}</h2>
-      <a class="botao-link botao-exportar-csv" href="{{ url_for('history.exportar_csv') }}" download>{{ t('Exportar CSV') }}</a>
     </div>
     {% if total_vendas_bruto >= 2 or filtros_ativos %}
     <div class="historico-ferramentas">

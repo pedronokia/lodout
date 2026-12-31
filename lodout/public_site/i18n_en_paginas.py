@@ -564,7 +564,6 @@ TEXTOS = {
     'Salvar': 'Save',
     'Itens favoritos': 'Favorite items',
     'Comparar favoritos': 'Compare favorites',
-    'Exportar CSV': 'Export CSV',
     'Tabela de itens favoritos, com rolagem lateral': 'Favorite items table, scrolls sideways',
     'Preço de hoje': "Today's price",
     'Alertas': 'Alerts',

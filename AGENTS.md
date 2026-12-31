@@ -254,7 +254,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   só 390 e 1280: a linha única por loja cobria o botão da vizinha no tablet. Regra de celular ou tablet
   nunca por `[data-label="..."]` em português (não vale em inglês): use a posição da célula. Favoritos
   acima de 640 px: lojas só com o símbolo e SEM o preço delas (pedido do usuário, 31/12), e o motivo do
-  alerta só ao clicar nele (`data-so-clique` no `ajuda.js`: o mouse em cima não abre); de 641 a 960 px, cada item em duas linhas.
+  alerta só ao clicar nele (`data-so-clique` no `ajuda.js`: o mouse em cima não abre); sem "Exportar CSV" ali
+  nem no Histórico (não recolocar); de 641 a 960 px, cada item em duas linhas.
 - **Resumo do item num padrão só (31/12, pedido do usuário: "ajeitar essa parte toda").** Nota, preço,
   loja mais barata (ou caixa), risco e liquidez: rótulo em cima, valor de 24 px e uma linha de apoio
   (classes `res-*`, só ali). Risco e liquidez são blocos separados; o preço não é mais o maior número.

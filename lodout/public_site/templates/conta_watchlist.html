@@ -107,7 +107,6 @@
         {% if comparaveis and comparaveis|length >= 2 %}
         <a class="botao-link botao-comparar-favoritos" href="{{ url_for('comparar', nomes=comparaveis|join(',')) }}">{{ t('Comparar favoritos') }}</a>
         {% endif %}
-        <a class="botao-link botao-exportar-csv" href="{{ url_for('watchlist.exportar_csv') }}" download>{{ t('Exportar CSV') }}</a>
       </div>
       {% endif %}
     </div>

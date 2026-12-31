@@ -157,5 +157,5 @@ def test_historico_exportar_csv_formato_e_formula_guard(client, monkeypatch):
     assert "10,00;15,50;" in corpo
 
     pagina = client.get("/conta/historico").data.decode("utf-8")
-    assert "/conta/historico/tabela.csv" in pagina
-    assert "Exportar CSV" in pagina
+    # 31/12 (pedido do usuário): sem o botão "Exportar CSV"; o endereço segue valendo.
+    assert "tabela.csv" not in pagina and "Exportar CSV" not in pagina

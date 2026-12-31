@@ -505,8 +505,8 @@ def test_watchlist_exportar_csv_formato_e_formula_guard(client, monkeypatch):
     assert "42,50" in corpo
 
     pagina = client.get("/conta/favoritos").data.decode("utf-8")
-    assert "/conta/favoritos/tabela.csv" in pagina
-    assert "Exportar CSV" in pagina
+    # 31/12 (pedido do usuário): sem o botão "Exportar CSV"; o endereço segue valendo.
+    assert "tabela.csv" not in pagina and "Exportar CSV" not in pagina
 
 
 def test_favorito_nao_mostra_preco_de_loja(client, monkeypatch):
