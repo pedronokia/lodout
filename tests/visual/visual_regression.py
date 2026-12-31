@@ -136,7 +136,7 @@ def _item(nome, categoria, nota, preco, cor, raridade, motivo, tendencia,
             "label": "~3d de listagens no ritmo atual (412/dia)",
         },
         # Vendas do dia (bloco 85): só no item da página capturada, para a
-        # linha "Nas últimas 24 h" aparecer sem mudar as outras telas.
+        # linha "Na última leitura" aparecer sem mudar as outras telas.
         **({"volume": vendas_24h, "supply": 1320} if vendas_24h is not None else {}),
     }
 

@@ -31,16 +31,20 @@ def _scan(monkeypatch, itens):
 
 # ── Bloco 85: vendas do dia ao lado da fila ──────────────────────────
 
-def test_negociacao_separa_vendas_do_dia_do_retrato_de_agora():
+def test_negociacao_nao_afirma_frescor_que_a_fonte_nao_informa():
+    # 31/12 (pedido do usuário): sem "Agora", para qualquer origem do dado.
+    for fonte in ("csmarket", "skinstrack", None):
+        t = server._negociacao_do_dia({"volume": 0, "supply": 1, "fonte": fonte}, {"pedidos": 1})["texto"]
+        assert t == "Na última leitura: 0 vendas em 24 h, 1 encomenda e 1 à venda."
+    assert server._negociacao_do_dia({"volume": 5, "supply": 2}, None)["texto"] == "Na última leitura: 5 vendas em 24 h e 2 à venda."
     neg = server._negociacao_do_dia({"volume": 1, "supply": 39}, {"pedidos": 1390, "maior": 3101.96})
-    assert neg["texto"] == ("Nas últimas 24 h: 1 venda. "
-                            "Agora: 1.390 encomendas esperando e 39 à venda.")
+    assert neg["texto"] == "Na última leitura: 1 venda em 24 h, 1.390 encomendas e 39 à venda."
     assert neg["contraste"] is True
 
 
 def test_negociacao_sem_contraste_quando_vende_bem():
     neg = server._negociacao_do_dia({"volume": 250, "supply": 900}, {"pedidos": 1200})
-    assert neg["texto"].startswith("Nas últimas 24 h: 250 vendas.")
+    assert neg["texto"].startswith("Na última leitura: 250 vendas em 24 h, ")
     assert neg["contraste"] is False
     # Fila pequena nunca é "fila grande", mesmo sem venda nenhuma.
     assert server._negociacao_do_dia({"volume": 0}, {"pedidos": 40})["contraste"] is False
@@ -54,7 +58,7 @@ def test_negociacao_some_sem_o_numero_de_vendas():
     assert server._negociacao_do_dia({"volume": True}, None) is None
     assert server._negociacao_do_dia({"volume": -1}, None) is None
     neg = server._negociacao_do_dia({"volume": 3}, None)
-    assert neg["texto"] == "Nas últimas 24 h: 3 vendas." and neg["contraste"] is False
+    assert neg["texto"] == "Na última leitura: 3 vendas em 24 h." and neg["contraste"] is False
 
 
 def test_item_mostra_a_linha_de_vendas_e_o_alerta(client, monkeypatch):
@@ -65,9 +69,15 @@ def test_item_mostra_a_linha_de_vendas_e_o_alerta(client, monkeypatch):
     assert '<p class="card-coleta card-negociacao">' in html
     # Bloco 93 (Wave 16): o alerta e "encomendas" viraram links do Glossário.
     assert '<a class="negociacao-contraste" href="/glossario#termo-fila-grande">Fila grande e pouca venda.</a>' in html
-    assert ("Nas últimas 24 h: 1 venda. Agora: 1.390 "
+    assert ("Na última leitura: 1 venda em 24 h, 1.390 "
             '<a class="negociacao-termo" href="/glossario#termo-encomenda">encomendas</a>'
-            " esperando e 39 à venda.") in html
+            " e 39 à venda.") in html
+    assert "Agora:" not in html
+    client.set_cookie("pref_idioma", "en")
+    en = client.get("/item/Fila%20Cheia").data.decode("utf-8")
+    assert ("At the last reading: 1 sale in 24 h, 1,390 "
+            '<a class="negociacao-termo" href="/glossario#termo-encomenda">buy orders</a>'
+            " and 39 for sale.") in en
 
 
 def test_item_sem_vendas_nao_mostra_a_linha(client, monkeypatch):
@@ -119,5 +129,5 @@ def test_item_completado_pela_reserva_diz_que_a_fila_e_a_ultima_contada(client, 
     item = {"name": "Fila Guardada", "price": 10.0, "score": 80, "volume": 30, "supply": 50}
     _scan(monkeypatch, [{**item, "fila_guardada_ts": time.time() - 2 * 86400}])
     html = client.get("/item/Fila%20Guardada").data.decode("utf-8")
-    assert "Preço de hoje. Encomendas de " in html
-    assert "Nas últimas 24 h" not in html
+    assert "Preço da última leitura. Encomendas de " in html
+    assert "Na última leitura:" not in html

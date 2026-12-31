@@ -56,7 +56,7 @@ def test_sem_anuncio_avisa_com_a_data_e_sobe_as_lojas(client, nome):
     html = _html(client, nome)
     assert 'id="sem-anuncio"' in html and "há 28 dias" in html
     assert "Menor anúncio no Mercado da Steam, coletado" not in html
-    assert "Nas últimas 24 h" not in html
+    assert "Na última leitura:" not in html
     assert html.count('id="titulo-onde-comprar"') == 1
     # Comparar a loja com um preço que ninguém mais pratica engana.
     assert "parceiro-compra-vs-steam" not in html

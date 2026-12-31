@@ -343,7 +343,7 @@ def test_regua_por_item_no_para_frente(dados):
 def test_item_com_fila_guardada_nao_diz_nas_ultimas_24h():
     item = {"volume": 30, "supply": 50}
     fila = {"pedidos": 400}
-    assert "Nas últimas 24 h" in server._negociacao_do_dia(item, fila)["texto"]
+    assert "Na última leitura:" in server._negociacao_do_dia(item, fila)["texto"]
     assert server._negociacao_do_dia({**item, "fila_guardada_ts": 1.0}, fila) is None
     assert "fila_guardada_ts" not in server._item_para_api({"fila_guardada_ts": 1.0, "name": "A"})
 

@@ -57,9 +57,9 @@ def test_exemplo_do_simulador_separa_o_milhar():
 
 def test_uma_venda_no_dia_sai_em_ingles():
     from lodout.public_site.i18n_en import PADROES
-    achados = [re.fullmatch(p, "Nas últimas 24 h: 1 venda.") for p, _ in PADROES]
+    achados = [re.fullmatch(p, "1 venda em 24 h") for p, _ in PADROES]
     regra = next((f, m) for (_, f), m in zip(PADROES, achados) if m)
-    assert regra[0](regra[1]) == "Last 24 h: 1 sale."
+    assert regra[0](regra[1]) == "1 sale in 24 h"
 
 
 def test_celular_pequeno_nao_estoura_a_loja():

@@ -83,12 +83,11 @@ def test_admin_mostra_buscas_sem_resultado_escapadas(monkeypatch, tmp_path):
 
 def test_negociacao_partes_ligam_encomendas_ao_glossario():
     neg = server._negociacao_do_dia({"volume": 1, "supply": 39}, {"pedidos": 1390})
-    assert neg["texto"] == ("Nas últimas 24 h: 1 venda. "
-                            "Agora: 1.390 encomendas esperando e 39 à venda.")
+    assert neg["texto"] == "Na última leitura: 1 venda em 24 h, 1.390 encomendas e 39 à venda."
     assert ("encomendas", "termo-encomenda") in neg["partes"]
     assert [t for t, termo in neg["partes"] if termo] == ["encomendas"]
     so_vendas = server._negociacao_do_dia({"volume": 3}, None)
-    assert so_vendas["partes"] == [("Nas últimas 24 h: 3 vendas.", None)]
+    assert so_vendas["partes"] == [("Na última leitura: ", None), ("3 vendas em 24 h", None), (".", None)]
 
 
 def test_item_liga_encomendas_e_alerta_ao_glossario(client, monkeypatch):
@@ -97,7 +96,7 @@ def test_item_liga_encomendas_e_alerta_ao_glossario(client, monkeypatch):
                          "encomenda": {"maior": 3329.0, "pedidos": 1399}}])
     html = client.get("/item/Desert%20Eagle%20%7C%20Blaze%20(Factory%20New)").get_data(as_text=True)
     assert '<a class="negociacao-contraste" href="/glossario#termo-fila-grande">Fila grande e pouca venda.</a>' in html
-    assert '<a class="negociacao-termo" href="/glossario#termo-encomenda">encomendas</a> esperando' in html
+    assert '<a class="negociacao-termo" href="/glossario#termo-encomenda">encomendas</a> e 39 à venda.' in html
 
 
 def test_glossario_explica_fila_grande_sem_prometer():

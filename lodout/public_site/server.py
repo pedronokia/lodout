@@ -4491,32 +4491,31 @@ def _negociacao_do_dia(item: dict, fila: "dict | None") -> "dict | None":
         return None
     if item.get("fila_guardada_ts"):
         # Reserva por item (24/12): a fila é de até 3 dias atrás e as vendas
-        # são média; não dá para dizer "nas últimas 24 h" nem "agora".
+        # são média; não é uma leitura só.
         return None
     vendas = item.get("volume")
     if not isinstance(vendas, (int, float)) or isinstance(vendas, bool) or vendas < 0:
         return None
     vendas = int(vendas)
-    partes = [(f"Nas últimas 24 h: {_int_br(vendas)} {'venda' if vendas == 1 else 'vendas'}.", None)]
-    # Encomendas e anúncios são o retrato de agora, não das 24 h.
-    agora = []
+    # 31/12 (pedido do usuário): "Agora: N encomendas" afirmava um frescor que
+    # a fonte não informa. A única hora que ela dá é a do preço, que já está ao
+    # lado dele; aqui, tudo é "da última leitura", venha de onde vier.
+    trechos = [[(f"{_int_br(vendas)} {'venda' if vendas == 1 else 'vendas'} em 24 h", None)]]
     pedidos = (fila or {}).get("pedidos")
     pedidos = (int(pedidos) if isinstance(pedidos, (int, float))
                and not isinstance(pedidos, bool) and pedidos >= 0 else None)
     if pedidos is not None:
-        agora.append([(f"{_int_br(pedidos)} ", None),
-                      ("encomenda" if pedidos == 1 else "encomendas", "termo-encomenda"),
-                      (" esperando", None)])
+        trechos.append([(f"{_int_br(pedidos)} ", None),
+                        ("encomenda" if pedidos == 1 else "encomendas", "termo-encomenda")])
     oferta = item.get("supply")
     if isinstance(oferta, (int, float)) and not isinstance(oferta, bool) and oferta >= 0:
-        agora.append([(f"{_int_br(int(oferta))} à venda", None)])
-    if agora:
-        partes.append((" Agora: ", None))
-        for i, trecho in enumerate(agora):
-            if i:
-                partes.append((" e ", None))
-            partes.extend(trecho)
-        partes.append((".", None))
+        trechos.append([(f"{_int_br(int(oferta))} à venda", None)])
+    partes = [("Na última leitura: ", None)]
+    for i, trecho in enumerate(trechos):
+        if i:
+            partes.append((" e " if i == len(trechos) - 1 else ", ", None))
+        partes.extend(trecho)
+    partes.append((".", None))
     contraste = (pedidos is not None and pedidos >= _FILA_GRANDE_MIN
                  and vendas < _POUCA_VENDA_MAX
                  and pedidos >= _FILA_SOBRE_VENDAS * max(vendas, 1))

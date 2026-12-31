@@ -150,7 +150,7 @@ def test_trad_por_padrao_e_pontos_no_fim(ingles):
     assert i18n.traduzir("07/12") == "Dec 7"
     assert i18n.traduzir("desde 07/12") == "since Dec 7"
     assert i18n.traduzir("Preço 12% abaixo do típico (+8)") == "Price 12% below typical (+8)"
-    assert i18n.traduzir("Nas últimas 24 h: 1.234 vendas.") == "Last 24 h: 1,234 sales."
+    assert i18n.traduzir("1.234 vendas em 24 h") == "1,234 sales in 24 h"
     # Sem tradução: o português fica (nunca quebra).
     assert i18n.traduzir("Texto que ninguém traduziu") == "Texto que ninguém traduziu"
 

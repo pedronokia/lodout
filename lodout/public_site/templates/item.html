@@ -244,7 +244,7 @@
         </div>
         {% endif %}
         {% if item.fila_guardada_ts %}
-        <p class="card-coleta">{% if item.vendas_do_dia %}{{ t('Preço e vendas de hoje. Encomendas de {quando}.', quando=item.fila_guardada_ts|idade_ts|trad) }}{% else %}{{ t('Preço de hoje. Encomendas de {quando}; vendas pela média de 7 dias.', quando=item.fila_guardada_ts|idade_ts|trad) }}{% endif %}</p>
+        <p class="card-coleta">{% if item.vendas_do_dia %}{{ t('Preço e vendas da última leitura. Encomendas de {quando}.', quando=item.fila_guardada_ts|idade_ts|trad) }}{% else %}{{ t('Preço da última leitura. Encomendas de {quando}; vendas pela média de 7 dias.', quando=item.fila_guardada_ts|idade_ts|trad) }}{% endif %}</p>
         {% endif %}
         {% if item.fora_da_fonte and not item.fonte_atrasada %}
         <p class="card-coleta">{{ t('Sem atualização por enquanto: valores da última coleta na Steam.') }}</p>
