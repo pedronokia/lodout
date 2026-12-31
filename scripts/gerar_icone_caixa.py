@@ -41,7 +41,7 @@ INCL = .40
 APP = dict(larg=1.18, alt=.86, corte=.52, vao=.024, d=.92, beira=.05, app=True)
 
 
-def _na_grade(lado, tampo, tampa, fresta, recuo, fecho, simbolo, gordo, dx=0., dy=0.):
+def _na_grade(lado, tampo, tampa, fresta, recuo, simbolo, gordo, dx=0., dy=0.):
     """A caixa da aba com cada borda em cima de um pixel inteiro: é o que a
     deixa nítida. As medidas são em pixels; sem perspectiva, para as laterais
     ficarem retas."""
@@ -53,19 +53,18 @@ def _na_grade(lado, tampo, tampa, fresta, recuo, fecho, simbolo, gordo, dx=0., d
     # A sobra da tampa esconde o começo da fresta: soma de volta.
     alto = [tampa * px / c, (fresta * px + beira * s) / c, corpo * px / c]
     alt = sum(alto) / 2
-    esq, larg_f, desce = fecho
     return dict(larg=1.23 - beira, alt=alt, corte=alt - alto[0] - alto[1] / 2, vao=alto[1] / 2,
                 d=d, beira=beira, app=False, px=px, afina=recuo * px / 1.23, topo=alt * c + (d + beira) * s,
-                fecho=(1.23 - (esq + larg_f / 2) * px, larg_f / 2 * px, desce * px / c),
                 simbolo=simbolo * px, gordo=gordo, dx=dx * px, dy=dy * px / c)
 
 
-# As quatro últimas medidas (símbolo) são as que deixam menos pixel pela metade.
+# 32 e 48 são o 16 vezes 2 e 3: a barra de favoritos encolhe o de 32 para 16, e
+# assim as bordas seguem inteiras. As quatro últimas medidas (símbolo) são as que deixam menos pixel pela metade.
 VERSOES = {"app": APP,
-           16: _na_grade(16, 3, 2, 1, 1, (2, 2, .3), 10.75, .075, -.5, 0.),
-           24: _na_grade(24, 4, 3, 1, 1, (3, 2, 2), 17.75, .09, .1, -.1),
-           32: _na_grade(32, 6, 4, 1, 1, (4, 3, 3), 23, .07, .2, -.1),
-           48: _na_grade(48, 9, 6, 2, 2, (6, 4, 4), 33, .07, .1, -.1)}
+           16: _na_grade(16, 3, 2, 1, 1, 10.75, .075, -.5, 0.),
+           24: _na_grade(24, 4, 3, 1, 1, 17.75, .09, .1, -.1),
+           32: _na_grade(32, 6, 4, 2, 2, 21.5, .075, -1, 0.),
+           48: _na_grade(48, 9, 6, 3, 3, 32.25, .075, -1.5, 0.)}
 AMARELO, VAO, ACO, PRETO = "#F9AC0D", "#15120A", "#54575E", "#0B0C0F"
 
 # Distância até o traço do monograma, numa grade, para ler rápido.
@@ -130,9 +129,7 @@ def _cena(ponto, versao):
         aco = np.minimum(aco, np.minimum(alca, barra))
         tam, cx, cy, rel, gordo = 1.35, 0, meio, .055, .020
     else:
-        cf, lf, desce = m["fecho"]
-        cima = corte + vao
-        aco = _bloco(ax, y, z, (cf, cima - desce / 2 - vao, d + .02), (lf, desce / 2 + vao, .04), .01)
+        aco = np.full_like(x, 9)       # sem fechos: tão pequenos, pareciam olhos
         tam, cx, cy, rel, gordo = m["simbolo"], m["dx"], (corte - vao - alt) / 2 + m["dy"], .03, m["gordo"]
     s, r = _simbolo(x - cx, y - cy, tam) - gordo + .045, .03
     w = np.abs(z - d) - rel + r
