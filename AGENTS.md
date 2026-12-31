@@ -1120,7 +1120,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   (`static/caixa3d.js`, WebGL sem biblioteca, `tests/test_caixa3d.py`): gira sozinha e, segurando, cresce e gira em
   todos os ângulos. O canvas tem os pixels reais da
   tela e cada um é a média de k x k pontos (31/12: maior e encolhido pelo navegador, a borda serrilhava). Só trabalha com o rodapé na tela; com "reduzir movimento" fica parada até alguém segurar.
-  Embaixo fica só "Feito por nokia" (nome em `--caixa`), o e-mail e a Doação (coração em relevo), com os links
+  Desde 31/12 (pedidos do usuário, seção "76."): apresentação em cinza, títulos das colunas em negrito, e-mail em
+  `--text-bright` e a última atualização numa linha só, separada do texto. Embaixo fica só "Feito por nokia" (nome em `--caixa`), o e-mail e a Doação (coração em relevo), com os links
   legais à direita. Mudou a caixa no gerador? Mude também as medidas no `caixa3d.js`.
   Recusados: dourado, cores Fade (roxo), preto metalizado (some no topo), acabamento liso da apple.com e só a
   frente da caixa num quadrado. `_logo_svg.html`, branca e chapada, segue só no cartão de compartilhamento.

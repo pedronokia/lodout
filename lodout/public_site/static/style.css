@@ -41166,3 +41166,19 @@ html body.pagina-do-mercado:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(
     & .mercado-listas .mercado-secao { padding: 24px 24px 12px; }
   }
 }
+
+/* 76. Rodapé (31/12, pedidos do usuário): a apresentação em cinza, os títulos das colunas em
+   negrito e o e-mail em destaque; a última atualização numa linha só, separada do texto. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape {
+  & :is(.rodape-marca-texto, .rodape-marca-texto span, .rodape-marca-detalhe, .versao) { color: var(--text-muted); }
+  & .rodape-nav h2 { font-weight: 700; color: var(--text-bright); }
+  & .rodape-autor-email { font-weight: 500; color: var(--text-bright); }
+  & .rodape-frescor {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+    margin: 18px 0 0; padding: 0;
+  }
+  & .rodape-frescor-ponto { position: static; flex: none; margin: 0; }
+  & .rodape-frescor-sep { display: block; margin: 0 -2px; }
+  & .rodape-frescor > a { position: relative; display: block; margin: 0; }
+  & .rodape-frescor > a::after { content: ""; position: absolute; inset: -12px -8px; }
+}
