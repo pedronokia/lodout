@@ -160,13 +160,16 @@ def palavra() -> Image.Image:
     prata = np.dstack([np.interp(p, pontos, cores[:, i]) for i in range(3)]) * 1.05 + .004
     branco = np.ones((*u.shape, 3)) * _linear("#D3D7DF") * 1.05
     ouro = np.ones((*u.shape, 3)) * _linear(CAIXA) * 1.35
+    # Pequena no topo, a logo precisa ganhar do texto do menu (31/12, pedido do
+    # usuário): o metal branco dobra de luz; o amarelo da caixa não muda.
+    luz = 2.1
     masc = lambda d: np.clip(d * k + .5, 0, 1)
     img, alfa = np.zeros((*u.shape, 3)), np.zeros(u.shape)
 
     def poe(d, base, raio_, m=None, cima=None):
         nonlocal img, alfa
         m = masc(d) if m is None else m
-        cor = _relevo(d, raio_, base, 1 / k)
+        cor = _relevo(d, raio_, base, 1 / k) * (1 if base is ouro else luz)
         if cima is not None:
             som = np.roll(_borra(cima, 1.8 * k), (int(.9 * k), int(.6 * k)), (0, 1))
             cor *= 1 - .70 * np.clip(som * 1.25, 0, 1)[..., None]

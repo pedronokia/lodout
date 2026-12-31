@@ -564,7 +564,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
 - **Topo alinhado como o do Better Stack (30/12, pedido do usuário; seção "66." do
   `style.css`, `tests/test_topo_alinhado.py`).** Medido no betterstack.com em 30/12: letra de
   13 px, logo de 13,65 px de altura, 32 px da logo ao menu, 28 px entre os itens. Aqui: logo de
-  16 px (as hastes sobem mais), menu colado nela e não mais no centro, botões da direita com
+  18 px (as hastes sobem mais; desde 31/12 com o metal mais claro, `luz` no gerador, e o menu em `--text-muted`,
+  para a logo ser a parte mais clara do topo), menu colado nela e não mais no centro, botões da direita com
   32 px de altura e 8 px entre si, bordas na mesma linha do conteúdo. Substitui os 26 px da logo.
 - **"Veio de graça" na conta (30/12, pedido do usuário: item do drop semanal;
   `encomenda.sugestao_venda`, `tests/test_venda_sugerida.py`).** Custo 0 = de graça, sem

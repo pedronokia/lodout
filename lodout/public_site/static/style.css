@@ -40865,9 +40865,12 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_) .catalogo-cabecalho h1 { font-
 /* 66. Topo alinhado (30/12, pedido do usuário: "organiza dessa forma").
    Medido no betterstack.com em 30/12: letra de 13 px, logo de 13,65 px de
    altura, 32 px da logo ao menu, 28 px entre os itens e botões de 30 px.
-   Aqui a logo tem 16 px: o "d", o "l" e o "t" sobem mais que as outras. */
+   Aqui a logo é maior: o "d", o "l" e o "t" sobem mais que as outras. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
-  & header.topo .logo-relevo { height: 16px; }
+  /* 31/12 (pedido do usuário): a logo ganha do menu. Ela subiu para 18 px, com
+     o metal mais claro, e o menu desceu para o cinza. */
+  & header.topo .logo-relevo { height: 18px; }
+  & header.topo .nav-principal > a:not([aria-current="page"], :hover, :focus-visible) { color: var(--text-muted); }
   @media screen and (min-width: 881px) {
     & header.topo { padding-inline: 0; }
     & header.topo .topo-linha { width: min(var(--largura-conteudo) - 40px, 100% - 44px); max-width: none; margin-inline: auto; padding-inline: 0; }
