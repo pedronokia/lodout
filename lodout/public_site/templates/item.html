@@ -177,26 +177,11 @@
 
         <div class="card card-preco-steam">
           <span class="card-valor"><span class="preco-valor-unico">{{ item.price_fmt|preco_mono }}</span></span>
-          <span class="card-label">{% if sem_anuncio %}{{ t('Último preço na Steam') }}{% else %}{{ preco_como(t('Preço na Steam'), preco_quando, lojas=parceiros_compra) }}{% endif %}</span>
+          <span class="card-label">{{ t('Último preço na Steam') if sem_anuncio else t('Preço na Steam') }}</span>
           {# 29/12 (pedido do usuário: datas demais): um período só no quadro do preço, o do gráfico. #}
           {% set _var_p = variacoes[periodo_hist] if not sem_anuncio else none %}
           {% if preco_coletado_txt %}<span class="card-sub">{{ t('coletado {quando}', quando=preco_coletado_txt|trad) }}</span>{% endif %}
-          {% if hist_resumo and hist_resumo.faixa_x is not none and not sem_anuncio %}
-          {# 29/12: o dia de cada ponta fica na explicação; "desde 13/11" quando o histórico guardado não cobre o período. #}
-          {% set _h = hist_resumo %}
-          {% set _periodo = t('desde {data}', data=_h.preco_desde) if _h.preco_desde else t('{n} dias', n=periodo_hist) %}
-          <span class="item-faixa">
-            <span class="item-faixa-periodo">{{ variacao(_var_p, periodo_hist) }}{{ ajuda('faixa', t('em {n} dias', n=periodo_hist) if _var_p is not none else _periodo, t('Menor e maior preço'), [
-                t('Menor: {a}, em {da}.', a=_h.preco_min_fmt, da=_h.preco_min_dia),
-                t('Maior: {b}, em {db}.', b=_h.preco_max_fmt, db=_h.preco_max_dia),
-                t('Nosso histórico deste item começa em {data}.', data=_h.preco_desde) if _h.preco_desde else none,
-                tn('Temos preço de {n} dia, um por dia: em outras horas ele pode ter sido diferente.', 'Temos preço de {n} dias, um por dia: em outras horas ele pode ter sido diferente.', _h.n_precos),
-                t('É o que já aconteceu; não é previsão.')]) }}</span>
-            <svg class="item-faixa-barra" viewBox="0 0 104 8" width="104" height="8" role="img" aria-label="{{ t('Preço entre o menor ({a}, em {da}) e o maior ({b}, em {db})', a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}"><rect class="item-faixa-fundo" x="0" y="2.5" width="104" height="3" rx="1.5"/><rect class="item-faixa-cheio" x="0" y="2.5" width="{{ hist_resumo.faixa_x + 2 }}" height="3" rx="1.5"/><circle class="item-faixa-ponto" cx="{{ [[hist_resumo.faixa_x + 2, 4]|max, 100]|min }}" cy="4" r="3.5"/></svg>
-            <span class="item-faixa-pontas" aria-hidden="true"><span>{{ _h.preco_min_fmt }}</span><span>{{ _h.preco_max_fmt }}</span></span>
-          </span>
-          {% elif _var_p is not none %}<span class="card-sub">{{ variacao(_var_p, periodo_hist, t('em {n} dias', n=periodo_hist)) }}</span>
-          {% endif %}
+          {% if _var_p is not none %}<span class="card-sub">{{ variacao(_var_p, periodo_hist, t('em {n} dias', n=periodo_hist)) }}</span>{% endif %}
         </div>
 
         {% if not sem_anuncio and loja_barata and item.price and loja_barata.preco_reais < item.price %}
@@ -234,14 +219,34 @@
         </div>
       </section>
 
+      {#- 31/12 (pedido do usuário): como o preço foi escolhido, o menor e o maior
+          com as datas e quantos dias de preço temos ficam num bloco só, fechado. -#}
+      {% set _h = hist_resumo or {} %}
+      {% set _tem_faixa = _h.faixa_x is defined and _h.faixa_x is not none and not sem_anuncio %}
+      {% if _tem_faixa or not sem_anuncio %}
+      <details class="item-gaveta item-detalhes-preco" id="detalhes-do-preco">
+        <summary class="item-gaveta-titulo">{{ t('Detalhes do preço') }}</summary>
+        <div class="item-gaveta-corpo">
+          {% if _tem_faixa %}
+          <span class="item-faixa">
+            <svg class="item-faixa-barra" viewBox="0 0 104 8" width="104" height="8" role="img" aria-label="{{ t('Preço entre o menor ({a}, em {da}) e o maior ({b}, em {db})', a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}"><rect class="item-faixa-fundo" x="0" y="2.5" width="104" height="3" rx="1.5"/><rect class="item-faixa-cheio" x="0" y="2.5" width="{{ hist_resumo.faixa_x + 2 }}" height="3" rx="1.5"/><circle class="item-faixa-ponto" cx="{{ [[hist_resumo.faixa_x + 2, 4]|max, 100]|min }}" cy="4" r="3.5"/></svg>
+            <span class="item-faixa-pontas" aria-hidden="true"><span>{{ _h.preco_min_fmt }}</span><span>{{ _h.preco_max_fmt }}</span></span>
+          </span>
+          <p>{% if _h.preco_desde %}{{ t('Desde {data}, o menor foi {a}, em {da}, e o maior foi {b}, em {db}.', data=_h.preco_desde, a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}{% else %}{{ t('Nos últimos {n} dias, o menor foi {a}, em {da}, e o maior foi {b}, em {db}.', n=periodo_hist, a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}{% endif %} {{ tn('Temos preço de {n} dia, um por dia: em outras horas ele pode ter sido diferente.', 'Temos preço de {n} dias, um por dia: em outras horas ele pode ter sido diferente.', _h.n_precos) }} {{ t('É o que já aconteceu; não é previsão.') }}</p>
+          {% endif %}
+          {% if not sem_anuncio %}{{ preco_como(preco_coletado_txt|trad if preco_coletado_txt else none, lojas=parceiros_compra) }}{% endif %}
+        </div>
+      </details>
+      {% endif %}
+
       {% include "partials/_sem_anuncio.html" %}
       {% if item.dado_frases or item.fila_guardada_ts or item.fora_da_fonte or item.mantido_do_ciclo_anterior %}
       <div class="item-avisos-compactos">
         {% if item.dado_frases %}
-        <div class="card-coleta card-dado-nota{{ ' card-dado-nota-parcial' if item.nota_parcial and not item.confianca_baixa else '' }}" id="dado-da-nota">
-          <p class="card-dado-nota-titulo">{% if item.confianca_baixa %}{{ icone("dado-limitado") }}{{ t('Dado limitado') }}{% else %}{{ t('Nota parcial') }}{% endif %}</p>
+        <details class="card-coleta card-dado-nota{{ ' card-dado-nota-parcial' if item.nota_parcial and not item.confianca_baixa else '' }}" id="dado-da-nota">
+          <summary class="card-dado-nota-titulo">{% if item.confianca_baixa %}{{ icone("dado-limitado") }}{{ t('Dado limitado: veja o que falta') }}{% else %}{{ t('Nota parcial: veja o que falta') }}{% endif %}</summary>
           {% for frase in item.dado_frases %}<p class="card-dado-nota-frase">{{ frase|trad }}</p>{% endfor %}
-        </div>
+        </details>
         {% endif %}
         {% if item.fila_guardada_ts %}
         <p class="card-coleta">{% if item.vendas_do_dia %}{{ t('Preço e vendas da última leitura. Encomendas de {quando}.', quando=item.fila_guardada_ts|idade_ts|trad) }}{% else %}{{ t('Preço da última leitura. Encomendas de {quando}; vendas pela média de 7 dias.', quando=item.fila_guardada_ts|idade_ts|trad) }}{% endif %}</p>
@@ -277,9 +282,6 @@
             {% if n_dias_reserva %}<span class="legenda-dupla legenda-dupla-reserva"><span class="legenda-anel-reserva"></span>{{ t('Dia sem a fila de encomendas: nota incompleta') }}</span>{% endif %}
           </div>
           <div class="item-historico-resumo">
-            {% if hist_resumo and hist_resumo.preco_min_fmt %}
-            <span class="hist-stat">{{ t('Preço:') }} <strong>{{ hist_resumo.preco_min_fmt }} – {{ hist_resumo.preco_max_fmt }}</strong>{% if hist_resumo.preco_var_pct is not none and variacoes[periodo_hist] is none %} <span class="hist-delta {{ 'delta-positivo' if hist_resumo.preco_var_pct > 0 else ('delta-negativo' if hist_resumo.preco_var_pct < 0 else 'delta-neutro') }}">({{ '%+.1f'|format(hist_resumo.preco_var_pct)|replace('.', '.' if idioma == 'en' else ',') }}%)</span>{% endif %}</span>
-            {% endif %}
             {% if hist_resumo and hist_resumo.nota_min is not none %}
             <span class="hist-stat">{{ t('Nota:') }} <strong>{{ hist_resumo.nota_min }} – {{ hist_resumo.nota_max }}</strong>{% if hist_resumo.nota_delta is not none %} <span class="hist-delta {{ 'delta-positivo' if hist_resumo.nota_delta > 0 else ('delta-negativo' if hist_resumo.nota_delta < 0 else 'delta-neutro') }}">({{ '%+d'|format(hist_resumo.nota_delta) }} pts)</span>{% endif %}</span>
             {% endif %}
@@ -342,28 +344,38 @@
           {% if item.fonte == "skinstrack" %}
           <p class="status-muted item-fonte-nota">{{ t('Sem encomendas e vendas do dia, os fatores de procura e de negociação ficaram fora da nota.') }}</p>
           {% endif %}
-          <p class="item-metodo-link"><a class="link-com-seta" href="{{ url_for('metodo') }}">{{ t('Como a nota é calculada') }} {{ icone("seta-direita") }}</a></p>
+          <p class="item-metodo-link">{{ t('A nota descreve os dados da última coleta; não é previsão.') }} <a class="link-com-seta" href="{{ url_for('metodo') }}">{{ t('Como a nota é calculada') }} {{ icone("seta-direita") }}</a></p>
         </details>
         {% endif %}
         {% endif %}
       </section>
       {% if preco_empate or ref_buff163 %}
-      {# Contas do preço (26/12): cada número com o próprio nome, que explica. #}
+      {# Contas do preço (26/12). 31/12: número com rótulo curto; a explicação dos
+         três fica num bloco só, fechado. #}
       <dl class="item-contas" aria-label="{{ t('Contas do preço') }}">
         {#- 28/12: a encomenda à vista, com o botão de copiar; antes só dentro do simulador. -#}
         {% if encomenda_sugestao is mapping %}
-        <div class="item-conta item-conta-encomenda"><dt>{{ ajuda('enc-item', t('Encomenda sugerida'), t('Encomenda sugerida'), explicar_encomenda(encomenda_sugestao)) }}<span class="item-conta-abaixo">{{ t('{pct}% abaixo do preço', pct=encomenda_sugestao.abaixo_pct) }}</span></dt><dd><button type="button" class="copiar-preco" data-copiar-preco="{{ encomenda_sugestao.copiar }}" title="{{ t('Copiar {valor} para colar na encomenda da Steam.', valor=encomenda_sugestao.copiar) }}">{{ encomenda_sugestao.valor_fmt }}<span class="copiar-preco-rotulo" aria-hidden="true">{{ icone("copiar") }}{{ t('Copiar') }}</span></button></dd></div>
+        <div class="item-conta item-conta-encomenda"><dt>{{ t('Encomenda sugerida') }}</dt><dd><button type="button" class="copiar-preco" data-copiar-preco="{{ encomenda_sugestao.copiar }}" title="{{ t('Copiar {valor} para colar na encomenda da Steam.', valor=encomenda_sugestao.copiar) }}">{{ encomenda_sugestao.valor_fmt }}<span class="copiar-preco-rotulo" aria-hidden="true">{{ icone("copiar") }}{{ t('Copiar') }}</span></button></dd></div>
         {% endif %}
         {% if preco_empate %}
-        <div class="item-conta card-empate-steam"><dt>{{ ajuda('empate', t('Empate com a taxa'), t('Empate com a taxa'), [t('O preço mínimo na revenda para cobrir a taxa de {n}% da Steam.', n=taxa_steam_pct|string|trad), t('Vendendo pelo preço desta página, sobram cerca de {v}, em saldo da Steam.', v=sobra_hoje) if sobra_hoje and not sem_anuncio else none]) }}</dt><dd>{{ preco_empate }}</dd></div>
+        <div class="item-conta card-empate-steam"><dt>{{ t('Empate com a taxa') }}</dt><dd>{{ preco_empate }}</dd></div>
         {% if preco_empate_encomenda and encomenda_sugestao is not mapping %}
-        <div class="item-conta"><dt>{{ ajuda('empate-enc', t('Empate na encomenda'), t('Empate na encomenda'), [t('O empate de quem compra pelo valor da maior encomenda.')]) }}</dt><dd>{{ preco_empate_encomenda }}</dd></div>
+        <div class="item-conta"><dt>{{ t('Empate na encomenda') }}</dt><dd>{{ preco_empate_encomenda }}</dd></div>
         {% endif %}
         {% endif %}
         {% if ref_buff163 %}
-        <div class="item-conta card-ref-buff163"><dt>{{ ajuda('ref-global', t('Ref. global'), t('Ref. global'), [t('Preço num mercado fora da Steam, visto {quando}. Não altera a nota.', quando=ref_buff163.idade|trad)]) }}</dt><dd>{{ ref_buff163.preco_txt }}{% if moeda_atual != 'USD' %} <span class="item-conta-sub">{{ ref_buff163.preco_usd_txt }}</span>{% endif %}{% if ref_buff163.steam_premio_pct is not none %} <span class="item-conta-sub{{ ' card-ref-buff-ok' if ref_buff163.steam_premio_pct <= 12 else '' }}">Steam {{ ('+' ~ ref_buff163.steam_premio_pct) if ref_buff163.steam_premio_pct > 0 else ref_buff163.steam_premio_pct }}%</span>{% endif %}</dd></div>
+        <div class="item-conta card-ref-buff163"><dt>{{ t('Ref. global') }}</dt><dd>{{ ref_buff163.preco_txt }}{% if ref_buff163.steam_premio_pct is not none %} <span class="item-conta-sub{{ ' card-ref-buff-ok' if ref_buff163.steam_premio_pct <= 12 else '' }}">Steam {{ ('+' ~ ref_buff163.steam_premio_pct) if ref_buff163.steam_premio_pct > 0 else ref_buff163.steam_premio_pct }}%</span>{% endif %}</dd></div>
         {% endif %}
       </dl>
+      <details class="item-gaveta item-contas-explica">
+        <summary class="item-gaveta-titulo">{{ t('O que são estes números') }}</summary>
+        <div class="item-gaveta-corpo">
+          {% if encomenda_sugestao is mapping %}<p><strong>{{ t('Encomenda sugerida') }}</strong>: {{ t('{pct}% abaixo do preço', pct=encomenda_sugestao.abaixo_pct) }}. {{ explicar_encomenda(encomenda_sugestao)|join(' ') }}</p>{% endif %}
+          {% if preco_empate %}<p><strong>{{ t('Empate com a taxa') }}</strong>: {{ t('O preço mínimo na revenda para cobrir a taxa de {n}% da Steam.', n=taxa_steam_pct|string|trad) }}</p>
+          {% if preco_empate_encomenda and encomenda_sugestao is not mapping %}<p><strong>{{ t('Empate na encomenda') }}</strong>: {{ t('O empate de quem compra pelo valor da maior encomenda.') }}</p>{% endif %}{% endif %}
+          {% if ref_buff163 %}<p><strong>{{ t('Ref. global') }}</strong>: {{ t('Preço num mercado fora da Steam, visto {quando}. Não altera a nota.', quando=ref_buff163.idade|trad) }}{% if moeda_atual != 'USD' %} {{ ref_buff163.preco_usd_txt }}.{% endif %}</p>{% endif %}
+        </div>
+      </details>
       {% endif %}
       {% if negociacao %}
       <div class="item-avisos-compactos">

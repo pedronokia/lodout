@@ -218,10 +218,10 @@ def test_item_do_catalogo_mostra_data_do_preco(monkeypatch):
     app.config["TESTING"] = True
     c = app.test_client()
     html = c.get("/item/" + urllib.parse.quote("MP9 | Starlight Protector (Field-Tested)")).data.decode("utf-8")
-    assert re.search(r'class="card-sub card-preco-data">preço de \d\d/\d\d, \d\dh\d\d<', html)
+    assert re.search(r'class="card-sub card-preco-data">coletado (há|agora)[^<]*<', html)
     c.set_cookie("pref_idioma", "en")
     html_en = c.get("/item/" + urllib.parse.quote("MP9 | Starlight Protector (Field-Tested)")).data.decode("utf-8")
-    assert re.search(r'card-preco-data">price from [A-Z][a-z]{2} \d\d, \d\d:\d\d<', html_en)
+    assert re.search(r'card-preco-data">collected [^<]*<', html_en)
 
 
 # ── Regras do site nas partes novas ──────────────────────────────────

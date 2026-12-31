@@ -65,7 +65,8 @@ def test_sem_anuncio_avisa_com_a_data_e_sobe_as_lojas(client, nome):
 
 def test_item_oculto_usa_a_data_do_preco_dele_e_nao_a_da_coleta(client):
     html = _html(client, "★ Karambit | Lore (Factory New)")
-    assert "Último preço visto na Steam, há 28 dias" in html
+    # 31/12: dito uma vez, no cartão do preço.
+    assert "Último preço na Steam</span>" in html and "coletado há 28 dias" in html
     assert "subiu rápido demais" not in html
     assert '"offers"' not in html
 

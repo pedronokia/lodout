@@ -420,7 +420,9 @@ def test_skinscom_no_item_sem_prometer_a_skin(client, tmp_path, monkeypatch):
     _salvar_scan_minimo(tmp_path, monkeypatch, nome)
     monkeypatch.setenv("LODOUT_AFILIADO_SKINSCOM", "lodout")
     corpo = client.get("/item/AK-47%20%7C%20Redline%20(Field-Tested)").get_data(as_text=True)
-    assert "/ir/skinscom" in corpo and "Abre a página inicial da loja" in corpo
+    # 31/12 (pedido do usuário: "verdade curta na superfície, prova atrás de um
+    # toque"): o botão "Abrir a loja" já diz que não é a página da skin.
+    assert "/ir/skinscom" in corpo and "Abre a página inicial da loja" not in corpo
     assert "Abrir a loja" in corpo and "link de afiliado" in corpo
     # "Ver a skin X em Skins.com" seria falso: fica fora desses atalhos.
     assert [p["slug"] for p in afiliados.com_busca_por_item()] == []

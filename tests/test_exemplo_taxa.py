@@ -40,12 +40,13 @@ def _empate(monkeypatch, client, **extra):
     monkeypatch.setattr(scan_store, "load_last_scan",
                         lambda *a, **k: {"ts": 1.0, "label": "x", "results": [dict(item)]})
     html = client.get("/item/AK-47%20%7C%20Redline%20(Field-Tested)").get_data(as_text=True)
-    return unescape(re.search(r'id="ajuda-empate".*?</button></span>', html, re.S).group(0))
+    # 31/12: a conta fica só na pergunta "Quanto sobra se eu vender na Steam?".
+    return unescape(re.search(r'<section class="item-perguntas".*?</section>', html, re.S).group(0))
 
 
 def test_item_diz_quanto_sobra_pelo_preco_dele(monkeypatch, client):
     painel = _empate(monkeypatch, client)
-    assert f"sobram cerca de {fmt.reais(encomenda.liquido(175.23))}, em saldo da Steam" in painel.replace("\u00a0", " ")
+    assert f"sobram cerca de {fmt.reais(encomenda.liquido(175.23)).replace(chr(160), ' ')}, já sem a taxa" in painel.replace("\u00a0", " ")
     # Sem anúncio na Steam, o preço é antigo: não faz a conta.
     assert "sobram cerca" not in _empate(monkeypatch, client, supply=0)
 

@@ -88,14 +88,16 @@ def test_pagina_do_item_exibe_ref_buff163_em_pt_e_en(monkeypatch, tmp_path):
     r_pt = c.get("/item/Glove%20Case")
     assert r_pt.status_code == 200
     html_pt = r_pt.get_data(as_text=True)
-    assert "Ref. global:" in html_pt
+    # 31/12 (pedido do usuário: "verdade curta na superfície, prova atrás de um
+    # toque"): o número com o rótulo curto; a explicação abre num bloco.
+    assert "<dt>Ref. global</dt>" in html_pt and "<strong>Ref. global</strong>:" in html_pt
     assert "US$ 8,69" in html_pt or "8,69" in html_pt
 
     c.set_cookie("pref_idioma", "en")
     r_en = c.get("/item/Glove%20Case")
     assert r_en.status_code == 200
     html_en = r_en.get_data(as_text=True)
-    assert "Global ref.:" in html_en
+    assert "<dt>Global ref.</dt>" in html_en
 
 
 def test_guia_perto_da_buff163_filtra_teto_steam_e_ordena(monkeypatch, tmp_path):

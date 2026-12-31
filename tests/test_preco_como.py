@@ -16,7 +16,8 @@ LOJA = [{"slug": "skinport", "nome": "Skinport", "preco_txt": "R$ 150,00", "prec
 
 
 def _painel(html):
-    m = re.search(r'id="ajuda-preco".*?</button></span>', html, re.S)
+    # 31/12 (pedido do usuário): saiu do painel e foi para "Detalhes do preço".
+    m = re.search(r'<details class="item-gaveta item-detalhes-preco".*?</details>', html, re.S)
     return unescape(m.group(0)) if m else ""
 
 
@@ -36,16 +37,15 @@ def abrir(monkeypatch):
 def test_item_com_nota_diz_menor_anuncio_e_a_data(abrir):
     p = abrir()
     assert "É o menor anúncio no Mercado da Steam, e não a última venda." in p
-    assert "Preço de 29/12, 14h30." in p
+    # A idade no lugar da data: a decisão é "está velho ou não".
+    assert re.search(r"Visto (há|agora|ontem)[^.]*\. Pode ter mudado", p) and "14h30" not in p
     assert "Nas lojas" not in p
-    assert p.count('class="selo-dado-frase"') <= 3
 
 
 def test_linha_das_lojas_so_com_preco_de_loja(abrir):
     assert "Taxas de pagamento da loja" in abrir(lojas=LOJA)
     sem = {k: v for k, v in LOJA[0].items() if not k.startswith("preco")}
     assert "Nas lojas" not in abrir(lojas=[sem])
-    assert abrir(lojas=LOJA).count('class="selo-dado-frase"') == 3
 
 
 def test_sem_anuncio_ou_sem_data_nao_afirma(abrir):
@@ -55,7 +55,7 @@ def test_sem_anuncio_ou_sem_data_nao_afirma(abrir):
 
 def test_em_ingles(abrir):
     p = abrir(lang="en", lojas=LOJA)
-    assert "It is the lowest listing on the Steam Market" in p and "Dec 29, 14:30" in p
+    assert "It is the lowest listing on the Steam Market" in p and "It may have changed" in p
 
 
 @pytest.mark.parametrize("fonte,certo,errado", [
@@ -69,4 +69,4 @@ def test_catalogo_diz_de_que_preco_se_trata(monkeypatch, fonte, certo, errado):
         "categoria": "Rifles", "fonte_preco": fonte})
     html = server.create_app().test_client().get(URL).get_data(as_text=True)
     p = _painel(html)
-    assert certo in p and errado not in p and "ajuda.js" in html
+    assert certo in p and errado not in p

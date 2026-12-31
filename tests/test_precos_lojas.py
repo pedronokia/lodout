@@ -178,7 +178,7 @@ def test_loja_mais_barata_e_a_acao_principal(client, monkeypatch):
     precos_lojas.gravar("skinport", {NOME: (19.0, None)}, agora - 3600)
     body = client.get(_URL).data.decode("utf-8")
     assert body.count("parceiro-compra-principal") == 1
-    assert body.count('class="parceiro-compra-cta"') == 1
+    assert body.count('class="parceiro-compra-cta ') == 1
     principal = body.split("parceiro-compra-principal", 1)[1].split("</li>", 1)[0]
     assert "/ir/skinport" in principal and "R$ 104,50" in principal
     assert "R$ 110,00" in body and "convertidos do dólar" in body

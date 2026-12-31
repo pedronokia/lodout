@@ -1,12 +1,10 @@
-{% from "partials/_ajuda.html" import ajuda with context %}
-{#- "Como este preço foi escolhido" (29/12): três linhas no máximo, na própria
-    frase do preço. `venda_24h`: parte do catálogo usa o preço de venda das
-    últimas 24 h, e não o menor anúncio. A linha das lojas só sai quando há
-    preço de loja na página. Não diga que a taxa da Steam já está no preço: a
-    ajuda oficial (61F0-72B7-9A18-C70B, lida em 29/12) não afirma isso. -#}
-{% macro preco_como(rotulo, quando=none, venda_24h=false, lojas=none) -%}
-{{ ajuda('preco', rotulo, t('Como este preço foi escolhido'), [
-  t('É o preço das vendas das últimas 24 horas na Steam, e não o menor anúncio.') if venda_24h else t('É o menor anúncio no Mercado da Steam, e não a última venda.'),
-  t('Preço de {quando}. Pode ter mudado: confira na Steam.', quando=quando) if quando else none,
-  t('Nas lojas, é o menor anúncio. Taxas de pagamento da loja, se houver, ficam de fora.') if lojas|default([], true)|selectattr('preco_txt', 'defined')|list else none]) }}
+{#- "Como este preço foi escolhido" (29/12), em frases para o bloco fechado
+    "Detalhes do preço" (31/12). `venda_24h`: parte do catálogo usa o preço de
+    venda das últimas 24 h, e não o menor anúncio. A linha das lojas só sai
+    quando há preço de loja na página. `quando` é a idade ("há 3 h"). Não diga
+    que a taxa da Steam já está no preço: a ajuda oficial (61F0-72B7-9A18-C70B,
+    lida em 29/12) não afirma isso. -#}
+{% macro preco_como(quando=none, venda_24h=false, lojas=none) -%}
+<p>{{ t('É o preço das vendas das últimas 24 horas na Steam, e não o menor anúncio.') if venda_24h else t('É o menor anúncio no Mercado da Steam, e não a última venda.') }}{% if quando %} {{ t('Visto {quando}. Pode ter mudado: confira na Steam.', quando=quando) }}{% endif %}</p>
+{% if lojas|default([], true)|selectattr('preco_txt', 'defined')|list %}<p>{{ t('Nas lojas, é o menor anúncio. Taxas de pagamento da loja, se houver, ficam de fora.') }}</p>{% endif %}
 {%- endmacro %}

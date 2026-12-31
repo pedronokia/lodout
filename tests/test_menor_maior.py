@@ -64,7 +64,10 @@ def pagina(monkeypatch):
         client.set_cookie("pref_idioma", idioma)
         html = unescape(client.get(f"/item/AK-47%20%7C%20Redline%20(Field-Tested)?periodo={periodo}")
                         .get_data(as_text=True))
-        m = re.search(r'<span class="item-faixa">.*?\n          </span>', html, re.S)
+        # 31/12 (pedido do usuário): a barra e as datas ficam no bloco fechado.
+        m = re.search(r'<details class="item-gaveta item-detalhes-preco".*?</details>', html, re.S)
+        assert m is None or " open" not in m.group(0).split(">", 1)[0]
+        assert html.count('class="item-faixa"') == (1 if m else 0)
         return re.sub(r"\s+", " ", m.group(0)) if m else None
     return abrir
 
@@ -76,24 +79,21 @@ def _dia(dias):
 def test_barra_do_item_mostra_as_datas(pagina):
     bloco = pagina(30)
     menor, maior = f"{_dia(12):%d/%m}", f"{_dia(5):%d/%m}"
-    assert f"Menor: {fmt.brl(145)}, em {menor}." in bloco
-    assert f"Maior: {fmt.brl(195)}, em {maior}." in bloco
-    # As datas ficam na explicação, e o período aparece uma vez (29/12).
-    assert "item-faixa-dia" not in bloco
-    assert ">em 30 dias</button>" in bloco and "começa em" not in bloco
-    assert "não é previsão" in bloco
+    assert (f"Nos últimos 30 dias, o menor foi {fmt.brl(145)}, em {menor}, "
+            f"e o maior foi {fmt.brl(195)}, em {maior}.") in bloco
+    assert "item-faixa-dia" not in bloco and "Desde" not in bloco
+    assert "não é previsão" in bloco and "Temos preço de 30 dias" in bloco
 
 
 def test_90_dias_sem_historico_para_tanto_diz_desde_quando(pagina):
     bloco = pagina(90)
     inicio = f"{_dia(45):%d/%m}"
-    assert f">desde {inicio}</button>" in bloco and "90 dias" not in bloco
-    assert f"Nosso histórico deste item começa em {inicio}." in bloco
+    assert f"Desde {inicio}, o menor foi " in bloco and "90 dias" not in bloco
 
 
 def test_em_ingles_e_sem_anuncio(pagina):
     dia = _dia(12)
     bloco = pagina(30, "en")
-    assert f"on {dia:%b} {dia.day}." in bloco and "Lowest and highest price" in bloco
+    assert f"on {dia:%b} {dia.day}, and the highest was" in bloco and "Price details" in bloco
     # Sem anúncio na Steam, o preço de hoje não existe: a barra some.
     assert pagina(30, supply=0) is None

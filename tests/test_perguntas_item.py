@@ -39,63 +39,37 @@ def perguntas(monkeypatch):
     return abrir
 
 
-def test_seis_perguntas_com_os_numeros_da_pagina(perguntas):
+def test_perguntas_com_os_numeros_da_pagina(perguntas):
     r, html = perguntas(lojas=[{"slug": "x", "nome": "Loja X", "preco_txt": "R$ 150,00",
                                 "preco_reais": 150.0, "preco_idade": "há 2 h"}])
-    assert len(r) == 6
-    custo = next(v for k, v in r.items() if k.startswith("Quanto custa"))
-    assert fmt.brl(175) in custo and "R$ 150,00, na Loja X, visto há 2 h" in custo
-    alto = r["O preço está alto ou baixo?"]
-    assert alto.startswith(f"No meio: {fmt.brl(175)}, visto em ") and "Nos últimos 30 dias, o menor" in alto
-    assert fmt.brl(145) in alto and fmt.brl(195) in alto and "não é previsão" in alto
+    # 31/12 (pedido do usuário): saíram as três que repetiam o alto da página.
+    assert list(r) == ["Quanto sobra se eu vender na Steam?", "Posso revender logo depois de comprar?",
+                       "Quanto o desgaste muda o preço?"]
     sobra = r["Quanto sobra se eu vender na Steam?"].replace("\xa0", " ")
-    assert fmt.reais(encomenda.liquido(175.0)) in sobra
-    assert fmt.reais(portfolio.break_even_price(175.0)) in sobra
+    assert fmt.reais(encomenda.liquido(175.0)).replace("\xa0", " ") in sobra
     assert "3,5 vezes" in r["Quanto o desgaste muda o preço?"]
-    nota = r["Por que a nota é 60?"]
-    assert "somaram pontos: 1. Que tiraram: 1." in nota and "não é previsão" in nota
-    # Os motivos ficam só no "Por quê".
-    assert "Muita procura" not in nota and 'href="#por-que"' in html
+    # O empate segue à vista, nas contas do preço.
+    assert f"<dt>Empate com a taxa</dt><dd>{fmt.brl(portfolio.break_even_price(175.0))}</dd>" in html
     # O Google deixou de mostrar o destaque de perguntas em maio de 2026.
     assert "FAQPage" not in html
 
 
-@pytest.mark.parametrize("hoje,texto", [(146.0, "Perto do menor"), (194.0, "Perto do maior")])
-def test_alto_ou_baixo_segue_a_faixa(perguntas, hoje, texto):
-    r, _ = perguntas(price=hoje)
-    assert r["O preço está alto ou baixo?"].startswith(texto)
-
-
-def test_variacao_pequena_nao_vira_alta(perguntas):
-    r, _ = perguntas(precos=lambda d: 175.0 if d % 2 == 0 else 172.0)
-    assert r["O preço está alto ou baixo?"].startswith("Variou pouco")
-
-
-def test_preco_de_dias_atras_diz_a_data_e_nunca_hoje(perguntas):
+def test_preco_de_dias_atras_diz_a_idade_e_nunca_hoje(perguntas):
     visto = time.time() - 2 * 86400
     r, html = perguntas(coletado_em=visto, precos=lambda d: 175.0 if d <= 2 else 150.0)
     dia = f"{datetime.fromtimestamp(visto, tz=fmt.FUSO_BR):%d/%m}"
-    alto = r["O preço está alto ou baixo?"]
-    assert f"Perto do maior: {fmt.brl(175)}, visto em {dia}." in alto and f"o maior foi {fmt.brl(175)}, em {dia}" in alto
+    assert "coletado há 2 dias" in html and f"o maior foi {fmt.brl(175)}, em {dia}" in html
     assert not re.search(r"\bhoje\b", " ".join([*r, *r.values()]), re.I)
-    assert f"Maior: {fmt.brl(175)}, em {dia}." in html
-
-
-def test_historico_curto_diz_desde_quando(perguntas):
-    r, _ = perguntas(periodo=90)
-    assert "Desde" in r["O preço está alto ou baixo?"]
-    assert "90 dias" not in r["O preço está alto ou baixo?"]
 
 
 def test_sem_dado_a_pergunta_some(perguntas):
     r, _ = perguntas(supply=0, breakdown=[], pior=None, dias=0)
-    assert [k for k in r if not k.startswith("Quanto custa")] == ["Posso revender logo depois de comprar?"]
-    assert "Agora não há anúncio na Steam" in next(v for k, v in r.items() if k.startswith("Quanto custa"))
+    assert list(r) == ["Posso revender logo depois de comprar?"]
 
 
 def test_em_ingles(perguntas):
     r, _ = perguntas("en")
-    assert len(r) == 6
+    assert len(r) == 3
     assert "3.5 times" in r["How much does wear change the price?"]
     assert not re.search(r"\b(não|preço|sobra|desgaste|vezes)\b", " ".join([*r, *r.values()]))
 
