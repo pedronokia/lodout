@@ -610,7 +610,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   13 px, logo de 13,65 px de altura, 32 px da logo ao menu, 28 px entre os itens. Aqui: logo de
   18 px (as hastes sobem mais; desde 31/12 com o metal mais claro, `luz` no gerador, e o menu em `--text-muted`,
   para a logo ser a parte mais clara do topo), menu colado nela e não mais no centro, botões da direita com
-  32 px de altura e 8 px entre si, bordas na mesma linha do conteúdo. Substitui os 26 px da logo.
+  32 px de altura e 8 px entre si, bordas na mesma linha do conteúdo. Substitui os 26 px da logo. Menu em 12 px
+  e títulos das colunas do rodapé 1 px maiores que os links (31/12, pedidos do usuário).
 - **"Veio de graça" na conta (30/12, pedido do usuário: item do drop semanal;
   `encomenda.sugestao_venda`, `tests/test_venda_sugerida.py`).** Custo 0 = de graça, sem
   campo novo; a venda sugerida é o preço de hoje, e não o típico, mesmo com histórico curto.

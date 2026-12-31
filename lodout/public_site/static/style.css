@@ -40832,6 +40832,8 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
      o metal mais claro, e o menu desceu para o cinza. */
   & header.topo .logo-relevo { height: 18px; }
   & header.topo .nav-principal > a:not([aria-current="page"], :hover, :focus-visible) { color: var(--text-muted); }
+  /* Menu em 12 px, 1 a menos (31/12, pedido do usuário). */
+  & header.topo .nav-principal > a { font-size: var(--fs-2xs); }
   @media screen and (min-width: 881px) {
     & header.topo { padding-inline: 0; }
     & header.topo .topo-linha { width: min(var(--largura-conteudo) - 40px, 100% - 44px); max-width: none; margin-inline: auto; padding-inline: 0; }
@@ -41171,7 +41173,9 @@ html body.pagina-do-mercado:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(
    negrito e o e-mail em destaque; a última atualização numa linha só, separada do texto. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape {
   & :is(.rodape-marca-texto, .rodape-marca-texto span, .rodape-marca-detalhe, .versao) { color: var(--text-muted); }
-  & .rodape-nav h2 { font-weight: 700; color: var(--text-bright); }
+  /* Títulos 1 px maiores que os links (31/12, pedido do usuário). */
+  & .rodape-nav h2 { font-size: var(--fs-xs); font-weight: 700; color: var(--text-bright); }
+  @media screen and (min-width: 641px) { & .rodape-nav h2 { font-size: var(--fs-2xs); } }
   & .rodape-autor-email { font-weight: 500; color: var(--text-bright); }
   & .rodape-frescor {
     display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
