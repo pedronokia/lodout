@@ -303,7 +303,7 @@
   --caixa: #E8AE28;        /* amarelo da caixa do ícone: só na marca e na assinatura */
   --caixa-claro: #F7CE62;
   --ouro-claro: #F7C927;
-  --texto-mouse: #A9C3E6;   /* nome e link com o mouse em cima: azul-gelo */
+  --texto-mouse: #FFFFFF;   /* link com o mouse em cima; no nome da skin vale a cor da raridade (seção 77) */
   --ouro-borda: #B87B06;
   --ouro-suave: rgba(240, 185, 11, 0.14);
   --raio: 6px;
@@ -41188,8 +41188,9 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape 
   & .rodape-frescor > a::after { content: ""; position: absolute; inset: -12px -8px; }
 }
 
-/* 77. Sem linha ao passar o mouse (31/12, pedidos do usuário): o texto ganha um
-   azul-gelo no lugar (o amarelo ele achou "muito destacado"; no cinza puro nada mudava à vista). "Status" e "Saiba mais" em cinza. Links dentro de um texto corrido
+/* 77. Sem linha ao passar o mouse (31/12, pedidos do usuário): o nome da skin
+   acende na cor da raridade dela, clareada para se ler no escuro (o amarelo ele achou "muito
+   destacado"); sem raridade conhecida, e nos links, branco. "Status" e "Saiba mais" em cinza. Links dentro de um texto corrido
    seguem sublinhados, para se saber que são links. No Ranking, a medalha pesa como o
    número (na FACEIT, vista em 31/12, também) e a nota é só o número: a palavra
    (forte, neutra, fraca) fica para leitor de tela. */
@@ -41197,6 +41198,13 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
   & footer.rodape a, & footer.rodape a:hover { text-decoration: none; }
   & .rodape-frescor > a { color: var(--text-muted); }
   & :is(.home-abertura-skin-nome, .home-mov-nome, .home-mov-ranking-ver, .mercado-item-nome, .link-item, .encomenda-steam, .card-label-termo) { text-decoration: none; }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-consumer, :has(.raridade-consumer)) { --texto-mouse: #b0c3d9; }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-industrial, :has(.raridade-industrial)) { --texto-mouse: color-mix(in srgb, #5e98d9 55%, white); }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-milspec, :has(.raridade-milspec)) { --texto-mouse: color-mix(in srgb, #4b69ff 55%, white); }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-restricted, :has(.raridade-restricted)) { --texto-mouse: color-mix(in srgb, #8847ff 55%, white); }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-classified, :has(.raridade-classified)) { --texto-mouse: color-mix(in srgb, #d32ce6 55%, white); }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-covert, :has(.raridade-covert)) { --texto-mouse: color-mix(in srgb, #eb4b4b 55%, white); }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-dourado, :has(.raridade-dourado)) { --texto-mouse: color-mix(in srgb, #e4ae39 55%, white); }
   @media (hover: hover) {
     & footer.rodape a:hover,
     & .aviso-coleta summary:hover .aviso-coleta-mais,
@@ -41205,6 +41213,9 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
     & .home-mov-ranking:hover .home-mov-ranking-ver,
     & .mercado-item:hover .mercado-item-nome,
     & .card-label-termo:hover,
+    & a:hover :is(.cartao-item-nome, .linha-container-nome, .item-veja-nome),
+    & :is(.cartao-item-nome, .linha-container-nome):is(a, :has(a)):hover,
+    & a.podio-nome:hover,
     & .link-item:hover { color: var(--texto-mouse); }
     & :is(.home-abertura-skin:hover .home-abertura-skin-nome, .home-mov-item:hover .home-mov-nome, .mercado-item:hover .mercado-item-nome, .link-item:hover) * { color: inherit; }
   }

@@ -606,7 +606,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   **A busca mora no Catálogo (30/12, pedido do usuário: "tirar do topo"; seção "67."):** barra larga no
   cabeçalho dele; os Filtros ficam só na barra da lista. Ctrl K segue abrindo a busca em toda página.
 - **Sem linha ao passar o mouse (31/12, pedido do usuário; seção "77." do `style.css`).** O texto
-  muda para um azul-gelo (`--texto-mouse`; o amarelo ele achou "muito destacado", e no cinza puro nada mudava à vista), e não ganha sublinhado: nomes de item, "Ver ranking", links
+  muda de cor e não ganha sublinhado. O nome da skin acende na cor da raridade dela, clareada
+  (`--texto-mouse`, posta na caixa do item; o amarelo ele achou "muito destacado" e o cinza não se via);
+  sem raridade conhecida, branco. Também em branco: "Ver ranking", links
   do rodapé. "Status" e "Saiba mais" em cinza e sem linha. Só link no meio de um texto corrido segue
   sublinhado. Ranking: medalha de 18 px (com 24 pesava mais que o número) e a nota é só o número; "forte",
   "neutra" e "fraca" ficam ali para leitor de tela. Nas outras listas a palavra continua à vista.
