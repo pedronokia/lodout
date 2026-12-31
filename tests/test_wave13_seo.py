@@ -32,7 +32,7 @@ def test_home_declara_searchaction_da_busca(client):
     assert len(site) == 1
     acao = site[0]["potentialAction"]
     assert acao["@type"] == "SearchAction"
-    assert acao["target"]["urlTemplate"].endswith("/?q={search_term_string}")
+    assert acao["target"]["urlTemplate"].endswith("/catalogo?q={search_term_string}")
     assert acao["query-input"] == "required name=search_term_string"
 
 

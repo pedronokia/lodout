@@ -39,8 +39,9 @@ def test_home_abre_com_altas_e_quedas_e_leva_ao_ranking(abrir):
     assert 'class="home-mov-ranking" href="/ranking"' in bloco
     assert 'href="/mercado"' in bloco
     assert "Top 20 de hoje" not in home and "home-top-hoje" not in home
-    # A lista completa, com abas e filtros, continua logo abaixo.
-    assert "Glock-18" in home.split("home-mov-ranking")[-1]
+    # 30/12 (pedido do usuário): a lista completa saiu daqui para o Catálogo.
+    assert "grade-cards" not in home and "abas-categoria" not in home
+    assert 'href="/catalogo"' in home
 
 
 @pytest.mark.parametrize("caso", [{"recente": False}, {"altas": 2}, {"quedas": 0}])
@@ -80,8 +81,7 @@ def test_foco_no_mercado_no_topo_e_lista_com_titulo(abrir):
     for href in ('href="/avaliar"', 'href="/trade-up"'):
         assert href not in antes_do_rodape and href in rodape
     assert "home-ferramentas" not in home  # uma vez só na página
-    assert home.count('id="todos-os-itens"') == 1
-    assert 'href="/?so_skins=1"' in home[home.index('id="todos-os-itens"'):]
+    assert "so_skins=1" not in home  # o atalho "Só skins" é do Catálogo
 
 
 def test_tablet_poe_a_skin_ao_lado_do_titulo():

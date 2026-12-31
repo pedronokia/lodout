@@ -6,6 +6,8 @@
 <nav class="nav-principal" aria-label="{{ t('Navegação principal') }}">
   <a href="{{ url_for('mercado_page') }}"{% if request.endpoint == 'mercado_page' %} aria-current="page"{% endif %}>{{ t('Mercado') }}</a>
   <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
+  {# 30/12: a lista de itens saiu da página inicial para cá. #}
+  <a href="{{ url_for('catalogo_page') }}"{% if request.endpoint == 'catalogo_page' %} aria-current="page"{% endif %}>{{ t('Catálogo') }}</a>
   {# "Avaliar" saiu do menu em 28/12 (pedido do dono: o site é sobre o que
      sobe e o que cai); a página segue no rodapé e no FAQ. #}
   <a href="{{ url_for('metodo') }}"{% if request.endpoint == 'metodo' %} aria-current="page"{% endif %}>{{ t('Método') }}</a>
@@ -74,8 +76,8 @@
   <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>{{ icone("inicio") }}<span>{{ t('Início') }}</span></a>
   <a href="{{ url_for('mercado_page') }}"{% if request.endpoint == 'mercado_page' %} aria-current="page"{% endif %}>{{ icone("mercado") }}<span>{{ t('Mercado') }}</span></a>
   <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>{{ icone("ranking") }}<span>Ranking</span></a>
+  <a href="{{ url_for('catalogo_page') }}"{% if request.endpoint == 'catalogo_page' %} aria-current="page"{% endif %}>{{ icone("caixa") }}<span>{{ t('Catálogo') }}</span></a>
   <a href="{{ url_for('metodo') }}"{% if request.endpoint == 'metodo' %} aria-current="page"{% endif %}>{{ icone("metodo") }}<span>{{ t('Método') }}</span></a>
   <a href="{{ url_for('faq') }}"{% if request.endpoint == 'faq' %} aria-current="page"{% endif %}>{{ icone("ajuda") }}<span>FAQ</span></a>
-  <a href="{{ url_for('status') }}"{% if request.endpoint == 'status' %} aria-current="page"{% endif %}>{{ icone("grafico") }}<span>Status</span></a>
 </nav>
 {% include "partials/_spotlight.html" %}

@@ -81,7 +81,7 @@ def test_item_sem_vendas_nao_mostra_a_linha(client, monkeypatch):
 def test_home_acha_item_com_nota_pelo_nome_em_portugues(client, monkeypatch):
     _scan(monkeypatch, [{"name": "★ Butterfly Knife | Fade (Factory New)", "score": 80, "price": 5000.0},
                         {"name": "AK-47 | Redline (Field-Tested)", "score": 70, "price": 40.0}])
-    html = client.get("/?q=faca%20borboleta").data.decode("utf-8")
+    html = client.get("/catalogo?q=faca%20borboleta").data.decode("utf-8")
     assert 'data-nome="★ Butterfly Knife | Fade (Factory New)"' in html
     assert 'data-nome="AK-47 | Redline (Field-Tested)"' not in html
 

@@ -43,7 +43,7 @@
 
   <main id="conteudo" class="pagina-texto pagina-calculadora" data-taxa-steam="{{ '%.4f'|format(taxa_steam) }}" data-cambio-usd="{{ '%.2f'|format(cambio_usd) }}" data-txt-copiado="{{ t('Copiado') }}" data-txt-copiar="{{ t('Copiar') }}">
     {% include "partials/_aviso_idioma.html" %}
-    <p><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} {{ t('Voltar para o catálogo') }}</a></p>
+    <p><a class="link-com-seta" href="{{ url_for('catalogo_page') }}">{{ icone("seta-esquerda") }} {{ t('Voltar para o catálogo') }}</a></p>
 
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Calculadora de taxa da Steam') }}</h1>

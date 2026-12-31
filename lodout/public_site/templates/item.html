@@ -78,7 +78,7 @@
   <main id="conteudo" class="pagina-texto pagina-item">
     {% include "partials/_aviso_idioma.html" %}
     <section id="banner-alertas-locais" class="banner-alertas-locais" aria-label="{{ t('Seus alertas') }}" hidden></section>
-    <p class="item-voltar-wrap"><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a></p>
+    <p class="item-voltar-wrap"><a class="link-com-seta" href="{{ url_for('catalogo_page') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a></p>
 
     {% set loja_barata = (parceiros_compra or [])|selectattr("preco_reais", "defined")|first %}
     {% set _rar_txt = (item.raridade_classe|raridade_titulo_exibido(item.raridade_titulo, item.name)|trad).split(': ', 1)[-1].split(' (')[0].split(' —')[0] if item.raridade_titulo else none %}

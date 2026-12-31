@@ -75,7 +75,9 @@ def test_home_tem_promessa_tres_numeros_e_como_funciona(client, monkeypatch, tmp
     assert 'class="home-passos"' not in body
     assert "detalhe-motivo-cartao" not in body
     assert "cartao-item-desconto-loja" not in body
-    assert "cartao-item-mais-info" in body
+    # 30/12 (pedido do usuário): a lista mora no Catálogo.
+    assert "cartao-item-mais-info" not in body
+    assert "cartao-item-mais-info" in client.get("/catalogo").data.decode("utf-8")
     assert "home-tese-aviso" not in body
     assert "Não é afiliado à Valve nem recomendação de investimento." in body
     visivel = _texto(body)
@@ -120,7 +122,7 @@ def test_ema_nao_aparece_para_quem_visita(client, monkeypatch, tmp_path):
              breakdown=[{"factor": "momentum", "delta": 5,
                          "label": "Abaixo da EMA dos últimos 15 dias (+5)"}]),
         _item("AWP | B (Field-Tested)", 70)])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     assert "Abaixo da média dos últimos 15 dias" in body
     assert "EMA" not in _texto(body)
 
@@ -165,7 +167,7 @@ def test_apresentacao_em_ingles(client, monkeypatch, tmp_path):
     client.set_cookie("pref_idioma", "en")
     body = client.get("/").data.decode("utf-8")
     assert "An explained score for every" in body
-    assert "More info" in body
+    assert "More info" in client.get("/catalogo").data.decode("utf-8")
     status = client.get("/status").data.decode("utf-8")
     assert "Full price collection 15 h ago" in status
 
@@ -189,26 +191,27 @@ def test_nenhum_nome_de_fornecedor_no_texto_do_site():
 def test_home_entrada_login_e_top_antes_do_catalogo(client, monkeypatch, tmp_path):
     """22/12 (pedido do dono): a home é página de entrada. Depois da
     promessa vem um botão só, o de login (desde 28/12, a pedido dele, no
-    lugar dos cartões do inventário e da calculadora), o Top de hoje e só então
-    "Todos os itens" com abas, ordenar e filtros."""
+    lugar dos cartões do inventário e da calculadora) e o Top de hoje. Desde
+    30/12 (pedido dele), a lista com abas, ordenar e filtros é o Catálogo."""
     _cenario(tmp_path, monkeypatch)
     body = client.get("/").data.decode("utf-8")
     i_promessa = body.index("Nota explicada para cada skin")
     i_ferr = body.index('class="acoes-principais home-acoes home-acoes-topo"')
     i_top = body.index('class="home-top-hoje"')
-    i_todos = body.index('id="todos-os-itens"')
-    i_abas = body.index('class="abas-categoria-grupo"')
-    i_vitrine = body.index('aria-label="Vitrine de itens"')
-    assert i_promessa < i_ferr < i_top < i_todos < i_abas < i_vitrine
+    assert i_promessa < i_ferr < i_top
+    lista = client.get("/catalogo").data.decode("utf-8")
+    for marca in ('class="abas-categoria-grupo"', 'aria-label="Vitrine de itens"',
+                  'class="form-filtros"', 'class="barra-visao"'):
+        assert marca not in body and marca in lista, marca
     ferr = body[i_ferr:i_top]
     assert ferr.split("</header>", 1)[0].count('class="botao-') == 1
     assert 'class="botao-primario" href="/entrar"' in ferr
     assert "home-ferramentas" not in body
-    top = body[i_top:i_todos]
+    top = body[i_top:body.index("<footer")]
     assert "Coleta completa de preços" in top
     assert "nota-rotulo" in top
     # Com filtro, busca, outra ordem ou a lista, a home volta a ser o catálogo.
-    for url in ("/?q=ak", "/?categoria=Rifles", "/?ordenar=preco", "/?ver=lista"):
+    for url in ("/catalogo?q=ak", "/catalogo?categoria=Rifles", "/catalogo?ordenar=preco", "/catalogo?ver=lista"):
         outra = client.get(url).data.decode("utf-8")
         assert 'class="home-top-hoje"' not in outra, url
         if "q=" in url or "categoria=" in url:  # busca e filtro: sem botão
@@ -220,11 +223,11 @@ def test_home_nao_diz_quantos_itens_tem(client, monkeypatch, tmp_path):
     título "Itens com nota" e sem contagem, porque o site não acompanha todos
     os itens que existem. O total só aparece como resultado de busca ou filtro."""
     _cenario(tmp_path, monkeypatch)
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     abas = body.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
     assert ">Todas</a>" in abas and "aba-contagem" not in abas
     assert "Itens com nota" not in body and "Todos os itens" not in body
-    outra = client.get("/?q=item").data.decode("utf-8")
+    outra = client.get("/catalogo?q=item").data.decode("utf-8")
     abas = outra.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
     assert ">Todas <span" in abas
 

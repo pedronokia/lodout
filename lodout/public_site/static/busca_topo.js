@@ -494,7 +494,7 @@
   function alternarFiltros(forcar, gatilho) {
     if (gatilho) gatilhoFiltros = gatilho;
     if (!detFiltros) {
-      window.location.href = "/?abrir_filtros=1";
+      window.location.href = "/catalogo?abrir_filtros=1";
       return;
     }
     if (painelFiltros) {

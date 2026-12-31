@@ -49,7 +49,7 @@ def test_apelido_acha_na_busca_rapida(cliente, busca, nome):
 
 
 def test_apelido_acha_na_home_e_no_catalogo(cliente, monkeypatch, tmp_path):
-    html = cliente.get("/?q=scout&ver=lista").get_data(as_text=True)
+    html = cliente.get("/catalogo?q=scout&ver=lista").get_data(as_text=True)
     assert "Blood in the Water" in html and "Você quis dizer" not in html
     monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
     monkeypatch.setattr(catalogo, "CAMBIO_FIXO", 5.0)

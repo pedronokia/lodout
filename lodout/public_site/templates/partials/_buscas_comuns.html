@@ -6,6 +6,6 @@
   {#- Rótulo em português, busca pelo nome do Mercado da Steam (em inglês):
       "Caixa" não está nos apelidos em português da busca e podia dar zero. -#}
   {% for rotulo, termo in (('AK-47', 'AK-47'), ('AWP', 'AWP'), ('Karambit', 'Karambit'), (t('Luvas'), 'Gloves'), (t('Caixas'), 'Case'), (t('Adesivos'), 'Sticker')) %}
-  <a class="buscas-comuns-chip" href="{{ url_for('index', q=termo) }}">{{ rotulo }}</a>
+  <a class="buscas-comuns-chip" href="{{ url_for('catalogo_page', q=termo) }}">{{ rotulo }}</a>
   {% endfor %}
 </nav>

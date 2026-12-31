@@ -33,7 +33,7 @@
     "name": "Como usar o Lodout",
     "description": "Achar uma skin, ler a nota, ver preço e encomenda e acompanhar o que é seu.",
     "step": [
-      {"@type": "HowToStep", "position": 1, "name": "Encontre um item", "text": "No Início estão as notas de hoje. Use Buscar para achar pelo nome e Filtros para refinar por nota, preço, desgaste, raridade e versão."},
+      {"@type": "HowToStep", "position": 1, "name": "Encontre um item", "text": "No Catálogo estão as notas de hoje. Use Buscar para achar pelo nome e Filtros para refinar por nota, preço, desgaste, raridade e versão."},
       {"@type": "HowToStep", "position": 2, "name": "Leia a nota e o porquê", "text": "Na página do item, a seção Por quê mostra o que somou e o que tirou pontos da nota. A nota descreve o mercado de hoje; não é previsão."},
       {"@type": "HowToStep", "position": 3, "name": "Veja preço e encomenda", "text": "Em Simular compra, a sugestão vem do preço típico de 30 dias, com sobra depois da taxa. Copie o valor e crie a encomenda no Mercado da Steam. Ela fica aberta até ser atendida ou cancelada."},
       {"@type": "HowToStep", "position": 4, "name": "Acompanhe o que é seu", "text": "Entre com Steam para ver seu inventário, digitar quanto pagou e saber por quanto vender sem prejuízo, já com a taxa da Steam."}
@@ -61,14 +61,14 @@
       <p class="descricao-pagina">{{ t('Quatro passos.') }}</p>
       <div class="home-tese-acoes">
         <a class="home-cta home-cta-primaria" href="{{ url_for('ranking_page') }}">{{ t('Ver ranking') }} {{ icone("seta-direita") }}</a>
-        <a class="home-cta home-cta-secundaria" href="{{ url_for('index') }}">{{ t('Ver itens avaliados') }}</a>
+        <a class="home-cta home-cta-secundaria" href="{{ url_for('catalogo_page') }}">{{ t('Ver itens avaliados') }}</a>
       </div>
     </header>
 
     <ol class="passos-uso">
       <li class="passo-uso" id="passo-encontrar">
         <h2 class="passo-uso-titulo">{{ t('Encontre um item') }}</h2>
-        <p>{{ th('No <a href="{v1}">Início</a> estão as notas de hoje.', v1=url_for('index')) }}</p>
+        <p>{{ th('No <a href="{v1}">Catálogo</a> estão as notas de hoje.', v1=url_for('catalogo_page')) }}</p>
         <ul>
           <li>{{ th('<strong>Buscar</strong> acha um item pelo nome (<kbd class="sem-quebra" data-atalho-busca>Ctrl K</kbd> no computador).') }}</li>
           <li>{{ th('<strong>Filtros</strong> refinam por nota, preço, desgaste, raridade e versão.') }}</li>

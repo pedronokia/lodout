@@ -40835,3 +40835,17 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape :is(.rodape-auto
 @media screen and (min-width: 641px) {
   html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape :is(.rodape-nav a, .rodape-nav h2, .rodape-marca p, .rodape-base p, .rodape-base a) { font-size: 0.6875rem; }
 }
+
+/* 65. Catálogo (30/12, pedido do usuário: a lista de itens saiu da página
+   inicial e virou aba). Cabeçalho baixo, para a lista começar logo. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) .catalogo-cabecalho { display: grid; gap: 4px; margin: 0 0 12px; padding: 24px 0 0; }
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) .catalogo-cabecalho :is(h1, p) { margin: 0; }
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) .catalogo-cabecalho h1 { font-size: var(--fs-xl); line-height: 1.1; }
+@media screen and (max-width: 640px) {
+  html body:not(#_):not(#_):not(#_):not(#_):not(#_) .catalogo-cabecalho { padding-top: 12px; }
+}
+/* Com mais uma aba, o topo quebrava ou passava da tela nestas larguras. O FAQ
+   e o Status seguem no rodapé. */
+@media (min-width: 641px) and (max-width: 1199px) {
+  html body:not(#_):not(#_):not(#_):not(#_):not(#_) .nav-principal :is(a[href$="/faq"], a[href$="/status"]) { display: none; }
+}

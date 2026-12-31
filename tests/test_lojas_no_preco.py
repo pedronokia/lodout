@@ -32,7 +32,7 @@ def _painel(html):
 def test_painel_ordena_do_menor_ao_maior_com_a_steam_no_meio(client, ver):
     precos_lojas.gravar("dmarket", {NOME: (22.0, 1)}, time.time() - 3 * 3600)   # R$ 110
     precos_lojas.gravar("skinport", {NOME: (16.0, 1)}, time.time() - 5 * 3600)  # R$ 80
-    html = client.get("/?q=redline" + ver).get_data(as_text=True)
+    html = client.get("/catalogo?q=redline" + ver).get_data(as_text=True)
     p = _painel(html)
     assert p.index("/ir/skinport") < p.index("Mercado da Steam") < p.index("/ir/dmarket")
     assert p.count("lojas-linha-menor") == 1
@@ -49,10 +49,10 @@ def test_painel_ordena_do_menor_ao_maior_com_a_steam_no_meio(client, ver):
 
 def test_sem_preco_de_loja_o_cartao_fica_igual(client):
     precos_lojas.gravar("dmarket", {NOME: (16.0, 1)}, time.time() - 40 * 3600)  # velho
-    html = client.get("/").get_data(as_text=True)
+    html = client.get("/catalogo").get_data(as_text=True)
     assert "lojas-preco-botao" not in html and "R$ 100,00" in html
     precos_lojas.gravar("dmarket", {NOME: (16.0, 1)}, time.time())
-    html = client.get("/").get_data(as_text=True)
+    html = client.get("/catalogo").get_data(as_text=True)
     assert html.count('class="ajuda-botao ajuda-frase lojas-preco-botao"') == 1  # só o da Redline
 
 
@@ -70,5 +70,5 @@ def test_sem_anuncio_na_steam_nao_compara():
 def test_painel_em_ingles(client):
     precos_lojas.gravar("dmarket", {NOME: (16.0, 1)}, time.time())
     client.set_cookie("pref_idioma", "en")
-    p = _painel(client.get("/").get_data(as_text=True))
+    p = _painel(client.get("/catalogo").get_data(as_text=True))
     assert "Steam Market" in p and "20% below Steam" in p and "Lowest to highest price" in p

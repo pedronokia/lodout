@@ -64,7 +64,7 @@ def aquecer_listas(aplicacao) -> None:
         aquecer_busca()
     except Exception:
         logging.getLogger(__name__).warning("aquecimento da busca falhou", exc_info=True)
-    for rota in ("/guias", "/caixas"):
+    for rota in ("/catalogo", "/guias", "/caixas"):
         try:
             aplicacao.test_client().head(rota)
         except Exception:

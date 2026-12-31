@@ -80,7 +80,7 @@
       <h2 id="mercado-categorias">{{ t('Por categoria') }}</h2>
       <ul class="mercado-mapa">
         {% for c in periodo.categorias %}
-        <li><a class="mercado-quadro mercado-quadro-{{ tom(c.pct, dias) }}" href="{{ url_for('index', categoria=c.nome) }}">
+        <li><a class="mercado-quadro mercado-quadro-{{ tom(c.pct, dias) }}" href="{{ url_for('catalogo_page', categoria=c.nome) }}">
           <span class="mercado-quadro-nome">{{ c.nome|trad }}</span>
           <strong class="mercado-quadro-pct num">{{ _p(c.pct) }}</strong>
           <span class="mercado-quadro-itens">{{ t('{a} subiram, {b} caíram', a=c.subiram|milhar, b=c.cairam|milhar) }}</span>

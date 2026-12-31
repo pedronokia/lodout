@@ -62,7 +62,7 @@
 
   <main id="conteudo" class="pagina-texto pagina-item">
     {% include "partials/_aviso_idioma.html" %}
-    <p><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a></p>
+    <p><a class="link-com-seta" href="{{ url_for('catalogo_page') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a></p>
 
     <div class="hero-item{{ ' ' ~ item.raridade_classe if item.raridade_classe else '' }}">
       <div class="hero-item-grade">

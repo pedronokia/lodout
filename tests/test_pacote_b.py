@@ -479,13 +479,13 @@ def test_buscas_e_home_limitam_tamanho_e_tratam_zero_como_filtro(client, tmp_pat
              "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
         ],
     })
-    r_q = client.get("/?q=" + "z" * 300)
+    r_q = client.get("/catalogo?q=" + "z" * 300)
     assert r_q.status_code == 200
     assert ("z" * 120) in r_q.data.decode("utf-8")
     assert ("z" * 121) not in r_q.data.decode("utf-8")
 
     # preco_max=0 e nota_min=0 contam como filtro ativo (sem hero de destaque)
-    r_zero = client.get("/?preco_max=0")
+    r_zero = client.get("/catalogo?preco_max=0")
     assert r_zero.status_code == 200
     assert 'class="destaque-hero"' not in r_zero.data.decode("utf-8")
 

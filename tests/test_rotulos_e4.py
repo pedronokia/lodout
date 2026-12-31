@@ -83,7 +83,7 @@ def test_motivo_da_nota_combina_com_o_sentido():
 
 
 def test_aba_e_total_dizem_que_incluem_pacotes(client):
-    home = client.get("/").data.decode("utf-8")
+    home = client.get("/catalogo").data.decode("utf-8")
     assert "Caixas e pacotes" in home
 
 

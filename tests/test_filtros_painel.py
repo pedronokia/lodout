@@ -21,7 +21,7 @@ def _radios(body, nome):
 
 
 def test_opcoes_sao_radios_com_os_mesmos_valores(client):
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert [v for v, _ in _radios(body, "exterior")] == ["", *server._EXTERIORES]
     assert [v for v, _ in _radios(body, "liquidez_min")] == ["", *server._LIQUIDEZ_ORDEM]
     assert [v for v, _ in _radios(body, "raridade")] == ["", *server.raridade._RARIDADE_LABELS]
@@ -30,7 +30,7 @@ def test_opcoes_sao_radios_com_os_mesmos_valores(client):
 
 
 def test_filtro_da_url_vem_marcado_e_preco_sem_casa_sobrando(client):
-    body = client.get("/?exterior=ft&preco_max=2000&preco_min=1.5").data.decode("utf-8")
+    body = client.get("/catalogo?exterior=ft&preco_max=2000&preco_min=1.5").data.decode("utf-8")
     assert [v for v, c in _radios(body, "exterior") if c] == ["ft"]
     assert re.search(r'name="preco_max"[^>]*value="2000"', body)
     assert re.search(r'name="preco_min"[^>]*value="1.5"', body)

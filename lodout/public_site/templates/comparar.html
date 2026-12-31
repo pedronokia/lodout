@@ -33,7 +33,7 @@
 
   <main id="conteudo">
     {% include "partials/_aviso_idioma.html" %}
-    <p><a class="link-com-seta" href="{{ url_for('index') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a></p>
+    <p><a class="link-com-seta" href="{{ url_for('catalogo_page') }}">{{ icone("seta-esquerda") }} {{ t('Voltar à lista') }}</a></p>
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Comparar itens') }}</h1>
       <p class="descricao-pagina">{{ t('Preço, nota e risco lado a lado, com os dados da última coleta') }}{% if idade_coleta %} ({{ idade_coleta|trad }}){% endif %}.</p>
@@ -73,7 +73,7 @@
 
     {% if itens %}
     {% if itens|length == 1 %}
-    <p class="ajuda-nota">{{ th('Só 1 item selecionado. Compare 2 ou 3. <a href="{v1}">Volte à lista</a> e marque mais itens.', v1=url_for('index')) }}</p>
+    <p class="ajuda-nota">{{ th('Só 1 item selecionado. Compare 2 ou 3. <a href="{v1}">Volte à lista</a> e marque mais itens.', v1=url_for('catalogo_page')) }}</p>
     {% endif %}
     <p class="dica-rolagem-tabela">{{ t('Deslize a tabela para ver mais colunas.') }}</p>
     <div class="tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Tabela de comparação de itens, com rolagem lateral') }}">
@@ -203,7 +203,7 @@
     {% endif %}
     {% else %}
       <div class="status status-vazio comparar-vazio-bloco">
-        <p>{{ th('Nenhum item selecionado. Busque acima ou use “Comparar” na página de um item da <a href="{v1}">lista</a>.', v1=url_for('index')) }}</p>
+        <p>{{ th('Nenhum item selecionado. Busque acima ou use “Comparar” na página de um item da <a href="{v1}">lista</a>.', v1=url_for('catalogo_page')) }}</p>
       </div>
       {% if prontas %}
       <section class="comparar-prontas" aria-labelledby="titulo-comparar-prontas">

@@ -549,6 +549,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   No mesmo dia, a encomenda sugerida foi para a lista de contas da página do item
   (antes só dentro do simulador) no lugar do "Empate na encomenda", e o Comparar
   perdeu o "Encomenda:" do empate (dois valores de encomenda confundiam).
+- **Catálogo em aba própria (30/12, pedido do usuário: "é muita informação para a
+  página principal"; `server.catalogo_page` e `index`, os dois em `_pagina_de_itens`,
+  modelo `index.html` com `inicial`, seção "65." do `style.css`, `tests/test_catalogo_aba.py`).**
+  A home só tem a abertura, altas e quedas (ou o Top 20, sem dado recente) e o caminho para o
+  Ranking. Abas, filtros, busca, ordem e páginas ficam em `/catalogo`; **onde este arquivo diz
+  "lista da home", "vitrine da home" ou `/?q=`, leia `/catalogo`**. Endereço antigo com esses
+  parâmetros (`_PARAMS_DO_CATALOGO`) leva para lá. Na barra de baixo, Catálogo entrou no lugar
+  do Status, que segue no rodapé. De 641 a 1199 px o FAQ e o Status saem do topo.
 - **"Veio de graça" na conta (30/12, pedido do usuário: item do drop semanal;
   `encomenda.sugestao_venda`, `tests/test_venda_sugerida.py`).** Custo 0 = de graça, sem
   campo novo; a venda sugerida é o preço de hoje, e não o típico, mesmo com histórico curto.

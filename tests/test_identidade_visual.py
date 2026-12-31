@@ -85,7 +85,7 @@ def test_faixa_de_cotacoes_saiu_de_todas_as_paginas(
 def test_cartao_e_destaque_mostram_a_raridade_do_dado(
         client, tmp_path, monkeypatch):
     _salva(tmp_path, monkeypatch, _itens(6))
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert "raridade-covert" in body and "raridade-classified" in body
     assert 'class="cartao-item-topo-meta"' in body
     # Item sem raridade no dado: nada de classe de raridade inventada.
@@ -93,7 +93,7 @@ def test_cartao_e_destaque_mostram_a_raridade_do_dado(
     for it in itens:
         it.pop("name_color")
     _salva(tmp_path, monkeypatch, itens)
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     grade = body[body.index('class="grade-cards"'):]
     grade = grade[:grade.index("</ul>")]
     assert "raridade-covert" not in grade and "raridade-classified" not in grade
@@ -105,7 +105,7 @@ def test_home_em_ingles_traduz_a_raridade(
     monkeypatch.setattr(
         "lodout.public_site.server.signals.load_item_history", _historico)
     client.set_cookie("pref_idioma", "en")
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert "Covert" in body and "Classified" in body
     assert "More info" in body
 
@@ -140,7 +140,11 @@ def test_vitrine_leva_a_raridade_do_destaque(client, tmp_path, monkeypatch):
     assert 'class="home-abertura home-abertura-enxuta"' in body
     assert "hero-destaque" not in body
     assert "raridade-covert" in body
-    assert body.index("home-acoes") < body.index('class="grade-cards"')
+    assert "home-acoes" in body
+    # 30/12 (pedido do usuário): a vitrine é do Catálogo.
+    assert "grade-cards" not in body
+    lista = client.get("/catalogo").data.decode("utf-8")
+    assert "raridade-covert" in lista[lista.index('class="grade-cards"'):]
 
 
 def test_raio_unico_e_chanfro_so_na_marca():
@@ -198,7 +202,8 @@ def test_destaque_da_home_e_a_skin_de_maior_nota(client, tmp_path, monkeypatch):
     assert "R$ 10,00" in bloco
     assert "Danger Zone" not in bloco and "Sticker" not in bloco
     assert "Maior nota da lista hoje" not in body
-    # A lista continua com a caixa em 1º.
+    # A lista (no Catálogo desde 30/12) continua com a caixa em 1º.
+    body = client.get("/catalogo").data.decode("utf-8")
     assert re.search(r'data-nome="([^"]+)"', body).group(1) == "Danger Zone Case"
 
 

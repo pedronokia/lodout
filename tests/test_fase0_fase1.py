@@ -191,7 +191,7 @@ def test_fase1_api_resumo_itens_e_filtros_arma_preco_min(ambiente_isolado):
     assert "Inexistente" not in data["itens"]
 
     # Home tem botões visíveis de Filtros e Favoritos + dropdown de Arma
-    r_home = client.get("/")
+    r_home = client.get("/catalogo")
     assert r_home.status_code == 200
     html_home = r_home.get_data(as_text=True)
     assert 'id="botao-filtros-barra"' in html_home
@@ -201,7 +201,7 @@ def test_fase1_api_resumo_itens_e_filtros_arma_preco_min(ambiente_isolado):
     assert 'id="banner-alertas-locais"' in html_home
 
     # Filtro por arma
-    r_arma = client.get("/?arma=AK-47")
+    r_arma = client.get("/catalogo?arma=AK-47")
     assert r_arma.status_code == 200
     html_arma = r_arma.get_data(as_text=True)
     assert "AK-47 | Slate" in html_arma
@@ -209,7 +209,7 @@ def test_fase1_api_resumo_itens_e_filtros_arma_preco_min(ambiente_isolado):
     assert "Arma:" in html_arma
 
     # Filtro por faixa de preço (preco_min + preco_max)
-    r_faixa = client.get("/?preco_min=15&preco_max=25")
+    r_faixa = client.get("/catalogo?preco_min=15&preco_max=25")
     assert r_faixa.status_code == 200
     html_faixa = r_faixa.get_data(as_text=True)
     assert "AK-47 | Slate" in html_faixa

@@ -78,7 +78,8 @@ def test_navegacao_inferior_do_celular(client):
     assert 'href="/ranking" aria-current="page"' in nav
     assert 'href="/metodo"' in nav
     assert 'href="/faq"' in nav
-    assert 'href="/status"' in nav
+    # 30/12 (pedido do usuário): Catálogo no lugar do Status (fica no rodapé).
+    assert 'href="/catalogo"' in nav and 'href="/status"' not in nav
     assert "icone-ui-inicio" in nav
     assert "icone-ui-ranking" in nav
     # 28/12 (pedido do dono): Mercado no lugar de Avaliar.
@@ -161,7 +162,7 @@ def test_index_tabela_wrap_focavel_por_teclado(client, monkeypatch, tmp_path):
          "pump_risk": {"level": "low"}, "category": "Facas", "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     assert 'class="tabela-wrap" role="region" tabindex="0" aria-label="Tabela de itens recomendados, com rolagem lateral"' in body
 
 
@@ -186,7 +187,7 @@ def test_index_tem_popover_legenda_raridade(client, monkeypatch, tmp_path):
          "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert 'class="popover-legenda"' in body
     popover = body.split('class="popover-legenda"', 1)[1].split("</details>", 1)[0]
     assert "Cores da borda" in popover
@@ -296,7 +297,7 @@ def test_index_resumo_do_dia_some_com_filtro_ativo(client, monkeypatch, tmp_path
         lambda ts: {"ts": 900.0, "items": [
             {"name": "X", "score": 60, "position": 1},
         ]})
-    body = client.get("/?nota_min=50").data.decode("utf-8")
+    body = client.get("/catalogo?nota_min=50").data.decode("utf-8")
     assert "resumo-do-dia" not in body
 
 
@@ -316,7 +317,7 @@ def test_index_resumo_do_dia_some_na_pagina_2(client, monkeypatch, tmp_path):
         lambda ts: {"ts": 900.0, "items": [
             {"name": "X", "score": 60, "position": 1},
         ]})
-    body = client.get("/?pagina=2").data.decode("utf-8")
+    body = client.get("/catalogo?pagina=2").data.decode("utf-8")
     assert "resumo-do-dia" not in body
 
 
@@ -343,7 +344,7 @@ def test_index_hero_destaque_some_com_filtro_ativo(client, monkeypatch, tmp_path
         {"name": "Item A", "score": 70, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/?nota_min=50").data.decode("utf-8")
+    body = client.get("/catalogo?nota_min=50").data.decode("utf-8")
     assert "hero-destaque" not in body
 
 
@@ -353,7 +354,7 @@ def test_index_hero_destaque_some_na_pagina_2(client, monkeypatch, tmp_path):
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []}
         for i in range(15)
     ])
-    body = client.get("/?pagina=2").data.decode("utf-8")
+    body = client.get("/catalogo?pagina=2").data.decode("utf-8")
     assert "hero-destaque" not in body
 
 
@@ -364,7 +365,7 @@ def test_index_hero_destaque_some_ordenado_por_preco(client, monkeypatch, tmp_pa
         {"name": "Item A", "score": 70, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/?ordenar=preco").data.decode("utf-8")
+    body = client.get("/catalogo?ordenar=preco").data.decode("utf-8")
     assert "hero-destaque" not in body
 
 
@@ -380,7 +381,7 @@ def test_index_hero_destaque_tem_anel_da_nota_e_preco(client, monkeypatch, tmp_p
         {"name": "Item Alto", "score": 95, "price": 2.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert 'class="cartao-item-nota nota-alta"' in body
     assert 'class="nota-anel"' in body
     assert '<span class="cartao-item-nota-numero" aria-hidden="true">95</span>' in body
@@ -395,7 +396,7 @@ def test_index_vitrine_de_cards_e_o_modo_padrao(client, monkeypatch, tmp_path):
          "price": 50.0, "icon": "skin-icon-hash", "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert '<ul class="grade-cards"' in body
     assert 'class="cartao-item' in body
     assert 'class="cartao-item-nome"' in body
@@ -418,7 +419,7 @@ def test_index_vitrine_so_os_6_primeiros_cards_carregam_eager(
          "breakdown": []}
         for i in range(8)
     ])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert body.count('class="cartao-item-icon"') == 8
     assert body.count('class="cartao-item-icon" src="/icone/') > 0
     partes = body.split('class="cartao-item-icon"')[1:]
@@ -438,7 +439,7 @@ def test_index_modo_lista_mostra_a_tabela_e_nao_a_vitrine(
          "price": 50.0, "case_label": "", "pump_risk": {"level": "low"},
          "breakdown": []},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     assert '<table role="grid" class="tabela-candidatos tabela-itens">' in body
     assert "Deslize a tabela para ver mais colunas" in body
     assert '<ul class="grade-cards"' not in body
@@ -453,7 +454,7 @@ def test_index_seletor_de_visao_preserva_os_filtros(
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
     body = client.get(
-        "/?categoria=Rifles&nota_min=70").data.decode("utf-8")
+        "/catalogo?categoria=Rifles&nota_min=70").data.decode("utf-8")
     barra = body.split('class="barra-visao"', 1)[1].split("</nav>", 1)[0]
     hrefs = [html.unescape(h) for h in re.findall(r'href="([^"]+)"', barra)]
     # O seletor Vitrine/Lista saiu da barra em 15/12 (702eaaa3; aceito pelo
@@ -478,14 +479,14 @@ def test_index_guarda_modo_de_visao_em_cookie(client, monkeypatch, tmp_path):
          "price": 50.0, "case_label": "", "pump_risk": {"level": "low"},
          "breakdown": []},
     ])
-    resp = client.get("/?ver=lista")
+    resp = client.get("/catalogo?ver=lista")
     cookie = resp.headers.get("Set-Cookie", "")
     assert "pref_ver=lista" in cookie
     assert "Max-Age=31536000" in cookie
     assert "SameSite=Lax" in cookie
 
     # Sem ?ver na URL, o cookie decide -- a próxima visita continua Lista.
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert '<table role="grid" class="tabela-candidatos tabela-itens">' in body
 
 
@@ -495,7 +496,7 @@ def test_index_ver_invalido_cai_na_vitrine(client, monkeypatch, tmp_path):
          "price": 50.0, "case_label": "", "pump_risk": {"level": "low"},
          "breakdown": []},
     ])
-    body = client.get("/?ver=tabela").data.decode("utf-8")
+    body = client.get("/catalogo?ver=tabela").data.decode("utf-8")
     assert '<ul class="grade-cards"' in body
     assert '<table class="tabela-candidatos tabela-itens"' not in body
 
@@ -524,7 +525,7 @@ def test_index_exibe_miniatura_e_separa_acoes_do_nome(
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
 
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     celula = re.search(
         r'<td class="celula-item"[^>]*>(.*?)</td>', body, re.DOTALL).group(1)
     principal = re.search(
@@ -562,7 +563,7 @@ def test_index_borda_de_raridade_tem_explicacao_no_title(
          "name_color": "EB4B4B"},
     ])
 
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     principal = re.search(
         r'<div class="celula-item-principal">(.*?)</div>',
         body, re.DOTALL).group(1)
@@ -581,7 +582,7 @@ def test_index_sem_raridade_nao_tem_classe_nem_title(
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
 
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     principal = re.search(
         r'<div class="celula-item-principal">(.*?)</div>',
         body, re.DOTALL).group(1)
@@ -608,7 +609,7 @@ def test_raridade_sem_cor_da_coleta_vem_dos_arquivos_do_jogo(
          "pump_risk": {"level": "low"}, "breakdown": [],
          "name_color": "4B69FF"},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     celulas = re.findall(
         r'<div class="celula-item-principal">(.*?)</div>', body, re.DOTALL)
     por_nome = {}
@@ -642,7 +643,7 @@ def test_raridade_faca_luva_usa_quality_id_nao_cor_covert(
          "name_color": "eb4b4b", "rarity_id": "Rarity_Ancient_Weapon",
          "quality_id": "unusual"},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     principal = re.search(
         r'<div class="celula-item-principal">(.*?)</div>',
         body, re.DOTALL).group(1)
@@ -657,7 +658,7 @@ def test_index_reserva_espaco_da_miniatura_sem_hash(
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
     ])
 
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     celula = re.search(
         r'<td class="celula-item"[^>]*>(.*?)</td>', body, re.DOTALL).group(1)
 
@@ -693,7 +694,7 @@ def test_index_explica_selo_de_risco_quando_ele_aparece(
         {"name": "AK-47 | Redline (Field-Tested)", "score": 85, "price": 50.0,
          "case_label": "", "pump_risk": {"level": "medium"}, "breakdown": []},
     ])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert 'class="selo-risco' in body
     assert "possibilidade de uma alta rápida e artificial do preço" in body
 
@@ -709,7 +710,7 @@ def test_index_nota_no_teto_mostra_margem_alem_de_100(client, monkeypatch, tmp_p
          "breakdown": [{"factor": "mediana", "delta": 84,
                        "label": "Preço muito abaixo do típico (+84)"}]},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     celula = body.split('class="celula-nota"', 1)[1].split("</td>", 1)[0]
     assert '<span class="nota-margem"' in celula
     assert ">+34</span>" in celula
@@ -722,7 +723,7 @@ def test_index_nota_no_piso_mostra_margem_abaixo_de_0(client, monkeypatch, tmp_p
          "breakdown": [{"factor": "mediana", "delta": -84,
                        "label": "Preço muito acima do típico (-84)"}]},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     celula = body.split('class="celula-nota"', 1)[1].split("</td>", 1)[0]
     assert '<span class="nota-margem"' in celula
     assert ">-34</span>" in celula
@@ -737,7 +738,7 @@ def test_index_nota_sem_corte_nao_mostra_margem(client, monkeypatch, tmp_path):
          "breakdown": [{"factor": "mediana", "delta": 20,
                        "label": "Preço abaixo do típico (+20)"}]},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     celula = body.split('class="celula-nota"', 1)[1].split("</td>", 1)[0]
     assert "nota-margem" not in celula
 
@@ -752,7 +753,7 @@ def test_index_confianca_baixa_vira_selo_ao_lado_da_nota(client, monkeypatch, tm
          "data_quality": {"confidence": 0.1, "n": 3, "age_days": 60.0,
                           "level": "low", "label": "Confiança low"}},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     celula = body.split('class="celula-nota"', 1)[1].split("</td>", 1)[0]
     assert 'class="selo-confianca-baixa selo-dado-botao"' in celula
     assert "icone-ui-dado-limitado" in celula
@@ -773,7 +774,7 @@ def test_index_confianca_alta_nao_mostra_selo(client, monkeypatch, tmp_path):
          "data_quality": {"confidence": 0.9, "n": 180, "age_days": 1.0,
                           "level": "high", "label": "Confiança high"}},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     celula = body.split('class="celula-nota"', 1)[1].split("</td>", 1)[0]
     assert "confianca-baixa" not in celula
 
@@ -786,7 +787,7 @@ def test_index_sem_historico_nenhum_mostra_selo_com_texto_proprio(
          "data_quality": {"confidence": 0.0, "n": 0, "age_days": None,
                           "level": "none", "label": "sem dados"}},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     celula = body.split('class="celula-nota"', 1)[1].split("</td>", 1)[0]
     assert 'class="selo-confianca-baixa selo-dado-botao"' in celula
     assert "Sem histórico de preço guardado para este item." in celula
@@ -797,7 +798,7 @@ def test_index_risco_medio_vira_selo_ao_lado_da_nota(client, monkeypatch, tmp_pa
         {"name": "X", "score": 70, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "medium"}, "breakdown": []},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     celula = body.split('class="celula-nota"', 1)[1].split("</td>", 1)[0]
     assert 'class="selo-risco risco-medium" aria-label="Risco médio"' in celula
     assert ">Risco médio</span>" in celula
@@ -815,7 +816,7 @@ def test_index_resume_um_motivo_e_preserva_fatores_completos(
          ]},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
 
     assert '<main id="conteudo" class="pagina-inicial">' in body
     assert "Preço baixo" in body
@@ -830,7 +831,7 @@ def test_index_organiza_filtros_no_celular_e_avisa_rolagem_da_tabela(
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
 
     assert '<div class="filtros-numericos">' in body
     assert "Deslize a tabela para ver mais colunas" in body
@@ -849,7 +850,7 @@ def test_index_exibe_cartoes_mobile_com_rotulos_e_historico_acessivel(
         {"ts": "2026-10-28T12:00:00", "price": 48.0},
         {"ts": "2026-10-29T12:00:00", "price": 50.0},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     css = (client.application.root_path
            + "/static/style.css")
     from pathlib import Path
@@ -872,7 +873,7 @@ def test_index_marca_cabecalho_para_fixacao_no_desktop(
          "breakdown": [{"factor": "mediana", "delta": 20,
                        "label": "Preço baixo (+20)"}]},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
 
     assert '<thead class="cabecalho-fixo">' in body
 
@@ -885,7 +886,7 @@ def test_index_filtros_ativos_removem_um_filtro_preservando_os_demais(
          "breakdown": []},
     ])
     body = client.get(
-        "/?categoria=Facas&nota_min=70&preco_max=20&q=AK-47"
+        "/catalogo?categoria=Facas&nota_min=70&preco_max=20&q=AK-47"
         "&ordenar=preco&ver=lista&pagina=2").data.decode()
     hrefs = {
         filtro: parse_qs(urlsplit(html.unescape(href)).query)
@@ -925,7 +926,7 @@ def test_chips_filtro_nome_acessivel_contem_o_texto_visivel(
          "breakdown": []},
     ])
     body = client.get(
-        "/?categoria=Facas&nota_min=70&preco_max=20&q=AK-47").data.decode()
+        "/catalogo?categoria=Facas&nota_min=70&preco_max=20&q=AK-47").data.decode()
     chips = re.findall(r'<a class="chip-filtro".*?</a>', body, flags=re.S)
     assert len(chips) == 4
     for chip in chips:
@@ -1041,7 +1042,7 @@ def test_index_busca_por_nome(client, monkeypatch, tmp_path):
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    resp = client.get("/?q=redline")
+    resp = client.get("/catalogo?q=redline")
     body = resp.data.decode("utf-8")
     assert "Redline" in body
     assert "Asiimov" not in body
@@ -1055,7 +1056,7 @@ def test_index_ordenar_por_preco(client, monkeypatch, tmp_path):
          "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    resp = client.get("/?ordenar=preco")
+    resp = client.get("/catalogo?ordenar=preco")
     body = resp.data.decode("utf-8")
     assert body.index("Barato") < body.index("Caro")
 
@@ -1067,13 +1068,13 @@ def test_index_cookie_ordenar_segue_secure_cookie_config(client):
     PUBLIC_SITE_SECURE_COOKIES=1). `secure=True` fixo quebraria o dev
     local (http) -- por isso segue a MESMA config condicional, não um
     valor fixo."""
-    resp = client.get("/?ordenar=preco")
+    resp = client.get("/catalogo?ordenar=preco")
     cookie = resp.headers.get("Set-Cookie", "")
     assert "pref_ordenar=preco" in cookie
     assert "Secure" not in cookie  # SESSION_COOKIE_SECURE=False no teste
 
     client.application.config["SESSION_COOKIE_SECURE"] = True
-    resp2 = client.get("/?ordenar=preco")
+    resp2 = client.get("/catalogo?ordenar=preco")
     assert "Secure" in resp2.headers.get("Set-Cookie", "")
 
 
@@ -1085,7 +1086,7 @@ def test_index_nota_min_filtra(client, monkeypatch, tmp_path):
          "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    resp = client.get("/?nota_min=50")
+    resp = client.get("/catalogo?nota_min=50")
     body = resp.data.decode("utf-8")
     assert "Nota alta" in body
     assert "Nota baixa" not in body
@@ -1099,7 +1100,7 @@ def test_index_preco_max_filtra(client, monkeypatch, tmp_path):
          "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    resp = client.get("/?preco_max=10")
+    resp = client.get("/catalogo?preco_max=10")
     body = resp.data.decode("utf-8")
     assert "Barato" in body
     assert "Caro" not in body
@@ -1123,7 +1124,7 @@ def test_index_liquidez_min_filtra(client, monkeypatch, tmp_path):
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/?liquidez_min=moderado").data.decode("utf-8")
+    body = client.get("/catalogo?liquidez_min=moderado").data.decode("utf-8")
     assert "Item muito líquido" in body
     assert "Item liquidez moderada" in body
     assert "Item iliquido demais" not in body
@@ -1158,7 +1159,7 @@ def test_index_ignora_filtros_nao_finitos(client, monkeypatch, tmp_path,
          "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get(f"/?{parametro}={valor}").data.decode("utf-8")
+    body = client.get(f"/catalogo?{parametro}={valor}").data.decode("utf-8")
     assert "Item A" in body
     assert "Item B" in body
     assert f'value="{valor}"' not in body
@@ -1171,9 +1172,9 @@ def test_index_pagina_2(client, monkeypatch, tmp_path):
         for i in range(25)
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    pagina1 = client.get("/").data.decode("utf-8")
-    pagina2 = client.get("/?pagina=2").data.decode("utf-8")
-    pagina3 = client.get("/?pagina=3").data.decode("utf-8")
+    pagina1 = client.get("/catalogo").data.decode("utf-8")
+    pagina2 = client.get("/catalogo?pagina=2").data.decode("utf-8")
+    pagina3 = client.get("/catalogo?pagina=3").data.decode("utf-8")
     assert "Item 0" in pagina1
     assert "Item 0" not in pagina2
     assert "Item 12" in pagina2
@@ -1202,7 +1203,7 @@ def test_index_paginacao_numerada_com_muitas_paginas_usa_reticencias(
         for i in range(173)
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/?pagina=9").data.decode("utf-8")
+    body = client.get("/catalogo?pagina=9").data.decode("utf-8")
     numeros = body.split('class="paginacao-numeros"', 1)[1].split("</div>", 1)[0]
     # 173 itens / 12 por página = 15 páginas. Na página 9, janela de 2:
     # 1 … 7 8 9 10 11 … 15 -- primeira e última sempre visíveis, sem
@@ -1243,8 +1244,8 @@ def test_index_situacao_da_caixa_abaixo_do_nome(client, monkeypatch, tmp_path):
          "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    for url, classe in (("/", "cartao-item-situacao"),
-                        ("/?ver=lista", "caixa-situacao-lista")):
+    for url, classe in (("/catalogo", "cartao-item-situacao"),
+                        ("/catalogo?ver=lista", "caixa-situacao-lista")):
         body = client.get(url).data.decode("utf-8")
         for ano in (2024, 2015):
             assert (f'<span class="{classe}">Descontinuada · lançada em {ano}'
@@ -1298,12 +1299,12 @@ def test_index_mostra_contagem_por_categoria(client, monkeypatch, tmp_path):
          "pump_risk": {"level": "low"}, "breakdown": [], "category": "Luvas"},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     # 30/12 (pedido do usuário): sem busca nem filtro, as abas trazem só o
     # nome; o site não diz quantos itens acompanha.
     assert ">Facas</a>" in body and ">Luvas</a>" in body
     assert "aba-contagem" not in body
-    filtrado = client.get("/?nota_min=1").data.decode("utf-8")
+    filtrado = client.get("/catalogo?nota_min=1").data.decode("utf-8")
     assert 'Facas <span class="aba-contagem">2</span>' in filtrado
     assert 'Luvas <span class="aba-contagem">1</span>' in filtrado
 
@@ -1313,7 +1314,7 @@ def test_index_mostra_badge_proximo_scan(client, monkeypatch, tmp_path):
         {"name": "A", "score": 80, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert "badge-cooldown" in body
     assert "Próxima atualização" in body
 
@@ -1365,7 +1366,7 @@ def test_index_tem_botao_copiar_e_atalho_js(client, monkeypatch, tmp_path):
         {"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 1.0,
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     assert "botao-copiar" in body
     assert 'data-copiar="AK-47 | Redline (Field-Tested)"' in body
     assert "gatilho-spotlight" in body
@@ -1381,7 +1382,7 @@ def test_index_linha_tem_data_nota_pro_selo_de_mudanca(client, monkeypatch,
         {"name": "X", "score": 73, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert 'data-nome="X"' in body
     assert 'data-nota="73"' in body
 
@@ -1398,7 +1399,7 @@ def test_index_detalhe_motivo_mostra_breakdown_completo(client, monkeypatch,
          ]},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     assert "lista-breakdown" in body
     # "(+10)" é contribuição pra nota, não porcentagem -- vira "+10 pts".
     # Espaço fixo ( ) entre "·"/número/"pts" pra não quebrar linha
@@ -1435,7 +1436,7 @@ def test_index_dica_expandir_so_aparece_com_breakdown(client, monkeypatch,
          "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     assert body.count("dica-expandir") == 1
     # "recolher" fica depois da lista (fora do <summary>) -- aparece
     # junto com "ver mais", na mesma linha que tem algo a mais pra
@@ -1547,7 +1548,7 @@ def test_index_mostra_tendencia_alta(client, monkeypatch, tmp_path):
         {"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     assert "tendencia-alta" in body
     assert "> Subiu</span>" in body
     assert "class=\"celula-preco\"" in body
@@ -1561,7 +1562,7 @@ def test_index_tendencia_mostra_variacao_percentual(client, monkeypatch, tmp_pat
         {"name": "X", "score": 80, "price": 9.68, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert "tendencia-baixa" in body
     assert ">−3,2%</span>" in body
     assert 'title="Preço caiu 3,2% desde a coleta anterior"' in body
@@ -1589,7 +1590,7 @@ def test_index_busca_com_or(client, monkeypatch, tmp_path):
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
     ]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/?q=redline+OR+asiimov").data.decode("utf-8")
+    body = client.get("/catalogo?q=redline+OR+asiimov").data.decode("utf-8")
     assert "Redline" in body
     assert "Asiimov" in body
     assert "Glock" not in body
@@ -1600,7 +1601,7 @@ def test_index_tem_steamdb_link_e_json_ld(client, monkeypatch, tmp_path):
         {"name": "X", "score": 80, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     assert "steamdb.info/search" in body
     assert "application/ld+json" in body
 
@@ -1619,7 +1620,7 @@ def test_index_abas_de_categoria_so_com_dados(client, monkeypatch, tmp_path):
         {"name": "X", "score": 80, "price": 1.0, "case_label": "",
          "category": "Rifles", "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/?categoria=Rifles").data.decode("utf-8")
+    body = client.get("/catalogo?categoria=Rifles").data.decode("utf-8")
     abas = body.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
     assert ">Todas <span" in abas
     # Decisão 2026-11-11: as abas voltaram a ser só nome + contagem, sem
@@ -1638,7 +1639,7 @@ def test_index_abas_de_categoria_sem_icone(client, monkeypatch, tmp_path):
         {"name": "Y", "score": 70, "price": 1.0, "case_label": "",
          "category": "Luvas", "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     abas = body.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
     assert "icone-ui" not in abas
     assert "<svg" not in abas
@@ -1657,12 +1658,12 @@ def test_index_aba_todas_bate_com_total_mostrado(client, monkeypatch, tmp_path):
         {"name": "Y", "score": 70, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "high"}, "breakdown": []},
     ])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     abas = body.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
     # 30/12 (pedido do usuário): sem filtro, nenhum dos dois diz o total.
     assert ">Todas</a>" in abas and "aba-contagem" not in abas
     assert "Mostrando 1–1<" in body
-    body = client.get("/?nota_min=1").data.decode("utf-8")
+    body = client.get("/catalogo?nota_min=1").data.decode("utf-8")
     abas = body.split('class="abas-categoria"', 1)[1].split("</nav>", 1)[0]
     assert '>Todas <span class="aba-contagem">1</span>' in abas
     assert "Mostrando 1–1 de 1 item<" in body
@@ -1711,7 +1712,7 @@ def test_index_tem_input_tag_local(client, monkeypatch, tmp_path):
         {"name": "X", "score": 80, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     assert "input-tag-local" in body
     assert "static/app.js" in body  # localStorage mora no JS externo (CSP)
 
@@ -1724,7 +1725,7 @@ def test_index_campo_nota_pessoal_nasce_escondido_atras_de_botao(
         {"name": "X", "score": 80, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     assert "botao-nota-toggle" in body
     assert 'class="input-tag-local" data-item="X"' in body
     assert body.count("input-tag-local") >= 1
@@ -1741,7 +1742,7 @@ def test_index_registra_termo_buscado(client, monkeypatch, tmp_path):
         "lodout.public_site.server.buscas.registrar",
         lambda termo: chamados.append(termo))
     monkeypatch.setattr("lodout.scan_store.load_last_scan", lambda: None)
-    client.get("/?q=redline")
+    client.get("/catalogo?q=redline")
     assert chamados == ["redline"]
 
 
@@ -3326,7 +3327,7 @@ def test_index_sem_banner_quando_scan_recente(client, monkeypatch, tmp_path):
     resultados = [{"name": "A", "score": 80, "price": 10.0, "case_label": "",
                   "pump_risk": {"level": "low"}, "breakdown": []}]
     _salva_scan(tmp_path, monkeypatch, resultados)
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert "Preços atrasados." not in body
     assert "status-scan-recente" in body
 
@@ -5106,7 +5107,7 @@ def test_index_mostra_selo_de_historico_curto(client, monkeypatch, tmp_path):
         {"ts": "2026-10-28T12:00:00", "price": 48.0},
         {"ts": "2026-10-29T12:00:00", "price": 50.0},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     assert "selo-historico-curto" in body
     assert "histórico curto".encode("utf-8") in body.encode("utf-8")
 
@@ -5290,7 +5291,7 @@ def test_index_explica_categoria_sem_coleta(client, monkeypatch, tmp_path):
          "price": 50.0, "category": "Rifles", "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ], category="Rifles")
-    body = client.get("/?categoria=Facas").data.decode("utf-8")
+    body = client.get("/catalogo?categoria=Facas").data.decode("utf-8")
 
     assert "Ainda não há itens em Facas" in body
     assert "Nenhum candidato com esses filtros" not in body
@@ -5324,13 +5325,13 @@ def test_index_traduz_caixa_igual_coluna_item(client, monkeypatch, tmp_path):
          "case_label": "CS:GO Weapon Case (descontinuada, 2013)",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
 
     assert "Caixa de Armas do CS:GO" in body
     # 29/12: na skin, só o nome da caixa, sem a situação dela.
     assert 'title="Caixa de Armas do CS:GO"' in body
     assert "lançada em" not in body
-    assert "<title>Lodout</title>" in body
+    assert "<title>Catálogo de skins e caixas — Lodout</title>" in body
 
 
 def test_feed_e_api_nao_leem_historico_de_todos_os_itens(
@@ -5364,7 +5365,7 @@ def test_coluna_caixa_nao_repete_nome_da_propria_capsula(
          "case_label": "Operation Phoenix Weapon Case (descontinuada, 2014)",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
 
     assert '<span class="caixa-situacao-lista">Descontinuada · lançada em 2024</span>' in body
     assert "lançada em 2014" not in body
@@ -5375,7 +5376,7 @@ def test_coluna_caixa_nao_repete_nome_da_propria_capsula(
 
 def test_favoritos_fora_da_pagina_e_estilos_da_tabela(client):
     from pathlib import Path
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     static = Path(client.application.root_path) / "static"
     css = css_contract_text(static / "style.css")
     js = (static / "app.js").read_text(encoding="utf-8")
@@ -5887,15 +5888,11 @@ def test_home_marca_item_com_preco_do_ciclo_anterior(client, monkeypatch, tmp_pa
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
     for ver in ("vitrine", "lista"):
-        body = client.get(f"/?ver={ver}").data.decode("utf-8")
+        body = client.get(f"/catalogo?ver={ver}").data.decode("utf-8")
         rotulo = ">Preço anterior<"
-        # 22/12: na vitrine, o Top de hoje (antes da lista) marca o mesmo
-        # item; o selo vale nos dois lugares, uma vez em cada.
-        if ver == "vitrine":
-            topo, lista = body.split('aria-label="Vitrine de itens"', 1)
-            assert topo.count(rotulo) == 1
-            body = lista
         assert body.count(rotulo) == 1
+        # 22/12: o Top de hoje (na página inicial) também marca o item.
+        assert client.get("/").data.decode("utf-8").count(rotulo) == 1
         assert "(há 7 h)" in body
 
 
@@ -6026,7 +6023,7 @@ def test_nome_do_item_nao_e_traduzido_pelo_navegador(client, monkeypatch, tmp_pa
     body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
     assert 'class="titulo-item"' in body
     assert 'translate="no"' in body
-    home = client.get("/?ver=vitrine").data.decode("utf-8")
+    home = client.get("/catalogo?ver=vitrine").data.decode("utf-8")
     assert 'class="cartao-item-nome"' in home and 'translate="no">' in home
 
 
@@ -6480,16 +6477,16 @@ def test_abas_contam_o_que_a_busca_acha(client, monkeypatch, tmp_path):
          "case_label": "", "pump_risk": {"level": "low"}, "category": "Facas",
          "breakdown": []},
     ])
-    sem_busca = client.get("/").data.decode("utf-8")
+    sem_busca = client.get("/catalogo").data.decode("utf-8")
     assert ">Facas</a>" in sem_busca and ">Rifles</a>" in sem_busca
 
-    com_busca = client.get("/?q=ak-47").data.decode("utf-8")
+    com_busca = client.get("/catalogo?q=ak-47").data.decode("utf-8")
     assert 'Todas <span class="aba-contagem">1</span>' in com_busca
     assert 'Rifles <span class="aba-contagem">1</span>' in com_busca
     assert ">Facas <span" not in com_busca  # 0 resultados: a aba some
 
     # Categoria escolhida continua visível mesmo com 0 na busca.
-    cat_vazia = client.get("/?q=ak-47&categoria=Facas").data.decode("utf-8")
+    cat_vazia = client.get("/catalogo?q=ak-47&categoria=Facas").data.decode("utf-8")
     assert 'Facas <span class="aba-contagem">0</span>' in cat_vazia
 
 
@@ -6499,7 +6496,7 @@ def test_busca_sem_resultado_explica_e_sugere(client, monkeypatch, tmp_path):
          "case_label": "", "pump_risk": {"level": "low"}, "category": "Rifles",
          "breakdown": []},
     ])
-    body = client.get("/?q=xyzabc").data.decode("utf-8")
+    body = client.get("/catalogo?q=xyzabc").data.decode("utf-8")
     assert "Nenhum item com “xyzabc”" in body
     assert "Tente parte do nome" in body
     assert "Limpar busca</a>" in body
@@ -6510,11 +6507,11 @@ def test_pagina_alem_do_fim_mostra_a_ultima(client, monkeypatch, tmp_path):
     _salva_scan(tmp_path, monkeypatch, [
         {"name": f"Item {i}", "score": 100 - i, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []} for i in range(25)])
-    body = client.get("/?pagina=999").data.decode("utf-8")
+    body = client.get("/catalogo?pagina=999").data.decode("utf-8")
     assert "Mostrando 25–25<" in body
     assert "aria-current=\"page\">3<" in body
     assert "Item 24" in body
-    assert "Mostrando 1–12" in client.get("/?pagina=0").data.decode("utf-8")
+    assert "Mostrando 1–12" in client.get("/catalogo?pagina=0").data.decode("utf-8")
 
 
 def test_preload_das_fontes_tem_o_mesmo_endereco_do_css(client):
@@ -6625,7 +6622,7 @@ def test_cartao_alertas_ficam_acima_do_preco(client, monkeypatch, tmp_path):
         {"name": "X", "score": 70, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "medium"}, "breakdown": []},
     ])
-    body = client.get("/?ver=vitrine").data.decode("utf-8")
+    body = client.get("/catalogo?ver=vitrine").data.decode("utf-8")
     cartao = body.split('class="cartao-item', 1)[1].split("</li>", 1)[0]
     assert cartao.index("cartao-item-alertas") < cartao.index("cartao-item-corpo")
     assert cartao.index("cartao-item-alertas") < cartao.index("cartao-item-rodape")
@@ -6667,7 +6664,7 @@ def test_busca_como_no_mercado_da_steam(client, monkeypatch, tmp_path):
     ])
 
     def acha(q):
-        body = client.get("/", query_string={"q": q}).data.decode("utf-8")
+        body = client.get("/catalogo", query_string={"q": q}).data.decode("utf-8")
         return ("Redline (Testada em Campo)" in body, "Ataque Ofídico" in body)
 
     assert acha("Field-Tested") == (True, False)      # nome em inglês
@@ -6710,7 +6707,7 @@ def test_filtros_como_os_do_mercado_da_steam(client, monkeypatch, tmp_path):
     ])
 
     def nomes(**params):
-        body = client.get("/", query_string=params).data.decode("utf-8")
+        body = client.get("/catalogo", query_string=params).data.decode("utf-8")
         return {n for n in ("Redline (Testada em Campo)", "Redline (Pouco Usada)",
                             "Dragon Lore", "Ataque Ofídico") if n in body}
 
@@ -6725,7 +6722,7 @@ def test_filtros_como_os_do_mercado_da_steam(client, monkeypatch, tmp_path):
     assert len(nomes(exterior="xyz")) == 3
     assert len(nomes(exterior="xyz", ordenar="preco")) == 4
 
-    body = client.get("/?exterior=ft&pagina=1").data.decode("utf-8")
+    body = client.get("/catalogo?exterior=ft&pagina=1").data.decode("utf-8")
     # Filtro aplicado aparece em "Filtrando por" e abre o "Mais filtros".
     assert 'data-filtro="exterior"' in body
     assert "Exterior: Testada em Campo" in body
@@ -6740,7 +6737,7 @@ def test_filtro_de_versao_so_aparece_com_stattrak_ou_souvenir(
             "pump_risk": {"level": "low"}, "breakdown": []}
     _salva_scan(tmp_path, monkeypatch, [
         {**base, "name": "AK-47 | Redline (Field-Tested)"}])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert 'name="versao"' not in body
     assert 'name="exterior"' in body
 
@@ -6751,7 +6748,7 @@ def test_filtro_de_versao_aparece_quando_ha_stattrak(
             "pump_risk": {"level": "low"}, "breakdown": []}
     _salva_scan(tmp_path, monkeypatch, [
         {**base, "name": "StatTrak™ AK-47 | Redline (Field-Tested)"}])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert 'name="versao"' in body
 
 
@@ -7164,7 +7161,7 @@ def test_index_modo_lista_link_vai_para_pagina_do_item(client, monkeypatch, tmp_
         {"name": "AK-47 | Redline (Field-Tested)", "score": 85, "price": 50.0,
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/?ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?ver=lista").data.decode("utf-8")
     assert '<a class="link-item" href="/item/AK-47%20%7C%20Redline%20(Field-Tested)" translate="no">AK-47 | Redline (Testada em Campo)</a>' in body
 
 
@@ -7265,13 +7262,13 @@ def test_home_busca_ordena_catalogo_por_relevancia(client, monkeypatch, tmp_path
     ])
     conn.close()
 
-    body = client.get("/?q=gamma+case").data.decode("utf-8")
+    body = client.get("/catalogo?q=gamma+case").data.decode("utf-8")
     nomes = re.findall(r'data-nome="([^"]+)"', body)
     # Exato, depois prefixo, e só então o mais anunciado.
     assert nomes[:3] == ["Gamma Case", "Gamma Case Especial", "Gamma 2 Case"]
 
     # A ordem que a pessoa escolheu (preço) continua mandando.
-    body_preco = client.get("/?q=gamma+case&ordenar=preco").data.decode("utf-8")
+    body_preco = client.get("/catalogo?q=gamma+case&ordenar=preco").data.decode("utf-8")
     nomes_preco = re.findall(r'data-nome="([^"]+)"', body_preco)
     assert nomes_preco[:3] == ["Gamma 2 Case", "Gamma Case Especial", "Gamma Case"]
 
@@ -7306,15 +7303,15 @@ def test_top20_uma_vaga_por_skin(client, monkeypatch, tmp_path):
     esperado = ["AK-47 | Elite Build (Well-Worn)",
                 "M4A1-S | Night Terror (Field-Tested)",
                 "M4A1-S | Decimator (Field-Tested)"]
-    assert nomes("/") == esperado
-    assert nomes("/?categoria=Rifles") == esperado
+    assert nomes("/catalogo") == esperado
+    assert nomes("/catalogo?categoria=Rifles") == esperado
     # StatTrak e o 2º desgaste de cada skin não repetem vaga na vitrine.
-    assert len(nomes("/")) == 3
+    assert len(nomes("/catalogo")) == 3
     dados = client.get("/api/recommendations").json["candidatos"]
     assert [c["name"] for c in dados] == esperado
     # Exploração continua mostrando todas as variantes.
-    assert len([n for n in nomes("/?q=Elite+Build") if "Elite Build" in n]) == 3
-    assert len([n for n in nomes("/?ordenar=preco") if "Elite Build" in n]) == 3
+    assert len([n for n in nomes("/catalogo?q=Elite+Build") if "Elite Build" in n]) == 3
+    assert len([n for n in nomes("/catalogo?ordenar=preco") if "Elite Build" in n]) == 3
 
 
 def test_catalogo_mostra_a_data_real_do_preco(client, monkeypatch, tmp_path):
@@ -7338,13 +7335,13 @@ def test_catalogo_mostra_a_data_real_do_preco(client, monkeypatch, tmp_path):
     ], agora=agora)
     conn.close()
 
-    body = client.get("/?q=gamma&ver=lista").data.decode("utf-8")
+    body = client.get("/catalogo?q=gamma&ver=lista").data.decode("utf-8")
     assert "Preço do dia" in body
     assert "Preço atualizado há 5 dias" in body
     cartao_velho = body.split('data-nome="Gamma Case"', 1)[1].split("</li>", 1)[0]
     assert "Preço do dia" not in cartao_velho
     assert "Preço atualizado há 5 dias" in cartao_velho
-    lista = client.get("/?q=gamma&ver=lista").data.decode("utf-8")
+    lista = client.get("/catalogo?q=gamma&ver=lista").data.decode("utf-8")
     assert "Preço atualizado há 5 dias" in lista
     assert "Preço parado há mais de 30 dias fica de fora" in lista
 
@@ -7534,10 +7531,10 @@ def test_links_da_steam_na_vitrine_dizem_qual_item(client, monkeypatch, tmp_path
         {"name": "AK-47 | Redline (Field-Tested)", "score": 80, "price": 1.0,
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/").data.decode("utf-8")
+    body = client.get("/catalogo").data.decode("utf-8")
     assert 'class="cartao-item-mais-info"' in body
     assert 'href="/item/AK-47%20%7C%20Redline%20(Field-Tested)"' in body
-    lista = client.get("/?ver=lista").data.decode("utf-8")
+    lista = client.get("/catalogo?ver=lista").data.decode("utf-8")
     assert 'aria-label="Ver na Steam: AK-47' in lista or "Ver na Steam" not in lista
 
 
@@ -7659,13 +7656,13 @@ def test_busca_com_erro_de_digitacao_sugere_e_a_rapida_corrige(
         {"name": "AWP | Asiimov (Field-Tested)", "score": 80, "price": 10.0,
          "case_label": "", "pump_risk": {"level": "low"}, "breakdown": []},
     ])
-    body = client.get("/?q=asimov").data.decode("utf-8")
+    body = client.get("/catalogo?q=asimov").data.decode("utf-8")
     assert "Você quis dizer" in body and "q=asiimov" in body
     # A busca rápida já devolve o item da palavra corrigida.
     nomes = [i["nome"] for i in client.get("/api/sugestoes?q=asimov").get_json()]
     assert "AWP | Asiimov (Field-Tested)" in nomes
     # Sem nada parecido, sem sugestão.
-    body = client.get("/?q=zzzzqq").data.decode("utf-8")
+    body = client.get("/catalogo?q=zzzzqq").data.decode("utf-8")
     assert "Você quis dizer" not in body
 
 

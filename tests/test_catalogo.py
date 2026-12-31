@@ -514,7 +514,7 @@ def test_busca_traz_itens_com_nota_e_depois_o_catalogo(client):
         _linha("AK-47 | Redline (Minimal Wear)", preco=90.0, a_venda=50),
         _linha("Item Arriscado", preco=5.0),
     ]))
-    body = client.get("/?q=redline").data.decode("utf-8")
+    body = client.get("/catalogo?q=redline").data.decode("utf-8")
     com_nota = body.index('data-nome="AK-47 | Redline (Field-Tested)"')
     divisor = body.index('class="divisor-catalogo"')
     assert com_nota < divisor < body.index('data-nome="AK-47 | Redline (Minimal Wear)"')
@@ -528,9 +528,9 @@ def test_busca_traz_itens_com_nota_e_depois_o_catalogo(client):
 def test_busca_pagina_atravessa_nota_e_catalogo(client):
     _catalogo_com(("Rifles", [_linha(f"AK-47 | Redline X{i:02d}", a_venda=100 - i)
                               for i in range(20)]))
-    p1 = client.get("/?q=redline").data.decode("utf-8")
+    p1 = client.get("/catalogo?q=redline").data.decode("utf-8")
     assert "Mostrando 1–12 de 21 itens" in p1
-    p2 = client.get("/?q=redline&pagina=2").data.decode("utf-8")
+    p2 = client.get("/catalogo?q=redline&pagina=2").data.decode("utf-8")
     assert "Mostrando 13–21 de 21 itens" in p2
     # Página 1: 1 item com nota + 11 do catálogo (X00..X10).
     assert 'data-nome="AK-47 | Redline X10"' in p1
@@ -541,7 +541,7 @@ def test_busca_pagina_atravessa_nota_e_catalogo(client):
 
 def test_nota_minima_mostra_so_itens_com_nota(client):
     _catalogo_com(("Rifles", [_linha("AK-47 | Redline (Minimal Wear)")]))
-    body = client.get("/?q=redline&nota_min=10").data.decode("utf-8")
+    body = client.get("/catalogo?q=redline&nota_min=10").data.decode("utf-8")
     assert 'data-nome="AK-47 | Redline (Minimal Wear)"' not in body
 
 
@@ -762,11 +762,11 @@ def test_busca_conta_o_catalogo_uma_vez_so(client, monkeypatch):
         contagens.append(k.get("contar", True))
         return original(*a, **k)
     monkeypatch.setattr(catalogo, "consultar", espiao)
-    body = client.get("/?q=teste").data.decode("utf-8")
+    body = client.get("/catalogo?q=teste").data.decode("utf-8")
     assert contagens == [False]
     assert "AK-47 | Teste 0" in body
     # O total certo continua aparecendo na paginação (30 itens).
-    body2 = client.get("/?q=teste&pagina=3").data.decode("utf-8")
+    body2 = client.get("/catalogo?q=teste&pagina=3").data.decode("utf-8")
     assert "AK-47 | Teste 29" in body2 or "AK-47 | Teste 2" in body2
 
 

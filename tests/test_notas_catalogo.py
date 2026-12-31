@@ -116,7 +116,7 @@ def test_home_e_pagina_item_exibem_nota_e_breakdown_do_catalogo(tmp_path, monkey
     c = app.test_client()
 
     # Aba Adesivos na Home mostra o card COM NOTA (sem 'sem nota ainda')
-    r_ad = c.get("/?categoria=Adesivos")
+    r_ad = c.get("/catalogo?categoria=Adesivos")
     assert r_ad.status_code == 200
     html_ad = r_ad.get_data(as_text=True)
     assert "Natus Vincere" in html_ad

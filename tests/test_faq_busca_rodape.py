@@ -70,7 +70,7 @@ def test_spotlight_sem_resultado_em_ingles(client):
 
 def test_spotlight_e_pagina_sem_id_repetido(client, monkeypatch, tmp_path):
     _scan(tmp_path, monkeypatch)
-    html = client.get("/?q=xyzabc").data.decode("utf-8")
+    html = client.get("/catalogo?q=xyzabc").data.decode("utf-8")
     assert html.count('id="titulo-busca-vazia"') == 1
     assert html.count('id="titulo-busca-vazia-spotlight"') == 1
 
@@ -136,7 +136,7 @@ def _scan(tmp_path, monkeypatch):
 
 def test_busca_sem_resultado_ensina(client, monkeypatch, tmp_path):
     _scan(tmp_path, monkeypatch)
-    html = client.get("/?q=xyzabc").data.decode("utf-8")
+    html = client.get("/catalogo?q=xyzabc").data.decode("utf-8")
     bloco = html.split('class="busca-vazia"', 1)[1].split("</section>", 1)[0]
     assert bloco.count('class="busca-vazia-exemplo"') == 3
     for termo in ("q=AK-47+Redline", "q=Glove+Case", "q=Copenhagen+2024+Legends"):
@@ -150,7 +150,7 @@ def test_busca_sem_resultado_ensina(client, monkeypatch, tmp_path):
 def test_busca_sem_resultado_em_ingles(client, monkeypatch, tmp_path):
     _scan(tmp_path, monkeypatch)
     client.set_cookie("pref_idioma", "en")
-    html = client.get("/?q=xyzabc").data.decode("utf-8")
+    html = client.get("/catalogo?q=xyzabc").data.decode("utf-8")
     bloco = html.split('class="busca-vazia"', 1)[1].split("</section>", 1)[0]
     assert "What you can search for" in bloco and "Glove Case" in bloco
     assert "See the Ranking" in bloco and "Capsule" in bloco
@@ -158,7 +158,7 @@ def test_busca_sem_resultado_em_ingles(client, monkeypatch, tmp_path):
 
 def test_busca_com_resultado_nao_mostra_o_bloco(client, monkeypatch, tmp_path):
     _scan(tmp_path, monkeypatch)
-    html = client.get("/?q=redline").data.decode("utf-8")
+    html = client.get("/catalogo?q=redline").data.decode("utf-8")
     assert 'class="busca-vazia"' not in html
 
 

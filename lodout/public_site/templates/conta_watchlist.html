@@ -210,8 +210,8 @@
       {#- Estado vazio com título e próximo passo (13/12, pedido do usuário). -#}
       <div class="conta-vazio-bloco">
       <p class="conta-vazio-bloco-titulo">{{ icone("favorito") }}<strong>{{ t('Nenhum favorito ainda') }}</strong></p>
-      <p class="status status-vazio">{{ th('Toque na estrela de um item na <a href="{v1}">página inicial</a> ou digite o nome acima.', v1=url_for('index')) }}</p>
-      <p class="conta-vazio-bloco-acoes"><a class="botao-contorno" href="{{ url_for('index') }}">{{ t('Ver as notas de hoje') }}</a></p>
+      <p class="status status-vazio">{{ th('Toque na estrela de um item no <a href="{v1}">Catálogo</a> ou digite o nome acima.', v1=url_for('catalogo_page')) }}</p>
+      <p class="conta-vazio-bloco-acoes"><a class="botao-contorno" href="{{ url_for('catalogo_page') }}">{{ t('Ver as notas de hoje') }}</a></p>
       </div>
     {% endif %}
 

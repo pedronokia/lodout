@@ -471,21 +471,21 @@ def test_home_categoria_e_catalogo_completo_trazem_itens_e_buff163(tmp_path, mon
     c = app.test_client()
 
     # Home sem filtro mantém vitrine limpa mas mostra Escopetas nas abas extras + link catalogo=1
-    r_home = c.get("/")
+    r_home = c.get("/catalogo")
     assert r_home.status_code == 200
     html_home = r_home.get_data(as_text=True)
-    assert "Explorar todo o catálogo" in html_home
+    assert "Incluir itens sem nota" in html_home
     assert "Escopetas" in html_home
     assert "Karambit | Doppler" not in html_home
 
     # Clicar em Facas já traz o catálogo completo da categoria; Buff163 aparece no modo lista
-    r_facas = c.get("/?categoria=Facas")
+    r_facas = c.get("/catalogo?categoria=Facas")
     assert r_facas.status_code == 200
     html_facas = r_facas.get_data(as_text=True)
     assert "Karambit | Doppler" in html_facas
     assert 'style="' not in html_facas
 
-    r_facas_lista = c.get("/?categoria=Facas&ver=lista")
+    r_facas_lista = c.get("/catalogo?categoria=Facas&ver=lista")
     assert r_facas_lista.status_code == 200
     html_facas_lista = r_facas_lista.get_data(as_text=True)
     assert "Karambit | Doppler" in html_facas_lista
@@ -494,7 +494,7 @@ def test_home_categoria_e_catalogo_completo_trazem_itens_e_buff163(tmp_path, mon
     assert 'style="' not in html_facas_lista
 
     # ?catalogo=1 lista tudo (itens com nota + catálogo completo)
-    r_all = c.get("/?catalogo=1")
+    r_all = c.get("/catalogo?catalogo=1")
     assert r_all.status_code == 200
     html_all = r_all.get_data(as_text=True)
     assert "Voltar só aos itens com nota" in html_all

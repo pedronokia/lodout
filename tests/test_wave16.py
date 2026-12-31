@@ -60,9 +60,9 @@ def test_buscas_sem_resultado_somam_e_ordenam(tmp_path):
 def test_home_registra_so_a_busca_que_nao_achou_nada(client, monkeypatch, tmp_path):
     monkeypatch.setattr(buscas, "_caminho_sem_resultado", lambda: tmp_path / "sem.json")
     _scan(monkeypatch, [{"name": "AK-47 | Redline (Field-Tested)", "score": 60, "price": 20.0}])
-    client.get("/?q=redline")
-    client.get("/?q=zzzqqq")
-    client.get("/?q=zzzqqq")
+    client.get("/catalogo?q=redline")
+    client.get("/catalogo?q=zzzqqq")
+    client.get("/catalogo?q=zzzqqq")
     assert buscas.sem_resultado() == [("zzzqqq", 2)]
 
 

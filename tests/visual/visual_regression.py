@@ -508,13 +508,16 @@ CAPTURAS = [
     ("comparar-tablet", "/comparar", 768, 1024),
     ("conta-tablet", "/__entrar_visual", 768, 1024),
     ("home-celular", "/", 390, 844),
+    # 30/12: a lista saiu da página inicial e ganhou a própria aba.
+    ("catalogo-desktop", "/catalogo", 1280, 900),
+    ("catalogo-celular", "/catalogo", 390, 844),
     # 01/12: chips de filtro ativo (nome acessível = texto visível) e o
     # catálogo com a data real do preço (parado x fresco).
-    ("home-filtros-desktop", "/?preco_max=2000", 1280, 900),
-    ("home-filtros-celular", "/?preco_max=2000", 390, 844),
-    ("catalogo-busca-desktop", "/?q=sticker", 1280, 900),
-    ("catalogo-busca-celular", "/?q=sticker", 390, 844),
-    ("catalogo-busca-lista-desktop", "/?q=sticker&ver=lista", 1280, 900),
+    ("home-filtros-desktop", "/catalogo?preco_max=2000", 1280, 900),
+    ("home-filtros-celular", "/catalogo?preco_max=2000", 390, 844),
+    ("catalogo-busca-desktop", "/catalogo?q=sticker", 1280, 900),
+    ("catalogo-busca-celular", "/catalogo?q=sticker", 390, 844),
+    ("catalogo-busca-lista-desktop", "/catalogo?q=sticker&ver=lista", 1280, 900),
     ("ranking-celular", "/ranking", 390, 844),
     # 04/12 (bloco 83): item do catálogo, sem nota, com a variação da semana.
     ("item-catalogo-desktop", "/item/" + urllib.parse.quote(

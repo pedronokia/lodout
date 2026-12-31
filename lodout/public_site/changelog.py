@@ -11,6 +11,7 @@ ENTRADAS = [
         "data": "2026-12-30",
         "titulo": "Acabamento visual",
         "itens": [
+            "Página inicial mais simples: ficam a skin de maior nota, o que mais subiu e o que mais caiu, com o caminho para o Ranking. A lista de itens, com categorias e filtros, agora tem a própria aba no topo: Catálogo. Seus links antigos continuam valendo.",
             "Ranking: medalhas de ouro, prata e bronze no 1º, 2º e 3º lugar, imagens mais nítidas e o ícone da Steam em cores no link do Mercado. A coluna com o gráfico do preço saiu.",
             "Sua conta: você escolhe quanto quer lucrar em cada item, dentro dele, e o site diz por quanto anunciar. O texto da venda sugerida ficou mais curto, e saíram o lucro de hoje e a idade dos preços.",
             "O ícone do site agora é uma caixa, com o nosso símbolo na frente, e a logo ficou em alto-relevo, em branco metalizado. No rodapé, a caixa gira em 3D: segure e gire para qualquer lado. O rodapé também passou a usar a mesma fonte do topo, em letra menor, e mostra só a hora da última atualização. Na sua conta, os selos dos cartões ganharam o acabamento das medalhas.",
@@ -26,6 +27,7 @@ ENTRADAS = [
         ],
         "titulo_en": "Visual finish",
         "itens_en": [
+            "Simpler home page: it keeps the top-scoring skin, what rose most and what fell most, with the way to the Ranking. The item list, with categories and filters, now has its own tab at the top: Catalog. Your old links still work.",
             "Ranking: gold, silver and bronze medals for 1st, 2nd and 3rd place, sharper images and the Steam icon in color on the Market link. The price chart column is gone.",
             "Your account: you choose how much profit you want on each item, inside it, and the site tells you what price to list it at. The suggested sale text is shorter, and today's profit and the price age are gone.",
             "The site icon is now a case, with our symbol on the front, and the logo is embossed, in white metal. In the footer, the case spins in 3D: hold it and turn it any way you like. The footer now uses the same font as the header, in a smaller size, and only shows when prices were last updated. In your account, the card badges got the finish of the medals.",

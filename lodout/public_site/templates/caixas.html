@@ -53,7 +53,7 @@
       <p class="descricao-pagina">{{ t('As que ainda saem no jogo e as descontinuadas, com preço, ano e nota.') }}</p>
       <div class="guia-meta-barra">
         {% if idade %}<span class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</span>{% endif %}
-        <a class="link-com-seta" href="{{ url_for('index', categoria='Caixas') }}">{{ t('Abrir caixas no catálogo') }} {{ icone("seta-direita") }}</a>
+        <a class="link-com-seta" href="{{ url_for('catalogo_page', categoria='Caixas') }}">{{ t('Abrir caixas no catálogo') }} {{ icone("seta-direita") }}</a>
         <a class="link-com-seta" href="{{ url_for('capsulas_page') }}">{{ t('Explorar cápsulas') }} {{ icone("seta-direita") }}</a>
         <a class="link-com-seta" href="{{ url_for('calculadora_page') }}">{{ t('Simular taxas na calculadora') }} {{ icone("seta-direita") }}</a>
         {% if url_comparar_top3 %}<a class="link-com-seta" href="{{ url_comparar_top3 }}">{{ t('Comparar Top 3') }} {{ icone("seta-direita") }}</a>{% endif %}

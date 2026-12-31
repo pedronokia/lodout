@@ -104,6 +104,12 @@ _STATIC_DIR = Path(__file__).parent / "static"
 _TEMPLATES_DIR = Path(__file__).parent / "templates"
 
 _LIMIT_CANDIDATOS = 20
+# Escolhas da lista de itens. No endereço da página inicial (onde a lista
+# morou até 30/12), levam ao Catálogo.
+_PARAMS_DO_CATALOGO = (
+    "q", "categoria", "catalogo", "arma", "nota_min", "preco_min", "preco_max",
+    "liquidez_min", "exterior", "raridade", "versao", "ordenar", "ver", "pagina",
+    "so_skins", "desconto", "abrir_filtros")
 
 # Mínimo de skins no grupo "Skins" do Top da home (22/12): se o Top 20 tiver
 # menos, entram as próximas skins da lista, com a posição real.
@@ -984,7 +990,7 @@ def create_app() -> Flask:
         # Só a home e o Ranking guardam a consulta (filtros, página,
         # período); nas outras páginas a volta é o caminho (o /comparar
         # repetia no HTML nomes digitados no endereço).
-        if request.endpoint not in ("index", "ranking_page"):
+        if request.endpoint not in ("index", "catalogo_page", "ranking_page"):
             return request.path
         # Cada valor com no máximo 120 caracteres, como a busca (teste de
         # limites do pacote B): o endereço não repete texto gigante.
@@ -1051,6 +1057,20 @@ def create_app() -> Flask:
 
     @app.route("/")
     def index():
+        # 30/12 (pedido do usuário): a lista de itens saiu da página inicial e
+        # virou o Catálogo. Link antigo com busca, filtro ou página cai lá.
+        if any(nome in request.args for nome in _PARAMS_DO_CATALOGO):
+            alvo = url_for("catalogo_page")
+            consulta = request.query_string.decode("utf-8", "replace")
+            return redirect(f"{alvo}?{consulta}", code=302)
+        return _pagina_de_itens(inicial=True)
+
+    @app.route("/catalogo")
+    def catalogo_page():
+        """Lista de itens com abas, filtros, busca e páginas."""
+        return _pagina_de_itens(inicial=False)
+
+    def _pagina_de_itens(inicial: bool):
         # Server-Timing (2026-11-14): a home levava ~0,6 s a mais que as
         # outras páginas em produção e 6 ms localmente -- o custo está em
         # disco/IO do servidor. Cada etapa sai no cabeçalho (só durações,
@@ -1060,7 +1080,7 @@ def create_app() -> Flask:
         def _marca(nome: str) -> None:
             _t.append((nome, _relogio()))
 
-        if request.method != "HEAD":
+        if inicial and request.method != "HEAD":
             visits.registrar()
         _marca("visitas")
         scan = scan_store.load_last_scan()
@@ -1105,6 +1125,8 @@ def create_app() -> Flask:
                else request.cookies.get("pref_ver")) or "vitrine"
         if ver not in ("vitrine", "lista"):
             ver = "vitrine"
+        if inicial:  # as escolhas guardadas são da lista do Catálogo
+            ordenar, ver = "nota", "vitrine"
         pagina = _parse_int_arg("pagina", 1)
         if busca:
             buscas.registrar(busca)
@@ -1232,7 +1254,8 @@ def create_app() -> Flask:
         # vazia sem explicação.
         pagina = min(max(1, pagina), total_paginas)
         inicio = (pagina - 1) * _PAGINA_TAMANHO
-        candidatos_pagina = todos[inicio:inicio + _PAGINA_TAMANHO]
+        # A página inicial não mostra a lista: nada a formatar nem histórico a ler.
+        candidatos_pagina = [] if inicial else todos[inicio:inicio + _PAGINA_TAMANHO]
         _enriquecer_formatacao(candidatos_pagina)
         itens_catalogo_pagina: list = []
         falta = _PAGINA_TAMANHO - len(candidatos_pagina)
@@ -1281,7 +1304,7 @@ def create_app() -> Flask:
                                 or liquidez_min or exterior or raridade_sel
                                 or versao or arma or desconto_sel or so_skins_sel)
         resumo_do_dia = None
-        if pagina == 1 and sem_filtro_ativo:
+        if inicial:
             snaps = ranking.load_snapshots()
             resumo_do_dia = _resumo_do_dia(snaps[-1] if snaps else None)
         _marca("ranking")
@@ -1298,7 +1321,7 @@ def create_app() -> Flask:
         # da lista (a 1ª skin na mesma ordem), não o item geral, que pode ser
         # uma caixa. Sem skin com nota, sem destaque. Nada muda de ordem.
         destaque_hero = None
-        if pagina == 1 and sem_filtro_ativo and ordenar == "nota" and candidatos_pagina:
+        if inicial and todos:
             skins_com_nota = [c for c in todos if _eh_skin_home(c)
                               and c.get("score") is not None]
             destaque_hero = skins_com_nota[0] if skins_com_nota else None
@@ -1318,7 +1341,7 @@ def create_app() -> Flask:
         # catálogo. O Top 20 são os 20 primeiros da MESMA lista (mesma
         # ordem, nota e critério de /api/recommendations); só os que passam
         # da 1ª página ganham formatação e ícone, sem ler histórico.
-        home_entrada = pagina == 1 and sem_filtro_ativo
+        home_entrada = inicial
         top_hoje: list = []
         top_skins: list = []
         top_caixas: list = []
@@ -1361,6 +1384,7 @@ def create_app() -> Flask:
             top_caixas=top_caixas,
             mais_skins=mais_skins,
             home_entrada=home_entrada,
+            inicial=inicial,
             scan=scan,
             resumo_do_dia=resumo_do_dia,
             idade=scan_store.idade_txt(scan["ts"]) if scan else None,
@@ -2883,7 +2907,7 @@ def create_app() -> Flask:
         paginas = ["/", "/privacidade", "/cookies", "/status", "/changelog", "/api",
                   "/ranking", "/novidades", "/metodo", "/sobre", "/termos", "/transparencia", "/faq",
                   "/glossario", "/como-usar", "/guias", "/caixas", "/capsulas", "/calculadora",
-                  "/trade-up", "/mercado",
+                  "/trade-up", "/mercado", "/catalogo",
                   *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
             f"  <url><loc>{_xml_escape(base + p)}</loc></url>" for p in paginas)
@@ -2950,7 +2974,7 @@ def create_app() -> Flask:
             "  <Description>Buscar uma skin de Counter-Strike 2 por nome no Lodout"
             "</Description>\n"
             f"  <Image width=\"32\" height=\"32\" type=\"image/png\">{_xml_escape(base)}/static/favicon-32.png</Image>\n"
-            f"  <Url type=\"text/html\" template=\"{_xml_escape(base)}/?q={{searchTerms}}\"/>\n"
+            f"  <Url type=\"text/html\" template=\"{_xml_escape(base)}/catalogo?q={{searchTerms}}\"/>\n"
             "  <InputEncoding>UTF-8</InputEncoding>\n"
             "</OpenSearchDescription>\n"
         )

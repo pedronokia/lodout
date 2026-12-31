@@ -150,7 +150,8 @@ def test_busca_nao_altera_os_itens_guardados(cliente):
     mexer neles."""
     scan = scan_store.load_last_scan()
     antes = copy.deepcopy(list(server._base_guardada(scan)))
-    for rota in ("/?q=ak-47", "/?ver=lista", "/?nota_min=70", "/?categoria=Rifles",
+    for rota in ("/", "/catalogo?q=ak-47", "/catalogo?ver=lista", "/catalogo?nota_min=70",
+                 "/catalogo?categoria=Rifles",
                  "/guias", "/caixas", "/comparar", "/api/recommendations"):
         assert cliente.get(rota).status_code == 200
     assert list(server._base_guardada(scan)) == antes
@@ -200,15 +201,15 @@ def test_busca_vazia_nao_remonta_as_palavras(cliente, monkeypatch):
     real = catalogo.palavras_de
     monkeypatch.setattr(catalogo, "palavras_de", lambda t: contas.append(1) or real(t))
     for _ in range(2):
-        assert "q=teste" in cliente.get("/?q=tesste").get_data(as_text=True)
+        assert "q=teste" in cliente.get("/catalogo?q=tesste").get_data(as_text=True)
     assert cliente.get("/api/sugestoes?q=tesste").get_json()
     assert len(contas) == 1
     # Em inglês a lista é outra ("Case", não "Caixa").
     cliente.set_cookie("pref_idioma", "en")
-    assert "q=recoil" in cliente.get("/?q=recoill").get_data(as_text=True)
+    assert "q=recoil" in cliente.get("/catalogo?q=recoill").get_data(as_text=True)
     assert len(contas) == 2
     # Coleta nova: palavra nova já é sugerida.
     novo = dict(_itens()[0], name="AWP | Asiimov (Field-Tested)")
     scan_store.save_last_scan("all", [novo, *_itens()], now=time.time())
-    assert "q=asiimov" in cliente.get("/?q=asimov").get_data(as_text=True)
+    assert "q=asiimov" in cliente.get("/catalogo?q=asimov").get_data(as_text=True)
     server._PALAVRAS_COLETA.clear()

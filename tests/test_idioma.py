@@ -99,7 +99,7 @@ def test_paginas_de_texto_em_ingles(client):
         "/status": "Latest price collections",
         "/novidades": "Counter-Strike 2 news",
         "/comparar": "Compare items",
-        "/api": "The same list as the home page, in JSON.",
+        "/api": "The same list as the Catalog, in JSON.",
         "/changelog": "The notes for each change are written in Portuguese.",
     }.items():
         body = _en(client, url).data.decode()
@@ -182,7 +182,7 @@ def test_toda_chave_literal_dos_modelos_tem_ingles():
 # ------------------------------------------------------------- voltar_pref
 
 def test_seletor_volta_sem_parametros_de_rastreio(client):
-    body = client.get("/?q=ak&utm_source=x&fbclid=y").data.decode()
+    body = client.get("/catalogo?q=ak&utm_source=x&fbclid=y").data.decode()
     # O seletor do topo (07/12: o do rodapé saiu) leva o `voltar` em cada link.
     m = re.search(r'/preferencias\?idioma=\w+&amp;voltar=([^"&]*)"', body)
     assert m, "o seletor do topo precisa do voltar"

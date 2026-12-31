@@ -155,10 +155,10 @@ def test_api_top20_so_com_nota_completa(tmp_path, monkeypatch):
 def test_home_vitrine_comeca_pelos_completos_e_busca_acha_os_outros(
         tmp_path, monkeypatch):
     c = _cliente(tmp_path, monkeypatch, _scan_misto())
-    home = c.get("/").data.decode("utf-8")
+    home = c.get("/catalogo").data.decode("utf-8")
     assert "Frontside Misty" not in home
     assert "Glock-18 | Skin 0" in home
-    busca = c.get("/?q=frontside").data.decode("utf-8")
+    busca = c.get("/catalogo?q=frontside").data.decode("utf-8")
     assert "Frontside Misty" in busca
     assert ">Dado limitado</span>" in busca
 
@@ -217,7 +217,7 @@ def test_selo_em_ingles(tmp_path, monkeypatch):
     assert ">Limited data</a>" in pagina
     parcial = c.get("/item/AWP | Atheris (Factory New)").data.decode("utf-8")
     assert ">Partial score</a>" in parcial
-    busca = c.get("/?q=frontside").data.decode("utf-8")
+    busca = c.get("/catalogo?q=frontside").data.decode("utf-8")
     assert ">Limited data</span></button>" in busca
     assert ">Close</button>" in busca
 
@@ -227,7 +227,7 @@ def test_busca_abre_o_texto_do_selo_ao_tocar(tmp_path, monkeypatch):
     # um popover com as mesmas frases, na lista e nos cartões.
     c = _cliente(tmp_path, monkeypatch, _scan_misto())
     for ver, onde in (("lista", "lista"), ("vitrine", "cartao")):
-        pagina = c.get(f"/?q=frontside&ver={ver}").data.decode("utf-8")
+        pagina = c.get(f"/catalogo?q=frontside&ver={ver}").data.decode("utf-8")
         assert f'popovertarget="selo-dado-{onde}-' in pagina
         assert '<button type="button" class="selo-confianca-baixa selo-dado-botao" popovertarget="selo-dado-' in pagina
         pid = pagina.split('popovertarget="', 1)[1].split('"', 1)[0]
@@ -237,7 +237,7 @@ def test_busca_abre_o_texto_do_selo_ao_tocar(tmp_path, monkeypatch):
         assert "Sem a fila de encomendas" in painel
         assert "Steam" not in painel
         assert f'popovertarget="{pid}" popovertargetaction="hide">Fechar</button>' in painel
-    parcial = c.get("/?q=atheris").data.decode("utf-8")
+    parcial = c.get("/catalogo?q=atheris").data.decode("utf-8")
     assert "selo-confianca-baixa selo-dado-botao selo-nota-parcial" in parcial
 
 
