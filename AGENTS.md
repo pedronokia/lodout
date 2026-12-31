@@ -249,6 +249,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Arquivo repetido (90% dos preços iguais ao dia anterior) não vira ponto. Preço
   que destoa mais de 30% (24 h x 7 dias, ou o nosso x a venda) aparece só no
   `/admin` ("Preços a conferir") e no `/admin/saude` -> `vendas_dia`.
+- **Diagnóstico visual (31/12, ok do usuário; seção "71." do `style.css`).** Catálogo: a variação à
+  vista é a de 7 dias (`var_7d`), com o período dito uma vez; a da última coleta fica só no Comparar,
+  com o rótulo dela. A linha do histórico tem a cor do próprio desenho (`linha_direcao`). Coleta: verde
+  completa, âmbar parcial, vermelho sem preços novos, em toda página (substitui o cinza de 24/12 e o
+  âmbar de 11/12). Seta de abrir texto: só o chevron à direita.
 - **Enxugamento de texto (31/12, pedido do usuário: "verdade curta na superfície, prova atrás
   de um toque, detalhe operacional no painel interno"; seção "70." do `style.css`,
   `tests/test_enxugamento.py`).** Vale sobre as descrições antigas deste arquivo. À vista, em

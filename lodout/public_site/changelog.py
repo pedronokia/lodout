@@ -9,6 +9,25 @@ from __future__ import annotations
 ENTRADAS = [
     {
         "data": "2026-12-31",
+        "titulo": "Consertos no visual",
+        "itens": [
+            "Catálogo: a variação do preço agora é a de 7 dias, igual à do Ranking e de Caixas. Antes era a da última coleta, sem dizer o período, e o mesmo item podia aparecer caindo numa página e subindo na outra.",
+            "Catálogo em lista: o cabeçalho não fica mais misturado às linhas ao rolar, e a linha do gráfico tem a cor do próprio desenho.",
+            "Status: verde é coleta completa, âmbar é parcial e vermelho é sem preços novos, as mesmas cores do aviso e do rodapé.",
+            "Guias no celular: o número e a palavra da nota ficam juntos.",
+            "Também ajustamos a Calculadora, a página Comparar, as setas de abrir texto e os botões pequenos no celular.",
+        ],
+        "titulo_en": "Visual fixes",
+        "itens_en": [
+            "Catalog: the price change is now over 7 days, the same as in the Ranking and Cases. It used to be since the last collection, without saying the period, so the same item could be falling on one page and rising on another.",
+            "Catalog as a list: the header no longer mixes with the rows when you scroll, and the chart line has the color of its own shape.",
+            "Status: green is a full collection, amber is partial and red is no new prices, the same colors as the notice and the footer.",
+            "Guides on phones: the score number and its word stay together.",
+            "We also adjusted the Calculator, the Compare page, the arrows that open text and the small buttons on phones.",
+        ],
+    },
+    {
+        "data": "2026-12-31",
         "titulo": "Menos texto, mesma informação",
         "itens": [
             "O aviso de coleta parcial agora é uma linha só, na página inicial e no Ranking. Toque em \"Saiba mais\" para ver os números. O ponto do rodapé fica âmbar quando a última coleta não foi completa.",

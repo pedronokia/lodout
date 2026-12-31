@@ -40988,3 +40988,51 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   & table.admin-coletas :is(th:first-child, td:nth-child(2), thead th:nth-child(2)) { text-align: left; }
   & table.admin-coletas thead th { white-space: normal; vertical-align: bottom; font-weight: 600; }
 }
+
+/* 71. Diagnóstico visual (31/12, pedido do usuário): dez consertos, só de
+   aparência. Nota, preço e ordem não mudam. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  /* Lista: o cabeçalho fixo não tinha fundo e se misturava às linhas. */
+  & table.tabela-itens thead.cabecalho-fixo th { background: var(--bg); }
+  /* Variação de 7 dias, como no Ranking e em Caixas; o período é dito uma vez. */
+  & .catalogo-periodo { margin: 0 0 var(--sp-2); padding: 0; text-align: left; }
+  & :is(.cartao-item, .tabela-itens) .var-preco { font-size: var(--fs-xs); line-height: 1.4; white-space: nowrap; }
+  & .tabela-itens .celula-preco .var-preco { display: flex; width: fit-content; }
+  @media screen and (min-width: 641px) {
+    & .tabela-itens .celula-preco .var-preco { margin-left: auto; }
+  }
+  /* Uma cor por estado da coleta, em toda página: verde, âmbar e vermelho. */
+  & :is(.saude-ciclo, .saude-legenda-cor).saude-ciclo-parcial { background: var(--warn); }
+  & :is(.saude-ciclo, .saude-legenda-cor).saude-ciclo-falha { background: var(--danger); }
+  & .tabela-status .selo-resultado.parcial { color: var(--warn); }
+  & .tabela-status .selo-resultado.falha { color: var(--danger); }
+  & .status-coleta-ponto { background: var(--text-muted); box-shadow: none; animation: none; }
+  & .status-coleta-ponto::before, & .status-coleta-ponto::after { content: none; }
+  /* Guia: o número e a palavra da nota andam juntos. */
+  & .guia-item-nota { display: contents; }
+  @media screen and (max-width: 640px) {
+    & .guia-item-linha { position: relative; }
+    & .guia-item-linha .guia-item-principal { padding-right: 48px; }
+    & .guia-item-linha .guia-item-nota { position: absolute; top: 12px; right: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 36px; }
+    & .guia-item-linha .guia-item-nota > * { margin: 0; }
+  }
+  /* Empate e Ref. global: a explicação só aparece com os valores na lista. */
+  & main:has(#caixas-lista:not(.mostra-ref)) .lista-containers-legenda-det { display: none; }
+  @media screen and (min-width: 641px) {
+    & .catalogo-cabecalho h1 { font-size: var(--fs-2xl); line-height: 1.05; }
+  }
+  & main.pagina-calculadora { max-width: var(--largura-conteudo); }
+  /* Comparar com um item só: a tabela tem o tamanho do conteúdo. */
+  & .tabela-wrap:has(> .tabela-comparar thead th:nth-child(2):last-child) { max-width: 640px; }
+  & table.tabela-comparar .comparar-cabecalho-inner a { text-transform: none; letter-spacing: 0; }
+  & table.tabela-comparar .parceiros-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  & table.tabela-comparar .parceiro-chip { flex: none; width: auto; }
+  /* Uma seta só para abrir texto. */
+  & .item-gaveta-titulo::before, & .item-fatores-mais > summary::before { content: none; }
+  & .item-gaveta-titulo::after, & .item-fatores-mais > summary::after { content: ""; flex: none; width: 6px; height: 6px; border: solid var(--text-muted); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+  & [open] > .item-gaveta-titulo::after, & .item-fatores-mais[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+  & .tabela-itens .checkbox-comparar { border-radius: 4px; }
+  /* Alvo de toque de 24 px ou mais. */
+  & .selo-dado-botao { min-height: 24px; }
+  & :is(.cartao-item-nome, .comparar-loja-preco, .comparar-loja-nome, .comparar-loja-simular, .comparar-cabecalho-inner > a, .simulador-usar-exemplo) { display: inline-flex; flex-wrap: wrap; align-items: center; min-height: 24px; }
+}

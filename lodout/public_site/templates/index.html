@@ -77,15 +77,11 @@
     <td class="celula-preco" data-label="{{ t('Preço') }}">
       {{ preco_com_lojas(c, 'l' ~ indice) }}
       {% if c.mantido_do_ciclo_anterior %}<span class="selo-dado-anterior" title="{% set _q = (' (' ~ (c.coletado_txt|trad) ~ ')') if c.coletado_txt else '' %}{% if c.fora_da_fonte and not c.fonte_atrasada %}{{ t('Último preço da Steam{quando}. Sem atualização por enquanto.', quando=_q) }}{% else %}{{ t('Sem preço novo na última coleta. Este é o anterior{quando}.', quando=_q) }}{% endif %}">{{ t('Preço anterior') }}</span>{% endif %}
-      {% if c.tendencia in ("alta", "baixa") %}
-      {% set _pct = "%.1f"|format(c.variacao_pct|abs) if c.variacao_pct is number else "" %}{% set pct_txt = ((_pct if idioma == "en" else _pct|replace(".", ",")) ~ "%") if _pct else "" %}
-      {% set verbo = t("subiu") if c.tendencia == "alta" else t("caiu") %}{% set _tend = t("Preço subiu {pct} desde a coleta anterior", pct=pct_txt) if c.tendencia == "alta" else t("Preço caiu {pct} desde a coleta anterior", pct=pct_txt) %}
-      <span class="icone-tendencia tendencia-{{ c.tendencia }}" title="{{ _tend }}" aria-label="{{ _tend }}">{{ icone("seta-cima" if c.tendencia == "alta" else "seta-baixo") }} {{ pct_txt or verbo|capitalize }}{% if pct_txt %} <span class="tendencia-rotulo">{{ t('na última coleta') }}</span>{% endif %}</span>
-      {% endif %}
+      {{ variacao(c.var_7d, 7) }}
     </td>
     <td class="celula-sparkline" data-label="{{ t('Histórico') }}">
       {% if c.sparkline %}
-      <a class="link-historico{{ ' sparkline-' ~ c.tendencia if c.tendencia else '' }}" href="{{ url_for('item_detail', name=c.name) }}" aria-label="{{ t('Ver histórico completo de {nome}', nome=c.name_fmt) }}" title="{{ t('Ver o histórico completo') }}">{{ c.sparkline|safe }}</a>
+      <a class="link-historico{{ ' sparkline-' ~ c.linha_direcao if c.linha_direcao else '' }}" href="{{ url_for('item_detail', name=c.name) }}" aria-label="{{ t('Ver histórico completo de {nome}', nome=c.name_fmt) }}" title="{{ t('Ver o histórico completo') }}">{{ c.sparkline|safe }}</a>
       {% if c.historico_curto %}
       <span class="selo-historico-curto" title="{{ tn('Só {n} coleta registrada até agora — a linha pode não refletir bem a tendência ainda', 'Só {n} coletas registradas até agora — a linha pode não refletir bem a tendência ainda', c.historico_pontos) }}">{{ t('histórico curto') }}</span>
       {% endif %}
@@ -197,11 +193,7 @@
       {% if _sit and not _de_qual %}<span class="cartao-item-situacao">{{ _sit }}</span>{% endif %}
       <div class="cartao-item-preco">
         <span class="cartao-item-preco-valor">{{ preco_com_lojas(c, 'v' ~ indice) }}</span>
-        {% if c.tendencia in ("alta", "baixa") %}
-        {% set _pct = "%.1f"|format(c.variacao_pct|abs) if c.variacao_pct is number else "" %}{% set pct_txt = ((_pct if idioma == "en" else _pct|replace(".", ",")) ~ "%") if _pct else "" %}
-        {% set verbo = t("subiu") if c.tendencia == "alta" else t("caiu") %}{% set _tend = t("Preço subiu {pct} desde a coleta anterior", pct=pct_txt) if c.tendencia == "alta" else t("Preço caiu {pct} desde a coleta anterior", pct=pct_txt) %}
-        <span class="icone-tendencia tendencia-{{ c.tendencia }}" title="{{ _tend }}" aria-label="{{ _tend }}">{{ ("+" if c.tendencia == "alta" else "−") ~ pct_txt if pct_txt else verbo|capitalize }}</span>
-        {% endif %}
+        {{ variacao(c.var_7d, 7) }}
       </div>
       <div class="cartao-item-rodape">
         <button type="button" class="botao-favorito" data-favorito="{{ c.name }}" data-favorito-label="{{ c.name_fmt }}" aria-pressed="false" title="{{ t('Favoritar (fica só neste navegador)') }}" aria-label="{{ t('Favoritar {nome}', nome=c.name_fmt) }}">{{ icone("favorito") }}</button>
@@ -759,6 +751,7 @@
 
     {% endif %}
     {% if candidatos or itens_catalogo %}
+    {% if candidatos|selectattr("var_7d", "defined")|selectattr("var_7d", "number")|list %}<p class="caixas-periodo catalogo-periodo">{{ t('Variação em 7 dias') }}</p>{% endif %}
     {% if ver_sel == 'lista' %}
     <div class="faixa faixa-lista">
     <div class="faixa-dentro">

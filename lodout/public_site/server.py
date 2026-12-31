@@ -5819,7 +5819,13 @@ def _enriquecer_com_historico(candidatos: list[dict]) -> None:
         hist = _historico_do_item(c.get("name") or "")
         c["tendencia"] = _tendencia_do_historico(hist)
         c["variacao_pct"] = _variacao_pct_do_historico(hist)
+        c["var_7d"] = variacao.variacao_pct(hist, 7)
         c["sparkline"] = _sparkline_do_historico(hist, c["name"])
+        # A cor da linha segue o próprio desenho (31/12): pela última coleta,
+        # uma linha que subia aparecia vermelha.
+        desenho = [p["price"] for p in hist[-20:] if p.get("price")]
+        c["linha_direcao"] = (None if len(desenho) < 2 or desenho[-1] == desenho[0]
+                              else "alta" if desenho[-1] > desenho[0] else "baixa")
         # Com poucos pontos a linha fica tão "confiante" quanto uma de
         # 20 -- sem aviso, parece preço estável em vez de "ainda não
         # temos dado suficiente" (achado 2026-11-02, pesquisa de

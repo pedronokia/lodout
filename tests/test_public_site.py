@@ -1539,7 +1539,7 @@ def test_rodape_nao_afirma_data_futura(client):
 def test_index_mostra_tendencia_alta(client, monkeypatch, tmp_path):
     def marca_tendencia_alta(candidatos):
         for candidato in candidatos:
-            candidato["tendencia"] = "alta"
+            candidato["var_7d"] = 4.2
 
     monkeypatch.setattr(
         "lodout.public_site.server._enriquecer_com_historico",
@@ -1549,23 +1549,31 @@ def test_index_mostra_tendencia_alta(client, monkeypatch, tmp_path):
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
     body = client.get("/catalogo?ver=lista").data.decode("utf-8")
-    assert "tendencia-alta" in body
-    assert "> Subiu</span>" in body
+    # 31/12 (diagnóstico visual, ok do usuário): a variação é a de 7 dias.
+    assert "var-preco var-alta" in body
+    assert "Subiu 4,2% em 7 dias" in body
     assert "class=\"celula-preco\"" in body
 
 
-def test_index_tendencia_mostra_variacao_percentual(client, monkeypatch, tmp_path):
+def test_index_mostra_a_variacao_de_7_dias(client, monkeypatch, tmp_path):
+    # Até 31/12 era a variação desde a coleta anterior (aqui, +10%), sem dizer
+    # o período: o mesmo item caía no Catálogo e subia no Ranking.
+    agora = time.time()
     monkeypatch.setattr(
         "lodout.public_site.server.signals.load_item_history",
-        lambda name: [{"ts": 1, "price": 10.0}, {"ts": 2, "price": 9.68}])
+        lambda name: [{"ts": agora - 7 * 86400, "price": 10.0},
+                      {"ts": agora - 86400, "price": 8.8},
+                      {"ts": agora, "price": 9.68}])
     _salva_scan(tmp_path, monkeypatch, [
         {"name": "X", "score": 80, "price": 9.68, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []},
     ])
     body = client.get("/catalogo").data.decode("utf-8")
-    assert "tendencia-baixa" in body
-    assert ">−3,2%</span>" in body
-    assert 'title="Preço caiu 3,2% desde a coleta anterior"' in body
+    assert "var-preco var-baixa" in body
+    assert "Caiu 3,2% em 7 dias" in body
+    assert body.count("Variação em 7 dias") == 1
+    # A linha do histórico tem a cor do próprio desenho.
+    assert "sparkline-baixa" in client.get("/catalogo?ver=lista").data.decode("utf-8")
 
 
 def test_index_sem_historico_nao_mostra_tendencia(client, monkeypatch, tmp_path):
