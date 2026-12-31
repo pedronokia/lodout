@@ -4473,6 +4473,22 @@ def test_icones_do_app_sao_a_caixa(client):
     assert not [i for i in icones if "apple" in i["src"]]
 
 
+def test_icone_da_aba_gordinho_e_com_a_logo_no_centro(client):
+    """31/12 (pedido do usuário: "a caixa mais gordinha" e a logo centralizada):
+    o corpo ocupa a largura toda, igual à tampa, e a logo tem a mesma sobra
+    dos dois lados, já no tamanho em que a barra de favoritos mostra."""
+    import io
+
+    from PIL import Image
+    for lado in (16, 24, 32, 48):
+        img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
+        meio = range(lado // 2, lado)
+        assert all(img.getpixel((x, y))[3] >= 250 for x in (0, lado - 1) for y in meio)
+        colunas = [x for x in range(lado) for y in range(lado * 2 // 5, lado)
+                   if max(img.getpixel((x, y))[:3]) < 90]
+        assert min(colunas) == lado - 1 - max(colunas) > 0
+
+
 def test_apple_touch_icon_usa_png_180(client, monkeypatch):
     monkeypatch.setattr(scan_store, "load_last_scan", lambda: None)
     body = client.get("/").data.decode("utf-8")

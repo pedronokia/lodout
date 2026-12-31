@@ -41,30 +41,30 @@ INCL = .40
 APP = dict(larg=1.18, alt=.86, corte=.52, vao=.024, d=.92, beira=.05, app=True)
 
 
-def _na_grade(lado, tampo, tampa, fresta, recuo, simbolo, gordo, dx=0., dy=0.):
+def _na_grade(lado, tampo, tampa, fresta, simbolo, gordo, dx=0., dy=0.):
     """A caixa da aba com cada borda em cima de um pixel inteiro: é o que a
     deixa nítida. As medidas são em pixels; sem perspectiva, para as laterais
-    ficarem retas."""
+    ficarem retas. O corpo tem a largura da tampa (31/12, pedido do usuário:
+    "mais gordinha"); só o tampo afina para trás."""
     px = 2.46 / lado
     c, s = np.cos(INCL), np.sin(INCL)
     corpo = lado - tampo - tampa - fresta
-    beira = recuo * px
-    d = tampo * px / (2 * s) - beira
-    # A sobra da tampa esconde o começo da fresta: soma de volta.
-    alto = [tampa * px / c, (fresta * px + beira * s) / c, corpo * px / c]
+    d = tampo * px / (2 * s)
+    alto = [tampa * px / c, fresta * px / c, corpo * px / c]
     alt = sum(alto) / 2
-    return dict(larg=1.23 - beira, alt=alt, corte=alt - alto[0] - alto[1] / 2, vao=alto[1] / 2,
-                d=d, beira=beira, app=False, px=px, afina=recuo * px / 1.23, topo=alt * c + (d + beira) * s,
+    return dict(larg=1.23, alt=alt, corte=alt - alto[0] - alto[1] / 2, vao=alto[1] / 2,
+                d=d, beira=0., app=False, px=px, afina=lado / 16 * px / 1.23, topo=alt * c + d * s,
                 simbolo=simbolo * px, gordo=gordo, dx=dx * px, dy=dy * px / c)
 
 
 # 32 e 48 são o 16 vezes 2 e 3: a barra de favoritos encolhe o de 32 para 16, e
-# assim as bordas seguem inteiras. As quatro últimas medidas (símbolo) são as que deixam menos pixel pela metade.
+# assim as bordas seguem inteiras. O símbolo fica no centro exato, com um pixel
+# do 16 de sobra dos quatro lados.
 VERSOES = {"app": APP,
-           16: _na_grade(16, 3, 2, 1, 1, 10.75, .075, -.5, 0.),
-           24: _na_grade(24, 4, 3, 1, 1, 17.75, .09, .1, -.1),
-           32: _na_grade(32, 6, 4, 2, 2, 21.5, .075, -1, 0.),
-           48: _na_grade(48, 9, 6, 3, 3, 32.25, .075, -1.5, 0.)}
+           16: _na_grade(16, 2, 2, 1, 12.5, .07),
+           24: _na_grade(24, 3, 3, 1, 18.75, .07, 0., .5),
+           32: _na_grade(32, 4, 4, 2, 25, .07),
+           48: _na_grade(48, 6, 6, 3, 37.5, .07)}
 AMARELO, VAO, ACO, PRETO = "#F9AC0D", "#15120A", "#54575E", "#0B0C0F"
 
 # Distância até o traço do monograma, numa grade, para ler rápido.
@@ -111,7 +111,7 @@ def _cena(ponto, versao):
         _bloco(x, y, z, (0, (corte - vao - alt) / 2, 0), (larg, (alt + corte - vao) / 2, d), canto),
         _bloco(xt, y, z, (0, (corte + vao + alt) / 2, 0),
                (larg + beira, (alt - corte - vao) / 2, d + beira), topo))
-    fresta = _bloco(x, y, z, (0, corte, 0), (larg - .05, .16, d - .05), .02)
+    fresta = _bloco(x, y, z, (0, corte, 0), (larg - (.05 if m["app"] else .005), .16, d - .05), .02)
     meio, pe = (corte - alt) / 2, (alt + corte) / 2 - .05
     if m["app"]:
         for c, e in ((.90 * larg, .085), (.655 * larg, .07)):
