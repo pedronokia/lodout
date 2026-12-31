@@ -18,12 +18,15 @@ def client():
     return app.test_client()
 
 
-def test_caixa_vem_antes_da_assinatura_em_toda_pagina(client):
+def test_caixa_no_alto_do_rodape_em_toda_pagina(client):
     for rota in ("/", "/faq", "/ranking"):
         body = client.get(rota).data.decode("utf-8")
         rodape = body[body.index("<footer"):]
         assert rodape.count("data-caixa3d") == 1
-        assert rodape.index("data-caixa3d") < rodape.index("Lodout — feito por")
+        # 30/12 (pedido do usuário): a caixa no lugar da palavra "lodout".
+        assert rodape.index('class="rodape-marca"') < rodape.index("data-caixa3d") < rodape.index("rodape-marca-texto")
+        assert "logo-relevo" not in rodape and "coracao-relevo" in rodape
+        assert "Feito por <a class=\"rodape-autor-nome\"" in rodape and "Lodout — feito por" not in rodape
         marca = re.search(r"<span class=\"caixa3d\"[^>]*>", rodape).group(0)
         assert 'aria-hidden="true"' in marca and "caixa3d-simbolo.png" in marca
         assert "caixa3d.js?v=" in body

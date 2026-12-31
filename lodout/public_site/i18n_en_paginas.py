@@ -824,6 +824,7 @@ TEXTOS = {
     'Enviar uma skin': 'Send a skin',
     'Presentear o criador com uma skin via troca na Steam': 'Gift the creator a skin via Steam trade offer',
     'Doação': 'Donate',
+    'Feito por': 'Made by',
     'Guias': 'Guides',
     'Guias do mercado': 'Market guides',
     'Guias e listas do mercado de Counter-Strike 2 — Lodout': 'Counter-Strike 2 market guides and lists — Lodout',

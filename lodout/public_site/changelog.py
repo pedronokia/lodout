@@ -11,6 +11,8 @@ ENTRADAS = [
         "data": "2026-12-30",
         "titulo": "Acabamento visual",
         "itens": [
+            "Topo mais organizado: a logo ficou do tamanho da letra, o menu está ao lado dela e os botões têm o mesmo espaço entre si.",
+            "A caixa 3D agora fica no alto do rodapé, maior: segure e gire.",
             "Página inicial mais simples: ficam a skin de maior nota, o que mais subiu e o que mais caiu, com o caminho para o Ranking. A lista de itens, com categorias e filtros, agora tem a própria aba no topo: Catálogo. Seus links antigos continuam valendo.",
             "Ranking: medalhas de ouro, prata e bronze no 1º, 2º e 3º lugar, imagens mais nítidas e o ícone da Steam em cores no link do Mercado. A coluna com o gráfico do preço saiu.",
             "Sua conta: você escolhe quanto quer lucrar em cada item, dentro dele, e o site diz por quanto anunciar. O texto da venda sugerida ficou mais curto, e saíram o lucro de hoje e a idade dos preços.",
@@ -27,6 +29,8 @@ ENTRADAS = [
         ],
         "titulo_en": "Visual finish",
         "itens_en": [
+            "Tidier header: the logo is the size of the text, the menu sits next to it and the buttons are evenly spaced.",
+            "The 3D case now sits at the top of the footer, bigger: hold and spin it.",
             "Simpler home page: it keeps the top-scoring skin, what rose most and what fell most, with the way to the Ranking. The item list, with categories and filters, now has its own tab at the top: Catalog. Your old links still work.",
             "Ranking: gold, silver and bronze medals for 1st, 2nd and 3rd place, sharper images and the Steam icon in color on the Market link. The price chart column is gone.",
             "Your account: you choose how much profit you want on each item, inside it, and the site tells you what price to list it at. The suggested sale text is shorter, and today's profit and the price age are gone.",

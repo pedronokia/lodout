@@ -1530,7 +1530,7 @@ def test_rodape_tem_link_changelog_api(client):
 
 def test_rodape_nao_afirma_data_futura(client):
     body = client.get("/").data.decode("utf-8")
-    assert "Lodout — feito por" in body
+    assert "Feito por <a" in body
     assert "desde novembro de 2026" not in body
 
 
@@ -1680,20 +1680,21 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     _salva_scan(tmp_path, monkeypatch, [])
     body = client.get("/").data.decode("utf-8")
     cabecalho = body.split('<header class="topo', 1)[1].split("</header>", 1)[0]
-    rodape = body.split('class="rodape-marca-nome"', 1)[1].split("</a>", 1)[0]
     assert 'class="logo logo-topo" href="/"' in cabecalho
     # A marca vem antes da navegação, e a navegação não repete o "Início".
     assert cabecalho.index('class="logo logo-topo"') < cabecalho.index('class="nav-principal"')
     nav = cabecalho.split('class="nav-principal"', 1)[1].split("</nav>", 1)[0]
     assert ">Início</a>" not in nav and 'href="/"' not in nav
     assert "lodout-ouro-metal" not in body and 'class="defs-marca"' not in body
-    for marca in (cabecalho, rodape):
+    # 30/12 (pedido do usuário): no rodapé, a caixa 3D no lugar da palavra
+    # (tests/test_caixa3d.py); a logo escrita fica só no topo.
+    assert "rodape-marca-nome" not in body
+    for marca in (cabecalho,):
         assert 'class="logo-relevo" src="/static/logo-relevo-64.webp?v=' in marca
         assert 'logo-relevo-96.webp' in marca and 'width="118" height="32"' in marca
         assert 'aria-label="Lodout — página inicial"' in marca
     for alto in (64, 96):
         assert client.get(f"/static/logo-relevo-{alto}.webp").mimetype == "image/webp"
-    assert 'class="rodape-marca-logo"' in rodape
     assert 'class="logo-icone"' not in body          # símbolo antigo saiu
     assert 'class="logo-aspas"' not in body          # aspas antigas saíram
 
@@ -3284,7 +3285,8 @@ def test_index_sparkline_nao_tem_preenchimento_em_gradiente(client, monkeypatch,
         lambda name: hist)
     body = client.get("/").data.decode("utf-8")
     # O gradiente metálico da marca (13/12) saiu com a logo branca de 14/12.
-    assert "<linearGradient" not in body
+    # No rodapé há o coração da Doação em relevo (30/12): a regra é do gráfico.
+    assert "<linearGradient" not in body.split("<footer", 1)[0]
     assert "<polygon" not in body
 
 

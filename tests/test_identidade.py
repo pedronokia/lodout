@@ -34,7 +34,7 @@ def test_rodape_completo_em_todas_as_paginas(client, rota):
     assert resp.status_code == 200, rota
     html = resp.data.decode("utf-8")
     rodape = html[html.index('class="rodape-base"') - 2000:]
-    assert "Lodout — feito por" in rodape
+    assert "Feito por <a" in rodape  # sem "Lodout —" desde 30/12 (pedido do usuário)
     assert f'href="{_STEAM}"' in rodape
     assert f'href="mailto:{_CONTATO}"' in rodape
     for destino in ("/sobre", "/metodo", "/faq", "/privacidade", "/termos", "/transparencia"):
@@ -96,7 +96,7 @@ def test_paginas_em_ingles(client, rota):
     html = client.get(rota).data.decode("utf-8")
     assert '<html lang="en"' in html
     assert "This page is only in Portuguese" not in html
-    assert "made by" in html
+    assert "Made by <a" in html
     assert "CS2" not in _visivel(html)
 
 

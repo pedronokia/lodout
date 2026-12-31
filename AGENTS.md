@@ -556,7 +556,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Ranking. Abas, filtros, busca, ordem e páginas ficam em `/catalogo`; **onde este arquivo diz
   "lista da home", "vitrine da home" ou `/?q=`, leia `/catalogo`**. Endereço antigo com esses
   parâmetros (`_PARAMS_DO_CATALOGO`) leva para lá. Na barra de baixo, Catálogo entrou no lugar
-  do Status, que segue no rodapé. De 641 a 1199 px o FAQ e o Status saem do topo.
+  do Status, que segue no rodapé. De 641 a 1159 px o FAQ e o Status saem do topo.
+- **Topo alinhado como o do Better Stack (30/12, pedido do usuário; seção "66." do
+  `style.css`, `tests/test_topo_alinhado.py`).** Medido no betterstack.com em 30/12: letra de
+  13 px, logo de 13,65 px de altura, 32 px da logo ao menu, 28 px entre os itens. Aqui: logo de
+  16 px (as hastes sobem mais), menu colado nela e não mais no centro, botões da direita com
+  32 px de altura e 8 px entre si, bordas na mesma linha do conteúdo. Substitui os 26 px da logo.
 - **"Veio de graça" na conta (30/12, pedido do usuário: item do drop semanal;
   `encomenda.sugestao_venda`, `tests/test_venda_sugerida.py`).** Custo 0 = de graça, sem
   campo novo; a venda sugerida é o preço de hoje, e não o típico, mesmo com histórico curto.
@@ -1056,12 +1061,13 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   na frente, desenho nosso (nada da arte da Valve), em `scripts/gerar_icone_caixa.py` (numpy e Pillow, só
   para gerar, ~25 s). "No maior tamanho que der": encosta nas bordas, com o fundo transparente
   (só o `apple-touch-icon.png` tem fundo: o iPhone pinta de preto o que é transparente). Pequena, precisa PARECER caixa: 32 e
-  48 px têm fresta, fechos e símbolo reforçados; 16 px não leva o símbolo. Logo do topo e do rodapé
+  48 px têm fresta, fechos e símbolo reforçados; 16 px não leva o símbolo. Logo do topo
   (`_logo_relevo.html`, `gerar_icone_relevo.py`): mesmo desenho, branco metalizado, "t" no amarelo da caixa.
-  Rodapé, antes de "Lodout — feito por nokia" (nome no amarelo da caixa, `--caixa`): a caixa viva
+  No alto do rodapé, no lugar da palavra "lodout" (30/12, pedido do usuário; 72 px), a caixa viva
   (`static/caixa3d.js`, WebGL sem biblioteca, `tests/test_caixa3d.py`): gira sozinha e, segurando, cresce e gira em
   todos os ângulos. Só trabalha com o rodapé na tela; com "reduzir movimento" fica parada até alguém segurar.
-  Mudou a caixa no gerador? Mude também as medidas no `caixa3d.js`.
+  Embaixo fica só "Feito por nokia" (nome em `--caixa`), o e-mail e a Doação (coração em relevo), com os links
+  legais à direita. Mudou a caixa no gerador? Mude também as medidas no `caixa3d.js`.
   Recusados: dourado, cores Fade (roxo), preto metalizado (some no topo), acabamento liso da apple.com e só a
   frente da caixa num quadrado. `_logo_svg.html`, branca e chapada, segue só no cartão de compartilhamento.
 - **Selos de metal na conta (30/12, pedido do usuário: "olha a medalha que tu fez").** Seção

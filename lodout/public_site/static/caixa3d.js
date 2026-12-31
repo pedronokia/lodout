@@ -13,7 +13,7 @@
   var parado = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   var VERTICE = "attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }";
-  /* g = 0 no tamanho da letra (fechos e símbolo reforçados), 1 aberta. */
+  /* g = 0 bem pequena (fechos e símbolo reforçados), 1 a partir de 60 px. */
   var FRAGMENTO = `
     precision highp float;
     uniform float lado; uniform float g; uniform mat3 m; uniform sampler2D s;
@@ -166,7 +166,7 @@
     laco = 0;
     if (!pronto || !visivel) return;
     var dt = Math.min(agora - antes, 60);
-    var solto = !segura && canvas.clientWidth < 30;
+    var solto = !segura && !lugar.classList.contains("caixa3d-aberta");
     if (solto && !precisa && dt < 30) { laco = requestAnimationFrame(quadro); return; }
     antes = agora;
     g += ((canvas.clientWidth > 60 ? 1 : 0) - g) * Math.min(1, dt / 90);
