@@ -164,3 +164,11 @@ def test_conta_sem_lucro_de_hoje():
     """30/12 (pedido do usuário): "Todas essas informações do lucro hoje" saem."""
     from lodout.public_site import account
     assert not [k for k in account._textos_totais({"pnl": 4.65, "pnl_pct": 3.4}) if k.startswith("lucro")]
+
+
+def test_selos_da_conta_so_com_simbolo_e_nome_para_leitor_de_tela():
+    fonte = (Path(__file__).parents[1] / "lodout/public_site/templates/conta.html").read_text(encoding="utf-8")
+    for chave, icone, texto in (("anunciado", "etiqueta-cheia", "Anunciado"), ("fora", "saiu", "Fora")):
+        selo = fonte.split(f'class="conta-tile-tag conta-tile-tag-{chave}"', 1)[1].split("{% e", 1)[0]
+        assert f"title=\"{{{{ t('{texto}') }}}}\"" in selo and f'icone("{icone}")' in selo
+        assert f"<span class=\"visualmente-oculto\">{{{{ t('{texto}') }}}}</span>" in selo

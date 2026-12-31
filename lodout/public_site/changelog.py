@@ -13,6 +13,7 @@ ENTRADAS = [
         "itens": [
             "Página do item: nota, preço, loja mais barata, risco e liquidez seguem o mesmo desenho, com o nome em cima, o valor do mesmo tamanho e a explicação embaixo.",
             "Página do item: o bloco \"Mais barato fora da Steam\" abre a loja direto, pelo nosso link de afiliado.",
+            "Conta: os selos de anunciado e de item fora do inventário ficaram só com o símbolo, centralizado, e a quantidade e a nota ganharam o mesmo acabamento.",
             "Ranking: o ícone da Steam ficou branco e nítido, dentro de um botão.",
             "Página do item no tablet: o cartão de uma loja não cobre mais o botão de outra.",
             "Favoritos: cada item ocupa menos espaço, com nome, nota, preço e lojas na mesma linha. O preço das lojas saiu da linha (os links continuam), o motivo do alerta aparece ao clicar nele e o botão Exportar CSV saiu, também do Histórico. No tablet, os alertas não ficam mais espremidos.",
@@ -24,6 +25,7 @@ ENTRADAS = [
         "itens_en": [
             "Item page: score, price, cheapest store, risk and liquidity now share one layout, with the name on top, values of the same size and the detail below.",
             "Item page: the \"Cheapest outside Steam\" block opens the store directly, through our affiliate link.",
+            "Account: the listed and out-of-inventory badges now show only a centered symbol, and the quantity and score got the same finish.",
             "Ranking: the Steam icon is now white and sharp, inside a button.",
             "Item page on tablets: one store's card no longer covers another store's button.",
             "Favorites: each item takes less space, with name, score, price and stores on the same line. Store prices left the row (the links stay), the reason for an alert shows when you click it, and the Export CSV button is gone, from History too. On tablets, the alerts are no longer squeezed.",
