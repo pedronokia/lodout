@@ -167,56 +167,58 @@
         {% endif %}
       </div>
 
+      {#- 31/12 (pedido do usuário: "ajeitar essa parte toda"): todo bloco tem a mesma
+          ordem e o mesmo tamanho: rótulo, valor e uma linha de apoio. As classes
+          `res-*` são só daqui; não reaproveite `.card-valor` (muitas regras antigas). -#}
       <section class="resumo-cards resumo-cards-item" aria-label="{{ t('Resumo do item') }}">
         <div class="card card-nota-destaque">
-          <span class="card-valor nota nota-grande nota-{{ item.score|nota_classe }}">{{ item.score|nota_anel|safe }}<span class="nota-numero">{{ item.score }}</span></span>
-          {{ nota_rotulo_html(item.score) }}
-          <span class="card-label">{{ t('Nota') }}{% if item.nota_margem %} <span class="nota-margem" title="{{ t('A soma deu {n}, mas a nota para no limite.', n=item.score + item.nota_margem) }}">{{ "%+d"|format(item.nota_margem) }}</span>{% endif %}</span>
+          <span class="res-rotulo">{{ t('Nota') }}{% if item.nota_margem %} <span class="nota-margem" title="{{ t('A soma deu {n}, mas a nota para no limite.', n=item.score + item.nota_margem) }}">{{ "%+d"|format(item.nota_margem) }}</span>{% endif %}</span>
+          <span class="res-valor res-nota"><span class="nota nota-{{ item.score|nota_classe }}">{{ item.score|nota_anel|safe }}<span class="nota-numero">{{ item.score }}</span></span>{{ nota_rotulo_html(item.score) }}</span>
           {% if item.confianca_baixa %}<a class="selo-confianca-baixa selo-dado-link" href="#dado-da-nota">{{ icone("dado-limitado") }}{{ t('Dado limitado') }}</a>{% elif item.nota_parcial %}<a class="selo-confianca-baixa selo-nota-parcial selo-dado-link" href="#dado-da-nota">{{ t('Nota parcial') }}</a>{% endif %}
         </div>
 
         <div class="card card-preco-steam">
-          <span class="card-valor"><span class="preco-valor-unico">{{ item.price_fmt|preco_mono }}</span></span>
-          <span class="card-label">{{ t('Último preço na Steam') if sem_anuncio else t('Preço na Steam') }}</span>
+          <span class="res-rotulo">{{ t('Último preço na Steam') if sem_anuncio else t('Preço na Steam') }}</span>
+          <strong class="res-valor">{{ item.price_fmt }}</strong>
           {# 29/12 (pedido do usuário: datas demais): um período só no quadro do preço, o do gráfico. #}
           {% set _var_p = variacoes[periodo_hist] if not sem_anuncio else none %}
-          {% if preco_coletado_txt %}<span class="card-sub">{{ t('coletado {quando}', quando=preco_coletado_txt|trad) }}</span>{% endif %}
-          {% if _var_p is not none %}<span class="card-sub">{{ variacao(_var_p, periodo_hist, t('em {n} dias', n=periodo_hist)) }}</span>{% endif %}
+          {% if _var_p is not none %}<span class="res-apoio">{{ variacao(_var_p, periodo_hist, t('em {n} dias', n=periodo_hist)) }}</span>{% endif %}
+          {% if preco_coletado_txt %}<span class="res-apoio">{{ t('coletado {quando}', quando=preco_coletado_txt|trad) }}</span>{% endif %}
         </div>
 
         {% if not sem_anuncio and loja_barata and item.price and loja_barata.preco_reais < item.price %}
         {% set _desc_pct = '%.0f'|format(((1 - (loja_barata.preco_reais / item.price)) * 100)|abs) %}
-        <div class="card card-loja-barata">
-          <a class="card-preco-loja-destaque" href="#titulo-onde-comprar">
-            <span class="card-valor">{{ loja_barata.preco_txt }}</span>
-            <span class="card-sub card-preco-loja"><span class="delta-positivo">−{{ _desc_pct }}%</span> {{ loja_barata.nome }}</span>
-            <span class="card-label">{{ t('Mais barato fora da Steam') }}</span>
-          </a>
-        </div>
+        <a class="card res-loja" href="#titulo-onde-comprar">
+          <span class="res-rotulo">{{ t('Mais barato fora da Steam') }}</span>
+          <strong class="res-valor">{{ loja_barata.preco_txt }}</strong>
+          <span class="res-apoio"><span class="delta-positivo">−{{ _desc_pct }}%</span> {{ t('na {loja}', loja=loja_barata.nome) }}</span>
+        </a>
         {% else %}
-        <div class="card card-caixa">
+        <div class="card res-caixa">
           {% if _ficha and tempo_aposentadoria %}
           {#- A situação já está na ficha, no alto: aqui, só o tempo. -#}
-          <span class="card-valor card-valor-texto">{{ tempo_aposentadoria|trad }}</span>
-          <span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-caixa-descontinuada">{{ t('Fora do jogo há') }}</a></span>
+          <span class="res-rotulo"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-caixa-descontinuada">{{ t('Fora do jogo há') }}</a></span>
+          <strong class="res-valor">{{ tempo_aposentadoria|trad }}</strong>
           {% else %}
-          <span class="card-valor card-valor-texto">{% if origem and origem.caixas|length > 1 %}<a href="#origem-do-item">{{ tn('{n} caixa', '{n} caixas', origem.caixas|length) }}</a>{% else %}{{ _ficha.situacao if _ficha else (item.case_label|rotulo_caixa(item.name) or "—") }}{% endif %}</span>
-          <span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-caixa-descontinuada">{{ t('Caixa/Cápsula') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a></span>
-          {% if tempo_aposentadoria %}<span class="card-sub">{{ t('Fora do jogo há') }} {{ tempo_aposentadoria|trad }}</span>{% elif itens_da_caixa %}<span class="card-sub">{{ tn('{n} item desta caixa no Lodout', '{n} itens desta caixa no Lodout', itens_da_caixa) }}</span>{% endif %}
+          <span class="res-rotulo"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-caixa-descontinuada">{{ t('Caixa/Cápsula') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a></span>
+          <strong class="res-valor">{% if origem and origem.caixas|length > 1 %}<a href="#origem-do-item">{{ tn('{n} caixa', '{n} caixas', origem.caixas|length) }}</a>{% else %}{{ _ficha.situacao if _ficha else (item.case_label|rotulo_caixa(item.name) or "—") }}{% endif %}</strong>
+          {% if tempo_aposentadoria %}<span class="res-apoio">{{ t('Fora do jogo há') }} {{ tempo_aposentadoria|trad }}</span>{% elif itens_da_caixa %}<span class="res-apoio">{{ tn('{n} item desta caixa no Lodout', '{n} itens desta caixa no Lodout', itens_da_caixa) }}</span>{% endif %}
           {% endif %}
         </div>
         {% endif %}
 
-        <div class="card card-risco-liquidez">
-          <div class="item-rl-valores">
-            <span class="card-valor risco risco-{{ item.pump_risk|risco_nivel }}"><span class="gauge-barras gauge-risco gauge-risco-{{ item.pump_risk|risco_nivel }}" role="img" aria-label="{{ t('Nível de risco: {nivel}', nivel=item.pump_risk|risco_label) }}"><span class="gauge-seg"></span><span class="gauge-seg"></span><span class="gauge-seg"></span></span>{{ item.pump_risk|risco_label }}</span>
-            {% if item.liquidity_depth and item.liquidity_depth.band %}
-            <span class="item-rl-sep" aria-hidden="true">·</span>
-            <span class="card-valor liquidez liquidez-{{ item.liquidity_depth.band|replace('_', '-') }}" title="{{ item.liquidity_depth.label|trad }}"><span class="gauge-barras gauge-liquidez gauge-liquidez-{{ item.liquidity_depth.band|replace('_', '-') }}" role="img" aria-label="{{ t('Nível de liquidez: {nivel}', nivel=item.liquidity_depth.label|trad) }}"><span class="gauge-seg"></span><span class="gauge-seg"></span><span class="gauge-seg"></span><span class="gauge-seg"></span></span>{{ item.liquidity_depth.band|liquidez_label }}</span>
-            {% endif %}
-          </div>
-          <span class="card-label"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-risco">{{ t('Risco') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a>{% if item.liquidity_depth and item.liquidity_depth.band %} · <a class="card-label-termo" href="{{ url_for('glossario') }}#termo-liquidez">{{ t('Liquidez') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a>{% endif %}</span>
+        <div class="card res-risco">
+          <span class="res-rotulo"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-risco">{{ t('Risco') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a></span>
+          <strong class="res-valor">{{ item.pump_risk|risco_label }}</strong>
+          <span class="gauge-barras gauge-risco gauge-risco-{{ item.pump_risk|risco_nivel }}" role="img" aria-label="{{ t('Nível de risco: {nivel}', nivel=item.pump_risk|risco_label) }}"><span class="gauge-seg"></span><span class="gauge-seg"></span><span class="gauge-seg"></span></span>
         </div>
+        {% if item.liquidity_depth and item.liquidity_depth.band %}
+        <div class="card res-liquidez" title="{{ item.liquidity_depth.label|trad }}">
+          <span class="res-rotulo"><a class="card-label-termo" href="{{ url_for('glossario') }}#termo-liquidez">{{ t('Liquidez') }}<span class="visualmente-oculto">{{ t(': o que significa') }}</span></a></span>
+          <strong class="res-valor">{{ item.liquidity_depth.band|liquidez_label }}</strong>
+          <span class="gauge-barras gauge-liquidez gauge-liquidez-{{ item.liquidity_depth.band|replace('_', '-') }}" role="img" aria-label="{{ t('Nível de liquidez: {nivel}', nivel=item.liquidity_depth.label|trad) }}"><span class="gauge-seg"></span><span class="gauge-seg"></span><span class="gauge-seg"></span><span class="gauge-seg"></span></span>
+        </div>
+        {% endif %}
       </section>
 
       {#- 31/12 (pedido do usuário): como o preço foi escolhido, o menor e o maior

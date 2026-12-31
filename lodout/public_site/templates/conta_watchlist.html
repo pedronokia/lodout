@@ -145,8 +145,10 @@
           <td role="cell" data-label="{{ t('Alertas') }}">{{ it.rules_resumo|trad }}</td>
           <td role="cell" data-label="{{ t('Agora') }}">
             {% if it.disparado %}
-              <span class="badge-disparado" title="{{ it.alertas|map(attribute='label')|map('trad')|join('; ') }}">{{ t('alerta disparado') }}</span>
-              <span class="alerta-motivo">{{ it.alertas|map(attribute='label')|map('trad')|join('; ') }}</span>
+              {#- 31/12 (pedido do usuário): o motivo só aparece ao clicar no alerta. -#}
+              {% set _pid = 'alerta-motivo-' ~ loop.index %}
+              <button type="button" class="ajuda-botao ajuda-frase alerta-botao" data-so-clique popovertarget="{{ _pid }}"><span class="badge-disparado">{{ t('alerta disparado') }}</span><span class="visualmente-oculto">{{ t(': ver o motivo') }}</span></button>
+              <span class="selo-dado-painel ajuda-painel" id="{{ _pid }}" popover role="note" aria-label="{{ t('alerta disparado') }}"><span class="selo-dado-titulo">{{ it.name_fmt }}</span>{% for a in it.alertas %}<span class="selo-dado-frase">{{ a.label|trad }}</span>{% endfor %}<button type="button" class="selo-dado-fechar" popovertarget="{{ _pid }}" popovertargetaction="hide">{{ t('Fechar') }}</button></span>
             {% else %}
               <span class="status-muted">{{ t('nenhum alerta disparado') }}</span>
             {% endif %}
@@ -240,6 +242,7 @@
   </footer>
   {% with dialogo_titulo=t("Remover dos favoritos"), dialogo_texto=t("O item sai com as regras de alerta dele.") %}{% include "partials/_dialogo_remover.html" %}{% endwith %}
   <p class="visualmente-oculto" aria-live="polite" data-copiado></p>
+  <script src="{{ static_v('ajuda.js') }}" defer></script>
   <script src="{{ static_v('conta.js') }}" defer></script>
   <script src="{{ static_v('copiar_preco.js') }}" defer></script>
 </body>

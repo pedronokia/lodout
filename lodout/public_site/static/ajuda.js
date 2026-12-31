@@ -36,7 +36,8 @@
   document.addEventListener("mouseover", function (e) {
     if (!mouse.matches) return;
     var botao = botaoDe(e.target);
-    if (botao) {
+    // `data-so-clique` (motivo do alerta, 31/12): o mouse em cima não abre.
+    if (botao && !botao.hasAttribute("data-so-clique")) {
       var painel = painelDe(botao);
       clearTimeout(espera);
       if (painel && !aberto(painel)) {

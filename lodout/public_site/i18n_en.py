@@ -721,6 +721,7 @@ TEXTOS: "dict[str, str]" = {
     'Ref. global: {preco}': 'Global ref.: {preco}',
     'Referência global de liquidez': 'Global liquidity reference',
     'Referência global, vista {quando}. Não altera a nota.': 'Global reference, seen {quando}. Does not change the score.',
+    ': ver o motivo': ': see why',
     'em {n} de {total} itens': 'on {n} of {total} items',
     'Referência global em {n} de {total} itens com preço.': 'Global reference across {n} of {total} priced items.',
     'Perto da ref. global': 'Closest to global ref.',

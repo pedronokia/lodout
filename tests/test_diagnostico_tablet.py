@@ -49,3 +49,22 @@ def test_ref_global_diz_a_cobertura():
     html = (RAIZ / "templates" / "conta.html").read_text(encoding="utf-8")
     assert "buff163_resumo.cobertos < buff163_resumo.total_itens" in html
     assert i18n_en.TEXTOS["em {n} de {total} itens"] == "on {n} of {total} items"
+
+
+def test_motivo_do_alerta_so_ao_clicar():
+    # 31/12 (pedido do usuário): sem frase à vista, sem `title` e sem abrir com o mouse.
+    html = (RAIZ / "templates" / "conta_watchlist.html").read_text(encoding="utf-8")
+    botao = html.split("alerta-botao", 1)[1].split("</button>", 1)[0]
+    assert "data-so-clique" in botao and "popovertarget=" in botao and "title=" not in botao
+    assert 'class="alerta-motivo"' not in html
+    js = (RAIZ / "static" / "ajuda.js").read_text(encoding="utf-8")
+    assert '!botao.hasAttribute("data-so-clique")' in js
+
+
+def test_resumo_do_item_tem_um_padrao_so():
+    html = (RAIZ / "templates" / "item.html").read_text(encoding="utf-8")
+    quadro = html.split('class="resumo-cards resumo-cards-item"', 1)[1].split("</section>", 1)[0]
+    # Nota, preço, loja, caixa (2 formas), risco e liquidez: rótulo antes do valor.
+    assert quadro.count('class="res-rotulo"') == quadro.count('class="res-valor') == 7
+    assert quadro.index("res-rotulo") < quadro.index("res-valor")
+    assert "card-valor" not in quadro and "item-rl-" not in quadro

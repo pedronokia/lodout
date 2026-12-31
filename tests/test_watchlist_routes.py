@@ -377,7 +377,8 @@ def test_alvo_ao_adicionar_aparece_como_alerta(client, monkeypatch):
     client.post("/conta/watchlist", data={"name": "Caixa Alvo", "target": "35,10", "csrf_token": token})
     pagina = client.get("/conta/watchlist").data.decode("utf-8")
     assert "preço abaixo de R$ 35,10" in pagina
-    assert 'name="price_below" step="0.01" min="0.01" value="35.10"' in pagina
+    # 31/12: campo de texto com vírgula (antes, "35.10").
+    assert 'name="price_below" autocomplete="off" value="35,10"' in pagina
 
 
 def test_watchlist_sugere_encomenda_copiavel(client, monkeypatch):

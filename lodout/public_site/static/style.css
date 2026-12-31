@@ -41044,19 +41044,11 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   @media screen and (min-width: 641px) and (max-width: 899px) {
     & section.onde-comprar .parceiro-compra-cta { flex: none; width: auto; min-width: 0; margin: 0; padding-inline: 10px; }
     & section.onde-comprar .parceiro-compra-cta .parceiro-compra-verbo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    /* Resumo do item: tudo à esquerda e os rótulos na mesma altura. */
-    & .resumo-cards-item > .card { align-items: flex-start; padding-inline: 0 12px; text-align: left; }
-    & .resumo-cards-item .card-valor:not(.nota) { justify-content: flex-start; text-align: left; }
-    & .resumo-cards-item > .card:not(.card-risco-liquidez) .card-valor:not(.nota) { display: flex; align-items: center; min-height: 40px; font-size: var(--fs-titulo); }
-    & .resumo-cards-item .card-preco-loja-destaque { align-items: flex-start; text-align: left; }
     & .hero-acoes { flex-wrap: nowrap; }
     & .hero-acoes > .botao-primario { padding-inline: 12px; white-space: nowrap; }
     & .hero-acoes > :not(.botao-primario) { padding-inline: 5px; white-space: nowrap; }
   }
   @media screen and (min-width: 641px) and (max-width: 1099px) {
-    & .resumo-cards-item .item-rl-sep { display: none; }
-    & .resumo-cards-item .item-rl-valores { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-    & .resumo-cards-item .item-rl-valores .gauge-barras { min-width: 30px; }
     /* Caixas e Cápsulas: a data numa linha e os atalhos juntos na outra. */
     & .pagina-guia-detalhe .guia-meta-barra { flex-flow: row wrap; justify-content: flex-start; gap: 4px 20px; }
     & .pagina-guia-detalhe .guia-meta-barra > .guias-atualizacao { flex: 1 0 100%; margin: 0; }
@@ -41066,11 +41058,37 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   @media screen and (min-width: 700px) {
     & .dica-rolagem-tabela:has(+ .tabela-wrap > .tabela-comparar) { display: none; }
   }
-  @media screen and (min-width: 641px) {
-    & .resumo-cards-item .card-preco-loja-destaque > .card-preco-loja { order: 2; }
-  }
   /* Dourado é só da marca e da ação principal. */
   & section.resumo-cards-conta .card-falta:not(.card-pronto) .card-valor { color: var(--text-bright); }
+  /* Resumo do item: um padrão só para os cinco blocos. */
+  & main.pagina-item section.resumo-cards-item { display: flex !important; flex-flow: row nowrap; justify-content: space-between; gap: 0 24px; padding: 20px 0; }
+  & main.pagina-item section.resumo-cards-item > .card { display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; min-width: 0; min-height: 0; margin: 0; padding: 0 !important; border: 0; border-radius: 0; color: inherit; text-align: left; text-decoration: none; }
+  & .res-rotulo { color: var(--text-muted); font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: 500; line-height: 1.4; }
+  & .res-rotulo a { color: inherit; }
+  @media screen and (min-width: 641px) {
+    & .res-rotulo { white-space: nowrap; }
+  }
+  & .res-valor { display: flex; align-items: center; min-height: 36px; color: var(--text-bright); font-family: var(--font-display); font-size: var(--fs-titulo); font-weight: 700; line-height: 1.15; }
+  & :is(.card-preco-steam, .res-loja) .res-valor { font-family: var(--font-num); white-space: nowrap; }
+  & .res-apoio { color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.4; }
+  & .res-loja:hover .res-valor { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  & .res-nota { gap: 8px; }
+  & .res-nota .nota { flex: none; margin: 0; }
+  & .res-nota .nota-rotulo { margin: 0; font-size: var(--fs-md); }
+  & .resumo-cards-item .gauge-barras { margin: 4px 0 0; }
+  & .resumo-cards-item .selo-dado-link { margin: 0; }
+  @media screen and (max-width: 640px) {
+    & main.pagina-item section.resumo-cards-item { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+    & main.pagina-item section.resumo-cards-item > .card { grid-column: auto; padding: 0 !important; border: 0; }
+    & main.pagina-item section.resumo-cards-item > .card:nth-child(3), & main.pagina-item section.resumo-cards-item > .card:last-child:nth-child(4) { grid-column: 1 / -1; }
+    & main.pagina-item section.resumo-cards-item > .card:nth-child(n + 3) { padding-top: 16px !important; border-top: 1px solid var(--fio); }
+  }
+  /* Clicar no alerta não acende a moldura da linha: o botão já tem o próprio foco. */
+  & tr:is(.linha-watchlist, .linha-regras):focus-within { outline: none; }
+  & tr:is(.linha-watchlist, .linha-regras):focus-within > td:first-child { box-shadow: none; }
+  /* Motivo do alerta: só ao clicar. */
+  & .alerta-botao { display: inline-flex; align-items: center; min-height: 24px; white-space: nowrap; }
+  & .alerta-botao .badge-disparado { white-space: nowrap; }
   /* Favoritos: lojas só com o símbolo (o nome fica no título e para leitor de
      tela), ao lado de "remover"; tudo na mesma altura. */
   @media screen and (min-width: 641px) {
