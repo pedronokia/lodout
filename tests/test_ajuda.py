@@ -35,9 +35,10 @@ def _sem_paineis(html):
                   html, flags=re.DOTALL)
 
 
-@pytest.mark.parametrize("rota", ["/ranking", "/caixas", "/item/Fracture%20Case",
-                                  "/comparar?nomes=Fracture%20Case"])
+@pytest.mark.parametrize("rota", ["/ranking", "/comparar?nomes=Fracture%20Case"])
 def test_todo_botao_tem_painel_unico_e_nome(cliente, rota):
+    # 31/12 (pedido do usuário): Caixas e o item trocaram os botões por um bloco
+    # fechado único; ver test_enxugamento.py.
     html = cliente.get(rota).get_data(as_text=True)
     botoes = re.findall(r'<button type="button" class="ajuda-botao[^>]*popovertarget="([^"]+)"[^>]*aria-label="([^"]+)"', html)
     assert botoes, rota
@@ -57,20 +58,21 @@ def test_todo_botao_tem_painel_unico_e_nome(cliente, rota):
 def test_ranking_guarda_a_conta_e_mantem_a_resposta_a_vista(cliente):
     html = cliente.get("/ranking").get_data(as_text=True)
     visivel = _sem_paineis(html)
-    assert "Preço típico de 30 dias" in html and "Preço típico de 30 dias" not in visivel
+    # 31/12 (pedido do usuário): a explicação aparece uma vez, e não por linha.
+    assert html.count("Vem do preço típico de 30 dias") == 1 and "Vem do preço típico" not in visivel
     # 28/12: o valor e o "Copiar" ficam à vista, sem "Não compensa hoje".
-    assert 'data-copiar-preco="1,64"' in visivel and "31% abaixo do preço" in visivel
+    assert 'data-copiar-preco="1,64"' in visivel and "31% abaixo do preço" not in html
     assert "Não compensa hoje" not in html and 'class="encomenda-steam"' in visivel
     # O aviso de honestidade não pode depender de um toque.
     assert PREVISAO in visivel
-    assert "em cerca de 7 dias" in html
+    assert "Liquidez e dias no Top 20" in html
 
 
 def test_ajuda_em_ingles(cliente):
     cliente.set_cookie("pref_idioma", "en")
     html = cliente.get("/ranking").get_data(as_text=True)
     assert "see explanation" in html and "ver explicação" not in html
-    assert "in about 7 days" in html
+    assert "Liquidity and days in the Top 20" in html
 
 
 def test_caixas_no_celular_mostram_o_valor_que_ordena():

@@ -106,11 +106,12 @@ def test_ranking_diz_quantos_dias_ficaram_fora(client, monkeypatch, tmp_path):
     # 31/12 (pedido do usuário): conta coletas, e não dias, e as duas marcas.
     assert "2 coletas sem a fila de encomendas ficaram fora da média." in body
     assert "3 coletas em que a reserva completou 10% dos itens ou mais também ficaram fora." in body
-    assert 'ranking-base">Média de 6 coletas. 5 ficaram de fora: a reserva cobriu 10% dos itens ou mais. <button' in body
+    # 31/12, depois (pedido do usuário): uma linha curta à vista, o resto no toque.
+    assert 'ranking-base">Média de 6 coletas; 5 ficaram de fora. <button' in body
     client.set_cookie("pref_idioma", "en")
     body = client.get("/ranking").data.decode("utf-8")
     assert "2 collections without the buy order queue were left out of the average." in body
-    assert "Average of 6 collections. 5 were left out: the backup covered 10% of the items or more." in body
+    assert "Average of 6 collections; 5 were left out." in body
 
 
 def test_ranking_consistente_tira_a_reserva_por_item(monkeypatch):
@@ -140,8 +141,9 @@ def test_coleta_com_poucos_completados_entra_e_e_declarada(client, monkeypatch, 
     assert res["coletas"] == 9 and res["completados_na_media"] == [19, 20]
     _salva_scan(tmp_path, monkeypatch, [])
     monkeypatch.setattr(notas_historico, "ranking_consistente", lambda *a, **k: dict(res))
-    assert ("Média de 9 coletas. Em 2 delas, a reserva completou até 20 itens. 1 ficou de fora: "
-            in client.get("/ranking").data.decode("utf-8"))
+    body = client.get("/ranking").data.decode("utf-8")
+    assert "Média de 9 coletas; 1 ficou de fora." in body
+    assert "Em 2 delas, a reserva completou até 20 itens." in body
     client.set_cookie("pref_idioma", "en")
     assert ("In 2 of them, the backup filled in up to 20 items."
             in client.get("/ranking").data.decode("utf-8"))
@@ -166,7 +168,7 @@ def test_periodo_sem_coleta_que_sirva_nao_inventa_numero(client, monkeypatch, tm
     _salva_scan(tmp_path, monkeypatch, [])
     monkeypatch.setattr(notas_historico, "ranking_consistente", lambda *a, **k: dict(res))
     body = client.get("/ranking?periodo=7d").data.decode("utf-8")
-    assert "Média de 0 coletas. 8 ficaram de fora: " in body
+    assert "Média de 0 coletas; 8 ficaram de fora." in body
     assert "Nenhuma coleta deste período serve para a média" in body
 
 

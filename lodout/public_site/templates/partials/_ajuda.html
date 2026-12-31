@@ -8,15 +8,7 @@
     Só <span>: cabe dentro de <p> e de célula. Não use dentro de link ou
     botão. O que é honestidade ("não é previsão", comissão, dado faltando,
     alerta de alta) continua à vista, fora do painel.
-    `classe`: outro desenho (o selo de liquidez; `ajuda-chip`, com fundo). -#}
+    `classe`: outro desenho (`ajuda-chip`, com fundo). -#}
 {% macro ajuda(id, frase, titulo, frases, classe="") -%}
 <button type="button" class="ajuda-botao {{ classe or 'ajuda-frase' }}" popovertarget="ajuda-{{ id }}" aria-label="{{ t('{termo}: ver explicação', termo=frase) }}">{{ frase }}</button><span class="selo-dado-painel ajuda-painel" id="ajuda-{{ id }}" popover role="note" aria-label="{{ titulo }}"><span class="selo-dado-titulo">{{ titulo }}</span>{% for frase in frases if frase %}<span class="selo-dado-frase">{{ frase }}</span>{% endfor %}<button type="button" class="selo-dado-fechar" popovertarget="ajuda-{{ id }}" popovertargetaction="hide">{{ t('Fechar') }}</button></span>
-{%- endmacro %}
-{#- Selo de liquidez do Ranking: o selo é o botão. -#}
-{% macro ajuda_liquidez(id, prof) -%}
-{%- set _d = prof.days|default(0)|float -%}
-{{ ajuda(id, prof.band|liquidez_label, prof.band|liquidez_label, [
-  (t('No ritmo atual de vendas, os anúncios de hoje acabariam em menos de 1 dia.') if _d < 1 else tn('No ritmo atual de vendas, os anúncios de hoje acabariam em cerca de {n} dia.', 'No ritmo atual de vendas, os anúncios de hoje acabariam em cerca de {n} dias.', _d|round|int)),
-  t('Quanto menos dias, mais fácil vender. Não é previsão.')],
-  classe='ajuda-selo ranking-selo-liq liquidez-' ~ prof.band|replace('_', '-')) }}
 {%- endmacro %}
