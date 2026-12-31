@@ -219,7 +219,10 @@ def calcular(banco: "Path | None" = None) -> "dict | None":
             "pct": _pct(_media_aparada(todos)),
             **_contagem(todos),
             "categorias": sorted(
-                ({"nome": c, "pct": _pct(_media_aparada(g)), **_contagem(g)}
+                ({"nome": c, "pct": _pct(_media_aparada(g)), **_contagem(g),
+                  # As mesmas listas, só com a categoria (31/12): o filtro da aba.
+                  **{k: _melhores([x for x in listas[p] if nomes_cat[x[1]] == c],
+                                  alta=k == "altas") for k in ("altas", "quedas")}}
                  for c, g in grupos[p].items() if len(g) >= ITENS_MIN_CATEGORIA),
                 key=lambda c: -c["pct"]),
             "altas": _melhores(listas[p], alta=True),
@@ -287,6 +290,11 @@ def resumo() -> "dict | None":
     return _CACHE["dados"]
 
 
+def _com_listas(dados: dict) -> bool:
+    """O resumo já traz altas e quedas por categoria (31/12)?"""
+    return all("altas" in c for p in dados["periodos"].values() for c in p["categorias"])
+
+
 def atualizar() -> bool:
     """Refaz o resumo se o histórico tem dado novo. Nunca levanta."""
     import json
@@ -302,7 +310,7 @@ def atualizar() -> bool:
         finally:
             conn.close()
         atual = resumo()
-        if fim is None or (atual and atual.get("dia") == fim):
+        if fim is None or (atual and atual.get("dia") == fim and _com_listas(atual)):
             return False
         inicio = time.monotonic()
         dados = calcular(banco)

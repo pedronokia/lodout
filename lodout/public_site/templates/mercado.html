@@ -3,11 +3,6 @@
 {% set _titulo = t('Mercado de skins de Counter-Strike 2: altas e quedas — Lodout') %}
 {% set _desc = t('Quanto os preços do Mercado da Steam subiram ou caíram, por categoria, com as maiores altas e quedas do período.') %}
 {% macro _p(v) %}{% set _s = '%.1f'|format(v|abs) %}{{ '+' if v >= 0.05 else ('−' if v <= -0.05 else '') }}{{ _s if idioma == 'en' else _s|replace('.', ',') }}%{% endmacro %}
-{% macro _barra(s, c) %}<svg class="mercado-barra" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <rect class="mercado-barra-igual" x="0" y="0" width="100" height="4"/>
-          <rect class="mercado-barra-alta" x="0" y="0" width="{{ s }}" height="4"/>
-          <rect class="mercado-barra-baixa" x="{{ 100 - c }}" y="0" width="{{ c }}" height="4"/>
-        </svg>{% endmacro %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}"{% if fonte_do_sistema_apple %} data-so="apple"{% endif %} data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
@@ -31,14 +26,17 @@
     {% include "partials/_aviso_idioma.html" %}
     <header class="cabecalho-pagina mercado-cabecalho">
       <div>
-        <h1 class="titulo-pagina">{{ t('Mercado') }}</h1>
+        <div class="mercado-titulo">
+          <h1 class="titulo-pagina">{{ t('Mercado') }}</h1>
+          {% if dados %}<p class="mercado-numero num mercado-{{ tom(periodo.pct, dias).split('-')[0] }}"><span class="visualmente-oculto">{{ tn('Variação média em {n} dia', 'Variação média em {n} dias', dias) }}: </span>{{ _p(periodo.pct) }}</p>{% endif %}
+        </div>
         {% if dados %}
         <p class="descricao-pagina">{{ t('Como andaram os preços no Mercado da Steam até {dia}.', dia=dia_txt(dados.dia)) }}</p>
         {% endif %}
       </div>
       {% if dados and periodos|length > 1 %}
       <nav class="seletor-periodo mercado-periodos" aria-label="{{ t('Período') }}">
-        {% for d in periodos %}<a href="{{ url_for('mercado_page', dias=d) }}"{% if d == dias %} aria-current="true"{% endif %}>{{ tn('{n} dia', '{n} dias', d) }}</a>{% endfor %}
+        {% for d in periodos %}<a href="{{ url_for('mercado_page', dias=d, categoria=escolhida) }}"{% if d == dias %} aria-current="true"{% endif %}>{{ tn('{n} dia', '{n} dias', d) }}</a>{% endfor %}
       </nav>
       {% endif %}
     </header>
@@ -48,43 +46,30 @@
     {% else %}
     {% if atrasado %}<p class="mercado-atraso">{{ t('Sem preços novos desde {dia}.', dia=dia_txt(dados.dia)) }}</p>{% endif %}
 
-    {# Sem gráfico (31/12, pedido do usuário: "não gosto de gráfico"). As partes
-       vão em porcentagem: o site não diz quantos itens acompanha. #}
-    {% set _s = (periodo.subiram * 100 / periodo.n)|round|int %}{% set _c = (periodo.cairam * 100 / periodo.n)|round|int %}
-    <section class="mercado-painel mercado-painel-{{ tom(periodo.pct, dias).split('-')[0] }}" aria-labelledby="mercado-variacao">
-      <div>
-        <h2 id="mercado-variacao" class="mercado-rotulo">{{ tn('Variação média em {n} dia', 'Variação média em {n} dias', dias) }}</h2>
-        <p class="mercado-numero num mercado-{{ tom(periodo.pct, dias).split('-')[0] }}">{{ _p(periodo.pct) }}</p>
-      </div>
-      <div class="mercado-partes">
-        <dl class="mercado-contagem">
-          <div><dt>{{ t('Subiram') }}</dt><dd class="num mercado-alta">{{ _s }}%</dd></div>
-          <div><dt>{{ t('Estáveis') }}</dt><dd class="num">{{ [100 - _s - _c, 0]|max }}%</dd></div>
-          <div><dt>{{ t('Caíram') }}</dt><dd class="num mercado-baixa">{{ _c }}%</dd></div>
-        </dl>
-        {{ _barra(_s, _c) }}
-      </div>
-    </section>
+    {# 31/12, pedidos do usuário: sem gráfico, só a porcentagem junto do título,
+       altas e quedas em evidência e as categorias numa aba à parte. #}
+    {% if categorias %}
+    <nav class="mercado-abas" id="abas" aria-label="{{ t('Altas e quedas') }}">
+      <a href="{{ url_for('mercado_page', dias=dias) }}"{% if not aba %} aria-current="page"{% endif %}>{{ t('Geral') }}</a>
+      <a href="{{ url_for('mercado_page', dias=dias, ver='categorias') }}"{% if aba %} aria-current="page"{% endif %}>{{ t('Por categoria') }}</a>
+    </nav>
+    {% endif %}
 
-    <section class="mercado-secao" aria-labelledby="mercado-categorias">
-      <h2 id="mercado-categorias">{{ t('Por categoria') }}</h2>
-      <ul class="mercado-mapa">
-        {% for c in periodo.categorias %}
-        <li><a class="mercado-quadro mercado-quadro-{{ tom(c.pct, dias) }}" href="{{ url_for('catalogo_page', categoria=c.nome) }}">
-          <span class="mercado-quadro-nome">{{ c.nome|trad }}</span>
-          <strong class="mercado-quadro-pct num mercado-{{ tom(c.pct, dias).split('-')[0] }}">{{ _p(c.pct) }}</strong>
-          {% set _t = c.n or 1 %}{% set _a = (c.subiram * 100 / _t)|round|int %}{% set _b = (c.cairam * 100 / _t)|round|int %}
-          <span class="visualmente-oculto">{{ t('{a}% subiram, {b}% caíram', a=_a, b=_b) }}</span>
-          {{ _barra(_a, _b) }}
-        </a></li>
-        {% endfor %}
-      </ul>
-    </section>
+    {% if aba %}
+    <ul class="mercado-mapa" aria-label="{{ t('Por categoria') }}">
+      {% for c in categorias %}
+      <li><a class="mercado-quadro" href="{{ url_for('mercado_page', dias=dias, categoria=c.nome) }}#abas"{% if c.nome == escolhida %} aria-current="true"{% endif %}>
+        <span class="mercado-quadro-nome">{{ c.nome|trad }}</span>
+        <strong class="mercado-quadro-pct num mercado-{{ tom(c.pct, dias).split('-')[0] }}">{{ _p(c.pct) }}</strong>
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
 
     <div class="mercado-listas">
       {% for chave, itens in listas %}
-      <section class="mercado-secao" aria-labelledby="mercado-{{ chave }}">
-        <h2 id="mercado-{{ chave }}">{{ t('Maiores altas') if chave == 'altas' else t('Maiores quedas') }}</h2>
+      <section class="mercado-secao mercado-secao-{{ chave }}" aria-labelledby="mercado-{{ chave }}">
+        <h2 id="mercado-{{ chave }}">{{ t('Maiores altas') if chave == 'altas' else t('Maiores quedas') }}{% if escolhida %} <span class="mercado-secao-cat">{{ escolhida|trad }}</span>{% endif %}</h2>
         {% if itens %}
         <ol class="mercado-lista">
           {% for it in itens %}
@@ -102,6 +87,7 @@
       </section>
       {% endfor %}
     </div>
+    {% if escolhida %}<p class="mercado-catalogo"><a href="{{ url_for('catalogo_page', categoria=escolhida) }}">{{ t('Ver {categoria} no Catálogo', categoria=escolhida|trad) }}</a></p>{% endif %}
 
     <section class="mercado-como" aria-labelledby="mercado-como">
       <h2 id="mercado-como">{{ t('Como ler') }}</h2>

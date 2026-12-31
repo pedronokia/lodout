@@ -2380,17 +2380,26 @@ def create_app() -> Flask:
         if dias not in periodos:
             dias = 7 if 7 in periodos else periodos[0]
         p = dados["periodos"][str(dias)]
-        metas = catalogo.metadados([i["name"] for i in p["altas"] + p["quedas"]])
+        # Categorias numa aba à parte, que também filtra as listas (31/12).
+        categorias = [c for c in p["categorias"] if "altas" in c]
+        escolhida = next((c for c in categorias
+                          if c["nome"] == request.args.get("categoria")), None)
+        if categorias and not escolhida and request.args.get("ver") == "categorias":
+            escolhida = categorias[0]
+        aba = escolhida is not None
+        fonte = escolhida or p
+        metas = catalogo.metadados([i["name"] for i in fonte["altas"] + fonte["quedas"]])
         listas = []
         for chave in ("altas", "quedas"):
             itens = [{**i, "icon": (metas.get(i["name"]) or {}).get("icon"),
-                      "price": i["preco"]} for i in p[chave]]
+                      "price": i["preco"]} for i in fonte[chave]]
             _enriquecer_formatacao(itens)
             _enriquecer_com_icone(itens)
             listas.append((chave, itens))
         return render_template(
             "mercado.html", dados=dados, periodo=p, dias=dias,
             periodos=periodos, listas=listas, tom=mercado.tom,
+            categorias=categorias, escolhida=(escolhida or {}).get("nome"), aba=aba,
             dia_txt=_dia_do_mercado, atrasado=not mercado.recente(dados))
 
     @app.route("/guias")

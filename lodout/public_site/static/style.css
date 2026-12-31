@@ -39401,17 +39401,11 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   & .mercado-periodos a { border-color: transparent; display: inline-flex; align-items: center; min-height: 40px; padding-inline: 16px; }
   & .mercado-alta { color: var(--positive); }
   & .mercado-baixa { color: var(--danger); }
-  & .mercado-rotulo { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 500; }
   & .mercado-numero { margin: 4px 0 20px; font-size: var(--fs-3xl); font-weight: 700; line-height: 1.1; }
   & .mercado-barra { display: block; width: 100%; height: 8px; border-radius: 4px; }
   & .mercado-barra-igual { fill: var(--toque-forte); }
   & .mercado-barra-alta { fill: var(--positive); }
   & .mercado-barra-baixa { fill: var(--danger); }
-  & .mercado-contagem { display: flex; justify-content: space-between; gap: 16px; margin: 12px 0 0; }
-  & .mercado-contagem div:nth-child(2) { text-align: center; }
-  & .mercado-contagem div:nth-child(3) { text-align: right; }
-  & .mercado-contagem dt { color: var(--text-muted); font-size: var(--fs-xs); }
-  & .mercado-contagem dd { margin: 2px 0 0; font-size: var(--fs-lg); font-weight: 600; }
   & .mercado-secao { min-width: 0; margin-top: 48px; }
   & :is(.mercado-secao, .mercado-como) h2 { margin: 0 0 16px; font-size: var(--fs-titulo); }
   & .mercado-mapa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -40481,7 +40475,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   & main :is(h1, h2):not(.titulo-item, .hero-title, .guia-card-titulo, .entrar-seguranca-titulo, .visualmente-oculto, summary *), & .home-mov-lista > h3 { font-family: var(--font-titulo); font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
   & main summary :is(h2, h3) { font-family: var(--font-sans); font-weight: 600; letter-spacing: 0; }
   /* Título pequeno (12 a 16 px) é etiqueta: estreito, ficava difícil de ler. */
-  & main :is(.ranking-tabela-titulo, .mercado-rotulo, .home-mov-rotulo, .metodo-secao-rotulo, .avaliar-exemplo-titulo, .tradeup-secao-rotulo, .entrar-rotulo, .secao-rotulo, .home-abertura-skin-rotulo, .avaliar-exemplo .card-label, thead th) { font-family: var(--font-sans); font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+  & main :is(.ranking-tabela-titulo, .home-mov-rotulo, .metodo-secao-rotulo, .avaliar-exemplo-titulo, .tradeup-secao-rotulo, .entrar-rotulo, .secao-rotulo, .home-abertura-skin-rotulo, .avaliar-exemplo .card-label, thead th) { font-family: var(--font-sans); font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
   & main :is(.guia-card-contagem, .changelog-data, .card-label) { font-family: var(--font-sans); }
   /* Os cinco atalhos cabem ao lado do botão dourado, sem apertar a palavra. */
   & main.pagina-item .hero-acoes > :not(.botao-primario) { font-family: var(--font-display); }
@@ -41141,22 +41135,34 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
   & .conta-tile-nota { top: 8px; right: 8px; }
 }
 
-/* 75. Mercado sem gráfico (31/12, pedido do usuário): o número do período num painel de
-   largura inteira, e as categorias em cartões escuros, com a cor só na porcentagem e na barra. */
+/* 75. Mercado (31/12, pedidos do usuário): sem gráfico, só a porcentagem junto do título, altas e
+   quedas em evidência, e as categorias numa aba à parte, que filtra as listas. */
 html body.pagina-do-mercado:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
-  & .mercado-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; padding: 24px 20px; border-radius: var(--raio); background: var(--cartao); }
-  & .mercado-painel-alta { background: radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--positive) 16%, transparent), transparent 60%), var(--cartao); }
-  & .mercado-painel-baixa { background: radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--danger) 16%, transparent), transparent 60%), var(--cartao); }
-  & .mercado-numero { margin: 6px 0 0; font-size: var(--fs-3xl); line-height: 1; }
-  & .mercado-contagem { margin: 0 0 14px; }
-  & .mercado-contagem dd { font-size: var(--fs-titulo); line-height: 1.2; }
-  & .mercado-mapa { gap: 12px; }
-  & .mercado-quadro { gap: 4px; padding: 16px; background: var(--cartao); transition: background-color .15s; }
+  & .mercado-cabecalho { margin-bottom: 0; }
+  & .mercado-titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
+  & .mercado-titulo > * { margin: 0; }
+  & .mercado-numero { font-size: var(--fs-2xl); line-height: 1; }
+  & .mercado-cabecalho .descricao-pagina { margin-top: 12px; }
+  & .mercado-abas { display: flex; gap: 24px; margin-top: 20px; scroll-margin-top: 56px; border-bottom: 1px solid var(--fio); }
+  & .mercado-abas a { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; text-decoration: none; }
+  & .mercado-abas a:hover { color: var(--text-bright); }
+  & .mercado-abas a[aria-current] { border-bottom-color: var(--text-bright); color: var(--text-bright); }
+  & .mercado-mapa { gap: 8px; margin-top: 20px; }
+  & .mercado-quadro { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; padding: 14px 16px; background: var(--cartao); transition: background-color .15s; }
   & .mercado-quadro:hover { filter: none; background: var(--cartao-alto); }
+  & .mercado-quadro[aria-current] { background: var(--cartao-alto); box-shadow: inset 0 0 0 1px var(--text-muted); }
   & .mercado-quadro-nome { color: var(--cor-nome); }
-  & .mercado-quadro .mercado-barra { height: 4px; margin-top: 10px; border-radius: 2px; }
+  & .mercado-quadro-pct { font-size: var(--fs-lg); }
+  & .mercado-listas { align-items: start; gap: 20px; margin-top: 20px; }
+  & .mercado-listas .mercado-secao { margin-top: 0; padding: 20px 16px 8px; border-radius: var(--raio); background: var(--cartao); }
+  & .mercado-secao-cat { color: var(--text-muted); }
+  & .mercado-item { grid-template-areas: "img nome var" "img nome preco"; min-height: 84px; }
+  & .mercado-item-var .var-preco { font-size: var(--fs-lg); font-weight: 700; }
+  & .mercado-item-preco { align-self: start; color: var(--text-muted); font-weight: 500; }
+  & .mercado-item-var { align-self: end; }
+  & .mercado-catalogo { margin: 16px 0 0; font-size: var(--fs-sm); }
   @media screen and (min-width: 1000px) {
-    & .mercado-painel { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 72px; padding: 32px 36px; }
-    & .mercado-quadro { padding: 20px; }
+    & .mercado-numero { font-size: var(--fs-3xl); }
+    & .mercado-listas .mercado-secao { padding: 24px 24px 12px; }
   }
 }

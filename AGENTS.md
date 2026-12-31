@@ -492,8 +492,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Skinpock (visão geral, mapa por categoria, altas e quedas). Variação em 1, 7
   e 30 dias (30 só com 30 dias guardados), quanto subiu e caiu.
   **SEM gráfico (31/12, pedido do usuário: "eu não gosto de gráfico"; seção "75." do `style.css`): não
-  recolocar.** Partes em porcentagem, nunca em número de itens; categorias em cartão escuro, com a cor só
-  na porcentagem e na barra. Conta: média sem os 5% extremos de cada lado, os
+  recolocar.** No título, só a porcentagem, sem "Variação média em 7 dias" à vista (fica para leitor de tela); altas e
+  quedas em evidência; as categorias só na aba "Por categoria" (`?categoria=`), que filtra as listas
+  (`altas`/`quedas` dentro de cada categoria do resumo; resumo sem elas é refeito sozinho). Conta: média sem os 5% extremos de cada lado, os
   MESMOS itens nas duas pontas, a partir de R$ 10 e 10 anúncios; listas com
   50+ anúncios, teto por período e confirmação num 2º dia (regras publicadas
   pela SteamAnalyst, lidas no dia). NÃO publicamos "valor total do mercado"

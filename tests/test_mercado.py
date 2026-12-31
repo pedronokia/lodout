@@ -142,14 +142,49 @@ def test_pagina_com_dado(cliente, endereco):
         assert nome not in html.split("<main")[1].split("</main>")[0]
 
 
-def test_pagina_sem_grafico_e_sem_contar_itens(cliente):
-    """31/12, pedido do usuário: sem gráfico, e as partes em porcentagem."""
+def _main(html):
+    return html.split("<main")[1].split("</main>")[0]
+
+
+def test_pagina_abre_nas_altas_e_quedas(cliente):
+    """31/12, pedido do usuário: sem gráfico, só a porcentagem, sem dizer
+    quantos itens, e as categorias só na aba delas."""
     _gravar(_mercado_exemplo())
     mercado.atualizar()
-    html = cliente.get("/mercado").get_data(as_text=True).split("<main")[1].split("</main>")[0]
-    assert "polyline" not in html and "<figure" not in html
-    assert "75%" in html and "75% subiram" not in html.split("mercado-categorias")[0]
-    assert "período escolhido está em destaque" not in html
+    html = _main(cliente.get("/mercado").get_data(as_text=True))
+    assert "<svg viewBox" not in html and "polyline" not in html and "<figure" not in html
+    assert "subiram" not in html.lower() and 'class="mercado-mapa"' not in html
+    assert "Por categoria" in html and "ver=categorias" in html
+    aba = _main(cliente.get("/mercado?ver=categorias").get_data(as_text=True))
+    assert 'aria-current="true"' in aba.split("mercado-mapa")[1]  # já abre com uma escolhida
+    assert 'class="mercado-mapa"' in aba and "categoria=Rifles" in aba
+
+
+def test_categoria_filtra_as_listas(cliente):
+    s = _mercado_exemplo()
+    s.update({f"Glock-18 | Alta {i} (Field-Tested)": _reta(100, 130) for i in range(3)})
+    _gravar(s, categoria=lambda n: "Pistolas" if n.startswith("Glock") else "Rifles")
+    mercado.atualizar()
+    html = _main(cliente.get("/mercado?categoria=Pistolas").get_data(as_text=True))
+    assert "Glock-18" in html and "AK-47" not in html
+    assert "/catalogo?categoria=Pistolas" in html
+    # O período continua na mesma categoria.
+    assert "dias=1&amp;categoria=Pistolas" in html
+    assert "AK-47" in _main(cliente.get("/mercado?categoria=xyz").get_data(as_text=True))
+
+
+def test_resumo_antigo_sem_listas_por_categoria_e_refeito(cliente):
+    _gravar(_mercado_exemplo())
+    mercado.atualizar()
+    dados = mercado.resumo()
+    for p in dados["periodos"].values():
+        for c in p["categorias"]:
+            del c["altas"], c["quedas"]
+    import json
+    _paths.atomic_write_text(mercado._arquivo(), json.dumps(dados))
+    html = _main(cliente.get("/mercado?ver=categorias").get_data(as_text=True))
+    assert "Maiores altas" in html and "ver=categorias" not in html
+    assert mercado.atualizar() is True and mercado.atualizar() is False
 
 
 def test_pagina_em_ingles(cliente):
