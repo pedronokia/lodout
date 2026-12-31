@@ -918,3 +918,10 @@ Runs 52965692997 e 52965889409; script `scripts/provas_coleta.py` (refaz a conta
   mesmos itens tem esses dias, e falta também 12/12, quando a nossa funcionou. O indício forte é outro: nenhuma leitura
   entre 23/12 12h e 24/12 18h de Brasília, entre 472 itens. É indício de parada junto, não prova de origem comum.
 - **SteamApis, 25/12:** `sellDepth` ÷ nossos anúncios: mediana 35,14 em 247 itens e 38,17 em 1.800.
+
+### Coleta de 31/12 (leitura diária, só leitura; runs 52996827486 e 52997042842)
+
+- Fechou 13h08, parcial: 272 de 288, todos completados pela reserva por item (269 com os quatro dados da Steam Data API, idade
+  mediana 0,9 h, máximo 17,7 h; 3 pelo catálogo com contagem guardada), 2 mantidos, 0 com dado da principal. Reserva inteira evitada.
+- Sem a segunda fonte seriam 0 completados. A principal segue parada desde 28/12 19h15 (sonda de 12h57: nenhuma de 5 fresca).
+- Sem dado do dia da principal, não há com o que comparar: `steamdata-escala` e `exportar-listagens` não foram rodados.
