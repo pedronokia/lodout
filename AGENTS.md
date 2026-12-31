@@ -1100,7 +1100,7 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   **Ranking, no mesmo pedido** (seção "59.", `tests/test_variacao.py`): moeda
   de ouro, prata e bronze (`gerar_marca_svg.medalha`) onde ficavam o 1, 2 e 3 (formato do ranking da FACEIT, visto em 30/12;
   dentro vai o NOSSO monograma: a marca deles nunca entra no site); sem a coluna "Preço no período" (a % segue
-  só no pódio); Steam em branco (`logo_steam`; o azul de 30/12 virava mancha, pedido do usuário de 31/12), num botão igual ao das lojas, nos links do Mercado; imagem de 144 ou 384 px,
+  só no pódio); Steam em branco (`logo_steam`; o azul de 30/12 virava mancha, pedido do usuário de 31/12), num botão neutro sem fio, nos links do Mercado; imagem de 144 ou 384 px,
   nunca mais 48 ou 96, que o zoom da arte embaçava.
 - **Ícone = caixa em 3D; logo em branco metalizado (30/12, pedidos do usuário).** Ideia da esposa dele:
   o risco amarelo do "t" é o amarelo da caixa do jogo. Aba, favoritos e app: a caixa com o monograma "do"
