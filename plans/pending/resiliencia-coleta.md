@@ -910,9 +910,9 @@ Runs 52965692997 e 52965889409; script `scripts/provas_coleta.py` (refaz a conta
 
 - **Ranking** (`provas-ranking`): `notas_historico.ranking_consistente` tira da média só a lista `ts` de `reserva.json`
   (10 dias em dezembro). As fotos `por_item` (26/12 17h18, 28/12, 30/12) entram. Coletas com menos de 10% de itens
-  completados (25, 27 e 29/12) nem são marcadas. Correção proposta e não feita: excluir ou declarar.
+  completados (25, 27 e 29/12) nem são marcadas. Corrigido em 31/12, com o ok do usuário: 10% ou mais sai da média; menos de 10% entra e é declarado.
 - **Idade dos campos da segunda fonte:** o documento dela só dá `priceUpdatedAt`; encomendas, anúncios e vendas não têm hora
-  própria. `encomendas_ts` = `priceUpdatedAt` é presunção nossa. A página do item diz "Agora: N encomendas" sem idade.
+  própria. `encomendas_ts` = `priceUpdatedAt` é presunção nossa. A página do item dizia "Agora: N encomendas" sem idade; desde 31/12 diz "Na última leitura".
 - **288 x 289:** 288 = itens buscados. 289 = listagens guardadas da principal: 276 dos 288 + 13 que saíram da lista.
 - **OpenSkin, 25/12 (correção):** o buraco de 15 a 19/12 é no histórico DIÁRIO de 6 de 6 itens; o histórico por HORA dos
   mesmos itens tem esses dias, e falta também 12/12, quando a nossa funcionou. O indício forte é outro: nenhuma leitura
