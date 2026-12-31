@@ -934,10 +934,16 @@ def vintage_ligado(monkeypatch):
     import json
     from lodout._paths import DATA_DIR
     settings_path = DATA_DIR / "settings.json"
-    if settings_path.exists():
-        data = json.loads(settings_path.read_text(encoding="utf-8"))
+    original = settings_path.read_text(encoding="utf-8") if settings_path.exists() else None
+    if original is not None:
+        data = json.loads(original)
         data.setdefault("signals", {})["vintage_bonus_enabled"] = True
         settings_path.write_text(json.dumps(data), encoding="utf-8")
+    yield
+    # 31/12: o arquivo ficava com o bônus ligado, e o próximo reload_settings()
+    # do mesmo processo mudava a conta da nota para os testes seguintes.
+    if original is not None:
+        settings_path.write_text(original, encoding="utf-8")
 
 
 def test_vintage_desligado_por_padrao():
