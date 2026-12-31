@@ -41033,6 +41033,12 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   & [open] > .item-gaveta-titulo::after, & .item-fatores-mais[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
   & .tabela-itens .checkbox-comparar { border-radius: 4px; }
   /* Alvo de toque de 24 px ou mais. */
-  & .selo-dado-botao { min-height: 24px; }
+  & :is(.cartao-item, .tabela-itens, .tabela-top20, main) .selo-dado-botao.selo-dado-botao.selo-dado-botao { min-height: 24px; }
   & :is(.cartao-item-nome, .comparar-loja-preco, .comparar-loja-nome, .comparar-loja-simular, .comparar-cabecalho-inner > a, .simulador-usar-exemplo) { display: inline-flex; flex-wrap: wrap; align-items: center; min-height: 24px; }
+  /* 320 px: a linha da loja passava 3 px da tela. */
+  @media screen and (max-width: 360px) {
+    & .parceiro-compra-link { gap: 6px; padding-inline: 8px; }
+    & .parceiro-compra-corpo { flex: 1 1 0; }
+    & :is(.parceiro-compra-nome, .parceiro-compra-meta) { white-space: normal; }
+  }
 }

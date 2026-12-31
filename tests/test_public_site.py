@@ -7127,8 +7127,11 @@ def test_previa_de_compartilhamento_usa_a_logomarca():
 def test_queda_recente_usa_virgula_e_sinal_de_menos():
     """Variação percentual usa vírgula e sinal no index (revisão 20/11)."""
     from pathlib import Path as _P
-    t = (_P(server.__file__).parent / "templates" / "index.html").read_text(encoding="utf-8")
-    assert 'replace(".", ",")' in t and "icone-tendencia" in t
+    # 31/12: a home usa a mesma macro do Ranking e de Caixas.
+    pasta = _P(server.__file__).parent / "templates"
+    assert "{{ variacao(c.var_7d, 7) }}" in (pasta / "index.html").read_text(encoding="utf-8")
+    t = (pasta / "partials" / "_variacao.html").read_text(encoding="utf-8")
+    assert 'replace(".", ",")' in t and "var-seta" in t
 
 
 def test_nome_do_jogo_por_extenso(client):
