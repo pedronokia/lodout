@@ -79,7 +79,7 @@ def test_saiba_mais_da_coleta_cinza_e_sem_linha():
 
 
 def test_sem_linha_no_mouse_e_ranking_so_com_o_numero():
-    """31/12 (pedidos do usuário): no lugar da linha, um amarelo apagado ao
+    """31/12 (pedidos do usuário): no lugar da linha, um azul-gelo ao
     passar o mouse (o vivo ficou "muito destacado"); no Ranking, medalha menor e a nota sem a palavra à vista."""
     from pathlib import Path
 

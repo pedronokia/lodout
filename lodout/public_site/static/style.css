@@ -303,7 +303,7 @@
   --caixa: #E8AE28;        /* amarelo da caixa do ícone: só na marca e na assinatura */
   --caixa-claro: #F7CE62;
   --ouro-claro: #F7C927;
-  --texto-mouse: #CDB26A;   /* nome e link com o mouse em cima: amarelo apagado */
+  --texto-mouse: #A9C3E6;   /* nome e link com o mouse em cima: azul-gelo */
   --ouro-borda: #B87B06;
   --ouro-suave: rgba(240, 185, 11, 0.14);
   --raio: 6px;
@@ -41189,7 +41189,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape 
 }
 
 /* 77. Sem linha ao passar o mouse (31/12, pedidos do usuário): o texto ganha um
-   amarelo apagado no lugar (o vivo ele achou "muito destacado"). "Status" e "Saiba mais" em cinza. Links dentro de um texto corrido
+   azul-gelo no lugar (o amarelo ele achou "muito destacado"; no cinza puro nada mudava à vista). "Status" e "Saiba mais" em cinza. Links dentro de um texto corrido
    seguem sublinhados, para se saber que são links. No Ranking, a medalha pesa como o
    número (na FACEIT, vista em 31/12, também) e a nota é só o número: a palavra
    (forte, neutra, fraca) fica para leitor de tela. */
