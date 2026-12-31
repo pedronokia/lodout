@@ -39415,7 +39415,7 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   & .mercado-secao { min-width: 0; margin-top: 48px; }
   & :is(.mercado-secao, .mercado-como) h2 { margin: 0 0 16px; font-size: var(--fs-titulo); }
   & .mercado-mapa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
-  & .mercado-quadro { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 14px 16px; border-radius: var(--raio); background: var(--mapa, var(--cartao)); color: var(--text-bright); text-decoration: none; transition: filter 120ms; }
+  & .mercado-quadro { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 14px 16px; border-radius: var(--raio); background: var(--cartao); color: var(--text-bright); text-decoration: none; transition: filter 120ms; }
   & .mercado-quadro:hover { filter: brightness(1.2); }
   & .mercado-quadro-nome { font-size: var(--fs-sm); font-weight: 600; }
   & .mercado-quadro-pct { font-size: var(--fs-titulo); line-height: 1.25; }
@@ -41144,9 +41144,9 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
 /* 75. Mercado sem gráfico (31/12, pedido do usuário): o número do período num painel de
    largura inteira, e as categorias em cartões escuros, com a cor só na porcentagem e na barra. */
 html body.pagina-do-mercado:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
-  & .mercado-painel { --tom: transparent; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; padding: 24px 20px; border-radius: var(--raio); background: radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--tom) 16%, transparent), transparent 60%), var(--cartao); }
-  & .mercado-painel-alta { --tom: var(--positive); }
-  & .mercado-painel-baixa { --tom: var(--danger); }
+  & .mercado-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; padding: 24px 20px; border-radius: var(--raio); background: var(--cartao); }
+  & .mercado-painel-alta { background: radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--positive) 16%, transparent), transparent 60%), var(--cartao); }
+  & .mercado-painel-baixa { background: radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--danger) 16%, transparent), transparent 60%), var(--cartao); }
   & .mercado-numero { margin: 6px 0 0; font-size: var(--fs-3xl); line-height: 1; }
   & .mercado-contagem { margin: 0 0 14px; }
   & .mercado-contagem dd { font-size: var(--fs-titulo); line-height: 1.2; }
