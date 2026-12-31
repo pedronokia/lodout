@@ -41136,3 +41136,10 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & tr.linha-watchlist > td:is(:first-child, :last-child) { grid-column: 1 / -1; }
   }
 }
+
+/* 73. Steam no Ranking (31/12): símbolo branco num botão igual ao das lojas nos Favoritos. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & a.encomenda-steam { display: inline-grid; place-items: center; flex: none; box-sizing: border-box; width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: var(--raio); background: #17191F; box-shadow: inset 0 0 0 1px #2A2E37; }
+  & a.encomenda-steam:hover { background: #22252D; box-shadow: inset 0 0 0 1px #3A3F4A; }
+  @media screen and (max-width: 640px) { & a.encomenda-steam { width: 40px; min-width: 40px; height: 40px; min-height: 40px; } }
+}
