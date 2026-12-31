@@ -13,6 +13,7 @@ ENTRADAS = [
         "itens": [
             "Página do item: nota, preço, loja mais barata, risco e liquidez seguem o mesmo desenho, com o nome em cima, o valor do mesmo tamanho e a explicação embaixo.",
             "Página do item: o bloco \"Mais barato fora da Steam\" abre a loja direto, pelo nosso link de afiliado.",
+            "Mercado: saiu o gráfico. O número do período ficou em destaque, com a parte que subiu e a que caiu em porcentagem, e as categorias viraram cartões mais limpos.",
             "Conta: os selos de anunciado e de item fora do inventário ficaram só com o símbolo, centralizado, em fundo escuro.",
             "Ranking: o ícone da Steam ficou branco e nítido, dentro de um botão.",
             "Página do item no tablet: o cartão de uma loja não cobre mais o botão de outra.",
@@ -23,6 +24,7 @@ ENTRADAS = [
         ],
         "titulo_en": "Fixes in the account and on tablets",
         "itens_en": [
+            "Market: the chart is gone. The number for the period stands out, with the share that rose and fell as percentages, and the categories became cleaner cards.",
             "Item page: score, price, cheapest store, risk and liquidity now share one layout, with the name on top, values of the same size and the detail below.",
             "Item page: the \"Cheapest outside Steam\" block opens the store directly, through our affiliate link.",
             "Account: the listed and out-of-inventory badges now show only a centered symbol on a dark background.",

@@ -2391,7 +2391,6 @@ def create_app() -> Flask:
         return render_template(
             "mercado.html", dados=dados, periodo=p, dias=dias,
             periodos=periodos, listas=listas, tom=mercado.tom,
-            grafico=mercado.grafico(dados["indice"], dias),
             dia_txt=_dia_do_mercado, atrasado=not mercado.recente(dados))
 
     @app.route("/guias")

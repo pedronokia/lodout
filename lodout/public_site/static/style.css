@@ -39399,9 +39399,8 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   & .mercado-cabecalho { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
   & .mercado-periodos { flex: none; }
   & .mercado-periodos a { border-color: transparent; display: inline-flex; align-items: center; min-height: 40px; padding-inline: 16px; }
-  & :is(.mercado-alta, .mercado-alta .mercado-linha) { color: var(--positive); }
-  & :is(.mercado-baixa, .mercado-baixa .mercado-linha) { color: var(--danger); }
-  & .mercado-resumo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 24px; }
+  & .mercado-alta { color: var(--positive); }
+  & .mercado-baixa { color: var(--danger); }
   & .mercado-rotulo { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 500; }
   & .mercado-numero { margin: 4px 0 20px; font-size: var(--fs-3xl); font-weight: 700; line-height: 1.1; }
   & .mercado-barra { display: block; width: 100%; height: 8px; border-radius: 4px; }
@@ -39413,17 +39412,6 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   & .mercado-contagem div:nth-child(3) { text-align: right; }
   & .mercado-contagem dt { color: var(--text-muted); font-size: var(--fs-xs); }
   & .mercado-contagem dd { margin: 2px 0 0; font-size: var(--fs-lg); font-weight: 600; }
-  & .mercado-grafico { min-width: 0; margin: 0; }
-  & .mercado-grafico-area { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; height: 240px; }
-  & .mercado-grafico-area svg { width: 100%; height: 100%; overflow: visible; }
-  & .mercado-grafico :is(line, polyline) { fill: none; vector-effect: non-scaling-stroke; }
-  & .mercado-grade { stroke: var(--fio); stroke-width: 1; }
-  & .mercado-linha-toda { stroke: var(--text-muted); stroke-width: 1.5; opacity: 0.6; }
-  & .mercado-linha { stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; }
-  & .mercado-area { fill: currentColor; opacity: 0.12; }
-  & .mercado-eixo-y { display: flex; flex-direction: column; justify-content: space-between; margin-block: -0.7em; color: var(--text-muted); font-size: var(--fs-2xs); text-align: right; }
-  & .mercado-eixo-x { display: flex; justify-content: space-between; margin: 8px 52px 0 0; color: var(--text-muted); font-size: var(--fs-2xs); }
-  & .mercado-grafico figcaption { margin-top: 8px; color: var(--text-muted); font-size: var(--fs-xs); }
   & .mercado-secao { min-width: 0; margin-top: 48px; }
   & :is(.mercado-secao, .mercado-como) h2 { margin: 0 0 16px; font-size: var(--fs-titulo); }
   & .mercado-mapa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -39431,13 +39419,6 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   & .mercado-quadro:hover { filter: brightness(1.2); }
   & .mercado-quadro-nome { font-size: var(--fs-sm); font-weight: 600; }
   & .mercado-quadro-pct { font-size: var(--fs-titulo); line-height: 1.25; }
-  & .mercado-quadro-itens { color: var(--text); font-size: var(--fs-xs); }
-  & .mercado-quadro-alta-1 { --mapa: color-mix(in srgb, var(--positive) 12%, var(--cartao)); }
-  & .mercado-quadro-alta-2 { --mapa: color-mix(in srgb, var(--positive) 24%, var(--cartao)); }
-  & .mercado-quadro-alta-3 { --mapa: color-mix(in srgb, var(--positive) 38%, var(--cartao)); }
-  & .mercado-quadro-baixa-1 { --mapa: color-mix(in srgb, var(--danger) 12%, var(--cartao)); }
-  & .mercado-quadro-baixa-2 { --mapa: color-mix(in srgb, var(--danger) 24%, var(--cartao)); }
-  & .mercado-quadro-baixa-3 { --mapa: color-mix(in srgb, var(--danger) 38%, var(--cartao)); }
   & .mercado-listas { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 56px; }
   & .mercado-lista { margin: 0; padding: 0; list-style: none; }
   & .mercado-lista li + li { border-top: 1px solid var(--fio); }
@@ -39471,8 +39452,7 @@ html body:not(#_):not(#_):not(#_):not(#_) {
     & .nav-principal a[href$="/status"] { display: none; }
   }
   @media (min-width: 900px) {
-    & .mercado-resumo { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; gap: 64px; }
-    & :is(.mercado-mapa, .guias-hubs-grade) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      & :is(.mercado-mapa, .guias-hubs-grade) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     & .mercado-quadro { padding: 18px 20px; }
     & .mercado-listas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
@@ -40488,7 +40468,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
 
   & footer.rodape a { color: var(--cor-leitura); }
   & footer.rodape a:hover { color: var(--text-bright); }
-  & :is(.rodape-frescor, .mercado-quadro-itens, .item-origem-rotulo) { color: var(--text-muted); }
+  & :is(.rodape-frescor, .item-origem-rotulo) { color: var(--text-muted); }
   & :is(.link-com-seta, .breakdown-texto, .exibicao-idioma, .exibicao-moeda, .metodo-prova-limite) { color: var(--cor-leitura); }
   & .link-com-seta:hover { color: var(--text-bright); }
 }
@@ -40650,7 +40630,6 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & .hero-acoes > :is(.botao-favorito, .botao-comparar-item, .item-btn-alerta, .botao-copiar, .botao-compartilhar) .icone-ui { width: 16px; height: 16px; margin: 0; }
   }
   & .rodape-frescor-sep { margin-left: -4px; }
-  & .mercado-quadro-itens { color: color-mix(in srgb, var(--text-bright) 80%, transparent); }
 
   /* Entrar: com um aviso no alto, as skins começam ao lado do título. */
   @media screen and (min-width: 1100px) {
@@ -41160,4 +41139,24 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
   & .conta-tile-tag-qtd { padding: 0 6px; text-shadow: none; }
   & :is(.conta-tile-nota, .conta-insp-nota .nota) { box-sizing: border-box; width: 28px; height: 28px; border: 2px solid transparent; background: radial-gradient(circle at 50% 20%, #34363F, #121318 80%) padding-box, linear-gradient(145deg, color-mix(in srgb, currentColor 30%, #FFFFFF), currentColor 38%, color-mix(in srgb, currentColor 50%, #0A0A0C) 76%, color-mix(in srgb, currentColor 60%, #FFFFFF)) border-box; box-shadow: 0 1px 3px rgba(0, 0, 0, .6), inset 0 1px 1px rgba(255, 255, 255, .16), inset 0 -1px 1px rgba(0, 0, 0, .5); }
   & .conta-tile-nota { top: 8px; right: 8px; }
+}
+
+/* 75. Mercado sem gráfico (31/12, pedido do usuário): o número do período num painel de
+   largura inteira, e as categorias em cartões escuros, com a cor só na porcentagem e na barra. */
+html body.pagina-do-mercado:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & .mercado-painel { --tom: transparent; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; padding: 24px 20px; border-radius: var(--raio); background: radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--tom) 16%, transparent), transparent 60%), var(--cartao); }
+  & .mercado-painel-alta { --tom: var(--positive); }
+  & .mercado-painel-baixa { --tom: var(--danger); }
+  & .mercado-numero { margin: 6px 0 0; font-size: var(--fs-3xl); line-height: 1; }
+  & .mercado-contagem { margin: 0 0 14px; }
+  & .mercado-contagem dd { font-size: var(--fs-titulo); line-height: 1.2; }
+  & .mercado-mapa { gap: 12px; }
+  & .mercado-quadro { gap: 4px; padding: 16px; background: var(--cartao); transition: background-color .15s; }
+  & .mercado-quadro:hover { filter: none; background: var(--cartao-alto); }
+  & .mercado-quadro-nome { color: var(--cor-nome); }
+  & .mercado-quadro .mercado-barra { height: 4px; margin-top: 10px; border-radius: 2px; }
+  @media screen and (min-width: 1000px) {
+    & .mercado-painel { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 72px; padding: 32px 36px; }
+    & .mercado-quadro { padding: 20px; }
+  }
 }

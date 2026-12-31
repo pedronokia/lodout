@@ -52,7 +52,7 @@ def test_conta_quantos_subiram_e_o_mesmo_numero_do_indice(pasta):
     p = d["periodos"]["7"]
     assert (p["subiram"], p["cairam"], p["estaveis"]) == (6, 1, 1)
     assert p["pct"] > 0
-    # O número grande e o gráfico contam a mesma história.
+    # O número grande e o índice guardado contam a mesma história.
     idx = dict(map(tuple, d["indice"]))
     assert (idx[HOJE] / idx[HOJE - 7] - 1) * 100 == pytest.approx(p["pct"], abs=0.05)
     assert "30" not in d["periodos"]  # só há 10 dias guardados
@@ -140,6 +140,16 @@ def test_pagina_com_dado(cliente, endereco):
     assert ' style="' not in html
     for nome in ("CS2", "Skinstrack", "Pricempire", "/100"):
         assert nome not in html.split("<main")[1].split("</main>")[0]
+
+
+def test_pagina_sem_grafico_e_sem_contar_itens(cliente):
+    """31/12, pedido do usuário: sem gráfico, e as partes em porcentagem."""
+    _gravar(_mercado_exemplo())
+    mercado.atualizar()
+    html = cliente.get("/mercado").get_data(as_text=True).split("<main")[1].split("</main>")[0]
+    assert "polyline" not in html and "<figure" not in html
+    assert "75%" in html and "75% subiram" not in html.split("mercado-categorias")[0]
+    assert "período escolhido está em destaque" not in html
 
 
 def test_pagina_em_ingles(cliente):

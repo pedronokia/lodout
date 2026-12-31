@@ -3,6 +3,11 @@
 {% set _titulo = t('Mercado de skins de Counter-Strike 2: altas e quedas — Lodout') %}
 {% set _desc = t('Quanto os preços do Mercado da Steam subiram ou caíram, por categoria, com as maiores altas e quedas do período.') %}
 {% macro _p(v) %}{% set _s = '%.1f'|format(v|abs) %}{{ '+' if v >= 0.05 else ('−' if v <= -0.05 else '') }}{{ _s if idioma == 'en' else _s|replace('.', ',') }}%{% endmacro %}
+{% macro _barra(s, c) %}<svg class="mercado-barra" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <rect class="mercado-barra-igual" x="0" y="0" width="100" height="4"/>
+          <rect class="mercado-barra-alta" x="0" y="0" width="{{ s }}" height="4"/>
+          <rect class="mercado-barra-baixa" x="{{ 100 - c }}" y="0" width="{{ c }}" height="4"/>
+        </svg>{% endmacro %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}"{% if fonte_do_sistema_apple %} data-so="apple"{% endif %} data-moeda="{{ moeda_atual|default('BRL') }}">
 <head>
@@ -43,37 +48,22 @@
     {% else %}
     {% if atrasado %}<p class="mercado-atraso">{{ t('Sem preços novos desde {dia}.', dia=dia_txt(dados.dia)) }}</p>{% endif %}
 
-    <section class="mercado-resumo" aria-labelledby="mercado-variacao">
-      <div class="mercado-resumo-texto">
+    {# Sem gráfico (31/12, pedido do usuário: "não gosto de gráfico"). As partes
+       vão em porcentagem: o site não diz quantos itens acompanha. #}
+    {% set _s = (periodo.subiram * 100 / periodo.n)|round|int %}{% set _c = (periodo.cairam * 100 / periodo.n)|round|int %}
+    <section class="mercado-painel mercado-painel-{{ tom(periodo.pct, dias).split('-')[0] }}" aria-labelledby="mercado-variacao">
+      <div>
         <h2 id="mercado-variacao" class="mercado-rotulo">{{ tn('Variação média em {n} dia', 'Variação média em {n} dias', dias) }}</h2>
         <p class="mercado-numero num mercado-{{ tom(periodo.pct, dias).split('-')[0] }}">{{ _p(periodo.pct) }}</p>
-        {% set _s = (periodo.subiram * 100 / periodo.n)|round|int %}{% set _c = (periodo.cairam * 100 / periodo.n)|round|int %}
-        <svg class="mercado-barra" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <rect class="mercado-barra-igual" x="0" y="0" width="100" height="4"/>
-          <rect class="mercado-barra-alta" x="0" y="0" width="{{ _s }}" height="4"/>
-          <rect class="mercado-barra-baixa" x="{{ 100 - _c }}" y="0" width="{{ _c }}" height="4"/>
-        </svg>
-        <dl class="mercado-contagem">
-          <div><dt>{{ t('Subiram') }}</dt><dd class="num mercado-alta">{{ periodo.subiram|milhar }}</dd></div>
-          <div><dt>{{ t('Estáveis') }}</dt><dd class="num">{{ periodo.estaveis|milhar }}</dd></div>
-          <div><dt>{{ t('Caíram') }}</dt><dd class="num mercado-baixa">{{ periodo.cairam|milhar }}</dd></div>
-        </dl>
       </div>
-      {% if grafico %}
-      <figure class="mercado-grafico mercado-{{ tom(periodo.pct, dias).split('-')[0] }}">
-        <div class="mercado-grafico-area">
-          <svg viewBox="0 0 {{ grafico.largura }} {{ grafico.altura }}" preserveAspectRatio="none" role="img" focusable="false" aria-label="{{ t('Preço médio do mercado desde {dia}: {pct}', dia=dia_txt(grafico.dias[0]), pct=_p(dados.indice[-1][1] / dados.indice[0][1] * 100 - 100)) }}">
-            {% for i in range(4) %}<line class="mercado-grade" x1="0" x2="{{ grafico.largura }}" y1="{{ grafico.altura * i / 3 }}" y2="{{ grafico.altura * i / 3 }}"/>{% endfor %}
-            <polygon class="mercado-area" points="{{ grafico.area }}"/>
-            <polyline class="mercado-linha-toda" points="{{ grafico.linha }}"/>
-            <polyline class="mercado-linha" points="{{ grafico.periodo }}"/>
-          </svg>
-          <div class="mercado-eixo-y" aria-hidden="true">{% for m in grafico.marcas %}<span>{{ _p(m) }}</span>{% endfor %}</div>
-        </div>
-        <div class="mercado-eixo-x" aria-hidden="true">{% for d in grafico.dias %}<span>{{ dia_txt(d) }}</span>{% endfor %}</div>
-        <figcaption>{{ t('Desde {dia}. O período escolhido está em destaque.', dia=dia_txt(grafico.dias[0])) }}</figcaption>
-      </figure>
-      {% endif %}
+      <div class="mercado-partes">
+        <dl class="mercado-contagem">
+          <div><dt>{{ t('Subiram') }}</dt><dd class="num mercado-alta">{{ _s }}%</dd></div>
+          <div><dt>{{ t('Estáveis') }}</dt><dd class="num">{{ [100 - _s - _c, 0]|max }}%</dd></div>
+          <div><dt>{{ t('Caíram') }}</dt><dd class="num mercado-baixa">{{ _c }}%</dd></div>
+        </dl>
+        {{ _barra(_s, _c) }}
+      </div>
     </section>
 
     <section class="mercado-secao" aria-labelledby="mercado-categorias">
@@ -82,8 +72,10 @@
         {% for c in periodo.categorias %}
         <li><a class="mercado-quadro mercado-quadro-{{ tom(c.pct, dias) }}" href="{{ url_for('catalogo_page', categoria=c.nome) }}">
           <span class="mercado-quadro-nome">{{ c.nome|trad }}</span>
-          <strong class="mercado-quadro-pct num">{{ _p(c.pct) }}</strong>
-          <span class="mercado-quadro-itens">{{ t('{a} subiram, {b} caíram', a=c.subiram|milhar, b=c.cairam|milhar) }}</span>
+          <strong class="mercado-quadro-pct num mercado-{{ tom(c.pct, dias).split('-')[0] }}">{{ _p(c.pct) }}</strong>
+          {% set _t = c.n or 1 %}{% set _a = (c.subiram * 100 / _t)|round|int %}{% set _b = (c.cairam * 100 / _t)|round|int %}
+          <span class="visualmente-oculto">{{ t('{a}% subiram, {b}% caíram', a=_a, b=_b) }}</span>
+          {{ _barra(_a, _b) }}
         </a></li>
         {% endfor %}
       </ul>

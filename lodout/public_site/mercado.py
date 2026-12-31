@@ -267,32 +267,6 @@ def tom(pct: float, dias: int) -> str:
     return f"{'alta' if pct > 0 else 'baixa'}-{forca}"
 
 
-def grafico(indice: "list[list]", dias: int, largura: int = 640,
-            altura: int = 200) -> "dict | None":
-    """Pontos do gráfico e as marcas do eixo. Os rótulos saem em HTML: o SVG
-    estica com a tela e o texto dentro dele esticaria junto."""
-    if len(indice) < 2:
-        return None
-    d0, d1 = indice[0][0], indice[-1][0]
-    pcts = [v / indice[0][1] * 100 - 100 for _d, v in indice]
-    topo, fundo = max(pcts), min(pcts)
-    folga = max((topo - fundo) * 0.08, 0.2)
-    topo, fundo = topo + folga, fundo - folga
-
-    def xy(d, v):
-        return (f"{(d - d0) / (d1 - d0) * largura:.1f},"
-                f"{(topo - v) / (topo - fundo) * altura:.1f}")
-    pontos = [(d, xy(d, v)) for (d, _v), v in zip(indice, pcts)]
-    periodo = [xy_ for d, xy_ in pontos if d >= d1 - dias]
-    return {"largura": largura, "altura": altura,
-            "linha": " ".join(t for _d, t in pontos),
-            "periodo": " ".join(periodo),
-            "area": (f"{periodo[0].split(',')[0]},{altura} " + " ".join(periodo)
-                     + f" {largura},{altura}"),
-            "marcas": [round(topo - (topo - fundo) * i / 3, 1) for i in range(4)],
-            "dias": [d0, d0 + (d1 - d0) // 2, d1]}
-
-
 def recente(dados: "dict | None", dias: int = 3) -> bool:
     return bool(dados) and time.time() / _DIA_S - dados["dia"] <= dias + 1
 

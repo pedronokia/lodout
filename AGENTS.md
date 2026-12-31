@@ -490,8 +490,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   gente está de fora"; `public_site/mercado.py`, `/mercado`,
   `tests/test_mercado.py`).** Vistos em 26/12: Pricempire, SteamAnalyst e
   Skinpock (visão geral, mapa por categoria, altas e quedas). Variação em 1, 7
-  e 30 dias (30 só com 30 dias guardados), quantos subiram e caíram e o
-  caminho desde o 1º dia. Conta: média sem os 5% extremos de cada lado, os
+  e 30 dias (30 só com 30 dias guardados), quanto subiu e caiu.
+  **SEM gráfico (31/12, pedido do usuário: "eu não gosto de gráfico"; seção "75." do `style.css`): não
+  recolocar.** Partes em porcentagem, nunca em número de itens; categorias em cartão escuro, com a cor só
+  na porcentagem e na barra. Conta: média sem os 5% extremos de cada lado, os
   MESMOS itens nas duas pontas, a partir de R$ 10 e 10 anúncios; listas com
   50+ anúncios, teto por período e confirmação num 2º dia (regras publicadas
   pela SteamAnalyst, lidas no dia). NÃO publicamos "valor total do mercado"
