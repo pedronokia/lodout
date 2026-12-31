@@ -577,6 +577,10 @@ def _foto_estavel(pagina, arquivo: str, inteira: bool) -> None:
     CI, a página inteira de /conta saiu com um trecho de texto no tamanho antigo
     (estilo ainda não recalculado depois de a tela esticar), e a comparação
     falhava sem nada ter mudado no site. O limite da comparação não muda."""
+    # Com "reduzir movimento", o site põe 0,01 ms em toda transição: o tamanho
+    # da letra passa de pai para filho em passos, e a foto pegava um no meio.
+    pagina.add_style_tag(content="*, *::before, *::after "
+                         "{ transition: none !important; }")
     anterior = None
     for _tentativa in range(6):
         # Refaz todos os estilos da página antes de cada foto.
