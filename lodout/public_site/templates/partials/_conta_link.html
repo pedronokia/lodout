@@ -14,26 +14,8 @@
   <a href="{{ url_for('faq') }}"{% if request.endpoint == 'faq' %} aria-current="page"{% endif %}>FAQ</a>
   <a href="{{ url_for('status') }}"{% if request.endpoint == 'status' %} aria-current="page"{% endif %}>Status</a>
 </nav>
-<div class="topo-busca-grupo">
-  <button type="button" class="botao-spotlight-gatilho" id="gatilho-spotlight" title="{{ t('Buscar skin ou caixa') }} (Ctrl+K)" aria-label="{{ t('Buscar skin ou caixa') }}">
-    {{ icone("lupa") }}
-    <span class="spotlight-gatilho-txt">{{ t('Buscar') }}</span>
-    <kbd class="spotlight-gatilho-kbd" aria-hidden="true">Ctrl K</kbd>
-  </button>
-  <button type="button" class="botao-atalhos-ajuda" id="botao-atalhos-ajuda" title="{{ t('Atalhos de teclado') }} (?)" aria-label="{{ t('Atalhos de teclado') }}">
-    {{ icone("interrogacao") }}
-  </button>
-  <span class="topo-busca-divisor" aria-hidden="true"></span>
-  <button type="button" class="botao-filtro-topo{{ ' ativo' if n_filtros and n_filtros > 0 else '' }}" id="gatilho-filtros-topo" title="{{ t('Filtros do catálogo') }}" aria-label="{{ t('Filtros') }}" aria-expanded="false">
-    {{ icone("filtro") }}
-    <span class="filtro-topo-txt">{{ t('Filtros') }}</span>
-    {# O número é só decorativo para o nome acessível: o botão se chama
-       "Filtros" (o texto visível, pra comando de voz) e o painel lista os
-       filtros ativos. Sem `aria-hidden`, o "3" entraria no texto visível e
-       o axe acusaria label-content-name-mismatch no desktop e no celular. #}
-    {% if n_filtros and n_filtros > 0 %}<span class="badge-contagem-filtros" aria-hidden="true">{{ n_filtros }}</span>{% endif %}
-  </button>
-</div>
+{# A busca e os filtros saíram do topo em 30/12 (pedido do dono): moram no
+   Catálogo. O atalho Ctrl K segue abrindo a busca em qualquer página. #}
 {% if session.steamid %}
   {# Menu da conta (05/12): a pílula [foto nome ▾] abre as páginas da
      conta e o "Sair" fica dentro dele, longe de um clique sem querer.

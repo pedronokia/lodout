@@ -887,8 +887,9 @@ def test_polimento_29_11_cobalto_so_em_acao_e_nota_em_anel():
     html = (base / "item.html").read_text(encoding="utf-8")
     assert 'icone("copiar")' in html and 'Copiar nome' in html
     # Nome acessível contém o texto visível ("Buscar"), para comando de voz.
-    # (07/12: o texto passa por t(); em português sai o mesmo.)
-    assert 'aria-label="{{ t(\'Buscar skin ou caixa\') }}"' in (base / "partials" / "_conta_link.html").read_text(encoding="utf-8")
+    # (07/12: o texto passa por t(); em português sai o mesmo. 30/12: o botão
+    # saiu do topo e mora no Catálogo, a pedido do usuário.)
+    assert 'aria-label="{{ t(\'Buscar skin ou caixa\') }}"' in (base / "index.html").read_text(encoding="utf-8")
 
 
 def test_quebras_do_celular_29_11():

@@ -556,7 +556,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Ranking. Abas, filtros, busca, ordem e páginas ficam em `/catalogo`; **onde este arquivo diz
   "lista da home", "vitrine da home" ou `/?q=`, leia `/catalogo`**. Endereço antigo com esses
   parâmetros (`_PARAMS_DO_CATALOGO`) leva para lá. Na barra de baixo, Catálogo entrou no lugar
-  do Status, que segue no rodapé. De 641 a 1159 px o FAQ e o Status saem do topo.
+  do Status, que segue no rodapé. De 641 a 760 px o FAQ e o Status saem do topo.
+  **A busca mora no Catálogo (30/12, pedido do usuário: "tirar do topo"; seção "67."):** barra larga no
+  cabeçalho dele; os Filtros ficam só na barra da lista. Ctrl K segue abrindo a busca em toda página.
 - **Topo alinhado como o do Better Stack (30/12, pedido do usuário; seção "66." do
   `style.css`, `tests/test_topo_alinhado.py`).** Medido no betterstack.com em 30/12: letra de
   13 px, logo de 13,65 px de altura, 32 px da logo ao menu, 28 px entre os itens. Aqui: logo de

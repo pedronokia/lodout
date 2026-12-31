@@ -7457,15 +7457,15 @@ def test_compilar_busca_e_busca_bate_compilada_cobrem_or_e_pontuacao():
 
 
 def test_busca_topo_carregado_em_todas_as_paginas_com_cabecalho(client):
-    """Buscar (Ctrl+K) e Filtros no cabeçalho precisam funcionar em todo o site,
-    não apenas nas 4 páginas que carregam app.js."""
+    """O atalho da busca (Ctrl+K) funciona em todo o site. Desde 30/12 (pedido
+    do usuário) o botão de buscar fica no Catálogo, e não mais no topo."""
     import re as _re
     for rota in ("/", "/ranking", "/metodo", "/faq", "/status", "/como-usar",
                  "/changelog", "/glossario", "/novidades", "/privacidade",
                  "/sobre", "/api", "/pagina-inexistente-404"):
         body = client.get(rota).data.decode("utf-8")
-        assert "gatilho-spotlight" in body, rota
-        assert "gatilho-filtros-topo" in body, rota
+        assert "gatilho-spotlight" not in body, rota
+        assert "gatilho-filtros-topo" not in body, rota
         assert _re.search(r'src="/static/busca_topo\.js\?v=', body), rota
         assert 'role="combobox"' in body, rota
 

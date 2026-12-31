@@ -61,7 +61,7 @@ def test_portugues_e_o_padrao(client):
     assert '<html lang="pt-BR"' in body
     assert "Antes de comprar uma skin de" in body and 'entenda <span class="titulo-destaque">o preço dela</span>' in body
     assert "only in Portuguese" not in body
-    assert 'aria-label="Buscar skin ou caixa"' in body
+    assert 'aria-label="Buscar skin ou caixa"' in client.get("/catalogo").data.decode()
 
 
 # ------------------------------------------------------ páginas em inglês

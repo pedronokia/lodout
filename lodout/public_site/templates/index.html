@@ -405,6 +405,16 @@
     <header class="cabecalho-pagina catalogo-cabecalho">
       <h1>{{ t('Catálogo') }}</h1>
       <p class="descricao-pagina">{{ t('Escolha a categoria, filtre ou busque pelo nome.') }}</p>
+      <div class="catalogo-busca">
+        <button type="button" class="botao-spotlight-gatilho" id="gatilho-spotlight" title="{{ t('Buscar skin ou caixa') }} (Ctrl+K)" aria-label="{{ t('Buscar skin ou caixa') }}">
+          {{ icone("lupa") }}
+          <span class="spotlight-gatilho-txt">{{ t('Buscar skin ou caixa') }}</span>
+          <kbd class="spotlight-gatilho-kbd" aria-hidden="true">Ctrl K</kbd>
+        </button>
+        <button type="button" class="botao-atalhos-ajuda" id="botao-atalhos-ajuda" title="{{ t('Atalhos de teclado') }} (?)" aria-label="{{ t('Atalhos de teclado') }}">
+          {{ icone("interrogacao") }}
+        </button>
+      </div>
     </header>
     {% endif %}
     {% if home_mov %}

@@ -40858,7 +40858,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_) .catalogo-cabecalho h1 { font-
 }
 /* Com mais uma aba, o topo quebrava ou passava da tela nestas larguras. O FAQ
    e o Status seguem no rodapé. */
-@media (min-width: 641px) and (max-width: 1159px) {
+@media (min-width: 641px) and (max-width: 760px) {
   html body:not(#_):not(#_):not(#_):not(#_):not(#_) .nav-principal :is(a[href$="/faq"], a[href$="/status"]) { display: none; }
 }
 
@@ -40877,8 +40877,25 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   }
   /* Os botões da direita com o mesmo vão entre si, em toda largura. */
   & header.topo .topo-linha { column-gap: 8px; }
-  & header.topo .topo-linha > .topo-busca-grupo { margin: 0 0 0 auto; }
-  & header.topo .topo-linha > :is(.barra-acoes, .entrar-cta) { gap: 8px; margin: 0; padding: 0; }
+  & header.topo .topo-linha > :is(.barra-acoes, .entrar-cta) { gap: 8px; margin: 0 0 0 auto; padding: 0; }
   & header.topo .topo-linha > :is(.barra-acoes, .entrar-cta) > * { margin: 0; }
-  & header.topo :is(.topo-busca-grupo, .exibicao-pill, .conta-pill, .conta-link-entrar) { height: 32px; min-height: 0; }
+  & header.topo :is(.exibicao-pill, .conta-pill, .conta-link-entrar) { height: 32px; min-height: 0; }
+}
+
+/* 67. A busca mora no Catálogo (30/12, pedido do usuário: "tirar do topo").
+   Os filtros já ficam na barra da lista. Com o espaço, FAQ e Status cabem no
+   topo a partir de 761 px. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & .catalogo-busca { display: flex; margin: 14px 0 0; }
+  & .catalogo-busca > .botao-spotlight-gatilho { flex: 1; min-width: 0; max-width: 640px; height: 44px; min-height: 44px; gap: 10px; padding: 0 14px; border: 0; border-radius: var(--raio); background: var(--toque); box-shadow: none; color: var(--cor-leitura); font-size: var(--fs-sm); font-weight: 400; justify-content: flex-start; cursor: text; transform: none; }
+  & .catalogo-busca > .botao-spotlight-gatilho:hover { background: var(--toque-forte); color: var(--text-bright); }
+  & .catalogo-busca .icone-ui { width: 16px; height: 16px; }
+  & .catalogo-busca .spotlight-gatilho-txt { display: inline; }
+  & .catalogo-busca .spotlight-gatilho-kbd { margin-left: auto; }
+  @media screen and (max-width: 640px) {
+    & .catalogo-busca .spotlight-gatilho-kbd { display: none; }
+  }
+  @media screen and (min-width: 761px) {
+    & header.topo .nav-principal > a { display: inline-flex; }
+  }
 }

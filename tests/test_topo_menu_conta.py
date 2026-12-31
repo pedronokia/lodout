@@ -104,9 +104,12 @@ def test_topo_do_tablet_numa_linha_e_menu_sem_movimento_se_pedido():
 
 
 def test_botoes_da_busca_tem_nome_sem_o_texto_visivel(client):
-    html = client.get("/").data.decode("utf-8")
+    # 30/12 (pedido do usuário): a busca saiu do topo e mora no Catálogo.
+    html = client.get("/catalogo").data.decode("utf-8")
     assert 'id="gatilho-spotlight" title="Buscar skin ou caixa (Ctrl+K)" aria-label="Buscar skin ou caixa"' in html
-    assert 'title="Filtros do catálogo" aria-label="Filtros"' in html
+    topo = html.split('<header class="topo', 1)[1].split("</header>", 1)[0]
+    assert "gatilho-spotlight" not in topo
+    assert html.index('class="catalogo-busca"') < html.index('class="form-filtros"')
 
 
 def test_nome_longo_nao_derruba_a_conta_para_outra_linha(client, monkeypatch):

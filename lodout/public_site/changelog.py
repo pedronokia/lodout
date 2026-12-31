@@ -11,6 +11,7 @@ ENTRADAS = [
         "data": "2026-12-30",
         "titulo": "Acabamento visual",
         "itens": [
+            "A busca saiu do topo e agora fica no Catálogo, numa barra maior.",
             "Topo mais organizado: a logo ficou do tamanho da letra, o menu está ao lado dela e os botões têm o mesmo espaço entre si.",
             "A caixa 3D agora fica no alto do rodapé, maior: segure e gire.",
             "Página inicial mais simples: ficam a skin de maior nota, o que mais subiu e o que mais caiu, com o caminho para o Ranking. A lista de itens, com categorias e filtros, agora tem a própria aba no topo: Catálogo. Seus links antigos continuam valendo.",
@@ -29,6 +30,7 @@ ENTRADAS = [
         ],
         "titulo_en": "Visual finish",
         "itens_en": [
+            "Search moved from the header to the Catalog, in a bigger bar.",
             "Tidier header: the logo is the size of the text, the menu sits next to it and the buttons are evenly spaced.",
             "The 3D case now sits at the top of the footer, bigger: hold and spin it.",
             "Simpler home page: it keeps the top-scoring skin, what rose most and what fell most, with the way to the Ranking. The item list, with categories and filters, now has its own tab at the top: Catalog. Your old links still work.",
