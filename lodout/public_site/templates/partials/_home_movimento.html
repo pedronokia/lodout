@@ -4,7 +4,8 @@
 <section class="home-mov" aria-labelledby="titulo-mov">
   <div class="home-mov-topo">
     <div>
-      <h2 id="titulo-mov" class="home-mov-rotulo">{{ t('Mercado em 7 dias') }}</h2>
+      {#- Só para leitor de tela desde 30/12 (pedido do dono). -#}
+      <h2 id="titulo-mov" class="visualmente-oculto">{{ t('Mercado em 7 dias') }}</h2>
       <p class="home-mov-numero">{{ variacao(mercado_7d.pct, 7) }}</p>
     </div>
     <div class="home-mov-placar">

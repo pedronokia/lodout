@@ -11,6 +11,7 @@ ENTRADAS = [
         "data": "2026-12-30",
         "titulo": "Acabamento visual",
         "itens": [
+            "A nota da skin em destaque agora aparece no selo, igual ao da conta.",
             "A busca saiu do topo e agora fica no Catálogo, numa barra maior.",
             "Topo mais organizado: a logo ficou do tamanho da letra, o menu está ao lado dela e os botões têm o mesmo espaço entre si.",
             "A caixa 3D agora fica no alto do rodapé, maior: segure e gire.",
@@ -30,6 +31,7 @@ ENTRADAS = [
         ],
         "titulo_en": "Visual finish",
         "itens_en": [
+            "The featured skin now shows its score as a badge, like in your account.",
             "Search moved from the header to the Catalog, in a bigger bar.",
             "Tidier header: the logo is the size of the text, the menu sits next to it and the buttons are evenly spaced.",
             "The 3D case now sits at the top of the footer, bigger: hold and spin it.",

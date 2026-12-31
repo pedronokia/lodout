@@ -394,7 +394,7 @@
             <span class="home-abertura-skin-rotulo">{{ t('Maior nota') }}</span>
             <span class="home-abertura-skin-nome" translate="no">{{ _dh.name_fmt|titulo_com_desgaste if _dh.name_fmt else _dh.name }}</span>
             <span class="home-abertura-skin-cotacao"><span class="home-cotacao-preco num">{{ _dh.price_fmt }}</span>{{ variacao(destaque_var_7d, 7) }}</span>
-            <span class="home-abertura-skin-dados">{{ t('nota') }} <span class="num">{{ _dh.score }}</span> {{ nota_rotulo_html(_dh.score) }}</span>
+            <span class="home-selo-nota nota-{{ _dh.score|nota_classe }}" role="img" aria-label="{{ t('Nota {n} de 100', n=_dh.score) }}"><span aria-hidden="true">{{ _dh.score }}</span></span>
           </span>
         </a>
         {% endif %}

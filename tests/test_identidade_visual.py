@@ -199,6 +199,9 @@ def test_destaque_da_home_e_a_skin_de_maior_nota(client, tmp_path, monkeypatch):
     bloco = _bloco_destaque(body)
     assert ">Maior nota<" in bloco and "Skin de maior" not in bloco and "nota hoje" not in bloco
     assert "AK-47%20%7C%20Teste%200%20" in bloco and ">90<" in bloco
+    # 30/12 (pedido do usuário): a nota é o selo, sem "nota 90 forte" escrito.
+    assert 'class="home-selo-nota nota-alta" role="img" aria-label="Nota 90 de 100"' in bloco
+    assert "nota-rotulo" not in bloco
     assert "R$ 10,00" in bloco
     assert "Danger Zone" not in bloco and "Sticker" not in bloco
     assert "Maior nota da lista hoje" not in body
