@@ -36,19 +36,22 @@ def limpar_cache() -> None:
     _cache.clear()
 
 
-def tempos() -> "list[float]":
-    """Horas das fotos de nota tiradas pela reserva."""
+def tempos(por_item: bool = False) -> "list[float]":
+    """Horas das fotos de nota tiradas pela reserva inteira (sem a fila) ou,
+    com `por_item`, das fotos em que ela completou 10% ou mais dos itens."""
     agora = time.monotonic()
-    guardado = _cache.get("tempos")
+    chave = "tempos_por_item" if por_item else "tempos"
+    guardado = _cache.get(chave)
     if guardado and agora - guardado[0] < _CACHE_S:
         return guardado[1]
     try:
         from lodout import fonte_csmarket
-        valor = fonte_csmarket.tempos_de_reserva()
+        valor = (fonte_csmarket.tempos_de_reserva(por_item=True) if por_item
+                 else fonte_csmarket.tempos_de_reserva())
     except Exception:  # ler não pode derrubar a página
         _logger.warning("Horas da reserva ilegíveis", exc_info=True)
         valor = []
-    _cache["tempos"] = (agora, valor)
+    _cache[chave] = (agora, valor)
     return valor
 
 

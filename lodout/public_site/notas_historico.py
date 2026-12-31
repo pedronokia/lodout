@@ -266,22 +266,25 @@ def _copiar_ranking(res: dict) -> dict:
     return {**res, "itens": [dict(i) for i in res["itens"]]}
 
 
-def _fotos_da_reserva(conn, desde: float) -> "list[float]":
-    """Horas das fotos completas do período tiradas pela reserva (coleta
-    sem a fila de encomendas nem as vendas do dia). Mesma marca de régua do
-    teste para a frente (`reserva.foi_reserva`, folga de 15 min). Ler a
-    marca não pode derrubar o ranking: sem ela, nada é excluído."""
+def _fotos_da_reserva(conn, desde: float) -> "tuple[list[float], list[float]]":
+    """Horas das fotos do período que ficam fora da média: (pela reserva
+    inteira, sem a fila de encomendas; pela reserva por item, 10% ou mais dos
+    itens completados). Mesmas marcas do teste para a frente (folga de 15
+    min). Até 31/12 só a primeira saía, e a média misturava as duas réguas.
+    Ler a marca não pode derrubar o ranking: sem ela, nada é excluído."""
     try:
         from lodout.public_site import reserva
-        lista = reserva.tempos()
+        inteira, por_item = reserva.tempos(), reserva.tempos(por_item=True)
     except Exception:  # pragma: no cover - leitura defensiva
         _logger.warning("histórico da nota: marcas da reserva ilegíveis", exc_info=True)
-        return []
-    if not lista:
-        return []
+        return [], []
+    if not inteira and not por_item:
+        return [], []
     tss = [r[0] for r in conn.execute(
         "SELECT DISTINCT ts FROM pontos WHERE ts >= ?", (desde,)).fetchall()]
-    return [t for t in tss if reserva.foi_reserva(t, lista)]
+    sem_fila = [t for t in tss if reserva.foi_reserva(t, inteira)]
+    fora = set(sem_fila)
+    return sem_fila, [t for t in tss if t not in fora and reserva.foi_reserva(t, por_item)]
 
 
 def ranking_consistente(dias: float, agora: "float | None" = None, top: int = 20) -> dict:
@@ -304,7 +307,10 @@ def ranking_consistente(dias: float, agora: "float | None" = None, top: int = 20
     dias do período tiveram foto da reserva e `fotos_reserva` quantas
     fotos saíram; quem fica com presença de menos (abaixo de
     `MIN_PRESENCA` dos dias que sobraram) sai da lista, sem número
-    inventado. Nada é apagado do banco."""
+    inventado. Nada é apagado do banco.
+
+    31/12 (pedido do usuário): as fotos em que a reserva por item completou
+    10% ou mais dos itens saem do mesmo jeito (`fotos_por_item`)."""
     usar_cache = agora is None
     agora_ts = time.time() if agora is None else agora
     _garantir_importado()
@@ -337,11 +343,11 @@ def ranking_consistente(dias: float, agora: "float | None" = None, top: int = 20
                 # Fotos da reserva fora da conta (20/12). Tabela temporária
                 # em vez de "NOT IN (?, ?, ...)": o período de 1 ano pode
                 # juntar centenas de fotos.
-                reserva_ts = _fotos_da_reserva(conn, desde_media)
+                reserva_ts, por_item_ts = _fotos_da_reserva(conn, desde_media)
                 conn.execute("CREATE TEMP TABLE IF NOT EXISTS fora_da_media (ts REAL PRIMARY KEY)")
                 conn.execute("DELETE FROM fora_da_media")
                 conn.executemany("INSERT OR IGNORE INTO fora_da_media (ts) VALUES (?)",
-                                 [(t,) for t in reserva_ts])
+                                 [(t,) for t in reserva_ts + por_item_ts])
                 sem_reserva = "ts NOT IN (SELECT ts FROM fora_da_media)"
                 dias_reserva = len({int((t + fuso) // 86400) for t in reserva_ts})
                 dias_top = {n: d for n, d in conn.execute(
@@ -375,7 +381,8 @@ def ranking_consistente(dias: float, agora: "float | None" = None, top: int = 20
                 resultado = {"modo": "media", "itens": itens[:top],
                              "coletas": coletas, "desde": desde_media,
                              "dias_reserva": dias_reserva,
-                             "fotos_reserva": len(reserva_ts)}
+                             "fotos_reserva": len(reserva_ts),
+                             "fotos_por_item": len(por_item_ts)}
             else:
                 dias_top = {n: d for n, d in conn.execute(
                     "SELECT name, COUNT(DISTINCT CAST((ts + ?) / 86400 AS INTEGER)) FROM pontos "

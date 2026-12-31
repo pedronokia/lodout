@@ -37,9 +37,10 @@ def _grava(ts, itens):
         agora=AGORA)
 
 
-def _reserva_em(monkeypatch, tss):
+def _reserva_em(monkeypatch, tss, por_item=()):
     reserva.limpar_cache()
-    monkeypatch.setattr("lodout.fonte_csmarket.tempos_de_reserva", lambda: list(tss))
+    monkeypatch.setattr("lodout.fonte_csmarket.tempos_de_reserva",
+                        lambda por_item=False, _p=tuple(por_item): list(_p if por_item else tss))
 
 
 def test_ranking_consistente_tira_os_dias_da_reserva(monkeypatch):
@@ -98,14 +99,56 @@ def test_ranking_diz_quantos_dias_ficaram_fora(client, monkeypatch, tmp_path):
         {"name": "A", "score": 60, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "low"}, "breakdown": []}])
     falso = {"modo": "media", "itens": [], "coletas": 6, "desde": AGORA - 7 * DIA,
-             "dias_reserva": 2, "fotos_reserva": 2}
+             "dias_reserva": 2, "fotos_reserva": 2, "fotos_por_item": 3}
     monkeypatch.setattr(notas_historico, "ranking_consistente",
                         lambda *a, **k: dict(falso))
     body = client.get("/ranking").data.decode("utf-8")
-    assert "2 dias de coleta sem a fila de encomendas ficaram fora da média." in body
+    # 31/12 (pedido do usuário): conta coletas, e não dias, e as duas marcas.
+    assert "2 coletas sem a fila de encomendas ficaram fora da média." in body
+    assert "3 coletas em que a reserva completou 10% dos itens ou mais também ficaram fora." in body
+    assert 'ranking-base">Média de 6 coletas. 5 ficaram de fora. <button' in body
     client.set_cookie("pref_idioma", "en")
     body = client.get("/ranking").data.decode("utf-8")
-    assert "2 collection days without the buy order queue were left out of the average." in body
+    assert "2 collections without the buy order queue were left out of the average." in body
+    assert "Average of 6 collections. 5 were left out." in body
+
+
+def test_ranking_consistente_tira_a_reserva_por_item(monkeypatch):
+    """31/12 (pedido do usuário): 26/12 17h18, 28/12 e 30/12 entravam na média."""
+    tss = [AGORA - d * DIA for d in range(9, -1, -1)]
+    inteira, por_item = tss[4:5], tss[-3:]
+    for ts in tss:
+        itens = [("Forte", 90 if ts not in inteira + por_item else 30), ("Constante", 70)]
+        if ts in por_item or ts == tss[0]:
+            itens.append(("Quase so na reserva", 95))
+        _grava(ts, itens)
+    _reserva_em(monkeypatch, inteira, [t + 60 for t in por_item])
+    res = notas_historico.ranking_consistente(30, agora=AGORA)
+    assert (res["coletas"], res["fotos_reserva"], res["fotos_por_item"]) == (6, 1, 3)
+    assert {i["name"]: i["media"] for i in res["itens"]} == {"Forte": 90.0, "Constante": 70.0}
+
+
+def test_foto_com_as_duas_marcas_conta_uma_vez(monkeypatch):
+    tss = [AGORA - d * DIA for d in range(9, -1, -1)]
+    for ts in tss:
+        _grava(ts, [("A", 60)])
+    _reserva_em(monkeypatch, tss[-1:], tss[-1:])
+    res = notas_historico.ranking_consistente(30, agora=AGORA)
+    assert (res["coletas"], res["fotos_reserva"], res["fotos_por_item"]) == (9, 1, 0)
+
+
+def test_periodo_sem_coleta_que_sirva_nao_inventa_numero(client, monkeypatch, tmp_path):
+    tss = [AGORA - d * DIA for d in range(9, -1, -1)]
+    for ts in tss:
+        _grava(ts, [("A", 60)])
+    _reserva_em(monkeypatch, [], tss)
+    res = notas_historico.ranking_consistente(7, agora=AGORA)
+    assert res["itens"] == [] and res["coletas"] == 0 and res["fotos_por_item"] == 8
+    _salva_scan(tmp_path, monkeypatch, [])
+    monkeypatch.setattr(notas_historico, "ranking_consistente", lambda *a, **k: dict(res))
+    body = client.get("/ranking?periodo=7d").data.decode("utf-8")
+    assert "Média de 0 coletas. 8 ficaram de fora." in body
+    assert "Nenhuma coleta deste período serve para a média" in body
 
 
 def test_grafico_marca_o_dia_da_reserva_sem_mudar_a_nota():
