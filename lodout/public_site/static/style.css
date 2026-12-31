@@ -40817,13 +40817,16 @@ html body footer.rodape .caixa3d-segura { cursor: grabbing; }
 }
 /* Coração da Doação no mesmo relevo dos selos da conta: luz em cima, sombra
    embaixo e um risco de brilho. */
-html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape .rodape-donate { gap: 8px; }
-html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape .rodape-donate-coracao { width: 18px; height: 18px; padding: 0; border: 0; background: none; box-shadow: none; filter: none; }
-html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape .coracao-relevo { display: block; width: 18px; height: 18px; overflow: visible; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55)); }
+/* Sem moldura (30/12, pedido do usuário: "ficou muito maior que a imagem"). */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape .rodape-donate { gap: 5px; height: auto; font-weight: 400; line-height: 1.5; min-height: 32px; padding: 0; border: 0; background: none; box-shadow: none; }
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape .rodape-autor-apoio { align-items: center; }
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape .rodape-donate:hover { background: none; color: var(--text-bright); }
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape .rodape-donate-coracao { width: 16px; height: 16px; padding: 0; border: 0; background: none; box-shadow: none; filter: none; }
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape .coracao-relevo { display: block; width: 16px; height: 16px; overflow: visible; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55)); }
 .coracao-relevo .cor-1 { stop-color: color-mix(in srgb, var(--danger) 72%, white); }
 .coracao-relevo .cor-2 { stop-color: var(--danger); }
 .coracao-relevo .cor-3 { stop-color: color-mix(in srgb, var(--danger) 58%, black); }
-.coracao-relevo .cor-4 { stop-color: color-mix(in srgb, var(--danger) 35%, white); }
+.coracao-relevo .cor-4 { stop-color: color-mix(in srgb, var(--danger) 60%, white); }
 .coracao-relevo .coracao-brilho { stroke: rgba(255, 255, 255, .75); }
 /* "nokia" no amarelo da caixa (pedido do usuário): acima das regras da folha aberta. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape a.rodape-autor-nome { color: var(--caixa); }
