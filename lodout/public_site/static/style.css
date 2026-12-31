@@ -40952,7 +40952,10 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & table.tabela-top20 thead th:nth-child(4) { width: 14%; }
     & table.tabela-top20 thead th:nth-child(5) { width: 21%; }
   }
-  & .ranking-mais-dados { margin: 0; }
+  & .ranking-mais-dados { flex-basis: 100%; margin: 0; }
+  & .ranking-mais-dados > summary { padding: var(--sp-2) 0; color: var(--text); font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
+  & table.tabela-top20 .ranking-selo-dado { margin-left: 8px; }
+  & table.tabela-top20 .ranking-selo-dado:empty { margin: 0; }
   & .ranking-mais-dados table { width: 100%; table-layout: auto; }
   & .ranking-mais-dados :is(th, td) { white-space: normal; overflow-wrap: anywhere; }
   & .ranking-mais-dados p { margin: var(--sp-2) 0 0; font-size: var(--fs-xs); }
