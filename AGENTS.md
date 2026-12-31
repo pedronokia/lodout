@@ -993,7 +993,7 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   maiúsculas (`--font-titulo`), nome de skin e número grande no meio (`--font-display`), texto,
   botão e etiqueta na largura normal (`--font-sans`). Nome de skin e pergunta do FAQ nunca em
   maiúsculas. **SÓ o topo** (com a barra
-  de baixo do celular) e, desde 30/12, o rodapé (pedido do usuário, seção "64."; 11 px no computador, "bota 2 a menos", 12 px no celular; "nokia" sem sublinhado): a pilha da Apple (`--font-topo`; ela foi para o site inteiro e o
+  de baixo do celular) e, desde 30/12, o rodapé (pedido do usuário, seção "64."; 11 px no computador, "bota 2 a menos", 12 px no celular; "nokia" sem sublinhado; "Última atualização há N h", sem dizer de qual coleta): a pilha da Apple (`--font-topo`; ela foi para o site inteiro e o
   usuário reclamou: "eu pedi para mudar a fonte do topo"; a apple.com usa a SF Pro, lida em 29/12, e a licença proíbe
   hospedá-la: no Windows e no Android entra a Inter). Preço, % e nota em lista: Geist
   (`--font-num`), nunca em palavra. A Geist Mono saiu no mesmo dia: o zero cortado não

@@ -141,7 +141,6 @@ TEXTOS: "dict[str, str]" = {
     "Dados atrasados: última atualização {quando}": "Data delayed: last updated {quando}",
     "Última atualização {quando}": "Last updated {quando}",
     "Dados atualizados {quando}": "Data updated {quando}",
-    "Última atualização {quando}, da coleta diária ou do Top 20": "Last updated {quando}, by the daily collection or the Top 20 update",
     'Coleta completa uma vez por dia; as 20 melhores notas, várias. Veja o Status.': 'Full update once a day; the 20 best scores, several times. See Status.',
     "Idioma": "Language",
     "Moeda": "Currency",

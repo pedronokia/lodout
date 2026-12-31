@@ -6567,9 +6567,11 @@ def test_rodape_mostra_frescor_dos_dados(client, monkeypatch, tmp_path):
     monkeypatch.setattr(scan_store, "ts_ultima_gravacao",
                         lambda path=None: time.time() - 2 * 3600)
     body = client.get("/faq").data.decode("utf-8")
-    # 18/12 (verdade de rótulo): a frase diz de onde vem o horário, para
-    # não sugerir que todos os itens foram coletados há 2 h.
-    assert "Última atualização há 2 h, da coleta diária ou do Top 20" in body
+    # 30/12 (pedido do usuário): só a última atualização e a hora. A
+    # explicação de 18/12 (coleta diária x Top 20) segue no title.
+    assert "Última atualização há 2 h" in body
+    assert "da coleta diária ou do Top 20" not in body
+    assert "Coleta completa uma vez por dia; as 20 melhores notas, várias." in body
     assert "Preços atualizados" not in body and "Dados atualizados" not in body
     assert "rodape-frescor-atrasada" not in body
 

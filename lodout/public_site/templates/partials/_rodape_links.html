@@ -26,7 +26,7 @@
      página já avisa o atraso (faixa da home), o rodapé não repete. #}
   <p class="rodape-frescor{{ ' rodape-frescor-atrasada' if coleta_atrasada else '' }}" title="{{ t('Coleta completa uma vez por dia; as 20 melhores notas, várias. Veja o Status.') }}">
     <span class="rodape-frescor-ponto" aria-hidden="true"></span>
-    {% if coleta_atrasada and not aviso_atraso_na_pagina %}{{ t('Dados atrasados: última atualização {quando}', quando=coleta_quando|trad) }}{% elif coleta_atrasada %}{{ t('Última atualização {quando}', quando=coleta_quando|trad) }}{% else %}{{ t('Última atualização {quando}, da coleta diária ou do Top 20', quando=coleta_quando|trad) }}{% endif %}
+    {% if coleta_atrasada and not aviso_atraso_na_pagina %}{{ t('Dados atrasados: última atualização {quando}', quando=coleta_quando|trad) }}{% else %}{{ t('Última atualização {quando}', quando=coleta_quando|trad) }}{% endif %}
     <span class="rodape-frescor-sep" aria-hidden="true">·</span> <a href="{{ url_for('status') }}">Status</a>
   </p>
   {% endif %}
