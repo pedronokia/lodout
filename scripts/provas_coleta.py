@@ -116,15 +116,20 @@ for x in sorted(falhas):
     print(" ", x, "| steamdata:", "nao veio" if not s else {k: s.get(k) for k in ("ask", "bid", "encomendas", "anuncios", "vendas_24h")},
           "| principal: ", "nunca" if not l else f"ask {l.get('ask')} disponivel {l.get('disponivel')} dado {br(l.get('ts'))}",
           "| fila<72h", bool(g), "| no site:", "mantido de " + str(br(r.get("coletado_em"))) if r else "fora")
-print("== LIVRO POR DIA (principal): itens gravados | itens com hora de dado daquele dia UTC | idade mediana na gravacao")
-c = ro(f._arq_livro_diario())
-por = collections.defaultdict(list)
-for dia, dados, busca in c.execute("SELECT dia, dados, ts FROM livro"):
-    try: l = json.loads(dados) or {}
-    except ValueError: continue
-    por[dia].append((l, busca))
-for dia in sorted(por):
-    v = [(l, b) for l, b in por[dia] if l.get("ask")]
-    a = [(b - l["ts"]) / 3600 for l, b in v if l.get("ts") and b]
-    hj = sum(time.strftime("%Y-%m-%d", time.gmtime(l["ts"])) == dia for l, b in v if l.get("ts"))
-    print(dia, len(v), hj, round(st.median(a), 1) if a else None)
+print("== EXTRA")
+um = [x for x in feitos if not (x in seg_ok and L[x]["ask"] == S.get(x, {}).get("ask"))]
+print("item sem a steamdata:", um, [{k: L[x].get(k) for k in ("ask", "bid", "encomendas", "anuncios", "vendas_24h")} for x in um], "steamdata tinha:", [S.get(x) for x in um])
+print("encomendas publicadas iguais as refeitas:", sum(1 for x in feitos if (R[x].get("encomenda") or {}).get("pedidos") == L[x]["encomendas"]), "| com contagem publicada", sum(bool((R[x].get("encomenda") or {}).get("pedidos")) for x in feitos))
+print("vendas zero:", sum(L[x].get("vendas_24h") == 0 for x in feitos), "| sem venda informada:", [x for x in feitos if L[x].get("vendas_24h") is None])
+print("ultima hora de dado da principal (itens):", collections.Counter(br(t)[:8] for t, _ in novas).most_common(6), "| depois de 28/12 19:15:", sum(t > 1798496100 for t, _ in novas))
+print("== SEM ELA: quantos completados, dos", len(alvos), "(corte da reserva inteira: menos de", f.RESERVA_FRACAO_MIN * len(alvos), ")")
+gratis = {n: {k: v for k, v in i.items() if k not in ("encomendas", "encomendas_ts", "anuncios")} for n, i in seg_ok.items()}
+for rot, dt in (("30/12", 0), ("31/12", 24), ("01/01", 48), ("02/01", 72)):
+    ag = (sts or ini) + dt * 3600
+    r = []
+    # Projecao: o preco do dia viria com a mesma cobertura de 30/12; so a fila envelhece.
+    ctx2 = {**ctx, "itens": {n: {**i, "atualizado": ag} for n, i in (ctx.get("itens") or {}).items()}}
+    for seg2 in ({}, {n: {**i, "ts": ag} for n, i in gratis.items()}, {n: {**i, "ts": ag} for n, i in seg_ok.items()}, {n: {**i, "ts": ag, "encomendas_ts": ag} for n, i in seg_ok.items()}):
+        f._CONTEXTO.clear(); f._CONTEXTO.update(cambio=e.get("cambio_ultimo"), listagens=dict(ls))
+        r.append(f.completar_com_reserva(ctx2, alvos, ag, segunda=seg2))
+    print(rot, "| so a reserva antiga", r[0], "| steamdata gratis, sem contagem", r[1], "| gratis + contagens de 30/12", r[2], "| com contagem do dia (teste ou Dev)", r[3])
