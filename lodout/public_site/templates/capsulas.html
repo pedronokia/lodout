@@ -52,7 +52,7 @@
       <h1 class="titulo-pagina">{{ t('Cápsulas de Counter-Strike 2') }}</h1>
       <p class="descricao-pagina">{{ t('Adesivos e autógrafos de Majors, com preço e nota.') }}</p>
       <div class="guia-meta-barra">
-        {% if idade %}<span class="guias-atualizacao">{{ t('Atualizado na última coleta ({quando}).', quando=idade|trad) }}</span>{% endif %}
+        {% if idade %}<span class="guias-atualizacao">{{ t('Atualizado {quando}', quando=idade|trad) }}</span>{% endif %}
         <a class="link-com-seta" href="{{ url_for('caixas_page') }}">{{ t('Explorar todas as caixas') }} {{ icone("seta-direita") }}</a>
         <a class="link-com-seta" href="{{ url_for('calculadora_page') }}">{{ t('Simular taxas na calculadora') }} {{ icone("seta-direita") }}</a>
         {% if url_comparar_top3 %}<a class="link-com-seta" href="{{ url_comparar_top3 }}">{{ t('Comparar Top 3') }} {{ icone("seta-direita") }}</a>{% endif %}
@@ -110,7 +110,7 @@
     {% if capsulas %}
     <details class="lista-containers-legenda-det">
       <summary>{{ t('O que são Empate e Ref. global') if tem_buff163 else t('O que é Empate') }}</summary>
-      <p class="lista-containers-legenda texto-suave">{{ th('<strong>Empate</strong>: o menor preço de revenda na Steam que cobre a taxa de 15%.') }}{% if tem_buff163 %} {{ th('<strong>Ref. global</strong>: preço num mercado fora da Steam; o percentual diz quanto a Steam está acima ou abaixo.') }}{% endif %}</p>
+      <p class="lista-containers-legenda texto-suave">{{ th('<strong>Empate</strong>: o menor preço de revenda na Steam que cobre a taxa de 15%.') }}{% if tem_buff163 %} {{ th('<strong>Ref. global</strong>: preço num mercado fora da Steam; o percentual diz quanto a Steam está acima ou abaixo.') }}{% endif %} {{ t('Os números ficam na página de cada item.') }}</p>
     </details>
     <ol class="guia-lista-itens caixas-lista lista-containers" id="caixas-lista" data-paginar="30">
       {% for c in capsulas %}
@@ -121,7 +121,6 @@
           <span class="caixas-selo caixas-selo-desc">{{ t('Adesivos') }}</span>
           {% endif %}
           {% if c.capsula_ano %}<span class="caixas-meta-sep">{{ c.capsula_ano }}</span>{% else %}<span class="caixas-meta-sep">{{ t('sem ano registrado') }}</span>{% endif %}
-          {% set _motivo = motivo_da_nota(c) %}{% if _motivo %}<span class="caixas-meta-sep">{{ _motivo|motivo_fmt }}</span>{% endif %}
       {% endcall %}
       {% endfor %}
     </ol>
@@ -141,6 +140,5 @@
     {% include "partials/_rodape_links.html" %}
   </footer>
   <script src="{{ static_v('caixas.js') }}" defer></script>
-  <script src="{{ static_v('ajuda.js') }}" defer></script>
 </body>
 </html>

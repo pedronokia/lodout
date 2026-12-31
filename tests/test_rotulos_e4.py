@@ -70,7 +70,8 @@ def test_nota_zero_nao_mostra_motivo_positivo(client):
     html = client.get("/capsulas").data.decode("utf-8")
     linha = html.split('data-caixa-nome="jackass', 1)[1].split("</li>", 1)[0]
     assert "+10" not in linha
-    assert "-15" in linha or "−15" in linha
+    # 31/12 (pedido do usuário): o cartão não traz mais o motivo.
+    assert "15" not in linha.split("guia-item-metricas", 1)[1]
 
 
 def test_motivo_da_nota_combina_com_o_sentido():

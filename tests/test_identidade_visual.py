@@ -306,11 +306,12 @@ def test_meta_das_capsulas_sem_ponto_repetido(client, tmp_path, monkeypatch):
                "reasons": ["Preço subindo nos últimos 7 dias (+15)"]}
     _salva(tmp_path, monkeypatch, [capsula])
     body = client.get("/capsulas").data.decode("utf-8")
-    metas = re.findall(r'<span class="caixas-item-meta">(.*?)</span>\s*<span class="linha-container-detalhes"',
+    metas = re.findall(r'<span class="caixas-item-meta">(.*?)</span>\s*</span>\s*<span class="guia-item-metricas',
                        body, re.DOTALL)
     assert metas, "a cápsula de teste precisa aparecer na lista"
     meta = metas[0]
-    assert "Preço subindo" in meta
+    # 31/12 (pedido do usuário): o motivo da nota saiu do cartão; fica no item.
+    assert "Preço subindo" not in body and "2025" in meta
     for trecho in re.findall(r'<span class="caixas-meta-sep">(.*?)</span>', meta, re.DOTALL):
         assert not trecho.strip().startswith("·"), trecho
     assert "· ·" not in re.sub(r"<[^>]+>", " ", meta).replace("  ", " ")
