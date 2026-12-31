@@ -6972,14 +6972,16 @@ def test_icone_da_aba_e_a_caixa_recortada(client):
         assert img.size == (lado, lado)
         x0, y0, x1, y1 = img.getchannel("A").getbbox()
         assert (x0, x1) == (0, lado) and y1 - y0 >= lado * 0.93 and abs(y0 - (lado - y1)) <= 1
-        assert img.getpixel((0, 0))[3] < 128 and img.getpixel((0, lado - 1))[3] < 128
+        # 31/12 (pedido do usuário: "a caixa mais gordinha"): o corpo vai até a borda, então
+        # só os cantos de cima (o tampo afina para trás) ficam vazios; antes, os de baixo também.
+        assert img.getpixel((0, 0))[3] < 128 and img.getpixel((lado - 1, 0))[3] < 128
         amarelo, preto = _pontos_da_caixa(img)
         assert len(amarelo) >= lado * lado * 0.4
         assert len(preto) >= lado * lado * (0.02 if lado == 16 else 0.08)
         # 31/12 (pedido do usuário: "a melhor qualidade possível"): as laterais do
         # corpo caem em pixel inteiro, sem coluna pela metade.
         meio = [img.getpixel((x, lado * 3 // 4))[3] for x in range(lado)]
-        assert set(meio) == {0, 255}
+        assert set(meio) == {255}          # e o corpo ocupa a largura toda ("mais gordinha")
     ico = Image.open(io.BytesIO(client.get("/favicon.ico").data))
     assert {(16, 16), (24, 24), (32, 32), (48, 48)} <= ico.info["sizes"]
 
