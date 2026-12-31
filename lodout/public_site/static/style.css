@@ -40930,3 +40930,56 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_) table.tabela-status .status-co
 @media screen and (max-width: 640px) {
   html body:not(#_):not(#_):not(#_):not(#_):not(#_) table.tabela-status tbody td.status-col-itens { grid-column: 1 / -1; flex: 1 1 100%; width: 100%; max-width: none; }
 }
+
+/* 70. Enxugamento de texto (31/12, pedido do usuário: "verdade curta na
+   superfície, prova atrás de um toque"). O aviso da coleta é uma linha com o
+   selo; o ponto do rodapé só fica verde com coleta completa. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & .aviso-coleta { display: block; margin: 0; padding: 0; border: 0; background: none; }
+  & .aviso-coleta > details > summary { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; color: var(--cor-leitura); font-size: var(--fs-xs); list-style: none; cursor: pointer; text-decoration: none; }
+  & .aviso-coleta > details > summary::-webkit-details-marker { display: none; }
+  & .aviso-coleta-selo { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: var(--raio); background: var(--toque); color: var(--text-bright); font-weight: 600; white-space: nowrap; }
+  & .aviso-coleta-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+  & .aviso-coleta-mais { color: var(--cor-leitura); text-decoration: underline; text-underline-offset: 3px; }
+  & .aviso-coleta summary:hover .aviso-coleta-mais { color: var(--text-bright); }
+  & .aviso-coleta > details > p { max-width: 75ch; margin: 4px 0 0; color: var(--cor-leitura); font-size: var(--fs-xs); line-height: 1.6; }
+  & .rodape-frescor-parcial .rodape-frescor-ponto { background: var(--warn); box-shadow: none; }
+  /* Ranking: cinco colunas (31/12) */
+  @media screen and (min-width: 641px) {
+    & table.tabela-top20 thead th:nth-child(1) { width: 5%; }
+    & table.tabela-top20 thead th:nth-child(2) { width: 43%; }
+    & table.tabela-top20 thead th:nth-child(3) { width: 17%; }
+    & table.tabela-top20 thead th:nth-child(4) { width: 14%; }
+    & table.tabela-top20 thead th:nth-child(5) { width: 21%; }
+  }
+  & .ranking-mais-dados { margin: 0; }
+  & .ranking-mais-dados p { margin: var(--sp-2) 0 0; font-size: var(--fs-xs); }
+  /* No celular, o valor da encomenda leva o próprio rótulo. */
+  @media screen and (max-width: 640px) {
+    & table.tabela-top20 .encomenda-acoes::before { content: attr(data-rotulo); margin-right: 4px; color: var(--text-muted); font-size: var(--fs-2xs); }
+  }
+  /* Caixas e Cápsulas: a ref. global só na ordem que a usa, em toda largura. */
+  & #caixas-lista:not(.mostra-ref) .linha-container-detalhes { display: none; }
+  /* Item: blocos fechados */
+  & .item-detalhes-preco, & .item-contas-explica, & .status-detalhes { margin: 0; }
+  & :is(.item-detalhes-preco, .item-contas-explica, .status-detalhes) .item-gaveta-corpo > p, & .caixa-conteudo-fonte > p { max-width: 75ch; margin: 0 0 var(--sp-2); color: var(--cor-leitura); font-size: var(--fs-xs); line-height: 1.6; }
+  & .item-detalhes-preco .item-faixa { max-width: 320px; margin: 0 0 var(--sp-2); }
+  & .item-contas-explica strong { color: var(--text); font-weight: 600; }
+  & details.card-dado-nota > summary { cursor: pointer; }
+  /* Lojas: uma linha por loja */
+  & .parceiro-compra-corpo { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+  & .parceiro-compra-nome, & .parceiro-compra-meta { white-space: nowrap; }
+  & .parceiro-compra-preco { display: flex; flex-direction: row; align-items: baseline; gap: 10px; margin-left: auto; white-space: nowrap; }
+  @media screen and (max-width: 640px) {
+    & .parceiro-compra-link { flex-wrap: nowrap; }
+    & .parceiro-compra-corpo { flex-direction: column; gap: 0; }
+    & .parceiro-compra-preco { flex-direction: column-reverse; align-items: flex-end; gap: 0; }
+    & .parceiro-com-preco { flex: none; width: auto; min-width: 0; margin: 0; padding-inline: 10px; }
+    & .parceiro-com-preco .parceiro-compra-verbo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  /* Painel interno */
+  & table.admin-coletas { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+  & table.admin-coletas :is(th, td) { padding: 6px 10px; border-bottom: 1px solid var(--fio); text-align: right; white-space: nowrap; }
+  & table.admin-coletas :is(th:first-child, td:nth-child(2)) { text-align: left; }
+  & table.admin-coletas thead th { white-space: normal; vertical-align: bottom; font-weight: 600; }
+}

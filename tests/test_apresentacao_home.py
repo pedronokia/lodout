@@ -90,7 +90,9 @@ def test_numeros_tem_a_mesma_redacao_na_home_e_no_status(client, monkeypatch, tm
     # 30/12 (pedido do usuário): o site não diz quantos itens acompanha.
     corpo = status.split("<main", 1)[1].split("</main>", 1)[0]
     # 31/12 (pedido dele): a exceção é a conta de cada coleta, na tabela.
-    assert corpo.count("288") == 1 and "275 de 288 com dado novo" in corpo
+    # Aparece nos dois blocos fechados (detalhes e tabela), nunca à vista.
+    assert corpo.count("288") == 2 and "275 de 288 com dado novo" in corpo
+    assert "288" not in re.sub(r"<details.*?</details>", "", corpo, flags=re.S)
     assert "itens com nota na lista" not in corpo
     assert "O que cada número conta" not in status
     assert "Itens da coleta completa" not in status
@@ -101,7 +103,7 @@ def test_frescor_um_rotulo_so_e_sem_precos_em_dia_com_coleta_velha(client, monke
     _cenario(tmp_path, monkeypatch, idade_h=15.0, intervalo_h="24")
     home = client.get("/").data.decode("utf-8")
     status = client.get("/status").data.decode("utf-8")
-    assert "Coleta completa de preços há 15 h" in status
+    assert "Última coleta há 15 h · completa" in status
     assert "Preços em dia" not in status and "Preços em dia" not in home
 
 
@@ -109,7 +111,7 @@ def test_frescor_atrasada_igual_nas_duas_paginas(client, monkeypatch, tmp_path):
     _cenario(tmp_path, monkeypatch, idade_h=15.0, intervalo_h="6")
     home = client.get("/").data.decode("utf-8")
     status = client.get("/status").data.decode("utf-8")
-    assert "Coleta completa de preços há 15 h" in status
+    assert "Última coleta há 15 h · completa" in status
     assert "Preços atrasados." in home
     assert "Última atualização: há 15 h" in status
     assert "cabecalho-status-badge-atrasada" in status
@@ -171,7 +173,7 @@ def test_apresentacao_em_ingles(client, monkeypatch, tmp_path):
     assert "An explained score for every" in body
     assert "More info" in client.get("/catalogo").data.decode("utf-8")
     status = client.get("/status").data.decode("utf-8")
-    assert "Full price collection 15 h ago" in status
+    assert "Last collection 15 h ago · full" in status
 
 
 def test_nenhum_nome_de_fornecedor_no_texto_do_site():
@@ -210,7 +212,7 @@ def test_home_entrada_login_e_top_antes_do_catalogo(client, monkeypatch, tmp_pat
     assert 'class="botao-primario" href="/entrar"' in ferr
     assert "home-ferramentas" not in body
     top = body[i_top:body.index("<footer")]
-    assert "Coleta completa de preços" in top
+    assert "Última coleta há 15 h · completa" in top
     assert "nota-rotulo" in top
     # Com filtro, busca, outra ordem ou a lista, a home volta a ser o catálogo.
     for url in ("/catalogo?q=ak", "/catalogo?categoria=Rifles", "/catalogo?ordenar=preco", "/catalogo?ver=lista"):
@@ -268,8 +270,11 @@ def test_ranking_diz_a_composicao_e_leva_as_skins(client, monkeypatch):
                         lambda dias, top=20: {"itens": [dict(i) for i in itens], "modo": "media",
                                               "coletas": 10, "desde": time.time() - 9 * 86400})
     body = client.get("/ranking").data.decode("utf-8")
-    assert "Nesta lista: 15 caixas e cápsulas e 5 skins." in body
-    assert "tipo=skins" in body.split('class="ranking-composicao', 1)[1].split("</p>", 1)[0]
+    # 31/12 (pedido do usuário): a composição abre em "Como a média é feita"; o
+    # atalho para as skins é a aba do topo.
+    painel = body.split('id="ajuda-base-media"', 1)[1].split("</button></span>", 1)[0]
+    assert "Nesta lista: 15 caixas e cápsulas e 5 skins." in painel
+    assert body.count("Nesta lista:") == 1 and "tipo=skins" in body
 
 
 def test_novidades_diz_a_ultima_conferencia_e_o_que_o_silencio_significa(client, monkeypatch):

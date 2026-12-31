@@ -25,8 +25,11 @@
      roda entre as coletas completas -- por isso pode ser mais recente
      que a "coleta completa" da página inicial (auditoria 28/11). Onde a
      página já avisa o atraso (faixa da home), o rodapé não repete. #}
-  <p class="rodape-frescor{{ ' rodape-frescor-atrasada' if coleta_atrasada else '' }}" title="{{ t('Uma coleta por dia; as 20 melhores notas, várias. Veja o Status.') }}">
-    <span class="rodape-frescor-ponto" aria-hidden="true"></span>
+  {# 31/12 (pedido do usuário): o ponto só é verde com coleta completa; vale o
+     mesmo estado do /status. #}
+  {% set _rod_parcial = coleta_estado and (coleta_estado.resultado != "ok" or coleta_estado.tentativa_falhou) %}
+  <p class="rodape-frescor{{ ' rodape-frescor-atrasada' if coleta_atrasada else (' rodape-frescor-parcial' if _rod_parcial else '') }}" title="{{ t('Uma coleta por dia; as 20 melhores notas, várias. Veja o Status.') }}">
+    <span class="rodape-frescor-ponto" aria-hidden="true"></span>{% if _rod_parcial and not coleta_atrasada %}<span class="visualmente-oculto">{{ t('Coleta incompleta.') }} </span>{% endif %}
     {% if coleta_atrasada and not aviso_atraso_na_pagina %}{{ t('Dados atrasados: última atualização {quando}', quando=coleta_quando|trad) }}{% else %}{{ t('Última atualização {quando}', quando=coleta_quando|trad) }}{% endif %}
     <span class="rodape-frescor-sep" aria-hidden="true">·</span> <a href="{{ url_for('status') }}">Status</a>
   </p>

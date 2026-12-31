@@ -1,20 +1,17 @@
-{#- 11/12 (pedido do usuário): quando a fonte principal para, a coleta sai
-    pela reserva, sem a fila de encomendas e sem as vendas do dia, e as
-    notas saem incompletas (20/12: não necessariamente mais baixas -- na
-    reserva somem também os fatores negativos da fila, e o texto antigo
-    dizia "mais baixas que o normal"). O aviso some sozinho na primeira coleta normal. Sem nome
-    de fonte (decisão de 05/12). `coleta_na_reserva` vem do context
-    processor (`reserva.estado()`, a mesma fonte do /status desde 31/12). -#}
-{% if coleta_na_reserva %}
-{% from "partials/_icons.html" import icone %}
+{#- Aviso da coleta incompleta, igual na home, no Catálogo e no Ranking.
+    11/12: a coleta pela reserva sai sem a fila de encomendas e sem as vendas do
+    dia, e as notas ficam incompletas. 24/12: a parcial também avisa. Sem nome
+    de fonte (05/12). 31/12 (pedido do usuário: "verdade curta na superfície,
+    prova atrás de um toque"): uma linha com o selo; a conta inteira só ao abrir.
+    Some sozinho na primeira coleta completa. O estado é o do /status
+    (`reserva.estado()`); o dia vem de `coleta_dia` (server._inject_reserva). -#}
+{% if coleta_na_reserva or coleta_parcial %}
 {% from "partials/_contas_coleta.html" import explica_coleta %}
-{#- 23/12: a primeira frase fica à vista; a explicação abre ao toque. -#}
-<div class="aviso-reserva" role="note">{{ icone("aviso") }}<div class="aviso-reserva-corpo"><p>{{ t('A última coleta veio sem encomendas e vendas do dia. As notas de hoje estão incompletas.') }}</p><details class="aviso-reserva-mais"><summary>{{ t('Saiba mais') }}</summary><p>{{ explica_coleta(coleta_estado, coleta_minimo_pct) }}</p><p>{{ t('Não compare a nota de hoje com a de dias completos.') }}</p></details></div></div>
-{% elif coleta_parcial %}
-{% from "partials/_icons.html" import icone %}
-{% from "partials/_contas_coleta.html" import explica_coleta %}
-{#- 24/12: coleta parcial passava sem aviso. 31/12 (pedido do usuário): vale o
-    estado da coleta, com a conta, e não só os itens com o preço de antes. -#}
-{% set _k = coleta_estado.contas %}
-<div class="aviso-reserva" role="note">{{ icone("aviso") }}<div class="aviso-reserva-corpo"><p>{% if _k and _k.completados %}{{ t('A última coleta foi parcial: {n} de {total} itens com dado novo, e a reserva completou {r}.', n=_k.novos, total=_k.alvos, r=_k.completados) }}{% else %}{{ t('A última coleta foi parcial: {n} de {total} itens com dado novo.', n=_k.novos if _k else 0, total=_k.alvos if _k else 0) }}{% endif %}</p><details class="aviso-reserva-mais"><summary>{{ t('Saiba mais') }}</summary><p>{{ explica_coleta(coleta_estado, coleta_minimo_pct) }}</p><p>{{ t('A página do item mostra a hora do preço.') }}</p></details></div></div>
+<div class="aviso-reserva aviso-coleta" role="note"><details class="aviso-reserva-mais"><summary><span class="aviso-coleta-selo"><span class="aviso-coleta-ponto" aria-hidden="true"></span>
+{%- if coleta_na_reserva -%}{{ t('Notas incompletas hoje') if coleta_dia == 'hoje' else (t('Notas incompletas desde ontem') if coleta_dia == 'ontem' else t('Notas incompletas')) }}
+{%- else -%}{{ t('Coleta parcial hoje') if coleta_dia == 'hoje' else (t('Coleta parcial ontem') if coleta_dia == 'ontem' else t('Última coleta parcial')) }}
+{%- endif -%}</span> <span class="aviso-coleta-mais">{{ t('Saiba mais') }}</span></summary>
+{% if coleta_na_reserva %}<p>{{ t('A última coleta veio sem encomendas e vendas do dia.') }} {{ t('Não compare a nota de hoje com a de dias completos.') }}</p>{% endif %}
+<p>{{ explica_coleta(coleta_estado, coleta_minimo_pct) }}</p>
+{% if not coleta_na_reserva %}<p>{{ t('A página do item mostra a hora do preço.') }}</p>{% endif %}</details></div>
 {% endif %}

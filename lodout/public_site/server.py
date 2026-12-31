@@ -778,9 +778,11 @@ def create_app() -> Flask:
         """Aviso da home e do Ranking quando a última coleta saiu pela
         reserva, sem a fila de encomendas (11/12). Cache de 60 s em
         `reserva.ativa()`: não lê o histórico a cada página."""
+        estado = reserva.estado() or {}
         return {"coleta_na_reserva": reserva.ativa(),
                 "coleta_estado": reserva.estado(),
-                "coleta_parcial": (reserva.estado() or {}).get("resultado") == "parcial",
+                "coleta_parcial": estado.get("resultado") == "parcial",
+                "coleta_dia": _dia_da_coleta(estado.get("ts")),
                 "coleta_minimo_pct": round(100 * scan_store.PARCIAL_FRACAO)}
 
     @app.context_processor
@@ -1564,9 +1566,6 @@ def create_app() -> Flask:
         if len(precos_h) >= 2 and precos_h[0] > 0:
             preco_var_pct = round(((precos_h[-1] - precos_h[0]) / precos_h[0]) * 100.0, 1)
         nota_delta = (notas_h[-1] - notas_h[0]) if len(notas_h) >= 2 else None
-        # 29/12: item sem preço novo na coleta mostra o dia em que o preço foi
-        # visto, e não o da coleta que o repetiu.
-        preco_visto_ts = item.get("coletado_em") or (scan or {}).get("ts")
         extremos = variacao.extremos(hist_pontos, periodo_hist, visto_em=item.get("coletado_em"))
         hist_resumo = {
             "n_pontos": len(hist_pontos),
@@ -1685,10 +1684,6 @@ def create_app() -> Flask:
             # fonte pegou o preço na Steam, algumas horas antes), não a do
             # ciclo que o gravou no histórico.
             preco_coletado_txt=_idade_do_preco(item, hist),
-            preco_visto_dia=(_dia_curto(datetime.fromtimestamp(float(preco_visto_ts), tz=fmt.FUSO_BR))
-                             if preco_visto_ts else None),
-            preco_quando=(_data_hora_do_preco(item["coletado_em"])
-                          if item.get("coletado_em") else None),
             texto_compartilhar=_texto_para_compartilhar(
                 item, request.url_root + "item/" + urllib.parse.quote(name, safe=""), item.get("coletado_em") or (scan or {}).get("ts"),
                 bool(_sem_anuncio(item.get("supply"), None))),
@@ -3461,6 +3456,11 @@ def create_app() -> Flask:
         ciclos_admin = list(reversed(scan_store.load_historico_ciclos()))[:10]
         for c in ciclos_admin:
             c["quando"] = scan_store.idade_txt(c["ts"])
+            # 31/12 (pedido do usuário): a conta inteira de cada coleta fica
+            # aqui, já que a superfície pública ficou curta.
+            c["dia_hora"] = datetime.fromtimestamp(float(c["ts"]), tz=fmt.FUSO_BR).strftime("%d/%m, %Hh%M")
+            c["resultado"] = scan_store.resultado_do_ciclo(c)
+            c["contas"] = scan_store.contas_do_ciclo(c)
         visitas_total = visits.total()
         # Visitas por dia: saiu do /status público em 05/12 (pedido do
         # usuário) e ficou só aqui. Últimos 30 dias, barras com o dia.
@@ -4458,7 +4458,9 @@ def _idade_do_preco(item: dict, hist: "list[dict] | None") -> "str | None":
     ponto do histórico, como sempre."""
     coletado = item.get("coletado_em")
     # CSMarketAPI (01/12) também: `coletado_em` é a hora do dado na fonte.
-    if item.get("fonte") in ("skinstrack", "csmarket") and isinstance(coletado, (int, float)):
+    # 31/12: vale para qualquer origem. A idade tomou o lugar da data do preço, e
+    # o último ponto do histórico pode ser o da coleta que só repetiu o valor.
+    if isinstance(coletado, (int, float)) and coletado > 0:
         return scan_store.idade_txt(coletado)
     return scan_store.idade_txt(hist[-1]["ts"]) if hist else None
 
@@ -4789,6 +4791,16 @@ def _milhar(n) -> str:
     return txt if i18n.ingles() else txt.replace(",", ".")
 
 
+def _dia_da_coleta(ts: "float | None", agora: "float | None" = None) -> "str | None":
+    """"hoje", "ontem" ou None (mais antiga, ou sem hora), no horário de
+    Brasília: o aviso curto (31/12) não pode dizer "hoje" da coleta de ontem."""
+    if not isinstance(ts, (int, float)):
+        return None
+    dias = (datetime.fromtimestamp(time.time() if agora is None else agora, tz=fmt.FUSO_BR).date()
+            - datetime.fromtimestamp(ts, tz=fmt.FUSO_BR).date()).days
+    return {0: "hoje", 1: "ontem"}.get(dias)
+
+
 def _frescor_coleta(scan: "dict | None", intervalo_horas: float,
                     agora: "float | None" = None) -> "dict | None":
     """Idade da coleta de preços que está no site, com um rótulo só para a
@@ -4942,6 +4954,7 @@ def _parceiros_com_preco(name: str, agora: "float | None" = None) -> "list[dict]
                               else fmt.brl(p["preco_reais"]))
             p["preco_usd_txt"] = fmt.usd(pr["usd"])
             p["preco_idade"] = scan_store.idade_txt(pr["ts"], now=agora)
+            p["preco_ts"] = pr["ts"]
     com = sorted((p for p in parceiros if "preco_reais" in p), key=lambda p: p["preco_reais"])
     return com + [p for p in parceiros if "preco_reais" not in p]
 
@@ -5966,9 +5979,6 @@ def _cartao_do_catalogo(r: dict) -> dict:
         "market_url": _MARKET_LISTING_URL.format(
             name=urllib.parse.quote(r["nome"], safe="")),
         "atualizado_txt": idade_txt,
-        # Data e hora do preço ao lado dele (11/12, item 17): o "há 3 dias"
-        # sozinho não diz de que dia é o preço.
-        "atualizado_data": _data_hora_do_preco(atualizado),
         # JSON-LD (bloco 75): só preço de até 36 h vira `Offer`.
         "preco_fresco": fresco and not venda_24h,
         "preco_venda_24h": venda_24h,
