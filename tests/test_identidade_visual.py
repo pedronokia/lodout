@@ -203,6 +203,8 @@ def test_destaque_da_home_e_a_skin_de_maior_nota(client, tmp_path, monkeypatch):
     assert 'class="home-selo-nota nota-alta" role="img" aria-label="Nota 90 de 100"' in bloco
     assert "nota-rotulo" not in bloco
     assert "R$ 10,00" in bloco
+    # 31/12 (pedido do usuário): o selo é pequeno e vem na linha do rótulo.
+    assert bloco.index("home-nota-linha") < bloco.index("home-selo-nota") < bloco.index(">Maior nota<") < bloco.index("R$ 10,00")
     assert "Danger Zone" not in bloco and "Sticker" not in bloco
     assert "Maior nota da lista hoje" not in body
     # A lista (no Catálogo desde 30/12) continua com a caixa em 1º.

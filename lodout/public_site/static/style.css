@@ -40904,17 +40904,17 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
 }
 
 /* 68. Nota do destaque da página inicial em selo de metal, como o da conta
-   (30/12, pedido do usuário: "tem que estar aquele nosso ícone de nota"). */
+   (30/12, pedido do usuário: "tem que estar aquele nosso ícone de nota").
+   31/12 (pedido do usuário: "muito grande", "a posição não tá legal"): selo
+   pequeno, na linha do "Maior nota". Vistos em 31/12: Faceit, Metacritic e
+   OpenCritic usam selo de 20 a 32 px colado no que ele explica. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) .home-nota-linha { display: inline-flex; align-items: center; gap: 8px; }
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) .home-nota-linha > .home-abertura-skin-rotulo { margin: 0; line-height: 1; }
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) .home-selo-nota {
-  display: grid; place-items: center; justify-self: center; width: 44px; height: 44px; margin: 8px auto 0; border: 3px solid transparent; border-radius: 50%;
+  display: grid; flex: none; place-items: center; width: 28px; height: 28px; margin: 0; border: 2px solid transparent; border-radius: 50%;
   background: radial-gradient(circle at 50% 25%, #2F3038, #0A0A0C 85%) padding-box, linear-gradient(135deg, color-mix(in srgb, currentColor 35%, #FFFFFF), currentColor 40%, color-mix(in srgb, currentColor 55%, #0A0A0C) 78%, color-mix(in srgb, currentColor 65%, #FFFFFF)) border-box;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .55);
 }
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) .home-selo-nota.nota-alta { color: var(--positive); }
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) .home-selo-nota.nota-media { color: var(--warn); }
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) .home-selo-nota.nota-baixa { color: var(--danger-selo); }
-html body:not(#_):not(#_):not(#_):not(#_):not(#_) .home-selo-nota > span { color: var(--text-bright); font-family: var(--font-num); font-size: var(--fs-md); font-weight: 700; line-height: 1; }
-/* No celular a legenda fica ao lado da imagem, alinhada à esquerda. */
-@media screen and (max-width: 640px) {
-  html body:not(#_):not(#_):not(#_):not(#_):not(#_) .home-selo-nota { justify-self: start; align-self: flex-start; margin-left: 0; margin-right: auto; }
-}
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) .home-selo-nota > span { color: var(--text-bright); font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: 700; line-height: 1; }

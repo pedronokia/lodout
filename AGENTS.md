@@ -557,7 +557,7 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   "lista da home", "vitrine da home" ou `/?q=`, leia `/catalogo`**. Endereço antigo com esses
   parâmetros (`_PARAMS_DO_CATALOGO`) leva para lá. Na barra de baixo, Catálogo entrou no lugar
   do Status, que segue no rodapé. De 641 a 760 px o FAQ e o Status saem do topo.
-  **Nota do destaque da home (30/12, pedido do usuário):** selo de metal (seção "68."), nunca o texto "nota 84 forte". O título
+  **Nota do destaque da home (30/12, pedido do usuário):** selo de metal (seção "68."), nunca o texto "nota 84 forte". Desde 31/12 ele tem 28 px e fica na linha do "Maior nota", como na Faceit e no Metacritic: não voltar para baixo do preço. O título
   "Mercado em 7 dias" saiu da vista (pedido do usuário; segue para leitor de tela): não recolocar.
   **A busca mora no Catálogo (30/12, pedido do usuário: "tirar do topo"; seção "67."):** barra larga no
   cabeçalho dele; os Filtros ficam só na barra da lista. Ctrl K segue abrindo a busca em toda página.
