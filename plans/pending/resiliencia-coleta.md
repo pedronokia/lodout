@@ -886,3 +886,22 @@ seguia parada desde 28/12 22h15 UTC na sonda das 12h44: sem dado nosso do dia, n
   Rever com o usuário depois dela e com a fonte de volta.
 - Coletas de 25 a 30/12: nenhuma completa (267, 274 sem fila, 254, 260, 158, 263, 273 de 288). Créditos: 20.000.
 - Cuidado: o SSH que estoura 35 min deixa o `python -` rodando no container (home a 6,5 s em 30/12).
+
+### Provas da coleta de 30/12 (31/12, pedido do usuário; `manutencao-vm` -> `provas-coleta`, só leitura)
+
+Runs 52965692997 e 52965889409; script `scripts/provas_coleta.py` (refaz a conta na memória com os arquivos da coleta).
+
+- 288 alvos, 0 com dado da principal de menos de 20 h, 273 completados: 272 com os quatro dados da Steam Data API
+  (idade no fim da coleta: mediana 0,7 h, p90 7,1 h, máximo 22,3 h) e 1 (UMP-45 Minotaur's Labyrinth FT) pelo
+  catálogo, com a contagem de encomendas de 44 h. A contagem refeita bate com a publicada em 273 de 273.
+- Sem ela, a mesma coleta completaria 153 (53%), logo acima do corte de 144. A partir de 01/01, 0: a contagem da
+  principal (28/12) passa de 72 h e a coleta cai na reserva inteira.
+- Sem contagem do dia (plano grátis), as contagens da última coleta valem até 72 h: buscadas em 01/01, já não valem
+  na coleta de 04/01. É projeção, com a cobertura de 30/12 repetida.
+- `fonte_parada.desde` (28/12 19h15 de Brasília) é o dado mais novo dos 5 itens da SONDA, não da fonte toda: 7 de 289
+  listagens são mais novas, a última de 29/12 9h45. Sondas de 30/12 22h49 e 31/12 4h49: 0 de 5 frescas.
+- Foto na régua `reserva_por_item` (26/12 17h18, 28/12 12h25, 30/12 12h56), fora da régua da fila completa; entra na
+  média do Ranking (`reserva.tempos` só olha a lista `ts`).
+- Resultados das 20 últimas coletas, 17 a 30/12: 0 completa, 8 parciais, 7 sem fila, 5 falhas.
+- Preços lidos em 31/12 (steamdataapi.com/pricing e /tos): Dev US$ 10/mês com renovação automática, ou US$ 12 por 30
+  dias sem renovação. O que acontece no fim do teste grátis NÃO está escrito lá.
