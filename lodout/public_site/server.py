@@ -4458,9 +4458,7 @@ def _idade_do_preco(item: dict, hist: "list[dict] | None") -> "str | None":
     ponto do histórico, como sempre."""
     coletado = item.get("coletado_em")
     # CSMarketAPI (01/12) também: `coletado_em` é a hora do dado na fonte.
-    # 31/12: vale para qualquer origem. A idade tomou o lugar da data do preço, e
-    # o último ponto do histórico pode ser o da coleta que só repetiu o valor.
-    if isinstance(coletado, (int, float)) and coletado > 0:
+    if item.get("fonte") in ("skinstrack", "csmarket") and isinstance(coletado, (int, float)):
         return scan_store.idade_txt(coletado)
     return scan_store.idade_txt(hist[-1]["ts"]) if hist else None
 

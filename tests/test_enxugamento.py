@@ -22,7 +22,7 @@ def cliente(monkeypatch, tmp_path):
     monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
     monkeypatch.setattr(scan_store, "_HISTORICO_PATH", tmp_path / "historico.json")
     agora = time.time()
-    res = [{"name": n, "category": "Caixas", "price": p, "score": 80, "supply": 90, "coletado_em": agora,
+    res = [{"name": n, "category": "Caixas", "price": p, "score": 80, "supply": 90, "coletado_em": agora, "fonte": "csmarket",
             "case_label": "Descontinuada", "pump_risk": {"level": "low"}, "breakdown": []}
            for n, p in (("Fracture Case", 2.7), ("Clutch Case", 3.1))]
     monkeypatch.setattr(scan_store, "load_last_scan",

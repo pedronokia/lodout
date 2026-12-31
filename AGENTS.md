@@ -257,8 +257,7 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   completa. Item: "Detalhes do preço" (como foi escolhido, menor e maior com datas) e "O que são
   estes números", fechados; saíram três perguntas que repetiam o alto. Explicação não se repete
   por linha (Ranking) nem por cartão (Caixas, Cápsulas). Idade ("há 3 h") onde a decisão é "está
-  velho ou não" (`_idade_do_preco` usa `coletado_em` de qualquer origem); data só onde ela é o
-  dado (histórico, changelog, lançamento). A conta inteira de cada coleta, por origem, fica no
+  velho ou não" (`_idade_do_preco`); data só onde ela é o dado (histórico, changelog, lançamento). A conta inteira de cada coleta, por origem, fica no
   `/admin` ("Últimos ciclos do worker"): a soma das origens é o total buscado.
 - **Estado único da coleta e Ranking sem mistura (31/12, pedido do usuário;
   `reserva.estado`, `scan_store.contas_do_ciclo`, `partials/_contas_coleta.html`,

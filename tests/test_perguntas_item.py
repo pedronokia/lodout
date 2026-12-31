@@ -23,7 +23,7 @@ def perguntas(monkeypatch):
         hist = [{"ts": agora - d * 86400, "price": serie(d)} for d in range(dias, -1, -1)]
         monkeypatch.setattr(server, "_historico_do_item", lambda n: hist)
         monkeypatch.setattr(server, "_parceiros_com_preco", lambda n: list(lojas))
-        item = {"name": NOME, "score": 60, "price": 175.0, "supply": 30, "coletado_em": agora,
+        item = {"name": NOME, "score": 60, "price": 175.0, "supply": 30, "coletado_em": agora, "fonte": "csmarket",
                 "breakdown": [{"factor": "a", "label": "Muita procura (+14)", "delta": 14.0},
                               {"factor": "b", "label": "Pouca venda (-4)", "delta": -4.0}], **extra}
         res = [item] + ([{"name": PIOR, "score": 40, "price": pior, "supply": 9}] if pior else [])

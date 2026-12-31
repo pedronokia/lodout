@@ -24,7 +24,7 @@ def _painel(html):
 @pytest.fixture
 def abrir(monkeypatch):
     def _abrir(lang="pt", lojas=(), **extra):
-        item = {"name": NOME, "score": 88, "price": 175.23, "supply": 30, "coletado_em": TS, **extra}
+        item = {"name": NOME, "score": 88, "price": 175.23, "supply": 30, "coletado_em": TS, "fonte": "csmarket", **extra}
         monkeypatch.setattr(scan_store, "load_last_scan",
                             lambda *a, **k: {"ts": TS, "label": "x", "results": [dict(item)]})
         monkeypatch.setattr(server, "_parceiros_com_preco", lambda n: [dict(p) for p in lojas])
