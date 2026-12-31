@@ -20,7 +20,7 @@ c = sqlite3.connect(f"file:{arq}?mode=ro", uri=True, timeout=10)
 agora = time.time()
 mem.execute("CREATE TABLE pontos (ts REAL, name TEXT, score REAL, position INTEGER, completo INTEGER)")
 mem.executemany("INSERT INTO pontos VALUES (?,?,?,?,?)", c.execute(
-    "SELECT ts, name, score, position, completo FROM pontos WHERE ts >= ?", (agora - 40 * 86400,)))
+    "SELECT ts, name, score, position, completo FROM pontos WHERE ts >= ?", (agora - 100 * 86400,)))
 c.close()
 mem.execute("CREATE INDEX i1 ON pontos (completo, ts, name, score)")
 mem.commit()

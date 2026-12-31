@@ -905,3 +905,16 @@ Runs 52965692997 e 52965889409; script `scripts/provas_coleta.py` (refaz a conta
 - Resultados das 20 últimas coletas, 17 a 30/12: 0 completa, 8 parciais, 7 sem fila, 5 falhas.
 - Preços lidos em 31/12 (steamdataapi.com/pricing e /tos): Dev US$ 10/mês com renovação automática, ou US$ 12 por 30
   dias sem renovação. O que acontece no fim do teste grátis NÃO está escrito lá.
+
+### Provas pedidas em 31/12 (só leitura; nada mudou no site)
+
+- **Ranking** (`provas-ranking`): `notas_historico.ranking_consistente` tira da média só a lista `ts` de `reserva.json`
+  (10 dias em dezembro). As fotos `por_item` (26/12 17h18, 28/12, 30/12) entram. Coletas com menos de 10% de itens
+  completados (25, 27 e 29/12) nem são marcadas. Correção proposta e não feita: excluir ou declarar.
+- **Idade dos campos da segunda fonte:** o documento dela só dá `priceUpdatedAt`; encomendas, anúncios e vendas não têm hora
+  própria. `encomendas_ts` = `priceUpdatedAt` é presunção nossa. A página do item diz "Agora: N encomendas" sem idade.
+- **288 x 289:** 288 = itens buscados. 289 = listagens guardadas da principal: 276 dos 288 + 13 que saíram da lista.
+- **OpenSkin, 25/12 (correção):** o buraco de 15 a 19/12 é no histórico DIÁRIO de 6 de 6 itens; o histórico por HORA dos
+  mesmos itens tem esses dias, e falta também 12/12, quando a nossa funcionou. O indício forte é outro: nenhuma leitura
+  entre 23/12 12h e 24/12 18h de Brasília, entre 472 itens. É indício de parada junto, não prova de origem comum.
+- **SteamApis, 25/12:** `sellDepth` ÷ nossos anúncios: mediana 35,14 em 247 itens e 38,17 em 1.800.
