@@ -887,6 +887,24 @@ seguia parada desde 28/12 22h15 UTC na sonda das 12h44: sem dado nosso do dia, n
 - Coletas de 25 a 30/12: nenhuma completa (267, 274 sem fila, 254, 260, 158, 263, 273 de 288). Créditos: 20.000.
 - Cuidado: o SSH que estoura 35 min deixa o `python -` rodando no container (home a 6,5 s em 30/12).
 
+### 5.5 — Leitura de 31/12: nota estável e Top 20 pela média (só leitura, runs 53024950162 e 53025008857)
+
+- **30 dias, régua da fila completa (notas desde 01/12): 0 pares.** O 30º dia só fecha na noite de 31/12, e a
+  fonte das vendas está parada desde 28/12. As leituras de 30 dias que existem são de réguas antigas (novembro).
+- **7 dias, régua da fila completa:** 2.718 pares, 279 itens, 10 dias, 2 períodos independentes. Acerto 0,018 por
+  dia; Top 20 com mediana de +2,0% contra 0,0% de todos; vantagem dos 20: 1,5 (os mais vendidos: 2,6).
+- **7 dias, régua de 15/12:** 922 pares, 4 dias, 2 períodos. Acerto 0,163; Top 20 +5,9% contra +1,0% de todos;
+  vantagem 3,1 (os mais vendidos: 4,2). Com menos de ~6 períodos, não conclui nada.
+- **Confirmação (30 dias, réguas antigas):** acerto -0,029.
+- **Troca diária do Top 20 / vantagem em 7 dias:** desde 01/12, nota do dia 52% / 2,07 e média de 5 dias 25% / 2,09
+  (15 dias); desde 15/12, 48% / 3,31 e 22% / 2,71 (5 dias). A média corta a troca pela metade; o efeito no preço
+  está dentro do ruído.
+- **Recomendação: nenhuma das duas agora.** Nota estável: precisa do histórico da fonte parada. Média de 5 dias: é a
+  candidata, mas `top_estavel` ainda mistura as coletas da reserva por item (28, 30 e 31/12), que o Ranking deixa de
+  fora; e mudar o Top 20 gravado agora atrapalha a leitura da régua de 15/12 (~14/01). Antes de ligar: usar a mesma
+  regra do Ranking (`_fotos_da_reserva`) e decidir o que fazer quando faltarem dias bons.
+- Nova leitura agendada para 15/01, 16h10 de Brasília, já com a régua de 15/12.
+
 ### Provas da coleta de 30/12 (31/12, pedido do usuário; `manutencao-vm` -> `provas-coleta`, só leitura)
 
 Runs 52965692997 e 52965889409; script `scripts/provas_coleta.py` (refaz a conta na memória com os arquivos da coleta).
