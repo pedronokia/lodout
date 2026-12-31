@@ -1918,11 +1918,14 @@ def test_ranking_sugere_encomenda_pelo_historico(client, monkeypatch, tmp_path):
     faca = body.split(">Faca Cara<", 1)[1].split("</tr>", 1)[0]
     # 1.500 / 1,15 = 1.304,34 líquidos; com 5% de sobra, 1.242,22.
     assert 'data-copiar-preco="1242,22"' in faca and "R$ 1.242,22" in faca
-    assert "17% abaixo do preço" in faca
-    assert "sobram R$\u00a062,12 depois da taxa" in faca and "Não é previsão." in faca
+    # 31/12 (pedido do usuário: "verdade curta na superfície, prova atrás de um
+    # toque"): o texto que explica a encomenda aparece uma vez, e não em cada
+    # linha; a conta daquele item fica na página dele.
+    assert "abaixo do preço" not in faca and "depois da taxa" not in faca
+    assert body.count("deixa sobra depois da taxa da Steam") == 1
     assert "A encomenda não vence no fim do dia" in body
     # A fila (R$ 1.200,00) está abaixo do valor sugerido.
-    assert "Ela pode demorar ou não ser atendida" in faca
+    assert body.count("Pode demorar ou não ser atendida") == 1
     # Abrir o item na Steam ao lado do valor: copiar e já ir colar.
     assert 'class="encomenda-steam" href="https://steamcommunity.com/market/listings/730/Faca%20Cara"' in faca
     assert 'target="_blank" rel="noopener"' in faca
@@ -1983,7 +1986,6 @@ def test_ranking_mostra_o_que_mudou_desde_ontem(client, monkeypatch):
     saidas = mudou.split('id="titulo-saidas"', 1)[1].split("</section>", 1)[0]
     assert "Sumiu" in saidas and "#2" in saidas and "<strong>fora</strong>" in saidas
     assert "nota era 60" in saidas
-    assert "1 de 3 itens é novo" in mudou
     # A nota vai na figurinha (anel colorido), não como número solto.
     assert 'aria-label="Nota agora 80 de 100"' in subiram
 
@@ -2001,7 +2003,6 @@ def test_ranking_o_que_mudou_guarda_o_excesso_em_ver_mais(client, monkeypatch, t
                         lambda ts: next((s for s in reversed(snaps) if s["ts"] < ts), None))
     body = client.get("/ranking").data.decode("utf-8")
     mudou = body.split("O que mudou no Top 20 desde ontem", 1)[1]
-    assert "17 dos 20 itens são novos" in mudou
     entraram = mudou.split('id="titulo-entraram"', 1)[1].split("</section>", 1)[0]
     visiveis, escondidos = entraram.split('<details class="movimento-mais" aria-expanded="false">', 1)
     assert visiveis.count('class="movimento-linha"') == 5
@@ -3395,7 +3396,8 @@ def test_admin_formata_quando_dos_ciclos_em_vez_de_timestamp_cru(
     client.post("/admin/login", data={"senha": "segredo"})
     body = client.get("/admin").data.decode("utf-8")
     assert "152 itens" in body
-    assert "há " in body
+    # 31/12: dia e hora da coleta na tabela; a idade fica no title.
+    assert 'title="há ' in body and "14/11, 19h13" in body
     assert str(int(ts_fixo)) not in body  # nenhum epoch cru na página
 
 
@@ -6357,7 +6359,7 @@ def test_status_mostra_rodada_top(client, monkeypatch):
     # 05/12: fica a hora da última atualização do Top 20; o ritmo das
     # rodadas é bastidor e saiu da página pública.
     assert "a cada 2 horas" not in body and "há 10 min" in body
-    assert '<span class="card-label">Última atualização do Top 20</span>' in body
+    assert "Última atualização do Top 20: há 10 min." in body
 
 
 def test_status_separa_coletas_completas_e_falhas_do_top(client, monkeypatch):
@@ -6608,7 +6610,7 @@ def test_status_nao_conta_itens_da_lista_nem_os_ocultos(
     body = client.get("/status").data.decode("utf-8")
     # 30/12 (pedido do usuário): saíram as contagens da página. 31/12: sem
     # histórico de coletas, a página não afirma que a coleta foi completa.
-    assert "Última coleta de preços" in body
+    assert "Última coleta " in body and " · completa" not in body
     assert "com nota na lista" not in body and "fora da lista por" not in body
 
 
@@ -7791,7 +7793,7 @@ def test_ranking_com_top20_parado_data_a_comparacao(client, monkeypatch):
     depois = server.fmt.dia_mes_br(agora - 48 * h)
     assert "O que mudou no Top 20 desde ontem" not in body
     assert f"O que mudou no Top 20 de {antes} para {depois}" in body
-    assert f"Comparando o Top 20 de {antes} com o de {depois}; a coleta não atualizou" in body
+    assert "A coleta não atualizou o Top 20 depois disso." in body
     assert "Top 20 de agora" not in body
 
 
@@ -7813,7 +7815,8 @@ def test_ranking_mostra_o_valor_mesmo_com_a_fila_cheia(client, monkeypatch, tmp_
     body = client.get("/ranking").data.decode("utf-8")
     linha = body.split(">Fila Cheia<", 1)[1].split("</tr>", 1)[0]
     assert 'data-copiar-preco="8,27"' in linha and "Não compensa" not in body
-    assert "Já oferecem R$\u00a010,00: a sua pode demorar" in linha
+    # 31/12: o "já oferecem" fica na página do item, e não em cada linha.
+    assert "Já oferecem" not in linha
     assert 'class="encomenda-steam"' in linha and "conferir na Steam" not in linha
     # O filtro "Só com encomenda" saiu: o endereço antigo abre a lista toda.
     antigo = client.get("/ranking?so_enc=1").data.decode("utf-8")
@@ -8231,15 +8234,16 @@ def test_aviso_da_reserva_na_home_e_no_ranking(client, monkeypatch, tmp_path):
     reserva.limpar_cache()
     for url in ("/", "/ranking"):
         body = client.get(url).data.decode("utf-8")
-        assert frase in body and 'class="aviso-reserva"' in body, url
+        assert frase in body and 'class="aviso-reserva aviso-coleta"' in body, url
         # 20/12: a nota sai incompleta, não necessariamente mais baixa.
-        assert "notas de hoje estão incompletas" in body, url
+        # 31/12: uma linha à vista; a explicação abre em "Saiba mais".
+        assert "Notas incompletas hoje</span>" in body, url
         assert "mais baixas que o normal" not in body, url
     # Em inglês, traduzido.
     client.set_cookie("pref_idioma", "en")
     corpo_en = client.get("/").data.decode("utf-8")
-    assert "The last update came without buy orders and daily sales" in corpo_en
-    assert "Today's scores are incomplete" in corpo_en.replace("&#39;", "'")
+    assert "The last collection came without buy orders and daily sales" in corpo_en
+    assert "Incomplete scores today" in corpo_en
     assert "lower than usual" not in corpo_en
     client.delete_cookie("pref_idioma")
     # A primeira coleta normal tira o aviso.

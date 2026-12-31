@@ -242,11 +242,19 @@
 
     <h2 class="secao-titulo">Últimos ciclos do worker</h2>
     {% if ciclos %}
-    <ul>
+    {#- 31/12 (pedido do usuário): de onde veio cada item, por coleta. A soma das
+        colunas de origem é sempre o total buscado. -#}
+    {% set _RES = {"ok": "Completa", "parcial": "Parcial", "reserva": "Sem a fila", "falha": "Sem preços novos"} %}
+    <div class="tabela-wrap" role="region" tabindex="0" aria-label="Origem dos itens por coleta">
+    <table class="admin-coletas">
+      <thead><tr><th scope="col">Quando</th><th scope="col">Resultado</th><th scope="col">Buscados</th><th scope="col">Novos, fonte principal</th><th scope="col">Véspera, fonte principal</th><th scope="col">Reserva, por item</th><th scope="col">Reserva, inteira</th><th scope="col">Mantidos</th><th scope="col">Sem preço</th><th scope="col">Duração</th></tr></thead>
+      <tbody>
       {% for c in ciclos %}
-      <li>{{ c.quando }} — {{ c.itens }} itens em {{ c.duracao_min }}min — {{ "ok" if c.sucesso else "FALHOU" }}</li>
+      <tr><th scope="row" title="{{ c.quando }}">{{ c.dia_hora }}</th><td>{{ _RES[c.resultado] }}</td>{% if c.contas %}<td>{{ c.contas.alvos }}</td><td>{{ c.contas.novos }}</td><td>{{ c.contas.vespera }}</td><td>{{ c.contas.completados }}</td><td>{{ c.contas.da_reserva }}</td><td>{{ c.contas.mantidos }}</td><td>{{ c.contas.sem_preco }}</td>{% else %}<td colspan="7">{{ c.itens }} itens; a coleta não guardou a origem</td>{% endif %}<td>{{ c.duracao_min }} min</td></tr>
       {% endfor %}
-    </ul>
+      </tbody>
+    </table>
+    </div>
     {% else %}
       <p class="status status-vazio">Nenhum ciclo registrado ainda.</p>
     {% endif %}
