@@ -876,6 +876,38 @@ def tempos_de_reserva(por_item: bool = False) -> "list[float]":
     return [float(t) for t in tss or [] if isinstance(t, (int, float))]
 
 
+def _arq_completados() -> Path:
+    return _pasta() / "completados.json"
+
+
+def completados_por_coleta() -> "list[tuple[float, int, int]]":
+    """[(hora, itens completados pela reserva por item, itens buscados)]."""
+    dados = _paths.load_json_record(_arq_completados(), {})
+    out = []
+    for r in (dados.get("coletas") if isinstance(dados, dict) else None) or []:
+        if isinstance(r, list) and len(r) == 3 and all(isinstance(x, (int, float)) for x in r):
+            out.append((float(r[0]), int(r[1]), int(r[2])))
+    return out
+
+
+def registrar_completados(ciclos: "list[dict]") -> None:
+    """Guarda quantos itens cada coleta teve completados pela reserva (31/12,
+    pedido do usuário). O histórico de coletas só tem as 20 últimas, e a marca
+    de régua só existe a partir de 10% (`POR_ITEM_REGUA_MIN`): 19 de 288 não
+    aparecia em lugar nenhum. Recebe o histórico inteiro e só acrescenta."""
+    antes = completados_por_coleta()
+    todos = {round(ts, 3): (n, alvos) for ts, n, alvos in antes}
+    for c in ciclos:
+        n = c.get("completados_por_item")
+        if c.get("sucesso") and not c.get("reserva") and isinstance(n, int) and n > 0:
+            todos[round(float(c["ts"]), 3)] = (n, int(c.get("alvos") or 0))
+    if len(todos) == len(antes):
+        return
+    limite = max(todos) - _RESERVA_GUARDA_DIAS * 86400
+    _gravar_json(_arq_completados(), {"coletas": [
+        [ts, *v] for ts, v in sorted(todos.items()) if ts > limite]})
+
+
 # ── Reserva por item (24/12; ligada em produção em 25/12, com o ok do
 # usuário, em docker-compose.oracle.yml; o padrão do código é desligada) ──
 # Em vez de trocar a coleta inteira de régua, só o item sem listagem fresca

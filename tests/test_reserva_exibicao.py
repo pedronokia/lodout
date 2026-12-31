@@ -128,6 +128,25 @@ def test_ranking_consistente_tira_a_reserva_por_item(monkeypatch):
     assert {i["name"]: i["media"] for i in res["itens"]} == {"Forte": 90.0, "Constante": 70.0}
 
 
+def test_coleta_com_poucos_completados_entra_e_e_declarada(client, monkeypatch, tmp_path):
+    """31/12: 25, 27 e 29/12 (19 ou 20 itens, menos de 10%) não apareciam."""
+    tss = [AGORA - d * DIA for d in range(9, -1, -1)]
+    for ts in tss:
+        _grava(ts, [("A", 60)])
+    _reserva_em(monkeypatch, [], tss[-1:])
+    monkeypatch.setattr("lodout.fonte_csmarket.completados_por_coleta", lambda: [
+        (tss[-1], 273, 288), (tss[-2] + 2, 19, 288), (tss[-4] + 2, 20, 288), (tss[0] - 9 * DIA, 5, 288)])
+    res = notas_historico.ranking_consistente(30, agora=AGORA)
+    assert res["coletas"] == 9 and res["completados_na_media"] == [19, 20]
+    _salva_scan(tmp_path, monkeypatch, [])
+    monkeypatch.setattr(notas_historico, "ranking_consistente", lambda *a, **k: dict(res))
+    assert ("2 coletas da média tiveram de 19 a 20 itens completados pela reserva."
+            in client.get("/ranking").data.decode("utf-8"))
+    client.set_cookie("pref_idioma", "en")
+    assert ("2 collections in the average had 19 to 20 items filled in by the backup."
+            in client.get("/ranking").data.decode("utf-8"))
+
+
 def test_foto_com_as_duas_marcas_conta_uma_vez(monkeypatch):
     tss = [AGORA - d * DIA for d in range(9, -1, -1)]
     for ts in tss:

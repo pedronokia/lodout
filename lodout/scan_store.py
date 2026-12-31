@@ -184,6 +184,32 @@ def resultado_do_ciclo(ciclo: "dict | None") -> str:
     return "ok"
 
 
+def contas_do_ciclo(ciclo: "dict | None") -> "dict | None":
+    """De onde veio cada item da coleta (31/12, pedido do usuário). A soma é
+    sempre `alvos`: `novos` (dado do dia da fonte principal), `vespera` (dela,
+    com 20 h ou mais), `completados` (pela reserva por item), `da_reserva`
+    (coleta inteira pela reserva), `mantidos` (preço de antes) e `sem_preco`.
+    None se o ciclo não guardou quantos itens buscou."""
+    c = ciclo or {}
+    n = {k: max(0, int(c.get(k) or 0)) if isinstance(c.get(k) or 0, (int, float)) else 0
+         for k in ("alvos", "itens", "mantidos", "completados_por_item", "do_dia")}
+    if not n["alvos"]:
+        return None
+    itens = min(n["itens"], n["alvos"])
+    out = {"alvos": n["alvos"], "novos": 0, "vespera": 0, "completados": 0,
+           "da_reserva": 0, "mantidos": min(n["mantidos"], n["alvos"] - itens)}
+    if c.get("reserva"):
+        out["da_reserva"] = itens
+    else:
+        out["completados"] = min(n["completados_por_item"], itens)
+        da_principal = itens - out["completados"]
+        out["novos"] = (min(n["do_dia"], da_principal)
+                        if isinstance(c.get("do_dia"), (int, float)) else da_principal)
+        out["vespera"] = da_principal - out["novos"]
+    out["sem_preco"] = out["alvos"] - itens - out["mantidos"]
+    return out
+
+
 def ciclo_completo(ciclo: "dict | None") -> bool:
     """Ciclo cobriu todos os alvos e não foi cortado por bloqueio.
 

@@ -89,7 +89,9 @@ def test_numeros_tem_a_mesma_redacao_na_home_e_no_status(client, monkeypatch, tm
     status = client.get("/status").data.decode("utf-8")
     # 30/12 (pedido do usuário): o site não diz quantos itens acompanha.
     corpo = status.split("<main", 1)[1].split("</main>", 1)[0]
-    assert "288" not in corpo and "itens com nota na lista" not in corpo
+    # 31/12 (pedido dele): a exceção é a conta de cada coleta, na tabela.
+    assert corpo.count("288") == 1 and "275 de 288 com dado novo" in corpo
+    assert "itens com nota na lista" not in corpo
     assert "O que cada número conta" not in status
     assert "Itens da coleta completa" not in status
     assert "Itens avaliados" not in status

@@ -3350,6 +3350,7 @@ def create_app() -> Flask:
             coletas=consistente["coletas"],
             coletas_sem_fila=consistente.get("fotos_reserva") or 0,
             coletas_por_item=consistente.get("fotos_por_item") or 0,
+            completados_na_media=consistente.get("completados_na_media") or [],
             desde=fmt.dia_mes_br(consistente["desde"]) if consistente.get("desde") else None,
             dias_minimos=notas_historico.MIN_DIAS_COMPLETOS,
             quando=scan_store.idade_txt(atual["ts"]) if atual else None,
@@ -3610,6 +3611,7 @@ def create_app() -> Flask:
         # como "Sucesso" (08 a 23/12). Cada uma diz o que é.
         for c in ciclos:
             c["resultado"] = scan_store.resultado_do_ciclo(c)
+            c["contas"] = scan_store.contas_do_ciclo(c)
         ciclos_ok = sum(1 for c in ciclos if c["resultado"] == "ok")
         ciclos_completos = sum(
             1 for c in ciclos

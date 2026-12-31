@@ -40,6 +40,7 @@
 <main id="conteudo" class="pagina-status">
     {% include "partials/_aviso_idioma.html" %}
     {% from "partials/_numeros_coleta.html" import rotulo_frescor %}
+    {% from "partials/_contas_coleta.html" import contas_coleta %}
     {% set frescor_atrasada = frescor.atrasada if frescor else coleta_atrasada %}
     {% set frescor_quando = frescor.quando if frescor else coleta_quando %}
     {% set frescor_rotulo = (rotulo_frescor(frescor)|string|trim) if frescor else (t('Coleta completa de preços {quando}', quando=coleta_quando|trad) if coleta_quando else t('Ainda não há coleta completa de preços')) %}
@@ -126,6 +127,7 @@
                 <tr role="row">
                   <th role="columnheader" scope="col">{{ t('Quando') }}</th>
                   <th role="columnheader" scope="col">{{ t('Resultado') }}</th>
+                  <th role="columnheader" scope="col">{{ t('Itens') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -133,6 +135,7 @@
                 <tr role="row">
                   <td role="cell" class="status-col-quando" data-label="{{ t('Quando') }}"><time datetime="{{ c.quando_iso }}" title="{{ c.quando|trad }}">{{ c.quando_exato }}</time></td>
                   <td role="cell" class="status-col-resultado" data-label="{{ t('Resultado') }}"><span class="selo-resultado {{ _CLS[c.resultado] }}">{{ _RES[c.resultado] }}</span></td>
+                  <td role="cell" class="status-col-itens" data-label="{{ t('Itens') }}">{% if c.contas %}{{ contas_coleta(c.contas, c.resultado) }}{% else %}—{% endif %}</td>
                 </tr>
                 {% endfor %}
               </tbody>

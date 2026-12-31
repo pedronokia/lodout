@@ -55,6 +55,28 @@ def tempos(por_item: bool = False) -> "list[float]":
     return valor
 
 
+def completados() -> "list[tuple[float, int, int]]":
+    """[(hora, completados, buscados)] das coletas em que a reserva completou
+    algum item: o arquivo próprio (400 dias) mais as 20 últimas coletas."""
+    agora = time.monotonic()
+    guardado = _cache.get("completados")
+    if guardado and agora - guardado[0] < _CACHE_S:
+        return guardado[1]
+    valor: "dict[float, tuple[float, int, int]]" = {}
+    try:
+        from lodout import fonte_csmarket
+        for ts, n, alvos in fonte_csmarket.completados_por_coleta():
+            valor[round(ts, 3)] = (ts, n, alvos)
+        for c in scan_store.load_historico_ciclos():
+            n = c.get("completados_por_item")
+            if c.get("sucesso") and not c.get("reserva") and isinstance(n, int) and n > 0:
+                valor[round(float(c["ts"]), 3)] = (float(c["ts"]), n, int(c.get("alvos") or 0))
+    except Exception:  # ler não pode derrubar a página
+        _logger.warning("Itens completados pela reserva ilegíveis", exc_info=True)
+    _cache["completados"] = (agora, [v for _k, v in sorted(valor.items())])
+    return _cache["completados"][1]
+
+
 def ativa() -> bool:
     """A última coleta completa saiu pela reserva."""
     agora = time.monotonic()

@@ -287,6 +287,23 @@ def _fotos_da_reserva(conn, desde: float) -> "tuple[list[float], list[float]]":
     return sem_fila, [t for t in tss if t not in fora and reserva.foi_reserva(t, por_item)]
 
 
+def _completados_na_media(conn, desde: float, fora: "list[float]") -> "list[int]":
+    """Quantos itens a reserva completou em cada coleta que ENTRA na média
+    (31/12): menos de 10%, sem marca de régua, mas declarado na página."""
+    try:
+        from lodout.public_site import reserva
+        lista = reserva.completados()
+    except Exception:  # pragma: no cover - leitura defensiva
+        return []
+    if not lista:
+        return []
+    fora_set = set(fora)
+    tss = [r[0] for r in conn.execute(
+        "SELECT DISTINCT ts FROM pontos WHERE completo = 1 AND ts >= ?", (desde,)).fetchall()
+        if r[0] not in fora_set]
+    return sorted(n for ts, n, _alvos in lista if reserva.foi_reserva(ts, tss))
+
+
 def ranking_consistente(dias: float, agora: "float | None" = None, top: int = 20) -> dict:
     """{"modo": "media"|"presenca"|None, "itens": [...], "coletas": n,
     "desde": ts}. Cada item: name, valor (nota média, ou % das coletas no
@@ -382,7 +399,9 @@ def ranking_consistente(dias: float, agora: "float | None" = None, top: int = 20
                              "coletas": coletas, "desde": desde_media,
                              "dias_reserva": dias_reserva,
                              "fotos_reserva": len(reserva_ts),
-                             "fotos_por_item": len(por_item_ts)}
+                             "fotos_por_item": len(por_item_ts),
+                             "completados_na_media": _completados_na_media(
+                                 conn, desde_media, reserva_ts + por_item_ts)}
             else:
                 dias_top = {n: d for n, d in conn.execute(
                     "SELECT name, COUNT(DISTINCT CAST((ts + ?) / 86400 AS INTEGER)) FROM pontos "

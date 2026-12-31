@@ -1,0 +1,14 @@
+{#- De onde veio cada item da coleta (31/12, pedido do usuário): os números
+    de `scan_store.contas_do_ciclo`, com a mesma redação no /status, na home
+    e no Ranking. Sem nome de fonte (decisão de 05/12). -#}
+{% macro contas_coleta(k, resultado) -%}
+{%- if resultado == "falha" -%}{{ t('Nenhum dos {total} itens com dado novo', total=k.alvos) }}
+{%- else -%}
+{%- if resultado == "reserva" -%}{{ t('{n} de {total} com preço da reserva', n=k.da_reserva, total=k.alvos) }}
+{%- else -%}{{ t('{n} de {total} com dado novo', n=k.novos, total=k.alvos) }}{%- endif -%}
+{%- if k.completados %} · {{ tn('{n} completado pela reserva', '{n} completados pela reserva', k.completados) }}{% endif -%}
+{%- if k.vespera %} · {{ t('{n} com dado do dia anterior', n=k.vespera) }}{% endif -%}
+{%- if k.mantidos %} · {{ t('{n} com o preço de antes', n=k.mantidos) }}{% endif -%}
+{%- if k.sem_preco %} · {{ t('{n} sem preço', n=k.sem_preco) }}{% endif -%}
+{%- endif -%}
+{%- endmacro %}

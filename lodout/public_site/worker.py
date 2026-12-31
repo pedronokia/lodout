@@ -838,6 +838,10 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                 "em_espera": em_espera,
                 "comparacao_fontes": relatorio.get("comparacao_fontes"),
             })
+        try:
+            fonte_csmarket.registrar_completados(scan_store.load_historico_ciclos())
+        except OSError:
+            _logger.warning("itens completados pela reserva não gravados", exc_info=True)
         _logger.info("Ciclo concluído: %d itens novos (+%d mantidos do ciclo "
                      "anterior) em %.1fmin", len(novos), len(mantidos),
                      duracao_min)

@@ -529,3 +529,57 @@ def test_rodada_rapida_mantem_a_propria_janela(dados, monkeypatch):
     monkeypatch.setattr(fc, "creditos_restantes", lambda: 5000)
     fc.preparar(["A"], agora, renovar_h=5.0, com_historico=False)
     assert pedidos == []
+
+
+# ── Quantos itens a reserva completou, por coleta (31/12) ────────────
+
+@pytest.mark.parametrize("ciclo, esperado", [
+    # Números reais de 28, 29 e 30/12 e de uma coleta inteira pela reserva.
+    (dict(itens=158, mantidos=116, do_dia=13, completados_por_item=145),
+     dict(novos=13, completados=145, vespera=0, da_reserva=0, mantidos=116, sem_preco=14)),
+    (dict(itens=263, mantidos=4, do_dia=168, completados_por_item=19),
+     dict(novos=168, completados=19, vespera=76, da_reserva=0, mantidos=4, sem_preco=21)),
+    (dict(itens=273, mantidos=1, do_dia=0, completados_por_item=273),
+     dict(novos=0, completados=273, vespera=0, da_reserva=0, mantidos=1, sem_preco=14)),
+    (dict(itens=275, mantidos=7, reserva=True),
+     dict(novos=0, completados=0, vespera=0, da_reserva=275, mantidos=7, sem_preco=6)),
+    (dict(itens=205, mantidos=77),
+     dict(novos=205, completados=0, vespera=0, da_reserva=0, mantidos=77, sem_preco=6)),
+])
+def test_contas_do_ciclo_somam_os_itens_buscados(ciclo, esperado):
+    k = scan_store.contas_do_ciclo({"alvos": 288, "sucesso": True, **ciclo})
+    assert k == {"alvos": 288, **esperado}
+    assert sum(v for n, v in k.items() if n != "alvos") == 288
+
+
+def test_contas_do_ciclo_sem_total_nao_inventa():
+    assert scan_store.contas_do_ciclo({"itens": 10, "sucesso": True}) is None
+    assert scan_store.contas_do_ciclo(None) is None
+
+
+def test_completados_ficam_guardados_depois_das_20_ultimas(dados):
+    reserva.limpar_cache()
+    for i, n in enumerate([19, 0, 273]):
+        scan_store.registrar_ciclo(280, 1.0, now=1000.0 + i, alvos=288,
+                                   extras={"completados_por_item": n})
+    scan_store.registrar_ciclo(280, 1.0, now=1010.0, alvos=288,
+                               extras={"completados_por_item": 0, "reserva": True})
+    fc.registrar_completados(scan_store.load_historico_ciclos())
+    esperado = [(1000.0, 19, 288), (1002.0, 273, 288)]
+    assert fc.completados_por_coleta() == esperado
+    for i in range(20):
+        scan_store.registrar_ciclo(288, 1.0, now=2000.0 + i, alvos=288)
+    fc.registrar_completados(scan_store.load_historico_ciclos())
+    assert fc.completados_por_coleta() == esperado
+    assert reserva.completados() == esperado
+
+
+def test_status_mostra_a_quantidade_por_coleta(dados):
+    scan_store.registrar_ciclo(263, 1.0, alvos=288, mantidos=4,
+                               extras={"do_dia": 168, "completados_por_item": 19})
+    cli = server.create_app().test_client()
+    body = cli.get("/status").data.decode()
+    assert ("168 de 288 com dado novo · 19 completados pela reserva · 76 com dado do dia "
+            "anterior · 4 com o preço de antes · 21 sem preço") in body
+    cli.set_cookie("pref_idioma", "en")
+    assert "168 of 288 with new data · 19 filled in by the backup" in cli.get("/status").data.decode()
