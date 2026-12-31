@@ -772,7 +772,8 @@ def test_busca_conta_o_catalogo_uma_vez_so(client, monkeypatch):
 
 def test_favicon_ico(client):
     """26/11: o ICO da marca oficial traz 16, 32 e 48 px, os três
-    tamanhos usados por abas e marcadores no Windows."""
+    tamanhos usados por abas e marcadores no Windows. 31/12: e o de 24 px, para
+    a tela com zoom de 150% não esticar outro tamanho."""
     import io
     from PIL import Image
 
@@ -780,7 +781,7 @@ def test_favicon_ico(client):
     assert r.status_code == 200 and r.mimetype == "image/x-icon"
     assert "max-age=86400" in r.headers["Cache-Control"]
     ico = Image.open(io.BytesIO(r.data))
-    assert sorted(ico.ico.sizes()) == [(16, 16), (32, 32), (48, 48)]
+    assert sorted(ico.ico.sizes()) == [(16, 16), (24, 24), (32, 32), (48, 48)]
 
 
 def test_sinonimos_busca_cobrem_facas_e_luvas_sem_knife_ou_gloves():
