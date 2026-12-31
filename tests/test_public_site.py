@@ -3146,7 +3146,8 @@ def test_item_detail_mostra_nota_e_preco(client, monkeypatch, tmp_path):
     # card de destaque da página do item (um item em foco), diferente
     # do anel compacto de listas/tabelas (home/ranking/comparar/
     # parecidos/watchlist/trades/portfólio).
-    assert 'class="card-valor nota nota-grande nota-alta"' in body
+    # 31/12 (pedido do usuário): o resumo tem um padrão só (`res-*`).
+    assert 'class="res-valor res-nota"><span class="nota nota-alta"' in body
 
 
 def test_item_detail_tem_hero_cinematografico(client, monkeypatch, tmp_path):
@@ -3245,7 +3246,7 @@ def test_item_detail_fileira_de_stats_com_nota_em_destaque(
 
     assert 'class="resumo-cards resumo-cards-item"' in body
     assert 'class="card card-nota-destaque"' in body
-    assert 'class="card-valor liquidez liquidez-fino"' in body
+    assert 'class="card res-liquidez"' in body and "gauge-liquidez-fino" in body
     # A fileira é escopada à página do item -- as páginas internas
     # continuam com os cards normais.
     assert "resumo-cards-item" in body
@@ -3267,7 +3268,7 @@ def test_item_detail_mostra_card_de_liquidez(client, monkeypatch, tmp_path):
     body = client.get("/item/AK-47 | Redline (Field-Tested)").data.decode("utf-8")
     assert "Liquidez" in body
     assert "Baixa liquidez" in body
-    assert 'class="card-valor liquidez liquidez-fino"' in body
+    assert 'class="card res-liquidez"' in body and "gauge-liquidez-fino" in body
     assert "~45d de listagens no ritmo atual (2/dia)" in body
 
 

@@ -1,3 +1,4 @@
+{% from "partials/_logo_loja.html" import logo_loja with context %}
 {% from "partials/_ajuda.html" import ajuda with context %}
 {% from "partials/_variacao.html" import variacao with context %}
 {% from "partials/_preco_como.html" import preco_como with context %}
@@ -179,7 +180,7 @@
 
         <div class="card card-preco-steam">
           <span class="res-rotulo">{{ t('Último preço na Steam') if sem_anuncio else t('Preço na Steam') }}</span>
-          <strong class="res-valor">{{ item.price_fmt }}</strong>
+          <strong class="res-valor"><span class="preco-valor-unico">{{ item.price_fmt|preco_mono }}</span></strong>
           {# 29/12 (pedido do usuário: datas demais): um período só no quadro do preço, o do gráfico. #}
           {% set _var_p = variacoes[periodo_hist] if not sem_anuncio else none %}
           {% if _var_p is not none %}<span class="res-apoio">{{ variacao(_var_p, periodo_hist, t('em {n} dias', n=periodo_hist)) }}</span>{% endif %}
@@ -188,10 +189,13 @@
 
         {% if not sem_anuncio and loja_barata and item.price and loja_barata.preco_reais < item.price %}
         {% set _desc_pct = '%.0f'|format(((1 - (loja_barata.preco_reais / item.price)) * 100)|abs) %}
-        <a class="card res-loja" href="#titulo-onde-comprar">
+        {#- 31/12 (pedido do usuário: "esse é o nosso gatilho"): o bloco inteiro abre a
+            loja pelo link de afiliado. A pedido dele, a frase do afiliado saiu do botão:
+            fica no `title` e, à vista, em cada loja do bloco "Preços fora da Steam". -#}
+        <a class="card res-loja" href="{{ url_for('ir_parceiro', slug=loja_barata.slug, item=item.name) }}" target="_blank" rel="sponsored noopener noreferrer" title="{{ t('{n}% abaixo da Steam', n=_desc_pct) }} · {{ t('link de afiliado') }}">
           <span class="res-rotulo">{{ t('Mais barato fora da Steam') }}</span>
           <strong class="res-valor">{{ loja_barata.preco_txt }}</strong>
-          <span class="res-apoio"><span class="delta-positivo">−{{ _desc_pct }}%</span> {{ t('na {loja}', loja=loja_barata.nome) }}</span>
+          <span class="res-loja-cta">{{ logo_loja(loja_barata) }}<span class="res-loja-textos">{{ t('Ver na {loja}', loja=loja_barata.nome) }}<small>{{ t('{n}% abaixo', n=_desc_pct) }}</small></span><span aria-hidden="true">→</span></span>
         </a>
         {% else %}
         <div class="card res-caixa">

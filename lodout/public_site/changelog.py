@@ -12,6 +12,7 @@ ENTRADAS = [
         "titulo": "Consertos na conta e no tablet",
         "itens": [
             "Página do item: nota, preço, loja mais barata, risco e liquidez seguem o mesmo desenho, com o nome em cima, o valor do mesmo tamanho e a explicação embaixo.",
+            "Página do item: o bloco \"Mais barato fora da Steam\" abre a loja direto, pelo nosso link de afiliado.",
             "Página do item no tablet: o cartão de uma loja não cobre mais o botão de outra.",
             "Favoritos: cada item ocupa menos espaço, com nome, nota, preço e lojas na mesma linha. O preço das lojas saiu da linha (os links continuam), e o motivo do alerta aparece ao clicar nele. No tablet, os alertas não ficam mais espremidos.",
             "Conta: a Ref. global agora diz em quantos dos seus itens ela existe.",
@@ -21,6 +22,7 @@ ENTRADAS = [
         "titulo_en": "Fixes in the account and on tablets",
         "itens_en": [
             "Item page: score, price, cheapest store, risk and liquidity now share one layout, with the name on top, values of the same size and the detail below.",
+            "Item page: the \"Cheapest outside Steam\" block opens the store directly, through our affiliate link.",
             "Item page on tablets: one store's card no longer covers another store's button.",
             "Favorites: each item takes less space, with name, score, price and stores on the same line. Store prices left the row (the links stay), and the reason for an alert shows when you click it. On tablets, the alerts are no longer squeezed.",
             "Account: the Global ref. now says how many of your items have one.",

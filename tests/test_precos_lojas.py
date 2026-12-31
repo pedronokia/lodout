@@ -249,11 +249,12 @@ def test_cartao_do_preco_mostra_loja_mais_barata_so_quando_e_mais_barata(client,
     monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "lodout")
     precos_lojas.gravar("dmarket", {NOME: (20.0, 1)}, time.time())   # R$ 110 < R$ 120,50
     body = client.get(_URL).data.decode("utf-8")
-    assert "card-preco-loja" in body and "R$ 110,00" in body and "DMarket" in body
+    # 31/12: resumo do item num padrão só (`res-*`).
+    assert 'class="card res-loja" href="/ir/dmarket?' in body and "R$ 110,00" in body and "DMarket" in body
 
     precos_lojas.gravar("dmarket", {NOME: (30.0, 1)}, time.time())   # R$ 165 > R$ 120,50
     body = client.get(_URL).data.decode("utf-8")
-    assert "card-preco-loja" not in body
+    assert 'class="card res-loja"' not in body
     assert "R$ 165,00" in body   # continua no bloco das lojas
 
 

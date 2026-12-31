@@ -258,6 +258,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
 - **Resumo do item num padrão só (31/12, pedido do usuário: "ajeitar essa parte toda").** Nota, preço,
   loja mais barata (ou caixa), risco e liquidez: rótulo em cima, valor de 24 px e uma linha de apoio
   (classes `res-*`, só ali). Risco e liquidez são blocos separados; o preço não é mais o maior número.
+  "Mais barato fora da Steam" é o gatilho de afiliado (pedido do usuário): o bloco abre `/ir/<loja>`, em
+  botão claro (o dourado é o do Mercado da Steam), com "24% abaixo" pequeno dentro.
+  "Link de afiliado" saiu dali a pedido dele: fica no `title` e, à vista, em cada loja do bloco de lojas (não tire de lá).
 - **Diagnóstico visual (31/12, ok do usuário; seção "71." do `style.css`).** Catálogo: a variação à
   vista é a de 7 dias (`var_7d`), com o período dito uma vez; a da última coleta fica só no Comparar,
   com o rótulo dela. A linha do histórico tem a cor do próprio desenho (`linha_direcao`). Coleta: verde

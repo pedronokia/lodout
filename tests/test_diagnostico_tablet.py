@@ -68,3 +68,14 @@ def test_resumo_do_item_tem_um_padrao_so():
     assert quadro.count('class="res-rotulo"') == quadro.count('class="res-valor') == 7
     assert quadro.index("res-rotulo") < quadro.index("res-valor")
     assert "card-valor" not in quadro and "item-rl-" not in quadro
+
+
+def test_mais_barato_abre_a_loja_com_link_de_afiliado_declarado():
+    html = (RAIZ / "templates" / "item.html").read_text(encoding="utf-8")
+    bloco = html.split('class="card res-loja"', 1)[1].split("</a>", 1)[0]
+    assert "url_for('ir_parceiro', slug=loja_barata.slug, item=item.name)" in bloco
+    assert 'rel="sponsored noopener noreferrer"' in bloco
+    # A frase saiu do botão a pedido do usuário; à vista, continua em cada loja.
+    lojas = (RAIZ / "templates" / "partials" / "_onde_comprar.html").read_text(encoding="utf-8")
+    assert '<span class="parceiro-compra-meta">{{ t(\'link de afiliado\') }}</span>' in lojas
+    assert "t('link de afiliado')" in bloco.split('title="', 1)[1].split(">", 1)[0] and "t('Ver na {loja}'" in bloco

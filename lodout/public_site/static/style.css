@@ -41069,9 +41069,15 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & .res-rotulo { white-space: nowrap; }
   }
   & .res-valor { display: flex; align-items: center; min-height: 36px; color: var(--text-bright); font-family: var(--font-display); font-size: var(--fs-titulo); font-weight: 700; line-height: 1.15; }
-  & :is(.card-preco-steam, .res-loja) .res-valor { font-family: var(--font-num); white-space: nowrap; }
+  & :is(.card-preco-steam .res-valor, .res-loja .res-valor, .res-preco) { font-family: var(--font-num); white-space: nowrap; }
   & .res-apoio { color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.4; }
-  & .res-loja:hover .res-valor { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  & .res-valor .preco-valor-unico { font: inherit; }
+  /* A loja é a ação do bloco: botão claro (o dourado é o do Mercado da Steam). */
+  & .res-loja-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; padding: 5px 12px; border-radius: var(--raio); background: #ECEEF3; color: #0A0A0C; font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
+  & .res-loja:hover .res-loja-cta { background: #FFFFFF; }
+  & .res-loja-textos { display: grid; line-height: 1.25; }
+  & .res-loja-textos small { color: #4B4F5A; font-size: var(--fs-2xs); font-weight: 500; }
+  & .res-loja:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; border-radius: var(--raio); }
   & .res-nota { gap: 8px; }
   & .res-nota .nota { flex: none; margin: 0; }
   & .res-nota .nota-rotulo { margin: 0; font-size: var(--fs-md); }
@@ -41081,8 +41087,13 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     & main.pagina-item section.resumo-cards-item { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
     & main.pagina-item section.resumo-cards-item > .card { grid-column: auto; padding: 0 !important; border: 0; }
     & main.pagina-item section.resumo-cards-item > .card:nth-child(3), & main.pagina-item section.resumo-cards-item > .card:last-child:nth-child(4) { grid-column: 1 / -1; }
+    & .res-loja-cta { align-self: stretch; justify-content: center; min-height: 48px; }
     & main.pagina-item section.resumo-cards-item > .card:nth-child(n + 3) { padding-top: 16px !important; border-top: 1px solid var(--fio); }
   }
+  /* Item sem nota: o mesmo desenho, com as frases numa linha embaixo. */
+  & main.pagina-item section.resumo-cards-catalogo { flex-wrap: wrap; row-gap: 8px; }
+  & main.pagina-item section.resumo-cards-catalogo > .card { flex: 1 1 0; }
+  & main.pagina-item section.resumo-cards-catalogo > .card-coleta { flex: 1 0 100%; grid-column: 1 / -1; margin: 0; padding: 0; border: 0; }
   /* Clicar no alerta não acende a moldura da linha: o botão já tem o próprio foco. */
   & tr:is(.linha-watchlist, .linha-regras):focus-within { outline: none; }
   & tr:is(.linha-watchlist, .linha-regras):focus-within > td:first-child { box-shadow: none; }

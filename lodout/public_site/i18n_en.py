@@ -1296,6 +1296,7 @@ TEXTOS: "dict[str, str]" = {
     'Adesivos': 'Stickers',
     'inventário': 'inventory',
     '{n}% abaixo da Steam': '{n}% below Steam',
+    '{n}% abaixo': '{n}% below',
     '{n}% acima da Steam': '{n}% above Steam',
     'igual à Steam': 'same as Steam',
     'Testar com R$ {v} (10% abaixo do preço de hoje)': 'Try R$ {v} (10% below today’s price)',
