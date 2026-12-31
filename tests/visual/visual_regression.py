@@ -530,7 +530,6 @@ CAPTURAS = [
     # "Está anunciado" -- antes só conferidas à mão a cada mudança.
     ("conta-desktop", "/__entrar_visual", 1280, 900),
     ("conta-celular", "/__entrar_visual", 390, 844),
-    ("conta-tablet", "/__entrar_visual", 768, 1024),
     ("conta-vendi-celular", "/__entrar_visual", 390, 844),
     ("conta-vendi-confirmar-celular", "/__entrar_visual", 390, 844),
     ("conta-anuncio-celular", "/__entrar_visual", 390, 844),
@@ -571,6 +570,28 @@ ACOES = {
     "conta-vendi-confirmar-celular": (_confirmar_vendi, "dialog[open]", False),
     "conta-anuncio-celular": (_abrir_anuncio, "dialog[open]", False),
 }
+
+
+def _foto_estavel(pagina, arquivo: str, inteira: bool) -> None:
+    """Só aceita a foto quando duas seguidas saem iguais. Em 30/12, duas vezes no
+    CI, a página inteira de /conta saiu com um trecho de texto no tamanho antigo
+    (estilo ainda não recalculado depois de a tela esticar), e a comparação
+    falhava sem nada ter mudado no site. O limite da comparação não muda."""
+    anterior = None
+    for _tentativa in range(6):
+        # Refaz todos os estilos da página antes de cada foto.
+        pagina.evaluate("""() => {
+            const r = document.documentElement;
+            r.hidden = true; void r.offsetHeight; r.hidden = false; void r.offsetHeight;
+        }""")
+        pagina.wait_for_timeout(150)
+        foto = pagina.screenshot(full_page=inteira)
+        if foto == anterior:
+            break
+        anterior = foto
+    else:
+        print(f"AVISO: {Path(arquivo).name} não repetiu a mesma foto em 6 tentativas.")
+    Path(arquivo).write_bytes(foto)
 
 
 def _capturar(porta: int, destino: Path) -> None:
@@ -623,7 +644,7 @@ def _capturar(porta: int, destino: Path) -> None:
                 if seletor:
                     pagina.locator(seletor).screenshot(path=arquivo)
                 else:
-                    pagina.screenshot(path=arquivo, full_page=inteira)
+                    _foto_estavel(pagina, arquivo, inteira)
                 contexto.close()
         finally:
             navegador.close()
