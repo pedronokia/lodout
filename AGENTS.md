@@ -605,6 +605,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   "Mercado em 7 dias" saiu da vista (pedido do usuário; segue para leitor de tela): não recolocar.
   **A busca mora no Catálogo (30/12, pedido do usuário: "tirar do topo"; seção "67."):** barra larga no
   cabeçalho dele; os Filtros ficam só na barra da lista. Ctrl K segue abrindo a busca em toda página.
+- **Sem linha ao passar o mouse (31/12, pedido do usuário; seção "77." do `style.css`).** O texto
+  clareia para o amarelo vivo (`--ouro-claro`), e não ganha sublinhado: nomes de item, "Ver ranking", links
+  do rodapé. "Status" e "Saiba mais" em cinza e sem linha. Só link no meio de um texto corrido segue
+  sublinhado. Ranking: medalha de 18 px (com 24 pesava mais que o número) e a nota é só o número; "forte",
+  "neutra" e "fraca" ficam ali para leitor de tela. Nas outras listas a palavra continua à vista.
 - **Topo alinhado como o do Better Stack (30/12, pedido do usuário; seção "66." do
   `style.css`, `tests/test_topo_alinhado.py`).** Medido no betterstack.com em 30/12: letra de
   13 px, logo de 13,65 px de altura, 32 px da logo ao menu, 28 px entre os itens. Aqui: logo de

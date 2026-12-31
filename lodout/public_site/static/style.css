@@ -40903,7 +40903,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   & .aviso-coleta > details > summary::-webkit-details-marker { display: none; }
   & .aviso-coleta-selo { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: var(--raio); background: var(--toque); color: var(--text-bright); font-weight: 600; white-space: nowrap; }
   & .aviso-coleta-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
-  & .aviso-coleta-mais { color: var(--cor-leitura); text-decoration: underline; text-underline-offset: 3px; }
+  & .aviso-coleta-mais { color: var(--text-muted); text-decoration: none; }  /* cinza e sem linha: pedido do usuário, 31/12 */
   & .aviso-coleta summary:hover .aviso-coleta-mais { color: var(--text-bright); }
   & .aviso-coleta > details > p { max-width: 75ch; margin: 4px 0 0; color: var(--cor-leitura); font-size: var(--fs-xs); line-height: 1.6; }
   & .rodape-frescor-parcial .rodape-frescor-ponto { background: var(--warn); box-shadow: none; }
@@ -41185,4 +41185,29 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape 
   & .rodape-frescor-sep { display: block; margin: 0 -2px; }
   & .rodape-frescor > a { position: relative; display: block; margin: 0; }
   & .rodape-frescor > a::after { content: ""; position: absolute; inset: -12px -8px; }
+}
+
+/* 77. Sem linha ao passar o mouse (31/12, pedidos do usuário): o texto ganha uma cor
+   viva no lugar. "Status" e "Saiba mais" em cinza. Links dentro de um texto corrido
+   seguem sublinhados, para se saber que são links. No Ranking, a medalha pesa como o
+   número (na FACEIT, vista em 31/12, também) e a nota é só o número: a palavra
+   (forte, neutra, fraca) fica para leitor de tela. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & footer.rodape a, & footer.rodape a:hover { text-decoration: none; }
+  & .rodape-frescor > a { color: var(--text-muted); }
+  & :is(.home-abertura-skin-nome, .home-mov-nome, .home-mov-ranking-ver, .mercado-item-nome, .link-item, .encomenda-steam, .card-label-termo) { text-decoration: none; }
+  @media (hover: hover) {
+    & footer.rodape a:hover,
+    & .aviso-coleta summary:hover .aviso-coleta-mais,
+    & .home-abertura-skin:hover .home-abertura-skin-nome,
+    & .home-mov-item:hover .home-mov-nome,
+    & .home-mov-ranking:hover .home-mov-ranking-ver,
+    & .mercado-item:hover .mercado-item-nome,
+    & .card-label-termo:hover,
+    & .link-item:hover { color: var(--ouro-claro); }
+    & :is(.home-abertura-skin:hover .home-abertura-skin-nome, .home-mov-item:hover .home-mov-nome, .mercado-item:hover .mercado-item-nome, .link-item:hover) * { color: inherit; }
+  }
+  & .ranking-medalha { width: 18px; min-width: 18px; height: 18px; }
+  & .ranking-pos-num:has(> .ranking-medalha) { padding: 0 3px; } /* no eixo dos números */
+  &.pagina-ranking .nota-rotulo { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }

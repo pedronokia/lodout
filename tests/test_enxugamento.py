@@ -65,3 +65,31 @@ def test_admin_guarda_a_conta_inteira_de_cada_coleta(cliente, monkeypatch):
     for nums in por.values():
         n = [int(v) for v in nums]
         assert n[0] == 288 == sum(n[1:]), nums
+
+
+def test_saiba_mais_da_coleta_cinza_e_sem_linha():
+    """31/12 (pedido do usuário): "Saiba mais" sem sublinhado e em cinza; clareia
+    com o mouse, e o selo inteiro abre a explicação."""
+    from pathlib import Path
+
+    from lodout.public_site import server
+    css = (Path(server.__file__).parent / "static" / "style.css").read_text(encoding="utf-8")
+    assert "& .aviso-coleta-mais { color: var(--text-muted); text-decoration: none; }" in css
+    assert "summary:hover .aviso-coleta-mais { color: var(--text-bright); }" in css
+
+
+def test_sem_linha_no_mouse_e_ranking_so_com_o_numero():
+    """31/12 (pedidos do usuário): no lugar da linha, uma cor viva ao passar o
+    mouse; no Ranking, medalha menor e a nota sem a palavra à vista."""
+    from pathlib import Path
+
+    from lodout.public_site import server
+    base = Path(server.__file__).parent
+    css = (base / "static" / "style.css").read_text(encoding="utf-8")
+    bloco = css.split("/* 77. Sem linha ao passar o mouse", 1)[1]
+    assert "& footer.rodape a, & footer.rodape a:hover { text-decoration: none; }" in bloco
+    assert "& .link-item:hover { color: var(--ouro-claro); }" in bloco
+    assert "& .ranking-medalha { width: 18px;" in bloco
+    assert "&.pagina-ranking .nota-rotulo { position: absolute;" in bloco
+    # A palavra continua no HTML, para leitor de tela.
+    assert "nota_rotulo_html(it.media_int)" in (base / "templates" / "ranking.html").read_text(encoding="utf-8")
