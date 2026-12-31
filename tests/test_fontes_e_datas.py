@@ -12,13 +12,14 @@ _CSS = Path(server.__file__).with_name("static").joinpath("style.css").read_text
 DIA = 86400
 
 
-def test_fonte_da_apple_so_no_topo_e_numero_tem_fonte_propria():
+def test_fonte_da_apple_so_no_topo_e_no_rodape_e_numero_tem_fonte_propria():
     bloco = _CSS[_CSS.index("/* 54. Uma fonte"):]
     topo = bloco[bloco.index("& header.topo"):]
     assert "--font-sans: var(--font-topo)" in topo[:topo.index("}")]
-    # Pedido do usuário: ela não sai do topo (já saiu uma vez, 29/12).
+    # Pedido do usuário: ela fica no topo (29/12) e, desde 30/12, no rodapé.
     usos = [l for l in _CSS.splitlines() if "var(--font-topo)" in l]
-    assert usos and all("& header.topo" in l for l in usos)
+    assert usos and all("& header.topo" in l or " footer.rodape" in l for l in usos)
+    assert any(" footer.rodape {" in l for l in usos)
     pilhas = {n: re.search(rf"--font-{n}: ([^;]+);", _CSS)[1].split(",")[0] for n in ("topo", "titulo", "display", "sans", "num")}
     assert pilhas == {"titulo": "'Barlow Condensed'", "display": "'Barlow Semi Condensed'", "sans": "'Barlow'", "topo": "'Inter'", "num": "'Geist'"}
     # A licença da SF Pro não permite hospedar o arquivo dela no site.

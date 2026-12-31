@@ -40459,7 +40459,7 @@ html body main.pagina-item:not(#_):not(#_):not(#_):not(#_) {
 
 /* 54. Uma fonte e uma cor para cada tipo de informação (29/12, pedido do
    usuário: "parece que é tudo uma mesma informação"). Título, nome,
-   botão e leitura: Barlow. Só o topo: fonte da Apple. Preço, % e nota: Geist Mono. Do mais
+   botão e leitura: Barlow. Só o topo e o rodapé: fonte da Apple. Preço, % e nota: Geist Mono. Do mais
    claro ao mais cinza: título, preço, nome, leitura, apoio. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
   & header.topo { --font-sans: var(--font-topo); }
@@ -40819,3 +40819,10 @@ html body footer.rodape .caixa3d-segura { cursor: grabbing; }
 /* "nokia" no amarelo da caixa (pedido do usuário): acima das regras da folha aberta. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape a.rodape-autor-nome { color: var(--caixa); }
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape a.rodape-autor-nome:hover { color: var(--caixa-claro); }
+
+/* 64. Rodapé com a fonte do topo (30/12, pedido do usuário: "tá bem melhor do
+   que a fonte que a gente usa por rodapé"). Só o topo e o rodapé. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape { --font-sans: var(--font-topo); --font-titulo: var(--font-topo); }
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape :is(a, p, span, h2) { font-family: var(--font-topo); letter-spacing: -.01em; }
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape :is(.rodape-nav a, .rodape-marca p, .rodape-base p, .rodape-base a) { font-size: var(--fs-xs); }
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) footer.rodape .rodape-nav h2 { font-size: var(--fs-2xs); font-weight: 600; text-transform: none; }
