@@ -195,28 +195,103 @@ def test_status_separa_reserva_e_parcial_de_sucesso(dados):
     assert faixa.count("saude-ciclo-ok") == 1
     assert faixa.count("saude-ciclo-parcial") == 2
     assert faixa.count("saude-ciclo-falha") == 1
-    assert "1 de 4 coletas com sucesso" in body
+    assert "1 de 4 coletas completas" in body
     assert "Sem a fila de encomendas</span>" in body and "Parcial</span>" in body
     cli.set_cookie("pref_idioma", "en")
     en = cli.get("/status").data.decode()
     assert "No buy order queue</span>" in en and "Partial</span>" in en
 
 
-def test_aviso_de_coleta_parcial_some_quando_os_itens_voltam(dados):
+def test_aviso_de_coleta_parcial_diz_quantos_itens_voltaram(dados):
+    """24/12: o aviso sumia quando a nova busca recuperava os itens. 31/12
+    (pedido do usuário): o estado é um só em todas as páginas, a coleta segue
+    parcial como na tabela do /status, e o aviso conta os que voltaram."""
     agora = time.time()
     velho = {"mantido_do_ciclo_anterior": True}
     itens = {f"I{i}": (50, velho if i < 5 else {}) for i in range(20)}
     scan_store.save_last_scan("Todas", _scan(agora, **itens))
-    scan_store.registrar_ciclo(15, 1.0, alvos=20, extras={"reserva": False})
-    assert reserva.parcial() == {"faltam": 5, "alvos": 20}
+    scan_store.registrar_ciclo(15, 1.0, alvos=20, mantidos=5, extras={"reserva": False})
+    assert reserva.estado()["resultado"] == "parcial"
     cli = server.create_app().test_client()
-    assert "5 de 20 itens seguem com o preço e a nota de antes" in cli.get("/").data.decode()
+    corpo = cli.get("/").data.decode()
+    assert "A última coleta foi parcial: 15 de 20 itens com dado novo." in corpo
+    assert "ganharam preço novo" not in corpo
 
-    itens["I0"] = itens["I1"] = itens["I2"] = (50, {})  # 2 de 20 = normal
+    itens["I0"] = itens["I1"] = itens["I2"] = (50, {})
     scan_store.save_last_scan("Todas", _scan(agora, **itens))
     reserva.limpar_cache()
-    assert reserva.parcial() is None
-    assert "seguem com o preço e a nota de antes" not in cli.get("/").data.decode()
+    assert reserva.estado()["recuperados"] == 3
+    corpo = cli.get("/").data.decode()
+    assert "A última coleta foi parcial" in corpo
+    assert "Depois da coleta, 3 itens ganharam preço novo." in corpo
+
+
+def _cena(**ciclo):
+    agora = time.time()
+    scan_store.save_last_scan("Todas", _scan(agora, **{f"I{i}": (50, {}) for i in range(20)}))
+    base = dict(itens=288, alvos=288, mantidos=0)
+    base.update(ciclo)
+    scan_store.registrar_ciclo(base["itens"], 1.0, alvos=base["alvos"], mantidos=base["mantidos"],
+                               extras=base.get("extras"))
+    reserva.limpar_cache()
+    cli = server.create_app().test_client()
+    return {u: cli.get(u).data.decode() for u in ("/", "/ranking", "/status")}, cli
+
+
+def _topo(html):
+    return html.split('class="status-hero-estado">', 1)[1].split("</h2>", 1)[0]
+
+
+def test_estado_unico_na_coleta_completada_pela_reserva(dados):
+    """31/12: a coleta de 30/12 (0 de 288 da fonte principal, 273 completados)
+    aparecia como "Tudo funcionando", "Coleta completa" e "Parcial" juntas."""
+    pag, cli = _cena(itens=273, mantidos=1, extras={"do_dia": 0, "completados_por_item": 273})
+    st = pag["/status"]
+    assert _topo(st) == "Coleta parcial" and "Tudo funcionando" not in st
+    assert "Coleta parcial de preços " in st and "Parcial</span>" in st
+    assert "0 de 1 coletas completas" in st
+    conta = "0 de 288 com dado novo · 273 completados pela reserva · 1 com o preço de antes · 14 sem preço"
+    regra = "A coleta é completa quando 90% dos itens ou mais têm dado do dia da fonte principal."
+    for url, html in pag.items():
+        assert "Coleta completa de preços" not in html, url
+        assert conta in html and regra in html, url
+        assert "Esses 273 itens completados não vieram da fonte principal." in html, url
+    for url in ("/", "/ranking"):
+        assert ("A última coleta foi parcial: 0 de 288 itens com dado novo, "
+                "e a reserva completou 273.") in pag[url], url
+    cli.set_cookie("pref_idioma", "en")
+    en = cli.get("/status").data.decode()
+    assert _topo(en) == "Partial collection" and "Partial price collection" in en
+    assert "Those 273 filled-in items did not come from the main source." in en
+    assert "The last collection was partial: 0 of 288 items" in cli.get("/ranking").data.decode()
+
+
+def test_estado_unico_nas_outras_situacoes(dados):
+    pag, _ = _cena(extras={"do_dia": 288})
+    assert _topo(pag["/status"]) == "Tudo funcionando"
+    assert "Coleta completa de preços" in pag["/status"] and "1 de 1 coletas completas" in pag["/status"]
+    assert all("aviso-reserva" not in pag[u] for u in ("/", "/ranking"))
+    # Tentativa sem preço novo: os dados do site seguem os da coleta completa.
+    scan_store.registrar_ciclo(0, 1.0, alvos=288)
+    reserva.limpar_cache()
+    st = server.create_app().test_client().get("/status").data.decode()
+    assert _topo(st) == "Última tentativa sem preços novos"
+    assert "Coleta completa de preços" in st and "não trouxe preços novos." in st
+    assert not reserva.ativa()
+    pag, _ = _cena(itens=275, mantidos=7, extras={"reserva": True})
+    assert _topo(pag["/status"]) == "Coleta sem a fila de encomendas"
+    for html in pag.values():
+        assert "275 de 288 com preço da reserva · 7 com o preço de antes · 6 sem preço" in html
+        assert "Os preços vieram da reserva, e não da fonte principal." in html
+
+
+def test_sem_historico_nao_afirma_coleta_completa(dados):
+    scan_store.save_last_scan("Todas", _scan(time.time(), A=(50, {})))
+    reserva.limpar_cache()
+    assert reserva.estado() is None
+    st = server.create_app().test_client().get("/status").data.decode()
+    assert "Coleta completa de preços" not in st and "Última coleta de preços" in st
+    assert _topo(st) == "Sem histórico de coletas"
 
 
 # ── Reserva por item (desligada) ─────────────────────────────────────

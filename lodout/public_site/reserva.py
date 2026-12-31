@@ -4,7 +4,8 @@ Quando a fonte principal para, o ciclo roda pela reserva (08/12): sem a
 fila de encomendas, a nota sai mais baixa, e isso não é o mercado. Aqui
 ficam as perguntas que as telas fazem:
 
-- `ativa()`: a última coleta completa foi pela reserva? (aviso na home e
+- `estado()`: como saiu a coleta que está no site (fonte única, 31/12).
+- `ativa()`: a última coleta com preço foi pela reserva? (aviso na home e
   no Ranking);
 - `parcial()`: a última coleta deixou parte dos itens para trás? (aviso);
 - `foi_reserva(ts)`: a foto de nota tirada nessa hora foi da reserva?
@@ -77,45 +78,48 @@ def completados() -> "list[tuple[float, int, int]]":
     return _cache["completados"][1]
 
 
-def ativa() -> bool:
-    """A última coleta completa saiu pela reserva."""
-    agora = time.monotonic()
-    guardado = _cache.get("ativa")
-    if guardado and agora - guardado[0] < _CACHE_S:
-        return guardado[1]
-    try:
-        ciclos = scan_store.load_historico_ciclos()
-        valor = bool(ciclos) and bool(ciclos[-1].get("reserva"))
-    except Exception:
-        _logger.warning("Histórico de coletas ilegível", exc_info=True)
-        valor = False
-    _cache["ativa"] = (agora, valor)
-    return valor
+def estado() -> "dict | None":
+    """Estado da coleta que está NO SITE: a fonte única do topo e da tabela do
+    /status, da home e do Ranking (31/12, pedido do usuário). Até ali o topo
+    olhava só a idade ("Tudo funcionando", "Coleta completa"), a tabela olhava
+    `resultado_do_ciclo` e o aviso contava os itens mantidos no scan: em 30/12
+    os três discordavam.
 
-
-def parcial() -> "dict | None":
-    """{"faltam", "alvos"} quando a última coleta (fora da reserva) deixou
-    mais de 10% dos itens com o dado de antes (24/12: 21 e 23/12 passaram
-    sem aviso). Conta no scan, não no ciclo: some quando a rodada dos
-    faltantes recupera os itens."""
+    `resultado` ("ok", "parcial", "reserva") e `contas` são da última coleta
+    que trouxe preço; a tentativa sem preço novo não troca os dados do site e
+    vai em `tentativa_falhou`. `recuperados`: itens com o preço de antes que
+    ganharam preço novo depois, na nova busca; não muda o resultado. None sem
+    histórico de coletas."""
     agora = time.monotonic()
-    guardado = _cache.get("parcial")
+    guardado = _cache.get("estado")
     if guardado and agora - guardado[0] < _CACHE_S:
         return guardado[1]
     valor = None
     try:
-        ciclo = (scan_store.load_historico_ciclos() or [{}])[-1]
-        alvos = ciclo.get("alvos")
-        if alvos and not ciclo.get("reserva"):
-            scan = scan_store.load_last_scan() or {}
-            faltam = sum(1 for r in scan.get("results") or []
-                         if r.get("mantido_do_ciclo_anterior"))
-            if alvos - faltam < scan_store.PARCIAL_FRACAO * alvos:
-                valor = {"faltam": faltam, "alvos": int(alvos)}
-    except Exception:
-        _logger.warning("Cobertura da coleta ilegível", exc_info=True)
-    _cache["parcial"] = (agora, valor)
+        ciclos = scan_store.load_historico_ciclos()
+        no_site = next((c for c in reversed(ciclos)
+                        if scan_store.resultado_do_ciclo(c) != "falha"), None)
+        if no_site:
+            contas = scan_store.contas_do_ciclo(no_site)
+            recuperados = 0
+            if contas and contas["mantidos"]:
+                scan = scan_store.load_last_scan() or {}
+                ainda = sum(1 for r in scan.get("results") or []
+                            if r.get("mantido_do_ciclo_anterior"))
+                recuperados = max(0, contas["mantidos"] - ainda)
+            valor = {"resultado": scan_store.resultado_do_ciclo(no_site),
+                     "ts": no_site.get("ts"), "contas": contas,
+                     "recuperados": recuperados,
+                     "tentativa_falhou": no_site is not ciclos[-1]}
+    except Exception:  # ler não pode derrubar a página
+        _logger.warning("Estado da coleta ilegível", exc_info=True)
+    _cache["estado"] = (agora, valor)
     return valor
+
+
+def ativa() -> bool:
+    """A coleta que está no site saiu inteira pela reserva."""
+    return (estado() or {}).get("resultado") == "reserva"
 
 
 def foi_reserva(ts: "float | None", lista: "list[float] | None" = None) -> bool:

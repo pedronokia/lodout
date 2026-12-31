@@ -12,3 +12,14 @@
 {%- if k.sem_preco %} · {{ t('{n} sem preço', n=k.sem_preco) }}{% endif -%}
 {%- endif -%}
 {%- endmacro %}
+
+{#- O que o visitante precisa saber quando a coleta não foi completa: a conta,
+    a origem e a regra. Vale igual no /status, na home e no Ranking. -#}
+{% macro explica_coleta(estado, minimo) -%}
+{%- set k = estado.contas -%}
+{%- if k %}{{ contas_coleta(k, estado.resultado) }}. {% endif -%}
+{%- if k and k.completados %}{{ tn('Esse {n} item completado não veio da fonte principal.', 'Esses {n} itens completados não vieram da fonte principal.', k.completados) }} {% endif -%}
+{%- if estado.resultado == "reserva" %}{{ t('Os preços vieram da reserva, e não da fonte principal.') }} {% endif -%}
+{%- if estado.recuperados %}{{ tn('Depois da coleta, {n} item ganhou preço novo.', 'Depois da coleta, {n} itens ganharam preço novo.', estado.recuperados) }} {% endif -%}
+{{ t('A coleta é completa quando {n}% dos itens ou mais têm dado do dia da fonte principal.', n=minimo) }}
+{%- endmacro %}

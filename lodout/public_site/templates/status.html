@@ -35,15 +35,21 @@
     </div>
   </header>
 
-  {% set _RES = {"ok": t('Sucesso'), "reserva": t('Sem a fila de encomendas'), "parcial": t('Parcial'), "falha": t('Sem preços novos')} %}
+  {% set _RES = {"ok": t('Completa'), "reserva": t('Sem a fila de encomendas'), "parcial": t('Parcial'), "falha": t('Sem preços novos')} %}
 {% set _CLS = {"ok": "ok", "reserva": "parcial", "parcial": "parcial", "falha": "falha"} %}
 <main id="conteudo" class="pagina-status">
     {% include "partials/_aviso_idioma.html" %}
     {% from "partials/_numeros_coleta.html" import rotulo_frescor %}
-    {% from "partials/_contas_coleta.html" import contas_coleta %}
+    {% from "partials/_contas_coleta.html" import contas_coleta, explica_coleta %}
     {% set frescor_atrasada = frescor.atrasada if frescor else coleta_atrasada %}
     {% set frescor_quando = frescor.quando if frescor else coleta_quando %}
-    {% set frescor_rotulo = (rotulo_frescor(frescor)|string|trim) if frescor else (t('Coleta completa de preços {quando}', quando=coleta_quando|trad) if coleta_quando else t('Ainda não há coleta completa de preços')) %}
+    {% set frescor_rotulo = (rotulo_frescor(frescor)|string|trim) if frescor else (t('Última coleta de preços {quando}', quando=coleta_quando|trad) if coleta_quando else t('Ainda não há coleta de preços')) %}
+    {#- 31/12 (pedido do usuário): o topo usa o mesmo estado da tabela, da home e
+        do Ranking (`reserva.estado`). "Tudo funcionando" só com coleta completa. -#}
+    {% set _est = coleta_estado %}
+    {% set _incompleta = _est and _est.resultado != 'ok' %}
+    {% set _alerta = frescor_atrasada or _incompleta or (_est and _est.tentativa_falhou) %}
+    {% set _estado_txt = t('Preços atrasados') if frescor_atrasada else (t('Última tentativa sem preços novos') if _est and _est.tentativa_falhou else (t('Coleta parcial') if _est and _est.resultado == 'parcial' else (t('Coleta sem a fila de encomendas') if _est and _est.resultado == 'reserva' else (t('Tudo funcionando') if _est else t('Sem histórico de coletas'))))) %}
 
     <div class="status-cabecalho-topo">
       <h1 class="status-pagina-titulo">Status</h1>
@@ -51,12 +57,12 @@
     </div>
 
     {# ── 1. BANNER DE SAÚDE + BARRA DE 4 KPIS UNIFICADOS ── #}
-    <section class="status-hero-card{{ ' status-hero-atrasada' if frescor_atrasada else '' }}" aria-label="{{ t('Resumo do status') }}">
+    <section class="status-hero-card{{ ' status-hero-atrasada' if _alerta else '' }}" aria-label="{{ t('Resumo do status') }}">
       <div class="status-hero-topo">
         <div class="status-hero-info">
-          <span class="status-hero-indicador {{ 'atrasada' if frescor_atrasada else 'ok' }}" aria-hidden="true"></span>
+          <span class="status-hero-indicador {{ 'atrasada' if _alerta else 'ok' }}" aria-hidden="true"></span>
           <div class="status-hero-texto">
-            <h2 class="status-hero-estado">{{ t('Preços atrasados') if frescor_atrasada else t('Tudo funcionando') }}</h2>
+            <h2 class="status-hero-estado">{{ _estado_txt }}</h2>
             <p class="status-hero-sub">{{ frescor_rotulo }}</p>
           </div>
         </div>
@@ -68,6 +74,13 @@
       {% if frescor_atrasada and frescor_quando %}
       {% set tentativa = ciclos[0] if ciclos else None %}
       <p class="status-resumo">{{ t('Última atualização: {quando}.', quando=frescor_quando|trad) }}{% if tentativa and not tentativa.itens %} {{ t('A última tentativa ({quando}) não trouxe preços novos.', quando=tentativa.quando|trad) }}{% endif %} {{ t('Enquanto isso, valem os preços guardados.') }}</p>
+      {% endif %}
+
+      {% if _est and _est.tentativa_falhou and not frescor_atrasada %}
+      <p class="status-resumo">{{ t('A última tentativa ({quando}) não trouxe preços novos.', quando=ciclos[0].quando|trad) }} {{ t('Enquanto isso, valem os preços guardados.') }}</p>
+      {% endif %}
+      {% if _incompleta %}
+      <p class="status-resumo status-resumo-conta">{{ explica_coleta(_est, coleta_minimo_pct) }}</p>
       {% endif %}
 
       <section class="resumo-cards resumo-cards-status" aria-label="{{ t('Indicadores do sistema') }}">
@@ -105,8 +118,8 @@
       </div>
       <div class="saude-ciclos-eixo" aria-hidden="true"><span>{{ t('Mais antiga') }}</span><span>{{ t('Mais recente') }}</span></div>
       <ul class="saude-ciclos-legenda">
-        <li><span class="saude-legenda-cor saude-ciclo-ok" aria-hidden="true"></span>{{ t('Sucesso: preços novos no site') }}</li>
-        {% if ciclos|selectattr('resultado', 'in', ['reserva', 'parcial'])|list %}<li><span class="saude-legenda-cor saude-ciclo-parcial" aria-hidden="true"></span>{{ t('Incompleta: sem a fila de encomendas ou com dado novo só para parte dos itens') }}</li>{% endif %}
+        <li><span class="saude-legenda-cor saude-ciclo-ok" aria-hidden="true"></span>{{ t('Completa: {n}% dos itens ou mais com dado do dia da fonte principal', n=coleta_minimo_pct) }}</li>
+        {% if ciclos|selectattr('resultado', 'in', ['reserva', 'parcial'])|list %}<li><span class="saude-legenda-cor saude-ciclo-parcial" aria-hidden="true"></span>{{ t('Parcial, abaixo disso, ou sem a fila de encomendas: a reserva pode ter completado itens') }}</li>{% endif %}
         <li><span class="saude-legenda-cor saude-ciclo-falha" aria-hidden="true"></span>{{ t('Sem preços novos: a coleta rodou, mas o site seguiu com os preços guardados') }}</li>
       </ul>
       {% else %}

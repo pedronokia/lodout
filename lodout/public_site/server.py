@@ -779,7 +779,9 @@ def create_app() -> Flask:
         reserva, sem a fila de encomendas (11/12). Cache de 60 s em
         `reserva.ativa()`: não lê o histórico a cada página."""
         return {"coleta_na_reserva": reserva.ativa(),
-                "coleta_parcial": reserva.parcial()}
+                "coleta_estado": reserva.estado(),
+                "coleta_parcial": (reserva.estado() or {}).get("resultado") == "parcial",
+                "coleta_minimo_pct": round(100 * scan_store.PARCIAL_FRACAO)}
 
     @app.context_processor
     def _inject_legenda_raridade():
@@ -3647,7 +3649,7 @@ def create_app() -> Flask:
             no_ar_desde_txt=scan_store.idade_txt(desde),
             ciclos=ciclos,
             ciclos_sucesso_txt=(
-                f"{ciclos_ok} de {len(ciclos)} coletas com sucesso"
+                f"{ciclos_ok} de {len(ciclos)} coletas completas"
                 if ciclos else None),
             ciclos_completos_txt=(
                 f"Dessas, {ciclos_completos} "
@@ -4789,7 +4791,7 @@ def _milhar(n) -> str:
 
 def _frescor_coleta(scan: "dict | None", intervalo_horas: float,
                     agora: "float | None" = None) -> "dict | None":
-    """Idade da última coleta COMPLETA de preços, com um rótulo só para a
+    """Idade da coleta de preços que está no site, com um rótulo só para a
     home e o /status (11/12): antes, o /status dizia "Preços em dia" com
     a coleta de 15 h atrás. Atrasada = mesmo critério da faixa da home
     (2x o intervalo configurado)."""
@@ -4800,6 +4802,8 @@ def _frescor_coleta(scan: "dict | None", intervalo_horas: float,
     return {
         "quando": scan_store.idade_txt(ts, now=agora),
         "atrasada": (agora - ts) > intervalo_horas * 3600 * 2,
+        # 31/12: o rótulo dizia "Coleta completa" sem olhar como ela saiu.
+        "resultado": (reserva.estado() or {}).get("resultado"),
     }
 
 

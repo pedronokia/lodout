@@ -2427,13 +2427,14 @@ def test_status_mostra_ciclos_com_falha(client, monkeypatch, tmp_path):
     body = resp.data.decode("utf-8")
     # 05/12: sem dizer o motivo (bloqueio da Steam) na página pública.
     assert "Sem preços novos" in body and "bloqueado" not in body
-    assert "Sucesso" in body
+    # 31/12: "Completa", a mesma palavra do topo (antes "Sucesso").
+    assert "Completa</span>" in body
     # Tira de saúde (item #9 da lista de melhorias) -- 1 de 2 ciclos
     # com sucesso, 1 "ok" e 1 "falha".
     faixa = body.split('class="saude-ciclos"', 1)[1].split("</div>", 1)[0]
     assert faixa.count("saude-ciclo-ok") == 1
     assert faixa.count("saude-ciclo-falha") == 1
-    assert "1 de 2 coletas com sucesso" in body
+    assert "1 de 2 coletas completas" in body
 
 
 # ── server: /feed.xml ────────────────────────────────────────
@@ -6375,7 +6376,7 @@ def test_status_separa_coletas_completas_e_falhas_do_top(client, monkeypatch):
     monkeypatch.setattr(uptime, "no_ar_desde", lambda: 0.0)
     monkeypatch.setattr(visits, "total", lambda: 7)
     body = client.get("/status").data.decode("utf-8")
-    assert "3 de 3 coletas com sucesso" in body
+    assert "3 de 3 coletas completas" in body
     # 05/12: pausas da Steam e falhas das rodadas do Top 20 são bastidores
     # (ficam no /admin).
     assert "sem pausa da Steam" not in body
@@ -6572,7 +6573,7 @@ def test_rodape_mostra_frescor_dos_dados(client, monkeypatch, tmp_path):
     # explicação de 18/12 (coleta diária x Top 20) segue no title.
     assert "Última atualização há 2 h" in body
     assert "da coleta diária ou do Top 20" not in body
-    assert "Coleta completa uma vez por dia; as 20 melhores notas, várias." in body
+    assert "Uma coleta por dia; as 20 melhores notas, várias." in body
     assert "Preços atualizados" not in body and "Dados atualizados" not in body
     assert "rodape-frescor-atrasada" not in body
 
@@ -6601,9 +6602,13 @@ def test_status_nao_conta_itens_da_lista_nem_os_ocultos(
         {"name": "B", "score": 70, "price": 1.0, "case_label": "",
          "pump_risk": {"level": "high"}, "breakdown": []},
     ])
+    from lodout.public_site import reserva
+    monkeypatch.setattr(scan_store, "_HISTORICO_PATH", tmp_path / "historico.json")
+    reserva.limpar_cache()
     body = client.get("/status").data.decode("utf-8")
-    # 30/12 (pedido do usuário): saíram as contagens da página.
-    assert "Coleta completa de preços" in body
+    # 30/12 (pedido do usuário): saíram as contagens da página. 31/12: sem
+    # histórico de coletas, a página não afirma que a coleta foi completa.
+    assert "Última coleta de preços" in body
     assert "com nota na lista" not in body and "fora da lista por" not in body
 
 
