@@ -96,8 +96,8 @@ def _trocar_itens(categories: "dict[str, list[str]]",
     voltou = fonte_csmarket.itens_cobertos(agora)
     fora = (set() if dia == _DIA_DA_TENTATIVA
             else scan_targets.A_FONTE_NAO_TRAZ - voltou)
-    conhecidos = (fonte_csmarket._carregar_listagens()
-                  if fonte_csmarket.fonte_parada() else None)
+    # Listagem de semanas atrás não serve à reserva: só as dos últimos 7 dias.
+    conhecidos = voltou if fonte_csmarket.fonte_parada() else None
     return {cat: [n for n in nomes if n not in fora]
             + [n for n in scan_targets.NO_LUGAR.get(cat, [])
                if n not in nomes and (conhecidos is None or n in conhecidos)]

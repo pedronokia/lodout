@@ -14,11 +14,10 @@ DIA_15 = calendar.timegm((2027, 1, 15, 16, 0, 0))
 
 @pytest.fixture
 def fonte(monkeypatch):
-    estado = {"ligado": True, "parada": None, "cobertos": set(), "listagens": {}}
+    estado = {"ligado": True, "parada": None, "cobertos": set()}
     monkeypatch.setattr(fonte_csmarket, "ligado", lambda: estado["ligado"])
     monkeypatch.setattr(fonte_csmarket, "fonte_parada", lambda: estado["parada"])
     monkeypatch.setattr(fonte_csmarket, "itens_cobertos", lambda a=None: estado["cobertos"])
-    monkeypatch.setattr(fonte_csmarket, "_carregar_listagens", lambda: estado["listagens"])
     return estado
 
 
@@ -50,7 +49,7 @@ def test_os_que_sairam_sao_tentados_uma_vez_por_mes_e_voltam_se_vierem(fonte):
 def test_com_a_fonte_parada_o_novo_espera_ela_voltar(fonte):
     fonte["parada"] = {"desde": 1.0}
     assert NOVO not in _alvos(DIA_2) and HOWL not in _alvos(DIA_2)
-    fonte["listagens"] = {NOVO: {"ask": 8.0}}  # ela já o trouxe antes de parar
+    fonte["cobertos"] = {NOVO}  # ela o trouxe nos últimos dias, antes de parar
     assert NOVO in _alvos(DIA_2)
 
 
