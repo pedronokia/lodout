@@ -385,7 +385,7 @@ do trade-up são fórmula da comunidade (a Valve não publica).
 - **Troca de 9 itens da coleta (01/01, pedido do usuário; `scan_targets.A_FONTE_NAO_TRAZ` e `NO_LUGAR`,
   `worker._trocar_itens`, `tests/test_troca_de_itens.py`).** Medido (`manutencao-vm` -> `itens-que-faltam`, só
   leitura): 9 alvos não vieram nenhum dia desde 02/12 (3% da lista; não explicam a coleta parcial). São tentados no
-  dia 15 e voltam sozinhos se vierem. No lugar, 36 skins de R$ 1 a R$ 5 com 200+ vendas em
+  dia 15 e voltam sozinhos se vierem. No lugar, 30 skins de R$ 1 a R$ 5 com 200+ vendas em
   24 h, uma versão por skin e sem caixas (pedidos do usuário); com a fonte parada elas esperam, com a nota parcial de
   antes. Medido (`medir-baratos`): no mercado inteiro em dezembro, a skin de R$ 1 a 5 subiu 8% (mediana) e a de R$ 100
   a 500, 24%; dobrar foi raro em todas (1 a 3%). Em 1 ano a lista guardada é enviesada: não diga que a barata rende mais. Os 44 com menos de 3 vendas por dia: decisão do usuário, depois de 14/01.

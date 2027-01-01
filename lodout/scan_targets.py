@@ -98,6 +98,7 @@ A_FONTE_NAO_TRAZ = frozenset({
 # No lugar deles (e a mais): skins de R$ 1 a R$ 5 com 200 vendas ou mais em
 # 24 h em 01/01, uma versão por skin, fora as que já estavam na coleta. Pedido
 # do usuário: "itens baratos, de até R$ 5" com "bastante venda", sem caixas.
+# Fora, com o ok dele: 4 abaixo de R$ 1, uma em queda de 28% e uma instável.
 NO_LUGAR = {
     "Pistolas": [
         "Desert Eagle | The Daily Deagle (Field-Tested)",
@@ -107,10 +108,8 @@ NO_LUGAR = {
         "USP-S | PC-GRN (Minimal Wear)",
         "Glock-18 | Ocean Topo (Factory New)",
         "Five-SeveN | Scrawl (Minimal Wear)",
-        "P2000 | Lifted Spirits (Minimal Wear)",
         "USP-S | Royal Guard (Field-Tested)",
         "R8 Revolver | Banana Cannon (Field-Tested)",
-        "Tec-9 | Rebel (Minimal Wear)",
         "Five-SeveN | Hybrid (Field-Tested)",
         "Five-SeveN | Sky Blue (Factory New)",
         "Desert Eagle | Blue Ply (Well-Worn)",
@@ -123,7 +122,6 @@ NO_LUGAR = {
         "MAC-10 | Ensnared (Minimal Wear)",
         "MP7 | Just Smile (Field-Tested)",
         "MP5-SD | Picnic (Factory New)",
-        "P90 | Reef Grief (Field-Tested)",
         "MAC-10 | Pipsqueak (Field-Tested)",
         "MAC-10 | Poplar Thicket (Minimal Wear)",
     ],
@@ -132,13 +130,10 @@ NO_LUGAR = {
         "M4A4 | Aeolian Dark (Factory New)",
         "G3SG1 | Dream Glade (Field-Tested)",
         "Galil AR | Connexion (Field-Tested)",
-        "SG 553 | Cyberforce (Minimal Wear)",
         "SG 553 | Dragon Tech (Field-Tested)",
         "AK-47 | VariCamo Grey (Factory New)",
         "SSG 08 | Memorial (Minimal Wear)",
-        "SG 553 | Danger Close (Field-Tested)",
         "Galil AR | Control (Field-Tested)",
-        "AUG | Tom Cat (Field-Tested)",
         "M4A4 | Zubastick (Minimal Wear)",
     ],
 }

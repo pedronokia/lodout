@@ -32,7 +32,7 @@ def test_saem_os_nove_e_entram_so_skins_sem_repetir(fonte):
     entram = {n for ns in scan_targets.NO_LUGAR.values() for n in ns}
     alvos = _alvos(DIA_2)
     assert scan_targets.A_FONTE_NAO_TRAZ <= set(antes) and not entram & set(antes)
-    assert len(scan_targets.A_FONTE_NAO_TRAZ) == 9 and len(entram) == 36
+    assert len(scan_targets.A_FONTE_NAO_TRAZ) == 9 and len(entram) == 30
     assert not any(cases.is_container(n) for n in entram)  # sem caixas: pedido do usuário
     assert len({n.rsplit(" (", 1)[0] for n in entram}) == len(entram)
     assert set(antes) - set(alvos) == scan_targets.A_FONTE_NAO_TRAZ
