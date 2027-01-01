@@ -892,7 +892,7 @@ def inteiros(ctx: "dict | None", nomes, agora: "float | None" = None) -> "dict[s
     agora = time.time() if agora is None else agora
     lst = (ctx or {}).get("listagens") or {}
     return {n: lst[n] for n in nomes
-            if (lst.get(n) or {}).get("origem") in ("segunda", "catalogo")
+            if (lst.get(n) or {}).get("origem") in ("segunda", "terceira", "catalogo")
             and lst[n].get("encomendas") and lst[n].get("anuncios")
             and lst[n].get("vendas_24h") is not None
             and listagem_fresca(lst[n], agora, _RENOVA_H)}
@@ -1156,7 +1156,7 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
                                else None if media is None else int(round(media))),
                 "vendas_do_dia": s["vendas_24h"] is not None,
                 "mediana": s.get("mediana"), "busca_ts": agora, "ts": s["ts"],
-                "origem": "segunda",
+                "origem": s.get("origem") or "segunda",
                 # Os quatro dados são de hoje: não há fila guardada a avisar.
                 **({} if s["vendas_24h"] is not None and agora - fila[0] < _UTIL_H * 3600
                    else {"fila_guardada_ts": fila[0]})}

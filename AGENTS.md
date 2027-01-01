@@ -421,9 +421,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   a fonte principal, a Steam Data API (enquanto houver cota) e a OpenSkin (grátis, sem chave; contagem igual à nossa,
   mas de 4 dias na metade dos itens: preço dela só com menos de 20 h). "Completa" agora = 90% com o preço do dia e todos
   os dados da nota; a página do item diz de quando é a contagem. Substitui "contagem guardada segue parcial". Cota
-  grátis da Steam Data API: 18 lotes por mês, repartidos pelos dias (`_adiantada`). Simulado
+  grátis da Steam Data API: 20 lotes por mês, repartidos pelos dias (`_adiantada`). Simulado
   (`simular-sem-principal`, só leitura): principal parada, sem plano e contagem de 14 dias = 273 de 276 itens
   inteiros, 34 de 40 notas iguais. Limite: no dia sem lote, o catálogo só tem preço de 174 dos 276 (64%): parcial.
+- **Último recurso grátis, LIGADO com o ok do usuário (01/01; `lodout/fonte_apiskins.py`, `worker._terceira_fonte`,
+  `tests/test_fonte_apiskins.py`).** API Skins (100 consultas por 30 dias, sem cartão; termos lidos em 01/01): menor anúncio e
+  maior encomenda só do item que ninguém trouxe no dia, e só se a coleta não fecharia completa. Sem quantidade: vem do que
+  já guardamos. Se quase nada mudou de preço em 24 h, a resposta é descartada. Medição no `agente-da-coleta.md`. Ligar
+  ou desligar: `LODOUT_RESERVA_APISKINS` no `docker-compose.oracle.yml`, com `[restart-worker]`.
 - **Dado de 20 a 24 h cede ao do dia (01/01; `completar_com_reserva`, `tests/test_fonte_steamdata.py`).** "Do dia" é
   menos de 20 h, mas a segunda fonte só entrava acima de 24 h: 60 itens ficaram no meio e a coleta fechou parcial com o
   dado de hoje na mão. Agora o dado do dia e inteiro dela substitui o da faixa; o do catálogo, não. A falta que faz

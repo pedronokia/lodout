@@ -123,6 +123,8 @@ services:
       # Segunda fonte da reserva (lodout/fonte_steamdata.py), do secret
       # STEAMDATAAPI_KEY via deploy.yml. Só com LODOUT_RESERVA_STEAMDATA=1.
       - LODOUT_STEAMDATA_KEY=${LODOUT_STEAMDATA_KEY:-}
+      # APISKINS_KEY via deploy.yml. Só com LODOUT_RESERVA_APISKINS=1.
+      - LODOUT_APISKINS_KEY=${LODOUT_APISKINS_KEY:-}
       # PRICEMPIRE_API_KEY via deploy.yml (plano Trader grátis: Buff163).
       - LODOUT_PRICEMPIRE_KEY=${LODOUT_PRICEMPIRE_KEY:-}
     volumes:

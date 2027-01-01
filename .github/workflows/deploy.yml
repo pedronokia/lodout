@@ -341,11 +341,12 @@ jobs:
           PRICEMPIRE_API_KEY: ${{ secrets.PRICEMPIRE_API_KEY }}
           # Segunda fonte da reserva (29/12, desligada): só o worker.
           STEAMDATAAPI_KEY: ${{ secrets.STEAMDATAAPI_KEY }}
+          APISKINS_KEY: ${{ secrets.APISKINS_KEY }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: opc
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          envs: SITE_DOMAIN,ADMIN_DISCORD_WEBHOOK,ADMIN_PASSWORD,FORCE_REBUILD,SKINSTRACK_API_KEY,CSMARKETAPI_KEY,PRICEMPIRE_API_KEY,STEAMDATAAPI_KEY
+          envs: SITE_DOMAIN,ADMIN_DISCORD_WEBHOOK,ADMIN_PASSWORD,FORCE_REBUILD,SKINSTRACK_API_KEY,CSMARKETAPI_KEY,PRICEMPIRE_API_KEY,STEAMDATAAPI_KEY,APISKINS_KEY
           script: |
             set -euo pipefail
             cd ~/skinvault
@@ -370,6 +371,7 @@ jobs:
               LODOUT_CSMARKET_KEY="${CSMARKETAPI_KEY:-}" \
               LODOUT_PRICEMPIRE_KEY="${PRICEMPIRE_API_KEY:-}" \
               LODOUT_STEAMDATA_KEY="${STEAMDATAAPI_KEY:-}" \
+              LODOUT_APISKINS_KEY="${APISKINS_KEY:-}" \
               sudo -E docker compose \
               -f docker-compose.public-site.yml -f docker-compose.oracle.yml \
               up $BUILD_FLAG -d --force-recreate worker
