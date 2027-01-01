@@ -252,8 +252,8 @@ def test_estado_unico_na_coleta_completada_pela_reserva(dados):
     assert "Última coleta agora há pouco · parcial" in st and "Parcial</span>" in st
     assert "0 de 1 coletas completas" in st
     conta = "0 de 288 com dado novo · 273 completados pela reserva · 1 com o preço de antes · 14 sem preço"
-    # 01/01/2027: vale o dado do dia completo, venha de qual das duas fontes vier.
-    regra = "A coleta é completa quando 90% dos itens ou mais têm preço, encomendas e vendas do dia."
+    # 01/01/2027: preço do dia e a nota com todos os dados, venha da fonte que vier.
+    regra = "A coleta é completa quando 90% dos itens ou mais têm o preço do dia e todos os dados da nota."
     for url, html in pag.items():
         assert " · completa" not in html, url
         assert conta in html and regra in html, url
@@ -312,14 +312,15 @@ def test_reserva_por_item_desligada_por_padrao(monkeypatch):
     assert fc.reserva_por_item_ligada() is False
 
 
-def test_fila_guardada_vale_ate_3_dias(dados):
+def test_fila_guardada_vale_ate_21_dias(dados):
+    """Era 3 dias até 01/01/2027; medido: com 21, o ponto da nota muda em 2,2%."""
     agora = time.time()
-    fc.gravar_livro_do_dia({"A": _lst(agora - 5 * DIA, encomendas=1), "Velho": _lst(agora - 5 * DIA)},
-                           agora - 5 * DIA)
+    fc.gravar_livro_do_dia({"A": _lst(agora - 22 * DIA, encomendas=1), "Velho": _lst(agora - 22 * DIA)},
+                           agora - 22 * DIA)
     fc.gravar_livro_do_dia({"A": _lst(agora - 2 * DIA, encomendas=222),
                             "Sem": _lst(agora - 2 * DIA, disponivel=False)}, agora - 2 * DIA)
-    # Buscado ontem, mas o dado da fonte tem 4 dias: não vale.
-    fc.gravar_livro_do_dia({"Parado": _lst(agora - DIA, ts=agora - 4 * DIA)}, agora - DIA)
+    # Buscado ontem, mas o dado da fonte tem 22 dias: não vale.
+    fc.gravar_livro_do_dia({"Parado": _lst(agora - DIA, ts=agora - 22 * DIA)}, agora - DIA)
     filas = fc.filas_guardadas(agora)
     assert set(filas) == {"A"} and filas["A"][1] == 222
 

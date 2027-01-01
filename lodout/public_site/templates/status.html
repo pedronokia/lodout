@@ -132,7 +132,7 @@
       <details class="item-gaveta" id="gaveta-historico-coletas">
         <summary class="item-gaveta-titulo">{{ tn('Última coleta', 'Últimas {n} coletas', ciclos|length) }}</summary>
         <div class="item-gaveta-corpo">
-          <p class="status-resumo">{{ t('Completa: {n}% dos itens ou mais com preço, encomendas e vendas do dia', n=coleta_minimo_pct) }}. {{ t('Parcial, abaixo disso, ou sem a fila de encomendas: a reserva pode ter completado itens') }}. {{ t('Sem preços novos: a coleta rodou, mas o site seguiu com os preços guardados') }}.</p>
+          <p class="status-resumo">{{ t('Completa: {n}% dos itens ou mais com o preço do dia e todos os dados da nota', n=coleta_minimo_pct) }}. {{ t('Parcial, abaixo disso, ou sem a fila de encomendas: a reserva pode ter completado itens') }}. {{ t('Sem preços novos: a coleta rodou, mas o site seguiu com os preços guardados') }}.</p>
           <p class="dica-rolagem-tabela dica-rolagem-tabela-status">{{ t('Deslize a tabela para ver mais colunas.') }}</p>
           <div class="tabela-wrap" role="region" tabindex="0" aria-label="{{ t('Tabela das últimas coletas de preços, com rolagem lateral') }}">
             <table role="grid" class="tabela-candidatos tabela-status">

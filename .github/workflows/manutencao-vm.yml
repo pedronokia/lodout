@@ -243,7 +243,6 @@ jobs:
             fi
             if [ "$ACAO" = "simular-sem-principal" ]; then
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
-              sudo pkill -f simular_sem_principal.py || true  # sobra de uma rodada cancelada
               printf '%s' "$SIM_B64" | sudo docker exec -i -u lodout "$W" sh -c 'rm -rf /tmp/sim_seg && mkdir /tmp/sim_seg && base64 -d | tar xz -C /tmp/sim_seg'
               sudo docker exec -u lodout "$W" nice -n 19 env PYTHONPATH=/app python /tmp/sim_seg/scripts/simular_sem_principal.py || E=$?
               sudo docker exec -u lodout "$W" rm -rf /tmp/sim_seg

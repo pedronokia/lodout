@@ -5,7 +5,7 @@ o item com o preço do dia da fonte do catálogo e a média de vendas de 7 dias.
 Esta fonte entra ANTES dela, se ligada: preço, maior encomenda e vendas de 24 h
 do dia, inclusive de itens que a do catálogo não traz (cápsulas, facas raras).
 O NÚMERO de encomendas e o de anúncios vêm item a item (30/12, `_encomendas`),
-do plano Dev para cima. No grátis não há cota para isso, e segue a última contagem guardada (até 72 h), nossa ou daqui.
+do plano Dev para cima. No grátis não há cota para isso, e segue a última contagem guardada (até 21 dias), nossa ou daqui.
 
 Fonte: Steam Data API, documentação e termos lidos em 29/12/2026
 (steamdataapi.com/docs): plano grátis com 20 consultas em lote por mês (10 por

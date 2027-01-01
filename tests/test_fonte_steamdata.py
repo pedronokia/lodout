@@ -151,9 +151,10 @@ def test_sem_a_fonte_do_catalogo_usa_a_ptax_guardada():
     assert fc.pagina_e_overview("A")[1]["lowest"] == 16.5
 
 
-def test_fila_de_mais_de_3_dias_nao_e_inventada():
+def test_fila_velha_demais_nao_e_inventada():
+    """01/01/2027: a contagem vale 21 dias (antes, 3); depois disso, nada."""
     agora = time.time()
-    fc.gravar_livro_do_dia({"A": _lst(agora - 4 * DIA)}, agora - 4 * DIA)
+    fc.gravar_livro_do_dia({"A": _lst(agora - 22 * DIA)}, agora - 22 * DIA)
     fc._CONTEXTO.update(ts=agora, cambio=5.0, listagens={})
     assert fc.completar_com_reserva({}, ["A"], agora, segunda={"A": _seg(agora)}) == 0
 
@@ -214,7 +215,7 @@ def test_gratis_para_na_cota_e_herda_a_contagem_anterior(ligada, monkeypatch):
     _rede(monkeypatch, [_obj(n, agora) for n in nomes])
     fd._gravar(fd._arq_precos(), {"ts": agora - DIA, "itens": {
         "D": {"encomendas": 700, "encomendas_ts": agora - DIA},
-        "E": {"encomendas": 700, "encomendas_ts": agora - 4 * DIA}}})
+        "E": {"encomendas": 700, "encomendas_ts": agora - 22 * DIA}}})
     vezes = _plano(monkeypatch, agora, cota=2)
     r = fd.precos(nomes, agora)
     assert len(vezes) == 3 and set(r) == set(nomes)
@@ -268,7 +269,7 @@ def test_parada_longa_usa_a_contagem_de_hoje_e_confere_o_preco():
                "Salto": _seg(agora, ask=31.0, bid=30.0, **hoje)}
     assert fc.completar_com_reserva({}, list(segunda), agora, segunda=segunda) == 1
     a = fc._CONTEXTO["listagens"]["A"]
-    assert a["encomendas"] == 900 and a["anuncios"] is None  # anúncios de 5 dias atrás não valem
+    assert a["encomendas"] == 900 and a["anuncios"] is None  # da última listagem só vale o preço, para conferir
 
 
 # ── Fonte principal (01/01/2027) ─────────────────────────────────────
@@ -280,10 +281,11 @@ def _inteiro(agora, **kw):
 
 
 @pytest.mark.parametrize("principal,contagem_de_hoje,esperado", [
-    (True, True, "ok"), (False, True, "parcial"), (True, False, "parcial")])
+    (True, True, "ok"), (False, True, "parcial"), (True, False, "ok")])
 def test_coleta_com_os_quatro_dados_do_dia_e_completa(
         ligada, monkeypatch, principal, contagem_de_hoje, esperado):
-    """Só os quatro dados do dia contam; com a contagem guardada segue parcial."""
+    """01/01/2027 (pedido do usuário: sem conserto todo dia): preço do dia e tudo o que
+    a nota usa. A contagem guardada de até 21 dias conta; sem nenhuma, não."""
     agora = time.time()
     monkeypatch.setenv("LODOUT_STEAMDATA_PRINCIPAL", "1" if principal else "0")
     fc.gravar_livro_do_dia({n: _lst(agora - DIA) for n in "AB"}, agora - DIA)
@@ -315,8 +317,9 @@ def test_coleta_com_os_quatro_dados_do_dia_e_completa(
     # Ranking: só a coleta completada pela reserva sai da média.
     assert len(fc.tempos_de_reserva(por_item=True)) == (0 if completa else 1)
     hoje = {n: l for n, (ts, l) in fc._livro_guardado(agora).items() if agora - ts < 3600}
-    assert set(hoje) == (set("AB") if completa else set())
-    if completa:  # o preço de venda do dia entra na série do teste para a frente
+    # A contagem de ontem não vira "de hoje" por ter sido regravada no livro.
+    assert set(hoje) == (set("AB") if completa and contagem_de_hoje else set())
+    if completa and contagem_de_hoje:  # o preço de venda do dia entra na série do teste para a frente
         assert hoje["A"]["encomendas"] == 900
         assert fc.series_diarias("2026-01-01")["A"][-1]["price_median"] == 3.3
 
