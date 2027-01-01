@@ -39,3 +39,11 @@ for n, c in cand[:24]:
     print("  ", n, "|", c, "| R$", round(it.get("preco") or 0, 2), "| anuncios", it.get("a_venda"), "| nota hoje", r.get("score"), "fonte", r.get("fonte"),
           "volume", r.get("volume"), "fila", bool(r.get("book")), "pontos", (r.get("data_quality") or {}).get("n"), "| vendas guardadas", h, "| segunda", n in seg, "| listagem", bool(L.get(n)))
 print("== CREDITOS restantes", f.creditos_restantes(), "parada", f.fonte_parada(), "| segunda", d.painel())
+if hasattr(worker, "_trocar_itens"):
+    print("== TROCA: worker no ar desde", time.strftime("%d/%m %Hh%M", time.gmtime(__import__("os").stat("/proc/1").st_ctime - 10800)))
+    base = worker.categorias_padrao()
+    a = {n for ns in base.values() for n in ns}
+    hoje = {n for ns in worker._trocar_itens(base, AG).values() for n in ns}
+    f.fonte_parada = lambda: None
+    volta = {n for ns in worker._trocar_itens(base, AG).values() for n in ns}
+    print("hoje: saem", len(a - hoje), "entram", len(hoje - a), "| com a fonte de volta: saem", len(a - volta), "entram", sorted(volta - a))
