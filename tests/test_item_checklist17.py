@@ -253,8 +253,8 @@ def test_rodape_explorar_sem_subcolunas(client):
     explorar = html.split('class="rodape-nav-grupo rodape-nav-explorar"', 1)[1].split("</div>", 1)[0]
     ferramentas = html.split('class="rodape-nav-grupo rodape-nav-ferramentas"', 1)[1].split("</div>", 1)[0]
     assert "rodape-nav-links" not in explorar
-    assert explorar.count("<a ") == 5
-    assert ferramentas.count("<a ") == 4
+    assert explorar.count("<a ") == 6  # 01/01/2027, ok do usuário: três links novos
+    assert ferramentas.count("<a ") == 6
 
 
 def test_novidades_quebra_endereco_longo():

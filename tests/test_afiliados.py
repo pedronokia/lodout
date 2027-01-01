@@ -188,7 +188,8 @@ def test_item_page_sem_parceiros_nao_renderiza_bloco(client, tmp_path, monkeypat
     resp = client.get("/item/AK-47%20%7C%20Redline%20%28Field-Tested%29")
     assert resp.status_code == 200
     body = resp.data.decode("utf-8")
-    assert "onde-comprar" not in body
+    # 01/01/2027: o rodapé leva a /onde-comprar-skins; aqui vale o bloco da página.
+    assert "onde-comprar" not in body.split("<main", 1)[1].split("</main>", 1)[0]
     assert "Outras lojas para pesquisar este item" not in body
 
 
