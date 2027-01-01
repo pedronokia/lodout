@@ -60,3 +60,4 @@ traria mais itens (créditos do mês incluídos) antes de mudar.
 
 | Dia | Veredito | Itens do dia | O que fez |
 |---|---|---|---|
+| 01/01 | PARCIAL (coleta das 13h24) | 212 de 279 | 60 itens ficaram com dado de 20 a 24 h, com o do dia disponível na segunda fonte. Conserto já no worker desde 15h13; a prova é a coleta de 02/01, ~13h29. |
