@@ -107,3 +107,11 @@ def test_publico_nao_cita_a_fonte():
     site = _paths.Path(__file__).resolve().parent.parent / "lodout" / "public_site"
     for arq in (*site.rglob("*.html"), site / "changelog.py", *site.glob("i18n*.py")):
         assert "apiskins" not in arq.read_text(encoding="utf-8").lower(), arq.name
+
+
+def test_producao_liga_e_leva_a_chave():
+    raiz = _paths.Path(__file__).resolve().parent.parent
+    assert "LODOUT_RESERVA_APISKINS=1" in (raiz / "docker-compose.oracle.yml").read_text(encoding="utf-8")
+    assert "LODOUT_APISKINS_KEY=${LODOUT_APISKINS_KEY:-}" in (raiz / "docker-compose.public-site.yml").read_text(encoding="utf-8")
+    deploy = (raiz / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+    assert 'LODOUT_APISKINS_KEY="${APISKINS_KEY:-}"' in deploy and ",APISKINS_KEY" in deploy

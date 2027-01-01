@@ -114,7 +114,7 @@ preço do dia. Não refaça estes testes:
 - **Lista de adesivos da fonte do catálogo: não serve.** Não traz nenhuma cápsula (amostra pública do repositório dela).
 - **SteamAnalyst grátis: não serve.** Só dá o preço calculado por eles, e não o da Steam; 100 itens por dia.
 - **SteamApis: fora.** Pedia cartão; o usuário foi orientado a apagar a conta.
-- **API Skins (`lodout/fonte_apiskins.py`): aprovada na medição, DESLIGADA à espera do ok do usuário.** Grátis, sem
+- **API Skins (`lodout/fonte_apiskins.py`): aprovada na medição e pelo usuário (01/01, "Ligar e publicar amanhã"): publicar em 02/01 depois da coleta.** Grátis, sem
   cartão, 100 consultas por 30 dias (12 gastas nos testes de 01/01). Tem 273 de 275 itens com anúncio e todos com a maior
   encomenda. Em 30 itens fora do catálogo: erro da nota 4,5 pontos contra 6,4 com o dado do dia anterior; erro do preço
   2,2% contra 5,8%. Nos que o catálogo cobre não ajuda (5,0 contra 5,3): por isso só recebe o que faltou (~4 consultas por

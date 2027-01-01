@@ -105,8 +105,8 @@ services:
       - LODOUT_FONTE_ABERTA=1
       # Último recurso, grátis: só o item que ninguém trouxe no dia (01/01/2027,
       # lodout/fonte_apiskins.py). Muda o preço e a nota desses itens nesses dias:
-      # ligar só com o ok do usuário, com [restart-worker].
-      - LODOUT_RESERVA_APISKINS=0
+      # LIGADA com o ok do usuário (01/01/2027). Desligar: 0, com [restart-worker].
+      - LODOUT_RESERVA_APISKINS=1
       # Igual ao web, sempre os dois juntos.
       - LODOUT_TOP_ESTAVEL=0
 
