@@ -413,6 +413,17 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   6 horas mesmo com a outra parada (`rapida`, item a item). Substitui a regra de 31/12 ("só a fonte principal").
   Com contagem de encomendas guardada, segue reserva e "parcial". Sem plano para a contagem (o grátis só dá preço e
   vendas), tudo volta sozinho ao de antes. Teto: 15 lotes por mês no grátis, 60 com plano.
+- **Coleta só com o que é grátis, sem conserto à mão (01/01, pedido do usuário: "de graça" e "de vez";
+  `lodout/fonte_aberta.py`, `LODOUT_FONTE_ABERTA=1`, `fonte_csmarket.inteiros`, `tests/test_fonte_aberta.py`).** Não
+  proponha plano pago de novo: ele recusou. A contagem de encomendas guardada vale 21 dias, e não mais 72 h: a nota só
+  a usa num corte grosso (encomendas ÷ anúncios acima de 5 ou abaixo de 0,2), e trocar a do dia pela antiga muda o
+  ponto em 0,5% dos casos com 3 dias, 1,2% com 14 e 2,2% com 21 (`manutencao-vm` -> `medir-contagem`). Quem renova:
+  a fonte principal, a Steam Data API (enquanto houver cota) e a OpenSkin (grátis, sem chave; contagem igual à nossa,
+  mas de 4 dias na metade dos itens: preço dela só com menos de 20 h). "Completa" agora = 90% com o preço do dia e todos
+  os dados da nota; a página do item diz de quando é a contagem. Substitui "contagem guardada segue parcial". Cota
+  grátis da Steam Data API: 18 lotes por mês, repartidos pelos dias (`_adiantada`). Simulado
+  (`simular-sem-principal`, só leitura): principal parada, sem plano e contagem de 14 dias = 273 de 276 itens
+  inteiros, 34 de 40 notas iguais. Limite: no dia sem lote, o catálogo só tem preço de 174 dos 276 (64%): parcial.
 - **Nota mais estável, DESLIGADA (24/12; `lodout/nota_estavel.py`, plano
   em `plans/pending/resiliencia-coleta.md`, Etapa 5).** Medido: a nota usa um
   histórico de vendas de até 7+ dias de atraso (erro médio de ~13 pontos em

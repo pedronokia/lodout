@@ -953,3 +953,17 @@ Runs 52965692997 e 52965889409; script `scripts/provas_coleta.py` (refaz a conta
   Preços relidos no dia: Steam Data API Dev US$ 10/mês (ou US$ 12 por 30 dias, sem renovação; `steamdataapi.com/pricing`);
   Steam API Hub "Market items" US$ 3,99/mês, pré-pago, mínimo US$ 5, sem assinatura (`steamapihub.com/en/pricing`),
   dado NUNCA testado por nós.
+
+## Etapa 10 — Só fontes grátis, em fila (01/01/2027, pedido do usuário)
+
+- Medido (run `medir-contagem`): OpenSkin com contagem de 286 dos 289 alvos, mediana 1,00 contra a do dia e o ponto da
+  nota igual em 273 de 273. Idade: mediana 99 h; 27 com menos de 24 h. Não cai junto com a principal desta vez (dado de
+  31/12 com a principal parada desde 28/12), ao contrário do que se via em 25/12.
+- Contagem antiga com os anúncios do dia, no livro de dezembro: muda o ponto em 0,2% (1 dia), 0,5% (3 e 7), 1,2% (14),
+  2,2% (21) e 1,9% (28 dias, só 268 pares).
+- A principal voltou em 01/01: 110 dos 276 com dado de menos de 24 h às 14h.
+- Simulação (run 53168330414): principal parada + segunda no grátis = 99%; sem a segunda = 64% (o catálogo do dia só
+  tem 174 dos 276), 12 de 30 notas a mais de 5 pontos, todas pelo spread.
+- Se a principal ficar parada o mês inteiro: ~18 dias completos e os outros parciais. Candidata grátis para esses dias:
+  API Skins (100 consultas por 30 dias, sem cartão, todos os itens numa consulta), que exige entrar com a Steam. Não
+  testada, e o dado da Steam vem "de um parceiro".
