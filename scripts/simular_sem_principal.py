@@ -65,7 +65,7 @@ def montar(base, ctx, segunda, ab, livro):
 
 
 # A nota é cara aqui (o histórico inteiro de cada item): só o Top 20 e 20 sorteados.
-from lodout.public_site import ranking  # noqa: E402
+from lodout import ranking  # noqa: E402
 _top = [i["name"] for i in (ranking.load_snapshots() or [{}])[-1].get("items", [])]
 amostra = [n for n in _top if n in alvos]
 n_top = len(amostra)

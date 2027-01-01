@@ -39,8 +39,8 @@ _logger = logging.getLogger(__name__)
 
 _API = "https://steamdataapi.com/api/v1"
 URL = _API + "/items/all"
-# O grátis dá 20 por mês; 5 ficam para o teste manual com a mesma chave.
-LIMITE_MES = 15
+# O grátis dá 20 por mês; 2 ficam de folga (eram 5 até 01/01/2027).
+LIMITE_MES = 18
 LIMITE_MES_PAGO = 60
 _REUSA_H = 12.0          # a nova tentativa do ciclo (1 h, 2 h, 4 h) não gasta outra
 _ESPERA_FALHA_H = 6.0
