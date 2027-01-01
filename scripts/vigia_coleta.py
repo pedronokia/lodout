@@ -129,10 +129,6 @@ def main() -> None:
                 "com_contagem_guardada": sum(bool(r.get("fila_guardada_ts")) for r in alvos)}
 
     _tentar("TECNICO", lambda: tecnico(
-        from lodout import fonte_apiskins as ap
-        _est = ap._ler()
-        print("TERCEIRA_FONTE", {"ligada": ap.ligado(), "consultas_em_30_dias": len(ap.usadas(_est, time.time())),
-                                 "limite": ap.LIMITE_30_DIAS, "itens": len(_est.get("itens") or {})})
         ciclos, [(agora - x["ts"]) / 3600 for x in fonte_csmarket._carregar_listagens().values()
                  if x.get("ts")], fonte_steamdata._ler(fonte_steamdata._arq_estado()), agora))
     def tentadas():
@@ -141,6 +137,13 @@ def main() -> None:
     _tentar("TENTATIVAS_48H", tentadas)
     _tentar("FONTE_PRINCIPAL", principal)
     _tentar("SEGUNDA_FONTE", lambda: fonte_steamdata.painel(agora))
+
+    def terceira():
+        from lodout import fonte_apiskins as ap
+        e = ap._ler()
+        return {"ligada": ap.ligado(), "consultas_em_30_dias": len(ap.usadas(e, agora)),
+                "limite": ap.LIMITE_30_DIAS, "itens": len(e.get("itens") or {})}
+    _tentar("TERCEIRA_FONTE", terceira)
     _tentar("PRECOS_QUE_DESTOAM", lambda: destoam(
         fonte_csmarket._carregar_listagens(),
         fonte_steamdata._ler(fonte_steamdata._arq_precos()).get("itens") or {}))
