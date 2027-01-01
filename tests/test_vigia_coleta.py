@@ -44,3 +44,6 @@ def test_script_roda_ate_o_fim_sem_dados(capsys):
 def test_o_workflow_chama_o_vigia():
     yml = (_RAIZ / ".github/workflows/manutencao-vm.yml").read_text(encoding="utf-8")
     assert "scripts/vigia_coleta.py" in yml and "vigia-coleta" in yml
+    # Sem baixar o repositório, o script vai vazio e o veredito some em silêncio.
+    passo = next(l for l in yml.splitlines() if "if: inputs.acao ==" in l and "simular-nota-estavel" in l)
+    assert "'vigia-coleta'" in passo
