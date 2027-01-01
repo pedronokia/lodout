@@ -26,7 +26,7 @@ from lodout import (
     gamedata, ranking, recommendations, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
-from lodout import _paths, cotacoes, expansao_skinstrack, fonte_aberta, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, fonte_steamdata, nota_estavel, precos_lojas, tentativas
+from lodout import _paths, cotacoes, expansao_skinstrack, fonte_aberta, fonte_apiskins, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, fonte_steamdata, nota_estavel, precos_lojas, tentativas
 
 # Fontes de fora da Steam (que barra a VM desde 28/11): nenhuma consulta à
 # Steam, ciclo diário, sem rodada rápida do Top 20.
@@ -561,6 +561,26 @@ def _fonte_aberta(ctx: "dict | None", ordem: "list[str]") -> "dict[str, dict]":
         return {}
 
 
+def _terceira_fonte(ordem: "list[str]") -> int:
+    """Depois das outras (01/01/2027: `fonte_apiskins`): só os itens que ninguém
+    trouxe no dia, e só se a coleta não fecharia completa. Devolve quantos completou."""
+    if not (ordem and fonte_apiskins.ligado() and fonte_csmarket.reserva_por_item_ligada()):
+        return 0
+    agora = time.time()
+    lst = fonte_csmarket._CONTEXTO.get("listagens") or {}
+    faltam = [n for n in ordem if not fonte_csmarket.listagem_fresca(
+        lst.get(n), agora, fonte_csmarket._RENOVA_H)]
+    if len(ordem) - len(faltam) >= scan_store.PARCIAL_FRACAO * len(ordem):
+        return 0
+    try:
+        achados = fonte_apiskins.precos(faltam, agora)
+        return (fonte_csmarket.completar_com_reserva({}, faltam, agora, segunda=achados)
+                if achados else 0)
+    except Exception:
+        _logger.warning("terceira fonte falhou", exc_info=True)
+        return 0
+
+
 def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
     """Um ciclo: checa os arquivos do jogo, escaneia, grava scan_store +
     ranking. Devolve os resultados."""
@@ -645,10 +665,12 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         # usuário. Muda a nota dos itens sem listagem fresca.
         segunda = _segunda_fonte(ctx_cm, ordem)
         abertas = _fonte_aberta(ctx_cm, ordem)
-        if (ctx_sk or segunda or abertas) and fonte_csmarket.reserva_por_item_ligada():
+        if ((ctx_sk or segunda or abertas or fonte_apiskins.ligado())
+                and fonte_csmarket.reserva_por_item_ligada()):
             try:
                 por_item = fonte_csmarket.completar_com_reserva(
                     ctx_sk or {}, ordem, segunda=segunda, abertas=abertas)
+                por_item += _terceira_fonte(ordem)
                 if por_item:
                     ctx_cm = dict(fonte_csmarket._CONTEXTO)
                 if por_item and fonte_steamdata.principal():
