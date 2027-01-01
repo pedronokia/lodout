@@ -20,6 +20,16 @@ for dia, nome, dados in con.execute("SELECT dia, nome, dados FROM livro"):
         dias[nome][dia] = dados.get("vendas_24h")
 nunca = sorted(n for n in fixos if not dias[n])
 print("== NUNCA VIERAM", len(nunca), nunca)
+# 01/01 (pedido do usuário: não puxar item sem anúncio): os que quase nunca vêm.
+feitos = sorted({dia for v in dias.values() for dia in v})
+alvos = {n for ns in worker._trocar_itens(worker._com_containers_novos(worker.categorias_padrao()), AG).values() for n in ns} | extras
+segs = (d._ler(d._arq_precos()) or {}).get("itens") or {}
+brutas = f._carregar_listagens()
+print("== DIAS COM DADO", len(feitos), feitos[0], feitos[-1])
+for n in sorted(alvos, key=lambda n: (max(dias[n], default=""), len(dias[n])))[:28]:
+    b = brutas.get(n) or {}
+    print("RARO", n, "| veio", len(dias[n]), "dias, ultimo", max(dias[n], default="nunca"), "| anuncios na ultima", b.get("anuncios"), "ask", b.get("ask"), "disp", b.get("disponivel"),
+          "| segunda", (segs.get(n) or {}).get("anuncios"), "| catalogo", (catalogo.item(n) or {}).get("a_venda"))
 cob = f.itens_cobertos()
 print("extras", len(extras), "sem preco ha 7 dias:", sorted(extras - cob))
 v = sorted((sum(x for x in dias[n].values() if x is not None) / max(1, sum(x is not None for x in dias[n].values())), n) for n in extras if dias[n])
