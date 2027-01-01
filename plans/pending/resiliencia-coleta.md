@@ -943,3 +943,13 @@ Runs 52965692997 e 52965889409; script `scripts/provas_coleta.py` (refaz a conta
   mediana 0,9 h, máximo 17,7 h; 3 pelo catálogo com contagem guardada), 2 mantidos, 0 com dado da principal. Reserva inteira evitada.
 - Sem a segunda fonte seriam 0 completados. A principal segue parada desde 28/12 19h15 (sonda de 12h57: nenhuma de 5 fresca).
 - Sem dado do dia da principal, não há com o que comparar: `steamdata-escala` e `exportar-listagens` não foram rodados.
+
+## Etapa 9 — Duas fontes principais (01/01/2027, pedido do usuário: "resolver a coleta"; pronto no branch)
+
+- Medido: 0 de 288 itens da principal em 30 e 31/12; 0 de 20 coletas completas. Em 31/12 a outra fonte trouxe 269 de
+  288 (93%) com os quatro dados do dia, e mesmo assim: coleta "parcial", fora do Ranking, Top 20 sem atualizar e nada
+  no livro. O código novo conserta os quatro (`LODOUT_STEAMDATA_PRINCIPAL`).
+- O que o código não resolve: o número de encomendas de graça. Busca refeita em 01/01: nenhuma fonte nova grátis.
+  Preços relidos no dia: Steam Data API Dev US$ 10/mês (ou US$ 12 por 30 dias, sem renovação; `steamdataapi.com/pricing`);
+  Steam API Hub "Market items" US$ 3,99/mês, pré-pago, mínimo US$ 5, sem assinatura (`steamapihub.com/en/pricing`),
+  dado NUNCA testado por nós.

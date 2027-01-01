@@ -21,5 +21,5 @@
 {%- if k and k.completados %}{{ tn('Esse {n} item completado não veio da fonte principal.', 'Esses {n} itens completados não vieram da fonte principal.', k.completados) }} {% endif -%}
 {%- if estado.resultado == "reserva" %}{{ t('Os preços vieram da reserva, e não da fonte principal.') }} {% endif -%}
 {%- if estado.recuperados %}{{ tn('Depois da coleta, {n} item ganhou preço novo.', 'Depois da coleta, {n} itens ganharam preço novo.', estado.recuperados) }} {% endif -%}
-{{ t('A coleta é completa quando {n}% dos itens ou mais têm dado do dia da fonte principal.', n=minimo) }}
+{{ t('A coleta é completa quando {n}% dos itens ou mais têm preço, encomendas e vendas do dia.', n=minimo) }}
 {%- endmacro %}

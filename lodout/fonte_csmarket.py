@@ -524,7 +524,8 @@ def _amostra_da_sonda(agora: float) -> "list[str]":
                 lst = json.loads(dados) or {}
             except ValueError:
                 continue
-            if tem_preco(lst):
+            # Só o que ELA trouxe: a amostra testa esta fonte.
+            if tem_preco(lst) and lst.get("origem") != "segunda":
                 anuncios[nome] = max(anuncios.get(nome, 0.0), _num(lst.get("anuncios")) or 0.0)
     finally:
         conn.close()
@@ -837,6 +838,28 @@ def do_dia(ctx: "dict | None", nomes, agora: "float | None" = None) -> int:
     return sum(1 for n in nomes if listagem_fresca(lst.get(n), agora, _RENOVA_H))
 
 
+def recomecar_listagens(nomes) -> None:
+    """Tira os `nomes` do contexto: a rodada do Top 20 quer o dado de agora, e
+    o da coleta da manhã, ainda fresco, não seria trocado."""
+    listagens = dict(_CONTEXTO.get("listagens") or {})
+    for n in nomes:
+        listagens.pop(n, None)
+    _CONTEXTO["listagens"] = listagens
+
+
+def inteiros_da_segunda(ctx: "dict | None", nomes,
+                        agora: "float | None" = None) -> "dict[str, dict]":
+    """{nome: listagem} com preço, anúncios, encomendas e vendas do dia vindos da
+    segunda fonte, todos de menos de `_RENOVA_H` horas (01/01/2027): contam
+    como dado do dia quando ela é principal. Contagem guardada não conta."""
+    agora = time.time() if agora is None else agora
+    lst = (ctx or {}).get("listagens") or {}
+    return {n: lst[n] for n in nomes
+            if (lst.get(n) or {}).get("origem") == "segunda"
+            and not lst[n].get("fila_guardada_ts") and lst[n].get("anuncios")
+            and listagem_fresca(lst[n], agora, _RENOVA_H)}
+
+
 def dado_mais_novo(ctx: "dict | None") -> "float | None":
     """Hora (da fonte) do dado mais recente entre as listagens do ciclo."""
     tss = [float(l["ts"]) for l in ((ctx or {}).get("listagens") or {}).values()
@@ -1044,7 +1067,8 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
                 "vendas_24h": (s["vendas_24h"] if s["vendas_24h"] is not None
                                else None if media is None else int(round(media))),
                 "vendas_do_dia": s["vendas_24h"] is not None,
-                "mediana": None, "busca_ts": agora, "ts": s["ts"],
+                "mediana": s.get("mediana"), "busca_ts": agora, "ts": s["ts"],
+                "origem": "segunda",
                 # Os quatro dados são de hoje: não há fila guardada a avisar.
                 **({} if s["vendas_24h"] is not None and agora - fila[0] < _UTIL_H * 3600
                    and s.get("encomendas") else {"fila_guardada_ts": fila[0]})}

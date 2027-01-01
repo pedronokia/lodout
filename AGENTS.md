@@ -406,6 +406,13 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   completa 213, contra 133 sem ela. De 17 a 20/12, com a nossa fonte parada, ela tinha
   dado novo todos os dias. Medir: `manutencao-vm` -> `simular-segunda-fonte` (só leitura,
   gasta 1 consulta). Painel: `/admin/saude` -> `cobertura` -> `segunda_fonte`.
+- **Duas fontes principais (01/01, pedido do usuário: "resolver a coleta"; `fonte_steamdata.principal`,
+  `LODOUT_STEAMDATA_PRINCIPAL=1`, `tests/test_fonte_steamdata.py`).** O item com os QUATRO dados do dia da Steam
+  Data API (preço, anúncios, encomendas e vendas) conta como dado do dia: a coleta fecha "completa", a foto entra
+  na média do Ranking e na régua normal, o livro diário o guarda (`origem: "segunda"`) e o Top 20 atualiza de 6 em
+  6 horas mesmo com a outra parada (`rapida`, item a item). Substitui a regra de 31/12 ("só a fonte principal").
+  Com contagem de encomendas guardada, segue reserva e "parcial". Sem plano para a contagem (o grátis só dá preço e
+  vendas), tudo volta sozinho ao de antes. Teto: 15 lotes por mês no grátis, 60 com plano.
 - **Nota mais estável, DESLIGADA (24/12; `lodout/nota_estavel.py`, plano
   em `plans/pending/resiliencia-coleta.md`, Etapa 5).** Medido: a nota usa um
   histórico de vendas de até 7+ dias de atraso (erro médio de ~13 pontos em

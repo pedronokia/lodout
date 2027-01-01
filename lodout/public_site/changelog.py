@@ -17,6 +17,7 @@ ENTRADAS = [
             "Conta: a venda sugerida agora mostra dois valores: um para vender logo e outro, um pouco maior, para quem prefere esperar.",
             "Acabamento em todo o site: botões que respondem ao apertar, links mais fáceis de tocar no celular e colunas alinhadas.",
             "As páginas não pulam mais quando a letra do site termina de carregar.",
+            "Coleta mais firme: quando uma fonte de dados para, outra assume com preço, encomendas e vendas do dia, e o Top 20 segue atualizando ao longo do dia.",
         ],
         "itens_en": [
             "New page: Where to sell skins. Type a price and see what you keep at each store after fees, and how long the money takes.",
@@ -24,6 +25,7 @@ ENTRADAS = [
             "Account: the suggested sale now shows two prices: one to sell soon and another, slightly higher, if you would rather wait.",
             "Finishing touches across the site: buttons that respond when pressed, links that are easier to tap on phones and aligned columns.",
             "Pages no longer jump when the site font finishes loading.",
+            "Sturdier data collection: when one data source stops, another takes over with same-day prices, buy orders and sales, and the Top 20 keeps updating during the day.",
         ],
     },
     {

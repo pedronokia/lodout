@@ -252,7 +252,8 @@ def test_estado_unico_na_coleta_completada_pela_reserva(dados):
     assert "Última coleta agora há pouco · parcial" in st and "Parcial</span>" in st
     assert "0 de 1 coletas completas" in st
     conta = "0 de 288 com dado novo · 273 completados pela reserva · 1 com o preço de antes · 14 sem preço"
-    regra = "A coleta é completa quando 90% dos itens ou mais têm dado do dia da fonte principal."
+    # 01/01/2027: vale o dado do dia completo, venha de qual das duas fontes vier.
+    regra = "A coleta é completa quando 90% dos itens ou mais têm preço, encomendas e vendas do dia."
     for url, html in pag.items():
         assert " · completa" not in html, url
         assert conta in html and regra in html, url

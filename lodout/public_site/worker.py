@@ -632,6 +632,12 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
                     ctx_sk or {}, ordem, **({"segunda": segunda} if segunda else {}))
                 if por_item:
                     ctx_cm = dict(fonte_csmarket._CONTEXTO)
+                if por_item and fonte_steamdata.principal():
+                    # Os quatro dados do dia: coleta de verdade, não reserva.
+                    inteiros = fonte_csmarket.inteiros_da_segunda(ctx_cm, ordem)
+                    fonte_csmarket.gravar_livro_do_dia(inteiros)
+                    do_dia += len(inteiros)
+                    por_item -= len(inteiros)
             except Exception:
                 _logger.warning("reserva por item falhou", exc_info=True)
         uteis = fonte_csmarket.uteis_no_ciclo(ctx_cm, ordem)
@@ -1215,14 +1221,23 @@ def rodada_top() -> "list[dict]":
         # espera a coleta diária achar dado fresco em vez de gastar crédito
         # e registrar uma rodada vazia a cada 6 h.
         if fonte_csmarket.fonte_parada():
-            _logger.info("Rodada rápida: fonte principal parada; pulando")
-            return []
-        if not fonte_csmarket.preparar(
+            # 01/01/2027: a outra fonte atualiza o Top 20, se trouxer os quatro dados.
+            segunda = fonte_steamdata.rapida(nomes)
+            if len(segunda) < len(nomes) / 2:
+                _logger.info("Rodada rápida: fonte principal parada; pulando")
+                return []
+            fonte_csmarket.recomecar_listagens(nomes)
+            fonte_csmarket.completar_com_reserva({}, nomes, segunda=segunda)
+            inteiros = fonte_csmarket.inteiros_da_segunda(fonte_csmarket._CONTEXTO, nomes)
+            if not inteiros:
+                return []
+            fonte_csmarket.gravar_livro_do_dia(inteiros)
+        elif not fonte_csmarket.preparar(
                 nomes, renovar_h=_TOP_CSMARKET_RENOVA_H,
                 com_historico=False, registrar_em="ultima_rodada_top"):
             _logger.info("Rodada rápida: CSMarketAPI sem dado recente")
             return []
-        if fonte_csmarket.fonte_parada():
+        elif fonte_csmarket.fonte_parada():
             _logger.info("Rodada rápida: a sondagem achou a fonte parada; pulando")
             return []
         fonte_rapida = "csmarket"

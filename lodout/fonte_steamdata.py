@@ -41,6 +41,7 @@ _API = "https://steamdataapi.com/api/v1"
 URL = _API + "/items/all"
 # O grátis dá 20 por mês; 5 ficam para o teste manual com a mesma chave.
 LIMITE_MES = 15
+LIMITE_MES_PAGO = 60
 _REUSA_H = 12.0          # a nova tentativa do ciclo (1 h, 2 h, 4 h) não gasta outra
 _ESPERA_FALHA_H = 6.0
 _UTIL_H = 24.0           # a mesma régua de `fonte_csmarket._UTIL_H`
@@ -53,6 +54,23 @@ _FILA_GUARDADA_H = 72.0  # a mesma validade de `fonte_csmarket._FILA_GUARDADA_H`
 
 def ligado() -> bool:
     return str(ambiente("RESERVA_STEAMDATA", "0")).strip() == "1" and bool(_chave())
+
+
+def principal() -> bool:
+    """Conta como fonte principal (01/01/2027, `LODOUT_STEAMDATA_PRINCIPAL=1`):
+    o item com os QUATRO dados do dia vale como dado do dia, e não como
+    completado pela reserva. A conta da nota não muda."""
+    return ligado() and str(ambiente("STEAMDATA_PRINCIPAL", "0")).strip() == "1"
+
+
+def _tem_contagem(estado: dict) -> bool:
+    """A última leitura trouxe as encomendas até o fim: há plano para isso."""
+    return str(estado.get("encomendas") or "").endswith(", ok")
+
+
+def _teto(estado: dict) -> int:
+    """O plano pago dá 9.000 lotes por mês: 15 deixaria metade do mês sem."""
+    return LIMITE_MES_PAGO if _tem_contagem(estado) else LIMITE_MES
 
 
 def _chave() -> str:
@@ -156,7 +174,8 @@ def _resumo(obj: dict) -> "dict | None":
         return None
     v = obj.get("sold24h")
     vendas = int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0 else None
-    return {"ask": ask, "bid": bid, "vendas_24h": vendas, "ts": ts}
+    return {"ask": ask, "bid": bid, "vendas_24h": vendas, "ts": ts,
+            "mediana": _usd(p.get("median"))}
 
 
 def _inteiro(v) -> "int | None":
@@ -164,11 +183,13 @@ def _inteiro(v) -> "int | None":
     return int(v) if ok else None
 
 
-def _encomendas(nomes: "list[str]") -> "tuple[dict[str, dict], str]":
+def _encomendas(nomes: "list[str]",
+                completos: "dict[str, dict] | None" = None) -> "tuple[dict[str, dict], str]":
     """({nome: {encomendas, encomendas_ts, anuncios}}, como veio), um item por
     vez. Para no primeiro "sem cota": o grátis só dá 2 consultas por minuto.
     O lote `/buy-orders` (Scale) traz a mesma contagem (242 de 242 em 30/12),
-    mas sem os anúncios; por isso não é usado."""
+    mas sem os anúncios; por isso não é usado. `completos` recebe também o
+    preço e as vendas da mesma resposta."""
     out: "dict[str, dict]" = {}
     falhas, fim = 0, time.monotonic() + _PRAZO_S
     for nome in nomes:
@@ -182,6 +203,10 @@ def _encomendas(nomes: "list[str]") -> "tuple[dict[str, dict], str]":
         if n and ts:
             out[nome] = {"encomendas": n, "encomendas_ts": ts,
                          "anuncios": _inteiro(v.get("offerVolume"))}
+            r = (_resumo({**corpo, "sold24h": v.get("sold24h")})
+                 if completos is not None else None)
+            if r:
+                completos[nome] = {**r, **out[nome]}
         time.sleep(max(0.0, _PAUSA_ITEM_S - (time.monotonic() - inicio)))
     return out, "ok"
 
@@ -258,8 +283,8 @@ def precos(nomes: "Iterable[str]", agora: "float | None" = None) -> "dict[str, d
     guardado, estado = _ler(_arq_precos()), _ler(_arq_estado())
     itens = guardado.get("itens") if 0 <= agora - float(guardado.get("ts") or 0) < _REUSA_H * 3600 else None
     if not isinstance(itens, dict):
-        if chamadas_no_mes(estado, agora) >= LIMITE_MES:
-            _logger.warning("Segunda fonte da reserva: teto do mês (%d)", LIMITE_MES)
+        if chamadas_no_mes(estado, agora) >= _teto(estado):
+            _logger.warning("Segunda fonte da reserva: teto do mês (%d)", _teto(estado))
             return {}
         if agora - float(estado.get("ultima_tentativa") or 0) < _ESPERA_FALHA_H * 3600:
             return {}
@@ -268,9 +293,20 @@ def precos(nomes: "Iterable[str]", agora: "float | None" = None) -> "dict[str, d
             and -3600 < agora - float(i.get("ts") or 0) < _UTIL_H * 3600}
 
 
+def rapida(nomes: "list[str]") -> "dict[str, dict]":
+    """Os quatro dados de poucos itens, um a um, para a rodada do Top 20 com a
+    outra fonte parada (01/01/2027). Não gasta lote nem mexe no que a coleta
+    guardou. Vazio sem plano para a contagem: o grátis só dá 20 por mês."""
+    if not principal() or not _tem_contagem(_ler(_arq_estado())):
+        return {}
+    out: "dict[str, dict]" = {}
+    _encomendas(nomes, out)
+    return out
+
+
 def painel(agora: "float | None" = None) -> dict:
     """Para o /admin/saude: uso do mês e última tentativa (sem a chave)."""
     agora = time.time() if agora is None else agora
     e = _ler(_arq_estado())
-    return {"chamadas_no_mes": chamadas_no_mes(e, agora), "teto_do_mes": LIMITE_MES,
+    return {"chamadas_no_mes": chamadas_no_mes(e, agora), "teto_do_mes": _teto(e), "principal": principal(),
             **{k: e.get(k) for k in ("ultima_tentativa", "ultimo_ok", "itens", "encomendas", "motivo")}}

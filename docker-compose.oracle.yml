@@ -97,6 +97,10 @@ services:
       # usuário: muda a nota desses itens nesses dias. Desligar: trocar para 0
       # e fazer deploy com [restart-worker].
       - LODOUT_RESERVA_STEAMDATA=1
+      # 01/01/2027: o item com os quatro dados do dia dela conta como coletado
+      # (coleta completa, Ranking e Top 20 de 6 em 6 horas). Sem plano para a
+      # contagem de encomendas, volta sozinho a ser só reserva.
+      - LODOUT_STEAMDATA_PRINCIPAL=1
       # Igual ao web, sempre os dois juntos.
       - LODOUT_TOP_ESTAVEL=0
 

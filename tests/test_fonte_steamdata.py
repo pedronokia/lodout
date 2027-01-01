@@ -6,7 +6,7 @@ import time
 import httpx
 import pytest
 
-from lodout import _paths, fonte_csmarket as fc, fonte_steamdata as fd, scan_engine
+from lodout import _paths, fonte_csmarket as fc, fonte_steamdata as fd, scan_engine, scan_store
 from lodout.public_site import server, worker
 
 DIA = 86400
@@ -266,3 +266,96 @@ def test_parada_longa_usa_a_contagem_de_hoje_e_confere_o_preco():
     assert fc.completar_com_reserva({}, list(segunda), agora, segunda=segunda) == 1
     a = fc._CONTEXTO["listagens"]["A"]
     assert a["encomendas"] == 900 and a["anuncios"] is None  # anúncios de 5 dias atrás não valem
+
+
+# ── Fonte principal (01/01/2027) ─────────────────────────────────────
+
+
+def _inteiro(agora, **kw):
+    return _seg(agora, **{"encomendas": 900, "encomendas_ts": agora - 600, "anuncios": 70,
+                          "mediana": 3.3, **kw})
+
+
+@pytest.mark.parametrize("principal,contagem_de_hoje,esperado", [
+    (True, True, "ok"), (False, True, "parcial"), (True, False, "parcial")])
+def test_coleta_com_os_quatro_dados_do_dia_e_completa(
+        ligada, monkeypatch, principal, contagem_de_hoje, esperado):
+    """Só os quatro dados do dia contam; com a contagem guardada segue parcial."""
+    agora = time.time()
+    monkeypatch.setenv("LODOUT_STEAMDATA_PRINCIPAL", "1" if principal else "0")
+    fc.gravar_livro_do_dia({n: _lst(agora - DIA) for n in "AB"}, agora - DIA)
+
+    def preparar(nomes, *a, **k):
+        fc._CONTEXTO.update(ts=agora, cambio=5.0, listagens={})
+        return dict(fc._CONTEXTO)
+    velha = {} if contagem_de_hoje else {"encomendas": None, "encomendas_ts": None}
+    monkeypatch.setattr(worker, "_fonte_do_ciclo", lambda h: ("csmarket", None))
+    monkeypatch.setattr(worker.fonte_skinstrack, "_chave", lambda: "")
+    monkeypatch.setattr(fc, "preparar", preparar)
+    monkeypatch.setattr(fd, "precos", lambda nomes: {n: _inteiro(agora, **velha) for n in nomes})
+    for nada in ("_cotacoes", "_catalogo_csgotrader", "_verificar_arquivos_do_jogo"):
+        monkeypatch.setattr(worker, nada, lambda *a: None)
+    monkeypatch.setattr(worker, "_precos_lojas", lambda o: None)
+    monkeypatch.setattr(worker, "_com_containers_novos", lambda c: c)
+    monkeypatch.setattr(worker.steam_news, "atualizar_noticias", lambda: "")
+    monkeypatch.setattr(worker.scan_engine, "run_full_scan", lambda c, **k: [
+        {"name": n, "score": 70, "fonte": k["fonte"]} for n in "AB"])
+    worker.run_once({"Rifles": ["A", "B"]})
+    ciclo = scan_store.load_historico_ciclos()[-1]
+    assert scan_store.resultado_do_ciclo(ciclo) == esperado
+    contas = scan_store.contas_do_ciclo(ciclo)
+    completa = esperado == "ok"
+    assert (contas["novos"], contas["completados"]) == ((2, 0) if completa else (0, 2))
+    # Ranking: só a coleta completada pela reserva sai da média.
+    assert len(fc.tempos_de_reserva(por_item=True)) == (0 if completa else 1)
+    hoje = {n: l for n, (ts, l) in fc._livro_guardado(agora).items() if agora - ts < 3600}
+    assert set(hoje) == (set("AB") if completa else set())
+    if completa:  # o preço de venda do dia entra na série do teste para a frente
+        assert hoje["A"]["encomendas"] == 900
+        assert fc.series_diarias("2026-01-01")["A"][-1]["price_median"] == 3.3
+
+
+def test_amostra_da_sonda_ignora_o_que_veio_da_outra_fonte():
+    agora = time.time()
+    fc.gravar_livro_do_dia({"Dela": _lst(agora), "Outra": _lst(agora, origem="segunda", anuncios=9999)}, agora)
+    assert fc._amostra_da_sonda(agora) == ["Dela"]
+
+
+def test_teto_do_mes_acompanha_o_plano(ligada):
+    agora = time.time()
+    estado = {"mes": fd._mes(agora), "chamadas": 20}
+    fd._gravar(fd._arq_estado(), {**estado, "encomendas": "276 de 276, ok"})
+    assert fd.painel(agora)["teto_do_mes"] == fd.LIMITE_MES_PAGO
+    fd._gravar(fd._arq_estado(), {**estado, "encomendas": "2 de 276, parou (HTTP 429)"})
+    assert fd.painel(agora)["teto_do_mes"] == fd.LIMITE_MES and fd.precos(["A"], agora) == {}
+
+
+@pytest.mark.parametrize("plano,cota,atualiza", [(True, 99, True), (True, 1, False), (False, 99, False)])
+def test_top20_atualiza_pela_outra_fonte(ligada, monkeypatch, plano, cota, atualiza):
+    agora, nomes = time.time(), ["A", "B", "C"]
+    monkeypatch.setenv("LODOUT_STEAMDATA_PRINCIPAL", "1")
+    monkeypatch.setenv("LODOUT_FONTE_PRECOS", "csmarket")
+    monkeypatch.setenv("LODOUT_CSMARKET_KEY", "x")
+    fd._gravar(fd._arq_estado(), {"encomendas": "3 de 3, ok" if plano else "2 de 3, parou (HTTP 429)"})
+    fc._gravar_json(fc._arq_estado(), {"fonte_parada": {"desde": 1.0}})
+    fc.gravar_livro_do_dia({n: _lst(agora - DIA) for n in nomes}, agora - DIA)
+    # O dado da manhã ainda é fresco e precisa ser trocado pelo de agora.
+    fc._CONTEXTO.update(ts=agora, cambio=5.0, listagens={n: _lst(agora - 6 * 3600) for n in nomes})
+    vezes = []
+
+    def pedir(caminho, params):
+        vezes.append(caminho)
+        if len(vezes) > cota:
+            return 429, {}
+        return 200, {"prices": {"latest": 400, "buyorder": 380, "median": 390},
+                     "priceUpdatedAt": _iso(agora - 600),
+                     "volume": {"sold24h": 5, "offerVolume": 77, "buyorderVolume": 2000}}
+    monkeypatch.setattr(fd, "_pedir", pedir)
+    monkeypatch.setattr(fd.time, "sleep", lambda s: None)
+    monkeypatch.setattr(worker.ranking, "load_snapshots", lambda: [{"items": [{"name": n} for n in nomes]}])
+    scan_store.save_last_scan("x", [{"name": n, "score": 1, "price": 15.0, "category": "Rifles"} for n in nomes])
+    novos = worker.rodada_top()
+    assert bool(novos) == atualiza and bool(vezes) == plano
+    if atualiza:
+        assert {r["price"] for r in novos} == {20.0}  # 4 dólares x 5
+        assert {r["price"] for r in scan_store.load_last_scan()["results"]} == {20.0}
