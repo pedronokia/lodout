@@ -944,7 +944,7 @@ Runs 52965692997 e 52965889409; script `scripts/provas_coleta.py` (refaz a conta
 - Sem a segunda fonte seriam 0 completados. A principal segue parada desde 28/12 19h15 (sonda de 12h57: nenhuma de 5 fresca).
 - Sem dado do dia da principal, não há com o que comparar: `steamdata-escala` e `exportar-listagens` não foram rodados.
 
-## Etapa 9 — Duas fontes principais (01/01/2027, pedido do usuário: "resolver a coleta"; pronto no branch)
+## Etapa 9 — Duas fontes principais (01/01/2027, pedido do usuário: "resolver a coleta"; publicada no dia)
 
 - Medido: 0 de 288 itens da principal em 30 e 31/12; 0 de 20 coletas completas. Em 31/12 a outra fonte trouxe 269 de
   288 (93%) com os quatro dados do dia, e mesmo assim: coleta "parcial", fora do Ranking, Top 20 sem atualizar e nada
