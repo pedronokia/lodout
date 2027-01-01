@@ -653,6 +653,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   esperar", com o típico de 30 dias, se estiver acima do de hoje. `False` ali inclui o que
   não sabemos: não escreva "não cai mais". Fontes em
   `plans/pending/venda-item-de-drop.md`.
+- **Venda sugerida com dois valores (01/01, pedido do usuário: "é o mesmo valor do último preço, pô";
+  `encomenda._para_esperar_mais`, `tests/test_venda_sugerida.py`).** Quando a sugestão é o próprio preço de hoje, ela
+  diz "Para vender logo" e vem um segundo, 5% acima, em "Se preferir esperar". Medido (`manutencao-vm` ->
+  `medir-venda`, só leitura): cerca de metade vendeu em 30 dias; caixa do drop semanal, só 1 em 4, e por isso ela só
+  ganha o segundo valor 10% ou mais acima do típico. Na média, esperar não rendeu mais: não prometa.
 - **Preço de outro dia e centavos na conta (30/12, print do usuário;
   `portfolio.recebe`, `account._preco_antigo`, `tests/test_portfolio.py`).** A conta usa a
   hora do preço do ITEM (`coletado_em`), e não a da coleta; preço de outro dia: o painel diz

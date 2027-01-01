@@ -252,3 +252,36 @@ def test_painel_com_preco_antigo_e_lucro_igual_ao_texto(client, monkeypatch):  #
     assert "R$ 1,29" in texto and "Último preço que temos." in texto and "hoje" not in texto
     pagina = client.get("/conta").get_data(as_text=True)
     assert 'data-preco-antigo="1"' in pagina and 'data-antigo="Último preço"' in pagina
+
+
+# 01/01 (usuário): a sugestão repetia o último preço, sem dizer mais nada.
+def test_no_preco_de_hoje_vem_um_segundo_valor_para_quem_espera():
+    for pago in (None, 0.0, 5.0):
+        s = _v(12.0, [10.0] * 20, pago)
+        assert s["valor"] == 12.0 and s["esperar"]["copiar"] == "12,60"
+        assert encomenda.explicacao_venda(s).startswith("Para vender logo, pelo preço de hoje.")
+        assert "cerca de metade vendeu em 30 dias" in encomenda.explicacao_esperar(s)
+    assert encomenda.explicacao_venda(s, antigo=True).startswith("Para vender logo, pelo último preço.")
+
+
+def test_caixa_do_drop_so_pede_mais_se_estiver_em_alta():
+    """O print do usuário: R$ 1,08 com típico de R$ 0,91."""
+    s = encomenda.sugestao_venda(1.08, [0.91] * 20, 0.0, cai_no_drop=True)
+    assert s["valor"] == 1.08 and s["esperar"]["copiar"] == "1,14"
+    assert portfolio.recebe(1.14) > portfolio.recebe(1.08)
+    assert encomenda.sugestao_venda(0.95, [0.91] * 20, 0.0, cai_no_drop=True)["esperar"] is None
+
+
+def test_segundo_valor_nao_aparece_quando_a_sugestao_ja_esta_acima():
+    assert _v(8.0, [10.0] * 20)["esperar"] is None  # já sugere o típico
+    assert _v(8.0, [10.0] * 19 + [12.0], 10.0)["esperar"] is None  # já sugere o empate
+
+
+def test_segundo_valor_em_ingles():
+    token = i18n.usar_idioma("en")
+    try:
+        s = _v(12.0, [10.0] * 20)
+        texto = encomenda.explicacao_venda(s) + encomenda.explicacao_esperar(s)
+    finally:
+        i18n.voltar_idioma(token)
+    assert "To sell soon" in texto and "about half sold" in texto

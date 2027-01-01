@@ -178,6 +178,26 @@ def explicacao(s: dict) -> "list[str]":
 _MAX_ANUNCIO_USD = 1800   # teto do anúncio na Steam (mesma FAQ, lida em 28/12)
 
 
+# Pedir um pouco acima do preço de hoje (01/01, `_para_esperar_mais`).
+_PEDE_A_MAIS = 1.05
+_DROP_EM_ALTA = 1.10
+
+
+def _para_esperar_mais(preco: float, mediana: float, cai_no_drop: bool) -> "float | None":
+    """O segundo valor quando a venda sugerida é o próprio preço de hoje (01/01,
+    usuário: "a venda sugerida é o mesmo valor do último preço"): 5% a mais.
+
+    Medido com as vendas diárias (`scripts/medir_venda.py`, último ano): pelo
+    preço de hoje saiu em 7 dias em 67 a 83% das vezes; com 5% a mais, saiu em 30
+    dias em 46 a 55% (skins) e 40 a 53% (caixas). Acima disso cai rápido (15% a
+    mais: 14 a 34%). Caixa que ainda cai no drop: 25 a 28%, e por isso só recebe
+    o segundo valor quando está 10% ou mais acima do típico (54 a 72%, poucos
+    casos). Na média, esperar não rendeu mais que vender logo: é uma escolha."""
+    if cai_no_drop and preco < mediana * _DROP_EM_ALTA:
+        return None
+    return math.ceil(preco * _PEDE_A_MAIS * 100 - 1e-6) / 100
+
+
 def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
                    pago: "float | None" = None, cai_no_drop: bool = False) -> "dict | None":
     """Por quanto anunciar um item da conta (28/12, pedido do usuário: "assim
@@ -233,6 +253,12 @@ def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
         esperar = {"valor": mediana, "valor_fmt": fmt.reais(mediana),
                    "copiar": f"{mediana:.2f}".replace(".", ","),
                    "recebe_fmt": fmt.reais(portfolio.recebe(mediana))}
+    no_preco = mediana is not None and abs(valor - round(preco, 2)) < 0.005 and motivo != "empate"
+    mais = _para_esperar_mais(preco, mediana, cai_no_drop) if no_preco and not esperar else None
+    if mais and mais > valor and not (teto and mais > teto):
+        esperar = {"valor": mais, "valor_fmt": fmt.reais(mais),
+                   "copiar": f"{mais:.2f}".replace(".", ","),
+                   "recebe_fmt": fmt.reais(portfolio.recebe(mais)), "a_mais": True}
     return {
         "valor": valor,
         "valor_fmt": fmt.reais(valor),
@@ -262,6 +288,9 @@ def explicacao_venda(s: dict, antigo: bool = False) -> str:
         "empate": i18n.t("Cobre o que você pagou e a taxa."),
         "gratis": i18n.t("Último preço que temos.") if antigo else i18n.t("Preço de hoje."),
     }[s["motivo"]], i18n.t("Você recebe {recebe}.", recebe=v(s["recebe_fmt"]))]
+    if (s["esperar"] or {}).get("a_mais"):
+        frases[0] = (i18n.t("Para vender logo, pelo último preço.") if antigo else
+                     i18n.t("Para vender logo, pelo preço de hoje."))
     if s["motivo"] == "gratis" and s["tipico_fmt"] and not s["esperar"]:
         frases.append(i18n.t("Típico de 30 dias: {tipico}.", tipico=v(s["tipico_fmt"])))
     if s["perda_fmt"]:
@@ -276,6 +305,10 @@ def explicacao_venda(s: dict, antigo: bool = False) -> str:
 
 
 def explicacao_esperar(s: dict) -> str:
-    """O outro preço do item de graça fora do drop: o típico de 30 dias."""
+    """O outro preço: o típico de 30 dias (item de graça fora do drop) ou 5%
+    acima do de hoje (`_para_esperar_mais`)."""
+    if s["esperar"].get("a_mais"):
+        return i18n.t("Você recebe {recebe}. Em casos assim, cerca de metade vendeu em 30 dias.",
+                      recebe=s["esperar"]["recebe_fmt"].replace(" ", "\u00a0"))
     return i18n.t("Você recebe {recebe}. Pode demorar ou não vender.",
                   recebe=s["esperar"]["recebe_fmt"].replace(" ", "\u00a0"))
