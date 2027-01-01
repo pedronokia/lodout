@@ -65,9 +65,9 @@
     </header>
 
     <form class="vender-form" method="get" action="{{ url_for('float_page') }}" role="search">
-      <label for="float-busca">{{ t('Nome da skin ou número do float') }}</label>
+      <label id="float-rotulo" for="float-busca">{{ t('Nome da skin ou número do float') }}</label>
       <div class="vender-form-linha">
-        <input id="float-busca" class="calc-input" name="q" type="text" autocomplete="off" maxlength="60" placeholder="{{ t('Ex.: AWP Asiimov ou 0,18') }}" value="{{ busca }}">
+        <input id="float-busca" aria-labelledby="float-rotulo" class="calc-input" name="q" type="text" autocomplete="off" maxlength="60" placeholder="{{ t('Ex.: AWP Asiimov ou 0,18') }}" value="{{ busca }}">
         <button class="botao-primario" type="submit">{{ t('Ver float') }}</button>
       </div>
     </form>
