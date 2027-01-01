@@ -1,5 +1,7 @@
 # O agente da divulgação
 
+**PAUSADO em 01/01/2027, a pedido do usuário: "A gente não vai divulgar ainda." O agendamento está desligado.**
+
 Pedido do usuário em 01/01/2027: "Montar a divulgação". Motivo: o site tinha 3 pessoas de verdade no dia e 7 em
 dezembro; conserto não traz visita.
 

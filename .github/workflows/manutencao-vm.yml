@@ -239,7 +239,7 @@ jobs:
               printf '%s' "$SIM_B64" | base64 -d | sudo docker exec -i -u lodout "$W" nice -n 19 python - || echo "VEREDITO PAROU | o worker não respondeu"
               echo "DISCO $(df -h / | tail -1)"; free -m | sed -n 2,3p
               echo "== ERROS DO LOG (26 h)"
-              sudo docker logs --since 26h --timestamps "$W" 2>&1 | grep -E 'ERROR|WARNING|Traceback|Ciclo|ciclo|faltaram|fonte' | sed -E 's#https?://[^ ]*#[url]#g; s#7656[0-9]{13}#[perfil]#g; s#([Kk]ey|[Tt]oken|[Cc]have)[=: ]+[^ ,"]+#[oculto]#g' | cut -c1-300 | tail -40 || true
+              sudo docker logs --since 26h --timestamps "$W" 2>&1 | grep -E 'ERROR|WARNING|Traceback|Ciclo|ciclo|coleta|faltaram|fonte' | sed -E 's#https?://[^ ]*#[url]#g; s#7656[0-9]{13}#[perfil]#g; s#([Kk]ey|[Tt]oken|[Cc]have)[=: ]+[^ ,"]+#[oculto]#g' | cut -c1-300 | tail -40 || true
               exit 0
             fi
             if [ "$ACAO" = "diagnostico-coleta" ]; then

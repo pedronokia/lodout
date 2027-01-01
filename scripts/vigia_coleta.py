@@ -27,6 +27,47 @@ def avaliar(ciclos: "list[dict]", agora: float, intervalo_h: float = 24.0) -> "t
     return {"ok": "OK"}.get(r, r.upper()), motivo
 
 
+def tecnico(ciclos: "list[dict]", idades_h: "list[float]", estado_segunda: dict,
+            agora: float) -> "dict":
+    """O que avisa ANTES de a coleta falhar: fonte congelada, cota que não chega
+    ao fim do mês, hora que escorrega e queda dia a dia (01/01/2027)."""
+    from lodout import fonte_steamdata as sd
+    dia = time.gmtime(agora).tm_mday
+    usados = sd.chamadas_no_mes(estado_segunda, agora)
+    mais_novo = min(idades_h, default=None)
+    bons = [c for c in ciclos if c.get("itens")]
+    alertas = []
+    if mais_novo is None or mais_novo > 12:
+        alertas.append("fonte principal congelada")
+    if not sd._tem_contagem(estado_segunda) and usados >= sd.LIMITE_MES:
+        alertas.append("cota da segunda fonte acabou")
+    elif sd._adiantada(estado_segunda, agora):
+        alertas.append("segunda fonte poupando cota: hoje não será consultada")
+    if bons and 2 <= time.gmtime(bons[-1]["ts"] - 10800).tm_hour < 7:
+        alertas.append("coleta caiu na hora do cálculo da noite")
+    ultimos = [scan_store.resultado_do_ciclo(c) for c in ciclos[-3:]]
+    if len(ultimos) == 3 and "ok" not in ultimos:
+        alertas.append("3 coletas seguidas sem fechar completa")
+    return {"alertas": alertas,
+            "principal_sem_dado_novo_ha_h": None if mais_novo is None else round(mais_novo, 1),
+            "cota_segunda": f"{usados} de {sd._teto(estado_segunda)}, dia {dia}",
+            "do_dia_por_coleta": [f"{c.get('do_dia')}/{c.get('alvos')}" for c in ciclos[-7:]]}
+
+
+def destoam(a: "dict[str, dict]", b: "dict[str, dict]", folga_h: float = 12.0) -> "list[tuple]":
+    """Itens em que duas fontes, com leituras de até 12 h entre si, diferem mais de
+    30% no menor anúncio: uma delas está errada. Só relata."""
+    out = []
+    for n in a.keys() & b.keys():
+        x, y = a[n], b[n]
+        if not (x.get("ask") and y.get("ask") and x.get("ts") and y.get("ts")):
+            continue
+        dif = (y["ask"] / x["ask"] - 1) * 100
+        if abs(x["ts"] - y["ts"]) <= folga_h * 3600 and abs(dif) > 30:
+            out.append((n, x["ask"], y["ask"], round(dif)))
+    return sorted(out, key=lambda t: -abs(t[3]))[:10]
+
+
 def _br(ts) -> "str | None":
     return time.strftime("%d/%m %H:%M", time.gmtime(float(ts) - 10800)) if ts else None
 
@@ -73,8 +114,14 @@ def main() -> None:
                 "mantidos_de_antes": sum(bool(r.get("mantido_do_ciclo_anterior")) for r in rs),
                 "com_contagem_guardada": sum(bool(r.get("fila_guardada_ts")) for r in alvos)}
 
+    _tentar("TECNICO", lambda: tecnico(
+        ciclos, [(agora - x["ts"]) / 3600 for x in fonte_csmarket._carregar_listagens().values()
+                 if x.get("ts")], fonte_steamdata._ler(fonte_steamdata._arq_estado()), agora))
     _tentar("FONTE_PRINCIPAL", principal)
     _tentar("SEGUNDA_FONTE", lambda: fonte_steamdata.painel(agora))
+    _tentar("PRECOS_QUE_DESTOAM", lambda: destoam(
+        fonte_csmarket._carregar_listagens(),
+        fonte_steamdata._ler(fonte_steamdata._arq_precos()).get("itens") or {}))
     _tentar("CATALOGO", catalogo)
     _tentar("NO_SITE", no_site)
 

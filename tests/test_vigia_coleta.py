@@ -35,6 +35,23 @@ def test_sem_nenhuma_coleta_e_parada():
     assert vigia.avaliar([], _AGORA)[0] == "PAROU"
 
 
+def test_alertas_tecnicos():
+    ruins = [_ciclo(h, do_dia=100) for h in (50, 26, 2)]
+    t = vigia.tecnico(ruins, [30.0, 15.0], {"mes": "2027-01", "chamadas": 18}, _AGORA)
+    assert t["principal_sem_dado_novo_ha_h"] == 15.0
+    assert t["do_dia_por_coleta"] == ["100/279"] * 3
+    assert {"fonte principal congelada", "cota da segunda fonte acabou",
+            "3 coletas seguidas sem fechar completa"} <= set(t["alertas"])
+    assert vigia.tecnico([_ciclo(1)], [2.0], {"mes": "2027-01", "chamadas": 3}, _AGORA)["alertas"] == []
+
+
+def test_precos_que_destoam():
+    a = {n: {"ask": 1.0, "ts": _AGORA} for n in ("Igual", "Dobro", "Velho")}
+    b = {"Igual": {"ask": 1.1, "ts": _AGORA}, "Dobro": {"ask": 2.0, "ts": _AGORA},
+         "Velho": {"ask": 2.0, "ts": _AGORA - 86400}}
+    assert vigia.destoam(a, b) == [("Dobro", 1.0, 2.0, 100)]
+
+
 def test_script_roda_ate_o_fim_sem_dados(capsys, monkeypatch, tmp_path):
     monkeypatch.setattr(vigia.scan_store, "_HISTORICO_PATH", tmp_path / "ciclos.json")
     monkeypatch.setattr(vigia.scan_store, "_DEFAULT_PATH", tmp_path / "scan.json")

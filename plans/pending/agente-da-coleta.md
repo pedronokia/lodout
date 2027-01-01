@@ -50,14 +50,36 @@ Fora da janela das 2h às 6h (cálculo da noite) e nunca com a coleta rodando. S
 
 Se todas as fontes grátis falharem no mesmo dia, não há preço novo: o site segue no ar com o último preço e o aviso.
 
-## Primeira tarefa
+## O trabalho técnico de cada rodada (01/01/2027, pedido do usuário: "coisas técnicas com relação à coleta")
 
-Coleta que fecha PARCIAL espera 24 horas pela próxima completa; no meio, só os itens mantidos de antes são buscados, até
-60 por rodada, e nada disso acontece com a fonte principal parada. Medir se uma segunda coleta completa no mesmo dia
-traria mais itens (créditos do mês incluídos) antes de mudar.
+Só coleta. Divulgação, visual, visitas e textos não são assunto dele. A linha TECNICO do vigia traz os alertas:
+
+- **Fonte principal congelada** (mais de 12 h sem dado novo): a coleta seguinte depende da segunda. Diz isso antes.
+- **Cota da segunda fonte:** 18 consultas grátis por mês. Quantas foram, e se chegam ao fim do mês no ritmo atual.
+- **Tendência:** itens do dia nas últimas 7 coletas. Caiu duas vezes seguidas? Procura a causa antes de faltar.
+- **Refeita no mesmo dia:** depois de uma parcial, o log diz quantos dos 5 itens testados vieram com dado novo e se a
+  coleta foi refeita. Confere se trouxe mais itens do que a primeira.
+- **Itens que nunca vêm** (3 coletas seguidas): lista. Trocar item é do usuário.
+- **Segunda-feira:** `manutencao-vm` -> `diagnostico-coleta` (até 40 créditos): em que horas a principal soltou dado na
+  semana, intervalo entre coletas, créditos. Compara com a semana anterior.
+- **Preço estranho:** itens em que a principal e a segunda do mesmo dia diferem mais de 30%. Só relata.
+
+## Diagnóstico de 01/01/2027 (runs 53204726302 e o vigia das 18h20)
+
+- 20 coletas seguidas sem nenhuma completa (19/12 a 01/01). A causa principal é a fonte: de 16 a 20/12, 24/12, 29 e
+  30/12 quase não houve dado novo, e ela congelou de novo em 01/01 às 6h (0 de 40 itens com dado novo às 18h49).
+- Ela solta os dados em lotes e em horas que mudam todo dia: não há hora melhor para marcar a coleta.
+- Defeito nosso: depois de uma parcial nada era buscado de novo por 24 h, a não ser os "mantidos" (2 em 01/01, contra 60
+  com dado de ontem). Conserto: `worker._vale_refazer`.
+- Defeito nosso: uma falha de rede da segunda fonte custava o dia inteiro. Mesmo conserto.
+- Créditos da principal: 17.976 no dia 01/01, renova em 27 dias. Não faltam.
+- Risco que sobra: principal congelada o mês inteiro. As 18 consultas da segunda cobrem 18 dias; nos outros só o
+  catálogo tem preço do dia (174 de 276 itens) e a coleta fecha parcial. Os outros grupos grátis dela não ajudam
+  (documentação lida em 01/01: item a item, 20 por mês; lista de encomendas só no plano de US$ 30).
 
 ## Diário
 
 | Dia | Veredito | Itens do dia | O que fez |
 |---|---|---|---|
 | 01/01 | PARCIAL (coleta das 13h24) | 212 de 279 | 60 itens ficaram com dado de 20 a 24 h, com o do dia disponível na segunda fonte. Conserto já no worker desde 15h13; a prova é a coleta de 02/01, ~13h29. |
+| 01/01 (noite) | PARCIAL | 212 de 279 | Diagnóstico completo. Conserto: coleta que não fecha é refeita no mesmo dia. |
