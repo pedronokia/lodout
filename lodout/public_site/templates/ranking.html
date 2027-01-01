@@ -96,7 +96,7 @@
       <div class="ranking-hero-titulos">
         <h1 class="titulo-pagina">Ranking</h1>
         <p class="ranking-hero-sub">
-          {% if modo == "media" %}{{ t('As skins mais consistentes por nota média') }}{% else %}{{ t('Itens mais frequentes no Top 20 no período.') }}{% endif %}{% if quando %} · <span class="ranking-hero-meta">{{ t('Atualizado {quando}', quando=quando|trad) }}</span>{% endif %}
+          {% if modo == "media" %}{{ t('As skins mais consistentes por nota média') }}{% else %}{{ t('Itens mais frequentes no Top 20 no período.') }}{% endif %}{% if quando %}<span class="ranking-hero-ponto"> · </span><span class="ranking-hero-meta">{{ t('Atualizado {quando}', quando=quando|trad) }}</span>{% endif %}
         </p>
       </div>
       <div class="ranking-controles">

@@ -610,6 +610,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   categorias e "Incluir itens sem nota" (`.catalogo-abas`), ordem, período e botões (`.barra-visao`): uma linha
   cada no computador, controles de 36 px. Peça nova ali entra numa dessas linhas, e não solta. Confira em 320 px
   com um favorito marcado (o número aperta a barra).
+- **Mesma altura em toda página (31/12, "outra rodada de melhorias visuais"; seção "80." do `style.css`,
+  `tests/test_altura_das_paginas.py`).** O título começava de 20 a 94 px abaixo do topo, conforme a página: agora
+  são 40 px (28 no celular, `--topo-pagina`), e as páginas com o caminho de volta acima seguem entre si. Página
+  nova: use `.cabecalho-pagina`, sem espaço próprio no alto. Lista do Catálogo: os botões do mouse ficam sobre a
+  coluna "Caixa" (62% da linha), porque cobriam o nome; mudou a largura das colunas, mude ali.
 - **Sem linha ao passar o mouse (31/12, pedido do usuário; seção "77." do `style.css`).** O texto
   muda de cor e não ganha sublinhado. O nome da skin fica SEMPRE na cor da raridade dela (`--nome-rar`,
   clareada: 5,2:1 ou mais) e, com o mouse, acende de leve (`--texto-mouse` e um halo só, a 35%, em

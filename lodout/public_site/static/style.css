@@ -41291,3 +41291,43 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
     & .barra-visao .seletor-ordenar a { padding-inline: 7px; }
   }
 }
+
+/* 80. Mesma altura em toda página (rodada de 31/12): o título começava de 20 a 94 px
+   abaixo do topo, conforme a página. Agora são 40 px (28 no celular), ou 56 com o
+   caminho de volta acima. Junto, peças soltas: Compartilhar, guias, Ranking no celular. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  --topo-pagina: 40px;
+  & main:is(:has(> .cabecalho-pagina), .ranking-main, .pagina-status, .pagina-tradeup, .avaliar-painel, .pagina-metodo) { margin-top: 0; padding-top: var(--topo-pagina); }
+  & main :is(.cabecalho-pagina, .status-cabecalho-topo, .tradeup-hero-corpo, .avaliar-hero-corpo, .metodo-hero-card) { margin-top: 0; padding-top: 0; }
+  & .metodo-hero-grid { align-items: start; }
+  & main:has(> p + .cabecalho-pagina, > p:first-of-type > .link-com-seta) { padding-top: 12px; }
+  & main > p:has(> .link-com-seta) + .cabecalho-pagina { margin-top: -8px; }
+  & .pagina-sobre .cabecalho-pagina { align-items: start; grid-template-rows: auto 1fr; }
+  @media (min-width: 1200px) { & .hero-acoes { margin-right: -40px; } }
+  /* Lista do Catálogo: os botões do mouse cobriam o nome da skin. Ficam sobre a coluna
+     "Caixa" (28 + 11 + 13 + 10 = 62% da linha; mudou o colgroup, mude aqui). */
+  @media (min-width: 641px) {
+    & .tabela-candidatos tbody tr { position: relative; }
+    & .tabela-candidatos td.celula-item { position: static; }
+    & .tabela-candidatos .celula-item-acoes { left: 62%; right: auto; top: 3px; bottom: 3px; width: 18%; height: auto; align-items: center; justify-content: flex-start; }
+    & .tabela-candidatos .lista-acoes-item :is(a, button) { font-size: var(--fs-sm); }
+  }
+  @media (min-width: 641px) and (max-width: 1023px) {
+    & .tabela-candidatos .lista-acoes-item { left: auto; right: 0; }
+  }
+  & .ranking-avisos { align-items: center; }
+  & .guia-card-topo { flex-direction: column; align-items: flex-start; gap: 2px; }
+  & .caixas-item-meta .caixas-meta-sep { color: var(--text-muted); }
+  & .calc-lista-regras { gap: 6px; }
+  & .calc-lista-regras li { margin: 0; }
+  @media screen and (max-width: 640px) {
+    --topo-pagina: 28px;
+    & .ranking-hero-meta { display: block; }
+    & .ranking-hero-ponto { display: none; }
+    & .ranking-controles { display: flex; flex-flow: row wrap; gap: 8px; }
+    & .ranking-controles .ranking-btn-comparar { order: 1; margin: 0; }
+    & .ranking-controles .barra-periodo-ranking { order: 2; flex: 0 0 100%; }
+    & .mercado-abas { margin-top: 4px; }
+    & footer.rodape .rodape-nav-grupo > a:last-of-type:nth-of-type(odd) { border-bottom: 0; }
+  }
+}
