@@ -41199,14 +41199,14 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
   & footer.rodape a, & footer.rodape a:hover { text-decoration: none; }
   & .rodape-frescor > a { color: var(--text-muted); }
   & :is(.home-abertura-skin-nome, .home-mov-nome, .home-mov-ranking-ver, .mercado-item-nome, .link-item, .encomenda-steam, .card-label-termo) { text-decoration: none; }
-  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-consumer, :has(.raridade-consumer)) { --nome-luz: #b0c3d9; --nome-rar: color-mix(in srgb, #b0c3d9 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #b0c3d9 65%, white); }
-  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-industrial, :has(.raridade-industrial)) { --nome-luz: #5e98d9; --nome-rar: color-mix(in srgb, #5e98d9 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #5e98d9 65%, white); }
-  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-milspec, :has(.raridade-milspec)) { --nome-luz: #4b69ff; --nome-rar: color-mix(in srgb, #4b69ff 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #4b69ff 65%, white); }
-  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-restricted, :has(.raridade-restricted)) { --nome-luz: #8847ff; --nome-rar: color-mix(in srgb, #8847ff 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #8847ff 65%, white); }
-  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-classified, :has(.raridade-classified)) { --nome-luz: #d32ce6; --nome-rar: color-mix(in srgb, #d32ce6 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #d32ce6 65%, white); }
-  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-covert, :has(.raridade-covert)) { --nome-luz: #eb4b4b; --nome-rar: color-mix(in srgb, #eb4b4b 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #eb4b4b 65%, white); }
-  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container):is(.raridade-dourado, :has(.raridade-dourado)) { --nome-luz: #e4ae39; --nome-rar: color-mix(in srgb, #e4ae39 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #e4ae39 65%, white); }
-  & :is(.home-abertura-skin-nome, .home-mov-nome, .mercado-item-nome, .link-item, .podio-nome, .cartao-item-nome, .linha-container-nome, .item-veja-nome) { color: var(--nome-rar, var(--cor-nome)); transition: color .18s ease, text-shadow .18s ease; }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container, .guia-item-principal, .celula-comparar-cabecalho, .skins-coleta-item, .conta-tile):is(.raridade-consumer, :has(.raridade-consumer)) { --nome-luz: #b0c3d9; --nome-rar: color-mix(in srgb, #b0c3d9 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #b0c3d9 65%, white); }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container, .guia-item-principal, .celula-comparar-cabecalho, .skins-coleta-item, .conta-tile):is(.raridade-industrial, :has(.raridade-industrial)) { --nome-luz: #5e98d9; --nome-rar: color-mix(in srgb, #5e98d9 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #5e98d9 65%, white); }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container, .guia-item-principal, .celula-comparar-cabecalho, .skins-coleta-item, .conta-tile):is(.raridade-milspec, :has(.raridade-milspec)) { --nome-luz: #4b69ff; --nome-rar: color-mix(in srgb, #4b69ff 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #4b69ff 65%, white); }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container, .guia-item-principal, .celula-comparar-cabecalho, .skins-coleta-item, .conta-tile):is(.raridade-restricted, :has(.raridade-restricted)) { --nome-luz: #8847ff; --nome-rar: color-mix(in srgb, #8847ff 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #8847ff 65%, white); }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container, .guia-item-principal, .celula-comparar-cabecalho, .skins-coleta-item, .conta-tile):is(.raridade-classified, :has(.raridade-classified)) { --nome-luz: #d32ce6; --nome-rar: color-mix(in srgb, #d32ce6 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #d32ce6 65%, white); }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container, .guia-item-principal, .celula-comparar-cabecalho, .skins-coleta-item, .conta-tile):is(.raridade-covert, :has(.raridade-covert)) { --nome-luz: #eb4b4b; --nome-rar: color-mix(in srgb, #eb4b4b 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #eb4b4b 65%, white); }
+  & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .celula-item-principal, .celula-item-ranking, .movimento-linha, .podio-card, .cartao-item, .item-veja-card, .linha-container, .guia-item-principal, .celula-comparar-cabecalho, .skins-coleta-item, .conta-tile):is(.raridade-dourado, :has(.raridade-dourado)) { --nome-luz: #e4ae39; --nome-rar: color-mix(in srgb, #e4ae39 70%, var(--cor-nome)); --texto-mouse: color-mix(in srgb, #e4ae39 65%, white); }
+  & :is(.home-abertura-skin-nome, .home-mov-nome, .mercado-item-nome, .link-item, .podio-nome, .cartao-item-nome, .linha-container-nome, .item-veja-nome, .guia-item-nome, .comparar-nome, .skins-coleta-nome, .conta-tile-nome) { color: var(--nome-rar, var(--cor-nome)); transition: color .18s ease, text-shadow .18s ease; }
   @media (hover: hover) {
     & footer.rodape a:hover,
     & .aviso-coleta summary:hover .aviso-coleta-mais,
@@ -41215,11 +41215,12 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
     & .home-mov-ranking:hover .home-mov-ranking-ver,
     & .mercado-item:hover .mercado-item-nome,
     & .card-label-termo:hover,
-    & a:hover :is(.cartao-item-nome, .linha-container-nome, .item-veja-nome),
+    & :is(a, button):hover :is(.cartao-item-nome, .linha-container-nome, .item-veja-nome, .guia-item-nome, .skins-coleta-nome, .conta-tile-nome),
+    & a.comparar-nome:hover,
     & :is(.cartao-item-nome, .linha-container-nome):is(a, :has(a)):hover,
     & a.podio-nome:hover,
     & .link-item:hover { color: var(--texto-mouse); }
-    & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .cartao-item-nome, .linha-container-nome, .item-veja-card a, .link-item, .podio-nome):hover :is(.home-abertura-skin-nome, .home-mov-nome, .mercado-item-nome, .link-item, .podio-nome, .cartao-item-nome, .linha-container-nome, .item-veja-nome), & :is(a.podio-nome, .link-item, .cartao-item-nome, .linha-container-nome):hover { text-shadow: 0 0 10px color-mix(in srgb, var(--nome-luz, transparent) 35%, transparent); /* 31/12: um halo leve; o de duas camadas ficou forte (pedido do usuário) */ }
+    & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .cartao-item-nome, .linha-container-nome, .item-veja-card a, .link-item, .podio-nome):hover :is(.home-abertura-skin-nome, .home-mov-nome, .mercado-item-nome, .link-item, .podio-nome, .cartao-item-nome, .linha-container-nome, .item-veja-nome), & :is(a, button):hover :is(.guia-item-nome, .skins-coleta-nome, .conta-tile-nome), & :is(a.podio-nome, .link-item, .cartao-item-nome, .linha-container-nome, a.comparar-nome):hover { text-shadow: 0 0 10px color-mix(in srgb, var(--nome-luz, transparent) 35%, transparent); /* 31/12: um halo leve; o de duas camadas ficou forte (pedido do usuário) */ }
     & :is(.home-abertura-skin:hover .home-abertura-skin-nome, .home-mov-item:hover .home-mov-nome, .mercado-item:hover .mercado-item-nome, .link-item:hover) * { color: inherit; }
   }
   & .ranking-medalha { width: 18px; min-width: 18px; height: 18px; }
@@ -41329,5 +41330,35 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
     & .ranking-controles .barra-periodo-ranking { order: 2; flex: 0 0 100%; }
     & .mercado-abas { margin-top: 4px; }
     & footer.rodape .rodape-nav-grupo > a:last-of-type:nth-of-type(odd) { border-bottom: 0; }
+  }
+}
+
+/* 81. Parte de baixo das páginas (rodada de 31/12): guias, comparação, Ranking, Método. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  /* O canto redondo cortava as pontas da última linha da tabela. */
+  & :is(.tabela-top20, .tabela-comparar, .tabela-wrap:has(> .tabela-comparar)) { border-radius: 0; }
+  & .tabela-comparar td .nota-rotulo { margin-left: 6px; }
+  & .tabela-comparar .celula-comparar-cabecalho { padding-left: 14px; }
+  & .tabela-comparar .comparar-nome { text-decoration: none; }
+  & .tabela-comparar .comparar-nome .titulo-desgaste { flex: 0 0 100%; }
+  & :is(.guia-item-nome, .comparar-nome) .titulo-desgaste { color: inherit; }
+  & .ranking-mais-dados > .item-gaveta-titulo { display: flex; align-items: center; gap: 10px; min-height: 44px; list-style: none; cursor: pointer; }
+  & .ranking-mais-dados > .item-gaveta-titulo::-webkit-details-marker { display: none; }
+  & .guia-item-metricas { column-gap: 8px; }
+  & .item-veja-nota { gap: 0; }
+  & .metodo-achados-grid { column-gap: 40px; }
+  & .item-contas > :last-child { border-bottom: 0; }
+  & .item-contas-explica { margin-top: -28px; }
+  & .item-avisos-compactos { margin-top: -12px; }
+  @media (min-width: 1000px) {
+    & .pagina-guia-detalhe .descricao-pagina { max-width: 860px; }
+  }
+  @media screen and (max-width: 640px) {
+    & .guia-item-metricas { border-top: 0; padding-top: 0; }
+    & .tabela-comparar :is(td, .celula-comparar-cabecalho) { border-bottom: 0; padding-left: 8px; }
+    & .comparar-acoes { margin-block: -12px 0; }
+    & .catalogo-abas { gap: 6px 5px; align-items: center; }
+    & .catalogo-abas > .abas-categoria-grupo { display: contents; }
+    & .catalogo-abas > .home-catalogo-atalho { margin-left: auto; }
   }
 }

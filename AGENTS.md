@@ -615,6 +615,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   são 40 px (28 no celular), e as páginas com o caminho de volta acima seguem entre si. Página
   nova: use `.cabecalho-pagina`, sem espaço próprio no alto. Lista do Catálogo: os botões do mouse ficam sobre a
   coluna "Caixa" (62% da linha), porque cobriam o nome; mudou a largura das colunas, mude ali.
+- **Parte de baixo das páginas (31/12, "outra rodada de melhorias visuais"; seção "81." do `style.css`,
+  `tests/test_parte_de_baixo.py`).** Nome na cor da raridade também nos guias, no Comparar, em "Skins com as maiores
+  notas" e nos cartões da conta (listas da seção "77."). No celular, uma linha só por dado: nada de risco entre o item
+  e o preço dele. Gaveta nova fora da página do item: dê `display: flex` ao título, senão aparece o triângulo do navegador.
 - **Sem linha ao passar o mouse (31/12, pedido do usuário; seção "77." do `style.css`).** O texto
   muda de cor e não ganha sublinhado. O nome da skin fica SEMPRE na cor da raridade dela (`--nome-rar`,
   clareada: 5,2:1 ou mais) e, com o mouse, acende de leve (`--texto-mouse` e um halo só, a 35%, em

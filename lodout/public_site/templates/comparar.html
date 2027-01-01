@@ -95,7 +95,7 @@
               <img class="icone-item" src="{{ it.icon_url|icone_mini }}" srcset="{{ it.icon_url|icone_mini }} 1x, {{ it.icon_url }} 2x, {{ it.icon_url_2x or it.icon_url }} 3x" alt="" aria-hidden="true" fetchpriority="high" decoding="sync" width="88" height="88">
             {% endif %}
             </span>
-            <a href="{{ url_for('item_detail', name=it.name) }}" translate="no">{{ it.name_fmt|titulo_com_desgaste }}</a>
+            <a class="comparar-nome" href="{{ url_for('item_detail', name=it.name) }}" translate="no">{{ it.name_fmt|titulo_com_desgaste }}</a>
             {% set restantes = [] %}{% for outro in itens %}{% if outro.name != it.name %}{% set _ = restantes.append(outro.name) %}{% endif %}{% endfor %}
             <a class="comparar-remover-item" href="{{ url_for('comparar', nomes=restantes|join(',')) if restantes else url_for('comparar') }}" data-remover-comparar="{{ it.name }}" aria-label="{{ t('Remover {nome} da comparação', nome=it.name_fmt) }}">{{ t('Remover') }}</a>
             </div>
