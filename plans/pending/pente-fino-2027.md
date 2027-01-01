@@ -43,7 +43,7 @@ São estimativas do Google. Nomes com "AK-47" vêm sem número.
 1. **Página "Onde vender skins de CS2"**: quanto sobra em cada loja depois das taxas, com Pix, prazo e saque,
    fontes oficiais e data. Na busca brasileira quase todos os resultados são das próprias lojas.
    Correção (01/01): já existe comparação independente, a da Fast Skins (fastskins.gg), atualizada em 24/12.
-   PRONTA no branch, não publicada: `/onde-vender-skins`. Depois, a irmã "Onde comprar" e "X é confiável?".
+   Publicada em 01/01: `/onde-vender-skins`. Depois, a irmã "Onde comprar" e "X é confiável?".
 2. **Títulos para o Google.** A home tem só "Lodout" no título; Ranking, Sobre e Status, uma palavra. A regra
    "nunca CS2" (20/11) esconde o site: quase toda busca usa "CS2". Proposta: liberar "CS2" no título e na
    descrição que o Google mostra, e manter "Counter-Strike 2" por extenso no corpo.
