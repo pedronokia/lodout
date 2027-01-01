@@ -41248,3 +41248,46 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
 .conta-insp-dividir[hidden] { display: none; }
 .conta-dividir-form[hidden] { display: none; }
 .conta-insp-juntar[hidden] { display: none; }
+
+/* 79. Alto do Catálogo (31/12, pedido do usuário: "corrigir o espaçamento"): sete
+   linhas soltas viram quatro (busca, estado da coleta, categorias, ordem e botões),
+   com o mesmo espaço entre elas e todos os controles da mesma altura. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & .catalogo-cabecalho { margin-bottom: 0; }
+  & .catalogo-estado { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 10px 0 20px; }
+  & .catalogo-estado:not(:has(> *)) { margin-bottom: 10px; }
+  & .catalogo-estado > * { margin: 0; }
+  & .catalogo-estado > .aviso-coleta:has(> details[open]) { flex-basis: 100%; margin-bottom: 10px; }
+  & .catalogo-estado .badge-cooldown { font-size: var(--fs-xs); letter-spacing: 0; }
+  & .catalogo-estado > .aviso-coleta ~ .status-coleta .status-coleta-ponto { display: none; } /* um ponto só: o do aviso */
+  & .catalogo-abas { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 24px; margin: 0; }
+  & .catalogo-abas > .abas-categoria-grupo { flex: 1 1 auto; min-width: 0; margin: 0; }
+  & .catalogo-abas > .home-catalogo-atalho { flex: none; margin: 0; padding: 0; }
+  & .catalogo-abas .home-catalogo-link { margin: 0; white-space: nowrap; }
+  & .barra-visao:has(#botao-filtros-barra) { margin: 14px 0 16px; padding: 0; gap: 8px; }
+  & .barra-visao .catalogo-periodo { margin: 0; }
+  & .barra-visao:has(#botao-filtros-barra) ~ .faixa { margin-top: 0; padding-top: 0; }
+  & .faixa-vitrine > .grade-cards { margin-top: 0; padding-top: 0; }
+  @media screen and (min-width: 641px) {
+    & .catalogo-abas :is(.aba-categoria, .home-catalogo-link) { min-height: 36px; height: 36px; padding-block: 0; }
+    & .barra-visao :is(.barra-acao-pill, .popover-legenda-toggle, .seletor-ordenar) { height: 36px; min-height: 36px; box-sizing: border-box; border-radius: var(--raio); }
+    & .barra-visao .barra-atalhos-lista { margin-left: auto; }
+    & .barra-visao .popover-legenda { margin: 0; }
+    & .barra-visao:has(.catalogo-periodo) .ordenar-vitrine { margin-right: 0; }
+    & .barra-visao .catalogo-periodo { margin: 0 auto 0 10px; }
+    & .barra-visao .ordenar-lista-mobile + .catalogo-periodo { margin-left: 0; }
+  }
+  @media screen and (max-width: 640px) {
+    & .catalogo-estado { margin: 6px 0 14px; }
+    & .catalogo-abas { flex-wrap: wrap; }
+    & .catalogo-abas .home-catalogo-link { min-height: 40px; }
+    & .barra-visao:has(.catalogo-periodo) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px 6px; margin: 8px 0 10px; }
+    & .barra-visao:has(.catalogo-periodo) .barra-atalhos-lista { justify-self: end; flex-wrap: nowrap; min-width: 0; margin: 0; }
+    & .barra-visao .catalogo-periodo { order: 9; grid-column: 1 / -1; }
+  }
+  @media screen and (max-width: 379px) {
+    & .barra-visao .barra-acao-pill { padding-inline: 7px; gap: 5px; }
+    & .barra-visao .barra-atalhos-lista { gap: 4px; }
+    & .barra-visao .seletor-ordenar a { padding-inline: 7px; }
+  }
+}

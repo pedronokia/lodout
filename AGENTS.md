@@ -605,6 +605,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   "Mercado em 7 dias" saiu da vista (pedido do usuário; segue para leitor de tela): não recolocar.
   **A busca mora no Catálogo (30/12, pedido do usuário: "tirar do topo"; seção "67."):** barra larga no
   cabeçalho dele; os Filtros ficam só na barra da lista. Ctrl K segue abrindo a busca em toda página.
+- **Alto do Catálogo em linhas únicas (31/12, pedido do usuário: "corrigir o espaçamento"; seção "79." do
+  `style.css`, `tests/test_catalogo_aba.py`).** Estado da coleta e próxima atualização (`.catalogo-estado`),
+  categorias e "Incluir itens sem nota" (`.catalogo-abas`), ordem, período e botões (`.barra-visao`): uma linha
+  cada no computador, controles de 36 px. Peça nova ali entra numa dessas linhas, e não solta. Confira em 320 px
+  com um favorito marcado (o número aperta a barra).
 - **Sem linha ao passar o mouse (31/12, pedido do usuário; seção "77." do `style.css`).** O texto
   muda de cor e não ganha sublinhado. O nome da skin fica SEMPRE na cor da raridade dela (`--nome-rar`,
   clareada: 5,2:1 ou mais) e, com o mouse, acende de leve (`--texto-mouse` e um halo só, a 35%, em

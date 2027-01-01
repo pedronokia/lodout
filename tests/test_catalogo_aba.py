@@ -43,3 +43,17 @@ def test_catalogo_nao_repete_a_abertura(cliente):
 def test_sem_coleta_as_duas_paginas_abrem(tmp_path, monkeypatch):
     c = _cliente(tmp_path, monkeypatch, [])
     assert c.get("/").status_code == 200 and c.get("/catalogo").status_code == 200
+
+
+def test_alto_do_catalogo_em_linhas_unicas(cliente):
+    """31/12 (pedido do usuário): estado, categorias e ordem, uma linha cada."""
+    from pathlib import Path
+
+    from lodout.public_site import server
+    body = cliente.get("/catalogo").get_data(as_text=True)
+    assert body.count('class="catalogo-estado"') == 1 and body.count('class="catalogo-abas"') == 1
+    assert body.index('class="catalogo-estado"') < body.index('class="catalogo-abas"') < body.index('class="barra-visao"')
+    assert 'class="catalogo-estado"' not in cliente.get("/").get_data(as_text=True)
+    modelo = (Path(server.__file__).parent / "templates" / "index.html").read_text(encoding="utf-8")
+    barra = modelo.split('<nav class="barra-visao"', 1)[1].split("</nav>", 1)[0]
+    assert "catalogo-periodo" in barra

@@ -418,15 +418,16 @@
       <span class="home-mercado-ver"><span>{{ t('Ver o mercado') }}</span> <span aria-hidden="true">→</span></span>
     </a>
     {% endif %}
+    {#- Catálogo (31/12, pedido do usuário): estado da coleta numa linha só. -#}
+    {% if not inicial %}<div class="catalogo-estado">{% endif %}
     {% include "partials/_aviso_reserva.html" %}
-
-
     {% if proximo_scan and not scan_desatualizado and not inicial %}
     <p class="status-coleta status-scan-recente">
       <span class="status-coleta-ponto" aria-hidden="true"></span>
       <span class="badge-cooldown" title="{{ t('A coleta é automática e não depende de visitas') }}">{{ t('Próxima atualização {quando}', quando=(proximo_scan_extenso or proximo_scan)|trad) }}</span>
     </p>
     {% endif %}
+    {% if not inicial %}</div>{% endif %}
     {# Atraso dito uma vez só (auditoria 28/11): antes, a linha acima
        dizia "atualização atrasada", esta faixa repetia e o rodapé
        repetia de novo. A linha fica com a idade e o ponto amarelo; a
@@ -681,6 +682,7 @@
     </section>
     {% endif %}
     {% if not inicial %}
+    <div class="catalogo-abas">
     <nav class="abas-categoria-grupo" aria-label="{{ t('Categorias') }}">
       <div class="abas-categoria">
         <a class="aba-categoria" href="{{ url_categoria(None) }}"{% if not categoria_sel and not so_skins_sel %} aria-current="page"{% endif %}>{{ t('Todas') }}{% if com_filtro %} <span class="aba-contagem">{{ total_geral|milhar }}</span>{% endif %}</a>
@@ -705,6 +707,7 @@
       <a class="link-com-seta home-catalogo-link" href="{{ url_for('catalogo_page', ordenar=ordenar_sel, ver=ver_sel) }}">{{ icone("seta-esquerda") }} {{ t('Voltar só aos itens com nota') }}</a>
     </div>
     {% endif %}
+    </div>
     {% endif %}{# not inicial #}
     {% endif %}
 
@@ -720,6 +723,7 @@
           <a href="{{ url_for('catalogo_page', categoria=categoria_sel, catalogo=('1' if catalogo_sel else None), arma=arma_sel, nota_min=nota_min_sel, preco_min=preco_min_sel, preco_max=preco_max_sel, liquidez_min=liquidez_min_sel, exterior=exterior_sel, raridade=raridade_filtro_sel, versao=versao_sel, so_skins=('1' if so_skins_sel else None), desconto=('1' if desconto_sel else None), q=busca_sel, ordenar='preco', ver=ver_sel) }}"{% if ordenar_sel == 'preco' %} aria-current="page"{% endif %}>{{ t('Preço') }}</a>
         </div>
       </div>
+      {% if candidatos|selectattr("var_7d", "defined")|selectattr("var_7d", "number")|list %}<p class="caixas-periodo catalogo-periodo">{{ t('Variação em 7 dias') }}</p>{% endif %}
       <div class="barra-atalhos-lista">
         <button type="button" id="botao-filtros-barra" class="barra-acao-pill" aria-expanded="false" title="{{ t('Abrir filtros do catálogo') }}">
           {{ icone("filtro") }}<span>{{ t('Filtros') }}</span>{% if n_filtros > 0 %}<span class="barra-acao-badge">{{ n_filtros }}</span>{% endif %}
@@ -751,7 +755,6 @@
 
     {% endif %}
     {% if candidatos or itens_catalogo %}
-    {% if candidatos|selectattr("var_7d", "defined")|selectattr("var_7d", "number")|list %}<p class="caixas-periodo catalogo-periodo">{{ t('Variação em 7 dias') }}</p>{% endif %}
     {% if ver_sel == 'lista' %}
     <div class="faixa faixa-lista">
     <div class="faixa-dentro">
