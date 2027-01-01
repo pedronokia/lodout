@@ -7,7 +7,7 @@ import httpx
 import pytest
 
 from lodout import _paths, fonte_csmarket as fc, fonte_steamdata as fd, scan_engine, scan_store
-from lodout.public_site import server, worker
+from lodout.public_site import reserva, server, worker
 
 DIA = 86400
 
@@ -18,6 +18,7 @@ def dados(tmp_path, monkeypatch):
     fc._CONTEXTO.clear()
     yield tmp_path
     fc._CONTEXTO.clear()
+    reserva.limpar_cache()  # o estado da coleta daqui não vaza para outro teste
 
 
 @pytest.fixture
