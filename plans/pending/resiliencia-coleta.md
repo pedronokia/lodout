@@ -967,3 +967,11 @@ Runs 52965692997 e 52965889409; script `scripts/provas_coleta.py` (refaz a conta
 - Se a principal ficar parada o mês inteiro: ~18 dias completos e os outros parciais. Candidata grátis para esses dias:
   API Skins (100 consultas por 30 dias, sem cartão, todos os itens numa consulta), que exige entrar com a Steam. Não
   testada, e o dado da Steam vem "de um parceiro".
+
+## Etapa 11 — Faixa de 20 a 24 h (01/01/2027; no branch, falta o ok do usuário para publicar)
+
+- Coleta de 01/01, 13h29: parcial, 212 de 279 do dia, 60 com dado de 20 a 24 h. A segunda fonte trouxe 275 de 275 com a
+  contagem e não foi usada nesses 60: eles só cediam com mais de 24 h, e "do dia" exige menos de 20 h. O código das 14h
+  não cobria. Agora o dado do dia e inteiro da segunda substitui o de 20 a 24 h, e a falta é medida pela régua de 20 h.
+- A nossa fonte voltou (sem parada marcada). O teste pago e a exportação não rodaram: o usuário recusou qualquer plano
+  pago, e cada consulta sai da cota grátis do mês (1 usada até agora).

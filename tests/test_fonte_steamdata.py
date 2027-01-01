@@ -368,3 +368,25 @@ def test_top20_atualiza_pela_outra_fonte(ligada, monkeypatch, plano, cota, atual
     if atualiza:
         assert {r["price"] for r in novos} == {20.0}  # 4 dólares x 5
         assert {r["price"] for r in scan_store.load_last_scan()["results"]} == {20.0}
+
+
+def test_dado_de_20_a_24_h_cede_ao_do_dia_inteiro(ligada):
+    """01/01/2027: 60 de 279 itens tinham dado da principal de 20 a 24 h e a
+    segunda trouxe todos completos; nenhum foi trocado e a coleta fechou parcial."""
+    agora = time.time()
+    velho = agora - 22 * 3600
+    nomes = ["Troca", "SemVenda", "Destoa", "Novo"]
+    lst = {n: _lst(velho) for n in nomes[:3]} | {"Novo": _lst(agora - 3600)}
+    fc.gravar_livro_do_dia(lst, agora)
+    fc._CONTEXTO.clear()
+    fc._CONTEXTO.update(cambio=5.0, listagens=dict(lst))
+    dia = {"encomendas": 950, "encomendas_ts": agora - 3600, "anuncios": 80}
+    segunda = {n: {**_seg(agora - 3600), **dia} for n in nomes}
+    segunda["SemVenda"]["vendas_24h"] = None
+    segunda["Destoa"]["ask"] = 900.0
+    sk = {"cambio": 5.0, "ts": agora, "itens": {n: {"usd": 3.0, "anuncios": 9} for n in nomes}}
+    assert fc.completar_com_reserva(sk, nomes, agora, segunda=segunda) == 1
+    novas = fc._CONTEXTO["listagens"]
+    assert (novas["Troca"]["origem"], novas["Troca"]["encomendas"]) == ("segunda", 950)
+    assert all(novas[n] == lst[n] for n in nomes[1:])
+    fc._CONTEXTO.clear()

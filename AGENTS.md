@@ -424,6 +424,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   grátis da Steam Data API: 18 lotes por mês, repartidos pelos dias (`_adiantada`). Simulado
   (`simular-sem-principal`, só leitura): principal parada, sem plano e contagem de 14 dias = 273 de 276 itens
   inteiros, 34 de 40 notas iguais. Limite: no dia sem lote, o catálogo só tem preço de 174 dos 276 (64%): parcial.
+- **Dado de 20 a 24 h cede ao do dia (01/01; `completar_com_reserva`, `tests/test_fonte_steamdata.py`).** "Do dia" é
+  menos de 20 h, mas a segunda fonte só entrava acima de 24 h: 60 itens ficaram no meio e a coleta fechou parcial com o
+  dado de hoje na mão. Agora o dado do dia e inteiro dela substitui o da faixa; o do catálogo, não. A falta que faz
+  consultar a segunda é medida por `do_dia`, a régua da coleta completa.
 - **Nota mais estável, DESLIGADA (24/12; `lodout/nota_estavel.py`, plano
   em `plans/pending/resiliencia-coleta.md`, Etapa 5).** Medido: a nota usa um
   histórico de vendas de até 7+ dias de atraso (erro médio de ~13 pontos em

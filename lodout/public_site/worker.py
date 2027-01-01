@@ -532,12 +532,12 @@ def _verificar_arquivos_do_jogo() -> None:
 
 def _segunda_fonte(ctx: "dict | None", ordem: "list[str]") -> "dict[str, dict]":
     """Preço e vendas do dia pela segunda fonte da reserva (29/12, LIGADA:
-    `fonte_steamdata`). Só gasta consulta quando falta dado fresco para 10% ou
-    mais dos alvos: a falta de alguns itens raros é de todo dia."""
+    `fonte_steamdata`). Só gasta consulta quando falta dado do dia para 10% ou
+    mais dos alvos (a mesma régua da coleta completa): a falta de alguns itens raros é de todo dia."""
     if not (ordem and fonte_steamdata.ligado()
             and fonte_csmarket.reserva_por_item_ligada()):
         return {}
-    if fonte_csmarket.uteis_no_ciclo(ctx, ordem) > scan_store.PARCIAL_FRACAO * len(ordem):
+    if fonte_csmarket.do_dia(ctx, ordem) > scan_store.PARCIAL_FRACAO * len(ordem):
         return {}
     try:
         return fonte_steamdata.precos(ordem)
@@ -551,7 +551,7 @@ def _fonte_aberta(ctx: "dict | None", ordem: "list[str]") -> "dict[str, dict]":
     condição da segunda fonte: só quando a principal não trouxe a coleta."""
     if not (ordem and fonte_aberta.ligado() and fonte_csmarket.reserva_por_item_ligada()):
         return {}
-    if fonte_csmarket.uteis_no_ciclo(ctx, ordem) > scan_store.PARCIAL_FRACAO * len(ordem):
+    if fonte_csmarket.do_dia(ctx, ordem) > scan_store.PARCIAL_FRACAO * len(ordem):
         return {}
     try:
         return fonte_aberta.contagens(ordem)

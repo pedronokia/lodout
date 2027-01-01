@@ -1098,9 +1098,14 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
     for nome in nomes:
         fila = _fila_da_reserva(livro.get(nome), segunda.get(nome), ultimas.get(nome), agora,
                                 abertas.get(nome))
-        if not fila or listagem_fresca(listagens.get(nome), agora, _UTIL_H):
+        atual = listagens.get(nome)
+        if not fila or listagem_fresca(atual, agora, _RENOVA_H):
             continue
         it, s = itens.get(nome) or {}, segunda.get(nome)
+        # De 20 a 24 h o dado da principal serve, mas não conta como do dia: em
+        # 01/01/2027, 60 itens ficaram assim com o dado de hoje da segunda na mão.
+        # Só o dado do dia e inteiro dela o substitui; senão, fica o que está.
+        serve = listagem_fresca(atual, agora, _UTIL_H)
         encomendas = int(_num(fila[1]["encomendas"]))
         if (s and s["ask"] < fila[1]["ask"] * _SEGUNDA_SALTO
                 and s["ask"] * _SEGUNDA_SALTO > fila[1]["ask"]):
@@ -1118,10 +1123,14 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
                 # Os quatro dados são de hoje: não há fila guardada a avisar.
                 **({} if s["vendas_24h"] is not None and agora - fila[0] < _UTIL_H * 3600
                    else {"fila_guardada_ts": fila[0]})}
+            if serve and (s["vendas_24h"] is None
+                          or not inteiros({"listagens": listagens}, [nome], agora)):
+                listagens[nome] = atual
+                continue
             n += 1
             da_segunda += 1
             continue
-        if not it.get("usd"):
+        if serve or not it.get("usd"):
             continue
         escala = cambio_sk / cambio  # mesmo valor em reais da outra fonte
         media = vendas_media(nome, agora)
