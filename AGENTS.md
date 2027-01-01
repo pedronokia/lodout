@@ -440,6 +440,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   e retoma do checkpoint; 3 religadas em 6 h é o teto. Etapa nova no worker entra em `_com_prazo`. Cada tentativa (fonte,
   hora, quantos itens, motivo da falha) fica em `data/coleta_tentativas.json`, porque o log some a cada reinício: só
   contagens, nunca endereço nem chave.
+- **Cópia de segurança dos dados da coleta (01/01; `db_backup.fazer_backup_coleta_se_necessario`).** O livro de
+  encomendas, o histórico do mercado e a venda de cada dia não tinham cópia, e nenhuma fonte os devolve. Agora entram na
+  mesma rotina diária, 7 cópias de cada, na própria VM. Banco novo da coleta que não dá para baixar de novo entra em
+  `_DA_COLETA`.
 - **Nota mais estável, DESLIGADA (24/12; `lodout/nota_estavel.py`, plano
   em `plans/pending/resiliencia-coleta.md`, Etapa 5).** Medido: a nota usa um
   histórico de vendas de até 7+ dias de atraso (erro médio de ~13 pontos em
