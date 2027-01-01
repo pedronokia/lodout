@@ -26,7 +26,9 @@ alvos = {n for ns in worker._trocar_itens(worker._com_containers_novos(worker.ca
 segs = (d._ler(d._arq_precos()) or {}).get("itens") or {}
 brutas = f._carregar_listagens()
 print("== DIAS COM DADO", len(feitos), feitos[0], feitos[-1])
-for n in sorted(alvos, key=lambda n: (max(dias[n], default=""), len(dias[n])))[:28]:
+_novos = {n for ns in scan_targets.NO_LUGAR.values() for n in ns}
+print("== CONTAGEM", {n: [r.get("seguidas"), round((AG - float(r.get("ultima") or 0)) / 3600)] for n, r in worker._carregar_sem_anuncio().items()})
+for n in sorted(alvos - _novos, key=lambda n: (max(dias[n], default=""), len(dias[n])))[:16]:
     b = brutas.get(n) or {}
     print("RARO", n, "| veio", len(dias[n]), "dias, ultimo", max(dias[n], default="nunca"), "| anuncios na ultima", b.get("anuncios"), "ask", b.get("ask"), "disp", b.get("disponivel"),
           "| segunda", (segs.get(n) or {}).get("anuncios"), "| catalogo", (catalogo.item(n) or {}).get("a_venda"))
