@@ -32,7 +32,7 @@ from urllib.parse import quote
 
 import httpx
 
-from lodout import _paths
+from lodout import _paths, tentativas
 from lodout._ambiente import ambiente
 
 _logger = logging.getLogger(__name__)
@@ -268,6 +268,7 @@ def _baixar(nomes: "set[str]", agora: float, estado: dict) -> "dict | None":
     if motivo:
         _gravar(_arq_estado(), {**estado, "motivo": motivo})
         _logger.warning("Segunda fonte da reserva falhou: %s", motivo)
+        tentativas.registrar("segunda", False, motivo=motivo, no_mes=estado["chamadas"])
         return None
     fila = None
     try:
@@ -278,6 +279,8 @@ def _baixar(nomes: "set[str]", agora: float, estado: dict) -> "dict | None":
     _gravar(_arq_precos(), {"ts": agora, "itens": itens})
     _gravar(_arq_estado(), {**estado, "ultimo_ok": agora, "itens": len(itens),
                             "encomendas": fila})
+    tentativas.registrar("segunda", True, itens=len(itens), pedidos=len(nomes),
+                         encomendas=fila, no_mes=estado["chamadas"])
     return itens
 
 
