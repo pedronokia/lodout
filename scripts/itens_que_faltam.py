@@ -32,6 +32,18 @@ for n in sorted(alvos - _novos, key=lambda n: (max(dias[n], default=""), len(dia
     b = brutas.get(n) or {}
     print("RARO", n, "| veio", len(dias[n]), "dias, ultimo", max(dias[n], default="nunca"), "| anuncios na ultima", b.get("anuncios"), "ask", b.get("ask"), "disp", b.get("disponivel"),
           "| segunda", (segs.get(n) or {}).get("anuncios"), "| catalogo", (catalogo.item(n) or {}).get("a_venda"))
+_hoje = {r["name"]: r for r in (scan_store.load_last_scan() or {}).get("results") or []}
+_poucos = []
+for n in alvos:
+    nums = [x for x in ((brutas.get(n) or {}).get("anuncios"), (segs.get(n) or {}).get("anuncios")) if x is not None]
+    if not nums or min(nums) <= 5 or "Karambit" in n or "Hand Wraps" in n:
+        _poucos.append(n)
+print("== POUCOS", len(_poucos), "de", len(alvos))
+for n in sorted(_poucos):
+    b, g, r = brutas.get(n) or {}, segs.get(n) or {}, _hoje.get(n) or {}
+    serie = [(dia[5:], v) for dia, v in sorted(con.execute("SELECT dia, json_extract(dados,'$.anuncios') FROM livro WHERE nome=?", (n,)).fetchall())][-31:]
+    print("POUCO", n, "| dias com preco", len(dias[n]), "de", len(feitos), "ultimo", max(dias[n], default="nunca"), "| principal", b.get("anuncios"), b.get("ask"), "| segunda", g.get("anuncios"), g.get("ask"),
+          "| no site", r.get("price"), "sem dado novo", r.get("mantido_do_ciclo_anterior"), "| anuncios por dia", " ".join(str(v) for _, v in serie))
 cob = f.itens_cobertos()
 print("extras", len(extras), "sem preco ha 7 dias:", sorted(extras - cob))
 v = sorted((sum(x for x in dias[n].values() if x is not None) / max(1, sum(x is not None for x in dias[n].values())), n) for n in extras if dias[n])
