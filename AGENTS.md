@@ -2148,6 +2148,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   (`/<TAB>/outro.site` virava outro site). Conferido no mesmo dia e certo: CSRF e limite em toda ação da conta, login da
   Steam, endereço do Discord, arquivos internos fora do ar, 838 links internos sem quebra. Botão com texto à vista: o
   `aria-label` começa pelo mesmo texto.
+- **Agente da coleta (01/01/2027, pedido do usuário: "nunca deixa essa coleta parar"; "Pode consertar sozinho";
+  `plans/pending/agente-da-coleta.md`, `scripts/vigia_coleta.py`, `tests/test_vigia_coleta.py`).** Duas rodadas por dia
+  leem `manutencao-vm` -> `vigia-coleta` (só leitura; a 1ª linha é o veredito). É a ÚNICA publicação sem o ok do usuário:
+  só conserto da coleta, 1 por dia, com a suíte passando e os limites do plano. Nota, peso, ordem, lista de itens, visual,
+  textos e dinheiro seguem só com o ok dele. Outra sessão não usa essa permissão.
 - **Busca leva à página única da skin (01/01; `server._paginas_da_busca`, seção "87." do `style.css`,
   `tests/test_busca_paginas.py`).** "dragon lore" só mostrava adesivos e "m4a4 howl", nada: sem anúncio na Steam, não
   estão no catálogo, mas têm `/skin/<endereço>`. Aparece no alto do Catálogo e na busca rápida (`paginas=1`; os

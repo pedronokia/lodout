@@ -107,7 +107,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, exportar-listagens, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda, simular-segunda-fonte, simular-drop, simular-mais-notas, medir-nota-completa, provas-coleta, provas-ranking, exportar-previa, itens-que-faltam, medir-baratos, medir-escolhidas, medir-venda, medir-contagem, simular-sem-principal, lentidao]
+        options: [vigia-coleta, estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, exportar-listagens, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda, simular-segunda-fonte, simular-drop, simular-mais-notas, medir-nota-completa, provas-coleta, provas-ranking, exportar-previa, itens-que-faltam, medir-baratos, medir-escolhidas, medir-venda, medir-contagem, simular-sem-principal, lentidao]
         required: true
 
 permissions:
@@ -142,6 +142,8 @@ jobs:
         run: echo "SIM_B64=$(base64 -w0 scripts/medir_baratos.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'itens-que-faltam'
         run: echo "SIM_B64=$(base64 -w0 scripts/itens_que_faltam.py)" >> "$GITHUB_ENV"
+      - if: inputs.acao == 'vigia-coleta'
+        run: echo "SIM_B64=$(base64 -w0 scripts/vigia_coleta.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'provas-coleta'
         run: echo "SIM_B64=$(base64 -w0 scripts/provas_coleta.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-mais-notas'
@@ -225,6 +227,16 @@ jobs:
             if [ "$ACAO" = "provas-ranking" ] || [ "$ACAO" = "itens-que-faltam" ] || [ "$ACAO" = "medir-baratos" ] || [ "$ACAO" = "medir-escolhidas" ] || [ "$ACAO" = "medir-venda" ] || [ "$ACAO" = "medir-contagem" ] || [ "$ACAO" = "exportar-previa" ]; then
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               printf '%s' "$SIM_B64" | base64 -d | sudo docker exec -i -u lodout "$W" nice -n 19 python -
+              exit 0
+            fi
+            if [ "$ACAO" = "vigia-coleta" ]; then
+              # Só leitura (01/01/2027): o que o agente da coleta confere todo dia.
+              W=$(sudo docker ps -a --format '{{.Names}}' | grep -E 'worker' | head -1)
+              sudo docker inspect -f 'WORKER estado={{.State.Status}} reinicios={{.RestartCount}} iniciado={{.State.StartedAt}}' "$W"
+              printf '%s' "$SIM_B64" | base64 -d | sudo docker exec -i -u lodout "$W" nice -n 19 python - || echo "VEREDITO PAROU | o worker não respondeu"
+              echo "DISCO $(df -h / | tail -1)"; free -m | sed -n 2,3p
+              echo "== ERROS DO LOG (26 h)"
+              sudo docker logs --since 26h --timestamps "$W" 2>&1 | grep -E 'ERROR|WARNING|Traceback|Ciclo|ciclo|faltaram|fonte' | sed -E 's#https?://[^ ]*#[url]#g; s#7656[0-9]{13}#[perfil]#g; s#([Kk]ey|[Tt]oken|[Cc]have)[=: ]+[^ ,"]+#[oculto]#g' | cut -c1-300 | tail -40 || true
               exit 0
             fi
             if [ "$ACAO" = "provas-coleta" ]; then
