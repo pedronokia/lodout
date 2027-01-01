@@ -41663,5 +41663,5 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
   & .skin-busca-texto { display: grid; flex: 1; gap: 2px; min-width: 0; }
   & .skin-busca-nome { font-family: var(--font-display); font-size: var(--fs-md); font-weight: 600; line-height: 1.25; }
   & .skin-busca-sub { color: var(--text-muted); font-size: var(--fs-xs); }
-  & .icone-ui { flex: none; color: var(--text-muted); }
+  & .skin-busca .icone-ui { flex: none; color: var(--text-muted); }
 }
