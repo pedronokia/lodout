@@ -6,6 +6,7 @@ fonte aberta (sem chave). Referência: a nota com os dados completos de hoje.
 import collections
 import json
 import os
+import random
 import sqlite3
 import statistics as st
 import time
@@ -63,7 +64,19 @@ def montar(base, ctx, segunda, ab, livro):
     return dict(f._CONTEXTO["listagens"])
 
 
+# A nota é cara aqui (o histórico inteiro de cada item): só o Top 20 e 20 sorteados.
+from lodout.public_site import ranking  # noqa: E402
+_top = [i["name"] for i in (ranking.load_snapshots() or [{}])[-1].get("items", [])]
+amostra = [n for n in _top if n in alvos]
+n_top = len(amostra)
+amostra += random.Random(1).sample([n for n in alvos if n not in _top], 20)
+_vendas = {n: f.vendas(n) for n in amostra}
+_ler_vendas = f.vendas
+f.vendas = lambda n: _vendas[n] if n in _vendas else _ler_vendas(n)
+
+
 def notas(lst):
+    lst = {n: lst[n] for n in amostra if n in lst}
     f._CONTEXTO.clear()
     f._CONTEXTO.update(ts=agora, cambio=cambio, listagens=lst)
     o = {}
@@ -74,9 +87,9 @@ def notas(lst):
     return o
 
 
-topo = lambda o: set(sorted(o, key=lambda n: (-o[n][0], n))[:20])
 hoje = montar(principal, ctx_sk, seg, abertas, livro_cheio)
 ref = notas(hoje)
+print('amostra', len(amostra), 'sendo do Top 20', n_top, flush=True)
 so_lote = {n: {k: v for k, v in x.items() if k not in ("encomendas", "encomendas_ts", "anuncios")} for n, x in seg.items()}
 casos = {
     "hoje (principal + segunda)": (principal, ctx_sk, seg, abertas, livro_cheio),
@@ -96,10 +109,12 @@ for nome, c in casos.items():
             x = lst.get(n)
             falta["não completado" if not x else "sem anúncios" if not x.get("anuncios") else
                   "sem vendas" if x.get("vendas_24h") is None else "preço de mais de 20 h"] += 1
+    if not nome.startswith(('principal parada, segunda no grátis, contagem de 14', 'principal e segunda', 'só a segunda')):
+        continue
     o = notas(lst)
     dif = {n: o[n][0] - ref[n][0] for n in o if n in ref}
     fat = collections.Counter(k for n in dif for k in set(o[n][1]) | set(ref[n][1]) if o[n][1].get(k) != ref[n][1].get(k))
-    print("==", nome, "\n   completos %d de %d (%.0f%%) | falta: %s" % (len(ok), len(alvos), 100 * len(ok) / len(alvos), dict(falta)))
-    print("   notas %d | iguais %d, a mais de 5 pontos %d, diferença média %.1f | Top 20 em comum %d | fatores %s" % (
+    print("==", nome, "\n   completos %d de %d (%.0f%%) | falta: %s" % (len(ok), len(alvos), 100 * len(ok) / len(alvos), dict(falta)), flush=True)
+    print("   notas %d | iguais %d, a mais de 5 pontos %d, diferença média %.1f | fatores %s" % (
         len(dif), sum(not x for x in dif.values()), sum(abs(x) > 5 for x in dif.values()),
-        st.mean(map(abs, dif.values())) if dif else 0, len(topo(o) & topo(ref)), dict(fat.most_common(5))))
+        st.mean(map(abs, dif.values())) if dif else 0, dict(fat.most_common(5))), flush=True)
