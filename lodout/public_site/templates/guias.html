@@ -51,6 +51,18 @@
         </span>
         <span class="guias-hub-desc">{{ t('Adesivos e autógrafos filtrados por Major') }}</span>
       </a>
+      <a class="card guias-hub-card" href="{{ url_for('skins_index') }}">
+        <span class="guias-hub-topo">
+          <strong>{{ t('Skins mais procuradas') }}</strong>
+        </span>
+        <span class="guias-hub-desc">{{ t('Preço em cada desgaste') }}</span>
+      </a>
+      <a class="card guias-hub-card" href="{{ url_for('onde_comprar_page') }}">
+        <span class="guias-hub-topo">
+          <strong>{{ t('Onde comprar skins') }}</strong>
+        </span>
+        <span class="guias-hub-desc">{{ t('Entrega e reembolso de cada loja') }}</span>
+      </a>
       <a class="card guias-hub-card" href="{{ url_for('onde_vender_page') }}">
         <span class="guias-hub-topo">
           <strong>{{ t('Onde vender skins') }}</strong>

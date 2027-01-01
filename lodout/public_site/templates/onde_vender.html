@@ -132,7 +132,7 @@
       </dl>
     </section>
 
-    <p class="vender-nota">{{ t('Nas listas com valor, vem primeiro a loja que deixa mais para você no pior caso. Comissão de afiliado não muda a ordem. O Lodout não vende skins nem garante o pagamento das lojas.') }}</p>
+    <p class="vender-nota">{{ t('Nas listas com valor, vem primeiro a loja que deixa mais para você no pior caso. Comissão de afiliado não muda a ordem. O Lodout não vende skins nem garante o pagamento das lojas.') }} <a href="{{ url_for('onde_comprar_page') }}">{{ t('Onde comprar skins') }}</a></p>
   </main>
 
   <footer class="rodape"{{ lang_cromo|default("")|safe }}>

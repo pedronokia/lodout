@@ -1652,6 +1652,25 @@ def item(nome: str) -> "dict | None":
         conn.close()
 
 
+def itens(nomes: "list[str]") -> "dict[str, dict]":
+    """`item` de vários nomes numa leitura só: {nome: linha em reais}."""
+    nomes = list(dict.fromkeys(n for n in nomes if n))
+    conn = _conectar_leitura() if nomes else None
+    if conn is None:
+        return {}
+    try:
+        taxa = cambio()
+        return {r["nome"]: _em_reais(dict(r), taxa)
+                for i in range(0, len(nomes), 500)
+                for r in conn.execute(
+                    f"SELECT * FROM itens WHERE nome IN ({','.join('?' * len(nomes[i:i + 500]))})",
+                    nomes[i:i + 500])}
+    except sqlite3.Error:
+        return {}
+    finally:
+        conn.close()
+
+
 def metadados(nomes: "list[str]") -> "dict[str, dict]":
     """{nome: {"icon", "raridade"}} do catálogo, para completar item da
     coleta que chegou sem imagem (worker). Só leitura local, sem rede."""

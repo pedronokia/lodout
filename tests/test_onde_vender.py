@@ -99,7 +99,9 @@ def test_entradas_para_a_pagina(client):
 def test_titulos_do_google_dizem_cs2(client):
     titulos = []
     for url in ("/", "/catalogo", "/ranking", "/mercado", "/caixas", "/capsulas", "/guias",
-                "/calculadora", "/trade-up", "/novidades", "/glossario", "/onde-vender-skins"):
+                "/calculadora", "/trade-up", "/novidades", "/glossario", "/onde-vender-skins",
+                "/onde-comprar-skins", "/lojas/dashskins", "/lojas/csfloat", "/skins",
+                "/skin/awp-dragon-lore", "/skin/karambit-doppler"):
         t = re.search(r"<title>(.*?)</title>", _html(client, url)).group(1)
         assert "CS2" in t and t.endswith("— Lodout"), (url, t)
         titulos.append(t)

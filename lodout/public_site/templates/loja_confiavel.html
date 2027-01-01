@@ -1,0 +1,99 @@
+{% from "partials/_icons.html" import icone %}
+{% set _titulo = t('{loja} é confiável para comprar skins de CS2? — Lodout', loja=loja.nome) %}
+{% set _desc = t('Quem é a empresa da {loja}, como ela cobra, entrega e devolve skins de CS2, e onde conferir antes de comprar.', loja=loja.nome) %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}"{% if fonte_do_sistema_apple %} data-so="apple"{% endif %} data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _titulo }}</title>
+  <meta name="description" content="{{ _desc }}">
+  <meta property="og:title" content="{{ _titulo }}">
+  <meta property="og:description" content="{{ _desc }}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta name="twitter:title" content="{{ _titulo }}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Lodout", "item": {{ request.url_root|tojson }}},
+      {"@type": "ListItem", "position": 2, "name": {{ t('Onde comprar skins')|tojson }}, "item": {{ (request.url_root.rstrip('/') ~ url_for('onde_comprar_page'))|tojson }}},
+      {"@type": "ListItem", "position": 3, "name": {{ loja.nome|tojson }}, "item": {{ request.base_url|tojson }}}
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": {{ t('{loja} é confiável?', loja=loja.nome)|tojson }},
+    "description": {{ _desc|tojson }},
+    "mainEntityOfPage": {{ request.base_url|tojson }},
+    "dateModified": {{ conferido_em|tojson }},
+    "author": {"@type": "Person", "name": "nokia", "url": {{ (request.url_root.rstrip('/') ~ url_for('sobre'))|tojson }}},
+    "publisher": {"@type": "Organization", "name": "Lodout"},
+    "inLanguage": {{ ("en" if html_lang == "en" else "pt-BR")|tojson }}
+  }
+  </script>
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-vender pagina-loja">
+    {% include "partials/_aviso_idioma.html" %}
+    <p class="loja-volta"><a href="{{ url_for('onde_comprar_page') }}">{{ t('Onde comprar skins') }}</a></p>
+    <header class="cabecalho-pagina">
+      <h1 class="titulo-pagina" translate="no">{{ t('{loja} é confiável?', loja=loja.nome) }}</h1>
+      <p class="descricao-pagina">{{ t('Não damos veredito. Aqui está o que a própria loja publica e onde você confere.') }}</p>
+    </header>
+
+    <section class="vender-grupo" aria-labelledby="loja-fatos">
+      <h2 class="secao-titulo" id="loja-fatos">{{ t('O que a loja informa') }}</h2>
+      <dl class="comprar-fatos loja-fatos">
+        <div><dt>{{ t('Empresa') }}</dt><dd>{{ loja.empresa|trad }}</dd></div>
+        {% if loja.cnpj %}<div><dt>CNPJ</dt><dd class="num">{{ loja.cnpj }}</dd></div>{% endif %}
+        <div><dt>{{ t('Pagamento') }}</dt><dd>{{ loja.pagamento|trad }}{% if loja.taxa %} {{ loja.taxa|trad }}{% endif %}</dd></div>
+        <div><dt>{{ t('Entrega') }}</dt><dd>{{ loja.entrega|trad }}</dd></div>
+        <div><dt>{{ t('Se der errado') }}</dt><dd>{{ loja.reembolso|trad }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="vender-grupo" aria-labelledby="loja-atencao">
+      <h2 class="secao-titulo" id="loja-atencao">{{ t('Preste atenção') }}</h2>
+      <ul class="vender-cuidados">{% for a in loja.atencao %}<li>{{ a|trad }}</li>{% endfor %}</ul>
+    </section>
+
+    <section class="vender-grupo" aria-labelledby="loja-confira">
+      <h2 class="secao-titulo" id="loja-confira">{{ t('Confira você mesmo') }}</h2>
+      <ul class="loja-confira">
+        {% if loja.cnpj %}<li><a class="link-com-seta" href="{{ receita }}" target="_blank" rel="nofollow noopener">{{ t('Consultar o CNPJ na Receita Federal') }} {{ icone("seta-direita") }}</a></li>{% endif %}
+        {% if loja.reclame_aqui %}<li><a class="link-com-seta" href="{{ loja.reclame_aqui }}" target="_blank" rel="nofollow noopener">{{ t('Ver as reclamações no Reclame Aqui') }} {{ icone("seta-direita") }}</a></li>{% endif %}
+        {% for nome, url in loja.fontes %}<li><a class="link-com-seta" href="{{ url }}" target="_blank" rel="nofollow noopener">{{ nome|trad }} {{ icone("seta-direita") }}</a></li>{% endfor %}
+      </ul>
+      <p class="vender-nota">{{ t('No Reclame Aqui, olhe se a loja responde e se as pessoas dizem que o problema foi resolvido. As regras da loja podem mudar: vale o que estiver no site dela.') }}</p>
+    </section>
+
+    <section class="vender-grupo" aria-labelledby="loja-outras">
+      <h2 class="secao-titulo" id="loja-outras">{{ t('Outras lojas') }}</h2>
+      <ul class="loja-outras">{% for l in outras %}<li><a href="{{ url_for('loja_confiavel', endereco=l.endereco) }}" translate="no">{{ l.nome }}</a></li>{% endfor %}</ul>
+    </section>
+
+    {% if afiliado %}<p class="loja-abrir"><a class="botao-contorno" href="{{ url_for('ir_parceiro', slug=loja.slug) }}" target="_blank" rel="sponsored nofollow noopener">{{ t('Abrir a loja') }}</a> <span class="vender-loja-afiliado">{{ t('link de afiliado: o Lodout ganha comissão se você comprar por ele. Isso não muda o que está escrito aqui.') }}</span></p>{% endif %}
+    <p class="vender-nota">{{ t('O Lodout não vende skins nem garante a entrega das lojas.') }} <a href="{{ url_for('transparencia') }}#golpes">{{ t('Como evitar golpes') }}</a></p>
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+</body>
+</html>

@@ -7170,6 +7170,7 @@ def test_nome_do_jogo_por_extenso(client):
     só no <head> (título e descrição do Google); na página segue por extenso."""
     import re as _re
     for url in ("/", "/ranking", "/metodo", "/faq", "/glossario", "/sobre", "/onde-vender-skins",
+                "/onde-comprar-skins", "/lojas/dashskins", "/skins", "/skin/awp-dragon-lore",
                 "/status", "/privacidade", "/como-usar"):
         body = client.get(url).data.decode("utf-8")
         visivel = _re.sub(r"<head>.*?</head>|<script.*?</script>|<!--.*?-->", "", body, flags=_re.S)

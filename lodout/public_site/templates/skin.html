@@ -1,0 +1,139 @@
+{% from "partials/_logo_loja.html" import logo_loja with context %}
+{% if skin.faixa %}{% set _fmin = ('%.2f'|format(skin.faixa.min))|replace('.', '.' if idioma == 'en' else ',') %}{% set _fmax = ('%.2f'|format(skin.faixa.max))|replace('.', '.' if idioma == 'en' else ',') %}{% endif %}
+{% set _titulo = t('{skin}: preço em cada desgaste no CS2 — Lodout', skin=skin.titulo) %}
+{% set _desc = (t('{skin} no CS2: de {a} a {b} na Steam, conforme o desgaste. Veja StatTrak, Souvenir, float e de qual caixa ela sai.', skin=skin.titulo, a=skin.barato.price_fmt, b=skin.caro.price_fmt) if skin.barato else t('{skin} no CS2: desgastes, StatTrak, Souvenir, float e de qual caixa ela sai.', skin=skin.titulo)) %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}"{% if fonte_do_sistema_apple %} data-so="apple"{% endif %} data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _titulo }}</title>
+  <meta name="description" content="{{ _desc }}">
+  <meta property="og:title" content="{{ _titulo }}">
+  <meta property="og:description" content="{{ _desc }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta name="twitter:title" content="{{ _titulo }}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Lodout", "item": {{ request.url_root|tojson }}},
+      {"@type": "ListItem", "position": 2, "name": {{ t('Skins mais procuradas')|tojson }}, "item": {{ (request.url_root.rstrip('/') ~ url_for('skins_index'))|tojson }}},
+      {"@type": "ListItem", "position": 3, "name": {{ skin.titulo|tojson }}, "item": {{ request.base_url|tojson }}}
+    ]
+  }
+  </script>
+  {% if skin.ofertas %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": {{ skin.titulo|tojson }},
+    "image": {{ (request.url_root.rstrip('/') ~ (skin.icon_url_2x or url_for('static', filename='og-image.png')))|tojson }},
+    "description": {{ _desc|tojson }},
+    "category": {{ skin.arma|tojson }},
+    "offers": {
+      "@type": "AggregateOffer",
+      "priceCurrency": "BRL",
+      "lowPrice": "{{ '%.2f'|format(skin.ofertas.menor) }}",
+      "highPrice": "{{ '%.2f'|format(skin.ofertas.maior) }}",
+      "offerCount": {{ skin.ofertas.n }}
+    }
+  }
+  </script>
+  {% endif %}
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-skin">
+    {% include "partials/_aviso_idioma.html" %}
+    <p class="loja-volta"><a href="{{ url_for('skins_index') }}">{{ t('Skins mais procuradas') }}</a></p>
+    <header class="skin-topo">
+      <span class="skin-topo-img{{ ' ' ~ skin.raridade_classe if skin.raridade_classe else '' }}" data-img="{{ skin.name|formato_img }}">{% if skin.icon_url %}<img src="{{ skin.icon_url_2x }}" alt="{{ skin.titulo }}" width="384" height="288" fetchpriority="high" decoding="async">{% endif %}</span>
+      <div class="skin-topo-texto">
+        <h1 class="titulo-pagina skin-topo-nome" translate="no">{{ skin.titulo }}</h1>
+        {% set _rar = skin.raridade_classe|raridade_curta(skin.name) if skin.raridade_classe else '' %}
+        <dl class="skin-ficha">
+          {% if skin.barato %}<div><dt>{{ t('Mais barata') }}</dt><dd><strong class="num">{{ skin.barato.price_fmt }}</strong> <span>{{ skin.barato.desgaste }}</span></dd></div>{% endif %}
+          {% if skin.caro and skin.caro.name != skin.barato.name %}<div><dt>{{ t('Mais cara') }}</dt><dd><strong class="num">{{ skin.caro.price_fmt }}</strong> <span>{{ skin.caro.desgaste }}</span></dd></div>{% endif %}
+          {% if _rar %}<div><dt>{{ t('Raridade') }}</dt><dd>{{ _rar }}</dd></div>{% endif %}
+          {% if skin.faixa %}<div><dt><a href="{{ url_for('glossario') }}#termo-float">{{ t('Float') }}</a></dt><dd class="num">{{ t('{de} a {ate}', de=_fmin, ate=_fmax) }}</dd></div>{% endif %}
+        </dl>
+      </div>
+    </header>
+
+    <section class="skin-secao" aria-labelledby="skin-precos">
+      <h2 class="secao-titulo" id="skin-precos">{{ t('Preço em cada desgaste') }}</h2>
+      {% if skin.linhas %}
+      <div class="tabela-desgastes-wrap">
+        <table class="tabela-desgastes">
+          <caption class="visualmente-oculto">{{ t('Preço por desgaste e versão desta skin') }}</caption>
+          <thead><tr><th scope="col">{{ t('Desgaste') }}</th>{% for col in skin.colunas %}<th scope="col">{{ t(col) }}</th>{% endfor %}</tr></thead>
+          <tbody>
+          {% for ln in skin.linhas %}
+            <tr>
+              <th scope="row">{{ ln.desgaste }}</th>
+              {% for cel in ln.celulas %}
+              <td>{% if cel %}<a class="tabela-desgastes-celula" href="{{ url_for('item_detail', name=cel.name) }}">{% if cel.sem_anuncio %}<span class="skin-cel-apoio">{{ t('sem anúncio') }}</span>{% else %}<span class="tabela-desgastes-preco num">{{ cel.price_fmt }}</span>{% if cel.idade %}<span class="skin-cel-apoio">{{ cel.idade|trad }}</span>{% endif %}{% endif %}{% if cel.score is not none %}<span class="item-desgaste-nota nota-{{ cel.score|nota_classe }}"><span class="visualmente-oculto">{{ t('Nota') }} </span>{{ cel.score }}</span>{% endif %}</a>{% else %}<span class="tabela-desgastes-vazia" title="{{ t('Sem esta versão neste desgaste, ou sem preço guardado') }}">—</span>{% endif %}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="skins-nota">{{ t('Preços do Mercado da Steam. O número colorido é a nota do Lodout: toque no preço para ver o porquê.') }}{% if skin.tem_fases %} {{ t('Esta skin tem fases, e o preço é o do anúncio mais barato, em qualquer fase.') }}{% endif %}</p>
+      {% else %}
+      <p class="skins-nota">{{ t('Ainda não temos preço guardado desta skin.') }}</p>
+      {% endif %}
+    </section>
+
+    {% if skin.lojas %}
+    <section class="skin-secao" aria-labelledby="skin-lojas">
+      <h2 class="secao-titulo" id="skin-lojas">{{ t('Mais barato fora da Steam') }}</h2>
+      <ul class="skin-lojas">
+        {% for l in skin.lojas %}
+        <li><a href="{{ url_for('ir_parceiro', slug=l.slug, item=l.name) }}" target="_blank" rel="sponsored nofollow noopener">
+          <span class="skin-loja-desgaste">{{ l.desgaste }}</span>
+          <span class="skin-loja-nome" translate="no">{{ logo_loja(l) }} {{ l.loja }}</span>
+          <strong class="num">{{ l.preco_txt }}</strong>
+          <span class="skin-loja-apoio">{% if l.pct is not none and l.pct != 0 %}{{ t('{n}% abaixo da Steam', n=-l.pct) if l.pct < 0 else t('{n}% acima da Steam', n=l.pct) }} · {% endif %}{{ t('visto {quando}', quando=l.idade|trad) }}</span>
+        </a></li>
+        {% endfor %}
+      </ul>
+      <p class="skins-nota">{{ t('Links de afiliado. A loja pode cobrar câmbio e taxa de pagamento, que não entram aqui.') }} <a href="{{ url_for('onde_comprar_page') }}">{{ t('Como cada loja entrega e devolve') }}</a></p>
+    </section>
+    {% endif %}
+
+    {% if origem and (origem.caixas or origem.colecoes) %}
+    <section class="skin-secao" aria-labelledby="skin-origem">
+      <h2 class="secao-titulo" id="skin-origem">{{ t('De onde ela vem') }}</h2>
+      {% if origem.colecoes %}<p>{% for col in origem.colecoes %}{{ col.nome }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+      {% if origem.caixas %}<p>{{ t('Sai de:') }} {% for cx in origem.caixas %}{% if cx.url %}<a href="{{ cx.url }}">{{ cx.nome }}</a>{% else %}{{ cx.nome }}{% endif %}{{ ', ' if not loop.last }}{% endfor %}</p>
+      {% else %}<p>{{ t('Nenhuma caixa traz esta skin.') }}</p>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if skin.outras %}
+    <section class="skin-secao" aria-labelledby="skin-outras">
+      <h2 class="secao-titulo" id="skin-outras">{{ t('Outras skins de {arma}', arma=skin.arma) }}</h2>
+      <ul class="loja-outras">{% for o in skin.outras %}<li><a href="{{ url_for('skin_page', endereco=o.endereco) }}" translate="no">{{ o.nome }}</a></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+</body>
+</html>

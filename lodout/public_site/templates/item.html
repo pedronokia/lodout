@@ -480,6 +480,7 @@
         <div class="item-gaveta-corpo">
           <section class="item-desgastes-card" aria-labelledby="titulo-outros-desgastes">
             <h2 class="visualmente-oculto" id="titulo-outros-desgastes">{{ t('Outros desgastes desta skin') }}</h2>
+            {% if skin_endereco %}<p><a class="link-com-seta item-desgastes-comparar" href="{{ url_for('skin_page', endereco=skin_endereco) }}">{{ t('Página desta skin') }} {{ icone("seta-direita") }}</a></p>{% endif %}
             {% if url_comparar_desgastes %}
             <p><a class="link-com-seta item-desgastes-comparar" href="{{ url_comparar_desgastes }}">{{ t('Comparar desgastes') }} {{ icone("seta-direita") }}</a></p>
             {% endif %}

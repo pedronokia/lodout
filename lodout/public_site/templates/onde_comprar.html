@@ -1,0 +1,116 @@
+{% from "partials/_icons.html" import icone %}
+{% macro linha(l) %}
+        <li class="vender-loja">
+          <div class="vender-loja-quem">
+            <h3 class="vender-loja-nome" translate="no">{{ l.nome }}</h3>
+            <dl class="comprar-fatos">
+              <div><dt>{{ t('Pagamento') }}</dt><dd>{{ l.pagamento|trad }}{% if l.taxa %} {{ l.taxa|trad }}{% endif %}</dd></div>
+              <div><dt>{{ t('Entrega') }}</dt><dd>{{ l.entrega|trad }}</dd></div>
+              <div><dt>{{ t('Se der errado') }}</dt><dd>{{ l.reembolso|trad }}</dd></div>
+            </dl>
+          </div>
+          <div class="vender-loja-links">
+            {% if l.slug in ativos %}<a class="botao-contorno" href="{{ url_for('ir_parceiro', slug=l.slug) }}" target="_blank" rel="sponsored nofollow noopener">{{ t('Abrir a loja') }}</a><span class="vender-loja-afiliado">{{ t('link de afiliado') }}</span>{% endif %}
+            <a class="vender-loja-fonte" href="{{ url_for('loja_confiavel', endereco=l.endereco) }}">{{ t('{loja} é confiável?', loja=l.nome) }}</a>
+          </div>
+        </li>
+{% endmacro %}
+{% set _titulo = t('Onde comprar skins de CS2 com Pix: entrega e reembolso de cada loja — Lodout') %}
+{% set _desc = t('Como comprar skins de CS2 com Pix ou cartão: prazo de entrega, taxa e reembolso na DashSkins, NeshaStore, BRSKINS, Bleik Store, CSFloat, Skinport e DMarket.') %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}"{% if fonte_do_sistema_apple %} data-so="apple"{% endif %} data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _titulo }}</title>
+  <meta name="description" content="{{ _desc }}">
+  <meta property="og:title" content="{{ _titulo }}">
+  <meta property="og:description" content="{{ _desc }}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta name="twitter:title" content="{{ _titulo }}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Lodout", "item": {{ request.url_root|tojson }}},
+      {"@type": "ListItem", "position": 2, "name": {{ t('Onde comprar skins')|tojson }}, "item": {{ request.base_url|tojson }}}
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": {{ t('Onde comprar skins de Counter-Strike 2')|tojson }},
+    "description": {{ _desc|tojson }},
+    "mainEntityOfPage": {{ request.base_url|tojson }},
+    "dateModified": {{ conferido_em|tojson }},
+    "author": {"@type": "Person", "name": "nokia", "url": {{ (request.url_root.rstrip('/') ~ url_for('sobre'))|tojson }}},
+    "publisher": {"@type": "Organization", "name": "Lodout"},
+    "inLanguage": {{ ("en" if html_lang == "en" else "pt-BR")|tojson }}
+  }
+  </script>
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-vender pagina-comprar">
+    {% include "partials/_aviso_idioma.html" %}
+    <header class="cabecalho-pagina">
+      <h1 class="titulo-pagina">{{ th('Onde comprar skins de <span class="sem-quebra">Counter-Strike 2</span>') }}</h1>
+      <p class="descricao-pagina">{{ t('Como pagar, quando a skin chega e o que cada loja faz se der errado.') }}</p>
+    </header>
+
+    <section class="vender-grupo" aria-labelledby="comprar-brasil">
+      <h2 class="secao-titulo" id="comprar-brasil">{{ t('Lojas que aceitam Pix') }}</h2>
+      <ul class="vender-lista">{% for l in do_brasil %}{{ linha(l) }}{% endfor %}</ul>
+    </section>
+
+    <section class="vender-grupo" aria-labelledby="comprar-steam">
+      <h2 class="secao-titulo" id="comprar-steam">{{ t('Mercado da Steam') }}</h2>
+      <p class="vender-grupo-texto">{{ t('Você paga com o saldo da Steam e a skin vai direto para o seu inventário. O preço costuma ser maior do que nas lojas.') }}</p>
+      <p><a class="link-com-seta" href="{{ url_for('guia_detalhe', slug='mais-baratos-fora-da-steam') }}">{{ t('Skins mais baratas fora da Steam hoje') }} {{ icone("seta-direita") }}</a></p>
+    </section>
+
+    <section class="vender-grupo" aria-labelledby="comprar-fora">
+      <h2 class="secao-titulo" id="comprar-fora">{{ t('Lojas de fora do Brasil') }}</h2>
+      <p class="vender-grupo-texto">{{ t('O pagamento pode ter câmbio e imposto. Veja o total em reais antes de confirmar.') }}</p>
+      <ul class="vender-lista">{% for l in de_fora %}{{ linha(l) }}{% endfor %}</ul>
+    </section>
+
+    <section class="vender-grupo" aria-labelledby="comprar-cuidados">
+      <h2 class="secao-titulo" id="comprar-cuidados">{{ t('Antes de pagar') }}</h2>
+      <ul class="vender-cuidados">
+        <li>{{ t('Digite o endereço da loja você mesmo. Site falso costuma chegar por mensagem ou anúncio.') }}</li>
+        <li>{{ t('Comece com uma compra pequena. Em várias lojas, o saldo colocado não volta.') }}</li>
+        <li>{{ t('Na oferta de troca, confira se você só recebe: numa compra, nada sai do seu inventário.') }}</li>
+        <li>{{ t('Nunca passe sua senha nem o código do Steam Guard.') }}</li>
+      </ul>
+      <p><a class="link-com-seta" href="{{ url_for('transparencia') }}#golpes">{{ t('Como evitar golpes') }} {{ icone("seta-direita") }}</a></p>
+    </section>
+
+    <section class="vender-grupo" aria-labelledby="comprar-perguntas">
+      <h2 class="secao-titulo" id="comprar-perguntas">{{ t('Perguntas comuns') }}</h2>
+      <dl class="vender-perguntas">
+        {% for p, r in perguntas %}<div><dt>{{ p|trad }}</dt><dd>{{ r|trad }}</dd></div>{% endfor %}
+      </dl>
+    </section>
+
+    <p class="vender-nota">{{ t('As lojas estão em ordem alfabética: comissão de afiliado não muda a ordem. O Lodout não vende skins nem garante a entrega das lojas.') }} <a href="{{ url_for('onde_vender_page') }}">{{ t('Quer vender? Veja quanto sobra em cada loja.') }}</a></p>
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+</body>
+</html>

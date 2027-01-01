@@ -13,6 +13,8 @@ ENTRADAS = [
         "titulo_en": "Price updates focus on items people trade",
         "itens": [
             "Página nova: Onde vender skins. Digite o preço e veja quanto sobra em cada loja depois das taxas, e em quanto tempo o dinheiro cai.",
+            "Página nova: Onde comprar skins, com a forma de pagamento, a entrega e o reembolso de cada loja. Cada loja ganhou uma página própria com a empresa responsável e onde conferir.",
+            "Página nova: Skins mais procuradas. Cada uma mostra o preço em todos os desgastes, com StatTrak™ e Souvenir, numa tela só.",
             "Itens raros que nunca apareciam na coleta de preços deram lugar a skins baratas que vendem bastante todo dia. A conta da nota não mudou.",
             "Conta: a venda sugerida agora mostra dois valores: um para vender logo e outro, um pouco maior, para quem prefere esperar.",
             "Acabamento em todo o site: botões que respondem ao apertar, links mais fáceis de tocar no celular e colunas alinhadas.",
@@ -21,6 +23,8 @@ ENTRADAS = [
         ],
         "itens_en": [
             "New page: Where to sell skins. Type a price and see what you keep at each store after fees, and how long the money takes.",
+            "New page: Where to buy skins, with how each store charges, delivers and refunds. Each store also has its own page, with the company behind it and where to check.",
+            "New page: Most searched skins. Each one shows its price at every wear, with StatTrak™ and Souvenir, on one screen.",
             "Rare items that never showed up in our price updates made room for cheap skins that sell a lot every day. The score works the same way.",
             "Account: the suggested sale now shows two prices: one to sell soon and another, slightly higher, if you would rather wait.",
             "Finishing touches across the site: buttons that respond when pressed, links that are easier to tap on phones and aligned columns.",

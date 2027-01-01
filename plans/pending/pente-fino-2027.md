@@ -106,3 +106,9 @@ O GitHub avisa 1 alerta de dependência que esta sessão não tem permissão de 
    print do Search Console.
 2. Semanas 2 e 3: "Onde comprar", "é confiável?" e a página por skin das 100 mais buscadas.
 3. Semana 4: medir pessoas e cliques; só então inglês, redução do estilo e extensão.
+
+## Estado em 01/01/2027 (tarde)
+
+Semanas 2 e 3 prontas: `/onde-comprar-skins`, `/lojas/<loja>` (7 lojas), `/skins` e `/skin/<endereço>` (123 skins,
+escolhidas pela busca real no Google no Brasil). Fica para a semana 4, depois de medir as visitas: inglês com
+endereço próprio, corte do CSS e extensão.

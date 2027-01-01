@@ -63,10 +63,10 @@ from lodout.public_site import (
     erro_stats, estaticos_minificados, fmt, guias, i18n, icon_cache, latencia, mercado,
     leituras_inventario,
     perfil_steam,
-    notas_historico, og_cards, onde_vender, online,
+    lojas_info, notas_historico, og_cards, onde_vender, online,
     profile_fetcher,
     raridade, rate_limit, reserva,
-    scan_progress, top_estavel, user_store, uptime, visits,
+    scan_progress, skins_paginas, top_estavel, user_store, uptime, visits,
     variacao,
 )
 from lodout.public_site.auth import csrf_token, csrf_valid
@@ -1638,6 +1638,7 @@ def create_app() -> Flask:
             outros_desgastes=outros_desgastes,
             desgastes_extremos=_desgastes_extremos(outros_desgastes),
             tabela_desgastes=tabela_desgastes,
+            skin_endereco=_endereco_da_skin(name),
             itens_parecidos=_itens_parecidos(scan, item),
             origem=_origem_com_links(scan, name),
             vendas_por_dia=_vendas_por_dia(name),
@@ -2768,6 +2769,46 @@ def create_app() -> Flask:
             conferido_em=onde_vender.CONFERIDO_EM,
         )
 
+    @app.route("/onde-comprar-skins")
+    def onde_comprar_page():
+        """Como cada loja cobra, entrega e devolve (01/01/2027). Sem rede."""
+        ativos = {p["slug"] for p in afiliados.ativos()}
+        return render_template(
+            "onde_comprar.html", ativos=ativos, perguntas=lojas_info.PERGUNTAS,
+            do_brasil=[l for l in lojas_info.LOJAS if l.brasil],
+            de_fora=[l for l in lojas_info.LOJAS if not l.brasil],
+            conferido_em=lojas_info.CONFERIDO_EM)
+
+    @app.route("/lojas/<endereco>")
+    def loja_confiavel(endereco: str):
+        """"X é confiável?": fatos com a fonte, sem veredito (01/01/2027)."""
+        loja = lojas_info.POR_ENDERECO.get(endereco)
+        if loja is None:
+            return render_template("404.html"), 404
+        return render_template(
+            "loja_confiavel.html", loja=loja, receita=lojas_info.RECEITA_CNPJ,
+            afiliado=loja.slug in {p["slug"] for p in afiliados.ativos()},
+            outras=[l for l in lojas_info.LOJAS if l is not loja],
+            conferido_em=lojas_info.CONFERIDO_EM)
+
+    @app.route("/skins")
+    def skins_index():
+        """As skins com página única, por arma (01/01/2027)."""
+        scan = scan_store.load_last_scan()
+        grupos = _lista_pronta("skins", scan, lambda: _grupos_de_skins(scan))
+        return render_template("skins.html", grupos=grupos)
+
+    @app.route("/skin/<endereco>")
+    def skin_page(endereco: str):
+        """Uma skin com todos os desgastes e versões (01/01/2027). Só lê a
+        coleta, o catálogo e o banco das lojas: nenhuma consulta de rede."""
+        nome = skins_paginas.POR_ENDERECO.get(endereco)
+        if nome is None:
+            return render_template("404.html"), 404
+        scan = scan_store.load_last_scan()
+        return render_template("skin.html", skin=_dados_da_skin(scan, nome),
+                               origem=_origem_com_links(scan, nome))
+
     @app.route("/trade-up")
     def trade_up():
         """Calculadora de trade-up (12/12). Tudo pela URL (GET): os itens
@@ -2942,7 +2983,9 @@ def create_app() -> Flask:
         paginas = ["/", "/privacidade", "/cookies", "/status", "/changelog", "/api",
                   "/ranking", "/novidades", "/metodo", "/sobre", "/termos", "/transparencia", "/faq",
                   "/glossario", "/como-usar", "/guias", "/caixas", "/capsulas", "/calculadora",
-                  "/trade-up", "/onde-vender-skins", "/mercado", "/catalogo",
+                  "/trade-up", "/onde-vender-skins", "/onde-comprar-skins", "/mercado", "/catalogo",
+                  "/skins", *(f"/skin/{e}" for e in skins_paginas.POR_ENDERECO),
+                  *(f"/lojas/{e}" for e in lojas_info.POR_ENDERECO),
                   *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
             f"  <url><loc>{_xml_escape(base + p)}</loc></url>" for p in paginas)
@@ -6346,6 +6389,157 @@ def _tabela_desgastes(scan: "dict | None", name: str) -> "dict | None":
     linhas = [{"desgaste": ln["desgaste"], "celulas": [ln["celulas"][i] for i in idx]}
               for ln in linhas if any(ln["celulas"][i] for i in idx)]
     return {"colunas": [_VERSOES_ITEM[i][1] for i in idx], "linhas": linhas}
+
+
+def _nomes_da_skin(nome: str) -> "list[tuple[str, int, int]]":
+    """(nome no Mercado, índice do desgaste, índice da versão) de "AK-47 | Redline"."""
+    estrela = "★ " if nome.startswith("★ ") else ""
+    base = nome[len(estrela):]
+    return [(f"{estrela}{prefixo}{base} ({wear})", i, j)
+            for i, (wear, _pt) in enumerate(_ORDEM_DESGASTES)
+            for j, (prefixo, _r) in enumerate(_VERSOES_ITEM)]
+
+
+def _endereco_da_skin(nome: str) -> "str | None":
+    """Endereço da página única da skin deste item, se ela tiver uma."""
+    partes = _partes_do_nome(nome)
+    end = skins_paginas.endereco(partes[2]) if partes else None
+    return end if end in skins_paginas.POR_ENDERECO else None
+
+
+def _celulas_de_skin(nomes: "list[str]", no_scan: dict, no_catalogo: dict,
+                     scan: "dict | None") -> "dict[str, dict]":
+    """Preço da Steam de cada nome: o da coleta ou, sem ele, o do catálogo. A
+    nota só vai nos itens que a lista pública mostra (`buy_candidates`)."""
+    linhas = [no_scan[n] for n in nomes if n in no_scan]
+    visiveis = {c["name"] for c in recommendations.buy_candidates(
+        linhas, owned_names=set(), limit=len(linhas))} if linhas else set()
+    agora, out = time.time(), {}
+    for n in nomes:
+        r, cat = no_scan.get(n), no_catalogo.get(n)
+        if r is not None and r.get("price"):
+            preco, a_venda, venda = float(r["price"]), r.get("supply"), False
+            ts = r.get("coletado_em") or (scan or {}).get("ts")
+        elif cat and cat.get("preco"):
+            preco, a_venda, ts = float(cat["preco"]), cat.get("a_venda"), cat.get("atualizado_em")
+            venda = cat.get("fonte_preco") == "csgotrader"
+        else:
+            continue
+        sem = _sem_anuncio(a_venda, None) is not None
+        fresco = bool(ts) and agora - float(ts) < 36 * 3600
+        out[n] = {
+            "name": n, "preco": preco, "price_fmt": fmt.brl(preco),
+            "score": (int(r["score"]) if r is not None and n in visiveis
+                      and r.get("score") is not None else None),
+            "sem_anuncio": sem, "idade": "" if fresco or not ts else scan_store.idade_txt(ts),
+            "oferta": fresco and not venda and not sem}
+    return out
+
+
+def _dados_da_skin(scan: "dict | None", nome: str) -> dict:
+    """Tudo o que a página /skin/<endereço> mostra."""
+    combos = _nomes_da_skin(nome)
+    nomes = [n for n, _i, _j in combos]
+    procurados = set(nomes)
+    no_scan = {r["name"]: r for r in (scan or {}).get("results") or []
+               if isinstance(r, dict) and r.get("name") in procurados}
+    no_cat = catalogo.itens(nomes)
+    cels = _celulas_de_skin(nomes, no_scan, no_cat, scan)
+    versoes = sorted({j for n, _i, j in combos if n in cels})
+    linhas = []
+    for i, (en, pt) in enumerate(_ORDEM_DESGASTES):
+        da_linha = {j: cels.get(n) for n, ii, j in combos if ii == i}
+        if any(da_linha.values()):
+            linhas.append({"desgaste": en if i18n.ingles() else pt,
+                           "celulas": [da_linha[j] for j in versoes]})
+    normais = [(n, i) for n, i, j in combos if j == 0]
+    com_preco = [cels[n] for n, _i in normais if n in cels and not cels[n]["sem_anuncio"]]
+    barato = min(com_preco, key=lambda c: c["preco"]) if com_preco else None
+    caro = max(com_preco, key=lambda c: c["preco"]) if com_preco else None
+    desgaste = {n: (_ORDEM_DESGASTES[i][0] if i18n.ingles() else _ORDEM_DESGASTES[i][1])
+                for n, i in normais}
+    icone = next((x["icon"] for n in nomes for x in (no_scan.get(n), no_cat.get(n))
+                  if x and x.get("icon")), None)
+    dado = {"name": nome, "icon": icone,
+            "name_color": next((r["name_color"] for r in no_scan.values() if r.get("name_color")), None)}
+    _enriquecer_com_icone([dado])
+    classe = _raridade_classe(dado) or next(
+        ("raridade-" + r["raridade"] for r in no_cat.values() if r.get("raridade")), "")
+    faixa = next((f for f in (variacao.faixa_de_desgaste(n) for n in nomes) if f), None)
+    ofertas = [c["preco"] for c in cels.values() if c["oferta"]]
+    return {
+        **dado, "raridade_classe": classe, "arma": skins_paginas.arma(nome),
+        "titulo": nome.removeprefix("★ ").replace(" | ", " "),
+        "nome_curto": nome.partition(" | ")[2],
+        "colunas": [_VERSOES_ITEM[j][1] for j in versoes], "linhas": linhas,
+        "barato": barato and {**barato, "desgaste": desgaste[barato["name"]]},
+        "caro": caro and {**caro, "desgaste": desgaste[caro["name"]]},
+        "faixa": faixa, "tem_fases": "Doppler" in nome,
+        "stattrak": 1 in versoes, "souvenir": 2 in versoes,
+        "ofertas": ({"menor": min(ofertas), "maior": max(ofertas), "n": len(ofertas)}
+                    if ofertas else None),
+        "lojas": _lojas_da_skin(normais, cels, desgaste),
+        "outras": [{"nome": n.partition(" | ")[2], "endereco": skins_paginas.endereco(n)}
+                   for n in dict(skins_paginas.por_arma())[skins_paginas.arma(nome)] if n != nome][:12],
+    }
+
+
+def _lojas_da_skin(normais, cels: dict, desgaste: dict) -> "list[dict]":
+    """A loja parceira mais barata de cada desgaste (versão normal), com o
+    preço de até 36 h. Sempre pelo menor preço, nunca por comissão."""
+    ativos = {p["slug"]: p for p in afiliados.ativos() if p["slug"] in _LOJAS_COM_PRECO}
+    if not ativos:
+        return []
+    try:
+        lote = precos_lojas.precos_dos_itens([n for n, _i in normais], list(ativos))
+        cambio = catalogo.cambio() if lote else None
+    except Exception:
+        _logger.warning("preço das lojas (skin): leitura falhou", exc_info=True)
+        return []
+    if not cambio:
+        return []
+    out = []
+    for n, _i in normais:
+        if not lote.get(n):
+            continue
+        slug, pr = min(lote[n].items(), key=lambda x: x[1]["usd"])
+        reais, steam = pr["usd"] * cambio, cels.get(n)
+        out.append({
+            "name": n, "desgaste": desgaste[n], "slug": slug, "loja": ativos[slug]["nome"],
+            "logo": ativos[slug].get("logo"),
+            "preco_txt": fmt.usd(pr["usd"]) if fmt.moeda_atual() == "USD" else fmt.brl(reais),
+            "pct": (round((reais / steam["preco"] - 1) * 100)
+                    if steam and not steam["idade"] and not steam["sem_anuncio"] else None),
+            "idade": scan_store.idade_txt(pr["ts"])})
+    return out
+
+
+def _grupos_de_skins(scan: "dict | None") -> "list[dict]":
+    """/skins: cada skin com imagem e o menor preço na versão normal."""
+    combos = {s: [n for n, _i, j in _nomes_da_skin(s) if j == 0] for s in skins_paginas.SKINS}
+    nomes = [n for lista in combos.values() for n in lista]
+    procurados = set(nomes)
+    no_scan = {r["name"]: r for r in (scan or {}).get("results") or []
+               if isinstance(r, dict) and r.get("name") in procurados}
+    no_cat = catalogo.itens(nomes)
+    cels = _celulas_de_skin(nomes, no_scan, no_cat, scan)
+    grupos = []
+    for arma, skins in skins_paginas.por_arma():
+        itens = []
+        for s in skins:
+            linhas = [x for n in combos[s] for x in (no_scan.get(n), no_cat.get(n)) if x]
+            com = [cels[n] for n in combos[s]
+                   if n in cels and not cels[n]["sem_anuncio"] and not cels[n]["idade"]]
+            it = {"name": s, "endereco": skins_paginas.endereco(s),
+                  "nome_curto": s.partition(" | ")[2],
+                  "icon": next((x["icon"] for x in linhas if x.get("icon")), None),
+                  "preco": min(com, key=lambda c: c["preco"])["price_fmt"] if com else ""}
+            it["raridade_classe"] = _raridade_classe(it) or next(
+                ("raridade-" + x["raridade"] for x in linhas if x.get("raridade")), "")
+            itens.append(it)
+        _enriquecer_com_icone(itens)
+        grupos.append({"arma": arma, "itens": itens})
+    return grupos
 
 
 def _arma_do_item(nome: str) -> str:

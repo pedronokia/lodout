@@ -1,0 +1,65 @@
+{% set _titulo = t('Preço de skins de CS2: as mais procuradas no Brasil — Lodout') %}
+{% set _desc = t('Preço das skins de CS2 mais procuradas, de AWP Dragon Lore a Karambit Doppler, em cada desgaste, com StatTrak e Souvenir.') %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}"{% if fonte_do_sistema_apple %} data-so="apple"{% endif %} data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _titulo }}</title>
+  <meta name="description" content="{{ _desc }}">
+  <meta property="og:title" content="{{ _titulo }}">
+  <meta property="og:description" content="{{ _desc }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta name="twitter:title" content="{{ _titulo }}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Lodout", "item": {{ request.url_root|tojson }}},
+      {"@type": "ListItem", "position": 2, "name": {{ t('Skins mais procuradas')|tojson }}, "item": {{ request.base_url|tojson }}}
+    ]
+  }
+  </script>
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-skins">
+    {% include "partials/_aviso_idioma.html" %}
+    <header class="cabecalho-pagina">
+      <h1 class="titulo-pagina">{{ th('Skins mais procuradas de <span class="sem-quebra">Counter-Strike 2</span>') }}</h1>
+      <p class="descricao-pagina">{{ t('O preço de cada skin em todos os desgastes, com StatTrak™ e Souvenir.') }}</p>
+    </header>
+    <nav class="skins-armas" aria-label="{{ t('Armas') }}">{% for g in grupos %}<a href="#arma-{{ g.arma|id_html }}" translate="no">{{ g.arma }}</a>{% endfor %}</nav>
+    {% for g in grupos %}
+    <section class="skins-grupo" aria-labelledby="arma-{{ g.arma|id_html }}">
+      <h2 class="secao-titulo" id="arma-{{ g.arma|id_html }}" translate="no">{{ g.arma }}</h2>
+      <ul class="skins-grade">
+        {% for it in g.itens %}
+        <li><a class="skin-cartao" href="{{ url_for('skin_page', endereco=it.endereco) }}">
+          <span class="skin-cartao-img{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}" data-img="{{ it.name|formato_img }}" aria-hidden="true">{% if it.icon_url %}<img src="{{ it.icon_url }}" srcset="{{ it.icon_url }} 1x, {{ it.icon_url_2x }} 2x" alt="" width="192" height="144" loading="lazy" decoding="async">{% endif %}</span>
+          <span class="skin-cartao-nome" translate="no">{{ it.nome_curto }}</span>
+          <span class="skin-cartao-preco">{% if it.preco %}{{ t('a partir de') }} <strong class="num">{{ it.preco }}</strong>{% else %}{{ t('sem preço recente') }}{% endif %}</span>
+        </a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+    <p class="skins-nota">{{ t('As skins estão na ordem de procura no Google no Brasil. O preço é o do Mercado da Steam, na versão normal mais barata. Não é recomendação de compra.') }}</p>
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+</body>
+</html>

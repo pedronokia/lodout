@@ -2125,6 +2125,13 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   descrição do Google e da prévia do link): as pessoas buscam "skins cs2" 8.100 vezes por mês e "skins counter
   strike 2", 480. No corpo da página segue "Counter-Strike 2" por extenso. Letra: cada largura da Barlow tem a
   reserva com a medida dela (`Barlow ... Fallback`); trocou a fonte? Refaça as medidas, senão a página pula.
+- **Onde comprar, "é confiável?" e página única da skin (01/01, pedido do usuário: terminar o plano;
+  `public_site/lojas_info.py`, `skins_paginas.py`, seção "84." do `style.css`, `tests/test_paginas_de_busca.py`).**
+  `/lojas/<loja>` responde "X é confiável?" só com o que a PRÓPRIA loja publica (empresa, CNPJ, pagamento, entrega,
+  reembolso) e links para conferir: sem veredito, sem a nota do Reclame Aqui e sem "melhor site". Ordem alfabética.
+  Mudou uma regra? Releia a fonte. `/skin/<endereço>` existe só para as 123 skins mais buscadas no Google no Brasil
+  (lista e fonte no arquivo): não crie página para todas. Lê só a coleta, o catálogo e o banco das lojas; item com
+  alerta de alta fica sem nota, e sem anúncio na Steam não mostra preço.
 - **Cálculo da madrugada em pedaços (01/01; `backtest_diario.ligar_pausas`,
   `tests/test_ritmo_do_calculo.py`).** Em 01/01 o backtest rodou das 2h às 3h16 gastando 0,39 de um
   processador virtual; a VM garante 0,25 (1/8 de OCPU, documentação da Oracle lida no dia), e o site levou 7 s
