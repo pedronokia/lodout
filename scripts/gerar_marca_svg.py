@@ -206,10 +206,10 @@ def simbolo() -> str:
             f'role="img" aria-label="Lodout">{_do_monograma(100, 84)}</svg>')
 
 
-# Cor da pílula de cada lugar; 4 vale para todos os outros. Medidas lidas em
-# faceit.com/en/cs2/rank em 01/01/2027: #FFD336, #DEF5FF, #FF7236 e #E80128 (o
-# vermelho aqui é um pouco mais claro, para ler bem no fundo escuro).
-CORES_LUGAR = {1: "#FFD336", 2: "#DEF5FF", 3: "#FF7236", 4: "#F5243F"}
+# Cor da pílula de cada lugar; 4 vale para todos os outros. As três primeiras são
+# as de faceit.com/en/cs2/rank, lidas em 01/01/2027. Lá o resto é vermelho; aqui é
+# um cinza claro simples (pedido do usuário: a cor é só do pódio).
+CORES_LUGAR = {1: "#FFD336", 2: "#DEF5FF", 3: "#FF7236", 4: "#B4B6C0"}
 
 
 def medalha(lugar: int) -> str:

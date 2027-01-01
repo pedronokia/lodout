@@ -146,5 +146,9 @@ def test_cores_da_pilula_do_ranking_sao_as_das_medalhas():
         nome = "--lugar-demais" if lugar == 4 else f"--lugar-{lugar}"
         assert f"{nome}: {cor};" in css
         fundo, numero = mistura(cor, "#101115", .35), mistura(cor, "#FFFFFF", .55)
+        if lugar == 4:  # do 4º em diante, um cinza simples (pedido do usuário)
+            fundo, numero = mistura(cor, "#101115", .14), cor
+            canais = [int(cor[i:i + 2], 16) for i in (1, 3, 5)]
+            assert max(canais) - min(canais) <= 16
         assert (luz(numero) + .05) / (luz(fundo) + .05) >= 4.5
     assert "color-mix(in srgb, var(--lugar) 35%, transparent)" in css

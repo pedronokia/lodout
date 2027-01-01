@@ -1190,7 +1190,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
 - **Lugar no Ranking em pílula (01/01/2027, pedido do usuário, com o print da FACEIT; seção "85." do `style.css`,
   `gerar_marca_svg.medalha`, `tests/test_variacao.py`).** Substitui a medalha solta de 18 px. Lido em
   faceit.com/en/cs2/rank em 01/01: TODO lugar tem a pílula "#N" com a medalha escura à direita; amarelo, prata e laranja
-  nos três primeiros e vermelho do 4º em diante. Mesmas medidas e cores, mas com o fundo a 35% e o número na
+  nos três primeiros e vermelho do 4º em diante. Aqui, do 4º em diante é um
+  cinza claro simples, com fundo a 14% (pedido do usuário: cor só no pódio; não voltar ao vermelho). Mesmas medidas e cores no pódio, mas com o fundo a 35% e o número na
   cor do lugar: a cor cheia ele achou "muito destacado" (não voltar); dentro da medalha vai o NOSSO monograma, nunca o desenho deles. Mudou a cor? Mude no gerador e no `:root`.
 - **Selos de metal na conta (30/12, pedido do usuário: "olha a medalha que tu fez").** Seção
   "61." do `style.css`: moeda de ouro no anúncio, prata na quantidade e em "Fora", aro da cor da
