@@ -55,9 +55,10 @@ def conferir(sair=os._exit) -> bool:
 
 
 def ligar() -> None:
+    espera = threading.Event()  # nunca acionado: um relógio só desta linha
+
     def _vigiar():
-        while True:
-            time.sleep(_CONFERE_S)
+        while not espera.wait(_CONFERE_S):
             try:
                 conferir()
             except Exception:
