@@ -41,7 +41,7 @@ from pathlib import Path
 
 import httpx
 
-from lodout import _paths
+from lodout import _paths, tentativas
 from lodout._ambiente import ambiente
 
 _logger = logging.getLogger(__name__)
@@ -584,6 +584,7 @@ def sondar_volta(agora: "float | None" = None) -> bool:
     _gravar_json(_arq_estado(), estado)
     _logger.info("CSMarketAPI: sondagem da volta: %d de %d listagens frescas",
                  frescas, len(nomes))
+    tentativas.registrar("teste_da_volta", voltou, com_dado_novo=frescas, testados=len(nomes))
     return voltou
 
 
@@ -613,6 +614,8 @@ def sondar_faltantes(nomes: "list[str]", agora: "float | None" = None) -> bool:
         _gravar_json(_arq_listagens(), listagens)
     _logger.info("CSMarketAPI: dos itens que faltaram, %d de %d com dado novo",
                  frescas, _SONDA_N)
+    tentativas.registrar("teste_dos_que_faltaram", frescas >= _VOLTA_MIN_FRESCAS,
+                         com_dado_novo=frescas, testados=_SONDA_N, faltavam=len(faltam))
     return frescas >= _VOLTA_MIN_FRESCAS
 
 
@@ -769,6 +772,11 @@ def preparar(nomes: "list[str]", agora: "float | None" = None,
                 gastos["historicos"] += _renovar_historicos_cedo(nomes, agora)
         _gravar_json(_arq_listagens(), listagens)
         _logger.info("CSMarketAPI: %s", gastos)
+        tentativas.registrar(
+            "principal", not parada and resta is not None,
+            quando=registrar_em.replace("ultimo_", "").replace("ultima_", ""), pedidos=len(nomes),
+            do_dia=sum(listagem_fresca(listagens.get(n), agora, _RENOVA_H) for n in nomes),
+            buscados=gastos["listagens"], erros=gastos["erros"], creditos=resta)
     estado = _ler_estado()
     # Cotação = PTAX do dia (30/11). A calibração pelo histórico de vendas
     # (`calibrar`) deu 5,89 com a PTAX em 5,55: os preços saíam ~7% altos

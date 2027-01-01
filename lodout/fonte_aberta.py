@@ -17,6 +17,7 @@ import time
 
 import httpx
 
+from lodout import tentativas
 from lodout._ambiente import ambiente
 
 _logger = logging.getLogger(__name__)
@@ -67,6 +68,7 @@ def contagens(nomes: "list[str]", agora: "float | None" = None) -> "dict[str, di
                          "vendas_24h": _inteiro(s.get("volume_24h")),
                          "encomendas": n, "encomendas_ts": ts,
                          "anuncios": _inteiro(s.get("sell_order_count"))}
+    tentativas.registrar("aberta", bool(out), itens=len(out), pedidos=len(nomes))
     _logger.info("Fonte aberta: contagem de %d de %d itens", len(out), len(nomes))
     return out
 

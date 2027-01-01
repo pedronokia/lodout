@@ -434,6 +434,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   28/12 a coleta das 12h25 achou 13 itens do dia, 240 saíram das 15h às 19h e nada olhou de novo por 24 h; igual em 21 e
   26/12. Agora, a cada passo de 6 h, 5 dos itens que faltaram são testados; 3 com dado novo = coleta completa na hora,
   1 por dia e só com sobra do mês. Falha de rede da segunda fonte também repete a coleta. A nota e os 90% não mudam.
+- **Worker que trava ligado e histórico das tentativas (01/01, pedido do usuário; `public_site/prazo_worker.py`,
+  `lodout/tentativas.py`, `tests/test_prazo_e_tentativas.py`).** O Docker só religa o processo que cai. Cada etapa da
+  coleta tem prazo (60 min a coleta e a subida, 45 as rodadas; o normal é de 5 a 10): passou, o worker sai, sobe de novo
+  e retoma do checkpoint; 3 religadas em 6 h é o teto. Etapa nova no worker entra em `_com_prazo`. Cada tentativa (fonte,
+  hora, quantos itens, motivo da falha) fica em `data/coleta_tentativas.json`, porque o log some a cada reinício: só
+  contagens, nunca endereço nem chave.
 - **Nota mais estável, DESLIGADA (24/12; `lodout/nota_estavel.py`, plano
   em `plans/pending/resiliencia-coleta.md`, Etapa 5).** Medido: a nota usa um
   histórico de vendas de até 7+ dias de atraso (erro médio de ~13 pontos em

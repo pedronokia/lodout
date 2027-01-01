@@ -12,6 +12,7 @@ separado do "web" no provedor de hospedagem -- Fase 3).
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import os
@@ -25,7 +26,7 @@ from lodout import (
     gamedata, ranking, recommendations, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
-from lodout import _paths, cotacoes, expansao_skinstrack, fonte_aberta, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, fonte_steamdata, nota_estavel, precos_lojas
+from lodout import _paths, cotacoes, expansao_skinstrack, fonte_aberta, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, fonte_steamdata, nota_estavel, precos_lojas, tentativas
 
 # Fontes de fora da Steam (que barra a VM desde 28/11): nenhuma consulta à
 # Steam, ciclo diário, sem rodada rápida do Top 20.
@@ -41,7 +42,7 @@ def _fonte_externa() -> "str | None":
 from lodout._paths import atomic_write_text, load_json_record
 from lodout.public_site import (
     backtest_diario, catalogo, db_backup, inventario, itens_extras, notas_historico,
-    scan_progress, top_estavel,
+    prazo_worker, scan_progress, top_estavel,
     worker_alert,
 )
 from lodout._ambiente import ambiente
@@ -624,11 +625,14 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         if fonte_skinstrack._chave():
             try:
                 ctx_sk = fonte_skinstrack.preparar()
+                tentativas.registrar("catalogo", bool(ctx_sk),
+                                     itens=len((ctx_sk or {}).get("itens") or {}))
                 if ctx_sk:
                     fonte_skinstrack.atualizar_catalogo(ctx_sk["itens"], ctx_sk["ts"])
             except Exception:
                 ctx_sk = None
                 _logger.warning("catálogo pelo Skinstrack falhou", exc_info=True)
+                tentativas.registrar("catalogo", False, motivo="exceção")
         _cotacoes()
         _catalogo_csgotrader()
         ordem = [n for nomes in _ordenar_por_nota_anterior(categories).values()
@@ -1478,6 +1482,38 @@ def _esperar(segundos: float, permitido: bool = True) -> None:
         time.sleep(falta)
 
 
+# Prazos em minutos, muito acima do medido (coleta: 5 a 10 min). Só com fonte de
+# fora: pela Steam, uma coleta com pausas leva horas.
+_PRAZO_COLETA_MIN = 60
+_PRAZO_RODADA_MIN = 45
+
+
+def _com_prazo(nome: str, minutos: float):
+    return (prazo_worker.etapa(nome, minutos) if _fonte_externa()
+            else contextlib.nullcontext())
+
+
+def _coletar() -> bool:
+    """Uma coleta completa, com prazo e com o resultado no histórico das
+    tentativas, inclusive quando ela quebra."""
+    inicio, erro, trouxe = time.time(), None, False
+    try:
+        with _com_prazo("coleta", _PRAZO_COLETA_MIN):
+            trouxe = bool(run_once())
+    except Exception as exc:
+        _logger.error("ciclo do worker falhou", exc_info=True)
+        erro = type(exc).__name__
+    if not _parar:
+        ultimo = (scan_store.load_historico_ciclos() or [{}])[-1]
+        novo = float(ultimo.get("ts") or 0) >= inicio
+        resultado = scan_store.resultado_do_ciclo(ultimo) if novo else "falha"
+        tentativas.registrar(
+            "coleta", resultado == "ok", resultado=resultado, erro=erro,
+            minutos=round((time.time() - inicio) / 60, 1),
+            contas=scan_store.contas_do_ciclo(ultimo) if novo else None)
+    return trouxe
+
+
 def _dormir_com_rodadas_top(espera_s: float, permitido: bool = True) -> None:
     """Dorme `espera_s` até a próxima coleta completa, fazendo rodadas
     rápidas do Top 20 no caminho. Sem rodada quando desligado, quando a
@@ -1508,22 +1544,28 @@ def _dormir_com_rodadas_top(espera_s: float, permitido: bool = True) -> None:
         _esperar(passo)
         if _parar:
             return
-        if _fonte_voltou():
+        with _com_prazo("teste da fonte", _PRAZO_RODADA_MIN):
+            voltou, refazer = _fonte_voltou(), False
+            if not voltou:
+                refazer = _vale_refazer()
+        if voltou:
             _logger.info("A fonte principal voltou: coleta completa agora, sem "
                          "esperar o próximo horário")
             return
-        if _vale_refazer():
+        if refazer:
             _logger.info("A última coleta não fechou completa e há dado novo: "
                          "coleta completa agora")
             return
         try:
-            rodada_top()
+            with _com_prazo("rodada do Top 20", _PRAZO_RODADA_MIN):
+                rodada_top()
         except Exception:
             _logger.error("rodada rápida do Top 20 falhou", exc_info=True)
         if _parar:
             return
         try:
-            rodada_faltantes()
+            with _com_prazo("rodada dos que faltaram", _PRAZO_RODADA_MIN):
+                rodada_faltantes()
         except Exception:
             _logger.error("rodada dos itens que faltaram falhou", exc_info=True)
         if _parar:
@@ -1608,10 +1650,13 @@ def main(intervalo_horas: "float | None" = None) -> None:
         lock_ctx = _lock_instancia()
         with lock_ctx:
             signal.signal(signal.SIGTERM, _ao_receber_sigterm)
-            _skinstrack_ao_subir()
-            _cotacoes()
-            _catalogo_csgotrader()
-            _precos_lojas_ao_subir()
+            tentativas.registrar("subiu", True)
+            prazo_worker.ligar()
+            with _com_prazo("subida", _PRAZO_COLETA_MIN):
+                _skinstrack_ao_subir()
+                _cotacoes()
+                _catalogo_csgotrader()
+                _precos_lojas_ao_subir()
             espera = espera_ate_proximo_ciclo(intervalo_horas)
             if espera > 0 and _scan_velho_com_skinstrack(intervalo_horas):
                 _logger.info("Preços pelo Skinstrack e coleta guardada velha: "
@@ -1626,11 +1671,7 @@ def main(intervalo_horas: "float | None" = None) -> None:
                 _dormir_com_rodadas_top(espera)
             vazios_seguidos = 0
             while True:
-                try:
-                    trouxe = bool(run_once())
-                except Exception:
-                    _logger.error("ciclo do worker falhou", exc_info=True)
-                    trouxe = False
+                trouxe = _coletar()
                 if _parar:
                     return
                 vazios_seguidos = 0 if trouxe else vazios_seguidos + 1
