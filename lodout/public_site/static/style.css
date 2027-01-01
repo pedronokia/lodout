@@ -41654,8 +41654,8 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
 }
 
 /* 87. Página única da skin no alto da busca do Catálogo (01/01/2027). */
-html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .skins-da-busca {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin: 16px 0 20px; padding: 0; list-style: none;
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(main) {
+  & .skins-da-busca { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin: 16px 0 20px; padding: 0; list-style: none; }
   & .skin-busca { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 10px 14px; border-radius: var(--raio); background: var(--cartao); text-decoration: none; }
   & .skin-busca:hover { background: var(--cartao-alto); }
   & .skin-busca-img { display: grid; flex: none; place-items: center; width: 80px; height: 56px; border-bottom: 2px solid var(--rar-cor, var(--fio)); }
