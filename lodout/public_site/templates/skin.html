@@ -68,7 +68,7 @@
           {% if skin.barato %}<div><dt>{{ t('Mais barata') }}</dt><dd><strong class="num">{{ skin.barato.price_fmt }}</strong> <span>{{ skin.barato.desgaste }}</span></dd></div>{% endif %}
           {% if skin.caro and skin.caro.name != skin.barato.name %}<div><dt>{{ t('Mais cara') }}</dt><dd><strong class="num">{{ skin.caro.price_fmt }}</strong> <span>{{ skin.caro.desgaste }}</span></dd></div>{% endif %}
           {% if _rar %}<div><dt>{{ t('Raridade') }}</dt><dd>{{ _rar }}</dd></div>{% endif %}
-          {% if skin.faixa %}<div><dt><a href="{{ url_for('glossario') }}#termo-float">{{ t('Float') }}</a></dt><dd class="num">{{ t('{de} a {ate}', de=_fmin, ate=_fmax) }}</dd></div>{% endif %}
+          {% if skin.faixa %}<div><dt><a href="{{ url_for('float_page') }}">{{ t('Float') }}</a></dt><dd class="num">{{ t('{de} a {ate}', de=_fmin, ate=_fmax) }}</dd></div>{% endif %}
         </dl>
       </div>
     </header>

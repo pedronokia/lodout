@@ -227,9 +227,9 @@
           <tr role="row">
             <th role="columnheader" scope="col">#</th>
             <th role="columnheader" scope="col">{{ t('Item') }}</th>
-            <th role="columnheader" scope="col" title="{{ t('Nota média no período') if modo == 'media' else t('Em quantas coletas do período o item esteve no Top 20') }}">{{ t("Nota média") if modo == "media" else t("Frequência") }}</th>
-            <th role="columnheader" scope="col" title="{{ t('Nota na última coleta') }}">{{ t('Nota hoje') }}</th>
-{% if not sem_coluna_encomenda %}            <th role="columnheader" scope="col" class="th-encomenda" title="{{ t('Pelo preço típico de 30 dias, com sobra depois da taxa da Steam. Clique para copiar.') }}">{{ t('Encomenda sugerida') }}<span class="th-sub">{{ t('já com a taxa') }}</span></th>{% endif %}
+            <th role="columnheader" scope="col" title="{{ t('Nota média no período') if modo == 'media' else t('Em quantas coletas do período o item esteve no Top 20') }}">{{ t("Média") if modo == "media" else t("Frequência") }}</th>
+            <th role="columnheader" scope="col" title="{{ t('Nota na última coleta') }}">{{ t('Nota') }}</th>
+{% if not sem_coluna_encomenda %}            <th role="columnheader" scope="col" class="th-encomenda" title="{{ t('Pelo preço típico de 30 dias, com sobra depois da taxa da Steam. Clique para copiar.') }}">{{ t('Encomenda sugerida + taxa') }}</th>{% endif %}
           </tr>
         </thead>
         <tbody>

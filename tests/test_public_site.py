@@ -1924,7 +1924,7 @@ def test_ranking_sugere_encomenda_pelo_historico(client, monkeypatch, tmp_path):
              for h in (12, 6, 0)]
     monkeypatch.setattr("lodout.public_site.server.ranking.load_snapshots", lambda *a, **k: snaps)
     body = client.get("/ranking").data.decode("utf-8")
-    assert "Encomenda sugerida" in body and "já com a taxa" in body
+    assert "Encomenda sugerida + taxa</th>" in body  # 01/01/2027, pedido do usuário
     faca = body.split(">Faca Cara<", 1)[1].split("</tr>", 1)[0]
     # 1.500 / 1,15 = 1.304,34 líquidos; com 5% de sobra, 1.242,22.
     assert 'data-copiar-preco="1242,22"' in faca and "R$ 1.242,22" in faca

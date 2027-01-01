@@ -1,0 +1,115 @@
+{% from "partials/_icons.html" import icone %}
+{% macro f(n) %}{{ ('%.2f'|format(n))|replace('.', '.' if idioma == 'en' else ',') }}{% endmacro %}
+{% macro tabela(linhas) %}
+      <table class="float-tabela float-skins">
+        <thead><tr><th scope="col">{{ t('Skin') }}</th><th scope="col">{{ t('Float') }}</th><th scope="col">{{ t('Não existe em') }}</th></tr></thead>
+        <tbody>{% for s in linhas %}
+          <tr class="float-linha{{ ' ' ~ s.raridade_classe if s.raridade_classe else '' }}"><th scope="row" translate="no">{% if s.endereco %}<a class="float-nome" href="{{ url_for('skin_page', endereco=s.endereco) }}">{{ s.nome|replace(' | ', ' ') }}</a>{% else %}<span class="float-nome">{{ s.nome|replace(' | ', ' ') }}</span>{% endif %}</th><td class="num">{{ t('{de} a {ate}', de=f(s.min), ate=f(s.max)) }}</td><td>{% set ns = namespace(v=[]) %}{% for d in desgastes %}{% if not s.existe[loop.index0] %}{% set ns.v = ns.v + [d[0]|desgaste_nome] %}{% endif %}{% endfor %}{{ ns.v|join(', ') or t('Existe em todos') }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+{% endmacro %}
+{% set _titulo = t('Float no CS2: o que é, tabela de desgaste e a faixa de cada skin — Lodout') %}
+{% set _desc = t('O que é float no CS2, a tabela dos cinco desgastes e o float mínimo e máximo de cada skin, pelos arquivos do jogo.') %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}"{% if fonte_do_sistema_apple %} data-so="apple"{% endif %} data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _titulo }}</title>
+  <meta name="description" content="{{ _desc }}">
+  <meta property="og:title" content="{{ _titulo }}">
+  <meta property="og:description" content="{{ _desc }}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta name="twitter:title" content="{{ _titulo }}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Lodout", "item": {{ request.url_root|tojson }}},
+      {"@type": "ListItem", "position": 2, "name": {{ t('Float das skins')|tojson }}, "item": {{ request.base_url|tojson }}}
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": {{ t('Float das skins de Counter-Strike 2')|tojson }},
+    "description": {{ _desc|tojson }},
+    "mainEntityOfPage": {{ request.base_url|tojson }},
+    "dateModified": "2027-01-01",
+    "author": {"@type": "Person", "name": "nokia", "url": {{ (request.url_root.rstrip('/') ~ url_for('sobre'))|tojson }}},
+    "publisher": {"@type": "Organization", "name": "Lodout"},
+    "inLanguage": {{ ("en" if html_lang == "en" else "pt-BR")|tojson }}
+  }
+  </script>
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-vender pagina-float">
+    {% include "partials/_aviso_idioma.html" %}
+    <header class="cabecalho-pagina">
+      <h1 class="titulo-pagina">{{ th('Float das skins de <span class="sem-quebra">Counter-Strike 2</span>') }}</h1>
+      <p class="descricao-pagina">{{ t('Float é o número, de 0 a 1, que diz o quanto a skin está gasta. Quanto menor, mais nova.') }}</p>
+    </header>
+
+    <form class="vender-form" method="get" action="{{ url_for('float_page') }}" role="search">
+      <label for="float-busca">{{ t('Nome da skin ou número do float') }}</label>
+      <div class="vender-form-linha">
+        <input id="float-busca" class="calc-input" name="q" type="text" autocomplete="off" maxlength="60" placeholder="{{ t('Ex.: AWP Asiimov ou 0,18') }}" value="{{ busca }}">
+        <button class="botao-primario" type="submit">{{ t('Ver float') }}</button>
+      </div>
+    </form>
+
+    {% if busca %}
+    <section class="vender-grupo" aria-labelledby="float-resultado">
+      <h2 class="secao-titulo" id="float-resultado">{{ t('Resultado') }}</h2>
+      {% if numero %}<p class="float-resposta">{{ t('Float {n} é {desgaste}.', n=busca, desgaste=numero[1]|desgaste_nome) }}</p>
+      {% elif achadas %}{{ tabela(achadas) }}
+      {% else %}<p class="vender-grupo-texto">{{ t('Não achamos essa skin. Tente o nome da arma e o da skin, como “AK-47 Redline”.') }}</p>{% endif %}
+    </section>
+    {% endif %}
+
+    <section class="vender-grupo" aria-labelledby="float-tabela">
+      <h2 class="secao-titulo" id="float-tabela">{{ t('Tabela de desgaste') }}</h2>
+      <table class="float-tabela">
+        <thead><tr><th scope="col">{{ t('Desgaste') }}</th><th scope="col">{{ t('Float') }}</th><th scope="col">{{ t('Nome em inglês') }}</th></tr></thead>
+        <tbody>{% for nome, lo, hi in desgastes %}
+          <tr><th scope="row">{{ nome|desgaste_nome }}</th><td class="num">{{ t('{de} a {ate}', de=f(lo), ate=f(hi)) }}</td><td translate="no">{{ nome }} ({{ nome.replace('-', ' ').split(' ')|map('first')|join }})</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      <p class="vender-nota">{{ t('Quem cai bem no limite já conta como o desgaste seguinte: 0,07 é Pouco Usada.') }}</p>
+    </section>
+
+    <section class="vender-grupo" aria-labelledby="float-skins">
+      <h2 class="secao-titulo" id="float-skins">{{ t('Skins que não existem em todo desgaste') }}</h2>
+      <p class="vender-grupo-texto">{{ t('Entre as mais procuradas, estas têm limite de float nos arquivos do jogo. Se alguém oferecer uma num desgaste que não existe, desconfie.') }}</p>
+      {{ tabela(procuradas) }}
+    </section>
+
+    <section class="vender-grupo" aria-labelledby="float-perguntas">
+      <h2 class="secao-titulo" id="float-perguntas">{{ t('Perguntas comuns') }}</h2>
+      <dl class="vender-perguntas">
+        {% for p, r in perguntas %}<div><dt>{{ p|trad }}</dt><dd>{{ r|trad }}</dd></div>{% endfor %}
+      </dl>
+    </section>
+
+    <p class="vender-nota">{{ t('Quer misturar skins para conseguir outra? A calculadora mostra o float que sai.') }} <a href="{{ url_for('trade_up') }}">{{ t('Calculadora de trade-up') }}</a></p>
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+</body>
+</html>

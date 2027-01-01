@@ -2143,6 +2143,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Mudou uma regra? Releia a fonte. `/skin/<endereço>` existe só para as 123 skins mais buscadas no Google no Brasil
   (lista e fonte no arquivo): não crie página para todas. Lê só a coleta, o catálogo e o banco das lojas; item com
   alerta de alta fica sem nota, e sem anúncio na Steam não mostra preço.
+- **Float das skins (01/01, pente-fino: "float cs2" tem 720 buscas por mês; `public_site/float_info.py`, `/float`,
+  seção "86." do `style.css`, `tests/test_float.py`).** Faixa mínima e máxima de cada skin pelos arquivos do jogo, sem
+  rede. "O float não muda com o uso" e a tabela dos desgastes: só fontes da comunidade, citadas no código. A página de
+  desgaste do catálogo leva à página única da skin. Títulos das colunas do Ranking (pedido do usuário): "Média",
+  "Nota" e "Encomenda sugerida + taxa", numa linha só.
 - **Cálculo da madrugada em pedaços (01/01; `backtest_diario.ligar_pausas`,
   `tests/test_ritmo_do_calculo.py`).** Em 01/01 o backtest rodou das 2h às 3h16 gastando 0,39 de um
   processador virtual; a VM garante 0,25 (1/8 de OCPU, documentação da Oracle lida no dia), e o site levou 7 s

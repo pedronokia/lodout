@@ -112,3 +112,11 @@ O GitHub avisa 1 alerta de dependência que esta sessão não tem permissão de 
 Semanas 2 e 3 prontas: `/onde-comprar-skins`, `/lojas/<loja>` (7 lojas), `/skins` e `/skin/<endereço>` (123 skins,
 escolhidas pela busca real no Google no Brasil). Fica para a semana 4, depois de medir as visitas: inglês com
 endereço próprio, corte do CSS e extensão.
+
+## Segunda passada (01/01/2027, noite)
+
+Medido no ar, em 23 páginas (celular simulado): página pulando ao carregar, resolvida (0 a 0,01); item principal em
+1,5 a 2,2 s; todas com um título principal. Bibliotecas: nenhum aviso que nos afete (o da Pillow é no ImageMath, que o site não usa).
+Achados: (1) a página de um desgaste no catálogo não levava à página única da skin: corrigido; (2) faltava página de
+float: `/float`; (3) home, Ranking, Catálogo e Caixas não têm link para "Skins mais procuradas", "Onde comprar" nem
+"Onde vender" (só /guias): depende do dono, porque a home enxuta e a lista do rodapé são decisões dele.

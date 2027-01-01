@@ -102,6 +102,7 @@
       {% if item.preco_venda_24h %}<p class="card-coleta">{{ t('A quantidade à venda pode ser antiga.') }}</p>{% endif %}
       {% if variacao_txt %}<p class="card-coleta">{{ variacao_txt }}</p>{% endif %}
     </section>
+    {% if skin_endereco %}<p><a class="link-com-seta" href="{{ url_for('skin_page', endereco=skin_endereco) }}">{{ t('Preço desta skin em todos os desgastes') }} {{ icone("seta-direita") }}</a></p>{% endif %}
     {% if item.price and not sem_anuncio %}
     <details class="item-gaveta item-detalhes-preco" id="detalhes-do-preco">
       <summary class="item-gaveta-titulo">{{ t('Detalhes do preço') }}</summary>

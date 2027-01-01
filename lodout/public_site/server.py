@@ -63,7 +63,7 @@ from lodout.public_site import (
     erro_stats, estaticos_minificados, fmt, guias, i18n, icon_cache, latencia, mercado,
     leituras_inventario,
     perfil_steam,
-    lojas_info, notas_historico, og_cards, onde_vender, online,
+    float_info, lojas_info, notas_historico, og_cards, onde_vender, online,
     profile_fetcher,
     raridade, rate_limit, reserva,
     scan_progress, skins_paginas, top_estavel, user_store, uptime, visits,
@@ -835,6 +835,8 @@ def create_app() -> Flask:
     app.jinja_env.filters["titulo_sem_pipe_orfao"] = _titulo_sem_pipe_orfao
     app.jinja_env.filters["titulo_com_desgaste"] = _titulo_com_desgaste
     app.jinja_env.filters["id_html"] = _id_html
+    app.jinja_env.filters["desgaste_nome"] = (
+        lambda ingles: ingles if i18n.ingles() else dict(_ORDEM_DESGASTES).get(ingles, ingles))
     app.jinja_env.filters["nome_pt"] = localize_name
     app.jinja_env.filters["data_extenso"] = _data_extenso
     app.jinja_env.filters["reais"] = fmt.reais
@@ -1528,6 +1530,7 @@ def create_app() -> Flask:
             na_conta = _na_sua_conta(name)
             return _resposta_item(render_template(
                 "item_catalogo.html", item=item_cat,
+                skin_endereco=_endereco_da_skin(name),
                 sem_anuncio=item_cat["sem_anuncio"],
                 variacao_txt=_variacao_do_catalogo(name),
                 preco_empate=fmt.reais(portfolio.break_even_price(item_cat["price"])),
@@ -2791,6 +2794,22 @@ def create_app() -> Flask:
             outras=[l for l in lojas_info.LOJAS if l is not loja],
             conferido_em=lojas_info.CONFERIDO_EM)
 
+    @app.route("/float")
+    def float_page():
+        """O que é float e a faixa de cada skin (01/01/2027). Só lê os
+        arquivos do jogo guardados aqui: nenhuma consulta de rede."""
+        from lodout.public_site import tradeup
+
+        def com_cor(linhas: "list[dict]") -> "list[dict]":
+            return [{**l, "raridade_classe": _raridade_classe({"name": l["nome"]})} for l in linhas]
+
+        busca = (request.args.get("q") or "").strip()[:60]
+        return render_template(
+            "float.html", busca=busca, numero=float_info.desgaste_do_numero(busca),
+            achadas=com_cor(float_info.buscar(busca)),
+            procuradas=com_cor(float_info.procuradas()), desgastes=tradeup.DESGASTES,
+            perguntas=float_info.PERGUNTAS)
+
     @app.route("/skins")
     def skins_index():
         """As skins com página única, por arma (01/01/2027)."""
@@ -2984,7 +3003,7 @@ def create_app() -> Flask:
                   "/ranking", "/novidades", "/metodo", "/sobre", "/termos", "/transparencia", "/faq",
                   "/glossario", "/como-usar", "/guias", "/caixas", "/capsulas", "/calculadora",
                   "/trade-up", "/onde-vender-skins", "/onde-comprar-skins", "/mercado", "/catalogo",
-                  "/skins", *(f"/skin/{e}" for e in skins_paginas.POR_ENDERECO),
+                  "/skins", "/float", *(f"/skin/{e}" for e in skins_paginas.POR_ENDERECO),
                   *(f"/lojas/{e}" for e in lojas_info.POR_ENDERECO),
                   *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
