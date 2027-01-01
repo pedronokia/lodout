@@ -1192,7 +1192,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   faceit.com/en/cs2/rank em 01/01: TODO lugar tem a pílula "#N" com a medalha escura à direita; amarelo, prata e laranja
   nos três primeiros e vermelho do 4º em diante. Aqui, do 4º em diante é um
   cinza claro simples, com fundo a 14% (pedido do usuário: cor só no pódio; não voltar ao vermelho). Mesmas medidas e cores no pódio, mas com o fundo a 35% e o número na
-  cor do lugar: a cor cheia ele achou "muito destacado" (não voltar); dentro da medalha vai o NOSSO monograma, nunca o desenho deles. Mudou a cor? Mude no gerador e no `:root`.
+  cor do lugar: a cor cheia ele achou "muito destacado" (não voltar); dentro da medalha vai o NOSSO monograma, nunca o desenho deles. Selo de 20 px com medalha de 16 e
+  imagem do item de 96 px (76 no celular): o selo não pode competir com o item (pedido do usuário, 01/01). Mudou a cor? Mude no gerador e no `:root`.
 - **Selos de metal na conta (30/12, pedido do usuário: "olha a medalha que tu fez").** Seção
   "61." do `style.css`: moeda de ouro no anúncio, prata na quantidade e em "Fora", aro da cor da
   nota na nota (`currentColor`, sem cor nova). Desde 31/12 (pedido do usuário, seção "74."): anúncio e "Fora"

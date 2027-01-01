@@ -43,7 +43,7 @@
 
   {#- 01/01/2027 (pedido do usuário): a pílula da FACEIT, com o número e a
       medalha; do 4º em diante, todas na mesma cor. Dentro vai o nosso ícone. -#}
-  {% macro posicao(n) %}{% set _l = [n, 4]|min %}<span class="selo-lugar selo-lugar-{{ _l }}">#{{ n }}<img src="{{ static_v('medalha-' ~ _l ~ '.svg') }}" width="20" height="20" alt="" decoding="async"></span>{% endmacro %}
+  {% macro posicao(n) %}{% set _l = [n, 4]|min %}<span class="selo-lugar selo-lugar-{{ _l }}">#{{ n }}<img src="{{ static_v('medalha-' ~ _l ~ '.svg') }}" width="16" height="16" alt="" decoding="async"></span>{% endmacro %}
 
   {% macro posicao_candidato(it) %}
     {% if it.label == "NOVO" %}

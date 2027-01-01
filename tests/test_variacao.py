@@ -152,3 +152,13 @@ def test_cores_da_pilula_do_ranking_sao_as_das_medalhas():
             assert max(canais) - min(canais) <= 16
         assert (luz(numero) + .05) / (luz(fundo) + .05) >= 4.5
     assert "color-mix(in srgb, var(--lugar) 35%, transparent)" in css
+
+
+def test_selo_do_lugar_nao_compete_com_o_item():
+    """01/01/2027 (pedido do usuário): selo pequeno e imagem do item maior; a sobra de
+    largura vai para o item, e no celular estreito a imagem não cobre o selo."""
+    css = (Path(server.__file__).parent / "static" / "style.css").read_text(encoding="utf-8")
+    bloco = css.split("/* 85. Lugar no Ranking", 1)[1]
+    assert "height: 20px;" in bloco and "{ flex: none; width: 96px; min-width: 96px; height: 72px; }" in bloco
+    assert "& .ranking-pos-celular:has(> .selo-lugar) { flex: none; min-width: 0; }" in bloco
+    assert "thead th:nth-child(2) { width: auto; }" in bloco

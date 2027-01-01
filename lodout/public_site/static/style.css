@@ -41605,20 +41605,31 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
 }
 
 /* 85. Lugar no Ranking em pílula (01/01/2027, pedido do usuário). Medidas da
-   faceit.com/en/cs2/rank, lidas no dia: letra de 12 px em negrito, 2 px em
-   volta, 8 px à esquerda, medalha de 20 px. As cores são as das medalhas; o fundo é translúcido porque
+   faceit.com/en/cs2/rank, lidas no dia: letra de 12 px em negrito. A medalha
+   tem 16 px (lá, 20) e a imagem do item cresceu: o selo competia com ela
+   (pedido do usuário). As cores são as das medalhas; o fundo é translúcido porque
    a cor cheia ficou destacada demais (pedido do usuário, no mesmo dia). */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
-  & .selo-lugar { display: inline-flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 54px; height: 24px; padding: 2px 2px 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--lugar) 35%, transparent); color: color-mix(in srgb, var(--lugar) 55%, white); font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; }
-  & .selo-lugar > img { display: block; flex: none; width: 20px; min-width: 20px; max-width: none; height: 20px; margin: 0; }
+  & .selo-lugar { display: inline-flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 46px; height: 20px; padding: 2px 2px 2px 7px; border-radius: 99px; background: color-mix(in srgb, var(--lugar) 35%, transparent); color: color-mix(in srgb, var(--lugar) 55%, white); font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; }
+  & .selo-lugar > img { display: block; flex: none; width: 16px; min-width: 16px; max-width: none; height: 16px; margin: 0; }
   & .selo-lugar-1 { --lugar: var(--lugar-1); }
   & .selo-lugar-2 { --lugar: var(--lugar-2); }
   & .selo-lugar-3 { --lugar: var(--lugar-3); }
   & .selo-lugar-4 { background: color-mix(in srgb, var(--lugar) 14%, transparent); color: var(--lugar); } /* do 4º em diante: simples */
   & .ranking-pos-num:has(> .selo-lugar) { display: inline-block; width: auto; padding: 0; }
   & .podio-medalha:has(> .selo-lugar) { width: auto; height: auto; margin-bottom: 4px; }
-  & .ranking-pos-celular:has(> .selo-lugar) { min-width: 0; }
+  & .ranking-pos-celular:has(> .selo-lugar) { flex: none; min-width: 0; }
+  & .tabela-top20 .icone-item-quadro-compacto { flex: none; width: 96px; min-width: 96px; height: 72px; }
+  & .tabela-top20 .icone-item-quadro-compacto > .icone-item { width: 96px; height: 72px; }
+  @media screen and (max-width: 640px) {
+    & .tabela-top20 .icone-item-quadro-compacto, & .tabela-top20 .icone-item-quadro-compacto > .icone-item { width: 76px; min-width: 76px; height: 57px; }
+  }
+  @media screen and (max-width: 359px) {
+    & .tabela-top20 .icone-item-quadro-compacto, & .tabela-top20 .icone-item-quadro-compacto > .icone-item { width: 56px; min-width: 56px; height: 42px; }
+    & .tabela-top20 .celula-item-ranking { gap: 6px; }
+  }
   @media screen and (min-width: 641px) {
-    & table.tabela-top20 thead th:nth-child(1), & table.tabela-top20 td.ranking-pos { width: 76px; padding-left: 0; padding-right: 16px; text-align: left; }
+    & table.tabela-top20 thead th:nth-child(1), & table.tabela-top20 td.ranking-pos { width: 70px; padding-left: 0; padding-right: 16px; text-align: left; }
+    & table.tabela-top20 thead th:nth-child(2) { width: auto; } /* a folga vai para o item, e não para o selo */
   }
 }
