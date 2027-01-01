@@ -1283,7 +1283,7 @@ TEXTOS = {
     'Como cada loja entrega e devolve': 'How each store delivers and refunds',
     'De onde ela vem': 'Where it comes from',
     'Sai de:': 'Comes from:',
-    'Nenhuma caixa traz esta skin.': 'No case contains this skin.',
+    'Não sai de caixa de armas.': 'It does not come from a weapon case.',
     'Outras skins de {arma}': 'Other {arma} skins',
     'Entrega e reembolso de cada loja': 'Delivery and refunds at each store',
     'Página desta skin': "This skin's page",

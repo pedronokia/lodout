@@ -120,7 +120,7 @@
       <h2 class="secao-titulo" id="skin-origem">{{ t('De onde ela vem') }}</h2>
       {% if origem.colecoes %}<p>{% for col in origem.colecoes %}{{ col.nome }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
       {% if origem.caixas %}<p>{{ t('Sai de:') }} {% for cx in origem.caixas %}{% if cx.url %}<a href="{{ cx.url }}">{{ cx.nome }}</a>{% else %}{{ cx.nome }}{% endif %}{{ ', ' if not loop.last }}{% endfor %}</p>
-      {% else %}<p>{{ t('Nenhuma caixa traz esta skin.') }}</p>{% endif %}
+      {% else %}<p>{{ t('Não sai de caixa de armas.') }}</p>{% endif %}
     </section>
     {% endif %}
 
