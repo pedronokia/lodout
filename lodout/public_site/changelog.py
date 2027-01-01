@@ -22,6 +22,7 @@ ENTRADAS = [
             "Acabamento em todo o site: botões que respondem ao apertar, links mais fáceis de tocar no celular e colunas alinhadas.",
             "As páginas não pulam mais quando a letra do site termina de carregar.",
             "Coleta mais firme: quando uma fonte de dados para, outra assume sozinha com o preço do dia. A contagem de encomendas pode ser de dias antes, e a página do item diz de quando é.",
+            "Segurança: o link que troca idioma e moeda agora só volta para páginas do próprio Lodout.",
         ],
         "itens_en": [
             "New page: Where to sell skins. Type a price and see what you keep at each store after fees, and how long the money takes.",
@@ -34,6 +35,7 @@ ENTRADAS = [
             "Finishing touches across the site: buttons that respond when pressed, links that are easier to tap on phones and aligned columns.",
             "Pages no longer jump when the site font finishes loading.",
             "Sturdier data collection: when one data source stops, another takes over on its own with same-day prices. The buy order count may be a few days old, and the item page says how old it is.",
+            "Security: the link that switches language and currency now only returns to pages on Lodout itself.",
         ],
     },
     {

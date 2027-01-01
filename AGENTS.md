@@ -2143,6 +2143,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Mudou uma regra? Releia a fonte. `/skin/<endereço>` existe só para as 123 skins mais buscadas no Google no Brasil
   (lista e fonte no arquivo): não crie página para todas. Lê só a coleta, o catálogo e o banco das lojas; item com
   alerta de alta fica sem nota, e sem anúncio na Steam não mostra preço.
+- **Auditoria de segurança (01/01; `tests/test_auditoria_seguranca.py`).** Destino vindo do endereço (`voltar=`) passa
+  sempre por `server._destino_seguro`: além de `//` e `\\`, ele recusa TAB e quebra de linha, que o navegador apaga
+  (`/<TAB>/outro.site` virava outro site). Conferido no mesmo dia e certo: CSRF e limite em toda ação da conta, login da
+  Steam, endereço do Discord, arquivos internos fora do ar, 838 links internos sem quebra. Botão com texto à vista: o
+  `aria-label` começa pelo mesmo texto.
 - **Float das skins (01/01, pente-fino: "float cs2" tem 720 buscas por mês; `public_site/float_info.py`, `/float`,
   seção "86." do `style.css`, `tests/test_float.py`).** Faixa mínima e máxima de cada skin pelos arquivos do jogo, sem
   rede. "O float não muda com o uso" e a tabela dos desgastes: só fontes da comunidade, citadas no código. A página de

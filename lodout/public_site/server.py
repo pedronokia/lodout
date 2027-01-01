@@ -905,8 +905,11 @@ def create_app() -> Flask:
 
     def _destino_seguro(voltar: "str | None") -> str:
         voltar = voltar or "/"
+        # 01/01/2027 (auditoria): o navegador apaga TAB e quebra de linha do
+        # endereço, e "/<TAB>/outro.site" virava "//outro.site" (outro site).
         if (not voltar.startswith("/") or voltar.startswith("//")
-                or "\\" in voltar or len(voltar) > 600):
+                or "\\" in voltar or len(voltar) > 600
+                or any(ord(c) < 32 or ord(c) == 127 for c in voltar)):
             return "/"
         return voltar
 

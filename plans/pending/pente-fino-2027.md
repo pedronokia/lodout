@@ -120,3 +120,16 @@ Medido no ar, em 23 páginas (celular simulado): página pulando ao carregar, re
 Achados: (1) a página de um desgaste no catálogo não levava à página única da skin: corrigido; (2) faltava página de
 float: `/float`; (3) home, Ranking, Catálogo e Caixas não têm link para "Skins mais procuradas", "Onde comprar" nem
 "Onde vender" (só /guias): os três entraram no rodapé com o ok do dono.
+
+## Terceira passada (01/01/2027, noite): o que faltava cobrir
+
+- **Segurança do código:** um defeito real, corrigido: `/preferencias?voltar=/%09/outro.site` levava a pessoa para outro
+  site (serve para golpe com link do Lodout). O resto conferido está certo: CSRF e limite nas ações da conta, login da
+  Steam, endereço do Discord, SQL, arquivos internos (`/.env`, `/.git`, `/data` dão 404) e cabeçalhos.
+- **Links:** 838 endereços internos diferentes em 32 páginas; testados 82 (até 22 de cada tipo) e 28 dos dois mapas do
+  site: nenhum quebrado.
+- **Acessibilidade (axe-core):** 18 páginas do ar e a conta de exemplo (390 e 1280 px, PT e EN). Corrigidos o botão de
+  copiar e o link "conferir na Steam" do Ranking e um nome repetido no Ranking em inglês. Fica um aviso leve no painel da conta.
+- **Google:** título e descrição novos em /faq, /metodo, /status, /sobre e /como-usar.
+- **Estilo:** só 6,5% das regras não têm uso certo (~10 KB na rede de 170 KB). Não vale o risco agora.
+- **Ainda fora:** Search Console (só o dono vê) e o alerta de dependência do GitHub.

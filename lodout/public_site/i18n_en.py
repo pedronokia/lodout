@@ -498,7 +498,7 @@ TEXTOS: "dict[str, str]" = {
     'Média de {n} coleta desde {dia}.': 'Average of {n} collection since {dia}.',
     'Média de {n} coletas desde {dia}.': 'Average of {n} collections since {dia}.',
     'Só itens presentes em metade delas ou mais.': 'Only items present in half of them or more.',
-    'Ranking pela nota média': 'Ranking by average score',
+    'Ranking pela nota média': 'Average score table',
     'Ranking pela frequência no Top 20': 'Ranking by frequency in the Top 20',
     'Nota média no período': 'Average score for the period',
     'Em quantas coletas do período o item esteve no Top 20': 'In how many collections of the period the item was in the Top 20',
