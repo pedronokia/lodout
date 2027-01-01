@@ -15,6 +15,8 @@ DIA = 86400
 @pytest.fixture(autouse=True)
 def dados(tmp_path, monkeypatch):
     monkeypatch.setattr(_paths, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(scan_store, "_DEFAULT_PATH", tmp_path / "scanner_last.json")
+    monkeypatch.setattr(scan_store, "_HISTORICO_PATH", tmp_path / "scan_historico.json")
     fc._CONTEXTO.clear()
     yield tmp_path
     fc._CONTEXTO.clear()
@@ -297,6 +299,9 @@ def test_coleta_com_os_quatro_dados_do_dia_e_completa(
     for nada in ("_cotacoes", "_catalogo_csgotrader", "_verificar_arquivos_do_jogo"):
         monkeypatch.setattr(worker, nada, lambda *a: None)
     monkeypatch.setattr(worker, "_precos_lojas", lambda o: None)
+    monkeypatch.setattr(worker.ranking, "save_snapshot", lambda res: None)
+    monkeypatch.setattr(worker.notas_historico, "gravar_snapshot", lambda snap: None)
+    monkeypatch.setattr(worker.expansao_skinstrack, "avaliar_expansao", lambda ja: [])
     monkeypatch.setattr(worker, "_com_containers_novos", lambda c: c)
     monkeypatch.setattr(worker.steam_news, "atualizar_noticias", lambda: "")
     monkeypatch.setattr(worker.scan_engine, "run_full_scan", lambda c, **k: [
