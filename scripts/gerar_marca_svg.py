@@ -208,7 +208,7 @@ def simbolo() -> str:
 
 # Cor da pílula de cada lugar; 4 vale para todos os outros. Medidas lidas em
 # faceit.com/en/cs2/rank em 01/01/2027: #FFD336, #DEF5FF, #FF7236 e #E80128 (o
-# vermelho aqui é um pouco mais claro, para o número preto passar de 4,5:1).
+# vermelho aqui é um pouco mais claro, para ler bem no fundo escuro).
 CORES_LUGAR = {1: "#FFD336", 2: "#DEF5FF", 3: "#FF7236", 4: "#F5243F"}
 
 

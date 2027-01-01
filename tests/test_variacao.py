@@ -126,7 +126,7 @@ def test_variacao_em_ingles(cliente):
 
 def test_cores_da_pilula_do_ranking_sao_as_das_medalhas():
     """01/01/2027: a pílula (CSS) e a medalha (SVG gerado) usam a mesma cor, e o
-    número preto lê bem em todas (4,5:1 ou mais)."""
+    número lê bem sobre o fundo translúcido, a 35% (4,5:1 ou mais)."""
     import importlib.util
     raiz = Path(__file__).resolve().parents[1]
     spec = importlib.util.spec_from_file_location("gerar_marca_svg", raiz / "scripts" / "gerar_marca_svg.py")
@@ -139,7 +139,12 @@ def test_cores_da_pilula_do_ranking_sao_as_das_medalhas():
         r, g, b = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in canais]
         return .2126 * r + .7152 * g + .0722 * b
 
+    def mistura(a, b, parte):
+        return "#" + "".join(f"{round(int(a[i:i + 2], 16) * parte + int(b[i:i + 2], 16) * (1 - parte)):02X}" for i in (1, 3, 5))
+
     for lugar, cor in mod.CORES_LUGAR.items():
         nome = "--lugar-demais" if lugar == 4 else f"--lugar-{lugar}"
         assert f"{nome}: {cor};" in css
-        assert (luz(cor) + .05) / (luz("#0A0A0C") + .05) >= 4.5
+        fundo, numero = mistura(cor, "#101115", .35), mistura(cor, "#FFFFFF", .55)
+        assert (luz(numero) + .05) / (luz(fundo) + .05) >= 4.5
+    assert "color-mix(in srgb, var(--lugar) 35%, transparent)" in css

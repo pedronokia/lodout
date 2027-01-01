@@ -41606,13 +41606,14 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
 
 /* 85. Lugar no Ranking em pílula (01/01/2027, pedido do usuário). Medidas da
    faceit.com/en/cs2/rank, lidas no dia: letra de 12 px em negrito, 2 px em
-   volta, 8 px à esquerda, medalha de 20 px. As cores são as das medalhas. */
+   volta, 8 px à esquerda, medalha de 20 px. As cores são as das medalhas; o fundo é translúcido porque
+   a cor cheia ficou destacada demais (pedido do usuário, no mesmo dia). */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
-  & .selo-lugar { display: inline-flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 54px; height: 24px; padding: 2px 2px 2px 8px; border-radius: 99px; background: var(--lugar-demais); color: var(--texto-sobre-ouro); font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; }
+  & .selo-lugar { display: inline-flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 54px; height: 24px; padding: 2px 2px 2px 8px; border-radius: 99px; --lugar: var(--lugar-demais); background: color-mix(in srgb, var(--lugar) 35%, transparent); color: color-mix(in srgb, var(--lugar) 55%, white); font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; }
   & .selo-lugar > img { display: block; flex: none; width: 20px; min-width: 20px; max-width: none; height: 20px; margin: 0; }
-  & .selo-lugar-1 { background: var(--lugar-1); }
-  & .selo-lugar-2 { background: var(--lugar-2); }
-  & .selo-lugar-3 { background: var(--lugar-3); }
+  & .selo-lugar-1 { --lugar: var(--lugar-1); }
+  & .selo-lugar-2 { --lugar: var(--lugar-2); }
+  & .selo-lugar-3 { --lugar: var(--lugar-3); }
   & .ranking-pos-num:has(> .selo-lugar) { display: inline-block; width: auto; padding: 0; }
   & .podio-medalha:has(> .selo-lugar) { width: auto; height: auto; margin-bottom: 4px; }
   & .ranking-pos-celular:has(> .selo-lugar) { min-width: 0; }
