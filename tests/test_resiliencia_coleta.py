@@ -181,7 +181,7 @@ def test_segunda_fonte_que_falhou_e_tentada_de_novo(dados, monkeypatch, horas, o
     sd._gravar(sd._arq_estado(), {"mes": "2027-01", "chamadas": 3, "ultima_tentativa": t,
                                   "ultimo_ok": t if ok else t - DIA})
     assert sd.vale_tentar_de_novo(agora) is vale
-    sd._gravar(sd._arq_estado(), {"mes": "2027-01", "chamadas": 18, "ultima_tentativa": t})
+    sd._gravar(sd._arq_estado(), {"mes": "2027-01", "chamadas": sd.LIMITE_MES, "ultima_tentativa": t})
     assert sd.vale_tentar_de_novo(agora) is False  # sem cota
 
 

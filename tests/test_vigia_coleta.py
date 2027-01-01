@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from lodout.fonte_steamdata import LIMITE_MES
+
 _RAIZ = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("vigia_coleta", _RAIZ / "scripts" / "vigia_coleta.py")
 vigia = importlib.util.module_from_spec(_spec)
@@ -37,7 +39,7 @@ def test_sem_nenhuma_coleta_e_parada():
 
 def test_alertas_tecnicos():
     ruins = [_ciclo(h, do_dia=100) for h in (50, 26, 2)]
-    t = vigia.tecnico(ruins, [30.0, 15.0], {"mes": "2027-01", "chamadas": 18}, _AGORA)
+    t = vigia.tecnico(ruins, [30.0, 15.0], {"mes": "2027-01", "chamadas": LIMITE_MES}, _AGORA)
     assert t["principal_sem_dado_novo_ha_h"] == 15.0
     assert t["do_dia_por_coleta"] == ["100/279"] * 3
     assert {"fonte principal congelada", "cota da segunda fonte acabou",

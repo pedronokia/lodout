@@ -14,6 +14,7 @@ Nenhuma consulta de rede sai daqui.
 from __future__ import annotations
 
 import logging
+import os
 import sqlite3
 import statistics
 import time
@@ -114,6 +115,22 @@ def _ler(sql: str, args: tuple = ()) -> list:
     except sqlite3.Error:
         _logger.warning("Vendas do dia: banco ilegível", exc_info=True)
         return []
+
+
+def ligado_na_coleta() -> bool:
+    """A venda do dia como último recurso da coleta (01/01/2027). Muda o preço e a
+    nota do item que nenhuma outra fonte trouxe: só com o ok do usuário."""
+    return os.environ.get("LODOUT_RESERVA_VENDA", "").strip() == "1"
+
+
+def do_dia(nomes: "list[str]", agora: "float | None" = None) -> "dict[str, dict]":
+    """{nome: {usd, ts}} com o ponto de menos de 20 h. Arquivo repetido não vira
+    ponto (`registrar`), então preço parado não passa por novo."""
+    agora = time.time() if agora is None else agora
+    querem = set(nomes)
+    return {n: {"usd": p, "ts": float(ts)} for n, p, ts in _ler(
+        "SELECT n.nome, p.p24, p.ts FROM pontos p JOIN nomes n ON n.id = p.item WHERE p.ts > ?",
+        (int(agora - 20 * 3600),)) if n in querem and p}
 
 
 def serie(nome: str) -> "list[tuple[int, float]]":

@@ -240,7 +240,7 @@
           </span>
           <p>{% if _h.preco_desde %}{{ t('Desde {data}, o menor foi {a}, em {da}, e o maior foi {b}, em {db}.', data=_h.preco_desde, a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}{% else %}{{ t('Nos últimos {n} dias, o menor foi {a}, em {da}, e o maior foi {b}, em {db}.', n=periodo_hist, a=_h.preco_min_fmt, da=_h.preco_min_dia, b=_h.preco_max_fmt, db=_h.preco_max_dia) }}{% endif %} {{ tn('Temos preço de {n} dia, um por dia: em outras horas ele pode ter sido diferente.', 'Temos preço de {n} dias, um por dia: em outras horas ele pode ter sido diferente.', _h.n_precos) }} {{ t('É o que já aconteceu; não é previsão.') }}</p>
           {% endif %}
-          {% if not sem_anuncio %}{{ preco_como(preco_coletado_txt|trad if preco_coletado_txt else none, lojas=parceiros_compra) }}{% endif %}
+          {% if not sem_anuncio %}{{ preco_como(preco_coletado_txt|trad if preco_coletado_txt else none, item.preco_venda_24h, lojas=parceiros_compra) }}{% endif %}
         </div>
       </details>
       {% endif %}

@@ -107,7 +107,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [vigia-coleta, diagnostico-coleta, diagnostico-sem-gastar, estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, exportar-listagens, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda, simular-segunda-fonte, simular-drop, simular-mais-notas, medir-nota-completa, provas-coleta, provas-ranking, exportar-previa, itens-que-faltam, medir-baratos, medir-escolhidas, medir-venda, medir-contagem, medir-sem-catalogo, simular-sem-principal, lentidao]
+        options: [vigia-coleta, diagnostico-coleta, diagnostico-sem-gastar, estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, exportar-listagens, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda, simular-segunda-fonte, simular-drop, simular-mais-notas, medir-nota-completa, provas-coleta, provas-ranking, exportar-previa, itens-que-faltam, medir-baratos, medir-escolhidas, medir-venda, medir-contagem, medir-sem-catalogo, simular-venda, simular-sem-principal, lentidao]
         required: true
 
 permissions:
@@ -125,7 +125,7 @@ jobs:
       # Só na simulação: o código do branch vai para uma pasta temporária do
       # container; a pasta da VM e o worker não mudam.
       - uses: actions/checkout@v4
-        if: inputs.acao == 'vigia-coleta' || inputs.acao == 'diagnostico-coleta' || inputs.acao == 'diagnostico-sem-gastar' || inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado' || inputs.acao == 'catalogo-sem-ficha' || inputs.acao == 'vendas-dia-teste' || inputs.acao == 'medicao-nota-teste' || inputs.acao == 'simular-encomenda' || inputs.acao == 'simular-segunda-fonte' || inputs.acao == 'simular-drop' || inputs.acao == 'simular-mais-notas' || inputs.acao == 'medir-nota-completa' || inputs.acao == 'provas-coleta' || inputs.acao == 'provas-ranking' || inputs.acao == 'exportar-previa' || inputs.acao == 'itens-que-faltam' || inputs.acao == 'medir-baratos' || inputs.acao == 'medir-escolhidas' || inputs.acao == 'medir-venda' || inputs.acao == 'medir-contagem' || inputs.acao == 'medir-sem-catalogo' || inputs.acao == 'simular-sem-principal'
+        if: inputs.acao == 'vigia-coleta' || inputs.acao == 'diagnostico-coleta' || inputs.acao == 'diagnostico-sem-gastar' || inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado' || inputs.acao == 'catalogo-sem-ficha' || inputs.acao == 'vendas-dia-teste' || inputs.acao == 'medicao-nota-teste' || inputs.acao == 'simular-encomenda' || inputs.acao == 'simular-segunda-fonte' || inputs.acao == 'simular-drop' || inputs.acao == 'simular-mais-notas' || inputs.acao == 'medir-nota-completa' || inputs.acao == 'provas-coleta' || inputs.acao == 'provas-ranking' || inputs.acao == 'exportar-previa' || inputs.acao == 'itens-que-faltam' || inputs.acao == 'medir-baratos' || inputs.acao == 'medir-escolhidas' || inputs.acao == 'medir-venda' || inputs.acao == 'medir-contagem' || inputs.acao == 'medir-sem-catalogo' || inputs.acao == 'simular-venda' || inputs.acao == 'simular-sem-principal'
       - if: inputs.acao == 'medir-nota-completa'
         run: echo "SIM_B64=$(base64 -w0 scripts/medir_nota_completa.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'exportar-previa'
@@ -166,6 +166,8 @@ jobs:
         run: echo "SIM_B64=$(base64 -w0 lodout/vendas_dia.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-nota-estavel'
         run: echo "SIM_B64=$(base64 -w0 scripts/simular_nota_estavel.py)" >> "$GITHUB_ENV"
+      - if: inputs.acao == 'simular-venda'
+        run: echo "SIM_B64=$(tar cz lodout/{fonte_csmarket,scan_engine,vendas_dia}.py scripts/simular_venda.py | base64 -w0)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-sem-principal'
         run: echo "SIM_B64=$(tar cz lodout/{fonte_aberta,fonte_steamdata,fonte_csmarket}.py scripts/simular_sem_principal.py | base64 -w0)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'simular-segunda-fonte'
@@ -264,6 +266,13 @@ jobs:
               export LODOUT_STEAMDATA_KEY
               printf '%s' "$SIM_B64" | base64 -d | sudo --preserve-env=LODOUT_STEAMDATA_KEY docker exec -i -u lodout -e LODOUT_STEAMDATA_KEY "$W" nice -n 19 python -
               exit 0
+            fi
+            if [ "$ACAO" = "simular-venda" ]; then
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
+              printf '%s' "$SIM_B64" | sudo docker exec -i -u lodout "$W" sh -c 'rm -rf /tmp/sim_seg && mkdir /tmp/sim_seg && base64 -d | tar xz -C /tmp/sim_seg'
+              sudo docker exec -u lodout "$W" nice -n 19 env PYTHONPATH=/app python /tmp/sim_seg/scripts/simular_venda.py || E=$?
+              sudo docker exec -u lodout "$W" rm -rf /tmp/sim_seg
+              exit "${E:-0}"
             fi
             if [ "$ACAO" = "simular-sem-principal" ]; then
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
