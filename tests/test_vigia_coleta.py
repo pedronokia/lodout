@@ -42,7 +42,7 @@ def test_alertas_tecnicos():
     assert t["do_dia_por_coleta"] == ["100/279"] * 3
     assert {"fonte principal congelada", "cota da segunda fonte acabou",
             "3 coletas seguidas sem fechar completa"} <= set(t["alertas"])
-    assert vigia.tecnico([_ciclo(1)], [2.0], {"mes": "2027-01", "chamadas": 3}, _AGORA)["alertas"] == []
+    assert vigia.tecnico([_ciclo(9)], [2.0], {"mes": "2027-01", "chamadas": 3}, _AGORA)["alertas"] == []
 
 
 def test_precos_que_destoam():
