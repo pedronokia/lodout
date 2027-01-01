@@ -2148,6 +2148,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   (`/<TAB>/outro.site` virava outro site). Conferido no mesmo dia e certo: CSRF e limite em toda ação da conta, login da
   Steam, endereço do Discord, arquivos internos fora do ar, 838 links internos sem quebra. Botão com texto à vista: o
   `aria-label` começa pelo mesmo texto.
+- **Agente da divulgação (01/01/2027, pedido do usuário; `plans/pending/agente-da-divulgacao.md`,
+  `scripts/post_semana.py`, `tests/test_post_semana.py`).** Toda sexta gera 2 imagens, 1 vídeo de 15 s e os textos com as
+  altas e quedas de `/mercado`, e resume as visitas de verdade. Não posta nem entra em conta: quem posta é o usuário. O
+  script lê o HTML de `/mercado`: mudou a página, rode `tests/test_mercado.py`.
 - **Agente da coleta (01/01/2027, pedido do usuário: "nunca deixa essa coleta parar"; "Pode consertar sozinho";
   `plans/pending/agente-da-coleta.md`, `scripts/vigia_coleta.py`, `tests/test_vigia_coleta.py`).** Duas rodadas por dia
   leem `manutencao-vm` -> `vigia-coleta` (só leitura; a 1ª linha é o veredito). É a ÚNICA publicação sem o ok do usuário:

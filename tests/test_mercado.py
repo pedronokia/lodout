@@ -212,3 +212,19 @@ def test_linha_da_home_so_com_dado_recente(pasta, monkeypatch):
     (0.5, 1, "alta-2")])
 def test_tom(pct, dias, esperado):
     assert mercado.tom(pct, dias) == esperado
+
+
+def test_o_post_da_semana_le_esta_pagina(cliente):
+    """Mudou o HTML de /mercado? scripts/post_semana.py precisa mudar junto (01/01/2027)."""
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location(
+        "post_semana", Path(__file__).resolve().parents[1] / "scripts" / "post_semana.py")
+    post = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(post)
+    _gravar(_mercado_exemplo())
+    mercado.atualizar()
+    d = post.ler(cliente.get("/mercado").get_data(as_text=True))
+    assert d["ate"] and d["altas"] and d["quedas"]
+    for i in d["altas"] + d["quedas"]:
+        assert i["nome"] and i["preco"].startswith("R$") and i["link"].startswith("/item/")
