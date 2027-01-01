@@ -1057,7 +1057,7 @@ def test_palavras_de_ligacao_so_saem_com_outras_palavras():
     assert catalogo.palavras_da_busca("faca do cacador") == ["faca", "cacador"]
     # Sozinha, a palavra de ligação continua sendo a busca.
     assert catalogo.palavras_da_busca("de") == ["de"]
-    assert catalogo.palavras_da_busca("| ak") == ["ak"]
+    assert catalogo.palavras_da_busca("| awp") == ["awp"]
 
 
 def test_busca_em_portugues_parte_2_bloco_90():

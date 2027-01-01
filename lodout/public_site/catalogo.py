@@ -165,6 +165,7 @@ NOMES_PT_BUSCA = {
     "vanguarda": "vanguard",
     "fenix": "phoenix",
     # Erros de digitação comuns de "StatTrak".
+    "azimov": "asiimov",
     "estatrak": "stattrak",
     "stattrack": "stattrak",
     "statrak": "stattrak",
@@ -198,6 +199,9 @@ APELIDOS_BUSCA = {
     "ft": "fieldtested",
     "ww": "wellworn",
     "bs": "battlescarred",
+    # 01/01/2027: começo do nome oficial. Solto, "ak" achava "Snakebite" e
+    # "StatTrak" (foi buscado 73 vezes).
+    "ak": "ak47",
 }
 
 

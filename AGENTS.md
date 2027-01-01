@@ -2148,6 +2148,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   (`/<TAB>/outro.site` virava outro site). Conferido no mesmo dia e certo: CSRF e limite em toda ação da conta, login da
   Steam, endereço do Discord, arquivos internos fora do ar, 838 links internos sem quebra. Botão com texto à vista: o
   `aria-label` começa pelo mesmo texto.
+- **Busca leva à página única da skin (01/01; `server._paginas_da_busca`, seção "87." do `style.css`,
+  `tests/test_busca_paginas.py`).** "dragon lore" só mostrava adesivos e "m4a4 howl", nada: sem anúncio na Steam, não
+  estão no catálogo, mas têm `/skin/<endereço>`. Aparece no alto do Catálogo e na busca rápida (`paginas=1`; os
+  formulários da conta não mandam isso, porque lá vale só o nome exato do item). Mais de 4 skins = busca ampla, nenhuma
+  página. "ak" virou apelido de AK-47. Termos reais: `manutencao-vm` -> `visitas` (só leitura).
 - **Float das skins (01/01, pente-fino: "float cs2" tem 720 buscas por mês; `public_site/float_info.py`, `/float`,
   seção "86." do `style.css`, `tests/test_float.py`).** Faixa mínima e máxima de cada skin pelos arquivos do jogo, sem
   rede. "O float não muda com o uso" e a tabela dos desgastes: só fontes da comunidade, citadas no código. A página de

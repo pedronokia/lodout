@@ -360,7 +360,8 @@
         // Crítica 29/11: a nota é sempre o anel (DESIGN.md), também
         // aqui -- era uma pílula "Nota 82". Sem nota, "Sem nota" (era
         // "Catálogo", palavra interna).
-        var scoreHtml = (typeof item.score === "number")
+        // Página única da skin (todos os desgastes): não tem nota própria.
+        var scoreHtml = item.pagina ? "" : (typeof item.score === "number")
           ? anelNota(Math.round(item.score))
           : '<span class="spotlight-item-sem-score">' + T("Sem nota hoje") + '</span>';
         var precoHtml = item.preco_fmt ? '<span class="spotlight-item-preco">' + escapeHtml(item.preco_fmt) + "</span>" : "";
@@ -369,7 +370,7 @@
           '<span class="spotlight-item-img-wrap' + rarClasse + (item.icon_url ? "" : " img-falhou") + '"' + (/^(larga|media|alta)$/.test(item.formato_img || "") ? ' data-img="' + item.formato_img + '"' : "") + (/^(faca|luva)$/.test(item.silhueta_img || "") ? ' data-sil="' + item.silhueta_img + '"' : "") + '>' + imgHtml + "</span>" +
           '<div class="spotlight-item-info">' +
             '<strong class="spotlight-item-nome" translate="no">' + escapeHtml(item.nome_pt || item.nome) + "</strong>" +
-            (item.nome_pt && item.nome_pt !== item.nome ? '<span class="spotlight-item-sub">' + escapeHtml(item.nome) + "</span>" : "") +
+            (item.sub ? '<span class="spotlight-item-sub">' + escapeHtml(item.sub) + "</span>" : item.nome_pt && item.nome_pt !== item.nome ? '<span class="spotlight-item-sub">' + escapeHtml(item.nome) + "</span>" : "") +
           "</div>" +
           '<div class="spotlight-item-lado">' +
             precoHtml +
@@ -412,7 +413,7 @@
           controlador = new AbortController();
           opcoes.signal = controlador.signal;
         }
-        fetch("/api/sugestoes?q=" + encodeURIComponent(q) + "&l=" + IDIOMA + "&m=" + MOEDA, opcoes)
+        fetch("/api/sugestoes?q=" + encodeURIComponent(q) + "&paginas=1&l=" + IDIOMA + "&m=" + MOEDA, opcoes)
           .then(function (res) {
             if (res.status === 429) return { erro: "limite" };
             if (!res.ok) return { erro: "servidor" };

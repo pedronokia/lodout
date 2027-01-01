@@ -1455,6 +1455,8 @@ def create_app() -> Flask:
             liquidez_min_sel=liquidez_min,
             liquidez_opcoes=_LIQUIDEZ_ORDEM,
             busca_sel=busca,
+            paginas_da_busca=(_paginas_da_busca(scan, busca)
+                              if busca and pagina == 1 and not inicial else []),
             ordenar_sel=ordenar,
             ver_sel=ver,
             pagina=pagina,
@@ -2224,13 +2226,25 @@ def create_app() -> Flask:
             return out
 
         out = buscar(q)
-        if not out:
+        # 01/01/2027: a busca rápida (e não os formulários da conta, que pedem
+        # o nome exato do item) mostra antes a página única da skin.
+        paginas = _paginas_da_busca(scan, q) if request.args.get("paginas") == "1" else []
+        if not out and not paginas:
             # Erro de digitação ("asimov"): tenta a palavra mais parecida
             # dos nomes que o site conhece (auditoria 29/11).
             corrigida = catalogo.sugerir_busca(q, _palavras_da_coleta(scan))
             if corrigida:
                 out = buscar(corrigida)
-        resp = jsonify(out)
+                if request.args.get("paginas") == "1":
+                    paginas = _paginas_da_busca(scan, corrigida)
+        resp = jsonify([{
+            "nome": p["name"], "nome_pt": p["name"], "pagina": True,
+            "sub": i18n.t("Todos os desgastes"), "preco": None, "score": None,
+            "preco_fmt": p["preco_txt"], "icon_url": p.get("icon_url"),
+            "raridade_classe": p["raridade_classe"],
+            "formato_img": _formato_img(p["name"]), "silhueta_img": _silhueta_img(p["name"]),
+            "url": url_for("skin_page", endereco=p["endereco"]),
+        } for p in paginas] + out)
         resp.headers["Cache-Control"] = "private, max-age=300"
         return resp
 
@@ -6563,6 +6577,30 @@ def _grupos_de_skins(scan: "dict | None") -> "list[dict]":
         _enriquecer_com_icone(itens)
         grupos.append({"arma": arma, "itens": itens})
     return grupos
+
+
+_PAGINAS_NA_BUSCA_MAX = 4
+
+
+def _paginas_da_busca(scan: "dict | None", busca: "str | None") -> "list[dict]":
+    """Páginas únicas de skin que a busca identifica (01/01/2027). "dragon lore"
+    só mostrava adesivos: a AWP não tem anúncio na Steam, e por isso não está no
+    catálogo, mas tem página. Busca ampla ("awp", "karambit") não mostra nenhuma."""
+    grupos = _compilar_busca(busca)
+    if not grupos:
+        return []
+    achadas = [s for s in skins_paginas.SKINS
+               if _busca_bate_compilada(
+                   _texto_busca(_nome_para_busca(s, localize_name(s))), grupos)]
+    if not achadas or len(achadas) > _PAGINAS_NA_BUSCA_MAX:
+        return []
+    # Nome mais curto antes: em "butterfly fade", a Fade vem antes da Marble Fade.
+    achadas.sort(key=lambda s: len(s.split()))
+    prontas = {it["name"]: it for g in _lista_pronta("skins", scan, lambda: _grupos_de_skins(scan))
+               for it in g["itens"]}
+    return [{**prontas[s], "preco_txt": (
+        i18n.t("a partir de {preco}", preco=prontas[s]["preco"]) if prontas[s]["preco"] else "")}
+        for s in achadas if s in prontas]
 
 
 def _arma_do_item(nome: str) -> str:

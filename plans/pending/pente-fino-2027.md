@@ -133,3 +133,13 @@ float: `/float`; (3) home, Ranking, Catálogo e Caixas não têm link para "Skin
 - **Google:** título e descrição novos em /faq, /metodo, /status, /sobre e /como-usar.
 - **Estilo:** só 6,5% das regras não têm uso certo (~10 KB na rede de 170 KB). Não vale o risco agora.
 - **Ainda fora:** Search Console (só o dono vê) e o alerta de dependência do GitHub.
+
+## Quarta passada (01/01/2027, noite): o caminho de quem visita
+
+- **Uso real (`manutencao-vm` -> `visitas`):** 7 pessoas de verdade em dezembro e 3 hoje, todas já conhecidas; 5 cliques
+  em loja desde 28/12. As "8.890 pessoas" do contador antigo são robôs. O que falta é divulgação, e não conserto.
+- **Busca:** 50 termos testados. Corrigidos: skin famosa sem anúncio, "ak" dentro de outras palavras e "azimov".
+- **Google:** o site aparece (30 páginas de item numa amostra, quase todas de skins pouco procuradas). Em "onde vender
+  skins cs2" ele não está entre os 15 primeiros: a página é de hoje, e ali só há lojas grandes.
+- **Prévia de link e dados estruturados:** 22 páginas certas.
+- **Ideia, não feita:** entender "awp barata" e "skins até 10 reais" (ordenar por preço).

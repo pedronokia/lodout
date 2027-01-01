@@ -695,10 +695,8 @@ jobs:
               sudo docker exec -i -u lodout "$W" python - <<'PY'
             from lodout.public_site import visits
             print('pessoas únicas:', visits.pessoas_unicas())
-            # 01/01: pessoas de verdade, cliques nas lojas e termos buscados (2+ vezes).
-            from lodout.public_site import afiliados, buscas
-            print('pessoas de verdade:', visits.pessoas_reais())
-            print('cliques:', afiliados.resumo_admin())
+            # 01/01: o que mais buscam e o que não acha nada (só termos com 2+ buscas).
+            from lodout.public_site import buscas
             print('buscas:', [t for t in buscas.mais_buscados(200) if t[1] > 1][:70])
             print('sem resultado:', [t for t in buscas.sem_resultado(200) if t[1] > 1][:70])
             print('aberturas da home por dia:', visits.serie_por_dia()[-14:])

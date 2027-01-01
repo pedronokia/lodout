@@ -754,6 +754,19 @@
     </div>
 
     {% endif %}
+    {#- 01/01/2027: a busca leva à página única da skin, mesmo quando ela não
+        tem anúncio na Steam (AWP Dragon Lore, M4A4 Howl). -#}
+    {% if paginas_da_busca %}
+    <ul class="skins-da-busca" aria-label="{{ t('Skins com todos os desgastes numa página') }}">
+      {% for it in paginas_da_busca %}
+      <li><a class="skin-busca" href="{{ url_for('skin_page', endereco=it.endereco) }}">
+        <span class="skin-busca-img{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}" data-img="{{ it.name|formato_img }}" aria-hidden="true">{% if it.icon_url %}<img src="{{ it.icon_url }}" srcset="{{ it.icon_url }} 1x, {{ it.icon_url_2x }} 2x" alt="" width="96" height="72" decoding="async">{% endif %}</span>
+        <span class="skin-busca-texto"><span class="skin-busca-nome" translate="no">{{ it.name }}</span><span class="skin-busca-sub">{{ t('Todos os desgastes') }}{% if it.preco_txt %} · {{ it.preco_txt }}{% endif %}</span></span>
+        {{ icone("seta-direita") }}
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
     {% if candidatos or itens_catalogo %}
     {% if ver_sel == 'lista' %}
     <div class="faixa faixa-lista">
@@ -828,8 +841,12 @@
       {# Diz o que foi buscado, quantos itens o site acompanha e como acertar
          a busca -- "Nenhum candidato com esses filtros" era jargão e não
          ajudava a sair do vazio. #}
+      {% if paginas_da_busca %}
+      <p class="status status-vazio">{{ t('Nenhum outro item com “{q}”.', q=busca_sel) }} <a href="{{ url_for('catalogo_page') }}">{{ t('Limpar busca') }}</a></p>
+      {% else %}
       <p class="status status-vazio"><span class="status-vazio-icone" aria-hidden="true">{{ icone("lupa") }}</span>{% if busca_sel %}{{ t('Nenhum item com “{q}”', q=busca_sel) }}{% if categoria_sel %} {{ t('em {cat}', cat=categoria_sel|trad) }}{% endif %}{% if nota_min_sel or preco_max_sel or liquidez_min_sel %} {{ t('com esses filtros') }}{% endif %}.{% if sugestao_busca %} {{ t('Você quis dizer') }} <a href="{{ url_for('catalogo_page', q=sugestao_busca, categoria=categoria_sel, ver=ver_sel) }}">“{{ sugestao_busca }}”</a>?{% else %} {{ th('Tente parte do nome, como <span class="sem-quebra">“AK-47”</span> ou “Caixa”.') }}{% endif %}{% else %}{{ t('Nenhum item com esses filtros.') }}{% endif %} <a href="{{ url_for('catalogo_page', ordenar=ordenar_sel, ver=ver_sel) }}">{{ t("Limpar busca e filtros") if busca_sel and (categoria_sel or nota_min_sel or preco_max_sel or liquidez_min_sel) else (t("Limpar busca") if busca_sel else t("Limpar filtros")) }}</a></p>
-      {% if busca_sel %}{% include "partials/_busca_vazia.html" %}{% endif %}
+      {% endif %}
+      {% if busca_sel and not paginas_da_busca %}{% include "partials/_busca_vazia.html" %}{% endif %}
     {% else %}
       <section class="status status-vazio">
         <span class="status-vazio-icone" aria-hidden="true">{{ icone("grafico") }}</span>
