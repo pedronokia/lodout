@@ -365,7 +365,7 @@ def test_svgs_da_marca_estao_em_dia_com_o_gerador():
     assert (static / "favicon.svg").read_text(encoding="utf-8") == mod.favicon() + "\n"
     assert (static / "logo-escura-app.svg").read_text(encoding="utf-8") == mod.aplicativo() + "\n"
     assert (static / "logo-L.svg").read_text(encoding="utf-8") == mod.simbolo() + "\n"
-    for n in (1, 2, 3):   # moedas do Ranking (30/12)
+    for n in (1, 2, 3, 4):   # medalhas do Ranking (30/12; a 4 vale do 4º em diante, 01/01/2027)
         assert (static / f"medalha-{n}.svg").read_text(encoding="utf-8") == mod.medalha(n) + "\n"
     partial = (static.parent / "templates" / "partials" / "_logo_svg.html").read_text(encoding="utf-8")
     assert partial.endswith(mod.marca() + "\n")

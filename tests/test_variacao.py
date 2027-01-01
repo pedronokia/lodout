@@ -89,10 +89,14 @@ def test_ranking_com_medalhas_steam_em_cores_e_imagem_grande(cliente):
     """30/12 (pedido do usuário)."""
     html = cliente.get("/ranking").get_data(as_text=True)
     celulas = re.findall(r'<td role="cell" class="ranking-pos".*?</td>', html, re.DOTALL)
-    for n, celula in enumerate(celulas[:3], 1):
-        # Moeda como a da FACEIT, com o NOSSO ícone (a marca deles não entra).
-        assert f"medalha-{n}.svg" in celula and f'alt="{n}º lugar"' in celula
-        assert _texto(celula).strip() == ""
+    assert len(celulas) >= 3
+    for n, celula in enumerate(celulas, 1):
+        # 01/01/2027 (pedido do usuário, com o print da FACEIT): pílula com o número
+        # e a medalha em TODOS os lugares; do 4º em diante, a mesma cor. Dentro vai
+        # o NOSSO ícone (a marca deles não entra).
+        cor = min(n, 4)
+        assert f"medalha-{cor}.svg" in celula and f"selo-lugar-{cor}" in celula
+        assert _texto(celula).strip() == f"#{n}"
     fonte = (Path(server.__file__).parent / "templates" / "ranking.html").read_text(encoding="utf-8")
     assert "icone_1x" not in fonte and fonte.count("icone_grande") >= 3
     assert fonte.count('logo_steam("logo-steam")') == 2 and 'icone("steam")' not in fonte
@@ -118,3 +122,24 @@ def test_variacao_em_ingles(cliente):
     cliente.set_cookie("pref_idioma", "en")
     html = cliente.get("/ranking").get_data(as_text=True)
     assert "Up 5.3% in 7 days" in _texto(html)
+
+
+def test_cores_da_pilula_do_ranking_sao_as_das_medalhas():
+    """01/01/2027: a pílula (CSS) e a medalha (SVG gerado) usam a mesma cor, e o
+    número preto lê bem em todas (4,5:1 ou mais)."""
+    import importlib.util
+    raiz = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("gerar_marca_svg", raiz / "scripts" / "gerar_marca_svg.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    css = (Path(server.__file__).parent / "static" / "style.css").read_text(encoding="utf-8")
+
+    def luz(cor):
+        canais = [int(cor[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in canais]
+        return .2126 * r + .7152 * g + .0722 * b
+
+    for lugar, cor in mod.CORES_LUGAR.items():
+        nome = "--lugar-demais" if lugar == 4 else f"--lugar-{lugar}"
+        assert f"{nome}: {cor};" in css
+        assert (luz(cor) + .05) / (luz("#0A0A0C") + .05) >= 4.5

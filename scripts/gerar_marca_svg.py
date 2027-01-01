@@ -206,36 +206,28 @@ def simbolo() -> str:
             f'role="img" aria-label="Lodout">{_do_monograma(100, 84)}</svg>')
 
 
-# Claro, meio, sombra e reflexo de cada metal.
-_METAIS = {1: ("#FFF3B8", "#FFCF33", "#B97A06", "#FFE27A"),
-           2: ("#FFFFFF", "#C9D6E2", "#74869A", "#EEF5FB"),
-           3: ("#FFE0C4", "#E58A4B", "#8A4318", "#F6B17F")}
+# Cor da pílula de cada lugar; 4 vale para todos os outros. Medidas lidas em
+# faceit.com/en/cs2/rank em 01/01/2027: #FFD336, #DEF5FF, #FF7236 e #E80128 (o
+# vermelho aqui é um pouco mais claro, para o número preto passar de 4,5:1).
+CORES_LUGAR = {1: "#FFD336", 2: "#DEF5FF", 3: "#FF7236", 4: "#F5243F"}
 
 
 def medalha(lugar: int) -> str:
-    """Moeda do 1º, 2º e 3º lugar: aro de metal, louros e o monograma."""
-    a, b, c, d = _METAIS[lugar]
-    paradas = "".join(f'<stop offset="{o}" stop-color="{cor}"/>' for o, cor in
-                      ((0, a), (.35, b), (.62, c), (.85, d), (1, b)))
+    """Disco escuro da pílula do Ranking: louros e o NOSSO monograma na cor do
+    lugar (o desenho de dentro deles é marca deles e não entra)."""
+    cor = CORES_LUGAR[lugar]
     louros = ""
     for lado in (-1, 1):
-        for k in range(6):
-            ang = 90 - lado * (22 + k * 21)
-            x = 32 + 22.5 * math.cos(math.radians(ang))
-            y = 32 + 22.5 * math.sin(math.radians(ang))
+        for k in range(5):
+            ang = 90 - lado * (20 + k * 25)
+            x = 32 + 24 * math.cos(math.radians(ang))
+            y = 32 + 24 * math.sin(math.radians(ang))
             giro = ang - 90 - lado * 30 + (0 if lado > 0 else 180)
-            louros += (f'<ellipse rx="3.6" ry="1.7" transform="translate({_n(x)} '
+            louros += (f'<ellipse rx="4.4" ry="2.3" transform="translate({_n(x)} '
                        f'{_n(y)}) rotate({_n(giro)})"/>')
-    mono = _do_monograma(64, 36.6).replace(BRANCO, "url(#m)")
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>'
-            f'<linearGradient id="r" x2="1" y2="1">{paradas}</linearGradient>'
-            f'<linearGradient id="m" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-44" y2="100">'
-            f'<stop stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>'
-            '<radialGradient id="f" cx=".5" cy=".3" r=".8"><stop stop-color="#2B2C33"/>'
-            f'<stop offset="1" stop-color="{FUNDO}"/></radialGradient></defs>'
-            '<circle cx="32" cy="32" r="31" fill="url(#r)"/>'
-            '<circle cx="32" cy="32" r="27.5" fill="url(#f)"/>'
-            f'<g fill="{b}">{louros}</g>{mono}</svg>')
+    mono = _do_monograma(64, 36).replace(BRANCO, cor)
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+            f'<circle cx="32" cy="32" r="32" fill="#121212"/><g fill="{cor}">{louros}</g>{mono}</svg>')
 
 
 _CABECALHO_PARTIAL = """{# Marca "lodout" — Opção 2 (15/12, aprovada pelo usuário): a
@@ -253,7 +245,7 @@ def main() -> None:
     for nome, svg in (("favicon.svg", favicon()),
                       ("logo-escura-app.svg", aplicativo()),
                       ("logo-L.svg", simbolo()),
-                      *((f"medalha-{n}.svg", medalha(n)) for n in _METAIS)):
+                      *((f"medalha-{n}.svg", medalha(n)) for n in CORES_LUGAR)):
         (SITE / "static" / nome).write_text(svg + "\n", encoding="utf-8")
     print("SVGs da marca gerados")
 

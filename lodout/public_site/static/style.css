@@ -348,6 +348,8 @@
 }
 
 :root {
+  /* Lugar no Ranking: as mesmas cores de scripts/gerar_marca_svg.py. */
+  --lugar-1: #FFD336; --lugar-2: #DEF5FF; --lugar-3: #FF7236; --lugar-demais: #F5243F;
   /* S1 (23/12): ampliação da imagem dentro da caixa (ver bloco S1). */
   --img-zoom: 1.1;
   color-scheme: dark;
@@ -40754,14 +40756,10 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   }
 }
 
-/* 59. Ranking (30/12): moedas de ouro, prata e bronze no 1, 2 e 3 (como
-   no ranking da FACEIT, com o nosso ícone), e a Steam em cores. */
+/* 59. Ranking (30/12): a Steam em cores. O lugar de cada item está na seção 85. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
-  & .ranking-medalha { display: block; flex: none; width: 24px; min-width: 24px; max-width: none; height: 24px; margin: 0; }
-  & .podio-medalha:has(> .ranking-medalha) { width: auto; height: auto; line-height: 0; }
   & .podio-topo { min-height: 24px; align-items: center; }
   @media screen and (min-width: 641px) and (max-width: 999px) { & .frequencia-barra { display: none; } }
-  & .ranking-pos-num:has(> .ranking-medalha) { display: inline-block; padding: 0; }
   & .ranking-pos-celular { min-width: 28px; }
   & .logo-steam { display: block; width: 18px; height: 18px; }
   & .encomenda-conferir .logo-steam { display: inline-block; margin-left: 6px; vertical-align: -4px; }
@@ -41278,8 +41276,6 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
     & :is(.home-abertura-skin, .home-mov-item, .mercado-item, .cartao-item-nome, .linha-container-nome, .item-veja-card a, .link-item, .podio-nome):hover :is(.home-abertura-skin-nome, .home-mov-nome, .mercado-item-nome, .link-item, .podio-nome, .cartao-item-nome, .linha-container-nome, .item-veja-nome), & :is(a, button):hover :is(.guia-item-nome, .skins-coleta-nome, .conta-tile-nome, .skin-cartao-nome), & :is(a.podio-nome, .link-item, .cartao-item-nome, .linha-container-nome, a.comparar-nome):hover { text-shadow: 0 0 10px color-mix(in srgb, var(--nome-luz, transparent) 35%, transparent); /* 31/12: um halo leve; o de duas camadas ficou forte (pedido do usuário) */ }
     & :is(.home-abertura-skin:hover .home-abertura-skin-nome, .home-mov-item:hover .home-mov-nome, .mercado-item:hover .mercado-item-nome, .link-item:hover) * { color: inherit; }
   }
-  & .ranking-medalha { width: 18px; min-width: 18px; height: 18px; }
-  & .ranking-pos-num:has(> .ranking-medalha) { padding: 0 3px; } /* no eixo dos números */
   &.pagina-ranking .nota-rotulo { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
@@ -41605,5 +41601,22 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
     & .skin-loja-apoio { text-align: right; }
     & .pagina-skin .tabela-desgastes-wrap { overflow-x: auto; }
     & .pagina-skin .tabela-desgastes-celula { flex-direction: column; align-items: flex-start; padding: 4px; }
+  }
+}
+
+/* 85. Lugar no Ranking em pílula (01/01/2027, pedido do usuário). Medidas da
+   faceit.com/en/cs2/rank, lidas no dia: letra de 12 px em negrito, 2 px em
+   volta, 8 px à esquerda, medalha de 20 px. As cores são as das medalhas. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & .selo-lugar { display: inline-flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 54px; height: 24px; padding: 2px 2px 2px 8px; border-radius: 99px; background: var(--lugar-demais); color: var(--texto-sobre-ouro); font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; }
+  & .selo-lugar > img { display: block; flex: none; width: 20px; min-width: 20px; max-width: none; height: 20px; margin: 0; }
+  & .selo-lugar-1 { background: var(--lugar-1); }
+  & .selo-lugar-2 { background: var(--lugar-2); }
+  & .selo-lugar-3 { background: var(--lugar-3); }
+  & .ranking-pos-num:has(> .selo-lugar) { display: inline-block; width: auto; padding: 0; }
+  & .podio-medalha:has(> .selo-lugar) { width: auto; height: auto; margin-bottom: 4px; }
+  & .ranking-pos-celular:has(> .selo-lugar) { min-width: 0; }
+  @media screen and (min-width: 641px) {
+    & table.tabela-top20 thead th:nth-child(1), & table.tabela-top20 td.ranking-pos { width: 76px; padding-left: 0; padding-right: 16px; text-align: left; }
   }
 }

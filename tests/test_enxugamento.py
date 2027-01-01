@@ -95,7 +95,8 @@ def test_sem_linha_no_mouse_e_ranking_so_com_o_numero():
     # Mais tarde, no mesmo dia: "achando ele muito forte". Um halo só, a 35%.
     assert "text-shadow: 0 0 10px color-mix(in srgb, var(--nome-luz, transparent) 35%, transparent);" in bloco
     assert "0 0 22px" not in bloco
-    assert "& .ranking-medalha { width: 18px;" in bloco
+    # 01/01/2027 (pedido do usuário): a medalha solta virou a pílula da seção 85.
+    assert "ranking-medalha" not in css
     assert "&.pagina-ranking .nota-rotulo { position: absolute;" in bloco
     # A palavra continua no HTML, para leitor de tela.
     assert "nota_rotulo_html(it.media_int)" in (base / "templates" / "ranking.html").read_text(encoding="utf-8")
