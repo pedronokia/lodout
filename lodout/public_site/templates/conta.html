@@ -199,6 +199,7 @@
             <span class="conta-tile-nome" translate="no" title="{{ row.name_fmt }}">{{ row.nome_curto }}</span>
             <span class="conta-tile-numeros">
               <strong class="conta-tile-preco">{{ row.price_fmt or '—' }}</strong>
+              {% if row.lotes_total and row.lotes_total > 1 %}<span class="conta-tile-pago" data-tile-pago></span>{% endif %}
             </span>
             {# Última linha do cartão: o preço do anúncio, a venda sugerida,
                o empate ou o que falta. conta.js refaz ao salvar o valor. #}
@@ -235,6 +236,21 @@
           <span class="conta-insp-gratis-dica" id="conta-insp-gratis-dica">{{ t('Ganhou no jogo, como no drop semanal? Marque e a venda sugerida passa a ser o preço de hoje.') }}</span>
           <span class="conta-insp-status" data-insp-status role="status" aria-live="polite"></span>
         </form>
+        {#- 31/12 (pedido do usuário): mesmo item, valores pagos diferentes. Até 10
+            unidades, um campo para cada; acima disso, quantidade e valor. -#}
+        <div class="conta-insp-dividir" data-insp-dividir hidden>
+          <button type="button" class="conta-insp-acao-btn" data-dividir-abrir data-abrir="{{ t('Pagou valores diferentes?') }}" data-fechar="{{ t('Voltar a um valor só') }}" aria-expanded="false" aria-controls="conta-dividir-form">{{ t('Pagou valores diferentes?') }}</button>
+          <form method="post" id="conta-dividir-form" class="conta-dividir-form" data-dividir-form hidden>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="lote" value="" data-dividir-lote>
+            <p class="conta-insp-venda-texto">{{ t('Diga quanto pagou em cada um. Os de mesmo valor ficam juntos.') }}</p>
+            <div class="conta-dividir-linhas" data-dividir-linhas></div>
+            <button type="button" class="conta-insp-copiar" data-dividir-mais hidden>{{ t('Outro valor') }}</button>
+            <p class="conta-insp-status" data-dividir-status role="status" aria-live="polite"></p>
+            <button type="submit" class="botao-primario conta-insp-salvar">{{ t('Separar') }}</button>
+          </form>
+        </div>
+        <button type="button" class="conta-insp-acao-btn conta-insp-juntar" data-insp-juntar data-confirmar="{{ t('Confirmar: usar o valor médio') }}" hidden>{{ t('Juntar num cartão só') }}</button>
         <div class="conta-insp-metricas">
           <div class="conta-insp-metrica">
             <span class="conta-insp-metrica-rotulo" data-insp-rotulo="{{ t('Vale hoje') }}" data-antigo="{{ t('Último preço') }}">{{ t('Vale hoje') }}</span>

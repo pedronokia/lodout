@@ -14,6 +14,15 @@
   // (i18n.py). Esta página não carrega o app.js.
   var EN = document.documentElement.getAttribute("data-idioma") === "en";
   var TEXTOS_EN = {
+    "Unidade {n}": "Unit {n}",
+    "un. por": "units at",
+    "Quantas unidades": "How many units",
+    "Quanto pagou na unidade {n}, em reais": "Price paid for unit {n}, in BRL",
+    "Quanto pagou em cada uma, em reais": "Price paid for each one, in BRL",
+    "Confira: quantidade de 1 para cima e valor em reais (ex.: 1,08).": "Check: quantity of 1 or more and a price in BRL (e.g. 1.08).",
+    "Faltam {n} de {total} unidades.": "{n} of {total} units missing.",
+    "Passou do total: você tem {total} unidades.": "Over the total: you have {total} units.",
+    "pagou R$ {v}": "paid R$ {v}",
     "Lucrar {meta}%": "Profit {meta}%",
     "copiado · cole em “O comprador paga”": "copied · paste into “Buyer pays”",
     "não deu: copie à mão": "didn't work: copy it by hand",
@@ -58,6 +67,7 @@
     }
     return saida;
   }
+  window.lodoutContaT = T; // o painel do item, mais abaixo, usa a mesma tradução
 
   // ============================================================
   // Focus Trap Utility (WCAG 2.4.3 Focus Order, 2.1.1 Keyboard)
@@ -1500,6 +1510,16 @@
   var btnVendi = insp.querySelector('[data-insp-acao="vendi"]');
   var btnRemover = insp.querySelector('[data-insp-acao="remover"]');
 
+  var T = window.lodoutContaT;
+  var elDividir = insp.querySelector("[data-insp-dividir]");
+  var btnDividir = insp.querySelector("[data-dividir-abrir]");
+  var formDividir = insp.querySelector("[data-dividir-form]");
+  var elLinhas = insp.querySelector("[data-dividir-linhas]");
+  var elDividirStatus = insp.querySelector("[data-dividir-status]");
+  var btnMais = insp.querySelector("[data-dividir-mais]");
+  var btnJuntar = insp.querySelector("[data-insp-juntar]");
+  var rotuloJuntar = btnJuntar ? btnJuntar.textContent : "";
+
   var tilePorIdx = {};
   Array.prototype.forEach.call(grade.querySelectorAll("[data-conta-tile]"), function (t) {
     tilePorIdx[t.getAttribute("data-conta-tile")] = t;
@@ -1656,6 +1676,8 @@
       var botao = insp.querySelector('[data-insp-copiar="' + p[2] + '"]');
       if (botao) botao.hidden = !tem;
     });
+
+    prepararDividir(tr);
 
     var formAnunc = tr.querySelector("form.form-anunciado");
     var cbAnunc = formAnunc ? formAnunc.querySelector('input[type="checkbox"]') : null;
@@ -1890,6 +1912,155 @@
     });
   }
 
+  // Mesmo item, valores pagos diferentes (31/12, pedido do usuário): antes só
+  // existia na tabela, que está escondida desde 15/12.
+  var UM_POR_UM = 10;
+  function linhaDividir(numero, qtd, valor) {
+    var linha = document.createElement("div");
+    linha.className = "conta-dividir-linha";
+    var umPorUm = numero > 0;
+    var q = document.createElement("input");
+    q.name = "qtd";
+    q.type = umPorUm ? "hidden" : "text";
+    q.value = qtd;
+    var nome = document.createElement("span");
+    nome.className = "conta-dividir-nome";
+    nome.textContent = umPorUm ? T("Unidade {n}", { n: numero }) : T("un. por");
+    if (!umPorUm) {
+      q.className = "conta-insp-custo-input conta-dividir-qtd";
+      q.inputMode = "numeric";
+      q.autocomplete = "off";
+      q.setAttribute("aria-label", T("Quantas unidades"));
+      linha.appendChild(q);
+      linha.appendChild(nome);
+    } else {
+      linha.appendChild(nome);
+      linha.appendChild(q);
+    }
+    var v = document.createElement("input");
+    v.name = "valor";
+    v.type = "text";
+    v.className = "conta-insp-custo-input";
+    v.inputMode = "decimal";
+    v.autocomplete = "off";
+    v.placeholder = "R$";
+    v.value = valor || "";
+    v.setAttribute("aria-label", umPorUm
+      ? T("Quanto pagou na unidade {n}, em reais", { n: numero })
+      : T("Quanto pagou em cada uma, em reais"));
+    linha.appendChild(v);
+    elLinhas.appendChild(linha);
+    return v;
+  }
+  // Aberto, o campo de um valor só sai da vista: vale o que for separado.
+  function mostrarDividir(abrir) {
+    formDividir.hidden = !abrir;
+    if (elCustoForm) elCustoForm.hidden = abrir;
+    btnDividir.setAttribute("aria-expanded", abrir ? "true" : "false");
+    btnDividir.textContent = btnDividir.getAttribute(abrir ? "data-fechar" : "data-abrir");
+  }
+  function prepararDividir(tr) {
+    if (!elDividir) return;
+    var formTabela = tr.querySelector("form.form-separar");
+    var chave = tr.getAttribute("data-conta-idx") + ":" + tr.getAttribute("data-qtd");
+    elDividir.hidden = !formTabela;
+    // Outro item escolhido: fecha. O mesmo (a tela se refaz sozinha ao salvar
+    // ou filtrar): não apaga o que a pessoa já digitou.
+    if (elDividir.getAttribute("data-item") !== chave) {
+      elDividir.setAttribute("data-item", chave);
+      mostrarDividir(false);
+    }
+    if (btnJuntar) {
+      btnJuntar.hidden = !formJuntar(tr);
+      btnJuntar.textContent = rotuloJuntar;
+      btnJuntar.removeAttribute("data-pronto");
+    }
+  }
+  function formJuntar(tr) {
+    if (!tr || tr.classList.contains("linha-fora")) return null;
+    var achado = null;
+    Array.prototype.forEach.call(corpoTabela.querySelectorAll(".botao-juntar"), function (b) {
+      if (b.closest("tr").getAttribute("data-item") === tr.getAttribute("data-item")) achado = b.closest("form");
+    });
+    return achado;
+  }
+  function conferirDividir() {
+    var total = Number(trDoIdx(idxAtual).getAttribute("data-qtd")), soma = 0, ruim = false;
+    Array.prototype.forEach.call(elLinhas.children, function (l) {
+      var q = l.querySelector('[name="qtd"]').value.trim(), campo = l.querySelector('[name="valor"]');
+      var v = campo.value.trim(), n = v ? lerValor(v) : 0;
+      var valorRuim = !(n >= 0);
+      campo.setAttribute("aria-invalid", valorRuim ? "true" : "false");
+      if (!/^[1-9]\d*$/.test(q) || valorRuim) ruim = true;
+      else soma += Number(q);
+    });
+    if (ruim) return T("Confira: quantidade de 1 para cima e valor em reais (ex.: 1,08).");
+    if (soma < total) return T("Faltam {n} de {total} unidades.", { n: total - soma, total: total });
+    if (soma > total) return T("Passou do total: você tem {total} unidades.", { total: total });
+    return "";
+  }
+  function lerValor(texto) {
+    var t = texto.replace(/R\$|\s/g, "");
+    if (t.indexOf(",") !== -1) t = t.replace(/\./g, "").replace(",", ".");
+    return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
+  }
+  if (elDividir) {
+    btnDividir.addEventListener("click", function () {
+      var abrir = formDividir.hidden, tr = trDoIdx(idxAtual);
+      mostrarDividir(abrir);
+      if (!abrir || !tr) return;
+      var daTabela = tr.querySelector("form.form-separar");
+      formDividir.action = daTabela.getAttribute("action").replace(/\/separar$/, "/dividir");
+      var lote = daTabela.querySelector('[name="lote"]');
+      formDividir.querySelector("[data-dividir-lote]").value = lote ? lote.value : "";
+      elLinhas.textContent = "";
+      elDividirStatus.textContent = "";
+      var qtd = Number(tr.getAttribute("data-qtd")), pago = elCustoInput.value.trim(), primeiro;
+      btnMais.hidden = qtd <= UM_POR_UM;
+      if (qtd <= UM_POR_UM) {
+        for (var i = 1; i <= qtd; i++) { var c = linhaDividir(i, 1, pago); primeiro = primeiro || c; }
+      } else {
+        primeiro = linhaDividir(0, 1, "");
+        linhaDividir(0, qtd - 1, pago);
+      }
+      primeiro.focus();
+      primeiro.select();
+    });
+    btnMais.addEventListener("click", function () { linhaDividir(0, "", "").parentNode.querySelector('[name="qtd"]').focus(); });
+    elLinhas.addEventListener("input", function (e) {
+      e.target.removeAttribute("aria-invalid");
+      elDividirStatus.textContent = "";
+    });
+    formDividir.addEventListener("submit", function (e) {
+      var erro = conferirDividir();
+      elDividirStatus.textContent = erro;
+      if (erro) e.preventDefault();
+    });
+  }
+  if (btnJuntar) {
+    btnJuntar.addEventListener("click", function () {
+      var form = formJuntar(trDoIdx(idxAtual));
+      if (!form) return;
+      // Juntar troca os valores pela média: pede um segundo toque.
+      if (!btnJuntar.hasAttribute("data-pronto")) {
+        btnJuntar.setAttribute("data-pronto", "");
+        btnJuntar.textContent = btnJuntar.getAttribute("data-confirmar");
+        return;
+      }
+      form.submit();
+    });
+  }
+  // Cartões separados do mesmo item: o que muda entre eles é o valor pago.
+  function mostrarPagos() {
+    Object.keys(tilePorIdx).forEach(function (idx) {
+      var el = tilePorIdx[idx].querySelector("[data-tile-pago]"), tr = el && trDoIdx(idx);
+      var campo = tr && tr.querySelector(".input-custo");
+      if (campo) el.textContent = campo.value.trim() ? T("pagou R$ {v}", { v: campo.value.trim() }) : "";
+    });
+  }
+
   document.addEventListener("conta:atualizou", sincronizarGrade);
+  document.addEventListener("conta:atualizou", mostrarPagos);
   sincronizarGrade();
+  mostrarPagos();
 })();

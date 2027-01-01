@@ -1148,6 +1148,13 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   porcentagem no cartão do item, painel), "Preços coletados há..." (também nos Favoritos) e o
   aviso do próximo login (ficou só o botão "Buscar inventário agora"). Texto da venda sugerida:
   frases curtas em `encomenda.explicacao_venda`, sempre com "Não é previsão".
+- **Mesmo item, valores pagos diferentes (31/12, pedido do usuário; `user_portfolio.dividir`, rota
+  `/conta/posicoes/<nome>/dividir`, `conta.js` `prepararDividir`, seção "78." do `style.css`,
+  `tests/test_inventario.py`).** O "separar" só existia na tabela da conta, escondida desde 15/12: ninguém o
+  alcançava. Agora está no painel do item ("Pagou valores diferentes?"): até 10 unidades, um campo para cada;
+  acima, quantidade e valor. Valores iguais ficam num lote só; a soma precisa bater com o total. Cartão de item
+  separado mostra "pagou X". "Juntar num cartão só" pede um segundo toque (troca os valores pela média). Ação
+  nova da conta: confira se ela aparece no painel, e não só na tabela.
 - **"Já anunciei" em todo item da conta (30/12, relato do usuário: "não consigo anunciar
   alguns itens"; `user_portfolio.anunciar_do_inventario`, `inventario._descontar_recem_marcados`,
   `tests/test_ja_anunciei.py`).** O botão só existia depois de a leitura do inventário (1x por

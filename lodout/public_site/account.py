@@ -751,6 +751,37 @@ def separar_lote(name: str):
     return redirect(url_for("account.conta"))
 
 
+@bp.route("/conta/posicoes/<path:name>/dividir", methods=["POST"])
+@rate_limited(MUTATION_MAX_HITS, MUTATION_WINDOW_S)
+@login_required
+@csrf_protect
+def dividir_posicao(name: str):
+    """Separa o item pelo valor pago, tudo num envio só (31/12, pedido do
+    usuário: "apesar de ser o mesmo item, eu não paguei o mesmo valor")."""
+    qtds, valores = request.form.getlist("qtd"), request.form.getlist("valor")
+    partes: "list[tuple[int, float | None]]" = []
+    try:
+        if not 2 <= len(qtds) == len(valores) <= 100:
+            raise ValueError
+        for q, v in zip(qtds, valores):
+            custo = fmt.ler_reais(v) if v.strip() else None
+            if custo is not None and not (math.isfinite(custo) and 0 <= custo <= _MAX_PRECO):
+                raise ValueError
+            partes.append((int(q), custo))
+    except ValueError:
+        flash("Não foi possível separar: confira as quantidades e os valores.", "error")
+        return redirect(url_for("account.conta"))
+    lote = (request.form.get("lote") or "").strip() or None
+    n = user_portfolio.dividir(session["steamid"], name, partes, lote=lote)
+    if n > 1:
+        flash("Pronto: cada valor pago ganhou um cartão próprio.", "success")
+    elif n == 1:
+        flash("Todas as unidades têm o mesmo valor, então seguem juntas.", "success")
+    else:
+        flash("Não foi possível separar: a quantidade deste item mudou. Tente de novo.", "error")
+    return redirect(url_for("account.conta"))
+
+
 @bp.route("/conta/posicoes/<path:name>/juntar", methods=["POST"])
 @rate_limited(MUTATION_MAX_HITS, MUTATION_WINDOW_S)
 @login_required

@@ -11,6 +11,8 @@ ENTRADAS = [
         "data": "2026-12-31",
         "titulo": "Consertos na conta e no tablet",
         "itens": [
+            "Conta: pagou valores diferentes pelo mesmo item? No painel dele, toque em \"Pagou valores diferentes?\" e diga o valor de cada unidade. Cada valor ganha um cartão próprio, e dá para juntar de novo.",
+            "O nome de cada skin agora aparece na cor da raridade dela e acende quando o mouse passa por cima.",
             "Página do item: nota, preço, loja mais barata, risco e liquidez seguem o mesmo desenho, com o nome em cima, o valor do mesmo tamanho e a explicação embaixo.",
             "Página do item: o bloco \"Mais barato fora da Steam\" abre a loja direto, pelo nosso link de afiliado.",
             "Mercado: a página abre direto nas maiores altas e quedas, sem gráfico. As categorias ficaram numa aba à parte, e tocar numa delas mostra só as altas e quedas dela.",
@@ -25,6 +27,8 @@ ENTRADAS = [
         ],
         "titulo_en": "Fixes in the account and on tablets",
         "itens_en": [
+            "Account: paid different prices for the same item? In its panel, tap \"Paid different prices?\" and enter the price of each unit. Each price gets its own card, and you can join them again.",
+            "Each skin name now shows in its rarity color and lights up when the mouse is over it.",
             "Market: the page opens straight on the top gainers and losers, without a chart. Categories moved to their own tab, and tapping one shows only its gainers and losers.",
             "The site icon is sharper in the browser tab: the case now faces you, wider and with a bigger symbol. The one in the footer matches.",
             "Item page: score, price, cheapest store, risk and liquidity now share one layout, with the name on top, values of the same size and the detail below.",

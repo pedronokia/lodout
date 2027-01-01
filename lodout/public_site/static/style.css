@@ -41226,3 +41226,22 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
   & .ranking-pos-num:has(> .ranking-medalha) { padding: 0 3px; } /* no eixo dos números */
   &.pagina-ranking .nota-rotulo { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+
+/* 78. Mesmo item, valores pagos diferentes (31/12, pedido do usuário): no painel da conta. */
+html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & :is(.conta-insp-dividir, .conta-dividir-form, .conta-dividir-linhas) { display: grid; gap: 10px; }
+  & :is(.conta-insp-dividir, .conta-dividir-form, .conta-insp-juntar, .conta-dividir-form .conta-insp-copiar)[hidden] { display: none; }
+  & .conta-insp-dividir > .conta-insp-acao-btn, & .conta-insp-juntar { justify-self: start; align-self: flex-start; }
+  & .conta-dividir-linhas { gap: 8px; max-height: 320px; overflow-y: auto; }
+  & .conta-dividir-linha { display: flex; align-items: center; gap: 10px; }
+  & .conta-dividir-linha .conta-insp-custo-input { flex: 1; min-width: 0; }
+  & .conta-dividir-linha .conta-dividir-qtd { flex: 0 0 64px; }
+  & .conta-dividir-linha [aria-invalid="true"] { border-color: var(--danger); }
+  & .conta-dividir-nome { flex: 0 0 auto; min-width: 74px; color: var(--cor-leitura); font-size: var(--fs-sm); }
+  & .conta-dividir-qtd + .conta-dividir-nome { min-width: 0; }
+  & .conta-dividir-form .conta-insp-copiar { justify-self: start; }
+  & .conta-dividir-form .conta-insp-status { margin: 0; color: var(--danger); }
+  & .conta-dividir-form .conta-insp-status:empty, & .conta-insp-custo-form[hidden] { display: none; }
+  & .conta-tile-numeros:has(.conta-tile-pago) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; }
+  & .conta-tile-pago { color: var(--text-muted); font-size: var(--fs-2xs); }
+}

@@ -280,6 +280,37 @@ def separar(steamid: str, name: str, quantidade: int,
     return novo_id
 
 
+def dividir(steamid: str, name: str, partes: "list[tuple[int, float | None]]",
+            lote: "str | None" = None,
+            path: "Path | str | None" = None) -> int:
+    """Separa uma posição de uma vez pelo valor pago (pedido do usuário,
+    31/12): `partes` = [(quantidade, valor ou None)], que precisam somar
+    exatamente as unidades dela. Valores iguais viram um lote só. Devolve
+    quantos lotes ficaram, ou 0 se não der (nada é gravado)."""
+    grupos: dict = {}
+    for quantidade, custo in partes:
+        if quantidade < 1:
+            return 0
+        grupos[custo] = grupos.get(custo, 0) + quantidade
+
+    def _mut(positions):
+        lista = list(positions) if isinstance(positions, list) else []
+        for i, pos in enumerate(lista):
+            if not _alvo(pos, name, lote) or pos.get("fora_desde"):
+                continue
+            if int(pos.get("quantity") or 1) != sum(grupos.values()):
+                continue
+            novos = [{**pos, "quantity": q, "cost": custo,
+                      "lote": (pos.get("lote") or novo_lote()) if n == 0 else novo_lote()}
+                     for n, (custo, q) in enumerate(grupos.items())]
+            lista[i:i + 1] = novos
+            return True, lista, len(novos)
+        return False, lista, 0
+
+    _, n = user_store.update_user_json(steamid, _KIND, list, _mut, path=path)
+    return n or 0
+
+
 def juntar(steamid: str, name: str,
            path: "Path | str | None" = None) -> str:
     """Junta os lotes de um item numa posição só, com o valor médio

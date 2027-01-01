@@ -259,6 +259,47 @@ def test_separar_e_juntar_lotes():
     assert len(pos) == 1 and pos[0]["quantity"] == 5 and pos[0]["cost"] == 3.2
 
 
+def test_dividir_pelo_valor_pago_de_uma_vez():
+    """31/12 (pedido do usuário): 4 caixas iguais, cada uma por um valor."""
+    sid = "76561198000000071"
+    user_store.save_user_json(sid, "portfolio", [
+        {"name": "Caixa X", "cost": None, "quantity": 4, "source": "steam"}])
+    # Soma diferente do total: não grava nada.
+    assert user_portfolio.dividir(sid, "Caixa X", [(1, 1.0), (1, 2.0)]) == 0
+    assert user_portfolio.dividir(sid, "Caixa X", [(0, 1.0), (4, 2.0)]) == 0
+    assert len(user_portfolio.load_positions(sid)) == 1
+    assert user_portfolio.dividir(
+        sid, "Caixa X", [(1, 0.9), (1, 1.05), (1, 1.05), (1, None)]) == 3
+    pos = user_portfolio.load_positions(sid)
+    assert [(p["quantity"], p["cost"]) for p in pos] == [(1, 0.9), (2, 1.05), (1, None)]
+    assert len({p["lote"] for p in pos}) == 3 and all(p["source"] == "steam" for p in pos)
+    # Só o lote escolhido se divide; os outros ficam.
+    assert user_portfolio.dividir(sid, "Caixa X", [(1, 1.0), (1, 1.1)], lote=pos[1]["lote"]) == 2
+    assert [p["cost"] for p in user_portfolio.load_positions(sid)] == [0.9, 1.0, 1.1, None]
+
+
+def test_conta_divide_pelo_painel_do_item(client):
+    import re
+    sid = "76561198000000072"
+    user_store.save_user_json(sid, "portfolio", [
+        {"name": "Caixa P", "cost": None, "quantity": 3, "source": "steam"}])
+    _logado(client, sid)
+    pagina = client.get("/conta").data.decode("utf-8")
+    token = re.search(r'name="csrf_token" value="([^"]+)"', pagina).group(1)
+    painel = pagina.split("data-conta-inspector", 1)[1].split("</aside>", 1)[0]
+    assert "Pagou valores diferentes?" in painel and "Juntar num cartão só" in painel
+    url = "/conta/posicoes/Caixa P/dividir"
+    assert client.post(url, data={"qtd": ["1", "2"], "valor": ["1", "2"]}).status_code in (400, 403)
+    for ruim in (["abc", "1"], ["-1", "2"], ["nan", "1"]):
+        client.post(url, data={"qtd": ["1", "2"], "valor": ruim, "csrf_token": token})
+        assert len(user_portfolio.load_positions(sid)) == 1
+    client.post(url, data={"qtd": ["1", "2"], "valor": ["1,08", "0,95"], "csrf_token": token})
+    assert [(p["quantity"], p["cost"]) for p in user_portfolio.load_positions(sid)] == [(1, 1.08), (2, 0.95)]
+    pagina = client.get("/conta").data.decode("utf-8")
+    assert "cada valor pago ganhou um cartão próprio" in pagina
+    assert pagina.count("data-tile-pago") == 2
+
+
 def test_juntar_recusa_lote_com_e_sem_valor():
     sid = "76561198000000011"
     user_store.save_user_json(sid, "portfolio", [
