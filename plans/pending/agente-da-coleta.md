@@ -60,12 +60,26 @@ Só coleta. Divulgação, visual, visitas e textos não são assunto dele. A lin
 - **Refeita no mesmo dia:** depois de uma parcial, o log diz quantos dos 5 itens testados vieram com dado novo e se a
   coleta foi refeita. Confere se trouxe mais itens do que a primeira.
 - **Itens que nunca vêm** (3 coletas seguidas): lista. Trocar item é do usuário.
-- **Segunda-feira:** `manutencao-vm` -> `diagnostico-coleta` (até 40 créditos): em que horas a principal soltou dado na
-  semana, intervalo entre coletas, créditos. Compara com a semana anterior.
 - **Histórico das tentativas** (linha TENTATIVAS_48H): que fonte falhou, a que horas e por quê. "travou" = o coletor
   passou do prazo e se religou sozinho; mais de uma vez na mesma etapa, procura a causa. 3 em 6 h e ele desiste de se
   religar: aí o agente entra.
 - **Preço estranho:** itens em que a principal e a segunda do mesmo dia diferem mais de 30%. Só relata.
+
+## O agente das fontes (01/01/2027, pedido do usuário: "novos agentes")
+
+Segunda-feira, 15h37. O da coleta cuida do dia; este olha a semana e o que vem de fora. **Só mede e relata: não publica,
+não se cadastra, não entra em conta, não paga, não consulta a Steam e não liga fonte nova.**
+
+1. `manutencao-vm` -> `diagnostico-coleta` (até 40 créditos): coletas completas na semana, horas em que a principal
+   soltou dado, cotas usadas de cada fonte e se chegam ao fim do mês. Compara com a semana anterior.
+2. Mudou alguma regra? Relê a página oficial de limites e termos das fontes em uso (principal, segunda, catálogo e
+   aberta). Limite menor ou fim do plano grátis vira aviso no mesmo dia.
+3. Procura fonte grátis nova, só em páginas oficiais: traz preço, anúncios, vendas e NÚMERO de encomendas? Cota? Uso em
+   site permitido? Pede cartão ou login? As já descartadas estão em `resiliencia-coleta.md`: não repetir.
+4. Itens que nenhuma fonte trouxe na semana inteira: lista para o usuário decidir.
+5. Uma linha no diário e um resumo de até 8 linhas, com no máximo uma recomendação.
+
+Fora disso não há outro agente: dois mexendo na mesma coleta se atrapalhariam.
 
 ## Diagnóstico de 01/01/2027 (runs 53204726302 e o vigia das 18h20)
 
@@ -86,3 +100,4 @@ Só coleta. Divulgação, visual, visitas e textos não são assunto dele. A lin
 |---|---|---|---|
 | 01/01 | PARCIAL (coleta das 13h24) | 212 de 279 | 60 itens ficaram com dado de 20 a 24 h, com o do dia disponível na segunda fonte. Conserto já no worker desde 15h13; a prova é a coleta de 02/01, ~13h29. |
 | 01/01 (noite) | PARCIAL | 212 de 279 | Diagnóstico completo. Conserto: coleta que não fecha é refeita no mesmo dia. No ar às 19h32 com o ok do usuário: religar sozinho e histórico das tentativas. |
+| 01/01 (20h) | sem coleta nova | — | Simulação da coleta de 02/01 com a principal parada: 265 de 276 (96%); sem a segunda fonte, 174 (63%). Livro e históricos da coleta estavam sem cópia de segurança: pronta no branch, espera o ok. |
