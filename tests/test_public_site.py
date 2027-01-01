@@ -8140,7 +8140,7 @@ def test_skinstrack_avisos_no_item_metodo_e_status(client, monkeypatch, tmp_path
     metodo = client.get("/metodo").data.decode("utf-8")
     # 05/12: o Método não cita mais as fontes (pedido do usuário).
     assert 'id="fonte"' not in metodo and "Skinstrack" not in metodo
-    assert "CS2" not in metodo
+    assert "CS2" not in metodo.split("</head>", 1)[1]  # 01/01/2027: "CS2" vale só no <head> (título do Google); no corpo, não.
     monkeypatch.setattr(scan_store, "load_rodada_top",
                         lambda: {"ts": 1.0, "itens": 20, "alvos": 20})
     status = client.get("/status").data.decode("utf-8")

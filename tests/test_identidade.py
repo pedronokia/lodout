@@ -97,7 +97,7 @@ def test_paginas_em_ingles(client, rota):
     assert '<html lang="en"' in html
     assert "This page is only in Portuguese" not in html
     assert "Made by <a" in html
-    assert "CS2" not in _visivel(html)
+    assert "CS2" not in _visivel(html.split("</head>", 1)[1])  # 01/01/2027: "CS2" vale só no <head> (título do Google); no corpo, não.
 
 
 def test_paginas_novas_marcadas_como_traduzidas():

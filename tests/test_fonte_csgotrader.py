@@ -159,7 +159,7 @@ def test_metodo_nao_cita_a_fonte(monkeypatch):
     # 05/12: o Método não cita mais as fontes (pedido do usuário).
     assert "CSGOTrader" not in antes
     assert "CSGOTrader" not in depois and "Skinstrack" not in depois
-    assert "CS2" not in depois
+    assert "CS2" not in depois.split("</head>", 1)[1]  # 01/01/2027: "CS2" vale só no <head> (título do Google); no corpo, não.
 
 
 def test_precos_recentes_usa_cache_local_e_complementa_reserva(monkeypatch, tmp_path):
