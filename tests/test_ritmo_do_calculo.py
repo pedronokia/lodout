@@ -69,3 +69,20 @@ def test_cabe_na_madrugada():
     # 1.773 s de processador medidos na VM em 01/01.
     assert 1773 / b.CPU_FRACAO < 3.5 * 3600
     assert b.CPU_FRACAO < 0.25
+
+
+def test_o_processo_fecha_sem_ser_derrubado_pela_pausa():
+    # 01/01: o relógio seguia ligado ao fechar e o filho saía com -27.
+    import subprocess
+    import sys
+    codigo = (
+        "import time\n"
+        "from lodout.public_site import backtest_diario as b\n"
+        "b._FATIA_CPU_S = 0.001\n"
+        "desligar = b.ligar_pausas(0.9)\n"
+        "fim = time.process_time() + 0.05\n"
+        "while time.process_time() < fim: pass\n"
+        "desligar()\n"
+        "import signal; signal.raise_signal(signal.SIGPROF)\n")
+    for _ in range(3):
+        assert subprocess.run([sys.executable, "-c", codigo], timeout=60).returncode == 0

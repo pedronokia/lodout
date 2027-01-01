@@ -461,12 +461,15 @@ def ligar_pausas(fracao: float):
         if estado["pausado"] < _PAUSA_MAX_S:
             armar(_FATIA_CPU_S)
 
-    anterior = signal.signal(signal.SIGPROF, pausar)
+    signal.signal(signal.SIGPROF, pausar)
     armar(_FATIA_CPU_S)
 
     def desligar() -> None:
+        # Ignorar, e não a ação padrão (que encerra o processo): ao fechar,
+        # o Python devolve a ação padrão e um aviso atrasado o derrubava
+        # depois de gravar o resultado (código -27, visto em 01/01).
+        signal.signal(signal.SIGPROF, signal.SIG_IGN)
         armar(0)
-        signal.signal(signal.SIGPROF, anterior)
 
     return desligar
 
@@ -497,6 +500,9 @@ if __name__ == "__main__":
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     if hasattr(os, "nice"):
         os.nice(10)  # cede a vez ao resto do worker (26/12)
-    if _cpu_fracao():
-        ligar_pausas(_cpu_fracao())
-    rodar_se_preciso()
+    desligar_pausas = ligar_pausas(_cpu_fracao()) if _cpu_fracao() else None
+    try:
+        rodar_se_preciso()
+    finally:
+        if desligar_pausas:
+            desligar_pausas()
