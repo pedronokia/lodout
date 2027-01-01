@@ -114,14 +114,14 @@ preço do dia. Não refaça estes testes:
 - **Lista de adesivos da fonte do catálogo: não serve.** Não traz nenhuma cápsula (amostra pública do repositório dela).
 - **SteamAnalyst grátis: não serve.** Só dá o preço calculado por eles, e não o da Steam; 100 itens por dia.
 - **SteamApis: fora.** Pedia cartão; o usuário foi orientado a apagar a conta.
-- **API Skins (`lodout/fonte_apiskins.py`): aprovada na medição e pelo usuário (01/01, "Ligar e publicar amanhã"): publicar em 02/01 depois da coleta.** Grátis, sem
+- **API Skins (`lodout/fonte_apiskins.py`): aprovada na medição e pelo usuário; LIGADA em 01/01 à noite (d169d632).** Grátis, sem
   cartão, 100 consultas por 30 dias (12 gastas nos testes de 01/01). Tem 273 de 275 itens com anúncio e todos com a maior
   encomenda. Em 30 itens fora do catálogo: erro da nota 4,5 pontos contra 6,4 com o dado do dia anterior; erro do preço
   2,2% contra 5,8%. Nos que o catálogo cobre não ajuda (5,0 contra 5,3): por isso só recebe o que faltou (~4 consultas por
   dia, ~22 dias). Ligar: `LODOUT_RESERVA_APISKINS=1` em `docker-compose.oracle.yml`, com `[restart-worker]`. O item completado
   por ela, com a contagem guardada, entra na conta da coleta completa; os 90% não mudaram.
 
-**Pronto para publicar depois da coleta de 02/01:** cota grátis da segunda fonte de 18 para 20 lotes por mês
+**No ar desde 01/01 à noite (d169d632):** cota grátis da segunda fonte de 18 para 20 lotes por mês
 (`LIMITE_MES`; a página de preços diz 20, e passar do limite só devolve 429, sem cobrança). Dois dias a mais cobertos por
 mês. Só `lodout/fonte_steamdata.py`, `tests/test_vigia_coleta.py`, `tests/test_resiliencia_coleta.py`,
 `tests/test_fonte_aberta.py` e a linha do AGENTS.md.
