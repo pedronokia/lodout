@@ -119,4 +119,4 @@ Medido no ar, em 23 páginas (celular simulado): página pulando ao carregar, re
 1,5 a 2,2 s; todas com um título principal. Bibliotecas: nenhum aviso que nos afete (o da Pillow é no ImageMath, que o site não usa).
 Achados: (1) a página de um desgaste no catálogo não levava à página única da skin: corrigido; (2) faltava página de
 float: `/float`; (3) home, Ranking, Catálogo e Caixas não têm link para "Skins mais procuradas", "Onde comprar" nem
-"Onde vender" (só /guias): depende do dono, porque a home enxuta e a lista do rodapé são decisões dele.
+"Onde vender" (só /guias): os três entraram no rodapé com o ok do dono.

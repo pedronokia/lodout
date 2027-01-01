@@ -108,16 +108,17 @@ def test_rodape_compacto(client):
     """11/12, pedido do usuário: Explorar enxuta (sem Início e Status, que
     estão no topo e na linha de frescor; Novidades e Mudanças num link
     só, com as duas páginas ligadas), Entenda igual e os links legais na
-    barra de baixo, em letra menor."""
+    barra de baixo, em letra menor. 01/01/2027, ok do usuário: entraram Skins
+    mais procuradas, Onde comprar e Onde vender."""
     html = client.get("/").data.decode("utf-8")
     rodape = html[html.index('<footer class="rodape"'):]
     nav = rodape.split('class="rodape-nav"', 1)[1].split("</nav>", 1)[0]
     explorar_e_ferr, entenda = nav.split('<div class="rodape-nav-grupo">', 1)
     explorar, ferramentas = explorar_e_ferr.split('<div class="rodape-nav-grupo rodape-nav-ferramentas">', 1)
     hrefs = lambda t: re.findall(r'href="([^"]+)"', t)
-    assert hrefs(explorar) == ["/ranking", "/caixas", "/capsulas", "/guias", "/novidades"]
+    assert hrefs(explorar) == ["/ranking", "/skins", "/caixas", "/capsulas", "/guias", "/novidades"]
     assert "Novidades e mudanças" in explorar
-    assert hrefs(ferramentas) == ["/avaliar", "/calculadora", "/trade-up", "/conta"]
+    assert hrefs(ferramentas) == ["/onde-comprar-skins", "/onde-vender-skins", "/avaliar", "/calculadora", "/trade-up", "/conta"]
     assert hrefs(entenda) == ["/como-usar", "/metodo", "/faq", "/glossario", "/sobre"]
     base = rodape.split('class="rodape-base"', 1)[1]
     legal = base.split('class="rodape-legal"', 1)[1].split("</nav>", 1)[0]

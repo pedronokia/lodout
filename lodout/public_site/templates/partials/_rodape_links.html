@@ -50,6 +50,8 @@
   <div class="rodape-nav-grupo rodape-nav-explorar">
     <h2>{{ t('Explorar') }}</h2>
     <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>
+    {#- Skins mais procuradas, Onde comprar e Onde vender: 01/01/2027, ok do usuário. -#}
+    <a href="{{ url_for('skins_index') }}"{% if request.endpoint in ('skins_index', 'skin_page') %} aria-current="page"{% endif %}>{{ t('Skins mais procuradas') }}</a>
     <a href="{{ url_for('caixas_page') }}"{% if request.endpoint == 'caixas_page' %} aria-current="page"{% endif %}>{{ t('Caixas') }}</a>
     <a href="{{ url_for('capsulas_page') }}"{% if request.endpoint == 'capsulas_page' %} aria-current="page"{% endif %}>{{ t('Cápsulas') }}</a>
     <a href="{{ url_for('guias_index') }}"{% if request.endpoint in ('guias_index', 'guia_detalhe') %} aria-current="page"{% endif %}>{{ t('Guias') }}</a>
@@ -57,6 +59,8 @@
   </div>
   <div class="rodape-nav-grupo rodape-nav-ferramentas">
     <h2>{{ t('Ferramentas') }}</h2>
+    <a href="{{ url_for('onde_comprar_page') }}"{% if request.endpoint in ('onde_comprar_page', 'loja_confiavel') %} aria-current="page"{% endif %}>{{ t('Onde comprar skins') }}</a>
+    <a href="{{ url_for('onde_vender_page') }}"{% if request.endpoint == 'onde_vender_page' %} aria-current="page"{% endif %}>{{ t('Onde vender skins') }}</a>
     <a href="{{ url_for('avaliar') }}"{% if request.endpoint == 'avaliar' %} aria-current="page"{% endif %}>{{ t('Avaliar inventário') }}</a>
     <a href="{{ url_for('calculadora_page') }}"{% if request.endpoint == 'calculadora_page' %} aria-current="page"{% endif %}>{{ t('Calculadora') }}</a>
     <a href="{{ url_for('trade_up') }}"{% if request.endpoint == 'trade_up' %} aria-current="page"{% endif %}>{{ t('Trade-up') }}</a>
