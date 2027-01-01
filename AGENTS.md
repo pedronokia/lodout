@@ -2099,6 +2099,13 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   os itens guardados SEM cópia: só leitura; `_candidatos_filtrados` copia só
   quem passa no filtro. Busca vazia: as palavras do "Você quis dizer" ficam
   guardadas por coleta e idioma (`_palavras_da_coleta`).
+- **Cálculo da madrugada em pedaços (01/01; `backtest_diario.ligar_pausas`,
+  `tests/test_ritmo_do_calculo.py`).** Em 01/01 o backtest rodou das 2h às 3h16 gastando 0,39 de um
+  processador virtual; a VM garante 0,25 (1/8 de OCPU, documentação da Oracle lida no dia), e o site levou 7 s
+  por página. `nice` e `cpu_shares` não protegem: valem só na disputa dentro da VM, e a Oracle freia a máquina
+  inteira. Agora ele para a cada 0,1 s de processador para ficar em 0,17: ~3 h, mesmo resultado.
+  `LODOUT_BACKTEST_CPU=0` no worker desliga as pausas. Passadas 4 h de pausas, termina sem elas, para não
+  alcançar a coleta. Medir: `manutencao-vm` -> `lentidao` (só leitura). Cálculo pesado novo no worker: mesmo ritmo.
 - **Pontos de preço impossíveis em quarentena (12/12,
   `lodout/quarentena_precos.py`, `tests/test_quarentena_precos.py`).** Facas
   e luvas ★ tinham dias com 1 venda a centavos num item de milhares (ex.: ★

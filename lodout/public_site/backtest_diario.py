@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -419,6 +420,57 @@ def segundos_ate_a_janela(agora: "float | None" = None) -> float:
     return (abre - dt).total_seconds()
 
 
+# ── Ritmo do cálculo (01/01/2027) ────────────────────────────────────
+# A VM tem 1/8 de OCPU garantido (0,25 de um vCPU; documentação da Oracle,
+# Always Free Resources, lida em 01/01). O backtest gastava 0,39 sem parar
+# por 1h16, e a causa provável da lentidão da madrugada é a Oracle frear a
+# máquina inteira, o site junto: `nice` e `cpu_shares` só valem na disputa DENTRO da VM. Com 0,17
+# de um vCPU ele cabe na cota e sobra para as páginas: ~3 h em vez de 1h16,
+# das 2h às 5h. A conta e o resultado não mudam, só as pausas.
+CPU_FRACAO = 0.17
+_FATIA_CPU_S = 0.1
+# Depois disso ele termina sem pausas: não pode alcançar a coleta (12h20).
+_PAUSA_MAX_S = 4 * 3600
+
+
+def _cpu_fracao() -> float:
+    """`LODOUT_BACKTEST_CPU` muda o ritmo; 0 (ou 1) desliga as pausas."""
+    from lodout._ambiente import ambiente
+    try:
+        f = float(ambiente("BACKTEST_CPU") or CPU_FRACAO)
+    except ValueError:
+        return CPU_FRACAO
+    return f if 0 < f < 1 else 0.0
+
+
+def ligar_pausas(fracao: float):
+    """A cada `_FATIA_CPU_S` de processador gasto, para o bastante para a
+    média ficar em `fracao`. Vale para o processo inteiro (relógio de CPU do
+    sistema), então só no processo filho. Devolve a função que desliga."""
+    estado = {"cpu": time.process_time(), "pausado": 0.0}
+
+    def armar(segundos: float) -> None:
+        signal.setitimer(signal.ITIMER_PROF, segundos)
+
+    def pausar(_sinal, _quadro) -> None:
+        gasto = time.process_time() - estado["cpu"]
+        pausa = gasto * (1 / fracao - 1)
+        time.sleep(pausa)
+        estado["pausado"] += pausa
+        estado["cpu"] = time.process_time()
+        if estado["pausado"] < _PAUSA_MAX_S:
+            armar(_FATIA_CPU_S)
+
+    anterior = signal.signal(signal.SIGPROF, pausar)
+    armar(_FATIA_CPU_S)
+
+    def desligar() -> None:
+        armar(0)
+        signal.signal(signal.SIGPROF, anterior)
+
+    return desligar
+
+
 def rodar_em_processo_filho() -> bool:
     """Roda `rodar_se_preciso` num processo à parte. True se o filho rodou
     e gravou um resultado novo."""
@@ -445,4 +497,6 @@ if __name__ == "__main__":
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     if hasattr(os, "nice"):
         os.nice(10)  # cede a vez ao resto do worker (26/12)
+    if _cpu_fracao():
+        ligar_pausas(_cpu_fracao())
     rodar_se_preciso()

@@ -1266,7 +1266,7 @@ jobs:
               sudo docker exec -u lodout -e LODOUT_DATA_DIR=/tmp/bt_eq -e LODOUT_BACKTEST_SAIDA=/tmp/bt_eq/filho.json "$W" python -c "
             import resource, time
             from lodout.public_site import backtest_diario as b
-            t = time.time(); ok = b.rodar_em_processo_filho()
+            __import__('os').environ['LODOUT_BACKTEST_CPU'] = '0'; t = time.time(); ok = b.rodar_em_processo_filho()
             print('processo filho: rodou', ok, 'em', round(time.time() - t), 's | pico de quem chama', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, 'MB | pico do filho', resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024, 'MB')
             "
               sudo docker exec -u lodout "$W" python -c "
