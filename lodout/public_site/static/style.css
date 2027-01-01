@@ -31435,10 +31435,10 @@ html body main.pagina-item .item-porque-card .lista-motivos li {
   border-radius: 6px;
   font-size: var(--fs-xs);
 }
-html body main.pagina-item  {
+html body main.pagina-item .item-fatores-mais {
   margin-top: 2px;
 }
-html body main.pagina-item  > summary {
+html body main.pagina-item .item-fatores-mais > summary {
   cursor: pointer;
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -31449,18 +31449,18 @@ html body main.pagina-item  > summary {
   gap: 6px;
   padding: 4px 0;
 }
-html body main.pagina-item  > summary::-webkit-details-marker {
+html body main.pagina-item .item-fatores-mais > summary::-webkit-details-marker {
   display: none;
 }
-html body main.pagina-item  > summary::before {
+html body main.pagina-item .item-fatores-mais > summary::before {
   content: "▸";
   display: inline-block;
   transition: transform 0.14s ease;
 }
-html body main.pagina-item [open] > summary::before {
+html body main.pagina-item .item-fatores-mais[open] > summary::before {
   transform: rotate(90deg);
 }
-html body main.pagina-item  .lista-motivos-resto {
+html body main.pagina-item .item-fatores-mais .lista-motivos-resto {
   margin-top: 8px;
 }
 html body main.pagina-item .item-metodo-link {
@@ -39016,8 +39016,8 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   & .item-contas, & .item-avisos-compactos { background: none; border-color: var(--fio); }
   & :is(.item-historico-card, .item-porque-card, .onde-comprar) { border: 0; border-radius: 0; background: none; padding-inline: 0; }
   & .item-porque-card .lista-breakdown > li { border: 0; border-bottom: 1px solid var(--fio); border-radius: 0; background: none; padding-inline: 0; }
-  &  { border: 0; background: none; padding-inline: 0; }
-  &  > summary { color: var(--text-bright); }
+  & .item-fatores-mais { border: 0; background: none; padding-inline: 0; }
+  & .item-fatores-mais > summary { color: var(--text-bright); }
   & .item-revenda-faixa { border: 0; border-top: 1px solid var(--fio); border-radius: 0; background: none; padding-inline: 0; }
   & .item-revenda-chip { border: 0; background: none; }
   & .parceiro-compra-link { border-color: transparent; background: var(--toque); }
@@ -39606,7 +39606,7 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   & .abas-mais-botao { gap: 6px; }
   & :is(.filtros-limpar, .botao-limpar-filtros-ativos) { border: 0; border-radius: 6px; background: none; box-shadow: none; }
   & :is(.lista-parceiros-compra > li, .item-veja-card) { margin: 0; }
-  & .item-gaveta-titulo::before, &  > summary::before { color: var(--text-muted); }
+  & .item-gaveta-titulo::before, & .item-fatores-mais > summary::before { color: var(--text-muted); }
   /* Busca vazia: texto solto e três atalhos, sem caixa dentro de caixa */
   & .status-vazio { border: 0; background: none; box-shadow: none; padding-inline: 0; }
   & .busca-vazia { padding: 20px 0 0; border: 0; border-top: 1px solid var(--fio); border-radius: 0; background: none; }
@@ -40992,9 +40992,9 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   & table.tabela-comparar .parceiros-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   & table.tabela-comparar .parceiro-chip { flex: none; width: auto; }
   /* Uma seta só para abrir texto. */
-  & .item-gaveta-titulo::before, &  > summary::before { content: none; }
-  & .item-gaveta-titulo::after, &  > summary::after { content: ""; flex: none; width: 6px; height: 6px; border: solid var(--text-muted); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
-  & [open] > .item-gaveta-titulo::after, & [open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+  & .item-gaveta-titulo::before, & .item-fatores-mais > summary::before { content: none; }
+  & .item-gaveta-titulo::after, & .item-fatores-mais > summary::after { content: ""; flex: none; width: 6px; height: 6px; border: solid var(--text-muted); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+  & [open] > .item-gaveta-titulo::after, & .item-fatores-mais[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
   & .tabela-itens .checkbox-comparar { border-radius: 4px; }
   /* Alvo de toque de 24 px ou mais. */
   & :is(.cartao-item, .tabela-itens, .tabela-top20, main) .selo-dado-botao.selo-dado-botao.selo-dado-botao { min-height: 24px; }
