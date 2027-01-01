@@ -428,6 +428,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   menos de 20 h, mas a segunda fonte só entrava acima de 24 h: 60 itens ficaram no meio e a coleta fechou parcial com o
   dado de hoje na mão. Agora o dado do dia e inteiro dela substitui o da faixa; o do catálogo, não. A falta que faz
   consultar a segunda é medida por `do_dia`, a régua da coleta completa.
+- **Coleta que não fecha completa é refeita no mesmo dia (01/01; `worker._vale_refazer`,
+  `fonte_csmarket.sondar_faltantes`, `tests/test_resiliencia_coleta.py`).** Medido (`manutencao-vm` ->
+  `diagnostico-coleta`, só leitura): a fonte principal solta os dados em lotes, em horas soltas, e congela por dias. Em
+  28/12 a coleta das 12h25 achou 13 itens do dia, 240 saíram das 15h às 19h e nada olhou de novo por 24 h; igual em 21 e
+  26/12. Agora, a cada passo de 6 h, 5 dos itens que faltaram são testados; 3 com dado novo = coleta completa na hora,
+  1 por dia e só com sobra do mês. Falha de rede da segunda fonte também repete a coleta. A nota e os 90% não mudam.
 - **Nota mais estável, DESLIGADA (24/12; `lodout/nota_estavel.py`, plano
   em `plans/pending/resiliencia-coleta.md`, Etapa 5).** Medido: a nota usa um
   histórico de vendas de até 7+ dias de atraso (erro médio de ~13 pontos em
