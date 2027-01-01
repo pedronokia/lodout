@@ -92,7 +92,9 @@ def test_sem_linha_no_mouse_e_ranking_so_com_o_numero():
     for rar in ("consumer", "industrial", "milspec", "restricted", "classified", "covert", "dourado"):
         assert f":is(.raridade-{rar}, :has(.raridade-{rar})) {{ --nome-luz:" in bloco
     assert "color: var(--nome-rar, var(--cor-nome));" in bloco
-    assert "text-shadow: 0 0 8px" in bloco
+    # Mais tarde, no mesmo dia: "achando ele muito forte". Um halo só, a 35%.
+    assert "text-shadow: 0 0 10px color-mix(in srgb, var(--nome-luz, transparent) 35%, transparent);" in bloco
+    assert "0 0 22px" not in bloco
     assert "& .ranking-medalha { width: 18px;" in bloco
     assert "&.pagina-ranking .nota-rotulo { position: absolute;" in bloco
     # A palavra continua no HTML, para leitor de tela.
