@@ -382,6 +382,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Parada longa (17-20/12, dado de mais de 36 h) segue indo para a reserva.
   Pricempire (plano grátis) testado em 24/12: só Buff163 e Skins, sem
   Mercado da Steam nem número de encomendas; não serve de reserva.
+- **Troca de 9 itens da coleta (01/01, pedido do usuário; `scan_targets.A_FONTE_NAO_TRAZ` e `NO_LUGAR`,
+  `worker._trocar_itens`, `tests/test_troca_de_itens.py`).** Medido (`manutencao-vm` -> `itens-que-faltam`, só
+  leitura): 9 alvos não vieram nenhum dia desde 02/12 (3% da lista; não explicam a coleta parcial). São tentados no
+  dia 15 e voltam sozinhos se vierem. No lugar, os mais anunciados a partir de R$ 3, um por skin; com a fonte parada
+  eles esperam, com a nota parcial de antes. Os 44 com menos de 3 vendas por dia: decisão do usuário, depois de 14/01.
 - **Segunda fonte da reserva por item, LIGADA (29/12, com o ok do
   usuário; `lodout/fonte_steamdata.py`, `tests/test_fonte_steamdata.py`).** Steam
   Data API, plano grátis (20 consultas em lote por mês; docs e termos lidos em 29/12).

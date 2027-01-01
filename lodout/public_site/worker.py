@@ -80,6 +80,30 @@ def categorias_padrao() -> "dict[str, list[str]]":
             if k not in _CATEGORIAS_PESADAS}
 
 
+# Dia do mês (Brasília) em que os itens que a fonte não traz são tentados.
+_DIA_DA_TENTATIVA = 15
+
+
+def _trocar_itens(categories: "dict[str, list[str]]",
+                  agora: float) -> "dict[str, list[str]]":
+    """Tira da coleta diária os itens que a fonte nunca trouxe e põe os que
+    entram no lugar (01/01, `scan_targets`). Só com a fonte atual ligada. Com
+    ela parada, item que ela nunca trouxe não teria como ser coletado e
+    ficaria com preço velho: ele espera, com a nota parcial de sempre."""
+    if not fonte_csmarket.ligado():
+        return categories
+    dia = time.gmtime(agora - 3 * 3600).tm_mday
+    voltou = fonte_csmarket.itens_cobertos(agora)
+    fora = (set() if dia == _DIA_DA_TENTATIVA
+            else scan_targets.A_FONTE_NAO_TRAZ - voltou)
+    conhecidos = (fonte_csmarket._carregar_listagens()
+                  if fonte_csmarket.fonte_parada() else None)
+    return {cat: [n for n in nomes if n not in fora]
+            + [n for n in scan_targets.NO_LUGAR.get(cat, [])
+               if n not in nomes and (conhecidos is None or n in conhecidos)]
+            for cat, nomes in categories.items()}
+
+
 # Ritmo adaptativo: multiplica a pausa entre itens quando o ciclo
 # anterior levou 429, e volta devagar pro normal em ciclos limpos.
 _RITMO_MAX = 2.0
@@ -527,10 +551,11 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
     ranking. Devolve os resultados."""
     global _escaneando
     if categories is None:
-        categories = categorias_padrao()
+        categories = _trocar_itens(categorias_padrao(), time.time())
         # Itens a mais com nota, escolhidos do catálogo (2026-11-16).
         try:
-            ja = {n for nomes in categories.values() for n in nomes}
+            ja = {n for ns in (*categories.values(), *scan_targets.NO_LUGAR.values())
+                  for n in ns}
             for cat, nomes in itens_extras.alvos(ja).items():
                 categories[cat] = list(categories.get(cat, [])) + nomes
         except Exception:

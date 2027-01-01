@@ -80,3 +80,35 @@ SCAN_BY_CATEGORY = {
     "Adesivos da comunidade": cases.list_community_stickers(),
     "Adesivos de evento": cases.list_event_stickers(),
 }
+
+# Troca de 01/01/2027 (pedido do usuário: "por que a gente insiste em coletar
+# item em falta?"). Estes 9 da lista acima não vieram da fonte nenhum dia
+# desde 02/12 (`manutencao-vm` -> `itens-que-faltam`): são tentados 1x por mês
+# e voltam à coleta diária no dia em que ela os trouxer.
+A_FONTE_NAO_TRAZ = frozenset({
+    "EMS Katowice 2014 Challengers", "EMS Katowice 2014 Legends",
+    "M4A4 | Howl (Field-Tested)", "MAC-10 | Neon Rider (Battle-Scarred)",
+    "★ Butterfly Knife | Fade (Factory New)",
+    "★ Driver Gloves | King Snake (Factory New)",
+    "★ Hand Wraps | Cobalt Skull (Field-Tested)",
+    "★ Hand Wraps | Slaughter (Factory New)",
+    "★ Sport Gloves | Pandora's Box (Field-Tested)",
+})
+
+# No lugar deles: os mais anunciados do catálogo em 01/01, a partir de R$ 3,
+# uma versão por skin, fora os que já estavam na coleta.
+NO_LUGAR = {
+    "Rifles": [
+        "AK-47 | Slate (Minimal Wear)", "M4A1-S | Nitro (Minimal Wear)",
+        "AK-47 | Midnight Laminate (Field-Tested)",
+        "M4A1-S | Solitude (Minimal Wear)",
+    ],
+    "Pistolas": [
+        "Desert Eagle | Oxide Blaze (Field-Tested)",
+        "Desert Eagle | Heat Treated (Minimal Wear)",
+    ],
+    "Caixas": ["Huntsman Weapon Case"],
+    "Cápsulas": ["Sticker Capsule"],
+    "Cápsulas de autógrafo": [
+        "Berlin 2019 Returning Challengers Autograph Capsule"],
+}
