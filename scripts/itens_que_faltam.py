@@ -44,6 +44,12 @@ for n in sorted(_poucos):
     serie = [(dia[5:], v) for dia, v in sorted(con.execute("SELECT dia, json_extract(dados,'$.anuncios') FROM livro WHERE nome=?", (n,)).fetchall())][-31:]
     print("POUCO", n, "| dias com preco", len(dias[n]), "de", len(feitos), "ultimo", max(dias[n], default="nunca"), "| principal", b.get("anuncios"), b.get("ask"), "| segunda", g.get("anuncios"), g.get("ask"),
           "| no site", r.get("price"), "sem dado novo", r.get("mantido_do_ciclo_anterior"), "| anuncios por dia", " ".join(str(v) for _, v in serie))
+def _idade(ts): return None if not ts else round((AG - ts) / 3600, 1)
+for n in ("★ Karambit | Fade (Factory New)", "★ Hand Wraps | Leather (Minimal Wear)", "★ Moto Gloves | Spearmint (Field-Tested)", "★ Karambit | Tiger Tooth (Factory New)"):
+    b, g = brutas.get(n) or {}, segs.get(n) or {}
+    ult = [(dia, json.loads(x)) for dia, x in con.execute("SELECT dia, dados FROM livro WHERE nome=? ORDER BY dia DESC LIMIT 12", (n,))]
+    print("IDADE", n, "| principal h", _idade(b.get("ts")), "disp", b.get("disponivel"), "enc", b.get("encomendas"), "v24", b.get("vendas_24h"), "| segunda h", _idade(g.get("ts")), g.get("anuncios"), "v24", g.get("vendas_24h"),
+          "| catalogo", (catalogo.item(n) or {}).get("a_venda"), "| livro ask", [(dia[5:], x.get("ask"), x.get("vendas_24h")) for dia, x in ult])
 cob = f.itens_cobertos()
 print("extras", len(extras), "sem preco ha 7 dias:", sorted(extras - cob))
 v = sorted((sum(x for x in dias[n].values() if x is not None) / max(1, sum(x is not None for x in dias[n].values())), n) for n in extras if dias[n])
