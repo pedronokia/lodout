@@ -47,6 +47,24 @@ for dd in sorted(por_dia):
     if dd >= "12-01" or dd < "02-01":
         print(dd, por_dia[dd], dict(sorted(por_hora[dd].items())))
 
+print("== BANCOS DA COLETA (MB, dias guardados, integridade)")
+import os
+import sqlite3
+from lodout import _paths, vendas_dia
+for nome, arq, tabela, coluna in (("livro de encomendas", f._arq_livro_diario(), "livro", "dia"),
+                                  ("vendas da principal", f._pasta() / "historico.sqlite3", "vendas", "dia"),
+                                  ("historico do mercado", sk._pasta() / "historico.sqlite3", None, None),
+                                  ("vendas do dia", _paths.DATA_DIR / "csgotrader" / "vendas_dia.sqlite3", None, None)):
+    if not os.path.exists(arq):
+        print(nome, "não existe"); continue
+    c = sqlite3.connect(f"file:{arq}?mode=ro", uri=True, timeout=10)
+    ts = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+    extra = c.execute(f"SELECT count(DISTINCT {coluna}), min({coluna}), max({coluna}) FROM {tabela}").fetchone() if tabela == "livro" else ""
+    print(nome, round(os.path.getsize(arq) / 1e6, 1), "MB", ts, extra)
+    c.close()
+bk = _paths.DATA_DIR / "backups"
+print("BACKUPS", {p.name: round(p.stat().st_size / 1e6, 1) for p in sorted(bk.iterdir()) if p.is_file()} if bk.exists() else "sem pasta")
+
 print("== AMOSTRA AGORA", BR(A))
 guard = f._carregar_listagens()
 scan = scan_store.load_last_scan() or {}
@@ -55,6 +73,8 @@ velhos = [n for n in alvos if not f.listagem_fresca(guard.get(n), A, 20)]
 novos = [n for n in alvos if n not in set(velhos)]
 print("alvos", len(alvos), "| principal com dado de menos de 20 h:", len(novos), "| sem:", len(velhos))
 rnd = random.Random(7)
+if os.environ.get("SEM_GASTAR") or "--sem-gastar" in __import__("sys").argv:
+    raise SystemExit
 res = collections.Counter()
 idades = []
 for grupo, xs in (("velhos", rnd.sample(velhos, min(32, len(velhos)))), ("novos", rnd.sample(novos, min(8, len(novos))))):
