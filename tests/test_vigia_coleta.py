@@ -35,7 +35,9 @@ def test_sem_nenhuma_coleta_e_parada():
     assert vigia.avaliar([], _AGORA)[0] == "PAROU"
 
 
-def test_script_roda_ate_o_fim_sem_dados(capsys):
+def test_script_roda_ate_o_fim_sem_dados(capsys, monkeypatch, tmp_path):
+    monkeypatch.setattr(vigia.scan_store, "_HISTORICO_PATH", tmp_path / "ciclos.json")
+    monkeypatch.setattr(vigia.scan_store, "_DEFAULT_PATH", tmp_path / "scan.json")
     vigia.main()
     saida = capsys.readouterr().out
     assert saida.startswith("VEREDITO PAROU") and "NO_SITE" in saida
