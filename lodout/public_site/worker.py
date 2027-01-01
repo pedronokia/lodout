@@ -1329,6 +1329,36 @@ def _fonte_voltou() -> bool:
         return False
 
 
+def _vale_refazer() -> bool:
+    """A última coleta não fechou completa e agora há dado novo (01/01/2027)?
+    Uma vez por dia, no máximo: sem o limite, a fonte que solta aos poucos faria
+    quatro coletas por dia e gastaria os créditos do mês."""
+    try:
+        ciclos = scan_store.load_historico_ciclos() or []
+        if (not fonte_csmarket.ligado() or not ciclos
+                or scan_store.resultado_do_ciclo(ciclos[-1]) not in ("parcial", "reserva")):
+            return False
+        agora = time.time()
+        if sum(1 for c in ciclos if c.get("itens")
+               and agora - float(c.get("ts") or 0) < _REFAZER_JANELA_S) > 1:
+            return False
+        if fonte_steamdata.vale_tentar_de_novo(agora):
+            return True
+        if fonte_csmarket.fonte_parada():
+            return False  # quem olha a volta dela é `_fonte_voltou`
+        if precos_lojas.sobra_do_mes() < precos_lojas._PARA_FALTANTES:
+            return False
+        scan = scan_store.load_last_scan() or {}
+        return fonte_csmarket.sondar_faltantes(
+            [r["name"] for r in scan.get("results") or []
+             if r.get("name") and not r.get("expansao_skinstrack")], agora)
+    except Exception:
+        _logger.warning("não deu para ver se vale refazer a coleta", exc_info=True)
+        return False
+
+
+_REFAZER_JANELA_S = 23 * 3600
+
 # Teto de itens por rodada de recuperação: ~3 rodadas por dia, só em dia de
 # coleta parcial (21/12: 117 itens de fora; 23/12: 77).
 _FALTANTES_MAX = 60
@@ -1481,6 +1511,10 @@ def _dormir_com_rodadas_top(espera_s: float, permitido: bool = True) -> None:
         if _fonte_voltou():
             _logger.info("A fonte principal voltou: coleta completa agora, sem "
                          "esperar o próximo horário")
+            return
+        if _vale_refazer():
+            _logger.info("A última coleta não fechou completa e há dado novo: "
+                         "coleta completa agora")
             return
         try:
             rodada_top()

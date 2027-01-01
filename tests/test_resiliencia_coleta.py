@@ -109,6 +109,82 @@ def test_falha_na_sondagem_nao_derruba_o_worker(dados, monkeypatch):
     assert worker._fonte_voltou() is False
 
 
+# ── Coleta que não fechou completa (01/01/2027) ──────────────────────
+
+def _parcial(agora, *, do_dia=13, antes=()):
+    for h in (*antes, 6):
+        scan_store.registrar_ciclo(40, 5.0, alvos=40, now=agora - h * 3600, extras={
+            "do_dia": do_dia, "reserva": False})
+    fc._gravar_json(fc._arq_listagens(), {
+        f"I{i}": _lst(agora - 6 * 3600, ts=agora - 30 * 3600) for i in range(40)})
+    scan_store.save_last_scan("Todas", _scan(
+        agora, **{f"I{i}": (50, {}) for i in range(40)}), now=agora - 6 * 3600)
+
+
+def _preparar_refazer(monkeypatch, agora, frescas):
+    pedidos = []
+
+    def busca(nome):
+        pedidos.append(nome)
+        return 200, _lst(agora, ts=agora - (3600 if len(pedidos) <= frescas else 30 * 3600))
+    monkeypatch.setattr(fc, "buscar_listagem", busca)
+    monkeypatch.setattr(worker.precos_lojas, "sobra_do_mes", lambda: 5000)
+    return pedidos
+
+
+@pytest.mark.parametrize("frescas,refaz", [(5, True), (3, True), (2, False), (0, False)])
+def test_coleta_parcial_e_refeita_quando_a_fonte_solta_dado(dados, monkeypatch, frescas, refaz):
+    """28/12: 13 itens do dia às 12h25, 240 saíram à tarde e ninguém olhou."""
+    agora = time.time()
+    _parcial(agora)
+    pedidos = _preparar_refazer(monkeypatch, agora, frescas)
+    assert worker._vale_refazer() is refaz
+    assert len(pedidos) == 5 == len(set(pedidos))
+
+
+def test_refazer_para_a_espera_do_worker(dados, monkeypatch):
+    t = _relogio(monkeypatch)
+    monkeypatch.setattr(worker, "rodada_top", lambda: [])
+    respostas = iter([False, True])
+    monkeypatch.setattr(worker, "_vale_refazer", lambda: next(respostas))
+    worker._dormir_com_rodadas_top(24 * 3600)
+    assert t["t"] == 12 * 3600
+
+
+@pytest.mark.parametrize("caso", ["completa", "ja_refeita", "sem_sobra", "parada"])
+def test_refazer_nao_gasta_a_toa(dados, monkeypatch, caso):
+    agora = time.time()
+    _parcial(agora, do_dia=40 if caso == "completa" else 13,
+             antes=(13,) if caso == "ja_refeita" else ())
+    pedidos = _preparar_refazer(monkeypatch, agora, 5)
+    if caso == "sem_sobra":
+        monkeypatch.setattr(worker.precos_lojas, "sobra_do_mes", lambda: 10)
+    if caso == "parada":
+        fc._gravar_json(fc._arq_estado(), {"fonte_parada": {"desde": 1.0}})
+    assert worker._vale_refazer() is False and not pedidos
+
+
+def test_falha_ao_ver_se_refaz_nao_derruba_o_worker(dados, monkeypatch):
+    agora = time.time()
+    _parcial(agora)
+    monkeypatch.setattr(worker.precos_lojas, "sobra_do_mes", lambda: 1 / 0)
+    assert worker._vale_refazer() is False
+
+
+@pytest.mark.parametrize("horas,ok,vale", [(7, False, True), (2, False, False), (7, True, False)])
+def test_segunda_fonte_que_falhou_e_tentada_de_novo(dados, monkeypatch, horas, ok, vale):
+    from lodout import fonte_steamdata as sd
+    monkeypatch.setenv("LODOUT_RESERVA_STEAMDATA", "1")
+    monkeypatch.setenv("LODOUT_STEAMDATA_KEY", "x")
+    agora = 1_800_000_000.0  # 15/01/2027: dentro da cota repartida do mês
+    t = agora - horas * 3600
+    sd._gravar(sd._arq_estado(), {"mes": "2027-01", "chamadas": 3, "ultima_tentativa": t,
+                                  "ultimo_ok": t if ok else t - DIA})
+    assert sd.vale_tentar_de_novo(agora) is vale
+    sd._gravar(sd._arq_estado(), {"mes": "2027-01", "chamadas": 18, "ultima_tentativa": t})
+    assert sd.vale_tentar_de_novo(agora) is False  # sem cota
+
+
 # ── Itens que faltaram ───────────────────────────────────────────────
 
 def _scan(agora, **por_item):

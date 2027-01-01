@@ -281,6 +281,18 @@ def _baixar(nomes: "set[str]", agora: float, estado: dict) -> "dict | None":
     return itens
 
 
+def vale_tentar_de_novo(agora: "float | None" = None) -> bool:
+    """A última consulta falhou (rede, servidor) e já dá para repetir dentro da
+    cota (01/01/2027)? Sem isso, uma falha de segundos custava o dia inteiro."""
+    agora = time.time() if agora is None else agora
+    estado = _ler(_arq_estado())
+    tentou = float(estado.get("ultima_tentativa") or 0)
+    return (ligado() and tentou > float(estado.get("ultimo_ok") or 0)
+            and agora - tentou >= _ESPERA_FALHA_H * 3600
+            and chamadas_no_mes(estado, agora) < _teto(estado)
+            and not _adiantada(estado, agora))
+
+
 def precos(nomes: "Iterable[str]", agora: "float | None" = None) -> "dict[str, dict]":
     """{nome: {ask, bid, vendas_24h, ts[, encomendas, encomendas_ts, anuncios]}}
     em dólar, só com preço de menos de 24 h. Usa o arquivo guardado de até 12 h; senão gasta 1 consulta, dentro do

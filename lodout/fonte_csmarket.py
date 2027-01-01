@@ -587,6 +587,35 @@ def sondar_volta(agora: "float | None" = None) -> bool:
     return voltou
 
 
+def sondar_faltantes(nomes: "list[str]", agora: "float | None" = None) -> bool:
+    """Depois de uma coleta que não fechou completa (01/01/2027): a fonte soltou
+    dado novo dos itens que faltaram? Gasta até `_SONDA_N` créditos. Ela publica
+    em lotes, em horas soltas: em 28/12 a coleta das 12h25 achou 13 itens do dia,
+    mais de 240 saíram das 15h às 19h, e nada voltou a olhar por 24 h."""
+    agora = time.time() if agora is None else agora
+    if not _chave():
+        return False
+    listagens, cobertos = _carregar_listagens(), itens_cobertos(agora)
+    faltam = [n for n in nomes if n in cobertos
+              and not listagem_fresca(listagens.get(n), agora, _RENOVA_H)]
+    if len(faltam) < _SONDA_N:
+        return False
+    frescas = 0
+    for nome in faltam[::len(faltam) // _SONDA_N][:_SONDA_N]:
+        status, lst = buscar_listagem(nome)
+        time.sleep(_PAUSA_S)
+        if status == 429:
+            break
+        if listagem_fresca(lst, agora):
+            frescas += 1
+            listagens[nome] = {**lst, "busca_ts": agora}
+    if frescas:
+        _gravar_json(_arq_listagens(), listagens)
+    _logger.info("CSMarketAPI: dos itens que faltaram, %d de %d com dado novo",
+                 frescas, _SONDA_N)
+    return frescas >= _VOLTA_MIN_FRESCAS
+
+
 def _carregar_listagens() -> dict:
     dados = _paths.load_json_record(_arq_listagens(), {})
     return dados if isinstance(dados, dict) else {}
