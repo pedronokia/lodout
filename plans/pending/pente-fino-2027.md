@@ -1,0 +1,107 @@
+# Pente fino do site (01/01/2027)
+
+Pedido: passar as melhores skills no site inteiro, olhar o que os outros fazem e dizer o que mudar,
+tirar e acrescentar, para o site começar a dar dinheiro em 2027. Só investigação: nada foi publicado.
+
+## 1. O problema é gente, não layout
+
+| Medido na VM em 01/01 | Valor |
+|---|---|
+| Pessoas de verdade em dezembro (contagem ligada só em 28/12: ficou 10 s e mexeu na página) | 7 |
+| Pessoas por dia desde 28/12 | 2 a 6 |
+| Contas criadas (total) | 2, nenhuma nova em 7 dias |
+| Cliques de pessoa em loja parceira desde 28/12 | 5 |
+| Cliques barrados (quase todos de robô) | 15.839 |
+| "Pessoas únicas" do contador antigo em dezembro | 61.099 (inflado por robô, não usar) |
+
+O Google já conhece as páginas de item (a busca `site:lodout.com` devolveu 30 de 30 pedidos, todos itens).
+Falta aparecer no que as pessoas procuram.
+
+## 2. O que o brasileiro busca por mês (Google Ads, média de 12 meses, lido em 01/01)
+
+| Busca | Por mês | Temos página? |
+|---|---|---|
+| dashskins / neshastore (marcas) | 60.500 / 27.100 | As duas não são parceiras ativas |
+| skins cs2 | 8.100 | Sim, mas sem a palavra "CS2" |
+| vender skins cs2 | 2.900 | **Não** |
+| comprar skins cs2 | 1.900 | Parcial (guia fora da Steam) |
+| awp dragon lore | 1.600 | Uma página por desgaste, nenhuma da skin inteira |
+| caixas cs2 | 1.000 | Sim, sem "CS2" |
+| atualização cs2 | 880 | Sim (/novidades), sem "CS2" |
+| float cs2 | 720 | Só um verbete do glossário |
+| contrato de troca cs2 | 390 | Sim, mas chamada de "trade-up" |
+| melhor site para comprar / vender skins cs2 | 320 / 260 | **Não** |
+| dashskins / csfloat é confiável | 260 / 260 | **Não** |
+| counter strike 2 skins / skins counter strike 2 | 320 / 480 | Sim |
+| valor inventario cs2 | 40 | Sim (bloqueada para o Google) |
+| encomenda steam / melhores skins para investir | 10 / 10 | Sim |
+
+São estimativas do Google. Nomes com "AK-47" vêm sem número.
+
+## 3. O que mudar
+
+1. **Página "Onde vender skins de CS2"**: quanto sobra em cada loja depois das taxas, com Pix, prazo e saque,
+   fontes oficiais e data. Na busca brasileira quase todos os resultados são das próprias lojas; comparação
+   independente quase não existe. Depois, a irmã "Onde comprar" e "X é confiável?".
+2. **Títulos para o Google.** A home tem só "Lodout" no título; Ranking, Sobre e Status, uma palavra. A regra
+   "nunca CS2" (20/11) esconde o site: quase toda busca usa "CS2". Proposta: liberar "CS2" no título e na
+   descrição que o Google mostra, e manter "Counter-Strike 2" por extenso no corpo.
+3. **Uma página por skin, com todos os desgastes.** O catálogo tem ~30 mil páginas, uma por desgaste, com pouco
+   conteúdo próprio. Os que aparecem na frente (SkinsMonkey, csgoskins.gg) usam uma por skin. O Google pune
+   páginas em massa sem valor próprio (Spam Policies, "Scaled content abuse", lida em 01/01).
+4. **Inglês com endereço próprio.** Hoje o idioma é um cookie, e o Google não enxerga a versão em inglês
+   (o guia dele pede um endereço por idioma e `hreflang`, lido em 01/01).
+5. **Página pulando ao carregar** (limite recomendado: 0,1): FAQ 0,23; Ranking 0,15; Status 0,12; guia fora da
+   Steam 0,11. Causa: a troca de fonte. Arrumar a fonte reserva.
+6. **Peso.** O arquivo de estilo tem 958 KB (167 KB comprimido) e só 33% foi usado nas 10 páginas públicas
+   medidas. Ranking: 1,3 MB e 3,6 s até o item principal; as outras, de 1,3 a 2,3 s.
+
+## 4. O que tirar ou congelar
+
+- **Parar de polir visual e de criar função para a conta**: são 2 contas. Recompensas, bordas e patentes são
+  candidatas a sair do menu.
+- **Não investir agora** em nota nova, mais itens na coleta, avaliar inventário ou encomenda como chamariz:
+  quase ninguém busca por isso.
+- **Não cobrar assinatura**: a Pricempire deixou grátis as ferramentas de trader e ganha com API (página de
+  planos lida em 01/01). Nós não podemos revender o dado das fontes.
+
+## 5. Dinheiro: a conta honesta
+
+| Loja | Comissão | Compras indicadas para dar R$ 1.000 |
+|---|---|---|
+| CSFloat (não somos) | 45% da taxa de 2% = ~0,9%. Pede 2.000 usuários ativos por mês | ~R$ 111 mil |
+| DMarket | 20% da taxa, que costuma ser 2% em CS2 = ~0,4% | ~R$ 250 mil |
+| Skinport | Parte da receita, porcentagem não publicada. Pede 5.000 acessos no site | - |
+| DashSkins | Comissão sobre depósito com o cupom, em fase de testes (post da loja); porcentagem a confirmar | - |
+| NeshaStore | Usa cupom de criadores; condições a confirmar | - |
+
+Com 7 pessoas não há receita possível. A primeira meta é 2.000 pessoas de verdade por mês, que também abre a
+porta da CSFloat. Quem clica para **vender** ou compra em loja brasileira com Pix vale mais que quem só olha preço.
+
+## 6. O que os outros fizeram
+
+- **Skinory** (set/2026, dezenas de milhares de páginas automáticas): subiu no ranking de sites, mas tinha 448 usuários. Página
+  em massa sozinha não traz gente.
+- **Site novo de troca** (relato no Reddit): 420 usuários em um mês; foi banido de fóruns por divulgar.
+- **Extensões de navegador** têm público próprio no nicho (Steam Inventory Helper, 1 milhão+; BetterFloat). Caro
+  de manter para uma pessoa: fica para depois.
+- **YouTube e Instagram** dominam "melhores caixas para investir". Conteúdo curto com os números do Mercado
+  (altas e quedas da semana) é o caminho mais barato de divulgação, e depende do dono.
+
+## 7. Skills usadas
+
+Repositórios mais usados no GitHub (estrelas em 01/01), lidos sem instalar nada: `coreyhaines31/marketingskills`
+(70 mil: seo-audit, programmatic-seo), `vercel-labs/web-interface-guidelines`. Das que já estavam na sessão:
+marketing, first-customers, information-architecture, audit-as-ux, audit-as-prod-readiness,
+make-interfaces-feel-better. Todas concordam num ponto: se a pessoa não chega na página, pare de mexer na página.
+Checagem de interface nas 24 páginas: 0 imagem sem descrição, 0 campo sem rótulo, 0 erro de script.
+
+**Não coberto:** varredura de segurança do código, a área logada e os dados do Search Console (só o dono vê).
+O GitHub avisa 1 alerta de dependência que esta sessão não tem permissão de ler.
+
+## 8. Ordem proposta
+
+1. Semana 1: "Onde vender", títulos e a troca de fonte. O dono: cadastro na DashSkins e na NeshaStore e um
+   print do Search Console.
+2. Semanas 2 e 3: "Onde comprar", "é confiável?" e a página por skin das 100 mais buscadas.
+3. Semana 4: medir pessoas e cliques; só então inglês, redução do estilo e extensão.
