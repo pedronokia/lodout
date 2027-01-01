@@ -222,7 +222,8 @@ def verificar_backup_e_alertar(now: "float | None" = None,
     if not webhook:
         return False
     agora = time.time() if now is None else now
-    idades = db_backup.idade_dos_backups(now=agora)
+    idades = {**db_backup.idade_dos_backups(now=agora),
+              **db_backup.idade_dos_backups_da_coleta(now=agora)}
     atrasados = {k: v for k, v in idades.items()
                 if v is not None and v > _BACKUP_IDADE_LIMITE_H}
     if not atrasados:

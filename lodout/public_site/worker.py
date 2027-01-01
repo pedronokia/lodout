@@ -919,6 +919,11 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
             db_backup.fazer_backup_notas_se_necessario()
         except Exception:
             _logger.warning("backup do histórico de notas falhou", exc_info=True)
+        # O livro de encomendas e os históricos diários (01/01/2027).
+        try:
+            db_backup.fazer_backup_coleta_se_necessario()
+        except Exception:
+            _logger.warning("backup dos dados da coleta falhou", exc_info=True)
         # Backup dos JSON globais do dashboard (scan_store/ranking) -- achado
         # da 2a rodada (2026-10-25): só o SQLite tinha backup até aqui.
         try:

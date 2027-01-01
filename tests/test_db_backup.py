@@ -204,3 +204,49 @@ def test_idade_usa_o_mais_recente_do_grupo(tmp_path):
     idades = db_backup.idade_dos_backups(out, now=1000.0 + 21 * 3600 + 3600)
     assert idades["banco"] == 1.0
 
+
+
+# ── dados da coleta (01/01/2027) ────────────────────────────────────
+
+def _bancos_da_coleta(raiz):
+    for _, origem in db_backup._DA_COLETA:
+        arq = raiz / origem
+        arq.parent.mkdir(parents=True, exist_ok=True)
+        c = sqlite3.connect(arq)
+        c.execute("CREATE TABLE t (x)")
+        c.execute("INSERT INTO t VALUES (7)")
+        c.commit()
+        c.close()
+
+
+def test_backup_da_coleta_copia_os_tres_bancos_e_abre(tmp_path, monkeypatch):
+    monkeypatch.setattr(db_backup._paths, "DATA_DIR", tmp_path)
+    _bancos_da_coleta(tmp_path)
+    out = tmp_path / "bk"
+    feitos = db_backup.fazer_backup_coleta_se_necessario(out, now=1_800_000_000.0)
+    assert len(feitos) == 3
+    for f in feitos:
+        c = sqlite3.connect(f)
+        assert c.execute("SELECT x FROM t").fetchone() == (7,)
+        c.close()
+    assert db_backup.fazer_backup_coleta_se_necessario(out, now=1_800_000_000.0 + 3600) == []
+    assert db_backup.idade_dos_backups_da_coleta(out, now=1_800_000_000.0 + 7200) == {
+        "livro": 2.0, "mercado": 2.0, "vendas_dia": 2.0}
+    for d in range(1, 10):
+        db_backup.fazer_backup_coleta_se_necessario(out, now=1_800_000_000.0 + d * 86400)
+    assert len(list(out.glob("coleta_livro-*.sqlite3"))) == db_backup._MANTER
+
+
+def test_backup_da_coleta_sem_bancos_nao_faz_nada(tmp_path, monkeypatch):
+    monkeypatch.setattr(db_backup._paths, "DATA_DIR", tmp_path)
+    assert db_backup.fazer_backup_coleta_se_necessario(tmp_path / "bk") == []
+
+
+def test_os_caminhos_sao_os_que_a_coleta_usa(tmp_path, monkeypatch):
+    """Um banco que mude de lugar deixaria a cópia vazia em silêncio."""
+    from lodout import fonte_csmarket, fonte_skinstrack, vendas_dia
+    monkeypatch.setattr(db_backup._paths, "DATA_DIR", tmp_path)
+    usados = {fonte_csmarket._arq_livro_diario(), fonte_skinstrack._pasta() / "historico.sqlite3",
+              tmp_path / "csgotrader" / "vendas_dia.sqlite3"}
+    assert {tmp_path / o for _, o in db_backup._DA_COLETA} == usados
+    assert "vendas_dia.sqlite3" in open(vendas_dia.__file__, encoding="utf-8").read()

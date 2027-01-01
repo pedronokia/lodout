@@ -146,6 +146,38 @@ def fazer_backup_notas_se_necessario(
         src, dest_dir, "notas_historico-", ".sqlite3", agora)
 
 
+# O que a coleta juntou dia a dia e nenhuma fonte devolve depois (01/01/2027): o
+# livro de encomendas, o preço do mercado inteiro e a venda de cada dia. Medido
+# no dia: 2, 20 e 1 MB. O `csmarket/historico.sqlite3` (80 MB) fica de fora: a
+# fonte entrega tudo de novo.
+_DA_COLETA = (
+    ("livro", "csmarket/livro_diario.sqlite3"),
+    ("mercado", "skinstrack/historico.sqlite3"),
+    ("vendas_dia", "csgotrader/vendas_dia.sqlite3"),
+)
+
+
+def fazer_backup_coleta_se_necessario(
+        backup_dir: "Path | str | None" = None,
+        now: "float | None" = None) -> "list[Path]":
+    """Mesma cadência e mesma rotação dos outros, um arquivo por banco. Um que
+    falhe não impede os outros."""
+    dest_dir = Path(backup_dir) if backup_dir is not None else _BACKUP_DIR
+    agora = time.time() if now is None else now
+    feitos = [_backup_sqlite_rotativo(Path(_paths.DATA_DIR) / origem, dest_dir,
+                                      f"coleta_{nome}-", ".sqlite3", agora)
+              for nome, origem in _DA_COLETA]
+    return [f for f in feitos if f]
+
+
+def idade_dos_backups_da_coleta(
+        backup_dir: "Path | str | None" = None,
+        now: "float | None" = None) -> "dict[str, float | None]":
+    """{banco da coleta: horas desde a última cópia}, None se nunca houve."""
+    return _idades(tuple((nome, f"coleta_{nome}-", ".sqlite3") for nome, _ in _DA_COLETA),
+                   backup_dir, now)
+
+
 def fazer_backup_json_se_necessario(
         paths: "dict[str, Path] | None" = None,
         backup_dir: "Path | str | None" = None,
@@ -214,10 +246,14 @@ def idade_dos_backups(
     Não lê o conteúdo nem confere integridade: só a idade do arquivo
     mais recente que bate com o padrão de nome, pelo timestamp embutido
     no nome (mesma fonte de `_deve_pular`, não o mtime do SO)."""
+    return _idades(_GRUPOS, backup_dir, now)
+
+
+def _idades(grupos, backup_dir, now) -> "dict[str, float | None]":
     dest_dir = Path(backup_dir) if backup_dir is not None else _BACKUP_DIR
     agora = time.time() if now is None else now
     out: "dict[str, float | None]" = {}
-    for chave, prefixo, extensao in _GRUPOS:
+    for chave, prefixo, extensao in grupos:
         arquivos = (sorted(dest_dir.glob(f"{prefixo}*{extensao}"))
                     if dest_dir.exists() else [])
         out[chave] = (round((agora - _timestamp_do_nome(arquivos[-1], prefixo))
