@@ -41245,3 +41245,6 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
   & .conta-tile-numeros:has(.conta-tile-pago) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; }
   & .conta-tile-pago { color: var(--text-muted); font-size: var(--fs-2xs); }
 }
+.conta-insp-dividir[hidden] { display: none; }
+.conta-dividir-form[hidden] { display: none; }
+.conta-insp-juntar[hidden] { display: none; }
