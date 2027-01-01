@@ -208,7 +208,7 @@ def test_item_page_com_parceiros_renderiza_links_sponsored_e_aviso(
     assert "/ir/dashskins?item=" in body
     assert 'Cupom <code translate="no">LODOUT</code>' in body
     assert "o Lodout recebe comissão, sem custo para você e sem mudar a nota" in body
-    assert "CS2" not in body
+    assert "CS2" not in body.split("</head>")[1]  # 01/01/2027: a sigla vale no <head>
 
 
 def test_item_catalogo_com_parceiros_renderiza_bloco(client, tmp_path, monkeypatch):

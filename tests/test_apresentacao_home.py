@@ -80,7 +80,7 @@ def test_home_tem_promessa_tres_numeros_e_como_funciona(client, monkeypatch, tmp
     assert "cartao-item-mais-info" in client.get("/catalogo").data.decode("utf-8")
     assert "home-tese-aviso" not in body
     assert "Não é afiliado à Valve nem recomendação de investimento." in body
-    visivel = _texto(body)
+    visivel = _texto(body.split("</head>")[1])  # 01/01/2027: a sigla vale no <head>
     assert "CS2" not in visivel and "/100" not in visivel
 
 

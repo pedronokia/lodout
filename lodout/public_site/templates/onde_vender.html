@@ -74,9 +74,9 @@
     </header>
 
     <form class="vender-form" method="get" action="{{ url_for('onde_vender_page') }}">
-      <label for="vender-valor">{{ t('Por quanto você quer vender? (R$)') }}</label>
+      <label id="vender-rotulo" for="vender-valor">{{ t('Por quanto você quer vender? (R$)') }}</label>
       <div class="vender-form-linha">
-        <input id="vender-valor" class="calc-input" name="valor" type="text" inputmode="decimal" autocomplete="off" maxlength="20" value="{{ valor_campo }}">
+        <input id="vender-valor" aria-labelledby="vender-rotulo" class="calc-input" name="valor" type="text" inputmode="decimal" autocomplete="off" maxlength="20" value="{{ valor_campo }}">
         <button class="botao-primario" type="submit">{{ t('Calcular') }}</button>
       </div>
       <p class="vender-nota">{{ t('A conta usa o mesmo preço em todas. Na prática, cada loja tem um preço de venda diferente.') }}</p>

@@ -252,6 +252,7 @@
   ascent-override: 105.8%;
   descent-override: 21.16%;
   line-gap-override: 0%;
+  unicode-range: U+0000-218F; /* as setas seguem na reserva de antes */
 }
 @font-face {
   font-family: "Barlow Fallback";
@@ -261,6 +262,7 @@
   ascent-override: 109.5%;
   descent-override: 21.9%;
   line-gap-override: 0%;
+  unicode-range: U+0000-218F; /* as setas seguem na reserva de antes */
 }
 @font-face {
   font-family: "Barlow Semi Fallback";
@@ -270,6 +272,7 @@
   ascent-override: 117.9%;
   descent-override: 23.58%;
   line-gap-override: 0%;
+  unicode-range: U+0000-218F; /* as setas seguem na reserva de antes */
 }
 @font-face {
   font-family: "Barlow Semi Fallback";
@@ -279,6 +282,7 @@
   ascent-override: 120.3%;
   descent-override: 24.06%;
   line-gap-override: 0%;
+  unicode-range: U+0000-218F; /* as setas seguem na reserva de antes */
 }
 @font-face {
   font-family: "Barlow Condensed Fallback";
@@ -288,6 +292,7 @@
   ascent-override: 151.5%;
   descent-override: 30.3%;
   line-gap-override: 0%;
+  unicode-range: U+0000-218F; /* as setas seguem na reserva de antes */
 }
 
 @font-face {
@@ -468,10 +473,10 @@
      maiúsculas, nome de skin no meio, texto e botão na largura normal.
      Preço, porcentagem e nota: Geist, com o zero liso. */
   --font-titulo: 'Barlow Condensed', 'Barlow Condensed Fallback', sans-serif;
-  --font-display: 'Barlow Semi Condensed', 'Barlow Semi Fallback', sans-serif;
-  --font-sans: 'Barlow', 'Barlow Fallback', sans-serif;
+  --font-display: 'Barlow Semi Condensed', 'Barlow Semi Fallback', 'Inter Fallback', sans-serif;
+  --font-sans: 'Barlow', 'Barlow Fallback', 'Inter Fallback', sans-serif;
   --font-mono: 'Geist Mono', monospace;
-  --font-num: 'Geist', 'Geist Fallback', sans-serif;
+  --font-num: 'Geist', 'Barlow', sans-serif;
 
   /* Folha aberta (26/12): fio de separação e fundos de toque, sem caixa */
   --fio: rgba(255, 255, 255, 0.09);

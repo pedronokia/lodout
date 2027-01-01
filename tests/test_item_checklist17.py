@@ -232,7 +232,7 @@ def test_partes_novas_sem_cs2_nem_fornecedor(client):
     hoje = date.today()
     fonte_csmarket.gravar_vendas("AK-47 | Redline (Field-Tested)",
                                  [((hoje - timedelta(days=1)).isoformat(), 20.0, 3)], time.time())
-    texto = _visivel(client.get(_REDLINE).data.decode("utf-8"))
+    texto = _visivel(client.get(_REDLINE).data.decode("utf-8").split("</head>")[1])  # 01/01/2027: a sigla vale no <head>
     assert "CS2" not in texto
     assert not re.search(r"pricempire|csmarket|skinstrack|csgotrader", texto, re.I)
 
