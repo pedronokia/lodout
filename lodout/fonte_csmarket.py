@@ -847,16 +847,17 @@ def recomecar_listagens(nomes) -> None:
     _CONTEXTO["listagens"] = listagens
 
 
-def inteiros_da_segunda(ctx: "dict | None", nomes,
-                        agora: "float | None" = None) -> "dict[str, dict]":
-    """{nome: listagem} com preço, anúncios, encomendas e vendas do dia vindos da
-    segunda fonte, todos de menos de `_RENOVA_H` horas (01/01/2027): contam
-    como dado do dia quando ela é principal. Contagem guardada não conta."""
+def inteiros(ctx: "dict | None", nomes, agora: "float | None" = None) -> "dict[str, dict]":
+    """{nome: listagem} completados por outra fonte que têm tudo o que a nota usa:
+    preço de menos de `_RENOVA_H` horas, anúncios, vendas e a contagem de
+    encomendas (01/01/2027). A contagem pode ser de até `_FILA_GUARDADA_H`, e a
+    página do item diz de quando é (`fila_guardada_ts`)."""
     agora = time.time() if agora is None else agora
     lst = (ctx or {}).get("listagens") or {}
     return {n: lst[n] for n in nomes
-            if (lst.get(n) or {}).get("origem") == "segunda"
-            and not lst[n].get("fila_guardada_ts") and lst[n].get("anuncios")
+            if (lst.get(n) or {}).get("origem") in ("segunda", "catalogo")
+            and lst[n].get("encomendas") and lst[n].get("anuncios")
+            and lst[n].get("vendas_24h") is not None
             and listagem_fresca(lst[n], agora, _RENOVA_H)}
 
 
@@ -941,7 +942,13 @@ def registrar_completados(ciclos: "list[dict]") -> None:
 # reserva de sempre. Muda a nota desses itens. "Fresca" é a mesma régua de
 # `uteis_no_ciclo` (`_UTIL_H`): em 26/12 o corte aqui era 36 h, o dado tinha
 # 25 h, e nenhum item era completado nem contava como útil.
-_FILA_GUARDADA_H = 72.0
+# 01/01/2027 (pedido do usuário: de graça e sem conserto todo dia): de 3 para 21
+# dias. A nota só usa a contagem num corte grosso (encomendas ÷ anúncios acima de
+# 5 ou abaixo de 0,2), e ela quase não envelhece. Medido no livro de dezembro
+# (`manutencao-vm` -> `medir-contagem`): trocar a contagem do dia pela antiga
+# muda o ponto em 0,5% dos casos com 3 dias, 1,2% com 14 e 2,2% com 21 (1.400 pares).
+_FILA_GUARDADA_H = 21 * 24.0
+_ANUNCIOS_GUARDADOS_H = 7 * 24.0
 _VENDAS_MEDIA_DIAS = 7
 _VENDAS_VELHAS_DIAS = 10
 _SEGUNDA_SALTO = 3.0
@@ -979,7 +986,9 @@ def _livro_guardado(agora: float) -> "dict[str, tuple[float, dict]]":
             lst = json.loads(dados) or {}
         except ValueError:
             continue
-        n, ts = _num(lst.get("encomendas")), _num(lst.get("ts")) or _num(busca)
+        n = _num(lst.get("encomendas"))
+        # A contagem pode ser mais velha que o preço da mesma linha.
+        ts = _num(lst.get("encomendas_ts")) or _num(lst.get("ts")) or _num(busca)
         if (not tem_preco(lst) or n is None or n <= 0 or not ts
                 or ts < limite or ts > agora + 3600):
             continue
@@ -990,53 +999,89 @@ def _livro_guardado(agora: float) -> "dict[str, tuple[float, dict]]":
 
 def vendas_media(nome: str, agora: float) -> "float | None":
     """Média de vendas por dia nos `_VENDAS_MEDIA_DIAS` dias até o último
-    guardado (dia sem linha = nenhuma venda). None se a série parou há mais
-    de `_VENDAS_VELHAS_DIAS` dias."""
+    guardado (dia sem linha = nenhuma venda). Se a série parou há mais de
+    `_VENDAS_VELHAS_DIAS` dias, a média das vendas de 24 h do livro diário, que
+    as outras fontes também alimentam (01/01/2027). None sem nenhuma das duas."""
     serie = vendas(nome)
-    if not serie:
+    if serie:
+        fim = _dia_ts(serie[-1][0])
+        if agora - fim <= (_VENDAS_VELHAS_DIAS + 1) * 86400:
+            inicio = fim - (_VENDAS_MEDIA_DIAS - 1) * 86400
+            return sum(v or 0 for d, _m, v in serie if _dia_ts(d) >= inicio) / _VENDAS_MEDIA_DIAS
+    if not _arq_livro_diario().exists():
         return None
-    fim = _dia_ts(serie[-1][0])
-    if agora - fim > (_VENDAS_VELHAS_DIAS + 1) * 86400:
-        return None
-    inicio = fim - (_VENDAS_MEDIA_DIAS - 1) * 86400
-    return sum(v or 0 for d, _m, v in serie if _dia_ts(d) >= inicio) / _VENDAS_MEDIA_DIAS
+    desde = time.strftime("%Y-%m-%d", time.gmtime(agora - _VENDAS_VELHAS_DIAS * 86400))
+    conn = _conectar_livro()
+    try:
+        linhas = conn.execute("SELECT dados FROM livro WHERE nome = ? AND dia >= ? "
+                              "ORDER BY dia DESC LIMIT ?",
+                              (nome, desde, _VENDAS_MEDIA_DIAS)).fetchall()
+    finally:
+        conn.close()
+    dias = []
+    for (dados,) in linhas:
+        try:
+            v = _num((json.loads(dados) or {}).get("vendas_24h"))
+        except (ValueError, TypeError, AttributeError):
+            continue
+        if v is not None:
+            dias.append(v)
+    return sum(dias) / len(dias) if dias else None
 
 
 _REFERENCIA_MAX_H = 30 * 24.0
 
 
-def _fila_da_reserva(do_livro, s: "dict | None", ultima: "dict | None",
-                     agora: float) -> "tuple[float, dict] | None":
-    """(hora da contagem, listagem com ela): a mais nova entre a do livro e a
-    da segunda fonte (30/12). Sem livro (parada de mais de 3 dias), a última
-    listagem de até 30 dias serve só para conferir o preço; os anúncios dela
-    são velhos demais e saem."""
-    n, ts = _num((s or {}).get("encomendas")), _num((s or {}).get("encomendas_ts"))
-    if not n or not ts or not -3600 < agora - ts < _FILA_GUARDADA_H * 3600:
-        return do_livro
-    if do_livro:
-        return (ts, {**do_livro[1], "encomendas": n}) if ts > do_livro[0] else do_livro
-    visto = _num((ultima or {}).get("ts"))
-    if not visto or not tem_preco(ultima) or agora - visto > _REFERENCIA_MAX_H * 3600:
+def _fila_da_reserva(do_livro, s: "dict | None", ultima: "dict | None", agora: float,
+                     aberta: "dict | None" = None) -> "tuple[float, dict] | None":
+    """(hora da contagem, listagem com ela): a mais nova entre a do livro, a da
+    segunda fonte (30/12) e a da fonte aberta (01/01/2027). A listagem serve
+    para conferir o preço: a do livro, a última de até 30 dias ou a da fonte
+    aberta. Anúncios de mais de `_ANUNCIOS_GUARDADOS_H` saem."""
+    fila = do_livro
+    base = do_livro[1] if do_livro else None
+    if not base:
+        visto = _num((ultima or {}).get("ts"))
+        if visto and tem_preco(ultima) and agora - visto <= _REFERENCIA_MAX_H * 3600:
+            base = {**ultima, "anuncios": None}
+        elif aberta:
+            base = aberta
+    if not base:
         return None
-    return ts, {**ultima, "encomendas": n, "anuncios": None}
+    for o in (s, aberta):
+        n, ts = _num((o or {}).get("encomendas")), _num((o or {}).get("encomendas_ts"))
+        if (n and ts and -3600 < agora - ts < _FILA_GUARDADA_H * 3600
+                and (not fila or ts > fila[0])):
+            fila = (ts, {**base, "encomendas": n})
+    if not fila:
+        return None
+    vistos = [(ts, a) for ts, a in (
+        (_num(base.get("ts")), base.get("anuncios")),
+        (_num((aberta or {}).get("ts")), (aberta or {}).get("anuncios")))
+        if ts and a and agora - ts < _ANUNCIOS_GUARDADOS_H * 3600]
+    return fila[0], {**fila[1], "anuncios": max(vistos)[1] if vistos else None}
 
 
 def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
                           agora: "float | None" = None,
-                          segunda: "dict[str, dict] | None" = None) -> int:
+                          segunda: "dict[str, dict] | None" = None,
+                          abertas: "dict[str, dict] | None" = None) -> int:
     """Completa, só no contexto do ciclo, os `nomes` sem listagem fresca.
     `segunda` (29/12: lodout/fonte_steamdata.py) tem preferência
     sobre a fonte do catálogo, porque traz a venda do dia e, conforme o
     plano, o número de encomendas (`_fila_da_reserva`); preço dela que
     destoa mais de `_SEGUNDA_SALTO` vezes do guardado é descartado.
+    `abertas` (01/01/2027: lodout/fonte_aberta.py) completa a contagem e os
+    anúncios, e vale como segunda fonte onde o dado dela é do dia.
     Nada disso vai para as listagens nem para o livro guardados: a fila
     reaproveitada não pode virar "nova" amanhã. Devolve quantos completou."""
     agora = time.time() if agora is None else agora
     itens, cambio_sk = ctx_sk.get("itens") or {}, ctx_sk.get("cambio")
     if not cambio_sk:
         itens = {}
-    segunda = segunda or {}
+    abertas = abertas or {}
+    segunda = {**{n: a for n, a in abertas.items()
+                  if -3600 < agora - a["ts"] < _RENOVA_H * 3600}, **(segunda or {})}
     if not itens and not segunda:
         return 0
     # A segunda fonte é em dólar da Steam, como a principal: a mesma PTAX.
@@ -1047,11 +1092,12 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
     listagens = dict(_CONTEXTO.get("listagens") or {})
     fator_bid = float(ctx_sk.get("fator_encomenda") or 1.0)
     livro = _livro_guardado(agora)
-    ultimas = _carregar_listagens() if any(
+    ultimas = _carregar_listagens() if abertas or any(
         s.get("encomendas") for s in segunda.values()) else {}
     n = da_segunda = 0
     for nome in nomes:
-        fila = _fila_da_reserva(livro.get(nome), segunda.get(nome), ultimas.get(nome), agora)
+        fila = _fila_da_reserva(livro.get(nome), segunda.get(nome), ultimas.get(nome), agora,
+                                abertas.get(nome))
         if not fila or listagem_fresca(listagens.get(nome), agora, _UTIL_H):
             continue
         it, s = itens.get(nome) or {}, segunda.get(nome)
@@ -1063,7 +1109,7 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
                 "disponivel": True, "ask": s["ask"], "bid": s["bid"],
                 "anuncios": (s.get("anuncios") or it.get("anuncios")
                              or fila[1].get("anuncios")),
-                "encomendas": encomendas,
+                "encomendas": encomendas, "encomendas_ts": fila[0],
                 "vendas_24h": (s["vendas_24h"] if s["vendas_24h"] is not None
                                else None if media is None else int(round(media))),
                 "vendas_do_dia": s["vendas_24h"] is not None,
@@ -1071,7 +1117,7 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
                 "origem": "segunda",
                 # Os quatro dados são de hoje: não há fila guardada a avisar.
                 **({} if s["vendas_24h"] is not None and agora - fila[0] < _UTIL_H * 3600
-                   and s.get("encomendas") else {"fila_guardada_ts": fila[0]})}
+                   else {"fila_guardada_ts": fila[0]})}
             n += 1
             da_segunda += 1
             continue
@@ -1083,10 +1129,11 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
             "disponivel": True, "ask": it["usd"] * escala,
             "bid": (it["encomenda_usd"] * escala * fator_bid
                     if it.get("encomenda_usd") else None),
-            "anuncios": it.get("anuncios"), "encomendas": encomendas,
+            "anuncios": it.get("anuncios") or fila[1].get("anuncios"),
+            "encomendas": encomendas, "encomendas_ts": fila[0],
             "vendas_24h": None if media is None else int(round(media)),
             "mediana": None, "busca_ts": agora,
-            "ts": it.get("atualizado") or ctx_sk.get("ts") or agora,
+            "ts": it.get("atualizado") or ctx_sk.get("ts") or agora, "origem": "catalogo",
             "fila_guardada_ts": fila[0]}
         n += 1
     if n:

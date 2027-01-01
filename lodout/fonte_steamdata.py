@@ -49,7 +49,7 @@ _TIMEOUT_S = 60.0
 _PRAZO_S = 300.0
 _BUFFER_MAX = 2_000_000
 _PAUSA_ITEM_S = 0.65     # o Dev permite 100 itens por minuto
-_FILA_GUARDADA_H = 72.0  # a mesma validade de `fonte_csmarket._FILA_GUARDADA_H`
+_FILA_GUARDADA_H = 21 * 24.0  # a mesma validade de `fonte_csmarket._FILA_GUARDADA_H`
 
 
 def ligado() -> bool:
@@ -71,6 +71,15 @@ def _tem_contagem(estado: dict) -> bool:
 def _teto(estado: dict) -> int:
     """O plano pago dá 9.000 lotes por mês: 15 deixaria metade do mês sem."""
     return LIMITE_MES_PAGO if _tem_contagem(estado) else LIMITE_MES
+
+
+def _adiantada(estado: dict, agora: float) -> bool:
+    """No grátis, a cota do mês é repartida pelos dias (01/01/2027): gasta toda na
+    primeira quinzena, a segunda ficaria sem vendas do dia."""
+    if _tem_contagem(estado):
+        return False
+    dia = datetime.fromtimestamp(agora, timezone.utc).day
+    return chamadas_no_mes(estado, agora) >= 1 + dia * LIMITE_MES / 31
 
 
 def _chave() -> str:
@@ -286,7 +295,8 @@ def precos(nomes: "Iterable[str]", agora: "float | None" = None) -> "dict[str, d
         if chamadas_no_mes(estado, agora) >= _teto(estado):
             _logger.warning("Segunda fonte da reserva: teto do mês (%d)", _teto(estado))
             return {}
-        if agora - float(estado.get("ultima_tentativa") or 0) < _ESPERA_FALHA_H * 3600:
+        if (_adiantada(estado, agora)
+                or agora - float(estado.get("ultima_tentativa") or 0) < _ESPERA_FALHA_H * 3600):
             return {}
         itens = _baixar(nomes, agora, estado) or {}
     return {n: i for n, i in itens.items() if n in nomes and isinstance(i, dict)

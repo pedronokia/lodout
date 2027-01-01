@@ -25,7 +25,7 @@ from lodout import (
     gamedata, ranking, recommendations, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
-from lodout import _paths, cotacoes, expansao_skinstrack, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, fonte_steamdata, nota_estavel, precos_lojas
+from lodout import _paths, cotacoes, expansao_skinstrack, fonte_aberta, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, fonte_steamdata, nota_estavel, precos_lojas
 
 # Fontes de fora da Steam (que barra a VM desde 28/11): nenhuma consulta à
 # Steam, ciclo diário, sem rodada rápida do Top 20.
@@ -546,6 +546,20 @@ def _segunda_fonte(ctx: "dict | None", ordem: "list[str]") -> "dict[str, dict]":
         return {}
 
 
+def _fonte_aberta(ctx: "dict | None", ordem: "list[str]") -> "dict[str, dict]":
+    """Contagem de encomendas grátis (01/01/2027: `fonte_aberta`), na mesma
+    condição da segunda fonte: só quando a principal não trouxe a coleta."""
+    if not (ordem and fonte_aberta.ligado() and fonte_csmarket.reserva_por_item_ligada()):
+        return {}
+    if fonte_csmarket.uteis_no_ciclo(ctx, ordem) > scan_store.PARCIAL_FRACAO * len(ordem):
+        return {}
+    try:
+        return fonte_aberta.contagens(ordem)
+    except Exception:
+        _logger.warning("fonte aberta falhou", exc_info=True)
+        return {}
+
+
 def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
     """Um ciclo: checa os arquivos do jogo, escaneia, grava scan_store +
     ranking. Devolve os resultados."""
@@ -626,16 +640,19 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         # Reserva por item (24/12): ligada em produção em 25/12, com o ok do
         # usuário. Muda a nota dos itens sem listagem fresca.
         segunda = _segunda_fonte(ctx_cm, ordem)
-        if (ctx_sk or segunda) and fonte_csmarket.reserva_por_item_ligada():
+        abertas = _fonte_aberta(ctx_cm, ordem)
+        if (ctx_sk or segunda or abertas) and fonte_csmarket.reserva_por_item_ligada():
             try:
                 por_item = fonte_csmarket.completar_com_reserva(
-                    ctx_sk or {}, ordem, **({"segunda": segunda} if segunda else {}))
+                    ctx_sk or {}, ordem, segunda=segunda, abertas=abertas)
                 if por_item:
                     ctx_cm = dict(fonte_csmarket._CONTEXTO)
                 if por_item and fonte_steamdata.principal():
-                    # Os quatro dados do dia: coleta de verdade, não reserva.
-                    inteiros = fonte_csmarket.inteiros_da_segunda(ctx_cm, ordem)
-                    fonte_csmarket.gravar_livro_do_dia(inteiros)
+                    # Tudo o que a nota usa: coleta de verdade, não reserva. O
+                    # preço do catálogo não vai para o livro: é outra medida.
+                    inteiros = fonte_csmarket.inteiros(ctx_cm, ordem)
+                    fonte_csmarket.gravar_livro_do_dia({
+                        n: l for n, l in inteiros.items() if l["origem"] == "segunda"})
                     do_dia += len(inteiros)
                     por_item -= len(inteiros)
             except Exception:
@@ -1228,7 +1245,7 @@ def rodada_top() -> "list[dict]":
                 return []
             fonte_csmarket.recomecar_listagens(nomes)
             fonte_csmarket.completar_com_reserva({}, nomes, segunda=segunda)
-            inteiros = fonte_csmarket.inteiros_da_segunda(fonte_csmarket._CONTEXTO, nomes)
+            inteiros = fonte_csmarket.inteiros(fonte_csmarket._CONTEXTO, nomes)
             if not inteiros:
                 return []
             fonte_csmarket.gravar_livro_do_dia(inteiros)
