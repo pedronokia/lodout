@@ -8,6 +8,17 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2027-01-01",
+        "titulo": "Coleta com itens mais negociados",
+        "titulo_en": "Price updates focus on items people trade",
+        "itens": [
+            "Itens raros que nunca apareciam na coleta de preços deram lugar a outros com muito mais anúncios. A conta da nota não mudou.",
+        ],
+        "itens_en": [
+            "Rare items that never showed up in our price updates made room for others with many more listings. The score works the same way.",
+        ],
+    },
+    {
         "data": "2026-12-31",
         "titulo": "Consertos na conta e no tablet",
         "itens": [
