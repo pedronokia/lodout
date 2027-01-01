@@ -105,6 +105,38 @@ def _trocar_itens(categories: "dict[str, list[str]]",
             for cat, nomes in categories.items()}
 
 
+# 01/01/2027, pedido do usuário: "se não tem no mercado, tem que parar de puxar".
+# A fonte repete todo dia a última listagem de quem ficou sem anúncio: a Karambit
+# Fade seguia com "1 anúncio" num dado de 22 dias. Vale a hora do dado.
+_SEM_ANUNCIO_DADO_DIAS = 7.0
+_DIA_DE_TENTAR = 6  # domingo (Brasília): quem voltou a ter anúncio volta sozinho
+# Mais do que isto de uma vez é fonte parada, e não item sem anúncio.
+_SEM_ANUNCIO_TETO = 0.1
+
+
+def _sem_anuncio_ha_dias(nomes: "set[str]", agora: float) -> "set[str]":
+    """Os `nomes` sem dado de menos de 7 dias em nenhuma fonte, lidos do que já
+    está guardado (sem rede). Item que nenhuma trouxe só conta se também não
+    estiver no catálogo: o recém-chegado à lista precisa da primeira tentativa."""
+    if not (nomes and fonte_csmarket.ligado()):
+        return set()
+    if time.gmtime(agora - 3 * 3600).tm_wday == _DIA_DE_TENTAR:
+        return set()
+    guardadas = (fonte_csmarket._carregar_listagens(), fonte_steamdata.guardados())
+    fora = set()
+    for nome in nomes:
+        horas = [float(d["ts"]) for d in (g.get(nome) for g in guardadas)
+                 if isinstance(d, dict) and isinstance(d.get("ts"), (int, float))]
+        if (agora - max(horas) > _SEM_ANUNCIO_DADO_DIAS * 86400 if horas
+                else catalogo.item(nome) is None):
+            fora.add(nome)
+    if len(fora) > _SEM_ANUNCIO_TETO * len(nomes):
+        _logger.warning("%d de %d itens sem dado há 7 dias: fonte parada, "
+                        "ninguém sai da lista", len(fora), len(nomes))
+        return set()
+    return fora
+
+
 # Ritmo adaptativo: multiplica a pausa entre itens quando o ciclo
 # anterior levou 429, e volta devagar pro normal em ciclos limpos.
 _RITMO_MAX = 2.0
@@ -601,8 +633,18 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
     sem_anuncio = _carregar_sem_anuncio()
     categories, em_espera = _tirar_itens_em_espera(
         categories, sem_anuncio, agora)
+    try:
+        sumidos = _sem_anuncio_ha_dias(
+            {n for nomes in categories.values() for n in nomes}, agora)
+    except Exception:
+        sumidos = set()
+        _logger.warning("itens sem anúncio não conferidos", exc_info=True)
+    if sumidos:
+        categories = {cat: [n for n in nomes if n not in sumidos]
+                      for cat, nomes in categories.items()}
+        em_espera = em_espera + sorted(sumidos)
     if em_espera:
-        _logger.info("Em espera (sem anúncio, 1 tentativa/dia): %s",
+        _logger.info("Em espera (sem anúncio): %s",
                      ", ".join(em_espera))
     alvos = {n for nomes in categories.values() for n in nomes}
     anterior = scan_store.load_last_scan()

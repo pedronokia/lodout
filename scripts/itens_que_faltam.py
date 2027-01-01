@@ -50,6 +50,38 @@ for n in ("★ Karambit | Fade (Factory New)", "★ Hand Wraps | Leather (Minima
     ult = [(dia, json.loads(x)) for dia, x in con.execute("SELECT dia, dados FROM livro WHERE nome=? ORDER BY dia DESC LIMIT 12", (n,))]
     print("IDADE", n, "| principal h", _idade(b.get("ts")), "disp", b.get("disponivel"), "enc", b.get("encomendas"), "v24", b.get("vendas_24h"), "| segunda h", _idade(g.get("ts")), g.get("anuncios"), "v24", g.get("vendas_24h"),
           "| catalogo", (catalogo.item(n) or {}).get("a_venda"), "| livro ask", [(dia[5:], x.get("ask"), x.get("vendas_24h")) for dia, x in ult])
+# A regra nova (worker._sem_anuncio_ha_dias), copiada: a VM ainda não a tem.
+import logging
+_logger, fonte_csmarket, fonte_steamdata = logging.getLogger("x"), f, d
+d.guardados = lambda: segs
+_SEM_ANUNCIO_DADO_DIAS, _DIA_DE_TENTAR, _SEM_ANUNCIO_TETO = 7.0, 6, 0.1
+
+
+def _sem_anuncio_ha_dias(nomes: "set[str]", agora: float) -> "set[str]":
+    """Os `nomes` sem dado de menos de 7 dias em nenhuma fonte, lidos do que já
+    está guardado (sem rede). Item que nenhuma trouxe só conta se também não
+    estiver no catálogo: o recém-chegado à lista precisa da primeira tentativa."""
+    if not (nomes and fonte_csmarket.ligado()):
+        return set()
+    if time.gmtime(agora - 3 * 3600).tm_wday == _DIA_DE_TENTAR:
+        return set()
+    guardadas = (fonte_csmarket._carregar_listagens(), fonte_steamdata.guardados())
+    fora = set()
+    for nome in nomes:
+        horas = [float(d["ts"]) for d in (g.get(nome) for g in guardadas)
+                 if isinstance(d, dict) and isinstance(d.get("ts"), (int, float))]
+        if (agora - max(horas) > _SEM_ANUNCIO_DADO_DIAS * 86400 if horas
+                else catalogo.item(nome) is None):
+            fora.add(nome)
+    if len(fora) > _SEM_ANUNCIO_TETO * len(nomes):
+        _logger.warning("%d de %d itens sem dado há 7 dias: fonte parada, "
+                        "ninguém sai da lista", len(fora), len(nomes))
+        return set()
+    return fora
+
+
+print("== SAIRIAM amanha", sorted(_sem_anuncio_ha_dias(alvos, AG + 15 * 3600)), "de", len(alvos))
+print("== SAIRIAM domingo", sorted(_sem_anuncio_ha_dias(alvos, AG + 39 * 3600)))
 cob = f.itens_cobertos()
 print("extras", len(extras), "sem preco ha 7 dias:", sorted(extras - cob))
 v = sorted((sum(x for x in dias[n].values() if x is not None) / max(1, sum(x is not None for x in dias[n].values())), n) for n in extras if dias[n])
