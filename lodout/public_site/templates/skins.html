@@ -49,7 +49,7 @@
         <li><a class="skin-cartao" href="{{ url_for('skin_page', endereco=it.endereco) }}">
           <span class="skin-cartao-img{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}" data-img="{{ it.name|formato_img }}" aria-hidden="true">{% if it.icon_url %}<img src="{{ it.icon_url }}" srcset="{{ it.icon_url }} 1x, {{ it.icon_url_2x }} 2x" alt="" width="192" height="144" loading="lazy" decoding="async">{% endif %}</span>
           <span class="skin-cartao-nome" translate="no">{{ it.nome_curto }}</span>
-          <span class="skin-cartao-preco">{% if it.preco %}{{ t('a partir de') }} <strong class="num">{{ it.preco }}</strong>{% else %}{{ t('sem preço recente') }}{% endif %}</span>
+          <span class="skin-cartao-preco">{% if it.preco %}{{ t('a partir de') }} <strong class="num">{{ it.preco }}</strong>{% else %}{{ t('sem preço recente na Steam') }}{% endif %}</span>
         </a></li>
         {% endfor %}
       </ul>

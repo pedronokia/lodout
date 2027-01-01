@@ -6459,7 +6459,7 @@ def _dados_da_skin(scan: "dict | None", nome: str) -> dict:
     desgaste = {n: (_ORDEM_DESGASTES[i][0] if i18n.ingles() else _ORDEM_DESGASTES[i][1])
                 for n, i in normais}
     icone = next((x["icon"] for n in nomes for x in (no_scan.get(n), no_cat.get(n))
-                  if x and x.get("icon")), None)
+                  if x and x.get("icon")), skins_paginas.ICONES.get(nome))
     dado = {"name": nome, "icon": icone,
             "name_color": next((r["name_color"] for r in no_scan.values() if r.get("name_color")), None)}
     _enriquecer_com_icone([dado])
@@ -6532,7 +6532,8 @@ def _grupos_de_skins(scan: "dict | None") -> "list[dict]":
                    if n in cels and not cels[n]["sem_anuncio"] and not cels[n]["idade"]]
             it = {"name": s, "endereco": skins_paginas.endereco(s),
                   "nome_curto": s.partition(" | ")[2],
-                  "icon": next((x["icon"] for x in linhas if x.get("icon")), None),
+                  "icon": next((x["icon"] for x in linhas if x.get("icon")),
+                               skins_paginas.ICONES.get(s)),
                   "preco": min(com, key=lambda c: c["preco"])["price_fmt"] if com else ""}
             it["raridade_classe"] = _raridade_classe(it) or next(
                 ("raridade-" + x["raridade"] for x in linhas if x.get("raridade")), "")

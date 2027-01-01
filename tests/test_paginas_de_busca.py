@@ -142,3 +142,10 @@ def test_entradas(client, monkeypatch):
     assert 'href="/skins"' in guias and 'href="/onde-comprar-skins"' in guias
     _coleta(monkeypatch, [_item("AK-47 | Redline (Field-Tested)", 200.0), _item("AK-47 | Redline (Minimal Wear)", 900.0)])
     assert 'href="/skin/ak-47-redline"' in _html(client, "/item/AK-47 | Redline (Field-Tested)")
+
+
+def test_skin_acima_do_teto_da_steam_tem_imagem_e_explica(client):
+    assert set(sp.ICONES) <= set(sp.SKINS)
+    corpo = _corpo(_html(client, "/skin/awp-dragon-lore"))
+    assert "/icone/" in corpo and "valor máximo que a Steam aceita" in corpo
+    assert client.get("/skins").get_data(as_text=True).count("/icone/") >= 9
