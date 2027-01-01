@@ -100,4 +100,4 @@ Fora disso não há outro agente: dois mexendo na mesma coleta se atrapalhariam.
 |---|---|---|---|
 | 01/01 | PARCIAL (coleta das 13h24) | 212 de 279 | 60 itens ficaram com dado de 20 a 24 h, com o do dia disponível na segunda fonte. Conserto já no worker desde 15h13; a prova é a coleta de 02/01, ~13h29. |
 | 01/01 (noite) | PARCIAL | 212 de 279 | Diagnóstico completo. Conserto: coleta que não fecha é refeita no mesmo dia. No ar às 19h32 com o ok do usuário: religar sozinho e histórico das tentativas. |
-| 01/01 (20h) | sem coleta nova | — | Simulação da coleta de 02/01 com a principal parada: 265 de 276 (96%); sem a segunda fonte, 174 (63%). Livro e históricos da coleta estavam sem cópia de segurança: pronta no branch, espera o ok. |
+| 01/01 (20h) | sem coleta nova | — | Simulação da coleta de 02/01 com a principal parada: 265 de 276 (96%); sem a segunda fonte, 174 (63%). Livro e históricos da coleta estavam sem cópia de segurança: no ar às 19h50 com o ok do usuário. Conferir em 02/01 se as 3 primeiras cópias (`coleta_*`) saíram: `diagnostico-sem-gastar`, linha BACKUPS. |
