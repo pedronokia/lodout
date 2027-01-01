@@ -62,6 +62,9 @@ Só coleta. Divulgação, visual, visitas e textos não são assunto dele. A lin
 - **Itens que nunca vêm** (3 coletas seguidas): lista. Trocar item é do usuário.
 - **Segunda-feira:** `manutencao-vm` -> `diagnostico-coleta` (até 40 créditos): em que horas a principal soltou dado na
   semana, intervalo entre coletas, créditos. Compara com a semana anterior.
+- **Histórico das tentativas** (linha TENTATIVAS_48H): que fonte falhou, a que horas e por quê. "travou" = o coletor
+  passou do prazo e se religou sozinho; mais de uma vez na mesma etapa, procura a causa. 3 em 6 h e ele desiste de se
+  religar: aí o agente entra.
 - **Preço estranho:** itens em que a principal e a segunda do mesmo dia diferem mais de 30%. Só relata.
 
 ## Diagnóstico de 01/01/2027 (runs 53204726302 e o vigia das 18h20)

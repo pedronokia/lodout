@@ -54,6 +54,20 @@ def tecnico(ciclos: "list[dict]", idades_h: "list[float]", estado_segunda: dict,
             "do_dia_por_coleta": [f"{c.get('do_dia')}/{c.get('alvos')}" for c in ciclos[-7:]]}
 
 
+def resumo_tentativas(linhas: "list[dict]", agora: float, horas: float = 48.0) -> dict:
+    """Por fonte ou etapa: quantas deram certo, quantas falharam e a última falha."""
+    out: dict = {}
+    for t in linhas:
+        if agora - float(t.get("ts") or 0) > horas * 3600:
+            continue
+        r = out.setdefault(t.get("oque"), {"certas": 0, "falhas": 0})
+        r["certas" if t.get("ok") else "falhas"] += 1
+        if not t.get("ok") or t.get("oque") == "travou":
+            r["ultima_falha"] = {**{k: v for k, v in t.items() if k not in ("ts", "oque", "ok")},
+                                 "hora": _br(t["ts"])}
+    return out
+
+
 def destoam(a: "dict[str, dict]", b: "dict[str, dict]", folga_h: float = 12.0) -> "list[tuple]":
     """Itens em que duas fontes, com leituras de até 12 h entre si, diferem mais de
     30% no menor anúncio: uma delas está errada. Só relata."""
@@ -117,6 +131,10 @@ def main() -> None:
     _tentar("TECNICO", lambda: tecnico(
         ciclos, [(agora - x["ts"]) / 3600 for x in fonte_csmarket._carregar_listagens().values()
                  if x.get("ts")], fonte_steamdata._ler(fonte_steamdata._arq_estado()), agora))
+    def tentadas():
+        from lodout import tentativas
+        return resumo_tentativas(tentativas.ler(), agora)
+    _tentar("TENTATIVAS_48H", tentadas)
     _tentar("FONTE_PRINCIPAL", principal)
     _tentar("SEGUNDA_FONTE", lambda: fonte_steamdata.painel(agora))
     _tentar("PRECOS_QUE_DESTOAM", lambda: destoam(

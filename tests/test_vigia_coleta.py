@@ -45,6 +45,15 @@ def test_alertas_tecnicos():
     assert vigia.tecnico([_ciclo(9)], [2.0], {"mes": "2027-01", "chamadas": 3}, _AGORA)["alertas"] == []
 
 
+def test_resumo_das_tentativas():
+    t = lambda h, oque, ok, **k: {"ts": _AGORA - h * 3600, "oque": oque, "ok": ok, **k}
+    r = vigia.resumo_tentativas([t(60, "segunda", False), t(30, "segunda", False, motivo="HTTP 503"),
+                                 t(5, "segunda", True), t(2, "travou", True, etapa="coleta")], _AGORA)
+    assert (r["segunda"]["certas"], r["segunda"]["falhas"]) == (1, 1)
+    assert r["segunda"]["ultima_falha"]["motivo"] == "HTTP 503"
+    assert r["travou"]["ultima_falha"]["etapa"] == "coleta"
+
+
 def test_precos_que_destoam():
     a = {n: {"ask": 1.0, "ts": _AGORA} for n in ("Igual", "Dobro", "Velho")}
     b = {"Igual": {"ask": 1.1, "ts": _AGORA}, "Dobro": {"ask": 2.0, "ts": _AGORA},
