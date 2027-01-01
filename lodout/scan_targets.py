@@ -95,20 +95,50 @@ A_FONTE_NAO_TRAZ = frozenset({
     "★ Sport Gloves | Pandora's Box (Field-Tested)",
 })
 
-# No lugar deles: os mais anunciados do catálogo em 01/01, a partir de R$ 3,
-# uma versão por skin, fora os que já estavam na coleta.
+# No lugar deles (e a mais): skins de R$ 1 a R$ 5 com 200 vendas ou mais em
+# 24 h em 01/01, uma versão por skin, fora as que já estavam na coleta. Pedido
+# do usuário: "itens baratos, de até R$ 5" com "bastante venda", sem caixas.
 NO_LUGAR = {
-    "Rifles": [
-        "AK-47 | Slate (Minimal Wear)", "M4A1-S | Nitro (Minimal Wear)",
-        "AK-47 | Midnight Laminate (Field-Tested)",
-        "M4A1-S | Solitude (Minimal Wear)",
-    ],
     "Pistolas": [
-        "Desert Eagle | Oxide Blaze (Field-Tested)",
-        "Desert Eagle | Heat Treated (Minimal Wear)",
+        "Desert Eagle | The Daily Deagle (Field-Tested)",
+        "Desert Eagle | Mint Fan (Field-Tested)",
+        "Glock-18 | Coral Bloom (Field-Tested)",
+        "Five-SeveN | Fraise Crane (Field-Tested)",
+        "USP-S | PC-GRN (Minimal Wear)",
+        "Glock-18 | Ocean Topo (Factory New)",
+        "Five-SeveN | Scrawl (Minimal Wear)",
+        "P2000 | Lifted Spirits (Minimal Wear)",
+        "USP-S | Royal Guard (Field-Tested)",
+        "R8 Revolver | Banana Cannon (Field-Tested)",
+        "Tec-9 | Rebel (Minimal Wear)",
+        "Five-SeveN | Hybrid (Field-Tested)",
+        "Five-SeveN | Sky Blue (Factory New)",
+        "Desert Eagle | Blue Ply (Well-Worn)",
+        "Glock-18 | Teal Graf (Field-Tested)",
     ],
-    "Caixas": ["Huntsman Weapon Case"],
-    "Cápsulas": ["Sticker Capsule"],
-    "Cápsulas de autógrafo": [
-        "Berlin 2019 Returning Challengers Autograph Capsule"],
+    "SMGs": [
+        "UMP-45 | Warm Blooded (Field-Tested)",
+        "MAC-10 | Light Box (Minimal Wear)",
+        "MP5-SD | Liquidation (Minimal Wear)",
+        "MAC-10 | Ensnared (Minimal Wear)",
+        "MP7 | Just Smile (Field-Tested)",
+        "MP5-SD | Picnic (Factory New)",
+        "P90 | Reef Grief (Field-Tested)",
+        "MAC-10 | Pipsqueak (Field-Tested)",
+        "MAC-10 | Poplar Thicket (Minimal Wear)",
+    ],
+    "Rifles": [
+        "FAMAS | Yeti Camo (Field-Tested)",
+        "M4A4 | Aeolian Dark (Factory New)",
+        "G3SG1 | Dream Glade (Field-Tested)",
+        "Galil AR | Connexion (Field-Tested)",
+        "SG 553 | Cyberforce (Minimal Wear)",
+        "SG 553 | Dragon Tech (Field-Tested)",
+        "AK-47 | VariCamo Grey (Factory New)",
+        "SSG 08 | Memorial (Minimal Wear)",
+        "SG 553 | Danger Close (Field-Tested)",
+        "Galil AR | Control (Field-Tested)",
+        "AUG | Tom Cat (Field-Tested)",
+        "M4A4 | Zubastick (Minimal Wear)",
+    ],
 }

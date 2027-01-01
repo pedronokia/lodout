@@ -3,11 +3,11 @@ import calendar
 
 import pytest
 
-from lodout import fonte_csmarket, scan_targets
+from lodout import cases, fonte_csmarket, scan_targets
 from lodout.public_site import worker
 
 HOWL = "M4A4 | Howl (Field-Tested)"
-SLATE = "AK-47 | Slate (Minimal Wear)"
+NOVO = "M4A4 | Zubastick (Minimal Wear)"
 DIA_2 = calendar.timegm((2027, 1, 2, 16, 0, 0))
 DIA_15 = calendar.timegm((2027, 1, 15, 16, 0, 0))
 
@@ -27,15 +27,17 @@ def _alvos(agora):
             for n in ns]
 
 
-def test_saem_nove_e_entram_nove(fonte):
+def test_saem_os_nove_e_entram_so_skins_sem_repetir(fonte):
     antes = [n for ns in worker.categorias_padrao().values() for n in ns]
     entram = {n for ns in scan_targets.NO_LUGAR.values() for n in ns}
     alvos = _alvos(DIA_2)
     assert scan_targets.A_FONTE_NAO_TRAZ <= set(antes) and not entram & set(antes)
-    assert len(scan_targets.A_FONTE_NAO_TRAZ) == len(entram) == 9
+    assert len(scan_targets.A_FONTE_NAO_TRAZ) == 9 and len(entram) == 36
+    assert not any(cases.is_container(n) for n in entram)  # sem caixas: pedido do usuário
+    assert len({n.rsplit(" (", 1)[0] for n in entram}) == len(entram)
     assert set(antes) - set(alvos) == scan_targets.A_FONTE_NAO_TRAZ
     assert set(alvos) - set(antes) == entram
-    assert len(alvos) == len(set(alvos)) == len(antes)
+    assert len(alvos) == len(set(alvos))
 
 
 def test_os_que_sairam_sao_tentados_uma_vez_por_mes_e_voltam_se_vierem(fonte):
@@ -47,9 +49,9 @@ def test_os_que_sairam_sao_tentados_uma_vez_por_mes_e_voltam_se_vierem(fonte):
 
 def test_com_a_fonte_parada_o_novo_espera_ela_voltar(fonte):
     fonte["parada"] = {"desde": 1.0}
-    assert SLATE not in _alvos(DIA_2) and HOWL not in _alvos(DIA_2)
-    fonte["listagens"] = {SLATE: {"ask": 8.0}}  # ela já o trouxe antes de parar
-    assert SLATE in _alvos(DIA_2)
+    assert NOVO not in _alvos(DIA_2) and HOWL not in _alvos(DIA_2)
+    fonte["listagens"] = {NOVO: {"ask": 8.0}}  # ela já o trouxe antes de parar
+    assert NOVO in _alvos(DIA_2)
 
 
 def test_outra_fonte_segue_com_a_lista_de_sempre(fonte):
