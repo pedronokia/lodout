@@ -85,4 +85,4 @@ Só coleta. Divulgação, visual, visitas e textos não são assunto dele. A lin
 | Dia | Veredito | Itens do dia | O que fez |
 |---|---|---|---|
 | 01/01 | PARCIAL (coleta das 13h24) | 212 de 279 | 60 itens ficaram com dado de 20 a 24 h, com o do dia disponível na segunda fonte. Conserto já no worker desde 15h13; a prova é a coleta de 02/01, ~13h29. |
-| 01/01 (noite) | PARCIAL | 212 de 279 | Diagnóstico completo. Conserto: coleta que não fecha é refeita no mesmo dia. |
+| 01/01 (noite) | PARCIAL | 212 de 279 | Diagnóstico completo. Conserto: coleta que não fecha é refeita no mesmo dia. No ar às 19h32 com o ok do usuário: religar sozinho e histórico das tentativas. |
