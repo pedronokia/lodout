@@ -2099,6 +2099,14 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   os itens guardados SEM cópia: só leitura; `_candidatos_filtrados` copia só
   quem passa no filtro. Busca vazia: as palavras do "Você quis dizer" ficam
   guardadas por coleta e idioma (`_palavras_da_coleta`).
+- **Onde vender skins e títulos do Google (01/01, ok do usuário; `public_site/onde_vender.py`,
+  `/onde-vender-skins`, seção "83." do `style.css`, `tests/test_onde_vender.py`).** Taxa e prazo só da página da
+  PRÓPRIA loja (o endereço fica em `fonte`); a data da leitura vai só no JSON-LD, nunca à vista. Ordem por quanto
+  sobra, nunca por comissão. Sem "melhor site" e sem dizer que loja de fora paga no Brasil (não achamos a
+  confirmação nelas). Diagnóstico em `plans/pending/pente-fino-2027.md`. **"CS2" vale só no `<head>`** (título e
+  descrição do Google e da prévia do link): as pessoas buscam "skins cs2" 8.100 vezes por mês e "skins counter
+  strike 2", 480. No corpo da página segue "Counter-Strike 2" por extenso. Letra: cada largura da Barlow tem a
+  reserva com a medida dela (`Barlow ... Fallback`); trocou a fonte? Refaça as medidas, senão a página pula.
 - **Cálculo da madrugada em pedaços (01/01; `backtest_diario.ligar_pausas`,
   `tests/test_ritmo_do_calculo.py`).** Em 01/01 o backtest rodou das 2h às 3h16 gastando 0,39 de um
   processador virtual; a VM garante 0,25 (1/8 de OCPU, documentação da Oracle lida no dia), e o site levou 7 s

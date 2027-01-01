@@ -1,4 +1,6 @@
 """Testes da página /caixas (Wave 50) e responsividade mobile-first de guias."""
+# 01/01/2027 (ok do usuário): "CS2" vale só no <head>, que é o que o Google mostra;
+# por isso as conferências da sigla olham do </head> em diante.
 from __future__ import annotations
 
 import pytest
@@ -20,7 +22,7 @@ def test_caixas_responde_200_em_pt_e_en(cliente):
     assert "Caixas de Counter-Strike 2" in html_pt
     assert "caixas.js" in html_pt
     assert 'style="' not in html_pt
-    assert "CS2" not in html_pt
+    assert "CS2" not in html_pt.split("</head>")[1]
     assert "0 a 100" not in html_pt
 
     cliente.set_cookie("pref_idioma", "en")
@@ -62,7 +64,7 @@ def test_capsulas_responde_200_em_pt_e_en(cliente):
     assert "Cápsulas de Counter-Strike 2" in html_pt
     assert "caixas.js" in html_pt
     assert 'style="' not in html_pt
-    assert "CS2" not in html_pt
+    assert "CS2" not in html_pt.split("</head>")[1]
     assert "0 a 100" not in html_pt
 
     cliente.set_cookie("pref_idioma", "en")

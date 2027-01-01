@@ -1,5 +1,7 @@
 """Trade-up de 5 Ocultos -> faca ou luva (12/12): base de raros, regras do
 contrato, conta conferida à mão, fases sem preço próprio e a página."""
+# 01/01/2027 (ok do usuário): "CS2" vale só no <head>, que é o que o Google mostra;
+# por isso as conferências da sigla olham do </head> em diante.
 from __future__ import annotations
 
 import json
@@ -250,7 +252,7 @@ def test_pagina_explica_o_contrato_de_5(client):
     html = client.get("/trade-up").get_data(as_text=True)
     assert "Faca ou luva: 5 Ocultos (Covert) viram 1" in html
     assert "ainda não está nesta calculadora" not in html
-    assert "CS2" not in html
+    assert "CS2" not in html.split("</head>")[1]
 
 
 def test_pagina_com_5_ocultos_mostra_saidas_e_fase(client):
@@ -266,7 +268,7 @@ def test_pagina_com_5_ocultos_mostra_saidas_e_fase(client):
     assert "Ver mais 48 saídas" in html
     assert "Completar os 5" not in html          # contrato cheio
     assert "promessa de lucro" in html
-    assert "CS2" not in html
+    assert "CS2" not in html.split("</head>")[1]
 
 
 def test_pagina_recusa_oculto_sem_sorteio(client):

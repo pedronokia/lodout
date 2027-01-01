@@ -1,4 +1,6 @@
 """Testes da página /calculadora (Wave 48) e linhas compactas em /guias/<slug>."""
+# 01/01/2027 (ok do usuário): "CS2" vale só no <head>, que é o que o Google mostra;
+# por isso as conferências da sigla olham do </head> em diante.
 from __future__ import annotations
 
 import re
@@ -24,7 +26,7 @@ def test_calculadora_responde_200_em_pt_e_en(cliente):
     assert '"@type": "WebApplication"' in html_pt
     assert 'style="' not in html_pt
     assert "0 a 100" not in html_pt
-    assert "CS2" not in html_pt
+    assert "CS2" not in html_pt.split("</head>")[1]
 
     cliente.set_cookie("pref_idioma", "en")
     r_en = cliente.get("/calculadora")
@@ -89,7 +91,7 @@ def test_novos_guias_abaixo_da_media_e_em_alta(cliente):
         assert r.status_code == 200
         html = r.get_data(as_text=True)
         assert 'style="' not in html
-        assert "CS2" not in html
+        assert "CS2" not in html.split("</head>")[1]
 
     r_sm = cliente.get("/sitemap.xml")
     sm = r_sm.get_data(as_text=True)

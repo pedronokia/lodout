@@ -240,6 +240,56 @@
   line-gap-override: 0%;
 }
 
+/* 01/01/2027: reserva com a medida de cada largura da Barlow. Com a Arial sem
+   ajuste (ou a da Inter, mais larga), o texto quebrava em outra linha e a
+   página pulava quando a fonte chegava (FAQ: 0,23 de salto). Medidas tiradas
+   dos próprios arquivos com um texto do site; a estreita, em maiúsculas. */
+@font-face {
+  font-family: "Barlow Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto"), local("Roboto-Regular");
+  font-weight: 400 500;
+  size-adjust: 94.5%;
+  ascent-override: 105.8%;
+  descent-override: 21.16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Barlow Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 600 700;
+  size-adjust: 91.3%;
+  ascent-override: 109.5%;
+  descent-override: 21.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Barlow Semi Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto"), local("Roboto-Regular");
+  font-weight: 400 500;
+  size-adjust: 84.8%;
+  ascent-override: 117.9%;
+  descent-override: 23.58%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Barlow Semi Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 600 700;
+  size-adjust: 83.1%;
+  ascent-override: 120.3%;
+  descent-override: 24.06%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Barlow Condensed Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 400 700;
+  size-adjust: 66%;
+  ascent-override: 151.5%;
+  descent-override: 30.3%;
+  line-gap-override: 0%;
+}
+
 @font-face {
   font-family: "Outfit";
   src: url("fonts/outfit-latin.woff2?v=1") format("woff2");
@@ -417,11 +467,11 @@
      Barlow em três larguras, como a Flama no CSGOEmpire: título estreito em
      maiúsculas, nome de skin no meio, texto e botão na largura normal.
      Preço, porcentagem e nota: Geist, com o zero liso. */
-  --font-titulo: 'Barlow Condensed', 'Barlow Semi Condensed', sans-serif;
-  --font-display: 'Barlow Semi Condensed', 'Inter Fallback', sans-serif;
-  --font-sans: 'Barlow', 'Inter Fallback', sans-serif;
+  --font-titulo: 'Barlow Condensed', 'Barlow Condensed Fallback', sans-serif;
+  --font-display: 'Barlow Semi Condensed', 'Barlow Semi Fallback', sans-serif;
+  --font-sans: 'Barlow', 'Barlow Fallback', sans-serif;
   --font-mono: 'Geist Mono', monospace;
-  --font-num: 'Geist', 'Barlow', sans-serif;
+  --font-num: 'Geist', 'Geist Fallback', sans-serif;
 
   /* Folha aberta (26/12): fio de separação e fundos de toque, sem caixa */
   --fio: rgba(255, 255, 255, 0.09);
@@ -41391,7 +41441,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
   }
   @media screen and (max-width: 640px) {
     /* Os botões de cada linha começavam num lugar diferente, conforme o preço. */
-    & .guia-meta-barra { justify-content: flex-start; gap: 0 20px; }
+    & .guia-meta-barra { justify-content: flex-start; gap: 0 14px; }
     & .guia-meta-barra > * { margin: 0; }
     & .guia-meta-barra > .guias-atualizacao { flex: 0 0 100%; }
     & .linha-regras summary { min-height: 44px; align-items: center; }
@@ -41408,4 +41458,53 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
     & :is(.guia-calc-link, .guia-loja-link) { padding-inline: 7px; }
     & .guia-loja-link > svg { display: none; }
   }
+}
+
+/* 83. Onde vender skins (01/01/2027). */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .pagina-vender {
+  & > * { max-width: 920px; }
+  & .vender-form { margin: 0 0 40px; }
+  & .vender-form label { display: block; margin-bottom: 8px; color: var(--text); font-size: var(--fs-sm); }
+  & .vender-form-linha { display: flex; gap: 8px; max-width: 360px; }
+  & .vender-form-linha .calc-input { flex: 1 1 0; min-width: 0; height: 44px; margin: 0; }
+  & .vender-form-linha .botao-primario { height: 44px; margin: 0; }
+  & .vender-nota { max-width: 70ch; margin: 12px 0 0; color: var(--text-muted); font-size: var(--fs-sm); }
+  & .vender-grupo { margin: 0 0 40px; padding: 0; border: 0; background: none; }
+  & .vender-grupo > .secao-titulo { margin: 0 0 6px; }
+  & .vender-grupo-texto { max-width: 70ch; margin: 0 0 12px; color: var(--text-muted); font-size: var(--fs-sm); }
+  & .vender-lista { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--fio); }
+  & .vender-loja { display: grid; grid-template-columns: minmax(0, 1fr) 220px 170px; gap: 6px 24px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--fio); }
+  & .vender-loja-quem { grid-column: 1; }
+  & .vender-loja-sobra { grid-column: 2; }
+  & .vender-loja-links { grid-column: 3; }
+  & .vender-loja-nome { margin: 0 0 4px; font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-bright); }
+  & .vender-loja-quem p { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; }
+  & .vender-loja-sobra { margin: 0; text-align: right; }
+  & .vender-loja-rotulo { display: block; color: var(--text-muted); font-size: var(--fs-2xs); }
+  & .vender-loja-sobra strong { color: var(--text-bright); font-family: var(--font-num); font-size: var(--fs-md); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  & .vender-loja-links { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: var(--fs-sm); text-align: right; }
+  & .vender-loja-fonte { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; color: var(--text); }
+  & .vender-loja-afiliado { color: var(--text-muted); font-size: var(--fs-2xs); }
+  & .vender-cuidados { max-width: 70ch; margin: 0 0 12px; padding-left: 20px; color: var(--text); font-size: var(--fs-md); line-height: 1.6; }
+  & .vender-perguntas { max-width: 70ch; margin: 0; }
+  & .vender-perguntas dt { margin: 20px 0 4px; color: var(--text-bright); font-size: var(--fs-md); font-weight: 600; }
+  & .vender-perguntas dd { margin: 0; color: var(--text); font-size: var(--fs-md); line-height: 1.6; }
+  @media screen and (max-width: 640px) {
+    & .vender-form-linha { max-width: none; }
+    & .vender-loja { grid-template-columns: minmax(0, 1fr); }
+    & .vender-loja-quem, & .vender-loja-sobra, & .vender-loja-links { grid-column: 1; }
+    & .vender-loja-sobra { display: flex; align-items: baseline; gap: 8px; text-align: left; }
+    & .vender-loja-links { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+    & .vender-loja-fonte { min-height: 40px; }
+  }
+}
+@media (min-width: 1000px) {
+  html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) main.pagina-guias .guias-hubs-grade { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 28px; }
+}
+/* Título da página inicial: a largura em `ch` mudava quando a letra carregava
+   (o "0" da reserva é mais estreito) e o título ganhava uma linha. Os mesmos
+   304 e 434 px de antes, agora presos ao tamanho da letra. */
+html body:not(#_):not(#_):not(#_) .pagina-inicial .home-abertura-enxuta:has(.home-abertura-skin) h1.home-tese-titulo { max-width: 10.875em; }
+@media (min-width: 1100px) {
+  html body:not(#_):not(#_):not(#_) .pagina-inicial .home-abertura-enxuta:has(.home-abertura-skin) h1.home-tese-titulo { max-width: 9.965em; }
 }

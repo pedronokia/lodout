@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ t('Guias e listas do mercado de Counter-Strike 2 — Lodout') }}</title>
-  <meta name="description" content="{{ t('Listas atualizadas do Mercado da Steam em Counter-Strike 2: caixas descontinuadas, skins baratas com boa liquidez, maior liquidez e melhores rifles.') }}">
+  <title>{{ t('Guias e listas de skins de CS2 — Lodout') }}</title>
+  <meta name="description" content="{{ t('Listas de skins de CS2 com preço do Mercado da Steam: caixas descontinuadas, skins baratas, maior liquidez e melhores rifles.') }}">
   <link rel="canonical" href="{{ request.base_url }}">
   {% include "partials/_head_pwa.html" %}
   {% include "partials/_styles.html" %}
@@ -50,6 +50,12 @@
           <span class="guias-hub-selo">{{ total_capsulas|default(0) }}</span>
         </span>
         <span class="guias-hub-desc">{{ t('Adesivos e autógrafos filtrados por Major') }}</span>
+      </a>
+      <a class="card guias-hub-card" href="{{ url_for('onde_vender_page') }}">
+        <span class="guias-hub-topo">
+          <strong>{{ t('Onde vender skins') }}</strong>
+        </span>
+        <span class="guias-hub-desc">{{ t('Taxa e prazo de cada loja') }}</span>
       </a>
       <a class="card guias-hub-card" href="{{ url_for('calculadora_page') }}">
         <span class="guias-hub-topo">

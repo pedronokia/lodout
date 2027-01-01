@@ -172,12 +172,12 @@ def test_fontes_oficiais_autohospedadas():
         assert f'src: url("fonts/{arquivo}?v=1") format("woff2");' in css
         assert f"font-weight: {pesos};" in css
     assert css.count("font-display: swap;") >= 6
-    assert "--font-display: 'Barlow Semi Condensed', 'Inter Fallback', sans-serif;" in css
+    assert "--font-display: 'Barlow Semi Condensed', 'Barlow Semi Fallback', sans-serif;" in css
     assert "--font-topo: 'Inter', 'Inter Fallback', sans-serif;" in css
     assert "--font-mono: 'Geist Mono', monospace;" in css
     # 29/12 (pedido do usuário: uma fonte para cada detalhe): Barlow só em títulos e
     # no que se lê, a fonte da Apple só no topo e Geist nos números (zero sem corte, pedido do usuário).
-    assert "--font-num: 'Geist', 'Barlow', sans-serif;" in css
+    assert "--font-num: 'Geist', 'Geist Fallback', sans-serif;" in css
 
 
 def test_fallback_com_a_medida_das_fontes():
@@ -185,7 +185,8 @@ def test_fallback_com_a_medida_das_fontes():
     quebra de linha da página inicial e empurrava o destaque ~30px (CLS
     0,25). Os fallbacks esticam a Arial para ocupar o mesmo espaço."""
     css = _css()
-    for familia in ("Geist Fallback", "Outfit Fallback"):
+    for familia in ("Geist Fallback", "Outfit Fallback", "Barlow Fallback",
+                    "Barlow Semi Fallback", "Barlow Condensed Fallback"):  # Barlow: 01/01/2027
         início = css.index(f'font-family: "{familia}";')
         bloco = css[início:css.index("}", início)]
         assert "src: local(" in bloco
@@ -251,7 +252,7 @@ def test_titulos_outfit_700_e_escala_32_48_64():
     css = _css()
     titulos = _bloco(css, "h1, h2, h3")
     assert "font-family: var(--font-display);" in titulos
-    assert "--font-display: 'Barlow Semi Condensed', 'Inter Fallback', sans-serif;" in css
+    assert "--font-display: 'Barlow Semi Condensed', 'Barlow Semi Fallback', sans-serif;" in css
     assert "font-weight: 700;" in titulos
     assert "letter-spacing: -0.025em;" in titulos
     assert "line-height: 1.15;" in titulos

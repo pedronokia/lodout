@@ -12,14 +12,18 @@ ENTRADAS = [
         "titulo": "Coleta com itens mais negociados",
         "titulo_en": "Price updates focus on items people trade",
         "itens": [
+            "Página nova: Onde vender skins. Digite o preço e veja quanto sobra em cada loja depois das taxas, e em quanto tempo o dinheiro cai.",
             "Itens raros que nunca apareciam na coleta de preços deram lugar a skins baratas que vendem bastante todo dia. A conta da nota não mudou.",
             "Conta: a venda sugerida agora mostra dois valores: um para vender logo e outro, um pouco maior, para quem prefere esperar.",
             "Acabamento em todo o site: botões que respondem ao apertar, links mais fáceis de tocar no celular e colunas alinhadas.",
+            "As páginas não pulam mais quando a letra do site termina de carregar.",
         ],
         "itens_en": [
+            "New page: Where to sell skins. Type a price and see what you keep at each store after fees, and how long the money takes.",
             "Rare items that never showed up in our price updates made room for cheap skins that sell a lot every day. The score works the same way.",
             "Account: the suggested sale now shows two prices: one to sell soon and another, slightly higher, if you would rather wait.",
             "Finishing touches across the site: buttons that respond when pressed, links that are easier to tap on phones and aligned columns.",
+            "Pages no longer jump when the site font finishes loading.",
         ],
     },
     {

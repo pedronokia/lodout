@@ -8,16 +8,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if inicial %}Lodout{% else %}{{ t('Catálogo de skins e caixas') }} — Lodout{% endif %}</title>
-  <meta name="description" content="Análise do mercado de skins de Counter-Strike 2: notas com o motivo, preços e encomendas, a partir de dados públicos da Steam. Não é recomendação de investimento.">
-  <meta property="og:title" content="Lodout — análise do mercado de skins de Counter-Strike 2">
+  <title>{% if inicial %}{{ t('Skins de CS2: preços, altas, quedas e notas — Lodout') }}{% else %}{{ t('Catálogo de skins e caixas de CS2 com preço — Lodout') }}{% endif %}</title>
+  <meta name="description" content="{{ t('Preços de skins de CS2 no Mercado da Steam, as maiores altas e quedas e uma nota com o motivo para cada skin. Não é recomendação de investimento.') }}">
+  <meta property="og:title" content="{% if inicial %}{{ t('Skins de CS2: preços, altas, quedas e notas — Lodout') }}{% else %}{{ t('Catálogo de skins e caixas de CS2 com preço — Lodout') }}{% endif %}">
   <meta property="og:description" content="Notas com o motivo, preços e encomendas de skins de Counter-Strike 2, a partir de dados públicos da Steam.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="{{ request.url_root.rstrip('/') }}{{ url_for('static', filename='og-image.png') }}">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="{{ request.url_root if inicial else request.url_root.rstrip('/') ~ url_for('catalogo_page') }}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Lodout — análise do mercado de skins de Counter-Strike 2">
+  <meta name="twitter:title" content="{% if inicial %}{{ t('Skins de CS2: preços, altas, quedas e notas — Lodout') }}{% else %}{{ t('Catálogo de skins e caixas de CS2 com preço — Lodout') }}{% endif %}">
   <meta name="twitter:description" content="Notas com o motivo, preços e encomendas de skins de Counter-Strike 2, a partir de dados públicos da Steam.">
   <meta name="twitter:image" content="{{ request.url_root.rstrip('/') }}{{ url_for('static', filename='og-image.png') }}">
   <link rel="canonical" href="{{ request.url_root if inicial else request.url_root.rstrip('/') ~ url_for('catalogo_page') }}">

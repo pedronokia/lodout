@@ -1,5 +1,7 @@
 """Calculadora de trade-up (/trade-up, 12/12): regras de montagem, conta
 de chance e float, valor esperado com a taxa da Steam e a página."""
+# 01/01/2027 (ok do usuário): "CS2" vale só no <head>, que é o que o Google mostra;
+# por isso as conferências da sigla olham do </head> em diante.
 from __future__ import annotations
 
 import math
@@ -209,7 +211,7 @@ def test_pagina_vazia_explica_as_regras(client):
     assert r.status_code == 200
     html = r.get_data(as_text=True)
     assert "Trade-up" in html and "Souvenir" in html
-    assert "CS2" not in html and "/100" not in html
+    assert "CS2" not in html.split("</head>")[1] and "/100" not in html
 
 
 def test_pagina_com_10_itens_mostra_saidas_datadas_e_parcial(client):
@@ -226,7 +228,7 @@ def test_pagina_com_10_itens_mostra_saidas_datadas_e_parcial(client):
     assert "estimad" in html.lower()
     assert "R$ 85,00" in html                     # custo dos 10
     assert "noindex" in html
-    assert "CS2" not in html
+    assert "CS2" not in html.split("</head>")[1]
 
 
 def test_atalho_redireciona_para_o_endereco_limpo(client):

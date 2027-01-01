@@ -1710,9 +1710,11 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
 def test_titulos_das_paginas_usam_o_nome_lodout(client):
     """Decisão de 2026-11-11: nos títulos de página o nome é "Lodout"
     (G maiúsculo). O resto do texto do site continua "lodout"."""
-    assert "<title>Lodout</title>" in client.get("/").data.decode("utf-8")
+    # 01/01/2027 (ok do usuário): "CS2" no título que o Google mostra.
+    assert ("<title>Skins de CS2: preços, altas, quedas e notas — Lodout</title>"
+            in client.get("/").data.decode("utf-8"))
     ranking = client.get("/ranking").data.decode("utf-8")
-    assert "<title>Ranking — Lodout</title>" in ranking
+    assert "<title>Ranking de skins de CS2 por nota — Lodout</title>" in ranking
     assert "— lodout</title>" not in ranking
 
 
@@ -4510,7 +4512,7 @@ def test_sem_preload_de_fonte_custom(client, monkeypatch):
     # aceleram o LCP. O que não pode existir é preload de fonte não usada
     # (Poppins; e a Geist Mono, só de código desde 26/11 -- 28/11).
     assert 'Poppins' not in body
-    for nome in ("inter-latin-opsz-normal.woff2",):
+    for nome in ("inter-latin-opsz-normal.woff2", "barlow-condensed-latin-700-normal.woff2"):
         assert nome in body
     assert "geist-mono-latin.woff2" not in body
     # Não deve haver preload de arquivo de fonte Poppins.
@@ -5366,7 +5368,7 @@ def test_index_traduz_caixa_igual_coluna_item(client, monkeypatch, tmp_path):
     # 29/12: na skin, só o nome da caixa, sem a situação dela.
     assert 'title="Caixa de Armas do CS:GO"' in body
     assert "lançada em" not in body
-    assert "<title>Catálogo de skins e caixas — Lodout</title>" in body
+    assert "<title>Catálogo de skins e caixas de CS2 com preço — Lodout</title>" in body
 
 
 def test_feed_e_api_nao_leem_historico_de_todos_os_itens(
@@ -6561,7 +6563,7 @@ def test_preload_das_fontes_tem_o_mesmo_endereco_do_css(client):
     corpo = client.get("/").data.decode("utf-8")
     preloads = re.findall(
         r'rel="preload" as="font"[^>]*href="([^"]+)"', corpo)
-    for nome in ("inter-latin-opsz-normal.woff2",):
+    for nome in ("inter-latin-opsz-normal.woff2", "barlow-condensed-latin-700-normal.woff2"):
         no_css = re.search(
             r'url\("(fonts/' + re.escape(nome) + r'[^"]*)"\)', css).group(1)
         assert "/static/" + no_css in preloads
@@ -7164,12 +7166,13 @@ def test_queda_recente_usa_virgula_e_sinal_de_menos():
 
 def test_nome_do_jogo_por_extenso(client):
     """No texto do site, "Counter-Strike 2" por extenso, nunca a sigla
-    (pedido do usuário, 20/11)."""
+    (pedido do usuário, 20/11). Desde 01/01/2027, com o ok dele, a sigla vale
+    só no <head> (título e descrição do Google); na página segue por extenso."""
     import re as _re
-    for url in ("/", "/ranking", "/metodo", "/faq", "/glossario", "/sobre",
+    for url in ("/", "/ranking", "/metodo", "/faq", "/glossario", "/sobre", "/onde-vender-skins",
                 "/status", "/privacidade", "/como-usar"):
         body = client.get(url).data.decode("utf-8")
-        visivel = _re.sub(r"<script.*?</script>|<!--.*?-->", "", body, flags=_re.S)
+        visivel = _re.sub(r"<head>.*?</head>|<script.*?</script>|<!--.*?-->", "", body, flags=_re.S)
         assert not _re.search(r"(?<![\w:])CS2\b", visivel), url
 
 

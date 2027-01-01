@@ -9,9 +9,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ item.name_fmt }} — Lodout</title>
+  <title>{{ item.name_fmt }}{{ t(': preço no CS2 — Lodout') }}</title>
   <meta name="description" content="{{ item.name_fmt }}: {{ item.price_fmt }} no Mercado da Steam{% if item.a_venda != '—' %}, {{ item.a_venda }} à venda{% endif %}{% if item.atualizado_txt %} (atualizado {{ item.atualizado_txt }}){% endif %}.">
-  <meta property="og:title" content="{{ item.name_fmt }} — Lodout">
+  <meta property="og:title" content="{{ item.name_fmt }}{{ t(': preço no CS2 — Lodout') }}">
   <meta property="og:description" content="{{ item.price_fmt }} {% if item.a_venda != '—' %}· {{ item.a_venda }} à venda {% endif %}no Mercado da Steam">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ request.base_url }}">

@@ -63,7 +63,7 @@ from lodout.public_site import (
     erro_stats, estaticos_minificados, fmt, guias, i18n, icon_cache, latencia, mercado,
     leituras_inventario,
     perfil_steam,
-    notas_historico, og_cards, online,
+    notas_historico, og_cards, onde_vender, online,
     profile_fetcher,
     raridade, rate_limit, reserva,
     scan_progress, top_estavel, user_store, uptime, visits,
@@ -870,7 +870,7 @@ def create_app() -> Flask:
         if request.blueprint or (request.path.startswith(_ROTAS_SEMPRE_REAIS)
                                  and request.path not in _API_NA_ESCOLHA_DA_VISITA):
             return None
-        if request.path == "/trade-up":  # preço digitado em reais (12/12)
+        if request.path in ("/trade-up", "/onde-vender-skins"):  # preço digitado em reais (12/12)
             return None
         cot = cotacoes.ler().get(codigo)
         if not cot:
@@ -2738,6 +2738,36 @@ def create_app() -> Flask:
             prefill_item_valido=item_no_scan,
         )
 
+    @app.route("/onde-vender-skins")
+    def onde_vender_page():
+        """Quanto sobra ao vender em cada loja (01/01/2027). Sem rede: taxas
+        fixas em `onde_vender`, lidas na página de cada loja. Sempre em reais,
+        como o /trade-up: o preço é digitado em reais."""
+        valor = onde_vender.ler_valor(request.args.get("valor"))
+        ativos = {p["slug"] for p in afiliados.ativos()}
+
+        def linha(l: "onde_vender.Loja") -> dict:
+            return {
+                "nome": l.nome, "fonte": l.fonte, "taxas": l.taxas,
+                "prazo": l.prazo, "observacao": l.observacao,
+                "de": fmt.reais(onde_vender.sobra(valor, l.pior)) if l.pior else "",
+                "ate": fmt.reais(onde_vender.sobra(valor, l.melhor)) if l.melhor else "",
+                "afiliado": l.slug if l.slug in ativos else "",
+            }
+
+        campo = f"{valor:.2f}"
+        return render_template(
+            "onde_vender.html",
+            valor_campo=campo if i18n.idioma_atual() == "en" else campo.replace(".", ","),
+            valor_txt=fmt.reais(valor),
+            steam=fmt.reais(onde_vender.sobra_na_steam(valor)),
+            anunciar=[linha(l) for l in onde_vender.ANUNCIAR],
+            direto=[linha(l) for l in onde_vender.VENDER_DIRETO],
+            de_fora=[linha(l) for l in onde_vender.DE_FORA],
+            perguntas=onde_vender.PERGUNTAS,
+            conferido_em=onde_vender.CONFERIDO_EM,
+        )
+
     @app.route("/trade-up")
     def trade_up():
         """Calculadora de trade-up (12/12). Tudo pela URL (GET): os itens
@@ -2912,7 +2942,7 @@ def create_app() -> Flask:
         paginas = ["/", "/privacidade", "/cookies", "/status", "/changelog", "/api",
                   "/ranking", "/novidades", "/metodo", "/sobre", "/termos", "/transparencia", "/faq",
                   "/glossario", "/como-usar", "/guias", "/caixas", "/capsulas", "/calculadora",
-                  "/trade-up", "/mercado", "/catalogo",
+                  "/trade-up", "/onde-vender-skins", "/mercado", "/catalogo",
                   *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
             f"  <url><loc>{_xml_escape(base + p)}</loc></url>" for p in paginas)

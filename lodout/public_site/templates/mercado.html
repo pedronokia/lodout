@@ -1,7 +1,7 @@
 {% from "partials/_icons.html" import icone %}
 {% from "partials/_variacao.html" import variacao with context %}
-{% set _titulo = t('Mercado de skins de Counter-Strike 2: altas e quedas — Lodout') %}
-{% set _desc = t('Quanto os preços do Mercado da Steam subiram ou caíram, por categoria, com as maiores altas e quedas do período.') %}
+{% set _titulo = t('Mercado de skins de CS2: altas e quedas — Lodout') %}
+{% set _desc = t('As skins de CS2 que mais subiram e mais caíram no Mercado da Steam, em 1, 7 e 30 dias e por categoria.') %}
 {% macro _p(v) %}{% set _s = '%.1f'|format(v|abs) %}{{ '+' if v >= 0.05 else ('−' if v <= -0.05 else '') }}{{ _s if idioma == 'en' else _s|replace('.', ',') }}%{% endmacro %}
 <!doctype html>
 <html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}"{% if fonte_do_sistema_apple %} data-so="apple"{% endif %} data-moeda="{{ moeda_atual|default('BRL') }}">

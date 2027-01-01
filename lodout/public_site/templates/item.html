@@ -9,9 +9,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ item.name_fmt }} — Lodout</title>
+  <title>{{ item.name_fmt }}{{ t(': preço e nota no CS2 — Lodout') }}</title>
   <meta name="description" content="{{ item.name_fmt }}: nota {{ item.score }} e preço de {{ item.price_fmt }} no Mercado da Steam.">
-  <meta property="og:title" content="{{ item.name_fmt }} — Lodout">
+  <meta property="og:title" content="{{ item.name_fmt }}{{ t(': preço e nota no CS2 — Lodout') }}">
   <meta property="og:description" content="Nota {{ item.score }} · {{ item.price_fmt }}{% if item.reasons %} · {{ item.reasons|join('; ') }}{% endif %}">
   <meta property="og:type" content="website">
   <meta property="og:image" content="{{ request.url_root.rstrip('/') ~ url_for('og_item', nome=item.name) }}">
@@ -21,7 +21,7 @@
   <meta property="og:url" content="{{ request.base_url }}">
   <meta property="og:locale" content="pt_BR">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{{ item.name_fmt }} — Lodout">
+  <meta name="twitter:title" content="{{ item.name_fmt }}{{ t(': preço e nota no CS2 — Lodout') }}">
   <meta name="twitter:description" content="Nota {{ item.score }} · {{ item.price_fmt }}">
   <meta name="twitter:image" content="{{ request.url_root.rstrip('/') ~ url_for('og_item', nome=item.name) }}">
   <link rel="canonical" href="{{ request.base_url }}">

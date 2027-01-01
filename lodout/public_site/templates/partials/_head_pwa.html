@@ -26,6 +26,9 @@
      sistema e a Inter não chega a ser usada. #}
   {% if not fonte_do_sistema_apple %}
   <link rel="preload" as="font" type="font/woff2" href="{{ url_for('static', filename='fonts/inter-latin-opsz-normal.woff2') }}?v=1" crossorigin>
+  {# A letra dos títulos (22 KB, 01/01/2027): sem ela adiantada, o título
+     mudava de linha ao carregar e empurrava a página. #}
+  <link rel="preload" as="font" type="font/woff2" href="{{ url_for('static', filename='fonts/barlow-condensed-latin-700-normal.woff2') }}?v=1" crossorigin>
   {% endif %}
   {# Ícones de item caem no CDN da Steam quando o cache local não tem o
      hash -- preconnect abre a conexão TCP/TLS antecipadamente, sem

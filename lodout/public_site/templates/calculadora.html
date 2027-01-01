@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ t('Calculadora de taxa da Steam e revenda de skins de Counter-Strike 2 — Lodout') }}</title>
-  <meta name="description" content="{{ t('Calcule quanto você recebe líquido após a taxa de 15% do Mercado da Steam, o preço mínimo para empatar e a diferença ao comprar skins de Counter-Strike 2 em lojas externas.') }}">
+  <title>{{ t('Calculadora de taxa da Steam para skins de CS2 — Lodout') }}</title>
+  <meta name="description" content="{{ t('Veja quanto sobra ao vender skins de CS2 no Mercado da Steam depois da taxa de 15% e o preço para empatar.') }}">
   <link rel="canonical" href="{{ request.base_url }}">
   <script type="application/ld+json">
   {
@@ -208,6 +208,10 @@
       </ul>
 
       <div class="guias-grade guias-grade-compacta calc-atalhos-rodape">
+        <a class="card guia-outro-link" href="{{ url_for('onde_vender_page') }}">
+          <strong>{{ t('Onde vender skins') }}</strong>
+          <span>{{ t('Quanto sobra em cada loja, com Pix ou saldo.') }}</span>
+        </a>
         <a class="card guia-outro-link" href="{{ url_for('guia_detalhe', slug='mais-baratos-fora-da-steam') }}">
           <strong>{{ t('Mais baratos fora da Steam hoje') }}</strong>
           <span>{{ t('Itens mais baratos em lojas parceiras do que na Steam.') }}</span>
