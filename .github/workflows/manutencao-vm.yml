@@ -107,7 +107,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, exportar-listagens, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda, simular-segunda-fonte, simular-drop, simular-mais-notas, medir-nota-completa, provas-coleta, provas-ranking, exportar-previa, itens-que-faltam, medir-baratos, medir-escolhidas, medir-venda]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, exportar-listagens, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda, simular-segunda-fonte, simular-drop, simular-mais-notas, medir-nota-completa, provas-coleta, provas-ranking, exportar-previa, itens-que-faltam, medir-baratos, medir-escolhidas, medir-venda, lentidao]
         required: true
 
 permissions:
@@ -1172,6 +1172,39 @@ jobs:
             print(f'=== RSS final do medidor: {rss():.0f} MB | pico (maxrss) {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024:.0f} MB')
             PY
               echo "=== memória da VM depois da medição"; free -m
+              exit 0
+            fi
+            if [ "$ACAO" = "lentidao" ]; then
+              # Só leitura (01/01): por que o site fica lento de madrugada.
+              set +e +o pipefail
+              W=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-worker-[0-9]+$' | head -1)
+              B=$(sudo docker ps --format '{{.Names}}' | grep -E -- '-web-[0-9]+$' | head -1)
+              date -u; uptime; nproc; free -m; swapon --show
+              echo "=== desde quando"; for c in "$W" "$B"; do sudo docker inspect -f '{{.Name}} {{.State.StartedAt}} cpu_shares={{.HostConfig.CpuShares}} mem={{.HostConfig.Memory}} swap={{.HostConfig.MemorySwap}} oom={{.State.OOMKilled}}' $c; done
+              echo "=== cgroup"; for c in "$W" "$B"; do
+                d=$(sudo find /sys/fs/cgroup -maxdepth 4 -type d -name "*$(sudo docker inspect -f '{{.Id}}' $c)*" | head -1); echo "$c $d"
+                for f in cpu.weight cpu.stat memory.current memory.swap.current memory.events io.weight cpu.pressure memory.pressure io.pressure; do [ -r $d/$f ] && echo "-- $f: $(sudo cat $d/$f | tr '\n' ' ')"; done
+              done
+              echo "=== pressão da VM"; for f in cpu memory io; do echo "$f $(tr '\n' ' ' < /proc/pressure/$f 2>/dev/null)"; done
+              echo "=== vmstat (10 s)"; vmstat -w 1 11
+              echo "=== resposta de dentro da VM"; for k in 1 2 3 4 5; do sudo docker exec "$B" python -c "
+            import time,urllib.request as u
+            for r in ('/healthz','/ranking'):
+                t=time.time(); u.urlopen('http://127.0.0.1:8000'+r,timeout=60).read(); print(r, round(time.time()-t,2), end=' ')
+            print()" 2>&1 | tail -1; done
+              echo "=== log do worker desde 03:00 UTC"; sudo docker logs --since "$(date -u +%Y-%m-%d)T03:00:00Z" --timestamps "$W" 2>&1 | grep -iE "backtest|backup|ciclo|rodada|faltantes|invent|cotac|mercado|para-frente|medi|erro|error|warn" | sed -E 's#https?://[^ "]*#[url]#g; s#[0-9]{17}#[id]#g' | cut -c1-210 | tail -60
+              echo "=== log do web desde 03:00 UTC"; sudo docker logs --since "$(date -u +%Y-%m-%d)T03:00:00Z" --timestamps "$B" 2>&1 | grep -iE "boot|timeout|exiting|worker|aquec|locked|error|mercado" | sed -E 's#https?://[^ "]*#[url]#g; s#[0-9]{17}#[id]#g' | cut -c1-200 | tail -30
+              echo "=== backtest"; sudo docker exec -u lodout "$W" python -c "
+            import time
+            from lodout.public_site import backtest_diario as b
+            r=b.ler(); f=lambda t: time.strftime('%d/%m %H:%M UTC', time.gmtime(t)) if t else '-'
+            print('fim', f(r.get('ts')), 'duracao_s', r.get('duracao_s'), 'itens', r.get('itens'))"
+              echo "=== histórico do sistema"; which sar atop; ls /var/log/sysstat /var/log/sa 2>/dev/null | tail -3
+              (sar -u -f "$(ls -t /var/log/sysstat/sa[0-9]* /var/log/sa/sa[0-9]* 2>/dev/null | head -1)" 2>/dev/null | tail -60)
+              echo "=== falta de memória"; sudo journalctl -k --since "36 hours ago" --no-pager 2>/dev/null | grep -iE "oom|out of memory|hung" | tail -8
+              echo "=== serviços e tarefas da madrugada (03 a 11 UTC)"; sudo journalctl --since "$(date -u +%Y-%m-%d) 03:00" --until "$(date -u +%Y-%m-%d) 11:00" --no-pager -o short 2>/dev/null | grep -iE "Consumed|Starting|apt|unattended|snap|cron|cloud-agent" | grep -viE "user runtime|session" | cut -c1-170 | tail -50
+              systemctl list-timers --all --no-pager | cut -c1-150 | head -24
+              echo "=== quem mais gastou processador desde que ligou"; ps -eo pid,ni,etimes,time,rss,comm --sort=-time | head -14
               exit 0
             fi
             if [ "$ACAO" = "memoria-leve" ]; then
