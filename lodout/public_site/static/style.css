@@ -41258,7 +41258,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
   & .catalogo-estado:not(:has(> *)) { margin-bottom: 10px; }
   & .catalogo-estado > * { margin: 0; }
   & .catalogo-estado > .aviso-coleta:has(> details[open]) { flex-basis: 100%; margin-bottom: 10px; }
-  & .catalogo-estado .badge-cooldown { font-size: var(--fs-xs); letter-spacing: 0; }
+  & .catalogo-estado .badge-cooldown { font-family: inherit; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; letter-spacing: 0; }
   & .catalogo-estado > .aviso-coleta ~ .status-coleta .status-coleta-ponto { display: none; } /* um ponto só: o do aviso */
   & .catalogo-abas { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 24px; margin: 0; }
   & .catalogo-abas > .abas-categoria-grupo { flex: 1 1 auto; min-width: 0; margin: 0; }
