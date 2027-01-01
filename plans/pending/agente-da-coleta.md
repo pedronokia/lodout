@@ -101,3 +101,26 @@ Fora disso não há outro agente: dois mexendo na mesma coleta se atrapalhariam.
 | 01/01 | PARCIAL (coleta das 13h24) | 212 de 279 | 60 itens ficaram com dado de 20 a 24 h, com o do dia disponível na segunda fonte. Conserto já no worker desde 15h13; a prova é a coleta de 02/01, ~13h29. |
 | 01/01 (noite) | PARCIAL | 212 de 279 | Diagnóstico completo. Conserto: coleta que não fecha é refeita no mesmo dia. No ar às 19h32 com o ok do usuário: religar sozinho e histórico das tentativas. |
 | 01/01 (20h) | sem coleta nova | — | Simulação da coleta de 02/01 com a principal parada: 265 de 276 (96%); sem a segunda fonte, 174 (63%). Livro e históricos da coleta estavam sem cópia de segurança: no ar às 19h50 com o ok do usuário. Conferir em 02/01 se as 3 primeiras cópias (`coleta_*`) saíram: `diagnostico-sem-gastar`, linha BACKUPS. |
+
+## Dias sem a segunda fonte: o que já foi medido (01/01/2027, noite)
+
+O buraco que resta: com a principal parada e sem lote da segunda fonte, 102 dos 276 itens (72 são cápsulas) ficam sem
+preço do dia. Não refaça estes testes:
+
+- **Preço de venda do arquivo que já baixamos (`vendas_dia`): recusado.** Cobre 99 dos 102 e bate com o menor anúncio
+  (`medir-sem-catalogo`, só leitura: diferença mediana de 0%, 9 em 10 até 4,2%). Mas não traz a maior encomenda. Em 36 itens, o
+  erro médio da nota foi de 9,2 pontos, contra 5,2 deixando o dado do dia anterior. Com a encomenda estimada pela proporção antiga: 4,9,
+  quase nada melhor, e seria um número inventado.
+- **Lista de adesivos da fonte do catálogo: não serve.** Não traz nenhuma cápsula (amostra pública do repositório dela).
+- **SteamAnalyst grátis: não serve.** Só dá o preço calculado por eles, e não o da Steam; 100 itens por dia.
+- **SteamApis: fora.** Pedia cartão; o usuário foi orientado a apagar a conta.
+- **API Skins (apiskins.com): a única que pode fechar o buraco.** Lido em 01/01 nas páginas de preço, documentação e
+  termos: grátis, sem cartão, 100 consultas a cada 30 dias, até 100 itens por consulta, com o menor anúncio E a maior
+  encomenda da Steam; permite uso em site próprio, proíbe revender como lista de preços. Não traz a quantidade à venda nem a hora da
+  conferência. Para os 102 itens são 4 consultas por dia: cabem uns 25 dias. Falta: o usuário criar a chave (entra com a
+  Steam), e medir antes de ligar.
+
+**Pronto para publicar depois da coleta de 02/01:** cota grátis da segunda fonte de 18 para 20 lotes por mês
+(`LIMITE_MES`; a página de preços diz 20, e passar do limite só devolve 429, sem cobrança). Dois dias a mais cobertos por
+mês. Só `lodout/fonte_steamdata.py`, `tests/test_vigia_coleta.py`, `tests/test_resiliencia_coleta.py`,
+`tests/test_fonte_aberta.py` e a linha do AGENTS.md.

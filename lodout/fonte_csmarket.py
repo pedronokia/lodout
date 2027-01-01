@@ -1067,9 +1067,6 @@ def vendas_media(nome: str, agora: float) -> "float | None":
 
 
 _REFERENCIA_MAX_H = 30 * 24.0
-# Preço de venda que destoa mais que isto do último anúncio não é usado: uma venda
-# só de um adesivo raro ou de um float especial não é o preço do item.
-_VENDA_SALTO = 1.5
 
 
 def _fila_da_reserva(do_livro, s: "dict | None", ultima: "dict | None", agora: float,
@@ -1105,8 +1102,7 @@ def _fila_da_reserva(do_livro, s: "dict | None", ultima: "dict | None", agora: f
 def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
                           agora: "float | None" = None,
                           segunda: "dict[str, dict] | None" = None,
-                          abertas: "dict[str, dict] | None" = None,
-                          vendidas: "dict[str, dict] | None" = None) -> int:
+                          abertas: "dict[str, dict] | None" = None) -> int:
     """Completa, só no contexto do ciclo, os `nomes` sem listagem fresca.
     `segunda` (29/12: lodout/fonte_steamdata.py) tem preferência
     sobre a fonte do catálogo, porque traz a venda do dia e, conforme o
@@ -1114,9 +1110,6 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
     destoa mais de `_SEGUNDA_SALTO` vezes do guardado é descartado.
     `abertas` (01/01/2027: lodout/fonte_aberta.py) completa a contagem e os
     anúncios, e vale como segunda fonte onde o dado dela é do dia.
-    `vendidas` (01/01/2027: `vendas_dia.do_dia`) é o último recurso: o preço de
-    VENDA do dia, só no item que nenhuma das outras trouxe, e sem a maior
-    encomenda, que o arquivo não tem. A página diz que é preço de venda.
     Nada disso vai para as listagens nem para o livro guardados: a fila
     reaproveitada não pode virar "nova" amanhã. Devolve quantos completou."""
     agora = time.time() if agora is None else agora
@@ -1126,12 +1119,11 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
     abertas = abertas or {}
     segunda = {**{n: a for n, a in abertas.items()
                   if -3600 < agora - a["ts"] < _RENOVA_H * 3600}, **(segunda or {})}
-    vendidas = vendidas or {}
-    if not itens and not segunda and not vendidas:
+    if not itens and not segunda:
         return 0
     # A segunda fonte é em dólar da Steam, como a principal: a mesma PTAX.
     cambio = (_CONTEXTO.get("cambio")
-              or (_num(_ler_estado().get("cambio_ultimo")) if segunda or vendidas else None) or cambio_sk)
+              or (_num(_ler_estado().get("cambio_ultimo")) if segunda else None) or cambio_sk)
     if not cambio:
         return 0
     listagens = dict(_CONTEXTO.get("listagens") or {})
@@ -1174,19 +1166,6 @@ def completar_com_reserva(ctx_sk: dict, nomes: "list[str]",
                 continue
             n += 1
             da_segunda += 1
-            continue
-        v = vendidas.get(nome)
-        if (not serve and not it.get("usd") and v and -3600 < agora - v["ts"] < _RENOVA_H * 3600
-                and fila[1]["ask"] / _VENDA_SALTO < v["usd"] < fila[1]["ask"] * _VENDA_SALTO):
-            media = vendas_media(nome, agora)
-            listagens[nome] = {
-                "disponivel": True, "ask": v["usd"], "bid": None,
-                "anuncios": fila[1].get("anuncios"),
-                "encomendas": encomendas, "encomendas_ts": fila[0],
-                "vendas_24h": None if media is None else int(round(media)),
-                "mediana": None, "busca_ts": agora, "ts": v["ts"], "origem": "venda",
-                "preco_venda": True, "fila_guardada_ts": fila[0]}
-            n += 1
             continue
         if serve or not it.get("usd"):
             continue
@@ -1295,7 +1274,6 @@ def pagina_e_overview(name: str) -> "tuple[dict | None, dict | None]":
     if lst.get("fila_guardada_ts"):
         page["fila_guardada_ts"] = lst["fila_guardada_ts"]
         page["vendas_do_dia"] = bool(lst.get("vendas_do_dia"))
-        page["preco_venda"] = bool(lst.get("preco_venda"))
     from lodout import nota_estavel
     if nota_estavel.ligada():
         agora = float(ctx.get("ts") or time.time())

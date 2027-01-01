@@ -421,7 +421,7 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   a fonte principal, a Steam Data API (enquanto houver cota) e a OpenSkin (grátis, sem chave; contagem igual à nossa,
   mas de 4 dias na metade dos itens: preço dela só com menos de 20 h). "Completa" agora = 90% com o preço do dia e todos
   os dados da nota; a página do item diz de quando é a contagem. Substitui "contagem guardada segue parcial". Cota
-  grátis da Steam Data API: 18 lotes por mês, repartidos pelos dias (`_adiantada`). Simulado
+  grátis da Steam Data API: 20 lotes por mês, repartidos pelos dias (`_adiantada`). Simulado
   (`simular-sem-principal`, só leitura): principal parada, sem plano e contagem de 14 dias = 273 de 276 itens
   inteiros, 34 de 40 notas iguais. Limite: no dia sem lote, o catálogo só tem preço de 174 dos 276 (64%): parcial.
 - **Dado de 20 a 24 h cede ao do dia (01/01; `completar_com_reserva`, `tests/test_fonte_steamdata.py`).** "Do dia" é

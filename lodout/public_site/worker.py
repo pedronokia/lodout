@@ -26,7 +26,7 @@ from lodout import (
     gamedata, ranking, recommendations, scan_engine, scan_store, scan_targets, signals,
     steam_api, steam_news,
 )
-from lodout import _paths, cotacoes, expansao_skinstrack, fonte_aberta, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, fonte_steamdata, nota_estavel, precos_lojas, tentativas, vendas_dia
+from lodout import _paths, cotacoes, expansao_skinstrack, fonte_aberta, fonte_csgotrader, fonte_csmarket, fonte_skinstrack, fonte_steamdata, nota_estavel, precos_lojas, tentativas
 
 # Fontes de fora da Steam (que barra a VM desde 28/11): nenhuma consulta à
 # Steam, ciclo diário, sem rodada rápida do Top 20.
@@ -645,12 +645,10 @@ def run_once(categories: "dict[str, list[str]] | None" = None) -> list[dict]:
         # usuário. Muda a nota dos itens sem listagem fresca.
         segunda = _segunda_fonte(ctx_cm, ordem)
         abertas = _fonte_aberta(ctx_cm, ordem)
-        vendidas = vendas_dia.do_dia(ordem) if vendas_dia.ligado_na_coleta() else {}
-        if (ctx_sk or segunda or abertas or vendidas) and fonte_csmarket.reserva_por_item_ligada():
+        if (ctx_sk or segunda or abertas) and fonte_csmarket.reserva_por_item_ligada():
             try:
                 por_item = fonte_csmarket.completar_com_reserva(
-                    ctx_sk or {}, ordem, segunda=segunda, abertas=abertas,
-                    vendidas=vendidas)
+                    ctx_sk or {}, ordem, segunda=segunda, abertas=abertas)
                 if por_item:
                     ctx_cm = dict(fonte_csmarket._CONTEXTO)
                 if por_item and fonte_steamdata.principal():

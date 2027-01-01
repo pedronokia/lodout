@@ -5080,8 +5080,8 @@ def _preco_fresco(item: dict, scan: "dict | None",
     (`fora_da_fonte`, ex.: preço da Steam de 27/11) nunca é. Sem
     `coletado_em`, vale a hora da coleta inteira. (Bloco 80, 04/12: o
     JSON-LD publicava esse preço velho como oferta de hoje.)"""
-    if item.get("fora_da_fonte") or item.get("preco_venda_24h"):
-        return False  # preço de venda não é oferta (01/01/2027)
+    if item.get("fora_da_fonte"):
+        return False
     coletado = item.get("coletado_em") or (scan or {}).get("ts")
     if not isinstance(coletado, (int, float)):
         return False

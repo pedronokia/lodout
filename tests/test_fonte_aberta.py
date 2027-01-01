@@ -117,7 +117,9 @@ def test_cota_gratis_e_repartida_pelo_mes(monkeypatch):
         ts = time.mktime((2027, 1, dia, 15, 0, 0, 0, 0, 0))
         return fd._adiantada({"mes": "2027-01", "chamadas": chamadas, "encomendas": como}, ts)
     assert not adiantada(1, 1) and adiantada(1, 2)
-    assert not adiantada(15, 9) and adiantada(15, 10) and not adiantada(31, 17)
+    # Ritmo de 20 por mês (era 18 até 01/01/2027: a cota grátis publicada é 20).
+    assert fd.LIMITE_MES == 20
+    assert not adiantada(15, 10) and adiantada(15, 11) and not adiantada(31, 19)
     assert not adiantada(1, 40, "9 de 9, ok")
 
 
