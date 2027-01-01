@@ -191,7 +191,7 @@ def test_de_graca_fora_do_drop_mostra_tambem_o_tipico():
 
 
 def test_sem_segunda_opcao_quando_nao_ha_o_que_esperar():
-    assert _v(12.0, [10.0] * 20, 0.0)["esperar"] is None      # já está acima do típico
+    # Acima do típico passou a ter o segundo valor em 01/01 (pedido do usuário).
     assert _v(8.0, [], 0.0)["esperar"] is None                # histórico curto
     assert _v(8.0, [10.0] * 20, 5.0)["esperar"] is None       # comprado
     assert _v(8.0, [10.0] * 20)["esperar"] is None            # sem valor pago
@@ -204,7 +204,7 @@ def test_sem_segunda_opcao_quando_nao_ha_o_que_esperar():
 @pytest.mark.parametrize("preco,pago,trecho", [
     (8.0, 0.0, "Último preço que temos."),
     (8.0, None, "Preço típico de 30 dias."),
-    (12.0, None, "Último preço que temos, já no típico")])
+    (12.0, None, "Para vender logo, pelo último preço.")])  # 01/01
 def test_preco_de_outro_dia_nao_diz_hoje_nem_a_data(preco, pago, trecho):
     s = _v(preco, [10.0] * 20, pago)
     texto = encomenda.explicacao_venda(s, True)
@@ -249,7 +249,7 @@ def test_painel_com_preco_antigo_e_lucro_igual_ao_texto(client, monkeypatch):  #
                                headers={"Accept": "application/json"}).data)
     assert d["lucro_fmt"].replace("\u00a0", " ").endswith("1,29")
     texto = d["venda"]["texto"].replace("\u00a0", " ")
-    assert "R$ 1,29" in texto and "Último preço que temos." in texto and "hoje" not in texto
+    assert "R$ 1,29" in texto and "pelo último preço." in texto and "hoje" not in texto
     pagina = client.get("/conta").get_data(as_text=True)
     assert 'data-preco-antigo="1"' in pagina and 'data-antigo="Último preço"' in pagina
 
@@ -270,6 +270,8 @@ def test_caixa_do_drop_so_pede_mais_se_estiver_em_alta():
     assert s["valor"] == 1.08 and s["esperar"]["copiar"] == "1,14"
     assert portfolio.recebe(1.14) > portfolio.recebe(1.08)
     assert encomenda.sugestao_venda(0.95, [0.91] * 20, 0.0, cai_no_drop=True)["esperar"] is None
+    texto = encomenda.explicacao_venda(encomenda.sugestao_venda(0.95, [0.91] * 20, 0.0, cai_no_drop=True))
+    assert texto.startswith("Para vender logo") and "só 1 em cada 4 vendeu" in texto
 
 
 def test_segundo_valor_nao_aparece_quando_a_sugestao_ja_esta_acima():

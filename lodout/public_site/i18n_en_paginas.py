@@ -478,6 +478,7 @@ TEXTOS = {
     'Confira na Steam antes.': 'Check it on Steam first.',
     'Último preço que temos.': 'Last price we have.',
     'Para vender logo, pelo último preço.': 'To sell soon, at the last price.',
+    'Com 5% a mais, só 1 em cada 4 vendeu em 30 dias.': 'At 5% more, only 1 in 4 sold within 30 days.',
     'Para vender logo, pelo preço de hoje.': "To sell soon, at today's price.",
     'Você recebe {recebe}. Em casos assim, cerca de metade vendeu em 30 dias.': 'You receive {recebe}. In cases like this, about half sold within 30 days.',
     'Típico de 30 dias: {tipico}.': 'Typical over 30 days: {tipico}.',

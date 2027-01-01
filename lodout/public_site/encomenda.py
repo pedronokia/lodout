@@ -272,6 +272,7 @@ def sugestao_venda(preco_hoje: "float | None", precos: "list[float]",
         "acima_do_teto": bool(teto and valor > teto),
         "cai_no_drop": bool(gratis and cai_no_drop),
         "esperar": esperar,
+        "so_hoje": bool(no_preco and cai_no_drop and not esperar),
     }
 
 
@@ -288,9 +289,11 @@ def explicacao_venda(s: dict, antigo: bool = False) -> str:
         "empate": i18n.t("Cobre o que você pagou e a taxa."),
         "gratis": i18n.t("Último preço que temos.") if antigo else i18n.t("Preço de hoje."),
     }[s["motivo"]], i18n.t("Você recebe {recebe}.", recebe=v(s["recebe_fmt"]))]
-    if (s["esperar"] or {}).get("a_mais"):
+    if s["so_hoje"] or (s["esperar"] or {}).get("a_mais"):
         frases[0] = (i18n.t("Para vender logo, pelo último preço.") if antigo else
                      i18n.t("Para vender logo, pelo preço de hoje."))
+    if s["so_hoje"]:
+        frases.append(i18n.t("Com 5% a mais, só 1 em cada 4 vendeu em 30 dias."))
     if s["motivo"] == "gratis" and s["tipico_fmt"] and not s["esperar"]:
         frases.append(i18n.t("Típico de 30 dias: {tipico}.", tipico=v(s["tipico_fmt"])))
     if s["perda_fmt"]:
