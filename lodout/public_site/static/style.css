@@ -41296,8 +41296,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
    abaixo do topo, conforme a página. Agora são 40 px (28 no celular), ou 56 com o
    caminho de volta acima. Junto, peças soltas: Compartilhar, guias, Ranking no celular. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
-  --topo-pagina: 40px;
-  & main:is(:has(> .cabecalho-pagina), .ranking-main, .pagina-status, .pagina-tradeup, .avaliar-painel, .pagina-metodo) { margin-top: 0; padding-top: var(--topo-pagina); }
+  & main:is(:has(> .cabecalho-pagina), .ranking-main, .pagina-status, .pagina-tradeup, .avaliar-painel, .pagina-metodo) { margin-top: 0; padding-top: 40px; }
   & main :is(.cabecalho-pagina, .status-cabecalho-topo, .tradeup-hero-corpo, .avaliar-hero-corpo, .metodo-hero-card) { margin-top: 0; padding-top: 0; }
   & .metodo-hero-grid { align-items: start; }
   & main:has(> p + .cabecalho-pagina, > p:first-of-type > .link-com-seta) { padding-top: 12px; }
@@ -41321,7 +41320,8 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
   & .calc-lista-regras { gap: 6px; }
   & .calc-lista-regras li { margin: 0; }
   @media screen and (max-width: 640px) {
-    --topo-pagina: 28px;
+    & main:is(:has(> .cabecalho-pagina), .ranking-main, .pagina-status, .pagina-tradeup, .avaliar-painel, .pagina-metodo) { padding-top: 28px; }
+    & main:has(> p + .cabecalho-pagina, > p:first-of-type > .link-com-seta) { padding-top: 12px; }
     & .ranking-hero-meta { display: block; }
     & .ranking-hero-ponto { display: none; }
     & .ranking-controles { display: flex; flex-flow: row wrap; gap: 8px; }

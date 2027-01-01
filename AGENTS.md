@@ -612,7 +612,7 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   com um favorito marcado (o número aperta a barra).
 - **Mesma altura em toda página (31/12, "outra rodada de melhorias visuais"; seção "80." do `style.css`,
   `tests/test_altura_das_paginas.py`).** O título começava de 20 a 94 px abaixo do topo, conforme a página: agora
-  são 40 px (28 no celular, `--topo-pagina`), e as páginas com o caminho de volta acima seguem entre si. Página
+  são 40 px (28 no celular), e as páginas com o caminho de volta acima seguem entre si. Página
   nova: use `.cabecalho-pagina`, sem espaço próprio no alto. Lista do Catálogo: os botões do mouse ficam sobre a
   coluna "Caixa" (62% da linha), porque cobriam o nome; mudou a largura das colunas, mude ali.
 - **Sem linha ao passar o mouse (31/12, pedido do usuário; seção "77." do `style.css`).** O texto

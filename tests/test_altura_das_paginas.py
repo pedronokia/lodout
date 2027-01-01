@@ -7,8 +7,8 @@ SECAO = CSS[CSS.index("/* 80. Mesma altura"):]
 
 
 def test_titulo_na_mesma_altura():
-    assert "--topo-pagina: 40px" in SECAO and "--topo-pagina: 28px" in SECAO
-    assert "padding-top: var(--topo-pagina)" in SECAO
+    alturas = re.findall(r"& main:is\(:has\(> \.cabecalho-pagina\)[^{]+\{[^}]*padding-top: (\d+)px", SECAO)
+    assert alturas == ["40", "28"]
 
 
 def test_botoes_da_lista_ficam_na_coluna_caixa():
