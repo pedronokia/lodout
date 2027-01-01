@@ -349,7 +349,7 @@
 
 :root {
   /* Lugar no Ranking: as mesmas cores de scripts/gerar_marca_svg.py. */
-  --lugar-1: #FFD336; --lugar-2: #DEF5FF; --lugar-3: #FF7236; --lugar-demais: #F5243F;
+  --lugar-1: #FFD336; --lugar-2: #DEF5FF; --lugar-3: #FF7236; --lugar-demais: #F5243F; --lugar: var(--lugar-demais);
   /* S1 (23/12): ampliação da imagem dentro da caixa (ver bloco S1). */
   --img-zoom: 1.1;
   color-scheme: dark;
@@ -41609,7 +41609,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
    volta, 8 px à esquerda, medalha de 20 px. As cores são as das medalhas; o fundo é translúcido porque
    a cor cheia ficou destacada demais (pedido do usuário, no mesmo dia). */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
-  & .selo-lugar { display: inline-flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 54px; height: 24px; padding: 2px 2px 2px 8px; border-radius: 99px; --lugar: var(--lugar-demais); background: color-mix(in srgb, var(--lugar) 35%, transparent); color: color-mix(in srgb, var(--lugar) 55%, white); font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; }
+  & .selo-lugar { display: inline-flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 54px; height: 24px; padding: 2px 2px 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--lugar) 35%, transparent); color: color-mix(in srgb, var(--lugar) 55%, white); font-family: var(--font-num); font-size: var(--fs-2xs); font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; }
   & .selo-lugar > img { display: block; flex: none; width: 20px; min-width: 20px; max-width: none; height: 20px; margin: 0; }
   & .selo-lugar-1 { --lugar: var(--lugar-1); }
   & .selo-lugar-2 { --lugar: var(--lugar-2); }
