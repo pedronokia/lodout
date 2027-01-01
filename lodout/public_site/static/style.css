@@ -1873,7 +1873,7 @@ footer.rodape .rodape-base a:hover {
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.15s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .barra-visao .popover-legenda-toggle:hover,
@@ -2363,7 +2363,7 @@ table.tabela-itens th.celula-sparkline { white-space: nowrap; }
   cursor: pointer;
   list-style: none;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.15s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   box-sizing: border-box;
 }
 
@@ -2912,7 +2912,7 @@ table.tabela-candidatos td.celula-preco {
   font-weight: 500;
   letter-spacing: -0.01em;
   text-decoration: none;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   user-select: none;
 }
 
@@ -2953,7 +2953,7 @@ a.paginacao-passo:hover {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   text-decoration: none;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   user-select: none;
 }
 
@@ -3665,7 +3665,7 @@ a.paginacao-passo:hover {
   display: grid;
   place-items: center;
   box-shadow: none !important;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   flex-shrink: 0;
 }
 
@@ -4714,7 +4714,7 @@ table.tabela-conta th { white-space: normal; }
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: all var(--dur-base) var(--ease-standard);
+  transition: var(--dur-base) var(--ease-standard); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .hero-item-acoes > .botao-acao:first-child { margin-right: var(--sp-2); }
@@ -7244,7 +7244,7 @@ box-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
   padding: 8px 14px;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   font-family: inherit;
 }
 
@@ -7339,7 +7339,7 @@ circle.grafico-ponto-interativo:hover {
   font-weight: 600;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
   z-index: 9999;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.25s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   pointer-events: none;
 }
 
@@ -7461,7 +7461,7 @@ circle.grafico-ponto-interativo:hover {
   border: 1px solid var(--accent);
   color: var(--accent);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .card-falta .botao-preencher:hover {
@@ -7495,7 +7495,7 @@ circle.grafico-ponto-interativo:hover {
   border: 1px solid rgba(102, 192, 244, 0.35);
   border-radius: var(--radius-pill);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .conta-link-entrar:hover {
@@ -7552,7 +7552,7 @@ circle.grafico-ponto-interativo:hover {
   border: 1px solid rgba(255, 255, 255, 0.09);
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   font-size: 16px;
   line-height: 1;
 }
@@ -7677,7 +7677,7 @@ circle.grafico-ponto-interativo:hover {
   font-size: var(--fs-xs);
   padding: 5px 14px;
   min-height: 30px;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .barra-periodo-ranking .seletor-periodo a[aria-current="true"] {
@@ -7908,7 +7908,7 @@ circle.grafico-ponto-interativo:hover {
   flex-shrink: 0;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.18s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 .aba-categoria[hidden] { display: none; }
 
@@ -7944,7 +7944,7 @@ circle.grafico-ponto-interativo:hover {
   margin-left: 5px;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 .aba-contagem[hidden] { display: none; }
 
@@ -7997,7 +7997,7 @@ circle.grafico-ponto-interativo:hover {
   font-size: var(--fs-2xs);
   font-weight: 500;
   text-decoration: none;
-  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.15s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   white-space: nowrap;
 }
 
@@ -8036,7 +8036,7 @@ circle.grafico-ponto-interativo:hover {
   padding: 10px 18px;
   font-size: var(--fs-sm);
   color: #ffffff;
-  transition: all 0.2s ease;
+  transition: 0.2s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .campo-busca:focus {
@@ -8259,7 +8259,7 @@ h3,
   font-weight: 500;
   color: var(--text-muted);
   text-decoration: none;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   border: 1px solid transparent;
 }
 
@@ -8435,7 +8435,7 @@ h3,
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   font-variant-numeric: tabular-nums;
 }
 
@@ -8457,7 +8457,7 @@ h3,
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--text-muted);
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .encomenda-steam:hover {
@@ -8555,7 +8555,7 @@ h3,
   font-size: var(--fs-xs);
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   margin-top: 6px;
 }
 
@@ -8610,7 +8610,7 @@ h3,
   gap: 0;
   vertical-align: middle;
   box-sizing: border-box;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .topo-busca-grupo:hover {
@@ -8655,7 +8655,7 @@ h3,
   font-weight: 500;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   user-select: none;
   box-sizing: border-box;
 }
@@ -8689,7 +8689,7 @@ h3,
   font-weight: 500;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   user-select: none;
   box-sizing: border-box;
 }
@@ -8735,7 +8735,7 @@ h3,
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.2);
   backdrop-filter: blur(12px) saturate(1.2);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   user-select: none;
   vertical-align: middle;
   box-sizing: border-box;
@@ -8803,7 +8803,7 @@ h3,
   font-size: var(--fs-2xs);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   margin-right: 6px;
   flex-shrink: 0;
   box-sizing: border-box;
@@ -8843,7 +8843,7 @@ h3,
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.2);
   backdrop-filter: blur(12px) saturate(1.2);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   user-select: none;
   vertical-align: middle;
   box-sizing: border-box;
@@ -8888,7 +8888,7 @@ h3,
   color: rgba(255, 255, 255, 0.75);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.10);
   letter-spacing: 0.02em;
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 /* Guarda do [hidden] (mesmo padrão do .topo-busca-divisor acima): a classe
@@ -8926,7 +8926,7 @@ h3,
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.2);
   backdrop-filter: blur(12px) saturate(1.2);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   vertical-align: middle;
   box-sizing: border-box;
 }
@@ -8985,7 +8985,7 @@ h3,
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(12px) saturate(1.2);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   vertical-align: middle;
   box-sizing: border-box;
 }
@@ -9100,7 +9100,7 @@ h3,
   line-height: 1 !important;
   box-shadow: none !important;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .form-filtros button.filtros-fechar-popover:hover {
@@ -9126,7 +9126,7 @@ h3,
   font-size: var(--fs-xs);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .botao-filtro-favorito-item:hover {
@@ -9184,7 +9184,7 @@ h3,
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .form-filtros button#botao-favoritos:hover {
@@ -9216,7 +9216,7 @@ h3,
   color: var(--text-bright);
   font-size: var(--fs-xs);
   font-weight: 400;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .form-filtros input[type="text"]#campo-busca:hover {
@@ -9278,7 +9278,7 @@ h3,
   border-radius: 6px;
   color: var(--text-bright);
   font-size: var(--fs-xs);
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .filtros-mais-corpo select option {
@@ -9318,7 +9318,7 @@ h3,
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .botao-aplicar-filtros:hover {
@@ -9340,7 +9340,7 @@ h3,
   font-size: var(--fs-2xs);
   font-weight: 500;
   text-decoration: none;
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .botao-limpar-filtros:hover {
@@ -9483,7 +9483,7 @@ h3,
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.18s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   border: 1px solid transparent;
 }
 
@@ -9532,7 +9532,7 @@ h3,
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .resumo-cards:not(.resumo-cards-item) .card:hover,
@@ -9620,7 +9620,7 @@ h3,
   font-size: var(--fs-2xs);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   width: fit-content;
 }
 
@@ -9793,7 +9793,7 @@ h3,
   border-radius: 9999px;
   color: var(--text-bright);
   font-size: var(--fs-xs);
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .conta-busca input[type="search"]:focus {
@@ -9829,7 +9829,7 @@ h3,
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.18s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .conta-filtro:hover {
@@ -9864,7 +9864,7 @@ h3,
   
   font-variant-numeric: tabular-nums;
   margin-left: 2px;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .conta-filtro:hover span[data-conta-contagem] {
@@ -9914,7 +9914,7 @@ h3,
   font-size: var(--fs-2xs);
   cursor: pointer;
   outline: none;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .conta-ordem select:hover {
@@ -9946,7 +9946,7 @@ h3,
   font-size: var(--fs-2xs);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .conta-ferramentas > .como-ler summary:hover {
@@ -10004,7 +10004,7 @@ table.tabela-comparar th {
   padding: 2px 6px;
   margin: -2px -6px;
   border-radius: var(--radius-pill);
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   color: inherit;
 }
 
@@ -10133,7 +10133,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   line-height: 1.2;
 }
 
@@ -10188,7 +10188,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .tabela-conta .item-fora .vendi > summary:hover {
@@ -10209,7 +10209,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .tabela-conta .item-fora .botao-mudar-anuncio:hover {
@@ -10227,7 +10227,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   cursor: pointer;
 }
 
@@ -10259,7 +10259,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   font-family: var(--font-sans);
   
   font-variant-numeric: tabular-nums;
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .tabela-conta .campo-reais-cada .input-custo {
@@ -10335,7 +10335,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .tabela-conta .venda-por-falta::after {
@@ -10373,7 +10373,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   font-size: var(--fs-2xs);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .tabela-conta .copiar-preco:hover {
@@ -10422,7 +10422,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   font-weight: 600;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .tabela-conta .form-separar .input-quantidade:focus {
@@ -10441,7 +10441,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   font-weight: 600;
   border: none;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .tabela-conta .form-separar .botao-link:hover {
@@ -10469,7 +10469,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   font-size: var(--fs-2xs);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .tabela-conta .botao-juntar:hover {
@@ -10504,7 +10504,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   font-size: 0.85rem;
   font-weight: 600;
   line-height: 1;
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .adicionar-manual > summary:hover::before {
@@ -10542,7 +10542,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   border-radius: 8px;
   color: #f8fafc;
   font-size: var(--fs-xs);
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .campo-adicionar input:focus {
@@ -10568,7 +10568,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   font-size: var(--fs-xs);
   cursor: pointer;
   border: none;
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .adicionar-manual .botao-acao:hover {
@@ -10669,7 +10669,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .link-excluir-conta .conta-baixar a:hover {
@@ -10690,7 +10690,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--danger) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .link-excluir-conta .conta-excluir a:hover {
@@ -10739,7 +10739,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   border-radius: 8px;
   color: #f8fafc;
   font-size: var(--fs-xs);
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .alerta-discord .input-webhook:focus {
@@ -10783,7 +10783,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   font-size: var(--fs-xs);
   font-weight: 600;
   text-decoration: none;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   margin-bottom: var(--sp-3);
 }
 
@@ -10854,7 +10854,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   overflow: hidden;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.25s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .hero-destaque:hover {
@@ -11101,7 +11101,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   color: #f8fafc;
   padding: 0 10px;
   font-size: var(--fs-xs);
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .filtros-mais-corpo input:focus,
@@ -11156,7 +11156,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   gap: 6px;
   text-decoration: none;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .ranking-controles a:hover,
@@ -11301,7 +11301,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: 0.22s cubic-bezier(0.16, 1, 0.3, 1); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .faq-item:hover {
@@ -11541,7 +11541,7 @@ table.tabela-conta tbody tr:hover .icone-item-quadro.icone-item-quadro-compacto 
   font-weight: 600;
   font-size: var(--fs-xs);
   text-decoration: none;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .indice-glossario a:hover {
@@ -11851,7 +11851,7 @@ button.confira { min-height: 24px; padding-block: 3px; }
   border-radius: var(--radius-sm);
   cursor: pointer;
   height: 32px;
-  transition: all var(--dur-base) var(--ease-standard);
+  transition: var(--dur-base) var(--ease-standard); transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .btn-copiar-simulador:hover {
@@ -12073,7 +12073,7 @@ button.confira { min-height: 24px; padding-block: 3px; }
   font-size: var(--fs-xs);
   font-weight: 500;
   text-decoration: none;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 
 .hero-acao:hover {
@@ -12366,7 +12366,7 @@ table.tabela-conta .separar-lote button[type="submit"]:hover { background: var(-
     text-decoration: none;
     font-size: var(--fs-2xs);
     font-weight: 500;
-    transition: all 0.15s ease;
+    transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   }
   .tabela-conta .venda-por-falta:hover,
   .tabela-conta .venda-por-falta:focus-visible {
@@ -13237,7 +13237,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   color: var(--text-muted);
   font-size: var(--fs-xs);
   text-decoration: none;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 .conta-acao-topo:hover {
   border-color: var(--accent);
@@ -13267,7 +13267,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 .conta-hero .subnav-conta-link:hover {
   color: var(--text);
@@ -13392,7 +13392,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 .botao-preencher:hover {
   background: var(--warn);
@@ -13473,7 +13473,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   font-size: var(--fs-xs);
   font-weight: 500;
   text-decoration: none;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 .status-inventario .botao-atualizar-inventario:hover,
 .status-inventario .acao-texto:hover,
@@ -13564,7 +13564,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   font-size: var(--fs-xs);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   white-space: nowrap;
 }
 .conta-filtro:hover {
@@ -13645,7 +13645,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   font-size: var(--fs-xs);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 .botao-ir-busca:hover {
   border-color: var(--accent);
@@ -13669,7 +13669,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   font-size: var(--fs-xs);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
   list-style: none;
 }
 .como-ler > summary::-webkit-details-marker { display: none; }
@@ -13856,7 +13856,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   font-weight: 500;
   cursor: pointer;
   list-style: none;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 .separar-lote > summary::-webkit-details-marker { display: none; }
 .separar-lote > summary:hover {
@@ -13911,7 +13911,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 .botao-juntar:hover {
   background: var(--accent-hover);
@@ -13928,7 +13928,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   font-size: var(--fs-xs);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 .botao-remover:hover,
 .botao-remover:focus-visible {
@@ -14076,7 +14076,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   font-size: var(--fs-xs);
   font-weight: 500;
   text-decoration: none;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 .venda-por-falta:hover {
   border-color: var(--accent);
@@ -14190,7 +14190,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   font-weight: 500;
   cursor: pointer;
   list-style: none;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 .adicionar-manual > summary::-webkit-details-marker { display: none; }
 .adicionar-manual-icone {
@@ -14267,7 +14267,7 @@ footer.rodape .rodape-marca-nome { gap: 0; }
   font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
 }
 .botao-acao:hover {
   background: var(--accent-hover);
@@ -31435,10 +31435,10 @@ html body main.pagina-item .item-porque-card .lista-motivos li {
   border-radius: 6px;
   font-size: var(--fs-xs);
 }
-html body main.pagina-item .item-fatores-mais {
+html body main.pagina-item  {
   margin-top: 2px;
 }
-html body main.pagina-item .item-fatores-mais > summary {
+html body main.pagina-item  > summary {
   cursor: pointer;
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -31449,18 +31449,18 @@ html body main.pagina-item .item-fatores-mais > summary {
   gap: 6px;
   padding: 4px 0;
 }
-html body main.pagina-item .item-fatores-mais > summary::-webkit-details-marker {
+html body main.pagina-item  > summary::-webkit-details-marker {
   display: none;
 }
-html body main.pagina-item .item-fatores-mais > summary::before {
+html body main.pagina-item  > summary::before {
   content: "▸";
   display: inline-block;
   transition: transform 0.14s ease;
 }
-html body main.pagina-item .item-fatores-mais[open] > summary::before {
+html body main.pagina-item [open] > summary::before {
   transform: rotate(90deg);
 }
-html body main.pagina-item .item-fatores-mais .lista-motivos-resto {
+html body main.pagina-item  .lista-motivos-resto {
   margin-top: 8px;
 }
 html body main.pagina-item .item-metodo-link {
@@ -39016,8 +39016,8 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   & .item-contas, & .item-avisos-compactos { background: none; border-color: var(--fio); }
   & :is(.item-historico-card, .item-porque-card, .onde-comprar) { border: 0; border-radius: 0; background: none; padding-inline: 0; }
   & .item-porque-card .lista-breakdown > li { border: 0; border-bottom: 1px solid var(--fio); border-radius: 0; background: none; padding-inline: 0; }
-  & .item-fatores-mais { border: 0; background: none; padding-inline: 0; }
-  & .item-fatores-mais > summary { color: var(--text-bright); }
+  &  { border: 0; background: none; padding-inline: 0; }
+  &  > summary { color: var(--text-bright); }
   & .item-revenda-faixa { border: 0; border-top: 1px solid var(--fio); border-radius: 0; background: none; padding-inline: 0; }
   & .item-revenda-chip { border: 0; background: none; }
   & .parceiro-compra-link { border-color: transparent; background: var(--toque); }
@@ -39606,7 +39606,7 @@ html body:not(#_):not(#_):not(#_):not(#_) {
   & .abas-mais-botao { gap: 6px; }
   & :is(.filtros-limpar, .botao-limpar-filtros-ativos) { border: 0; border-radius: 6px; background: none; box-shadow: none; }
   & :is(.lista-parceiros-compra > li, .item-veja-card) { margin: 0; }
-  & .item-gaveta-titulo::before, & .item-fatores-mais > summary::before { color: var(--text-muted); }
+  & .item-gaveta-titulo::before, &  > summary::before { color: var(--text-muted); }
   /* Busca vazia: texto solto e três atalhos, sem caixa dentro de caixa */
   & .status-vazio { border: 0; background: none; box-shadow: none; padding-inline: 0; }
   & .busca-vazia { padding: 20px 0 0; border: 0; border-top: 1px solid var(--fio); border-radius: 0; background: none; }
@@ -40992,9 +40992,9 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   & table.tabela-comparar .parceiros-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   & table.tabela-comparar .parceiro-chip { flex: none; width: auto; }
   /* Uma seta só para abrir texto. */
-  & .item-gaveta-titulo::before, & .item-fatores-mais > summary::before { content: none; }
-  & .item-gaveta-titulo::after, & .item-fatores-mais > summary::after { content: ""; flex: none; width: 6px; height: 6px; border: solid var(--text-muted); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
-  & [open] > .item-gaveta-titulo::after, & .item-fatores-mais[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+  & .item-gaveta-titulo::before, &  > summary::before { content: none; }
+  & .item-gaveta-titulo::after, &  > summary::after { content: ""; flex: none; width: 6px; height: 6px; border: solid var(--text-muted); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+  & [open] > .item-gaveta-titulo::after, & [open] > summary::after { transform: translateY(1px) rotate(-135deg); }
   & .tabela-itens .checkbox-comparar { border-radius: 4px; }
   /* Alvo de toque de 24 px ou mais. */
   & :is(.cartao-item, .tabela-itens, .tabela-top20, main) .selo-dado-botao.selo-dado-botao.selo-dado-botao { min-height: 24px; }
@@ -41360,5 +41360,52 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
     & .catalogo-abas { gap: 6px 5px; align-items: center; }
     & .catalogo-abas > .abas-categoria-grupo { display: contents; }
     & .catalogo-abas > .home-catalogo-atalho { margin-left: auto; }
+  }
+}
+
+/* 82. Acabamento de toque e alinhamento (rodada de 01/01, com a skill de interface):
+   botão que responde ao apertar, alvo de dedo maior e colunas que não andam. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  /* `scale`, e não `transform`: soma com o degrau dos botões em vez de trocar. */
+  & :is(.conta-link-entrar, .botao-spotlight-gatilho, .barra-acao-pill, .caixas-aba, .caixas-ord-btn, .chip-filtro, .copiar-preco, .parceiro-compra-link, .encomenda-steam, .guia-calc-link, .guia-loja-link, .comparar-loja-link, .conta-insp-copiar) {
+    transition-property: color, background-color, border-color, scale;
+    transition-duration: .15s;
+  }
+  & :is(.conta-link-entrar, .botao-spotlight-gatilho, .barra-acao-pill, .caixas-aba, .caixas-ord-btn, .chip-filtro, .copiar-preco, .parceiro-compra-link, .encomenda-steam, .guia-calc-link, .guia-loja-link, .comparar-loja-link, .conta-insp-copiar):active { scale: .97; }
+  /* Preço e nota em coluna: algarismos da mesma largura. */
+  & :is(.nota-numero, .num, .home-mov-preco, .mercado-item-preco, .item-veja-preco, .cartao-item-nota-numero, .linha-container-preco, .guia-item-loja-preco) { font-variant-numeric: tabular-nums; }
+  & .faq-item .secao-titulo { text-wrap: balance; }
+  /* O traço do nome colava na arma e na skin. */
+  & .comparar-nome .titulo-pipe { margin-left: .28em; }
+  & :is(.nota-parceiros-inline, .guia-aviso-afiliado, .guia-aviso-afiliado p) { max-width: none; }
+  & .saude-ciclos-legenda { justify-content: flex-start; }
+  & .saude-ciclos-legenda > li { display: inline-flex; align-items: center; }
+  /* O preço de dois dígitos empurrava o botão da Steam para fora da coluna. */
+  & .celula-encomenda .copiar-preco { min-width: 152px; }
+  & .skins-coleta-nome .titulo-desgaste { display: block; margin: 1px 0 0; color: inherit; font-size: var(--fs-xs); font-weight: 400; }
+  @media (prefers-reduced-motion: reduce) {
+    & :is(a, button):active { scale: none; }
+  }
+  @media screen and (min-width: 641px) {
+    & .guia-item-metricas .guia-loja-link { margin-right: 8px; }
+  }
+  @media screen and (max-width: 640px) {
+    /* Os botões de cada linha começavam num lugar diferente, conforme o preço. */
+    & .guia-meta-barra { justify-content: flex-start; gap: 0 20px; }
+    & .guia-meta-barra > * { margin: 0; }
+    & .guia-meta-barra > .guias-atualizacao { flex: 0 0 100%; }
+    & .linha-regras summary { min-height: 44px; align-items: center; }
+    & .guia-item-metricas { justify-content: flex-end; }
+    & .guia-item-metricas > .guia-item-desconto-bloco { margin-right: auto; }
+    & :is(.guia-calc-link, .guia-loja-link) { min-height: 40px; }
+    & .item-fatores-mais > summary { min-height: 40px; }
+    & :is(.comparar-remover-item, .comparar-loja-nome, .comparar-loja-simular, .comparar-loja-preco, .cartao-item-desconto-loja, .card-label-termo) { position: relative; }
+    & :is(.comparar-remover-item, .comparar-loja-nome, .comparar-loja-simular, .comparar-loja-preco, .cartao-item-desconto-loja, .card-label-termo)::after { content: ""; position: absolute; inset: -8px -2px; }
+    & .avaliar-input { text-overflow: ellipsis; }
+  }
+  @media screen and (max-width: 379px) {
+    & .guia-item-metricas { column-gap: 6px; }
+    & :is(.guia-calc-link, .guia-loja-link) { padding-inline: 7px; }
+    & .guia-loja-link > svg { display: none; }
   }
 }

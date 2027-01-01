@@ -653,6 +653,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   esperar", com o típico de 30 dias, se estiver acima do de hoje. `False` ali inclui o que
   não sabemos: não escreva "não cai mais". Fontes em
   `plans/pending/venda-item-de-drop.md`.
+- **Acabamento de toque (01/01, pedido do usuário: "polir tudo"; seção "82." do `style.css`,
+  `tests/test_acabamento_de_toque.py`).** Feito com a skill `make-interfaces-feel-better`. Nada de `transition: all`:
+  diga as propriedades. Botão novo entra na lista que encolhe ao apertar (`scale`, e não `transform`). No celular, alvo
+  de toque de 40 px. Botões de uma lista começam sempre na mesma coluna, qualquer que seja o preço.
 - **Venda sugerida com dois valores (01/01, pedido do usuário: "é o mesmo valor do último preço, pô";
   `encomenda._para_esperar_mais`, `tests/test_venda_sugerida.py`).** Quando a sugestão é o próprio preço de hoje, ela
   diz "Para vender logo" e vem um segundo, 5% acima, em "Se preferir esperar". Medido (`manutencao-vm` ->

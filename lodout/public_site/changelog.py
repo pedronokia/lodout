@@ -14,10 +14,12 @@ ENTRADAS = [
         "itens": [
             "Itens raros que nunca apareciam na coleta de preços deram lugar a skins baratas que vendem bastante todo dia. A conta da nota não mudou.",
             "Conta: a venda sugerida agora mostra dois valores: um para vender logo e outro, um pouco maior, para quem prefere esperar.",
+            "Acabamento em todo o site: botões que respondem ao apertar, links mais fáceis de tocar no celular e colunas alinhadas.",
         ],
         "itens_en": [
             "Rare items that never showed up in our price updates made room for cheap skins that sell a lot every day. The score works the same way.",
             "Account: the suggested sale now shows two prices: one to sell soon and another, slightly higher, if you would rather wait.",
+            "Finishing touches across the site: buttons that respond when pressed, links that are easier to tap on phones and aligned columns.",
         ],
     },
     {
