@@ -107,7 +107,7 @@ on:
       acao:
         description: "O que fazer"
         type: choice
-        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, exportar-listagens, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda, simular-segunda-fonte, simular-drop, simular-mais-notas, medir-nota-completa, provas-coleta, provas-ranking, exportar-previa, itens-que-faltam]
+        options: [estado, memoria, fechar-antigravity, inventario, itens-ocultos, diagnostico-risco, reaplicar-expansao, pontos-podres, ponto-butterfly, memoria-worker, memoria-leve, backtest-equivalencia, limpar-pontos-podres, saude, chave-deploy, logs, aliviar, religar, swap, skinstrack-comparar, skinstrack-estado, csmarket-comparar, csmarket-estado, csmarket-disponivel, csmarket-investigar, simular-atraso, medir-nota, simular-nota-estavel, simular-reserva-item, simular-fila-externa, exportar-listagens, notas-diario, simular-mercado, catalogo-sem-ficha, vendas-dia-teste, medicao-nota-teste, csmarket-conta, simular-top-estavel, visitas, simular-encomenda, simular-segunda-fonte, simular-drop, simular-mais-notas, medir-nota-completa, provas-coleta, provas-ranking, exportar-previa, itens-que-faltam, medir-baratos]
         required: true
 
 permissions:
@@ -125,13 +125,15 @@ jobs:
       # Só na simulação: o código do branch vai para uma pasta temporária do
       # container; a pasta da VM e o worker não mudam.
       - uses: actions/checkout@v4
-        if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado' || inputs.acao == 'catalogo-sem-ficha' || inputs.acao == 'vendas-dia-teste' || inputs.acao == 'medicao-nota-teste' || inputs.acao == 'simular-encomenda' || inputs.acao == 'simular-segunda-fonte' || inputs.acao == 'simular-drop' || inputs.acao == 'simular-mais-notas' || inputs.acao == 'medir-nota-completa' || inputs.acao == 'provas-coleta' || inputs.acao == 'provas-ranking' || inputs.acao == 'exportar-previa' || inputs.acao == 'itens-que-faltam'
+        if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado' || inputs.acao == 'catalogo-sem-ficha' || inputs.acao == 'vendas-dia-teste' || inputs.acao == 'medicao-nota-teste' || inputs.acao == 'simular-encomenda' || inputs.acao == 'simular-segunda-fonte' || inputs.acao == 'simular-drop' || inputs.acao == 'simular-mais-notas' || inputs.acao == 'medir-nota-completa' || inputs.acao == 'provas-coleta' || inputs.acao == 'provas-ranking' || inputs.acao == 'exportar-previa' || inputs.acao == 'itens-que-faltam' || inputs.acao == 'medir-baratos'
       - if: inputs.acao == 'medir-nota-completa'
         run: echo "SIM_B64=$(base64 -w0 scripts/medir_nota_completa.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'exportar-previa'
         run: echo "SIM_B64=$(base64 -w0 scripts/exportar_previa.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'provas-ranking'
         run: echo "SIM_B64=$(base64 -w0 scripts/provas_ranking.py)" >> "$GITHUB_ENV"
+      - if: inputs.acao == 'medir-baratos'
+        run: echo "SIM_B64=$(base64 -w0 scripts/medir_baratos.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'itens-que-faltam'
         run: echo "SIM_B64=$(base64 -w0 scripts/itens_que_faltam.py)" >> "$GITHUB_ENV"
       - if: inputs.acao == 'provas-coleta'
@@ -212,7 +214,7 @@ jobs:
               printf '%s' "$SIM_B64" | base64 -d | sudo docker exec -i -u lodout "$W" nice -n 19 python -
               exit 0
             fi
-            if [ "$ACAO" = "provas-ranking" ] || [ "$ACAO" = "itens-que-faltam" ] || [ "$ACAO" = "exportar-previa" ]; then
+            if [ "$ACAO" = "provas-ranking" ] || [ "$ACAO" = "itens-que-faltam" ] || [ "$ACAO" = "medir-baratos" ] || [ "$ACAO" = "exportar-previa" ]; then
               W=$(sudo docker ps --format '{{.Names}}' | grep -E 'worker' | head -1)
               printf '%s' "$SIM_B64" | base64 -d | sudo docker exec -i -u lodout "$W" nice -n 19 python -
               exit 0
