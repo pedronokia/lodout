@@ -863,6 +863,8 @@ TEXTOS = {
     'Enviar uma skin': 'Send a skin',
     'Presentear o criador com uma skin via troca na Steam': 'Gift the creator a skin via Steam trade offer',
     'Doação': 'Donate',
+    'Redes sociais': 'Social media',
+    'Instagram do Lodout (abre em outra aba)': 'Instagram: Lodout (opens in a new tab)',
     'Feito por': 'Made by',
     'Guias': 'Guides',
     'Guias do mercado': 'Market guides',

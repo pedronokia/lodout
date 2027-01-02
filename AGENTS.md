@@ -2354,8 +2354,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Todas as caixas têm as mesmas peças, lugares e cores (a de referência é a 3D de `gerar_icone_caixa.py`; alça e
   fechos no mesmo aço, `#4E5158`): mudou uma, mude as outras. No rodapé, só a escrita, toda no mesmo cinza, com o "do"
   vazado numa placa (`nome-rodape.svg`): com a caixa no meio ou em amarelo transparente ele não gostou
-  (o modelo é o rodapé da Steam). Redes sociais: virão ali embaixo, no mesmo cinza e clicáveis, em aba nova (Instagram, grupo
-  da Steam e TikTok), quando ele mandar os endereços; a
+  (o modelo é o rodapé da Steam). Redes sociais (`.rodape-redes`): no mesmo cinza, clicáveis e em aba nova. Instagram é `lodoutt`, com
+  dois "t"; faltam o grupo da Steam e o TikTok, quando ele mandar os endereços; a
   imagem 3D virada ficava "meio borrada", e o nome em 3D é visto reto, senão as letras parecem tombar).
   Imagem de compartilhar: o nome em 3D (`gerar_nome_3d.py`), amarelo, com o infinito em preto numa caixa no meio, da altura das letras
   (ideia dele). "t" simples, sem o ponto dourado ("rouba a cena": não voltar). Letra de bloco em maiúsculas: recusada ("muito feia"). Aba: caixa de frente,

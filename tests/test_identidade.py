@@ -136,3 +136,11 @@ def test_rodape_compacto(client):
     assert 'href="/novidades"' in client.get("/changelog").data.decode("utf-8")
     css = (Path(__file__).resolve().parents[1] / "lodout/public_site/static/style.css").read_text(encoding="utf-8")
     assert ".rodape-legal {" in css and "font-size: var(--fs-2xs);" in css.split(".rodape-legal {", 1)[1].split("}", 1)[0]
+
+
+def test_instagram_no_rodape_abre_em_outra_aba(client):
+    """02/01/2027 (pedido do usuário): "lodout com 2T no final", clicável."""
+    html = client.get("/sobre").get_data(as_text=True)
+    redes = html.split('class="rodape-redes"', 1)[1].split("</ul>", 1)[0]
+    assert 'href="https://www.instagram.com/lodoutt/" target="_blank" rel="noopener"' in redes
+    assert "Instagram do Lodout (abre em outra aba)" in redes

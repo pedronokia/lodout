@@ -41721,6 +41721,11 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
   & .logo-caixa { display: block; width: 48px; height: 36px; max-width: none; }
   & footer.rodape .rodape-nome { display: block; width: 124px; height: 38px; max-width: none; margin: 0 0 14px; opacity: .8; }
+  /* Alvo de toque de 40 px com o desenho alinhado à borda do texto. */
+  & footer.rodape .rodape-redes { display: flex; gap: 6px; margin: 8px 0 0 -9px; padding: 0; list-style: none; }
+  & footer.rodape .rodape-redes a { display: grid; place-items: center; width: 40px; height: 40px; color: #A3A8B5; opacity: .8; transition-property: color, opacity; transition-duration: .15s; }
+  & footer.rodape .rodape-redes a:is(:hover, :focus-visible) { color: var(--text-bright); opacity: 1; }
+  & footer.rodape .rodape-redes svg { display: block; }
 }
 
 /* 92. Caixa do dia (02/01/2027, ideia do usuário). */

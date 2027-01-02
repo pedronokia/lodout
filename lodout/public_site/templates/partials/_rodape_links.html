@@ -42,6 +42,13 @@
   {% elif moeda_escolhida != 'BRL' and moeda_opcoes|length > 1 %}
   <p class="rodape-moeda-nota">{{ t('Nesta página os valores ficam em reais.') }}</p>
   {% endif %}
+  {#- Redes sociais (02/01/2027, pedido do usuário): clicáveis, em aba nova.
+      Rede nova: mais um <li>, no mesmo cinza. -#}
+  <ul class="rodape-redes" aria-label="{{ t('Redes sociais') }}">
+    <li><a href="https://www.instagram.com/lodoutt/" target="_blank" rel="noopener" title="Instagram" aria-label="{{ t('Instagram do Lodout (abre em outra aba)') }}">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.8"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+    </a></li>
+  </ul>
 </div>
 <nav class="rodape-nav" aria-label="{{ t('Navegação do site') }}">
   {#- Rodapé compacto (11/12, pedido do usuário): Início e Status já estão
