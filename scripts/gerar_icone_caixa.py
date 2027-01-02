@@ -5,15 +5,15 @@ Uso: python scripts/gerar_icone_caixa.py   (precisa de numpy e Pillow)
 30/12/2026, pedido do usuário: o risco amarelo do "t" lembrou o amarelo da
 caixa do jogo, e o ícone virou uma caixa. O desenho é nosso (nenhuma arte da
 Valve): formas simples descritas por distância, com luz, sombra e reflexo
-calculados por traçado de raios. Três versões, porque detalhe pequeno vira
-borrão: "app" (nervuras, fechos e alça) e uma por tamanho de aba (16, 24, 32
-e 48 px), com cada borda em cima de um pixel inteiro e o símbolo bem grosso.
-Desde 31/12 (pedido do usuário: "meio magra e meio pro lado", "apagada", "uma
+calculados por traçado de raios. Na aba (16, 24, 32 e 48 px) ela é
+desenhada ponto a ponto (`aba`), de quina e sem o símbolo.
+No app, desde 31/12 (pedido do usuário: "meio magra e meio pro lado", "apagada", "uma
 imagem virada de frente", "a qualidade melhor possível") a caixa é larga, de
 frente e num amarelo mais vivo; o que a faz parecer caixa é a câmera um pouco
 acima, que mostra o tampo, a fresta escura, os fechos e as nervuras. Ocupa o
 quadrado inteiro, sem fundo (só o iPhone tem). Gera `favicon-16/24/32/48.png`,
-`favicon.ico`, `icon-180/192/512.png` e `apple-touch-icon.png`.
+`favicon.ico`, `icon-180/192/512.png`, `apple-touch-icon.png` e, para o topo do
+site, `logo-caixa-42/84/126.webp`.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from pathlib import Path
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 RAIZ = Path(__file__).resolve().parent.parent
 STATIC = RAIZ / "lodout" / "public_site" / "static"
@@ -38,33 +38,14 @@ marca, _linear = relevo.marca, relevo._linear
 # Meia largura, meia altura, altura e meia largura da fresta, profundidade,
 # sobra da tampa e inclinação da câmera.
 INCL = .40
-APP = dict(larg=1.18, alt=.86, corte=.52, vao=.024, d=.92, beira=.05, app=True)
+APP = dict(larg=1.18, alt=.86, corte=.52, vao=.024, d=.92, beira=.05, giro=0.,
+           tam=1.35, gordo=.020)
+# No topo do site (02/01/2027, escolha do usuário): um pouco virada e mais baixa,
+# com o símbolo maior, para ele ser lido em 36 px.
+TOPO = dict(APP, larg=1.2, alt=.80, corte=.48, giro=-.36, tam=1.42, gordo=.026)
 
 
-def _na_grade(lado, tampo, tampa, fresta, simbolo, gordo, dx=0., dy=0.):
-    """A caixa da aba com cada borda em cima de um pixel inteiro: é o que a
-    deixa nítida. As medidas são em pixels; sem perspectiva, para as laterais
-    ficarem retas. O corpo tem a largura da tampa (31/12, pedido do usuário:
-    "mais gordinha"); só o tampo afina para trás."""
-    px = 2.46 / lado
-    c, s = np.cos(INCL), np.sin(INCL)
-    corpo = lado - tampo - tampa - fresta
-    d = tampo * px / (2 * s)
-    alto = [tampa * px / c, fresta * px / c, corpo * px / c]
-    alt = sum(alto) / 2
-    return dict(larg=1.23, alt=alt, corte=alt - alto[0] - alto[1] / 2, vao=alto[1] / 2,
-                d=d, beira=0., app=False, px=px, afina=lado / 16 * px / 1.23, topo=alt * c + d * s,
-                simbolo=simbolo * px, gordo=gordo, dx=dx * px, dy=dy * px / c)
-
-
-# 32 e 48 são o 16 vezes 2 e 3: a barra de favoritos encolhe o de 32 para 16, e
-# assim as bordas seguem inteiras. O símbolo fica no centro exato, com um pixel
-# do 16 de sobra dos quatro lados.
-VERSOES = {"app": APP,
-           16: _na_grade(16, 2, 2, 1, 12.5, .07),
-           24: _na_grade(24, 3, 3, 1, 18.75, .07, 0., .5),
-           32: _na_grade(32, 4, 4, 2, 25, .07),
-           48: _na_grade(48, 6, 6, 3, 37.5, .07)}
+VERSOES = {"app": APP, "topo": TOPO}
 AMARELO, VAO, ACO, PRETO = "#F9AC0D", "#15120A", "#54575E", "#0B0C0F"
 
 # Distância até o traço do monograma, numa grade, para ler rápido.
@@ -104,33 +85,26 @@ def _cena(ponto, versao):
     ax = np.abs(x)
     m = VERSOES[versao]
     larg, alt, corte, vao, d, beira = (m[k] for k in ("larg", "alt", "corte", "vao", "d", "beira"))
-    canto, topo = (.05, .07) if m["app"] else (.008, .012)
-    # Na aba, sem perspectiva, a tampa afina para trás: é o que a faz parecer 3D.
-    xt = x if m["app"] else x * (1 + m["afina"] * np.clip((d + beira - z) / (2 * d), 0, 1))
     pintura = np.minimum(
-        _bloco(x, y, z, (0, (corte - vao - alt) / 2, 0), (larg, (alt + corte - vao) / 2, d), canto),
-        _bloco(xt, y, z, (0, (corte + vao + alt) / 2, 0),
-               (larg + beira, (alt - corte - vao) / 2, d + beira), topo))
-    fresta = _bloco(x, y, z, (0, corte, 0), (larg - (.05 if m["app"] else .005), .16, d - .05), .02)
+        _bloco(x, y, z, (0, (corte - vao - alt) / 2, 0), (larg, (alt + corte - vao) / 2, d), .05),
+        _bloco(x, y, z, (0, (corte + vao + alt) / 2, 0),
+               (larg + beira, (alt - corte - vao) / 2, d + beira), .07))
+    fresta = _bloco(x, y, z, (0, corte, 0), (larg - .05, .16, d - .05), .02)
     meio, pe = (corte - alt) / 2, (alt + corte) / 2 - .05
-    if m["app"]:
-        for c, e in ((.90 * larg, .085), (.655 * larg, .07)):
-            pintura = np.minimum(pintura, _bloco(ax, y, z, (c, meio, d), (e, pe, .055), .03))
-        pintura = np.minimum(pintura, _bloco(ax, y, np.abs(z), (larg, meio, d - .12),
-                                             (.055, pe, .075), .03))
-        for c in np.linspace(-.68, .68, 5) * d:
-            pintura = np.minimum(pintura, _bloco(x, y, z, (0, alt, c),
-                                                 (larg - .06, .035, d * .115), .03))
-        aco = np.minimum(_bloco(ax, y, z, (.655 * larg, corte + .10, d + .06), (.105, .075, .05), .02),
-                         _bloco(ax, y, z, (.655 * larg, corte - .05, d + .075), (.075, .115, .045), .02))
-        alca = np.maximum(_bloco(x, y, z, (larg, -.06, 0), (.045, .17, .24), .03),
-                          -_bloco(x, y, z, (larg + .06, -.06, 0), (.05, .11, .18), .02))
-        barra = _bloco(x, y, z, (larg + .045, -.01, 0), (.03, .035, .19), .025)
-        aco = np.minimum(aco, np.minimum(alca, barra))
-        tam, cx, cy, rel, gordo = 1.35, 0, meio, .055, .020
-    else:
-        aco = np.full_like(x, 9)       # sem fechos: tão pequenos, pareciam olhos
-        tam, cx, cy, rel, gordo = m["simbolo"], m["dx"], (corte - vao - alt) / 2 + m["dy"], .03, m["gordo"]
+    for c, e in ((.90 * larg, .085), (.655 * larg, .07)):
+        pintura = np.minimum(pintura, _bloco(ax, y, z, (c, meio, d), (e, pe, .055), .03))
+    pintura = np.minimum(pintura, _bloco(ax, y, np.abs(z), (larg, meio, d - .12),
+                                         (.055, pe, .075), .03))
+    for c in np.linspace(-.68, .68, 5) * d:
+        pintura = np.minimum(pintura, _bloco(x, y, z, (0, alt, c),
+                                             (larg - .06, .035, d * .115), .03))
+    aco = np.minimum(_bloco(ax, y, z, (.655 * larg, corte + .10, d + .06), (.105, .075, .05), .02),
+                     _bloco(ax, y, z, (.655 * larg, corte - .05, d + .075), (.075, .115, .045), .02))
+    alca = np.maximum(_bloco(x, y, z, (larg, -.06, 0), (.045, .17, .24), .03),
+                      -_bloco(x, y, z, (larg + .06, -.06, 0), (.05, .11, .18), .02))
+    barra = _bloco(x, y, z, (larg + .045, -.01, 0), (.03, .035, .19), .025)
+    aco = np.minimum(aco, np.minimum(alca, barra))
+    tam, cx, cy, rel, gordo = m["tam"], 0, meio, .055, m["gordo"]
     s, r = _simbolo(x - cx, y - cy, tam) - gordo + .045, .03
     w = np.abs(z - d) - rel + r
     simbolo = (np.sqrt(np.maximum(s, 0) ** 2 + np.maximum(w, 0) ** 2)
@@ -151,21 +125,18 @@ def _estudio(x, y):
 def _faixa(args):
     """Um pedaço da imagem: cor linear e se o raio acertou a caixa."""
     de, ate, n, versao, zoom, ox, oy = args
-    app = VERSOES[versao]["app"]
     j, i = np.mgrid[de:ate, 0:n].astype(np.float32)
     px = (((i + .5) / n - .5) * zoom + ox).ravel()
     py = ((.5 - (j + .5) / n) * zoom + oy).ravel()
-    frente = -np.array([0, np.sin(INCL), np.cos(INCL)])      # de frente, um pouco de cima
-    direita = np.array([1., 0, 0])
+    giro = VERSOES[versao].get("giro", 0.)
+    frente = -np.array([np.sin(giro) * np.cos(INCL), np.sin(INCL),      # um pouco de cima
+                        np.cos(giro) * np.cos(INCL)])
+    direita = np.array([np.cos(giro), 0, -np.sin(giro)])
     cima = np.cross(direita, frente)
     plano = direita[:, None] * px + cima[:, None] * py
-    if app:
-        olho = np.repeat(-frente[:, None] * 9, px.size, 1)
-        raio = frente[:, None] * 9 + plano
-        raio /= np.linalg.norm(raio, axis=0)
-    else:                                                    # sem perspectiva
-        olho = plano - frente[:, None] * 9
-        raio = np.repeat(frente[:, None], px.size, 1)
+    olho = np.repeat(-frente[:, None] * 9, px.size, 1)
+    raio = frente[:, None] * 9 + plano
+    raio /= np.linalg.norm(raio, axis=0)
     t, acertou, vivo = np.full(px.size, 7.), np.zeros(px.size, bool), np.arange(px.size)
     for _ in range(110):
         d = _cena(olho[:, vivo] + raio[:, vivo] * t[vivo], versao).min(0)
@@ -204,8 +175,6 @@ def _faixa(args):
         kd, ks, km = (np.array(k)[qual][:, None] for k in (
             (1, .8, .35, .7), (.05, .01, 0, .032), (.16, 0, .95, 0)))
         c = tinta * (difusa * kd + reflexo * km) + reflexo * (ks + fresnel)
-        if not app:          # ferragens e símbolo quase lisos: leem melhor
-            c = np.where((qual >= 2)[:, None], _linear("#0C0D10") + reflexo * .012, c)
         cor[h] = c
     return np.dstack([cor.reshape(ate - de, n, 3), acertou.reshape(ate - de, n)])
 
@@ -220,24 +189,54 @@ def _render(fila, n, versao, zoom, ox=0., oy=0.):
 
 def caixa(fila, lado: int, versao="app", folga: float = 0.) -> Image.Image:
     """A caixa recortada, no maior tamanho que cabe em `lado` x `lado`."""
-    if versao == "app":
-        y, x = np.where(_render(fila, 384, versao, 3.0)[..., 3] > 0)
-        em = lambda q: ((q + .5) / 384 - .5) * 3.0
-        x0, x1, y0, y1 = em(x.min() - .5), em(x.max() + .5), em(y.min() - .5), em(y.max() + .5)
-        zoom, ox, oy = max(x1 - x0, y1 - y0) / (1 - 2 * folga), (x0 + x1) / 2, -(y0 + y1) / 2
-        vezes = max(3, 1024 // lado)
-    else:
-        zoom, ox, oy, vezes = 2.46, 0., VERSOES[versao]["topo"] - 1.23, max(16, 768 // lado)
+    alcance = 4.2 if VERSOES[versao]["giro"] else 3.0
+    y, x = np.where(_render(fila, 384, versao, alcance)[..., 3] > 0)
+    em = lambda q: ((q + .5) / 384 - .5) * alcance
+    x0, x1, y0, y1 = em(x.min() - .5), em(x.max() + .5), em(y.min() - .5), em(y.max() + .5)
+    zoom, ox, oy = max(x1 - x0, y1 - y0) / (1 - 2 * folga), (x0 + x1) / 2, -(y0 + y1) / 2
+    vezes = max(3, 1024 // lado)
     a = _render(fila, lado * vezes, versao, zoom, ox, oy)
     b = a.reshape(lado, vezes, lado, vezes, 4).mean((1, 3))
     c = np.clip(b[..., :3] / np.maximum(b[..., 3:], 1e-4), 0, 1) ** (1 / 2.2)
     return Image.fromarray((np.dstack([c, b[..., 3:]]) * 255).round().astype(np.uint8), "RGBA")
 
 
+def aba(lado: int) -> Image.Image:
+    """O ícone da aba (02/01/2027, pedido do usuário: "não consigo identificar que
+    é uma caixa"). Em 16 pontos o "do" tomava o lugar do que faz parecer caixa;
+    agora são a lateral na sombra, a tampa clara, a fresta e os dois fechos. As
+    medidas são numa grade de 16 e caem sempre num pixel inteiro."""
+    v = 8                                                    # só suaviza as diagonais
+    em = lambda p: round(p * lado / 16) * v
+    img = Image.new("RGBA", (lado * v, lado * v))
+    tinta = ImageDraw.Draw(img)
+
+    def forma(cor, *pontos):
+        mascara = Image.new("L", img.size)
+        ImageDraw.Draw(mascara).polygon([(em(x), em(y)) for x, y in pontos], 255)
+        img.paste(cor, (0, 0), mascara)
+
+    def bloco(cor, x, y, w, h):
+        tinta.rectangle((em(x), em(y), em(x + w) - 1, em(y + h) - 1), fill=cor)
+
+    forma("#B87C0A", (0, 1), (4, 5), (4, 16), (0, 12))        # lateral, na sombra
+    forma("#1D1606", (0, 4), (4, 8), (4, 9), (0, 5))          # fresta na lateral
+    forma("#FFE584", (0, 1), (12, 1), (16, 5), (4, 5))        # tampo
+    bloco("#FFCB3D", 4, 5, 12, 3)                             # tampa
+    bloco("#1D1606", 4, 8, 12, 1)                             # fresta
+    bloco("#F8B91B", 4, 9, 12, 7)                             # corpo
+    for x in (4, 10, 15):
+        bloco("#DB9A10", x, 9, 1, 7)                          # nervuras
+    for x in (6, 12):
+        bloco("#17181C", x, 7, 2, 4)                          # fechos
+    return img.resize((lado, lado), Image.Resampling.BOX)
+
+
 def main() -> None:
+    abas = {n: aba(n) for n in (16, 24, 32, 48)}
     with ProcessPoolExecutor() as fila:
-        abas = {n: caixa(fila, n, n) for n in (16, 24, 32, 48)}
         app = {n: caixa(fila, n) for n in (180, 192, 512)}
+        topo = {n: caixa(fila, n, "topo") for n in (42, 84, 126)}
         iphone = caixa(fila, 720, folga=.02)
     for lado, img in abas.items():
         img.save(STATIC / f"favicon-{lado}.png", optimize=True)
@@ -245,18 +244,14 @@ def main() -> None:
                   sizes=[(n, n) for n in abas], append_images=[abas[16], abas[24], abas[32]])
     for lado, img in app.items():     # Android e computador: sem fundo
         img.save(STATIC / f"icon-{lado}.png", optimize=True)
+    for lado, img in topo.items():    # a marca do topo, em 1x, 2x e 3x
+        img.save(STATIC / f"logo-caixa-{lado}.webp", lossless=True, method=6)
     # O iPhone não aceita transparência (pinta de preto): fundo nosso, inteiro,
     # porque ele mesmo arredonda o canto.
     fundo = Image.new("RGBA", iphone.size, marca.FUNDO)
     fundo.alpha_composite(iphone)
     fundo.convert("RGB").resize((180, 180), Image.Resampling.LANCZOS).save(
         STATIC / "apple-touch-icon.png", optimize=True)
-    # O contorno do monograma para a caixa viva do rodapé (static/caixa3d.js).
-    passo = 3
-    campo = np.clip((_CAMPO[::passo, ::passo] + 25) / 40, 0, 1) * 255
-    Image.fromarray(campo.round().astype(np.uint8), "L").save(
-        STATIC / "caixa3d-simbolo.png", optimize=True)
-    print("medidas do monograma:", 100 + marca.D, 100 - marca.ASC)
     print("ícones da caixa gerados em", STATIC)
 
 

@@ -332,8 +332,8 @@ def test_svgs_dos_icones_sao_a_marca_oficial():
     assert 'viewBox="0 0 512 512"' in app
     assert '<rect width="512" height="512" fill="#0A0A0C"/>' in app
     assert "<rect" not in simbolo               # símbolo sem fundo
-    assert 'viewBox="-1 -45 537 146"' in partial
-    assert 'fill="#F0B90B"' in partial          # corte diagonal dourado no "t" (Opção 2)
+    # 02/01/2027 (pedido do usuário): o amarelo é do "do" ligado, e não de um ponto no "t".
+    assert partial.count("#F0B90B") == 2 and partial.count("#FFFFFF") == 2
 
     scripts = Path(__file__).resolve().parents[1] / "scripts"
     gerador = (scripts / "gerar_assets_marca.py").read_text(encoding="utf-8")
@@ -341,11 +341,11 @@ def test_svgs_dos_icones_sao_a_marca_oficial():
     # 30/12 (pedido do usuário): a logo em alto-relevo e o ícone (a caixa)
     # saem de geradores próprios, com o MESMO desenho (medidas da marca).
     relevo = (scripts / "gerar_icone_relevo.py").read_text(encoding="utf-8")
-    for trecho in ("marca._corrente", "marca.ASC", "logo-relevo-"):
+    for trecho in ("marca._corrente", "marca.ASC"):
         assert trecho in relevo
     caixa = (scripts / "gerar_icone_caixa.py").read_text(encoding="utf-8")
     for trecho in ("relevo._partes", "favicon-", "favicon.ico",
-                   "apple-touch-icon", "icon-{lado}"):
+                   "apple-touch-icon", "icon-{lado}", "logo-caixa-"):
         assert trecho in caixa
     fonte_svg = (scripts / "gerar_marca_svg.py").read_text(encoding="utf-8")
     for saida in ("_logo_svg.html", "favicon.svg", "logo-escura-app.svg", "logo-L.svg"):

@@ -40813,31 +40813,14 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
 /* 62. Logo em alto-relevo no topo e no rodapé (30/12, pedido do usuário). Um
    pouco maior que a chapada (21 e 18 px), para o relevo aparecer. */
 html body {
-  & .logo-relevo { display: block; width: auto; height: 26px; }
-  & footer.rodape .logo-relevo { height: 34px; }
   /* De 641 a 760 px o menu inteiro divide a linha com a conta. */
   @media screen and (max-width: 760px) {
-    & header.topo .logo-relevo { height: 19px; }
   }
   @media screen and (max-width: 640px) {
-    & header.topo .logo-relevo { height: 22px; }
   }
 }
 
-/* 63. A caixa viva (30/12, pedidos do usuário): no lugar da palavra "lodout",
-   no alto do rodapé, girando; segurando, cresce e gira em todos os ângulos.
-   O canvas é absoluto: crescer não empurra o texto (static/caixa3d.js). */
-html body footer.rodape .caixa3d { position: relative; display: block; width: 72px; height: 72px; margin: 0 0 14px -4px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-html body footer.rodape .caixa3d img { position: absolute; inset: 0; width: 72px; height: 72px; max-width: none; pointer-events: none; }
-html body footer.rodape .caixa3d canvas { position: absolute; left: -12px; bottom: -12px; width: 96px; height: 96px; max-width: none; opacity: 0; pointer-events: none; transition: width .22s ease-out, height .22s ease-out; }
-html body footer.rodape .caixa3d-viva img { visibility: hidden; }
-html body footer.rodape .caixa3d-viva canvas { opacity: 1; }
-html body footer.rodape .caixa3d-aberta { z-index: 30; }
-html body footer.rodape .caixa3d-aberta canvas { width: 200px; height: 200px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .6)); }
-html body footer.rodape .caixa3d-segura { cursor: grabbing; }
-@media (prefers-reduced-motion: reduce) {
-  html body footer.rodape .caixa3d canvas { transition: none; }
-}
+/* 63. Assinatura do rodapé (30/12). */
 /* Coração da Doação no mesmo relevo dos selos da conta: luz em cima, sombra
    embaixo e um risco de brilho. */
 /* Sem moldura (30/12, pedido do usuário: "ficou muito maior que a imagem"). */
@@ -40892,7 +40875,6 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_) .catalogo-cabecalho h1 { font-
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   /* 31/12 (pedido do usuário): a logo ganha do menu. Ela subiu para 18 px, com
      o metal mais claro, e o menu desceu para o cinza. */
-  & header.topo .logo-relevo { height: 18px; }
   & header.topo .nav-principal > a:not([aria-current="page"], :hover, :focus-visible) { color: var(--text-muted); }
   /* Menu em 12 px, 1 a menos (31/12, pedido do usuário). */
   & header.topo .nav-principal > a { font-size: var(--fs-2xs); }
@@ -41730,5 +41712,18 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
   @media screen and (max-width: 379px) {
     & .conta-hero .subnav-conta a { font-size: var(--fs-md); }
     & .conta-acao-topo { padding-inline: 10px; }
+  }
+}
+
+/* 91. A marca (02/01/2027, escolha do usuário): a caixa no topo e o nome escrito
+   no rodapé. */
+html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & .logo-caixa { display: block; width: 42px; height: 42px; max-width: none; }
+  & footer.rodape .rodape-nome { display: block; margin: 0 0 16px; line-height: 0; }
+  & footer.rodape .rodape-nome svg { display: block; width: auto; height: 36px; }
+  & footer.rodape .rodape-nome [fill="#FFFFFF"] { fill: var(--text-bright); }
+  & footer.rodape .rodape-nome [stroke="#FFFFFF"] { stroke: var(--text-bright); }
+  @media screen and (max-width: 640px) {
+    & .logo-caixa { width: 36px; height: 36px; }
   }
 }

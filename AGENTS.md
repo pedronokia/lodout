@@ -2343,6 +2343,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Acerte os registros A dos dois domínios, com o www. O `health-check` confere e avisa no Discord. A "Mudança de endereço" foi
   confirmada no Search Console em 02/01/2027: não cancelar, e manter o galaseca.com pago e desviando.
 
+- **Marca (02/01/2027, escolhas do usuário; seção "91." do `style.css`, `tests/test_marca.py`).** Vale sobre o bullet
+  "Ícone = caixa em 3D" de 30/12. Topo: só a caixa, um pouco virada (`logo-caixa-*.webp`, 42 px; 36 no celular).
+  Rodapé: a palavra em minúsculas, mais grossa, com o "do" ligado em amarelo; "t" simples, sem o ponto dourado ("rouba a
+  cena": não voltar). Letra de bloco em maiúsculas: recusada ("muito feia"). Aba: caixa de quina, desenhada ponto a ponto e
+  SEM o "do" (`gerar_icone_caixa.aba`): com ele, em 16 px, não se reconhecia a caixa. App e iPhone seguem de frente, com
+  o "do". A caixa que girava no rodapé e a palavra em metal saíram do código (estão no histórico do Git).
 - **Alto da conta (02/01/2027, pedido do usuário; seção "90." do `style.css`).** Título "Conta" (o maior texto da
   página), abas só com a palavra em maiúsculas (ícones ali "parecem feitos por IA": não recolocar). Saíram: "seus itens,
   quanto valem", "Inventário lido há N h", a contagem dos que saíram, a "Ref. global", "valem R$ X hoje" e os filtros

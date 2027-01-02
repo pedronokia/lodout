@@ -1,12 +1,7 @@
-"""Logo do topo e do rodapé em alto-relevo, em branco metalizado.
+"""Contorno exato do monograma "do", para quem desenha com relevo.
 
-Uso: python scripts/gerar_icone_relevo.py   (precisa de numpy e Pillow)
-
-30/12/2026, pedido do usuário: manter o DESENHO da logo (as medidas de
-`gerar_marca_svg.py`) e caprichar no acabamento. A altura sai da distância
-exata até o traço, sem filtro de imagem, e por isso o reflexo não tem
-degraus. Gera `logo-relevo-64/96.webp`. O ícone da aba e do app é a caixa de
-`gerar_icone_caixa.py`, que usa daqui o contorno do monograma.
+Não gera arquivo: `gerar_icone_caixa.py` usa daqui a distância até o traço. A
+palavra em metal do topo (30/12) saiu em 02/01/2027, quando a caixa tomou o lugar.
 """
 from __future__ import annotations
 
@@ -24,28 +19,11 @@ _spec = importlib.util.spec_from_file_location(
 marca = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(marca)
 
-# Branco metalizado (30/12, escolha do usuário; antes eram as cores Fade).
-PRATA = ((0, "#D3D7DF"), (.5, "#BFC4CE"), (1, "#D3D7DF"))
-CAIXA = "#E8AE28"      # o risco do "t", no amarelo da caixa do ícone
 MEIO = marca.S / 2
 
 
 def _linear(cor: str) -> np.ndarray:
     return (np.array([int(cor[i:i + 2], 16) for i in (1, 3, 5)]) / 255) ** 2.2
-
-
-def _borra(a: np.ndarray, s: float) -> np.ndarray:
-    """Desfoque gaussiano separável, com a borda repetida."""
-    r = max(1, int(3 * s))
-    k = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2)
-    k /= k.sum()
-    for eixo in (0, 1):
-        m = np.moveaxis(a, eixo, -1)
-        p = np.pad(m, [(0, 0)] * (m.ndim - 1) + [(r, r)], mode="edge")
-        n = p.shape[-1] + len(k) - 1
-        f = np.fft.irfft(np.fft.rfft(p, n) * np.fft.rfft(k, n), n)
-        a = np.moveaxis(f[..., 2 * r:2 * r + m.shape[-1]], -1, eixo)
-    return a
 
 
 def _partes(u: np.ndarray, v: np.ndarray):
@@ -89,114 +67,3 @@ def _partes(u: np.ndarray, v: np.ndarray):
     haste = np.minimum(np.minimum(u - (x1 - marca.S), x1 - u),
                        np.minimum(v - marca.ASC, cy - v))
     return [atras, haste, frente], nova, visivel
-
-
-def _caixa(v, centro, meia, s):
-    return 1 / (1 + np.exp((np.abs(v - centro) - meia) / s))
-
-
-def _reflexo(n: np.ndarray) -> np.ndarray:
-    """Estúdio: painel de luz em cima, faixas dos lados e rebote embaixo."""
-    x, y = 2 * n[..., 2] * n[..., 0], 2 * n[..., 2] * n[..., 1]
-    e = .36 + .34 * np.clip(-y, 0, 1) - .20 * np.clip(y, 0, 1)
-    e += 1.35 * _caixa(y, -.62, .19, .04) * _caixa(x, -.08, .74, .08)
-    e += 1.15 * _caixa(x, -.60, .15, .045) * _caixa(y, 0, .34, .10)
-    e += .45 * _caixa(x, .86, .06, .03) * _caixa(y, 0, .38, .10)
-    e += .55 * _caixa(y, .80, .07, .03) * _caixa(x, .12, .62, .08)
-    e -= .13 * _caixa(y, .30, .20, .08)
-    return np.clip(e, .04, None)
-
-
-def _relevo(d: np.ndarray, raio: float, base: np.ndarray, passo: float) -> np.ndarray:
-    """Pinta um tubo de metal: `d` é a distância até a borda."""
-    k = np.clip(d / raio, 0, 1)
-    h = _borra(raio * np.sqrt(np.clip(1 - (1 - k) ** 2, 0, 1)), 1.4)
-    gy, gx = np.gradient(h, passo)
-    n = np.dstack([-gx, -gy, np.ones_like(h)])
-    n /= np.linalg.norm(n, axis=2, keepdims=True)
-    e = _reflexo(n)[..., None]
-    borda = (1 - n[..., 2:3]) ** 3
-    return base * (e * 1.18 + .17 + borda * .12) + np.clip(e - .95, 0, None) * .95
-
-
-def palavra() -> Image.Image:
-    """A logo do topo: tudo no mesmo metal do ícone.
-
-    Mesmas medidas de `gerar_marca_svg._palavra`, em 6 px por unidade."""
-    k, alto, larg = 6, 100 - marca.ASC + 2, 537
-    v, u = np.mgrid[0:alto * k, 0:larg * k] / k + .5 / k
-    u, v = u - 1, v + marca.ASC - 1
-    s, raio, vao = marca.S, marca.R, marca.ESPACO
-
-    def ret(x0, y0, x1, y1):
-        return np.minimum(np.minimum(u - x0, x1 - u), np.minimum(v - y0, y1 - v))
-
-    x = 0.
-    letra_l = ret(x, marca.ASC, x + s, 100)
-    x += s + vao
-    letra_o = MEIO - np.abs(np.hypot(u - x - 50, v - 50) - raio)
-    x += 100 + vao
-    partes, nova, visivel = _partes(u - x, v)
-    p = np.clip((u - x) / (100 + marca.D), 0, 1)
-    x += 100 + marca.D + vao
-    cu = x + 50
-    curva = np.where(v < 50, np.abs(u - cu), np.hypot(u - cu, v - 50))
-    letra_u = np.maximum(np.minimum(MEIO - np.abs(curva - raio), v),
-                         ret(cu + 50 - s, 0, cu + 50, 100))
-    x += 100 + vao
-    tx, rt = x + s / 2, 28.
-    base_t = 100 - s / 2 - rt
-    canto = np.abs(np.hypot(u - tx - rt, v - base_t) - rt)
-    eixo = np.where(v < base_t, np.where(u < tx + rt, np.abs(u - tx), 99.),
-                    np.where(u < tx + rt, canto, np.abs(v - 100 + s / 2)))
-    letra_t = np.minimum(np.minimum(MEIO - eixo, v - marca.TOPO_T), tx + rt + 12 - u)
-    gx0, gx1 = x + s + 4, tx + rt + 12
-    gy1 = s * .92
-    corte = ((u - gx0) * gy1 - (gy1 - v) * 12) / np.hypot(gy1, 12)
-    gancho = np.minimum(np.minimum(corte, gx1 - u), np.minimum(v, gy1 - v))
-
-    pontos = [q for q, _ in PRATA]
-    cores = np.array([_linear(c) for _, c in PRATA])
-    prata = np.dstack([np.interp(p, pontos, cores[:, i]) for i in range(3)]) * 1.05 + .004
-    branco = np.ones((*u.shape, 3)) * _linear("#D3D7DF") * 1.05
-    ouro = np.ones((*u.shape, 3)) * _linear(CAIXA) * 1.35
-    # Pequena no topo, a logo precisa ganhar do texto do menu (31/12, pedido do
-    # usuário): o metal branco dobra de luz; o amarelo da caixa não muda.
-    luz = 2.1
-    masc = lambda d: np.clip(d * k + .5, 0, 1)
-    img, alfa = np.zeros((*u.shape, 3)), np.zeros(u.shape)
-
-    def poe(d, base, raio_, m=None, cima=None):
-        nonlocal img, alfa
-        m = masc(d) if m is None else m
-        cor = _relevo(d, raio_, base, 1 / k) * (1 if base is ouro else luz)
-        if cima is not None:
-            som = np.roll(_borra(cima, 1.8 * k), (int(.9 * k), int(.6 * k)), (0, 1))
-            cor *= 1 - .70 * np.clip(som * 1.25, 0, 1)[..., None]
-        img = img * (1 - m[..., None]) + cor * m[..., None]
-        alfa = np.maximum(alfa, m)
-
-    for d in (letra_l, letra_o, letra_u, letra_t):
-        poe(d, branco, MEIO * .97)
-    poe(gancho, ouro, gy1 / 2 * .8)
-    m_haste, m_nova = masc(partes[1]), masc(nova)
-    poe(partes[0], prata, MEIO * .97, cima=np.maximum(m_haste, m_nova))
-    poe(partes[1], prata, MEIO * .97, cima=m_nova)
-    poe(partes[2], prata, MEIO * .97, m=masc(partes[2]) * visivel)
-    img = img / np.maximum(alfa, 1e-3)[..., None]
-    img = np.where(img > .75, .75 + (1 - np.exp(-(img - .75) * 2.2)) * .25, np.clip(img, 0, None))
-    rgba = np.dstack([np.clip(img, 0, 1) ** (1 / 2.2), alfa]) * 255
-    return Image.fromarray(rgba.round().astype(np.uint8), "RGBA")
-
-
-def main() -> None:
-    logo = palavra()
-    for alto in (64, 96):
-        logo.resize((round(logo.width * alto / logo.height), alto),
-                    Image.Resampling.LANCZOS).save(
-            STATIC / f"logo-relevo-{alto}.webp", quality=92, method=6)
-    print("logo em relevo gerada em", STATIC)
-
-
-if __name__ == "__main__":
-    main()

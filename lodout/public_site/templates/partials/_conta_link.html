@@ -1,8 +1,7 @@
 {% from "partials/_icons.html" import icone %}
-{# Marca no topo (13/12; desde 14/12 a palavra "lodout" branca com
-   ligadura, aprovada pelo usuário): leva à página inicial, por isso o menu
+{# Marca no topo (desde 02/01/2027, a caixa): leva à página inicial, por isso o menu
    não tem mais "Início". #}
-<a class="logo logo-topo" href="{{ url_for('index') }}" aria-label="{{ t('Lodout — página inicial') }}"><span class="logo-marca">{% include "partials/_logo_relevo.html" %}</span></a>
+<a class="logo logo-topo" href="{{ url_for('index') }}" aria-label="{{ t('Lodout — página inicial') }}"><span class="logo-marca">{% include "partials/_logo_caixa.html" %}</span></a>
 <nav class="nav-principal" aria-label="{{ t('Navegação principal') }}">
   <a href="{{ url_for('mercado_page') }}"{% if request.endpoint == 'mercado_page' %} aria-current="page"{% endif %}>{{ t('Mercado') }}</a>
   <a href="{{ url_for('ranking_page') }}"{% if request.endpoint == 'ranking_page' %} aria-current="page"{% endif %}>Ranking</a>

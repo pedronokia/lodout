@@ -1681,7 +1681,7 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     """13/12 (pedido do usuário, rodada de escala): a marca volta ao
     cabeçalho, à esquerda. 14/12 (logo nova aprovada pelo usuário): a
     palavra "lodout" em minúsculas, TODA BRANCA, com o "d" e o "o" ligados
-    por um traço contínuo, sem dourado e sem etiqueta. A logo leva à página
+    por um traço contínuo. A logo leva à página
     inicial, por isso o menu do topo não tem mais "Início". 30/12 (pedido do
     usuário): o mesmo desenho em alto-relevo, em branco metalizado;
     vira imagem, e o nome fica no `aria-label` do link."""
@@ -1694,15 +1694,16 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     nav = cabecalho.split('class="nav-principal"', 1)[1].split("</nav>", 1)[0]
     assert ">Início</a>" not in nav and 'href="/"' not in nav
     assert "lodout-ouro-metal" not in body and 'class="defs-marca"' not in body
-    # 30/12 (pedido do usuário): no rodapé, a caixa 3D no lugar da palavra
-    # (tests/test_caixa3d.py); a logo escrita fica só no topo.
-    assert "rodape-marca-nome" not in body
-    for marca in (cabecalho,):
-        assert 'class="logo-relevo" src="/static/logo-relevo-64.webp?v=' in marca
-        assert 'logo-relevo-96.webp' in marca and 'width="118" height="32"' in marca
-        assert 'aria-label="Lodout — página inicial"' in marca
-    for alto in (64, 96):
-        assert client.get(f"/static/logo-relevo-{alto}.webp").mimetype == "image/webp"
+    # 02/01/2027 (pedido do usuário): a caixa no topo e a palavra só no rodapé.
+    assert 'class="logo-caixa" src="/static/logo-caixa-42.webp?v=' in cabecalho
+    assert 'width="42" height="42"' in cabecalho and "logo-caixa-126.webp" in cabecalho
+    assert 'aria-label="Lodout — página inicial"' in cabecalho
+    for lado in (42, 84, 126):
+        assert client.get(f"/static/logo-caixa-{lado}.webp").mimetype == "image/webp"
+    rodape = body[body.index("<footer"):]
+    assert rodape.index('class="rodape-nome"') < rodape.index("rodape-marca-texto")
+    assert 'aria-label="Lodout"' in rodape and "logo-caixa" not in rodape
+    assert "coracao-relevo" in rodape and 'Feito por <a class="rodape-autor-nome"' in rodape
     assert 'class="logo-icone"' not in body          # símbolo antigo saiu
     assert 'class="logo-aspas"' not in body          # aspas antigas saíram
 
@@ -4475,20 +4476,21 @@ def test_icones_do_app_sao_a_caixa(client):
     assert not [i for i in icones if "apple" in i["src"]]
 
 
-def test_icone_da_aba_gordinho_e_com_a_logo_no_centro(client):
-    """31/12 (pedido do usuário: "a caixa mais gordinha" e a logo centralizada):
-    o corpo ocupa a largura toda, igual à tampa, e a logo tem a mesma sobra
-    dos dois lados, já no tamanho em que a barra de favoritos mostra."""
+def test_icone_da_aba_parece_uma_caixa(client):
+    """02/01/2027 (pedido do usuário: "não consigo identificar que é uma caixa"),
+    no lugar da logo centralizada de 31/12: a lateral na sombra, a tampa clara, a
+    fresta e dois fechos, com as bordas em pixel inteiro."""
     import io
 
     from PIL import Image
     for lado in (16, 24, 32, 48):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
-        meio = range(lado // 2, lado)
-        assert all(img.getpixel((x, y))[3] >= 250 for x in (0, lado - 1) for y in meio)
-        colunas = [x for x in range(lado) for y in range(lado * 2 // 5, lado)
-                   if max(img.getpixel((x, y))[:3]) < 90]
-        assert min(colunas) == lado - 1 - max(colunas) > 0
+        p = lambda x, y: img.getpixel((int((x + .5) * lado / 16), int((y + .5) * lado / 16)))
+        soma = lambda x, y: sum(p(x, y)[:3])
+        assert all(p(x, 13)[3] == 255 for x in (4, 8, 14)) and p(15, 1)[3] < 40
+        assert soma(2, 9) < soma(8, 13) < soma(8, 3)              # lateral, corpo e tampo
+        assert soma(7, 8) < 120 and soma(13, 8) < 120             # os dois fechos
+        assert soma(7, 13) > 300 and soma(13, 13) > 300           # sem símbolo embaixo
 
 
 def test_apple_touch_icon_usa_png_180(client, monkeypatch):
@@ -6982,8 +6984,8 @@ def test_icone_da_aba_e_a_caixa_recortada(client):
         assert len(preto) >= lado * lado * (0.02 if lado == 16 else 0.08)
         # 31/12 (pedido do usuário: "a melhor qualidade possível"): as laterais do
         # corpo caem em pixel inteiro, sem coluna pela metade.
-        meio = [img.getpixel((x, lado * 3 // 4))[3] for x in range(lado)]
-        assert set(meio) == {255}          # e o corpo ocupa a largura toda ("mais gordinha")
+        meio = [img.getpixel((x, lado * 3 // 4))[3] for x in range(lado // 4, lado)]
+        assert set(meio) == {255}          # 02/01/2027: de quina, a frente vai de 1/4 até a borda
     ico = Image.open(io.BytesIO(client.get("/favicon.ico").data))
     assert {(16, 16), (24, 24), (32, 32), (48, 48)} <= ico.info["sizes"]
 

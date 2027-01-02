@@ -10,7 +10,7 @@ dourado (#F0B90B) na travessa direita do "t". O desenho é geometria pura
 (anéis, hastes e tangente interna), sem fonte externa.
 
 Saídas:
-- `templates/partials/_logo_svg.html`: a palavra, no topo e no rodapé.
+- `templates/partials/_logo_svg.html`: a palavra, no rodapé e no cartão de compartilhar.
 - `static/favicon.svg`: monograma "do" ligado, branco sobre o quadrado
   quase-preto de canto arredondado (aba e favoritos).
 - `static/logo-escura-app.svg`: o mesmo "do" no quadrado inteiro escuro,
@@ -25,12 +25,13 @@ Nenhum destes arquivos deve ser editado à mão: mude aqui e gere de novo.
 from __future__ import annotations
 
 import math
+from contextlib import contextmanager
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 SITE = RAIZ / "lodout" / "public_site"
 BRANCO = "#FFFFFF"
-OURO = "#F0B90B"       # --ouro (destaque pontual na travessa do "t")
+OURO = "#F0B90B"       # --ouro (o "do" ligado, na palavra)
 FUNDO = "#0A0A0C"      # --bg (quase-preto)
 
 # Unidades do desenho: altura-x de 100 (do alto do "o" à linha de base).
@@ -44,6 +45,7 @@ D = 98.0               # distância entre os centros dos anéis ligados
 FOLGA = 6.0            # vão onde o anel passa por baixo da diagonal
 # Ângulo (a partir da linha dos centros) dos pontos da tangente interna.
 PHI = math.degrees(math.acos(R / (D / 2)))
+ENCOSTADA = False      # True só na palavra
 
 
 def _n(v: float) -> str:
@@ -93,7 +95,8 @@ def _corrente(cxs: list[float]) -> str:
     cada anel passa por baixo da diagonal, com um vão de FOLGA."""
     diag = [(_pt(cxs[i], PHI), _pt(cxs[i + 1], 180 + PHI))
             for i in range(len(cxs) - 1)]
-    c0 = _corte(cxs[0], 270, *diag[0])
+    # Na palavra, o anel acaba escondido embaixo da haste; no símbolo, antes dela.
+    c0 = 360 if ENCOSTADA else _corte(cxs[0], 270, *diag[0])
     d = f"M{_p(_pt(cxs[0], c0))}" + _arco(cxs[0], c0, PHI)
     pecas = []
     for i, (_a, b) in enumerate(diag):
@@ -117,59 +120,65 @@ def _ret(x: float, y: float, w: float, h: float) -> str:
     return f"M{_n(x)} {_n(y)}h{_n(w)}v{_n(h)}h{_n(-w)}Z"
 
 
-def _desenho(cheios: str, tracos: str, cor: str = BRANCO,
-             ouro: str = "") -> str:
-    partes = [
-        f'<path fill="{cor}" d="{cheios}"/>',
-        f'<path fill="none" stroke="{cor}" stroke-width="{_n(S)}" d="{tracos}"/>',
-    ]
-    if ouro:
-        partes.append(f'<path fill="{OURO}" d="{ouro}"/>')
-    return "".join(partes)
+def _desenho(cheios: str, tracos: str, cor: str = BRANCO) -> str:
+    return (f'<path fill="{cor}" d="{cheios}"/>'
+            f'<path fill="none" stroke="{cor}" stroke-width="{_n(S)}" d="{tracos}"/>')
 
 
-def _palavra() -> tuple[str, str, str, float]:
+def _palavra() -> tuple[str, str, str, str, float]:
+    """As letras (cheios e traços), o "do" ligado (haste e anéis) e a largura."""
     cheios, tracos, x = [], [], 0.0
     cheios.append(_ret(x, ASC, S, 100 - ASC))                  # l
     x += S + ESPACO
     tracos.append(_anel(x + 50))                                # o
     x += 100 + ESPACO
     cd, co = x + 50, x + 50 + D                                 # d∞o
-    tracos.append(_corrente([cd, co]))
-    cheios.append(_ret(cd + 50 - S, ASC, S, CY - ASC))          # haste do d
+    aneis, haste = _corrente([cd, co]), _haste(cd + 50 - S)
     x = co + 50 + ESPACO
     cu = x + 50                                                 # u
     tracos.append(f"M{_n(cu - R)} 0V{_n(CY)}"
                   f"A{_n(R)} {_n(R)} 0 0 0 {_n(cu + R)} {_n(CY)}")
     cheios.append(_ret(cu + 50 - S, 0, S, 100))
-    x += 100 + ESPACO
-    # t geométrico com pé curvado à direita e corte diagonal dourado na travessa
-    tx_c = x + S / 2                                            # centro da haste do t
-    rt = 28.0                                                   # raio da curva da base do t
-    tracos.append(
-        f"M{_n(tx_c)} {_n(TOPO_T)}V{_n(100 - S / 2 - rt)}"
-        f"A{_n(rt)} {_n(rt)} 0 0 0 {_n(tx_c + rt)} {_n(100 - S / 2)}"
-        f"H{_n(tx_c + rt + 12)}"
-    )
-    # Corte diagonal dourado (#F0B90B) na travessa direita do "t" (Opção 2)
-    # Começa imediatamente à direita da haste, com chanfro diagonal de 45°
-    gx0 = x + S + 4.0
-    gx1 = tx_c + rt + 12.0
-    gy0 = 0.0
-    gy1 = S * 0.92
-    chanfro = 12.0
-    ouro = (f"M{_n(gx0 + chanfro)} {_n(gy0)}"
-            f"H{_n(gx1)}V{_n(gy1)}H{_n(gx0)}Z")
-    return "".join(cheios), "".join(tracos), ouro, gx1
+    x += 100 + ESPACO + 9
+    eixo, pe = x + S / 2, 28.0                                  # t: haste, pé curvo e travessa
+    fim = eixo + pe + 10
+    tracos.append(f"M{_n(eixo)} {_n(TOPO_T)}V{_n(100 - S / 2 - pe)}"
+                  f"A{_n(pe)} {_n(pe)} 0 0 0 {_n(eixo + pe)} {_n(100 - S / 2)}H{_n(fim)}")
+    cheios.append(_ret(x - 11, 0, fim - x + 11, S * .86))
+    return "".join(cheios), "".join(tracos), haste, aneis, fim
+
+
+@contextmanager
+def _medidas_da_palavra():
+    """Só a palavra (02/01/2027, pedido do usuário: "a mais grossa"): traço mais
+    cheio, letras mais juntas e a haste do "d" encostada na diagonal. O símbolo
+    "do" da aba, da caixa e das medalhas segue nas medidas de sempre."""
+    g = globals()
+    antes = {k: g[k] for k in ("S", "R", "ESPACO", "D", "FOLGA", "PHI", "ENCOSTADA")}
+    g.update(S=25.5, R=(100 - 25.5) / 2, ESPACO=14.0, D=96.0, FOLGA=6.5, ENCOSTADA=True)
+    g["PHI"] = math.degrees(math.acos(g["R"] / (g["D"] / 2)))
+    try:
+        yield
+    finally:
+        g.update(antes)
+
+
+def _haste(x: float) -> str:
+    """Haste do "d" cortada na inclinação da diagonal, sem degrau na emenda."""
+    k = math.tan(math.radians(90 - PHI))
+    return (f"M{_n(x)} {_n(ASC)}h{_n(S)}V{_n(CY + (D / 2 - 50) * k)}"
+            f"L{_n(x)} {_n(CY + (D / 2 - 50 + S) * k)}Z")
 
 
 def marca() -> str:
-    """A palavra "lodout" (Opção 2), branca com destaque dourado no "t"."""
-    cheios, tracos, ouro, largura = _palavra()
-    caixa = f"-1 {_n(ASC - 1)} {_n(largura + 2)} {_n(100 - ASC + 2)}"
-    return (f'<svg viewBox="{caixa}" width="100%" height="100%" '
-            f'xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lodout">'
-            f'{_desenho(cheios, tracos, BRANCO, ouro)}</svg>')
+    """A palavra "lodout": letras brancas e o "do" ligado em amarelo (02/01/2027,
+    pedido do usuário: o destaque é o infinito, e não um ponto no "t")."""
+    with _medidas_da_palavra():
+        cheios, tracos, haste, aneis, largura = _palavra()
+        return (f'<svg viewBox="-1 {_n(ASC - 1)} {_n(largura + 2)} {_n(100 - ASC + 2)}" '
+                f'width="100%" height="100%" '
+                f'xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lodout">'
+                f'{_desenho(cheios, tracos)}{_desenho(haste, aneis, OURO)}</svg>')
 
 
 def _do_monograma(lado: float, largura: float) -> str:
@@ -230,12 +239,11 @@ def medalha(lugar: int) -> str:
             f'<circle cx="32" cy="32" r="32" fill="#121212"/><g fill="{cor}">{louros}</g>{mono}</svg>')
 
 
-_CABECALHO_PARTIAL = """{# Marca "lodout" — Opção 2 (15/12, aprovada pelo usuário): a
-   palavra em minúsculas, branca, com o "d" e o "o" ligados por um traço
-   contínuo e corte diagonal dourado (#F0B90B) na travessa do "t".
-   GERADO por scripts/gerar_marca_svg.py: não edite à mão. Incluído no
-   topo (_conta_link.html) e no rodapé (_rodape_links.html); o tamanho
-   quem decide é o CSS (.logo-marca svg / .rodape-marca-logo svg). #}
+_CABECALHO_PARTIAL = """{# Marca "lodout": a palavra em minúsculas, branca, com o "d" e o "o"
+   ligados num traço contínuo amarelo (02/01/2027, escolha do usuário). Só no
+   rodapé (_rodape_links.html): no topo
+   fica a caixa (_logo_caixa.html).
+   GERADO por scripts/gerar_marca_svg.py: não edite à mão. #}
 """
 
 
