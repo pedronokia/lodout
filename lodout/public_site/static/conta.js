@@ -34,7 +34,6 @@
     "Copiar {preco}, preço para lucrar {meta}% em {nome}": "Copy {preco}, price for a {meta}% profit on {nome}",
     "A busca do seu inventário está demorando mais que o normal. ": "Fetching your inventory is taking longer than usual. ",
     "Recarregar a página": "Reload the page",
-    "preços de venda completos": "sale prices complete",
     "Sem conexão: não salvou. Tente de novo.": "No connection: not saved. Try again.",
     "Muitos valores em pouco tempo: espere alguns segundos e aperte Enter de novo.": "Too many values in a short time: wait a few seconds and press Enter again.",
     "Não foi possível salvar agora. Tente de novo em instantes.": "Could not save right now. Try again in a moment.",
@@ -457,20 +456,8 @@
       estado.busca = pedida;
     }
     limparBusca = function () { if (busca) busca.value = ""; estado.busca = ""; };
-    // "Ver quais" no aviso de itens fora do inventário (revisão 30): abre
-    // a aba "Fora do inventário" e leva até a lista.
-    var irFora = document.querySelector("[data-ir-fora]");
-    if (irFora && ferramentas.querySelector('[data-conta-filtro="fora"]')) {
-      irFora.hidden = false;
-      irFora.addEventListener("click", function () {
-        escolherFiltro("fora");
-        ferramentas.scrollIntoView({ block: "start", behavior: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-        var aba = ferramentas.querySelector('[data-conta-filtro="fora"]');
-        if (aba) aba.focus({ preventScroll: true });
-      });
-    }
     // ?filtro=fora (depois de "Devolver com o valor pago", revisão 16/11):
-    // abre direto na aba "Fora do inventário".
+    // abre direto na aba "Anunciados".
     try {
       var filtroPedido = new URLSearchParams(window.location.search).get("filtro");
       if (filtroPedido && ferramentas.querySelector('[data-conta-filtro="' + filtroPedido + '"]')) {
@@ -741,9 +728,6 @@
           // Quem estava no filtro "Sem valor pago" não fica com a lista vazia.
           if (estado.filtro === "sem-valor") setTimeout(function () { escolherFiltro("todos"); }, 1000);
         }
-      } else if (chave === "falta_sub") {
-        var c2 = el.closest("[data-card-falta]");
-        el.textContent = totais[chave] || (c2 && c2.classList.contains("card-pronto") ? T("preços de venda completos") : "");
       } else {
         texto(el, totais[chave]);
       }
@@ -824,27 +808,23 @@
     });
   }
 
-  // Conta pequena (menos de 8 itens não tem a aba "Fora do inventário"):
-  // "Ver quais" e ?filtro=fora (depois de "Devolver" ou "Desfazer venda")
+  // Conta pequena (menos de 8 itens não tem a aba "Anunciados"):
+  // ?filtro=fora (depois de "Devolver" ou "Desfazer venda")
   // destacam os itens fora e levam até o primeiro, se ele não estiver à
   // vista (revisão 16/11, rodada 3).
   (function () {
     if (document.querySelector('[data-conta-filtro="fora"]')) return;
     var linhas = document.querySelectorAll("tr.linha-fora");
     if (!linhas.length) return;
-    var ir = function (focar) {
+    var ir = function () {
       if (selecionarNaGrade(linhas[0], false)) return;
       var reduzir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       linhas[0].scrollIntoView({ block: "nearest", behavior: reduzir ? "auto" : "smooth" });
       Array.prototype.forEach.call(linhas, realcar);
-      var alvo = focar && linhas[0].querySelector("a, input, button, summary");
-      if (alvo) alvo.focus({ preventScroll: true });
     };
-    var botao = document.querySelector("[data-ir-fora]");
-    if (botao) { botao.hidden = false; botao.addEventListener("click", function () { ir(true); }); }
     var pedido = null;
     try { pedido = new URLSearchParams(window.location.search).get("filtro"); } catch (erro) { /* ignora */ }
-    if (pedido === "fora") window.setTimeout(function () { ir(false); }, 0);
+    if (pedido === "fora") window.setTimeout(ir, 0);
   })();
 
   // Remover pede confirmação (ação destrutiva, AGENTS.md). Sem JS o

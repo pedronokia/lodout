@@ -217,7 +217,7 @@ def test_buscando_inventario_nao_fica_preso(client):
     _logado(client, sid)
     pagina = client.get("/conta").data.decode("utf-8")
     assert "Buscando seu inventário" not in pagina
-    assert "Inventário da Steam lido" in pagina
+    assert "botao-atualizar-inventario" in pagina and "Inventário da Steam lido" not in pagina  # 02/01/2027 (pedido do usuário)
 
 
 def test_conta_vazia_buscando_mostra_so_uma_mensagem(client):
@@ -395,7 +395,7 @@ def test_conta_mostra_item_fora_do_inventario_com_vendi(client):
     assert "> Está anunciado<span" in pagina
     assert 'name="sell_price"' in pagina
     assert 'id="dialogo-vendi"' in pagina and "data-vendi-custo=\"3.0000\"" in pagina
-    assert "1 item fora do inventário (anunciado ou vendido)" in pagina
+    assert "1 item fora do inventário (anunciado ou vendido)" not in pagina  # 02/01/2027 (pedido do usuário)
 
 
 def test_anunciado_fica_e_vendi_vai_para_o_historico(client):
@@ -569,7 +569,7 @@ def test_item_csv_e_filtro_sabem_do_fora_e_das_vendas(client):
     assert situacoes["Caixa Q"].startswith("fora do inventário desde")
     assert situacoes["Caixa M"] == "adicionado à mão"
     conta = client.get("/conta").data.decode("utf-8")
-    assert 'data-conta-filtro="fora"' in conta and "data-ir-fora hidden" in conta
+    assert 'data-conta-filtro="fora"' in conta and ">Anunciados <" in conta
     hist = client.get("/conta/historico").data.decode("utf-8")
     assert 'href="/item/Caixa%20P"' in hist
 

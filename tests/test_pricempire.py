@@ -274,11 +274,8 @@ def test_conta_exibe_buff163_no_resumo_e_nas_linhas(tmp_path, monkeypatch):
     r = c.get("/conta")
     assert r.status_code == 200
     html = r.get_data(as_text=True)
-    # 2 * 50 + 1 * 15 = R$ 115,00 vs Steam 2 * 60 + 1 * 20 = R$ 140,00 -> Steam +22%
-    assert "Ref. global:" in html
-    assert "115,00" in html
-    assert "Steam +22%" in html
-    assert "Ref. global: R$&nbsp;100,00" in html or "Ref. global: R$ 100,00" in html
+    # 02/01/2027 (pedido do usuário): a conta não mostra mais a "Ref. global".
+    assert "Ref. global" not in html and "115,00" not in html
     assert 'style="' not in html
 
 

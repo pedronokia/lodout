@@ -639,7 +639,7 @@ def test_conta_lista_o_mais_valioso_primeiro(client):
     body = client.get("/conta").data.decode("utf-8")
     assert body.index(">Caro<") < body.index(">Medio<") < body.index(">Barato<")
     assert 'data-total="falta_texto">3 itens<' in body
-    assert "valem R$ 106,00 hoje" in body
+    assert "valem R$ 106,00 hoje" not in body  # 02/01/2027 (pedido do usuário)
 
 
 def test_worker_completa_imagem_que_falta_pelo_catalogo():

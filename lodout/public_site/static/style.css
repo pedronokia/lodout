@@ -41697,3 +41697,36 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
   & .conta-insp-adesivo-preco { flex: none; color: var(--text-muted); font-variant-numeric: tabular-nums; }
   & [data-adesivos-nota] { margin-top: 10px; }
 }
+
+/* 90. Alto da conta (02/01/2027, pedido do usuário): "Conta" é o maior texto da
+   página; abas só com a palavra, em maiúsculas; "Preencher agora" ao lado do número. */
+html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & .conta-titulo-principal { font-size: var(--fs-display); line-height: 0.95; }
+  & .conta-hero .conta-titulo-principal + .conta-identidade { gap: 12px; margin-top: 14px; }
+  & .conta-hero .conta-titulo-principal + .conta-identidade .conta-identidade-avatar { width: 36px; height: 36px; }
+  & .conta-titulo-principal + .conta-identidade .conta-identidade-nome { font-size: var(--fs-lead); }
+  & .conta-hero .subnav-conta { gap: 32px; }
+  & .conta-hero .subnav-conta-link { min-height: 48px; padding: 0; color: var(--text-muted); font-family: var(--font-titulo); font-size: var(--fs-copy); font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+  & .conta-hero .subnav-conta-link:is(:hover, [aria-current="page"]) { color: var(--text-bright); }
+  & .conta-hero .subnav-conta-link[aria-current="page"] { border-bottom: 3px solid var(--text-bright); }
+  & .conta-kpis .card-falta { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-content: start; align-items: center; }
+  & .conta-kpis .card-falta .card-label { grid-column: 1 / -1; }
+  & .conta-kpis .card-falta .botao-preencher { justify-self: start; min-height: 36px; margin: 0; padding: 0 14px; white-space: nowrap; }
+  & .conta-lista-cabecalho { display: flex; flex-flow: row nowrap; align-items: center; justify-content: space-between; gap: 16px; }
+  & .conta-lista-cabecalho > * { width: auto; margin-block: 0; }
+  & .conta-hero-titulos { flex: 1 1 0; min-width: 0; }
+  @media screen and (min-width: 641px) and (max-width: 960px) {
+    & .conta-kpis .card-falta { grid-template-columns: 1fr; row-gap: 8px; }
+  }
+  @media screen and (max-width: 640px) {
+    & .conta-titulo-principal { font-size: var(--fs-2xl); }
+    & .conta-hero .subnav-conta { display: flex; justify-content: space-between; gap: 8px; width: 100%; margin-inline: 0; padding-inline: 0; }
+    & .conta-hero .subnav-conta a { flex: none; width: auto; font-family: var(--font-titulo); font-size: var(--fs-lead); letter-spacing: 0; }
+    & .conta-kpis .card-falta { grid-column: 1 / -1; }
+    & .conta-kpis .card-falta .botao-preencher { min-height: 40px; }
+  }
+  @media screen and (max-width: 379px) {
+    & .conta-hero .subnav-conta a { font-size: var(--fs-md); }
+    & .conta-acao-topo { padding-inline: 10px; }
+  }
+}

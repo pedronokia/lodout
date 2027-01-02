@@ -2343,6 +2343,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Acerte os registros A dos dois domínios, com o www. O `health-check` confere e avisa no Discord. A "Mudança de endereço" foi
   confirmada no Search Console em 02/01/2027: não cancelar, e manter o galaseca.com pago e desviando.
 
+- **Alto da conta (02/01/2027, pedido do usuário; seção "90." do `style.css`).** Título "Conta" (o maior texto da
+  página), abas só com a palavra em maiúsculas (ícones ali "parecem feitos por IA": não recolocar). Saíram: "seus itens,
+  quanto valem", "Inventário lido há N h", a contagem dos que saíram, a "Ref. global", "valem R$ X hoje" e os filtros
+  "Sem valor pago" (fica o "Preencher agora") e "Na meta". "Fora do inventário", no filtro, virou "Anunciados".
 - **Sem a etiqueta "link de afiliado" (02/01/2027, pedido do usuário: "onde tiver no site escrito link de afiliado,
   retira").** Saiu de todos os links de loja e vale sobre as regras antigas deste arquivo que a mandavam ficar à vista.
   Seguem a Transparência, o FAQ, os Termos, o aviso de `ir_loja.html`, as notas de parceiros e o `rel="sponsored"`.

@@ -412,7 +412,6 @@ def _textos_totais(t: dict) -> dict:
             sem)
     else:
         aviso = ""
-    falta_valor = float(t.get("market_sem_custo") or 0)
     return {
         "valor": t.get("market_fmt") or fmt.brl(t.get("market")),
         "valor_sub": i18n.tn("{n} item", "{n} itens", n),
@@ -420,7 +419,6 @@ def _textos_totais(t: dict) -> dict:
         "liquido_sub": i18n.t("recebe {valor} depois da taxa", valor=(
             t.get('net_if_sold_fmt') or fmt.brl(t.get('net_if_sold'))).replace(" ", "\u00a0")),
         "falta_texto": i18n.tn("{n} item", "{n} itens", sem) if sem else "",
-        "falta_sub": (i18n.t("valem {valor} hoje", valor=fmt.brl(falta_valor)) if sem and falta_valor else ""),
         "pago": t.get("cost_known_fmt") or fmt.brl(t.get("cost_known")),
         "pago_sub": i18n.tn("em {com} de {n} item", "em {com} de {n} itens", n, com=com),
         "aviso_sem_custo": aviso,
@@ -554,7 +552,7 @@ def conta():
     _contar_unidades(avaliacao_bruta["rows"], positions)
     avaliacao = _formatar_linhas(avaliacao_bruta, meta, inventario.colados(steamid))
     avaliacao["fora_n"] = len({r["name"] for r in avaliacao["rows"] if r.get("fora_desde")})
-    buff163_resumo = _enriquecer_buff163_conta(avaliacao["rows"])
+    _enriquecer_buff163_conta(avaliacao["rows"])
     # `usuario` NÃO é passado aqui de propósito (2026-10-27): o context
     # processor `_inject_usuario` (server.py) já busca o mesmo
     # `user_store.get_user(steamid)` pra TODO template com sessão ativa
@@ -569,14 +567,11 @@ def conta():
         "conta.html", avaliacao=avaliacao,
         csrf_token=csrf_token(),
         inventario_estado=estado_inv,
-        inventario_idade=(scan_store.idade_txt(estado_inv["ts"])
-                          if estado_inv.get("ts") else None),
         inventario_ultimo_ok=(scan_store.idade_txt(estado_inv["ultimo_ok_ts"])
                               if estado_inv.get("ultimo_ok_ts") else None),
         mudanca_valor=mudanca,
         taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
         conta_patente=conta_patente,
-        buff163_resumo=buff163_resumo,
         loja_que_compra=afiliados.loja_que_compra(),
     )
 

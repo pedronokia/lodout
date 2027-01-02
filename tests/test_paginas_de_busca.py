@@ -119,7 +119,7 @@ def test_afiliado_declarado_so_com_codigo(client, monkeypatch):
     assert "/ir/" not in _html(client, "/lojas/dmarket")
     monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "teste")
     html = _html(client, "/lojas/dmarket")
-    assert 'href="/ir/dmarket"' in html and "ganha comissão" in html
+    assert 'href="/ir/dmarket"' in html and "link de afiliado" not in html  # 02/01/2027 (pedido do usuário)
 
 
 def test_ingles_completo(client):

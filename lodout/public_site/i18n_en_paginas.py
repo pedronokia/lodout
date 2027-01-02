@@ -744,6 +744,8 @@ TEXTOS = {
     'Preço de cada um solto. Colado, só uma parte volta na venda, e menos ainda se estiver raspado. Uma encomenda comum não paga a mais por eles.': 'Price of each one unapplied. Once applied, only part of it comes back in a sale, and even less if scraped. A regular buy order does not pay extra for them.',
     'Preço de cada um solto. Colados, estes quase não mudam o valor da skin.': 'Price of each one unapplied. Once applied, these barely change what the skin is worth.',
     'Preços do Mercado da Steam.': 'Steam Market prices.',
+    'Conta': 'Account',
+    'Anunciados': 'Listed',
     'Veio de graça': 'Got it for free',
     'Último preço': 'Latest price',
     'Se preferir esperar': 'If you would rather wait',

@@ -198,7 +198,7 @@ def test_bloco_diz_a_base_a_idade_e_o_afiliado_a_vista(client, monkeypatch):
     assert "link de afiliado" not in texto  # 02/01/2027: sem a etiqueta, a pedido do usuário
     client.set_cookie("pref_idioma", "en")
     texto = re.sub(r"<[^>]+>", " ", client.get(_URL).data.decode("utf-8"))
-    assert "9% below Steam" in texto and texto.count("affiliate link") == 2
+    assert "9% below Steam" in texto and "affiliate link" not in texto
 
 
 def test_pagina_sem_preco_fica_como_antes(client, monkeypatch):
