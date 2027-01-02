@@ -40,6 +40,11 @@ ESTAVEL_PCT = 0.5
 TETO_PCT = {1: 30.0, 7: 75.0, 30: 150.0}
 # Corta os 5% mais extremos de cada lado antes da média.
 CORTE = 0.05
+# Filtro de preço das listas (01/01/2027, pedido do usuário: ver também os baratos
+# que subiram). Pelo preço de hoje, o que aparece na lista. Os de menos de R$ 10
+# entram só aqui: a porcentagem do mercado segue com a mesma conta de sempre.
+PRECO_MIN_BARATO = 1.0
+FAIXAS = {"ate10": (PRECO_MIN_BARATO, PRECO_MIN), "100": (100.0, math.inf)}
 ITENS_MIN = 200
 ITENS_MIN_CATEGORIA = 15
 LISTA_N = 10
@@ -136,6 +141,16 @@ def _confirmado(bruto, ini: int, pct: float) -> bool:
                for a, b in ((antes, fim_p), (ini_p, depois)))
 
 
+def _mudanca(bruto, ini: int, hoje: float, anuncios, p: int, minimo: float) -> "float | None":
+    """A variação em %, se ela serve para as listas de altas e quedas."""
+    antes = _preco_no_dia(bruto, ini)
+    if antes < minimo or (anuncios or 0) < ANUNCIOS_MIN_LISTA:
+        return None
+    pct = (hoje / antes - 1) * 100
+    return (pct if ESTAVEL_PCT < abs(pct) <= TETO_PCT[p] and _confirmado(bruto, ini, pct)
+            else None)
+
+
 def _dia_final(conn: sqlite3.Connection) -> "int | None":
     """O último dia com coleta cheia: o dia em curso pode ter só parte."""
     linhas = conn.execute(
@@ -171,6 +186,7 @@ def calcular(banco: "Path | None" = None) -> "dict | None":
         por_dia = [array("d") for _ in range(n_dias)]
         grupos: dict = {p: {} for p in PERIODOS}
         listas: dict = {p: [] for p in PERIODOS}
+        baratos: dict = {p: [] for p in PERIODOS}
         itens = 0
         for item, bruto, anuncios in _series(conn, fim):
             hoje = _preco_no_dia(bruto, ult)
@@ -179,6 +195,11 @@ def calcular(banco: "Path | None" = None) -> "dict | None":
             # quase não traz.
             if (nomes_cat.get(nome) or "Adesivos") == "Adesivos":
                 continue
+            if PRECO_MIN_BARATO <= hoje < PRECO_MIN:
+                for p in PERIODOS:
+                    pct = _mudanca(bruto, ult - p, hoje, anuncios, p, PRECO_MIN_BARATO)
+                    if pct is not None:
+                        baratos[p].append((pct, nome, hoje))
             if hoje < PRECO_MIN or (anuncios or 0) < ANUNCIOS_MIN:
                 continue
             itens += 1
@@ -192,11 +213,8 @@ def calcular(banco: "Path | None" = None) -> "dict | None":
                     continue
                 grupos[p].setdefault(nomes_cat[nome], array("d")).append(
                     math.log(hoje / antes))
-                pct = (hoje / antes - 1) * 100
-                if (abs(pct) > ESTAVEL_PCT and abs(pct) <= TETO_PCT[p]
-                        and antes >= PRECO_MIN
-                        and (anuncios or 0) >= ANUNCIOS_MIN_LISTA
-                        and _confirmado(bruto, ult - p, pct)):
+                pct = _mudanca(bruto, ult - p, hoje, anuncios, p, PRECO_MIN)
+                if pct is not None:
                     listas[p].append((pct, nome, hoje))
     finally:
         conn.close()
@@ -227,6 +245,9 @@ def calcular(banco: "Path | None" = None) -> "dict | None":
                 key=lambda c: -c["pct"]),
             "altas": _melhores(listas[p], alta=True),
             "quedas": _melhores(listas[p], alta=False),
+            "faixas": {f: {k: _melhores([x for x in listas[p] + baratos[p] if a <= x[2] < b],
+                                        alta=k == "altas") for k in ("altas", "quedas")}
+                       for f, (a, b) in FAIXAS.items()},
         }
     if not periodos:
         return None
@@ -291,8 +312,9 @@ def resumo() -> "dict | None":
 
 
 def _com_listas(dados: dict) -> bool:
-    """O resumo já traz altas e quedas por categoria (31/12)?"""
-    return all("altas" in c for p in dados["periodos"].values() for c in p["categorias"])
+    """O resumo já traz altas e quedas por categoria (31/12) e por preço (01/01)?"""
+    return all("faixas" in p and all("altas" in c for c in p["categorias"])
+               for p in dados["periodos"].values())
 
 
 def atualizar() -> bool:

@@ -565,6 +565,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   um aviso só ("Tudo funcionando"), sem "Sistema operacional". O rodapé não
   ganhou o link (a lista enxuta de 11/12 é decisão dele, protegida por teste):
   no celular entra-se pela home e por `/guias`.
+- **Filtro de preço nas altas e quedas (01/01/2027, pedido do usuário; `mercado.FAIXAS`, `/mercado?preco=ate10|100`,
+  seção "88." do `style.css`, `tests/test_mercado.py`).** As listas só mostravam item de R$ 10 para cima. Agora: "Até R$ 10"
+  (de R$ 1 a 10), "Acima de R$ 10" (a de sempre, ao abrir) e "Acima de R$ 100", pelo preço de hoje; só na aba Geral. A
+  porcentagem do mercado NÃO muda: os baratos entram só na lista deles. Home: link "Só as de até R$ 10". Não diga que
+  barato rende mais (bullet da troca de 9 itens). Conferir: `manutencao-vm` -> `simular-mercado` (só leitura, 8 s).
 - **Altas e quedas na abertura da home (NO AR desde 28/12, ideia do usuário: "a home ficou
   bem confusa com esse top20"; `partials/_home_movimento.html`,
   `tests/test_home_movimento.py`).** O Top 20 saía partido em dois grupos (skins
