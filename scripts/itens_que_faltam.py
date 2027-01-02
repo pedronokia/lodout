@@ -53,13 +53,13 @@ for n in ("★ Karambit | Fade (Factory New)", "★ Hand Wraps | Leather (Minima
 # A regra nova (worker._sem_anuncio_ha_dias), copiada: a VM ainda não a tem.
 import logging
 _logger, fonte_csmarket, fonte_steamdata = logging.getLogger("x"), f, d
-d.guardados = lambda: segs
+d.guardados = lambda: {n: {**i, "busca_ts": d._ler(d._arq_precos()).get("ts")} for n, i in segs.items()}
 _SEM_ANUNCIO_DADO_DIAS, _DIA_DE_TENTAR, _SEM_ANUNCIO_TETO = 7.0, 6, 0.1
 
 
 def _sem_anuncio_ha_dias(nomes: "set[str]", agora: float) -> "set[str]":
-    """Os `nomes` sem dado de menos de 7 dias em nenhuma fonte, lidos do que já
-    está guardado (sem rede). Item que nenhuma trouxe só conta se também não
+    """Os `nomes` em que toda fonte respondeu com dado de mais de 7 dias, pelo que
+    já está guardado (sem rede). Item que nenhuma trouxe só conta se também não
     estiver no catálogo: o recém-chegado à lista precisa da primeira tentativa."""
     if not (nomes and fonte_csmarket.ligado()):
         return set()
@@ -68,9 +68,12 @@ def _sem_anuncio_ha_dias(nomes: "set[str]", agora: float) -> "set[str]":
     guardadas = (fonte_csmarket._carregar_listagens(), fonte_steamdata.guardados())
     fora = set()
     for nome in nomes:
-        horas = [float(d["ts"]) for d in (g.get(nome) for g in guardadas)
-                 if isinstance(d, dict) and isinstance(d.get("ts"), (int, float))]
-        if (agora - max(horas) > _SEM_ANUNCIO_DADO_DIAS * 86400 if horas
+        # Idade que o dado tinha quando a fonte respondeu: listagem que só ficou
+        # velha porque ninguém a pediu de novo não prova nada.
+        idades = [float(d.get("busca_ts") or d["ts"]) - float(d["ts"])
+                  for d in (g.get(nome) for g in guardadas)
+                  if isinstance(d, dict) and isinstance(d.get("ts"), (int, float))]
+        if (min(idades) > _SEM_ANUNCIO_DADO_DIAS * 86400 if idades
                 else catalogo.item(nome) is None):
             fora.add(nome)
     if len(fora) > _SEM_ANUNCIO_TETO * len(nomes):

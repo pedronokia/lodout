@@ -320,9 +320,12 @@ def precos(nomes: "Iterable[str]", agora: "float | None" = None) -> "dict[str, d
 
 
 def guardados() -> "dict[str, dict]":
-    """O que a última consulta trouxe, de qualquer idade (sem rede)."""
-    itens = _ler(_arq_precos()).get("itens")
-    return itens if isinstance(itens, dict) else {}
+    """O que a última consulta trouxe, de qualquer idade (sem rede), com a hora
+    dela em `busca_ts`."""
+    dados = _ler(_arq_precos())
+    itens = dados.get("itens")
+    return {n: {**i, "busca_ts": dados.get("ts")} for n, i in itens.items()
+            if isinstance(i, dict)} if isinstance(itens, dict) else {}
 
 
 def rapida(nomes: "list[str]") -> "dict[str, dict]":

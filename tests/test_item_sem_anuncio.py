@@ -29,14 +29,25 @@ def _fora(nomes, agora=SABADO):
 
 def test_dado_repetido_ha_semanas_nao_segura_o_item(guardado):
     guardado["um"][FADE] = {"ts": SABADO - 22 * 86400, "anuncios": 1, "busca_ts": SABADO}
-    guardado["dois"][FADE] = {"ts": SABADO - 12 * 86400, "anuncios": 0}
+    guardado["dois"][FADE] = {"ts": SABADO - 12 * 86400, "anuncios": 0, "busca_ts": SABADO}
     assert _fora({FADE}) == {FADE}
     guardado["dois"][FADE] = {"ts": SABADO - 2 * 86400}  # outra fonte viu anúncio
     assert _fora({FADE}) == set()
 
 
+def test_listagem_velha_que_ninguem_pediu_de_novo_nao_tira_o_item(guardado):
+    velho = SABADO - 20 * 86400
+    guardado["um"]["Desert Eagle | Mint Fan (Field-Tested)"] = {"ts": velho, "busca_ts": velho + 3600}
+    assert _fora({"Desert Eagle | Mint Fan (Field-Tested)"}) == set()
+
+
+def test_a_segunda_fonte_diz_quando_foi_consultada():
+    fonte_steamdata._gravar(fonte_steamdata._arq_precos(), {"ts": SABADO, "itens": {FADE: {"ts": 5.0}}})
+    assert fonte_steamdata.guardados() == {FADE: {"ts": 5.0, "busca_ts": SABADO}}
+
+
 def test_domingo_tenta_de_novo(guardado):
-    guardado["um"][FADE] = {"ts": SABADO - 22 * 86400}
+    guardado["um"][FADE] = {"ts": SABADO - 22 * 86400, "busca_ts": SABADO}
     assert _fora({FADE}, DOMINGO) == set()
 
 
@@ -48,12 +59,12 @@ def test_quem_nunca_veio_so_fica_se_estiver_no_catalogo(guardado):
 
 def test_fonte_parada_nao_esvazia_a_lista(guardado):
     for n in VIVOS:
-        guardado["um"][n] = {"ts": SABADO - 9 * 86400}
+        guardado["um"][n] = {"ts": SABADO - 9 * 86400, "busca_ts": SABADO}
     assert _fora({FADE}) == set()
 
 
 def test_ciclo_nao_pede_o_item_sem_anuncio(monkeypatch, guardado):
-    guardado["um"][FADE] = {"ts": SABADO - 22 * 86400}
+    guardado["um"][FADE] = {"ts": SABADO - 22 * 86400, "busca_ts": SABADO}
     monkeypatch.setattr(worker.time, "time", lambda: SABADO)
     monkeypatch.setattr(worker, "_verificar_arquivos_do_jogo", lambda: None)
     monkeypatch.setattr(worker, "_com_containers_novos", lambda c: c)
