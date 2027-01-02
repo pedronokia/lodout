@@ -14,9 +14,9 @@
   <meta property="og:title" content="{{ item.name_fmt }}{{ t(': preço no CS2 — Lodout') }}">
   <meta property="og:description" content="{{ item.price_fmt }} {% if item.a_venda != '—' %}· {{ item.a_venda }} à venda {% endif %}no Mercado da Steam">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="{{ request.base_url }}">
+  <meta property="og:url" content="{{ url_canonica() }}">
   <meta property="og:locale" content="pt_BR">
-  <link rel="canonical" href="{{ request.base_url }}">
+  <link rel="canonical" href="{{ url_canonica() }}">
   {% include "partials/_head_pwa.html" %}
   {% include "partials/_styles.html" %}
   {#- Dados estruturados (bloco 75, 04/12). A oferta é a do Mercado da Steam
@@ -47,7 +47,7 @@
     "@type": "BreadcrumbList",
     "itemListElement": [
       {"@type": "ListItem", "position": 1, "name": "Lodout", "item": {{ request.url_root|tojson }}},
-      {"@type": "ListItem", "position": 2, "name": {{ item.name_fmt|tojson }}, "item": {{ request.base_url|tojson }}}
+      {"@type": "ListItem", "position": 2, "name": {{ item.name_fmt|tojson }}, "item": {{ url_canonica()|tojson }}}
     ]
   }
   </script>

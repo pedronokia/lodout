@@ -15,11 +15,13 @@ ENTRADAS = [
             "Catálogo: a lista não passa mais da tela quando você diminui a janela do navegador.",
             "Como funciona a nota: a página dizia que a idade das caixas e cápsulas conta. Ela não conta. A nota não mudou.",
             "Perguntas frequentes e Privacidade: os textos citam os botões que existem hoje na conta.",
+            "Página do item: as contas de “Simular compra” aparecem certas também com o JavaScript desligado.",
         ],
         "itens_en": [
             "Catalog: the list no longer runs off the screen when you shrink the browser window.",
             "How the score works: the page said the age of cases and capsules counts. It does not. The score did not change.",
             "FAQ and Privacy: the texts now name the buttons your account really has.",
+            "Item page: the “Simulate purchase” figures are also right with JavaScript turned off.",
         ],
     },
     {

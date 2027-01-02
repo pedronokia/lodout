@@ -70,6 +70,26 @@ def liquido(preco: float) -> float:
     return max(0, math.floor(centavos + 1e-6)) / 100
 
 
+def venda_minima(valor: float) -> float:
+    """Menor preço de venda que devolve `valor` depois da taxa. Igual à
+    `vendaMinima` do app.js."""
+    centavos = math.floor(valor * 115)
+    while liquido(centavos / 100) < valor - 1e-9:
+        centavos += 1
+    return centavos / 100
+
+
+def simulacao(oferta: "float | None", preco: "float | None") -> "dict | None":
+    """As contas do simulador para a oferta que já vem preenchida, iguais às
+    do app.js. Sem JavaScript, a página dizia "Lucro hoje R$ 0,00" e a venda
+    mínima do preço de hoje, e não a da oferta (02/01/2027)."""
+    if not oferta or oferta <= 0 or not preco or preco <= 0:
+        return None
+    lucro = round(liquido(preco) - oferta, 2)
+    return {"empate": venda_minima(oferta), "lucro": lucro,
+            "pct": lucro / oferta * 100}
+
+
 def _maior(dado_scan: "dict | None") -> "float | None":
     return _numero((dado_scan or {}).get("maior"))
 

@@ -866,6 +866,16 @@ def create_app() -> Flask:
                  "raridade_curta", "raridade_titulo_exibido", "raridade_tu"):
         app.jinja_env.filters[nome] = _a_cada_visita(app.jinja_env.filters[nome])
     app.jinja_env.globals["explicar_encomenda"] = encomenda.explicacao
+    app.jinja_env.globals["simulacao_encomenda"] = encomenda.simulacao
+
+    def _url_canonica() -> str:
+        """Endereço oficial da página, escrito como no mapa do site e nos
+        links. `request.base_url` deixava "|", "™" e "★" sem codificar, e o
+        mesmo item tinha dois endereços (02/01/2027)."""
+        return request.url_root.rstrip("/") + url_for(
+            request.endpoint, **(request.view_args or {}))
+
+    app.jinja_env.globals["url_canonica"] = _url_canonica
     app.jinja_env.globals["fonte_skinstrack_ativa"] = _fonte_skinstrack_ativa
     app.jinja_env.globals["fonte_precos"] = _fonte_precos
 

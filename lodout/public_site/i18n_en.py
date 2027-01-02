@@ -421,7 +421,7 @@ TEXTOS: "dict[str, str]" = {
     'Copiar oferta para colar na encomenda da Steam': 'Copy the offer to paste into the Steam buy order',
     'Fila desconhecida': 'Unknown queue',
     'Digite uma oferta para ver o lucro dela.': 'Type an offer to see its profit.',
-    '0,0% depois da taxa': '0.0% after the fee',
+    '% depois da taxa': '% after the fee',
     'de {n}% incluída. Não é previsão. Revenda não é imediata: a Steam só libera o item após a data indicada no inventário': 'of {n}% included. Not a forecast. Reselling is not immediate: Steam only releases the item after the date shown in the inventory',
     'Você tem <strong>{n}</strong> unidade deste item.': 'You have <strong>{n}</strong> unit of this item.',
     'Você tem <strong>{n}</strong> unidades deste item.': 'You have <strong>{n}</strong> units of this item.',

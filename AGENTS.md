@@ -2207,6 +2207,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Procure o nome dele no FAQ e na Privacidade. O Método não diz que a idade da caixa conta: o fator está desligado
   (`signals._VINTAGE_BONUS_ENABLED`), e o teste cobra o texto de volta se ele for ligado. Tabela que vira cartão no
   celular: `tbody` em grade sempre com `grid-template-columns: minmax(0, 1fr)`.
+- **Endereço oficial e site sem JavaScript (02/01/2027; `tests/test_oitava_passada.py`).** Página com nome de item no
+  endereço usa `url_canonica()` no canonical, na prévia do link e no JSON-LD, e não `request.base_url` (que deixa "|" e
+  "★" sem codificar, diferente do mapa do site). Número que o JavaScript preenche já sai certo do servidor: as contas
+  do simulador vêm de `encomenda.simulacao`, igual ao `app.js` (um teste compara as duas). Mudou uma? Mude a outra.
 - **Busca leva à página única da skin (01/01; `server._paginas_da_busca`, seção "87." do `style.css`,
   `tests/test_busca_paginas.py`).** "dragon lore" só mostrava adesivos e "m4a4 howl", nada: sem anúncio na Steam, não
   estão no catálogo, mas têm `/skin/<endereço>`. Aparece no alto do Catálogo e na busca rápida (`paginas=1`; os
