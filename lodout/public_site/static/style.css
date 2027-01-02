@@ -41705,6 +41705,8 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
   & .conta-hero .conta-titulo-principal + .conta-identidade { gap: 12px; margin-top: 14px; }
   & .conta-hero .conta-titulo-principal + .conta-identidade .conta-identidade-avatar { width: 36px; height: 36px; }
   & .conta-titulo-principal + .conta-identidade .conta-identidade-nome { font-size: var(--fs-lead); }
+  & .conta-identidade .conta-patente-link { margin-inline-start: 6px; padding: 0; background: none; box-shadow: none; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 500; }
+  & .conta-identidade .conta-patente-link:hover { color: var(--text-bright); }
   & .conta-hero .subnav-conta { gap: 32px; }
   & .conta-hero .subnav-conta-link { min-height: 48px; padding: 0; color: var(--text-muted); font-family: var(--font-titulo); font-size: var(--fs-copy); font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
   & .conta-hero .subnav-conta-link:is(:hover, [aria-current="page"]) { color: var(--text-bright); }

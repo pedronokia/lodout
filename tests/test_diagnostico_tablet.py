@@ -44,11 +44,10 @@ def test_alerta_com_virgula_salva_o_mesmo_valor():
     assert fmt.ler_reais("1500,00") == 1500.0
 
 
-def test_ref_global_diz_a_cobertura():
-    from lodout.public_site import i18n_en
+def test_alto_da_conta_sem_ref_global():
+    # 02/01/2027 (pedido do usuário): substitui a cobertura da "Ref. global" no cartão do valor.
     html = (RAIZ / "templates" / "conta.html").read_text(encoding="utf-8")
-    assert "buff163_resumo.cobertos < buff163_resumo.total_itens" in html
-    assert i18n_en.TEXTOS["em {n} de {total} itens"] == "on {n} of {total} items"
+    assert "buff163_resumo" not in html
 
 
 def test_motivo_do_alerta_so_ao_clicar():

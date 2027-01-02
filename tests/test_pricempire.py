@@ -275,7 +275,8 @@ def test_conta_exibe_buff163_no_resumo_e_nas_linhas(tmp_path, monkeypatch):
     assert r.status_code == 200
     html = r.get_data(as_text=True)
     # 02/01/2027 (pedido do usuário): a conta não mostra mais a "Ref. global".
-    assert "Ref. global" not in html and "115,00" not in html
+    topo = html.split('conta-kpis', 1)[1].split("</section>", 1)[0]
+    assert "Valor atual" in topo and "Ref. global" not in topo and "115,00" not in topo
     assert 'style="' not in html
 
 

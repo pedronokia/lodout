@@ -109,6 +109,8 @@
     {# A página se atualiza sozinha (conta.js lê de novo esta página do
        próprio site, sem consultar a Steam) até a busca terminar. #}
     <p class="status-inventario status-inventario-buscando" data-recarregar-enquanto-busca>{{ t('Buscando seu inventário…') }}</p>
+    {% elif inv.status == "ok" and inv.resumo and inv.resumo.novos %}
+    <p class="status-inventario"><span class="status-inventario-texto">{{ tn('{n} item novo: informe quanto pagou.', '{n} itens novos: informe quanto pagou.', inv.resumo.novos) }}</span></p>
     {% elif inv.status == "private" %}
     <p class="status-inventario status-inventario-alerta">{{ th('<span class="status-inventario-texto">Seu inventário está privado. <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener">Deixe público na Steam</a> (Privacidade → Inventário).</span><span class="status-inventario-acoes">{v1}</span>', v1=atualizar_agora("Já deixei público: tentar de novo")) }}</p>
     {% elif inv.status == "empty" %}
