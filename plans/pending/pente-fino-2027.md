@@ -143,3 +143,13 @@ float: `/float`; (3) home, Ranking, Catálogo e Caixas não têm link para "Skin
   skins cs2" ele não está entre os 15 primeiros: a página é de hoje, e ali só há lojas grandes.
 - **Prévia de link e dados estruturados:** 22 páginas certas.
 - **Ideia, não feita:** entender "awp barata" e "skins até 10 reais" (ordenar por preço).
+
+## Quinta passada (01/01/2027, 22h): os números batem entre as páginas?
+
+- **Preço e nota:** iguais na API e na página nos 20 itens do Top 20; 8 listas e 56 páginas de item abrem (200).
+- **Variação em 7 dias:** /mercado x página da skin divergiam em quase todos os 36 itens abertos (P250 Verdigris: 56,2% x
+  15,2%). Causa: a página contava de agora, e não do último preço. Conserto em `claude/numeros-que-batem`.
+- **30 dias:** o alto da página (67,8%) e o alerta (21%) diziam o mesmo período. O alerta passa a dizer a regra.
+- **Ranking:** "1 skins" no singular.
+- **Em aberto (muda a nota, só com ok):** o alerta de alta usa vendas com até uma semana de atraso e pode demorar a
+  aparecer. Entra na conversa da leitura de 14-15/01, junto com a nota estável.

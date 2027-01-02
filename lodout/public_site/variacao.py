@@ -36,15 +36,19 @@ def _ts(valor) -> "float | None":
 def serie_do_periodo(hist: "list[dict]", dias: int,
                      agora: "float | None" = None) -> "list[dict]":
     """Pontos do período, começando no preço mais perto do primeiro dia.
-    [] quando o histórico guardado não cobre o período."""
+    [] quando o histórico guardado não cobre o período.
+
+    O período conta do ÚLTIMO preço, e não da hora em que a página abre
+    (01/01/2027): contando de agora, à noite o começo pulava um dia e a
+    porcentagem mudava sozinha, sem preço novo, e não batia com /mercado."""
     agora = time.time() if agora is None else agora
-    corte = agora - dias * _DIA
     pontos = sorted(
         ({"ts": _ts(p.get("ts")), "price": float(p["price"])}
          for p in hist or [] if _ts(p.get("ts")) and p.get("price")),
         key=lambda p: p["ts"])
     if len(pontos) < 2 or agora - pontos[-1]["ts"] > _FIM_MAX_DIAS * _DIA:
         return []
+    corte = pontos[-1]["ts"] - dias * _DIA
     inicio = min(range(len(pontos)), key=lambda i: abs(pontos[i]["ts"] - corte))
     if abs(pontos[inicio]["ts"] - corte) > _folga(dias) * _DIA:
         return []

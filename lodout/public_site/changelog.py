@@ -25,6 +25,7 @@ ENTRADAS = [
             "Busca: procurar uma skin famosa, como a AWP Dragon Lore, agora leva à página com todos os desgastes dela, mesmo sem anúncio na Steam. \"ak\" passou a achar só a AK-47.",
             "Segurança: o link que troca idioma e moeda agora só volta para páginas do próprio Lodout.",
             "Mercado: as maiores altas e quedas agora têm filtro de preço, com uma lista só para itens de até R$ 10.",
+            "A variação de 7 dias agora é a mesma em todas as páginas. À noite, a página de uma skin podia mostrar uma porcentagem diferente da do Mercado.",
         ],
         "itens_en": [
             "New page: Where to sell skins. Type a price and see what you keep at each store after fees, and how long the money takes.",
@@ -40,6 +41,7 @@ ENTRADAS = [
             "Search: looking for a famous skin, such as the AWP Dragon Lore, now leads to its page with every wear, even without a Steam listing. \"ak\" now finds only the AK-47.",
             "Security: the link that switches language and currency now only returns to pages on Lodout itself.",
             "Market: top gainers and losers now have a price filter, with a list just for items up to R$ 10.",
+            "The 7-day change is now the same on every page. At night, a skin page could show a different percentage from the Market page.",
         ],
     },
     {
