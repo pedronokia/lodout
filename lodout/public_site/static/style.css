@@ -41685,3 +41685,16 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
     & .mercado-precos a { flex: 1 1 0; justify-content: center; min-height: 40px; padding-inline: 6px; white-space: nowrap; }
   }
 }
+
+/* 89. Adesivos colados no painel do item da conta (02/01/2027, pedido do usuário). */
+html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  & .conta-insp-adesivos { padding: 12px 14px; border-radius: var(--raio); background: var(--cartao-alto); }
+  & .conta-insp-adesivos[hidden] { display: none; }
+  & .conta-insp-adesivos-grupo + .conta-insp-adesivos-grupo { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--fio); }
+  & .conta-insp-adesivos-lista { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+  & .conta-insp-adesivos-lista li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: var(--fs-sm); }
+  & .conta-insp-adesivo-nome { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+  & .conta-insp-adesivo-nome small { display: block; color: var(--text-muted); font-size: var(--fs-xs); }
+  & .conta-insp-adesivo-preco { flex: none; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  & [data-adesivos-nota] { margin-top: 10px; }
+}

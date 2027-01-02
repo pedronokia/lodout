@@ -2343,6 +2343,13 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Acerte os registros A dos dois domínios, com o www. O `health-check` confere e avisa no Discord. A "Mudança de endereço" foi
   confirmada no Search Console em 02/01/2027: não cancelar, e manter o galaseca.com pago e desviando.
 
+- **Adesivos colados na venda sugerida (02/01/2027, pedido do usuário; `lodout/adesivos_colados.py`, fontes e contas no
+  arquivo; `account._juntar_adesivos`, seção "89." do `style.css`, `tests/test_adesivos_colados.py`).** O inventário traz
+  os nomes e o nível de raspagem (propriedade 4). Ficam à parte das posições (`user_data`, kind `adesivos_colados`), sem
+  mexer na mesclagem. Soma só a parte que volta na venda (5 a 25% do preço solto, por valor, tipo e raspagem), nunca o
+  preço cheio, e diz "Estimativa". Souvenir fica de fora: o preço já inclui. Lucro e valor total da conta não mudam.
+  Lê no worker também: publique com `[restart-worker]`.
+
 ## Testes e comandos
 
 O pytest isola `DATA_DIR` e bloqueia chamadas de rede. Testes que simulam rede

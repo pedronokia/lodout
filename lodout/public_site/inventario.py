@@ -25,6 +25,7 @@ from lodout.public_site import leituras_inventario, user_portfolio, user_store
 _logger = logging.getLogger(__name__)
 
 _KIND_ESTADO = "inventario_sync"
+_KIND_COLADOS = "adesivos_colados"
 INTERVALO_S = 24 * 3600
 DIAS_ATIVO = 30
 # Pausa entre inventários de pessoas diferentes no worker: múltiplo de
@@ -276,6 +277,27 @@ def estado(steamid: str) -> dict:
     return est if isinstance(est, dict) else {}
 
 
+def colados(steamid: str) -> "dict[str, list[dict]]":
+    """{nome da skin: [adesivos de cada unidade que tem]}, da última leitura."""
+    c = user_store.load_user_json(steamid, _KIND_COLADOS, {})
+    return c if isinstance(c, dict) else {}
+
+
+def _gravar_colados(steamid: str, itens: "list[dict]", existia: bool) -> None:
+    """Fica à parte das posições, para não mexer na mesclagem. Item anunciado
+    sai do inventário: o que já se sabia dos adesivos dele continua valendo."""
+    novos = {it["name"]: it["coladas"] for it in itens if it.get("coladas")}
+    fora = {p.get("name") for p in user_portfolio.load_positions(steamid) if p.get("fora_desde")}
+
+    def _trocar(antes):
+        antes = antes if isinstance(antes, dict) else {}
+        guardados = {n: u for n, u in antes.items()
+                     if n in fora and len(u) > len(novos.get(n) or [])}
+        return True, {**novos, **guardados}, None
+
+    user_store.update_user_json(steamid, _KIND_COLADOS, dict, _trocar, require_user=existia)
+
+
 def _gravar_estado(steamid: str, est: dict) -> None:
     user_store.save_user_json(steamid, _KIND_ESTADO, est)
 
@@ -305,6 +327,7 @@ def sincronizar(steamid: str, origem: str = "login") -> dict:
         )
         if existia_antes and not gravou:
             return est
+        _gravar_colados(steamid, lista_itens, existia_antes)
         est["ultimo_ok_ts"] = est["ts"]
         est["resumo"] = resumo
     elif existia_antes and user_store.get_user(steamid) is None:

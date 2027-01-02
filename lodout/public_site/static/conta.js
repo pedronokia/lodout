@@ -26,6 +26,7 @@
     "Lucrar {meta}%": "Profit {meta}%",
     "copiado · cole em “O comprador paga”": "copied · paste into “Buyer pays”",
     "não deu: copie à mão": "didn't work: copy it by hand",
+    "Copiado ✓": "Copied ✓",
     "Copiado: {n}. Na Steam, cole no campo O comprador paga.": "Copied: {n}. On Steam, paste it into the Buyer pays field.",
     "Não foi possível copiar. O valor é {n}.": "Could not copy. The value is {n}.",
     "O comprador paga {a} · você recebe ≈ {b}. Clique para copiar e cole em “O comprador paga” na Steam.": "The buyer pays {a} · you receive ≈ {b}. Click to copy and paste into “Buyer pays” on Steam.",
@@ -1117,6 +1118,7 @@
           linha.setAttribute("data-esperar-copiar", esp.copiar || "");
           linha.setAttribute("data-esperar-texto", esp.texto || "");
         }
+        if (d.adesivos) linha.setAttribute("data-adesivos", JSON.stringify(d.adesivos));
         var confira = linha.querySelector('[data-campo="confira"]');
         if (confira) {
           confira.textContent = d.confira || "";
@@ -1662,6 +1664,8 @@
       }
     }
 
+    mostrarAdesivos(tr);
+
     var celVenda = tr.querySelectorAll("td")[4];
     var botoesCopiar = celVenda ? celVenda.querySelectorAll(".copiar-preco") : [];
     var txtEmp = botoesCopiar[0] ? (botoesCopiar[0].getAttribute("data-copiar-preco") || botoesCopiar[0].textContent.trim()) : "";
@@ -1959,6 +1963,60 @@
     btnDividir.setAttribute("aria-expanded", abrir ? "true" : "false");
     btnDividir.textContent = btnDividir.getAttribute(abrir ? "data-fechar" : "data-abrir");
   }
+  // Adesivos colados (02/01/2027): um bloco por conjunto, com o preço de cada
+  // um solto. Só texto (textContent): o nome vem do inventário da Steam.
+  function mostrarAdesivos(tr) {
+    var caixa = insp.querySelector("[data-insp-adesivos]");
+    if (!caixa) return;
+    var grupos = [];
+    try { grupos = JSON.parse(tr.getAttribute("data-adesivos") || "[]"); } catch (e) { grupos = []; }
+    var lista = caixa.querySelector("[data-adesivos-lista]");
+    lista.textContent = "";
+    caixa.hidden = !grupos.length;
+    if (!grupos.length) return;
+    function cria(tag, classe, texto) {
+      var el = document.createElement(tag);
+      if (classe) el.className = classe;
+      if (texto) el.textContent = texto;
+      return el;
+    }
+    var semEfeito = true;
+    grupos.forEach(function (g) {
+      if (!g.sem_efeito) semEfeito = false;
+      var bloco = cria("div", "conta-insp-adesivos-grupo");
+      var topo = cria("div", "conta-insp-venda-topo");
+      topo.appendChild(cria("span", "conta-insp-meta-rotulo", g.titulo));
+      if (g.valor_fmt) {
+        topo.appendChild(cria("strong", "conta-insp-venda-val", g.valor_fmt));
+        var btn = cria("button", "conta-insp-copiar", caixa.getAttribute("data-copiar"));
+        btn.type = "button";
+        btn.addEventListener("click", function () {
+          if (!(navigator.clipboard && navigator.clipboard.writeText)) return;
+          navigator.clipboard.writeText(g.copiar).then(function () {
+            btn.textContent = T("Copiado ✓");
+            setTimeout(function () { btn.textContent = caixa.getAttribute("data-copiar"); }, 1300);
+          }).catch(function () {});
+        });
+        topo.appendChild(btn);
+      }
+      bloco.appendChild(topo);
+      if (g.texto) bloco.appendChild(cria("p", "conta-insp-venda-texto", g.texto));
+      var ul = cria("ul", "conta-insp-adesivos-lista");
+      g.itens.forEach(function (a) {
+        var li = cria("li");
+        var nome = cria("span", "conta-insp-adesivo-nome", a.nome);
+        if (a.estado) nome.appendChild(cria("small", "", a.estado));
+        li.appendChild(nome);
+        li.appendChild(cria("span", "conta-insp-adesivo-preco", a.preco));
+        ul.appendChild(li);
+      });
+      bloco.appendChild(ul);
+      lista.appendChild(bloco);
+    });
+    var nota = caixa.querySelector("[data-adesivos-nota]");
+    nota.textContent = nota.getAttribute(semEfeito ? "data-sem" : "data-com");
+  }
+
   function prepararDividir(tr) {
     if (!elDividir) return;
     var formTabela = tr.querySelector("form.form-separar");
