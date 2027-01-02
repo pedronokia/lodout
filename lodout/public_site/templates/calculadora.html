@@ -41,7 +41,7 @@
     </div>
   </header>
 
-  <main id="conteudo" class="pagina-texto pagina-calculadora" data-taxa-steam="{{ '%.4f'|format(taxa_steam) }}" data-cambio-usd="{{ '%.2f'|format(cambio_usd) }}" data-txt-copiado="{{ t('Copiado') }}" data-txt-copiar="{{ t('Copiar') }}">
+  <main id="conteudo" class="pagina-texto pagina-calculadora" data-cambio-usd="{{ '%.2f'|format(cambio_usd) }}" data-txt-copiado="{{ t('Copiado') }}" data-txt-copiar="{{ t('Copiar') }}">
     {% include "partials/_aviso_idioma.html" %}
     <p><a class="link-com-seta" href="{{ url_for('catalogo_page') }}">{{ icone("seta-esquerda") }} {{ t('Voltar para o catálogo') }}</a></p>
 
@@ -96,11 +96,11 @@
         <dl class="calc-resultados" aria-live="polite">
           <div class="calc-res-linha calc-res-destaque">
             <dt>{{ t('Você recebe líquido') }}</dt>
-            <dd id="calc-res-liquido">R$ 86,96</dd>
+            <dd id="calc-res-liquido">{{ recebe_de_100|reais }}</dd>
           </div>
           <div class="calc-res-linha">
             <dt>{{ t('Taxa da Steam (~15%)') }}</dt>
-            <dd id="calc-res-taxa">R$ 13,04</dd>
+            <dd id="calc-res-taxa">{{ taxa_de_100|reais }}</dd>
           </div>
           <div class="calc-res-linha" id="calc-linha-pnl" hidden>
             <dt>{{ t('Resultado líquido') }}</dt>
@@ -127,19 +127,19 @@
           <div class="calc-metas-grid">
             <button type="button" class="calc-meta-item" data-copiar-meta title="{{ t('Clique para copiar o preço') }}">
               <span class="calc-meta-pct">{{ t('Empate (0%)') }}</span>
-              <strong class="calc-meta-val" data-meta-pct="0">R$ 115,00</strong>
+              <strong class="calc-meta-val" data-meta-pct="0">{{ 115.00|reais }}</strong>
             </button>
             <button type="button" class="calc-meta-item" data-copiar-meta title="{{ t('Clique para copiar o preço') }}">
               <span class="calc-meta-pct">+5%</span>
-              <strong class="calc-meta-val" data-meta-pct="5">R$ 120,75</strong>
+              <strong class="calc-meta-val" data-meta-pct="5">{{ 120.75|reais }}</strong>
             </button>
             <button type="button" class="calc-meta-item" data-copiar-meta title="{{ t('Clique para copiar o preço') }}">
               <span class="calc-meta-pct">+10%</span>
-              <strong class="calc-meta-val" data-meta-pct="10">R$ 126,50</strong>
+              <strong class="calc-meta-val" data-meta-pct="10">{{ 126.50|reais }}</strong>
             </button>
             <button type="button" class="calc-meta-item" data-copiar-meta title="{{ t('Clique para copiar o preço') }}">
               <span class="calc-meta-pct">+20%</span>
-              <strong class="calc-meta-val" data-meta-pct="20">R$ 138,00</strong>
+              <strong class="calc-meta-val" data-meta-pct="20">{{ 138.00|reais }}</strong>
             </button>
           </div>
         </div>
@@ -161,7 +161,7 @@
               </div>
             </div>
             <input id="calc-loja-preco" class="calc-input" type="text" inputmode="decimal" value="{{ prefill_loja }}" placeholder="75,00" autocomplete="off" aria-label="{{ t('Preço na loja externa') }}">
-            <span class="calc-ajuda-cambio" id="calc-cambio-nota" hidden>{{ t('Câmbio de referência: 1 US$ ≈ R$ {cambio}', cambio=('%.2f'|format(cambio_usd))|replace('.', ',')) }}</span>
+            <span class="calc-ajuda-cambio" id="calc-cambio-nota" hidden>{{ t('Câmbio de referência: 1 US$ ≈ R$ {cambio}', cambio=cambio_txt) }}</span>
           </div>
 
           <div class="calc-campos-dupla">
@@ -179,19 +179,19 @@
         <dl class="calc-resultados" aria-live="polite">
           <div class="calc-res-linha">
             <dt>{{ t('Custo total estimado') }}</dt>
-            <dd id="calc-loja-custo">R$ 75,00</dd>
+            <dd id="calc-loja-custo">{{ 75.00|reais }}</dd>
           </div>
           <div class="calc-res-linha">
             <dt>{{ t('Líquido recebido na Steam') }}</dt>
-            <dd id="calc-loja-liquido">R$ 86,96</dd>
+            <dd id="calc-loja-liquido">{{ recebe_de_100|reais }}</dd>
           </div>
           <div class="calc-res-linha calc-res-destaque">
             <dt>{{ t('Diferença líquida') }}</dt>
-            <dd id="calc-loja-diff" class="calc-val-pos">+R$ 11,96 (+15,9%)</dd>
+            <dd id="calc-loja-diff" class="calc-val-pos">+{{ (recebe_de_100 - 75)|reais }} (+{{ ((recebe_de_100 - 75) / 75 * 100)|pct1 }}%)</dd>
           </div>
           <div class="calc-res-linha">
             <dt>{{ t('Preço mínimo na Steam para empatar') }}</dt>
-            <dd id="calc-loja-empate">R$ 86,25</dd>
+            <dd id="calc-loja-empate">{{ 86.25|reais }}</dd>
           </div>
         </dl>
       </section>

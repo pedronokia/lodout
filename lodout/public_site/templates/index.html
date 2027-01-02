@@ -496,10 +496,13 @@
               <input type="checkbox" name="so_skins" value="1" data-enviar-ao-mudar{% if so_skins_sel %} checked{% endif %}>
               <span>{{ t('Só skins') }}</span>
             </label>
+            {#- Sem nenhum item assim hoje, a opção levaria a uma lista vazia. -#}
+            {% if desconto_curto_n or desconto_sel %}
             <label class="filtro-check-opcao" title="{{ t('Skins fáceis de vender, com preço bem abaixo da média recente') }}">
               <input type="checkbox" name="desconto" value="1" data-enviar-ao-mudar{% if desconto_sel %} checked{% endif %}>
               <span>{{ t('Abaixo da média') }}{% if desconto_curto_n %} <span class="filtro-check-n">({{ desconto_curto_n }})</span>{% endif %}</span>
             </label>
+            {% endif %}
           </div>
 
           {% if armas_opcoes %}

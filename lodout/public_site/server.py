@@ -40,6 +40,7 @@ from flask import (
     Flask, Response, g, jsonify, make_response, redirect, render_template,
     request, send_from_directory, session, url_for,
 )
+from jinja2 import pass_context
 from markupsafe import Markup
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -644,6 +645,14 @@ def _avaliar_com_cache(steamid: str) -> dict:
     return {"cached": False, **resultado}
 
 
+def _a_cada_visita(filtro):
+    """Filtro do Jinja que nunca é calculado na compilação do modelo."""
+    @pass_context
+    def novo(_contexto, *args, **kwargs):
+        return filtro(*args, **kwargs)
+    return novo
+
+
 def create_app() -> Flask:
     app = Flask(
         __name__,
@@ -848,6 +857,14 @@ def create_app() -> Flask:
         from lodout.public_site import tradeup
         return tradeup.nome_raridade(nome_pt or "")
     app.jinja_env.filters["raridade_tu"] = _raridade_tu
+    # O Jinja calcula na compilação o filtro sobre um valor fixo
+    # ("{{ 120.0|reais }}") e guarda o texto: o idioma e a moeda de quem abriu
+    # a página primeiro valiam para todo mundo (01/01/2027).
+    for nome in ("trad", "milhar", "preco_mono", "motivo_fmt", "risco_label",
+                 "liquidez_label", "titulo_com_desgaste", "desgaste_nome", "nome_pt",
+                 "data_extenso", "reais", "brl", "pct1", "idade_ts",
+                 "raridade_curta", "raridade_titulo_exibido", "raridade_tu"):
+        app.jinja_env.filters[nome] = _a_cada_visita(app.jinja_env.filters[nome])
     app.jinja_env.globals["explicar_encomenda"] = encomenda.explicacao
     app.jinja_env.globals["fonte_skinstrack_ativa"] = _fonte_skinstrack_ativa
     app.jinja_env.globals["fonte_precos"] = _fonte_precos
@@ -1196,6 +1213,15 @@ def create_app() -> Flask:
             todos = [c for c in todos if not _eh_container_home(c)]
         if desconto_sel:
             todos = [c for c in todos if _eh_desconto_curto(c)]
+        if dedup_ativo and (categoria or so_skins_sel or desconto_sel):
+            # As 20 vagas dos itens completos eram da lista inteira: numa parte
+            # dela, as que sobravam saíam fora de ordem (82, 80, 78, 82...).
+            # Agora são da lista à vista; com menos de 20 completos nela, vale
+            # só a ordem da nota.
+            pos_nota = {c["name"]: i for i, c in enumerate(base_candidatos)}
+            todos = recommendations.completos_primeiro(
+                sorted(todos, key=lambda c: pos_nota.get(c["name"], len(pos_nota))),
+                vagas=_LIMIT_CANDIDATOS)
         total_geral = len(sem_categoria)
         # Itens coletados que a lista nunca mostra (risco alto de alta
         # artificial, descartados em `buy_candidates`). A linha de status
@@ -2730,6 +2756,7 @@ def create_app() -> Flask:
         cambio_usd = catalogo.cambio()
         cambio_real = cambio_usd is not None and cambio_usd > 0
         cambio_valor = round(float(cambio_usd), 2) if cambio_real else 5.50
+        taxa_de_100 = 100 - _portfolio.recebe(100)
 
         q_steam = _parse_val("steam")
         q_loja = _parse_val("loja")
@@ -2751,10 +2778,12 @@ def create_app() -> Flask:
 
         return render_template(
             "calculadora.html",
-            taxa_steam=taxa_steam,
             taxa_steam_pct=round(taxa_steam * 100),
             sobra_de_100=_sobra_de_100(),
             cambio_usd=cambio_valor,
+            cambio_txt=_fmt_input(cambio_valor, ""),
+            recebe_de_100=_portfolio.recebe(100),
+            taxa_de_100=taxa_de_100,
             cambio_real=cambio_real,
             prefill_steam=prefill_steam,
             prefill_custo=prefill_custo,

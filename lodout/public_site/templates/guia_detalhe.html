@@ -54,7 +54,9 @@
       <p class="descricao-pagina">{{ guia.introducao|trad }}</p>
       <div class="guia-meta-barra">
         {% if idade %}<span class="guias-atualizacao">{{ t('Atualizado {quando}', quando=idade|trad) }}</span>{% endif %}
+        {% if guia.link_filtro %}
         <a class="link-com-seta" href="{{ url_for('catalogo_page', **guia.link_filtro) }}">{{ t('Abrir no catálogo filtrado') }} {{ icone("seta-direita") }}</a>
+        {% endif %}
         {% if guia.slug == 'mais-baratos-fora-da-steam' %}
         <a class="link-com-seta" href="{{ url_for('calculadora_page') }}">{{ t('Simular taxas na calculadora') }} {{ icone("seta-direita") }}</a>
         {% endif %}
