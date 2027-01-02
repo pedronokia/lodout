@@ -1282,6 +1282,8 @@ _TOP_RAPIDO_HORAS_CSMARKET = 6.0
 _TOP_CSMARKET_RENOVA_H = 5.0
 # Não começa rodada rápida se a coleta completa estiver a menos disto.
 _TOP_RAPIDO_MARGEM_S = 30 * 60
+# Espera mínima do primeiro passo depois de subir: o site também está subindo.
+_PASSO_MIN_S = 5 * 60
 
 
 def rodada_top() -> "list[dict]":
@@ -1586,6 +1588,28 @@ def _coletar() -> bool:
     return trouxe
 
 
+def _arq_passo() -> Path:
+    return Path(_paths.DATA_DIR) / "coleta_passo.json"
+
+
+def _ate_o_primeiro_passo(passo_s: float) -> float:
+    """Segundos até o próximo passo (rodada do Top 20 e teste da fonte), contados
+    do último passo ou da última coleta, e não da hora em que o worker subiu.
+    Em 01/01/2027 ele subiu 4 vezes depois de uma coleta parcial: a contagem
+    voltava a zero em cada uma e o teste não aconteceu o dia inteiro."""
+    try:
+        agora = time.time()
+        ciclos = scan_store.load_historico_ciclos() or []
+        dados = load_json_record(_arq_passo(), {})
+        ultimo = max(float((dados if isinstance(dados, dict) else {}).get("ts") or 0),
+                     float(ciclos[-1].get("ts") or 0) if ciclos else 0.0)
+        if 0 < ultimo <= agora:
+            return min(passo_s, max(_PASSO_MIN_S, ultimo + passo_s - agora))
+    except Exception:
+        _logger.warning("não deu para ler a hora do último passo", exc_info=True)
+    return passo_s
+
+
 def _dormir_com_rodadas_top(espera_s: float, permitido: bool = True) -> None:
     """Dorme `espera_s` até a próxima coleta completa, fazendo rodadas
     rápidas do Top 20 no caminho. Sem rodada quando desligado, quando a
@@ -1608,14 +1632,22 @@ def _dormir_com_rodadas_top(espera_s: float, permitido: bool = True) -> None:
         return
     passo = horas * 3600
     fim = time.time() + espera_s
+    proximo = _ate_o_primeiro_passo(passo)
     while True:
         falta = fim - time.time()
-        if falta <= passo + _TOP_RAPIDO_MARGEM_S:
+        if falta <= proximo + _TOP_RAPIDO_MARGEM_S:
             _esperar(max(0.0, falta))
             return
-        _esperar(passo)
+        _esperar(proximo)
         if _parar:
             return
+        proximo = passo
+        # Antes do passo, e não depois: se ele derrubar o worker, a subida
+        # seguinte espera as horas inteiras em vez de repetir em 5 minutos.
+        try:
+            atomic_write_text(_arq_passo(), json.dumps({"ts": time.time()}))
+        except OSError:
+            _logger.warning("não deu para gravar a hora do passo", exc_info=True)
         with _com_prazo("teste da fonte", _PRAZO_RODADA_MIN):
             voltou, refazer = _fonte_voltou(), False
             if not voltou:

@@ -151,6 +151,43 @@ def test_refazer_para_a_espera_do_worker(dados, monkeypatch):
     assert t["t"] == 12 * 3600
 
 
+def _sobe_de_novo(monkeypatch, *, coleta_ha_h, espera_h, passo_ha_h=None):
+    """Horas, contadas da subida, em que o worker fez cada passo."""
+    agora = 1_798_848_000.0
+    t = _relogio(monkeypatch)
+    t["t"] = agora
+    scan_store.registrar_ciclo(40, 5.0, alvos=40, now=agora - coleta_ha_h * 3600)
+    if passo_ha_h is not None:
+        fc._gravar_json(worker._arq_passo(), {"ts": agora - passo_ha_h * 3600})
+    passos = []
+    monkeypatch.setattr(worker, "_vale_refazer", lambda: False)
+    monkeypatch.setattr(worker, "rodada_top",
+                        lambda: passos.append(round((t["t"] - agora) / 3600, 2)))
+    worker._dormir_com_rodadas_top(espera_h * 3600)
+    assert t["t"] == agora + espera_h * 3600, "a próxima coleta não pode mudar de hora"
+    return passos
+
+
+def test_reiniciar_nao_zera_a_contagem_do_teste(dados, monkeypatch):
+    """01/01/2027: 4 subidas depois da coleta parcial e nenhum teste no dia."""
+    assert _sobe_de_novo(monkeypatch, coleta_ha_h=4, espera_h=20) == [2, 8, 14]
+
+
+def test_passo_atrasado_sai_logo_mas_nao_na_hora_da_subida(dados, monkeypatch):
+    assert _sobe_de_novo(monkeypatch, coleta_ha_h=8, espera_h=16)[0] == 0.08
+
+
+def test_passo_que_acabou_de_rodar_nao_se_repete(dados, monkeypatch):
+    """Se o passo derrubar o worker, a subida seguinte não repete em seguida."""
+    assert _sobe_de_novo(monkeypatch, coleta_ha_h=8, espera_h=16, passo_ha_h=0.1)[0] == 5.9
+
+
+@pytest.mark.parametrize("ruim", ["{", "[]", '{"ts": "x"}', '{"ts": 9e12}'])
+def test_hora_do_passo_ilegivel_volta_ao_de_antes(dados, monkeypatch, ruim):
+    worker._arq_passo().write_text(ruim)
+    assert worker._ate_o_primeiro_passo(6 * 3600) == 6 * 3600
+
+
 @pytest.mark.parametrize("caso", ["completa", "ja_refeita", "sem_sobra", "parada"])
 def test_refazer_nao_gasta_a_toa(dados, monkeypatch, caso):
     agora = time.time()
