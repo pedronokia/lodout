@@ -1,0 +1,91 @@
+{% from "partials/_icons.html" import icone %}
+{% from "partials/_logo_loja.html" import logo_loja with context %}
+{% set _titulo = t('Caixa do dia: bônus e skins de CS2 de graça para abrir — Lodout') %}
+{% set _desc = t('Abra a caixa do dia, sem pagar nada: bônus de loja parceira, uma skin mais barata fora da Steam e uma skin barata com nota boa.') %}
+{% macro skin(it, rotulo) %}
+        <li class="caixa-premio{{ ' ' ~ it.raridade_classe if it.raridade_classe else '' }}">
+          <p class="caixa-premio-rotulo">{{ rotulo }}</p>
+          <a class="caixa-premio-item" href="{{ url_for('item_detail', name=it.name) }}">
+            <span class="caixa-premio-img" aria-hidden="true">{% if it.icon_url %}<img src="{{ it.icon_url_2x or it.icon_url }}" alt="" width="192" height="144" decoding="async">{% endif %}</span>
+            <span class="caixa-premio-nome" translate="no">{{ it.name_fmt|titulo_com_desgaste }}</span>
+          </a>
+          {{ caller() }}
+        </li>
+{% endmacro %}
+<!doctype html>
+<html {% if html_lang == "en" %}lang="en"{% else %}lang="pt-BR"{% endif %} data-idioma="{{ idioma|default('pt') }}"{% if fonte_do_sistema_apple %} data-so="apple"{% endif %} data-moeda="{{ moeda_atual|default('BRL') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _titulo }}</title>
+  <meta name="description" content="{{ _desc }}">
+  <meta property="og:title" content="{{ _titulo }}">
+  <meta property="og:description" content="{{ _desc }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta name="twitter:title" content="{{ _titulo }}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  {% include "partials/_head_pwa.html" %}
+  {% include "partials/_styles.html" %}
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo">{{ t('Pular para o conteúdo') }}</a>
+  <header class="topo"{{ lang_cromo|default("")|safe }}>
+    <div class="topo-linha">
+      {% include "partials/_conta_link.html" %}
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina-caixa-dia">
+    {% include "partials/_aviso_idioma.html" %}
+    <section class="caixa-dia caixa-dia-aberta" data-caixa-dia>
+      <h1 class="titulo-pagina">{{ t('Caixa do dia') }}</h1>
+      <p class="descricao-pagina">{{ t('De graça, sem cadastro e sem sorteio.') }}</p>
+      <div class="caixa-dia-arte" aria-hidden="true">
+        <img class="caixa-dia-fechada" src="{{ static_v('caixa-dia-fechada.webp') }}" alt="" width="240" height="240" fetchpriority="high">
+        <img class="caixa-dia-com-tampa" src="{{ static_v('caixa-dia-aberta.webp') }}" alt="" width="240" height="240">
+      </div>
+      <button type="button" class="botao-primario caixa-dia-abrir" data-caixa-abrir aria-controls="caixa-dentro" hidden>{{ t('Abrir a caixa') }}</button>
+    </section>
+
+    <section id="caixa-dentro" class="caixa-dentro" aria-labelledby="titulo-dentro">
+      <h2 id="titulo-dentro" tabindex="-1">{{ t('O que veio hoje') }}</h2>
+      {% if bonus or fora or barata %}
+      <ul class="caixa-premios">
+        {% if bonus %}
+        <li class="caixa-premio caixa-premio-bonus">
+          <p class="caixa-premio-rotulo">{{ t('Bônus de loja parceira') }}</p>
+          <span class="caixa-premio-loja">{{ logo_loja(bonus) }}</span>
+          <p class="caixa-premio-valor">{{ t('5% a mais na sua primeira troca') }}</p>
+          <p class="caixa-premio-texto">{{ t('Até US$ 5, dado pela Tradeit quando a troca termina. Só para conta nova, aberta por este botão.') }}</p>
+          <a class="botao-primario" href="{{ url_for('ir_parceiro', slug=bonus.slug, pagina='trocas') }}" target="_blank" rel="sponsored noopener">{{ t('Resgatar na Tradeit') }}</a>
+        </li>
+        {% endif %}
+        {% if fora %}
+        {% call skin(fora, t('Mais barato fora da Steam')) %}
+          <p class="caixa-premio-valor num">{{ fora.loja.preco_txt }}</p>
+          <p class="caixa-premio-texto">{{ t('{n}% abaixo da Steam, que tem por {preco}. Visto {idade}.', n=-fora.loja.pct, preco=fora.price_fmt, idade=fora.loja.idade|trad) }}</p>
+          <a class="botao-contorno" href="{{ url_for('ir_parceiro', slug=fora.loja.slug, item=fora.name) }}" target="_blank" rel="sponsored noopener">{{ t('Ver na {loja}', loja=fora.loja.nome) }}</a>
+        {% endcall %}
+        {% endif %}
+        {% if barata %}
+        {% call skin(barata, t('Até R$ 10 e com nota boa')) %}
+          <p class="caixa-premio-valor num">{{ barata.price_fmt }}</p>
+          <p class="caixa-premio-texto">{{ t('Nota') }} {{ barata.score }}, {{ t(barata.score|nota_rotulo) }}. {{ t('Não é previsão.') }}</p>
+          <a class="botao-contorno" href="{{ url_for('item_detail', name=barata.name) }}">{{ t('Ver o porquê da nota') }}</a>
+        {% endcall %}
+        {% endif %}
+      </ul>
+      <p class="caixa-amanha">{{ t('Amanhã tem outra.') }}</p>
+      {% else %}
+      <p class="caixa-amanha">{{ t('A caixa de hoje ainda está sendo montada. Volte mais tarde.') }}</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer class="rodape"{{ lang_cromo|default("")|safe }}>
+    {% include "partials/_rodape_links.html" %}
+  </footer>
+  <script src="{{ static_v('caixa_do_dia.js') }}" defer></script>
+</body>
+</html>

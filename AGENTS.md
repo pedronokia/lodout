@@ -2343,6 +2343,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Acerte os registros A dos dois domínios, com o www. O `health-check` confere e avisa no Discord. A "Mudança de endereço" foi
   confirmada no Search Console em 02/01/2027: não cancelar, e manter o galaseca.com pago e desviando.
 
+- **Caixa do dia (02/01/2027, ideia do usuário: "o brasileiro adora um cupom"; `public_site/caixa_do_dia.py`,
+  `/caixa-do-dia`, seção "92." do `style.css`, `tests/test_caixa_do_dia.py`).** Chamada na home e página com a caixa que abre:
+  bônus REAL da Tradeit (5% da 1ª troca, até US$ 5; fonte no arquivo: releia), uma skin mais barata numa parceira e uma de
+  até R$ 10 com nota boa. NUNCA sorteio nem prêmio nosso: a Lei 5.768/1971 pede autorização, que só sai para empresa. A
+  mesma caixa para todos no dia; a escolha não olha comissão. `/ir/tradeit?pagina=trocas`: bônus e comissão só valem ali.
 - **Marca (02/01/2027, escolhas do usuário; seção "91." do `style.css`, `tests/test_marca.py`).** Vale sobre o bullet
   "Ícone = caixa em 3D" de 30/12. Topo: só a caixa, um pouco virada (`logo-caixa-*.webp`, 42 px; 36 no celular).
   Rodapé e imagem de compartilhar: o nome em 3D (`gerar_nome_3d.py`), amarelo, com o infinito em preto numa caixa no meio, da altura das letras

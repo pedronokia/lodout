@@ -1405,4 +1405,23 @@ TEXTOS = {
     'Não. A versão StatTrak™ segue a mesma faixa de float da skin normal.': 'No. The StatTrak™ version follows the same float range as the normal skin.',
     'O preço no Lodout considera o float?': 'Does the price on Lodout consider float?',
     'Não. O preço é por desgaste, e não por float.': 'No. The price is per wear, not per float.',
+
+    # Caixa do dia (02/01/2027)
+    'Caixa do dia: bônus e skins de CS2 de graça para abrir — Lodout': 'Daily box: a CS2 bonus and skins, free to open — Lodout',
+    'Abra a caixa do dia, sem pagar nada: bônus de loja parceira, uma skin mais barata fora da Steam e uma skin barata com nota boa.': 'Open the daily box and pay nothing: a partner store bonus, a skin that is cheaper outside Steam and a cheap skin with a good score.',
+    'Caixa do dia': 'Daily box',
+    'De graça, sem cadastro e sem sorteio.': 'Free, with no sign-up and no raffle.',
+    'Abrir a caixa': 'Open the box',
+    'O que veio hoje': "What's inside today",
+    'Bônus de loja parceira': 'Partner store bonus',
+    '5% a mais na sua primeira troca': '5% extra on your first trade',
+    'Até US$ 5, dado pela Tradeit quando a troca termina. Só para conta nova, aberta por este botão.': 'Up to US$ 5, paid by Tradeit once the trade completes. Only for new accounts created through this button.',
+    'Resgatar na Tradeit': 'Claim on Tradeit',
+    '{n}% abaixo da Steam, que tem por {preco}. Visto {idade}.': '{n}% below Steam, where it costs {preco}. Seen {idade}.',
+    'Até R$ 10 e com nota boa': 'Up to R$ 10 with a good score',
+    'Ver o porquê da nota': 'See why it got this score',
+    'Amanhã tem outra.': 'There is another one tomorrow.',
+    'A caixa de hoje ainda está sendo montada. Volte mais tarde.': "Today's box is still being put together. Come back later.",
+    'Abra <span class="home-caixa-gratis">grátis</span> sua <span class="home-caixa-grande">caixa</span>': 'Open your <span class="home-caixa-gratis">free</span> <span class="home-caixa-grande">box</span>',
+    'Uma por dia, sem cadastro e sem sorteio.': 'One a day, with no sign-up and no raffle.',
 }

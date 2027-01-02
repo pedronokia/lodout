@@ -1,0 +1,15 @@
+{#- Chamada da caixa do dia (02/01/2027, ideia do usuário). O usuário gostou
+    do jeito do CSGOEmpire (visto no dia): faixa larga, "grátis" em amarelo, a
+    palavra "caixa" bem grande e um botão. A arte é toda nossa. As skins desfocadas são as da própria caixa de hoje. -#}
+{% set _cor = caixa_home.fora or caixa_home.barata %}
+<a class="home-caixa{{ ' ' ~ _cor.raridade_classe if _cor and _cor.raridade_classe else '' }}" href="{{ url_for('caixa_do_dia_page') }}">
+  <span class="home-caixa-fundo" aria-hidden="true">
+    {% for it in (caixa_home.fora, caixa_home.barata, caixa_home.fora) if it and it.icon_url %}<img src="{{ it.icon_url }}" alt="" width="192" height="144" loading="lazy" decoding="async">{% endfor %}
+  </span>
+  <img class="home-caixa-arte" src="{{ static_v('caixa-dia-aberta.webp') }}" alt="" width="132" height="132" decoding="async">
+  <span class="home-caixa-texto">
+    <strong>{{ th('Abra <span class="home-caixa-gratis">grátis</span> sua <span class="home-caixa-grande">caixa</span>') }}</strong>
+    <span>{{ t('Uma por dia, sem cadastro e sem sorteio.') }}</span>
+  </span>
+  <span class="botao-primario home-caixa-botao">{{ t('Abrir a caixa') }}</span>
+</a>

@@ -13,6 +13,7 @@ ENTRADAS = [
         "titulo_en": "Texts up to date",
         "itens": [
             "Conta: a venda sugerida agora conta os adesivos colados na skin, com o preço de cada um e se está intacto ou raspado. Aparece na próxima leitura do seu inventário.",
+            "Caixa do dia: abra de graça, uma vez por dia, e veja um bônus de loja parceira, uma skin mais barata fora da Steam e uma skin barata com nota boa.",
             "Marca nova: a caixa no topo, um ícone mais fácil de reconhecer na aba e o nome redesenhado no fim da página.",
             "Conta: o alto da página ficou mais limpo, com abas só com palavras e filtros para o que está no lucro, no prejuízo e anunciado.",
             "Catálogo: a lista não passa mais da tela quando você diminui a janela do navegador.",
@@ -22,6 +23,7 @@ ENTRADAS = [
         ],
         "itens_en": [
             "Account: the suggested listing now counts the stickers applied to the skin, with the price of each one and whether it is intact or scraped. It shows up the next time your inventory is read.",
+            "Daily box: open it for free once a day to see a partner store bonus, a skin that is cheaper outside Steam and a cheap skin with a good score.",
             "New brand look: the case at the top, a tab icon that is easier to spot and a redrawn name at the bottom of the page.",
             "Account: a cleaner top, with text-only tabs and filters for what is in profit, at a loss and listed.",
             "Catalog: the list no longer runs off the screen when you shrink the browser window.",

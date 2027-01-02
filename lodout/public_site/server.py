@@ -59,7 +59,7 @@ def localize_name(nome: str) -> str:
     caixa) ou, com a visita em inglês, o nome original do Mercado."""
     return (nome or "") if i18n.ingles() else _localize_name_pt(nome)
 from lodout.public_site import (
-    afiliados, aquecimento, backtest_diario, buscas, caixa_conteudo, catalogo, changelog, charts, db_backup,
+    afiliados, aquecimento, backtest_diario, buscas, caixa_conteudo, caixa_do_dia, catalogo, changelog, charts, db_backup,
     discord_notify, encomenda,
     erro_stats, estaticos_minificados, fmt, guias, i18n, icon_cache, latencia, mercado,
     leituras_inventario,
@@ -1422,6 +1422,7 @@ def create_app() -> Flask:
             destaque_hero=destaque_hero,
             destaque_var_7d=destaque_var_7d,
             mercado_7d=mercado_7d,
+            caixa_home=_caixa_do_dia(scan) if home_entrada and scan else None,
             top_hoje=top_hoje,
             top_skins=top_skins,
             top_pela_media=bool(top_hoje) and top_estavel.ordenar(
@@ -1753,7 +1754,7 @@ def create_app() -> Flask:
         abre links para ali. O POST não pode redirecionar para fora (CSP
         `form-action 'self'`), então ele responde uma página que abre a loja."""
         item_name = request.args.get("item", "")
-        destino = afiliados.destino_parceiro(slug, item_name)
+        destino = afiliados.destino_parceiro(slug, item_name, request.args.get("pagina", ""))
         if destino is None:
             return render_template("404.html"), 404
         pelo_botao = (request.method == "POST" and request.headers.get(
@@ -2871,6 +2872,15 @@ def create_app() -> Flask:
             procuradas=com_cor(float_info.procuradas()), desgastes=tradeup.DESGASTES,
             perguntas=float_info.PERGUNTAS)
 
+    @app.route("/caixa-do-dia")
+    def caixa_do_dia_page():
+        """Caixa do dia (02/01/2027): bônus de parceira e duas skins. Só lê a
+        coleta e o banco das lojas: nenhuma consulta de rede."""
+        caixa = _caixa_do_dia(scan_store.load_last_scan())
+        bonus = next((p for p in afiliados.ativos()
+                      if p["slug"] == caixa_do_dia.LOJA_DO_BONUS and p["codigo"]), None)
+        return render_template("caixa_do_dia.html", bonus=bonus, **caixa)
+
     @app.route("/skins")
     def skins_index():
         """As skins com página única, por arma (01/01/2027)."""
@@ -3064,7 +3074,7 @@ def create_app() -> Flask:
                   "/ranking", "/novidades", "/metodo", "/sobre", "/termos", "/transparencia", "/faq",
                   "/glossario", "/como-usar", "/guias", "/caixas", "/capsulas", "/calculadora",
                   "/trade-up", "/onde-vender-skins", "/onde-comprar-skins", "/mercado", "/catalogo",
-                  "/skins", "/float", *(f"/skin/{e}" for e in skins_paginas.POR_ENDERECO),
+                  "/skins", "/float", "/caixa-do-dia", *(f"/skin/{e}" for e in skins_paginas.POR_ENDERECO),
                   *(f"/lojas/{e}" for e in lojas_info.POR_ENDERECO),
                   *(f"/guias/{g.slug}" for g in guias.GUIAS)]
         urls_xml = "\n".join(
@@ -6945,6 +6955,27 @@ def _mercado_na_home() -> "dict | None":
         _enriquecer_com_icone(itens)
         saida["listas"].append((chave, itens))
     return saida
+
+
+def _caixa_do_dia(scan: "dict | None") -> dict:
+    """As duas skins da caixa do dia, prontas para mostrar (página e home)."""
+    hoje = caixa_do_dia.dia(time.time())
+
+    def montar() -> dict:
+        itens = caixa_do_dia.skins(_candidatos_filtrados(
+            scan, com_historico=False, com_icone=False, formatar=False))
+        caros = [c for c in itens if c["price"] >= caixa_do_dia.PRECO_MIN]
+        fora = caixa_do_dia.mais_barata_fora(caros, _lojas_por_item(caros, scan), hoje)
+        barata = caixa_do_dia.boa_e_barata(itens, hoje, fora and fora["name"])
+        escolhidas = {"fora": fora and dict(fora), "barata": barata and dict(barata)}
+        prontas = [c for c in escolhidas.values() if c]
+        _enriquecer_formatacao(prontas)
+        _enriquecer_com_icone(prontas)
+        return escolhidas
+
+    if not scan:
+        return {"fora": None, "barata": None}
+    return _lista_pronta(f"caixa-{hoje}", scan, montar)
 
 
 def _amostra_do_guia(itens: "list[dict]", ja_mostrados: "set[str]", n: int = 3) -> "list[dict]":
