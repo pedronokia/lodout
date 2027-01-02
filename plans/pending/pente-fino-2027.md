@@ -179,7 +179,7 @@ contra o código, e a virada do ano.
 
 Sem mudar nota, peso, ordem nem preço. Ramo `claude/textos-e-janela`, 537f03d0, 3072 testes.
 
-## Oitava passada (02/01/2027, madrugada) — pronta, esperando o ok para publicar
+## Oitava passada (02/01/2027, madrugada) — no ar às 11h24 de 02/01
 
 Conferido: 110 páginas de item e de skin sorteadas (nenhum erro, título ou descrição repetidos, JSON-LD válido, mediana
 de 0,8 s), 14 páginas na ferramenta de acessibilidade em 2 larguras (nada), contraste medido à parte em 20 páginas
