@@ -2198,6 +2198,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   15% na página dela. O alerta de alta mede as vendas, que chegam com até uma semana de atraso: na tela ele diz a regra
   ("20% ou mais"), sem número (`i18n._ALTA_DO_ALERTA`). `signals` e a nota não mudaram. Em aberto: por esse atraso, um
   item pode subir muito e ainda não ter o alerta (01/01: Spectrum 2, +54%); mudar isso muda a nota, só com o ok do usuário.
+- **Texto do modelo que ficava preso no 1º visitante (01/01; `server._a_cada_visita`, `tests/test_sexta_passada.py`).**
+  O Jinja calcula na compilação o filtro sobre um valor fixo (`{{ 120.0|reais }}`): valia para todos o idioma de quem
+  abrisse a página primeiro. Filtro novo que depende do idioma ou da moeda entra naquela lista. Calculadora: a conta é
+  `portfolio.recebe`, no centavo (a da página do item e a da encomenda seguem aproximadas). Catálogo em "Só skins" ou
+  numa categoria: as 20 vagas dos completos são da lista à vista; com menos de 20 completos, só a ordem da nota.
 - **Busca leva à página única da skin (01/01; `server._paginas_da_busca`, seção "87." do `style.css`,
   `tests/test_busca_paginas.py`).** "dragon lore" só mostrava adesivos e "m4a4 howl", nada: sem anúncio na Steam, não
   estão no catálogo, mas têm `/skin/<endereço>`. Aparece no alto do Catálogo e na busca rápida (`paginas=1`; os

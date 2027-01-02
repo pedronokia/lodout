@@ -4,7 +4,6 @@
   var raiz = document.querySelector(".pagina-calculadora");
   if (!raiz) return;
 
-  var taxaSteam = parseFloat(raiz.getAttribute("data-taxa-steam")) || 0.15;
   var cambioUsd = parseFloat(raiz.getAttribute("data-cambio-usd")) || 5.5;
   var idioma = document.documentElement.getAttribute("data-idioma") || "pt";
   var txtCopiado = raiz.getAttribute("data-txt-copiado") || "Copiado";
@@ -55,6 +54,25 @@
     return isFinite(n) ? n : NaN;
   }
 
+  // A mesma conta de portfolio.recebe, no centavo: 5% e 10% do que o vendedor
+  // recebe, cada taxa para baixo e com mínimo de 1 centavo.
+  function pagaPara(recebido) {
+    var r = Math.ceil(recebido * 100 - 1e-6);
+    return (r + Math.max(1, Math.floor(r / 20)) + Math.max(1, Math.floor(r / 10))) / 100;
+  }
+  function recebeDe(preco) {
+    var total = Math.round(preco * 100);
+    var r = Math.floor(total / 1.15) + 2;
+    while (r > 0 && Math.round(pagaPara(r / 100) * 100) > total) r--;
+    return r / 100;
+  }
+
+  // O preço copiado vai para a Steam em reais, que usa vírgula.
+  function paraColar(texto) {
+    var v = String(texto || "").replace(/[^0-9,.]/g, "");
+    return idioma === "en" ? v.replace(/,/g, "").replace(".", ",") : v;
+  }
+
   function fmtBRL(valor) {
     if (!isFinite(valor)) return "—";
     var neg = valor < 0;
@@ -68,7 +86,7 @@
 
   function fmtSinalBRL(valor) {
     if (!isFinite(valor)) return "—";
-    if (Math.abs(valor) < 0.005) return "R$ 0,00";
+    if (Math.abs(valor) < 0.005) return fmtBRL(0);
     return (valor > 0 ? "+" : "") + fmtBRL(valor);
   }
 
@@ -96,7 +114,7 @@
     if (!isFinite(meta) || meta < 0) meta = 0;
 
     if (isFinite(venda) && venda > 0) {
-      var liquido = venda / (1 + taxaSteam);
+      var liquido = recebeDe(venda);
       var taxa = venda - liquido;
       outLiquido.textContent = fmtBRL(liquido);
       outTaxa.textContent = fmtBRL(taxa);
@@ -110,13 +128,13 @@
     for (var m = 0; m < metasEls.length; m++) {
       var pctMeta = parseFloat(metasEls[m].getAttribute("data-meta-pct")) || 0;
       metasEls[m].textContent = isFinite(baseMeta)
-        ? fmtBRL(baseMeta * (1 + pctMeta / 100) * (1 + taxaSteam))
+        ? fmtBRL(pagaPara(baseMeta * (1 + pctMeta / 100)))
         : "—";
     }
 
     if (isFinite(custo) && custo > 0) {
-      var empate = custo * (1 + taxaSteam);
-      var alvo = custo * (1 + meta / 100) * (1 + taxaSteam);
+      var empate = pagaPara(custo);
+      var alvo = pagaPara(custo * (1 + meta / 100));
       outEmpate.textContent = fmtBRL(empate);
       outAlvo.textContent = fmtBRL(alvo);
       if (rotuloAlvo) {
@@ -131,7 +149,7 @@
       linhaAlvo.hidden = false;
 
       if (isFinite(venda) && venda > 0) {
-        var liqVenda = venda / (1 + taxaSteam);
+        var liqVenda = recebeDe(venda);
         var pnl = liqVenda - custo;
         var pnlPct = (pnl / custo) * 100;
         outPnl.textContent = fmtSinalBRL(pnl) + " (" + fmtPct(pnlPct) + ")";
@@ -158,12 +176,12 @@
       : NaN;
     var custoTotal = isFinite(custoBase) ? custoBase * (1 + taxaDep / 100) : NaN;
     var liquidoSteam = isFinite(precoSteam) && precoSteam > 0
-      ? precoSteam / (1 + taxaSteam)
+      ? recebeDe(precoSteam)
       : NaN;
 
     outLojaCusto.textContent = isFinite(custoTotal) ? fmtBRL(custoTotal) : "—";
     outLojaLiquido.textContent = isFinite(liquidoSteam) ? fmtBRL(liquidoSteam) : "—";
-    outLojaEmpate.textContent = isFinite(custoTotal) ? fmtBRL(custoTotal * (1 + taxaSteam)) : "—";
+    outLojaEmpate.textContent = isFinite(custoTotal) ? fmtBRL(pagaPara(custoTotal)) : "—";
 
     if (isFinite(custoTotal) && custoTotal > 0 && isFinite(liquidoSteam)) {
       var diff = liquidoSteam - custoTotal;
@@ -212,7 +230,7 @@
       var alvoId = btn.getAttribute("data-copiar-alvo");
       var alvoEl = alvoId ? document.getElementById(alvoId) : null;
       if (!alvoEl) return;
-      var valorLimpo = (alvoEl.textContent || "").replace(/[^0-9,.]/g, "");
+      var valorLimpo = paraColar(alvoEl.textContent);
       if (!valorLimpo) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(valorLimpo).then(function () {
@@ -228,7 +246,7 @@
       var valEl = btn.querySelector("[data-meta-pct]");
       var pctEl = btn.querySelector(".calc-meta-pct");
       if (!valEl) return;
-      var valorLimpo = (valEl.textContent || "").replace(/[^0-9,.]/g, "");
+      var valorLimpo = paraColar(valEl.textContent);
       if (!valorLimpo) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(valorLimpo).then(function () {

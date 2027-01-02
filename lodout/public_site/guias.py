@@ -31,7 +31,7 @@ GUIAS: tuple[GuiaDef, ...] = (
         titulo_seo="Skins baratas de CS2 com boa liquidez — Lodout",
         descricao="Skins de Counter-Strike 2 até R$ 25 com liquidez moderada ou alta no Mercado da Steam, com preço, nota e motivos atualizados.",
         introducao="Itens baratos com boa liquidez costumam ser mais fáceis de comprar e revender no Mercado da Steam sem ficar preso na fila. Esta lista reúne skins até R$ 25 com liquidez moderada ou melhor no último levantamento.",
-        link_filtro={"preco_max": 25, "liquidez_min": "moderado"},
+        link_filtro={"preco_max": 25, "liquidez_min": "moderado", "so_skins": 1},
     ),
     GuiaDef(
         slug="alta-liquidez",

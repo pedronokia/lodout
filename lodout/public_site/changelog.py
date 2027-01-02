@@ -26,6 +26,8 @@ ENTRADAS = [
             "Segurança: o link que troca idioma e moeda agora só volta para páginas do próprio Lodout.",
             "Mercado: as maiores altas e quedas agora têm filtro de preço, com uma lista só para itens de até R$ 10.",
             "A variação de 7 dias agora é a mesma em todas as páginas. À noite, a página de uma skin podia mostrar uma porcentagem diferente da do Mercado.",
+            "Calculadora: a taxa agora é arredondada no centavo, como a Steam faz. Em item de poucos centavos, o preço para empatar saía baixo demais.",
+            "Catálogo: ao escolher só skins ou uma categoria, as maiores notas não aparecem mais fora de ordem na primeira página.",
         ],
         "itens_en": [
             "New page: Where to sell skins. Type a price and see what you keep at each store after fees, and how long the money takes.",
@@ -42,6 +44,8 @@ ENTRADAS = [
             "Security: the link that switches language and currency now only returns to pages on Lodout itself.",
             "Market: top gainers and losers now have a price filter, with a list just for items up to R$ 10.",
             "The 7-day change is now the same on every page. At night, a skin page could show a different percentage from the Market page.",
+            "Calculator: the fee is now rounded to the cent, the way Steam does it. For items worth a few cents, the break-even price used to come out too low.",
+            "Catalog: when you pick skins only or a category, the top scores no longer show up out of order on the first page.",
         ],
     },
     {
