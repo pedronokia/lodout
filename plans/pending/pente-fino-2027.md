@@ -167,7 +167,7 @@ float: `/float`; (3) home, Ranking, Catálogo e Caixas não têm link para "Skin
 - **Em aberto:** "Muito líquida" vale para 1 item (estoque que gira em menos de 1 dia); nenhuma caixa entra. Mudar a faixa
   muda a nota: conversa de 14-15/01.
 
-## Sétima passada (02/01/2027, madrugada) — pronta, esperando o ok para publicar
+## Sétima passada (02/01/2027, madrugada) — no ar às 00h42
 
 Conferido: 28 páginas em 7 larguras, RSS, mapas do site, conta de exemplo de ponta a ponta (valor pago, anúncio,
 venda, histórico, planilhas, favoritos, exclusão), textos do Método, FAQ, Glossário, Privacidade e Transparência
