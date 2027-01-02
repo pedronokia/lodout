@@ -189,7 +189,7 @@ jobs:
               sudo -E docker compose -f docker-compose.public-site.yml -f docker-compose.oracle.yml up -d web worker caddy
               sudo docker compose -f docker-compose.public-site.yml -f docker-compose.oracle.yml ps
             '\'''
-          echo "Pronto. Agora: no Cloudflare, aponte o registro A de ${SITE_DOMAIN:-lodout.com} para o IP da VM nova;"
+          echo "Pronto. Agora: no Cloudflare, aponte os registros A de ${SITE_DOMAIN:-lodout.com} e galaseca.com (e o www dos dois) para o IP da VM nova;"
           echo "no GitHub, troque ORACLE_HOST e ORACLE_SSH_KEY pelos valores da VM nova."
 
       - name: "reverter: para a nova e religa a antiga"
@@ -206,4 +206,4 @@ jobs:
               cd ~/skinvault
               sudo -E docker compose -f docker-compose.public-site.yml -f docker-compose.oracle.yml up -d web worker caddy
             '\'''
-          echo "VM antiga religada. Volte o registro A no Cloudflare para o IP antigo, se já tiver trocado."
+          echo "VM antiga religada. Volte os registros A (lodout.com e galaseca.com, com www) no Cloudflare para o IP antigo, se já tiver trocado."

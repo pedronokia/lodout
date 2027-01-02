@@ -11,7 +11,8 @@
 #                o IP novo. O site fica fora do ar até o registro A do
 #                Cloudflare apontar para o IP novo.
 #
-# Depois do "trocar": registro A de lodout.com no Cloudflare e o segredo
+# Depois do "trocar": registros A de lodout.com E de galaseca.com (com o www
+# dos dois; o antigo foi esquecido em 29/11) no Cloudflare e o segredo
 # ORACLE_HOST no GitHub (deploy e manutenção entram por SSH nesse IP).
 #
 # Segredos: OCI_* (os mesmos do criar-ampere.yml), ORACLE_HOST (IP atual) e
@@ -166,9 +167,9 @@ jobs:
             echo "- antigo: \`$IP_ATUAL\`"
             echo "- **novo: \`$NOVO\`**"
             echo
-            echo "Agora: registro A de lodout.com no Cloudflare e o segredo ORACLE_HOST no GitHub."
+            echo "Agora: registros A de lodout.com e galaseca.com (e o www dos dois) no Cloudflare e o segredo ORACLE_HOST no GitHub."
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -n "${WEBHOOK:-}" ]; then
-            python3 -c "import json,os; print(json.dumps({'content': f\"Lodout: IP da VM trocado. Novo: {os.environ['NOVO']}. Atualize o registro A no Cloudflare e o segredo ORACLE_HOST.\"}))" \
+            python3 -c "import json,os; print(json.dumps({'content': f\"Lodout: IP da VM trocado. Novo: {os.environ['NOVO']}. Atualize os registros A de lodout.com e galaseca.com (e www) no Cloudflare e o segredo ORACLE_HOST.\"}))" \
               | curl -fsS -H 'Content-Type: application/json' -d @- "$WEBHOOK" >/dev/null || echo "Aviso no Discord falhou."
           fi
