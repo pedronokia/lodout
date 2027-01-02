@@ -41670,10 +41670,10 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
 html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
   & .mercado-precos { display: inline-flex; max-width: 100%; margin: 20px 0 0; }
   & .mercado-precos-nota { margin: 8px 0 0; color: var(--text-muted); font-size: var(--fs-xs); }
-  & .home-mov-aviso .home-mov-baratos { margin-left: 16px; }
+  & .mercado-precos a[aria-current] { border-color: transparent; box-shadow: none; }
+  & .home-mov-aviso .home-mov-baratos { margin-left: 16px; text-decoration: underline; text-underline-offset: 3px; }
   @media screen and (max-width: 640px) {
     & .mercado-precos { display: flex; }
     & .mercado-precos a { flex: 1 1 0; justify-content: center; min-height: 40px; padding-inline: 6px; white-space: nowrap; }
-    & .home-mov-aviso .home-mov-baratos { margin-left: 0; }
   }
 }

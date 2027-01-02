@@ -24,6 +24,7 @@ ENTRADAS = [
             "Coleta mais firme: quando uma fonte de dados para, outra assume sozinha com o preço do dia. A contagem de encomendas pode ser de dias antes, e a página do item diz de quando é.",
             "Busca: procurar uma skin famosa, como a AWP Dragon Lore, agora leva à página com todos os desgastes dela, mesmo sem anúncio na Steam. \"ak\" passou a achar só a AK-47.",
             "Segurança: o link que troca idioma e moeda agora só volta para páginas do próprio Lodout.",
+            "Mercado: as maiores altas e quedas agora têm filtro de preço, com uma lista só para itens de até R$ 10.",
         ],
         "itens_en": [
             "New page: Where to sell skins. Type a price and see what you keep at each store after fees, and how long the money takes.",
@@ -38,6 +39,7 @@ ENTRADAS = [
             "Sturdier data collection: when one data source stops, another takes over on its own with same-day prices. The buy order count may be a few days old, and the item page says how old it is.",
             "Search: looking for a famous skin, such as the AWP Dragon Lore, now leads to its page with every wear, even without a Steam listing. \"ak\" now finds only the AK-47.",
             "Security: the link that switches language and currency now only returns to pages on Lodout itself.",
+            "Market: top gainers and losers now have a price filter, with a list just for items up to R$ 10.",
         ],
     },
     {
