@@ -111,14 +111,22 @@ def _cena(ponto, _versao):
                                          (larg - .02, (fresta - .015 - base) / 2, fundo), .045))
     pintura = np.minimum(pintura, _bloco(x, y, z, (cx, (alto + fresta + .015) / 2, 0),
                                          (larg + .025, (alto - fresta - .015) / 2, fundo + .04), .05))
-    for k in (-.65, 0, .65):
+    # As mesmas peças da caixa da página (02/01/2027, pedido do usuário: "as caixas
+    # não são iguais"): cinco nervuras na tampa, colunas na frente e uma alça de
+    # cada lado.
+    for k in np.linspace(-.74, .74, 5):
         pintura = np.minimum(pintura, _bloco(x, y, z, (cx, alto, k * fundo),
-                                             (larg - .06, .022, fundo * .17), .02))
+                                             (larg - .06, .022, fundo * .125), .02))
+    pe = (fresta - .07 - base) / 2
+    for c, e in ((larg - .085, .05), (larg * .66, .05)):
+        pintura = np.minimum(pintura, _bloco(ax, y, z, (c, base + pe, fundo), (e, pe, .03), .02))
+    alca = _bloco(ax, y, z, (larg - .02, fresta - .36, 0), (.06, .17, .17), .025)
     escuro = _bloco(x, y, z, (cx, fresta, 0), (larg - .05, .08, fundo - .05), .02)
     fechos = np.minimum(
         _bloco(ax, y, z, (larg * .66, fresta + .055, fundo + .05), (.085, .05, .04), .02),
         _bloco(ax, y, z, (larg * .66, fresta - .04, fundo + .065), (.06, .08, .035), .02))
-    simbolo = _chapa(_le("simbolo", u, v) / 100, z - fundo, .05, .02)
+    fechos = np.minimum(fechos, alca)
+    simbolo = _chapa(_le("simbolo", u, v) / 100, z - fundo, .055, .02)
     return np.stack([pintura, escuro, fechos, np.where(z > fundo - .2, simbolo, 9)])
 
 

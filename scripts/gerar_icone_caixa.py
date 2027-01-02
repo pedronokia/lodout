@@ -233,13 +233,12 @@ def aba(lado: int) -> Image.Image:
     em = lambda p: (p * lado + 7) // 16
     img = Image.new("RGBA", (lado, lado))
     tinta = ImageDraw.Draw(img)
-    lateral, escuro = "#C98A10", "#1A150A"
-    for cor, x, y, w, h in (
-            ("#FFE48A", 1, 0, 14, 1), ("#FFE48A", 0, 1, 16, 1), ("#FFC733", 0, 2, 16, 2),  # tampa
-            ("#1A150A", 1, 4, 14, 1), ("#F8B91B", 1, 5, 14, 11),                           # fresta, corpo
-            (lateral, 0, 5, 1, 11), (lateral, 15, 5, 1, 11), (escuro, 0, 4, 16, 1),
-            (escuro, 0, 7, 1, 4), (escuro, 15, 7, 1, 4),                                   # alças
-            (escuro, 3, 3, 2, 3), (escuro, 11, 3, 2, 3)):                                  # fechos
+    aco, escuro = "#4E5158", "#15120A"
+    for cor, x, y, w, h in (                                 # as cores são as da caixa em 3D
+            ("#FBE27C", 1, 0, 14, 1), ("#FBE27C", 0, 1, 16, 1), ("#F7D037", 0, 2, 16, 2),  # tampa
+            (escuro, 1, 4, 14, 1), ("#F0C52C", 1, 5, 14, 11),                              # fresta, corpo
+            (aco, 0, 7, 1, 4), (aco, 15, 7, 1, 4),                                         # alças
+            (aco, 3, 3, 2, 3), (aco, 11, 3, 2, 3)):                                  # fechos
         tinta.rectangle((em(x), em(y), em(x + w) - 1, em(y + h) - 1), fill=cor)
     x0, y0, x1, y1 = em(2), em(7), em(14), em(15)
     simbolo = _simbolo_da_aba().resize((x1 - x0, y1 - y0), Image.Resampling.BOX)

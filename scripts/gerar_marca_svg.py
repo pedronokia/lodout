@@ -203,37 +203,33 @@ def simbolo() -> str:
 
 def caixa_do_topo() -> str:
     """A marca do topo (02/01/2027, pedido do usuário: a imagem em 3D ficava
-    "meio borrada" em 42 px): a caixa do nome, de frente e em vetor. As bordas
-    caem em ponto inteiro no tamanho em que ela aparece, 48 x 36, com uma alça de
-    cada lado."""
+    "meio borrada" em 42 px): a mesma caixa da página e do nome, de frente e em
+    vetor. Peças, lugares e cores são os da caixa em 3D (gerar_icone_caixa.py), a
+    pedido dele: "as caixas não são iguais". Aparece em 48 x 36, com as bordas em
+    ponto inteiro."""
     with _medidas_da_palavra():
         _, _, haste, aneis, _ = _palavra()
-        ini, larg, e = S + 2 * ESPACO + 100, 100 + D, .155
-        do = (f'<svg x="{_n(21 - larg * e / 2)}" y="{_n(34.5 - 122 * e)}" width="{_n(larg * e)}" '
+        ini, larg, e = S + 2 * ESPACO + 100, 100 + D, .143
+        do = (f'<svg x="{_n(21 - larg * e / 2)}" y="{_n(34 - 122 * e)}" width="{_n(larg * e)}" '
               f'height="{_n(122 * e)}" viewBox="{_n(ini)} -22 {_n(larg)} 122">'
-              f'{_desenho(haste, aneis, "#15161A")}</svg>')
-    tons = "".join(
-        f'<linearGradient id="{n}" x2="0" y2="1"><stop stop-color="{a}"/>'
-        f'<stop offset="1" stop-color="{b}"/></linearGradient>'
-        for n, a, b in (("t", "#FFCF45", "#F3B11A"), ("c", "#FBC02B", "#EBA716")))
+              f'{_desenho(haste, aneis, "#212122")}</svg>')
+    tampa, corpo, claro, sombra, aco = "#F7D037", "#F0C52C", "#FBE27C", "#DDA62B", "#4E5158"
     formas = "".join(f'<path fill="{cor}" d="{d}"/>' for cor, d in (
-        # As laterais, na sombra, com a alça no formato da caixa do jogo: placa
-        # escura no alto, com a barra no meio.
-        ("#FFD75E", "M-3 5.5L3.5 0h35L45 5.5V13H-3z"),
-        ("#C98A10", "M-3 14h4v22h-2a2 2 0 0 1-2-2zM41 14h4v20a2 2 0 0 1-2 2h-2z"),
-        ("#1A150A", "M-3 13h48v1H-3zM-3 17h3v9h-3zM42 17h3v9h-3z"),
-        ("#8A909C", "M-2 20h1v3h-1zM43 20h1v3h-1z"),
-        ("#FFE48A", "M3.5 0h35L45 5.5H-3z"),                                  # tampo
-        ("#E9B232", "M3.4 2h35.2l.6 1H2.8z"),                                # nervura
-        ("url(#t)", "M-3 5h48v6.5a1.5 1.5 0 0 1-1.5 1.5h-45a1.5 1.5 0 0 1-1.5-1.5z"),
-        ("#FFEFB4", "M-2 5h46v1H-2z"),                                         # quina acesa
-        ("#1A150A", "M1 13h40v1H1z"),                                        # fresta
-        ("url(#c)", "M1 14h40v22H1z"),
-        ("#C98A10", "M1 35h40v1H1z"),
-        ("#2A2D34", "M7 10h5v7H7zM30 10h5v7h-5z"),                           # fechos
-        ("#70757F", "M7 10h5v1H7zM30 10h5v1h-5z")))
+        (aco, "M-1.5 18H1v9h-2.5A1.5 1.5 0 0 1-3 25.5v-6A1.5 1.5 0 0 1-1.5 18z"      # alças
+              "M41 18h2.5a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H41z"),
+        ("#6A6E77", "M-2 20h1v5h-1zM43 20h1v5h-1z"),
+        ("#E9B427", "M3 0h36l4 6H-1z"),                                      # tampo
+        (claro, "M3 0h36l.7 1H2.3zM1.7 2h38.6l.7 1H1zM.3 4h41.4l.7 1H-.4z"),   # nervuras
+        (tampa, "M-1 6h44v5.5a1.5 1.5 0 0 1-1.5 1.5h-41A1.5 1.5 0 0 1-1 11.5z"),
+        (claro, "M-1 6h44v1H-1z"),
+        ("#15120A", "M1 13h40v1H1z"),                                        # fresta
+        (corpo, "M0 14h42v22H0z"),
+        (claro, "M1 15h1v20H1zM5 17h1v18H5zM33 17h1v18h-1zM37 15h1v20h-1z"),  # colunas
+        (sombra, "M4 15h1v20H4zM8 17h1v18H8zM36 17h1v18h-1zM40 15h1v20h-1zM0 35h42v1H0z"),
+        (aco, "M4 10h5v3H4zM5 13h3v4H5zM33 10h5v3h-5zM34 13h3v4h-3z"),       # fechos
+        ("#6A6E77", "M4 10h5v1H4zM33 10h5v1h-5z")))
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 0 48 36" width="48" height="36">'
-            f'<defs>{tons}</defs>{formas}{do}</svg>')
+            f'{formas}{do}</svg>')
 
 
 # Cor da pílula de cada lugar; 4 vale para todos os outros. As três primeiras são
