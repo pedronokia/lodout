@@ -4488,7 +4488,7 @@ def test_icone_da_aba_e_a_caixa_com_o_simbolo(client):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         soma = lambda x, y: sum(img.getpixel((int((x + .5) * lado / 16), int((y + .5) * lado / 16)))[:3])
         assert soma(8, 0) > soma(0, 10) > 400 and soma(1, 4) < 120   # tampo, corpo e fresta
-        assert soma(7, 7) < 120                                      # haste do "d"
+        assert soma(6, 7) < 120                                      # haste do "d"
         assert soma(4, 11) > 250 and soma(11, 11) > 250              # o furo dos dois anéis
         assert soma(1, 11) < 200 and soma(14, 11) < 200              # o símbolo vai de lado a lado
 
