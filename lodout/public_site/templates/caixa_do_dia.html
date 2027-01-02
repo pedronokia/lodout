@@ -39,6 +39,8 @@
   <main id="conteudo" class="pagina-caixa-dia">
     {% include "partials/_aviso_idioma.html" %}
     <section class="caixa-dia caixa-dia-aberta" data-caixa-dia>
+      {% set _fundo = [fora, barata]|select|selectattr('icon_url')|list %}
+      {% if _fundo %}<div class="caixa-dia-fundo" aria-hidden="true">{% for k in range(4) %}{% set it = _fundo[(k + k // 2) % _fundo|length] %}<img src="{{ it.icon_url_2x or it.icon_url }}" alt="" width="300" height="225" loading="lazy" decoding="async">{% endfor %}</div>{% endif %}
       <h1 class="titulo-pagina">{{ t('Caixa do dia') }}</h1>
       <p class="descricao-pagina">{{ t('De graça, sem cadastro e sem sorteio.') }}</p>
       <div class="caixa-dia-arte" aria-hidden="true">

@@ -41720,7 +41720,7 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
    no rodapé. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
   & .logo-caixa { display: block; width: 48px; height: 36px; max-width: none; }
-  & footer.rodape .rodape-nome { display: block; width: 129px; height: 36px; max-width: none; margin: 0 0 14px; }
+  & footer.rodape .rodape-nome { display: block; width: 128px; height: 36px; max-width: none; margin: 0 0 14px; /* letras transparentes e a caixa cheia: menos evidência (pedido do usuário) */ mask-image: linear-gradient(90deg, rgb(0 0 0 / .5) 29.5%, rgb(0 0 0 / .9) 29.5% 68%, rgb(0 0 0 / .5) 68%); }
 }
 
 /* 92. Caixa do dia (02/01/2027, ideia do usuário). */
@@ -41739,13 +41739,21 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
   & .home-caixa-botao { position: relative; flex: none; min-width: 150px; min-height: 46px; }
 
   & .pagina-caixa-dia { overflow-x: clip; }
-  & .caixa-dia { display: grid; justify-items: center; margin: 0; padding: 40px 0 8px; text-align: center; }
+  & .caixa-dia-fundo { position: absolute; inset: 0; pointer-events: none; }
+  & .caixa-dia-fundo img { position: absolute; width: 300px; height: 225px; object-fit: contain; opacity: .42; filter: blur(4px) brightness(1.3); }
+  & .caixa-dia-fundo img:nth-child(1) { left: 2%; top: 8px; rotate: -18deg; }
+  & .caixa-dia-fundo img:nth-child(2) { right: 2%; top: 20px; rotate: 14deg; }
+  & .caixa-dia-fundo img:nth-child(3) { left: 15%; bottom: 0; rotate: 24deg; scale: .8; }
+  & .caixa-dia-fundo img:nth-child(4) { right: 15%; bottom: -10px; rotate: -28deg; scale: -.8 .8; }
+  & .caixa-dia > :not(.caixa-dia-fundo) { position: relative; }
+  & .caixa-dia { position: relative; display: grid; justify-items: center; margin: 0; padding: 40px 0 8px; text-align: center; }
   & .caixa-dia .descricao-pagina { margin: 10px 0 0; }
-  & .caixa-dia-arte { position: relative; display: grid; width: 240px; height: 240px; margin: 12px 0 20px; }
-  & .caixa-dia-arte::before { content: ""; position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--caixa) 42%, transparent), transparent 66%); opacity: 0; scale: .5; pointer-events: none; transition-property: opacity, scale; transition-duration: .5s; }
+  & .caixa-dia-arte { position: relative; display: grid; width: 240px; height: 240px; margin: -58px 0 24px; transition-property: margin; transition-duration: .35s; }
+  & .caixa-dia-aberta .caixa-dia-arte { margin-top: 12px; }
+  & .caixa-dia-arte::before { content: ""; position: absolute; inset: -40%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--caixa) 42%, transparent), transparent 66%); opacity: .55; scale: .8; translate: 0 14%; pointer-events: none; transition-property: opacity, scale; transition-duration: .5s; }
   & .caixa-dia-arte img { position: relative; grid-area: 1 / 1; width: 240px; height: 240px; max-width: none; }
   & .caixa-dia-com-tampa { opacity: 0; }
-  & .caixa-dia-aberta .caixa-dia-arte::before { opacity: 1; scale: 1; }
+  & .caixa-dia-aberta .caixa-dia-arte::before { opacity: 1; scale: 1; translate: 0 0; }
   & .caixa-dia-aberta .caixa-dia-fechada { opacity: 0; }
   & .caixa-dia-aberta .caixa-dia-com-tampa { opacity: 1; }
   & .caixa-dia-abrir { min-width: 200px; min-height: 48px; font-size: var(--fs-md); }
@@ -41777,6 +41785,7 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
     & .caixa-premio-bonus { grid-column: 1 / -1; }
   }
   @media screen and (max-width: 999px) {
+    & .caixa-dia-fundo { display: none; }
     & .home-caixa-fundo { inset-inline: 46% 200px; }
     & .home-caixa-fundo img { width: 190px; }
     & .home-caixa-fundo img:nth-child(3) { display: none; }

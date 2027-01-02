@@ -101,6 +101,7 @@ Fora disso não há outro agente: dois mexendo na mesma coleta se atrapalhariam.
 | 01/01 | PARCIAL (coleta das 13h24) | 212 de 279 | 60 itens ficaram com dado de 20 a 24 h, com o do dia disponível na segunda fonte. Conserto já no worker desde 15h13; a prova é a coleta de 02/01, ~13h29. |
 | 01/01 (noite) | PARCIAL | 212 de 279 | Diagnóstico completo. Conserto: coleta que não fecha é refeita no mesmo dia. No ar às 19h32 com o ok do usuário: religar sozinho e histórico das tentativas. |
 | 01/01 (20h) | sem coleta nova | — | Simulação da coleta de 02/01 com a principal parada: 265 de 276 (96%); sem a segunda fonte, 174 (63%). Livro e históricos da coleta estavam sem cópia de segurança: no ar às 19h50 com o ok do usuário. Conferir em 02/01 se as 3 primeiras cópias (`coleta_*`) saíram: `diagnostico-sem-gastar`, linha BACKUPS. |
+| 02/01 | OK (coleta das 13h31) | 267 de 274, +2 completados | Primeira completa desde 18/12, com a fonte principal congelada há 32 h: a segunda trouxe quase tudo (2 de 20 lotes do mês). O teste de volta das 11h37 e o das 22h33 de 01/01 não acharam dado novo. Nada a consertar. |
 
 ## Dias sem a segunda fonte: o que já foi medido (01/01/2027, noite)
 

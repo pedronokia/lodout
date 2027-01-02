@@ -1701,7 +1701,7 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     assert client.get("/static/logo-caixa.svg").mimetype == "image/svg+xml"
     rodape = body[body.index("<footer"):]
     assert rodape.index('class="rodape-nome"') < rodape.index("rodape-marca-texto")
-    assert 'nome-3d-108.webp' in rodape and 'width="129" height="36" alt="Lodout"' in rodape
+    assert 'nome-3d-108.webp' in rodape and 'width="128" height="36" alt="Lodout"' in rodape
     for alto in (36, 72, 108):
         assert client.get(f"/static/nome-3d-{alto}.webp").mimetype == "image/webp"
     assert "logo-caixa" not in rodape
@@ -4488,8 +4488,7 @@ def test_icone_da_aba_e_a_caixa_com_o_simbolo(client):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         soma = lambda x, y: sum(img.getpixel((int((x + .5) * lado / 16), int((y + .5) * lado / 16)))[:3])
         assert soma(8, 0) > soma(1, 14) > 400 and soma(1, 4) < 120   # tampo, corpo e fresta
-        assert all(soma(x, 8) < 120 < soma(x, 13) < soma(1, 14) for x in (0, 15))   # as alças na lateral
-        assert soma(3, 3) < 120 and soma(12, 3) < 120                # os dois fechos
+        assert soma(0, 8) == soma(15, 8) == soma(3, 3) == soma(12, 3) == 247   # alças e fechos, o mesmo aço
         assert soma(7, 8) < 250                                      # haste do "d"
         assert soma(4, 11) > 250 and soma(11, 11) > 250              # o furo dos dois anéis
         assert soma(2, 12) < 200 and soma(13, 12) < 200              # o símbolo vai de lado a lado

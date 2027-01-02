@@ -2358,8 +2358,9 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   até R$ 10 com nota boa. NUNCA sorteio nem prêmio nosso: a Lei 5.768/1971 pede autorização, que só sai para empresa. A
   mesma caixa para todos no dia; a escolha não olha comissão. `/ir/tradeit?pagina=trocas`: bônus e comissão só valem ali.
 - **Marca (02/01/2027, escolhas do usuário; seção "91." do `style.css`, `tests/test_marca.py`).** Vale sobre o bullet
-  "Ícone = caixa em 3D" de 30/12. Topo: só a caixa, de frente e em vetor (`logo-caixa.svg`, 48 x 36, com uma alça de cada lado,
-  placa escura com a barra no meio, como na caixa do jogo: a
+  "Ícone = caixa em 3D" de 30/12. Topo: só a caixa, de frente e em vetor (`logo-caixa.svg`, 48 x 36, com uma alça de cada lado.
+  Todas as caixas têm as mesmas peças, lugares e cores (a de referência é a 3D de `gerar_icone_caixa.py`; alça e
+  fechos no mesmo aço, `#4E5158`): mudou uma, mude as outras. Nome do rodapé com as letras a 50%; a
   imagem 3D virada ficava "meio borrada", e o nome em 3D é visto reto, senão as letras parecem tombar).
   Rodapé e imagem de compartilhar: o nome em 3D (`gerar_nome_3d.py`), amarelo, com o infinito em preto numa caixa no meio, da altura das letras
   (ideia dele). "t" simples, sem o ponto dourado ("rouba a cena": não voltar). Letra de bloco em maiúsculas: recusada ("muito feia"). Aba: caixa de frente,

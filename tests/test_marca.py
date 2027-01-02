@@ -10,7 +10,7 @@ CSS = (STATIC / "style.css").read_text(encoding="utf-8")
 def test_nome_amarelo_com_o_infinito_preto_na_caixa_do_meio():
     for altura in (36, 72, 108):
         img = Image.open(STATIC / f"nome-3d-{altura}.webp").convert("RGBA")
-        assert img.height == altura and abs(img.width / altura - 129 / 36) < .03
+        assert img.height == altura and abs(img.width / altura - 128 / 36) < .03
         larg = img.width
         escuros = [x for x in range(larg) for y in range(altura // 3, altura)
                    if img.getpixel((x, y))[3] > 200 and max(img.getpixel((x, y))[:3]) < 60]
@@ -34,5 +34,5 @@ def test_letras_do_nome_em_pe():
 
 
 def test_nome_do_rodape_e_nokia_no_amarelo_da_caixa():
-    assert "& footer.rodape .rodape-nome { display: block; width: 129px; height: 36px;" in CSS
+    assert "& footer.rodape .rodape-nome { display: block; width: 128px; height: 36px;" in CSS
     assert "a.rodape-autor-nome { color: var(--caixa); }" in CSS
