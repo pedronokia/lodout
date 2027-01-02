@@ -6,14 +6,13 @@ Uso: python scripts/gerar_icone_caixa.py   (precisa de numpy e Pillow)
 caixa do jogo, e o ícone virou uma caixa. O desenho é nosso (nenhuma arte da
 Valve): formas simples descritas por distância, com luz, sombra e reflexo
 calculados por traçado de raios. Na aba (16, 24, 32 e 48 px) ela é
-desenhada ponto a ponto (`aba`), de quina e sem o símbolo.
+desenhada ponto a ponto (`aba`), de frente e com o símbolo grande.
 No app, desde 31/12 (pedido do usuário: "meio magra e meio pro lado", "apagada", "uma
 imagem virada de frente", "a qualidade melhor possível") a caixa é larga, de
 frente e num amarelo mais vivo; o que a faz parecer caixa é a câmera um pouco
 acima, que mostra o tampo, a fresta escura, os fechos e as nervuras. Ocupa o
 quadrado inteiro, sem fundo (só o iPhone tem). Gera `favicon-16/24/32/48.png`,
-`favicon.ico`, `icon-180/192/512.png`, `apple-touch-icon.png` e, para o topo do
-site, `logo-caixa-42/84/126.webp`.
+`favicon.ico`, `icon-180/192/512.png` e `apple-touch-icon.png`.
 """
 from __future__ import annotations
 
@@ -202,35 +201,41 @@ def caixa(fila, lado: int, versao="app", folga: float = 0.) -> Image.Image:
     return Image.fromarray((np.dstack([c, b[..., 3:]]) * 255).round().astype(np.uint8), "RGBA")
 
 
+def _simbolo_da_aba(k: int = 6) -> Image.Image:
+    """Máscara do "do" ligado, mais grosso que na logo: em 16 px o traço normal some."""
+    grosso, alto = 32.0, 20.0                       # alto: quanto a haste passa do anel
+    with marca._medidas_da_palavra():
+        marca.S, marca.R = grosso, (100 - grosso) / 2
+        marca.PHI = float(np.degrees(np.arccos(marca.R / (marca.D / 2))))
+        phi, c0, c1 = marca.PHI, 50.0, 50.0 + marca.D
+        a, b = marca._pt(c0, phi), marca._pt(c1, 180 + phi)
+        fim = marca._corte(c1, 90, a, b) + 360
+    img = Image.new("L", (round((c1 + 50) * k), round((100 + alto) * k)))
+    t = ImageDraw.Draw(img)
+    anel = lambda c: [(c - 50) * k, alto * k, (c + 50) * k, (100 + alto) * k]
+    t.arc(anel(c0), 0, 360, 255, round(grosso * k))
+    t.arc(anel(c1), 180 + phi, fim, 255, round(grosso * k))
+    t.line([(x * k, (y + alto) * k) for x, y in (a, b)], 255, round(grosso * k))
+    t.rectangle([(100 - grosso) * k, 0, 100 * k - 1, (50 + alto) * k], 255)
+    return img
+
+
 def aba(lado: int) -> Image.Image:
-    """O ícone da aba (02/01/2027, pedido do usuário: "não consigo identificar que
-    é uma caixa"). Em 16 pontos o "do" tomava o lugar do que faz parecer caixa;
-    agora são a lateral na sombra, a tampa clara, a fresta e os dois fechos. As
-    medidas são numa grade de 16 e caem sempre num pixel inteiro."""
-    v = 8                                                    # só suaviza as diagonais
-    em = lambda p: (p * lado + 7) // 16 * v
-    img = Image.new("RGBA", (lado * v, lado * v))
+    """O ícone da aba: a caixa de frente com o símbolo bem grande (02/01/2027, pedido
+    do usuário: a caixa sem ele "não dá referência nenhuma ao site"). Nesse tamanho o
+    que faz parecer caixa é a tampa clara com a fresta escura. As medidas são numa
+    grade de 16 e caem sempre num pixel inteiro."""
+    em = lambda p: (p * lado + 7) // 16
+    img = Image.new("RGBA", (lado, lado))
     tinta = ImageDraw.Draw(img)
-
-    def forma(cor, *pontos):
-        mascara = Image.new("L", img.size)
-        ImageDraw.Draw(mascara).polygon([(em(x), em(y)) for x, y in pontos], 255)
-        img.paste(cor, (0, 0), mascara)
-
-    def bloco(cor, x, y, w, h):
-        tinta.rectangle((em(x), em(y), em(x + w) - 1, em(y + h) - 1), fill=cor)
-
-    forma("#B87C0A", (0, 1), (4, 5), (4, 16), (0, 12))        # lateral, na sombra
-    forma("#1D1606", (0, 4), (4, 8), (4, 9), (0, 5))          # fresta na lateral
-    forma("#FFE584", (0, 1), (12, 1), (16, 5), (4, 5))        # tampo
-    bloco("#FFCB3D", 4, 5, 12, 3)                             # tampa
-    bloco("#1D1606", 4, 8, 12, 1)                             # fresta
-    bloco("#F8B91B", 4, 9, 12, 7)                             # corpo
-    for x in (4, 10, 15):
-        bloco("#DB9A10", x, 9, 1, 7)                          # nervuras
-    for x in (6, 12):
-        bloco("#17181C", x, 7, 2, 4)                          # fechos
-    return img.resize((lado, lado), Image.Resampling.BOX)
+    for cor, y, h in (("#FFE48A", 0, 2), ("#FFC733", 2, 2), ("#1A150A", 4, 1), ("#F8B91B", 5, 11)):
+        tinta.rectangle((0, em(y), lado - 1, em(y + h) - 1), fill=cor)
+    x0, y0, x1, y1 = em(1), em(6), em(15), em(15)
+    simbolo = _simbolo_da_aba().resize((x1 - x0, y1 - y0), Image.Resampling.BOX)
+    img.paste("#111317", (x0, y0), simbolo)
+    for x in (0, lado - 1):                                  # cantos de cima
+        img.putpixel((x, 0), (0, 0, 0, 0))
+    return img
 
 
 def main() -> None:

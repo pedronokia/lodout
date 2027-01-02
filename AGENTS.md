@@ -2352,8 +2352,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   "Ícone = caixa em 3D" de 30/12. Topo: só a caixa, de frente e em vetor (`logo-caixa.svg`, 42 x 36: a
   imagem 3D virada ficava "meio borrada", e o nome em 3D é visto reto, senão as letras parecem tombar).
   Rodapé e imagem de compartilhar: o nome em 3D (`gerar_nome_3d.py`), amarelo, com o infinito em preto numa caixa no meio, da altura das letras
-  (ideia dele). "t" simples, sem o ponto dourado ("rouba a cena": não voltar). Letra de bloco em maiúsculas: recusada ("muito feia"). Aba: caixa de quina, desenhada ponto a ponto e
-  SEM o "do" (`gerar_icone_caixa.aba`): com ele, em 16 px, não se reconhecia a caixa. App e iPhone seguem de frente, com
+  (ideia dele). "t" simples, sem o ponto dourado ("rouba a cena": não voltar). Letra de bloco em maiúsculas: recusada ("muito feia"). Aba: caixa de frente,
+  ponto a ponto, com o "do" bem grande (`gerar_icone_caixa.aba`): sem ele, a caixa "não dá referência nenhuma ao site". App e iPhone seguem de frente, com
   o "do". A caixa que girava no rodapé e a palavra em metal saíram do código (estão no histórico do Git).
 - **Alto da conta (02/01/2027, pedido do usuário; seção "90." do `style.css`).** Título "Conta" (o maior texto da
   página), abas só com a palavra em maiúsculas (ícones ali "parecem feitos por IA": não recolocar). Saíram: "seus itens,

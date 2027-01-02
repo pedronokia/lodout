@@ -4478,21 +4478,19 @@ def test_icones_do_app_sao_a_caixa(client):
     assert not [i for i in icones if "apple" in i["src"]]
 
 
-def test_icone_da_aba_parece_uma_caixa(client):
-    """02/01/2027 (pedido do usuário: "não consigo identificar que é uma caixa"),
-    no lugar da logo centralizada de 31/12: a lateral na sombra, a tampa clara, a
-    fresta e dois fechos, com as bordas em pixel inteiro."""
+def test_icone_da_aba_e_a_caixa_com_o_simbolo(client):
+    """02/01/2027 (pedido do usuário): sem o símbolo, a caixa "não dá referência
+    nenhuma ao site". Tampa clara, fresta escura e o "do" grande, legível em 16 px."""
     import io
 
     from PIL import Image
     for lado in (16, 24, 32, 48):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
-        p = lambda x, y: img.getpixel((int((x + .5) * lado / 16), int((y + .5) * lado / 16)))
-        soma = lambda x, y: sum(p(x, y)[:3])
-        assert all(p(x, 13)[3] == 255 for x in (4, 8, 14)) and p(15, 1)[3] < 40
-        assert soma(2, 9) < soma(8, 13) < soma(8, 3)              # lateral, corpo e tampo
-        assert soma(7, 8) < 120 and soma(13, 8) < 120             # os dois fechos
-        assert soma(7, 13) > 300 and soma(13, 13) > 300           # sem símbolo embaixo
+        soma = lambda x, y: sum(img.getpixel((int((x + .5) * lado / 16), int((y + .5) * lado / 16)))[:3])
+        assert soma(8, 0) > soma(0, 10) > 400 and soma(1, 4) < 120   # tampo, corpo e fresta
+        assert soma(7, 7) < 120                                      # haste do "d"
+        assert soma(4, 11) > 250 and soma(11, 11) > 250              # o furo dos dois anéis
+        assert soma(1, 11) < 200 and soma(14, 11) < 200              # o símbolo vai de lado a lado
 
 
 def test_apple_touch_icon_usa_png_180(client, monkeypatch):
@@ -6988,7 +6986,7 @@ def test_icone_da_aba_e_a_caixa_recortada(client):
         # 31/12 (pedido do usuário: "a melhor qualidade possível"): as laterais do
         # corpo caem em pixel inteiro, sem coluna pela metade.
         meio = [img.getpixel((x, lado * 3 // 4))[3] for x in range(lado // 4, lado)]
-        assert set(meio) == {255}          # 02/01/2027: de quina, a frente vai de 1/4 até a borda
+        assert set(meio) == {255}
     ico = Image.open(io.BytesIO(client.get("/favicon.ico").data))
     assert {(16, 16), (24, 24), (32, 32), (48, 48)} <= ico.info["sizes"]
 
