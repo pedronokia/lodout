@@ -178,3 +178,15 @@ contra o código, e a virada do ano.
 - FAQ e Privacidade citavam "Atualizar agora" e "Está anunciado"; o Glossário dizia "Desde 22/11".
 
 Sem mudar nota, peso, ordem nem preço. Ramo `claude/textos-e-janela`, 537f03d0, 3072 testes.
+
+## Oitava passada (02/01/2027, madrugada) — pronta, esperando o ok para publicar
+
+Conferido: 110 páginas de item e de skin sorteadas (nenhum erro, título ou descrição repetidos, JSON-LD válido, mediana
+de 0,8 s), 14 páginas na ferramenta de acessibilidade em 2 larguras (nada), contraste medido à parte em 20 páginas
+(nada; o medidor reprova as 40 telas quando a cor é estragada), site em dólar e site sem JavaScript.
+
+- Endereço oficial das páginas de item diferente do mapa do site ("|", "★" e "™" sem codificar).
+- Simulador sem JavaScript: "Lucro hoje R$ 0,00" e venda mínima do preço de hoje, e não da oferta.
+- Botão "Filtrar", que só aparece sem JavaScript: letra branca no dourado.
+
+Sem mudar nota, peso, ordem nem preço. Ramo `claude/oitava-passada`, a5eccb1a, 3086 testes.
