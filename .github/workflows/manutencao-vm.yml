@@ -124,7 +124,7 @@ jobs:
     steps:
       # Só na simulação: o código do branch vai para uma pasta temporária do
       # container; a pasta da VM e o worker não mudam.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: inputs.acao == 'simular-nota-estavel' || inputs.acao == 'simular-mercado' || inputs.acao == 'catalogo-sem-ficha' || inputs.acao == 'vendas-dia-teste' || inputs.acao == 'medicao-nota-teste' || inputs.acao == 'simular-encomenda' || inputs.acao == 'simular-segunda-fonte' || inputs.acao == 'simular-drop' || inputs.acao == 'simular-mais-notas' || inputs.acao == 'medir-nota-completa' || inputs.acao == 'provas-coleta' || inputs.acao == 'provas-ranking' || inputs.acao == 'exportar-previa' || inputs.acao == 'itens-que-faltam' || inputs.acao == 'medir-baratos' || inputs.acao == 'medir-escolhidas' || inputs.acao == 'medir-venda' || inputs.acao == 'medir-contagem' || inputs.acao == 'simular-sem-principal'
       - if: inputs.acao == 'medir-nota-completa'
         run: echo "SIM_B64=$(base64 -w0 scripts/medir_nota_completa.py)" >> "$GITHUB_ENV"
