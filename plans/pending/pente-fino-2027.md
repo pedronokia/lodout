@@ -166,3 +166,15 @@ float: `/float`; (3) home, Ranking, Catálogo e Caixas não têm link para "Skin
   certo é R$ 0,07.
 - **Em aberto:** "Muito líquida" vale para 1 item (estoque que gira em menos de 1 dia); nenhuma caixa entra. Mudar a faixa
   muda a nota: conversa de 14-15/01.
+
+## Sétima passada (02/01/2027, madrugada) — pronta, esperando o ok para publicar
+
+Conferido: 28 páginas em 7 larguras, RSS, mapas do site, conta de exemplo de ponta a ponta (valor pago, anúncio,
+venda, histórico, planilhas, favoritos, exclusão), textos do Método, FAQ, Glossário, Privacidade e Transparência
+contra o código, e a virada do ano.
+
+- Lista do Catálogo passava da tela quando a janela encolhia (coluna automática guardava 1160 px).
+- Método dizia que a idade das caixas conta; o fator está desligado desde 29/07.
+- FAQ e Privacidade citavam "Atualizar agora" e "Está anunciado"; o Glossário dizia "Desde 22/11".
+
+Sem mudar nota, peso, ordem nem preço. Ramo `claude/textos-e-janela`, 537f03d0, 3072 testes.
