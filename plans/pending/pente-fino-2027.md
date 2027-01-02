@@ -153,3 +153,16 @@ float: `/float`; (3) home, Ranking, Catálogo e Caixas não têm link para "Skin
 - **Ranking:** "1 skins" no singular.
 - **Em aberto (muda a nota, só com ok):** o alerta de alta usa vendas com até uma semana de atraso e pode demorar a
   aparecer. Entra na conversa da leitura de 14-15/01, junto com a nota estável.
+
+## Sexta passada (01/01/2027, 23h): filtros, contas, inglês e endereços esquisitos
+
+- **Certo:** 34 endereços com valores inválidos, nenhum erro 500; filtros de preço, desgaste, versão, raridade e arma; 39
+  páginas em inglês sem texto em português; 12 preços iguais na página única da skin e na do item; dólar da calculadora
+  a 0,6% do Banco Central (fica como está).
+- **Consertos em `claude/guias-e-calculadora` (não publicado):** (1) número com vírgula ou ponto preso no idioma do 1º
+  visitante depois de cada publicação (exemplo do trade-up); (2) 4 guias com "Abrir no catálogo filtrado" que abria sem
+  filtro, e o de skins baratas que abria com caixas; (3) "Só skins" e categorias com as notas fora de ordem; (4) filtro
+  "Abaixo da média" que levava a uma lista vazia; (5) calculadora no centavo: item de R$ 0,05 empatava em R$ 0,06, e o
+  certo é R$ 0,07.
+- **Em aberto:** "Muito líquida" vale para 1 item (estoque que gira em menos de 1 dia); nenhuma caixa entra. Mudar a faixa
+  muda a nota: conversa de 14-15/01.
