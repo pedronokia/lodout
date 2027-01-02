@@ -2343,6 +2343,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Acerte os registros A dos dois domínios, com o www. O `health-check` confere e avisa no Discord. A "Mudança de endereço" foi
   confirmada no Search Console em 02/01/2027: não cancelar, e manter o galaseca.com pago e desviando.
 
+- **Sem a etiqueta "link de afiliado" (02/01/2027, pedido do usuário: "onde tiver no site escrito link de afiliado,
+  retira").** Saiu de todos os links de loja e vale sobre as regras antigas deste arquivo que a mandavam ficar à vista.
+  Seguem a Transparência, o FAQ, os Termos, o aviso de `ir_loja.html`, as notas de parceiros e o `rel="sponsored"`.
+  Avisado a ele: o CDC (art. 36) e o guia do Conar de 2026 pedem a identificação à vista.
 - **Adesivos colados na venda sugerida (02/01/2027, pedido do usuário; `lodout/adesivos_colados.py`, fontes e contas no
   arquivo; `account._juntar_adesivos`, seção "89." do `style.css`, `tests/test_adesivos_colados.py`).** O inventário traz
   os nomes e o nível de raspagem (propriedade 4). Ficam à parte das posições (`user_data`, kind `adesivos_colados`), sem

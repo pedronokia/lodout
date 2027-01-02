@@ -190,9 +190,9 @@
         {% if not sem_anuncio and loja_barata and item.price and loja_barata.preco_reais < item.price %}
         {% set _desc_pct = '%.0f'|format(((1 - (loja_barata.preco_reais / item.price)) * 100)|abs) %}
         {#- 31/12 (pedido do usuário: "esse é o nosso gatilho"): o bloco inteiro abre a
-            loja pelo link de afiliado. A pedido dele, a frase do afiliado saiu do botão:
-            fica no `title` e, à vista, em cada loja do bloco "Preços fora da Steam". -#}
-        <a class="card res-loja" href="{{ url_for('ir_parceiro', slug=loja_barata.slug, item=item.name) }}" target="_blank" rel="sponsored noopener noreferrer" title="{{ t('{n}% abaixo da Steam', n=_desc_pct) }} · {{ t('link de afiliado') }}">
+            loja pelo link de afiliado. A pedido dele (02/01/2027), nenhum link de loja diz
+            "link de afiliado": a explicação fica na Transparência. -#}
+        <a class="card res-loja" href="{{ url_for('ir_parceiro', slug=loja_barata.slug, item=item.name) }}" target="_blank" rel="sponsored noopener noreferrer" title="{{ t('{n}% abaixo da Steam', n=_desc_pct) }}">
           <span class="res-rotulo">{{ t('Mais barato fora da Steam') }}</span>
           <strong class="res-valor">{{ loja_barata.preco_txt }}</strong>
           <span class="res-loja-cta">{{ logo_loja(loja_barata) }}<span class="res-loja-textos">{{ t('Ver na {loja}', loja=loja_barata.nome) }}<small>{{ t('{n}% abaixo', n=_desc_pct) }}</small></span><span aria-hidden="true">→</span></span>

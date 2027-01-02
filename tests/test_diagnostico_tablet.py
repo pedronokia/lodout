@@ -70,12 +70,14 @@ def test_resumo_do_item_tem_um_padrao_so():
     assert "card-valor" not in quadro and "item-rl-" not in quadro
 
 
-def test_mais_barato_abre_a_loja_com_link_de_afiliado_declarado():
+def test_mais_barato_abre_a_loja():
     html = (RAIZ / "templates" / "item.html").read_text(encoding="utf-8")
     bloco = html.split('class="card res-loja"', 1)[1].split("</a>", 1)[0]
     assert "url_for('ir_parceiro', slug=loja_barata.slug, item=item.name)" in bloco
     assert 'rel="sponsored noopener noreferrer"' in bloco
-    # A frase saiu do botão a pedido do usuário; à vista, continua em cada loja.
-    lojas = (RAIZ / "templates" / "partials" / "_onde_comprar.html").read_text(encoding="utf-8")
-    assert '<span class="parceiro-compra-meta">{{ t(\'link de afiliado\') }}</span>' in lojas
-    assert "t('link de afiliado')" in bloco.split('title="', 1)[1].split(">", 1)[0] and "t('Ver na {loja}'" in bloco
+    assert "t('Ver na {loja}'" in bloco
+    # 02/01/2027 (pedido do usuário): nenhum link de loja leva a etiqueta; a
+    # explicação de como o site se paga continua na Transparência.
+    for modelo in (RAIZ / "templates").rglob("*.html"):
+        assert "t('link de afiliado')" not in modelo.read_text(encoding="utf-8"), modelo.name
+    assert "pode pagar uma comissão ao Lodout" in (RAIZ / "templates" / "transparencia.html").read_text(encoding="utf-8")

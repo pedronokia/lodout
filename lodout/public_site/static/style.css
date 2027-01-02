@@ -41494,7 +41494,6 @@ html body:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
   & .vender-loja-sobra strong { color: var(--text-bright); font-family: var(--font-num); font-size: var(--fs-md); font-variant-numeric: tabular-nums; white-space: nowrap; }
   & .vender-loja-links { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: var(--fs-sm); text-align: right; }
   & .vender-loja-fonte { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; color: var(--text); }
-  & .vender-loja-afiliado { color: var(--text-muted); font-size: var(--fs-2xs); }
   & .vender-cuidados { max-width: 70ch; margin: 0 0 12px; padding-left: 20px; color: var(--text); font-size: var(--fs-md); line-height: 1.6; }
   & .vender-perguntas { max-width: 70ch; margin: 0; }
   & .vender-perguntas dt { margin: 20px 0 4px; color: var(--text-bright); font-size: var(--fs-md); font-weight: 600; }

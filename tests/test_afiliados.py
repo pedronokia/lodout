@@ -424,7 +424,7 @@ def test_skinscom_no_item_sem_prometer_a_skin(client, tmp_path, monkeypatch):
     # 31/12 (pedido do usuário: "verdade curta na superfície, prova atrás de um
     # toque"): o botão "Abrir a loja" já diz que não é a página da skin.
     assert "/ir/skinscom" in corpo and "Abre a página inicial da loja" not in corpo
-    assert "Abrir a loja" in corpo and "link de afiliado" in corpo
+    assert "Abrir a loja" in corpo and "link de afiliado" not in corpo  # 02/01/2027: sem a etiqueta, a pedido do usuário
     # "Ver a skin X em Skins.com" seria falso: fica fora desses atalhos.
     assert [p["slug"] for p in afiliados.com_busca_por_item()] == []
 

@@ -73,12 +73,12 @@ def test_valor_digitado_nao_vira_html(client):
     assert "<b>x" not in _html(client, "/onde-vender-skins?valor=<b>x")
 
 
-def test_afiliado_so_com_codigo_e_declarado(client, monkeypatch):
+def test_afiliado_so_com_codigo(client, monkeypatch):
     monkeypatch.delenv("LODOUT_AFILIADO_NESHASTORE", raising=False)
     assert "/ir/" not in _html(client)
     monkeypatch.setenv("LODOUT_AFILIADO_NESHASTORE", "teste")
     html = _html(client)
-    assert 'href="/ir/neshastore"' in html and "link de afiliado" in html
+    assert 'href="/ir/neshastore"' in html and "link de afiliado" not in html  # 02/01/2027: sem a etiqueta, a pedido do usuário
 
 
 def test_ingles_completo(client):

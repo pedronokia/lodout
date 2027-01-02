@@ -12,7 +12,7 @@
           <p class="vender-loja-sobra"><span class="vender-loja-rotulo">{{ t('Sobram') }}</span> <strong>{{ faixa(l) }}</strong></p>
           {% endif %}
           <div class="vender-loja-links">
-            {% if l.afiliado %}<a class="botao-contorno" href="{{ url_for('ir_parceiro', slug=l.afiliado) }}" target="_blank" rel="sponsored nofollow noopener">{{ t('Abrir a loja') }}</a><span class="vender-loja-afiliado">{{ t('link de afiliado') }}</span>{% endif %}
+            {% if l.afiliado %}<a class="botao-contorno" href="{{ url_for('ir_parceiro', slug=l.afiliado) }}" target="_blank" rel="sponsored nofollow noopener">{{ t('Abrir a loja') }}</a>{% endif %}
             <a class="vender-loja-fonte" href="{{ l.fonte }}" target="_blank" rel="nofollow noopener" aria-label="{{ t('Ver as taxas no site da loja {loja}', loja=l.nome) }}">{{ t('Ver as taxas no site') }}</a>
           </div>
         </li>

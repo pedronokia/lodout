@@ -10,7 +10,7 @@
             </dl>
           </div>
           <div class="vender-loja-links">
-            {% if l.slug in ativos %}<a class="botao-contorno" href="{{ url_for('ir_parceiro', slug=l.slug) }}" target="_blank" rel="sponsored nofollow noopener">{{ t('Abrir a loja') }}</a><span class="vender-loja-afiliado">{{ t('link de afiliado') }}</span>{% endif %}
+            {% if l.slug in ativos %}<a class="botao-contorno" href="{{ url_for('ir_parceiro', slug=l.slug) }}" target="_blank" rel="sponsored nofollow noopener">{{ t('Abrir a loja') }}</a>{% endif %}
             <a class="vender-loja-fonte" href="{{ url_for('loja_confiavel', endereco=l.endereco) }}">{{ t('{loja} é confiável?', loja=l.nome) }}</a>
           </div>
         </li>

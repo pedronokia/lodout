@@ -289,7 +289,7 @@
           <div class="conta-insp-loja-corpo">
             <strong>{{ t('Prefere receber em dinheiro?') }}</strong>
             <p>{{ t('A {loja} compra a skin na hora. Costuma pagar menos do que você ganharia anunciando: compare antes.', loja=loja_que_compra.nome) }}</p>
-            <p class="conta-insp-loja-pe"><a href="{{ url_for('ir_parceiro', slug=loja_que_compra.slug) }}" target="_blank" rel="sponsored noopener noreferrer">{{ t('Ver na {loja}', loja=loja_que_compra.nome) }}</a> <span>{{ t('link de afiliado') }}</span></p>
+            <p class="conta-insp-loja-pe"><a href="{{ url_for('ir_parceiro', slug=loja_que_compra.slug) }}" target="_blank" rel="sponsored noopener noreferrer">{{ t('Ver na {loja}', loja=loja_que_compra.nome) }}</a></p>
           </div>
         </div>
         {% endif %}
