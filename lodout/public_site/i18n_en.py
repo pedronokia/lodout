@@ -1352,7 +1352,7 @@ TEXTOS: "dict[str, str]" = {
     'Vendas e topo histórico': 'Sales and historical peak',
     'Muita venda no dia soma. Conta também a distância do maior preço, dos últimos 90 dias e do histórico.': 'Many sales in the day add points. The distance from the highest price, of the last 90 days and all time, also counts.',
     'Caixas e cápsulas': 'Cases and capsules',
-    'Se ainda saem no jogo, há quanto tempo foram lançadas e o nível do preço.': 'Whether they still drop in-game, how long ago they were released, and price tier.',
+    'Se ainda saem no jogo e o nível do preço.': 'Whether they still drop in-game, and price tier.',
     'Risco': 'Risk',
     'Alta rápida demais': 'Too-fast price spike',
     'É risco, não bônus. O alerta olha preço perto do maior já registrado (só com 30 dias ou mais de histórico), alta de 20% ou mais em 30 dias e o dobro das vendas normais na semana.': 'It is a risk, not a bonus. The alert looks at a price near its record (only with 30 or more days of history), a rise of 20% or more in 30 days and twice the normal weekly sales.',

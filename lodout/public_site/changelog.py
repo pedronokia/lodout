@@ -8,6 +8,21 @@ from __future__ import annotations
 
 ENTRADAS = [
     {
+        "data": "2027-01-02",
+        "titulo": "Textos em dia",
+        "titulo_en": "Texts up to date",
+        "itens": [
+            "Catálogo: a lista não passa mais da tela quando você diminui a janela do navegador.",
+            "Como funciona a nota: a página dizia que a idade das caixas e cápsulas conta. Ela não conta. A nota não mudou.",
+            "Perguntas frequentes e Privacidade: os textos citam os botões que existem hoje na conta.",
+        ],
+        "itens_en": [
+            "Catalog: the list no longer runs off the screen when you shrink the browser window.",
+            "How the score works: the page said the age of cases and capsules counts. It does not. The score did not change.",
+            "FAQ and Privacy: the texts now name the buttons your account really has.",
+        ],
+    },
+    {
         "data": "2027-01-01",
         "titulo": "Coleta com itens mais negociados",
         "titulo_en": "Price updates focus on items people trade",

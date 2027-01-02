@@ -31,7 +31,7 @@
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "dateModified": "2026-12-28",
+  "dateModified": "2027-01-02",
   "mainEntity": [
     {
       "@type": "Question",
@@ -118,7 +118,7 @@
       "name": "O Lodout vê o meu inventário da Steam?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Só o público: ao entrar, ao clicar em “Atualizar agora” e uma vez por dia. Não vê suas compras e não age na sua conta. Mais em privacidade."
+        "text": "Só o público: ao entrar, ao pedir uma nova busca e uma vez por dia. Não vê suas compras e não age na sua conta. Mais em privacidade."
       }
     },
     {
@@ -126,7 +126,7 @@
       "name": "Anunciei um item no Mercado. O que acontece na minha conta?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A Steam tira o item do inventário público. Se ele tem valor pago, fica na sua conta como “fora do inventário”, e você escolhe: Está anunciado: fica na lista. Vendi: vai para o Histórico, com o lucro já sem a taxa. Se cancelar o anúncio, o item volta ao normal. O Lodout não vê vendas: o histórico da Steam não é público."
+        "text": "A Steam tira o item do inventário público. Se ele tem valor pago, fica na sua conta como “fora do inventário”, e você escolhe: Já anunciei: fica na lista. Vendi: vai para o Histórico, com o lucro já sem a taxa. Se cancelar o anúncio, o item volta ao normal. O Lodout não vê vendas: o histórico da Steam não é público."
       }
     },
     {
@@ -170,7 +170,7 @@
     <header class="cabecalho-pagina">
       <h1 class="titulo-pagina">{{ t('Perguntas frequentes') }}</h1>
       <p class="descricao-pagina">{{ t('Nota, preços, conta e privacidade.') }}</p>
-      <p class="faq-data"><time datetime="2026-12-28">{{ t('Atualizada em 28 de dezembro de 2026.') }}</time></p>
+      <p class="faq-data"><time datetime="2027-01-02">{{ t('Atualizada em 2 de janeiro de 2027.') }}</time></p>
     </header>
 
     <div class="faq-lista">
@@ -259,7 +259,7 @@
         <details class="faq-acordeao" aria-expanded="false">
           <summary class="faq-pergunta"><h2 class="secao-titulo">{{ t('O Lodout vê o meu inventário da Steam?') }}</h2><span class="faq-chevron" aria-hidden="true">{{ icone("chevron-baixo") }}</span></summary>
           <div class="faq-resposta">
-          <p>{{ th('Só o <strong>público</strong>: ao entrar, ao clicar em “Atualizar agora” e uma vez por dia. Não vê suas compras e não age na sua conta. Mais em <a href="{v1}">privacidade</a>.', v1=url_for('privacidade')) }}</p>
+          <p>{{ th('Só o <strong>público</strong>: ao entrar, ao pedir uma nova busca e uma vez por dia. Não vê suas compras e não age na sua conta. Mais em <a href="{v1}">privacidade</a>.', v1=url_for('privacidade')) }}</p>
         </div>
         </details>
       </article>
@@ -269,7 +269,7 @@
           <div class="faq-resposta">
           <p>{{ t('A Steam tira o item do inventário público. Se ele tem valor pago, fica na sua conta como “fora do inventário”, e você escolhe:') }}</p>
           <ul>
-            <li>{{ th('<strong>Está anunciado:</strong> fica na lista.') }}</li>
+            <li>{{ th('<strong>Já anunciei:</strong> fica na lista.') }}</li>
             <li>{{ th('<strong>Vendi:</strong> vai para o Histórico, com o lucro já sem a taxa.') }}</li>
           </ul>
           <p>{{ t('Se cancelar o anúncio, o item volta ao normal. O Lodout não vê vendas: o histórico da Steam não é público.') }}</p>

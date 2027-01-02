@@ -2194,6 +2194,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   abrisse a página primeiro. Filtro novo que depende do idioma ou da moeda entra naquela lista. Calculadora: a conta é
   `portfolio.recebe`, no centavo (a da página do item e a da encomenda seguem aproximadas). Catálogo em "Só skins" ou
   numa categoria: as 20 vagas dos completos são da lista à vista; com menos de 20 completos, só a ordem da nota.
+- **Textos citam só o que existe (02/01/2027; `tests/test_setima_passada.py`).** Tirou ou renomeou um botão da conta?
+  Procure o nome dele no FAQ e na Privacidade. O Método não diz que a idade da caixa conta: o fator está desligado
+  (`signals._VINTAGE_BONUS_ENABLED`), e o teste cobra o texto de volta se ele for ligado. Tabela que vira cartão no
+  celular: `tbody` em grade sempre com `grid-template-columns: minmax(0, 1fr)`.
 - **Busca leva à página única da skin (01/01; `server._paginas_da_busca`, seção "87." do `style.css`,
   `tests/test_busca_paginas.py`).** "dragon lore" só mostrava adesivos e "m4a4 howl", nada: sem anúncio na Steam, não
   estão no catálogo, mas têm `/skin/<endereço>`. Aparece no alto do Catálogo e na busca rápida (`paginas=1`; os

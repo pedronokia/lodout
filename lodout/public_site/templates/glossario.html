@@ -39,7 +39,7 @@
       {"@type": "DefinedTerm", "name": "Float", "description": "O desgaste exato, de 0 a 1. O preço no Lodout é por faixa de desgaste, não por float."},
       {"@type": "DefinedTerm", "name": "Nota", "description": "Quanto maior, mais fatores positivos. Não é previsão."},
       {"@type": "DefinedTerm", "name": "Sem nota ainda", "description": "Tem preço, mas ainda não tem histórico suficiente."},
-      {"@type": "DefinedTerm", "name": "Preço típico", "description": "O preço do meio entre os recentes. Desde 22/11 não entra na nota."},
+      {"@type": "DefinedTerm", "name": "Preço típico", "description": "O preço do meio entre os recentes. Não entra na nota."},
       {"@type": "DefinedTerm", "name": "Caixa descontinuada", "description": "Não sai mais no jogo. No histórico, valorizaram mais que as ativas, em amostra pequena. Não é garantia."},
       {"@type": "DefinedTerm", "name": "Risco", "description": "A chance de uma alta recente ser artificial. Não mede outros riscos."},
       {"@type": "DefinedTerm", "name": "Liquidez", "description": "Em quantos dias o estoque à venda acabaria no ritmo atual."},
@@ -133,7 +133,7 @@
 
       <div class="termo-glossario">
       <dt id="termo-preco-tipico">{{ th('<strong>Preço típico</strong>') }}</dt>
-      <dd>{{ th('O preço do meio entre os recentes. Desde 22/11 não entra na <a href="{v1}">nota</a>.', v1=url_for('metodo')) }}</dd>
+      <dd>{{ th('O preço do meio entre os recentes. Não entra na <a href="{v1}">nota</a>.', v1=url_for('metodo')) }}</dd>
       </div>
 
       <div class="termo-glossario">
