@@ -445,6 +445,10 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   28/12 a coleta das 12h25 achou 13 itens do dia, 240 saíram das 15h às 19h e nada olhou de novo por 24 h; igual em 21 e
   26/12. Agora, a cada passo de 6 h, 5 dos itens que faltaram são testados; 3 com dado novo = coleta completa na hora,
   1 por dia e só com sobra do mês. Falha de rede da segunda fonte também repete a coleta. A nota e os 90% não mudam.
+- **Reiniciar não zera a contagem do teste da fonte (01/01; `worker._ate_o_primeiro_passo`,
+  `tests/test_resiliencia_coleta.py`).** As 6 h até a rodada do Top 20 e o teste da fonte contavam da subida do worker: em
+  01/01 ele subiu 4 vezes depois de uma coleta parcial e o teste não aconteceu. Agora contam do último passo
+  (`data/coleta_passo.json`, gravado antes de ele começar) ou da última coleta, com 5 min de folga ao subir.
 - **Worker que trava ligado e histórico das tentativas (01/01, pedido do usuário; `public_site/prazo_worker.py`,
   `lodout/tentativas.py`, `tests/test_prazo_e_tentativas.py`).** O Docker só religa o processo que cai. Cada etapa da
   coleta tem prazo (60 min a coleta e a subida, 45 as rodadas; o normal é de 5 a 10): passou, o worker sai, sobe de novo
