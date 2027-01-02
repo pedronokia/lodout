@@ -133,7 +133,7 @@ def _sem_catalogo_de_outro_teste():
     import lodout._paths as paths
     for nome in ("catalogo.sqlite3", "catalogo.sqlite3-wal",
                  "catalogo.sqlite3-shm", "catalogo_estado.json", "catalogo_cambio.json",
-                 "csgotrader/estado.json"):
+                 "csgotrader/estado.json", "coleta_passo.json"):
         p = paths.DATA_DIR / nome
         if p.exists():
             p.unlink()
