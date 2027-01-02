@@ -1696,7 +1696,7 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     assert "lodout-ouro-metal" not in body and 'class="defs-marca"' not in body
     # 02/01/2027 (pedido do usuário): a caixa no topo e a palavra só no rodapé.
     assert 'class="logo-caixa" src="/static/logo-caixa.svg?v=' in cabecalho
-    assert 'width="42" height="36"' in cabecalho      # em vetor: nítida em qualquer tela
+    assert 'width="48" height="36"' in cabecalho      # em vetor: nítida em qualquer tela
     assert 'aria-label="Lodout — página inicial"' in cabecalho
     assert client.get("/static/logo-caixa.svg").mimetype == "image/svg+xml"
     rodape = body[body.index("<footer"):]
@@ -4487,10 +4487,12 @@ def test_icone_da_aba_e_a_caixa_com_o_simbolo(client):
     for lado in (16, 24, 32, 48):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         soma = lambda x, y: sum(img.getpixel((int((x + .5) * lado / 16), int((y + .5) * lado / 16)))[:3])
-        assert soma(8, 0) > soma(0, 10) > 400 and soma(1, 4) < 120   # tampo, corpo e fresta
-        assert soma(6, 7) < 120                                      # haste do "d"
+        assert soma(8, 0) > soma(1, 14) > 400 and soma(1, 4) < 120   # tampo, corpo e fresta
+        assert all(soma(x, 8) < 120 < soma(x, 13) < soma(1, 14) for x in (0, 15))   # as alças na lateral
+        assert soma(3, 3) < 120 and soma(12, 3) < 120                # os dois fechos
+        assert soma(7, 8) < 250                                      # haste do "d"
         assert soma(4, 11) > 250 and soma(11, 11) > 250              # o furo dos dois anéis
-        assert soma(1, 11) < 200 and soma(14, 11) < 200              # o símbolo vai de lado a lado
+        assert soma(2, 12) < 200 and soma(13, 12) < 200              # o símbolo vai de lado a lado
 
 
 def test_apple_touch_icon_usa_png_180(client, monkeypatch):

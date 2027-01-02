@@ -41289,6 +41289,7 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
   & .conta-tile-pago { color: var(--text-muted); font-size: var(--fs-2xs); }
 }
 .conta-insp-dividir[hidden] { display: none; }
+.botao-primario[hidden] { display: none; }
 .conta-dividir-form[hidden] { display: none; }
 .conta-insp-juntar[hidden] { display: none; }
 
@@ -41718,7 +41719,7 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
 /* 91. A marca (02/01/2027, escolha do usuário): a caixa no topo e o nome em 3D
    no rodapé. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
-  & .logo-caixa { display: block; width: 42px; height: 36px; max-width: none; }
+  & .logo-caixa { display: block; width: 48px; height: 36px; max-width: none; }
   & footer.rodape .rodape-nome { display: block; width: 129px; height: 36px; max-width: none; margin: 0 0 14px; }
 }
 

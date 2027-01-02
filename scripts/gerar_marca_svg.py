@@ -204,7 +204,8 @@ def simbolo() -> str:
 def caixa_do_topo() -> str:
     """A marca do topo (02/01/2027, pedido do usuário: a imagem em 3D ficava
     "meio borrada" em 42 px): a caixa do nome, de frente e em vetor. As bordas
-    caem em ponto inteiro no tamanho em que ela aparece, 42 x 36."""
+    caem em ponto inteiro no tamanho em que ela aparece, 48 x 36, com uma alça de
+    cada lado."""
     with _medidas_da_palavra():
         _, _, haste, aneis, _ = _palavra()
         ini, larg, e = S + 2 * ESPACO + 100, 100 + D, .155
@@ -216,16 +217,22 @@ def caixa_do_topo() -> str:
         f'<stop offset="1" stop-color="{b}"/></linearGradient>'
         for n, a, b in (("t", "#FFCF45", "#F3B11A"), ("c", "#FBC02B", "#EBA716")))
     formas = "".join(f'<path fill="{cor}" d="{d}"/>' for cor, d in (
-        ("#FFE48A", "M3.5 0h35L42 5.5H0z"),                                  # tampo
+        # As laterais, na sombra, com a alça no formato da caixa do jogo: placa
+        # escura no alto, com a barra no meio.
+        ("#FFD75E", "M-3 5.5L3.5 0h35L45 5.5V13H-3z"),
+        ("#C98A10", "M-3 14h4v22h-2a2 2 0 0 1-2-2zM41 14h4v20a2 2 0 0 1-2 2h-2z"),
+        ("#1A150A", "M-3 13h48v1H-3zM-3 17h3v9h-3zM42 17h3v9h-3z"),
+        ("#8A909C", "M-2 20h1v3h-1zM43 20h1v3h-1z"),
+        ("#FFE48A", "M3.5 0h35L45 5.5H-3z"),                                  # tampo
         ("#E9B232", "M3.4 2h35.2l.6 1H2.8z"),                                # nervura
-        ("url(#t)", "M0 5h42v6.5a1.5 1.5 0 0 1-1.5 1.5h-39A1.5 1.5 0 0 1 0 11.5z"),
-        ("#FFEFB4", "M1 5h40v1H1z"),                                         # quina acesa
+        ("url(#t)", "M-3 5h48v6.5a1.5 1.5 0 0 1-1.5 1.5h-45a1.5 1.5 0 0 1-1.5-1.5z"),
+        ("#FFEFB4", "M-2 5h46v1H-2z"),                                         # quina acesa
         ("#1A150A", "M1 13h40v1H1z"),                                        # fresta
-        ("url(#c)", "M1 14h40v20a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z"),
-        ("#C98A10", "M2 35h38a2 2 0 0 1-1 1H3a2 2 0 0 1-1-1z"),
+        ("url(#c)", "M1 14h40v22H1z"),
+        ("#C98A10", "M1 35h40v1H1z"),
         ("#2A2D34", "M7 10h5v7H7zM30 10h5v7h-5z"),                           # fechos
         ("#70757F", "M7 10h5v1H7zM30 10h5v1h-5z")))
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 36" width="42" height="36">'
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 0 48 36" width="48" height="36">'
             f'<defs>{tons}</defs>{formas}{do}</svg>')
 
 

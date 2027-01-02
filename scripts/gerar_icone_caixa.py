@@ -98,9 +98,13 @@ def _cena(ponto, versao):
                                              (larg - .06, .035, d * .115), .03))
     aco = np.minimum(_bloco(ax, y, z, (.655 * larg, corte + .10, d + .06), (.105, .075, .05), .02),
                      _bloco(ax, y, z, (.655 * larg, corte - .05, d + .075), (.075, .115, .045), .02))
-    alca = np.maximum(_bloco(x, y, z, (larg, -.06, 0), (.045, .17, .24), .03),
-                      -_bloco(x, y, z, (larg + .06, -.06, 0), (.05, .11, .18), .02))
-    barra = _bloco(x, y, z, (larg + .045, -.01, 0), (.03, .035, .19), .025)
+    # Uma alça de cada lado, no lugar e no formato da caixa do jogo (02/01/2027,
+    # pedido do usuário): placa escura encaixada no alto da lateral, com a barra no
+    # meio. Antes havia só a da direita, menor.
+    ya = meio + .20
+    alca = np.maximum(_bloco(ax, y, z, (larg, ya, 0), (.055, .24, .34), .03),
+                      -_bloco(ax, y, z, (larg + .07, ya, 0), (.06, .165, .26), .02))
+    barra = _bloco(ax, y, z, (larg + .05, ya + .03, 0), (.035, .045, .27), .03)
     aco = np.minimum(aco, np.minimum(alca, barra))
     tam, cx, cy, rel, gordo = m["tam"], 0, meio, .055, m["gordo"]
     s, r = _simbolo(x - cx, y - cy, tam) - gordo + .045, .03
@@ -223,18 +227,23 @@ def _simbolo_da_aba(k: int = 6) -> Image.Image:
 def aba(lado: int) -> Image.Image:
     """O ícone da aba: a caixa de frente com o símbolo bem grande (02/01/2027, pedido
     do usuário: a caixa sem ele "não dá referência nenhuma ao site"). Nesse tamanho o
-    que faz parecer caixa é a tampa clara com a fresta escura. As medidas são numa
-    grade de 16 e caem sempre num pixel inteiro."""
+    que faz parecer caixa é a tampa clara com a fresta, os dois fechos e uma alça de
+    cada lado (pedido dele no mesmo dia). As medidas são numa grade de 16 e caem
+    sempre num pixel inteiro."""
     em = lambda p: (p * lado + 7) // 16
     img = Image.new("RGBA", (lado, lado))
     tinta = ImageDraw.Draw(img)
-    for cor, y, h in (("#FFE48A", 0, 2), ("#FFC733", 2, 2), ("#1A150A", 4, 1), ("#F8B91B", 5, 11)):
-        tinta.rectangle((0, em(y), lado - 1, em(y + h) - 1), fill=cor)
-    x0, y0, x1, y1 = em(1), em(6), em(15), em(15)
+    lateral, escuro = "#C98A10", "#1A150A"
+    for cor, x, y, w, h in (
+            ("#FFE48A", 1, 0, 14, 1), ("#FFE48A", 0, 1, 16, 1), ("#FFC733", 0, 2, 16, 2),  # tampa
+            ("#1A150A", 1, 4, 14, 1), ("#F8B91B", 1, 5, 14, 11),                           # fresta, corpo
+            (lateral, 0, 5, 1, 11), (lateral, 15, 5, 1, 11), (escuro, 0, 4, 16, 1),
+            (escuro, 0, 7, 1, 4), (escuro, 15, 7, 1, 4),                                   # alças
+            (escuro, 3, 3, 2, 3), (escuro, 11, 3, 2, 3)):                                  # fechos
+        tinta.rectangle((em(x), em(y), em(x + w) - 1, em(y + h) - 1), fill=cor)
+    x0, y0, x1, y1 = em(2), em(7), em(14), em(15)
     simbolo = _simbolo_da_aba().resize((x1 - x0, y1 - y0), Image.Resampling.BOX)
     img.paste("#111317", (x0, y0), simbolo)
-    for x in (0, lado - 1):                                  # cantos de cima
-        img.putpixel((x, 0), (0, 0, 0, 0))
     return img
 
 
