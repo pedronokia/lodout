@@ -25,11 +25,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - name: Verifica /readyz e /api/health
+      - name: Verifica /readyz, /api/health e o desvio do domínio antigo
         env:
           SITE_DOMAIN: ${{ secrets.SITE_DOMAIN }}
           ADMIN_DISCORD_WEBHOOK: ${{ secrets.ADMIN_DISCORD_WEBHOOK }}
         run: |
           set -euo pipefail
           dominio="${SITE_DOMAIN:-lodout.com}"
-          python3 scripts/check_site_health.py "https://${dominio}"
+          python3 scripts/check_site_health.py "https://${dominio}" \
+            --dominio-antigo galaseca.com --dominio-antigo www.galaseca.com

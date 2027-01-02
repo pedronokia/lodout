@@ -1,5 +1,6 @@
 """Monitoramento externo independente do worker: valida `/readyz` e
-`/api/health` do site público a partir de fora da VM.
+`/api/health` do site público a partir de fora da VM, e o desvio dos
+domínios antigos (`--dominio-antigo`).
 
 Diferente de `worker_alert.py` (que roda dentro do próprio `worker`),
 este script detecta quando o site caiu, o banco falhou ou o `worker`
@@ -16,6 +17,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from typing import Callable
@@ -45,6 +47,60 @@ def _http_get_json(url: str, timeout: float = _TIMEOUT_S) -> tuple[int, dict | N
     if not isinstance(dados, dict):
         return status, None, "JSON inesperado (esperado objeto)"
     return status, dados, None
+
+
+class _SemSeguir(urllib.request.HTTPRedirectHandler):
+    """Não segue o desvio: o que interessa é o status e o destino."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def _http_get_desvio(url: str, timeout: float = _TIMEOUT_S) -> tuple[int, str, str | None]:
+    """Retorna `(status, location, erro)` da 1ª resposta, sem seguir o desvio."""
+    req = urllib.request.Request(url, headers={"User-Agent": _UA})
+    try:
+        with urllib.request.build_opener(_SemSeguir).open(req, timeout=timeout) as resp:
+            return int(resp.status), resp.headers.get("Location") or "", None
+    except urllib.error.HTTPError as e:
+        return int(e.code), e.headers.get("Location") or "", None
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return 0, "", str(e)
+
+
+def verificar_desvio(
+    base: str,
+    dominios: "list[str]",
+    *,
+    fetcher: Callable[[str], tuple[int, str, str | None]] = _http_get_desvio,
+    tentativas: int = 2,
+    espera_s: float = 20.0,
+) -> list[str]:
+    """Confere se cada domínio antigo leva, com desvio permanente, à mesma
+    página de `base`. Em 29/11/2026 o IP da VM mudou, o DNS do galaseca.com
+    ficou no IP velho e o Google passou um mês sem ver o desvio, tratando o
+    lodout.com como cópia (achado em 02/01/2027)."""
+    base = base.rstrip("/")
+    problemas: list[str] = []
+    for dominio in dominios:
+        motivo = ""
+        for n in range(tentativas):
+            if n:
+                time.sleep(espera_s)
+            status, destino, erro = fetcher(f"https://{dominio}/ranking")
+            if erro:
+                motivo = f"não respondeu ({erro})"
+            elif status not in (301, 308) or destino != f"{base}/ranking":
+                motivo = f"HTTP {status}, destino {destino or 'nenhum'}"
+            else:
+                motivo = ""
+                break
+        if motivo:
+            problemas.append(
+                f"{dominio} não leva mais para {base}: {motivo}. "
+                "Confira o registro A dele no Cloudflare (mesmo IP do site)"
+            )
+    return problemas
 
 
 def verificar_saude(
@@ -115,11 +171,19 @@ def main(argv: "list[str] | None" = None) -> int:
         default=2.5,
         help="Múltiplo do intervalo do worker para considerar scan atrasado (default: 2.5).",
     )
+    parser.add_argument(
+        "--dominio-antigo",
+        action="append",
+        default=[],
+        help="Domínio antigo que precisa levar para a URL base (pode repetir).",
+    )
     args = parser.parse_args(argv)
 
     problemas = verificar_saude(args.url, fator_atraso=args.fator_atraso)
+    problemas += verificar_desvio(args.url, args.dominio_antigo)
     if not problemas:
-        print(f"OK: {args.url} saudável (/readyz e /api/health)")
+        antigos = f"; desvio ok: {', '.join(args.dominio_antigo)}" if args.dominio_antigo else ""
+        print(f"OK: {args.url} saudável (/readyz e /api/health){antigos}")
         return 0
 
     resumo = "; ".join(problemas)

@@ -2337,6 +2337,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   impresso (divergências aparecem ali, não são sobrescritas em silêncio),
   rode a suíte e commite o JSON; deploy só do site.
 
+- **Domínio antigo (galaseca.com) também aponta para a VM (02/01/2027; `check_site_health.verificar_desvio`,
+  `tests/test_desvio_dominio_antigo.py`).** O IP mudou em 29/11 e só o lodout.com foi acertado: o desvio ficou um mês
+  morto, e o Google escolheu o galaseca.com como página oficial (a inicial do lodout.com saiu da busca). Mudou o IP?
+  Acerte os registros A dos dois domínios, com o www. O `health-check` confere e avisa no Discord. A "Mudança de endereço" foi
+  confirmada no Search Console em 02/01/2027: não cancelar, e manter o galaseca.com pago e desviando.
+
 ## Testes e comandos
 
 O pytest isola `DATA_DIR` e bloqueia chamadas de rede. Testes que simulam rede
