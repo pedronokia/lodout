@@ -5038,6 +5038,9 @@ table.tabela-conta th { white-space: normal; }
 
   .pagina-inicial table.tabela-itens tbody {
     display: grid;
+    /* 02/01/2027: coluna presa à tela; automática, ela guardava a largura
+       antiga quando a janela encolhia, e a página arrastava para o lado. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-3);
   }
 
