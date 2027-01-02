@@ -31,6 +31,11 @@ def dia(agora: "float | None" = None) -> str:
     return time.strftime("%Y-%m-%d", time.gmtime((agora or time.time()) - 3 * 3600))
 
 
+def _arma(nome: str) -> str:
+    """"StatTrak™ AK-47 | Redline (Field-Tested)" -> "AK-47"."""
+    return nome.split(" | ")[0].replace("★", "").replace("StatTrak™", "").strip()
+
+
 def _do_dia(itens: "list[dict]", hoje: str) -> "dict | None":
     """Um dos itens, o mesmo o dia inteiro enquanto ele seguir na lista."""
     return max(itens, default=None, key=lambda c: hashlib.sha256(
@@ -62,8 +67,9 @@ def mais_barata_fora(itens: "list[dict]", lojas: "dict[str, list[dict]]",
 
 
 def boa_e_barata(itens: "list[dict]", hoje: str, fora: "str | None" = None) -> "dict | None":
-    """Uma skin de R$ 1 a R$ 10 entre as de maior nota."""
+    """Uma skin de R$ 1 a R$ 10 entre as de maior nota, sempre de outra arma que
+    não a de `fora` (pedido do usuário, 02/01/2027)."""
     boas = [c for c in itens if 1 <= c["price"] <= BARATA_MAX
-            and (c.get("score") or 0) >= NOTA_BOA and c["name"] != fora]
+            and (c.get("score") or 0) >= NOTA_BOA and _arma(c["name"]) != _arma(fora or "")]
     boas.sort(key=lambda c: (-c["score"], c["name"]))
     return _do_dia(boas[:_FILA], hoje)

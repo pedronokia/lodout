@@ -54,6 +54,16 @@ def test_boa_e_barata_e_a_mesma_o_dia_todo_e_muda_com_os_dias():
     assert not {"AK-47 | Cara", "AK-47 | Fraca"} & {de(f"2027-01-{d:02d}") for d in range(1, 29)}
 
 
+def test_as_duas_skins_sao_de_armas_diferentes():
+    """02/01/2027 (pedido do usuário): "sempre vir armas diferentes na caixa"."""
+    aks = [_item(f"{p}AK-47 | {n}", 5.0, 95) for n in range(20) for p in ("", "StatTrak™ ")]
+    outra = _item("AWP | Atheris (Field-Tested)", 5.0, 71)
+    for d in range(1, 29):
+        achada = caixa_do_dia.boa_e_barata([*aks, outra], f"2027-01-{d:02d}", "AK-47 | Elite Build")
+        assert achada["name"] == outra["name"]
+    assert caixa_do_dia.boa_e_barata(aks, "2027-01-02", "★ StatTrak™ AK-47 | X") is None
+
+
 def test_bonus_vai_para_a_pagina_de_trocas_com_o_nosso_codigo(client, monkeypatch):
     assert afiliados.destino_parceiro("tradeit", pagina="trocas") == "https://tradeit.gg/csgo/trade?aff=codigo"
     assert "/csgo/store" in afiliados.destino_parceiro("tradeit", "AK-47 | Redline")
