@@ -83,6 +83,7 @@ def _sem_anuncio_ha_dias(nomes: "set[str]", agora: float) -> "set[str]":
     return fora
 
 
+print("== REGRA no worker:", hasattr(worker, "_sem_anuncio_ha_dias"), "| codigo no ar desde", time.strftime("%d/%m %Hh%M", time.gmtime(__import__("os").stat("/proc/1").st_ctime - 10800)))
 print("== SAIRIAM amanha", sorted(_sem_anuncio_ha_dias(alvos, AG + 15 * 3600)), "de", len(alvos))
 print("== SAIRIAM domingo", sorted(_sem_anuncio_ha_dias(alvos, AG + 39 * 3600)))
 cob = f.itens_cobertos()
