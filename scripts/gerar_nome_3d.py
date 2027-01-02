@@ -125,7 +125,9 @@ def _cena(ponto, _versao):
 def _pedaco(args):
     campos, faixa = args
     _campos.update(campos)
-    caixa.VERSOES["nome"] = dict(cena=_cena, incl=.34, dist=14.)
+    # Bem longe e quase de frente: de perto e de cima, as letras pareciam tombar
+    # (02/01/2027, pedido do usuário: "têm que ficar em pé").
+    caixa.VERSOES["nome"] = dict(cena=_cena, incl=.20, dist=90.)
     return caixa._faixa(faixa)
 
 

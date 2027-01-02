@@ -40,12 +40,11 @@ marca, _linear = relevo.marca, relevo._linear
 INCL = .40
 APP = dict(larg=1.18, alt=.86, corte=.52, vao=.024, d=.92, beira=.05, giro=0.,
            tam=1.35, gordo=.020)
-# No topo do site (02/01/2027, escolha do usuário): um pouco virada e mais baixa,
-# com o símbolo maior, para ele ser lido em 36 px.
+# Mais baixa e com o símbolo maior: a da caixa do dia (gerar_caixa_aberta.py).
 TOPO = dict(APP, larg=1.2, alt=.80, corte=.48, giro=-.36, tam=1.42, gordo=.026)
 
 
-VERSOES = {"app": APP, "topo": TOPO}
+VERSOES = {"app": APP}
 AMARELO, VAO, ACO, PRETO = "#F9AC0D", "#15120A", "#54575E", "#0B0C0F"
 
 # Distância até o traço do monograma, numa grade, para ler rápido.
@@ -238,7 +237,6 @@ def main() -> None:
     abas = {n: aba(n) for n in (16, 24, 32, 48)}
     with ProcessPoolExecutor() as fila:
         app = {n: caixa(fila, n) for n in (180, 192, 512)}
-        topo = {n: caixa(fila, n, "topo") for n in (42, 84, 126)}
         iphone = caixa(fila, 720, folga=.02)
     for lado, img in abas.items():
         img.save(STATIC / f"favicon-{lado}.png", optimize=True)
@@ -246,8 +244,6 @@ def main() -> None:
                   sizes=[(n, n) for n in abas], append_images=[abas[16], abas[24], abas[32]])
     for lado, img in app.items():     # Android e computador: sem fundo
         img.save(STATIC / f"icon-{lado}.png", optimize=True)
-    for lado, img in topo.items():    # a marca do topo, em 1x, 2x e 3x
-        img.save(STATIC / f"logo-caixa-{lado}.webp", lossless=True, method=6)
     # O iPhone não aceita transparência (pinta de preto): fundo nosso, inteiro,
     # porque ele mesmo arredonda o canto.
     fundo = Image.new("RGBA", iphone.size, marca.FUNDO)

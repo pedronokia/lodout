@@ -2349,7 +2349,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   até R$ 10 com nota boa. NUNCA sorteio nem prêmio nosso: a Lei 5.768/1971 pede autorização, que só sai para empresa. A
   mesma caixa para todos no dia; a escolha não olha comissão. `/ir/tradeit?pagina=trocas`: bônus e comissão só valem ali.
 - **Marca (02/01/2027, escolhas do usuário; seção "91." do `style.css`, `tests/test_marca.py`).** Vale sobre o bullet
-  "Ícone = caixa em 3D" de 30/12. Topo: só a caixa, um pouco virada (`logo-caixa-*.webp`, 42 px; 36 no celular).
+  "Ícone = caixa em 3D" de 30/12. Topo: só a caixa, de frente e em vetor (`logo-caixa.svg`, 42 x 36: a
+  imagem 3D virada ficava "meio borrada", e o nome em 3D é visto reto, senão as letras parecem tombar).
   Rodapé e imagem de compartilhar: o nome em 3D (`gerar_nome_3d.py`), amarelo, com o infinito em preto numa caixa no meio, da altura das letras
   (ideia dele). "t" simples, sem o ponto dourado ("rouba a cena": não voltar). Letra de bloco em maiúsculas: recusada ("muito feia"). Aba: caixa de quina, desenhada ponto a ponto e
   SEM o "do" (`gerar_icone_caixa.aba`): com ele, em 16 px, não se reconhecia a caixa. App e iPhone seguem de frente, com

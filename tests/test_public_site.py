@@ -1695,14 +1695,13 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     assert ">Início</a>" not in nav and 'href="/"' not in nav
     assert "lodout-ouro-metal" not in body and 'class="defs-marca"' not in body
     # 02/01/2027 (pedido do usuário): a caixa no topo e a palavra só no rodapé.
-    assert 'class="logo-caixa" src="/static/logo-caixa-42.webp?v=' in cabecalho
-    assert 'width="42" height="42"' in cabecalho and "logo-caixa-126.webp" in cabecalho
+    assert 'class="logo-caixa" src="/static/logo-caixa.svg?v=' in cabecalho
+    assert 'width="42" height="36"' in cabecalho      # em vetor: nítida em qualquer tela
     assert 'aria-label="Lodout — página inicial"' in cabecalho
-    for lado in (42, 84, 126):
-        assert client.get(f"/static/logo-caixa-{lado}.webp").mimetype == "image/webp"
+    assert client.get("/static/logo-caixa.svg").mimetype == "image/svg+xml"
     rodape = body[body.index("<footer"):]
     assert rodape.index('class="rodape-nome"') < rodape.index("rodape-marca-texto")
-    assert 'nome-3d-108.webp' in rodape and 'width="131" height="36" alt="Lodout"' in rodape
+    assert 'nome-3d-108.webp' in rodape and 'width="129" height="36" alt="Lodout"' in rodape
     for alto in (36, 72, 108):
         assert client.get(f"/static/nome-3d-{alto}.webp").mimetype == "image/webp"
     assert "logo-caixa" not in rodape

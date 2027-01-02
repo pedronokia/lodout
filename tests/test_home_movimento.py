@@ -75,7 +75,8 @@ def test_foco_no_mercado_no_topo_e_lista_com_titulo(abrir):
     """28/12 (pedido do dono): "apenas um botão, o de login".
     Mercado e Ranking estão no menu; inventário e calculadora ficam só no rodapé."""
     home = abrir()
-    topo = home[home.index("home-acoes-topo"):home.index('class="home-mov"')]
+    # 02/01/2027: a faixa da caixa do dia, pedida por ele, vem entre as duas partes.
+    topo = home[home.index("home-acoes-topo"):home.index('class="home-caixa')]
     assert topo.count('class="botao-') == 1 and 'class="botao-primario" href="/entrar"' in topo
     antes_do_rodape, rodape = home.split("<footer", 1)
     for href in ('href="/avaliar"', 'href="/trade-up"'):

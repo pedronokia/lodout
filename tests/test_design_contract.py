@@ -342,7 +342,7 @@ def test_svgs_dos_icones_sao_a_marca_oficial():
         assert trecho in relevo
     caixa = (scripts / "gerar_icone_caixa.py").read_text(encoding="utf-8")
     for trecho in ("relevo._partes", "favicon-", "favicon.ico",
-                   "apple-touch-icon", "icon-{lado}", "logo-caixa-"):
+                   "apple-touch-icon", "icon-{lado}"):
         assert trecho in caixa
     fonte_svg = (scripts / "gerar_marca_svg.py").read_text(encoding="utf-8")
     for saida in ("favicon.svg", "logo-escura-app.svg", "logo-L.svg"):
@@ -362,6 +362,7 @@ def test_svgs_da_marca_estao_em_dia_com_o_gerador():
     assert (static / "favicon.svg").read_text(encoding="utf-8") == mod.favicon() + "\n"
     assert (static / "logo-escura-app.svg").read_text(encoding="utf-8") == mod.aplicativo() + "\n"
     assert (static / "logo-L.svg").read_text(encoding="utf-8") == mod.simbolo() + "\n"
+    assert (static / "logo-caixa.svg").read_text(encoding="utf-8") == mod.caixa_do_topo() + "\n"
     for n in (1, 2, 3, 4):   # medalhas do Ranking (30/12; a 4 vale do 4º em diante, 01/01/2027)
         assert (static / f"medalha-{n}.svg").read_text(encoding="utf-8") == mod.medalha(n) + "\n"
 

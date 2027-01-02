@@ -12,6 +12,7 @@ Saídas:
   quase-preto de canto arredondado (aba e favoritos).
 - `static/logo-escura-app.svg`: o mesmo "do" no quadrado inteiro escuro,
   com margem para a máscara do iOS/Android.
+- `static/logo-caixa.svg`: a caixa, marca do topo do site.
 - `static/logo-L.svg`: "do" branco sem fundo, símbolo de reserva do
   cartão de compartilhamento.
 - `static/medalha-1.svg`, `-2` e `-3`: moedas de ouro, prata e bronze do
@@ -200,6 +201,34 @@ def simbolo() -> str:
             f'role="img" aria-label="Lodout">{_do_monograma(100, 84)}</svg>')
 
 
+def caixa_do_topo() -> str:
+    """A marca do topo (02/01/2027, pedido do usuário: a imagem em 3D ficava
+    "meio borrada" em 42 px): a caixa do nome, de frente e em vetor. As bordas
+    caem em ponto inteiro no tamanho em que ela aparece, 42 x 36."""
+    with _medidas_da_palavra():
+        _, _, haste, aneis, _ = _palavra()
+        ini, larg, e = S + 2 * ESPACO + 100, 100 + D, .155
+        do = (f'<svg x="{_n(21 - larg * e / 2)}" y="{_n(34.5 - 122 * e)}" width="{_n(larg * e)}" '
+              f'height="{_n(122 * e)}" viewBox="{_n(ini)} -22 {_n(larg)} 122">'
+              f'{_desenho(haste, aneis, "#15161A")}</svg>')
+    tons = "".join(
+        f'<linearGradient id="{n}" x2="0" y2="1"><stop stop-color="{a}"/>'
+        f'<stop offset="1" stop-color="{b}"/></linearGradient>'
+        for n, a, b in (("t", "#FFCF45", "#F3B11A"), ("c", "#FBC02B", "#EBA716")))
+    formas = "".join(f'<path fill="{cor}" d="{d}"/>' for cor, d in (
+        ("#FFE48A", "M3.5 0h35L42 5.5H0z"),                                  # tampo
+        ("#E9B232", "M3.4 2h35.2l.6 1H2.8z"),                                # nervura
+        ("url(#t)", "M0 5h42v6.5a1.5 1.5 0 0 1-1.5 1.5h-39A1.5 1.5 0 0 1 0 11.5z"),
+        ("#FFEFB4", "M1 5h40v1H1z"),                                         # quina acesa
+        ("#1A150A", "M1 13h40v1H1z"),                                        # fresta
+        ("url(#c)", "M1 14h40v20a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z"),
+        ("#C98A10", "M2 35h38a2 2 0 0 1-1 1H3a2 2 0 0 1-1-1z"),
+        ("#2A2D34", "M7 10h5v7H7zM30 10h5v7h-5z"),                           # fechos
+        ("#70757F", "M7 10h5v1H7zM30 10h5v1h-5z")))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 36" width="42" height="36">'
+            f'<defs>{tons}</defs>{formas}{do}</svg>')
+
+
 # Cor da pílula de cada lugar; 4 vale para todos os outros. As três primeiras são
 # as de faceit.com/en/cs2/rank, lidas em 01/01/2027. Lá o resto é vermelho; aqui é
 # um cinza claro simples (pedido do usuário: a cor é só do pódio).
@@ -228,6 +257,7 @@ def main() -> None:
     for nome, svg in (("favicon.svg", favicon()),
                       ("logo-escura-app.svg", aplicativo()),
                       ("logo-L.svg", simbolo()),
+                      ("logo-caixa.svg", caixa_do_topo()),
                       *((f"medalha-{n}.svg", medalha(n)) for n in CORES_LUGAR)):
         (SITE / "static" / nome).write_text(svg + "\n", encoding="utf-8")
     print("SVGs da marca gerados")
