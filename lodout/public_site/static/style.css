@@ -4879,6 +4879,11 @@ table.tabela-conta th { white-space: normal; }
 .js-ativo .form-meta-lucro .botao-filtrar-sem-js,
 .js-ativo .form-anunciado .botao-filtrar-sem-js,
 .js-ativo .anuncio-preco-sem-js { display: none; }
+/* Só aparece sem JavaScript; herdava letra branca sobre o dourado (02/01/2027). */
+html body:not(#_):not(#_):not(#_) .form-filtros .botao-filtrar-sem-js {
+  width: auto; min-height: 40px; padding: 0 var(--sp-4); border: 0; border-radius: var(--raio);
+  background: var(--toque-forte); color: var(--text-bright); box-shadow: none; font-size: var(--fs-sm);
+}
 .anuncio-preco-sem-js { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); }
 .anuncio-preco-sem-js .input-venda { width: 9ch; text-align: right; }
 

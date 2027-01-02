@@ -23,6 +23,7 @@
   <p class="simulador-sugestao">{% if fila_encomenda and fila_encomenda.maior %}{{ t('Histórico curto demais para sugerir um valor.') }}{% elif item.order_book_approx %}{{ t('Sem encomendas deste desgaste na última coleta (a nota usou as de outro).') }}{% else %}{{ t('Sem encomendas deste item na última coleta.') }}{% endif %} {{ t('Veja a maior na Steam e digite a sua.') }}{% set _ex_oferta = ('%.2f'|format((item.price or 10.0) * 0.9))|replace('.', ',') %} <button type="button" class="botao-link simulador-usar-exemplo" data-valor="{{ _ex_oferta }}">{{ t('Testar com R$ {v} (10% abaixo do preço de hoje)', v=('{:,.2f}'.format((item.price or 10.0) * 0.9))|replace(',', ' ')|replace('.', ',')|replace(' ', '.')) }}</button></p>
   {% endif %}
   {% set _oferta = encomenda_sugestao.valor if encomenda_sugestao is mapping else none %}
+  {% set _conta = simulacao_encomenda(_oferta, item.price) %}
   <div class="simulador-encomenda-box" data-preco-atual="{{ item.price or 0 }}" data-maior-encomenda="{{ fila_encomenda.maior if fila_encomenda and fila_encomenda.maior else (encomenda_sugestao.valor if encomenda_sugestao else 0) }}">
     <div class="simulador-controles">
       <div class="simulador-campo-grupo">
@@ -42,13 +43,13 @@
     <div class="simulador-metricas-grid">
       <div class="simulador-metrica-card">
         <span class="simulador-metrica-rotulo">{{ t('Venda mínima') }}</span>
-        <strong class="simulador-metrica-val" id="sim-empate-val">{{ preco_empate }}</strong>
+        <strong class="simulador-metrica-val" id="sim-empate-val">{{ _conta.empate|reais if _conta else preco_empate }}</strong>
         <span class="simulador-metrica-sub">{{ t('Para vender sem prejuízo, já com a taxa') }}</span>
       </div>
       <div class="simulador-metrica-card card-destaque-lucro">
         <span class="simulador-metrica-rotulo">{{ t('Lucro hoje') }}</span>
-        <strong class="simulador-metrica-val" id="sim-lucro-val">{{ ("R$ 0.00" if idioma == "en" else "R$ 0,00") if _oferta else "—" }}</strong>
-        <span class="simulador-metrica-sub" id="sim-retorno-pct">{{ t("0,0% depois da taxa") if _oferta else "" }}</span>
+        <strong class="simulador-metrica-val{% if _conta %} {{ 'texto-positivo' if _conta.lucro >= 0 else 'texto-perigo' }}{% endif %}" id="sim-lucro-val">{% if _conta %}{{ "+" if _conta.lucro > 0 else "−" if _conta.lucro < 0 }}{{ _conta.lucro|abs|reais }}{% else %}—{% endif %}</strong>
+        <span class="simulador-metrica-sub{% if _conta %} {{ 'texto-positivo' if _conta.pct >= 0 else 'texto-perigo' }}{% endif %}" id="sim-retorno-pct">{% if _conta %}{{ "+" if _conta.pct > 0.05 else "−" if _conta.pct < -0.05 }}{{ ("%.1f"|format(_conta.pct|abs))|replace(".", "." if idioma == "en" else ",") }}{{ t("% depois da taxa") }}{% endif %}</span>
       </div>
     </div>
   </div>
