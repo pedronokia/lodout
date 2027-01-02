@@ -2345,8 +2345,8 @@ do trade-up são fórmula da comunidade (a Valve não publica).
 
 - **Marca (02/01/2027, escolhas do usuário; seção "91." do `style.css`, `tests/test_marca.py`).** Vale sobre o bullet
   "Ícone = caixa em 3D" de 30/12. Topo: só a caixa, um pouco virada (`logo-caixa-*.webp`, 42 px; 36 no celular).
-  Rodapé: a palavra em minúsculas, mais grossa, com o "do" ligado em amarelo; "t" simples, sem o ponto dourado ("rouba a
-  cena": não voltar). Letra de bloco em maiúsculas: recusada ("muito feia"). Aba: caixa de quina, desenhada ponto a ponto e
+  Rodapé e imagem de compartilhar: o nome em 3D (`gerar_nome_3d.py`), amarelo, com o infinito em preto numa caixa no meio
+  (ideia dele). "t" simples, sem o ponto dourado ("rouba a cena": não voltar). Letra de bloco em maiúsculas: recusada ("muito feia"). Aba: caixa de quina, desenhada ponto a ponto e
   SEM o "do" (`gerar_icone_caixa.aba`): com ele, em 16 px, não se reconhecia a caixa. App e iPhone seguem de frente, com
   o "do". A caixa que girava no rodapé e a palavra em metal saíram do código (estão no histórico do Git).
 - **Alto da conta (02/01/2027, pedido do usuário; seção "90." do `style.css`).** Título "Conta" (o maior texto da
@@ -2416,16 +2416,15 @@ desatualizadas. Regras para toda sessão:
    novo se ele já passou no commit anterior (mesmo código); a comparação
    visual roda sempre.
 3. **Arquivos gerados não se editam à mão.** `static/og-image.png` sai de
-   `scripts/gerar_og_image.py`, e um teste compara os dois. Os PNGs e o ICO
-   da marca saem de `scripts/gerar_assets_marca.py`: o cartão usa
-   a marca oficial de `templates/partials/_logo_svg.html` (via
-   `logo-escura-og.png`) e `static/logo-L.svg` como reserva; os ícones da aba e do
+   `scripts/gerar_og_image.py`, e um teste compara os dois. O nome do cartão
+   (`logo-escura-og.png`) e o do rodapé saem de `scripts/gerar_nome_3d.py`, e a reserva
+   `logo-L.png`, de `scripts/gerar_assets_marca.py`; os ícones da aba e do
    app (PNG e ICO) saem de `scripts/gerar_icone_caixa.py` (30/12).
    Não recompile raster à mão. Desde 05/12 esses quatro SVGs também são
    gerados, por `scripts/gerar_marca_svg.py` (desde 14/12, a logo nova em
    geometria pura); um
    teste confere que estão em dia. Ordem: `gerar_marca_svg.py`,
-   `gerar_assets_marca.py`, `gerar_og_image.py`.
+   `gerar_assets_marca.py`, `gerar_nome_3d.py`, `gerar_og_image.py`.
 4. **Teste falhou?** Não apague nem afrouxe o teste para passar. Se ele
    protege uma decisão registrada (DESIGN.md, PRODUCT.md, este arquivo) e a
    mudança nova a contraria, pare e pergunte ao usuário qual vale.

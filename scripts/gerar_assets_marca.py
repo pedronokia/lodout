@@ -3,15 +3,12 @@
 Uso: python scripts/gerar_assets_marca.py
 
 Fontes:
-- `templates/partials/_logo_svg.html`: a palavra "lodout" branca com
-  ligadura (14/12, aprovada pelo usuário), a mesma do topo/rodapé. Vira
-  `logo-escura-og.png`, usado pelo cartão de compartilhamento
-  (`og_cards.py`).
 - `logo-L.svg`: o "odo" ligado, branco e sem fundo, usado quando um item
   do cartão não tem ícone em cache.
 
 Os SVGs saem de `scripts/gerar_marca_svg.py` (rode-o antes). Os ícones da
-aba e do app (PNG e ICO) saem de `scripts/gerar_icone_caixa.py` desde 30/12.
+aba e do app (PNG e ICO) saem de `scripts/gerar_icone_caixa.py` desde 30/12, e
+o nome do cartão (`logo-escura-og.png`), de `scripts/gerar_nome_3d.py`.
 - `logo-lodout.svg`: marca de 25/11, mantida só como histórico; não
   é mais usada no cartão de compartilhamento.
 
@@ -22,7 +19,6 @@ from __future__ import annotations
 
 import base64
 import io
-import re
 from pathlib import Path
 
 from PIL import Image
@@ -32,18 +28,6 @@ RAIZ = Path(__file__).resolve().parent.parent
 STATIC = RAIZ / "lodout" / "public_site" / "static"
 FONTE_OUTFIT = STATIC / "fonts" / "outfit-latin.woff2"
 LANCZOS = getattr(Image, "Resampling", Image).LANCZOS
-_MARCA_OFICIAL = (RAIZ / "lodout" / "public_site" / "templates"
-                  / "partials" / "_logo_svg.html")
-
-
-def _marca_oficial_svg() -> str:
-    """O SVG exato da marca do topo/rodapé, sem TM, sem comentário Jinja.
-
-    Um único desenho para site e cartão de compartilhamento: se a marca
-    mudar, basta mudar o partial e regerar os rasterizados.
-    """
-    texto = _MARCA_OFICIAL.read_text(encoding="utf-8")
-    return re.sub(r"\{#.*?#\}", "", texto, flags=re.S).strip()
 
 
 def _html(svg: str, fundo: str | None) -> str:
@@ -85,23 +69,13 @@ def _salvar_png(img: Image.Image, nome: str, modo: str = "RGBA") -> None:
     img.save(STATIC / nome, "PNG", optimize=True)
 
 
-def main(apenas_marca_og: bool = False) -> None:
+def main() -> None:
     """Os SVGs abaixo são a fonte; nada de PNG editado à mão."""
-    marca_oficial = _marca_oficial_svg()
     simbolo_og = (STATIC / "logo-L.svg").read_text(encoding="utf-8")
 
     with sync_playwright() as p:
         navegador = p.chromium.launch()
         pagina = navegador.new_page(device_scale_factor=1)
-
-        # Cartão de compartilhamento: a palavra "lodout", sem TM,
-        # proporção exata 2x do viewBox 546x148.
-        _salvar_png(_render(pagina, marca_oficial, 1092, 296, fator=1),
-                    "logo-escura-og.png")
-        if apenas_marca_og:
-            navegador.close()
-            print("marca do cartão regenerada em", STATIC)
-            return
 
         # Símbolo de reserva dos cartões de item sem ícone em cache.
         _salvar_png(_render(pagina, simbolo_og, 440, 440, fator=1),
@@ -113,8 +87,4 @@ def main(apenas_marca_og: bool = False) -> None:
 
 
 if __name__ == "__main__":
-    import sys
-
-    # `--apenas-marca-og` regera só o PNG usado pelo cartão de
-    # compartilhamento, sem tocar nos ícones já publicados.
-    main(apenas_marca_og="--apenas-marca-og" in sys.argv)
+    main()

@@ -125,43 +125,45 @@ def _estudio(x, y):
 def _faixa(args):
     """Um pedaço da imagem: cor linear e se o raio acertou a caixa."""
     de, ate, n, versao, zoom, ox, oy = args
+    m = VERSOES[versao]                  # o nome em 3D traz a cena e a câmera dele
+    cena, giro = m.get("cena", _cena), m.get("giro", 0.)
+    incl, dist = m.get("incl", INCL), m.get("dist", 9.)
     j, i = np.mgrid[de:ate, 0:n].astype(np.float32)
     px = (((i + .5) / n - .5) * zoom + ox).ravel()
     py = ((.5 - (j + .5) / n) * zoom + oy).ravel()
-    giro = VERSOES[versao].get("giro", 0.)
-    frente = -np.array([np.sin(giro) * np.cos(INCL), np.sin(INCL),      # um pouco de cima
-                        np.cos(giro) * np.cos(INCL)])
+    frente = -np.array([np.sin(giro) * np.cos(incl), np.sin(incl),      # um pouco de cima
+                        np.cos(giro) * np.cos(incl)])
     direita = np.array([np.cos(giro), 0, -np.sin(giro)])
     cima = np.cross(direita, frente)
     plano = direita[:, None] * px + cima[:, None] * py
-    olho = np.repeat(-frente[:, None] * 9, px.size, 1)
-    raio = frente[:, None] * 9 + plano
+    olho = np.repeat(-frente[:, None] * dist, px.size, 1)
+    raio = frente[:, None] * dist + plano
     raio /= np.linalg.norm(raio, axis=0)
-    t, acertou, vivo = np.full(px.size, 7.), np.zeros(px.size, bool), np.arange(px.size)
+    t, acertou, vivo = np.full(px.size, dist - 2), np.zeros(px.size, bool), np.arange(px.size)
     for _ in range(110):
-        d = _cena(olho[:, vivo] + raio[:, vivo] * t[vivo], versao).min(0)
+        d = cena(olho[:, vivo] + raio[:, vivo] * t[vivo], versao).min(0)
         t[vivo] += d * .92
         perto = d < .0012
         acertou[vivo[perto]] = True
-        vivo = vivo[~perto & (t[vivo] < 12)]
+        vivo = vivo[~perto & (t[vivo] < dist + 3)]
         if not vivo.size:
             break
     cor = np.zeros((px.size, 3))
     h = np.where(acertou)[0]
     if h.size:
         p = olho[:, h] + raio[:, h] * t[h]
-        qual = _cena(p, versao).argmin(0)
+        qual = cena(p, versao).argmin(0)
         passo = np.eye(3)[:, :, None] * .004
-        nor = np.stack([_cena(p + e, versao).min(0) - _cena(p - e, versao).min(0) for e in passo])
+        nor = np.stack([cena(p + e, versao).min(0) - cena(p - e, versao).min(0) for e in passo])
         nor /= np.linalg.norm(nor, axis=0) + 1e-9
         luz = np.array([[-.42], [.78], [.62]])
         luz /= np.linalg.norm(luz)
         sombra, s = np.ones(h.size), np.full(h.size, .03)
         for _ in range(26):
-            d = _cena(p + nor * .01 + luz * s, versao).min(0)
+            d = cena(p + nor * .01 + luz * s, versao).min(0)
             sombra = np.minimum(sombra, np.clip(9 * d / s, 0, 1))
             s += np.clip(d, .015, .12)
-        canto = sum((r - _cena(p + nor * r, versao).min(0)) / r * peso
+        canto = sum((r - cena(p + nor * r, versao).min(0)) / r * peso
                     for r, peso in ((.03, .38), (.08, .28), (.16, .20), (.28, .14)))
         canto = np.clip(1 - canto * 1.05, .08, 1)
         v = raio[:, h]

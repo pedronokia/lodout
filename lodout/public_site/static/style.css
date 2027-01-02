@@ -41715,14 +41715,11 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
   }
 }
 
-/* 91. A marca (02/01/2027, escolha do usuário): a caixa no topo e o nome escrito
+/* 91. A marca (02/01/2027, escolha do usuário): a caixa no topo e o nome em 3D
    no rodapé. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
   & .logo-caixa { display: block; width: 42px; height: 42px; max-width: none; }
-  & footer.rodape .rodape-nome { display: block; margin: 0 0 16px; line-height: 0; }
-  & footer.rodape .rodape-nome svg { display: block; width: auto; height: 36px; }
-  & footer.rodape .rodape-nome [fill="#FFFFFF"] { fill: var(--text-bright); }
-  & footer.rodape .rodape-nome [stroke="#FFFFFF"] { stroke: var(--text-bright); }
+  & footer.rodape .rodape-nome { display: block; width: 131px; height: 46px; max-width: none; margin: 0 0 14px; }
   @media screen and (max-width: 640px) {
     & .logo-caixa { width: 36px; height: 36px; }
   }

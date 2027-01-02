@@ -1702,7 +1702,10 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
         assert client.get(f"/static/logo-caixa-{lado}.webp").mimetype == "image/webp"
     rodape = body[body.index("<footer"):]
     assert rodape.index('class="rodape-nome"') < rodape.index("rodape-marca-texto")
-    assert 'aria-label="Lodout"' in rodape and "logo-caixa" not in rodape
+    assert 'nome-3d-138.webp' in rodape and 'width="131" height="46" alt="Lodout"' in rodape
+    for alto in (46, 92, 138):
+        assert client.get(f"/static/nome-3d-{alto}.webp").mimetype == "image/webp"
+    assert "logo-caixa" not in rodape
     assert "coracao-relevo" in rodape and 'Feito por <a class="rodape-autor-nome"' in rodape
     assert 'class="logo-icone"' not in body          # símbolo antigo saiu
     assert 'class="logo-aspas"' not in body          # aspas antigas saíram
@@ -7145,16 +7148,16 @@ def test_previa_de_compartilhamento_usa_a_logomarca():
     assert novo.getpixel((0, 0)) == (11, 14, 20)
     assert all(novo.getpixel((x, 4)) == (11, 14, 20)
                for x in range(0, og_cards.LARGURA, 25))
-    # Marca branca + corte diagonal dourado (#F0B90B) no "t", sem laranja antigo.
+    # 02/01/2027 (pedido do usuário): nome em 3D, amarelo, com o infinito preto.
     marca = novo.crop((100, 100, 610, 320))
-    brancos = sum(1 for x in range(marca.width) for y in range(marca.height)
-                  if min(marca.getpixel((x, y))) > 200)
+    pretos = sum(1 for x in range(marca.width) for y in range(marca.height)
+                 if (lambda px: max(px) < 45 and abs(px[0] - px[2]) < 6 and px[0] > 25)(marca.getpixel((x, y))))
     laranjas = sum(1 for x in range(marca.width) for y in range(marca.height)
                    if (lambda px: px[0] > 200 and px[1] < 120 and px[2] < 60)(marca.getpixel((x, y))))
     dourados = sum(1 for x in range(marca.width) for y in range(marca.height)
                    if (lambda px: px[0] > 200 and px[1] > 150 and px[2] < 60)(marca.getpixel((x, y))))
-    assert brancos > 6000
-    assert dourados > 100
+    assert pretos > 1500
+    assert dourados > 6000
     assert laranjas == 0
 
 def test_queda_recente_usa_virgula_e_sinal_de_menos():

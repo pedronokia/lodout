@@ -233,10 +233,10 @@ def test_cartao_de_compartilhamento_usa_a_identidade_atual():
     assert "geist-mono" not in origem
     assert og_cards._LOGO.name == "logo-escura-og.png"
     assert og_cards._LOGO.is_file()
-    # A marca do cartão vem do mesmo partial do topo/rodapé (sem TM).
+    # A marca do cartão é a mesma do rodapé (02/01/2027: o nome em 3D).
     gerador = (Path(__file__).resolve().parents[1] / "scripts"
-               / "gerar_assets_marca.py").read_text(encoding="utf-8")
-    assert "_logo_svg.html" in gerador and "logo-escura-og.png" in gerador
+               / "gerar_nome_3d.py").read_text(encoding="utf-8")
+    assert "marca._palavra()" in gerador and "logo-escura-og.png" in gerador
 
     img = _Img.open(io.BytesIO(og_cards.cartao_padrao())).convert("RGB")
     assert img.size == (og_cards.LARGURA, og_cards.ALTURA)
@@ -316,9 +316,8 @@ def test_svgs_dos_icones_sao_a_marca_oficial():
     svg = (static / "favicon.svg").read_text(encoding="utf-8")
     app = (static / "logo-escura-app.svg").read_text(encoding="utf-8")
     simbolo = (static / "logo-L.svg").read_text(encoding="utf-8")
-    partial = (static.parent / "templates" / "partials" / "_logo_svg.html").read_text(encoding="utf-8")
 
-    for fonte in (svg, app, simbolo, partial):
+    for fonte in (svg, app, simbolo):
         assert 'fill="#FFFFFF"' in fonte and 'stroke="#FFFFFF"' in fonte
         assert "TM" not in fonte and "™" not in fonte
         assert "<text" not in fonte
@@ -332,8 +331,6 @@ def test_svgs_dos_icones_sao_a_marca_oficial():
     assert 'viewBox="0 0 512 512"' in app
     assert '<rect width="512" height="512" fill="#0A0A0C"/>' in app
     assert "<rect" not in simbolo               # símbolo sem fundo
-    # 02/01/2027 (pedido do usuário): o amarelo é do "do" ligado, e não de um ponto no "t".
-    assert partial.count("#F0B90B") == 2 and partial.count("#FFFFFF") == 2
 
     scripts = Path(__file__).resolve().parents[1] / "scripts"
     gerador = (scripts / "gerar_assets_marca.py").read_text(encoding="utf-8")
@@ -348,7 +345,7 @@ def test_svgs_dos_icones_sao_a_marca_oficial():
                    "apple-touch-icon", "icon-{lado}", "logo-caixa-"):
         assert trecho in caixa
     fonte_svg = (scripts / "gerar_marca_svg.py").read_text(encoding="utf-8")
-    for saida in ("_logo_svg.html", "favicon.svg", "logo-escura-app.svg", "logo-L.svg"):
+    for saida in ("favicon.svg", "logo-escura-app.svg", "logo-L.svg"):
         assert saida in fonte_svg
 
 
@@ -367,8 +364,6 @@ def test_svgs_da_marca_estao_em_dia_com_o_gerador():
     assert (static / "logo-L.svg").read_text(encoding="utf-8") == mod.simbolo() + "\n"
     for n in (1, 2, 3, 4):   # medalhas do Ranking (30/12; a 4 vale do 4º em diante, 01/01/2027)
         assert (static / f"medalha-{n}.svg").read_text(encoding="utf-8") == mod.medalha(n) + "\n"
-    partial = (static.parent / "templates" / "partials" / "_logo_svg.html").read_text(encoding="utf-8")
-    assert partial.endswith(mod.marca() + "\n")
 
 
 def test_rodape_cinza_claro_12px():

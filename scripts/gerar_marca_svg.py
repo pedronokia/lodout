@@ -1,16 +1,13 @@
-"""Gera os SVGs da marca "lodout" — Opção 2 (15/12, aprovada pelo usuário).
+"""Gera os SVGs do símbolo "do" e guarda o desenho da palavra "lodout".
 
-Uso: python scripts/gerar_marca_svg.py   (depois: gerar_assets_marca.py
-e gerar_og_image.py, que rasterizam estes SVGs).
+Uso: python scripts/gerar_marca_svg.py   (depois: gerar_assets_marca.py)
 
-A marca é a palavra "lodout" em minúsculas, geométrica e limpa, branca
-sobre o fundo grafite, com o bojo do "d" e o "o" seguinte ligados por um
-traço contínuo (ligadura geométrica estilo infinito) e corte diagonal
-dourado (#F0B90B) na travessa direita do "t". O desenho é geometria pura
-(anéis, hastes e tangente interna), sem fonte externa.
+A palavra é em minúsculas, geométrica, com o bojo do "d" e o "o" seguinte
+ligados por um traço contínuo (infinito). É geometria pura (anéis, hastes e
+tangente interna), sem fonte externa. Desde 02/01/2027 ela só aparece em 3D:
+`gerar_nome_3d.py` usa as letras de `_palavra()`.
 
 Saídas:
-- `templates/partials/_logo_svg.html`: a palavra, no rodapé e no cartão de compartilhar.
 - `static/favicon.svg`: monograma "do" ligado, branco sobre o quadrado
   quase-preto de canto arredondado (aba e favoritos).
 - `static/logo-escura-app.svg`: o mesmo "do" no quadrado inteiro escuro,
@@ -31,7 +28,6 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 SITE = RAIZ / "lodout" / "public_site"
 BRANCO = "#FFFFFF"
-OURO = "#F0B90B"       # --ouro (o "do" ligado, na palavra)
 FUNDO = "#0A0A0C"      # --bg (quase-preto)
 
 # Unidades do desenho: altura-x de 100 (do alto do "o" à linha de base).
@@ -170,17 +166,6 @@ def _haste(x: float) -> str:
             f"L{_n(x)} {_n(CY + (D / 2 - 50 + S) * k)}Z")
 
 
-def marca() -> str:
-    """A palavra "lodout": letras brancas e o "do" ligado em amarelo (02/01/2027,
-    pedido do usuário: o destaque é o infinito, e não um ponto no "t")."""
-    with _medidas_da_palavra():
-        cheios, tracos, haste, aneis, largura = _palavra()
-        return (f'<svg viewBox="-1 {_n(ASC - 1)} {_n(largura + 2)} {_n(100 - ASC + 2)}" '
-                f'width="100%" height="100%" '
-                f'xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lodout">'
-                f'{_desenho(cheios, tracos)}{_desenho(haste, aneis, OURO)}</svg>')
-
-
 def _do_monograma(lado: float, largura: float) -> str:
     """Monograma "do" ligado, centrado num quadrado de `lado`, com `largura`."""
     c = [50.0, 50.0 + D]
@@ -239,17 +224,7 @@ def medalha(lugar: int) -> str:
             f'<circle cx="32" cy="32" r="32" fill="#121212"/><g fill="{cor}">{louros}</g>{mono}</svg>')
 
 
-_CABECALHO_PARTIAL = """{# Marca "lodout": a palavra em minúsculas, branca, com o "d" e o "o"
-   ligados num traço contínuo amarelo (02/01/2027, escolha do usuário). Só no
-   rodapé (_rodape_links.html): no topo
-   fica a caixa (_logo_caixa.html).
-   GERADO por scripts/gerar_marca_svg.py: não edite à mão. #}
-"""
-
-
 def main() -> None:
-    (SITE / "templates" / "partials" / "_logo_svg.html").write_text(
-        _CABECALHO_PARTIAL + marca() + "\n", encoding="utf-8")
     for nome, svg in (("favicon.svg", favicon()),
                       ("logo-escura-app.svg", aplicativo()),
                       ("logo-L.svg", simbolo()),
