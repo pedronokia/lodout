@@ -2184,6 +2184,11 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   (`/<TAB>/outro.site` virava outro site). Conferido no mesmo dia e certo: CSRF e limite em toda ação da conta, login da
   Steam, endereço do Discord, arquivos internos fora do ar, 838 links internos sem quebra. Botão com texto à vista: o
   `aria-label` começa pelo mesmo texto.
+- **Os mesmos dias, o mesmo número (01/01; `tests/test_numeros_que_batem.py`).** Variação em N dias conta do ÚLTIMO
+  preço, nunca de `time.time()`: contando de agora, à noite o começo pulava um dia e a mesma skin tinha 56% em /mercado e
+  15% na página dela. O alerta de alta mede as vendas, que chegam com até uma semana de atraso: na tela ele diz a regra
+  ("20% ou mais"), sem número (`i18n._ALTA_DO_ALERTA`). `signals` e a nota não mudaram. Em aberto: por esse atraso, um
+  item pode subir muito e ainda não ter o alerta (01/01: Spectrum 2, +54%); mudar isso muda a nota, só com o ok do usuário.
 - **Busca leva à página única da skin (01/01; `server._paginas_da_busca`, seção "87." do `style.css`,
   `tests/test_busca_paginas.py`).** "dragon lore" só mostrava adesivos e "m4a4 howl", nada: sem anúncio na Steam, não
   estão no catálogo, mas têm `/skin/<endereço>`. Aparece no alto do Catálogo e na busca rápida (`paginas=1`; os

@@ -4678,8 +4678,13 @@ def _variacao_do_catalogo(nome: str, agora: "float | None" = None) -> "str | Non
     except Exception:
         return None
     agora = time.time() if agora is None else agora
-    janela = [p for p in pontos if isinstance(p[1], (int, float)) and p[1] > 0
-              and p[0] >= agora - (_VARIACAO_DIAS + 0.5) * 86400]
+    pontos = [p for p in pontos if isinstance(p[1], (int, float)) and p[1] > 0]
+    # Conta do último preço, como em /mercado (01/01/2027): contando de agora, à
+    # noite o primeiro dia saía e a mesma skin tinha 56% lá e 15% aqui. Preço
+    # parado há mais de 3 dias segue contando de agora.
+    if pontos and 0 <= agora - pontos[-1][0] <= 3 * 86400:
+        agora = pontos[-1][0]
+    janela = [p for p in pontos if p[0] >= agora - (_VARIACAO_DIAS + 0.5) * 86400]
     if len(janela) < 2 or janela[-1][0] - janela[0][0] < _VARIACAO_MIN_DIAS * 86400:
         return None
     pct = (janela[-1][1] - janela[0][1]) / janela[0][1] * 100

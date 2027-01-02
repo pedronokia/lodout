@@ -1533,6 +1533,7 @@ TEXTOS.update({
     "{n} no Top 20": "{n} in the Top 20",
     "{n} de {total}": "{n} of {total}",
     "Nesta lista: {c} caixas e cápsulas e {s} skins.": "On this list: {c} cases and capsules and {s} skins.",
+    "Nesta lista: {c} caixas e cápsulas e {s} skin.": "On this list: {c} cases and capsules and {s} skin.",
     "Ver só as skins": "Show skins only",
     "Última conferência dos arquivos": "Last check of the game files",
     "Última mudança encontrada": "Last change found",
@@ -1727,6 +1728,7 @@ PADROES: "list[tuple[str, object]]" = [
     # ..." / "Alerta de subida rápida: ..."; diagnóstico de 22/12).
     (r"Em (\d+)% do maior preço já registrado", "At {0}% of the all-time high"),
     (r"Subiu (-?\d+)% em 30 dias", "Up {0}% in 30 days"),
+    (r"preço de venda subiu 20% ou mais em 30 dias", "sale price up 20% or more in 30 days"),
     (r"Vendas da última semana ([\d.,]+)x acima do normal", lambda m: f"Last week's sales {m.group(1).replace(',', '.')}x above normal"),
     (r"Sinal de alerta: (.+)", lambda m: "Warning sign: " + ", ".join(_traduzir(x) for x in m.group(1).split(", "))),
     (r"Alerta de subida rápida: (.+)", lambda m: "Fast-rise alert: " + ", ".join(_traduzir(x) for x in m.group(1).split(", "))),

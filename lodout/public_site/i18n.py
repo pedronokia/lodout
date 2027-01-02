@@ -115,13 +115,20 @@ _JARGAO = (
 )
 
 
+# O alerta de alta mede as VENDAS, que chegam com até uma semana de atraso; o alto
+# da página mede o menor anúncio até hoje. Os dois diziam "em 30 dias" com números
+# diferentes (01/01/2027: 67,8% e 21%). Aqui fica a regra do alerta, sem número.
+_ALTA_DO_ALERTA = re.compile(
+    r"^((?:Sinal de alerta|Alerta de subida rápida): (?:.*, )?)Subiu \d+% em 30 dias")
+
+
 def sem_jargao(texto: "str | None") -> "str | None":
     if not texto or not isinstance(texto, str):
         return texto
     for antes, depois in _JARGAO:
         if antes in texto:
             texto = texto.replace(antes, depois)
-    return texto
+    return _ALTA_DO_ALERTA.sub(r"\1preço de venda subiu 20% ou mais em 30 dias", texto)
 
 
 def traduzir(texto: "str | None") -> "str | None":

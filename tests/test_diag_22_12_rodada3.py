@@ -30,7 +30,9 @@ def test_motivos_do_alerta_de_alta_traduzidos():
                 == "Warning sign: At 78% of the all-time high")
         assert (i18n.traduzir("Alerta de subida rápida: Em 95% do maior preço já registrado, "
                               "Subiu 34% em 30 dias (-15)")
-                == "Fast-rise alert: At 95% of the all-time high, Up 34% in 30 days (-15)")
+                == "Fast-rise alert: At 95% of the all-time high, "
+                       # 01/01/2027: a regra, e não um 2º número para os mesmos 30 dias
+                       "sale price up 20% or more in 30 days (-15)")
         assert "2.3x above normal" in i18n.traduzir(
             "Sinal de alerta: Vendas da última semana 2.3x acima do normal")
 
