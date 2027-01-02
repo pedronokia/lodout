@@ -433,6 +433,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   menos de 20 h, mas a segunda fonte só entrava acima de 24 h: 60 itens ficaram no meio e a coleta fechou parcial com o
   dado de hoje na mão. Agora o dado do dia e inteiro dela substitui o da faixa; o do catálogo, não. A falta que faz
   consultar a segunda é medida por `do_dia`, a régua da coleta completa.
+- **Item sem anúncio sai da coleta sozinho (01/01, pedido do usuário: "se não tem no mercado, tem que parar de
+  puxar"; `worker._sem_anuncio_ha_dias`, `tests/test_item_sem_anuncio.py`).** A fonte repete todo dia a última listagem
+  de quem ficou sem anúncio (Karambit Fade: "1 anúncio" num dado de 22 dias). Sai quem tem, em toda fonte, dado de mais
+  de 7 dias NA HORA DA CONSULTA (listagem que ninguém pediu de novo não prova nada), ou que nenhuma fonte trouxe e não
+  está no catálogo. Domingo todos são tentados de novo e voltam sozinhos. Mais de 10% de uma vez = fonte parada:
+  ninguém sai. Conferir: `manutencao-vm` -> `itens-que-faltam`.
 - **Coleta que não fecha completa é refeita no mesmo dia (01/01; `worker._vale_refazer`,
   `fonte_csmarket.sondar_faltantes`, `tests/test_resiliencia_coleta.py`).** Medido (`manutencao-vm` ->
   `diagnostico-coleta`, só leitura): a fonte principal solta os dados em lotes, em horas soltas, e congela por dias. Em

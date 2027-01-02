@@ -319,6 +319,15 @@ def precos(nomes: "Iterable[str]", agora: "float | None" = None) -> "dict[str, d
             and -3600 < agora - float(i.get("ts") or 0) < _UTIL_H * 3600}
 
 
+def guardados() -> "dict[str, dict]":
+    """O que a última consulta trouxe, de qualquer idade (sem rede), com a hora
+    dela em `busca_ts`."""
+    dados = _ler(_arq_precos())
+    itens = dados.get("itens")
+    return {n: {**i, "busca_ts": dados.get("ts")} for n, i in itens.items()
+            if isinstance(i, dict)} if isinstance(itens, dict) else {}
+
+
 def rapida(nomes: "list[str]") -> "dict[str, dict]":
     """Os quatro dados de poucos itens, um a um, para a rodada do Top 20 com a
     outra fonte parada (01/01/2027). Não gasta lote nem mexe no que a coleta
