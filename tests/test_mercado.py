@@ -228,3 +228,50 @@ def test_o_post_da_semana_le_esta_pagina(cliente):
     assert d["ate"] and d["altas"] and d["quedas"]
     for i in d["altas"] + d["quedas"]:
         assert i["nome"] and i["preco"].startswith("R$") and i["link"].startswith("/item/")
+
+
+def _com_baratos():
+    s = _mercado_exemplo()
+    s["P250 | Barata (Field-Tested)"] = _reta(2, 3)
+    s["P250 | Centavos (Field-Tested)"] = _reta(0.5, 0.9)
+    s["M4A4 | Subiu de faixa (Field-Tested)"] = _reta(8, 12)
+    return s
+
+
+def test_faixas_de_preco_sem_mexer_na_conta_do_mercado(pasta):
+    """01/01/2027, pedido do usuário: os baratos só entram nas listas da faixa deles."""
+    _gravar(_mercado_exemplo())
+    antes = mercado.calcular()
+    _gravar({n: p for n, p in _com_baratos().items() if p[0] < 10})
+    d = mercado.calcular()
+    p = d["periodos"]["7"]
+    assert (d["itens"], d["indice"]) == (antes["itens"], antes["indice"])
+    assert {k: v for k, v in p.items() if k != "faixas"} == {
+        k: v for k, v in antes["periodos"]["7"].items() if k != "faixas"}
+    assert [i["name"] for i in p["faixas"]["ate10"]["altas"]] == ["P250 | Barata (Field-Tested)"]
+    assert all(i["preco"] >= 100 for i in p["faixas"]["100"]["altas"])
+
+
+def test_filtro_de_preco_na_pagina_e_atalho_na_home(cliente):
+    _gravar(_com_baratos())
+    mercado.atualizar()
+    html = _main(cliente.get("/mercado").get_data(as_text=True))
+    assert "P250" not in html and "preco=ate10" in html
+    barato = _main(cliente.get("/mercado?preco=ate10").get_data(as_text=True))
+    assert "P250" in barato and "AK-47" not in barato and "poucos centavos" in barato
+    assert "dias=1&amp;preco=ate10" in barato  # trocar o período mantém a faixa
+    assert "P250" not in _main(cliente.get("/mercado?preco=xyz").get_data(as_text=True))
+    assert "mercado-precos" not in _main(cliente.get("/mercado?ver=categorias").get_data(as_text=True))
+
+
+def test_resumo_de_antes_do_filtro_segue_abrindo_e_e_refeito(cliente):
+    import json
+    _gravar(_mercado_exemplo())
+    mercado.atualizar()
+    dados = mercado.resumo()
+    for p in dados["periodos"].values():
+        del p["faixas"]
+    _paths.atomic_write_text(mercado._arquivo(), json.dumps(dados))
+    html = _main(cliente.get("/mercado?preco=ate10").get_data(as_text=True))
+    assert "AK-47" in html and "mercado-precos" not in html
+    assert mercado.atualizar() is True

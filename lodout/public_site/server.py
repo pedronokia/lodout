@@ -2408,7 +2408,11 @@ def create_app() -> Flask:
         if categorias and not escolhida and request.args.get("ver") == "categorias":
             escolhida = categorias[0]
         aba = escolhida is not None
-        fonte = escolhida or p
+        # Filtro de preço só na aba Geral (01/01/2027): a da categoria já filtra.
+        faixas = p.get("faixas") or {}
+        preco = request.args.get("preco") if not aba else None
+        preco = preco if preco in faixas else None
+        fonte = escolhida or faixas.get(preco) or p
         metas = catalogo.metadados([i["name"] for i in fonte["altas"] + fonte["quedas"]])
         listas = []
         for chave in ("altas", "quedas"):
@@ -2421,6 +2425,7 @@ def create_app() -> Flask:
             "mercado.html", dados=dados, periodo=p, dias=dias,
             periodos=periodos, listas=listas, tom=mercado.tom,
             categorias=categorias, escolhida=(escolhida or {}).get("nome"), aba=aba,
+            faixas=faixas, preco=preco,
             dia_txt=_dia_do_mercado, atrasado=not mercado.recente(dados))
 
     @app.route("/guias")
@@ -6883,7 +6888,8 @@ def _mercado_na_home() -> "dict | None":
         return None
     saida = {"pct": p["pct"], "subiram": p["subiram"], "cairam": p["cairam"],
              "subiram_pct": round(p["subiram"] * 100 / p["n"]),
-             "cairam_pct": round(p["cairam"] * 100 / p["n"]), "listas": []}
+             "cairam_pct": round(p["cairam"] * 100 / p["n"]), "listas": [],
+             "baratos": bool(((p.get("faixas") or {}).get("ate10") or {}).get("altas"))}
     if min(len(p["altas"]), len(p["quedas"])) < _MOV_MIN:
         return saida  # sem lista que preste: fica a linha e o Top 20
     metas = catalogo.metadados([i["name"] for c in ("altas", "quedas")

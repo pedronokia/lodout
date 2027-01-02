@@ -34,7 +34,7 @@
     </section>
     {% endfor %}
   </div>
-  <p class="home-mov-aviso">{{ t('Isto já aconteceu. Não é previsão.') }} <a href="{{ url_for('mercado_page') }}">{{ t('Ver todas as altas e quedas') }}</a></p>
+  <p class="home-mov-aviso">{{ t('Isto já aconteceu. Não é previsão.') }} <a href="{{ url_for('mercado_page') }}">{{ t('Ver todas as altas e quedas') }}</a>{% if mercado_7d.baratos %} <a class="home-mov-baratos" href="{{ url_for('mercado_page', preco='ate10') }}">{{ t('Só as de até R$ 10') }}</a>{% endif %}</p>
   <a class="home-mov-ranking" href="{{ url_for('ranking_page') }}">
     <span class="home-mov-ranking-texto"><strong>{{ t('Subir de preço não é ter nota boa') }}</strong> <span>{{ t('Veja no Ranking quem se mantém bem avaliado.') }}</span></span>
     <span class="home-mov-ranking-ver">{{ t('Ver ranking') }} <span aria-hidden="true">→</span></span>

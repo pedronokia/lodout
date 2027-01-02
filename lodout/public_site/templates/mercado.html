@@ -36,7 +36,7 @@
       </div>
       {% if dados and periodos|length > 1 %}
       <nav class="seletor-periodo mercado-periodos" aria-label="{{ t('Período') }}">
-        {% for d in periodos %}<a href="{{ url_for('mercado_page', dias=d, categoria=escolhida) }}"{% if d == dias %} aria-current="true"{% endif %}>{{ tn('{n} dia', '{n} dias', d) }}</a>{% endfor %}
+        {% for d in periodos %}<a href="{{ url_for('mercado_page', dias=d, categoria=escolhida, preco=preco) }}"{% if d == dias %} aria-current="true"{% endif %}>{{ tn('{n} dia', '{n} dias', d) }}</a>{% endfor %}
       </nav>
       {% endif %}
     </header>
@@ -66,6 +66,14 @@
     </ul>
     {% endif %}
 
+    {% if faixas and not aba %}
+    {# 01/01/2027, pedido do usuário: ver também os baratos que subiram. #}
+    <nav class="seletor-periodo mercado-precos" aria-label="{{ t('Preço') }}">
+      {% for chave, rotulo in [('ate10', t('Até R$ 10')), (none, t('Acima de R$ 10')), ('100', t('Acima de R$ 100'))] %}<a href="{{ url_for('mercado_page', dias=dias, preco=chave) }}"{% if preco == chave %} aria-current="true"{% endif %}>{{ rotulo }}</a>{% endfor %}
+    </nav>
+    {% if preco == 'ate10' %}<p class="mercado-precos-nota">{{ t('Em item barato, poucos centavos já mudam muito a porcentagem.') }}</p>{% endif %}
+    {% endif %}
+
     <div class="mercado-listas">
       {% for chave, itens in listas %}
       <section class="mercado-secao mercado-secao-{{ chave }}" aria-labelledby="mercado-{{ chave }}">
@@ -93,7 +101,7 @@
       <h2 id="mercado-como">{{ t('Como ler') }}</h2>
       <p>{{ t('Isto mostra o que já aconteceu. Não é previsão: quem subiu muito pode cair, e o contrário também.') }}</p>
       <p>{{ t('Comparamos os mesmos itens no começo e no fim do período, todos com o mesmo peso. Até 0,5% conta como estável.') }}</p>
-      <p>{{ t('Ficam fora adesivos, itens de menos de R$ 10 e os que têm poucos anúncios. Nas listas, só entra a mudança confirmada por mais de um dia de preço.') }}</p>
+      <p>{{ t('Ficam fora adesivos e itens com poucos anúncios. Item de menos de R$ 10 não entra na porcentagem do mercado, e o de menos de R$ 1 também não entra nas listas. Nelas, só a mudança confirmada por mais de um dia de preço.') }}</p>
       <p>{{ t('Nada disto entra na nota.') }} <a href="{{ url_for('metodo') }}">{{ t('Como a nota é calculada') }}</a></p>
     </section>
     {% endif %}
