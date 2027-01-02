@@ -2352,9 +2352,12 @@ do trade-up são fórmula da comunidade (a Valve não publica).
 - **Marca (02/01/2027, escolhas do usuário; seção "91." do `style.css`, `tests/test_marca.py`).** Vale sobre o bullet
   "Ícone = caixa em 3D" de 30/12. Topo: só a caixa, de frente e em vetor (`logo-caixa.svg`, 48 x 36, com uma alça de cada lado.
   Todas as caixas têm as mesmas peças, lugares e cores (a de referência é a 3D de `gerar_icone_caixa.py`; alça e
-  fechos no mesmo aço, `#4E5158`): mudou uma, mude as outras. Nome do rodapé com as letras a 50%; a
+  fechos no mesmo aço, `#4E5158`): mudou uma, mude as outras. No rodapé, só a escrita, toda no mesmo cinza, com o "do"
+  vazado numa placa (`nome-rodape.svg`): com a caixa no meio ou em amarelo transparente ele não gostou
+  (o modelo é o rodapé da Steam). Redes sociais: virão ali embaixo, no mesmo cinza e clicáveis, em aba nova (Instagram, grupo
+  da Steam e TikTok), quando ele mandar os endereços; a
   imagem 3D virada ficava "meio borrada", e o nome em 3D é visto reto, senão as letras parecem tombar).
-  Rodapé e imagem de compartilhar: o nome em 3D (`gerar_nome_3d.py`), amarelo, com o infinito em preto numa caixa no meio, da altura das letras
+  Imagem de compartilhar: o nome em 3D (`gerar_nome_3d.py`), amarelo, com o infinito em preto numa caixa no meio, da altura das letras
   (ideia dele). "t" simples, sem o ponto dourado ("rouba a cena": não voltar). Letra de bloco em maiúsculas: recusada ("muito feia"). Aba: caixa de frente,
   ponto a ponto, com o "do" bem grande (`gerar_icone_caixa.aba`): sem ele, a caixa "não dá referência nenhuma ao site". App e iPhone seguem de frente, com
   o "do". A caixa que girava no rodapé e a palavra em metal saíram do código (estão no histórico do Git).
@@ -2426,7 +2429,7 @@ desatualizadas. Regras para toda sessão:
    visual roda sempre.
 3. **Arquivos gerados não se editam à mão.** `static/og-image.png` sai de
    `scripts/gerar_og_image.py`, e um teste compara os dois. O nome do cartão
-   (`logo-escura-og.png`) e o do rodapé saem de `scripts/gerar_nome_3d.py`, e a reserva
+   (`logo-escura-og.png`) sai de `scripts/gerar_nome_3d.py`, e a reserva
    `logo-L.png`, de `scripts/gerar_assets_marca.py`; os ícones da aba e do
    app (PNG e ICO) saem de `scripts/gerar_icone_caixa.py` (30/12).
    Não recompile raster à mão. Desde 05/12 esses quatro SVGs também são

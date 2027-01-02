@@ -1,4 +1,5 @@
 """O nome da marca em 3D (02/01/2027, ideias do usuário)."""
+import re
 from pathlib import Path
 
 from PIL import Image
@@ -8,9 +9,10 @@ CSS = (STATIC / "style.css").read_text(encoding="utf-8")
 
 
 def test_nome_amarelo_com_o_infinito_preto_na_caixa_do_meio():
-    for altura in (36, 72, 108):
-        img = Image.open(STATIC / f"nome-3d-{altura}.webp").convert("RGBA")
-        assert img.height == altura and abs(img.width / altura - 128 / 36) < .03
+    """Na imagem de compartilhar."""
+    for altura in (72, 108):
+        img = Image.open(STATIC / "logo-escura-og.png").convert("RGBA")
+        img = img.resize((round(img.width * altura / img.height), altura))
         larg = img.width
         escuros = [x for x in range(larg) for y in range(altura // 3, altura)
                    if img.getpixel((x, y))[3] > 200 and max(img.getpixel((x, y))[:3]) < 60]
@@ -33,6 +35,14 @@ def test_letras_do_nome_em_pe():
         assert max(xs) - min(xs) <= img.width // 200
 
 
-def test_nome_do_rodape_e_nokia_no_amarelo_da_caixa():
-    assert "& footer.rodape .rodape-nome { display: block; width: 128px; height: 36px;" in CSS
+def test_nome_do_rodape_de_uma_cor_so_com_o_simbolo_na_placa():
+    """02/01/2027 (pedido do usuário): só a escrita, cinza, com uma tarja atrás do infinito."""
+    svg = (STATIC / "nome-rodape.svg").read_text(encoding="utf-8")
+    assert svg.count('<mask id="m"') == 1 and 'mask="url(#m)"' in svg
+    cores = set(re.findall(r'(?:fill|stroke)="(#[0-9A-Fa-f]{6})"', svg))
+    assert cores == {"#A3A8B5"}
+    assert "& footer.rodape .rodape-nome { display: block; width: 124px; height: 38px;" in CSS
+
+
+def test_nokia_no_amarelo_da_caixa():
     assert "a.rodape-autor-nome { color: var(--caixa); }" in CSS

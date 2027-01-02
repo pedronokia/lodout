@@ -4,8 +4,8 @@ Uso: python scripts/gerar_marca_svg.py   (depois: gerar_assets_marca.py)
 
 A palavra é em minúsculas, geométrica, com o bojo do "d" e o "o" seguinte
 ligados por um traço contínuo (infinito). É geometria pura (anéis, hastes e
-tangente interna), sem fonte externa. Desde 02/01/2027 ela só aparece em 3D:
-`gerar_nome_3d.py` usa as letras de `_palavra()`.
+tangente interna), sem fonte externa. Lisa no rodapé; em 3D (`gerar_nome_3d.py`,
+que usa as letras de `_palavra()`) na imagem de compartilhar.
 
 Saídas:
 - `static/favicon.svg`: monograma "do" ligado, branco sobre o quadrado
@@ -13,6 +13,7 @@ Saídas:
 - `static/logo-escura-app.svg`: o mesmo "do" no quadrado inteiro escuro,
   com margem para a máscara do iOS/Android.
 - `static/logo-caixa.svg`: a caixa, marca do topo do site.
+- `static/nome-rodape.svg`: o nome no fim da página, com o "do" vazado numa placa.
 - `static/logo-L.svg`: "do" branco sem fundo, símbolo de reserva do
   cartão de compartilhamento.
 - `static/medalha-1.svg`, `-2` e `-3`: moedas de ouro, prata e bronze do
@@ -196,6 +197,29 @@ def aplicativo() -> str:
             f'{_do_monograma(512, 328)}</svg>')
 
 
+def nome_do_rodape(cor: str = "#A3A8B5") -> str:
+    """Só a escrita, toda de uma cor, com o "do" vazado numa placa (02/01/2027,
+    escolha do usuário: "uma tarja atrás do símbolo do infinito, e a fonte tudo da
+    mesma cor, com cinza"). A transparência está no CSS."""
+    with _medidas_da_palavra():
+        cheios, tracos, haste, aneis, larg = _palavra()
+        m, de, ate = 15, S + ESPACO + 100 + ESPACO, S + ESPACO + 200 + ESPACO + D
+        letras = _desenho(cheios, tracos, cor)
+
+        def lado(x: float, w: float, anda: float) -> str:
+            return (f'<svg x="{_n(x + anda)}" y="-60" width="{_n(w)}" height="200" '
+                    f'viewBox="{_n(x)} -60 {_n(w)} 200">{letras}</svg>')
+
+        placa = (f'x="{_n(de - m)}" y="{_n(ASC - m)}" width="{_n(ate - de + 2 * m)}" '
+                 f'height="{_n(100 - ASC + 2 * m)}"')
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-m} {_n(ASC - m)} '
+                f'{_n(larg + 2 * m)} {_n(100 - ASC + 2 * m)}">'
+                f'<mask id="m" maskUnits="userSpaceOnUse" {placa}>'
+                f'<rect {placa} rx="12" fill="#fff"/>{_desenho(haste, aneis, "#000")}</mask>'
+                f'{lado(-1, de - 1, -m)}{lado(ate, larg - ate + 2, m)}'
+                f'<rect {placa} rx="12" fill="{cor}" mask="url(#m)"/></svg>')
+
+
 def simbolo() -> str:
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" '
             f'role="img" aria-label="Lodout">{_do_monograma(100, 84)}</svg>')
@@ -261,6 +285,7 @@ def main() -> None:
                       ("logo-escura-app.svg", aplicativo()),
                       ("logo-L.svg", simbolo()),
                       ("logo-caixa.svg", caixa_do_topo()),
+                      ("nome-rodape.svg", nome_do_rodape()),
                       *((f"medalha-{n}.svg", medalha(n)) for n in CORES_LUGAR)):
         (SITE / "static" / nome).write_text(svg + "\n", encoding="utf-8")
     print("SVGs da marca gerados")

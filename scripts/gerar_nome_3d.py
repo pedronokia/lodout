@@ -5,7 +5,7 @@ Uso: python scripts/gerar_nome_3d.py   (precisa de numpy, scipy, Pillow e Playwr
 02/01/2027, ideia do usuário: as letras no amarelo e no material da caixa do
 topo e, no meio, o infinito em preto numa caixa, só com a tampa, os fechos e a
 fresta. Usa as letras de `gerar_marca_svg.py` e a luz de `gerar_icone_caixa.py`.
-Gera `nome-3d-36/72/108.webp` (rodapé) e `logo-escura-og.png` (imagem de
+Gera `logo-escura-og.png` (imagem de
 compartilhar; depois dele, rode `gerar_og_image.py`).
 """
 from __future__ import annotations
@@ -163,10 +163,6 @@ def nome(altura: int = 414) -> Image.Image:
 
 def main() -> None:
     grande = nome()
-    for altura in (36, 72, 108):
-        grande.resize((round(grande.width * altura / grande.height), altura),
-                      Image.Resampling.LANCZOS).save(
-            STATIC / f"nome-3d-{altura}.webp", quality=94, method=6)
     grande.save(STATIC / "logo-escura-og.png", optimize=True)
     print("nome em 3D gerado em", STATIC, grande.size)
 
