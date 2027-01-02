@@ -207,7 +207,7 @@ def aba(lado: int) -> Image.Image:
     agora são a lateral na sombra, a tampa clara, a fresta e os dois fechos. As
     medidas são numa grade de 16 e caem sempre num pixel inteiro."""
     v = 8                                                    # só suaviza as diagonais
-    em = lambda p: round(p * lado / 16) * v
+    em = lambda p: (p * lado + 7) // 16 * v
     img = Image.new("RGBA", (lado * v, lado * v))
     tinta = ImageDraw.Draw(img)
 
