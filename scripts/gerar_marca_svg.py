@@ -1,20 +1,18 @@
-"""Gera os SVGs da marca "lodout" — Opção 2 (15/12, aprovada pelo usuário).
+"""Gera os SVGs do símbolo "do" e guarda o desenho da palavra "lodout".
 
-Uso: python scripts/gerar_marca_svg.py   (depois: gerar_assets_marca.py
-e gerar_og_image.py, que rasterizam estes SVGs).
+Uso: python scripts/gerar_marca_svg.py   (depois: gerar_assets_marca.py)
 
-A marca é a palavra "lodout" em minúsculas, geométrica e limpa, branca
-sobre o fundo grafite, com o bojo do "d" e o "o" seguinte ligados por um
-traço contínuo (ligadura geométrica estilo infinito) e corte diagonal
-dourado (#F0B90B) na travessa direita do "t". O desenho é geometria pura
-(anéis, hastes e tangente interna), sem fonte externa.
+A palavra é em minúsculas, geométrica, com o bojo do "d" e o "o" seguinte
+ligados por um traço contínuo (infinito). É geometria pura (anéis, hastes e
+tangente interna), sem fonte externa. Desde 02/01/2027 ela só aparece em 3D:
+`gerar_nome_3d.py` usa as letras de `_palavra()`.
 
 Saídas:
-- `templates/partials/_logo_svg.html`: a palavra, no topo e no rodapé.
 - `static/favicon.svg`: monograma "do" ligado, branco sobre o quadrado
   quase-preto de canto arredondado (aba e favoritos).
 - `static/logo-escura-app.svg`: o mesmo "do" no quadrado inteiro escuro,
   com margem para a máscara do iOS/Android.
+- `static/logo-caixa.svg`: a caixa, marca do topo do site.
 - `static/logo-L.svg`: "do" branco sem fundo, símbolo de reserva do
   cartão de compartilhamento.
 - `static/medalha-1.svg`, `-2` e `-3`: moedas de ouro, prata e bronze do
@@ -25,12 +23,12 @@ Nenhum destes arquivos deve ser editado à mão: mude aqui e gere de novo.
 from __future__ import annotations
 
 import math
+from contextlib import contextmanager
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 SITE = RAIZ / "lodout" / "public_site"
 BRANCO = "#FFFFFF"
-OURO = "#F0B90B"       # --ouro (destaque pontual na travessa do "t")
 FUNDO = "#0A0A0C"      # --bg (quase-preto)
 
 # Unidades do desenho: altura-x de 100 (do alto do "o" à linha de base).
@@ -44,6 +42,7 @@ D = 98.0               # distância entre os centros dos anéis ligados
 FOLGA = 6.0            # vão onde o anel passa por baixo da diagonal
 # Ângulo (a partir da linha dos centros) dos pontos da tangente interna.
 PHI = math.degrees(math.acos(R / (D / 2)))
+ENCOSTADA = False      # True só na palavra
 
 
 def _n(v: float) -> str:
@@ -93,7 +92,8 @@ def _corrente(cxs: list[float]) -> str:
     cada anel passa por baixo da diagonal, com um vão de FOLGA."""
     diag = [(_pt(cxs[i], PHI), _pt(cxs[i + 1], 180 + PHI))
             for i in range(len(cxs) - 1)]
-    c0 = _corte(cxs[0], 270, *diag[0])
+    # Na palavra, o anel acaba escondido embaixo da haste; no símbolo, antes dela.
+    c0 = 360 if ENCOSTADA else _corte(cxs[0], 270, *diag[0])
     d = f"M{_p(_pt(cxs[0], c0))}" + _arco(cxs[0], c0, PHI)
     pecas = []
     for i, (_a, b) in enumerate(diag):
@@ -117,59 +117,54 @@ def _ret(x: float, y: float, w: float, h: float) -> str:
     return f"M{_n(x)} {_n(y)}h{_n(w)}v{_n(h)}h{_n(-w)}Z"
 
 
-def _desenho(cheios: str, tracos: str, cor: str = BRANCO,
-             ouro: str = "") -> str:
-    partes = [
-        f'<path fill="{cor}" d="{cheios}"/>',
-        f'<path fill="none" stroke="{cor}" stroke-width="{_n(S)}" d="{tracos}"/>',
-    ]
-    if ouro:
-        partes.append(f'<path fill="{OURO}" d="{ouro}"/>')
-    return "".join(partes)
+def _desenho(cheios: str, tracos: str, cor: str = BRANCO) -> str:
+    return (f'<path fill="{cor}" d="{cheios}"/>'
+            f'<path fill="none" stroke="{cor}" stroke-width="{_n(S)}" d="{tracos}"/>')
 
 
-def _palavra() -> tuple[str, str, str, float]:
+def _palavra() -> tuple[str, str, str, str, float]:
+    """As letras (cheios e traços), o "do" ligado (haste e anéis) e a largura."""
     cheios, tracos, x = [], [], 0.0
     cheios.append(_ret(x, ASC, S, 100 - ASC))                  # l
     x += S + ESPACO
     tracos.append(_anel(x + 50))                                # o
     x += 100 + ESPACO
     cd, co = x + 50, x + 50 + D                                 # d∞o
-    tracos.append(_corrente([cd, co]))
-    cheios.append(_ret(cd + 50 - S, ASC, S, CY - ASC))          # haste do d
+    aneis, haste = _corrente([cd, co]), _haste(cd + 50 - S)
     x = co + 50 + ESPACO
     cu = x + 50                                                 # u
     tracos.append(f"M{_n(cu - R)} 0V{_n(CY)}"
                   f"A{_n(R)} {_n(R)} 0 0 0 {_n(cu + R)} {_n(CY)}")
     cheios.append(_ret(cu + 50 - S, 0, S, 100))
-    x += 100 + ESPACO
-    # t geométrico com pé curvado à direita e corte diagonal dourado na travessa
-    tx_c = x + S / 2                                            # centro da haste do t
-    rt = 28.0                                                   # raio da curva da base do t
-    tracos.append(
-        f"M{_n(tx_c)} {_n(TOPO_T)}V{_n(100 - S / 2 - rt)}"
-        f"A{_n(rt)} {_n(rt)} 0 0 0 {_n(tx_c + rt)} {_n(100 - S / 2)}"
-        f"H{_n(tx_c + rt + 12)}"
-    )
-    # Corte diagonal dourado (#F0B90B) na travessa direita do "t" (Opção 2)
-    # Começa imediatamente à direita da haste, com chanfro diagonal de 45°
-    gx0 = x + S + 4.0
-    gx1 = tx_c + rt + 12.0
-    gy0 = 0.0
-    gy1 = S * 0.92
-    chanfro = 12.0
-    ouro = (f"M{_n(gx0 + chanfro)} {_n(gy0)}"
-            f"H{_n(gx1)}V{_n(gy1)}H{_n(gx0)}Z")
-    return "".join(cheios), "".join(tracos), ouro, gx1
+    x += 100 + ESPACO + 9
+    eixo, pe = x + S / 2, 28.0                                  # t: haste, pé curvo e travessa
+    fim = eixo + pe + 10
+    tracos.append(f"M{_n(eixo)} {_n(TOPO_T)}V{_n(100 - S / 2 - pe)}"
+                  f"A{_n(pe)} {_n(pe)} 0 0 0 {_n(eixo + pe)} {_n(100 - S / 2)}H{_n(fim)}")
+    cheios.append(_ret(x - 11, 0, fim - x + 11, S * .86))
+    return "".join(cheios), "".join(tracos), haste, aneis, fim
 
 
-def marca() -> str:
-    """A palavra "lodout" (Opção 2), branca com destaque dourado no "t"."""
-    cheios, tracos, ouro, largura = _palavra()
-    caixa = f"-1 {_n(ASC - 1)} {_n(largura + 2)} {_n(100 - ASC + 2)}"
-    return (f'<svg viewBox="{caixa}" width="100%" height="100%" '
-            f'xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lodout">'
-            f'{_desenho(cheios, tracos, BRANCO, ouro)}</svg>')
+@contextmanager
+def _medidas_da_palavra():
+    """Só a palavra (02/01/2027, pedido do usuário: "a mais grossa"): traço mais
+    cheio, letras mais juntas e a haste do "d" encostada na diagonal. O símbolo
+    "do" da aba, da caixa e das medalhas segue nas medidas de sempre."""
+    g = globals()
+    antes = {k: g[k] for k in ("S", "R", "ESPACO", "D", "FOLGA", "PHI", "ENCOSTADA")}
+    g.update(S=25.5, R=(100 - 25.5) / 2, ESPACO=14.0, D=96.0, FOLGA=6.5, ENCOSTADA=True)
+    g["PHI"] = math.degrees(math.acos(g["R"] / (g["D"] / 2)))
+    try:
+        yield
+    finally:
+        g.update(antes)
+
+
+def _haste(x: float) -> str:
+    """Haste do "d" cortada na inclinação da diagonal, sem degrau na emenda."""
+    k = math.tan(math.radians(90 - PHI))
+    return (f"M{_n(x)} {_n(ASC)}h{_n(S)}V{_n(CY + (D / 2 - 50) * k)}"
+            f"L{_n(x)} {_n(CY + (D / 2 - 50 + S) * k)}Z")
 
 
 def _do_monograma(lado: float, largura: float) -> str:
@@ -206,6 +201,41 @@ def simbolo() -> str:
             f'role="img" aria-label="Lodout">{_do_monograma(100, 84)}</svg>')
 
 
+def caixa_do_topo() -> str:
+    """A marca do topo (02/01/2027, pedido do usuário: a imagem em 3D ficava
+    "meio borrada" em 42 px): a caixa do nome, de frente e em vetor. As bordas
+    caem em ponto inteiro no tamanho em que ela aparece, 48 x 36, com uma alça de
+    cada lado."""
+    with _medidas_da_palavra():
+        _, _, haste, aneis, _ = _palavra()
+        ini, larg, e = S + 2 * ESPACO + 100, 100 + D, .155
+        do = (f'<svg x="{_n(21 - larg * e / 2)}" y="{_n(34.5 - 122 * e)}" width="{_n(larg * e)}" '
+              f'height="{_n(122 * e)}" viewBox="{_n(ini)} -22 {_n(larg)} 122">'
+              f'{_desenho(haste, aneis, "#15161A")}</svg>')
+    tons = "".join(
+        f'<linearGradient id="{n}" x2="0" y2="1"><stop stop-color="{a}"/>'
+        f'<stop offset="1" stop-color="{b}"/></linearGradient>'
+        for n, a, b in (("t", "#FFCF45", "#F3B11A"), ("c", "#FBC02B", "#EBA716")))
+    formas = "".join(f'<path fill="{cor}" d="{d}"/>' for cor, d in (
+        # As laterais, na sombra, com a alça no formato da caixa do jogo: placa
+        # escura no alto, com a barra no meio.
+        ("#FFD75E", "M-3 5.5L3.5 0h35L45 5.5V13H-3z"),
+        ("#C98A10", "M-3 14h4v22h-2a2 2 0 0 1-2-2zM41 14h4v20a2 2 0 0 1-2 2h-2z"),
+        ("#1A150A", "M-3 13h48v1H-3zM-3 17h3v9h-3zM42 17h3v9h-3z"),
+        ("#8A909C", "M-2 20h1v3h-1zM43 20h1v3h-1z"),
+        ("#FFE48A", "M3.5 0h35L45 5.5H-3z"),                                  # tampo
+        ("#E9B232", "M3.4 2h35.2l.6 1H2.8z"),                                # nervura
+        ("url(#t)", "M-3 5h48v6.5a1.5 1.5 0 0 1-1.5 1.5h-45a1.5 1.5 0 0 1-1.5-1.5z"),
+        ("#FFEFB4", "M-2 5h46v1H-2z"),                                         # quina acesa
+        ("#1A150A", "M1 13h40v1H1z"),                                        # fresta
+        ("url(#c)", "M1 14h40v22H1z"),
+        ("#C98A10", "M1 35h40v1H1z"),
+        ("#2A2D34", "M7 10h5v7H7zM30 10h5v7h-5z"),                           # fechos
+        ("#70757F", "M7 10h5v1H7zM30 10h5v1h-5z")))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 0 48 36" width="48" height="36">'
+            f'<defs>{tons}</defs>{formas}{do}</svg>')
+
+
 # Cor da pílula de cada lugar; 4 vale para todos os outros. As três primeiras são
 # as de faceit.com/en/cs2/rank, lidas em 01/01/2027. Lá o resto é vermelho; aqui é
 # um cinza claro simples (pedido do usuário: a cor é só do pódio).
@@ -230,21 +260,11 @@ def medalha(lugar: int) -> str:
             f'<circle cx="32" cy="32" r="32" fill="#121212"/><g fill="{cor}">{louros}</g>{mono}</svg>')
 
 
-_CABECALHO_PARTIAL = """{# Marca "lodout" — Opção 2 (15/12, aprovada pelo usuário): a
-   palavra em minúsculas, branca, com o "d" e o "o" ligados por um traço
-   contínuo e corte diagonal dourado (#F0B90B) na travessa do "t".
-   GERADO por scripts/gerar_marca_svg.py: não edite à mão. Incluído no
-   topo (_conta_link.html) e no rodapé (_rodape_links.html); o tamanho
-   quem decide é o CSS (.logo-marca svg / .rodape-marca-logo svg). #}
-"""
-
-
 def main() -> None:
-    (SITE / "templates" / "partials" / "_logo_svg.html").write_text(
-        _CABECALHO_PARTIAL + marca() + "\n", encoding="utf-8")
     for nome, svg in (("favicon.svg", favicon()),
                       ("logo-escura-app.svg", aplicativo()),
                       ("logo-L.svg", simbolo()),
+                      ("logo-caixa.svg", caixa_do_topo()),
                       *((f"medalha-{n}.svg", medalha(n)) for n in CORES_LUGAR)):
         (SITE / "static" / nome).write_text(svg + "\n", encoding="utf-8")
     print("SVGs da marca gerados")

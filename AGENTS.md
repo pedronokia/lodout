@@ -2352,6 +2352,34 @@ do trade-up são fórmula da comunidade (a Valve não publica).
   Acerte os registros A dos dois domínios, com o www. O `health-check` confere e avisa no Discord. A "Mudança de endereço" foi
   confirmada no Search Console em 02/01/2027: não cancelar, e manter o galaseca.com pago e desviando.
 
+- **Caixa do dia (02/01/2027, ideia do usuário: "o brasileiro adora um cupom"; `public_site/caixa_do_dia.py`,
+  `/caixa-do-dia`, seção "92." do `style.css`, `tests/test_caixa_do_dia.py`).** Chamada na home e página com a caixa que abre:
+  bônus REAL da Tradeit (5% da 1ª troca, até US$ 5; fonte no arquivo: releia), uma skin mais barata numa parceira e uma de
+  até R$ 10 com nota boa. NUNCA sorteio nem prêmio nosso: a Lei 5.768/1971 pede autorização, que só sai para empresa. A
+  mesma caixa para todos no dia; a escolha não olha comissão. `/ir/tradeit?pagina=trocas`: bônus e comissão só valem ali.
+- **Marca (02/01/2027, escolhas do usuário; seção "91." do `style.css`, `tests/test_marca.py`).** Vale sobre o bullet
+  "Ícone = caixa em 3D" de 30/12. Topo: só a caixa, de frente e em vetor (`logo-caixa.svg`, 48 x 36, com uma alça de cada lado,
+  placa escura com a barra no meio, como na caixa do jogo: a
+  imagem 3D virada ficava "meio borrada", e o nome em 3D é visto reto, senão as letras parecem tombar).
+  Rodapé e imagem de compartilhar: o nome em 3D (`gerar_nome_3d.py`), amarelo, com o infinito em preto numa caixa no meio, da altura das letras
+  (ideia dele). "t" simples, sem o ponto dourado ("rouba a cena": não voltar). Letra de bloco em maiúsculas: recusada ("muito feia"). Aba: caixa de frente,
+  ponto a ponto, com o "do" bem grande (`gerar_icone_caixa.aba`): sem ele, a caixa "não dá referência nenhuma ao site". App e iPhone seguem de frente, com
+  o "do". A caixa que girava no rodapé e a palavra em metal saíram do código (estão no histórico do Git).
+- **Alto da conta (02/01/2027, pedido do usuário; seção "90." do `style.css`).** Título "Conta" (o maior texto da
+  página), abas só com a palavra em maiúsculas (ícones ali "parecem feitos por IA": não recolocar). Saíram: "seus itens,
+  quanto valem", "Inventário lido há N h", a contagem dos que saíram, a "Ref. global", "valem R$ X hoje" e os filtros
+  "Sem valor pago" (fica o "Preencher agora") e "Na meta". "Fora do inventário", no filtro, virou "Anunciados".
+- **Sem a etiqueta "link de afiliado" (02/01/2027, pedido do usuário: "onde tiver no site escrito link de afiliado,
+  retira").** Saiu de todos os links de loja e vale sobre as regras antigas deste arquivo que a mandavam ficar à vista.
+  Seguem a Transparência, o FAQ, os Termos, o aviso de `ir_loja.html`, as notas de parceiros e o `rel="sponsored"`.
+  Avisado a ele: o CDC (art. 36) e o guia do Conar de 2026 pedem a identificação à vista.
+- **Adesivos colados na venda sugerida (02/01/2027, pedido do usuário; `lodout/adesivos_colados.py`, fontes e contas no
+  arquivo; `account._juntar_adesivos`, seção "89." do `style.css`, `tests/test_adesivos_colados.py`).** O inventário traz
+  os nomes e o nível de raspagem (propriedade 4). Ficam à parte das posições (`user_data`, kind `adesivos_colados`), sem
+  mexer na mesclagem. Soma só a parte que volta na venda (5 a 25% do preço solto, por valor, tipo e raspagem), nunca o
+  preço cheio, e diz "Estimativa". Souvenir fica de fora: o preço já inclui. Lucro e valor total da conta não mudam.
+  Lê no worker também: publique com `[restart-worker]`.
+
 ## Testes e comandos
 
 O pytest isola `DATA_DIR` e bloqueia chamadas de rede. Testes que simulam rede
@@ -2404,16 +2432,15 @@ desatualizadas. Regras para toda sessão:
    novo se ele já passou no commit anterior (mesmo código); a comparação
    visual roda sempre.
 3. **Arquivos gerados não se editam à mão.** `static/og-image.png` sai de
-   `scripts/gerar_og_image.py`, e um teste compara os dois. Os PNGs e o ICO
-   da marca saem de `scripts/gerar_assets_marca.py`: o cartão usa
-   a marca oficial de `templates/partials/_logo_svg.html` (via
-   `logo-escura-og.png`) e `static/logo-L.svg` como reserva; os ícones da aba e do
+   `scripts/gerar_og_image.py`, e um teste compara os dois. O nome do cartão
+   (`logo-escura-og.png`) e o do rodapé saem de `scripts/gerar_nome_3d.py`, e a reserva
+   `logo-L.png`, de `scripts/gerar_assets_marca.py`; os ícones da aba e do
    app (PNG e ICO) saem de `scripts/gerar_icone_caixa.py` (30/12).
    Não recompile raster à mão. Desde 05/12 esses quatro SVGs também são
    gerados, por `scripts/gerar_marca_svg.py` (desde 14/12, a logo nova em
    geometria pura); um
    teste confere que estão em dia. Ordem: `gerar_marca_svg.py`,
-   `gerar_assets_marca.py`, `gerar_og_image.py`.
+   `gerar_assets_marca.py`, `gerar_nome_3d.py`, `gerar_og_image.py`.
 4. **Teste falhou?** Não apague nem afrouxe o teste para passar. Se ele
    protege uma decisão registrada (DESIGN.md, PRODUCT.md, este arquivo) e a
    mudança nova a contraria, pare e pergunte ao usuário qual vale.

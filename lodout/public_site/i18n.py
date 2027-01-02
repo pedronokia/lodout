@@ -24,7 +24,7 @@ IDIOMAS = {"pt": "Português", "en": "English"}
 # "This page is only in Portuguese for now" (topo e rodapé traduzidos).
 PAGINAS_TRADUZIDAS = frozenset({
     "index", "catalogo_page", "item_detail", "ranking_page", "avaliar",
-    "metodo", "faq", "glossario", "sobre", "como_usar", "guias_index", "mercado_page", "guia_detalhe", "caixas_page", "capsulas_page", "calculadora_page", "trade_up", "onde_vender_page", "onde_comprar_page", "loja_confiavel", "skins_index", "skin_page", "float_page", "privacidade", "cookies", "termos", "transparencia",
+    "metodo", "faq", "glossario", "sobre", "como_usar", "guias_index", "mercado_page", "guia_detalhe", "caixas_page", "capsulas_page", "calculadora_page", "trade_up", "onde_vender_page", "onde_comprar_page", "loja_confiavel", "skins_index", "skin_page", "float_page", "caixa_do_dia_page", "privacidade", "cookies", "termos", "transparencia",
     "ir_parceiro", "status", "changelog_page", "novidades", "comparar", "api_docs", "offline",
     "account.entrar", "account.conta", "account.excluir_confirmar", "watchlist.listar",
     "history.listar", "rewards.listar",

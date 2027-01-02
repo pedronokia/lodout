@@ -88,7 +88,7 @@ def test_loja_mais_barata_e_declarada(client, monkeypatch):
         nome: {"dmarket": {"usd": 36.0, "ts": time.time()}, "skinport": {"usd": 30.0, "ts": time.time()}}})
     corpo = _corpo(_html(client, "/skin/ak-47-redline"))
     assert "/ir/skinport" in corpo and "/ir/dmarket" not in corpo
-    assert "150,00" in corpo and "25% abaixo da Steam" in corpo and "Links de afiliado" in corpo
+    assert "150,00" in corpo and "25% abaixo da Steam" in corpo and "Links de afiliado" not in corpo  # 02/01/2027: sem a etiqueta, a pedido do usuário
 
 
 def test_paginas_sem_data_sem_sigla_e_com_json_valido(client):
@@ -119,7 +119,7 @@ def test_afiliado_declarado_so_com_codigo(client, monkeypatch):
     assert "/ir/" not in _html(client, "/lojas/dmarket")
     monkeypatch.setenv("LODOUT_AFILIADO_DMARKET", "teste")
     html = _html(client, "/lojas/dmarket")
-    assert 'href="/ir/dmarket"' in html and "ganha comissão" in html
+    assert 'href="/ir/dmarket"' in html and "link de afiliado" not in html  # 02/01/2027 (pedido do usuário)
 
 
 def test_ingles_completo(client):

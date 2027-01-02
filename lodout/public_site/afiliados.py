@@ -102,6 +102,8 @@ PARCEIROS: tuple[dict, ...] = (
         "env_cupom": None,
         "resumo": "Compra e troca com entrega imediata",
         "base_url": "https://tradeit.gg/csgo/store",
+        # Lida em 02/01/2027: bônus e comissão só valem na página de trocas.
+        "url_trocas": "https://tradeit.gg/csgo/trade",
         "param_item": "search",
         "param_ref": "aff",
         "params_fixos": {},
@@ -258,7 +260,7 @@ def nome_da_loja(slug: str) -> str:
     return _PARCEIROS_POR_SLUG[(slug or "").strip().lower()]["nome"]
 
 
-def destino_parceiro(slug: str, item_name: str = "") -> "str | None":
+def destino_parceiro(slug: str, item_name: str = "", pagina: str = "") -> "str | None":
     """Monta a URL final de redirecionamento de um parceiro ativo.
 
     Retorna None se o slug não estiver na allowlist ou não estiver ativado
@@ -272,6 +274,8 @@ def destino_parceiro(slug: str, item_name: str = "") -> "str | None":
         return None
     if spec.get("url_codigo") and cfg["codigo"]:
         return spec["url_codigo"].format(codigo=quote(cfg["codigo"], safe=""))
+    if pagina == "trocas" and spec.get("url_trocas") and cfg["codigo"]:
+        return f"{spec['url_trocas']}?{urlencode({spec['param_ref']: cfg['codigo']})}"
     params: dict[str, str] = dict(spec.get("params_fixos") or {})
     nome_limpo = _limpar_texto(item_name, _MAX_ITEM)
     if nome_limpo and spec.get("param_item"):

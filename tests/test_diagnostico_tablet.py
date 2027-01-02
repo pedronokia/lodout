@@ -44,11 +44,10 @@ def test_alerta_com_virgula_salva_o_mesmo_valor():
     assert fmt.ler_reais("1500,00") == 1500.0
 
 
-def test_ref_global_diz_a_cobertura():
-    from lodout.public_site import i18n_en
+def test_alto_da_conta_sem_ref_global():
+    # 02/01/2027 (pedido do usuário): substitui a cobertura da "Ref. global" no cartão do valor.
     html = (RAIZ / "templates" / "conta.html").read_text(encoding="utf-8")
-    assert "buff163_resumo.cobertos < buff163_resumo.total_itens" in html
-    assert i18n_en.TEXTOS["em {n} de {total} itens"] == "on {n} of {total} items"
+    assert "buff163_resumo" not in html
 
 
 def test_motivo_do_alerta_so_ao_clicar():
@@ -70,12 +69,14 @@ def test_resumo_do_item_tem_um_padrao_so():
     assert "card-valor" not in quadro and "item-rl-" not in quadro
 
 
-def test_mais_barato_abre_a_loja_com_link_de_afiliado_declarado():
+def test_mais_barato_abre_a_loja():
     html = (RAIZ / "templates" / "item.html").read_text(encoding="utf-8")
     bloco = html.split('class="card res-loja"', 1)[1].split("</a>", 1)[0]
     assert "url_for('ir_parceiro', slug=loja_barata.slug, item=item.name)" in bloco
     assert 'rel="sponsored noopener noreferrer"' in bloco
-    # A frase saiu do botão a pedido do usuário; à vista, continua em cada loja.
-    lojas = (RAIZ / "templates" / "partials" / "_onde_comprar.html").read_text(encoding="utf-8")
-    assert '<span class="parceiro-compra-meta">{{ t(\'link de afiliado\') }}</span>' in lojas
-    assert "t('link de afiliado')" in bloco.split('title="', 1)[1].split(">", 1)[0] and "t('Ver na {loja}'" in bloco
+    assert "t('Ver na {loja}'" in bloco
+    # 02/01/2027 (pedido do usuário): nenhum link de loja leva a etiqueta; a
+    # explicação de como o site se paga continua na Transparência.
+    for modelo in (RAIZ / "templates").rglob("*.html"):
+        assert "t('link de afiliado')" not in modelo.read_text(encoding="utf-8"), modelo.name
+    assert "pode pagar uma comissão ao Lodout" in (RAIZ / "templates" / "transparencia.html").read_text(encoding="utf-8")

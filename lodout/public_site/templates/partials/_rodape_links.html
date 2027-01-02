@@ -13,8 +13,9 @@
   </section>
 </template>
 <div class="rodape-marca">
-  {#- A caixa 3D no lugar da palavra (30/12, pedido do usuário). -#}
-  <span class="caixa3d" data-caixa3d data-simbolo="{{ static_v('caixa3d-simbolo.png') }}" data-larg="198" data-alt="144" title="{{ t('Segure e gire') }}" aria-hidden="true"><img src="{{ static_v('icon-192.png') }}" width="72" height="72" alt="" loading="lazy" decoding="async" draggable="false"><canvas width="1" height="1"></canvas></span>
+  {#- O nome em 3D com a caixa no meio (02/01/2027, ideia do usuário);
+      gerado por scripts/gerar_nome_3d.py. -#}
+  <img class="rodape-nome" src="{{ static_v('nome-3d-36.webp') }}" srcset="{{ static_v('nome-3d-72.webp') }} 2x, {{ static_v('nome-3d-108.webp') }} 3x" width="129" height="36" alt="Lodout" loading="lazy" decoding="async">
   {#- O que é, o que não é e o resumo das ferramentas gratuitas. -#}
   <p class="rodape-marca-texto"><span>{{ th('Mercado de skins de <span class="sem-quebra">Counter-Strike 2</span> com dados públicos da Steam.') }}</span> <span>{{ t('Não é afiliado à Valve nem recomendação de investimento.') }}</span></p>
   <p class="rodape-marca-detalhe">{{ t('Grátis, sem anúncios e sem cadastro obrigatório.') }}</p>
@@ -102,5 +103,4 @@
   </nav>
 </div>
 <script src="{{ static_v('online.js') }}" defer></script>
-<script src="{{ static_v('caixa3d.js') }}" defer></script>
 <script src="{{ static_v('contagem.js') }}" defer></script>

@@ -88,7 +88,7 @@
       <ul class="loja-outras">{% for l in outras %}<li><a href="{{ url_for('loja_confiavel', endereco=l.endereco) }}" translate="no">{{ l.nome }}</a></li>{% endfor %}</ul>
     </section>
 
-    {% if afiliado %}<p class="loja-abrir"><a class="botao-contorno" href="{{ url_for('ir_parceiro', slug=loja.slug) }}" target="_blank" rel="sponsored nofollow noopener">{{ t('Abrir a loja') }}</a> <span class="vender-loja-afiliado">{{ t('link de afiliado: o Lodout ganha comissão se você comprar por ele. Isso não muda o que está escrito aqui.') }}</span></p>{% endif %}
+    {% if afiliado %}<p class="loja-abrir"><a class="botao-contorno" href="{{ url_for('ir_parceiro', slug=loja.slug) }}" target="_blank" rel="sponsored nofollow noopener">{{ t('Abrir a loja') }}</a></p>{% endif %}
     <p class="vender-nota">{{ t('O Lodout não vende skins nem garante a entrega das lojas.') }} <a href="{{ url_for('transparencia') }}#golpes">{{ t('Como evitar golpes') }}</a></p>
   </main>
 

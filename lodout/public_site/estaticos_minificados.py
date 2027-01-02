@@ -21,13 +21,13 @@ ARQUIVOS = {
     "ajuda.js": "text/javascript",
     "avaliar.js": "text/javascript",
     "calculadora.js": "text/javascript",
+    "caixa_do_dia.js": "text/javascript",
     "caixas.js": "text/javascript",
     "busca_topo.js": "text/javascript",
     "conta.js": "text/javascript",
     "copiar_preco.js": "text/javascript",
     "online.js": "text/javascript",
     "contagem.js": "text/javascript",
-    "caixa3d.js": "text/javascript",
     "popover.js": "text/javascript",
 }
 

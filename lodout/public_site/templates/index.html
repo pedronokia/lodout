@@ -408,6 +408,7 @@
       </div>
     </header>
     {% endif %}
+    {% if home_entrada and caixa_home %}{% include "partials/_home_caixa.html" %}{% endif %}
     {% if home_mov %}
     {% include "partials/_home_movimento.html" %}
     {% elif home_entrada and mercado_7d %}

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from urllib.parse import parse_qs, urlsplit
 
+import re
 import time
 import pytest
 
@@ -606,7 +607,9 @@ def test_conta_separa_o_desgaste_do_nome(client, monkeypatch):
     assert "<span>Item (comece a digitar o nome)</span>" in pagina
     # Falha ao salvar com login expirado: conta.js mostra "Entrar de novo".
     assert 'data-login-url="/login"' in pagina
-    assert 'class="conta-identidade-frase">seus itens, quanto valem' in pagina
+    # 02/01/2027 (pedido do usuário): "Conta", sem a frase e sem ícone nas abas.
+    assert 'id="conta-titulo">Conta</h1>' in pagina and "seus itens, quanto valem" not in pagina
+    assert "<svg" not in pagina.split('class="subnav-conta"', 1)[1].split("</nav>", 1)[0]
 
 
 def test_liquido_diz_que_e_depois_da_taxa():
@@ -848,7 +851,7 @@ def test_cartao_sem_valor_pago_diz_quantos_itens():
          "cost_known": 130.49, "market_sem_custo": 1050.0}
     tx = account._textos_totais(t)
     assert "lucro" not in tx                  # 30/12: a conta não mostra mais o lucro de hoje
-    assert tx["falta_texto"] == "8 itens" and tx["falta_sub"] == "valem R$ 1.050,00 hoje"
+    assert tx["falta_texto"] == "8 itens" and "falta_sub" not in tx  # 02/01/2027 (pedido do usuário)
     t.update(unknown_cost=0, known_cost=17, market_sem_custo=0)
     assert account._textos_totais(t)["falta_texto"] == ""
 
@@ -995,13 +998,14 @@ def test_conta_js_lotes_juntos_e_ordem_natural():
 
 
 def test_conta_filtro_meta_e_atingiu_meta(client, monkeypatch):
-    """Filtro 'Na meta' e atributo data-meta-atingida na lista da conta."""
+    """Filtros da lista e atributo data-meta-atingida na lista da conta."""
     from lodout.public_site import user_portfolio
     _login(client, monkeypatch)
     for i in range(8):
         user_portfolio.add_position("76561198000000000", f"Caixa {i}", 1.0)
     pagina = client.get("/conta").data.decode("utf-8")
-    assert 'data-conta-filtro="meta"' in pagina
+    # 02/01/2027 (pedido do usuário): ficam Todos, No lucro, No prejuízo e Anunciados.
+    assert re.findall(r'data-conta-filtro="([^"]+)"', pagina) == ["todos", "lucro", "prejuizo"]
     assert 'data-meta-atingida=' in pagina
 
 

@@ -103,7 +103,7 @@ def test_conta_mostra_a_loja_que_compra_so_com_codigo(client, monkeypatch):  # n
     monkeypatch.setenv("LODOUT_AFILIADO_SKINSCOM", "lodout")
     pagina = client.get("/conta").get_data(as_text=True)
     assert "/ir/skinscom" in pagina and "Costuma pagar menos" in pagina
-    assert "link de afiliado" in pagina and "lojas/skinscom.svg" in pagina
+    assert "link de afiliado" not in pagina and "lojas/skinscom.svg" in pagina  # 02/01/2027: sem a etiqueta, a pedido do usuário
 
 
 # "Veio de graça" (30/12, pedido do usuário): item do drop semanal, custo zero.

@@ -26,6 +26,7 @@
     "Lucrar {meta}%": "Profit {meta}%",
     "copiado · cole em “O comprador paga”": "copied · paste into “Buyer pays”",
     "não deu: copie à mão": "didn't work: copy it by hand",
+    "Copiado ✓": "Copied ✓",
     "Copiado: {n}. Na Steam, cole no campo O comprador paga.": "Copied: {n}. On Steam, paste it into the Buyer pays field.",
     "Não foi possível copiar. O valor é {n}.": "Could not copy. The value is {n}.",
     "O comprador paga {a} · você recebe ≈ {b}. Clique para copiar e cole em “O comprador paga” na Steam.": "The buyer pays {a} · you receive ≈ {b}. Click to copy and paste into “Buyer pays” on Steam.",
@@ -33,7 +34,6 @@
     "Copiar {preco}, preço para lucrar {meta}% em {nome}": "Copy {preco}, price for a {meta}% profit on {nome}",
     "A busca do seu inventário está demorando mais que o normal. ": "Fetching your inventory is taking longer than usual. ",
     "Recarregar a página": "Reload the page",
-    "preços de venda completos": "sale prices complete",
     "Sem conexão: não salvou. Tente de novo.": "No connection: not saved. Try again.",
     "Muitos valores em pouco tempo: espere alguns segundos e aperte Enter de novo.": "Too many values in a short time: wait a few seconds and press Enter again.",
     "Não foi possível salvar agora. Tente de novo em instantes.": "Could not save right now. Try again in a moment.",
@@ -456,20 +456,8 @@
       estado.busca = pedida;
     }
     limparBusca = function () { if (busca) busca.value = ""; estado.busca = ""; };
-    // "Ver quais" no aviso de itens fora do inventário (revisão 30): abre
-    // a aba "Fora do inventário" e leva até a lista.
-    var irFora = document.querySelector("[data-ir-fora]");
-    if (irFora && ferramentas.querySelector('[data-conta-filtro="fora"]')) {
-      irFora.hidden = false;
-      irFora.addEventListener("click", function () {
-        escolherFiltro("fora");
-        ferramentas.scrollIntoView({ block: "start", behavior: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-        var aba = ferramentas.querySelector('[data-conta-filtro="fora"]');
-        if (aba) aba.focus({ preventScroll: true });
-      });
-    }
     // ?filtro=fora (depois de "Devolver com o valor pago", revisão 16/11):
-    // abre direto na aba "Fora do inventário".
+    // abre direto na aba "Anunciados".
     try {
       var filtroPedido = new URLSearchParams(window.location.search).get("filtro");
       if (filtroPedido && ferramentas.querySelector('[data-conta-filtro="' + filtroPedido + '"]')) {
@@ -740,9 +728,6 @@
           // Quem estava no filtro "Sem valor pago" não fica com a lista vazia.
           if (estado.filtro === "sem-valor") setTimeout(function () { escolherFiltro("todos"); }, 1000);
         }
-      } else if (chave === "falta_sub") {
-        var c2 = el.closest("[data-card-falta]");
-        el.textContent = totais[chave] || (c2 && c2.classList.contains("card-pronto") ? T("preços de venda completos") : "");
       } else {
         texto(el, totais[chave]);
       }
@@ -823,27 +808,23 @@
     });
   }
 
-  // Conta pequena (menos de 8 itens não tem a aba "Fora do inventário"):
-  // "Ver quais" e ?filtro=fora (depois de "Devolver" ou "Desfazer venda")
+  // Conta pequena (menos de 8 itens não tem a aba "Anunciados"):
+  // ?filtro=fora (depois de "Devolver" ou "Desfazer venda")
   // destacam os itens fora e levam até o primeiro, se ele não estiver à
   // vista (revisão 16/11, rodada 3).
   (function () {
     if (document.querySelector('[data-conta-filtro="fora"]')) return;
     var linhas = document.querySelectorAll("tr.linha-fora");
     if (!linhas.length) return;
-    var ir = function (focar) {
+    var ir = function () {
       if (selecionarNaGrade(linhas[0], false)) return;
       var reduzir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       linhas[0].scrollIntoView({ block: "nearest", behavior: reduzir ? "auto" : "smooth" });
       Array.prototype.forEach.call(linhas, realcar);
-      var alvo = focar && linhas[0].querySelector("a, input, button, summary");
-      if (alvo) alvo.focus({ preventScroll: true });
     };
-    var botao = document.querySelector("[data-ir-fora]");
-    if (botao) { botao.hidden = false; botao.addEventListener("click", function () { ir(true); }); }
     var pedido = null;
     try { pedido = new URLSearchParams(window.location.search).get("filtro"); } catch (erro) { /* ignora */ }
-    if (pedido === "fora") window.setTimeout(function () { ir(false); }, 0);
+    if (pedido === "fora") window.setTimeout(ir, 0);
   })();
 
   // Remover pede confirmação (ação destrutiva, AGENTS.md). Sem JS o
@@ -1117,6 +1098,7 @@
           linha.setAttribute("data-esperar-copiar", esp.copiar || "");
           linha.setAttribute("data-esperar-texto", esp.texto || "");
         }
+        if (d.adesivos) linha.setAttribute("data-adesivos", JSON.stringify(d.adesivos));
         var confira = linha.querySelector('[data-campo="confira"]');
         if (confira) {
           confira.textContent = d.confira || "";
@@ -1662,6 +1644,8 @@
       }
     }
 
+    mostrarAdesivos(tr);
+
     var celVenda = tr.querySelectorAll("td")[4];
     var botoesCopiar = celVenda ? celVenda.querySelectorAll(".copiar-preco") : [];
     var txtEmp = botoesCopiar[0] ? (botoesCopiar[0].getAttribute("data-copiar-preco") || botoesCopiar[0].textContent.trim()) : "";
@@ -1959,6 +1943,60 @@
     btnDividir.setAttribute("aria-expanded", abrir ? "true" : "false");
     btnDividir.textContent = btnDividir.getAttribute(abrir ? "data-fechar" : "data-abrir");
   }
+  // Adesivos colados (02/01/2027): um bloco por conjunto, com o preço de cada
+  // um solto. Só texto (textContent): o nome vem do inventário da Steam.
+  function mostrarAdesivos(tr) {
+    var caixa = insp.querySelector("[data-insp-adesivos]");
+    if (!caixa) return;
+    var grupos = [];
+    try { grupos = JSON.parse(tr.getAttribute("data-adesivos") || "[]"); } catch (e) { grupos = []; }
+    var lista = caixa.querySelector("[data-adesivos-lista]");
+    lista.textContent = "";
+    caixa.hidden = !grupos.length;
+    if (!grupos.length) return;
+    function cria(tag, classe, texto) {
+      var el = document.createElement(tag);
+      if (classe) el.className = classe;
+      if (texto) el.textContent = texto;
+      return el;
+    }
+    var semEfeito = true;
+    grupos.forEach(function (g) {
+      if (!g.sem_efeito) semEfeito = false;
+      var bloco = cria("div", "conta-insp-adesivos-grupo");
+      var topo = cria("div", "conta-insp-venda-topo");
+      topo.appendChild(cria("span", "conta-insp-meta-rotulo", g.titulo));
+      if (g.valor_fmt) {
+        topo.appendChild(cria("strong", "conta-insp-venda-val", g.valor_fmt));
+        var btn = cria("button", "conta-insp-copiar", caixa.getAttribute("data-copiar"));
+        btn.type = "button";
+        btn.addEventListener("click", function () {
+          if (!(navigator.clipboard && navigator.clipboard.writeText)) return;
+          navigator.clipboard.writeText(g.copiar).then(function () {
+            btn.textContent = T("Copiado ✓");
+            setTimeout(function () { btn.textContent = caixa.getAttribute("data-copiar"); }, 1300);
+          }).catch(function () {});
+        });
+        topo.appendChild(btn);
+      }
+      bloco.appendChild(topo);
+      if (g.texto) bloco.appendChild(cria("p", "conta-insp-venda-texto", g.texto));
+      var ul = cria("ul", "conta-insp-adesivos-lista");
+      g.itens.forEach(function (a) {
+        var li = cria("li");
+        var nome = cria("span", "conta-insp-adesivo-nome", a.nome);
+        if (a.estado) nome.appendChild(cria("small", "", a.estado));
+        li.appendChild(nome);
+        li.appendChild(cria("span", "conta-insp-adesivo-preco", a.preco));
+        ul.appendChild(li);
+      });
+      bloco.appendChild(ul);
+      lista.appendChild(bloco);
+    });
+    var nota = caixa.querySelector("[data-adesivos-nota]");
+    nota.textContent = nota.getAttribute(semEfeito ? "data-sem" : "data-com");
+  }
+
   function prepararDividir(tr) {
     if (!elDividir) return;
     var formTabela = tr.querySelector("form.form-separar");

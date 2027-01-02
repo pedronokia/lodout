@@ -336,7 +336,7 @@ def test_wave39_correcoes_ingles_rotulo_caixa_conta_favoritos_status(client):
     js = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "static" / "app.js").read_text(encoding="utf-8")
     assert 'Favorite " + nome' in js
     conta_tpl = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates" / "conta.html").read_text(encoding="utf-8")
-    assert "<title>{{ t('Minha conta') }} — Lodout</title>" in conta_tpl
+    assert "<title>{{ t('Conta') }} — Lodout</title>" in conta_tpl
     assert "{{ t(conta_patente) }}" in conta_tpl
     sim_tpl = (Path(__file__).resolve().parents[1] / "lodout" / "public_site" / "templates" / "partials" / "_simulador.html").read_text(encoding="utf-8")
     assert "help.steampowered.com/{{ 'en' if idioma == 'en' else 'pt-br' }}" in sim_tpl

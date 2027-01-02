@@ -179,7 +179,6 @@ TEXTOS: "dict[str, str]" = {
     "Observação": "Note",
     "Dado limitado": "Limited data",
     "Sem nota no Lodout": "No score on Lodout",
-    'Preços do Mercado da Steam. Links de lojas são de afiliado e não alteram a nota.': 'Steam Market prices. Store links are affiliate links and do not change the score.',
     'Bruto é o que o comprador paga. Líquido é o que você recebe, já sem a taxa (~15%).': 'Gross is what the buyer pays. Net is what you get after the fee (~15%).',
     "Entrar com Steam": "Sign in with Steam",
     "Entrar": "Sign in",
@@ -398,7 +397,6 @@ TEXTOS: "dict[str, str]" = {
     'Outras lojas para pesquisar este item': 'Other stores to look up this item',
     'Cupom': 'Coupon',
     'visto {quando}': 'seen {quando}',
-    'link de afiliado': 'affiliate link',
     '{preco}: ver preços em outras lojas': '{preco}: see prices at other stores',
     'Preços de {nome}': 'Prices for {nome}',
     'Do menor ao maior preço': 'Lowest to highest price',
@@ -1275,7 +1273,6 @@ TEXTOS: "dict[str, str]" = {
     "Observação": "Note",
     "Dado limitado": "Limited data",
     "Sem nota no Lodout": "No score on Lodout",
-    'Preços do Mercado da Steam. Links de lojas são de afiliado e não alteram a nota.': 'Steam Market prices. Store links are affiliate links and do not change the score.',
     'Bruto é o que o comprador paga. Líquido é o que você recebe, já sem a taxa (~15%).': 'Gross is what the buyer pays. Net is what you get after the fee (~15%).',
 
     # /avaliar - additional

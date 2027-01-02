@@ -33,6 +33,8 @@ import urllib.parse
 
 import httpx
 
+from lodout import adesivos_colados
+
 # Pool fixo, pequeno -- so' existe pra dar um timeout DE VERDADE em
 # _http_get (ver docstring de la'). Um worker travado nunca morre (Python
 # nao mata thread a forca), mas o tamanho fixo limita o estrago: no pior
@@ -169,6 +171,8 @@ def _parse_items(data: dict) -> list[dict]:
     """Cruza assets x descriptions e agrega por market_hash_name.
     So' itens marketaveis (da' pra avaliar no Market). Logica pura, testavel."""
     desc = {(d["classid"], d["instanceid"]): d for d in data.get("descriptions", [])}
+    props = {str(p.get("assetid")): p for p in data.get("asset_properties") or []
+             if isinstance(p, dict)}
     counts: dict[str, dict] = {}
     for asset in data.get("assets", []):
         d = desc.get((asset["classid"], asset["instanceid"]))
@@ -187,6 +191,10 @@ def _parse_items(data: dict) -> list[dict]:
                    "type": d.get("type") or None}
         )
         entry["quantity"] += int(asset.get("amount", 1))
+        # Uma entrada por unidade com adesivo colado (02/01/2027).
+        colada = adesivos_colados.ler_unidade(name, d, props.get(str(asset.get("assetid"))))
+        if colada:
+            entry.setdefault("coladas", []).append(colada)
         if not entry.get("icon") and d.get("icon_url"):
             entry["icon"] = d["icon_url"]
     return list(counts.values())
@@ -227,6 +235,7 @@ def _collect_inventory(get_page, timeout_s: float = _INV_TIMEOUT_S) -> tuple[str
     inicio = time.monotonic()
     assets: list[dict] = []
     descriptions: list[dict] = []
+    propriedades: list[dict] = []
     start: str | None = None
     completo = False
     for i in range(_INV_MAX_PAGES):
@@ -269,6 +278,7 @@ def _collect_inventory(get_page, timeout_s: float = _INV_TIMEOUT_S) -> tuple[str
             return INV_ERROR, []
         assets.extend(page_assets)
         descriptions.extend(data.get("descriptions") or [])
+        propriedades.extend(data.get("asset_properties") or [])
         if not data.get("more_items"):
             completo = True
             break
@@ -281,7 +291,8 @@ def _collect_inventory(get_page, timeout_s: float = _INV_TIMEOUT_S) -> tuple[str
     _limpar_rate_limit("inventory")
     if not assets or not descriptions:
         return INV_EMPTY, []
-    items = _parse_items({"assets": assets, "descriptions": descriptions})
+    items = _parse_items({"assets": assets, "descriptions": descriptions,
+                          "asset_properties": propriedades})
     return (INV_OK, items) if items else (INV_EMPTY, [])
 
 

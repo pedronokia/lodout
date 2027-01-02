@@ -1681,7 +1681,7 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     """13/12 (pedido do usuário, rodada de escala): a marca volta ao
     cabeçalho, à esquerda. 14/12 (logo nova aprovada pelo usuário): a
     palavra "lodout" em minúsculas, TODA BRANCA, com o "d" e o "o" ligados
-    por um traço contínuo, sem dourado e sem etiqueta. A logo leva à página
+    por um traço contínuo. A logo leva à página
     inicial, por isso o menu do topo não tem mais "Início". 30/12 (pedido do
     usuário): o mesmo desenho em alto-relevo, em branco metalizado;
     vira imagem, e o nome fica no `aria-label` do link."""
@@ -1694,15 +1694,18 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
     nav = cabecalho.split('class="nav-principal"', 1)[1].split("</nav>", 1)[0]
     assert ">Início</a>" not in nav and 'href="/"' not in nav
     assert "lodout-ouro-metal" not in body and 'class="defs-marca"' not in body
-    # 30/12 (pedido do usuário): no rodapé, a caixa 3D no lugar da palavra
-    # (tests/test_caixa3d.py); a logo escrita fica só no topo.
-    assert "rodape-marca-nome" not in body
-    for marca in (cabecalho,):
-        assert 'class="logo-relevo" src="/static/logo-relevo-64.webp?v=' in marca
-        assert 'logo-relevo-96.webp' in marca and 'width="118" height="32"' in marca
-        assert 'aria-label="Lodout — página inicial"' in marca
-    for alto in (64, 96):
-        assert client.get(f"/static/logo-relevo-{alto}.webp").mimetype == "image/webp"
+    # 02/01/2027 (pedido do usuário): a caixa no topo e a palavra só no rodapé.
+    assert 'class="logo-caixa" src="/static/logo-caixa.svg?v=' in cabecalho
+    assert 'width="48" height="36"' in cabecalho      # em vetor: nítida em qualquer tela
+    assert 'aria-label="Lodout — página inicial"' in cabecalho
+    assert client.get("/static/logo-caixa.svg").mimetype == "image/svg+xml"
+    rodape = body[body.index("<footer"):]
+    assert rodape.index('class="rodape-nome"') < rodape.index("rodape-marca-texto")
+    assert 'nome-3d-108.webp' in rodape and 'width="129" height="36" alt="Lodout"' in rodape
+    for alto in (36, 72, 108):
+        assert client.get(f"/static/nome-3d-{alto}.webp").mimetype == "image/webp"
+    assert "logo-caixa" not in rodape
+    assert "coracao-relevo" in rodape and 'Feito por <a class="rodape-autor-nome"' in rodape
     assert 'class="logo-icone"' not in body          # símbolo antigo saiu
     assert 'class="logo-aspas"' not in body          # aspas antigas saíram
 
@@ -4475,20 +4478,21 @@ def test_icones_do_app_sao_a_caixa(client):
     assert not [i for i in icones if "apple" in i["src"]]
 
 
-def test_icone_da_aba_gordinho_e_com_a_logo_no_centro(client):
-    """31/12 (pedido do usuário: "a caixa mais gordinha" e a logo centralizada):
-    o corpo ocupa a largura toda, igual à tampa, e a logo tem a mesma sobra
-    dos dois lados, já no tamanho em que a barra de favoritos mostra."""
+def test_icone_da_aba_e_a_caixa_com_o_simbolo(client):
+    """02/01/2027 (pedido do usuário): sem o símbolo, a caixa "não dá referência
+    nenhuma ao site". Tampa clara, fresta escura e o "do" grande, legível em 16 px."""
     import io
 
     from PIL import Image
     for lado in (16, 24, 32, 48):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
-        meio = range(lado // 2, lado)
-        assert all(img.getpixel((x, y))[3] >= 250 for x in (0, lado - 1) for y in meio)
-        colunas = [x for x in range(lado) for y in range(lado * 2 // 5, lado)
-                   if max(img.getpixel((x, y))[:3]) < 90]
-        assert min(colunas) == lado - 1 - max(colunas) > 0
+        soma = lambda x, y: sum(img.getpixel((int((x + .5) * lado / 16), int((y + .5) * lado / 16)))[:3])
+        assert soma(8, 0) > soma(1, 14) > 400 and soma(1, 4) < 120   # tampo, corpo e fresta
+        assert all(soma(x, 8) < 120 < soma(x, 13) < soma(1, 14) for x in (0, 15))   # as alças na lateral
+        assert soma(3, 3) < 120 and soma(12, 3) < 120                # os dois fechos
+        assert soma(7, 8) < 250                                      # haste do "d"
+        assert soma(4, 11) > 250 and soma(11, 11) > 250              # o furo dos dois anéis
+        assert soma(2, 12) < 200 and soma(13, 12) < 200              # o símbolo vai de lado a lado
 
 
 def test_apple_touch_icon_usa_png_180(client, monkeypatch):
@@ -6973,7 +6977,8 @@ def test_icone_da_aba_e_a_caixa_recortada(client):
         img = Image.open(io.BytesIO(client.get(f"/static/favicon-{lado}.png").data)).convert("RGBA")
         assert img.size == (lado, lado)
         x0, y0, x1, y1 = img.getchannel("A").getbbox()
-        assert (x0, x1) == (0, lado) and y1 - y0 >= lado * 0.93 and abs(y0 - (lado - y1)) <= 1
+        assert (x0, x1) == (0, lado) and y1 - y0 >= lado * 0.93 and abs(y0 - (lado - y1)) <= lado // 16
+        # (02/01/2027: a folga do alto é 1 ponto da grade de 16, na proporção de cada tamanho)
         # 31/12 (pedido do usuário: "a caixa mais gordinha"): o corpo vai até a borda, então
         # só os cantos de cima (o tampo afina para trás) ficam vazios; antes, os de baixo também.
         assert img.getpixel((0, 0))[3] < 128 and img.getpixel((lado - 1, 0))[3] < 128
@@ -6982,8 +6987,8 @@ def test_icone_da_aba_e_a_caixa_recortada(client):
         assert len(preto) >= lado * lado * (0.02 if lado == 16 else 0.08)
         # 31/12 (pedido do usuário: "a melhor qualidade possível"): as laterais do
         # corpo caem em pixel inteiro, sem coluna pela metade.
-        meio = [img.getpixel((x, lado * 3 // 4))[3] for x in range(lado)]
-        assert set(meio) == {255}          # e o corpo ocupa a largura toda ("mais gordinha")
+        meio = [img.getpixel((x, lado * 3 // 4))[3] for x in range(lado // 4, lado)]
+        assert set(meio) == {255}
     ico = Image.open(io.BytesIO(client.get("/favicon.ico").data))
     assert {(16, 16), (24, 24), (32, 32), (48, 48)} <= ico.info["sizes"]
 
@@ -7142,16 +7147,16 @@ def test_previa_de_compartilhamento_usa_a_logomarca():
     assert novo.getpixel((0, 0)) == (11, 14, 20)
     assert all(novo.getpixel((x, 4)) == (11, 14, 20)
                for x in range(0, og_cards.LARGURA, 25))
-    # Marca branca + corte diagonal dourado (#F0B90B) no "t", sem laranja antigo.
+    # 02/01/2027 (pedido do usuário): nome em 3D, amarelo, com o infinito preto.
     marca = novo.crop((100, 100, 610, 320))
-    brancos = sum(1 for x in range(marca.width) for y in range(marca.height)
-                  if min(marca.getpixel((x, y))) > 200)
+    pretos = sum(1 for x in range(marca.width) for y in range(marca.height)
+                 if (lambda px: max(px) < 45 and abs(px[0] - px[2]) < 6 and px[0] > 25)(marca.getpixel((x, y))))
     laranjas = sum(1 for x in range(marca.width) for y in range(marca.height)
                    if (lambda px: px[0] > 200 and px[1] < 120 and px[2] < 60)(marca.getpixel((x, y))))
     dourados = sum(1 for x in range(marca.width) for y in range(marca.height)
                    if (lambda px: px[0] > 200 and px[1] > 150 and px[2] < 60)(marca.getpixel((x, y))))
-    assert brancos > 6000
-    assert dourados > 100
+    assert pretos > 1500
+    assert dourados > 6000
     assert laranjas == 0
 
 def test_queda_recente_usa_virgula_e_sinal_de_menos():

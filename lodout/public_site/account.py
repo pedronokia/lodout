@@ -8,17 +8,19 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 import secrets
 import time
 import urllib.parse
 from datetime import datetime
+from statistics import median
 
 from flask import (
     Blueprint, flash, jsonify, make_response, redirect, render_template, request,
     send_file, session, url_for,
 )
 
-from lodout import _paths, cases, portfolio, precos_lojas, scan_store
+from lodout import _paths, adesivos_colados, cases, cotacoes, portfolio, precos_lojas, scan_store
 from lodout.localization import localize_name as _localize_name_pt
 from lodout.public_site.i18n import nome_item as localize_name
 from lodout.prices import PriceCache
@@ -186,7 +188,92 @@ def _venda_sugerida(row: dict) -> "dict | None":
     return dict(s, texto=encomenda.explicacao_venda(s, bool(row.get("preco_antigo"))), esperar=esperar)
 
 
-def _formatar_linhas(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO) -> dict:
+def _contar_unidades(rows: "list[dict]", positions: "list[dict]") -> None:
+    """Quantas unidades a pessoa tem de cada nome, somando os lotes."""
+    total: dict = {}
+    for p in positions:
+        total[p.get("name")] = total.get(p.get("name"), 0) + int(p.get("quantity") or 1)
+    for r in rows:
+        r["unidades_do_nome"] = total.get(r["name"])
+
+
+def _texto_raspagem(nivel: "float | None") -> str:
+    if nivel is None:
+        return ""
+    return i18n.t("intacto") if nivel < 0.005 else \
+        i18n.t("raspado {n}%", n=max(1, round(nivel * 100)))
+
+
+def _venda_com_adesivos(row: dict, soma: float) -> "dict | None":
+    """O preço da skin sem adesivo mais a parte deles que costuma voltar."""
+    if row.get("price") is None or soma < 0.01:
+        return None
+    gratis = row.get("has_cost") and row.get("cost") == 0
+    historico = [] if gratis else _precos_da_venda(row["name"])
+    base = round(row["price"], 2)
+    if len(historico) >= encomenda.MIN_DIAS:
+        base = max(base, round(median(historico), 2))
+    valor = round(base + soma, 2)
+    recebe = portfolio.recebe(valor)
+
+    def v(n):
+        return fmt.reais(n).replace(" ", "\u00a0")
+    frases = [i18n.t("Estimativa: {skin} da skin + {soma} dos adesivos.", skin=v(base), soma=v(soma)),
+              i18n.t("Você recebe {recebe}.", recebe=v(recebe))]
+    custo = row.get("cost") if row.get("has_cost") else None
+    if custo and recebe < custo - 0.005:
+        frases.append(i18n.t("Perde {perda} por unidade.", perda=v(round(custo - recebe, 2))))
+    frases.append(i18n.t("Pode demorar ou não vender. Não é previsão."))
+    return {"valor": valor, "valor_fmt": fmt.reais(valor), "copiar": f"{valor:.2f}".replace(".", ","),
+            "texto": " ".join(frases), "esperar": None}
+
+
+def _juntar_adesivos(rows: "list[dict]", colados: dict) -> None:
+    """Adesivos colados de cada linha (02/01/2027, pedido do usuário). Se todas
+    as unidades têm os mesmos, a venda sugerida da linha já os conta; senão, cada
+    conjunto mostra o próprio valor, ao lado do valor da skin sem adesivo."""
+    alvo = {r["name"] for r in rows} & set(colados)
+    if not alvo:
+        return
+    nomes = [n for a in alvo for u in colados[a] for n in adesivos_colados.candidatos(u)]
+    scan = _scan_lookup()
+    precos = {n: p for n, p in catalogo.precos(nomes).items() if p}
+    precos.update({n: scan[n]["price"] for n in set(nomes) & set(scan) if scan[n].get("price")})
+    conhecidos = set(precos) | set(catalogo.itens(nomes))
+    dolar = (cotacoes.ler().get("USD") or {}).get("brl") or catalogo.cambio()
+    for row in rows:
+        if row["name"] not in alvo:
+            continue
+        conjuntos: dict = {}
+        for u in colados[row["name"]]:
+            chave = tuple(sorted(adesivos_colados.resolver(u, conhecidos), key=str))
+            conjuntos[chave] = conjuntos.get(chave, 0) + 1
+        grupos = []
+        for adesivos, n in conjuntos.items():
+            venda = _venda_com_adesivos(
+                row, adesivos_colados.acrescimo(list(adesivos), precos, dolar))
+            grupos.append({
+                "n": n, "venda": venda,
+                "itens": [{"nome": re.sub(r"^(Sticker|Adesivo) \| ", "", i18n.nome_item(nome)),
+                           "estado": _texto_raspagem(r),
+                           "preco": fmt.reais(precos[nome]) if precos.get(nome) else i18n.t("sem preço")}
+                          for nome, r in adesivos]})
+        total = row.get("unidades_do_nome") or row.get("quantity") or 1
+        todas = len(grupos) == 1 and grupos[0]["n"] >= total
+        if todas and grupos[0]["venda"]:
+            row["venda"] = grupos[0]["venda"]
+        row["adesivos"] = [
+            {"titulo": (i18n.t("Adesivos colados") if todas else
+                        i18n.tn("{n} unidade com adesivos", "{n} unidades com adesivos", g["n"])),
+             "itens": g["itens"],
+             **({k: g["venda"][k] for k in ("valor_fmt", "copiar", "texto")}
+                if g["venda"] and not todas else {}),
+             "sem_efeito": not g["venda"]}
+            for g in sorted(grupos, key=lambda g: -(g["venda"] or {"valor": 0})["valor"])]
+
+
+def _formatar_linhas(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO,
+                     colados: "dict | None" = None) -> dict:
     """Acrescenta campos *_fmt pro template -- mesmo padrão de
     `server.py:_candidatos` (formata em Python, template fica simples).
 
@@ -239,6 +326,7 @@ def _formatar_linhas(avaliacao: dict, meta_pct: int = _META_LUCRO_PADRAO) -> dic
         # inventário (hash do CDN da Steam), em vez de ficar sem foto.
         row.update(raridade.icone_raridade(
             raw or do_catalogo.get(row["name"]) or {"icon": row.get("icon")}))
+    _juntar_adesivos(avaliacao["rows"], colados or {})
     avaliacao["textos"] = _formatar_totais(avaliacao)
     return avaliacao
 
@@ -324,7 +412,6 @@ def _textos_totais(t: dict) -> dict:
             sem)
     else:
         aviso = ""
-    falta_valor = float(t.get("market_sem_custo") or 0)
     return {
         "valor": t.get("market_fmt") or fmt.brl(t.get("market")),
         "valor_sub": i18n.tn("{n} item", "{n} itens", n),
@@ -332,7 +419,6 @@ def _textos_totais(t: dict) -> dict:
         "liquido_sub": i18n.t("recebe {valor} depois da taxa", valor=(
             t.get('net_if_sold_fmt') or fmt.brl(t.get('net_if_sold'))).replace(" ", "\u00a0")),
         "falta_texto": i18n.tn("{n} item", "{n} itens", sem) if sem else "",
-        "falta_sub": (i18n.t("valem {valor} hoje", valor=fmt.brl(falta_valor)) if sem and falta_valor else ""),
         "pago": t.get("cost_known_fmt") or fmt.brl(t.get("cost_known")),
         "pago_sub": i18n.tn("em {com} de {n} item", "em {com} de {n} itens", n, com=com),
         "aviso_sem_custo": aviso,
@@ -463,9 +549,10 @@ def conta():
     if estado_inv.get("em_andamento") and \
             time.time() - float(estado_inv.get("iniciado_ts") or 0) > 300:
         estado_inv["em_andamento"] = False
-    avaliacao = _formatar_linhas(avaliacao_bruta, meta)
+    _contar_unidades(avaliacao_bruta["rows"], positions)
+    avaliacao = _formatar_linhas(avaliacao_bruta, meta, inventario.colados(steamid))
     avaliacao["fora_n"] = len({r["name"] for r in avaliacao["rows"] if r.get("fora_desde")})
-    buff163_resumo = _enriquecer_buff163_conta(avaliacao["rows"])
+    _enriquecer_buff163_conta(avaliacao["rows"])
     # `usuario` NÃO é passado aqui de propósito (2026-10-27): o context
     # processor `_inject_usuario` (server.py) já busca o mesmo
     # `user_store.get_user(steamid)` pra TODO template com sessão ativa
@@ -480,14 +567,11 @@ def conta():
         "conta.html", avaliacao=avaliacao,
         csrf_token=csrf_token(),
         inventario_estado=estado_inv,
-        inventario_idade=(scan_store.idade_txt(estado_inv["ts"])
-                          if estado_inv.get("ts") else None),
         inventario_ultimo_ok=(scan_store.idade_txt(estado_inv["ultimo_ok_ts"])
                               if estado_inv.get("ultimo_ok_ts") else None),
         mudanca_valor=mudanca,
         taxa_steam_pct=round(portfolio.STEAM_FEE * 100),
         conta_patente=conta_patente,
-        buff163_resumo=buff163_resumo,
         loja_que_compra=afiliados.loja_que_compra(),
     )
 
@@ -992,10 +1076,11 @@ def editar_custo(name: str):
         preco_do_dia = _preco_do_dia(todas)
         av_todas = portfolio.evaluate_portfolio(todas, preco_do_dia)
         totais = _formatar_totais(av_todas)
+        linha = dict(av_todas["rows"][alvo_idx], preco_antigo=_preco_antigo(preco_do_dia.data(name)))
+        _contar_unidades([linha], todas)
         row = _formatar_linhas(
-            {"rows": [dict(av_todas["rows"][alvo_idx], preco_antigo=_preco_antigo(preco_do_dia.data(name)))],
-             "totals": dict(av_todas["totals"])},
-            meta_pct,
+            {"rows": [linha], "totals": dict(av_todas["totals"])},
+            meta_pct, inventario.colados(steamid),
         )["rows"][0]
         pnl = row.get("pnl") if row.get("has_cost") else None
         return jsonify({
@@ -1006,6 +1091,7 @@ def editar_custo(name: str):
             "empate_fmt": row.get("empate_fmt"),
             "alvo_fmt": row.get("alvo_fmt"),
             "venda": {k: row["venda"][k] for k in ("valor_fmt", "copiar", "texto", "esperar")} if row.get("venda") else None,
+            "adesivos": row.get("adesivos"),
             "lucro_fmt": row.get("pnl_fmt") if pnl is not None else None,
             "lucro_pct_fmt": row.get("pnl_pct_fmt") or "",
             "empate": round(row["empate"], 4) if row.get("empate") else None,
@@ -1165,7 +1251,8 @@ def exportar_tabela():
     meta = _meta_lucro(steamid)
     avaliacao = portfolio.evaluate_portfolio(positions, _preco_do_dia(positions))
     _marcar_lotes(avaliacao["rows"], positions)
-    avaliacao = _formatar_linhas(avaliacao, meta)
+    _contar_unidades(avaliacao["rows"], positions)
+    avaliacao = _formatar_linhas(avaliacao, meta, inventario.colados(steamid))
     saida = io.StringIO()
     escritor = csv.writer(saida, delimiter=";", lineterminator="\r\n")
     escritor.writerow([
