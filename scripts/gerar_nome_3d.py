@@ -5,7 +5,7 @@ Uso: python scripts/gerar_nome_3d.py   (precisa de numpy, scipy, Pillow e Playwr
 02/01/2027, ideia do usuário: as letras no amarelo e no material da caixa do
 topo e, no meio, o infinito em preto numa caixa, só com a tampa, os fechos e a
 fresta. Usa as letras de `gerar_marca_svg.py` e a luz de `gerar_icone_caixa.py`.
-Gera `nome-3d-46/92/138.webp` (rodapé) e `logo-escura-og.png` (imagem de
+Gera `nome-3d-36/72/108.webp` (rodapé) e `logo-escura-og.png` (imagem de
 compartilhar; depois dele, rode `gerar_og_image.py`).
 """
 from __future__ import annotations
@@ -29,10 +29,12 @@ marca, _bloco, STATIC = caixa.marca, caixa._bloco, caixa.STATIC
 
 PONTOS = 8             # pontos do contorno por unidade do desenho
 SOBRA = 40             # unidades de folga em volta do contorno
-ESCALA = .86           # o "do" dentro da caixa
+ESCALA = .80           # o "do" dentro da caixa
+HASTE = -22            # onde a haste do "d" acaba ali, para caber embaixo da tampa
 VAO = 13               # entre a caixa e as letras
-ALTO, FRESTA, BASE = -66, -37, 112      # a caixa, na vertical do desenho
-FUNDO_CAIXA, FUNDO_LETRA = .40, .20     # meia profundidade
+# A caixa vai do alto do "l" ao pé das letras (02/01/2027, pedido do usuário).
+ALTO, FRESTA, BASE = -38, -15, 98
+FUNDO_CAIXA, FUNDO_LETRA = .28, .20     # meia profundidade
 _campos: dict = {}
 
 
@@ -58,7 +60,8 @@ def _contornos() -> dict:
     desenhos = {
         "letras": parte(-1, ini - 8, 0) + parte(fim - 12, larg + 4, anda),
         "simbolo": f'<g transform="translate({x_caixa + 15 - ini * ESCALA} '
-                   f'{96 - 100 * ESCALA}) scale({ESCALA})">{simbolo}</g>'}
+                   f'{90 - 100 * ESCALA}) scale({ESCALA})"><svg x="0" y="{HASTE}" width="900" '
+                   f'height="{130 - HASTE}" viewBox="0 {HASTE} 900 {130 - HASTE}">{simbolo}</svg></g>'}
     w, h = int(total + 2 * SOBRA), 250
     saida = {"total": total, "x_caixa": x_caixa, "larg_caixa": larg_caixa}
     with sync_playwright() as p:
@@ -113,8 +116,8 @@ def _cena(ponto, _versao):
                                              (larg - .06, .022, fundo * .17), .02))
     escuro = _bloco(x, y, z, (cx, fresta, 0), (larg - .05, .08, fundo - .05), .02)
     fechos = np.minimum(
-        _bloco(ax, y, z, (larg * .66, fresta + .07, fundo + .05), (.095, .06, .045), .02),
-        _bloco(ax, y, z, (larg * .66, fresta - .05, fundo + .065), (.07, .10, .04), .02))
+        _bloco(ax, y, z, (larg * .66, fresta + .055, fundo + .05), (.085, .05, .04), .02),
+        _bloco(ax, y, z, (larg * .66, fresta - .04, fundo + .065), (.06, .08, .035), .02))
     simbolo = _chapa(_le("simbolo", u, v) / 100, z - fundo, .05, .02)
     return np.stack([pintura, escuro, fechos, np.where(z > fundo - .2, simbolo, 9)])
 
@@ -150,7 +153,7 @@ def nome(altura: int = 414) -> Image.Image:
 
 def main() -> None:
     grande = nome()
-    for altura in (46, 92, 138):
+    for altura in (36, 72, 108):
         grande.resize((round(grande.width * altura / grande.height), altura),
                       Image.Resampling.LANCZOS).save(
             STATIC / f"nome-3d-{altura}.webp", quality=94, method=6)

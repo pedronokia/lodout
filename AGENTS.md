@@ -2345,7 +2345,7 @@ do trade-up são fórmula da comunidade (a Valve não publica).
 
 - **Marca (02/01/2027, escolhas do usuário; seção "91." do `style.css`, `tests/test_marca.py`).** Vale sobre o bullet
   "Ícone = caixa em 3D" de 30/12. Topo: só a caixa, um pouco virada (`logo-caixa-*.webp`, 42 px; 36 no celular).
-  Rodapé e imagem de compartilhar: o nome em 3D (`gerar_nome_3d.py`), amarelo, com o infinito em preto numa caixa no meio
+  Rodapé e imagem de compartilhar: o nome em 3D (`gerar_nome_3d.py`), amarelo, com o infinito em preto numa caixa no meio, da altura das letras
   (ideia dele). "t" simples, sem o ponto dourado ("rouba a cena": não voltar). Letra de bloco em maiúsculas: recusada ("muito feia"). Aba: caixa de quina, desenhada ponto a ponto e
   SEM o "do" (`gerar_icone_caixa.aba`): com ele, em 16 px, não se reconhecia a caixa. App e iPhone seguem de frente, com
   o "do". A caixa que girava no rodapé e a palavra em metal saíram do código (estão no histórico do Git).

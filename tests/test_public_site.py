@@ -1702,8 +1702,8 @@ def test_index_logo_no_topo(client, monkeypatch, tmp_path):
         assert client.get(f"/static/logo-caixa-{lado}.webp").mimetype == "image/webp"
     rodape = body[body.index("<footer"):]
     assert rodape.index('class="rodape-nome"') < rodape.index("rodape-marca-texto")
-    assert 'nome-3d-138.webp' in rodape and 'width="131" height="46" alt="Lodout"' in rodape
-    for alto in (46, 92, 138):
+    assert 'nome-3d-108.webp' in rodape and 'width="131" height="36" alt="Lodout"' in rodape
+    for alto in (36, 72, 108):
         assert client.get(f"/static/nome-3d-{alto}.webp").mimetype == "image/webp"
     assert "logo-caixa" not in rodape
     assert "coracao-relevo" in rodape and 'Feito por <a class="rodape-autor-nome"' in rodape

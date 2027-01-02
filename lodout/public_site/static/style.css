@@ -41719,7 +41719,7 @@ html body.pagina-conta:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):n
    no rodapé. */
 html body:not(#_):not(#_):not(#_):not(#_):not(#_) {
   & .logo-caixa { display: block; width: 42px; height: 42px; max-width: none; }
-  & footer.rodape .rodape-nome { display: block; width: 131px; height: 46px; max-width: none; margin: 0 0 14px; }
+  & footer.rodape .rodape-nome { display: block; width: 131px; height: 36px; max-width: none; margin: 0 0 14px; }
   @media screen and (max-width: 640px) {
     & .logo-caixa { width: 36px; height: 36px; }
   }
